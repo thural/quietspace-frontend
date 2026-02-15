@@ -335,3 +335,62 @@ export interface IFormControls {
     /** Layout variant */
     variant?: 'default' | 'compact' | 'mobile';
 }
+
+/**
+ * Interface for reply input component
+ * Decouples reply input functionality from specific implementation
+ */
+export interface IReplyInput {
+    /** Current input value */
+    inputValue: string;
+    /** User ID for avatar display */
+    userId: string | number;
+    /** Reference to input element */
+    inputRef: React.RefObject<HTMLInputElement>;
+    /** Function to handle input changes */
+    handleChange: (value: string) => void;
+    /** Function to handle form submission */
+    handleSubmit: (e: React.FormEvent) => void;
+    /** Whether to display user avatar */
+    isWithAvatar?: boolean;
+    /** Avatar size */
+    avatarSize?: string;
+    /** Placeholder text */
+    placeholder?: string;
+    /** Border color */
+    borderColor?: string;
+    /** Avatar placeholder */
+    avatarPlaceholder?: string;
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for poll form component
+ * Decouples poll form functionality from specific implementation
+ */
+export interface IPollForm {
+    /** Post data containing poll information */
+    postData: {
+        option1?: string;
+        option2?: string;
+        option3?: string;
+        option4?: string;
+        [key: string]: any;
+    };
+    /** Poll view state */
+    pollView: {
+        enabled: boolean;
+        [key: string]: any;
+    };
+    /** Function to handle input changes */
+    handleChange: (field: string, value: any) => void;
+    /** Function to toggle poll visibility */
+    togglePoll: () => void;
+    /** CSS class name */
+    className?: string;
+    /** Maximum number of options */
+    maxOptions?: number;
+    /** Whether to show validation errors */
+    showValidation?: boolean;
+}
