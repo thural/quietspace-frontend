@@ -4,4 +4,4 @@
  * Exports all Image component interfaces.
  */
 
-export type { IImageProps } from './Image';
+export type { IImageProps } from './IImage';

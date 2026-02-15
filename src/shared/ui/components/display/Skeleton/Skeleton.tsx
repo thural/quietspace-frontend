@@ -1,28 +1,49 @@
 /** @jsxImportSource @emotion/react */
-import { PureComponent, ReactNode } from 'react';
+import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
 import { ISkeletonProps } from './interfaces';
 import { createSkeletonContainerStyles } from './styles';
 
 /**
+ * Skeleton Component State
+ */
+interface ISkeletonState {
+    hasError?: boolean;
+    error?: Error | null;
+    errorInfo?: any;
+    isMounted?: boolean;
+}
+
+/**
  * Skeleton Component
  * 
- * A skeleton loading component with multiple variants and animations.
- * Provides placeholder content during loading states.
+ * A versatile skeleton loading component that supports different variants,
+ * sizes, and dimensions. Built using enterprise class-based pattern
+ * with theme integration and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class Skeleton extends PureComponent<ISkeletonProps> {
-    static defaultProps: Partial<ISkeletonProps> = {
-        variant: 'rectangular',
-        visible: true
-    };
+export class Skeleton extends BaseClassComponent<ISkeletonProps, ISkeletonState> {
+    static displayName = 'Skeleton';
 
-    override render(): ReactNode {
+    /**
+     * Get initial state for component
+     */
+    protected override getInitialState(): Partial<ISkeletonState> {
+        return {};
+    }
+
+    /**
+     * Main render method
+     */
+    protected override renderContent(): React.ReactNode {
         const {
             width,
             height,
             radius,
-            variant,
+            variant = 'rectangular',
             size,
-            visible,
+            visible = true,
             className,
             testId,
             theme,
@@ -31,7 +52,7 @@ class Skeleton extends PureComponent<ISkeletonProps> {
 
         if (!visible) return null;
 
-        const containerStyles = createSkeletonContainerStyles(
+        const skeletonStyles = createSkeletonContainerStyles(
             theme,
             width,
             height,
@@ -42,7 +63,7 @@ class Skeleton extends PureComponent<ISkeletonProps> {
 
         return (
             <div
-                css={containerStyles}
+                css={skeletonStyles}
                 className={className}
                 data-testid={testId}
                 {...props}
@@ -50,5 +71,3 @@ class Skeleton extends PureComponent<ISkeletonProps> {
         );
     }
 }
-
-export default Skeleton;

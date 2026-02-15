@@ -6,10 +6,16 @@
  */
 
 // Component export
-export { default } from './Skeleton';
+export { Skeleton } from './Skeleton';
 
 // Interface exports
-export type { ISkeletonProps } from './interfaces/Skeleton';
+export type { ISkeletonProps } from './interfaces';
 
 // Style exports
-export { createSkeletonContainerStyles } from './styles';
+export {
+    createSkeletonContainerStyles,
+    convertDimension,
+    getDefaultDimensions,
+    sizeMap,
+    getRadiusValue
+} from './styles';

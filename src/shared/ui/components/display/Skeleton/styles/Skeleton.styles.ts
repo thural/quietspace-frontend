@@ -1,11 +1,58 @@
 /**
  * Skeleton Component Styles
  * 
- * Emotion CSS styles for the Skeleton component with loading animations.
+ * Emotion CSS styles for Skeleton component with enterprise-grade
+ * theming and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
 import { getSpacing, getRadius, getTypography, getSkeletonStyles } from '../../../utils';
+
+/**
+ * Convert dimensions using theme tokens
+ */
+export const convertDimension = (theme: any, value: string | number | undefined): string | undefined => {
+    if (typeof value === 'number') return getSpacing(theme, value);
+    return value;
+};
+
+/**
+ * Get default dimensions using theme tokens
+ */
+export const getDefaultDimensions = (theme: any, variant?: string): { width?: string; height?: string } => {
+    switch (variant) {
+        case 'text':
+            return { width: '60%', height: getTypography(theme, 'fontSize.base') };
+        case 'circular':
+            return { width: getSpacing(theme, 40), height: getSpacing(theme, 40) };
+        case 'rectangular':
+        default:
+            return { width: '100%', height: getSpacing(theme, 20) };
+    }
+};
+
+/**
+ * Size mapping using theme tokens
+ */
+export const sizeMap = (theme: any) => ({
+    xs: { width: getSpacing(theme, 'xs'), height: getSpacing(theme, 'xs') },
+    sm: { width: getSpacing(theme, 'sm'), height: getSpacing(theme, 'sm') },
+    md: { width: getSpacing(theme, 'md'), height: getSpacing(theme, 'md') },
+    lg: { width: getSpacing(theme, 'lg'), height: getSpacing(theme, 'lg') },
+    xl: { width: getSpacing(theme, 'xl'), height: getSpacing(theme, 'xl') }
+});
+
+/**
+ * Get radius value based on variant
+ */
+export const getRadiusValue = (theme: any, variant?: string, radius?: string): string => {
+    if (variant === 'circular') return getRadius(theme, 'round');
+    if (variant === 'text') return getRadius(theme, 'sm');
+    return getRadius(theme, radius || 'md');
+};
 
 /**
  * Create skeleton container styles using theme tokens

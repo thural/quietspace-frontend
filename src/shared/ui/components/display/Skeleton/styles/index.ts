@@ -4,4 +4,10 @@
  * Exports all Skeleton component styles.
  */
 
-export { createSkeletonContainerStyles } from './Skeleton.styles';
+export {
+    createSkeletonContainerStyles,
+    convertDimension,
+    getDefaultDimensions,
+    sizeMap,
+    getRadiusValue
+} from './Skeleton.styles';

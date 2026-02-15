@@ -4,4 +4,4 @@
  * Exports all Skeleton component interfaces.
  */
 
-export type { ISkeletonProps } from './Skeleton';
+export type { ISkeletonProps } from './ISkeleton';

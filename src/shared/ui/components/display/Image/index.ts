@@ -6,10 +6,10 @@
  */
 
 // Component export
-export { default } from './Image';
+export { Image } from './Image';
 
 // Interface exports
-export type { IImageProps } from './interfaces/Image';
+export type { IImageProps } from './interfaces';
 
 // Style exports
 export { createImageStyles } from './styles';

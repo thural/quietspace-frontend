@@ -1,30 +1,52 @@
 /** @jsxImportSource @emotion/react */
-import { PureComponent, ReactNode } from 'react';
+import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
 import { IImageProps } from './interfaces';
 import { createImageStyles } from './styles';
 
 /**
+ * Image Component State
+ */
+interface IImageState {
+    hasError?: boolean;
+    error?: Error | null;
+    errorInfo?: any;
+    isMounted?: boolean;
+}
+
+/**
  * Image Component
  * 
- * A responsive image component with lazy loading support.
- * Provides multiple object-fit options and theme integration.
+ * A versatile image component that supports different sizes,
+ * border radius, and object-fit options. Built using enterprise
+ * class-based pattern with theme integration and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class Image extends PureComponent<IImageProps> {
-    static defaultProps: Partial<IImageProps> = {
-        objectFit: 'cover'
-    };
+export class Image extends BaseClassComponent<IImageProps, IImageState> {
+    static displayName = 'Image';
 
-    override render(): ReactNode {
+    /**
+     * Get initial state for component
+     */
+    protected override getInitialState(): Partial<IImageState> {
+        return {};
+    }
+
+    /**
+     * Main render method
+     */
+    protected override renderContent(): React.ReactNode {
         const {
             src,
-            alt,
+            alt = '',
             width,
             height,
-            radius,
-            fit,
+            radius = '0',
+            fit = 'cover',
             className,
             testId,
-            theme,
+            style,
             ...props
         } = this.props;
 
@@ -39,7 +61,9 @@ class Image extends PureComponent<IImageProps> {
                 height={height}
                 style={{
                     objectFit: fit,
-                    ...props.style
+                    width,
+                    height,
+                    ...style
                 }}
                 className={className}
                 data-testid={testId}
@@ -48,5 +72,3 @@ class Image extends PureComponent<IImageProps> {
         );
     }
 }
-
-export default Image;
