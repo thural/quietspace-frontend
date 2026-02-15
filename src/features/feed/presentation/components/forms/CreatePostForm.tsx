@@ -1,9 +1,9 @@
-import CloseButtonStyled from "@/shared/CloseButtonStyled";
-import Conditional from "@/shared/Conditional";
-import FormStyled from "@/shared/FormStyled";
-import ModalStyled from "@/shared/ModalStyled";
-import Typography from "@/shared/Typography";
-import UserAvatarPhoto from "@/shared/UserAvatarPhoto";
+import CloseButtonStyled from "@/shared/ui/components/utility/CloseButtonStyled";
+import Conditional from "@/shared/ui/components/utility/Conditional";
+import { FormStyled } from "@/shared/ui/components/utility/FormStyled";
+import ModalStyled from "@/shared/ui/components/utility/ModalStyled";
+import Typography from "@/shared/ui/components/utility/Typography";
+import { UserProfileAvatar } from "@/shared/ui/components";
 import useCreatePostForm from "@features/feed/application/hooks/useCreatePostForm";
 import { ConsumerFn } from "@/shared/types/genericTypes";
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
@@ -55,7 +55,7 @@ const CreatePostForm: React.FC<CreatePostFormProps> = ({ toggleForm }) => {
         <ModalStyled>
             <CloseButtonStyled handleToggle={toggleForm} />
             <Typography style={{ alignSelf: "center" }} type="h4">Create Post</Typography>
-            <UserAvatarPhoto userId={postData.userId} />
+            <UserProfileAvatar size="md" username={String(postData.userId)} />
             <FormStyled>
                 <TitleInput value={postData.title || ""} handleChange={(value) => handleChange('title', value)} />
                 <TextInput minHeight="7rem" value={postData.text} handleChange={(value) => handleChange('text', value)} />
