@@ -1,43 +1,57 @@
 import { Container } from "@/shared/ui/components/layout/Container";
 import Clickable from "@/shared/Clickable";
 import ListMenu from "@/shared/ListMenu";
-import { ConsumerFn } from "@/shared/types/genericTypes";
+import { IComboMenu } from "../../interfaces/componentInterfaces";
 
 /**
- * Props for the ComboMenu component.
+ * Props for ComboMenu component.
  * 
  * @interface ComboMenuProps
- * @property {Array<string>} options - The list of options to display in the menu.
- * @property {string} selectedOption - The currently selected option.
- * @property {string} textContent - Additional text to display alongside the selected option.
- * @property {ConsumerFn} handleSelect - Function to handle the selection of an option.
+ * @extends IComboMenu
  */
-interface ComboMenuProps {
-    options: Array<string>;
-    selectedOption: string;
-    textContent: string;
-    handleSelect: ConsumerFn;
+interface ComboMenuProps extends IComboMenu {
+    // Additional props can be added here if needed
 }
 
 /**
  * ComboMenu component.
  * 
  * This component renders a dropdown menu (combo box) that displays a list of options.
- * The currently selected option is shown prominently, and the user can select from the
- * available options. When an option is selected, the `handleSelect` function is called
- * with the selected option.
+ * It implements the IComboMenu interface for consistent behavior across the application.
+ * The currently selected option is shown prominently, and users can select from the
+ * available options with proper accessibility and event handling.
  * 
  * @param {ComboMenuProps} props - The component props.
  * @returns {JSX.Element} - The rendered ComboMenu component.
  */
-const ComboMenu: React.FC<ComboMenuProps> = ({ options, selectedOption, textContent, handleSelect }) => {
+const ComboMenu: React.FC<ComboMenuProps> = ({
+    options,
+    selectedOption,
+    textContent,
+    handleSelect,
+    className,
+    variant = 'default',
+    disabled = false,
+    placeholder
+}) => {
+    const handleOptionClick = (option: string) => {
+        if (!disabled) {
+            handleSelect(option);
+        }
+    };
+
+    const displayText = placeholder && !selectedOption
+        ? placeholder
+        : `${selectedOption} ${textContent}`;
+
     return (
-        <Container style={{ position: "relative" }}>
-            <ListMenu menuIcon={selectedOption.concat(" ").concat(textContent)}>
+        <Container className={className} style={{ position: "relative" }}>
+            <ListMenu menuIcon={displayText}>
                 {options.map((option, index) => (
                     <Clickable
                         key={index}
-                        onClick={() => handleSelect(option)}
+                        onClick={() => handleOptionClick(option)}
+                        disabled={disabled}
                     >
                         {option}
                     </Clickable>

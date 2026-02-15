@@ -394,3 +394,26 @@ export interface IPollForm {
     /** Whether to show validation errors */
     showValidation?: boolean;
 }
+
+/**
+ * Interface for combo menu component
+ * Decouples combo menu functionality from specific implementation
+ */
+export interface IComboMenu {
+    /** List of available options */
+    options: Array<string>;
+    /** Currently selected option */
+    selectedOption: string;
+    /** Additional text to display */
+    textContent: string;
+    /** Function to handle option selection */
+    handleSelect: (option: string) => void;
+    /** CSS class name */
+    className?: string;
+    /** Menu variant */
+    variant?: 'default' | 'compact' | 'dropdown';
+    /** Whether menu is disabled */
+    disabled?: boolean;
+    /** Placeholder text when no option selected */
+    placeholder?: string;
+}
