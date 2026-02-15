@@ -1,5 +1,15 @@
-/** @jsxImportSource @emotion/react */
+/**
+ * LoadingOverlay Component Styles
+ * 
+ * Emotion CSS styles for LoadingOverlay component with enterprise-grade
+ * theming and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
+ */
+
 import { css, keyframes } from '@emotion/react';
+import { getColor, getSpacing, getRadius, getShadow, getBorderWidth, getTypography } from '../../../utils';
 
 /**
  * Spin keyframes for spinner animation
@@ -13,6 +23,7 @@ export const spinKeyframes = keyframes`
  * Create overlay container styles
  */
 export const createOverlayContainerStyles = (
+    theme: any,
     visible: boolean,
     blur?: number,
     overlayColor?: string
@@ -22,7 +33,7 @@ export const createOverlayContainerStyles = (
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: ${overlayColor || 'rgba(0, 0, 0, 0.5)'};
+  background-color: ${overlayColor || getColor(theme, 'overlay') || 'rgba(0, 0, 0, 0.5)'};
   backdrop-filter: ${blur ? `blur(${blur}px)` : 'none'};
   display: ${visible ? 'flex' : 'none'};
   align-items: center;
@@ -34,31 +45,33 @@ export const createOverlayContainerStyles = (
  * Create loading content styles
  */
 export const createLoadingContentStyles = (
+    theme: any,
     radius?: string,
     backgroundColor?: string
 ) => css`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  padding: 1.5rem;
-  background-color: ${backgroundColor || '#ffffff'};
-  border-radius: ${radius || '0.5rem'};
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  gap: ${getSpacing(theme, 'md')};
+  padding: ${getSpacing(theme, 'lg')};
+  background-color: ${backgroundColor || getColor(theme, 'background.primary')};
+  border-radius: ${getRadius(theme, radius || 'md')};
+  box-shadow: ${getShadow(theme, 'lg')};
 `;
 
 /**
  * Create spinner styles
  */
 export const createSpinnerStyles = (
+    theme: any,
     size?: string,
     color?: string
 ) => css`
-  width: ${size || '2rem'};
-  height: ${size || '2rem'};
-  border: 3px solid #f3f4f6;
-  border-top: 3px solid ${color || '#3b82f6'};
-  border-radius: 50%;
+  width: ${getSpacing(theme, size || 'xl')};
+  height: ${getSpacing(theme, size || 'xl')};
+  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'background.secondary')};
+  border-top: ${getBorderWidth(theme, 'sm')} solid ${color || getColor(theme, 'brand.500')};
+  border-radius: ${getRadius(theme, 'full')};
   animation: ${spinKeyframes} 1s linear infinite;
 `;
 
@@ -66,21 +79,22 @@ export const createSpinnerStyles = (
  * Create message styles
  */
 export const createMessageStyles = (
+    theme: any,
     size?: string
 ) => {
     const fontSizeMap = {
-        sm: '0.875rem',
-        md: '1rem',
-        lg: '1.125rem',
-        xl: '1.25rem'
+        sm: getTypography(theme, 'fontSize.sm'),
+        md: getTypography(theme, 'fontSize.base'),
+        lg: getTypography(theme, 'fontSize.lg'),
+        xl: getTypography(theme, 'fontSize.xl')
     };
 
     return css`
-        color: #374151;
+        color: ${getColor(theme, 'text.primary')};
         font-size: ${fontSizeMap[size as keyof typeof fontSizeMap] || fontSizeMap.md};
-        font-weight: 500;
+        font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
         text-align: center;
-        margin-top: 0.5rem;
+        margin-top: ${getSpacing(theme, 'xs')};
     `;
 };
 

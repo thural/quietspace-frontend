@@ -4,7 +4,4 @@
  * Exports all Loading Overlay component interfaces.
  */
 
-export type { 
-    ILoadingOverlayProps,
-    ILoadingOverlayState
-} from './LoadingOverlay';
+export type { ILoadingOverlayProps } from './ILoadingOverlay';

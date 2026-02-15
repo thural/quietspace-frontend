@@ -1,85 +1,52 @@
+/** @jsxImportSource @emotion/react */
+
 /**
  * Loading Overlay Component
  * 
  * A versatile loading overlay component with spinner and message display.
  */
 
-import React from 'react';
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
-import { ILoadingOverlayProps, ILoadingOverlayState } from './interfaces';
+import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import { ILoadingOverlayProps } from './interfaces';
 import {
   createOverlayContainerStyles,
   createLoadingContentStyles,
   createSpinnerStyles,
-  createMessageStyles,
-  createFadeInStyles
+  createMessageStyles
 } from './styles';
 
 /**
- * Enterprise LoadingOverlay Component
+ * LoadingOverlay Component State
+ */
+interface ILoadingOverlayState {
+  hasError?: boolean;
+  error?: Error | null;
+  errorInfo?: any;
+  isMounted?: boolean;
+  isVisible: boolean;
+}
+
+/**
+ * LoadingOverlay Component
  * 
- * Consolidated loading overlay component that handles both LoadingOverlay and FullLoadingOverlay use cases.
- * Features enhanced theme integration, accessibility, and enterprise patterns.
+ * A versatile loading overlay component that supports different sizes,
+ * colors, and messages. Built using enterprise class-based pattern
+ * with theme integration and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 export class LoadingOverlay extends BaseClassComponent<ILoadingOverlayProps, ILoadingOverlayState> {
-  private timeoutId?: number | null;
+  static displayName = 'LoadingOverlay';
 
-  static defaultProps: Partial<ILoadingOverlayProps> = {
-    visible: false,
-    size: 'xl',
-    radius: 'md',
-    blur: 0,
-    showSpinner: true,
-    showContent: true
-  };
-
+  /**
+   * Get initial state for component
+   */
   protected override getInitialState(): Partial<ILoadingOverlayState> {
     return {
       isVisible: this.props.visible || false
     };
   }
-
-  protected override onMount(): void {
-    super.onMount();
-    this.setupTimeout();
-  }
-
-  protected override onUnmount(): void {
-    super.onUnmount();
-    this.clearTimeout();
-  }
-
-  protected override onUpdate(prevProps: ILoadingOverlayProps): void {
-    if (prevProps.visible !== this.props.visible) {
-      this.safeSetState({ isVisible: this.props.visible || false });
-      this.setupTimeout();
-    }
-  }
-
-  /**
-   * Setup timeout for auto-hide functionality
-   */
-  private setupTimeout = (): void => {
-    this.clearTimeout();
-
-    const { timeout, onTimeout } = this.props;
-    if (timeout && timeout > 0 && onTimeout) {
-      this.timeoutId = window.setTimeout(() => {
-        onTimeout();
-        this.timeoutId = null;
-      }, timeout);
-    }
-  };
-
-  /**
-   * Clear timeout
-   */
-  private clearTimeout = (): void => {
-    if (this.timeoutId !== null && this.timeoutId !== undefined) {
-      clearTimeout(this.timeoutId);
-      this.timeoutId = null;
-    }
-  };
 
   /**
    * Show the loading overlay
@@ -96,93 +63,73 @@ export class LoadingOverlay extends BaseClassComponent<ILoadingOverlayProps, ILo
   }
 
   /**
-   * Toggle the loading overlay
+   * Toggle the loading overlay visibility
    */
   public toggle(): void {
-    this.safeSetState({ isVisible: !this.state.isVisible });
+    this.safeSetState(prev => ({ isVisible: !prev.isVisible }));
   }
 
   /**
    * Check if overlay is visible
    */
-  public isVisible(): boolean {
-    return this.state.isVisible;
+  public isShowing(): boolean {
+    const { visible = false } = this.props;
+    const { isVisible } = this.state;
+    return visible && isVisible;
   }
 
   /**
-   * Render spinner
+   * Main render method
    */
-  private renderSpinner = (): React.ReactNode => {
-    const { showSpinner = true, size, color } = this.props;
-
-    if (!showSpinner) return null;
-
-    return (
-      <div css={createSpinnerStyles(size, color)} />
-    );
-  };
-
-  /**
-   * Render message
-   */
-  private renderMessage = (): React.ReactNode => {
-    const { message, size } = this.props;
-
-    if (!message) return null;
-
-    return (
-      <div css={createMessageStyles(size)}>
-        {message}
-      </div>
-    );
-  };
-
-  /**
-   * Render loading content
-   */
-  private renderLoadingContent = (): React.ReactNode => {
-    const { showContent = true, radius, backgroundColor, children } = this.props;
-
-    if (!showContent) return null;
-
-    return (
-      <div css={createLoadingContentStyles(radius, backgroundColor)}>
-        {this.renderSpinner()}
-        {this.renderMessage()}
-        {children}
-      </div>
-    );
-  };
-
   protected override renderContent(): React.ReactNode {
     const {
       visible = false,
-      blur,
+      size = 'xl',
+      color,
+      message,
+      radius = 'md',
+      blur = 0,
+      backgroundColor,
       overlayColor,
-      className = '',
+      children,
+      ariaLabel = 'Loading...',
       testId,
-      ariaLabel = 'Loading'
+      className,
+      theme,
+      ...props
     } = this.props;
-    const { isVisible } = this.state;
 
+    const { isVisible } = this.state;
     const shouldShow = visible && isVisible;
-    const containerStyles = createOverlayContainerStyles(shouldShow, blur, overlayColor);
+
+    if (!shouldShow) {
+      return null;
+    }
 
     return (
       <div
-        css={containerStyles}
+        css={createOverlayContainerStyles(theme, shouldShow, blur, overlayColor)}
         className={className}
+        data-testid={testId || 'loading-overlay'}
         role="dialog"
-        aria-modal="true"
+        aria-modal={true}
         aria-label={ariaLabel}
-        aria-busy={shouldShow}
-        data-testid={testId}
+        {...props}
       >
-        {shouldShow && (
-          <div css={createFadeInStyles()}>
-            {this.renderLoadingContent()}
-          </div>
-        )}
+        <div
+          css={createLoadingContentStyles(theme, radius, backgroundColor)}
+        >
+          {children || (
+            <>
+              <div css={createSpinnerStyles(theme, size, color)} />
+              {message && (
+                <div css={createMessageStyles(theme, 'md')}>
+                  {message}
+                </div>
+              )}
+            </>
+          )}
+        </div>
       </div>
     );
   }
