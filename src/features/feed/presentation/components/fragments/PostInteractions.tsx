@@ -1,6 +1,7 @@
 import { PostResponse } from "@/features/feed/data/models/post";
 import { StatsSection } from "../../styles/postInteractionStyles";
 import { ConsumerFn } from "@/shared/types/genericTypes";
+import { IPostInteractions } from "../../interfaces/componentInterfaces";
 import PostStats from "./PostStats";
 import ReactionGroup from "./ReactionGroup";
 import InteractionActions from "./InteractionActions";
@@ -18,7 +19,7 @@ import InteractionActions from "./InteractionActions";
  * @property {ConsumerFn} toggleCommentForm - Function to toggle the comment form visibility.
  * @property {ConsumerFn} toggleRepostForm - Function to toggle the repost form visibility.
  */
-interface PostInteractionsProps {
+interface PostInteractionsProps extends IPostInteractions {
     post: PostResponse;
     commentCount: number;
     hasCommented: boolean;
@@ -47,12 +48,25 @@ const PostInteractions: React.FC<PostInteractionsProps> = ({
     handleDislike,
     toggleShareForm,
     toggleCommentForm,
-    toggleRepostForm
+    toggleRepostForm,
+    layout = 'horizontal',
+    className
 }) => {
     return (
-        <StatsSection>
-            <ReactionGroup userReaction={post?.userReaction} handleLike={handleLike} handleDislike={handleDislike} />
-            <InteractionActions hasCommented={hasCommented} toggleCommentForm={toggleCommentForm} toggleShareForm={toggleShareForm} toggleRepostForm={toggleRepostForm} />
+        <StatsSection className={className}>
+            <ReactionGroup
+                userReaction={post?.userReaction}
+                handleLike={handleLike}
+                handleDislike={handleDislike}
+                layout={layout}
+            />
+            <InteractionActions
+                hasCommented={hasCommented}
+                toggleCommentForm={toggleCommentForm}
+                toggleShareForm={toggleShareForm}
+                toggleRepostForm={toggleRepostForm}
+                layout={layout}
+            />
             <PostStats post={post} commentCount={commentCount} />
         </StatsSection>
     );

@@ -1,6 +1,7 @@
 import Clickable from "@/shared/Clickable";
 import ListMenu, { MenuListStyleProps } from "@/shared/ListMenu";
 import { ConsumerFn } from "@/shared/types/genericTypes";
+import { IShareMenu } from "../../interfaces/componentInterfaces";
 import { useState } from "react";
 import { PiArrowsClockwise, PiPaperPlaneTilt, PiShareFat } from "react-icons/pi";
 
@@ -11,7 +12,7 @@ import { PiArrowsClockwise, PiPaperPlaneTilt, PiShareFat } from "react-icons/pi"
  * @property {ConsumerFn} handleShareClick - Function to handle the share action.
  * @property {ConsumerFn} handleRepostClick - Function to handle the repost action.
  */
-interface ShareMenuProps {
+interface ShareMenuProps extends IShareMenu {
     handleShareClick: ConsumerFn;
     handleRepostClick: ConsumerFn;
 }
@@ -34,20 +35,24 @@ const styleProps: MenuListStyleProps = { position: 'relative', fontSize: "1.5rem
  * @returns {JSX.Element} - The rendered ShareMenu component.
  */
 const ShareMenu: React.FC<ShareMenuProps> = ({ handleShareClick, handleRepostClick }) => {
-    const [display, setDisplay] = useState(styleProps.display);
+    const [isVisible, setIsVisible] = useState(styleProps.display);
+
+    const toggleVisibility = () => {
+        setIsVisible(isVisible === "none" ? "block" : "none");
+    };
 
     const handleLocalShareClick = (e: MouseEvent) => {
         handleShareClick();
-        setDisplay("none");
+        setIsVisible("none");
     }
 
     const handleLocalRepostClick = (e: MouseEvent) => {
         handleRepostClick();
-        setDisplay("none");
+        setIsVisible("none");
     }
 
     return (
-        <ListMenu menuIcon={<PiShareFat />} styleProps={{ ...styleProps, display }}>
+        <ListMenu menuIcon={<PiShareFat />} styleProps={{ ...styleProps, display: isVisible }}>
             <Clickable text="Send" handleClick={handleLocalShareClick} styleProps={styleProps}>
                 <PiPaperPlaneTilt />
             </Clickable>

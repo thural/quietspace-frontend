@@ -1,6 +1,7 @@
 import { ResId } from "@/shared/api/models/commonNative";
 import { useSavePost } from "@features/feed/data";
 import { ConsumerFn } from "@/shared/types/genericTypes";
+import { IPostMenu } from "../../interfaces/componentInterfaces";
 import Clickable from "@/shared/Clickable";
 import Conditional from "@/shared/Conditional";
 import ListMenu from "@/shared/ListMenu";
@@ -10,17 +11,9 @@ import { PiDotsThreeVertical } from "react-icons/pi";
  * Props for the PostMenu component.
  * 
  * @interface PostMenuProps
- * @property {ConsumerFn} handleDeletePost - Function to handle deleting the post.
- * @property {ConsumerFn} toggleEditForm - Function to toggle the visibility of the edit form.
- * @property {boolean} [isMutable] - Indicates if the post can be edited or deleted.
- * @property {boolean} [isRepost] - Indicates if the post is a repost.
- * @property {ResId} postId - The ID of the post.
+ * @extends IPostMenu
  */
-interface PostMenuProps {
-    handleDeletePost: ConsumerFn;
-    toggleEditForm: ConsumerFn;
-    isMutable?: boolean;
-    isRepost?: boolean;
+interface PostMenuProps extends IPostMenu {
     postId: ResId;
 }
 
@@ -34,20 +27,33 @@ interface PostMenuProps {
  * @param {PostMenuProps} props - The component props.
  * @returns {JSX.Element} - The rendered PostMenu component.
  */
-const PostMenu: React.FC<PostMenuProps> = ({ postId, handleDeletePost, toggleEditForm, isMutable = false, isRepost = false }) => {
-
+const PostMenu: React.FC<PostMenuProps> = ({
+    postId,
+    handleDeletePost,
+    toggleEditForm,
+    isMutable = false,
+    isRepost = false,
+    handleSavePost,
+    handleReportPost,
+    className
+}) => {
     const savePost = useSavePost();
 
-    const handleSavePost = () => {
-        savePost.mutate(postId);
-    }
+    const handleLocalSavePost = () => {
+        if (handleSavePost) {
+            handleSavePost();
+        }
+    };
 
-    const handleReportPost = () => {
-        // TODO: handle report post
-    }
+    const handleLocalReportPost = () => {
+        if (handleReportPost) {
+            // TODO: handle report post
+            console.log('Report post functionality not yet implemented');
+        }
+    };
 
     return (
-        <ListMenu menuIcon={<PiDotsThreeVertical />}>
+        <ListMenu menuIcon={<PiDotsThreeVertical />} className={className}>
             <Conditional isEnabled={isMutable && !isRepost}>
                 <Clickable handleClick={toggleEditForm} alt="edit post" text="edit" />
             </Conditional>
@@ -55,8 +61,8 @@ const PostMenu: React.FC<PostMenuProps> = ({ postId, handleDeletePost, toggleEdi
                 <Clickable handleClick={handleDeletePost} alt="remove post" text="remove" />
             </Conditional>
             <Conditional isEnabled={!isMutable}>
-                <Clickable handleClick={handleSavePost} alt="save post" text="save" />
-                <Clickable handleClick={handleReportPost} alt="report post" text="report" />
+                <Clickable handleClick={handleLocalSavePost} alt="save post" text="save" />
+                <Clickable handleClick={handleLocalReportPost} alt="report post" text="report" />
             </Conditional>
         </ListMenu>
     );

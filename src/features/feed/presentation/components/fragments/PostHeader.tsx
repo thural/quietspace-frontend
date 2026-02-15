@@ -1,17 +1,15 @@
 import { PostResponse } from "@/features/feed/data/models/post";
-import FlexStyled from "@/shared/FlexStyled";
-import Typography from "@/shared/Typography";
-import UserCard from "@/shared/ui/components/user/UserCard/UserCard";
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
+import { ConsumerFn } from "@/shared/types/genericTypes";
+import { IPostHeader } from "../../interfaces/componentInterfaces";
 
 /**
  * Props for the PostHeader component.
  * 
  * @interface PostHeadlineProps
- * @extends GenericWrapper
+ * @extends IPostHeader
  * @property {PostResponse} post - The post data object containing the post's details.
  */
-interface PostHeadlineProps extends GenericWrapper {
+interface PostHeadlineProps extends IPostHeader {
     post: PostResponse;
 }
 
@@ -26,14 +24,53 @@ interface PostHeadlineProps extends GenericWrapper {
  * @param {PostHeadlineProps} props - The component props.
  * @returns {JSX.Element} - The rendered PostHeader component.
  */
-const PostHeader: React.FC<PostHeadlineProps> = ({ post, children }) => {
+const PostHeader = ({
+    post,
+    children,
+    showTimestamp = true,
+    showMenu = true,
+    className
+}) => {
+    const author = {
+        id: post.userId,
+        name: post.author?.name || 'Unknown User',
+        avatar: post.author?.avatar,
+        username: post.author?.username,
+        isVerified: post.author?.isVerified || false
+    };
+
+    const handleAuthorClick = () => {
+        if (post.userId) {
+            // Handle author click logic here
+            console.log('Author clicked:', post.userId);
+        }
+    };
+
+    const handlePostMenu = () => {
+        if (post.id) {
+            // Handle post menu logic here
+            console.log('Post menu clicked:', post.id);
+        }
+    };
+
     return (
-        <FlexStyled onClick={(e: MouseEvent) => e.stopPropagation()}>
-            <UserCard userId={post.userId}>
-                <Typography type="h5">{post.title}</Typography>
-            </UserCard>
+        <div onClick={(e: MouseEvent) => e.stopPropagation()} className={className}>
+            <div onClick={handleAuthorClick}>
+                {author.avatar && <img src={author.avatar} alt={author.name} style={{ width: 32, height: 32, borderRadius: '50%' }} />}
+                <div>
+                    <div>{author.name}</div>
+                    {showTimestamp && post.createdAt && (
+                        <div>{new Date(post.createdAt).toLocaleDateString()}</div>
+                    )}
+                </div>
+            </div>
+            {showMenu && (
+                <button onClick={handlePostMenu} aria-label="Post menu">
+                    ⋮
+                </button>
+            )}
             {children}
-        </FlexStyled>
+        </div>
     );
 };
 

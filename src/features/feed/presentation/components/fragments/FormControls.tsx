@@ -1,43 +1,47 @@
-
 import { Button, ActionButtons } from "../../styles/formControlStyles";
-import { ConsumerFn } from "@/shared/types/genericTypes";
+import { IFormControls } from "../../interfaces/componentInterfaces";
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
 
 /**
- * Props for the FormControls component.
+ * Props for FormControls component.
  * 
  * @interface FormControlsProps
- * @extends GenericWrapper
- * @property {boolean} isLoading - Indicates whether the form is currently submitting.
- * @property {boolean} isDisabled - Indicates whether the submit button should be disabled.
- * @property {ConsumerFn} handleSubmit - Function to handle the form submission.
+ * @extends IFormControls, GenericWrapper
  */
-export interface FormControlsProps extends GenericWrapper {
-    isLoading: boolean;
-    isDisabled: boolean;
-    handleSubmit: ConsumerFn;
+interface FormControlsProps extends IFormControls, GenericWrapper {
+    // Additional props can be added here if needed
 }
 
 /**
  * FormControls component.
  * 
  * This component provides a flexible area for form controls, including a submit button
- * and any additional children components. The submit button can be disabled and shows
+ * and any additional children components. It implements the IFormControls interface for
+ * consistent behavior across the application. The submit button can be disabled and shows
  * a loading state when the form is submitting.
  * 
  * @param {FormControlsProps} props - The component props.
  * @returns {JSX.Element} - The rendered FormControls component.
  */
-const FormControls: React.FC<FormControlsProps> = ({ isLoading, isDisabled, handleSubmit, children }) => {
+const FormControls: React.FC<FormControlsProps> = ({
+    isLoading,
+    isDisabled,
+    handleSubmit,
+    submitText = "Post",
+    loadingText = "Posting...",
+    className,
+    variant = 'default',
+    children
+}) => {
     return (
-        <ActionButtons>
+        <ActionButtons className={className}>
             {children}
             <Button
                 variant="primary"
                 disabled={isDisabled || isLoading}
                 onClick={handleSubmit}
             >
-                {isLoading ? "Posting..." : "Post"}
+                {isLoading ? loadingText : submitText}
             </Button>
         </ActionButtons>
     );

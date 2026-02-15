@@ -1,47 +1,57 @@
 import { Textarea, TextInputContainer } from "../../styles/textInputStyles";
-import { ConsumerFn } from "@/shared/types/genericTypes";
+import { ITextInput } from "../../interfaces/componentInterfaces";
 
 /**
- * Props for the TextInput component.
+ * Props for TextInput component.
  * 
  * @interface TextInputProps
- * @property {string} [name] - The name of the input field, defaults to "text".
- * @property {string} value - The current value of the input field.
- * @property {string} [minHeight] - Minimum height of the text area.
- * @property {ConsumerFn} handleChange - Function to handle changes in the input field.
+ * @extends ITextInput
  */
-export interface TextInputProps {
-    name?: string;
-    value: string;
-    minHeight?: string;
-    handleChange: ConsumerFn;
+interface TextInputProps extends ITextInput {
+    // Additional props can be added here if needed
 }
 
 /**
  * TextInput component.
  * 
- * This component renders a styled text area for user input. It accepts a value and a change handler,
- * allowing for real-time updates as the user types. The text area has a maximum length of 999 characters
- * and a minimum length of 1 character, with a default placeholder text.
+ * This component renders a styled text area for user input. It implements the ITextInput interface
+ * for consistent behavior across the application. The text area has configurable maximum/minimum length,
+ * placeholder text, and supports various layout variants.
  * 
  * @param {TextInputProps} props - The component props.
  * @returns {JSX.Element} - The rendered TextInput component.
  */
-const TextInput: React.FC<TextInputProps> = (props) => {
-    const { name = "text", value, handleChange } = props;
+const TextInput: React.FC<TextInputProps> = ({
+    name = "text",
+    value,
+    handleChange,
+    minHeight,
+    maxLength = 999,
+    minLength = 1,
+    placeholder = "what's on your mind?",
+    disabled = false,
+    className,
+    variant = 'textarea'
+}) => {
+    const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+        const newValue = e.target.value;
+        handleChange(newValue);
+    };
 
     return (
-        <TextInputContainer>
+        <TextInputContainer className={className}>
             <Textarea
                 name={name}
                 value={value}
-                onChange={handleChange}
-                placeholder="what's on your mind?"
-                maxLength={999}
-                minLength={1}
+                onChange={handleInputChange}
+                placeholder={placeholder}
+                maxLength={maxLength}
+                minLength={minLength}
+                disabled={disabled}
+                style={{ minHeight }}
             />
         </TextInputContainer>
     );
-}
+};
 
 export default TextInput;

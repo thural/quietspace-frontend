@@ -1,44 +1,57 @@
 import { Input } from "@shared/ui/components";
 import { TitleInputContainer, TitleInputWrapper } from "../../styles/titleInputStyles";
-import { ConsumerFn } from "@/shared/types/genericTypes";
+import { ITextInput } from "../../interfaces/componentInterfaces";
 
 /**
  * Props for the TitleInput component.
  * 
  * @interface TitleInputProps
- * @property {string | undefined} value - The current value of the title input. Defaults to an empty string.
- * @property {ConsumerFn} handleChange - Function to handle changes in the input field.
+ * @extends ITextInput
  */
-interface TitleInputProps {
-    value: string | undefined;
-    handleChange: ConsumerFn;
+interface TitleInputProps extends ITextInput {
+    // Additional props can be added here if needed
 }
 
 /**
  * TitleInput component.
  * 
- * This component renders a styled input field specifically for entering a title. It allows for a maximum
- * length of 32 characters and a minimum length of 1 character. The input is designed to be clear and user-friendly,
- * with a default placeholder text prompting the user to type a title.
+ * This component renders a styled input field specifically for entering a title. It implements the ITextInput
+ * interface for consistent behavior across the application. The input has configurable maximum/minimum length,
+ * placeholder text, and supports various layout variants.
  * 
  * @param {TitleInputProps} props - The component props.
  * @returns {JSX.Element} - The rendered TitleInput component.
  */
-const TitleInput: React.FC<TitleInputProps> = ({ value = "", handleChange }) => {
+const TitleInput: React.FC<TitleInputProps> = ({
+    value = "",
+    handleChange,
+    maxLength = 32,
+    minLength = 1,
+    placeholder = "type a title",
+    disabled = false,
+    className,
+    variant = 'title'
+}) => {
+    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const newValue = e.target.value;
+        handleChange(newValue);
+    };
+
     return (
-        <TitleInputContainer>
+        <TitleInputContainer className={className}>
             <TitleInputWrapper>
                 <Input
                     name="title"
-                    minLength={1}
-                    maxLength={32}
+                    minLength={minLength}
+                    maxLength={maxLength}
                     value={value}
-                    placeholder="type a title"
-                    onChange={handleChange}
+                    placeholder={placeholder}
+                    onChange={handleInputChange}
+                    disabled={disabled}
                 />
             </TitleInputWrapper>
         </TitleInputContainer>
     );
-}
+};
 
 export default TitleInput;

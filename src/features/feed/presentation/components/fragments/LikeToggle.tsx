@@ -1,6 +1,7 @@
 import { ReactionRequest } from "@/features/feed/data/models/reaction";
 import { ReactionType } from "@/api/rest/models/native/reaction";
 import { ConsumerFn } from "@/shared/types/genericTypes";
+import { IReactionToggle } from "../../interfaces/componentInterfaces";
 import {
     PiArrowFatUp, PiArrowFatUpFill
 } from "react-icons/pi";
@@ -12,7 +13,7 @@ import {
  * @property {ReactionRequest} userReaction - The user's current reaction to the post.
  * @property {ConsumerFn} handleLike - Function to handle the like action.
  */
-interface LikeToggleProps {
+interface LikeToggleProps extends Omit<IReactionToggle, 'reactionType' | 'isActive'> {
     userReaction: ReactionRequest;
     handleLike: ConsumerFn;
 }
@@ -27,10 +28,13 @@ interface LikeToggleProps {
  * @param {LikeToggleProps} props - The component props.
  * @returns {JSX.Element} - The rendered LikeToggle component.
  */
-const LikeToggle: React.FC<LikeToggleProps> = ({ userReaction, handleLike }) => (
-    (!!userReaction && userReaction.reactionType === ReactionType.LIKE)
-        ? <PiArrowFatUpFill className="posticon" onClick={handleLike} />
-        : <PiArrowFatUp className="posticon" onClick={handleLike} />
-);
+const LikeToggle: React.FC<LikeToggleProps> = ({ userReaction, handleLike }) => {
+    const isActive = !!userReaction && userReaction.reactionType === ReactionType.LIKE;
+    const ariaLabel = isActive ? "Remove like" : "Like this post";
+
+    return isActive
+        ? <PiArrowFatUpFill className="posticon" onClick={handleLike} aria-label={ariaLabel} />
+        : <PiArrowFatUp className="posticon" onClick={handleLike} aria-label={ariaLabel} />;
+};
 
 export default LikeToggle;

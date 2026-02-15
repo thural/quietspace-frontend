@@ -14,6 +14,7 @@ import FormControls from "../fragments/FormControls";
 import TextInput from "../fragments/TextInput";
 import TitleInput from "../fragments/TitleInput";
 import PollForm from "./PollForm";
+import { ICreatePostForm } from "../../interfaces/componentInterfaces";
 
 /**
  * Props for the CreatePostForm component.
@@ -22,7 +23,7 @@ import PollForm from "./PollForm";
  * @extends GenericWrapper
  * @property {ConsumerFn} toggleForm - Function to toggle the visibility of the form.
  */
-export interface CreatePostFormProps extends GenericWrapper {
+export interface CreatePostFormProps extends GenericWrapper, ICreatePostForm {
     toggleForm: ConsumerFn;
 }
 
@@ -56,8 +57,8 @@ const CreatePostForm: React.FC<CreatePostFormProps> = ({ toggleForm }) => {
             <Typography style={{ alignSelf: "center" }} type="h4">Create Post</Typography>
             <UserAvatarPhoto userId={postData.userId} />
             <FormStyled>
-                <TitleInput value={postData.title} handleChange={handleChange} />
-                <TextInput minHeight="7rem" value={postData.text} handleChange={handleChange} />
+                <TitleInput value={postData.title || ""} handleChange={(value) => handleChange('title', value)} />
+                <TextInput minHeight="7rem" value={postData.text} handleChange={(value) => handleChange('text', value)} />
                 <Image radius="md" w="auto" fit="scale-down" style={{ maxHeight: "50vh" }} src={previewUrl} />
                 <PollForm
                     postData={postData}
@@ -65,7 +66,11 @@ const CreatePostForm: React.FC<CreatePostFormProps> = ({ toggleForm }) => {
                     togglePoll={togglePoll}
                     pollView={pollView}
                 />
-                <FormControls isDisabled={!postData.text} isLoading={addPost.isPending} handleSubmit={handleSubmit}>
+                <FormControls
+                    isDisabled={!postData.text}
+                    isLoading={addPost.isPending}
+                    handleSubmit={handleSubmit}
+                >
                     <ComboMenu
                         options={viewAccessOptions}
                         selectedOption={postData.viewAccess}

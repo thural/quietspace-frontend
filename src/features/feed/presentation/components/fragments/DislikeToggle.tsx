@@ -1,6 +1,7 @@
 import { ReactionRequest } from "@/features/feed/data/models/reaction";
 import { ReactionType } from "@/api/rest/models/native/reaction";
 import { ConsumerFn } from "@/shared/types/genericTypes";
+import { IReactionToggle } from "../../interfaces/componentInterfaces";
 import {
     PiArrowFatDown, PiArrowFatDownFill
 } from "react-icons/pi";
@@ -12,7 +13,7 @@ import {
  * @property {ReactionRequest} userReaction - The user's current reaction to the post.
  * @property {ConsumerFn} handleDislike - Function to handle the dislike action.
  */
-interface DislikeToggleProps {
+interface DislikeToggleProps extends Omit<IReactionToggle, 'reactionType' | 'isActive'> {
     userReaction: ReactionRequest;
     handleDislike: ConsumerFn;
 }
@@ -27,10 +28,13 @@ interface DislikeToggleProps {
  * @param {DislikeToggleProps} props - The component props.
  * @returns {JSX.Element} - The rendered DislikeToggle component.
  */
-const DislikeToggle: React.FC<DislikeToggleProps> = ({ userReaction, handleDislike }) => (
-    (!!userReaction && userReaction.reactionType === ReactionType.DISLIKE)
-        ? <PiArrowFatDownFill className="posticon" onClick={handleDislike} />
-        : <PiArrowFatDown className="posticon" onClick={handleDislike} />
-);
+const DislikeToggle: React.FC<DislikeToggleProps> = ({ userReaction, handleDislike }) => {
+    const isActive = !!userReaction && userReaction.reactionType === ReactionType.DISLIKE;
+    const ariaLabel = isActive ? "Remove dislike" : "Dislike this post";
+
+    return isActive
+        ? <PiArrowFatDownFill className="posticon" onClick={handleDislike} aria-label={ariaLabel} />
+        : <PiArrowFatDown className="posticon" onClick={handleDislike} aria-label={ariaLabel} />;
+};
 
 export default DislikeToggle;
