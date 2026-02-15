@@ -1,26 +1,43 @@
 /** @jsxImportSource @emotion/react */
-import { PureComponent, ReactNode } from 'react';
+import { ReactNode } from 'react';
+import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
 import { IAvatarProps } from './interfaces';
-import { 
-    createAvatarContainerStyles, 
-    createAvatarImageStyles, 
+import {
+    createAvatarContainerStyles,
+    createAvatarImageStyles,
     createAvatarPlaceholderStyles,
-    getAvatarSize,
     getAvatarRadius
 } from './styles';
 
 /**
+ * Avatar Component State
+ */
+interface IAvatarState {
+    hasError?: boolean;
+    error?: Error | null;
+    errorInfo?: any;
+    isMounted?: boolean;
+}
+
+/**
  * Avatar Component
  * 
- * A versatile avatar component with support for images, placeholders, and various shapes.
- * Provides theme integration and responsive sizing.
+ * A versatile avatar component that supports images, placeholders with initials,
+ * and custom fallback content. Built using enterprise class-based pattern with
+ * theme integration and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class Avatar extends PureComponent<IAvatarProps> {
-    static defaultProps: Partial<IAvatarProps> = {
-        alt: '',
-        size: 'md',
-        variant: 'circle',
-    };
+export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
+    static displayName = 'Avatar';
+
+    /**
+     * Get initial state for component
+     */
+    protected override getInitialState(): Partial<IAvatarState> {
+        return {};
+    }
 
     /**
      * Get initials from text
@@ -57,12 +74,15 @@ class Avatar extends PureComponent<IAvatarProps> {
 
         return (
             <div css={placeholderStyles}>
-                {children || this.getInitials(children?.toString())}
+                {children || '?'}
             </div>
         );
     };
 
-    override render(): ReactNode {
+    /**
+     * Main render method
+     */
+    protected override renderContent(): ReactNode {
         const {
             src,
             alt,
@@ -77,8 +97,9 @@ class Avatar extends PureComponent<IAvatarProps> {
             ...props
         } = this.props;
 
-        const finalSize = getAvatarSize(theme, size);
         const finalRadius = getAvatarRadius(theme, variant, radius);
+        const placeholderContent = children || this.getInitials(alt);
+
         const containerStyles = createAvatarContainerStyles(theme, size, variant, radius, color);
 
         return (
@@ -90,11 +111,9 @@ class Avatar extends PureComponent<IAvatarProps> {
             >
                 {src ?
                     this.renderImage(src, alt || '', finalRadius, theme) :
-                    this.renderPlaceholder(theme, color, children)
+                    this.renderPlaceholder(theme, color, placeholderContent)
                 }
             </div>
         );
     }
 }
-
-export default Avatar;

@@ -6,10 +6,17 @@
  */
 
 // Component export
-export { default } from './Loader';
+export { Loader } from './Loader';
 
 // Interface exports
-export type { ILoaderProps } from './interfaces/Loader';
+export type { ILoaderProps } from './interfaces';
 
 // Style exports
-export { spinKeyframes, createLoaderContainerStyles, createSpinnerStyles } from './styles';
+export {
+    spinKeyframes,
+    createLoaderContainerStyles,
+    createSpinnerStyles,
+    getSize,
+    getBorderWidthUtil,
+    getSpinnerColor
+} from './styles';

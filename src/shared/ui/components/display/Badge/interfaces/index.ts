@@ -4,4 +4,4 @@
  * Exports all Badge component interfaces.
  */
 
-export type { IBadgeProps } from './Badge';
+export type { IBadgeProps } from './IBadge';

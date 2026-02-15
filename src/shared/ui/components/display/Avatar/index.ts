@@ -6,15 +6,15 @@
  */
 
 // Component export
-export { default } from './Avatar';
+export { Avatar } from './Avatar';
 
 // Interface exports
-export type { IAvatarProps } from './interfaces/Avatar';
+export type { IAvatarProps } from './interfaces';
 
 // Style exports
-export { 
-    createAvatarContainerStyles, 
-    createAvatarImageStyles, 
+export {
+    createAvatarContainerStyles,
+    createAvatarImageStyles,
     createAvatarPlaceholderStyles,
     getAvatarSize,
     getAvatarRadius

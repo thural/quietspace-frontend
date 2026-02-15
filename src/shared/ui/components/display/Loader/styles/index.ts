@@ -4,4 +4,14 @@
  * Exports all Loader component styles.
  */
 
-export { spinKeyframes, createLoaderContainerStyles, createSpinnerStyles } from './Loader.styles';
+export {
+    spinKeyframes,
+    createLoaderContainerStyles,
+    createSpinnerStyles,
+    sizeMap,
+    variantSizeMap,
+    borderWidthMap,
+    getSize,
+    getBorderWidthUtil,
+    getSpinnerColor
+} from './Loader.styles';

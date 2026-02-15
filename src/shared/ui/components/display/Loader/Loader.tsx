@@ -1,24 +1,52 @@
 /** @jsxImportSource @emotion/react */
-import { PureComponent, ReactNode } from 'react';
+import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
 import { ILoaderProps } from './interfaces';
-import { createLoaderContainerStyles, createSpinnerStyles } from './styles';
+import {
+    createLoaderContainerStyles,
+    createSpinnerStyles,
+    getSize,
+    getSpinnerColor,
+    getBorderWidthUtil
+} from './styles';
+
+/**
+ * Loader Component State
+ */
+interface ILoaderState {
+    hasError?: boolean;
+    error?: Error | null;
+    errorInfo?: any;
+    isMounted?: boolean;
+}
 
 /**
  * Loader Component
  * 
- * A loading spinner component with smooth animations.
- * Provides multiple sizes and color variants.
+ * A versatile loading spinner component that supports different sizes,
+ * colors, and border widths. Built using enterprise class-based
+ * pattern with theme integration and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class Loader extends PureComponent<ILoaderProps> {
-    static defaultProps: Partial<ILoaderProps> = {
-        size: 'md',
-        variant: 'md'
-    };
+export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
+    static displayName = 'Loader';
 
-    override render(): ReactNode {
+    /**
+     * Get initial state for component
+     */
+    protected override getInitialState(): Partial<ILoaderState> {
+        return {};
+    }
+
+    /**
+     * Main render method
+     */
+    protected override renderContent(): React.ReactNode {
         const {
             size,
             color,
+            variant = 'md',
             borderWidth,
             className,
             testId,
@@ -26,20 +54,22 @@ class Loader extends PureComponent<ILoaderProps> {
             ...props
         } = this.props;
 
-        const containerStyles = createLoaderContainerStyles();
-        const spinnerStyles = createSpinnerStyles(theme, size, color, borderWidth);
+        // Use variant prop first, then size prop, then default
+        const finalSize = getSize(theme, variant);
+        const finalColor = getSpinnerColor(theme, color);
+        const finalBorderWidth = getBorderWidthUtil(theme, borderWidth || 'normal');
 
         return (
             <div
-                css={containerStyles}
+                css={createLoaderContainerStyles()}
                 className={className}
                 data-testid={testId}
                 {...props}
             >
-                <div css={spinnerStyles} />
+                <div
+                    css={createSpinnerStyles(theme, finalSize, finalColor, finalBorderWidth)}
+                />
             </div>
         );
     }
 }
-
-export default Loader;

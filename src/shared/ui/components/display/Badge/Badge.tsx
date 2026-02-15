@@ -1,42 +1,59 @@
 /** @jsxImportSource @emotion/react */
-import { PureComponent, ReactNode } from 'react';
+import { ReactNode } from 'react';
+import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
 import { IBadgeProps } from './interfaces';
-import { createBadgeStyles } from './styles';
+import {
+    createBadgeStyles
+} from './styles';
+
+/**
+ * Badge Component State
+ */
+interface IBadgeState {
+    hasError?: boolean;
+    error?: Error | null;
+    errorInfo?: any;
+    isMounted?: boolean;
+}
 
 /**
  * Badge Component
  * 
- * A versatile badge component with support for different variants, sizes, and colors.
- * Provides theme integration and hover effects.
+ * A versatile badge component that supports different variants, sizes,
+ * and optional left/right sections. Built using enterprise class-based
+ * pattern with theme integration and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class Badge extends PureComponent<IBadgeProps> {
-    static defaultProps: Partial<IBadgeProps> = {
-        variant: 'filled',
-        size: 'md'
-    };
+export class Badge extends BaseClassComponent<IBadgeProps, IBadgeState> {
+    static displayName = 'Badge';
 
-    override render(): ReactNode {
+    /**
+     * Get initial state for component
+     */
+    protected override getInitialState(): Partial<IBadgeState> {
+        return {};
+    }
+
+    /**
+     * Main render method
+     */
+    protected override renderContent(): ReactNode {
         const {
             children,
-            variant,
+            variant = 'filled',
             color,
-            size,
+            size = 'md',
             leftSection,
             rightSection,
             className,
-            style,
             testId,
-            theme
+            theme,
+            style
         } = this.props;
 
-        const badgeStyles = createBadgeStyles(
-            theme,
-            variant || 'filled',
-            color || 'brand.500',
-            size || 'md',
-            leftSection,
-            rightSection
-        );
+        const badgeStyles = createBadgeStyles(theme, variant, color || 'brand.500', size);
 
         return (
             <span
@@ -52,5 +69,3 @@ class Badge extends PureComponent<IBadgeProps> {
         );
     }
 }
-
-export default Badge;

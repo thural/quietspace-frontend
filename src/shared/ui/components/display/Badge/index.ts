@@ -4,5 +4,9 @@
  * Clean barrel exports for the Badge component.
  */
 
-export { default as Badge } from './Badge';
+export { Badge } from './Badge';
 export type { IBadgeProps } from './interfaces';
+export {
+    getBadgeColor,
+    createBadgeStyles
+} from './styles';

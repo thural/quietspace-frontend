@@ -1,27 +1,31 @@
 /**
  * Loader Component Styles
  * 
- * Emotion CSS styles for the Loader component with animations.
+ * Emotion CSS styles for Loader component with enterprise-grade
+ * theming and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css, keyframes } from '@emotion/react';
 import { getSpacing, getColor, getBorderWidth, getTransition } from '../../../utils';
 
 /**
- * Spinner animation keyframes
+ * Spin animation keyframes
  */
 export const spinKeyframes = keyframes`
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
 `;
 
 /**
- * Create loader container styles using theme tokens
+ * Loader container styles
  */
 export const createLoaderContainerStyles = () => css`
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 `;
 
 /**

@@ -1,7 +1,8 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { ComponentSize } from '../../../utils/themeTokenHelpers';
-import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../../utils';
+import { ReactNode } from 'react';
+import { ComponentSize } from '../../../types';
+import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../../../utils';
 
 /**
  * Get badge color using theme tokens
