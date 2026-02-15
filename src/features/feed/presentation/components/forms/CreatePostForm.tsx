@@ -1,14 +1,16 @@
 import CloseButtonStyled from "@/shared/ui/components/utility/CloseButtonStyled";
 import Conditional from "@/shared/ui/components/utility/Conditional";
-import { FormStyled } from "@/shared/ui/components/utility/FormStyled";
-import ModalStyled from "@/shared/ui/components/utility/ModalStyled";
+import FormStyled from "@/shared/ui/components/utility/FormStyled";
+import ModalStyled from "@/shared/ui/components/feedback/ModalStyled";
 import Typography from "@/shared/ui/components/utility/Typography";
 import { UserProfileAvatar } from "@/shared/ui/components";
 import useCreatePostForm from "@features/feed/application/hooks/useCreatePostForm";
+import { useCreatePost } from "@features/feed/application/hooks/useCreatePost";
 import { ConsumerFn } from "@/shared/types/genericTypes";
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
 import { FileInput, Image } from "@/shared/ui/components";
-import { PiChartBarHorizontalFill, PiImage } from "react-icons/pi";
+import { PiChartBarHorizontalFill } from "react-icons/pi";
+import { FileInput, Image } from "@/shared/ui/components";
 import ComboMenu from "../fragments/ComboMenu";
 import FormControls from "../fragments/FormControls";
 import TextInput from "../fragments/TextInput";
@@ -47,7 +49,7 @@ const CreatePostForm: React.FC<CreatePostFormProps> = ({ toggleForm }) => {
         handleViewSelect,
         handleFileChange,
         togglePoll,
-        addPost,
+        avatarPlaceholder,
         viewAccessOptions,
     } = useCreatePostForm(toggleForm);
 
@@ -59,7 +61,7 @@ const CreatePostForm: React.FC<CreatePostFormProps> = ({ toggleForm }) => {
             <FormStyled>
                 <TitleInput value={postData.title || ""} handleChange={(value) => handleChange('title', value)} />
                 <TextInput minHeight="7rem" value={postData.text} handleChange={(value) => handleChange('text', value)} />
-                <Image radius="md" w="auto" fit="scale-down" style={{ maxHeight: "50vh" }} src={previewUrl} />
+                <Image radius="md" width="auto" fit="scale-down" style={{ maxHeight: "50vh" }} src={previewUrl as string | undefined} />
                 <PollForm
                     postData={postData}
                     handleChange={handleChange}
@@ -68,7 +70,7 @@ const CreatePostForm: React.FC<CreatePostFormProps> = ({ toggleForm }) => {
                 />
                 <FormControls
                     isDisabled={!postData.text}
-                    isLoading={addPost.isPending}
+                    isLoading={createPost.isPending}
                     handleSubmit={handleSubmit}
                 >
                     <ComboMenu
@@ -82,8 +84,6 @@ const CreatePostForm: React.FC<CreatePostFormProps> = ({ toggleForm }) => {
                     </Conditional>
                     <Conditional isEnabled={!pollView.enabled}>
                         <FileInput
-                            variant="unstyled"
-                            leftSection={<PiImage />}
                             placeholder="add photo"
                             onChange={handleFileChange}
                         />
