@@ -1,5 +1,5 @@
 // Theme service interface
-interface IThemeService {
+export interface IThemeService {
   getCurrentTheme(): string;
   setTheme(themeName: string): void;
   getThemeVariant(): string;
