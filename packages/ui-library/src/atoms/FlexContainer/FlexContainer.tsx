@@ -1,6 +1,5 @@
 /** @jsxImportSource @emotion/react */
 import { PureComponent, ReactNode } from 'react';
-import { useTheme } from '@/core/modules/theming';
 import { IFlexContainerProps } from './interfaces';
 import {
   flexContainerBaseStyles,
@@ -33,7 +32,7 @@ export class FlexContainer extends PureComponent<IFlexContainerProps> {
   };
 
   override render(): ReactNode {
-    const { 
+    const {
       children,
       direction,
       wrap,
@@ -56,10 +55,9 @@ export class FlexContainer extends PureComponent<IFlexContainerProps> {
       order,
       minHeight,
       maxHeight,
-      containerClassName
+      containerClassName,
+      theme
     } = this.props;
-
-    const theme = useTheme();
 
     return (
       <div

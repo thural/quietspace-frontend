@@ -5,8 +5,8 @@
  */
 
 import { css, SerializedStyles } from '@emotion/react';
-import { EnhancedTheme } from '@/core/modules/theming';
-import { ComponentVariant, ComponentSize } from '../../../types';
+import { EnhancedTheme } from '../../../utils/theme-utils';
+import { ComponentVariant, ComponentSize } from '../../../utils/types';
 import {
     getSpacing,
     getColor,

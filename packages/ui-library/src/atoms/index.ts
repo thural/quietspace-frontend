@@ -14,13 +14,13 @@ export * from './Title';
 
 // Other atoms will be added as they are migrated
 // export * from './CenterContainer';
-// export * from './FlexContainer';
-// export * from './Avatar';
+export * from './FlexContainer';
+export * from './Avatar';
 // export * from './Image';
 // export * from './Loader';
 // export * from './Skeleton';
 // export * from './LoadingOverlay';
-// export * from './Button';
+export * from './Button';
 // export * from './Switch';
 // export * from './PinInput';
 // export * from './Progress';

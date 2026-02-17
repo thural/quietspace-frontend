@@ -101,28 +101,21 @@ export const HelperTextStyles = (theme: any, state: 'default' | 'error' | 'succe
   font-size: ${theme?.typography?.fontSize?.xs || '12px'};
   margin-top: ${theme?.spacing?.xs || '4px'};
   
-  ${() => {
-    switch (state) {
-      case 'error':
-        return css`color: ${theme?.colors?.semantic?.error || '#dc3545'};`;
-      case 'success':
-        return css`color: ${theme?.colors?.semantic?.success || '#28a745'};`;
-      case 'warning':
-        return css`color: ${theme?.colors?.semantic?.warning || '#ffc107'};`;
-      default:
-        return css`color: ${theme?.colors?.text?.secondary || '#666'};`;
-    }
-  })()};
+  ${state === 'error' ? css`color: ${theme?.colors?.semantic?.error || '#dc3545'};` :
+    state === 'success' ? css`color: ${theme?.colors?.semantic?.success || '#28a745'};` :
+      state === 'warning' ? css`color: ${theme?.colors?.semantic?.warning || '#ffc107'};` :
+        css`color: ${theme?.colors?.text?.secondary || '#666'};`
+  }
 `;
 
 /**
  * Icon container styles
  */
 export const IconStyles = (theme: any, position: 'left' | 'right' = 'left') => css`
-position: absolute;
-  ${ position === 'left' ? 'left: 12px;' : 'right: 12px;' }
-top: 50 %;
-transform: translateY(-50 %);
-color: ${ theme?.colors?.text?.tertiary || '#999' };
-pointer - events: none;
+  position: absolute;
+  ${position === 'left' ? 'left: 12px;' : 'right: 12px;'}
+  top: 50%;
+  transform: translateY(-50%);
+  color: ${theme?.colors?.text?.tertiary || '#999'};
+  pointer-events: none;
 `;

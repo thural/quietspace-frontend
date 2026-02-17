@@ -7,7 +7,7 @@
  */
 
 import { css, SerializedStyles } from '@emotion/react';
-import { EnhancedTheme } from '@/core/modules/theming';
+import { EnhancedTheme } from './theme-utils';
 import {
     LayoutProps,
     FlexProps,
@@ -23,12 +23,9 @@ import {
     getShadow,
     getTransition,
     getBorderWidth,
-    getButtonVariantStyles,
-    getSizeStyles,
     layoutPropsToStyles,
     flexPropsToStyles,
     typographyPropsToStyles,
-    getFocusStyles,
     getInputFieldStyles,
     getContainerStyles
 } from './utils';
@@ -508,4 +505,122 @@ export const createThemeAwareStyles = (
     fallbackStyles?: SerializedStyles
 ): SerializedStyles => {
     return theme ? styles : (fallbackStyles || css``);
+};
+
+/**
+ * Get button variant styles
+ */
+export const getButtonVariantStyles = (
+    variant: ComponentVariant,
+    theme: EnhancedTheme
+): SerializedStyles => {
+    const variantColors = {
+        primary: css`
+      background-color: ${getColor(theme, 'brand.500')};
+      color: ${getColor(theme, 'text.inverse')};
+      &:hover {
+        background-color: ${getColor(theme, 'brand.600')};
+      }
+    `,
+        secondary: css`
+      background-color: ${getColor(theme, 'gray.100')};
+      color: ${getColor(theme, 'text.primary')};
+      &:hover {
+        background-color: ${getColor(theme, 'gray.200')};
+      }
+    `,
+        success: css`
+      background-color: ${getColor(theme, 'semantic.success')};
+      color: ${getColor(theme, 'text.inverse')};
+      &:hover {
+        background-color: ${getColor(theme, 'semantic.success')};
+        opacity: 0.9;
+      }
+    `,
+        warning: css`
+      background-color: ${getColor(theme, 'semantic.warning')};
+      color: ${getColor(theme, 'text.inverse')};
+      &:hover {
+        background-color: ${getColor(theme, 'semantic.warning')};
+        opacity: 0.9;
+      }
+    `,
+        danger: css`
+      background-color: ${getColor(theme, 'semantic.error')};
+      color: ${getColor(theme, 'text.inverse')};
+      &:hover {
+        background-color: ${getColor(theme, 'semantic.error')};
+        opacity: 0.9;
+      }
+    `,
+        info: css`
+      background-color: ${getColor(theme, 'semantic.info')};
+      color: ${getColor(theme, 'text.inverse')};
+      &:hover {
+        background-color: ${getColor(theme, 'semantic.info')};
+        opacity: 0.9;
+      }
+    `,
+        light: css`
+      background-color: ${getColor(theme, 'gray.50')};
+      color: ${getColor(theme, 'text.primary')};
+      &:hover {
+        background-color: ${getColor(theme, 'gray.100')};
+      }
+    `,
+        dark: css`
+      background-color: ${getColor(theme, 'gray.900')};
+      color: ${getColor(theme, 'text.inverse')};
+      &:hover {
+        background-color: ${getColor(theme, 'gray.800')};
+      }
+    `
+    };
+
+    return variantColors[variant] || variantColors.primary;
+};
+
+/**
+ * Get size styles for components
+ */
+export const getSizeStyles = (
+    size: ComponentSize,
+    theme: EnhancedTheme
+): SerializedStyles => {
+    const sizeStyles = {
+        xs: css`
+      padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
+      font-size: ${theme?.typography?.fontSize?.xs || '12px'};
+    `,
+        sm: css`
+      padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
+      font-size: ${theme?.typography?.fontSize?.sm || '14px'};
+    `,
+        md: css`
+      padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
+      font-size: ${theme?.typography?.fontSize?.md || '16px'};
+    `,
+        lg: css`
+      padding: ${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')};
+      font-size: ${theme?.typography?.fontSize?.lg || '18px'};
+    `,
+        xl: css`
+      padding: ${getSpacing(theme, 'xl')} ${getSpacing(theme, '2xl')};
+      font-size: ${theme?.typography?.fontSize?.xl || '20px'};
+    `
+    };
+
+    return sizeStyles[size] || sizeStyles.md;
+};
+
+/**
+ * Get focus styles for interactive elements
+ */
+export const getFocusStyles = (
+    theme: EnhancedTheme,
+    color: string = 'brand.500'
+): SerializedStyles => {
+    return css`
+    box-shadow: 0 0 0 2px ${getColor(theme, color)}40;
+  `;
 };

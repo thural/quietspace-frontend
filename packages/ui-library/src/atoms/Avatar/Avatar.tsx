@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { ReactNode } from 'react';
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { IAvatarProps } from './interfaces';
 import {
     createAvatarContainerStyles,
@@ -12,11 +12,10 @@ import {
 /**
  * Avatar Component State
  */
-interface IAvatarState {
+interface IAvatarState extends IBaseComponentState {
     hasError?: boolean;
     error?: Error | null;
     errorInfo?: any;
-    isMounted?: boolean;
 }
 
 /**

@@ -1,5 +1,17 @@
 import { ChangeEvent } from 'react';
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
+
+/**
+ * Generic wrapper interface for components
+ */
+export interface GenericWrapper {
+  className?: string;
+  children?: React.ReactNode;
+  testId?: string;
+  id?: string;
+  onClick?: (event: React.MouseEvent) => void;
+  style?: React.CSSProperties;
+  theme?: any;
+}
 
 /**
  * TextInputStyled component props interface

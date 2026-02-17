@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../components/base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
 import { ITextInputStyledProps, ITextInputStyledState } from './interfaces';
 import { TextInputStyles } from './styles';

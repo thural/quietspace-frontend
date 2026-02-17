@@ -5,7 +5,7 @@
  * extending the existing Theme system.
  */
 
-import { EnhancedTheme } from '@/core/modules/theming';
+import { EnhancedTheme } from './theme-utils';
 
 // Base component props interface
 export interface BaseComponentProps {
