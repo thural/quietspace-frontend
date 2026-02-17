@@ -1,0 +1,75 @@
+{
+  "name": "@quiet-space/ui-library",
+  "version": "1.0.0",
+  "description": "Enterprise UI component library for QuietSpace applications",
+  "private": true,
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src --ext .ts,.tsx",
+    "lint:fix": "eslint src --ext .ts,.tsx --fix"
+  },
+  "peerDependencies": {
+    "@emotion/css": "^11.13.5",
+    "@emotion/react": "^11.14.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "styled-components": "^6.3.8"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "^10.2.9",
+    "@storybook/addon-interactions": "^8.6.14",
+    "@storybook/react-vite": "^10.2.9",
+    "@storybook/test": "^8.6.15",
+    "@types/jest": "^30.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/styled-components": "^5.1.36",
+    "@vitejs/plugin-react": "^5.1.2",
+    "eslint": "^9.11.1",
+    "jest": "^30.2.0",
+    "storybook": "^10.2.9",
+    "typescript": "^5.5.3",
+    "vite": "^7.3.1",
+    "vite-plugin-dts": "^4.3.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./styles": {
+      "types": "./dist/styles.d.ts",
+      "import": "./dist/styles.esm.js",
+      "require": "./dist/styles.cjs.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
+  },
+  "keywords": [
+    "react",
+    "ui-components",
+    "design-system",
+    "enterprise",
+    "styled-components"
+  ],
+  "author": "thural",
+  "license": "UNLICENSED"
+}

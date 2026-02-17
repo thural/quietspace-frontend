@@ -1,0 +1,1 @@
+export { AnotherServiceService, AnotherServiceRepository, useAnotherServiceDI } from './AnotherServiceServiceDI';
