@@ -9,26 +9,19 @@
 // Test component for validation
 export * from './atoms/TestComponent';
 
-// Atoms - Basic building blocks
-export * from './atoms';
+// Atoms - Basic building blocks (only properly migrated ones)
+export * from './atoms/Container';
 
-// Molecules - Combinations of atoms
-export * from './molecules';
-
-// Organisms - Complex sections
-export * from './organisms';
-
-// Templates - Page-level layouts
-export * from './templates';
-
-// Utilities and helpers
-export * from './utils';
-
-// Styles and theming
+// Theme provider and utilities
 export * from './styles';
 
-// Hooks for React integration
-export * from './hooks';
+// Utilities and helpers (only working ones)
+export * from './utils/theme-utils';
 
-// Legacy exports for backward compatibility
-export * from './components';
+// Other modules will be added as they are properly migrated
+// export * from './molecules';
+// export * from './organisms';
+// export * from './templates';
+// export * from './utils';
+// export * from './hooks';
+// export * from './components';

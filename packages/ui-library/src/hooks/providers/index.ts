@@ -4,19 +4,20 @@
  * Exports all provider components from the shared UI library.
  */
 
-// Theme providers - re-exported from core theme module
+// Theme providers - local implementation
 export {
     ThemeProvider,
-    EnhancedThemeProvider
-} from '../../../../core/modules/theming/public';
+    useTheme,
+    useThemeContext
+} from '../../styles/theme-context';
 
-// DI providers - local implementation
-export {
-    DIProvider,
-    useDIContainer,
-    useDIContext,
-    useService,
-    useTryService,
-    useHasService,
-    useDIScope
-} from './DIProvider';
+// DI providers - local implementation (commented out until migrated)
+// export {
+//     DIProvider,
+//     useDIContainer,
+//     useDIContext,
+//     useService,
+//     useTryService,
+//     useHasService,
+//     useDIScope
+// } from './DIProvider';

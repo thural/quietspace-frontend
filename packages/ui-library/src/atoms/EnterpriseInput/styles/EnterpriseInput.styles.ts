@@ -119,10 +119,10 @@ export const HelperTextStyles = (theme: any, state: 'default' | 'error' | 'succe
  * Icon container styles
  */
 export const IconStyles = (theme: any, position: 'left' | 'right' = 'left') => css`
-  position: absolute;
-  ${position === 'left' ? 'left: 12px;' : 'right: 12px;'}
-  top: 50%;
-  transform: translateY(-50%);
-  color: ${theme?.colors?.text?.tertiary || '#999'};
-  pointer-events: none;
+position: absolute;
+  ${ position === 'left' ? 'left: 12px;' : 'right: 12px;' }
+top: 50 %;
+transform: translateY(-50 %);
+color: ${ theme?.colors?.text?.tertiary || '#999' };
+pointer - events: none;
 `;
