@@ -24,7 +24,7 @@ export class ThemeServiceFactory {
 
     static createWithConfig(config: { persistTheme?: boolean; validateTheme?: boolean }) {
         const service = getThemeHookService();
-        
+
         // Apply configuration
         if (config.persistTheme) {
             // Enable theme persistence
@@ -59,7 +59,7 @@ export class FileUploadServiceFactory {
         accept?: string;
         multiple?: boolean;
     }) {
-        return createFileUploadHookService({ 
+        return createFileUploadHookService({
             fetchCallback: config.fetchCallback,
             maxSize: config.maxSize,
             accept: config.accept,
@@ -68,7 +68,7 @@ export class FileUploadServiceFactory {
     }
 
     static createDefault() {
-        return createFileUploadHookService({ 
+        return createFileUploadHookService({
             fetchCallback: async () => ({ success: true })
         });
     }
@@ -89,7 +89,7 @@ export class ComponentHeightServiceFactory {
         debounceMs?: number;
         threshold?: number;
     }) {
-        return createComponentHeightHookService({ 
+        return createComponentHeightHookService({
             ref: config.ref,
             debounceMs: config.debounceMs || 100,
             threshold: config.threshold || 0
@@ -113,7 +113,7 @@ export class NavigationServiceFactory {
         maxHistoryLength?: number;
     }) {
         const service = createNavigationHookService();
-        
+
         // Apply configuration
         if (config.basePath) {
             // Set base path for navigation
@@ -147,7 +147,7 @@ export class FormInputServiceFactory {
         }
     ) {
         const service = createFormInputHookService({ initialValue, options });
-        
+
         // Add validation if provided
         if (options.validator) {
             service.setValidator?.(options.validator);
@@ -162,9 +162,9 @@ export class FormInputServiceFactory {
     }
 
     static createDefault<T = string>() {
-        return createFormInputHookService({ 
-            initialValue: '' as T, 
-            options: { preventDefault: true } 
+        return createFormInputHookService({
+            initialValue: '' as T,
+            options: { preventDefault: true }
         });
     }
 }
@@ -184,7 +184,7 @@ export class HoverStateServiceFactory {
         enableTouch?: boolean;
     }) {
         const service = createHoverStateHookService();
-        
+
         // Apply configuration
         if (config.debounceMs) {
             service.setDebounceMs?.(config.debounceMs);

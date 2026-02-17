@@ -11,7 +11,7 @@ import { FallbackProps } from 'react-error-boundary';
 
 // Service interface for type safety
 export interface IErrorBoundaryService {
-    wrapComponent<P extends object>(Component: ComponentType<P>): ComponentType<P>;
+    wrapComponent(Component: ComponentType<any>): ComponentType<any>;
     setFallbackComponent(component: ComponentType<FallbackProps>): void;
     setErrorCallback(callback: (error: Error, errorInfo: React.ErrorInfo) => void): void;
     subscribe(callback: (error: Error, errorInfo: React.ErrorInfo) => void): () => void;
@@ -92,13 +92,15 @@ class EnterpriseErrorBoundary extends PureComponent<
  * Default Error Fallback Component
  */
 const DefaultErrorFallback: React.FC<FallbackProps> = ({ error, resetErrorBoundary }) => (
-    <CenterContainer style={{ margin: "5rem" }}>
-        <div role="alert">
-            <p>Something went wrong:</p>
-            <pre>{(error as Error).message}</pre>
-            <button onClick={resetErrorBoundary}>Try again</button>
-        </div>
-    </CenterContainer>
+    <div style={{ margin: "5rem" }}>
+        <CenterContainer>
+            <div role="alert">
+                <p>Something went wrong:</p>
+                <pre>{(error as Error).message}</pre>
+                <button onClick={resetErrorBoundary}>Try again</button>
+            </div>
+        </CenterContainer>
+    </div>
 );
 
 /**
@@ -117,12 +119,12 @@ class ErrorBoundaryService implements IErrorBoundaryService {
     /**
      * Wrap a component with error boundary functionality
      */
-    public wrapComponent = <P extends object>(Component: ComponentType<P>): ComponentType<P> => {
+    public wrapComponent = (Component: ComponentType<any>): ComponentType<any> => {
         if (this.isDestroyed) {
             return Component;
         }
 
-        return (props: P) => (
+        return (props: any) => (
             <EnterpriseErrorBoundary
                 onError={this.handleError.bind(this)}
                 fallbackComponent={this.fallbackComponent}
@@ -250,7 +252,7 @@ class ErrorBoundaryService implements IErrorBoundaryService {
     /**
      * Create a higher-order component with current settings
      */
-    public createHOC = <P extends object>(Component: ComponentType<P>): ComponentType<P> => {
+    public createHOC = (Component: ComponentType<any>): ComponentType<any> => {
         return this.wrapComponent(Component);
     };
 
@@ -319,7 +321,7 @@ export const useErrorBoundaryService = () => {
 /**
  * Backward compatibility HOC function
  */
-export const withErrorBoundary = <P extends object>(Component: ComponentType<P>): ComponentType<P> => {
+export const withErrorBoundary = (Component: ComponentType<any>): ComponentType<any> => {
     const service = getErrorBoundaryService();
     return service.wrapComponent(Component);
 };

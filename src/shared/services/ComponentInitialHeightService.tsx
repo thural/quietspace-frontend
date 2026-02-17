@@ -5,7 +5,7 @@
  * initial height calculation for components before they are mounted.
  */
 
-import { ReactElement } from 'react';
+import React, { ReactElement } from 'react';
 import ReactDOM from 'react-dom/client';
 import { getComponentHeightService } from './ComponentHeightService';
 
@@ -74,7 +74,7 @@ class ComponentInitialHeightService implements IComponentInitialHeightService {
             const measureHeight = () => {
                 if (containerRef.current) {
                     const height = containerRef.current.clientHeight;
-                    
+
                     // Update state
                     this.lastCalculatedHeight = height;
                     this.notifySubscribers(height);
@@ -83,7 +83,7 @@ class ComponentInitialHeightService implements IComponentInitialHeightService {
                     if (container.parentNode === document.body) {
                         document.body.removeChild(container);
                     }
-                    
+
                     resolve(height);
                 }
             };
@@ -147,7 +147,7 @@ class ComponentInitialHeightService implements IComponentInitialHeightService {
      */
     public subscribe = (callback: (height: number) => void): (() => void) => {
         if (this.isDestroyed) {
-            return () => {};
+            return () => { };
         }
 
         const id = `height_calc_subscription_${++this.subscriptionIdCounter}`;
@@ -248,7 +248,7 @@ class ComponentInitialHeightService implements IComponentInitialHeightService {
 
         this.isDestroyed = true;
         this.heightSubscriptions.clear();
-        
+
         // Clean up height service if needed
         if (this.heightService) {
             // Note: We don't destroy the singleton height service

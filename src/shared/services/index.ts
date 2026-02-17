@@ -44,11 +44,10 @@ export {
 
 // Legacy Services (Deprecated)
 export {
-    getThemeService,
     createThemeService,
-    useThemeService,
+    ThemeService,
     type IThemeService
-} from './ThemeService';
+} from '../../core/services/ThemeService';
 
 export { default as ComponentHeightService } from './ComponentHeightService';
 export { default as ComponentInitialHeightService } from './ComponentInitialHeightService';
