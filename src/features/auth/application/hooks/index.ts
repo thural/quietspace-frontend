@@ -14,6 +14,7 @@ export { useTimer } from './useTimer';
 // Enterprise Auth Hooks (new - recommended for use)
 export { default as useEnterpriseAuthHook } from './useEnterpriseAuthHook';
 export { useEnterpriseAuthWithSecurity } from './useEnterpriseAuthWithSecurity';
+export { useEnterpriseAuth } from './useEnterpriseAuth';
 
 // Re-export commonly used types and utilities
 export type { LoginBody, SignupBody } from '@shared/types/auth.dto';

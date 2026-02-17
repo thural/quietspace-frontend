@@ -6,7 +6,7 @@
  * delegating specific implementations to specialized services.
  */
 
-import type { MFAMethod, MFAEnrollment, MFAChallenge, MFAVerification } from '../types/mfa.types';
+import type { MFAChallenge, MFAEnrollment, MFAMethod } from '../types/mfa.types';
 
 /**
  * Main MFA service interface

@@ -6,9 +6,8 @@ import '@/app/App.css';
 import UnauthorizedPage from "@/pages/auth/UnauthorizedPage";
 import LoadingFallback from "./LoadingFallback";
 import RoutesConfig from "./RoutesConfig";
-// import { useGetNotifications } from "@/features/notification/data/useNotificationData";
-import { useEnterpriseAuth } from "@/core/modules/authentication";
-import AuthGuard from "@/features/auth/presentation/components/guards/AuthGuard";
+import { useEnterpriseAuthWithSecurity } from "@/features/auth/application/hooks";
+import AuthGuard from "@/shared/ui/components/authentication/guards/AuthGuard";
 import { AuthProvider } from "@/features/auth/presentation/providers/AuthProvider";
 
 // Lazy-loaded components for better performance
@@ -45,7 +44,7 @@ const AuthPage = lazy(() => import("../pages/auth/AuthPage"));
  */
 const App = () => {
     const navigate = useNavigate();
-    const { refreshToken } = useEnterpriseAuth();
+    const { refreshToken } = useEnterpriseAuthWithSecurity();
 
     /**
      * Enhanced authentication initialization with improved error handling

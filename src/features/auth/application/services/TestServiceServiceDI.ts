@@ -1,6 +1,6 @@
+import { Inject, Injectable } from '@core/modules/dependency-injection';
+import { useService } from '@/shared/ui/components/providers';
 import 'reflect-metadata';
-import * as React from 'react';
-import { Injectable, Inject, useService } from '@core/di';
 
 // Service interfaces
 interface ITestServiceService {
