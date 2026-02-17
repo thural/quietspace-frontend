@@ -345,6 +345,33 @@ export { CacheProvider, CacheServiceManager }; // Never export implementation cl
 
 ## 🏗️ Directory Structure Principles
 
+### **Monorepo Structure with UI Library Package**
+
+QuietSpace uses a monorepo structure with a dedicated UI library package for optimal modularity and maintainability:
+
+```
+my-app-monorepo/
+├── packages/
+│   ├── main-app/                    # Main application
+│   │   ├── src/
+│   │   ├── package.json
+│   │   └── vite.config.js
+│   └── ui-library/                  # Dedicated UI library package
+│       ├── src/
+│       │   ├── atoms/               # Basic building blocks
+│       │   ├── molecules/           # Combinations
+│       │   ├── organisms/           # Complex sections
+│       │   ├── utils/               # Shared utilities
+│       │   ├── styles/              # Global styles/themes
+│       │   └── index.js            # Main export
+│       ├── dist/                    # Built output
+│       ├── .storybook/              # Storybook config
+│       ├── package.json             # UI library package config
+│       └── vite.config.js          # Build configuration
+├── package.json                     # Root workspace config
+└── .gitignore
+```
+
 ### **Four-Tier Directory Structure**
 
 #### **1. Core Module-Specific Files** (`~/src/core/{module}/`)
@@ -405,7 +432,7 @@ src/
 - `src/features/search/` - Search feature implementation
 
 #### **4. Application-Wide Shared Files** (`~/src/shared/`)
-**Purpose**: Files shared across the entire application
+**Purpose**: Files shared across the entire application (now primarily consumed from UI library package)
 
 **Structure**:
 ```
@@ -413,16 +440,59 @@ src/shared/
 ├── constants/            # Shared constants
 ├── utils/                # Shared utilities
 ├── hooks/                # Shared hooks
-├── styles/               # Shared styles
-├── ui/                   # Shared UI components
-├── types/                # Shared types
-└── interfaces/           # Shared interfaces
+└── types/                # Shared types
 ```
 
+**UI Library Integration**:
+- **Components**: Now consumed from `@quietspace/ui-library` package
+- **Styles**: Theme system integrated with UI library tokens
+- **Utilities**: Shared between main app and UI library
+- **Types**: Common interfaces used across packages
+
 **Examples**:
-- `Button`, `Input` - Reusable UI components
 - `formatDate`, `validateEmail` - Utility functions
 - `useLocalStorage`, `useDebounce` - Custom hooks
+- Common interfaces and types used by both packages
+
+### **UI Library Package Structure**
+
+The UI library follows Atomic Design principles for optimal modularity:
+
+```
+packages/ui-library/src/
+├── atoms/                  # Basic building blocks (Button, Input, Avatar)
+│   ├── Button/
+│   │   ├── Button.tsx
+│   │   ├── Button.stories.tsx
+│   │   ├── Button.test.tsx
+│   │   └── index.ts
+│   ├── Input/
+│   └── index.ts
+├── molecules/              # Combinations (SearchBar = Input + Button)
+│   ├── SearchBar/
+│   ├── FormField/
+│   └── index.ts
+├── organisms/              # Complex sections (Navbar = Logo + Menu + Search)
+│   ├── Navbar/
+│   ├── Header/
+│   └── index.ts
+├── utils/                  # Theme utilities and helpers
+│   ├── theme.ts
+│   ├── helpers.ts
+│   └── index.ts
+├── styles/                 # Global styles and theme configuration
+│   ├── theme.ts
+│   ├── global.css
+│   └── index.ts
+└── index.js                # Main export with tree shaking support
+```
+
+**Key Benefits**:
+- **Tree Shaking**: Only used components are bundled
+- **Independent Versioning**: UI library can be versioned separately
+- **Isolated Development**: UI library can be developed independently
+- **Storybook Integration**: Comprehensive component documentation
+- **Type Safety**: Full TypeScript support with proper exports
 
 ---
 
@@ -450,11 +520,27 @@ import { useAuth } from '@/features/auth/application/hooks/useAuth';
 
 #### **3. Shared Component Imports**
 ```typescript
-// ✅ CORRECT: Import from shared UI
-import { Button, Input } from '@/shared/ui';
+// ✅ CORRECT: Import from UI library package
+import { Button, Input, Avatar } from '@quietspace/ui-library';
 
-// ❌ INCORRECT: Import from component files
+// ✅ CORRECT: Tree-shaking friendly imports
+import { Button } from '@quietspace/ui-library/atoms/Button';
+
+// ❌ INCORRECT: Import from component files (old pattern)
 import { Button } from '@/shared/ui/components/Button';
+```
+
+#### **4. UI Library Development Imports**
+```typescript
+// ✅ CORRECT: Internal UI library imports
+import { getSpacing, getColor } from '../utils';
+import { BaseButton } from '../base-components';
+
+// ✅ CORRECT: Theme integration
+import { useTheme } from 'styled-components';
+
+// ❌ INCORRECT: Direct main app imports
+import { someMainAppUtil } from '../../../main-app/src/utils';
 ```
 
 ### **Export Rules**
@@ -469,14 +555,42 @@ export { createAuthService, AuthProvider };
 export { AuthService, AuthProvider }; // Never export implementation
 ```
 
-#### **2. Barrel Exports**
+#### **2. UI Library Index Files**
 ```typescript
-// ✅ CORRECT: Re-export from index
-export * from './types';
-export * from './interfaces';
+// ✅ CORRECT: Tree-shaking friendly exports
+export { default as Button, type IButtonProps } from './atoms/Button';
+export { default as Input, type IInputProps } from './atoms/Input';
+export { default as SearchBar, type ISearchBarProps } from './molecules/SearchBar';
+export { default as Navbar, type INavbarProps } from './organisms/Navbar';
+
+// ✅ CORRECT: Utility exports
+export { getSpacing, getColor, getRadius, getTheme } from './utils';
+export { theme, ThemeProvider } from './styles';
 
 // ❌ INCORRECT: Wildcard exports from implementation
-export * from './services/AuthService';
+export * from './atoms/Button/ButtonImplementation';
+```
+
+#### **3. Barrel Exports for Atomic Structure**
+```typescript
+// ✅ CORRECT: Atomic-level barrel exports
+// src/atoms/index.ts
+export { default as Button, type IButtonProps } from './Button';
+export { default as Input, type IInputProps } from './Input';
+export { default as Avatar, type IAvatarProps } from './Avatar';
+
+// src/molecules/index.ts
+export { default as SearchBar, type ISearchBarProps } from './SearchBar';
+export { default as FormField, type IFormFieldProps } from './FormField';
+
+// src/organisms/index.ts
+export { default as Navbar, type INavbarProps } from './Navbar';
+export { default as Header, type IHeaderProps } from './Header';
+
+// Main index.ts
+export * from './atoms';
+export * from './molecules';
+export * from './organisms';
 ```
 
 ---

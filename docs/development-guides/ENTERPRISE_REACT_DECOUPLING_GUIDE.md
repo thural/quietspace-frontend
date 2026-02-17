@@ -14,36 +14,43 @@ This guide consolidates key principles and patterns from established React pract
 4. [Common Pitfalls to Avoid](#common-pitfalls-to-avoid)
 5. [Metrics for Success](#metrics-for-success)
 6. [Migration Path](#migration-path)
+7. [UI Library Integration](#ui-library-integration)
 
 ---
 
-## 🏗️ Core Principles
+## � Core Principles
 
-These foundational ideas ensure the patterns work at scale:
+These foundational ideas ensure patterns work at scale:
 
 ### **Separation of Concerns (SoC)**
 - **Description**: Divide code: UI in "presentational" components (props-only, no logic); logic in services/containers/providers.
 - **Benefits in Enterprise**: Reduces bugs; easier debugging; parallel team work.
+- **UI Library Integration**: UI library components are pure presentational, business logic stays in main app.
 
 ### **Modularity**
 - **Description**: Group by features/domains (e.g., users, payments); make modules self-contained with local imports.
 - **Benefits in Enterprise**: Supports micro-frontends; isolates changes.
+- **UI Library Integration**: Atomic design structure (atoms, molecules, organisms) for natural modularity.
 
 ### **Reusability**
 - **Description**: Favor composition (HOCs, render props) over inheritance; export services as singletons/factories.
 - **Benefits in Enterprise**: Shares logic across features/teams without duplication.
+- **UI Library Integration**: HOCs and render props for adding business logic to pure UI components.
 
 ### **Testability**
 - **Description**: Logic in pure JS (services) for unit tests; UI with mocked props/context.
 - **Benefits in Enterprise**: High coverage; mocks for APIs/errors.
+- **UI Library Integration**: Storybook provides isolated component testing environment.
 
 ### **Scalability & Performance**
 - **Description**: Use lazy loading (React.lazy), error boundaries, and memoization (PureComponent).
 - **Benefits in Enterprise**: Handles large codebases; optimizes renders/loads.
+- **UI Library Integration**: Tree shaking eliminates unused components from bundles.
 
 ### **Loose Coupling**
 - **Description**: Inject dependencies via Context/DI; avoid tight prop drilling.
 - **Benefits in Enterprise**: Flexible; easy to swap/mocks implementations.
+- **UI Library Integration**: Theme injection and configuration through context providers.
 
 ---
 
@@ -639,6 +646,289 @@ These patterns align with modern React (e.g., HOCs → custom hooks if upgrading
 
 ---
 
+## 🔄 UI Library Integration
+
+### **UI Library Pattern for Decoupling**
+
+The UI library enhances enterprise decoupling by providing pure presentational components that can be enhanced with business logic:
+
+#### **Pure UI Components (Atoms)**
+```typescript
+// UI Library: Pure presentational component
+interface IButtonProps {
+  children: React.ReactNode;
+  onClick?: (event: React.MouseEvent) => void;
+  variant?: 'primary' | 'secondary' | 'danger';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  className?: string;
+  testId?: string;
+}
+
+class Button extends PureComponent<IButtonProps> {
+  static defaultProps: Partial<IButtonProps> = {
+    variant: 'primary',
+    size: 'md',
+    disabled: false
+  };
+
+  render(): React.ReactNode {
+    const { children, onClick, variant, size, disabled, className, testId } = this.props;
+    
+    return (
+      <button
+        className={`btn btn-${variant} btn-${size} ${className || ''}`}
+        onClick={onClick}
+        disabled={disabled}
+        data-testid={testId}
+      >
+        {children}
+      </button>
+    );
+  }
+}
+```
+
+#### **Business Logic Enhancement (Main App)**
+```typescript
+// Main App: HOC for adding business logic
+interface IWithAsyncAction {
+  asyncAction?: () => Promise<void>;
+  loading?: boolean;
+  error?: Error | null;
+}
+
+function withAsyncAction<P extends object>(Wrapped: React.ComponentType<P>) {
+  return class extends PureComponent<P & IWithAsyncAction> {
+    private handleAsyncAction = async (): Promise<void> => {
+      const { asyncAction, loading } = this.props as any;
+      
+      if (loading || !asyncAction) return;
+      
+      try {
+        await asyncAction();
+      } catch (error) {
+        console.error('Async action failed:', error);
+      }
+    };
+
+    render(): React.ReactNode {
+      const { loading, error, ...rest } = this.props as any;
+      
+      return (
+        <div>
+          {loading && <div className="loading-overlay">Processing...</div>}
+          {error && <div className="error-message">{error.message}</div>}
+          <Wrapped 
+            {...(rest as P)} 
+            onClick={this.handleAsyncAction}
+            disabled={loading}
+          />
+        </div>
+      );
+    }
+  };
+}
+
+// Usage in main app
+const AsyncButton = withAsyncAction(Button);
+
+// In component
+<AsyncButton
+  variant="primary"
+  asyncAction={() => this.saveUserData()}
+  loading={this.state.isSaving}
+>
+  Save User
+</AsyncButton>
+```
+
+#### **Molecule Composition**
+```typescript
+// UI Library: Molecule combining atoms
+interface ISearchBarProps {
+  onSearch: (query: string) => void;
+  placeholder?: string;
+  loading?: boolean;
+  className?: string;
+}
+
+class SearchBar extends PureComponent<ISearchBarProps> {
+  private handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const { onSearch } = this.props;
+    onSearch(event.target.value);
+  };
+
+  render(): React.ReactNode {
+    const { placeholder, loading, className } = this.props;
+    
+    return (
+      <div className={`search-bar ${className || ''}`}>
+        <Input
+          placeholder={placeholder}
+          onChange={this.handleInputChange}
+          disabled={loading}
+        />
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => this.props.onSearch('')}
+          disabled={loading}
+        >
+          Search
+        </Button>
+      </div>
+    );
+  }
+}
+```
+
+#### **Organism-Level Integration**
+```typescript
+// UI Library: Complex organism
+interface INavbarProps {
+  user?: User;
+  onLogout: () => void;
+  onSearch: (query: string) => void;
+  navigationItems: NavigationItem[];
+}
+
+class Navbar extends PureComponent<INavbarProps> {
+  render(): React.ReactNode {
+    const { user, onLogout, onSearch, navigationItems } = this.props;
+    
+    return (
+      <header className="navbar">
+        <div className="navbar-brand">
+          <Logo />
+        </div>
+        
+        <nav className="navbar-nav">
+          {navigationItems.map(item => (
+            <NavItem key={item.id} item={item} />
+          ))}
+        </nav>
+        
+        <div className="navbar-actions">
+          <SearchBar onSearch={onSearch} placeholder="Search..." />
+          
+          {user ? (
+            <UserMenu user={user} onLogout={onLogout} />
+          ) : (
+            <Button variant="primary" onClick={() => {/* Navigate to login */}}>
+              Login
+            </Button>
+          )}
+        </div>
+      </header>
+    );
+  }
+}
+```
+
+### **Benefits for Enterprise Architecture**
+
+#### **Clear Separation of Concerns**
+- **UI Library**: Pure presentational components only
+- **Main App**: Business logic, state management, data fetching
+- **HOCs**: Bridge between UI and business logic
+
+#### **Tree Shaking Optimization**
+```typescript
+// Only import what you need
+import { Button, Input } from '@quietspace/ui-library';
+
+// Vite/Rollup will tree-shake unused components
+```
+
+#### **Independent Development**
+- **UI Library**: Can be developed and tested independently with Storybook
+- **Main App**: Can use mock UI components during development
+- **Version Management**: Independent versioning of UI components
+
+#### **Consistent Design System**
+```typescript
+// Theme integration in UI library
+import { getSpacing, getColor, getRadius } from '@quietspace/ui-library/utils';
+
+const StyledButton = styled.button`
+  padding: ${getSpacing('md')} ${getSpacing('lg')};
+  background-color: ${getColor('brand.500')};
+  border-radius: ${getRadius('md')};
+  transition: all 0.2s ease;
+`;
+```
+
+### **Testing Strategy**
+
+#### **UI Library Testing (Storybook)**
+```typescript
+// Button.stories.tsx
+export default {
+  title: 'Atoms/Button',
+  component: Button,
+  argTypes: { onClick: { action: 'clicked' } }
+} as ComponentMeta<typeof Button>;
+
+export const Primary = {
+  args: { children: 'Click Me', variant: 'primary' }
+};
+
+export const WithAsyncAction = {
+  decorators: [
+    (Story) => (
+      <div>
+        <Story />
+        <div className="storybook-addon">
+          <button onClick={() => alert('Async action completed')}>
+            Simulate Async Action
+          </button>
+        </div>
+      </div>
+    )
+  ]
+};
+```
+
+#### **Main App Integration Testing**
+```typescript
+// Main app component test
+describe('UserManagement', () => {
+  it('should integrate UI library components correctly', () => {
+    const mockSaveUser = jest.fn();
+    
+    render(
+      <UserManagement
+        user={mockUser}
+        onSave={mockSaveUser}
+      />
+    );
+    
+    expect(screen.getByRole('button', { name: 'Save User' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+  });
+
+  it('should handle async actions with HOC enhancement', async () => {
+    const mockSaveUser = jest.fn(() => Promise.resolve());
+    
+    render(
+      <UserManagement
+        user={mockUser}
+        onSave={mockSaveUser}
+      />
+    );
+    
+    fireEvent.click(screen.getByRole('button', { name: 'Save User' }));
+    
+    await waitFor(() => {
+      expect(mockSaveUser).toHaveBeenCalledWith(mockUser);
+    });
+  });
+});
+```
+
+---
+
 ## 🎯 Conclusion
 
 These guidelines provide a comprehensive approach to building enterprise-scale React applications using class-based components. By following these patterns and principles, development teams can create:
@@ -648,12 +938,14 @@ These guidelines provide a comprehensive approach to building enterprise-scale R
 - **Testable** applications with high coverage
 - **Scalable** architectures that handle team growth
 - **Performant** applications with optimized rendering
+- **Modular UI Libraries** with atomic design and tree shaking
 
-The patterns are designed to work together and can be applied incrementally, allowing teams to adopt them gradually while maintaining existing functionality.
+The patterns are designed to work together and can be applied incrementally, allowing teams to adopt them gradually while maintaining existing functionality. The UI library integration ensures pure presentational components that can be enhanced with business logic through HOCs and composition patterns.
 
 ---
 
-*Last Updated: February 14, 2026*  
-*Version: 1.0.0*  
+*Last Updated: February 18, 2026*  
+*Version: 1.1.0*  
 *Target Audience: Enterprise React Development Teams*  
-*Pattern Compliance: Class-Based Components Only*
+*Pattern Compliance: Class-Based Components Only*  
+*UI Library Integration: Atomic Design with Tree Shaking*

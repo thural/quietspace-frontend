@@ -69,10 +69,11 @@ docs/
 │   ├── FEATURES_GUIDE.md                # 🆕 Complete features guide
 │   ├── FEATURE_ARCHITECTURE.md         # 🆕 Feature architecture patterns
 │   └── FEATURE_MIGRATION_STATUS.md     # 🆕 Migration progress and status
-├── 📁 development-guides/     # Development resources (3 files)
+├── 📁 development-guides/     # Development resources (4 files)
 │   ├── DEVELOPMENT_COMPLETE_GUIDE.md    # 🆕 Complete development guide
 │   ├── MULTIPLATFORM_DEVELOPMENT.md     # 🆕 Multiplatform development
-│   └── QUALITY_ASSURANCE.md             # 🆕 Quality assurance and testing
+│   ├── QUALITY_ASSURANCE.md             # 🆕 Quality assurance and testing
+│   └── ENTERPRISE_REACT_DECOUPLING_GUIDE.md # 🆕 Class-based component architecture patterns
 ├── 📁 usage-guides/          # Usage examples & patterns
 │   └── USAGE_GUIDE.md                    # Practical usage guide
 ├── 📁 api/                   # API documentation
@@ -83,17 +84,13 @@ docs/
 │   └── README.md                          # Testing overview
 ├── 📁 legacy/               # Legacy documentation
 │   └── README.md                          # Legacy system docs
-├── 📁 troubleshooting/       # Troubleshooting resources
-│   └── TROUBLESHOOTING_GUIDE.md         # Troubleshooting guide
-├── 📁 faq/                   # Frequently asked questions
-│   └── FAQ.md                              # FAQ
-├── 📄 README.md              # This file
+├──  README.md              # This file
 └── 📄 DOCUMENTATION_INDEX.md # Legacy index (deprecated)
 ```
 
 ---
 
-## 🆕 **Recent Documentation Updates**
+## **Recent Documentation Updates**
 
 ### **Complete Documentation Consolidation** (February 2, 2026)
 
