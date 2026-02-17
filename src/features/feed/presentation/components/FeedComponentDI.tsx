@@ -1,29 +1,73 @@
 import * as React from 'react';
 import { DIProvider, Container } from '@core/di';
 import { FeedService, useFeedDI } from '../application/hooks/useFeedDI';
+import { IFeedComponentDI } from '../interfaces/componentInterfaces';
 
-// DI-enabled Feed Component
-const FeedComponentDI: React.FC = () => {
-  const { posts, loading, fetchFeed, isOverlayOpen, toggleOverlay } = useFeedDI();
-  
+/**
+ * Props for FeedComponentDI component.
+ * 
+ * @interface FeedComponentDIProps
+ * @extends IFeedComponentDI
+ */
+interface FeedComponentDIProps extends IFeedComponentDI {
+  // Additional props can be added here if needed
+}
+
+/**
+ * DI-enabled Feed Component
+ * 
+ * This component provides a feed interface with dependency injection support.
+ * It implements the IFeedComponentDI interface for consistent behavior across
+ * the application. The component handles post loading, fetching, and overlay
+ * management with proper state management and user interaction.
+ * 
+ * @param {FeedComponentDIProps} props - The component props.
+ * @returns {JSX.Element} - The rendered FeedComponentDI component.
+ */
+const FeedComponentDI: React.FC<FeedComponentDIProps> = ({
+  feedService,
+  posts,
+  isLoading = false,
+  fetchFeed,
+  isOverlayOpen = false,
+  toggleOverlay,
+  layout = 'default',
+  className
+}) => {
+  const { posts: diPosts, loading: diLoading, fetchMore: diFetchMore, refresh: diRefresh } = useFeedDI();
+
+  const handleFetchFeed = () => {
+    if (fetchFeed) {
+      fetchFeed();
+    } else if (diFetchMore) {
+      diFetchMore();
+    }
+  };
+
+  const handleToggleOverlay = () => {
+    if (toggleOverlay) {
+      toggleOverlay();
+    }
+  };
+
   return (
-    <div>
+    <div className={className}>
       <h2>DI-Enabled Feed</h2>
-      <button onClick={fetchFeed} disabled={loading}>
-        {loading ? 'Loading...' : 'Fetch Feed'}
+      <button onClick={handleFetchFeed} disabled={isLoading || diLoading}>
+        {isLoading || diLoading ? 'Loading...' : 'Fetch Feed'}
       </button>
-      
-      <button onClick={toggleOverlay}>
+
+      <button onClick={handleToggleOverlay}>
         {isOverlayOpen ? 'Close Overlay' : 'Open Overlay'}
       </button>
-      
-      {posts && (
+
+      {(posts || diPosts) && (
         <div>
           <h3>Posts:</h3>
-          <pre>{JSON.stringify(posts, null, 2)}</pre>
+          <pre>{JSON.stringify(posts || diPosts, null, 2)}</pre>
         </div>
       )}
-      
+
       {isOverlayOpen && (
         <div style={{
           position: 'fixed',
@@ -54,12 +98,14 @@ const FeedComponentDI: React.FC = () => {
 const FeedWithDI: React.FC = () => {
   const container = Container.create();
   container.registerSingleton(FeedService);
-  
+
   return (
     <DIProvider container={container}>
       <FeedComponentDI />
     </DIProvider>
   );
 };
+
+export default FeedWithDI;
 
 export { FeedWithDI, FeedComponentDI };

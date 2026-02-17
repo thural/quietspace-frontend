@@ -417,3 +417,381 @@ export interface IComboMenu {
     /** Placeholder text when no option selected */
     placeholder?: string;
 }
+
+/**
+ * Interface for dependency injection container
+ * Decouples DI container functionality from specific implementation
+ */
+export interface IFeedContainer {
+    /** Array of posts to display */
+    posts?: Array<any>;
+    /** Whether feed is currently loading */
+    isLoading?: boolean;
+    /** Function to fetch more posts */
+    fetchMore?: () => void;
+    /** Function to refresh feed */
+    refreshFeed?: () => void;
+    /** Layout configuration */
+    layout?: 'default' | 'grid' | 'masonry';
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for feed component with DI
+ * Decouples feed component functionality from specific implementation
+ */
+export interface IFeedComponentDI {
+    /** Feed service instance */
+    feedService?: any;
+    /** Array of posts to display */
+    posts?: Array<any>;
+    /** Whether feed is currently loading */
+    isLoading?: boolean;
+    /** Function to fetch feed */
+    fetchFeed?: () => void;
+    /** Whether overlay is open */
+    isOverlayOpen?: boolean;
+    /** Function to toggle overlay */
+    toggleOverlay?: () => void;
+    /** Layout configuration */
+    layout?: 'default' | 'grid' | 'masonry';
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for feed container component
+ * Decouples feed container functionality from specific implementation
+ */
+export interface IFeedContainer {
+    /** Feed data object */
+    feedData?: {
+        posts: Array<any>;
+        loading: boolean;
+        error?: any;
+    };
+    /** Function to handle creating new posts */
+    handleCreatePost?: () => void;
+    /** Function to handle refreshing feed */
+    handleRefresh?: () => void;
+    /** Whether to show create post form */
+    showCreateForm?: boolean;
+    /** Layout configuration */
+    layout?: 'default' | 'grid' | 'masonry';
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for new feed component
+ * Decouples new feed functionality from specific implementation
+ */
+export interface INewFeed {
+    /** Array of feed items to display */
+    items: Array<{
+        type: 'post' | 'comment';
+        data: any;
+        id: string;
+    }>;
+    /** Function to handle loading more items */
+    onLoadMore?: () => void;
+    /** Layout configuration */
+    layout?: 'default' | 'grid' | 'masonry';
+    /** Whether to show loading indicator */
+    showLoading?: boolean;
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for mobile post card component
+ * Decouples mobile post card functionality from specific implementation
+ */
+export interface IPostCardMobile {
+    /** Post data */
+    post: {
+        id: string;
+        title?: string;
+        content: string;
+        author: {
+            name: string;
+            avatar?: string;
+        };
+        likes: number;
+        comments: number;
+        shares?: number;
+        createdAt: Date;
+    };
+    /** Layout variant optimized for mobile */
+    variant?: 'compact' | 'card' | 'minimal';
+    /** Function to handle post click */
+    onClick?: (postId: string) => void;
+    /** Function to handle like action */
+    onLike?: (postId: string) => void;
+    /** Function to handle comment action */
+    onComment?: (postId: string) => void;
+    /** Function to handle share action */
+    onShare?: (postId: string) => void;
+    /** Whether to show full content or truncated */
+    showFullContent?: boolean;
+    /** Maximum content length for mobile display */
+    maxContentLength?: number;
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for wide post card component
+ * Decouples wide post card functionality from specific implementation
+ */
+export interface IPostCardWide {
+    /** Post data */
+    post: {
+        id: string;
+        title?: string;
+        content: string;
+        author: {
+            name: string;
+            avatar?: string;
+        };
+        likes: number;
+        comments: number;
+        shares?: number;
+        createdAt: Date;
+        media?: Array<{
+            type: 'image' | 'video';
+            url: string;
+            alt?: string;
+        }>;
+    };
+    /** Layout variant optimized for wide displays */
+    variant?: 'full' | 'featured' | 'magazine';
+    /** Function to handle post click */
+    onClick?: (postId: string) => void;
+    /** Function to handle like action */
+    onLike?: (postId: string) => void;
+    /** Function to handle comment action */
+    onComment?: (postId: string) => void;
+    /** Function to handle share action */
+    onShare?: (postId: string) => void;
+    /** Whether to show author information */
+    showAuthor?: boolean;
+    /** Whether to show media preview */
+    showMedia?: boolean;
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for wide feed list component
+ * Decouples wide feed list functionality from specific implementation
+ */
+export interface IWideFeedList {
+    /** Array of posts to display */
+    posts?: Array<{
+        id: string;
+        title?: string;
+        content: string;
+        author: {
+            name: string;
+            avatar?: string;
+        };
+        likes: number;
+        comments: number;
+        shares?: number;
+        createdAt: Date;
+        media?: Array<{
+            type: 'image' | 'video';
+            url: string;
+            alt?: string;
+        }>;
+    }>;
+    /** Whether feed is currently loading */
+    isLoading?: boolean;
+    /** Function to handle refresh */
+    onRefresh?: () => void;
+    /** Function to handle load more */
+    onLoadMore?: () => void;
+    /** Whether to show empty state */
+    showEmpty?: boolean;
+    /** Layout configuration for wide display */
+    layout?: 'grid' | 'masonry' | 'magazine';
+    /** Number of columns for grid layout */
+    columns?: number;
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for toggle form section component
+ * Decouples form section toggle functionality from specific implementation
+ */
+export interface IToggleFormSection {
+    /** User data object containing user information */
+    user: {
+        id: string | number;
+        name?: string;
+        username?: string;
+        avatar?: string;
+    };
+    /** Function to handle click events on input and button */
+    handleClick: () => void;
+    /** Placeholder text for the input field */
+    placeholder?: string;
+    /** Button text or label */
+    buttonText?: string;
+    /** Whether the section is disabled */
+    disabled?: boolean;
+    /** Layout configuration */
+    layout?: 'horizontal' | 'vertical' | 'stacked';
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for truncated content component
+ * Decouples content truncation functionality from specific implementation
+ */
+export interface ITruncatedContent {
+    /** Content to display (can be truncated) */
+    content: string;
+    /** Maximum length before truncation */
+    maxLength?: number;
+    /** Whether to show full content */
+    showFull?: boolean;
+    /** Function to toggle content expansion */
+    onToggle?: () => void;
+    /** Truncation suffix */
+    truncationSuffix?: string;
+    /** Whether to show expand/collapse button */
+    showToggleButton?: boolean;
+    /** Text for expand button */
+    expandText?: string;
+    /** Text for collapse button */
+    collapseText?: string;
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for create repost form component
+ * Decouples repost form functionality from specific implementation
+ */
+export interface ICreateRepostForm {
+    /** Original post being reposted */
+    originalPost: {
+        id: string | number;
+        title?: string;
+        content: string;
+        author: {
+            id: string | number;
+            name: string;
+            avatar?: string;
+        };
+        createdAt: Date;
+    };
+    /** Current user data */
+    user: {
+        id: string | number;
+        name?: string;
+        avatar?: string;
+    };
+    /** Current repost text content */
+    repostText: string;
+    /** Function to handle text changes */
+    onTextChange: (text: string) => void;
+    /** Function to handle form submission */
+    onSubmit: (e: React.FormEvent) => void;
+    /** Function to toggle form visibility */
+    onToggleForm: () => void;
+    /** Whether form is currently submitting */
+    isSubmitting?: boolean;
+    /** Whether form is disabled */
+    isDisabled?: boolean;
+    /** Minimum height for text input */
+    minHeight?: string;
+    /** Placeholder text for repost input */
+    placeholder?: string;
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for edit post form component
+ * Decouples edit post form functionality from specific implementation
+ */
+export interface IEditPostForm {
+    /** Post data being edited */
+    post: {
+        id: string | number;
+        title?: string;
+        content: string;
+        author: {
+            id: string | number;
+            name: string;
+            avatar?: string;
+        };
+        createdAt: Date;
+    };
+    /** Current user data */
+    user: {
+        id: string | number;
+        name?: string;
+        avatar?: string;
+    };
+    /** Current form data */
+    formData: {
+        title?: string;
+        content: string;
+    };
+    /** Function to handle form field changes */
+    onFieldChange: (field: string, value: string) => void;
+    /** Function to handle form submission */
+    onSubmit: (e: React.FormEvent) => void;
+    /** Function to cancel editing */
+    onCancel: () => void;
+    /** Whether form is currently submitting */
+    isSubmitting?: boolean;
+    /** Whether form is disabled */
+    isDisabled?: boolean;
+    /** Minimum height for text input */
+    minHeight?: string;
+    /** Placeholder text for content input */
+    placeholder?: string;
+    /** Whether to show title field */
+    showTitle?: boolean;
+    /** CSS class name */
+    className?: string;
+}
+
+/**
+ * Interface for mobile feed list component
+ * Decouples mobile feed list functionality from specific implementation
+ */
+export interface IMobileFeedList {
+    /** Array of posts to display */
+    posts?: Array<{
+        id: string;
+        title: string;
+        content: string;
+        author: {
+            name: string;
+        };
+        likes: number;
+        comments: number;
+        createdAt: Date;
+    }>;
+    /** Whether feed is currently loading */
+    isLoading?: boolean;
+    /** Function to handle refresh */
+    onRefresh?: () => void;
+    /** Function to handle load more */
+    onLoadMore?: () => void;
+    /** Whether to show empty state */
+    showEmpty?: boolean;
+    /** Layout configuration */
+    layout?: 'default' | 'grid' | 'masonry';
+    /** CSS class name */
+    className?: string;
+}

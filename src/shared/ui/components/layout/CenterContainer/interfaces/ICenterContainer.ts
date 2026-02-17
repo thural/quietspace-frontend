@@ -9,7 +9,7 @@
  */
 
 import { ReactNode } from 'react';
-import { BaseComponentProps } from '../../types';
+import { BaseComponentProps } from '../../../types';
 
 /**
  * CenterContainer component props interface
@@ -19,4 +19,6 @@ export interface ICenterContainerProps extends BaseComponentProps {
   variant?: 'default' | 'fullscreen' | 'inline';
   /** Children to render */
   children?: ReactNode;
+  /** Additional CSS styles */
+  style?: React.CSSProperties;
 }

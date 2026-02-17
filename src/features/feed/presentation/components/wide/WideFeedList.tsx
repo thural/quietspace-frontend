@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { PostCardWide } from './PostCardWide';
 import { useFeed } from '../../../application/hooks/useFeed';
+import { IWideFeedList } from '../../interfaces/componentInterfaces';
 import {
   WideFeedContainer,
   WideFeedHeader,
@@ -10,40 +11,54 @@ import {
   WideEmpty
 } from './styles/WideFeedList.styles';
 
-// Mock posts data
-const mockPosts = [
-  {
-    id: '1',
-    title: 'Welcome to Wide Feed',
-    content: 'This is a wide-optimized post card with desktop-friendly layout and enhanced interactions. Perfect for larger screens with more space for content and actions.',
-    author: { name: 'Wide User' },
-    likes: 156,
-    comments: 42,
-    shares: 23,
-    createdAt: new Date(Date.now() - 300000)
-  },
-  {
-    id: '2',
-    title: 'DI Wide Integration Success',
-    content: 'The Feed feature has been successfully migrated to use dependency injection patterns with wide-first design. The layout uses CSS Grid for optimal space utilization and includes enhanced interaction states.',
-    author: { name: 'DI System' },
-    likes: 342,
-    comments: 89,
-    shares: 67,
-    createdAt: new Date(Date.now() - 600000)
-  }
-];
+/**
+ * Props for WideFeedList component.
+ * 
+ * @interface WideFeedListProps
+ * @extends IWideFeedList
+ */
+interface WideFeedListProps extends IWideFeedList {
+  // Additional props can be added here if needed
+}
 
-// Wide Feed List Component
-const WideFeedList: React.FC = () => {
-  const { posts, loading, error, loadPosts, refreshFeed } = useFeed();
+/**
+ * WideFeedList component.
+ * 
+ * This component provides a wide-optimized feed list with enhanced layout for larger screens
+ * and desktop displays. It implements the IWideFeedList interface for consistent
+ * behavior across the application. The component handles wide-specific interactions
+ * and provides proper grid/masonry layout options for optimal space utilization.
+ * 
+ * @param {WideFeedListProps} props - The component props.
+ * @returns {JSX.Element} - The rendered WideFeedList component.
+ */
+const WideFeedList: React.FC<WideFeedListProps> = ({
+  posts,
+  isLoading = false,
+  onRefresh,
+  onLoadMore,
+  layout = 'grid',
+  columns = 3,
+  className
+}) => {
+  const { posts: feedPosts, loading: feedLoading, error, refreshFeed, loadPosts } = useFeed();
 
   React.useEffect(() => {
     loadPosts(0);
   }, [loadPosts]);
 
   const handleRefresh = async () => {
-    await refreshFeed();
+    if (onRefresh) {
+      onRefresh();
+    } else {
+      await refreshFeed();
+    }
+  };
+
+  const handleLoadMore = () => {
+    if (onLoadMore) {
+      onLoadMore();
+    }
   };
 
   const handleCreatePost = () => {
@@ -56,18 +71,71 @@ const WideFeedList: React.FC = () => {
     // In real app, this would apply feed filters
   };
 
+  // Use provided posts or feed posts from hook
+  const displayPosts = posts || feedPosts;
+  const displayLoading = isLoading || feedLoading;
+
+  // Determine grid layout based on columns
+  const gridStyle = layout === 'grid' ? {
+    display: 'grid',
+    gridTemplateColumns: `repeat(${columns}, 1fr)`,
+    gap: '1.5rem',
+    padding: '1rem'
+  } : layout === 'masonry' ? {
+    columnCount: columns,
+    columnGap: '1.5rem',
+    padding: '1rem'
+  } : {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '1.5rem',
+    padding: '1rem'
+  };
+
   return (
-    <WideFeedContainer>
+    <WideFeedContainer className={className}>
       <WideFeedHeader>
         <h1>Wide Feed</h1>
         <WideFeedActions>
-          <button onClick={handleRefresh} disabled={loading}>
-            {loading ? 'Refreshing...' : '🔄 Refresh Feed'}
+          <button
+            onClick={handleRefresh}
+            disabled={displayLoading}
+            style={{
+              padding: '0.5rem 1rem',
+              marginRight: '0.75rem',
+              fontSize: '1rem',
+              borderRadius: '0.375rem',
+              border: '1px solid #e2e8f0',
+              background: '#f8fafc',
+              cursor: displayLoading ? 'not-allowed' : 'pointer'
+            }}
+          >
+            {displayLoading ? 'Refreshing...' : '🔄 Refresh Feed'}
           </button>
-          <button onClick={handleCreatePost}>
+          <button
+            onClick={handleCreatePost}
+            style={{
+              padding: '0.5rem 1rem',
+              marginRight: '0.75rem',
+              fontSize: '1rem',
+              borderRadius: '0.375rem',
+              border: '1px solid #e2e8f0',
+              background: '#f8fafc',
+              cursor: 'pointer'
+            }}
+          >
             ✏️ Create Post
           </button>
-          <select onChange={(e) => handleFilter(e.target.value)}>
+          <select
+            onChange={(e) => handleFilter(e.target.value)}
+            style={{
+              padding: '0.5rem 1rem',
+              fontSize: '1rem',
+              borderRadius: '0.375rem',
+              border: '1px solid #e2e8f0',
+              background: '#f8fafc'
+            }}
+          >
             <option value="">All Posts</option>
             <option value="recent">Recent</option>
             <option value="popular">Popular</option>
@@ -77,7 +145,7 @@ const WideFeedList: React.FC = () => {
       </WideFeedHeader>
 
       <WideFeedContent>
-        {loading && posts.length === 0 ? (
+        {displayLoading && (!displayPosts || displayPosts.length === 0) ? (
           <WideLoading>
             <div className="spinner"></div>
             <p>Loading wide feed...</p>
@@ -88,19 +156,48 @@ const WideFeedList: React.FC = () => {
             <p>{error}</p>
             <button onClick={handleRefresh}>Try Again</button>
           </WideEmpty>
-        ) : posts.length === 0 ? (
+        ) : displayPosts && displayPosts.length === 0 ? (
           <WideEmpty>
             <h2>No Posts Yet</h2>
-            <p>Be the first to share something with the community!</p>
+            <p>Be first to share something with the community!</p>
             <p>The wide layout provides optimal space for content creation and interaction.</p>
             <button onClick={handleCreatePost}>Create Post</button>
           </WideEmpty>
         ) : (
-          posts.map(post => (
-            <PostCardWide key={post.id} post={post} />
-          ))
+          <div style={gridStyle}>
+            {displayPosts.map(post => (
+              <PostCardWide
+                key={post.id}
+                post={post as any}
+                variant={layout === 'magazine' ? 'magazine' : 'full'}
+              />
+            ))}
+          </div>
         )}
       </WideFeedContent>
+
+      {/* Load More Button */}
+      {onLoadMore && !displayLoading && displayPosts && displayPosts.length > 0 && (
+        <div style={{
+          padding: '1rem',
+          textAlign: 'center',
+          borderTop: '1px solid #e2e8f0'
+        }}>
+          <button
+            onClick={handleLoadMore}
+            style={{
+              padding: '0.75rem 2rem',
+              fontSize: '1rem',
+              borderRadius: '0.375rem',
+              border: '1px solid #e2e8f0',
+              background: '#f8fafc',
+              cursor: 'pointer'
+            }}
+          >
+            Load More Posts
+          </button>
+        </div>
+      )}
     </WideFeedContainer>
   );
 };

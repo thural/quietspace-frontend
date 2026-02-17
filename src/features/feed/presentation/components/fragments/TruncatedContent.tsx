@@ -1,40 +1,84 @@
-import { Text } from "@/shared/ui/components/typography/Text";
+import * as React from 'react';
+import { ITruncatedContent } from '../../interfaces/componentInterfaces';
+import Text from "@/shared/ui/components/typography/Text";
+import { Button } from "@shared/ui/components";
 
 /**
- * Props for the TruncatedContent component.
+ * Props for TruncatedContent component.
  * 
  * @interface TruncatedContentProps
- * @property {string} text - The content text to be displayed.
- * @property {'end' | 'start' | boolean} [truncate] - Determines how the text should be truncated; 
- *        options include truncating at the end, start, or not at all.
- * @property {number} [lineClamp] - The number of lines to display before truncating.
- * @property {React.ReactNode} Avatar - The avatar element to display alongside the text.
+ * @extends ITruncatedContent
  */
-interface TruncatedContentProps {
-    text: string;
-    truncate?: 'end' | 'start' | boolean;
-    lineClamp?: number;
-    Avatar: React.ReactNode;
+interface TruncatedContentProps extends ITruncatedContent {
+    // Additional props can be added here if needed
 }
 
 /**
  * TruncatedContent component.
  * 
- * This component displays a text alongside an avatar, with the ability to truncate the text
- * based on the specified props. It can limit the number of lines shown and specify whether
- * truncation occurs at the start or end of the text.
+ * This component provides content truncation functionality with expand/collapse capabilities.
+ * It implements the ITruncatedContent interface for consistent behavior across the application.
+ * The component can truncate text based on character count or line count, with optional
+ * toggle functionality to show/hide the full content.
  * 
  * @param {TruncatedContentProps} props - The component props.
  * @returns {JSX.Element} - The rendered TruncatedContent component.
  */
-const TruncatedContent: React.FC<TruncatedContentProps> = ({ text, truncate, Avatar, lineClamp }) => {
+const TruncatedContent: React.FC<TruncatedContentProps> = ({
+    content,
+    maxLength = 150,
+    showFull = false,
+    onToggle,
+    truncationSuffix = "...",
+    showToggleButton = true,
+    expandText = "Show more",
+    collapseText = "Show less",
+    className
+}) => {
+    const [isExpanded, setIsExpanded] = React.useState(showFull);
+
+    const handleToggle = () => {
+        if (onToggle) {
+            onToggle();
+        } else {
+            setIsExpanded(!isExpanded);
+        }
+    };
+
+    const shouldTruncate = !isExpanded && content.length > maxLength;
+    const displayContent = shouldTruncate
+        ? content.substring(0, maxLength) + truncationSuffix
+        : content;
+
     return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {Avatar}
+        <div className={className}>
             <Text
-                truncate={truncate}
-                lineClamp={lineClamp}>{text}
+                style={{
+                    display: 'block',
+                    lineHeight: '1.5',
+                    color: '#333'
+                }}
+            >
+                {displayContent}
             </Text>
+
+            {showToggleButton && content.length > maxLength && (
+                <Button
+                    variant="light"
+                    onClick={handleToggle}
+                    style={{
+                        padding: '0.25rem 0.5rem',
+                        fontSize: '0.875rem',
+                        marginTop: '0.5rem',
+                        border: 'none',
+                        background: 'transparent',
+                        color: '#007bff',
+                        cursor: 'pointer'
+                    }}
+                >
+                    {isExpanded ? collapseText : expandText}
+                </Button>
+            )}
         </div>
     );
 };

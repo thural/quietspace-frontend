@@ -1,5 +1,4 @@
-import { PostResponse } from "../../../data/models/post";
-import PostCardView from "./PostCardView";
+import { PostResponse } from "@/features/post/data/models/post";
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
 import { ReactNode } from "react";
 
@@ -54,14 +53,25 @@ class PostCard extends BaseClassComponent<IPostCardProps, IPostCardState> {
         const postData = post; // Temporary fix
 
         return (
-            <PostCardView
-                post={post}
-                isBaseCard={isBaseCard}
-                isMenuHidden={isMenuHidden}
-                postData={postData}
-            >
-                {children}
-            </PostCardView>
+            <div className="post-card">
+                <div className="post-header">
+                    <h3>{post.content || 'Untitled Post'}</h3>
+                    <p className="post-author">Author: {post.authorName || 'Unknown'}</p>
+                </div>
+                <div className="post-content">
+                    <p>{post.content || 'No content'}</p>
+                </div>
+                <div className="post-meta">
+                    <span className="post-timestamp">
+                        {post.createdAt ? new Date(post.createdAt).toLocaleString() : 'No date'}
+                    </span>
+                </div>
+                {children && (
+                    <div className="post-children">
+                        {children}
+                    </div>
+                )}
+            </div>
         );
     }
 }

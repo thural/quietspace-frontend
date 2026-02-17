@@ -1,54 +1,106 @@
-import { PostResponse } from "@/features/feed/data/models/post";
-import FormStyled from "@/shared/FormStyled";
-import ModalStyled from "@/shared/ModalStyled";
-import UserAvatarPhoto from "@/shared/UserAvatarPhoto";
+import { ICreateRepostForm } from '../../interfaces/componentInterfaces';
+import { FormStyled } from "@shared/ui/components/utility";
+import { ModalStyled } from "@shared/ui/components/feedback";
+import { UserAvatarPhoto } from "@shared/ui/components/user";
 import useCreateRepostForm from "@features/feed/application/hooks/useCreateRepostForm";
-import { ConsumerFn } from "@/shared/types/genericTypes";
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
 import FormControls from "../fragments/FormControls";
 import TextInput from "../fragments/TextInput";
-import PostCardBase from "../post/PostCardBase";
+import { PostCard } from "@shared/ui/components/social";
 
 /**
- * Props for the CreateRepostForm component.
+ * Props for CreateRepostForm component.
  * 
- * @interface CreateRepostProps
- * @extends GenericWrapper
- * @property {ConsumerFn} toggleForm - Function to toggle the visibility of the form.
- * @property {PostResponse} post - The original post being reposted.
+ * @interface CreateRepostFormProps
+ * @extends ICreateRepostForm
  */
-interface CreateRepostProps extends GenericWrapper {
-    toggleForm: ConsumerFn;
-    post: PostResponse;
+interface CreateRepostFormProps extends ICreateRepostForm {
+    // Additional props can be added here if needed
 }
 
 /**
  * CreateRepostForm component.
  * 
  * This component provides a form for users to create a repost of an existing post.
- * It includes a textarea for the user's comments and displays the original post.
- * The component manages user input and submits the repost upon completion.
+ * It implements the ICreateRepostForm interface for consistent behavior across the application.
+ * The component includes a textarea for user comments, displays the original post,
+ * and manages form submission with proper loading and disabled states.
  * 
- * @param {CreateRepostProps} props - The component props.
+ * @param {CreateRepostFormProps} props - The component props.
  * @returns {JSX.Element} - The rendered CreateRepostForm component.
  */
-const CreateRepostForm: React.FC<CreateRepostProps> = ({ toggleForm, post }) => {
+const CreateRepostForm: React.FC<CreateRepostFormProps> = ({
+    originalPost,
+    user,
+    repostText,
+    onTextChange,
+    onSubmit,
+    onToggleForm,
+    isSubmitting = false,
+    isDisabled = false,
+    minHeight = "3rem",
+    placeholder = "Add a comment to your repost...",
+    className
+}) => {
     const {
-        signedUser,
         repostData,
         addRepost,
         handleChange,
         handleSubmit,
-    } = useCreateRepostForm(toggleForm, post);
+    } = useCreateRepostForm(onToggleForm, originalPost as any);
+
+    const handleTextChange = (text: string) => {
+        if (onTextChange) {
+            onTextChange(text);
+        } else {
+            // Create a mock change event for compatibility
+            const mockEvent = { target: { value: text } } as any;
+            handleChange(mockEvent);
+        }
+    };
+
+    const handleSubmitForm = (e: React.FormEvent) => {
+        if (onSubmit) {
+            onSubmit(e);
+        } else {
+            // Cast to Event for compatibility
+            handleSubmit(e as any);
+        }
+    };
+
+    const handleModalClick = (e: React.MouseEvent) => {
+        e.stopPropagation();
+    };
 
     return (
-        <ModalStyled onClick={(e: Event) => e.stopPropagation()}>
+        <ModalStyled onClick={handleModalClick}>
             <FormStyled>
-                <UserAvatarPhoto userId={signedUser.id} />
-                <TextInput minHeight="3rem" value={repostData.text} handleChange={handleChange} />
+                <UserAvatarPhoto userId={String(user.id)} />
+                <TextInput
+                    minHeight={minHeight}
+                    value={repostText || repostData.text}
+                    handleChange={handleTextChange}
+                    placeholder={placeholder}
+                    disabled={isDisabled}
+                />
             </FormStyled>
-            <PostCardBase post={post} />
-            <FormControls isLoading={addRepost.isPending} isDisabled={!repostData.text} handleSubmit={handleSubmit} />
+            <PostCard
+                post={{
+                    title: originalPost.title,
+                    content: originalPost.content,
+                    author: originalPost.author,
+                    timestamp: originalPost.createdAt?.toString(),
+                    metadata: {
+                        likes: 0,
+                        comments: 0,
+                        shares: 0
+                    }
+                }}
+            />
+            <FormControls
+                isLoading={isSubmitting || addRepost.isLoading}
+                isDisabled={isDisabled || !repostText}
+                handleSubmit={handleSubmitForm}
+            />
         </ModalStyled>
     );
 };

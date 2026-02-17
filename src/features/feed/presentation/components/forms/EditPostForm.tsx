@@ -1,47 +1,55 @@
-import { ResId } from "@/shared/api/models/common";
+import { IEditPostForm } from '../../interfaces/componentInterfaces';
 import FormControls from "../fragments/FormControls";
 import TextInput from "../fragments/TextInput";
 import TitleInput from "../fragments/TitleInput";
-import CloseButtonStyled from "@/shared/CloseButtonStyled";
+import { CloseButtonStyled } from "@shared/ui/components/utility";
 import ErrorComponent from "@/shared/errors/ErrorComponent";
-import FormStyled from "@/shared/FormStyled";
-import LoaderStyled from "@/shared/LoaderStyled";
-import ModalStyled from "@/shared/ModalStyled";
+import { FormStyled } from "@shared/ui/components/utility";
+import { LoaderStyled } from "@shared/ui/components/feedback";
+import { ModalStyled } from "@shared/ui/components/feedback";
 import Typography from "@/shared/Typography";
-import UserAvatarPhoto from "@/shared/UserAvatarPhoto";
+import { UserAvatarPhoto } from "@shared/ui/components/user";
 import useEditPostForm from "@features/feed/application/hooks/useEditPostForm";
-import { ConsumerFn } from "@/shared/types/genericTypes";
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
 
 /**
- * Props for the EditPostForm component.
+ * Props for EditPostForm component.
  * 
  * @interface EditPostFormProps
- * @extends GenericWrapper
- * @property {ResId} postId - The ID of the post being edited.
- * @property {ConsumerFn} toggleForm - Function to toggle the visibility of the form.
+ * @extends IEditPostForm
  */
-interface EditPostFormProps extends GenericWrapper {
-  postId: ResId;
-  toggleForm: ConsumerFn;
+interface EditPostFormProps extends IEditPostForm {
+  // Additional props can be added here if needed
 }
 
 /**
  * EditPostForm component.
  * 
  * This component provides a form for users to edit an existing post.
- * It includes fields for the post title and text, as well as controls for
- * submitting the changes. The component handles loading and error states 
- * during the data fetching process.
+ * It implements the IEditPostForm interface for consistent behavior across the application.
+ * The component includes fields for the post title and text, as well as controls for
+ * submitting the changes. It handles loading and error states during the editing process.
  * 
  * @param {EditPostFormProps} props - The component props.
  * @returns {JSX.Element} - The rendered EditPostForm component.
  */
-const EditPostForm: React.FC<EditPostFormProps> = ({ postId, toggleForm }) => {
+const EditPostForm: React.FC<EditPostFormProps> = ({
+  post,
+  user,
+  formData,
+  onFieldChange,
+  onSubmit,
+  onCancel,
+  isSubmitting = false,
+  isDisabled = false,
+  minHeight = "3rem",
+  placeholder = "What's on your mind?",
+  showTitle = true,
+  className
+}) => {
   let data;
 
   try {
-    data = useEditPostForm(postId, toggleForm);
+    data = useEditPostForm(post.id, onCancel);
   } catch (error) {
     return <ErrorComponent message={(error as Error).message} />;
   }
@@ -51,22 +59,63 @@ const EditPostForm: React.FC<EditPostFormProps> = ({ postId, toggleForm }) => {
     isLoading,
     postData,
     editCurrentPost,
-    handleSubmit,
-    handleChange,
+    handleSubmit: hookSubmit,
+    handleChange: hookChange,
   } = data;
+
+  const handleFieldChange = (field: string, value: string) => {
+    if (onFieldChange) {
+      onFieldChange(field, value);
+    } else {
+      // Create a mock change event for compatibility
+      const mockEvent = { target: { value } } as any;
+      hookChange(mockEvent);
+    }
+  };
+
+  const handleSubmitForm = (e: React.FormEvent) => {
+    if (onSubmit) {
+      onSubmit(e);
+    } else {
+      // Cast to Event for compatibility
+      hookSubmit(e as any);
+    }
+  };
+
+  const handleModalClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+  };
 
   if (isLoading) return <LoaderStyled />;
   if (isError) return <ErrorComponent message="Could not load post" />;
 
   return (
-    <ModalStyled onClick={(e: Event) => e.stopPropagation()}>
-      <CloseButtonStyled handleToggle={toggleForm} />
+    <ModalStyled onClick={handleModalClick}>
+      <CloseButtonStyled handleToggle={onCancel} />
       <Typography style={{ alignSelf: "center" }} type="h4">Edit Post</Typography>
-      <UserAvatarPhoto userId={postData.userId} />
+      <UserAvatarPhoto userId={String(user.id)} />
       <FormStyled>
-        <TitleInput value={postData.title} handleChange={handleChange} />
-        <TextInput value={postData.text} handleChange={handleChange} />
-        <FormControls isLoading={editCurrentPost.isPending} isDisabled={!postData.text} handleSubmit={handleSubmit} />
+        {showTitle && (
+          <TitleInput
+            value={formData.title || postData.title || ''}
+            handleChange={(value) => handleFieldChange('title', value)}
+            disabled={isDisabled}
+          />
+        )}
+        <TextInput
+          value={formData.content || postData.text}
+          handleChange={(value) => handleFieldChange('content', value)}
+          minHeight={minHeight}
+          placeholder={placeholder}
+          disabled={isDisabled}
+        />
+        <FormControls
+          isLoading={isSubmitting || editCurrentPost.isLoading}
+          isDisabled={isDisabled || !formData.content}
+          handleSubmit={handleSubmitForm}
+          submitText="Update Post"
+          loadingText="Updating..."
+        />
       </FormStyled>
     </ModalStyled>
   );

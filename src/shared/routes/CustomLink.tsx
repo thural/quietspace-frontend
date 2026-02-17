@@ -1,6 +1,6 @@
 
+import { PureComponent, ReactNode } from 'react';
 import { Link } from "react-router-dom";
-import React, { PureComponent, ReactNode } from 'react';
 
 export interface ICustomLinkProps {
     to: string;
@@ -9,7 +9,7 @@ export interface ICustomLinkProps {
 }
 
 class CustomLink extends PureComponent<ICustomLinkProps> {
-    render(): ReactNode {
+    override render(): ReactNode {
         const { to, Component } = this.props;
 
         return (

@@ -28,7 +28,7 @@ export { default as useFileUploader } from './useFileUploader';
 export { default as useSearchQuery } from './useSearchQuery';
 
 // Theme utilities
-export { default as useTheme } from './useTheme';
+export { createThemeHookService, getThemeHookService, useThemeHookService, useTheme } from './ThemeHookService';
 
 // UI utilities
 export { default as usePlaceholderCount } from './usePlaceholderCount';

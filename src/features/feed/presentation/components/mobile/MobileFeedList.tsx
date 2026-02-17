@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { PostCardMobile } from './PostCardMobile';
 import { useFeed } from '../../../application/hooks/useFeed';
+import { IMobileFeedList } from '../../interfaces/componentInterfaces';
 import {
   MobileFeedContainer,
   MobileFeedHeader,
@@ -10,38 +11,54 @@ import {
   MobileEmpty
 } from './styles';
 
-// Mock posts data
-const mockPosts = [
-  {
-    id: '1',
-    title: 'Welcome to Mobile Feed',
-    content: 'This is a mobile-optimized post card with touch-friendly interactions and responsive design.',
-    author: { name: 'Mobile User' },
-    likes: 42,
-    comments: 8,
-    createdAt: new Date(Date.now() - 300000)
-  },
-  {
-    id: '2',
-    title: 'DI Integration Success',
-    content: 'The Feed feature has been successfully migrated to use dependency injection patterns with mobile-first design.',
-    author: { name: 'DI System' },
-    likes: 128,
-    comments: 24,
-    createdAt: new Date(Date.now() - 600000)
-  }
-];
+/**
+ * Props for MobileFeedList component.
+ * 
+ * @interface MobileFeedListProps
+ * @extends IMobileFeedList
+ */
+interface MobileFeedListProps extends IMobileFeedList {
+  // Additional props can be added here if needed
+}
 
-// Mobile Feed List Component
-const MobileFeedList: React.FC = () => {
-  const { posts, loading, error, loadPosts, refreshFeed } = useFeed();
+/**
+ * MobileFeedList component.
+ * 
+ * This component provides a mobile-optimized feed list with touch-friendly interactions
+ * and responsive design. It implements the IMobileFeedList interface for consistent
+ * behavior across the application. The component handles loading states, empty states,
+ * and provides proper mobile interactions.
+ * 
+ * @param {MobileFeedListProps} props - The component props.
+ * @returns {JSX.Element} - The rendered MobileFeedList component.
+ */
+const MobileFeedList: React.FC<MobileFeedListProps> = ({
+  posts,
+  isLoading = false,
+  onRefresh,
+  onLoadMore,
+  showEmpty = false,
+  layout = 'default',
+  className
+}) => {
+  const { posts: feedPosts, loading: feedLoading, refreshFeed, loadPosts } = useFeed();
 
   React.useEffect(() => {
     loadPosts(0);
   }, [loadPosts]);
 
   const handleRefresh = async () => {
-    await refreshFeed();
+    if (onRefresh) {
+      onRefresh();
+    } else {
+      await refreshFeed();
+    }
+  };
+
+  const handleLoadMore = () => {
+    if (onLoadMore) {
+      onLoadMore();
+    }
   };
 
   const handleCreatePost = () => {
@@ -50,43 +67,48 @@ const MobileFeedList: React.FC = () => {
   };
 
   return (
-    <MobileFeedContainer>
-      <MobileFeedHeader>
-        <h1>Mobile Feed</h1>
-        <MobileFeedActions>
-          <button onClick={handleRefresh} disabled={loading}>
-            {loading ? 'Refreshing...' : '🔄 Refresh'}
-          </button>
-          <button onClick={handleCreatePost}>
-            ✏️ Create Post
-          </button>
-        </MobileFeedActions>
-      </MobileFeedHeader>
+    <MobileFeedContainer className={className}>
+      <MobileFeedHeader
+        title="Mobile Feed"
+        onRefresh={handleRefresh}
+      />
 
       <MobileFeedContent>
-        {loading && posts.length === 0 ? (
+        {isLoading || feedLoading ? (
           <MobileLoading>
             <div className="spinner"></div>
             <p>Loading feed...</p>
           </MobileLoading>
-        ) : error ? (
-          <MobileEmpty>
-            <h2>❌ Error Loading Feed</h2>
-            <p>{error}</p>
-            <button onClick={handleRefresh}>Try Again</button>
-          </MobileEmpty>
-        ) : posts.length === 0 ? (
+        ) : feedPosts && feedPosts.length > 0 ? (
+          feedPosts.map((post, index) => (
+            <PostCardMobile
+              key={post.id}
+              post={post}
+              layout={layout}
+            />
+          ))
+        ) : showEmpty ? (
           <MobileEmpty>
             <h2>No Posts Yet</h2>
             <p>Be the first to share something with the community!</p>
             <button onClick={handleCreatePost}>Create Post</button>
           </MobileEmpty>
-        ) : (
-          posts.map(post => (
-            <PostCardMobile key={post.id} post={post} />
-          ))
-        )}
+        ) : null}
       </MobileFeedContent>
+
+      <MobileFeedActions>
+        {onLoadMore && !isLoading && !feedLoading && feedPosts.length > 0 && (
+          <button
+            onClick={handleLoadMore}
+            className="load-more-btn"
+          >
+            Load More
+          </button>
+        )}
+        <button onClick={handleCreatePost}>
+          ✏️ Create Post
+        </button>
+      </MobileFeedActions>
     </MobileFeedContainer>
   );
 };
