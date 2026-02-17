@@ -1,6 +1,4 @@
-import { IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
 import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
-import { ReactNode } from "react";
 import { IRepostCardProps, IRepostCardState } from './interfaces/RepostCard';
 
 /**

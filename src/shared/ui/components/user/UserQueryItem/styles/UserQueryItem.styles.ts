@@ -9,7 +9,6 @@
  */
 
 import { css } from '@emotion/react';
-import { EnhancedTheme } from '@core/modules/theming';
 import {
   getSpacing,
   getThemeColor,
@@ -21,21 +20,21 @@ import {
 /**
  * Main UserQueryItem container styles
  */
-export const userQueryItemContainerStyles = (theme?: EnhancedTheme) => css`
+export const userQueryItemContainerStyles = () => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 1)};
-  padding: ${getSpacing(theme, 1.5)};
-  background-color: ${getThemeColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, 'md')};
-  border: 1px solid ${getThemeColor(theme, 'border.light')};
-  transition: all ${getTransition(theme, 'fast')};
+  gap: ${getSpacing(undefined, 1)};
+  padding: ${getSpacing(undefined, 1.5)};
+  background-color: ${getThemeColor(undefined, 'background.primary')};
+  border-radius: ${getRadius(undefined, 'md')};
+  border: 1px solid ${getThemeColor(undefined, 'border.light')};
+  transition: all ${getTransition(undefined, 'fast')};
   cursor: pointer;
   position: relative;
 
   &:hover {
-    border-color: ${getThemeColor(theme, 'border.medium')};
-    box-shadow: ${getShadow(theme, 'sm')};
+    border-color: ${getThemeColor(undefined, 'border.medium')};
+    box-shadow: ${getShadow(undefined, 'sm')};
     transform: translateY(-2px);
   }
 
@@ -47,39 +46,39 @@ export const userQueryItemContainerStyles = (theme?: EnhancedTheme) => css`
 /**
  * User avatar container styles
  */
-export const avatarContainerStyles = (theme?: EnhancedTheme) => css`
+export const avatarContainerStyles = () => css`
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: ${getSpacing(theme, 1)};
+  margin-bottom: ${getSpacing(undefined, 1)};
 `;
 
 /**
  * User details container styles
  */
-export const detailsContainerStyles = (theme?: EnhancedTheme) => css`
+export const detailsContainerStyles = () => css`
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 0.5)};
+  gap: ${getSpacing(undefined, 0.5)};
 `;
 
 /**
  * Loading state styles
  */
-export const loadingStyles = (theme?: EnhancedTheme) => css`
+export const loadingStyles = () => css`
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: ${getSpacing(theme, 2)};
-  color: ${getThemeColor(theme, 'text.secondary')};
+  padding: ${getSpacing(undefined, 2)};
+  color: ${getThemeColor(undefined, 'text.secondary')};
   font-style: italic;
 `;
 
 /**
  * Disabled state styles (for own profile)
  */
-export const disabledStyles = (theme?: EnhancedTheme) => css`
+export const disabledStyles = () => css`
   opacity: 0.6;
   cursor: not-allowed;
   pointer-events: none;
@@ -87,16 +86,16 @@ export const disabledStyles = (theme?: EnhancedTheme) => css`
   &:hover {
     transform: none;
     box-shadow: none;
-    border-color: ${getThemeColor(theme, 'border.light')};
+    border-color: ${getThemeColor(undefined, 'border.light')};
   }
 `;
 
 /**
  * Responsive styles for mobile devices
  */
-export const responsiveStyles = (theme?: EnhancedTheme) => css`
+export const responsiveStyles = () => css`
   @media (max-width: 768px) {
-    padding: ${getSpacing(theme, 1)};
-    gap: ${getSpacing(theme, 0.75)};
+    padding: ${getSpacing(undefined, 1)};
+    gap: ${getSpacing(undefined, 0.75)};
   }
 `;

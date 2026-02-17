@@ -1,173 +1,200 @@
 import React from 'react';
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { IPostCardWideProps, IPostCardWideState } from './interfaces/PostCardWide';
 
 /**
- * Props for PostCardWide component.
- * 
- * @interface IPostCardWideProps
- * @property {any} post - The post data object containing post information.
- * @property {'full' | 'magazine' | 'featured'} [variant] - Wide layout variant.
- * @property {(postId: string) => void} [onClick] - Function to handle post click.
- * @property {(postId: string) => void} [onLike] - Function to handle like action.
- * @property {(postId: string) => void} [onComment] - Function to handle comment action.
- * @property {(postId: string) => void} [onShare] - Function to handle share action.
- * @property {boolean} [showAuthor] - Whether to show author information.
- * @property {boolean} [showMedia] - Whether to show media preview.
- * @property {boolean} [showFullContent] - Whether to show full content without truncation.
- * @property {number} [maxContentLength] - Maximum length for content truncation.
- * @property {boolean} [showInteractions] - Whether to show interaction buttons.
- * @property {boolean} [showTimestamp] - Whether to show post timestamp.
+ * PostCardWide Service - Handles wide post card data management and operations
  */
-export interface IPostCardWideProps extends ISharedComponentProps {
-    post: any;
-    variant?: 'full' | 'magazine' | 'featured';
-    onClick?: (postId: string) => void;
-    onLike?: (postId: string) => void;
-    onComment?: (postId: string) => void;
-    onShare?: (postId: string) => void;
-    showAuthor?: boolean;
-    showMedia?: boolean;
-    showFullContent?: boolean;
-    maxContentLength?: number;
-    showInteractions?: boolean;
-    showTimestamp?: boolean;
-}
-
-/**
- * PostCardWide component.
- * 
- * This component provides a wide-optimized post card with enhanced layout for larger screens
- * and desktop displays. It implements the IPostCardWide interface for consistent
- * behavior across the application. The component handles wide-specific interactions
- * and provides proper media preview and author information display.
- * 
- * Converted to shared UI component following enterprise patterns.
- * 
- * @param {IPostCardWideProps} props - The component props.
- * @returns {JSX.Element} - The rendered PostCardWide component.
- */
-const PostCardWide: React.FC<IPostCardWideProps> = ({
-    post,
-    variant = 'full',
-    onClick,
-    onLike,
-    onComment,
-    onShare,
-    showAuthor = true,
-    showMedia = true,
-    showFullContent = false,
-    maxContentLength = 300,
-    showInteractions = true,
-    showTimestamp = true,
-    className,
-    testId
-}) => {
+class PostCardWideService {
     /**
-     * Handles post click events
+     * Handle post click events
      */
-    const handlePostClick = () => {
+    handlePostClick(post: any, onClick?: (postId: string) => void): void {
         if (onClick) {
             onClick(post.id);
         } else {
             console.log(`Post clicked: ${post.id}`);
         }
-    };
+    }
 
     /**
-     * Handles like action
+     * Handle like action
      */
-    const handleLike = (e: React.MouseEvent) => {
+    handleLike(post: any, e: React.MouseEvent, onLike?: (postId: string) => void): void {
         e.stopPropagation();
         if (onLike) {
             onLike(post.id);
         } else {
             console.log(`Liked post: ${post.id}`);
         }
-    };
+    }
 
     /**
-     * Handles comment action
+     * Handle comment action
      */
-    const handleComment = (e: React.MouseEvent) => {
+    handleComment(post: any, e: React.MouseEvent, onComment?: (postId: string) => void): void {
         e.stopPropagation();
         if (onComment) {
             onComment(post.id);
         } else {
             console.log(`Commented on post: ${post.id}`);
         }
-    };
+    }
 
     /**
-     * Handles share action
+     * Handle share action
      */
-    const handleShare = (e: React.MouseEvent) => {
+    handleShare(post: any, e: React.MouseEvent, onShare?: (postId: string) => void): void {
         e.stopPropagation();
         if (onShare) {
             onShare(post.id);
         } else {
             console.log(`Shared post: ${post.id}`);
         }
-    };
+    }
 
     /**
-     * Formats timestamp for display
+     * Format timestamp for display
      */
-    const formatTime = (date: Date | string): string => {
+    formatTime(date: Date | string): string {
         const now = new Date();
         const postDate = new Date(date);
         const diff = now.getTime() - postDate.getTime();
-        
+
         if (diff < 60000) return 'just now';
         if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
         if (diff < 86400000) return `${Math.floor(diff / 3600000)}h ago`;
         return `${Math.floor(diff / 86400000)}d ago`;
-    };
+    }
 
     /**
-     * Truncates content for display
+     * Truncate content for display
      */
-    const truncateContent = (content: string, maxLength: number): string => {
+    truncateContent(content: string, maxLength: number, showFullContent?: boolean): string {
         if (showFullContent || content.length <= maxLength) {
             return content;
         }
         return content.substring(0, maxLength).trim() + '...';
-    };
+    }
 
     /**
-     * Gets author information
+     * Get author information
      */
-    const getAuthorInfo = () => {
+    getAuthorInfo(post: any, showAuthor?: boolean): { name: string; avatar?: string; username?: string } {
         if (!showAuthor) {
-            return { name: 'Anonymous', avatar: null };
+            return { name: 'Anonymous' };
         }
-        
+
         return {
             name: post.author?.name || post.authorName || 'Unknown User',
             avatar: post.author?.avatar || post.authorAvatar,
             username: post.author?.username || post.authorUsername
         };
+    }
+
+    /**
+     * Validate post data
+     */
+    validatePost(post: any): boolean {
+        return post && post.content;
+    }
+
+    /**
+     * Handle form errors
+     */
+    handleError(error: Error): void {
+        console.error('PostCardWide error:', error);
+    }
+}
+
+/**
+ * PostCardWide Component - Class-based implementation
+ * 
+ * This component provides a wide-optimized post card with enhanced layout for larger screens
+ * and desktop displays. It implements the IPostCardWide interface for consistent
+ * behavior across the application. The component handles wide-specific interactions
+ * and provides proper media preview and author information display.
+ * 
+ * Converted to class-based component following enterprise patterns with proper state management
+ * and lifecycle handling.
+ * 
+ * Extends BaseClassComponent for consistent architecture and error handling.
+ * 
+ * @param {IPostCardWideProps} props - The component props.
+ * @returns {JSX.Element} - The rendered PostCardWide component.
+ */
+class PostCardWide extends BaseClassComponent<IPostCardWideProps, IPostCardWideState> {
+    private postCardWideService: PostCardWideService;
+
+    constructor(props: IPostCardWideProps) {
+        super(props);
+
+        this.postCardWideService = new PostCardWideService();
+
+        this.state = {
+            isMounted: false,
+            hasError: false,
+            error: null
+        };
+    }
+
+    override componentDidMount(): void {
+        this.setState({ isMounted: true });
+    }
+
+    override componentWillUnmount(): void {
+        this.setState({ isMounted: false });
+    }
+
+    /**
+     * Handle post click events
+     */
+    private handlePostClick = (): void => {
+        this.postCardWideService.handlePostClick(this.props.post, this.props.onClick);
     };
 
     /**
-     * Renders author section
+     * Handle like action
      */
-    const renderAuthor = () => {
-        const author = getAuthorInfo();
-        
+    private handleLike = (e: React.MouseEvent): void => {
+        this.postCardWideService.handleLike(this.props.post, e, this.props.onLike);
+    };
+
+    /**
+     * Handle comment action
+     */
+    private handleComment = (e: React.MouseEvent): void => {
+        this.postCardWideService.handleComment(this.props.post, e, this.props.onComment);
+    };
+
+    /**
+     * Handle share action
+     */
+    private handleShare = (e: React.MouseEvent): void => {
+        this.postCardWideService.handleShare(this.props.post, e, this.props.onShare);
+    };
+
+    /**
+     * Render author section
+     */
+    private renderAuthor = (): React.ReactNode => {
+        const { showAuthor = true } = this.props;
+        const author = this.postCardWideService.getAuthorInfo(this.props.post, showAuthor);
+
         return (
             <div className="author-section">
                 {author.avatar && (
-                    <img 
-                        src={author.avatar} 
+                    <img
+                        src={author.avatar}
                         alt={author.name}
                         className="author-avatar"
                     />
                 )}
                 <div className="author-details">
                     <div className="author-name">{author.name}</div>
-                    {showTimestamp && post.createdAt && (
+                    {showAuthor && this.props.post.createdAt && (
                         <div className="post-timestamp">
-                            {formatTime(post.createdAt)}
+                            {this.postCardWideService.formatTime(this.props.post.createdAt)}
                         </div>
                     )}
                 </div>
@@ -175,17 +202,19 @@ const PostCardWide: React.FC<IPostCardWideProps> = ({
         );
     };
 
+
     /**
-     * Renders post content
+     * Render post content
      */
-    const renderContent = () => {
-        const content = post.content || post.text || '';
-        const displayContent = truncateContent(content, maxContentLength);
-        
+    private renderPostContent = (): React.ReactNode => {
+        const { showFullContent = false, maxContentLength = 300 } = this.props;
+        const content = this.props.post.content || this.props.post.text || '';
+        const displayContent = this.postCardWideService.truncateContent(content, maxContentLength, showFullContent);
+
         return (
             <div className="post-content">
-                {post.title && (
-                    <h2 className="post-title">{post.title}</h2>
+                {this.props.post.title && (
+                    <h2 className="post-title">{this.props.post.title}</h2>
                 )}
                 <div className="post-text">{displayContent}</div>
             </div>
@@ -193,16 +222,18 @@ const PostCardWide: React.FC<IPostCardWideProps> = ({
     };
 
     /**
-     * Renders media preview
+     * Render media preview
      */
-    const renderMedia = () => {
-        if (!showMedia || !post.media || post.media.length === 0) {
+    private renderMedia = (): React.ReactNode => {
+        const { showMedia = true } = this.props;
+
+        if (!showMedia || !this.props.post.media || this.props.post.media.length === 0) {
             return null;
         }
 
         return (
             <div className="media-preview">
-                {post.media.slice(0, 3).map((media: any, index: number) => (
+                {this.props.post.media.slice(0, 3).map((media: any, index: number) => (
                     <div key={index} className="media-item">
                         {media.type === 'image' && (
                             <img
@@ -225,28 +256,30 @@ const PostCardWide: React.FC<IPostCardWideProps> = ({
     };
 
     /**
-     * Renders interaction buttons
+     * Render interaction buttons
      */
-    const renderInteractions = () => {
+    private renderInteractions = (): React.ReactNode => {
+        const { showInteractions = true } = this.props;
+
         if (!showInteractions) return null;
 
         return (
             <div className="post-interactions">
-                <button 
+                <button
                     className="interaction-btn like-btn"
-                    onClick={handleLike}
+                    onClick={this.handleLike}
                 >
-                    ❤️ {post.likes || 0}
+                    ❤️ {this.props.post.likes || 0}
                 </button>
-                <button 
+                <button
                     className="interaction-btn comment-btn"
-                    onClick={handleComment}
+                    onClick={this.handleComment}
                 >
-                    💬 {post.comments || 0}
+                    💬 {this.props.post.comments || 0}
                 </button>
-                <button 
+                <button
                     className="interaction-btn share-btn"
-                    onClick={handleShare}
+                    onClick={this.handleShare}
                 >
                     🔄 Share
                 </button>
@@ -255,26 +288,49 @@ const PostCardWide: React.FC<IPostCardWideProps> = ({
     };
 
     /**
-     * Gets variant-specific classes
+     * Get variant-specific classes
      */
-    const getVariantClasses = () => {
+    private getVariantClasses = (): string => {
+        const { variant = 'full' } = this.props;
         const baseClass = 'post-card-wide';
         const variantClass = `variant-${variant}`;
         return `${baseClass} ${variantClass}`;
     };
 
-    return (
-        <div 
-            className={`${getVariantClasses()} ${className || ''}`}
-            data-testid={testId}
-            onClick={handlePostClick}
-        >
-            {renderAuthor()}
-            {renderContent()}
-            {renderMedia()}
-            {renderInteractions()}
-        </div>
-    );
-};
+    /**
+     * Render error state
+     */
+    protected override renderError = (): React.ReactNode => {
+        if (!this.state.hasError) return null;
+
+        return (
+            <div className="post-card-wide-error">
+                <p>Error: {this.state.error?.message}</p>
+            </div>
+        );
+    };
+
+    /**
+     * Main render method
+     */
+    override render(): React.ReactNode {
+        const { className, testId } = this.props;
+
+        return (
+            <div
+                className={`${this.getVariantClasses()} ${className || ''}`}
+                data-testid={testId}
+                onClick={this.handlePostClick}
+            >
+                {this.renderError()}
+
+                {this.renderAuthor()}
+                {this.renderPostContent()}
+                {this.renderMedia()}
+                {this.renderInteractions()}
+            </div>
+        );
+    }
+}
 
 export { PostCardWide };

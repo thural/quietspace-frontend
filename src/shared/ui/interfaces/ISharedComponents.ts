@@ -1,4 +1,4 @@
-import { IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
+import { IBaseComponentProps } from "../../components/base/BaseClassComponent";
 
 /**
  * Base interface for all shared UI components

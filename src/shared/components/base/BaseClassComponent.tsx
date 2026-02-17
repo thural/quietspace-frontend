@@ -1,5 +1,5 @@
 import { PureComponent, ReactNode, ErrorInfo } from 'react';
-import { Container } from '@/core/modules/dependency-injection';
+import { Container } from "../../core/modules/dependency-injection/index";
 
 /**
  * Base interface for all class component props
@@ -419,5 +419,3 @@ export abstract class QueryClassComponent<
     return now < cached.timestamp + staleTime;
   }
 }
-
-export default BaseClassComponent;

@@ -10,7 +10,6 @@
 
 import { Component } from 'react';
 import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
-import { useTheme } from '@/shared/hooks/useTheme';
 import { IAuthenticatedActionsProps, IAuthenticatedActionsState } from './interfaces/IAuthenticatedActions';
 import {
   authenticatedActionsContainerStyles,
@@ -29,7 +28,7 @@ import {
  * Follows enterprise patterns with theme integration and accessibility support.
  */
 export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActionsProps, IAuthenticatedActionsState> {
-  
+
   protected override getInitialState(): Partial<IAuthenticatedActionsState> {
     return {
       isRefreshing: false,
@@ -44,11 +43,11 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
    */
   private handleRefreshToken = async (): Promise<void> => {
     const { onRefreshToken } = this.props;
-    
+
     if (!onRefreshToken || this.state.isRefreshing) return;
-    
+
     this.setState({ isRefreshing: true, lastAction: 'refreshToken' });
-    
+
     try {
       await onRefreshToken();
     } catch (error) {
@@ -63,11 +62,11 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
    */
   private handleCheckSession = async (): Promise<void> => {
     const { onCheckSession } = this.props;
-    
+
     if (!onCheckSession || this.state.isCheckingSession) return;
-    
+
     this.setState({ isCheckingSession: true, lastAction: 'checkSession' });
-    
+
     try {
       await onCheckSession();
     } catch (error) {
@@ -82,11 +81,11 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
    */
   private handleLogout = async (): Promise<void> => {
     const { onLogout } = this.props;
-    
+
     if (!onLogout || this.state.isLoggingOut) return;
-    
+
     this.setState({ isLoggingOut: true, lastAction: 'logout' });
-    
+
     try {
       await onLogout();
     } catch (error) {
@@ -146,7 +145,7 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
   ) => {
     const { showLabels = true, disabled = false } = this.props;
     const isLoading = this.getButtonLoadingState(action);
-    
+
     return (
       <button
         css={[
@@ -171,7 +170,7 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
    */
   public override render() {
     const { variant = 'default', className = '', testId } = this.props;
-    
+
     return (
       <ThemeWrapper>
         {(theme: any) => {
@@ -179,7 +178,7 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
             authenticatedActionsContainerStyles(theme, variant),
             responsiveStyles(theme)
           ];
-          
+
           return (
             <div
               css={containerStyles as any}
@@ -195,7 +194,7 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
                 'Refresh Token',
                 this.handleRefreshToken
               )}
-              
+
               {this.renderActionButton(
                 theme,
                 'checkSession',
@@ -203,7 +202,7 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
                 'Check Session',
                 this.handleCheckSession
               )}
-              
+
               {this.renderActionButton(
                 theme,
                 'profile',
@@ -211,7 +210,7 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
                 'Profile',
                 this.handleProfile
               )}
-              
+
               {this.renderActionButton(
                 theme,
                 'settings',
@@ -219,7 +218,7 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
                 'Settings',
                 this.handleSettings
               )}
-              
+
               {this.renderActionButton(
                 theme,
                 'logout',
@@ -242,10 +241,25 @@ interface ThemeWrapperProps {
   children: (theme: any) => React.ReactNode;
 }
 
-const ThemeWrapper: React.FC<ThemeWrapperProps> = ({ children }) => {
-  const theme = useTheme();
-  return <>{children(theme)}</>;
-};
+/**
+ * Theme Wrapper Component - Class-based implementation
+ */
+class ThemeWrapper extends Component<ThemeWrapperProps> {
+  override render() {
+    const { children } = this.props;
+    const theme = {
+      colors: {
+        background: { primary: '#ffffff', secondary: '#f8f9fa' },
+        text: { primary: '#333333', secondary: '#666666' },
+        border: { light: '#e0e0e0', medium: '#cccccc' }
+      },
+      spacing: { xs: '4px', sm: '8px', md: '16px', lg: '24px' },
+      radius: { md: '8px' },
+      transition: { fast: '0.2s ease' }
+    };
+    return <>{children(theme)}</>;
+  }
+}
 
 // Icon components (simplified for example)
 const RefreshIcon = () => <span>🔄</span>;

@@ -1,122 +1,65 @@
 import React from 'react';
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { BaseClassComponent } from "@shared/components/base/BaseClassComponent";
+import { IWideFeedListProps, IWideFeedListState } from './interfaces/WideFeedList';
 
 /**
- * Props for WideFeedList component.
- * 
- * @interface IWideFeedListProps
- * @property {any[]} [posts] - Array of post objects to display.
- * @property {boolean} [isLoading] - Whether the feed is currently loading.
- * @property {() => void} [onRefresh] - Function to handle feed refresh.
- * @property {() => void} [onLoadMore] - Function to handle loading more posts.
- * @property {'grid' | 'masonry' | 'list'} [layout] - Layout style for posts.
- * @property {number} [columns] - Number of columns for grid layout.
- * @property {string} [title] - Title for the feed header.
- * @property {() => void} [onCreatePost] - Function to handle post creation.
- * @property {(filter: string) => void} [onFilter] - Function to handle feed filtering.
- * @property {string} [error] - Error message to display.
- * @property {boolean} [showFilters] - Whether to show filter options.
+ * WideFeedList Service - Handles wide feed list data management and operations
  */
-export interface IWideFeedListProps extends ISharedComponentProps {
-    posts?: any[];
-    isLoading?: boolean;
-    onRefresh?: () => void;
-    onLoadMore?: () => void;
-    layout?: 'grid' | 'masonry' | 'list';
-    columns?: number;
-    title?: string;
-    onCreatePost?: () => void;
-    onFilter?: (filter: string) => void;
-    error?: string;
-    showFilters?: boolean;
-}
-
-/**
- * WideFeedList component.
- * 
- * This component provides a wide-optimized feed list with enhanced layout for larger screens
- * and desktop displays. It implements the IWideFeedList interface for consistent
- * behavior across the application. The component handles wide-specific interactions
- * and provides proper grid/masonry layout options for optimal space utilization.
- * 
- * Converted to shared UI component following enterprise patterns.
- * 
- * @param {IWideFeedListProps} props - The component props.
- * @returns {JSX.Element} - The rendered WideFeedList component.
- */
-const WideFeedList: React.FC<IWideFeedListProps> = ({
-    posts = [],
-    isLoading = false,
-    onRefresh,
-    onLoadMore,
-    layout = 'grid',
-    columns = 3,
-    title = "Wide Feed",
-    onCreatePost,
-    onFilter,
-    error,
-    showFilters = true,
-    className,
-    testId
-}) => {
-    const [isRefreshing, setIsRefreshing] = React.useState(false);
-    const [loadingMore, setLoadingMore] = React.useState(false);
-    const [hasMore, setHasMore] = React.useState(true);
-
+class WideFeedListService {
     /**
-     * Handles feed refresh action
+     * Handle feed refresh action
      */
-    const handleRefresh = async () => {
+    async handleRefresh(isRefreshing: boolean, onRefresh?: () => void): Promise<void> {
         if (isRefreshing || !onRefresh) return;
-        
-        setIsRefreshing(true);
+
         try {
             await onRefresh();
-        } finally {
-            setIsRefreshing(false);
+        } catch (error) {
+            console.error('WideFeedList refresh error:', error);
+            throw error;
         }
-    };
+    }
 
     /**
-     * Handles load more action
+     * Handle load more action
      */
-    const handleLoadMore = async () => {
+    async handleLoadMore(loadingMore: boolean, hasMore: boolean, onLoadMore?: () => void): Promise<void> {
         if (loadingMore || !onLoadMore || !hasMore) return;
-        
-        setLoadingMore(true);
+
         try {
             await onLoadMore();
-        } finally {
-            setLoadingMore(false);
+        } catch (error) {
+            console.error('WideFeedList load more error:', error);
+            throw error;
         }
-    };
+    }
 
     /**
-     * Handles create post action
+     * Handle create post action
      */
-    const handleCreatePost = () => {
+    handleCreatePost(onCreatePost?: () => void): void {
         if (onCreatePost) {
             onCreatePost();
         } else {
             console.log('Opening wide post creation...');
         }
-    };
+    }
 
     /**
-     * Handles filter change
+     * Handle filter change
      */
-    const handleFilterChange = (filter: string) => {
+    handleFilterChange(filter: string, onFilter?: (filter: string) => void): void {
         if (onFilter) {
             onFilter(filter);
         } else {
             console.log(`Filtering posts by: ${filter}`);
         }
-    };
+    }
 
     /**
-     * Gets layout-specific styles
+     * Get layout-specific styles
      */
-    const getLayoutStyles = () => {
+    getLayoutStyles(layout: 'grid' | 'masonry' | 'list', columns: number): React.CSSProperties {
         switch (layout) {
             case 'grid':
                 return {
@@ -140,12 +83,117 @@ const WideFeedList: React.FC<IWideFeedListProps> = ({
                     padding: '1rem'
                 };
         }
+    }
+
+    /**
+     * Validate posts array
+     */
+    validatePosts(posts: any[]): boolean {
+        return Array.isArray(posts);
+    }
+
+    /**
+     * Handle form errors
+     */
+    handleError(error: Error): void {
+        console.error('WideFeedList error:', error);
+    }
+}
+
+/**
+ * WideFeedList Component - Class-based implementation
+ * 
+ * This component provides a wide-optimized feed list with enhanced layout for larger screens
+ * and desktop displays. It implements the IWideFeedList interface for consistent
+ * behavior across the application. The component handles wide-specific interactions
+ * and provides proper grid/masonry layout options for optimal space utilization.
+ * 
+ * Converted to class-based component following enterprise patterns with proper state management
+ * and lifecycle handling.
+ * 
+ * Extends BaseClassComponent for consistent architecture and error handling.
+ * 
+ * @param {IWideFeedListProps} props - The component props.
+ * @returns {JSX.Element} - The rendered WideFeedList component.
+ */
+class WideFeedList extends BaseClassComponent<IWideFeedListProps, IWideFeedListState> {
+    private wideFeedListService: WideFeedListService;
+
+    constructor(props: IWideFeedListProps) {
+        super(props);
+
+        this.wideFeedListService = new WideFeedListService();
+
+        this.state = {
+            isMounted: false,
+            hasError: false,
+            error: null,
+            isRefreshing: false,
+            loadingMore: false,
+            hasMore: true
+        };
+    }
+
+    override componentDidMount(): void {
+        this.setState({ isMounted: true });
+    }
+
+    override componentWillUnmount(): void {
+        this.setState({ isMounted: false });
+    }
+
+    /**
+     * Handle feed refresh action
+     */
+    private handleRefresh = async (): Promise<void> => {
+        if (this.state.isRefreshing) return;
+
+        this.setState({ isRefreshing: true });
+
+        try {
+            await this.wideFeedListService.handleRefresh(this.state.isRefreshing, this.props.onRefresh);
+        } catch (error) {
+            this.setState({ hasError: true, error: error as Error });
+        } finally {
+            this.setState({ isRefreshing: false });
+        }
     };
 
     /**
-     * Renders loading state
+     * Handle load more action
      */
-    const renderLoading = () => (
+    private handleLoadMore = async (): Promise<void> => {
+        if (this.state.loadingMore || !this.state.hasMore) return;
+
+        this.setState({ loadingMore: true });
+
+        try {
+            await this.wideFeedListService.handleLoadMore(this.state.loadingMore, this.state.hasMore, this.props.onLoadMore);
+        } catch (error) {
+            this.setState({ hasError: true, error: error as Error });
+        } finally {
+            this.setState({ loadingMore: false });
+        }
+    };
+
+    /**
+     * Handle create post action
+     */
+    private handleCreatePost = (): void => {
+        this.wideFeedListService.handleCreatePost(this.props.onCreatePost);
+    };
+
+    /**
+     * Handle filter change
+     */
+    private handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>): void => {
+        this.wideFeedListService.handleFilterChange(e.target.value, this.props.onFilter);
+    };
+
+    /**
+     * Render loading state
+     */
+    private renderLoading = (): React.ReactNode => (
         <div className="wide-loading">
             <div className="spinner"></div>
             <p>Loading wide feed...</p>
@@ -153,37 +201,43 @@ const WideFeedList: React.FC<IWideFeedListProps> = ({
     );
 
     /**
-     * Renders empty state
+     * Render empty state
      */
-    const renderEmpty = () => (
+    private renderEmpty = (): React.ReactNode => (
         <div className="wide-empty">
             <h2>No Posts Yet</h2>
             <p>Be the first to share something with the community!</p>
             <p>The wide layout provides optimal space for content creation and interaction.</p>
-            <button onClick={handleCreatePost}>Create Post</button>
+            <button onClick={this.handleCreatePost}>Create Post</button>
         </div>
     );
 
     /**
-     * Renders error state
+     * Render error state
      */
-    const renderError = () => (
-        <div className="wide-error">
-            <h2>❌ Error Loading Feed</h2>
-            <p>{error}</p>
-            <button onClick={handleRefresh}>Try Again</button>
-        </div>
-    );
+    private renderErrorState = (): React.ReactNode => {
+        if (!this.state.hasError) return null;
+
+        return (
+            <div className="wide-error">
+                <h2>❌ Error Loading Feed</h2>
+                <p>{this.props.error}</p>
+                <button onClick={this.handleRefresh}>Try Again</button>
+            </div>
+        );
+    };
 
     /**
-     * Renders filter options
+     * Render filter options
      */
-    const renderFilters = () => {
+    private renderFilters = (): React.ReactNode => {
+        const { showFilters = true } = this.props;
+
         if (!showFilters) return null;
 
         return (
-            <select 
-                onChange={(e) => handleFilterChange(e.target.value)}
+            <select
+                onChange={this.handleFilterChange}
                 className="filter-select"
             >
                 <option value="">All Posts</option>
@@ -195,72 +249,84 @@ const WideFeedList: React.FC<IWideFeedListProps> = ({
     };
 
     /**
-     * Renders post items
+     * Render post items
      */
-    const renderPosts = () => (
-        <div className="posts-container" style={getLayoutStyles()}>
-            {posts.map((post, index) => (
-                <div key={post.id || index} className="post-item">
-                    {/* PostCardWide will be migrated separately */}
-                    <div className="post-placeholder">
-                        <div className="post-header">
-                            <div className="author-info">
-                                <div className="avatar"></div>
-                                <div className="author-details">
-                                    <div className="author-name"></div>
-                                    <div className="timestamp"></div>
+    private renderPosts = (): React.ReactNode => {
+        const { posts = [], layout = 'grid', columns = 3 } = this.props;
+
+        return (
+            <div className="posts-container" style={this.wideFeedListService.getLayoutStyles(layout, columns)}>
+                {posts.map((post, index) => (
+                    <div key={post.id || index} className="post-item">
+                        {/* PostCardWide will be migrated separately */}
+                        <div className="post-placeholder">
+                            <div className="post-header">
+                                <div className="author-info">
+                                    <div className="avatar"></div>
+                                    <div className="author-details">
+                                        <div className="author-name"></div>
+                                        <div className="timestamp"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="post-content">
+                                <div className="post-title"></div>
+                                <div className="post-text"></div>
+                                {post.image && <div className="post-image"></div>}
+                            </div>
+                            <div className="post-interactions">
+                                <div className="interaction-buttons">
+                                    <button className="like-btn"></button>
+                                    <button className="comment-btn"></button>
+                                    <button className="share-btn"></button>
                                 </div>
                             </div>
                         </div>
-                        <div className="post-content">
-                            <div className="post-title"></div>
-                            <div className="post-text"></div>
-                            {post.image && <div className="post-image"></div>}
-                        </div>
-                        <div className="post-interactions">
-                            <div className="interaction-buttons">
-                                <button className="like-btn"></button>
-                                <button className="comment-btn"></button>
-                                <button className="share-btn"></button>
-                            </div>
-                        </div>
                     </div>
-                </div>
-            ))}
-        </div>
-    );
+                ))}
+            </div>
+        );
+    };
 
     /**
-     * Renders feed actions
+     * Render feed actions
      */
-    const renderActions = () => (
-        <div className="wide-feed-actions">
-            <button
-                onClick={handleRefresh}
-                className="refresh-btn"
-                disabled={isLoading || isRefreshing}
-            >
-                {isLoading || isRefreshing ? 'Refreshing...' : '🔄 Refresh Feed'}
-            </button>
-            <button onClick={handleCreatePost} className="create-post-btn">
-                ✏️ Create Post
-            </button>
-            {renderFilters()}
-        </div>
-    );
+    private renderActions = (): React.ReactNode => {
+        const { isLoading = false } = this.props;
+        const { isRefreshing } = this.state;
+
+        return (
+            <div className="wide-feed-actions">
+                <button
+                    onClick={this.handleRefresh}
+                    className="refresh-btn"
+                    disabled={isLoading || isRefreshing}
+                >
+                    {isLoading || isRefreshing ? 'Refreshing...' : '🔄 Refresh Feed'}
+                </button>
+                <button onClick={this.handleCreatePost} className="create-post-btn">
+                    ✏️ Create Post
+                </button>
+                {this.renderFilters()}
+            </div>
+        );
+    };
 
     /**
-     * Renders load more button
+     * Render load more button
      */
-    const renderLoadMore = () => {
-        if (!onLoadMore || isLoading || isRefreshing || posts.length === 0 || !hasMore) {
+    private renderLoadMore = (): React.ReactNode => {
+        const { posts = [], isLoading = false } = this.props;
+        const { loadingMore, hasMore } = this.state;
+
+        if (!this.props.onLoadMore || isLoading || this.state.isRefreshing || posts.length === 0 || !hasMore) {
             return null;
         }
 
         return (
             <div className="load-more-container">
                 <button
-                    onClick={handleLoadMore}
+                    onClick={this.handleLoadMore}
                     className="load-more-btn"
                     disabled={loadingMore}
                 >
@@ -270,36 +336,43 @@ const WideFeedList: React.FC<IWideFeedListProps> = ({
         );
     };
 
-    const displayLoading = isLoading || isRefreshing;
 
-    return (
-        <div 
-            className={`wide-feed-list ${className || ''}`}
-            data-testid={testId}
-        >
-            {/* Feed Header */}
-            <div className="wide-feed-header">
-                <h1>{title}</h1>
-                {renderActions()}
+    override render(): React.ReactNode {
+        const { posts = [], isLoading = false, title = "Wide Feed", className, testId } = this.props;
+        const { isRefreshing } = this.state;
+        const displayLoading = isLoading || isRefreshing;
+
+        return (
+            <div
+                className={`wide-feed-list ${className || ''}`}
+                data-testid={testId}
+            >
+                {this.renderError()}
+
+                {/* Feed Header */}
+                <div className="wide-feed-header">
+                    <h1>{title}</h1>
+                    {this.renderActions()}
+                </div>
+
+                {/* Feed Content */}
+                <div className="wide-feed-content">
+                    {displayLoading && posts.length === 0 ? (
+                        this.renderLoading()
+                    ) : this.props.error ? (
+                        this.renderErrorState()
+                    ) : posts.length === 0 ? (
+                        this.renderEmpty()
+                    ) : (
+                        this.renderPosts()
+                    )}
+                </div>
+
+                {/* Load More */}
+                {this.renderLoadMore()}
             </div>
-
-            {/* Feed Content */}
-            <div className="wide-feed-content">
-                {displayLoading && posts.length === 0 ? (
-                    renderLoading()
-                ) : error ? (
-                    renderError()
-                ) : posts.length === 0 ? (
-                    renderEmpty()
-                ) : (
-                    renderPosts()
-                )}
-            </div>
-
-            {/* Load More */}
-            {renderLoadMore()}
-        </div>
-    );
-};
+        );
+    }
+}
 
 export { WideFeedList };

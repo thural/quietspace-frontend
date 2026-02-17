@@ -9,15 +9,39 @@
  */
 
 import { ReactNode } from 'react';
-import { IBaseComponentProps } from '@/shared/components/base/BaseClassComponent';
-import { UserResponse } from '@/features/profile/data/models/user';
-import { MouseEventFn } from '@/shared/types/genericTypes';
-import { UserProfileResponse } from '@/features/profile/data/models/user';
+import { IBaseComponentProps, IBaseComponentState } from '../../../../../../shared/components/base/BaseClassComponent';
+
+/**
+ * User data interface for UserQueryItem
+ */
+export interface UserResponse {
+  id: string;
+  username?: string;
+  name?: string;
+  email?: string;
+  avatar?: string;
+}
+
+/**
+ * User profile response interface
+ */
+export interface UserProfileResponse {
+  id: string;
+  name: string;
+  email: string;
+  username?: string;
+  avatar?: string;
+}
+
+/**
+ * Mouse event function type
+ */
+export type MouseEventFn = (event: React.MouseEvent) => void;
 
 /**
  * User Query Item Component State
  */
-export interface IUserQueryItemState {
+export interface IUserQueryItemState extends IBaseComponentState {
   /** Currently signed-in user */
   signedUser?: UserProfileResponse;
 }
@@ -29,7 +53,7 @@ export interface IUserQueryItemState {
  * Extends base component with user-specific properties.
  */
 export interface IUserQueryItemProps extends IBaseComponentProps {
-  /** User data to be displayed in the item */
+  /** User data to be displayed in item */
   data: UserResponse;
 
   /** Whether to display the follow toggle button */

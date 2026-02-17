@@ -1,137 +1,190 @@
 import React from 'react';
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { IFormControlsProps, IFormControlsState } from './interfaces/FormControls';
 
 /**
- * Props for FormControls component.
- * 
- * @interface IFormControlsProps
- * @property {boolean} [isLoading] - Whether the form is currently submitting.
- * @property {boolean} [isDisabled] - Whether the submit button is disabled.
- * @property {() => void} [handleSubmit] - Function to handle form submission.
- * @property {string} [submitText] - Text for the submit button.
- * @property {string} [loadingText] - Text for the loading state.
- * @property {'default' | 'primary' | 'secondary' | 'danger'} [variant] - Button variant.
- * @property {'horizontal' | 'vertical'} [layout] - Layout direction for controls.
- * @property {boolean} [showCancelButton] - Whether to show a cancel button.
- * @property {() => void} [handleCancel] - Function to handle cancel action.
- * @property {string} [cancelText] - Text for the cancel button.
+ * FormControls Service - Handles form controls data management and operations
  */
-export interface IFormControlsProps extends ISharedComponentProps {
-    isLoading?: boolean;
-    isDisabled?: boolean;
-    handleSubmit?: () => void;
-    submitText?: string;
-    loadingText?: string;
-    variant?: 'default' | 'primary' | 'secondary' | 'danger';
-    layout?: 'horizontal' | 'vertical';
-    showCancelButton?: boolean;
-    handleCancel?: () => void;
-    cancelText?: string;
+class FormControlsService {
+    /**
+     * Handle submit button click
+     */
+    handleSubmitClick(isLoading: boolean, isDisabled: boolean, handleSubmit?: () => void): void {
+        if (handleSubmit && !isDisabled && !isLoading) {
+            handleSubmit();
+        }
+    }
+
+    /**
+     * Handle cancel button click
+     */
+    handleCancelClick(isLoading: boolean, handleCancel?: () => void): void {
+        if (handleCancel && !isLoading) {
+            handleCancel();
+        }
+    }
+
+    /**
+     * Get button variant styles
+     */
+    getButtonVariantClass(buttonVariant: string): string {
+        return `button-${buttonVariant}`;
+    }
+
+    /**
+     * Validate form state
+     */
+    validateFormState(isLoading: boolean, isDisabled: boolean): boolean {
+        return !isLoading && !isDisabled;
+    }
+
+    /**
+     * Handle form errors
+     */
+    handleError(error: Error): void {
+        console.error('FormControls error:', error);
+    }
 }
 
 /**
- * FormControls component.
+ * FormControls Component - Class-based implementation
  * 
  * This component provides a flexible area for form controls, including a submit button
  * and any additional children components. It implements the IFormControls interface for
  * consistent behavior across the application. The submit button can be disabled and shows
  * a loading state when the form is submitting.
  * 
- * Converted to shared UI component following enterprise patterns.
+ * Converted to class-based component following enterprise patterns with proper state management
+ * and lifecycle handling.
+ * 
+ * Extends BaseClassComponent for consistent architecture and error handling.
  * 
  * @param {IFormControlsProps} props - The component props.
  * @returns {JSX.Element} - The rendered FormControls component.
  */
-const FormControls: React.FC<IFormControlsProps> = ({
-    isLoading = false,
-    isDisabled = false,
-    handleSubmit,
-    submitText = "Submit",
-    loadingText = "Submitting...",
-    variant = 'primary',
-    layout = 'horizontal',
-    showCancelButton = false,
-    handleCancel,
-    cancelText = "Cancel",
-    children,
-    className,
-    testId
-}) => {
+class FormControls extends BaseClassComponent<IFormControlsProps, IFormControlsState> {
+    private formControlsService: FormControlsService;
+
+    constructor(props: IFormControlsProps) {
+        super(props);
+
+        this.formControlsService = new FormControlsService();
+
+        this.state = {
+            isMounted: false,
+            hasError: false,
+            error: null
+        };
+    }
+
+    override componentDidMount(): void {
+        this.setState({ isMounted: true });
+    }
+
+    override componentWillUnmount(): void {
+        this.setState({ isMounted: false });
+    }
+
     /**
-     * Handles submit button click
+     * Handle submit button click
      */
-    const handleSubmitClick = () => {
-        if (handleSubmit && !isDisabled && !isLoading) {
-            handleSubmit();
-        }
+    private handleSubmitClick = (): void => {
+        const { isLoading = false, isDisabled = false, handleSubmit } = this.props;
+        this.formControlsService.handleSubmitClick(isLoading, isDisabled, handleSubmit);
     };
 
     /**
-     * Handles cancel button click
+     * Handle cancel button click
      */
-    const handleCancelClick = () => {
-        if (handleCancel && !isLoading) {
-            handleCancel();
-        }
+    private handleCancelClick = (): void => {
+        const { isLoading = false, handleCancel } = this.props;
+        this.formControlsService.handleCancelClick(isLoading, handleCancel);
     };
 
     /**
-     * Gets button variant styles
+     * Render loading spinner
      */
-    const getButtonVariantClass = (buttonVariant: string) => {
-        return `button-${buttonVariant}`;
-    };
-
-    /**
-     * Renders loading spinner
-     */
-    const renderLoadingSpinner = () => (
+    private renderLoadingSpinner = (): React.ReactNode => (
         <div className="loading-spinner">
             <div className="spinner"></div>
         </div>
     );
 
-    return (
-        <div 
-            className={`form-controls ${layout} ${className || ''}`}
-            data-testid={testId}
-        >
-            {children && (
-                <div className="controls-children">
-                    {children}
-                </div>
-            )}
+    /**
+     * Render error state
+     */
+    protected override renderError = (): React.ReactNode => {
+        if (!this.state.hasError) return null;
 
-            <div className="controls-buttons">
-                {showCancelButton && (
-                    <button
-                        className={`control-button cancel ${getButtonVariantClass('secondary')}`}
-                        onClick={handleCancelClick}
-                        disabled={isLoading}
-                        type="button"
-                    >
-                        {cancelText}
-                    </button>
+        return (
+            <div className="form-controls-error">
+                <p>Error: {this.state.error?.message}</p>
+            </div>
+        );
+    };
+
+    /**
+     * Main render method
+     */
+    override render(): React.ReactNode {
+        const {
+            isLoading = false,
+            isDisabled = false,
+            submitText = "Submit",
+            loadingText = "Submitting...",
+            variant = 'primary',
+            layout = 'horizontal',
+            showCancelButton = false,
+            cancelText = "Cancel",
+            children,
+            className,
+            testId
+        } = this.props;
+
+        return (
+            <div
+                className={`form-controls ${layout} ${className || ''}`}
+                data-testid={testId}
+            >
+                {this.renderError()}
+
+                {children && (
+                    <div className="controls-children">
+                        {children}
+                    </div>
                 )}
 
-                <button
-                    className={`control-button submit ${getButtonVariantClass(variant)}`}
-                    onClick={handleSubmitClick}
-                    disabled={isDisabled || isLoading}
-                    type="submit"
-                >
-                    {isLoading ? (
-                        <div className="button-content">
-                            {renderLoadingSpinner()}
-                            <span>{loadingText}</span>
-                        </div>
-                    ) : (
-                        <span>{submitText}</span>
+                <div className="controls-buttons">
+                    {showCancelButton && (
+                        <button
+                            className={`control-button cancel ${this.formControlsService.getButtonVariantClass('secondary')}`}
+                            onClick={this.handleCancelClick}
+                            disabled={isLoading}
+                            type="button"
+                        >
+                            {cancelText}
+                        </button>
                     )}
-                </button>
+
+                    <button
+                        className={`control-button submit ${this.formControlsService.getButtonVariantClass(variant)}`}
+                        onClick={this.handleSubmitClick}
+                        disabled={isDisabled || isLoading}
+                        type="submit"
+                    >
+                        {isLoading ? (
+                            <div className="button-content">
+                                {this.renderLoadingSpinner()}
+                                <span>{loadingText}</span>
+                            </div>
+                        ) : (
+                            <span>{submitText}</span>
+                        )}
+                    </button>
+                </div>
             </div>
-        </div>
-    );
-};
+        );
+    }
+}
 
 export default FormControls;

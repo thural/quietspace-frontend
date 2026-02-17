@@ -8,20 +8,88 @@
  * @version 1.0.0
  */
 
-import { BaseClassComponent } from '@shared/components/base/BaseClassComponent';
-import { IUserQueryItemProps, IUserQueryItemState } from './interfaces/IUserQueryItem';
+/** @jsxImportSource @emotion/react */
+
+import React, { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/react';
 import {
-  userQueryItemContainerStyles,
-  avatarContainerStyles,
-  detailsContainerStyles,
-  loadingStyles,
-  disabledStyles,
-  responsiveStyles
-} from './styles/UserQueryItem.styles';
+  getSpacing,
+  getThemeColor,
+  getRadius,
+  getShadow,
+  getTransition
+} from '../../../styles/utils';
 
 // Import decoupled components
-import { UserAvatarPhoto } from '../UserAvatar';
-import { UserDetails } from '../UserDetails';
+import { UserAvatarPhoto } from '../UserAvatarPhoto/UserAvatarPhoto';
+import { UserDetails } from '../UserDetails/UserDetails';
+
+/**
+ * User data interface for UserQueryItem
+ */
+export interface UserResponse {
+  id: string;
+  username?: string;
+  name?: string;
+  email?: string;
+  avatar?: string;
+}
+
+/**
+ * User profile response interface
+ */
+export interface UserProfileResponse {
+  id: string;
+  name: string;
+  email: string;
+  username?: string;
+  avatar?: string;
+}
+
+/**
+ * Mouse event function type
+ */
+export type MouseEventFn = (event: React.MouseEvent) => void;
+
+/**
+ * User Query Item Component Props
+ */
+export interface IUserQueryItemProps {
+  /** User data to be displayed in item */
+  data: UserResponse;
+
+  /** Whether to display the follow toggle button */
+  hasFollowToggle?: boolean;
+
+  /** Optional function to handle item click events */
+  handleItemClick?: MouseEventFn;
+
+  /** Optional children to render alongside the user info */
+  children?: ReactNode;
+
+  /** CSS class name */
+  className?: string;
+
+  /** Test ID for testing */
+  testId?: string;
+}
+
+/**
+ * User Query Item Component State
+ */
+export interface IUserQueryItemState {
+  /** Currently signed-in user */
+  signedUser?: UserProfileResponse;
+
+  /** Loading state */
+  isLoading?: boolean;
+
+  /** Error state */
+  hasError?: boolean;
+
+  /** Error information */
+  error?: Error | null;
+}
 
 /**
  * User Query Item Component Class
@@ -29,18 +97,19 @@ import { UserDetails } from '../UserDetails';
  * Displays a user query item with avatar, details, and optional follow toggle.
  * Follows enterprise patterns with theme integration and accessibility support.
  */
-export class UserQueryItem extends BaseClassComponent<IUserQueryItemProps, IUserQueryItemState> {
+export class UserQueryItem extends PureComponent<IUserQueryItemProps, IUserQueryItemState> {
 
-  /**
-   * Get initial state for component
-   */
-  protected override getInitialState(): Partial<IUserQueryItemState> {
-    return {
+  constructor(props: IUserQueryItemProps) {
+    super(props);
+    this.state = {
       signedUser: {
         id: 'current-user',
         name: 'Current User',
         email: 'current@example.com'
-      }
+      },
+      isLoading: false,
+      hasError: false,
+      error: null
     };
   }
 
@@ -67,7 +136,18 @@ export class UserQueryItem extends BaseClassComponent<IUserQueryItemProps, IUser
     }
 
     // Navigate to user profile (in real implementation, this would use router)
+    // For now, using window.location as fallback
     window.location.href = `/profile/${data.id}`;
+  };
+
+  /**
+   * Handle keyboard events for accessibility
+   */
+  private handleKeyDown = (event: React.KeyboardEvent): void => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.handleClick(event as any);
+    }
   };
 
   /**
@@ -77,14 +157,48 @@ export class UserQueryItem extends BaseClassComponent<IUserQueryItemProps, IUser
     const { data } = this.props;
     const { signedUser } = this.state;
 
-    const baseStyles = [
-      userQueryItemContainerStyles(undefined),
-      responsiveStyles(undefined)
-    ];
+    const baseStyles = css`
+      display: flex;
+      flex-direction: column;
+      gap: ${getSpacing(undefined, 1)};
+      padding: ${getSpacing(undefined, 1.5)};
+      background-color: ${getThemeColor(undefined, 'background.primary')};
+      border-radius: ${getRadius(undefined, 'md')};
+      border: 1px solid ${getThemeColor(undefined, 'border.light')};
+      transition: all ${getTransition(undefined, 'fast')};
+      cursor: pointer;
+      position: relative;
+
+      &:hover {
+        border-color: ${getThemeColor(undefined, 'border.medium')};
+        box-shadow: ${getShadow(undefined, 'sm')};
+        transform: translateY(-2px);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+
+      @media (max-width: 768px) {
+        padding: ${getSpacing(undefined, 1)};
+        gap: ${getSpacing(undefined, 0.75)};
+      }
+    `;
 
     // Add disabled styles for own profile
     if (signedUser && data.id === signedUser.id) {
-      baseStyles.push(disabledStyles(undefined));
+      return css`
+        ${baseStyles}
+        opacity: 0.6;
+        cursor: not-allowed;
+        pointer-events: none;
+
+        &:hover {
+          transform: none;
+          box-shadow: none;
+          border-color: ${getThemeColor(undefined, 'border.light')};
+        }
+      `;
     }
 
     return baseStyles;
@@ -94,81 +208,23 @@ export class UserQueryItem extends BaseClassComponent<IUserQueryItemProps, IUser
    * Render loading state
    */
   private renderLoading = () => (
-    <div css={loadingStyles(undefined)}>
+    <div css={css`
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: ${getSpacing(undefined, 2)};
+      color: ${getThemeColor(undefined, 'text.secondary')};
+      font-style: italic;
+    `}>
       Loading...
     </div>
   );
 
   /**
-   * Render user information with theme integration
-   */
-  private renderUserInfo = () => {
-    const { data } = this.props;
-
-    return (
-      <>
-        <div css={avatarContainerStyles(undefined)}>
-          <UserAvatarPhoto userId={data.id} />
-          `}>
-          {data.username?.charAt(0).toUpperCase()}
-        </div>
-      </div >
-
-        <div css={styles.details as any}>
-          {/* UserDetails component would be imported and used here */}
-          <div css={css`
-            font-weight: 600;
-            color: ${theme.colors?.text?.primary || '#333'};
-            margin-bottom: 4px;
-          `}>
-            {data.username}
-          </div>
-          {data.email && (
-            <div css={css`
-              font-size: 14px;
-              color: ${theme.colors?.text?.secondary || '#666'};
-            `}>
-              {data.email}
-            </div>
-          )}
-        </div>
-
-    if (!signedUser) {
-      return this.renderLoading();
-    }
-
-    return (
-      <div
-        css={this.getContainerStyles() as any}
-        className="user-query-item"
-        onClick={this.handleClick}
-        role="button"
-        tabIndex={0}
-        aria-label={`View profile for ${data.name}`}
-        data-testid={`user-query-item-${data.id}`}
-      >
-        <div css={avatarContainerStyles(undefined)}>
-          <UserAvatarPhoto userId={data.id} />
-        </div>
-
-        <div css={detailsContainerStyles(undefined)}>
-          <UserDetails scale={4} user={data} />
-        </div>
-
-        {children && (
-          <div className="user-query-item-children">
-            {children}
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  /**
    * Render main content
    */
-  protected override renderContent(): React.ReactNode {
-    const { data, children } = this.props;
+  override render(): React.ReactNode {
+    const { data, children, className, testId } = this.props;
     const { signedUser } = this.state;
 
     // Show loading state if no signed user
@@ -178,19 +234,30 @@ export class UserQueryItem extends BaseClassComponent<IUserQueryItemProps, IUser
 
     return (
       <div
-        css={this.getContainerStyles() as any}
-        className="user-query-item"
+        css={this.getContainerStyles()}
+        className={`user-query-item ${className || ''}`}
         onClick={this.handleClick}
+        onKeyDown={this.handleKeyDown}
         role="button"
         tabIndex={0}
-        aria-label={`View profile for ${data.name}`}
-        data-testid={`user-query-item-${data.id}`}
+        aria-label={`View profile for ${data.username || data.name}`}
+        data-testid={testId || `user-query-item-${data.id}`}
       >
-        <div css={avatarContainerStyles(undefined)}>
+        <div css={css`
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          margin-bottom: ${getSpacing(undefined, 1)};
+        `}>
           <UserAvatarPhoto userId={data.id} />
         </div>
 
-        <div css={detailsContainerStyles(undefined)}>
+        <div css={css`
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: ${getSpacing(undefined, 0.5)};
+        `}>
           <UserDetails scale={4} user={data} />
         </div>
 
@@ -203,29 +270,5 @@ export class UserQueryItem extends BaseClassComponent<IUserQueryItemProps, IUser
     );
   }
 }
-
-export default UserQueryItem;
-
-/**
- * Theme wrapper component for accessing theme context
- */
-interface ThemeWrapperProps {
-  children: (theme: any) => React.ReactNode;
-}
-
-const ThemeWrapper: React.FC<ThemeWrapperProps> = ({ children }) => {
-  // In a real implementation, this would use the actual theme hook
-  const theme = {
-    colors: {
-      background: { primary: '#ffffff', secondary: '#f8f9fa' },
-      text: { primary: '#333333', secondary: '#666666' },
-      border: { light: '#e0e0e0', medium: '#cccccc' }
-    },
-    spacing: { xs: '4px', sm: '8px', md: '16px', lg: '24px' },
-    radius: { md: '8px' },
-    transition: { fast: '0.2s ease' }
-  };
-  return <>{children(theme)}</>;
-};
 
 export default UserQueryItem;
