@@ -8,6 +8,10 @@ export * from './TestComponent';
 // Layout atoms - properly migrated
 export * from './Container';
 
+// Typography atoms - properly migrated
+export * from './Text';
+export * from './Title';
+
 // Other atoms will be added as they are migrated
 // export * from './CenterContainer';
 // export * from './FlexContainer';
@@ -16,8 +20,6 @@ export * from './Container';
 // export * from './Loader';
 // export * from './Skeleton';
 // export * from './LoadingOverlay';
-// export * from './Text';
-// export * from './Title';
 // export * from './Button';
 // export * from './Switch';
 // export * from './PinInput';

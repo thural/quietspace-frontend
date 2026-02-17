@@ -1,0 +1,192 @@
+/**
+ * Title Component Styles
+ * 
+ * Enterprise-grade title styles using Emotion CSS with
+ * theme integration. Includes heading variants and text utilities.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
+ */
+
+import { css } from '@emotion/react';
+import { 
+  getTypography, 
+  getColor, 
+  getSpacing 
+} from '../../utils';
+
+/**
+ * Title base styles
+ */
+export const titleBaseStyles = (theme?: any) => css`
+  margin: 0;
+  box-sizing: border-box;
+  font-weight: bold;
+  font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
+`;
+
+/**
+ * Title variant styles
+ */
+export const titleVariantStyles = (theme?: any, variant?: string) => {
+  const variants = {
+    h1: css`
+      font-size: ${getTypography(theme, 'h1.fontSize') || '2.5rem'};
+      font-weight: ${getTypography(theme, 'h1.fontWeight') || '700'};
+      line-height: ${getTypography(theme, 'h1.lineHeight') || '1.2'};
+    `,
+    h2: css`
+      font-size: ${getTypography(theme, 'h2.fontSize') || '2rem'};
+      font-weight: ${getTypography(theme, 'h2.fontWeight') || '600'};
+      line-height: ${getTypography(theme, 'h2.lineHeight') || '1.3'};
+    `,
+    h3: css`
+      font-size: ${getTypography(theme, 'h3.fontSize') || '1.75rem'};
+      font-weight: ${getTypography(theme, 'h3.fontWeight') || '600'};
+      line-height: ${getTypography(theme, 'h3.lineHeight') || '1.4'};
+    `,
+    h4: css`
+      font-size: ${getTypography(theme, 'h4.fontSize') || '1.5rem'};
+      font-weight: ${getTypography(theme, 'h4.fontWeight') || '600'};
+      line-height: ${getTypography(theme, 'h4.lineHeight') || '1.4'};
+    `,
+    h5: css`
+      font-size: ${getTypography(theme, 'h5.fontSize') || '1.25rem'};
+      font-weight: ${getTypography(theme, 'h5.fontWeight') || '600'};
+      line-height: ${getTypography(theme, 'h5.lineHeight') || '1.5'};
+    `,
+    h6: css`
+      font-size: ${getTypography(theme, 'h6.fontSize') || '1.125rem'};
+      font-weight: ${getTypography(theme, 'h6.fontWeight') || '600'};
+      line-height: ${getTypography(theme, 'h6.lineHeight') || '1.5'};
+    `,
+    default: css``
+  };
+
+  return variants[variant as keyof typeof variants] || variants.default;
+};
+
+/**
+ * Title size styles
+ */
+export const titleSizeStyles = (size?: string | number) => {
+  if (!size) return css``;
+  
+  if (typeof size === 'number') {
+    return css`font-size: ${size}px;`;
+  }
+  
+  return css`font-size: ${size};`;
+};
+
+/**
+ * Title weight styles
+ */
+export const titleWeightStyles = (weight?: string) => {
+  if (!weight) return css``;
+  
+  const weights = {
+    thin: '100',
+    light: '300',
+    normal: '400',
+    medium: '500',
+    semibold: '600',
+    bold: '700',
+    extrabold: '800',
+    black: '900'
+  };
+
+  return css`font-weight: ${weights[weight as keyof typeof weights] || weight};`;
+};
+
+/**
+ * Title color styles
+ */
+export const titleColorStyles = (theme?: any, color?: string) => {
+  if (!color) return css``;
+  
+  return css`color: ${getColor(theme, color) || color};`;
+};
+
+/**
+ * Title alignment styles
+ */
+export const titleAlignStyles = (align?: string) => {
+  if (!align) return css``;
+  
+  return css`text-align: ${align};`;
+};
+
+/**
+ * Title transformation styles
+ */
+export const titleTransformStyles = (transform?: string) => {
+  if (!transform) return css``;
+  
+  return css`text-transform: ${transform};`;
+};
+
+/**
+ * Title decoration styles
+ */
+export const titleDecorationStyles = (decoration?: string) => {
+  if (!decoration) return css``;
+  
+  return css`text-decoration: ${decoration};`;
+};
+
+/**
+ * Title truncation styles
+ */
+export const titleTruncateStyles = (truncate?: 'end' | 'start' | boolean) => {
+  if (!truncate) return css``;
+  
+  const direction = truncate === true ? 'end' : truncate;
+  
+  return css`
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    ${direction === 'start' ? 'direction: rtl; text-align: left;' : ''}
+  `;
+};
+
+/**
+ * Title line clamp styles
+ */
+export const titleLineClampStyles = (lineClamp?: number) => {
+  if (!lineClamp) return css``;
+  
+  return css`
+    display: -webkit-box;
+    -webkit-line-clamp: ${lineClamp};
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  `;
+};
+
+/**
+ * Title spacing styles
+ */
+export const titleSpacingStyles = (lineHeight?: string | number, letterSpacing?: string | number) => {
+  const styles: string[] = [];
+  
+  if (lineHeight) {
+    styles.push(`line-height: ${typeof lineHeight === 'number' ? `${lineHeight}px` : lineHeight};`);
+  }
+  
+  if (letterSpacing) {
+    styles.push(`letter-spacing: ${typeof letterSpacing === 'number' ? `${letterSpacing}px` : letterSpacing};`);
+  }
+  
+  return css`${styles.join(' ')}`;
+};
+
+/**
+ * Title font family styles
+ */
+export const titleFontFamilyStyles = (fontFamily?: string) => {
+  if (!fontFamily) return css``;
+  
+  return css`font-family: ${fontFamily};`;
+};

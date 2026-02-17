@@ -1,10 +1,13 @@
 /**
- * Title Component
+ * Title Component Export
  * 
- * Enterprise-grade heading component with theme integration
- * and responsive design.
+ * Clean barrel export for Title component following
+ * decoupled architecture patterns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
-export { default } from './Title';
-export { ITitleProps } from './interfaces';
-export { titleStyles } from './styles';
+export { default } from './TitleComponent';
+export type { ITitleProps } from './interfaces';
+export * from './styles';

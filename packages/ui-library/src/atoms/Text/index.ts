@@ -1,10 +1,13 @@
 /**
- * Text Component
+ * Text Component Export
  * 
- * Enterprise-grade typography component with theme integration
- * and responsive design.
+ * Clean barrel export for Text component following
+ * decoupled architecture patterns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
-export { default } from './Text';
-export { ITextProps } from './interfaces';
-export { textStyles } from './styles';
+export { default } from './TextComponent';
+export type { ITextProps } from './interfaces';
+export * from './styles';
