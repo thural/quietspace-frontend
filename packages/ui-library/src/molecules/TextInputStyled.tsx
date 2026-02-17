@@ -1,3 +1,4 @@
+/** @jsxImportSource @emotion/react */
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../components/base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
 import { ITextInputStyledProps, ITextInputStyledState } from './interfaces';

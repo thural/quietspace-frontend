@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getRadius, getTransition, getTypography, getBreakpoint } from '../../utils';
+import { getSpacing, getColor, getBorderWidth, getRadius, getTransition, getTypography, getBreakpoint } from '../../../utils';
 
 /**
  * SearchInput container styles

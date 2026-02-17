@@ -1,6 +1,8 @@
 import React from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
-import { LoadingSpinner } from '@shared/ui/components';
+/** @jsxImportSource @emotion/react */
+import { css } from '@emotion/react';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { Loader } from '../../atoms/Loader';
 import { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './interfaces';
 import {
   SearchInputContainer,
@@ -268,7 +270,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
         {/* Loading State */}
         {isLoading && (
           <div css={LoadingContainer(theme)}>
-            <LoadingSpinner size="sm" color="primary" />
+            <Loader size="sm" color="primary" />
             <span style={{ marginLeft: '8px', fontSize: '14px', color: theme?.colors?.text?.secondary }}>
               Searching...
             </span>
@@ -376,7 +378,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
           {/* Loading Indicator */}
           {isLoading && (
             <div css={LoadingContainer(theme)}>
-              <LoadingSpinner size="sm" color="primary" />
+              <Loader size="sm" color="primary" />
             </div>
           )}
 

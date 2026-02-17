@@ -140,7 +140,8 @@ export class Tabs extends BaseClassComponent<ITabsProps, ITabsState> {
     Children.forEach(children, (child) => {
       if (isValidElement(child)) {
         if (child.type === TabsListInternal) {
-          Children.forEach(child.props.children, (listChild) => {
+          const childProps = child.props as ITabsListProps;
+          Children.forEach(childProps.children, (listChild) => {
             if (isValidElement(listChild) && listChild.type === Tab) {
               const tabProps = listChild.props as ITabProps;
               const isActive = tabProps.value === activeValue;
@@ -180,9 +181,6 @@ export class Tabs extends BaseClassComponent<ITabsProps, ITabsState> {
       grow,
       className,
       testId,
-      id,
-      onClick,
-      style,
       theme,
       children,
       ...props
@@ -198,9 +196,6 @@ export class Tabs extends BaseClassComponent<ITabsProps, ITabsState> {
         ]}
         className={className}
         data-testid={testId}
-        id={id?.toString()}
-        onClick={onClick}
-        style={style}
         {...props}
       >
         <div css={tabsListStyles(theme, justify, grow)}>

@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing } from '../../utils';
+import { getSpacing } from '../../../utils';
 
 /**
  * InputBoxStyled wrapper styles

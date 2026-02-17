@@ -1,61 +1,123 @@
 /** @jsxImportSource @emotion/react */
-import withForwardedRefAndErrBoundary from "@/shared/hooks/withForwardedRefAndErrBoundary";
-import { PureComponent, ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { PureComponent, ReactNode, ForwardedRef } from 'react';
 import InputEmoji from "react-input-emoji";
 import { IEmojiInputProps } from './interfaces';
 import { createEmojiInputWrapperStyles } from './styles';
 
 /**
- * EmojiInput Component
+ * Extended props interface for EmojiInput component
+ */
+interface IEmojiInputExtendedProps extends IEmojiInputProps, IBaseComponentProps {
+  /** Additional className for styling */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
+
+/**
+ * Extended state interface for EmojiInput component
+ */
+interface IEmojiInputExtendedState extends IBaseComponentState {
+  /** Additional state properties if needed */
+}
+
+/**
+ * Enterprise EmojiInput Component
  * 
- * An input component with emoji picker support and enterprise styling.
+ * Enhanced input component with emoji picker support and BaseClassComponent pattern.
  * Provides rich text input with emoji selection and proper accessibility.
  */
-class EmojiInput extends PureComponent<IEmojiInputProps> {
-  static defaultProps: Partial<IEmojiInputProps> = {
+export class EmojiInput extends BaseClassComponent<IEmojiInputExtendedProps, IEmojiInputExtendedState> {
+  static defaultProps: Partial<IEmojiInputExtendedProps> = {
     isEnabled: true,
-    maxLength: 255,
-    fontSize: 15,
+    value: "",
+    maxLength: 500,
+    fontSize: 16,
+    variant: 'default',
     size: 'md',
-    placeholder: 'Type a message...'
+    placeholder: "Type a message...",
+    disabled: false
   };
 
-  override render(): ReactNode {
+  protected override getInitialState(): Partial<IEmojiInputExtendedState> {
+    return {};
+  }
+
+  private handleChange = (value: string): void => {
+    const { onChange } = this.props;
+    if (onChange) {
+      onChange(value);
+    }
+  };
+
+  private handleEnter = (): void => {
+    const { onEnter } = this.props;
+    if (onEnter) {
+      onEnter();
+    }
+  };
+
+  protected override renderContent(): ReactNode {
     const {
-      forwardedRef,
-      value,
-      onChange,
-      fontSize,
-      maxLength,
-      onEnter,
-      variant,
-      size,
-      placeholder,
-      disabled,
+      isEnabled = true,
+      value = "",
+      maxLength = 500,
+      fontSize = 16,
+      variant = 'default',
+      size = 'md',
+      placeholder = "Type a message...",
+      disabled = false,
+      className,
+      testId = 'emoji-input',
       theme,
-      ...props
+      forwardedRef,
+      onChange,
+      onEnter,
+      ...rest
     } = this.props;
 
+    if (!isEnabled) {
+      return (
+        <div
+          css={createEmojiInputWrapperStyles(theme || {} as any)}
+          className={className}
+          data-testid={testId}
+          {...rest}
+        >
+          <input
+            type="text"
+            value={value}
+            placeholder={placeholder}
+            disabled={disabled}
+            onChange={(e) => this.handleChange(e.target.value)}
+            style={{ fontSize: `${fontSize}px` }}
+          />
+        </div>
+      );
+    }
+
     return (
-      <div css={createEmojiInputWrapperStyles(theme)}>
+      <div
+        css={createEmojiInputWrapperStyles(theme || {} as any)}
+        className={className}
+        data-testid={testId}
+        {...rest}
+      >
         <InputEmoji
-          ref={forwardedRef}
-          value={value || ''}
-          onChange={onChange || (() => { })}
-          fontSize={fontSize}
+          value={value}
+          onChange={this.handleChange}
+          onEnter={this.handleEnter}
           maxLength={maxLength}
-          cleanOnEnter
-          background="transparent"
-          onEnter={onEnter || (() => { })}
-          theme="auto"
+          fontSize={fontSize}
+          placeholder={placeholder}
+          ref={forwardedRef}
           shouldReturn={true}
           shouldConvertEmojiToImage={false}
-          placeholder={placeholder}
-          {...props}
         />
       </div>
     );
   }
 }
 
-export default withForwardedRefAndErrBoundary(EmojiInput);
+export default EmojiInput;

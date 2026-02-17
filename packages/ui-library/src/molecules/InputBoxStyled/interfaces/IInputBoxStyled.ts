@@ -1,12 +1,14 @@
 import { ReactNode } from 'react';
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
+import { IBaseComponentProps } from '../../../components/base/BaseClassComponent';
 
 /**
  * InputBoxStyled component props interface
  */
-export interface IInputBoxStyledProps extends GenericWrapper {
+export interface IInputBoxStyledProps extends IBaseComponentProps {
   /** Child elements to render inside the box */
   children?: ReactNode;
+  /** Theme object for styling */
+  theme?: any;
 }
 
 /**

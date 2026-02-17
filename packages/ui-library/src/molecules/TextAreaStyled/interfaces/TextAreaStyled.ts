@@ -4,9 +4,9 @@
  * Type definitions for the TextAreaStyled component.
  */
 
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
+import { IBaseComponentProps } from '../../../components/base/BaseClassComponent';
 
-export interface TextAreaStyledProps extends GenericWrapper {
+export interface TextAreaStyledProps extends IBaseComponentProps {
   name: string;
   value: string | number;
   handleChange: (value: string | number) => void;
