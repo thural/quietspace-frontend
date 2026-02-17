@@ -9,7 +9,23 @@
  */
 
 import { ReactNode } from 'react';
-import { BaseComponentProps, ComponentSize } from '../../../types';
+
+/**
+ * Component size variants
+ */
+export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 /**
  * Loader component props interface

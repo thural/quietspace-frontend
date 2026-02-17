@@ -11,7 +11,7 @@
  */
 
 import React from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 
 /**
  * Input variants
@@ -29,9 +29,21 @@ export type InputSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 export type InputState = 'default' | 'error' | 'success' | 'warning';
 
 /**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
+
+/**
  * Enterprise Input Props
  */
-export interface IEnterpriseInputProps extends IBaseComponentProps {
+export interface IEnterpriseInputProps extends BaseComponentProps {
   // Basic input props
   name?: string;
   value?: string | number;
@@ -50,7 +62,6 @@ export interface IEnterpriseInputProps extends IBaseComponentProps {
   variant?: InputVariant;
   size?: InputSize;
   state?: InputState;
-  className?: string;
 
   // Custom styling
   backgroundColor?: string;
@@ -107,8 +118,12 @@ export interface IEnterpriseInputState extends IBaseComponentState {
  * - Icon support and helper text
  * - Accessibility features
  * - Enterprise BaseClassComponent pattern
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 export class EnterpriseInput extends BaseClassComponent<IEnterpriseInputProps, IEnterpriseInputState> {
+  static displayName = 'EnterpriseInput';
 
   private inputRef = React.createRef<HTMLInputElement>();
 
@@ -118,8 +133,7 @@ export class EnterpriseInput extends BaseClassComponent<IEnterpriseInputProps, I
       isHovered: false,
       internalValue: this.props.value || this.props.defaultValue || '',
       validationError: null,
-      isValid: true,
-      error: null // BaseClassComponent error property
+      isValid: true
     };
   }
 

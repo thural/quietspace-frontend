@@ -1,13 +1,25 @@
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+/**
+ * Checkbox Component Interfaces
+ */
 
-interface ICheckboxProps extends IBaseComponentProps {
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
+
+export interface ICheckboxProps extends BaseComponentProps {
   checked?: boolean;
   disabled?: boolean;
   variant?: 'default' | 'primary' | 'secondary';
   label?: string;
   onChange?: (checked: boolean) => void;
-  className?: string;
-  theme?: any;
 
   // Enhanced props for CheckBox compatibility
   value?: string | number;
@@ -21,11 +33,8 @@ interface ICheckboxProps extends IBaseComponentProps {
   // Accessibility
   ariaLabel?: string;
   ariaDescribedBy?: string;
-  testId?: string;
 }
 
-interface ICheckboxState extends IBaseComponentState {
+export interface ICheckboxState {
   isFocused: boolean;
 }
-
-export type { ICheckboxProps, ICheckboxState };

@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
-import { Children, PureComponent, ReactNode, isValidElement } from 'react';
-import { useTheme } from '@/core/modules/theming';
+import { Children, ReactNode, isValidElement } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ITabsProps, ITabProps, ITabsListProps, ITabPanelProps, ITabsState } from './interfaces';
 import {
   tabsContainerStyles,
@@ -13,10 +13,15 @@ import {
 /**
  * Individual Tab component
  */
-class Tab extends PureComponent<ITabProps> {
-  override render(): ReactNode {
-    const { value, label, leftSection, rightSection, disabled } = this.props;
-    const theme = useTheme();
+class Tab extends BaseClassComponent<ITabProps, IBaseComponentState> {
+  static displayName = 'Tab';
+
+  protected override getInitialState(): Partial<IBaseComponentState> {
+    return {};
+  }
+
+  protected override renderContent(): ReactNode {
+    const { value, label, leftSection, rightSection, disabled, theme } = this.props;
 
     return (
       <button
@@ -34,10 +39,15 @@ class Tab extends PureComponent<ITabProps> {
 /**
  * TabsList component
  */
-class TabsListInternal extends PureComponent<ITabsListProps> {
-  override render(): ReactNode {
-    const { children, justify, grow } = this.props;
-    const theme = useTheme();
+class TabsListInternal extends BaseClassComponent<ITabsListProps, IBaseComponentState> {
+  static displayName = 'TabsListInternal';
+
+  protected override getInitialState(): Partial<IBaseComponentState> {
+    return {};
+  }
+
+  protected override renderContent(): ReactNode {
+    const { children, justify, grow, theme } = this.props;
 
     return (
       <div css={tabsListStyles(theme, justify, grow)}>
@@ -50,10 +60,15 @@ class TabsListInternal extends PureComponent<ITabsListProps> {
 /**
  * TabPanel component
  */
-class TabPanelInternal extends PureComponent<ITabPanelProps> {
-  override render(): ReactNode {
-    const { value, children } = this.props;
-    const theme = useTheme();
+class TabPanelInternal extends BaseClassComponent<ITabPanelProps, IBaseComponentState> {
+  static displayName = 'TabPanelInternal';
+
+  protected override getInitialState(): Partial<IBaseComponentState> {
+    return {};
+  }
+
+  protected override renderContent(): ReactNode {
+    const { value, children, theme } = this.props;
 
     return (
       <div css={tabPanelStyles(theme, false)} style={{ display: 'none' }}>
@@ -68,19 +83,22 @@ class TabPanelInternal extends PureComponent<ITabPanelProps> {
  * 
  * Enterprise-grade tabs component with comprehensive theme integration,
  * animations, accessibility features, and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-export class Tabs extends PureComponent<ITabsProps, ITabsState> {
+export class Tabs extends BaseClassComponent<ITabsProps, ITabsState> {
+  static displayName = 'Tabs';
+
   static defaultProps: Partial<ITabsProps> = {
     defaultValue: '',
     justify: 'start',
     grow: false,
   };
 
-  constructor(props: ITabsProps) {
-    super(props);
-
-    const { defaultValue = '' } = props;
-    this.state = {
+  protected override getInitialState(): Partial<ITabsState> {
+    const { defaultValue = '' } = this.props;
+    return {
       internalValue: defaultValue
     };
   }
@@ -96,7 +114,7 @@ export class Tabs extends PureComponent<ITabsProps, ITabsState> {
     if (isControlled && onValueChange) {
       onValueChange(tabValue);
     } else if (!isControlled) {
-      this.setState({ internalValue: tabValue });
+      this.safeSetState({ internalValue: tabValue });
     }
   };
 
@@ -114,37 +132,38 @@ export class Tabs extends PureComponent<ITabsProps, ITabsState> {
    * Process children to extract tabs and panels
    */
   private processChildren = (): { tabs: ReactNode[]; panels: ReactNode[] } => {
-    const { children, color } = this.props;
+    const { children, color, theme } = this.props;
     const activeValue = this.getActiveValue();
     const tabs: ReactNode[] = [];
     const panels: ReactNode[] = [];
-    const theme = useTheme();
 
     Children.forEach(children, (child) => {
       if (isValidElement(child)) {
         if (child.type === TabsListInternal) {
           Children.forEach(child.props.children, (listChild) => {
             if (isValidElement(listChild) && listChild.type === Tab) {
-              const isActive = listChild.props.value === activeValue;
+              const tabProps = listChild.props as ITabProps;
+              const isActive = tabProps.value === activeValue;
               tabs.push(
                 <button
-                  key={listChild.props.value}
-                  css={tabButtonStyles(theme, listChild.props.value === activeValue, color)}
-                  onClick={() => this.handleTabClick(listChild.props.value)}
-                  disabled={listChild.props.disabled}
+                  key={tabProps.value}
+                  css={tabButtonStyles(theme, tabProps.value === activeValue, color)}
+                  onClick={() => this.handleTabClick(tabProps.value)}
+                  disabled={tabProps.disabled}
                 >
-                  {listChild.props.leftSection}
-                  {listChild.props.label}
-                  {listChild.props.rightSection}
+                  {tabProps.leftSection}
+                  {tabProps.label}
+                  {tabProps.rightSection}
                 </button>
               );
             }
           });
         } else if (child.type === TabPanelInternal) {
-          const isActive = child.props.value === activeValue;
+          const panelProps = child.props as ITabPanelProps;
+          const isActive = panelProps.value === activeValue;
           panels.push(
-            <div key={child.props.value} css={tabPanelStyles(theme, child.props.value === activeValue)}>
-              {child.props.children}
+            <div key={panelProps.value} css={tabPanelStyles(theme, panelProps.value === activeValue)}>
+              {panelProps.children}
             </div>
           );
         }
@@ -154,7 +173,7 @@ export class Tabs extends PureComponent<ITabsProps, ITabsState> {
     return { tabs, panels };
   };
 
-  override render(): ReactNode {
+  protected override renderContent(): ReactNode {
     const {
       color,
       justify,
@@ -164,10 +183,11 @@ export class Tabs extends PureComponent<ITabsProps, ITabsState> {
       id,
       onClick,
       style,
-      children
+      theme,
+      children,
+      ...props
     } = this.props;
 
-    const theme = useTheme();
     const { tabs, panels } = this.processChildren();
 
     return (
@@ -181,6 +201,7 @@ export class Tabs extends PureComponent<ITabsProps, ITabsState> {
         id={id?.toString()}
         onClick={onClick}
         style={style}
+        {...props}
       >
         <div css={tabsListStyles(theme, justify, grow)}>
           {tabs}

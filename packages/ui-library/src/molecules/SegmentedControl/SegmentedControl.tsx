@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
-import { PureComponent, ReactNode } from 'react';
-import { useTheme } from '@/core/modules/theming';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ISegmentedControlProps, ISegmentedControlItem, ISegmentedControlState } from './interfaces';
 import {
   segmentedContainerStyles,
@@ -15,19 +15,22 @@ import {
  * 
  * Enterprise-grade segmented control component with comprehensive theme integration,
  * animations, accessibility features, and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-export class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedControlState> {
+export class SegmentedControl extends BaseClassComponent<ISegmentedControlProps, ISegmentedControlState> {
+  static displayName = 'SegmentedControl';
+
   static defaultProps: Partial<ISegmentedControlProps> = {
     size: 'md',
     fullWidth: false,
     disabled: false,
   };
 
-  constructor(props: ISegmentedControlProps) {
-    super(props);
-
-    const { defaultValue, data } = props;
-    this.state = {
+  protected override getInitialState(): Partial<ISegmentedControlState> {
+    const { defaultValue, data } = this.props;
+    return {
       internalValue: defaultValue || data[0]?.value || ''
     };
   }
@@ -45,7 +48,7 @@ export class SegmentedControl extends PureComponent<ISegmentedControlProps, ISeg
     if (isControlled && onChange) {
       onChange(newValue);
     } else if (!isControlled) {
-      this.setState({ internalValue: newValue });
+      this.safeSetState({ internalValue: newValue });
     }
   };
 
@@ -59,7 +62,7 @@ export class SegmentedControl extends PureComponent<ISegmentedControlProps, ISeg
     return isControlled ? controlledValue : internalValue;
   };
 
-  override render(): ReactNode {
+  protected override renderContent(): ReactNode {
     const {
       data,
       color,
@@ -71,10 +74,14 @@ export class SegmentedControl extends PureComponent<ISegmentedControlProps, ISeg
       id,
       onClick,
       style,
-      children
+      theme,
+      children,
+      onChange,
+      value,
+      defaultValue,
+      ...props
     } = this.props;
 
-    const theme = useTheme();
     const activeValue = this.getActiveValue();
 
     return (
@@ -89,6 +96,7 @@ export class SegmentedControl extends PureComponent<ISegmentedControlProps, ISeg
         id={id?.toString()}
         onClick={onClick}
         style={style}
+        {...props}
       >
         {data.map((item: ISegmentedControlItem) => (
           <button

@@ -4,17 +4,25 @@
  * Type definitions for the SwitchStyled component.
  */
 
-import { IBaseComponentProps } from '@/shared/components/base/BaseClassComponent';
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
-export interface ISwitchStyledProps extends IBaseComponentProps {
+export interface ISwitchStyledProps extends BaseComponentProps {
   checked?: boolean;
   disabled?: boolean;
   size?: 'sm' | 'md' | 'lg';
   label?: string;
   labelPosition?: 'left' | 'right';
   onChange?: ((checked: boolean) => void) | React.ChangeEventHandler<HTMLInputElement>;
-  className?: string;
-  theme?: any;
 
   // Enhanced props for Switch compatibility
   name?: string;
@@ -24,4 +32,8 @@ export interface ISwitchStyledProps extends IBaseComponentProps {
   // Event handling compatibility
   onValueChange?: (value: string | number, checked: boolean) => void;
   value?: string | number;
+
+  // Accessibility
+  ariaLabel?: string;
+  ariaDescribedBy?: string;
 }

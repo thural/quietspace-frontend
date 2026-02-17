@@ -10,10 +10,10 @@ import { getRadius, getTransition } from '../../../utils';
 /**
  * Create image styles using theme tokens
  */
-export const createImageStyles = (radius?: string) => css`
+export const createImageStyles = (radius?: string, theme?: any) => css`
     width: 100%;
     height: 100%;
     object-fit: cover;
-    border-radius: ${radius || '0'};
-    transition: ${getTransition(undefined, 'all', 'fast', 'ease')};
+    border-radius: ${getRadius(theme, radius) || '0'};
+    transition: ${getTransition(theme, 'all', 'fast', 'ease')};
 `;

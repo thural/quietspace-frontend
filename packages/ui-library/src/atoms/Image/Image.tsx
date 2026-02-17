@@ -1,12 +1,13 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { IImageProps } from './interfaces';
 import { createImageStyles } from './styles';
 
 /**
  * Image Component State
  */
-interface IImageState {
+interface IImageState extends IBaseComponentState {
     hasError?: boolean;
     error?: Error | null;
     errorInfo?: any;
@@ -34,9 +35,17 @@ export class Image extends BaseClassComponent<IImageProps, IImageState> {
     }
 
     /**
+     * Handle image load error
+     */
+    private handleError = (event: React.SyntheticEvent<HTMLImageElement>) => {
+        console.warn('Image failed to load:', this.props.src);
+        // Could implement fallback logic here
+    };
+
+    /**
      * Main render method
      */
-    protected override renderContent(): React.ReactNode {
+    protected override renderContent(): ReactNode {
         const {
             src,
             alt = '',
@@ -47,10 +56,11 @@ export class Image extends BaseClassComponent<IImageProps, IImageState> {
             className,
             testId,
             style,
+            theme,
             ...props
         } = this.props;
 
-        const imageStyles = createImageStyles(radius);
+        const imageStyles = createImageStyles(radius, theme);
 
         return (
             <img
@@ -67,6 +77,7 @@ export class Image extends BaseClassComponent<IImageProps, IImageState> {
                 }}
                 className={className}
                 data-testid={testId}
+                onError={this.handleError}
                 {...props}
             />
         );

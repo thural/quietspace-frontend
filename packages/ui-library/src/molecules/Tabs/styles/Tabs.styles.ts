@@ -9,10 +9,10 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getBorderWidth, 
+import {
+  getSpacing,
+  getColor,
+  getBorderWidth,
   getTransition,
   getBreakpoint,
   getTypography
@@ -36,8 +36,8 @@ export const tabsListStyles = (
   grow: boolean = false
 ) => css`
   display: flex;
-  justify-content: ${justify === 'center' ? 'center' : 
-                   justify === 'end' ? 'flex-end' : 'flex-start'};
+  justify-content: ${justify === 'center' ? 'center' :
+    justify === 'end' ? 'flex-end' : 'flex-start'};
   ${grow && 'flex: 1;'}
   border-bottom: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
   margin-bottom: ${getSpacing(theme, 'md')};
@@ -58,12 +58,12 @@ export const tabButtonStyles = (
   font-size: ${getTypography(theme, 'fontSize.base')};
   font-family: ${getTypography(theme, 'fontFamily.primary')};
   font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${active ? 
-        getColor(theme, color) : 
-        getColor(theme, 'text.secondary')};
+  color: ${active ?
+    getColor(theme, color) :
+    getColor(theme, 'text.secondary')};
   border-bottom: ${getBorderWidth(theme, 'md')} solid ${active ?
-        getColor(theme, color) :
-        'transparent'};
+    getColor(theme, color) :
+    'transparent'};
   transition: ${getTransition(theme, 'all', 'fast', 'ease')};
   display: flex;
   align-items: center;
@@ -172,7 +172,7 @@ export const tabIndicatorStyles = (
   width: ${width}px;
   height: ${getBorderWidth(theme, 'md')};
   background: ${getColor(theme, color)};
-  transition: ${getTransition(theme, ['left', 'width'], 'fast', 'ease')};
+  transition: ${getTransition(theme, 'left', 'fast', 'ease')}, ${getTransition(theme, 'width', 'fast', 'ease')};
   pointer-events: none;
 `;
 

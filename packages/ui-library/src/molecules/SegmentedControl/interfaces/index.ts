@@ -2,4 +2,4 @@
  * SegmentedControl interfaces barrel export
  */
 
-export { ISegmentedControlItem, ISegmentedControlProps, ISegmentedControlState } from './ISegmentedControl';
+export type { ISegmentedControlItem, ISegmentedControlProps, ISegmentedControlState } from './ISegmentedControl';

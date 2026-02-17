@@ -1,12 +1,13 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ISkeletonProps } from './interfaces';
 import { createSkeletonContainerStyles } from './styles';
 
 /**
  * Skeleton Component State
  */
-interface ISkeletonState {
+interface ISkeletonState extends IBaseComponentState {
     hasError?: boolean;
     error?: Error | null;
     errorInfo?: any;
@@ -36,7 +37,7 @@ export class Skeleton extends BaseClassComponent<ISkeletonProps, ISkeletonState>
     /**
      * Main render method
      */
-    protected override renderContent(): React.ReactNode {
+    protected override renderContent(): ReactNode {
         const {
             width,
             height,

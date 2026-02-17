@@ -1,12 +1,21 @@
 /** @jsxImportSource @emotion/react */
-import React, { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ICenterContainerProps } from './interfaces';
 import {
     centerContainerBaseStyles,
     centerContainerResponsiveStyles,
     centerContainerVariantStyles
 } from './styles';
+
+/**
+ * CenterContainer Component State
+ */
+interface ICenterContainerState extends IBaseComponentState {
+    hasError?: boolean;
+    error?: Error | null;
+    errorInfo?: any;
+}
 
 /**
  * CenterContainer Component
@@ -18,30 +27,41 @@ import {
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
-export class CenterContainer extends PureComponent<ICenterContainerProps> {
+export class CenterContainer extends BaseClassComponent<ICenterContainerProps, ICenterContainerState> {
     static displayName = 'CenterContainer';
 
     /**
-   * Get container styles based on props and theme tokens
-   */
+     * Get initial state for component
+     */
+    protected override getInitialState(): Partial<ICenterContainerState> {
+        return {};
+    }
+
+    /**
+     * Get container styles based on props and theme tokens
+     */
     private getContainerStyles = (theme: any) => {
         const { variant = 'default' } = this.props;
 
-        return css`
+        return `
         ${centerContainerBaseStyles(theme)}
         ${centerContainerResponsiveStyles(theme)}
         ${centerContainerVariantStyles(variant, theme)}
       `;
     };
 
-    override render(): ReactNode {
+    /**
+     * Main render method
+     */
+    protected override renderContent(): ReactNode {
         const {
             children,
             theme,
             className,
             testId,
             style,
-            variant
+            variant,
+            ...props
         } = this.props;
 
         const containerStyles = this.getContainerStyles(theme);
@@ -52,6 +72,7 @@ export class CenterContainer extends PureComponent<ICenterContainerProps> {
                 className={className}
                 data-testid={testId}
                 style={style}
+                {...props}
             >
                 {children}
             </div>

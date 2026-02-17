@@ -9,7 +9,18 @@
  */
 
 import { ReactNode } from 'react';
-import { BaseComponentProps } from '../../../types';
+
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 /**
  * Individual segmented control item interface
@@ -43,6 +54,11 @@ export interface ISegmentedControlProps extends BaseComponentProps {
   fullWidth?: boolean;
   /** Whether the entire control is disabled */
   disabled?: boolean;
+  /** Additional props */
+  id?: string;
+  onClick?: (event: React.MouseEvent) => void;
+  style?: React.CSSProperties;
+  children?: ReactNode;
 }
 
 /**
@@ -51,4 +67,10 @@ export interface ISegmentedControlProps extends BaseComponentProps {
 export interface ISegmentedControlState {
   /** Internal selected value for uncontrolled mode */
   internalValue: string;
+  /** Component mounted state */
+  mounted: boolean;
+  /** Error state */
+  error?: Error | null;
+  /** Error info */
+  errorInfo?: any;
 }

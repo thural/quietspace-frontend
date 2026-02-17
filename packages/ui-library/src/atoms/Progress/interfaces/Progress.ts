@@ -4,7 +4,17 @@
  * Type definitions for the Progress component with various states.
  */
 
-import { BaseComponentProps } from "../../../types";
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 export interface IProgressProps extends BaseComponentProps {
   value?: number;

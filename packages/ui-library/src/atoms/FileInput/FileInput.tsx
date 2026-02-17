@@ -1,23 +1,45 @@
 /** @jsxImportSource @emotion/react */
-import { ChangeEvent, PureComponent, ReactNode, createRef } from 'react';
+import { ChangeEvent, ReactNode, createRef } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { IFileInputProps } from './interfaces';
 import { createFileInputContainerStyles, createFileInputButtonStyles, createFileInputHiddenStyles } from './styles';
+
+/**
+ * FileInput Component State
+ */
+interface IFileInputState extends IBaseComponentState {
+    hasError?: boolean;
+    error?: Error | null;
+    errorInfo?: any;
+}
 
 /**
  * FileInput Component
  * 
  * A file input component with drag-and-drop appearance.
  * Provides accessible file handling with theme integration.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class FileInput extends PureComponent<IFileInputProps> {
+export class FileInput extends BaseClassComponent<IFileInputProps, IFileInputState> {
+    static displayName = 'FileInput';
+
     private fileInputRef = createRef<HTMLInputElement>();
+
+    /**
+     * Get initial state for component
+     */
+    protected override getInitialState(): Partial<IFileInputState> {
+        return {};
+    }
 
     /**
      * Handle file selection
      */
     private handleFileSelect = (event: ChangeEvent<HTMLInputElement>): void => {
         const { onChange, multiple } = this.props;
-        
+
         if (onChange) {
             const files = event.target.files;
             if (multiple) {
@@ -35,7 +57,10 @@ class FileInput extends PureComponent<IFileInputProps> {
         this.fileInputRef.current?.click();
     };
 
-    override render(): ReactNode {
+    /**
+     * Main render method
+     */
+    protected override renderContent(): ReactNode {
         const {
             value,
             onChange,
@@ -46,7 +71,8 @@ class FileInput extends PureComponent<IFileInputProps> {
             size = 'md',
             theme,
             className,
-            testId
+            testId,
+            ...props
         } = this.props;
 
         const containerStyles = createFileInputContainerStyles(theme);
@@ -54,7 +80,7 @@ class FileInput extends PureComponent<IFileInputProps> {
         const hiddenStyles = createFileInputHiddenStyles;
 
         return (
-            <div css={containerStyles} className={className} data-testid={testId}>
+            <div css={containerStyles} className={className} data-testid={testId} {...props}>
                 <input
                     ref={this.fileInputRef}
                     type="file"

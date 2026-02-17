@@ -1,22 +1,34 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import React, { ReactNode } from 'react';
 import { ICheckboxProps, ICheckboxState } from './interfaces';
 import { CheckboxWrapper, CheckboxInput, CheckboxLabel } from './styles';
+
+/**
+ * Extended state interface for CheckboxComponent
+ */
+interface ICheckboxExtendedState extends ICheckboxState, IBaseComponentState {
+  /** Additional state properties if needed */
+}
 
 /**
  * Enterprise Checkbox Component
  * 
  * Consolidated checkbox component that handles both CheckboxComponent and CheckBox use cases.
  * Features enhanced theme integration, accessibility, and enterprise patterns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheckboxState> {
+export class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheckboxExtendedState> {
+  static displayName = 'CheckboxComponent';
+
   static defaultProps: Partial<ICheckboxProps> = {
     checked: false,
     disabled: false,
     variant: 'default'
   };
 
-  protected override getInitialState(): Partial<ICheckboxState> {
+  protected override getInitialState(): Partial<ICheckboxExtendedState> {
     return {
       isFocused: false
     };
@@ -38,14 +50,14 @@ class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheckboxStat
   };
 
   private handleFocus = (): void => {
-    this.setState({ isFocused: true });
+    this.safeSetState({ isFocused: true });
   };
 
   private handleBlur = (): void => {
-    this.setState({ isFocused: false });
+    this.safeSetState({ isFocused: false });
   };
 
-  override render(): ReactNode {
+  protected override renderContent(): ReactNode {
     const {
       checked = false,
       disabled = false,
@@ -59,36 +71,38 @@ class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheckboxStat
       autoFocus,
       ariaLabel,
       ariaDescribedBy,
-      testId
+      testId,
+      ...props
     } = this.props;
 
     return (
-      React.createElement('div', {
-        css: CheckboxWrapper(theme || {} as any),
-        className,
-        children: [
-          React.createElement('input', {
-            css: CheckboxInput(theme || {} as any, variant),
-            type: 'checkbox',
-            checked,
-            disabled,
-            onChange: this.handleChange,
-            onFocus: this.handleFocus,
-            onBlur: this.handleBlur,
-            value,
-            name,
-            required,
-            autoFocus,
-            'aria-label': ariaLabel || label,
-            'aria-describedby': ariaDescribedBy,
-            'data-testid': testId || 'checkbox-component'
-          }),
-          label && React.createElement('label', {
-            css: CheckboxLabel(theme || {} as any),
-            children: label
-          })
-        ]
-      })
+      <div
+        css={CheckboxWrapper(theme || {} as any)}
+        className={className}
+        data-testid={testId || 'checkbox-component'}
+        {...props}
+      >
+        <input
+          css={CheckboxInput(theme || {} as any, variant)}
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={this.handleChange}
+          onFocus={this.handleFocus}
+          onBlur={this.handleBlur}
+          value={value}
+          name={name}
+          required={required}
+          autoFocus={autoFocus}
+          aria-label={ariaLabel || label}
+          aria-describedby={ariaDescribedBy}
+        />
+        {label && (
+          <label css={CheckboxLabel(theme || {} as any)}>
+            {label}
+          </label>
+        )}
+      </div>
     );
   }
 }

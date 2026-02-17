@@ -1,5 +1,6 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ILoaderProps } from './interfaces';
 import {
     createLoaderContainerStyles,
@@ -12,7 +13,7 @@ import {
 /**
  * Loader Component State
  */
-interface ILoaderState {
+interface ILoaderState extends IBaseComponentState {
     hasError?: boolean;
     error?: Error | null;
     errorInfo?: any;
@@ -42,7 +43,7 @@ export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
     /**
      * Main render method
      */
-    protected override renderContent(): React.ReactNode {
+    protected override renderContent(): ReactNode {
         const {
             size,
             color,

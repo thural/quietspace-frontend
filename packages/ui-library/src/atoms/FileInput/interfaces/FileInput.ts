@@ -4,11 +4,21 @@
  * Type definitions for the FileInput component with file handling.
  */
 
-import { BaseComponentProps } from "../../../types";
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 export interface IFileInputProps extends BaseComponentProps {
   value?: File | null;
-  onChange?: (file: File | null) => void;
+  onChange?: (file: File | FileList | null) => void;
   placeholder?: string;
   accept?: string;
   disabled?: boolean;

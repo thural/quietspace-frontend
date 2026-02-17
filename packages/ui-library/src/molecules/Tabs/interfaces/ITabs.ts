@@ -9,12 +9,23 @@
  */
 
 import { ReactNode } from 'react';
-import { BaseComponentProps } from '../../../types';
+
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 /**
  * Individual tab item props interface
  */
-export interface ITabProps {
+export interface ITabProps extends BaseComponentProps {
   /** Unique identifier for the tab */
   value: string;
   /** Tab label content */
@@ -30,7 +41,7 @@ export interface ITabProps {
 /**
  * Tabs list container props interface
  */
-export interface ITabsListProps {
+export interface ITabsListProps extends BaseComponentProps {
   /** Tab items to render */
   children: ReactNode;
   /** Horizontal alignment of tabs */
@@ -42,7 +53,7 @@ export interface ITabsListProps {
 /**
  * Tab panel content props interface
  */
-export interface ITabPanelProps {
+export interface ITabPanelProps extends BaseComponentProps {
   /** Value that corresponds to an active tab */
   value: string;
   /** Panel content to display when tab is active */
@@ -75,4 +86,10 @@ export interface ITabsProps extends BaseComponentProps {
 export interface ITabsState {
   /** Internal active tab value for uncontrolled mode */
   internalValue: string;
+  /** Component mounted state */
+  mounted: boolean;
+  /** Error state */
+  error?: Error | null;
+  /** Error info */
+  errorInfo?: any;
 }

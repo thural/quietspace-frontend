@@ -9,7 +9,18 @@
  */
 
 import { ReactNode, RefObject } from 'react';
-import { BaseComponentProps } from '../../../types';
+
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 /**
  * Image component props interface
@@ -27,6 +38,8 @@ export interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   radius?: string;
   /** Object fit property */
   fit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
+  /** Additional CSS styles */
+  style?: React.CSSProperties;
   /** Ref for DOM access */
   ref?: RefObject<HTMLImageElement>;
   /** Unique identifier */

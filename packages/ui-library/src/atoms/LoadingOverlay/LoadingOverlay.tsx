@@ -6,7 +6,8 @@
  * A versatile loading overlay component with spinner and message display.
  */
 
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ILoadingOverlayProps } from './interfaces';
 import {
   createOverlayContainerStyles,
@@ -18,7 +19,7 @@ import {
 /**
  * LoadingOverlay Component State
  */
-interface ILoadingOverlayState {
+interface ILoadingOverlayState extends IBaseComponentState {
   hasError?: boolean;
   error?: Error | null;
   errorInfo?: any;
@@ -81,7 +82,7 @@ export class LoadingOverlay extends BaseClassComponent<ILoadingOverlayProps, ILo
   /**
    * Main render method
    */
-  protected override renderContent(): React.ReactNode {
+  protected override renderContent(): ReactNode {
     const {
       visible = false,
       size = 'xl',

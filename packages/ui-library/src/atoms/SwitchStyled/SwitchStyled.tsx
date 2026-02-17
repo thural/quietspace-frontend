@@ -1,8 +1,8 @@
 /** @jsxImportSource @emotion/react */
 import React, { ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
-import { getSpacing } from '../../../utils';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { getSpacing } from '../../utils';
 import { ISwitchStyledProps } from './interfaces';
 import { createSwitchStyledContainerStyles } from './styles';
 
@@ -20,8 +20,13 @@ interface ISwitchStyledState extends IBaseComponentState {
  * 
  * An enterprise switch component with theme integration and accessibility.
  * Provides multiple sizes, label positions, and comprehensive event handling.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledState> {
+export class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledState> {
+  static displayName = 'SwitchStyled';
+
   static defaultProps: Partial<ISwitchStyledProps> = {
     checked: false,
     disabled: false,
@@ -130,10 +135,9 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
       onChange,
       onValueChange,
       testId,
+      theme,
       ...props
     } = this.props;
-
-    const { theme } = this.props;
 
     const switchSize = {
       sm: { width: getSpacing(theme || {}, 32), height: getSpacing(theme || {}, 16) },
@@ -148,6 +152,7 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
         css={createSwitchStyledContainerStyles(theme, size, disabled)}
         className={className}
         data-testid={testId || 'switch-styled'}
+        {...props}
       >
         {label && labelPosition === 'left' && (
           <label className="switch-label">
@@ -171,7 +176,6 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
             onChange={this.handleInputChange as React.ChangeEventHandler<HTMLInputElement>}
             onFocus={this.handleFocus}
             onBlur={this.handleBlur}
-            {...props}
           />
           <span
             className="switch-slider"

@@ -1,15 +1,30 @@
 /** @jsxImportSource @emotion/react */
-import { PureComponent, ReactNode } from 'react';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { IProgressProps } from './interfaces';
 import { progressStripes, createProgressContainerStyles, createProgressBarStyles } from './styles';
+
+/**
+ * Progress Component State
+ */
+interface IProgressState extends IBaseComponentState {
+    hasError?: boolean;
+    error?: Error | null;
+    errorInfo?: any;
+}
 
 /**
  * Progress Component
  * 
  * A progress bar component with animations and variants.
  * Supports striped patterns and customizable colors.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class Progress extends PureComponent<IProgressProps> {
+export class Progress extends BaseClassComponent<IProgressProps, IProgressState> {
+    static displayName = 'Progress';
+
     static defaultProps: Partial<IProgressProps> = {
         value: 0,
         max: 100,
@@ -18,7 +33,17 @@ class Progress extends PureComponent<IProgressProps> {
         animated: false
     };
 
-    override render(): ReactNode {
+    /**
+     * Get initial state for component
+     */
+    protected override getInitialState(): Partial<IProgressState> {
+        return {};
+    }
+
+    /**
+     * Main render method
+     */
+    protected override renderContent(): ReactNode {
         const {
             value = 0,
             max = 100,
@@ -28,7 +53,8 @@ class Progress extends PureComponent<IProgressProps> {
             animated = false,
             theme,
             className,
-            testId
+            testId,
+            ...props
         } = this.props;
 
         const containerStyles = createProgressContainerStyles(theme, size);
@@ -43,6 +69,7 @@ class Progress extends PureComponent<IProgressProps> {
                 aria-valuenow={value}
                 aria-valuemin={0}
                 aria-valuemax={max}
+                {...props}
             >
                 <div css={barStyles} />
             </div>

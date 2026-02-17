@@ -9,7 +9,20 @@
  */
 
 import { ReactNode } from 'react';
-import { BaseComponentProps } from '../../../types';
+
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Element ID */
+  id?: string;
+}
 
 /**
  * CenterContainer component props interface
