@@ -5,13 +5,13 @@
  * with the QuietSpace theme system.
  */
 
-import { EnhancedTheme } from '@/core/theme';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base props for enterprise styled components
  */
 export interface EnterpriseStyledProps {
-    theme: EnhancedTheme;
+    theme: ThemeTokens;
 }
 
 /**

@@ -5,11 +5,11 @@
  * extending the existing Theme system.
  */
 
-import { EnhancedTheme } from './theme-utils';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Base component props interface
 export interface BaseComponentProps {
-    theme?: EnhancedTheme;
+    theme?: ThemeTokens;
     className?: string;
     children?: React.ReactNode;
     testId?: string;

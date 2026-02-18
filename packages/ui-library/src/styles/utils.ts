@@ -2,11 +2,15 @@
  * Enterprise Styled Components Utilities
  * 
  * Utility functions for creating styled-components that integrate
- * with the QuietSpace enterprise theme system.
+ * with QuietSpace enterprise theme system.
+ * 
+ * Note: Theme utility functions now imported from @quiet-space/core-theming
+ * to eliminate duplication and maintain single source of truth.
  */
 
 import { css, CSSObject } from 'styled-components';
-import { EnhancedTheme } from '@core/modules/theming';
+import { getColor, getSpacing, getTypography } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
     EnterpriseComponentProps,
     EnterpriseStyledProps,
@@ -18,75 +22,42 @@ import {
     CSSInterpolation
 } from './types';
 
-/**
- * Get theme spacing value
- */
-export const getSpacing = (theme: EnhancedTheme | undefined, factor: number): string => {
-    return theme?.spacing.md || '1rem'; /* TODO: Update to use proper spacing calculation */
-};
 
-/**
- * Get theme spacing by factor name
- */
-export const getSpacingByName = (theme: EnhancedTheme | undefined, factorName: keyof EnhancedTheme['spacing']): string => {
-    return theme?.spacing[factorName] || '0px';
-};
-
-/**
- * Get theme color by path
- */
-export const getThemeColor = (theme: EnhancedTheme | undefined, path: string): string => {
-    if (!theme) return '#000000';
-    const keys = path.split('.');
-    let value: any = theme.colors;
-
-    for (const key of keys) {
-        value = value?.[key];
-    }
-
-    return value || '#000000';
-};
-
-/**
- * Get theme typography value
- */
-export const getTypography = (theme: EnhancedTheme | undefined, variant: keyof EnhancedTheme['typography']): any => {
-    return theme?.typography[variant] || {};
-};
 
 /**
  * Get theme radius value
  */
-export const getRadius = (theme: EnhancedTheme | undefined, size: keyof EnhancedTheme['radius']): string => {
+export const getRadius = (theme: ThemeTokens | undefined, size: keyof ThemeTokens['radius']): string => {
     return theme?.radius[size] || '0px';
 };
 
 /**
  * Get theme shadow value
  */
-export const getShadow = (theme: EnhancedTheme | undefined, type: keyof EnhancedTheme['shadows']): string => {
+export const getShadow = (theme: ThemeTokens | undefined, type: keyof ThemeTokens['shadows']): string => {
     return theme?.shadows[type] || 'none';
 };
 
 /**
  * Get theme transition value
  */
-export const getTransition = (theme: EnhancedTheme | undefined, type: string = 'default'): string => {
-    return theme?.animation.duration.fast || '0.2s'; /* TODO: Update to use proper transition mapping */
+export const getTransition = (theme: ThemeTokens | undefined, type: string = 'default'): string => {
+    if (!theme) return '0.2s';
+    return theme?.animation?.duration?.fast || '0.2s';
 };
 
 /**
  * Get theme z-index value
  */
-export const getZIndex = (theme: EnhancedTheme | undefined, type: string): number => {
-    return 1000; /* TODO: Update to use proper zIndex mapping */
+export const getZIndex = (theme: ThemeTokens | undefined, type: string): number => {
+    return 1000;
 };
 
 /**
  * Create responsive styles using theme breakpoints
  */
 export const responsive = (
-    theme: EnhancedTheme | undefined,
+    theme: ThemeTokens | undefined,
     styles: Partial<ResponsiveProps>
 ): CSSObject => {
     const responsiveStyles: CSSObject = {};
@@ -116,7 +87,7 @@ export const responsive = (
  * Create spacing styles from props
  */
 export const createSpacingStyles = (
-    theme: EnhancedTheme | undefined,
+    theme: ThemeTokens | undefined,
     props: Partial<SpacingProps>
 ): CSSObject => {
     const styles: CSSObject = {};
@@ -132,7 +103,7 @@ export const createSpacingStyles = (
             const cssProp = prop.replace(/([A-Z])/g, '-$1').toLowerCase();
 
             if (typeof value === 'number') {
-                styles[cssProp] = getSpacing(theme, value);
+                styles[cssProp] = theme ? getSpacing(theme, value.toString()) : `${value}px`;
             } else {
                 styles[cssProp] = value;
             }
@@ -146,26 +117,26 @@ export const createSpacingStyles = (
  * Create color styles from props
  */
 export const createColorStyles = (
-    theme: EnhancedTheme | undefined,
+    theme: ThemeTokens | undefined,
     props: Partial<ColorProps>
 ): CSSObject => {
     const styles: CSSObject = {};
 
     if (props.color) {
         styles.color = props.color.startsWith('theme.')
-            ? getThemeColor(theme, props.color.replace('theme.', ''))
+            ? (theme ? getColor(theme, props.color.replace('theme.', '')) : props.color)
             : props.color;
     }
 
     if (props.backgroundColor) {
         styles.backgroundColor = props.backgroundColor.startsWith('theme.')
-            ? getThemeColor(theme, props.backgroundColor.replace('theme.', ''))
+            ? (theme ? getColor(theme, props.backgroundColor.replace('theme.', '')) : props.backgroundColor)
             : props.backgroundColor;
     }
 
     if (props.borderColor) {
         styles.borderColor = props.borderColor.startsWith('theme.')
-            ? getThemeColor(theme, props.borderColor.replace('theme.', ''))
+            ? (theme ? getColor(theme, props.borderColor.replace('theme.', '')) : props.borderColor)
             : props.borderColor;
     }
 
@@ -180,14 +151,14 @@ export const createColorStyles = (
  * Create typography styles from props
  */
 export const createTypographyStyles = (
-    theme: EnhancedTheme | undefined,
+    theme: ThemeTokens | undefined,
     props: Partial<TypographyProps>
 ): CSSObject => {
     const styles: CSSObject = {};
 
     if (props.fontSize) {
         styles.fontSize = typeof props.fontSize === 'number'
-            ? getSpacing(theme, props.fontSize)
+            ? (theme ? getSpacing(theme, props.fontSize.toString()) : `${props.fontSize}px`)
             : props.fontSize;
     }
 
@@ -220,7 +191,7 @@ export const createTypographyStyles = (
  * Combine multiple style utilities
  */
 export const combineStyles = (
-    theme: EnhancedTheme | undefined,
+    theme: ThemeTokens | undefined,
     props: Partial<EnterpriseComponentProps>
 ): CSSObject => {
     return {
@@ -262,14 +233,14 @@ export const createAccessibilityStyles = (
 /**
  * Create focus styles for accessibility
  */
-export const createFocusStyles = (theme: EnhancedTheme | undefined): CSSObject => {
+export const createFocusStyles = (theme: ThemeTokens | undefined): CSSObject => {
     return {
         '&:focus': {
-            outline: `2px solid ${getThemeColor(theme, 'focus')}`,
+            outline: `2px solid ${theme ? getColor(theme, 'focus') : '#000000'}`,
             outlineOffset: '2px',
         },
         '&:focus-visible': {
-            outline: `2px solid ${getThemeColor(theme, 'focus')}`,
+            outline: `2px solid ${theme ? getColor(theme, 'focus') : '#000000'}`,
             outlineOffset: '2px',
         },
     };
@@ -279,7 +250,7 @@ export const createFocusStyles = (theme: EnhancedTheme | undefined): CSSObject =
  * Create hover styles with theme transitions
  */
 export const createHoverStyles = (
-    theme: EnhancedTheme | undefined,
+    theme: ThemeTokens | undefined,
     hoverStyles: CSSObject
 ): CSSObject => {
     return {
@@ -294,7 +265,7 @@ export const createHoverStyles = (
  * Create active styles for interaction feedback
  */
 export const createActiveStyles = (
-    theme: EnhancedTheme | undefined,
+    theme: ThemeTokens | undefined,
     activeStyles: CSSObject
 ): CSSObject => {
     return {
@@ -308,7 +279,7 @@ export const createActiveStyles = (
 /**
  * Create disabled styles
  */
-export const createDisabledStyles = (theme: EnhancedTheme | undefined): CSSObject => {
+export const createDisabledStyles = (theme: ThemeTokens | undefined): CSSObject => {
     return {
         '&:disabled, &[disabled]': {
             opacity: 0.6,

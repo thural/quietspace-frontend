@@ -6,10 +6,11 @@
  */
 
 import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getShadow, getTransition, getBorderWidth } from '../../utils';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { getSpacing, getColor, getTypography } from '@quiet-space/core-theming';
+import { getRadiusValue, getShadowValue, getTransitionValueValue, getBorderWidthValue } from '../../utils';
 
-export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
+export const CreatePostFormContainer = styled.div<{ theme: ThemeTokens }>`
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
@@ -22,12 +23,12 @@ export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
       width: 100%;
       padding: ${(props: any) => getSpacing(props.theme, 'sm')};
       border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
+      border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
       font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
       font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
       color: ${(props: any) => getColor(props.theme, 'text.primary')};
       background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+      transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
       &::placeholder {
         color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
@@ -54,14 +55,14 @@ export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
       width: 100%;
       padding: ${(props: any) => getSpacing(props.theme, 'sm')};
       border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
+      border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
       font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
       font-family: inherit;
       color: ${(props: any) => getColor(props.theme, 'text.primary')};
       background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
       resize: vertical;
       min-height: 120px;
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+      transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
       &::placeholder {
         color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
@@ -84,7 +85,7 @@ export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
   .image-preview {
     margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
     text-align: center;
-    border-radius: ${(props: any) => getRadius(props.theme, 'md')};
+    border-radius: ${(props: any) => getRadiusValue(props.theme, 'md')};
     overflow: hidden;
     background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
   }
@@ -93,7 +94,7 @@ export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
     margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
     padding: ${(props: any) => getSpacing(props.theme, 'sm')};
     background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
+    border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
     border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
 
     h5 {
@@ -107,12 +108,12 @@ export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
       width: 100%;
       padding: ${(props: any) => getSpacing(props.theme, 'xs')} ${(props: any) => getSpacing(props.theme, 'sm')};
       border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-      border-radius: ${(props: any) => getRadius(props.theme, 'xs')};
+      border-radius: ${(props: any) => getRadiusValue(props.theme, 'xs')};
       font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
       color: ${(props: any) => getColor(props.theme, 'text.primary')};
       background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
       margin-bottom: ${(props: any) => getSpacing(props.theme, 'xs')};
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+      transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
       &:focus {
         outline: none;
@@ -138,11 +139,11 @@ export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
       background-color: ${(props: any) => getColor(props.theme, 'primary.main')};
       color: ${(props: any) => getColor(props.theme, 'text.inverse')};
       border: none;
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
+      border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
       font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
       font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
       cursor: pointer;
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+      transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
       align-self: flex-end;
 
       &:hover:not(:disabled) {
@@ -172,12 +173,12 @@ export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
       select {
         padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'sm')}`};
         border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-        border-radius: ${(props: any) => getRadius(props.theme, 'xs')};
+        border-radius: ${(props: any) => getRadiusValue(props.theme, 'xs')};
         font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
         color: ${(props: any) => getColor(props.theme, 'text.primary')};
         background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
         cursor: pointer;
-        transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+        transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
         &:focus {
           outline: none;
@@ -195,7 +196,7 @@ export const CreatePostFormContainer = styled.div<{ theme: EnhancedTheme }>`
       svg {
         font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
         color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-        transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+        transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
         &:hover {
           color: ${(props: any) => getColor(props.theme, 'primary.main')};
