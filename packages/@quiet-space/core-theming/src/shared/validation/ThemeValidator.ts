@@ -96,7 +96,7 @@ export interface IThemeValidator {
  */
 export class ThemeValidator implements IThemeValidator {
     private readonly colorUtils: IColorUtils;
-    private readonly errorFactory: IThemeErrorFactory;
+    private readonly _errorFactory: IThemeErrorFactory;
     private readonly rules = new Map<string, IValidationRule>();
 
     constructor(
@@ -104,7 +104,7 @@ export class ThemeValidator implements IThemeValidator {
         errorFactoryInstance: IThemeErrorFactory = themeErrorFactory
     ) {
         this.colorUtils = colorUtilsInstance;
-        this.errorFactory = errorFactoryInstance;
+        this._errorFactory = errorFactoryInstance;
         this.initializeDefaultRules();
     }
 
