@@ -9,28 +9,20 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getBorderWidth, 
-  getShadow, 
-  getTransition,
-  getBreakpoint
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Container base styles
  */
-export const containerBaseStyles = (theme?: any) => css`
+export const containerBaseStyles = (theme: ThemeTokens) => css`
   box-sizing: border-box;
-  font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
 `;
 
 /**
  * Container variant styles
  */
-export const containerVariantStyles = (theme?: any, variant?: string) => {
+export const containerVariantStyles = (theme: ThemeTokens, variant?: string) => {
   const variants = {
     centered: css`
       display: flex;
@@ -44,10 +36,10 @@ export const containerVariantStyles = (theme?: any, variant?: string) => {
     `,
     constrained: css`
       width: 100%;
-      max-width: ${theme?.breakpoints?.xl || getBreakpoint(theme, 'lg')};
+      max-width: ${theme.breakpoints.xl};
       margin: 0 auto;
-      padding-left: ${getSpacing(theme, 'lg')};
-      padding-right: ${getSpacing(theme, 'lg')};
+      padding-left: ${theme.spacing.lg};
+      padding-right: ${theme.spacing.lg};
     `,
     default: css`
       position: relative;
@@ -60,24 +52,24 @@ export const containerVariantStyles = (theme?: any, variant?: string) => {
 /**
  * Container size styles
  */
-export const containerSizeStyles = (theme?: any, size?: string) => {
+export const containerSizeStyles = (theme: ThemeTokens, size?: string) => {
   if (!size) return '';
 
   const sizeMap = {
     xs: css`
-      padding: ${getSpacing(theme, 'xs')};
+      padding: ${theme.spacing.xs};
     `,
     sm: css`
-      padding: ${getSpacing(theme, 'sm')};
+      padding: ${theme.spacing.sm};
     `,
     md: css`
-      padding: ${getSpacing(theme, 'md')};
+      padding: ${theme.spacing.md};
     `,
     lg: css`
-      padding: ${getSpacing(theme, 'lg')};
+      padding: ${theme.spacing.lg};
     `,
     xl: css`
-      padding: ${getSpacing(theme, 'xl')};
+      padding: ${theme.spacing.xl};
     `,
   };
 
@@ -87,27 +79,49 @@ export const containerSizeStyles = (theme?: any, size?: string) => {
 /**
  * Container spacing styles
  */
-export const containerSpacingStyles = (theme?: any, spacing?: string | number) => {
+export const containerSpacingStyles = (theme: ThemeTokens, spacing?: string | number) => {
   if (!spacing) return '';
 
   if (typeof spacing === 'string') {
     return css`padding: ${spacing};`;
   }
 
-  return css`padding: ${getSpacing(theme, spacing.toString())};`;
+  // Simple mapping for numeric spacing
+  const spacingMap: Record<number, string> = {
+    0: theme.spacing.xs,
+    1: theme.spacing.xs,
+    2: theme.spacing.sm,
+    3: theme.spacing.md,
+    4: theme.spacing.lg,
+    5: theme.spacing.xl,
+    6: theme.spacing['3xl'],
+  };
+
+  return css`padding: ${spacingMap[spacing]};`;
 };
 
 /**
  * Container margin styles
  */
-export const containerMarginStyles = (theme?: any, margin?: string | number) => {
+export const containerMarginStyles = (theme: ThemeTokens, margin?: string | number) => {
   if (!margin) return '';
 
   if (typeof margin === 'string') {
     return css`margin: ${margin};`;
   }
 
-  return css`margin: ${getSpacing(theme, margin.toString())};`;
+  // Simple mapping for numeric margin
+  const marginMap: Record<number, string> = {
+    0: theme.spacing.xs,
+    1: theme.spacing.xs,
+    2: theme.spacing.sm,
+    3: theme.spacing.md,
+    4: theme.spacing.lg,
+    5: theme.spacing.xl,
+    6: theme.spacing['3xl'],
+  };
+
+  return css`margin: ${marginMap[margin]};`;
 };
 
 /**
@@ -142,13 +156,13 @@ export const containerAlignmentStyles = (verticalAlign?: string, horizontalAlign
 /**
  * Container responsive styles
  */
-export const containerResponsiveStyles = (theme?: any, variant?: string) => {
+export const containerResponsiveStyles = (theme: ThemeTokens, variant?: string) => {
   if (variant !== 'constrained') return '';
 
   return css`
-    @media (max-width: ${getBreakpoint(theme, 'sm')}) {
-      padding-left: ${getSpacing(theme, 'md')};
-      padding-right: ${getSpacing(theme, 'md')};
+    @media (max-width: ${theme.breakpoints.sm}) {
+      padding-left: ${theme.spacing.md};
+      padding-right: ${theme.spacing.md};
     }
   `;
 };
@@ -177,25 +191,25 @@ export const containerDimensionStyles = (fullHeight?: boolean, maxWidth?: string
 /**
  * Container appearance styles
  */
-export const containerAppearanceStyles = (theme?: any, backgroundColor?: string, borderRadius?: string, boxShadow?: string) => {
+export const containerAppearanceStyles = (theme: ThemeTokens, backgroundColor?: string, borderRadius?: string, boxShadow?: string) => {
   const styles = [];
 
   if (backgroundColor) {
     styles.push(css`background-color: ${backgroundColor};`);
   } else {
-    styles.push(css`background-color: ${getColor(theme, 'background.primary')};`);
+    styles.push(css`background-color: ${theme.colors.background.primary};`);
   }
 
   if (borderRadius) {
     styles.push(css`border-radius: ${borderRadius};`);
   } else {
-    styles.push(css`border-radius: ${getRadius(theme, 'md')};`);
+    styles.push(css`border-radius: ${theme.radius.md};`);
   }
 
   if (boxShadow) {
     styles.push(css`box-shadow: ${boxShadow};`);
   } else {
-    styles.push(css`box-shadow: ${getShadow(theme, 'sm')};`);
+    styles.push(css`box-shadow: ${theme.shadows.sm};`);
   }
 
   return css`${styles.join(' ')}`;

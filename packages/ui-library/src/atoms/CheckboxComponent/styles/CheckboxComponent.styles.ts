@@ -1,33 +1,33 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getBorderWidth, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 // Enterprise Emotion CSS styles for checkbox styling
-export const CheckboxWrapper = (theme: any) => css`
+export const CheckboxWrapper = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  margin: ${getSpacing(theme, 'xs')} 0;
+  margin: ${theme.spacing.xs} 0;
 `;
 
-export const CheckboxInput = (theme: any, variant?: 'default' | 'primary' | 'secondary') => css`
-  width: ${getSpacing(theme, 20)};
-  height: ${getSpacing(theme, 20)};
+export const CheckboxInput = (theme: ThemeTokens, variant?: 'default' | 'primary' | 'secondary') => css`
+  width: 20px;
+  height: 20px;
   appearance: none;
-  background: ${getColor(theme, 'background.primary')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'full')};
+  background: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.full};
   outline: none;
   cursor: pointer;
-  margin-right: ${getSpacing(theme, 'sm')};
+  margin-right: ${theme.spacing.sm};
   position: relative;
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    border-color: ${getColor(theme, 'border.dark')};
+    border-color: ${theme.colors.border.dark};
   }
   
   &:focus {
-    outline: 2px solid ${getColor(theme, 'brand.300')};
+    outline: 2px solid ${theme.colors.brand[500]};
     outline-offset: 2px;
   }
   
@@ -35,21 +35,21 @@ export const CheckboxInput = (theme: any, variant?: 'default' | 'primary' | 'sec
     background: ${(() => {
     switch (variant) {
       case 'primary':
-        return getColor(theme, 'brand.500');
+        return theme.colors.brand[500];
       case 'secondary':
-        return getColor(theme, 'background.secondary');
+        return theme.colors.background.secondary;
       default:
-        return getColor(theme, 'brand.500');
+        return theme.colors.brand[500];
     }
   })()};
     border-color: ${(() => {
     switch (variant) {
       case 'primary':
-        return getColor(theme, 'brand.500');
+        return theme.colors.brand[500];
       case 'secondary':
-        return getColor(theme, 'border.medium');
+        return theme.colors.border.medium;
       default:
-        return getColor(theme, 'brand.500');
+        return theme.colors.brand[500];
     }
   })()};
   }
@@ -60,9 +60,9 @@ export const CheckboxInput = (theme: any, variant?: 'default' | 'primary' | 'sec
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: ${getSpacing(theme, 6)};
-    height: ${getSpacing(theme, 6)};
-    background: ${getColor(theme, 'text.inverse')};
+    width: 6px;
+    height: 6px;
+    background: ${theme.colors.text.inverse};
     border-radius: 50%;
   }
   
@@ -72,13 +72,13 @@ export const CheckboxInput = (theme: any, variant?: 'default' | 'primary' | 'sec
   }
 `;
 
-export const CheckboxLabel = (theme: any) => css`
-  font-size: ${getSpacing(theme, 14)};
-  color: ${getColor(theme, 'text.primary')};
+export const CheckboxLabel = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.primary};
   cursor: pointer;
   user-select: none;
   
   &:hover {
-    color: ${getColor(theme, 'text.secondary')};
+    color: ${theme.colors.text.secondary};
   }
 `;
