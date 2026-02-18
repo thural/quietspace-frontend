@@ -1,7 +1,7 @@
 /**
  * Menu Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the Menu component
+ * Enterprise-grade Emotion CSS styles for Menu component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,19 +9,13 @@
  */
 
 import { css } from '@emotion/react';
-import {
-  getSpacing,
-  getColor,
-  getRadius,
-  getTransition,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for menu
  */
 export const menuContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   mode: 'vertical' | 'horizontal' | 'inline' = 'vertical',
   size: 'small' | 'medium' | 'large' = 'medium',
   menuTheme: 'light' | 'dark' = 'light'
@@ -29,27 +23,27 @@ export const menuContainerStyles = (
   display: flex;
   flex-direction: ${mode === 'horizontal' ? 'row' : 'column'};
   background-color: ${menuTheme === 'dark' ?
-    getColor(theme, 'background.inverse') :
-    getColor(theme, 'background.primary')};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  border-radius: ${getRadius(theme, 'md')};
+    theme.colors.text.primary :
+    theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
   padding: ${getMenuPadding(theme, size)};
   min-width: ${mode === 'horizontal' ? 'auto' : '200px'};
   box-shadow: ${mode === 'horizontal' ? 'none' :
-    `0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')}`};
+    theme.shadows.sm};
 `;
 
 /**
  * Get menu padding based on size
  */
 const getMenuPadding = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const paddingMap = {
-    small: getSpacing(theme, 'sm'),
-    medium: getSpacing(theme, 'md'),
-    large: getSpacing(theme, 'lg')
+    small: theme.spacing.sm,
+    medium: theme.spacing.md,
+    large: theme.spacing.lg
   };
   return paddingMap[size] || paddingMap.medium;
 };
@@ -58,7 +52,7 @@ const getMenuPadding = (
  * Individual menu item styles
  */
 export const menuItemStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   mode: 'vertical' | 'horizontal' | 'inline' = 'vertical',
   size: 'small' | 'medium' | 'large' = 'medium',
   isSelected: boolean = false,
@@ -72,14 +66,14 @@ export const menuItemStyles = (
   color: ${getMenuItemColor(theme, isSelected, isDisabled)};
   background-color: ${getMenuItemBackground(theme, isSelected, isDisabled)};
   border: none;
-  border-radius: ${getRadius(theme, 'sm')};
+  border-radius: ${theme.radius.sm};
   cursor: ${isDisabled ? 'not-allowed' : 'pointer'};
   font-size: ${getMenuItemFontSize(theme, size)};
   font-weight: ${isSelected ?
-    getTypography(theme, 'fontWeight.medium') :
-    getTypography(theme, 'fontWeight.normal')};
+    theme.typography.fontWeight.medium :
+    theme.typography.fontWeight.normal};
   text-decoration: none;
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   position: relative;
   white-space: nowrap;
   user-select: none;
@@ -93,7 +87,7 @@ export const menuItemStyles = (
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 `;
 
@@ -101,13 +95,13 @@ export const menuItemStyles = (
  * Get menu item padding based on size
  */
 const getMenuItemPadding = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const paddingMap = {
-    small: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-    medium: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-    large: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`
+    small: `${theme.spacing.xs} ${theme.spacing.sm}`,
+    medium: `${theme.spacing.sm} ${theme.spacing.md}`,
+    large: `${theme.spacing.md} ${theme.spacing.lg}`
   };
   return paddingMap[size] || paddingMap.medium;
 };
@@ -116,38 +110,38 @@ const getMenuItemPadding = (
  * Get menu item margin based on mode and size
  */
 const getMenuItemMargin = (
-  theme?: any,
+  theme: ThemeTokens,
   mode: 'vertical' | 'horizontal' | 'inline',
   size: 'small' | 'medium' | 'large'
 ) => {
   if (mode === 'horizontal') {
-    return `0 ${getSpacing(theme, 'xs')} 0 0`;
+    return `0 ${theme.spacing.xs} 0 0`;
   }
-  return `0 0 ${getSpacing(theme, 'xs')} 0`;
+  return `0 0 ${theme.spacing.xs} 0`;
 };
 
 /**
  * Get menu item color based on state
  */
 const getMenuItemColor = (
-  theme?: any,
+  theme: ThemeTokens,
   isSelected: boolean,
   isDisabled: boolean
 ) => {
   if (isDisabled) {
-    return getColor(theme, 'text.disabled');
+    return theme.colors.text.tertiary;
   }
   if (isSelected) {
-    return getColor(theme, 'brand.500');
+    return theme.colors.brand[500];
   }
-  return getColor(theme, 'text.primary');
+  return theme.colors.text.primary;
 };
 
 /**
  * Get menu item background based on state
  */
 const getMenuItemBackground = (
-  theme?: any,
+  theme: ThemeTokens,
   isSelected: boolean,
   isDisabled: boolean
 ) => {
@@ -155,7 +149,7 @@ const getMenuItemBackground = (
     return 'transparent';
   }
   if (isSelected) {
-    return getColor(theme, 'brand.50');
+    return theme.colors.brand[100];
   }
   return 'transparent';
 };
@@ -163,34 +157,34 @@ const getMenuItemBackground = (
 /**
  * Get menu item hover background
  */
-const getMenuItemHoverBackground = (theme?: any, isSelected: boolean) => {
+const getMenuItemHoverBackground = (theme: ThemeTokens, isSelected: boolean) => {
   if (isSelected) {
-    return getColor(theme, 'brand.100');
+    return theme.colors.brand[200];
   }
-  return getColor(theme, 'background.secondary');
+  return theme.colors.background.secondary;
 };
 
 /**
  * Get menu item hover color
  */
-const getMenuItemHoverColor = (theme?: any, isSelected: boolean) => {
+const getMenuItemHoverColor = (theme: ThemeTokens, isSelected: boolean) => {
   if (isSelected) {
-    return getColor(theme, 'brand.600');
+    return theme.colors.brand[600];
   }
-  return getColor(theme, 'text.primary');
+  return theme.colors.text.primary;
 };
 
 /**
  * Get menu item font size based on size
  */
 const getMenuItemFontSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const fontSizes = {
-    small: getTypography(theme, 'fontSize.sm'),
-    medium: getTypography(theme, 'fontSize.base'),
-    large: getTypography(theme, 'fontSize.lg')
+    small: theme.typography.fontSize.sm,
+    medium: theme.typography.fontSize.base,
+    large: theme.typography.fontSize.lg
   };
   return fontSizes[size] || fontSizes.medium;
 };
@@ -199,12 +193,12 @@ const getMenuItemFontSize = (
  * Menu icon styles
  */
 export const menuIconStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   display: flex;
   align-items: center;
-  margin-right: ${getSpacing(theme, 'sm')};
+  margin-right: ${theme.spacing.sm};
   font-size: ${getMenuIconFontSize(theme, size)};
   color: inherit;
 `;
@@ -213,13 +207,13 @@ export const menuIconStyles = (
  * Get menu icon font size based on size
  */
 const getMenuIconFontSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const iconSizes = {
-    small: getTypography(theme, 'fontSize.sm'),
-    medium: getTypography(theme, 'fontSize.base'),
-    large: getTypography(theme, 'fontSize.lg')
+    small: theme.typography.fontSize.sm,
+    medium: theme.typography.fontSize.base,
+    large: theme.typography.fontSize.lg
   };
   return iconSizes[size] || iconSizes.medium;
 };
@@ -228,7 +222,7 @@ const getMenuIconFontSize = (
  * Menu label styles
  */
 export const menuLabelStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   flex: 1;
@@ -240,14 +234,14 @@ export const menuLabelStyles = (
  * Menu arrow/submenu indicator styles
  */
 export const menuArrowStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isOpen: boolean = false
 ) => css`
   margin-left: auto;
   font-size: ${getMenuIconFontSize(theme, size)};
-  color: ${getColor(theme, 'text.tertiary')};
-  transition: ${getTransition(theme, 'transform', 'fast', 'ease')};
+  color: ${theme.colors.text.tertiary};
+  transition: transform ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   transform: ${isOpen ? 'rotate(180deg)' : 'rotate(0deg)'};
 `;
 
@@ -255,38 +249,38 @@ export const menuArrowStyles = (
  * Menu divider styles
  */
 export const menuDividerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   mode: 'vertical' | 'horizontal' | 'inline' = 'vertical'
 ) => css`
-  height: ${mode === 'horizontal' ? 'auto' : getSpacing(theme, 'border.width.sm')};
-  width: ${mode === 'horizontal' ? getSpacing(theme, 'border.width.sm') : 'auto'};
-  background-color: ${getColor(theme, 'border.light')};
-  margin: ${getSpacing(theme, 'xs')} 0;
+  height: ${mode === 'horizontal' ? 'auto' : theme.border.sm};
+  width: ${mode === 'horizontal' ? theme.border.sm : 'auto'};
+  background-color: ${theme.colors.border.light};
+  margin: ${theme.spacing.xs} 0;
 `;
 
 /**
  * Menu group styles
  */
 export const menuGroupStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   mode: 'vertical' | 'horizontal' | 'inline' = 'vertical'
 ) => css`
   display: flex;
   flex-direction: ${mode === 'horizontal' ? 'row' : 'column'};
-  margin: ${getSpacing(theme, 'sm')} 0;
+  margin: ${theme.spacing.sm} 0;
 `;
 
 /**
  * Menu group title styles
  */
 export const menuGroupTitleStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   padding: ${getMenuItemPadding(theme, size)};
   font-size: ${getMenuItemFontSize(theme, size)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${getColor(theme, 'text.secondary')};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.secondary};
   text-transform: uppercase;
   letter-spacing: 0.05em;
 `;
@@ -295,16 +289,16 @@ export const menuGroupTitleStyles = (
  * Submenu styles
  */
 export const submenuStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   mode: 'vertical' | 'horizontal' | 'inline' = 'vertical'
 ) => css`
   position: absolute;
   top: 0;
   left: 100%;
-  background-color: ${getColor(theme, 'background.primary')};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  border-radius: ${getRadius(theme, 'md')};
-  box-shadow: 0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  box-shadow: ${theme.shadows.sm};
   z-index: 1000;
   min-width: 200px;
   ${mode === 'horizontal' ? css`
@@ -316,8 +310,8 @@ export const submenuStyles = (
 /**
  * Responsive styles for mobile devices
  */
-export const menuResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const menuResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${menuContainerStyles(theme, 'vertical', 'medium', 'light')} {
       width: 100%;
       min-width: auto;
