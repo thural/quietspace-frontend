@@ -1,7 +1,7 @@
 /**
  * Sidebar Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the Sidebar component
+ * Enterprise-grade Emotion CSS styles for Sidebar component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,19 +9,13 @@
  */
 
 import { css } from '@emotion/react';
-import {
-  getSpacing,
-  getColor,
-  getRadius,
-  getTransition,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for sidebar
  */
 export const sidebarContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   position: 'left' | 'right' = 'left',
   sidebarTheme: 'light' | 'dark' = 'light',
   size: 'small' | 'medium' | 'large' = 'medium',
@@ -31,18 +25,18 @@ export const sidebarContainerStyles = (
   display: flex;
   flex-direction: column;
   background-color: ${sidebarTheme === 'dark' ?
-    getColor(theme, 'background.inverse') :
-    getColor(theme, 'background.primary')};
+    theme.colors.text.primary :
+    theme.colors.background.primary};
   border-right: ${position === 'left' ?
-    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` :
+    `${theme.border.sm} solid ${theme.colors.border.light}` :
     'none'};
   border-left: ${position === 'right' ?
-    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` :
+    `${theme.border.sm} solid ${theme.colors.border.light}` :
     'none'};
   box-shadow: ${position === 'left' ?
-    `${getSpacing(theme, 'sm')} 0 ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')}` :
-    `-${getSpacing(theme, 'sm')} 0 ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')}`};
-  transition: ${getTransition(theme, 'width', 'medium', 'ease')};
+    `${theme.spacing.sm} 0 ${theme.spacing.md} ${theme.shadows.sm}` :
+    `-${theme.spacing.sm} 0 ${theme.spacing.md} ${theme.shadows.sm}`};
+  transition: width ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   z-index: ${fixed ? 1000 : 1};
   height: 100vh;
   overflow: hidden;
@@ -59,145 +53,145 @@ export const sidebarContainerStyles = (
  * Sidebar logo styles
  */
 export const sidebarLogoStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
   display: flex;
   align-items: center;
-  padding: ${getSpacing(theme, 'md')};
-  border-bottom: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
+  padding: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
   min-height: 60px;
   text-decoration: none;
-  color: ${getColor(theme, 'text.primary')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  color: ${theme.colors.text.primary};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   &:hover {
-    background-color: ${getColor(theme, 'background.secondary')};
+    background-color: ${theme.colors.background.secondary};
   }
 `;
 
 /**
  * Sidebar logo image styles
  */
-export const sidebarLogoImageStyles = (theme?: any) => css`
+export const sidebarLogoImageStyles = (theme: ThemeTokens) => css`
   width: 32px;
   height: 32px;
   object-fit: cover;
-  border-radius: ${getRadius(theme, 'sm')};
+  border-radius: ${theme.radius.sm};
 `;
 
 /**
  * Sidebar logo text styles
  */
 export const sidebarLogoTextStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
-  margin-left: ${getSpacing(theme, 'sm')};
-  font-size: ${getTypography(theme, 'fontSize.lg')};
-  font-weight: ${getTypography(theme, 'fontWeight.semibold')};
-  color: ${getColor(theme, 'text.primary')};
+  margin-left: ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.text.primary};
   opacity: ${collapsed ? 0 : 1};
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
+  transition: opacity ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Sidebar user info styles
  */
 export const sidebarUserStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
   display: flex;
   align-items: center;
-  padding: ${getSpacing(theme, 'md')};
-  border-bottom: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
+  padding: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
   text-decoration: none;
-  color: ${getColor(theme, 'text.primary')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  color: ${theme.colors.text.primary};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   &:hover {
-    background-color: ${getColor(theme, 'background.secondary')};
+    background-color: ${theme.colors.background.secondary};
   }
 `;
 
 /**
  * Sidebar user avatar styles
  */
-export const sidebarUserAvatarStyles = (theme?: any) => css`
+export const sidebarUserAvatarStyles = (theme: ThemeTokens) => css`
   width: 40px;
   height: 40px;
   object-fit: cover;
-  border-radius: ${getRadius(theme, 'full')};
-  margin-right: ${getSpacing(theme, 'sm')};
+  border-radius: ${theme.radius.full};
+  margin-right: ${theme.spacing.sm};
 `;
 
 /**
  * Sidebar user info text styles
  */
 export const sidebarUserInfoStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
   opacity: ${collapsed ? 0 : 1};
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
+  transition: opacity ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Sidebar user name styles
  */
-export const sidebarUserNameStyles = (theme?: any) => css`
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  font-weight: ${getTypography(theme, 'fontWeight.semibold')};
-  color: ${getColor(theme, 'text.primary')};
+export const sidebarUserNameStyles = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.text.primary};
   line-height: 1.2;
 `;
 
 /**
  * Sidebar user email styles
  */
-export const sidebarUserEmailStyles = (theme?: any) => css`
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  color: ${getColor(theme, 'text.secondary')};
-  margin-top: ${getSpacing(theme, 'xs')};
+export const sidebarUserEmailStyles = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
+  margin-top: ${theme.spacing.xs};
 `;
 
 /**
  * Sidebar content styles
  */
-export const sidebarContentStyles = (theme?: any) => css`
+export const sidebarContentStyles = (theme: ThemeTokens) => css`
   flex: 1;
   overflow-y: auto;
-  padding: ${getSpacing(theme, 'sm')} 0;
+  padding: ${theme.spacing.sm} 0;
 `;
 
 /**
  * Sidebar section styles
  */
 export const sidebarSectionStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
-  margin-bottom: ${getSpacing(theme, 'sm')};
+  margin-bottom: ${theme.spacing.sm};
 `;
 
 /**
  * Sidebar section header styles
  */
 export const sidebarSectionHeaderStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false,
   collapsible: boolean = true
 ) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: ${getSpacing(theme, 'md')};
+  padding: ${theme.spacing.md};
   cursor: ${collapsible ? 'pointer' : 'default'};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   &:hover {
-    background-color: ${getColor(theme, 'background.secondary')};
+    background-color: ${theme.colors.background.secondary};
   }
 `;
 
@@ -205,38 +199,38 @@ export const sidebarSectionHeaderStyles = (
  * Sidebar section title content styles
  */
 export const sidebarSectionTitleContentStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   opacity: ${collapsed ? 0 : 1};
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
+  transition: opacity ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Sidebar section icon styles
  */
 export const sidebarSectionIconStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   font-size: ${getSidebarIconSize(theme, size)};
-  color: ${getColor(theme, 'text.secondary')};
+  color: ${theme.colors.text.secondary};
 `;
 
 /**
  * Get sidebar icon size based on component size
  */
 const getSidebarIconSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const iconSizes = {
-    small: getTypography(theme, 'fontSize.sm'),
-    medium: getTypography(theme, 'fontSize.base'),
-    large: getTypography(theme, 'fontSize.lg')
+    small: theme.typography.fontSize.sm,
+    medium: theme.typography.fontSize.base,
+    large: theme.typography.fontSize.lg
   };
   return iconSizes[size] || iconSizes.medium;
 };
@@ -245,56 +239,56 @@ const getSidebarIconSize = (
  * Sidebar section title styles
  */
 export const sidebarSectionTitleStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${getColor(theme, 'text.primary')};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.primary};
   opacity: ${collapsed ? 0 : 1};
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
+  transition: opacity ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Sidebar section arrow styles
  */
 export const sidebarSectionArrowStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  color: ${getColor(theme, 'text.tertiary')};
-  transition: ${getTransition(theme, 'transform', 'fast', 'ease')};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.tertiary};
+  transition: transform ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   transform: ${collapsed ? 'rotate(-90deg)' : 'rotate(0deg)'};
 `;
 
 /**
  * Sidebar section content styles
  */
-export const sidebarSectionContentStyles = (theme?: any) => css`
-  background-color: ${getColor(theme, 'background.secondary')};
-  border-left: ${getSpacing(theme, 'border.width.md')} solid ${getColor(theme, 'brand.500')};
-  margin-left: ${getSpacing(theme, 'md')};
+export const sidebarSectionContentStyles = (theme: ThemeTokens) => css`
+  background-color: ${theme.colors.background.secondary};
+  border-left: ${theme.border.md} solid ${theme.colors.brand[500]};
+  margin-left: ${theme.spacing.md};
 `;
 
 /**
  * Sidebar footer styles
  */
 export const sidebarFooterStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   collapsed: boolean = false
 ) => css`
-  padding: ${getSpacing(theme, 'md')};
-  border-top: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
+  padding: ${theme.spacing.md};
+  border-top: ${theme.border.sm} solid ${theme.colors.border.light};
   opacity: ${collapsed ? 0 : 1};
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
+  transition: opacity ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Sidebar toggle button styles
  */
 export const sidebarToggleStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   position: 'left' | 'right' = 'left',
   collapsed: boolean = false
 ) => css`
@@ -306,21 +300,21 @@ export const sidebarToggleStyles = (
   transform: translateY(-50%);
   width: 24px;
   height: 24px;
-  background-color: ${getColor(theme, 'brand.500')};
-  color: ${getColor(theme, 'text.inverse')};
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
   border: none;
-  border-radius: ${getRadius(theme, 'full')};
+  border-radius: ${theme.radius.full};
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  font-size: ${theme.typography.fontSize.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   z-index: 1001;
-  box-shadow: 0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.medium')};
+  box-shadow: ${theme.shadows.md};
 
   &:hover {
-    background-color: ${getColor(theme, 'brand.600')};
+    background-color: ${theme.colors.brand[600]};
     transform: translateY(-50%) scale(1.1);
   }
 `;
@@ -328,8 +322,8 @@ export const sidebarToggleStyles = (
 /**
  * Responsive styles for mobile devices
  */
-export const sidebarResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.md')}) {
+export const sidebarResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.md}) {
     ${sidebarContainerStyles(theme, 'left', 'light', 'medium', false, true)} {
       width: 100%;
       transform: translateX(-100%);
