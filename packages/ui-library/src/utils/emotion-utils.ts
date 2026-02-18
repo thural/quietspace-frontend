@@ -10,7 +10,6 @@ import { css, SerializedStyles } from '@emotion/react';
 import { EnhancedTheme } from './theme-utils';
 import {
     LayoutProps,
-    FlexProps,
     TypographyProps,
     ComponentVariant,
     ComponentSize
@@ -294,7 +293,7 @@ export const createLayoutStyles = (
  */
 export const createFlexStyles = (
     theme: EnhancedTheme,
-    props: FlexProps
+    props: LayoutProps
 ): SerializedStyles => {
     return css`
         ${flexPropsToStyles(props, theme)}

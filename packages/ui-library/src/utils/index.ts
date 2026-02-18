@@ -4,6 +4,9 @@
  * Exports all UI utility functions and helpers from the shared UI library.
  */
 
+// Base class component
+export { BaseClassComponent, type IBaseComponentProps, type IBaseComponentState } from './BaseClassComponent';
+
 // Styled components utilities
 export { createStyledComponent } from './styledFactory';
 
@@ -22,7 +25,10 @@ export {
     getShadow,
     getBorderWidth,
     getTransition,
-    getBreakpoint
+    getBreakpoint,
+    getComponentSize,
+    getSkeletonStyles,
+    getSizeBasedSpacing
 } from './theme-utils';
 
 // Emotion utilities

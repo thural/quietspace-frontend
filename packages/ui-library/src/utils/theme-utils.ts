@@ -2,8 +2,10 @@
  * UI Library Theme Utilities
  * 
  * Modern utility functions for theme integration and component styling
- * that work with the UI library theme system.
+ * that work with UI library theme system.
  */
+
+import { css } from '@emotion/react';
 
 /**
  * Enhanced Theme interface for UI Library
@@ -236,6 +238,124 @@ export const getBorderWidth = (theme: EnhancedTheme | undefined, width?: string)
   if (width === 'thick') return '3px';
 
   return width;
+};
+
+/**
+ * Get component size from theme tokens
+ */
+export const getComponentSize = (theme: EnhancedTheme | undefined, component?: string, size?: string): string => {
+  if (!component || !size) return theme?.size.md || defaultTheme.size.md;
+
+  const currentTheme = theme || defaultTheme;
+
+  // Component-specific size mappings
+  const componentSizes: Record<string, Record<string, string>> = {
+    avatar: {
+      xs: '24px',
+      sm: '32px',
+      md: '40px',
+      lg: '48px',
+      xl: '64px'
+    },
+    button: {
+      xs: '24px',
+      sm: '32px',
+      md: '40px',
+      lg: '48px',
+      xl: '56px'
+    },
+    input: {
+      xs: '32px',
+      sm: '40px',
+      md: '48px',
+      lg: '56px',
+      xl: '64px'
+    }
+  };
+
+  const sizes = componentSizes[component];
+  if (sizes && sizes[size]) {
+    return sizes[size];
+  }
+
+  // Fallback to theme size tokens
+  if (currentTheme.size[size as keyof typeof currentTheme.size]) {
+    return currentTheme.size[size as keyof typeof currentTheme.size];
+  }
+
+  return currentTheme.size.md;
+};
+
+/**
+ * Get skeleton styles utility
+ */
+export const getSkeletonStyles = (theme: EnhancedTheme | undefined, variant?: string): Record<string, any> => {
+  const currentTheme = theme || defaultTheme;
+
+  return {
+    base: css`
+      background: ${getColor(currentTheme, 'background.secondary')};
+      border-radius: ${getRadius(currentTheme, 'sm')};
+      position: relative;
+      overflow: hidden;
+      
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(
+          90deg,
+          ${getColor(currentTheme, 'background.secondary')} 25%,
+          ${getColor(currentTheme, 'background.primary')} 50%,
+          ${getColor(currentTheme, 'background.secondary')} 75%
+        );
+        animation: shimmer 1.5s infinite;
+      }
+    `,
+
+    shimmer: css`
+      @keyframes shimmer {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100%); }
+      }
+    `,
+
+    text: css`
+      height: ${getTypography(currentTheme, 'lineHeight.md')};
+      margin: ${getSpacing(currentTheme, 'xs')} 0;
+    `,
+
+    avatar: css`
+      width: ${getComponentSize(currentTheme, 'avatar', 'md')};
+      height: ${getComponentSize(currentTheme, 'avatar', 'md')};
+      border-radius: 50%;
+    `,
+
+    button: css`
+      height: ${getComponentSize(currentTheme, 'button', 'md')};
+      width: 120px;
+    `
+  };
+};
+
+/**
+ * Get size-based spacing utility
+ */
+export const getSizeBasedSpacing = (theme: EnhancedTheme | undefined, size?: string): string => {
+  const currentTheme = theme || defaultTheme;
+
+  const sizeMap: Record<string, string> = {
+    xs: currentTheme.spacing.xs,
+    sm: currentTheme.spacing.sm,
+    md: currentTheme.spacing.md,
+    lg: currentTheme.spacing.lg,
+    xl: currentTheme.spacing.xl
+  };
+
+  return sizeMap[size || 'md'] || currentTheme.spacing.md;
 };
 
 /**
