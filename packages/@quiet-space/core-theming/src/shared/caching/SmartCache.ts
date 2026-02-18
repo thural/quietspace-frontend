@@ -194,7 +194,6 @@ export class SmartCache<T> implements ISmartCache<T> {
      * Cleanup expired entries
      */
     public cleanup(): void {
-        const now = Date.now();
         let evicted = 0;
 
         for (const [key, entry] of Array.from(this.cache.entries())) {
