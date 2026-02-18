@@ -12,10 +12,10 @@
  */
 
 // Re-export from new shared UI locations for backward compatibility
-export { createStyledComponent } from '../../../../../shared/ui/utils/styledFactory';
-export { media } from '../../../../../shared/ui/utils/mediaQueries';
-export { animations } from '../../../../../shared/ui/utils/animations';
-export { useResponsiveStyles } from '../../hooks/ui/theme';
+// export { createStyledComponent } from '../../../../../shared/ui/utils/styledFactory';
+// export { media } from '../../../../../shared/ui/utils/mediaQueries';
+// export { animations } from '../../../../../shared/ui/utils/animations';
+// export { useResponsiveStyles } from '../../hooks/ui/theme';
 
 // NOTE: UI components have been moved to shared/ui/components
 // Container, FlexContainer, GridContainer → @/shared/ui/components/layout

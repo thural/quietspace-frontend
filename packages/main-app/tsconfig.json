@@ -105,6 +105,21 @@
       ],
       "@platform_shell/*": [
         "src/platform_shell/*"
+      ],
+      "@quiet-space/core-caching": [
+        "../packages/@quiet-space/core-caching/src"
+      ],
+      "@quiet-space/core-dependency-injection": [
+        "../packages/@quiet-space/core-dependency-injection/src"
+      ],
+      "@quiet-space/core-error": [
+        "../packages/@quiet-space/core-error/src"
+      ],
+      "@quiet-space/core-logging": [
+        "../packages/@quiet-space/core-logging/src"
+      ],
+      "@quiet-space/core-network": [
+        "../packages/@quiet-space/core-network/src"
       ]
     },
     "downlevelIteration": true,

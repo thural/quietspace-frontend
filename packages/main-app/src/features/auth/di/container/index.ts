@@ -1,5 +1,5 @@
-import { Container } from '@/core/modules/dependency-injection/container/Container';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { Container } from '@quiet-space/core-dependency-injection/container/Container';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import { EnterpriseAuthService } from '@/core/auth';
 import { ICacheProvider } from '@/core/cache';
 import { IAuthRepository } from '../../domain/entities/IAuthRepository';

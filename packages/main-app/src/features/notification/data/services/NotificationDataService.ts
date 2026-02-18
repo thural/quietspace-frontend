@@ -1,10 +1,10 @@
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import { createCacheProvider, type ICacheProvider } from '@/core/cache';
 import { INotificationRepository, NotificationQuery, NotificationFilters, NotificationSettings, NotificationPreferences, PushNotificationStatus, PushSubscription, DeviceToken, QuietHours } from '../../domain/entities/INotificationRepository';
 import { NotificationPage, NotificationResponse, NotificationType } from '../models/notification';
 import { JwtToken } from '@/shared/api/models/common';
 import { NOTIFICATION_CACHE_KEYS, NOTIFICATION_CACHE_TTL, NOTIFICATION_CACHE_INVALIDATION } from '../cache/NotificationCacheKeys';
-import { getLogger } from '@/core/modules/logging';
+import { getLogger } from '@quiet-space/core-logging';
 
 /**
  * Notification Data Service

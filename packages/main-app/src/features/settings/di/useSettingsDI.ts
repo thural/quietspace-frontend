@@ -5,7 +5,7 @@
  * Follows enterprise patterns for service access
  */
 
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import { useDIContainer } from '@/core/hooks/ui/dependency-injection';
 import type { SettingsDataService } from '../services/SettingsDataService';
 import type { SettingsFeatureService } from '../services/SettingsFeatureService';

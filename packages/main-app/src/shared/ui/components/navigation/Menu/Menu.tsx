@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { PureComponent, ReactNode, createRef, RefObject } from 'react';
-import { useTheme } from '@/core/modules/theming';
+import { useTheme } from '@quiet-space/core-theming';
 import { IMenuProps, IMenuItem, IMenuState } from './interfaces';
 import {
   menuContainerStyles,

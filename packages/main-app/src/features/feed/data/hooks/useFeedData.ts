@@ -1,10 +1,10 @@
-import { useDIContainer } from '@/core/modules/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { useDIContainer } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import { useCustomInfiniteQuery, useCustomMutation, useCustomQuery } from '@/core/hooks';
 import {
   CACHE_TIME_MAPPINGS
 } from '@/core/hooks/migrationUtils';
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 import type { PostQuery } from '@/features/feed/domain';
 import type { ResId } from '@/shared/api/models/common';
 import type { FeedDataService } from '../FeedDataService';

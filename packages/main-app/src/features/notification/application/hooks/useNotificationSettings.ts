@@ -3,7 +3,7 @@ import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
 import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
 import { useNotificationServices } from './useNotificationServices';
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 import { NotificationSettings, NotificationPreferences, QuietHours } from '@features/notification/domain/entities/INotificationRepository';
 import { NotificationType } from '@/features/notification/data/models/notification';
 import { NOTIFICATION_CACHE_TTL } from '../../data/cache/NotificationCacheKeys';

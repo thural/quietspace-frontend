@@ -1,4 +1,4 @@
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 import useUserQueries from "@features/profile/data/userQueries";
 import { ContentType, ResId } from "@shared/api/models/common";
 import { ReactionType } from "../../../feed/data/models/reaction";

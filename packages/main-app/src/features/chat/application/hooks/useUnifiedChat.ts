@@ -10,7 +10,7 @@ import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
 import { useCustomInfiniteQuery } from '@/core/modules/hooks/useCustomInfiniteQuery';
 import type { ChatList, ChatResponse, CreateChatRequest, PagedMessage } from "@/features/chat/data/models/chat";
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 import type { ResId, JwtToken } from "@/shared/api/models/common";
 import { useChatServices } from './useChatServices';
 import { useCacheInvalidation } from '@/core/hooks/migrationUtils';

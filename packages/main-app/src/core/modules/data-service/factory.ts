@@ -11,7 +11,7 @@ import type { ICacheProvider } from '@/core/cache';
 import type { IWebSocketService } from '@/core/websocket/types';
 
 import { useDIContainer } from '@/core/hooks/ui/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 
 
 /**

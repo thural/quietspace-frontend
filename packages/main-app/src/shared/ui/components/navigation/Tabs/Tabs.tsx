@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { Children, PureComponent, ReactNode, isValidElement } from 'react';
-import { useTheme } from '@/core/modules/theming';
+import { useTheme } from '@quiet-space/core-theming';
 import { ITabsProps, ITabProps, ITabsListProps, ITabPanelProps, ITabsState } from './interfaces';
 import {
   tabsContainerStyles,

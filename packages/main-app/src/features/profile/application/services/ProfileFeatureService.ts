@@ -1,5 +1,5 @@
-import { Injectable, Inject } from '@/core/modules/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { Injectable, Inject } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import { ProfileDataService } from '../services/ProfileDataService';
 import { IProfileRepository, UserProfileEntity, UserProfileStatsEntity, UserConnectionEntity } from '@features/profile/domain/entities/IProfileRepository';
 import { JwtToken } from '@/shared/api/models/common';

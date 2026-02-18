@@ -8,7 +8,7 @@
 import type { ProfileSettingsRequest, UserProfileResponse } from "@/features/profile/data/models/user";
 import type { JwtToken } from "@/shared/api/models/common";
 import type { ISettingsRepository } from "../../domain/entities/SettingsRepository";
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 import type {
     ProfileSettings,
     PrivacySettings,

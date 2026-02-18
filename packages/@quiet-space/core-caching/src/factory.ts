@@ -5,7 +5,7 @@
  * Consumers use these factories to get configured cache instances.
  */
 
-import { TYPES } from '../dependency-injection/types';
+import { TYPES } from '@quiet-space/core-dependency-injection';
 
 
 // Import implementations (internal)
@@ -23,7 +23,7 @@ import type {
     CacheServiceConfig,
     CacheEvents
 } from './types/interfaces';
-import type { Container } from '../dependency-injection/container/Container';
+import type { Container } from '@quiet-space/core-dependency-injection';
 
 /**
  * Creates a cache provider with the specified configuration.

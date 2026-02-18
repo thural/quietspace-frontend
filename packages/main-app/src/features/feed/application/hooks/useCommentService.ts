@@ -1,8 +1,8 @@
 import { useCustomQuery } from '@core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@core/modules/hooks/useCustomMutation';
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
-import { useDIContainer } from '@/core/modules/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
+import { useDIContainer } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import type { CommentRequest, CommentResponse } from '@/features/feed/data/models/comment';
 import type { ResId } from '@/shared/api/models/common';
 import type { FeedFeatureService } from '@/features/feed/application/services/FeedFeatureService';

@@ -1,5 +1,5 @@
-import { Container } from '@/core/modules/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { Container } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import { createCacheProvider, type ICacheProvider } from '@/core/cache';
 import { NotificationRepository } from '../repositories/NotificationRepository';
 import { NotificationDataService } from '../services/NotificationDataService';

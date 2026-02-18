@@ -12,11 +12,9 @@ export default defineConfig({
       formats: ['es', 'cjs']
     },
     rollupOptions: {
-      external: ['@quiet-space/core-error', '@quiet-space/core-caching', 'axios'],
+      external: ['axios'],
       output: {
         globals: {
-          '@quiet-space/core-error': 'CoreError',
-          '@quiet-space/core-caching': 'CoreCaching',
           'axios': 'axios'
         }
       }

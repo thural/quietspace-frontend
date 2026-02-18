@@ -9,7 +9,7 @@
  * - Trend analysis
  */
 
-import { Injectable } from '@/core/modules/dependency-injection';
+import { Injectable } from '@quiet-space/core-dependency-injection';
 import { CacheProvider } from '@/core/cache';
 import { ChatMetricsService } from '@/features/chat/application/services/ChatMetricsService';
 

@@ -6,12 +6,12 @@
  */
 
 import { BaseDataService } from '@/core/dataservice/BaseDataService';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import type { ICacheProvider } from '@/core/cache';
 import type { ICacheManager } from '@/core/dataservice/services';
 import type { IWebSocketService } from '@/core/websocket/types';
 import type { IPostRepository } from '../../domain/repositories/IPostRepository';
-import { getLogger } from '@/core/modules/logging';
+import { getLogger } from '@quiet-space/core-logging';
 // import type { ICommentRepository } from '../../../features/comment/domain/repositories/ICommentRepository';
 
 // Temporary interface for migration

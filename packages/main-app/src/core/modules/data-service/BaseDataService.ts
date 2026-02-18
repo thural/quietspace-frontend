@@ -33,11 +33,11 @@ import type {
   IQueryExecutor
 } from './services';
 import type { ICacheProvider } from '@/core/cache';
-import type { Container } from '@/core/modules/dependency-injection/container/Container';
+import type { Container } from '@quiet-space/core-dependency-injection/container/Container';
 import type { IWebSocketService } from '@/core/websocket/types';
 
 import { useDIContainer } from '@/core/hooks/ui/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import { useCustomInfiniteQuery } from '@/core/hooks/query';
 import { useCustomMutation } from '@/core/hooks/query';
 import { useCustomQuery } from '@/core/hooks/query';

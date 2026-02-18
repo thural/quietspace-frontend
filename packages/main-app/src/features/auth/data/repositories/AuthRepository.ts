@@ -8,7 +8,7 @@ import {
     SIGNUP_URL
 } from "@/shared/constants/apiPath";
 import { AuthRequest, AuthResponse, RefreshTokenResponse, RegisterRequest } from "@auth/data/models/auth";
-import { LocalAuthRepository } from "@/core/modules/authentication/repositories/LocalAuthRepository";
+import {.*} from '@/core/modules/authentication/repositories/LocalAuthRepository";
 import { IAuthRepository, UserSession, LoginAttempt, SecurityEvent, UserProfile, UserDevice, DeviceInfo, TwoFactorStatus, TwoFactorSetup, RateLimitResult, AuditEntry, ActivityEntry } from "@features/auth/domain/entities/IAuthRepository";
 
 /**

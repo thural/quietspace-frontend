@@ -6,7 +6,7 @@
  */
 
 import styled from 'styled-components';
-import { EnhancedTheme } from '@/core/modules/theming';
+import { EnhancedTheme } from '@quiet-space/core-theming';
 import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '@/shared/ui/components/utils';
 
 export const PostCardContainerWrapper = styled.div<{ theme: EnhancedTheme }>`

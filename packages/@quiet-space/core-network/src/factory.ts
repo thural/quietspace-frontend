@@ -5,14 +5,14 @@
  * Internal implementation classes are completely hidden from consumers.
  */
 
-import { TYPES } from '../dependency-injection/types';
+// import { TYPES } from '@quiet-space/core-dependency-injection';
 
 import { ApiClient } from './api/ApiClient';
 import { RestClient } from './rest/RestClient';
 import { DEFAULT_API_CONFIG, ENVIRONMENT_CONFIG } from './constants';
 
 // Import centralized error handling
-import { createNetworkError } from '../error';
+// import { createNetworkError } from '@quiet-space/core-error';
 
 // Import retry strategy pattern
 import { RetryStrategyFactory, type IRetryStrategy, type RetryConfig } from './strategies/RetryStrategy';
@@ -47,7 +47,7 @@ function createRetryStrategyFromConfig(retryConfig: any): IRetryStrategy {
 // Import implementations (internal)
 
 import type { IApiClient, IApiClientConfig } from './interfaces';
-import type { Container } from '../dependency-injection/container/Container';
+// import type { Container } from '@quiet-space/core-dependency-injection';
 
 
 /**

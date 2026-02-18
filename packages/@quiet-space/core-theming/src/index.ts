@@ -18,13 +18,13 @@ export {
   EnhancedThemeProvider
 } from './public';
 
-// Hooks for React integration - Clean API
-export {
-  useEnhancedTheme,
-  useThemeSwitch,
-  useThemeTokens,
-  useTheme
-} from './public';
+// Hooks for React integration
+// export {
+//     useEnhancedTheme,
+//     useThemeSwitch,
+//     useThemeTokens,
+//     useTheme
+// } from './public';
 
 // Type exports for public API
 export type {
@@ -35,11 +35,11 @@ export type {
 } from './public';
 
 // Essential utilities - Clean API
-export {
-  createStyledComponent,
-  media,
-  animations
-} from './public';
+// export {
+//   createStyledComponent,
+//   media,
+//   animations
+// } from './styledUtils';
 
 // Core theme tokens - Clean API
 export type {
@@ -113,8 +113,7 @@ export type {
 export {
   Container as _Container,
   FlexContainer as _FlexContainer,
-  GridContainer as _GridContainer,
-  StyledButton as _StyledButton
+  GridContainer as _GridContainer
 } from './styledUtils';
 
 // Module information

@@ -24,5 +24,8 @@ export default defineConfig({
     sourcemap: true,
     minify: 'esbuild',
     target: 'esnext'
+  },
+  esbuild: {
+    target: 'esnext'
   }
 });

@@ -14,7 +14,7 @@ import type {
 } from "../../domain/entities/SettingsEntities";
 import { useSettingsService, useSettingsDI } from "../../di/useSettingsDI";
 import { useReactQuerySettings } from "./useReactQuerySettings";
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 
 /**
  * Settings State interface.

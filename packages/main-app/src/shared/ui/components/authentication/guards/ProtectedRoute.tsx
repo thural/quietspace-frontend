@@ -1,6 +1,6 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { ReactNode } from "react";
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 import { LoadingSpinner } from "@/shared/ui/components";
 import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
 import { IProtectedRouteProps, IProtectedRouteState } from './interfaces/ProtectedRoute';

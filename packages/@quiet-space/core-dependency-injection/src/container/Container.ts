@@ -12,7 +12,7 @@ import { ServiceLifetime } from '../registry/ServiceRegistry';
 import { ServiceContainer } from './ServiceContainer';
 
 // Import centralized error handling
-import { createSystemError } from '../../error';
+import { createSystemError } from '@quiet-space/core-error';
 
 // Import health monitoring
 import {

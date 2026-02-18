@@ -6,8 +6,8 @@
  */
 
 import { ThemeSystem } from './ThemeSystem';
-import { Container } from '../dependency-injection/container/Container';
-import { TYPES } from '../dependency-injection/types';
+// import { Container } from '../dependency-injection/container/Container';
+// import { TYPES } from '../dependency-injection/types';
 
 import type { ThemeConfig } from './composer';
 import type { EnhancedTheme } from './public';

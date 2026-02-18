@@ -21,11 +21,11 @@ export type {
   InjectionToken
 } from './types/index';
 
+// DI types constants
+export { TYPES } from './types';
+
 // Service registry
 export type { ServiceRegistry } from './registry';
-
-// Service container
-export type { ServiceContainer } from './types/index';
 
 // Decorators
 export {
@@ -52,6 +52,5 @@ export {
 // Core classes
 export {
   Container,
-  ServiceContainer,
-  ServiceRegistry
+  ServiceContainer
 } from './container';

@@ -10,7 +10,7 @@ import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
 import { useSettingsServices } from '../di/useSettingsDI';
 import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 import type {
   ProfileSettings,
   PrivacySettings,

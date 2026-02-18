@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { PureComponent, ReactNode } from 'react';
-import { useTheme } from '@/core/modules/theming';
+import { useTheme } from '@quiet-space/core-theming';
 import { getSpacing, getColor } from '../../utils';
 import { IErrorFallbackProps } from './interfaces';
 import {

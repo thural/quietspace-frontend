@@ -1,7 +1,7 @@
 import type { ICacheProvider } from '@/core/cache';
 
-import { useDIContainer } from '@/core/modules/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { useDIContainer } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 
 /**
  * Migration utilities for React Query to Custom Query Hooks

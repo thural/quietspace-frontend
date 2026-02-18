@@ -1,4 +1,4 @@
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 import { ResId } from "@/shared/api/models/common";
 import { useFeedServices } from "./useFeedService";
 

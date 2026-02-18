@@ -5,7 +5,7 @@
  */
 
 import { css, SerializedStyles } from '@emotion/react';
-import { EnhancedTheme } from '@/core/modules/theming';
+import { EnhancedTheme } from '@quiet-space/core-theming';
 import {
     getInputFieldStyles,
     getFocusStyles

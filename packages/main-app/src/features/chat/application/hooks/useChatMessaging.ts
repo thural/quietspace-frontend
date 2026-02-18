@@ -5,7 +5,7 @@
  * Handles chat creation, message sending, and real-time communication.
  */
 
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 import { useCustomMutation, useCustomQuery } from '@/core/modules/hooks';
 import { CACHE_TIME_MAPPINGS, useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
 import { ChatResponse, CreateChatRequest } from "@/features/chat/data/models/chat";

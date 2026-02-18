@@ -5,7 +5,7 @@
  * Handles message validation, transformation, and business logic for notification operations.
  */
 
-import { Injectable } from '@/core/modules/dependency-injection';
+import { Injectable } from '@quiet-space/core-dependency-injection';
 import { WebSocketMessage } from '@/core/websocket/types';
 import { NotificationResponse, NotificationEvent } from '../domain/entities/NotificationEntities';
 import { ResId } from '@/shared/api/models/common';

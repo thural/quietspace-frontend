@@ -5,7 +5,7 @@
  * Provides feed-specific functionality while leveraging enterprise patterns.
  */
 
-import { Injectable } from '@/core/modules/dependency-injection';
+import { Injectable } from '@quiet-space/core-dependency-injection';
 import { 
   IEnterpriseWebSocketService, 
   IMessageRouter,

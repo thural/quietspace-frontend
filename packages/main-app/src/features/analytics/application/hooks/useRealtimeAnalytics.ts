@@ -8,7 +8,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useAnalyticsServices } from './useAnalyticsServices';
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 import { ANALYTICS_CACHE_TTL } from '../data/cache/AnalyticsCacheKeys';
 
 /**

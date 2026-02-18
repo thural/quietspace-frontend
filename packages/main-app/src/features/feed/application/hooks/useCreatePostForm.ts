@@ -1,7 +1,7 @@
 import useUserQueries from "@features/profile/data/userQueries";
 import { PollRequest, PostRequest } from "@/features/feed/data/models/post";
 import { useFeedServices } from "./useFeedService";
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 import { ConsumerFn } from "@/shared/types/genericTypes";
 import { getOffsetDateTime } from "@/shared/utils/dateUtils";
 import { toUpperFirstChar } from "@/shared/utils/stringUtils";

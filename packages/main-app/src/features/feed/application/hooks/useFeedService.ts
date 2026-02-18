@@ -1,7 +1,7 @@
-// Removed React Query dependency - now using custom data query system from core modules
+// Removed React Query dependency - now using custom data query system from core packages
 import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
-import { useDIContainer } from '@/core/modules/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { useDIContainer } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection';
 import {
     CACHE_TIME_MAPPINGS,
     convertQueryKeyToCacheKey,

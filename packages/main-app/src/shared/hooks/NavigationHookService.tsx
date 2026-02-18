@@ -7,7 +7,7 @@
 
 import { ContainerClassComponent, IBaseComponentProps, IBaseComponentState } from '../components/base/BaseClassComponent';
 import { createNavigationService } from '../services/NavigationService';
-import { Container } from '@/core/modules/dependency-injection';
+import { Container } from '@quiet-space/core-dependency-injection';
 
 /**
  * Props interface for NavigationHookService

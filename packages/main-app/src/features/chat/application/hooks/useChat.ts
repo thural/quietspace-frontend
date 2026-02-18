@@ -5,7 +5,7 @@
  * Manages chat data, messages, and user interactions.
  */
 
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 import { useCustomInfiniteQuery, useCustomMutation, useCustomQuery } from '@/core/modules/hooks';
 import { CACHE_TIME_MAPPINGS, useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
 import { ResId } from "@/shared/api/models/common";

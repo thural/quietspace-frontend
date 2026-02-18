@@ -9,7 +9,7 @@
 
 import { useCallback } from "react";
 import { useNotifications } from "@/features/notification/application/hooks/useNotifications";
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 
 /**
  * Interface for notification data state

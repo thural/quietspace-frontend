@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useInfiniteQuery } from '@tanstack/react-query';
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
-import { useDIContainer } from '@/core/modules/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
+import { useDIContainer } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import type {
     PostQuery,
     PostResponse,

@@ -8,7 +8,7 @@
 import { useCallback, useEffect } from 'react';
 import { ContainerClassComponent, IBaseComponentProps, IBaseComponentState } from '../components/base/BaseClassComponent';
 import { createTokenRefreshManager, EnterpriseTokenRefreshManager } from '../services/TokenRefreshManager';
-import { Container } from '@/core/modules/dependency-injection';
+import { Container } from '@quiet-space/core-dependency-injection';
 
 /**
  * Props interface for TokenRefreshHookService

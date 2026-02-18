@@ -13,12 +13,12 @@ export { ThemeProvider, useThemeContext } from './ThemeProvider';
 export { EnhancedThemeProvider, useEnhancedThemeContext } from './EnhancedThemeProvider';
 
 // Hooks for React integration
-export {
-    useEnhancedTheme,
-    useThemeSwitch,
-    useThemeTokens,
-    useTheme
-} from '../../../hooks/ui/theme';
+// export {
+//     useEnhancedTheme,
+//     useThemeSwitch,
+//     useThemeTokens,
+//     useTheme
+// } from '../../../hooks/ui/theme';
 
 // Type exports for public API
 export type {
@@ -29,8 +29,8 @@ export type {
 } from '../types/ProviderTypes';
 
 // Utility exports - Now re-exported from shared UI
-export {
-    createStyledComponent,
-    media,
-    animations
-} from '../../../../shared/ui/utils';
+// export {
+//     createStyledComponent,
+//     media,
+//     animations
+// } from '../../../../shared/ui/utils';

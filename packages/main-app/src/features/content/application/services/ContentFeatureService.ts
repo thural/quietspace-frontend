@@ -1,5 +1,5 @@
-import { Injectable, Inject } from '@/core/modules/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+import { Injectable, Inject } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import { ContentDataService } from '@features/content/data/services/ContentDataService';
 import { 
   ContentEntity, 

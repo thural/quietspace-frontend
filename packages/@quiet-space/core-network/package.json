@@ -22,8 +22,6 @@
     "lint:fix": "eslint src --ext .ts --fix"
   },
   "dependencies": {
-    "@quiet-space/core-error": "workspace:*",
-    "@quiet-space/core-caching": "workspace:*",
     "axios": "^1.13.5"
   },
   "devDependencies": {

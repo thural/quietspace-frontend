@@ -6,7 +6,7 @@
  * WebSocket operations, and user interactions.
  */
 
-import { Injectable } from '@/core/modules/dependency-injection';
+import { Injectable } from '@quiet-space/core-dependency-injection';
 import { CacheProvider } from '@/core/cache';
 
 export interface ChatMetrics {

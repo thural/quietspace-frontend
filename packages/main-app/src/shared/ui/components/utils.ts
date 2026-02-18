@@ -6,7 +6,7 @@
  * No legacy adapters or migration code - pure modern theme integration.
  */
 
-import { EnhancedTheme } from '@/core/modules/theming';
+import { EnhancedTheme } from '@quiet-space/core-theming';
 import {
     LayoutProps,
     FlexProps,

@@ -12,7 +12,7 @@ import { WebSocketService } from '@/features/chat/data/services/WebSocketService
 import { ChatDataService } from '@/features/chat/data/services/ChatDataService';
 import { ChatFeatureService } from '@/features/chat/application/services/ChatFeatureService';
 import { CacheProvider } from '@/core/cache';
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 
 // Mock dependencies
 jest.mock('@/features/chat/application/hooks/useChatServices');

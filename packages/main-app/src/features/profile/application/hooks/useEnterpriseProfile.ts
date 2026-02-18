@@ -9,7 +9,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useProfileServices } from './useProfileServices';
 import { useDebounce } from './useDebounce';
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 import type {
   UserProfileEntity,
   UserProfileStatsEntity,

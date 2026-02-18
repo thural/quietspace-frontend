@@ -5,9 +5,9 @@
  * This follows the Black Box pattern and maintains proper separation of concerns.
  */
 
-import { type Container } from '../../di/factory';
+// import { type Container } from '@quiet-space/core-dependency-injection';
 import { createApiClient } from '../factory';
-import { TokenProvider } from '../providers/TokenProvider';
+// import { TokenProvider } from '../providers/TokenProvider';
 
 import type { IApiClient, IApiClientConfig, ITokenProvider } from '../interfaces';
 

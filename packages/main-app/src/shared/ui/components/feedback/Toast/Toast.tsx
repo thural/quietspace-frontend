@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import React, { PureComponent, createRef, RefObject } from 'react';
-import { useTheme } from '@/core/modules/theming';
+import { useTheme } from '@quiet-space/core-theming';
 import { IToastProps, IToastItem } from './interfaces';
 import {
   toastContainerStyles,

@@ -1,5 +1,5 @@
 import { ReactNode, ComponentType } from "react";
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
 import { LoadingSpinner } from "@/shared/ui/components";
 import ErrorComponent from "@/shared/errors/ErrorComponent";
 

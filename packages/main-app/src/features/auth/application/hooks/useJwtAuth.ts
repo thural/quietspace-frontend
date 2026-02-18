@@ -4,7 +4,7 @@
  * Please migrate to useEnterpriseAuth for better enterprise patterns and security.
  */
 
-import { useEnterpriseAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 
 export const useJwtAuth = () => {
     // Show deprecation warning in development
@@ -13,7 +13,7 @@ export const useJwtAuth = () => {
             '⚠️ useJwtAuth is deprecated!\n' +
             'Please migrate to useEnterpriseAuth from @/core/modules/authentication\n' +
             'This provides better enterprise patterns, security, and maintainability.\n' +
-            'Example: import { useEnterpriseAuth } from "@/core/modules/authentication";'
+            'Example: import {.*} from '@/core/modules/authentication";'
         );
     }
 

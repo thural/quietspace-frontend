@@ -9,7 +9,7 @@ import type { ISettingsRepository } from "../domain/entities/SettingsRepository"
 import { SettingsRepository } from "../data/repositories/SettingsRepository";
 import { MockSettingsRepository } from "../data/repositories/MockSettingsRepository";
 import { SettingsService, type ISettingsService } from "../application/services/SettingsService";
-import { useFeatureAuth } from '@/core/modules/authentication';
+import {.*} from '@/core/modules/authentication';
 
 /**
  * DI Container configuration options.

@@ -6,7 +6,7 @@
  * message routing, caching, and monitoring.
  */
 
-import { Injectable } from '@/core/modules/dependency-injection';
+import { Injectable } from '@quiet-space/core-dependency-injection';
 import { 
   IEnterpriseWebSocketService, 
   IMessageRouter,

@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { useTheme } from '@/core/modules/theming';
+import { useTheme } from '@quiet-space/core-theming';
 import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
 import { IContainerProps, IContainerState } from './interfaces';
 import {

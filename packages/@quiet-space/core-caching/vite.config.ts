@@ -12,9 +12,10 @@ export default defineConfig({
       formats: ['es', 'cjs']
     },
     rollupOptions: {
-      external: ['@quiet-space/core-error', '@quiet-space/core-logging'],
+      external: ['@quiet-space/core-dependency-injection', '@quiet-space/core-error', '@quiet-space/core-logging'],
       output: {
         globals: {
+          '@quiet-space/core-dependency-injection': 'CoreDependencyInjection',
           '@quiet-space/core-error': 'CoreError',
           '@quiet-space/core-logging': 'CoreLogging'
         }
