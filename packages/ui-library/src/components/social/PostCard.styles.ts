@@ -1,28 +1,39 @@
 /**
- * PostCard Component Styles - Enterprise Styled-Components
+ * PostCard Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from feature-specific implementations to provide
- * consistent styling across the application.
+ * Migrated from styled-components to Emotion CSS with
+ * simple, readable direct theme access pattern.
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getShadow, getTransition, getBorderWidth } from '../utils';
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const PostCardContainer = styled.div<{ theme: EnhancedTheme }>`
+// Type definitions for component props
+interface PostCardProps {
+  onClick?: boolean;
+}
+
+interface PostCardThemeProps {
+  theme: ThemeTokens;
+}
+
+/**
+ * PostCard container styles
+ */
+export const PostCardContainer = (theme: ThemeTokens, props: PostCardProps) => css`
   padding: 0;
   position: relative;
-  font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-  margin: ${(props: any) => `${getSpacing(props.theme, 'md')} 0`};
-  border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-  background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-  border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-  transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
-  cursor: ${(props: any) => props.onClick ? 'pointer' : 'default'};
+  font-size: ${theme.typography.fontSize.base};
+  margin: ${theme.spacing.md} 0;
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  cursor: ${props.onClick ? 'pointer' : 'default'};
 
   &:hover {
-    border-color: ${(props: any) => getColor(props.theme, 'border.base')};
-    box-shadow: ${(props: any) => getShadow(props.theme, 'sm')};
+    border-color: ${theme.colors.border.dark};
+    box-shadow: ${theme.shadows.sm};
   }
 
   &.hovered {
@@ -30,96 +41,108 @@ export const PostCardContainer = styled.div<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const PostCardBadge = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * PostCard badge styles
+ */
+export const PostCardBadge = (theme: ThemeTokens) => css`
   position: absolute;
-  left: ${(props: any) => getSpacing(props.theme, 'sm')};
-  bottom: ${(props: any) => getSpacing(props.theme, 'lg')};
-  min-width: ${(props: any) => getSpacing(props.theme, 'sm')};
-  height: ${(props: any) => getSpacing(props.theme, 'sm')};
-  border-radius: ${(props: any) => getRadius(props.theme, 'full')};
-  background-color: ${(props: any) => getColor(props.theme, 'brand.500')};
-  color: ${(props: any) => getColor(props.theme, 'text.primary')};
+  left: ${theme.spacing.sm};
+  bottom: ${theme.spacing.lg};
+  min-width: ${theme.spacing.sm};
+  height: ${theme.spacing.sm};
+  border-radius: ${theme.radius.full};
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.primary};
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-  font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.bold')};
-  box-shadow: ${(props: any) => getShadow(props.theme, 'sm')};
-  z-index: ${(props: any) => props.theme.zIndex.above};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.bold};
+  box-shadow: ${theme.shadows.sm};
+  z-index: ${10};
 
   .badge-content {
-    background-color: ${(props: any) => getColor(props.theme, 'border.light')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'sm')}`};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.normal')};
+    background-color: ${theme.colors.border.light};
+    color: ${theme.colors.text.primary};
+    border-radius: ${theme.radius.sm};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.normal};
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: ${(props: any) => getSpacing(props.theme, 'xl')};
+    max-width: ${theme.spacing.xl};
   }
 `;
 
-export const PostCardHeader = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * PostCard header styles
+ */
+export const PostCardHeader = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
-  padding: 0 ${(props: any) => getSpacing(props.theme, 'md')};
+  margin-bottom: ${theme.spacing.sm};
+  padding: 0 ${theme.spacing.md};
 
   .author-info {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${theme.spacing.sm};
   }
 
   .author-avatar {
-    width: ${(props: any) => getSpacing(props.theme, 'lg')};
-    height: ${(props: any) => getSpacing(props.theme, 'lg')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'full')};
+    width: ${theme.spacing.lg};
+    height: ${theme.spacing.lg};
+    border-radius: ${theme.radius.full};
     object-fit: cover;
   }
 
   .author-name {
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
+    font-weight: ${theme.typography.fontWeight.medium};
+    color: ${theme.colors.text.primary};
   }
 
   .post-timestamp {
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-    color: ${(props: any) => getColor(props.theme, 'text.secondary')};
+    font-size: ${theme.typography.fontSize.sm};
+    color: ${theme.colors.text.secondary};
   }
 `;
 
-export const PostCardTitle = styled.h3<{ theme: EnhancedTheme }>`
-  font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
-  font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.bold')};
-  color: ${(props: any) => getColor(props.theme, 'text.primary')};
+/**
+ * PostCard title styles
+ */
+export const PostCardTitle = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text.primary};
   margin: 0;
-  line-height: ${(props: any) => getTypography(props.theme, 'lineHeight.tight')};
+  line-height: ${theme.typography.lineHeight.tight};
 `;
 
-export const PostCardContent = styled.div<{ theme: EnhancedTheme }>`
-  padding: ${(props: any) => getSpacing(props.theme, 'md')};
-  background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-  border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-  border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-  margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
-  transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+/**
+ * PostCard content styles
+ */
+export const PostCardContent = (theme: ThemeTokens) => css`
+  padding: ${theme.spacing.md};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  margin-bottom: ${theme.spacing.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   &:hover {
-    border-color: ${(props: any) => getColor(props.theme, 'border.base')};
-    box-shadow: ${(props: any) => getShadow(props.theme, 'sm')};
+    border-color: ${theme.colors.border.dark};
+    box-shadow: ${theme.shadows.sm};
   }
 
   .post-body {
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
-    line-height: ${(props: any) => getTypography(props.theme, 'lineHeight.normal')};
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
+    color: ${theme.colors.text.primary};
+    line-height: ${theme.typography.lineHeight.normal};
+    margin-bottom: ${theme.spacing.sm};
 
     p {
-      margin: 0 0 ${(props: any) => getSpacing(props.theme, 'sm')} 0;
+      margin: 0 0 ${theme.spacing.sm} 0;
 
       &:last-child {
         margin-bottom: 0;
@@ -128,41 +151,40 @@ export const PostCardContent = styled.div<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const PostCardFooter = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * PostCard footer styles
+ */
+export const PostCardFooter = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: ${(props: any) => `${getSpacing(props.theme, 'sm')} ${getSpacing(props.theme, 'md')}`};
-  border-top: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-  background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-  border-radius: 0 0 ${(props: any) => getRadius(props.theme, 'md')} ${(props: any) => getRadius(props.theme, 'md')};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border-top: ${theme.border.sm} solid ${theme.colors.border.light};
+  background-color: ${theme.colors.background.secondary};
+  border-radius: 0 0 ${theme.radius.md} ${theme.radius.md};
 
   .post-actions {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${theme.spacing.sm};
   }
 
   .action-button {
     background: none;
     border: none;
     cursor: pointer;
-    color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-    padding: ${(props: any) => getSpacing(props.theme, 'xs')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+    color: ${theme.colors.text.secondary};
+    font-size: ${theme.typography.fontSize.sm};
+    padding: ${theme.spacing.xs};
+    border-radius: ${theme.radius.sm};
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+    gap: ${theme.spacing.xs};
 
     &:hover {
-      color: ${(props: any) => getColor(props.theme, 'brand.500')};
-      background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-    }
-
-    &.liked {
-      color: ${(props: any) => getColor(props.theme, 'semantic.error')};
+      color: ${theme.colors.brand[500]};
+      background-color: ${theme.colors.background.secondary};
     }
 
     &:active {
@@ -170,19 +192,8 @@ export const PostCardFooter = styled.div<{ theme: EnhancedTheme }>`
     }
   }
 
-  .post-meta {
-    display: flex;
-    align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-    color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-    margin-top: ${(props: any) => getSpacing(props.theme, 'xs')};
-
-    .meta-item {
-      display: flex;
-      align-items: center;
-      gap: ${(props: any) => getSpacing(props.theme, 'xs')};
-    }
+  .liked {
+    color: ${theme.colors.semantic.error};
   }
 `;
 
