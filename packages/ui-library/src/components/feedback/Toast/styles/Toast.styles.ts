@@ -10,42 +10,36 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getShadow, 
-  getTransition 
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Toast container styles with positioning
  */
-export const toastContainerStyles = (theme?: any, position: string = 'top-right') => {
+export const toastContainerStyles = (theme: ThemeTokens, position: string = 'top-right') => {
   const positionStyles = {
     'top-right': css`
-      top: ${getSpacing(theme, 'md')};
-      right: ${getSpacing(theme, 'md')};
+      top: ${theme.spacing.md};
+      right: ${theme.spacing.md};
     `,
     'top-left': css`
-      top: ${getSpacing(theme, 'md')};
-      left: ${getSpacing(theme, 'md')};
+      top: ${theme.spacing.md};
+      left: ${theme.spacing.md};
     `,
     'bottom-right': css`
-      bottom: ${getSpacing(theme, 'md')};
-      right: ${getSpacing(theme, 'md')};
+      bottom: ${theme.spacing.md};
+      right: ${theme.spacing.md};
     `,
     'bottom-left': css`
-      bottom: ${getSpacing(theme, 'md')};
-      left: ${getSpacing(theme, 'md')};
+      bottom: ${theme.spacing.md};
+      left: ${theme.spacing.md};
     `,
     'top-center': css`
-      top: ${getSpacing(theme, 'md')};
+      top: ${theme.spacing.md};
       left: 50%;
       transform: translateX(-50%);
     `,
     'bottom-center': css`
-      bottom: ${getSpacing(theme, 'md')};
+      bottom: ${theme.spacing.md};
       left: 50%;
       transform: translateX(-50%);
     `,
@@ -53,18 +47,18 @@ export const toastContainerStyles = (theme?: any, position: string = 'top-right'
 
   return css`
     position: fixed;
-    z-index: ${theme?.zIndex?.toast || 1001};
+    z-index: 1001;
     display: flex;
     flex-direction: column;
-    gap: ${getSpacing(theme, 'sm')};
+    gap: ${theme.spacing.sm};
     pointer-events: none;
     
     ${positionStyles[position as keyof typeof positionStyles]}
     
     @media (max-width: 720px) {
-      top: ${getSpacing(theme, 'sm')};
-      right: ${getSpacing(theme, 'sm')};
-      left: ${getSpacing(theme, 'sm')};
+      top: ${theme.spacing.sm};
+      right: ${theme.spacing.sm};
+      left: ${theme.spacing.sm};
       bottom: auto;
       transform: none;
     }
@@ -74,43 +68,43 @@ export const toastContainerStyles = (theme?: any, position: string = 'top-right'
 /**
  * Individual toast item styles
  */
-export const toastItemStyles = (theme?: any, type: string = 'info', size: string = 'medium') => {
+export const toastItemStyles = (theme: ThemeTokens, type: string = 'info', size: string = 'medium') => {
   const typeStyles = {
     success: css`
-      background: ${getColor(theme, 'semantic.success')};
-      color: ${getColor(theme, 'text.inverse')};
-      border: 1px solid ${getColor(theme, 'semantic.success')};
+      background: ${theme.colors.semantic.success};
+      color: ${theme.colors.text.inverse};
+      border: 1px solid ${theme.colors.semantic.success};
     `,
     error: css`
-      background: ${getColor(theme, 'semantic.error')};
-      color: ${getColor(theme, 'text.inverse')};
-      border: 1px solid ${getColor(theme, 'semantic.error')};
+      background: ${theme.colors.semantic.error};
+      color: ${theme.colors.text.inverse};
+      border: 1px solid ${theme.colors.semantic.error};
     `,
     warning: css`
-      background: ${getColor(theme, 'semantic.warning')};
-      color: ${getColor(theme, 'text.inverse')};
-      border: 1px solid ${getColor(theme, 'semantic.warning')};
+      background: ${theme.colors.semantic.warning};
+      color: ${theme.colors.text.inverse};
+      border: 1px solid ${theme.colors.semantic.warning};
     `,
     info: css`
-      background: ${getColor(theme, 'semantic.info')};
-      color: ${getColor(theme, 'text.inverse')};
-      border: 1px solid ${getColor(theme, 'semantic.info')};
+      background: ${theme.colors.semantic.info};
+      color: ${theme.colors.text.inverse};
+      border: 1px solid ${theme.colors.semantic.info};
     `,
   };
 
   const sizeStyles = {
     small: css`
-      padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
+      padding: ${theme.spacing.xs} ${theme.spacing.sm};
       font-size: 12px;
       min-height: 32px;
     `,
     medium: css`
-      padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
       font-size: 14px;
       min-height: 40px;
     `,
     large: css`
-      padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
+      padding: ${theme.spacing.md} ${theme.spacing.lg};
       font-size: 16px;
       min-height: 48px;
     `,
@@ -120,10 +114,10 @@ export const toastItemStyles = (theme?: any, type: string = 'info', size: string
     pointer-events: auto;
     display: flex;
     align-items: center;
-    gap: ${getSpacing(theme, 'sm')};
-    border-radius: ${getRadius(theme, 'md')};
-    box-shadow: ${getShadow(theme, 'md')};
-    transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+    gap: ${theme.spacing.sm};
+    border-radius: ${theme.radius.md};
+    box-shadow: ${theme.shadows.md};
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     font-weight: 500;
     line-height: 1.4;
     max-width: 400px;
@@ -134,7 +128,7 @@ export const toastItemStyles = (theme?: any, type: string = 'info', size: string
     
     &:hover {
       transform: translateY(-2px);
-      box-shadow: ${getShadow(theme, 'lg')};
+      box-shadow: ${theme.shadows.lg};
     }
     
     &.toast-paused {
@@ -151,18 +145,18 @@ export const toastItemStyles = (theme?: any, type: string = 'info', size: string
 /**
  * Toast content styles
  */
-export const toastContentStyles = (theme?: any) => css`
+export const toastContentStyles = (theme: ThemeTokens) => css`
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 'xs')};
+  gap: ${theme.spacing.xs};
   min-width: 0;
 `;
 
 /**
  * Toast title styles
  */
-export const toastTitleStyles = (theme?: any) => css`
+export const toastTitleStyles = (theme: ThemeTokens) => css`
   font-weight: 600;
   margin: 0;
   line-height: 1.2;
@@ -171,7 +165,7 @@ export const toastTitleStyles = (theme?: any) => css`
 /**
  * Toast message styles
  */
-export const toastMessageStyles = (theme?: any) => css`
+export const toastMessageStyles = (theme: ThemeTokens) => css`
   margin: 0;
   line-height: 1.4;
   opacity: 0.9;
@@ -180,7 +174,7 @@ export const toastMessageStyles = (theme?: any) => css`
 /**
  * Toast icon styles
  */
-export const toastIconStyles = (theme?: any) => css`
+export const toastIconStyles = (theme: ThemeTokens) => css`
   flex-shrink: 0;
   font-size: 16px;
   font-weight: bold;
@@ -194,7 +188,7 @@ export const toastIconStyles = (theme?: any) => css`
 /**
  * Toast close button styles
  */
-export const toastCloseButtonStyles = (theme?: any) => css`
+export const toastCloseButtonStyles = (theme: ThemeTokens) => css`
   flex-shrink: 0;
   background: none;
   border: none;
@@ -203,15 +197,15 @@ export const toastCloseButtonStyles = (theme?: any) => css`
   font-weight: bold;
   cursor: pointer;
   padding: 0;
-  margin-left: ${getSpacing(theme, 'xs')};
+  margin-left: ${theme.spacing.xs};
   opacity: 0.7;
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
+  transition: opacity ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   display: flex;
   align-items: center;
   justify-content: center;
   width: 20px;
   height: 20px;
-  border-radius: ${getRadius(theme, 'sm')};
+  border-radius: ${theme.radius.sm};
   
   &:hover {
     opacity: 1;
@@ -227,20 +221,20 @@ export const toastCloseButtonStyles = (theme?: any) => css`
 /**
  * Toast progress bar styles
  */
-export const toastProgressStyles = (theme?: any) => css`
+export const toastProgressStyles = (theme: ThemeTokens) => css`
   position: absolute;
   bottom: 0;
   left: 0;
   height: 3px;
   background: rgba(255, 255, 255, 0.3);
-  border-radius: 0 0 ${getRadius(theme, 'md')} ${getRadius(theme, 'md')};
+  border-radius: 0 0 ${theme.radius.md} ${theme.radius.md};
   overflow: hidden;
 `;
 
 /**
  * Toast progress bar fill styles
  */
-export const toastProgressFillStyles = (theme?: any, duration: number = 5000) => css`
+export const toastProgressFillStyles = (theme: ThemeTokens, duration: number = 5000) => css`
   height: 100%;
   background: rgba(255, 255, 255, 0.8);
   animation: toastProgress ${duration}ms linear forwards;
