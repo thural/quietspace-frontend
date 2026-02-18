@@ -27,11 +27,21 @@ export {
 // ThemeProviderProps, ThemeContextValue are now in packages/main-app/src/core/providers/theme/
 
 // Essential utilities - Clean API
-// export {
-//   createStyledComponent,
-//   media,
-//   animations
-// } from './styledUtils';
+export {
+  getColor,
+  getSpacing,
+  getTypography,
+  getRadius,
+  getBorderWidth
+} from './utils';
+
+// Layout utilities - Clean API  
+export type {
+  Spacing,
+  Shadow,
+  Breakpoint,
+  Radius
+} from './interfaces/index';
 
 // Core theme tokens - Clean API
 export type {
@@ -60,10 +70,6 @@ export type {
   FontFamily,
   TypographySystem,
   TypographyUtilities,
-  Spacing,
-  Shadow,
-  Breakpoint,
-  Radius,
   LayoutSystem,
   LayoutUtilities
 } from './interfaces/index';

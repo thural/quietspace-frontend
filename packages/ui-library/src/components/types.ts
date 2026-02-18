@@ -2,14 +2,14 @@
  * Enterprise Component Types
  * 
  * Base type definitions for all enterprise UI components
- * extending the existing Theme system.
+ * extending existing Theme system.
  */
 
-import { EnhancedTheme } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Base component props interface
 export interface BaseComponentProps {
-    theme?: EnhancedTheme;
+    theme?: ThemeTokens;
     className?: string;
     children?: React.ReactNode;
     testId?: string;

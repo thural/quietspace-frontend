@@ -6,7 +6,8 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getBorderWidth } from '../../../utils/theme-utils';
+import { getSpacing, getColor, getRadius, getBorderWidth } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for box container
@@ -14,7 +15,7 @@ import { getSpacing, getColor, getRadius, getBorderWidth } from '../../../utils/
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const boxContainerStyles = (theme?: any) => css`
+export const boxContainerStyles = (theme: ThemeTokens) => css`
   display: block;
   padding: ${getSpacing(theme, 'md')};
   background: ${getColor(theme, 'background.primary')};

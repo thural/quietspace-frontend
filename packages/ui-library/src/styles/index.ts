@@ -14,5 +14,4 @@
 
 export * from './utils';
 export * from './base-working';
-export * from './theme-context';
 export * from './types';

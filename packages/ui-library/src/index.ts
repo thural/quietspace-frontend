@@ -38,46 +38,12 @@ export * from './templates';
 // Shared Components - Moved from main-app
 export * from './components/shared';
 
-// Theme provider and utilities
-export { ThemeProvider, useTheme, useThemeContext } from './styles';
-
-// Export types from styles
-export type { ThemeProviderProps, ThemeContextValue } from './styles';
-
-// Utilities and helpers
+// Utilities and helpers (non-theme related)
 export {
     createStyledComponent,
     animations,
-    media,
-    getSpacing,
-    getColor,
-    getTypography,
-    getRadius,
-    getShadow,
-    getBorderWidth,
-    getTransition,
-    getBreakpoint,
-    createResponsiveStyles,
-    createButtonStyles,
-    createFocusRingStyles,
-    createDisabledStyles,
-    createHoverStyles,
-    createActiveStyles,
-    combineStyles,
-    createConditionalStyles,
-    createThemeAwareStyles,
-    getButtonVariantStyles,
-    getSizeStyles,
-    getFocusStyles
+    media
 } from './utils';
 
 // Export types from utils
 export type { IBaseComponentProps, IBaseComponentState } from './utils';
-
-// Export theme types for main app compatibility
-export type {
-    EnhancedTheme
-} from './utils/theme-utils';
-
-// Export useThemeTokens hook for main app compatibility
-export { useThemeTokens } from './hooks';

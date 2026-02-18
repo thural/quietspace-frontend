@@ -385,6 +385,38 @@ export function getTypography(tokens: ThemeTokens, path: string): unknown {
 }
 
 /**
+ * Gets a border radius value from theme tokens
+ *
+ * @param tokens - Theme tokens
+ * @param key - Border radius key
+ * @returns Border radius value or fallback
+ */
+export function getRadius(tokens: ThemeTokens, key: string): string {
+    // Type-safe access to radius tokens
+    const radiusKeys = ['none', 'sm', 'base', 'md', 'lg', 'xl', '2xl', '3xl', 'full'] as const;
+    if (radiusKeys.includes(key as any)) {
+        return tokens.radius[key as keyof typeof tokens.radius] || tokens.radius.md;
+    }
+    return tokens.radius.md;
+}
+
+/**
+ * Gets a border width value from theme tokens
+ *
+ * @param tokens - Theme tokens
+ * @param key - Border width key
+ * @returns Border width value or fallback
+ */
+export function getBorderWidth(tokens: ThemeTokens, key: string): string {
+    // Type-safe access to border width tokens
+    const borderWidthKeys = ['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
+    if (borderWidthKeys.includes(key as any)) {
+        return tokens.border[key as keyof typeof tokens.border] || tokens.border.sm;
+    }
+    return tokens.border.sm;
+}
+
+/**
  * Merges theme tokens with overrides
  *
  * @param baseTokens - Base theme tokens

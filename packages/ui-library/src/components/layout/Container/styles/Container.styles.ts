@@ -9,20 +9,53 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getBorderWidth, 
-  getShadow, 
-  getTransition,
-  getBreakpoint
-} from '../../../utils';
+import {
+  getSpacing,
+  getColor,
+  getTypography
+} from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+// Helper functions for missing utilities
+const getRadius = (theme?: ThemeTokens, size?: string): string => {
+  if (!theme || !size) return theme?.radius?.md || '8px';
+  return theme.radius?.[size as keyof typeof theme.radius] || size;
+};
+
+const getBorderWidth = (theme?: ThemeTokens, width?: string): string => {
+  if (!width) return '1px';
+  if (width === '0') return '0';
+  if (width === 'thin') return '1px';
+  if (width === 'medium') return '2px';
+  if (width === 'thick') return '3px';
+  return width;
+};
+
+const getShadow = (theme?: ThemeTokens, type?: string): string => {
+  if (!theme || !type) return theme?.shadows?.md || '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
+  return theme.shadows?.[type as keyof typeof theme.shadows] || theme.shadows?.md;
+};
+
+const getTransition = (
+  theme?: ThemeTokens,
+  properties: string = 'all',
+  duration?: string,
+  easing?: string
+): string => {
+  const durationValue = duration || '300ms';
+  const easingValue = easing || 'cubic-bezier(0.4, 0, 0.2, 1)';
+  return `${properties} ${durationValue} ${easingValue}`;
+};
+
+const getBreakpoint = (theme?: ThemeTokens, size?: string): string => {
+  if (!theme || !size) return theme?.breakpoints?.md || '1024px';
+  return theme.breakpoints?.[size as keyof typeof theme.breakpoints] || size;
+};
 
 /**
  * Container base styles
  */
-export const containerBaseStyles = (theme?: any) => css`
+export const containerBaseStyles = (theme?: ThemeTokens) => css`
   box-sizing: border-box;
   font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
 `;
@@ -30,7 +63,7 @@ export const containerBaseStyles = (theme?: any) => css`
 /**
  * Container variant styles
  */
-export const containerVariantStyles = (theme?: any, variant?: string) => {
+export const containerVariantStyles = (theme: ThemeTokens, variant?: string) => {
   const variants = {
     centered: css`
       display: flex;

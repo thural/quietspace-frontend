@@ -8,14 +8,15 @@
  * @version 1.0.0
  */
 
-import { IBaseComponentProps } from '../../../base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
 import { RefObject } from 'react';
 import { ComponentSize, LayoutProps } from '../../../types';
+import type { ComposedTheme } from '@quiet-space/core-theming';
 
 /**
  * Container component props interface
  */
-export interface IContainerProps extends IBaseComponentProps, LayoutProps {
+export interface IContainerProps extends IBaseComponentProps, Omit<LayoutProps, 'theme'> {
   /** Container variant for different layout behaviors */
   variant?: 'default' | 'centered' | 'fluid' | 'constrained';
   /** Container size for responsive design */
@@ -46,6 +47,8 @@ export interface IContainerProps extends IBaseComponentProps, LayoutProps {
   boxShadow?: string;
   /** Custom CSS class */
   containerClassName?: string;
+  /** Theme prop - expects ComposedTheme */
+  theme?: ComposedTheme;
 }
 
 /**
