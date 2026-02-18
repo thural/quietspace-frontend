@@ -334,7 +334,12 @@ export function getColor(tokens: ThemeTokens, path: string): string {
     let value: unknown = tokens.colors;
 
     for (const key of keys) {
-        value = value?.[key];
+        if (value && typeof value === 'object' && key in value) {
+            value = (value as Record<string, unknown>)[key];
+        } else {
+            value = undefined;
+            break;
+        }
     }
 
     return (typeof value === 'string' ? value : tokens.colors.text.primary) || '#000000';
@@ -348,7 +353,12 @@ export function getColor(tokens: ThemeTokens, path: string): string {
  * @returns Spacing value or fallback
  */
 export function getSpacing(tokens: ThemeTokens, key: string): string {
-    return tokens.spacing[key] || tokens.spacing[4];
+    // Type-safe access to spacing tokens
+    const spacingKeys = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl', '3xl', '4xl', '5xl', '6xl'] as const;
+    if (spacingKeys.includes(key as any)) {
+        return tokens.spacing[key as keyof typeof tokens.spacing] || tokens.spacing.md;
+    }
+    return tokens.spacing.md;
 }
 
 /**
@@ -363,7 +373,12 @@ export function getTypography(tokens: ThemeTokens, path: string): unknown {
     let value: unknown = tokens.typography;
 
     for (const key of keys) {
-        value = value?.[key];
+        if (value && typeof value === 'object' && key in value) {
+            value = (value as Record<string, unknown>)[key];
+        } else {
+            value = undefined;
+            break;
+        }
     }
 
     return value || tokens.typography.fontSize.base;
@@ -387,6 +402,8 @@ export function mergeThemeTokens(
         shadows: { ...baseTokens.shadows, ...overrides.shadows },
         breakpoints: { ...baseTokens.breakpoints, ...overrides.breakpoints },
         radius: { ...baseTokens.radius, ...overrides.radius },
+        border: { ...baseTokens.border, ...overrides.border },
+        size: { ...baseTokens.size, ...overrides.size },
         animation: { ...baseTokens.animation, ...overrides.animation }
     };
 }
