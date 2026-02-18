@@ -4,7 +4,7 @@
  * Type definitions for the Button component with multiple variants and states.
  */
 
-import { InteractiveProps } from "../../../types";
+import { InteractiveProps } from "../../../utils/types";
 
 export interface ButtonProps extends InteractiveProps {
     type?: 'button' | 'submit' | 'reset';

@@ -4,7 +4,7 @@
  * Type definitions for the Input component with various input types and states.
  */
 
-import { InteractiveProps } from "../../../types";
+import { InteractiveProps } from "../../../utils/types";
 
 export interface InputProps extends InteractiveProps {
     type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search';
