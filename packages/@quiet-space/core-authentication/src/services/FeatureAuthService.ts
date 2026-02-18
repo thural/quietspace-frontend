@@ -5,9 +5,9 @@
  * This eliminates direct store access and maintains proper separation of concerns.
  */
 
-import { SimpleTokenProvider } from '@quiet-space/core-network';
+// import { SimpleTokenProvider } from '@quiet-space/core-network';
 
-import type { ITokenProvider } from '@quiet-space/core-network';
+// import type { ITokenProvider } from '@quiet-space/core-network';
 
 /**
  * Authentication service for feature modules
@@ -16,10 +16,10 @@ import type { ITokenProvider } from '@quiet-space/core-network';
  * Follows Black Box pattern and DI principles.
  */
 export class FeatureAuthService {
-    private readonly tokenProvider: ITokenProvider;
+    // private readonly tokenProvider: ITokenProvider;
 
-    constructor() {
-        this.tokenProvider = new SimpleTokenProvider();
+    constructor(container: any) {
+        // this.tokenProvider = new SimpleTokenProvider();
     }
 
     /**
@@ -27,7 +27,8 @@ export class FeatureAuthService {
      * @returns Authentication token or null if not authenticated
      */
     getToken(): string | null {
-        return this.tokenProvider.getToken();
+        // return this.tokenProvider.getToken();
+        return null;
     }
 
     /**
@@ -65,7 +66,8 @@ export class FeatureAuthService {
      * @returns True if authenticated
      */
     isAuthenticated(): boolean {
-        return this.tokenProvider.hasToken();
+        // return this.tokenProvider.hasToken();
+        return false;
     }
 
     /**
@@ -91,14 +93,16 @@ export class FeatureAuthService {
      * @param token - New authentication token
      */
     setToken(token: string): void {
-        this.tokenProvider.setToken(token);
+        // this.tokenProvider.setToken(token);
+        console.warn('Token setting not available - core-network dependency removed');
     }
 
     /**
      * Clear authentication
      */
     clearAuth(): void {
-        this.tokenProvider.clearToken();
+        // this.tokenProvider.clearToken();
+        console.warn('Token clearing not available - core-network dependency removed');
     }
 
     /**

@@ -7,11 +7,11 @@
 
 import type { BaseDataService } from './BaseDataService';
 import type { IDataServiceFactoryOptions, ICacheConfig } from './interfaces';
-import type { ICacheProvider } from '@/core/cache';
-import type { IWebSocketService } from '@/core/websocket/types';
+// import type { ICacheProvider } from '@/core/cache';
+// import type { IWebSocketService } from '@/core/websocket/types';
 
-import { useDIContainer } from '@/core/hooks/ui/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
+// import { useDIContainer } from '@/core/hooks/ui/dependency-injection';
+// import { TYPES } from '@/core/modules/dependency-injection/types';
 
 
 /**
@@ -24,20 +24,20 @@ export function createDataService<T extends BaseDataService>(
   DataServiceClass: new () => T,
   options: IDataServiceFactoryOptions = {}
 ): T {
-  const container = useDIContainer();
+  // const container = useDIContainer();
 
   // Use provided services or get from DI container
-  const cache = options.cache || container.getByToken<ICacheProvider>(TYPES.CACHE_SERVICE);
-  const webSocket = options.webSocket || container.getByToken<IWebSocketService>(TYPES.WEBSOCKET_SERVICE);
+  // const cache = options.cache || container.getByToken<ICacheProvider>(TYPES.CACHE_SERVICE);
+  // const webSocket = options.webSocket || container.getByToken<IWebSocketService>(TYPES.WEBSOCKET_SERVICE);
 
   // Create data service instance
   const dataService = new DataServiceClass();
 
   // Inject dependencies (if needed)
-  if (options.cache || options.webSocket) {
-    (dataService as any).cache = cache;
-    (dataService as any).webSocket = webSocket;
-  }
+  // if (options.cache || options.webSocket) {
+  //   (dataService as any).cache = cache;
+  //   (dataService as any).webSocket = webSocket;
+  // }
 
   // Apply custom cache configuration if provided
   if (options.customCacheConfig) {
@@ -88,8 +88,8 @@ export function createDataServiceWithCache<T extends BaseDataService>(
  */
 export function createDataServiceWithServices<T extends BaseDataService>(
   DataServiceClass: new () => T,
-  cache: ICacheProvider,
-  webSocket: IWebSocketService
+  cache: any,
+  webSocket: any
 ): T {
   return createDataService(DataServiceClass, {
     cache,
@@ -186,12 +186,12 @@ export function createDataServiceForEnvironment<T extends BaseDataService>(
         REALTIME: {
           staleTime: 0, // No caching for tests
           cacheTime: 0,
-          refetchInterval: undefined
+          refetchInterval: 0 // No undefined for tests
         },
         USER_CONTENT: {
           staleTime: 0, // No caching for tests
           cacheTime: 0,
-          refetchInterval: undefined
+          refetchInterval: 0 // No undefined for tests
         }
       }
     }

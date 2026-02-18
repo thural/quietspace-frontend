@@ -5,7 +5,7 @@
  * for all data operations in the data service module.
  */
 
-import { createError } from '../error';
+// import { createError } from '../error';
 
 /**
  * Performance metrics interface
@@ -18,20 +18,20 @@ export interface IPerformanceMetrics {
   averageResponseTime: number;
   minResponseTime: number;
   maxResponseTime: number;
-  
+
   // Cache metrics
   cacheHits: number;
   cacheMisses: number;
   cacheHitRate: number;
-  
+
   // WebSocket metrics
   websocketMessagesReceived: number;
   websocketUpdatesProcessed: number;
-  
+
   // System metrics
   memoryUsage: number;
   activeConnections: number;
-  
+
   // Timing
   startTime: number;
   lastResetTime: number;
@@ -43,16 +43,16 @@ export interface IPerformanceMetrics {
 export class PerformanceTimer {
   private startTime: number = 0;
   private endTime: number = 0;
-  
+
   start(): void {
     this.startTime = performance.now();
   }
-  
+
   end(): number {
     this.endTime = performance.now();
     return this.endTime - this.startTime;
   }
-  
+
   getDuration(): number {
     return this.endTime - this.startTime;
   }
@@ -68,29 +68,20 @@ export function withPerformanceTiming<T extends any[], R>(
   return (...args: T) => {
     const timer = new PerformanceTimer();
     timer.start();
-    
+
     try {
       const result = target(...args);
-      
+
       // Record metrics
       performanceMetrics.recordRequest(context, timer.getDuration(), true);
-      
+
       return result;
     } catch (error) {
       // Record failed request
       performanceMetrics.recordRequest(context, timer.getDuration(), false);
-      
+
       // Re-throw with enhanced error information
-      throw createError(
-        `Data service operation failed in ${context}`,
-        'DATA_SERVICE_ERROR',
-        'SYSTEM' as any,
-        'MEDIUM' as any,
-        {
-          originalError: error,
-          context: { operation: context, duration: timer.getDuration() }
-        }
-      );
+      throw new Error(`Data service operation failed in ${context}: ${error}`);
     }
   };
 }
@@ -107,44 +98,44 @@ export class PerformanceMetricsCollector implements IPerformanceMetrics {
     averageResponseTime: 0,
     minResponseTime: Infinity,
     maxResponseTime: 0,
-    
+
     // Cache metrics
     cacheHits: 0,
     cacheMisses: 0,
     cacheHitRate: 0,
-    
+
     // WebSocket metrics
     websocketMessagesReceived: 0,
     websocketUpdatesProcessed: 0,
-    
+
     // System metrics
     memoryUsage: 0,
     activeConnections: 0,
-    
+
     // Timing
     startTime: Date.now(),
     lastResetTime: Date.now()
   };
-  
+
   /**
    * Record a successful request
    */
   recordRequest(context: string, duration: number, success: boolean): void {
     this.metrics.totalRequests++;
-    
+
     if (success) {
       this.metrics.successfulRequests++;
     } else {
       this.metrics.failedRequests++;
     }
-    
+
     // Update response time metrics
     this.updateResponseTimeMetrics(duration);
-    
+
     // Update timestamp
     this.metrics.lastResetTime = Date.now();
   }
-  
+
   /**
    * Record cache hit
    */
@@ -152,7 +143,7 @@ export class PerformanceMetricsCollector implements IPerformanceMetrics {
     this.metrics.cacheHits++;
     this.updateCacheHitRate();
   }
-  
+
   /**
    * Record cache miss
    */
@@ -160,42 +151,42 @@ export class PerformanceMetricsCollector implements IPerformanceMetrics {
     this.metrics.cacheMisses++;
     this.updateCacheHitRate();
   }
-  
+
   /**
    * Record WebSocket message received
    */
   recordWebSocketMessageReceived(): void {
     this.metrics.websocketMessagesReceived++;
   }
-  
+
   /**
    * Record WebSocket update processed
    */
   recordWebSocketUpdateProcessed(): void {
     this.metrics.websocketUpdatesProcessed++;
   }
-  
+
   /**
    * Update memory usage
    */
   updateMemoryUsage(usage: number): void {
     this.metrics.memoryUsage = usage;
   }
-  
+
   /**
    * Update active connections
    */
   updateActiveConnections(count: number): void {
     this.metrics.activeConnections = count;
   }
-  
+
   /**
    * Get current metrics
    */
   getMetrics(): IPerformanceMetrics {
     return { ...this.metrics };
   }
-  
+
   /**
    * Reset all metrics
    */
@@ -218,7 +209,7 @@ export class PerformanceMetricsCollector implements IPerformanceMetrics {
       lastResetTime: Date.now()
     };
   }
-  
+
   /**
    * Update response time metrics
    */
@@ -226,7 +217,7 @@ export class PerformanceMetricsCollector implements IPerformanceMetrics {
     // Update min/max
     this.metrics.minResponseTime = Math.min(this.metrics.minResponseTime, duration);
     this.metrics.maxResponseTime = Math.max(this.metrics.maxResponseTime, duration);
-    
+
     // Update average
     const totalRequests = this.metrics.totalRequests;
     if (totalRequests > 0) {
@@ -234,7 +225,7 @@ export class PerformanceMetricsCollector implements IPerformanceMetrics {
       this.metrics.averageResponseTime = totalTime / totalRequests;
     }
   }
-  
+
   /**
    * Update cache hit rate
    */
@@ -262,7 +253,7 @@ export function getPerformanceDashboard(): {
 } {
   const metrics = performanceMetrics.getMetrics();
   const healthStatus = determineHealthStatus(metrics);
-  
+
   return {
     metrics,
     health: healthStatus,
@@ -278,29 +269,29 @@ function determineHealthStatus(metrics: IPerformanceMetrics): {
   issues: string[];
 } {
   const issues: string[] = [];
-  
+
   // Check error rate
   const errorRate = metrics.failedRequests / metrics.totalRequests;
   if (errorRate > 0.1) {
     issues.push('High error rate (>10%)');
   }
-  
+
   // Check response time
   if (metrics.averageResponseTime > 5000) {
     issues.push('Slow average response time (>5s)');
   }
-  
+
   // Check cache hit rate
   if (metrics.cacheHitRate < 0.7) {
     issues.push('Low cache hit rate (<70%)');
   }
-  
+
   // Determine status
   let status: 'healthy' | 'warning' | 'critical' = 'healthy';
   if (issues.length > 0) {
     status = issues.some(issue => issue.includes('critical')) ? 'critical' : 'warning';
   }
-  
+
   return { status, issues };
 }
 
@@ -308,27 +299,27 @@ function determineHealthStatus(metrics: IPerformanceMetrics): {
  * Generate performance recommendations
  */
 function generateRecommendations(
-  metrics: IPerformanceMetrics, 
+  metrics: IPerformanceMetrics,
   healthStatus: { status: string; issues: string[] }
 ): string[] {
   const recommendations: string[] = [];
-  
+
   // Response time recommendations
   if (metrics.averageResponseTime > 2000) {
     recommendations.push('Consider implementing request caching to reduce response times');
   }
-  
+
   // Cache recommendations
   if (metrics.cacheHitRate < 0.8) {
     recommendations.push('Optimize cache keys and TTL settings for better hit rates');
   }
-  
+
   // Error rate recommendations
   const errorRate = metrics.failedRequests / metrics.totalRequests;
   if (errorRate > 0.05) {
     recommendations.push('Review error handling and implement retry strategies');
   }
-  
+
   return recommendations;
 }
 
@@ -350,7 +341,7 @@ export function performHealthCheck(): IHealthCheckResult {
   const metrics = performanceMetrics.getMetrics();
   const healthStatus = determineHealthStatus(metrics);
   const recommendations = generateRecommendations(metrics, healthStatus);
-  
+
   return {
     status: healthStatus.status,
     timestamp: Date.now(),

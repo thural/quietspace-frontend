@@ -22,7 +22,6 @@
     "lint:fix": "eslint src --ext .ts --fix"
   },
   "dependencies": {
-    "@quiet-space/core-network": "workspace:*",
     "zod": "^4.3.6",
     "zod-validation-error": "^5.0.0"
   },

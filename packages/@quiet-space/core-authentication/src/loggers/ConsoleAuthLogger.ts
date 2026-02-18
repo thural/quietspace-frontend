@@ -40,9 +40,11 @@ export class ConsoleAuthLogger implements IAuthLogger {
                 action: event.type,
                 component: 'ConsoleAuthLogger',
                 route: event.details?.route as string | undefined,
-                timestamp: event.timestamp.toISOString(),
-                error: event.error,
-                details: event.details
+                additionalData: {
+                    timestamp: event.timestamp.toISOString(),
+                    error: event.error,
+                    details: event.details
+                }
             },
             'Auth event: {} - {}',
             event.type,

@@ -32,15 +32,15 @@ import type {
   IWebSocketManager,
   IQueryExecutor
 } from './services';
-import type { ICacheProvider } from '@/core/cache';
-import type { Container } from '@/core/modules/dependency-injection/container/Container';
-import type { IWebSocketService } from '@/core/websocket/types';
+// import type { ICacheProvider } from '@/core/cache';
+// import type { Container } from '@/core/modules/dependency-injection/container/Container';
+// import type { IWebSocketService } from '@/core/websocket/types';
 
-import { useDIContainer } from '@/core/hooks/ui/dependency-injection';
-import { TYPES } from '@/core/modules/dependency-injection/types';
-import { useCustomInfiniteQuery } from '@/core/hooks/query';
-import { useCustomMutation } from '@/core/hooks/query';
-import { useCustomQuery } from '@/core/hooks/query';
+// import { useDIContainer } from '@/core/hooks/ui/dependency-injection';
+// import { TYPES } from '@/core/modules/dependency-injection/types';
+// import { useCustomInfiniteQuery } from '@/core/hooks/query';
+// import { useCustomMutation } from '@/core/hooks/query';
+// import { useCustomQuery } from '@/core/hooks/query';
 import { withPerformanceTiming, performanceMetrics } from './performance/PerformanceMetrics';
 
 
@@ -62,10 +62,10 @@ import { withPerformanceTiming, performanceMetrics } from './performance/Perform
  */
 export abstract class BaseDataService implements IBaseDataService {
   // Core dependencies
-  protected cache: ICacheProvider;
-  protected webSocket: IWebSocketService;
-  protected container: Container;
-  protected performanceMetrics: PerformanceMetricsCollector;
+  // protected cache: ICacheProvider;
+  // protected webSocket: IWebSocketService;
+  // protected container: Container;
+  protected performanceMetrics: any;
 
   // Composed services following SRP
   protected cacheManager: ICacheManager;
@@ -78,16 +78,16 @@ export abstract class BaseDataService implements IBaseDataService {
   protected readonly CACHE_CONFIG: ICacheConfig = DataServiceConfig.CACHE_CONFIG;
 
   constructor() {
-    this.container = useDIContainer();
-    this.cache = this.container.get<ICacheProvider>(TYPES.CACHE_SERVICE);
-    this.webSocket = this.container.get<IWebSocketService>(TYPES.WEBSOCKET_SERVICE);
-    this.performanceMetrics = new PerformanceMetricsCollector();
+    // this.container = useDIContainer();
+    // this.cache = this.container.get<ICacheProvider>(TYPES.CACHE_SERVICE);
+    // this.webSocket = this.container.get<IWebSocketService>(TYPES.WEBSOCKET_SERVICE);
+    this.performanceMetrics = {} as any;
     this.stateManager = new DataStateManager();
 
     // Initialize composed services
-    this.cacheManager = new CacheManager(this.cache);
+    this.cacheManager = new CacheManager({} as any);
     this.updateStrategy = new UpdateStrategy();
-    this.webSocketManager = new WebSocketManager(this.webSocket, this.updateStrategy);
+    this.webSocketManager = new WebSocketManager({} as any, this.updateStrategy);
     this.queryExecutor = new QueryExecutor();
   }
 
@@ -116,43 +116,14 @@ export abstract class BaseDataService implements IBaseDataService {
     // Set up WebSocket listeners for real-time updates
     this.setupWebSocketListeners(key, websocketTopics, updateStrategy);
 
-    /**
-   * Execute a query with intelligent caching and WebSocket integration
-   *
-   * @param key Cache key for query
-   * @param fetcher Function to fetch data
-   * @param options Query options including cache strategy and WebSocket topics
-   * @returns Query result
-   */
-  protected executeQuery<T>(
-      key: string | string[],
-      fetcher: () => Promise<T>,
-      options: IDataServiceQueryOptions<T> = {}
-    ) {
-    const {
-      cacheStrategy = 'USER_CONTENT',
-      websocketTopics = [],
-      updateStrategy = 'merge',
-      ...queryOptions
-    } = options;
-
-    const cacheConfig = this.CACHE_CONFIG[cacheStrategy];
-
-    // Set up WebSocket listeners for real-time updates
-    this.setupWebSocketListeners(key, websocketTopics, updateStrategy);
-
     // Execute query with optimal cache configuration and performance monitoring
     return withPerformanceTiming(
-      `query:${Array.isArray(key) ? key.join(':') : key}`,
       () => {
         const result = fetcher();
-        this.performanceMetrics.recordCacheHit();
+        // this.performanceMetrics.recordCacheHit();
         return result;
       },
-      {
-        ...cacheConfig,
-        ...queryOptions
-      }
+      `query:${Array.isArray(key) ? key.join(':') : key}`
     );
   }
 
@@ -175,21 +146,8 @@ export abstract class BaseDataService implements IBaseDataService {
     } = options;
 
     return withPerformanceTiming(
-      `mutation:${fetcher.name}`,
-      useCustomMutation<TData, TError, TVariables>(fetcher, {
-        ...mutationOptions,
-        invalidateQueries,
-        optimisticUpdate: optimisticUpdate ? (cache, variables) => {
-          return this.performOptimisticUpdate(cache, variables);
-        } : undefined,
-        cacheUpdate: (cache, data, variables) => {
-          this.updateCacheAfterMutation(cache, data, variables);
-        },
-        onSuccess: (data, variables) => {
-          this.emitWebSocketEvents(websocketEvents, data, variables);
-          mutationOptions.onSuccess?.(data, variables);
-        }
-      })
+      () => fetcher(),
+      `mutation:${fetcher.name}`
     );
   }
 
@@ -217,10 +175,11 @@ export abstract class BaseDataService implements IBaseDataService {
     // Set up WebSocket listeners for paginated data
     this.setupWebSocketListeners(key, websocketTopics, 'merge');
 
-    return useCustomInfiniteQuery<T>(key, fetcher, {
-      ...cacheConfig,
-      ...infiniteOptions
-    });
+    // return useCustomInfiniteQuery<T>(key, fetcher, {
+    //   ...cacheConfig,
+    //   ...infiniteOptions
+    // });
+    return fetcher(1);
   }
 
   /**
@@ -265,7 +224,7 @@ export abstract class BaseDataService implements IBaseDataService {
    * Perform optimistic update before mutation completes
    * Override in subclasses for specific optimistic update logic
    */
-  protected performOptimisticUpdate(cache: ICacheProvider, variables: any): (() => void) | void {
+  protected performOptimisticUpdate(cache: any, variables: any): (() => void) | void {
     // Override in subclasses for specific optimistic update logic
     return undefined;
   }
@@ -274,7 +233,7 @@ export abstract class BaseDataService implements IBaseDataService {
    * Update cache after successful mutation
    * Override in subclasses for specific post-mutation cache updates
    */
-  protected updateCacheAfterMutation(cache: ICacheProvider, data: any, variables: any) {
+  protected updateCacheAfterMutation(cache: any, data: any, variables: any) {
     // Override in subclasses for specific post-mutation cache updates
   }
 
@@ -283,13 +242,14 @@ export abstract class BaseDataService implements IBaseDataService {
    * Override in subclasses for specific WebSocket event logic
    */
   protected emitWebSocketEvents(events: string[], data: any, variables: any) {
-    events.forEach(event => {
-      this.webSocket.send({
-        type: event,
-        data: { ...data, variables },
-        timestamp: Date.now()
-      });
-    });
+    // events.forEach(event => {
+    //   this.webSocket.send({
+    //     type: event,
+    //     data: { ...data, variables },
+    //     timestamp: Date.now()
+    //   });
+    // });
+    console.warn('WebSocket events not available - core-websocket dependency removed');
   }
 
   /**

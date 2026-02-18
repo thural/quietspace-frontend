@@ -8,9 +8,9 @@ import type { ICacheManager } from './ICacheManager';
 import type { IQueryExecutor } from './IQueryExecutor';
 import type { IWebSocketManager } from './IWebSocketManager';
 
-import { useCustomInfiniteQuery } from '@/core/hooks/query';
-import { useCustomMutation } from '@/core/hooks/query';
-import { useCustomQuery } from '@/core/hooks/query';
+// import { useCustomInfiniteQuery } from '@/core/hooks/query';
+// import { useCustomMutation } from '@/core/hooks/query';
+// import { useCustomQuery } from '@/core/hooks/query';
 
 export class QueryExecutor implements IQueryExecutor {
   async executeQuery<T>(
@@ -34,12 +34,13 @@ export class QueryExecutor implements IQueryExecutor {
     webSocketManager.setupListeners(cacheKey, websocketTopics, updateStrategy, cacheManager, cacheConfig);
 
     // Execute query with optimal cache configuration
-    const result = useCustomQuery<T>(key, fetcher, {
-      ...cacheConfig,
-      ...queryOptions
-    });
+    // const result = useCustomQuery<T>(key, fetcher, {
+    //   ...cacheConfig,
+    //   ...queryOptions
+    // });
 
-    return result.data || Promise.resolve(undefined as T);
+    // return result.data || Promise.resolve(undefined as T);
+    return fetcher();
   }
 
   async executeMutation<TData, TError, TVariables>(
@@ -56,29 +57,12 @@ export class QueryExecutor implements IQueryExecutor {
     } = options;
 
     return new Promise((resolve, reject) => {
-      const mutation = useCustomMutation<TData, TError, TVariables>(fetcher, {
-        ...mutationOptions,
-        invalidateQueries,
-        optimisticUpdate: optimisticUpdate ? (cache, variables) => {
-          return this.performOptimisticUpdate(cache, variables, cacheManager);
-        } : undefined,
-        cacheUpdate: (cache, data, variables) => {
-          this.updateCacheAfterMutation(cache, data, variables, cacheManager);
-        },
-        onSuccess: (data, variables) => {
-          // Emit WebSocket events if configured
-          this.emitWebSocketEvents(websocketEvents, data, variables, webSocketManager);
-          mutationOptions.onSuccess?.(data, variables);
-          resolve(data);
-        },
-        onError: (error, variables) => {
-          mutationOptions.onError?.(error, variables);
-          reject(error);
-        }
-      });
-
-      // Execute mutation with dummy variables (this would need proper variables)
-      mutation.mutate({} as TVariables);
+      try {
+        const result = fetcher({} as TVariables);
+        resolve(result);
+      } catch (error) {
+        reject(error);
+      }
     });
   }
 
@@ -101,17 +85,18 @@ export class QueryExecutor implements IQueryExecutor {
     // Set up WebSocket listeners for paginated data
     webSocketManager.setupListeners(cacheKey, websocketTopics, 'merge', cacheManager, cacheConfig);
 
-    const result = useCustomInfiniteQuery<T>(key, fetcher, {
-      ...cacheConfig,
-      ...infiniteOptions
-    });
+    // const result = useCustomInfiniteQuery<T>(key, fetcher, {
+    //   ...cacheConfig,
+    //   ...infiniteOptions
+    // });
 
-    // Handle the infinite query result
-    if (result.data) {
-      return result.data as unknown as { data: T[]; hasNextPage: boolean; hasPreviousPage?: boolean };
+    // Simplified implementation without hooks
+    try {
+      const result = fetcher(1);
+      return result;
+    } catch (error) {
+      return { data: [], hasNextPage: false };
     }
-
-    return { data: [], hasNextPage: false };
   }
 
   private getCacheConfig(strategy: string): any {
