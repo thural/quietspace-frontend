@@ -6,24 +6,76 @@
  * tree-shaking support and clear categorization.
  */
 
-// Test component for validation
-export * from './atoms/TestComponent';
+// Atoms - Basic building blocks
+export * from './atoms';
 
-// Organisms - Complex component combinations (Phase 3 Complete)
-export * from './organisms';
+// Molecules - Combinations of atoms
+export * from './molecules';
 
-// Templates - Page-level layouts (Phase 4 Starting)
+// Organisms - Complex component combinations (exclude utils to avoid conflicts)
+export { Header, Card } from './organisms';
+export { default as Modal } from './organisms/Modal';
+export { default as Form } from './organisms/Form';
+export type {
+    IHeaderProps,
+    IHeaderState,
+    IHeaderNavItem,
+    IHeaderUserMenu,
+    ICardProps,
+    ICardState,
+    IModalProps,
+    IModalState,
+    IModalAction,
+    IFormProps,
+    IFormState,
+    IFormField,
+    IFormAction
+} from './organisms';
+
+// Templates - Page-level layouts
 export * from './templates';
 
 // Theme provider and utilities
-export * from './styles';
+export { ThemeProvider, useTheme, useThemeContext } from './styles';
 
-// Utilities and helpers (only working ones)
-export * from './utils/theme-utils';
+// Export types from styles
+export type { ThemeProviderProps, ThemeContextValue } from './styles';
 
-// Other modules will be added as they are properly migrated
-// export * from './atoms';
-// export * from './molecules';
-// export * from './utils';
-// export * from './hooks';
-// export * from './components';
+// Utilities and helpers
+export {
+    BaseClassComponent,
+    createStyledComponent,
+    animations,
+    media,
+    getSpacing,
+    getColor,
+    getTypography,
+    getRadius,
+    getShadow,
+    getBorderWidth,
+    getTransition,
+    getBreakpoint,
+    createResponsiveStyles,
+    createButtonStyles,
+    createFocusRingStyles,
+    createDisabledStyles,
+    createHoverStyles,
+    createActiveStyles,
+    combineStyles,
+    createConditionalStyles,
+    createThemeAwareStyles,
+    getButtonVariantStyles,
+    getSizeStyles,
+    getFocusStyles
+} from './utils';
+
+// Export types from utils
+export type { IBaseComponentProps, IBaseComponentState } from './utils';
+
+// Export theme types for main app compatibility
+export type {
+    EnhancedTheme
+} from './utils/theme-utils';
+
+// Export useThemeTokens hook for main app compatibility
+export { useThemeTokens } from './hooks';
