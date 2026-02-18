@@ -1,7 +1,7 @@
 /**
  * TabNavigation Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the TabNavigation component
+ * Enterprise-grade Emotion CSS styles for TabNavigation component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,18 +9,12 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getTransition,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for tab navigation
  */
-export const tabNavigationContainerStyles = (theme?: any) => css`
+export const tabNavigationContainerStyles = (theme: ThemeTokens) => css`
   position: relative;
   display: flex;
   flex-direction: column;
@@ -31,35 +25,35 @@ export const tabNavigationContainerStyles = (theme?: any) => css`
  * Styles for tab list container
  */
 export const tabListStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   variant: 'default' | 'pills' | 'cards' = 'default',
   orientation: 'horizontal' | 'vertical' = 'horizontal'
 ) => css`
   display: flex;
   flex-direction: ${orientation === 'vertical' ? 'column' : 'row'};
   gap: ${getTabListGap(theme, variant, orientation)};
-  border-bottom: ${variant === 'default' && orientation === 'horizontal' ? 
-    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` : 
+  border-bottom: ${variant === 'default' && orientation === 'horizontal' ?
+    `${theme.border.sm} solid ${theme.colors.border.light}` :
     'none'};
-  border-right: ${variant === 'default' && orientation === 'vertical' ? 
-    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` : 
+  border-right: ${variant === 'default' && orientation === 'vertical' ?
+    `${theme.border.sm} solid ${theme.colors.border.light}` :
     'none'};
-  margin-bottom: ${orientation === 'horizontal' ? getSpacing(theme, 'md') : '0'};
-  margin-right: ${orientation === 'vertical' ? getSpacing(theme, 'md') : '0'};
+  margin-bottom: ${orientation === 'horizontal' ? theme.spacing.md : '0'};
+  margin-right: ${orientation === 'vertical' ? theme.spacing.md : '0'};
 `;
 
 /**
  * Get gap styles based on variant and orientation
  */
 const getTabListGap = (
-  theme?: any,
+  theme: ThemeTokens,
   variant: 'default' | 'pills' | 'cards' = 'default',
   orientation: 'horizontal' | 'vertical' = 'horizontal'
 ) => {
   const gaps = {
-    default: orientation === 'vertical' ? getSpacing(theme, 'sm') : getSpacing(theme, 'sm'),
-    pills: orientation === 'vertical' ? getSpacing(theme, 'md') : getSpacing(theme, 'md'),
-    cards: orientation === 'vertical' ? getSpacing(theme, 'lg') : getSpacing(theme, 'lg')
+    default: orientation === 'vertical' ? theme.spacing.sm : theme.spacing.sm,
+    pills: orientation === 'vertical' ? theme.spacing.md : theme.spacing.md,
+    cards: orientation === 'vertical' ? theme.spacing.lg : theme.spacing.lg
   };
   return gaps[variant];
 };
@@ -68,7 +62,7 @@ const getTabListGap = (
  * Styles for individual tab buttons
  */
 export const tabButtonStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean = false,
   variant: 'default' | 'pills' | 'cards' = 'default',
   size: 'sm' | 'md' | 'lg' = 'md',
@@ -81,12 +75,12 @@ export const tabButtonStyles = (
   padding: ${getTabPadding(theme, size, orientation)};
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
   font-size: ${getTabFontSize(theme, size)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
+  font-weight: ${theme.typography.fontWeight.medium};
   border-radius: ${getTabBorderRadius(theme, variant, orientation)};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   position: relative;
   white-space: nowrap;
   user-select: none;
@@ -99,7 +93,7 @@ export const tabButtonStyles = (
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 `;
 
@@ -107,53 +101,53 @@ export const tabButtonStyles = (
  * Get tab background based on state and variant
  */
 const getTabBackground = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'cards'
 ) => {
   if (variant === 'default') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'background.secondary');
+    return isActive ? theme.colors.brand[500] : theme.colors.background.secondary;
   } else if (variant === 'pills') {
-    return isActive ? getColor(theme, 'brand.500') : 'transparent';
+    return isActive ? theme.colors.brand[500] : 'transparent';
   } else if (variant === 'cards') {
-    return isActive ? getColor(theme, 'background.primary') : getColor(theme, 'background.tertiary');
+    return isActive ? theme.colors.background.primary : theme.colors.background.tertiary;
   }
-  return getColor(theme, 'background.secondary');
+  return theme.colors.background.secondary;
 };
 
 /**
  * Get tab color based on state and variant
  */
 const getTabColor = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'cards'
 ) => {
   if (variant === 'default' || variant === 'pills') {
-    return isActive ? getColor(theme, 'text.inverse') : getColor(theme, 'text.primary');
+    return isActive ? theme.colors.text.inverse : theme.colors.text.primary;
   } else if (variant === 'cards') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'text.primary');
+    return isActive ? theme.colors.brand[500] : theme.colors.text.primary;
   }
-  return getColor(theme, 'text.primary');
+  return theme.colors.text.primary;
 };
 
 /**
  * Get tab border based on state and variant
  */
 const getTabBorder = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'cards',
   orientation: 'horizontal' | 'vertical'
 ) => {
   if (variant === 'default') {
-    return `${getSpacing(theme, 'border.width.md')} solid ${isActive ? 
-      getColor(theme, 'brand.500') : 'transparent'}`;
+    return `${theme.border.md} solid ${isActive ?
+      theme.colors.brand[500] : 'transparent'}`;
   } else if (variant === 'pills') {
     return 'none';
   } else if (variant === 'cards') {
-    return `${getSpacing(theme, 'border.width.sm')} solid ${isActive ? 
-      getColor(theme, 'brand.500') : getColor(theme, 'border.light')}`;
+    return `${theme.border.sm} solid ${isActive ?
+      theme.colors.brand[500] : theme.colors.border.light}`;
   }
   return 'none';
 };
@@ -162,56 +156,56 @@ const getTabBorder = (
  * Get tab hover background
  */
 const getTabHoverBackground = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'cards'
 ) => {
   if (variant === 'default') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'background.tertiary');
+    return isActive ? theme.colors.brand[500] : theme.colors.background.tertiary;
   } else if (variant === 'pills') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'background.tertiary');
+    return isActive ? theme.colors.brand[500] : theme.colors.background.tertiary;
   } else if (variant === 'cards') {
-    return isActive ? getColor(theme, 'background.primary') : getColor(theme, 'background.secondary');
+    return isActive ? theme.colors.background.primary : theme.colors.background.secondary;
   }
-  return getColor(theme, 'background.tertiary');
+  return theme.colors.background.tertiary;
 };
 
 /**
  * Get tab hover border
  */
 const getTabHoverBorder = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'cards'
 ) => {
   if (variant === 'default') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'border.light');
+    return isActive ? theme.colors.brand[500] : theme.colors.border.light;
   } else if (variant === 'pills') {
     return 'none';
   } else if (variant === 'cards') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'border.medium');
+    return isActive ? theme.colors.brand[500] : theme.colors.border.medium;
   }
-  return getColor(theme, 'border.light');
+  return theme.colors.border.light;
 };
 
 /**
  * Get tab padding based on size and orientation
  */
 const getTabPadding = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'sm' | 'md' | 'lg',
   orientation: 'horizontal' | 'vertical'
 ) => {
   const paddingMap = {
     horizontal: {
-      sm: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-      md: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-      lg: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`
+      sm: `${theme.spacing.xs} ${theme.spacing.sm}`,
+      md: `${theme.spacing.sm} ${theme.spacing.md}`,
+      lg: `${theme.spacing.md} ${theme.spacing.lg}`
     },
     vertical: {
-      sm: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'xs')}`,
-      md: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'sm')}`,
-      lg: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'md')}`
+      sm: `${theme.spacing.sm} ${theme.spacing.xs}`,
+      md: `${theme.spacing.md} ${theme.spacing.sm}`,
+      lg: `${theme.spacing.lg} ${theme.spacing.md}`
     }
   };
   return paddingMap[orientation]?.[size] || paddingMap.horizontal.md;
@@ -220,11 +214,11 @@ const getTabPadding = (
 /**
  * Get tab font size based on size
  */
-const getTabFontSize = (theme?: any, size: 'sm' | 'md' | 'lg') => {
+const getTabFontSize = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg') => {
   const fontSizes = {
-    sm: getTypography(theme, 'fontSize.sm'),
-    md: getTypography(theme, 'fontSize.base'),
-    lg: getTypography(theme, 'fontSize.lg')
+    sm: theme.typography.fontSize.sm,
+    md: theme.typography.fontSize.base,
+    lg: theme.typography.fontSize.lg
   };
   return fontSizes[size] || fontSizes.md;
 };
@@ -233,29 +227,29 @@ const getTabFontSize = (theme?: any, size: 'sm' | 'md' | 'lg') => {
  * Get tab border radius based on variant and orientation
  */
 const getTabBorderRadius = (
-  theme?: any,
+  theme: ThemeTokens,
   variant: 'default' | 'pills' | 'cards',
   orientation: 'horizontal' | 'vertical'
 ) => {
   if (variant === 'pills') {
-    return getRadius(theme, 'lg');
+    return theme.radius.lg;
   } else if (variant === 'cards') {
-    return getRadius(theme, 'md');
+    return theme.radius.md;
   }
-  return orientation === 'horizontal' ? 
-    `${getRadius(theme, 'md')} ${getRadius(theme, 'md')} 0 0` : 
-    `0 0 ${getRadius(theme, 'md')} ${getRadius(theme, 'md')}`;
+  return orientation === 'horizontal' ?
+    `${theme.radius.md} ${theme.radius.md} 0 0` :
+    `0 0 ${theme.radius.md} ${theme.radius.md}`;
 };
 
 /**
  * Styles for tab content container
  */
 export const tabContentContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   orientation: 'horizontal' | 'vertical' = 'horizontal'
 ) => css`
-  margin-top: ${orientation === 'horizontal' ? getSpacing(theme, 'lg') : '0'};
-  margin-left: ${orientation === 'vertical' ? getSpacing(theme, 'lg') : '0'};
+  margin-top: ${orientation === 'horizontal' ? theme.spacing.lg : '0'};
+  margin-left: ${orientation === 'vertical' ? theme.spacing.lg : '0'};
   position: relative;
   min-height: 200px;
 `;
@@ -264,12 +258,12 @@ export const tabContentContainerStyles = (
  * Styles for tab panel content
  */
 export const tabPanelStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   isTransitioning: boolean = false
 ) => css`
   opacity: ${isTransitioning ? '0' : '1'};
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
-  animation: ${isTransitioning ? 'none' : `${tabPanelFadeIn} ${getTransition(theme, 'duration', 'fast')}ms ${getTransition(theme, 'easing', 'ease')}`};
+  transition: opacity ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  animation: ${isTransitioning ? 'none' : `${tabPanelFadeIn} ${theme.animation.duration.fast}ms ${theme.animation.easing.ease}`};
 `;
 
 /**
@@ -291,27 +285,27 @@ const tabPanelFadeIn = css`
 /**
  * Badge styles for tab notifications
  */
-export const tabBadgeStyles = (theme?: any) => css`
-  margin-left: ${getSpacing(theme, 'sm')};
+export const tabBadgeStyles = (theme: ThemeTokens) => css`
+  margin-left: ${theme.spacing.sm};
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 18px;
   height: 18px;
-  padding: 0 ${getSpacing(theme, 'xs')};
-  border-radius: ${getRadius(theme, 'lg')};
-  background-color: ${getColor(theme, 'error.500')};
-  color: ${getColor(theme, 'text.inverse')};
-  font-size: ${getTypography(theme, 'fontSize.xs')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
+  padding: 0 ${theme.spacing.xs};
+  border-radius: ${theme.radius.lg};
+  background-color: ${theme.colors.semantic.error};
+  color: ${theme.colors.text.inverse};
+  font-size: ${theme.typography.fontSize.xs};
+  font-weight: ${theme.typography.fontWeight.medium};
   line-height: 1;
 `;
 
 /**
  * Responsive styles for mobile devices
  */
-export const tabNavigationResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const tabNavigationResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${tabListStyles(theme, 'default', 'horizontal')} {
       overflow-x: auto;
       scrollbar-width: none;
@@ -323,7 +317,7 @@ export const tabNavigationResponsiveStyles = (theme?: any) => css`
     }
     
     ${tabButtonStyles(theme, false, 'default', 'md', 'horizontal', false)} {
-      padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'md')};
+      padding: ${theme.spacing.xs} ${theme.spacing.md};
       font-size: ${getTabFontSize(theme, 'sm')};
       min-width: fit-content;
     }
