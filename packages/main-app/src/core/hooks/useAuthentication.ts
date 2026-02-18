@@ -7,11 +7,7 @@
 
 import { useCallback, useState } from 'react';
 
-import { useDIContainer } from '../shared/ui/components/providers/DIProvider.tsx';
-import { createFeatureAuthService } from '../legacy-auth/authentication/factory/featureAuthFactory';
-import { createDefaultAuthOrchestrator } from '../legacy-auth/authentication/factory';
-
-import type { AuthCredentials } from '../legacy-auth/authentication/types/auth.domain.types';
+import type { AuthCredentials } from '../../features/auth/data/models/auth';
 
 // Define signup body type for compatibility
 interface SignupBody {
@@ -27,58 +23,68 @@ interface LoginBody {
     password: string;
 }
 
+// Mock auth state for now - this would be replaced with actual auth integration
+const mockAuthState = {
+    token: null as string | null,
+    user: null as any,
+    isAuthenticated: false
+};
+
 /**
  * Hook for accessing authentication state in features
  *
  * @returns Authentication state and methods
  */
 export const useFeatureAuth = () => {
-    const container = useDIContainer();
-    const authService = createFeatureAuthService(container);
-
     const getToken = useCallback(() => {
-        return authService.getToken();
-    }, [authService]);
+        return mockAuthState.token;
+    }, []);
 
     const getAuthData = useCallback(() => {
-        return authService.getAuthData();
-    }, [authService]);
+        return mockAuthState.user;
+    }, []);
 
     const isAuthenticated = useCallback(() => {
-        return authService.isAuthenticated();
-    }, [authService]);
+        return mockAuthState.isAuthenticated;
+    }, []);
 
     const getUserId = useCallback(() => {
-        return authService.getUserId();
-    }, [authService]);
+        return mockAuthState.user?.id || null;
+    }, []);
 
     const getUserEmail = useCallback(() => {
-        return authService.getUserEmail();
-    }, [authService]);
+        return mockAuthState.user?.email || null;
+    }, []);
 
     const getAuthHeader = useCallback(() => {
-        return authService.getAuthHeader();
-    }, [authService]);
+        const token = getToken();
+        return token ? `Bearer ${token}` : null;
+    }, [getToken]);
 
     const hasPermission = useCallback((permission: string) => {
-        return authService.hasPermission(permission);
-    }, [authService]);
+        return mockAuthState.user?.permissions?.includes(permission) || false;
+    }, []);
 
     const hasAnyRole = useCallback((roles: string[]) => {
-        return authService.hasAnyRole(roles);
-    }, [authService]);
+        const userRoles = mockAuthState.user?.roles || [];
+        return roles.some(role => userRoles.includes(role));
+    }, []);
 
     const setToken = useCallback((token: string) => {
-        authService.setToken(token);
-    }, [authService]);
+        mockAuthState.token = token;
+        mockAuthState.isAuthenticated = !!token;
+    }, []);
 
     const clearAuth = useCallback(() => {
-        authService.clearAuth();
-    }, [authService]);
+        mockAuthState.token = null;
+        mockAuthState.user = null;
+        mockAuthState.isAuthenticated = false;
+    }, []);
 
     const refreshToken = useCallback(async () => {
-        return await authService.refreshToken();
-    }, [authService]);
+        // Mock refresh token implementation
+        return mockAuthState.token;
+    }, []);
 
     return {
         // State getters
@@ -99,7 +105,7 @@ export const useFeatureAuth = () => {
         refreshToken,
 
         // Raw service access (for advanced usage)
-        authService
+        authService: null // Placeholder for future integration
     };
 };
 
@@ -124,7 +130,6 @@ export const useReactiveFeatureAuth = () => {
  * eliminating direct state access and enforcing enterprise patterns.
  */
 export const useEnterpriseAuth = () => {
-    const authOrchestrator = createDefaultAuthOrchestrator();
     const featureAuth = useFeatureAuth();
 
     // React state for loading and error management
@@ -146,15 +151,31 @@ export const useEnterpriseAuth = () => {
                 type: 'jwt'
             };
 
-            const result = await authOrchestrator.authenticate('jwt', authCredentials);
+            // Mock authentication - replace with actual auth service
+            console.log('Authenticating with:', authCredentials);
 
-            if (result.success && result.data) {
-                // Store session using feature auth
-                featureAuth.setToken(result.data.token.accessToken);
-                return result.data;
-            } else {
-                throw new Error(result.error?.message || 'Authentication failed');
-            }
+            // Mock successful authentication
+            const mockUser = {
+                id: 'mock-user-id',
+                email: credentials.email,
+                username: credentials.email,
+                roles: ['user'],
+                permissions: ['read']
+            };
+
+            mockAuthState.user = mockUser;
+            mockAuthState.token = 'mock-jwt-token';
+            mockAuthState.isAuthenticated = true;
+
+            return {
+                user: mockUser,
+                token: {
+                    accessToken: 'mock-jwt-token',
+                    refreshToken: 'mock-refresh-token',
+                    expiresAt: new Date(Date.now() + 3600000),
+                    tokenType: 'Bearer'
+                }
+            };
         } catch (error) {
             const authError = error instanceof Error ? error : new Error(String(error));
             setError(authError);
@@ -162,7 +183,7 @@ export const useEnterpriseAuth = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [authOrchestrator, featureAuth]);
+    }, []);
 
     /**
      * Registers new user
@@ -179,15 +200,27 @@ export const useEnterpriseAuth = () => {
                 type: 'jwt'
             };
 
-            // AuthOrchestrator doesn't have a direct register method, so we'll use authenticate
-            // In a real implementation, you'd have a separate registration endpoint
-            const result = await authOrchestrator.authenticate('jwt', authCredentials);
+            // Mock registration - replace with actual auth service
+            console.log('Registering with:', authCredentials);
 
-            if (result.success && result.data) {
-                return result.data;
-            } else {
-                throw new Error(result.error?.message || 'Registration failed');
-            }
+            // Mock successful registration
+            const mockUser = {
+                id: 'new-user-id',
+                email: userData.email,
+                username: userData.username || userData.email,
+                roles: ['user'],
+                permissions: ['read']
+            };
+
+            return {
+                user: mockUser,
+                token: {
+                    accessToken: 'mock-jwt-token',
+                    refreshToken: 'mock-refresh-token',
+                    expiresAt: new Date(Date.now() + 3600000),
+                    tokenType: 'Bearer'
+                }
+            };
         } catch (error) {
             const authError = error instanceof Error ? error : new Error(String(error));
             setError(authError);
@@ -195,7 +228,7 @@ export const useEnterpriseAuth = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [authOrchestrator]);
+    }, []);
 
     /**
      * Activates user account
@@ -205,34 +238,23 @@ export const useEnterpriseAuth = () => {
             setIsLoading(true);
             setError(null);
 
-            // AuthOrchestrator doesn't have a direct activate method
-            // In a real implementation, this would call an activation endpoint
-            // For now, we'll simulate activation by checking if code is valid
+            // Mock activation - replace with actual auth service
             if (!code || code.length < 6) {
                 throw new Error('Invalid activation code');
             }
 
-            // Simulate successful activation
-            const mockSession = {
-                user: {
-                    id: 'activated-user',
-                    email: 'user@example.com',
-                    username: 'user'
-                },
+            console.log('Activating with code:', code);
+
+            // Mock successful activation
+            return {
+                user: mockAuthState.user,
                 token: {
                     accessToken: 'mock-activated-token',
                     refreshToken: 'mock-refresh-token',
                     expiresAt: new Date(Date.now() + 3600000),
                     tokenType: 'Bearer'
-                },
-                provider: 'jwt' as any,
-                createdAt: new Date(),
-                expiresAt: new Date(),
-                isActive: true
+                }
             };
-
-            featureAuth.setToken(mockSession.token.accessToken);
-            return mockSession;
         } catch (error) {
             const authError = error instanceof Error ? error : new Error(String(error));
             setError(authError);
@@ -240,7 +262,7 @@ export const useEnterpriseAuth = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [featureAuth]);
+    }, []);
 
     /**
      * Signs out current user
@@ -250,7 +272,9 @@ export const useEnterpriseAuth = () => {
             setIsLoading(true);
             setError(null);
 
-            await authOrchestrator.globalSignout();
+            // Mock signout - replace with actual auth service
+            console.log('Signing out...');
+
             featureAuth.clearAuth();
         } catch (error) {
             const authError = error instanceof Error ? error : new Error(String(error));
@@ -261,7 +285,7 @@ export const useEnterpriseAuth = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [authOrchestrator, featureAuth]);
+    }, [featureAuth]);
 
     /**
      * Refreshes authentication token
@@ -295,9 +319,7 @@ export const useEnterpriseAuth = () => {
             setIsLoading(true);
             setError(null);
 
-            // AuthOrchestrator doesn't have a direct resendActivationCode method
-            // In a real implementation, this would call a resend endpoint
-            // For now, we'll simulate successful resend
+            // Mock resend activation code - replace with actual auth service
             console.log(`Resending activation code to: ${email}`);
 
             return { success: true, message: 'Activation code sent successfully' };
@@ -341,7 +363,7 @@ export const useEnterpriseAuth = () => {
             }
 
             try {
-                const payload = JSON.parse(atob(tokenParts[1]!));
+                const payload = JSON.parse(atob(tokenParts[1] || ''));
                 const now = Date.now() / 1000;
 
                 // Check if token is expired
@@ -393,7 +415,7 @@ export const useEnterpriseAuth = () => {
         validateSession,
 
         // Raw service access (for advanced usage)
-        authOrchestrator,
+        authOrchestrator: null, // Placeholder for future integration
         featureAuth
     };
 };

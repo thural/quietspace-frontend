@@ -27,15 +27,8 @@ export {
     UnifiedMFAOrchestrator
 } from './mfa';
 
-// NEW: React hooks for authentication
-export {
-    useFeatureAuth,
-    useReactiveFeatureAuth,
-    useEnterpriseAuth
-} from './hooks/useFeatureAuth';
-
-// Default export for convenience
-export { default } from './hooks/useFeatureAuth';
+// NEW: React hooks for authentication - REMOVED (moved to main-app)
+// React hooks are now in packages/main-app/src/core/hooks/authentication/
 export {
     AuthRateLimiter,
     RateLimiter,

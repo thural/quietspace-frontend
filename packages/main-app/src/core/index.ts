@@ -81,15 +81,8 @@ export {
 // Export types for feature flags
 export type { FeatureFlag, Environment } from './configuration/shared';
 
-// Essential re-exports from compliant modules
-export {
-  container,
-  initializeContainer,
-  getContainer,
-  createMockContainer
-} from './modules/dependency-injection/injection';
+// Export React hooks for core module integration
+export * from './hooks';
 
-export { TYPES } from './modules/dependency-injection/types';
-
-// Legacy exports for backward compatibility (with underscore prefix)
-// TODO: Create legacy exports if needed for backward compatibility
+// Export theme providers
+export * from './providers/theme';

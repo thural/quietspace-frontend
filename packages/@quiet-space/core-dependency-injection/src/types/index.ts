@@ -5,6 +5,8 @@
  * Provides type safety for service registration and injection.
  */
 
+import type { Container } from '../container/Container';
+
 /**
  * Service identifier for type-safe dependency resolution
  */
@@ -102,7 +104,7 @@ export interface ServiceProvider {
  * Dependency injection context
  */
 export interface DIContext {
-  container: ServiceContainer;
+  container: Container;
   provider: ServiceProvider;
-  scope?: ServiceContainer;
+  scope?: Container;
 }

@@ -5,7 +5,7 @@
  * ensuring proper fallback behavior and theme token access.
  */
 
-import { EnhancedTheme } from '@/core/modules/theming';
+import { EnhancedTheme } from '@quiet-space/core-theming';
 import {
     getSpacing,
     getColor,

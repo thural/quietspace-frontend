@@ -10,13 +10,10 @@
 export {
   themeSystem,
   ThemeSystem
-} from './public';
+} from './ThemeSystem';
 
-// Provider components - Clean API
-export {
-  ThemeProvider,
-  EnhancedThemeProvider
-} from './public';
+// Provider components - REMOVED (moved to main-app)
+// ThemeProvider and EnhancedThemeProvider are now in packages/main-app/src/core/providers/theme/
 
 // Hooks for React integration
 // export {
@@ -26,13 +23,8 @@ export {
 //     useTheme
 // } from './public';
 
-// Type exports for public API
-export type {
-  EnhancedTheme,
-  ThemeProviderProps,
-  ThemeSwitcher,
-  ThemeContextValue
-} from './public';
+// Type exports for public API - REMOVED (moved to main-app)
+// ThemeProviderProps, ThemeContextValue are now in packages/main-app/src/core/providers/theme/
 
 // Essential utilities - Clean API
 // export {
@@ -74,7 +66,7 @@ export type {
   Radius,
   LayoutSystem,
   LayoutUtilities
-} from './interfaces';
+} from './interfaces/index';
 
 // Factory functions - Clean service creation
 export {
@@ -108,13 +100,8 @@ export type {
   ComposedTheme
 } from './composer';
 
-// Legacy exports for backward compatibility (with underscore prefix)
-// Note: UI components moved to legacy exports as they should be in separate UI module
-export {
-  Container as _Container,
-  FlexContainer as _FlexContainer,
-  GridContainer as _GridContainer
-} from './styledUtils';
+// Legacy exports for backward compatibility - REMOVED (moved to ui-library)
+// Note: UI components moved to ui-library/src/utils/styledUtils.ts
 
 // Module information
 export const THEME_MODULE_VERSION = '1.0.0';
@@ -122,11 +109,6 @@ export const THEME_MODULE_INFO = {
   name: 'Enterprise Theme Module',
   version: THEME_MODULE_VERSION,
   description: 'Centralized theme management with enterprise patterns',
-  deprecatedExports: [
-    '_Container',
-    '_FlexContainer',
-    '_GridContainer',
-    '_StyledButton'
-  ],
-  migrationGuide: 'Use UI library components instead of theme module UI components'
+  note: 'React providers and components moved to main-app and ui-library',
+  migrationGuide: 'Use packages/main-app/src/core/providers/theme/ for providers and packages/ui-library for components'
 };

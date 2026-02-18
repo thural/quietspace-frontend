@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { render } from '@testing-library/react';
-import { EnhancedTheme } from '@/core/modules/theming';
+import { EnhancedTheme } from '@quiet-space/core-theming';
 import { UserAvatar } from '../user/UserAvatar';
 import { BaseCard } from '../layout/BaseCard';
 

@@ -1,29 +1,58 @@
 /**
- * UserCard Component Interfaces
+ * UserCard Component Interface
  * 
- * Type definitions for UserCard component following atomic design principles.
+ * Defines contract for UserCard component with enterprise-grade
+ * user card functionality including avatar, details, and navigation.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
-export interface IUserCardProps {
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+
+/**
+ * User data interface for card display
+ */
+export interface IUserCardData {
+  /** User unique identifier */
+  id: string;
+  /** User display name */
+  username: string;
+  /** User email address */
+  email?: string;
   /** User avatar URL */
   avatar?: string;
-  /** User name */
-  name: string;
-  /** User email or subtitle */
-  subtitle?: string;
-  /** User status */
-  status?: 'online' | 'offline' | 'away' | 'busy';
-  /** Card variant */
-  variant?: 'default' | 'compact' | 'detailed';
-  /** Click handler */
-  onClick?: () => void;
-  /** Additional CSS class */
-  className?: string;
-  /** Theme object */
-  theme?: any;
+  /** User role/status */
+  role?: string;
 }
 
-export interface IUserCardState {
-  isHovered: boolean;
-  isFocused: boolean;
+/**
+ * UserCard component props interface
+ */
+export interface IUserCardProps extends IBaseComponentProps {
+  /** User data for the card */
+  user?: IUserCardData;
+  /** User ID for fetching user data */
+  userId?: string;
+  /** Whether to display user email */
+  isDisplayEmail?: boolean;
+  /** Whether to display user name */
+  isDisplayName?: boolean;
+  /** Whether to disable navigation on click */
+  isIgnoreNavigation?: boolean;
+  /** Additional children to render */
+  children?: ReactNode;
+}
+
+/**
+ * UserCard component internal state interface
+ */
+export interface IUserCardState extends IBaseComponentState {
+  /** Loading state indicator */
+  isLoading: boolean;
+  /** User data object */
+  user?: IUserCardData;
+  /** Signed in user data */
+  signedUser?: IUserCardData;
 }

@@ -17,8 +17,14 @@ export type { ISecurityStatusProps, ISecurityStatusState } from './interfaces/IS
 // Style exports
 export {
   securityStatusContainerStyles,
+  headerStyles,
+  statusItemStyles,
+  statusLabelStyles,
   statusBadgeStyles,
-  statusTextStyles,
-  expiryTimerStyles,
-  securityIconStyles
+  sessionExpiryStyles,
+  expiryTimeStyles,
+  expiryDateStyles,
+  trustDeviceButtonStyles,
+  expiryWarningStyles,
+  responsiveStyles
 } from './styles/SecurityStatus.styles';

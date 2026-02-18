@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '../../../../utils';
+import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
 
 /**
  * Security Status Component Props

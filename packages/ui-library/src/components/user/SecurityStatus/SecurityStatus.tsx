@@ -1,173 +1,241 @@
 /**
  * Security Status Component
  * 
- * Enterprise-grade functional component for displaying security status information
+ * Enterprise-grade class-based component for displaying security status information
  * with comprehensive theme integration, responsive design, and animations.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
 
+/** @jsxImportSource @emotion/react */
 import React from 'react';
-import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getTypography, getTransition } from '../../../utils';
+import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { useTheme } from '@/shared/hooks';
+import { ISecurityStatusProps, ISecurityStatusState } from './interfaces/ISecurityStatus';
+import {
+  securityStatusContainerStyles,
+  headerStyles,
+  statusItemStyles,
+  statusLabelStyles,
+  statusBadgeStyles,
+  sessionExpiryStyles,
+  expiryTimeStyles,
+  expiryDateStyles,
+  trustDeviceButtonStyles,
+  expiryWarningStyles,
+  responsiveStyles
+} from './styles/SecurityStatus.styles';
 
 /**
- * Security Status component props
+ * Security Status Component Class
+ * 
+ * Displays authentication security information including 2FA status,
+ * device trust, and session expiry information.
+ * Follows enterprise patterns with theme integration and accessibility support.
  */
-export interface ISecurityStatusProps {
-  /** Whether two-factor authentication is required */
-  requiresTwoFactor?: boolean;
-  /** Security status level */
-  status?: 'secure' | 'warning' | 'expired' | 'unknown';
-  /** Session expiry time */
-  expiresAt?: string;
-  /** Additional CSS class */
-  className?: string;
-  /** Theme object */
-  theme?: any;
-  /** Click handler */
-  onTrustDevice?: () => void;
-}
+export class SecurityStatus extends BaseClassComponent<ISecurityStatusProps, ISecurityStatusState> {
+  private expiryTimer: number | null = null;
 
-/**
- * Security Status Component
- */
-export const SecurityStatus: React.FC<ISecurityStatusProps> = ({
-  requiresTwoFactor = false,
-  status = 'secure',
-  expiresAt,
-  className,
-  theme,
-  onTrustDevice
-}) => {
-  // Calculate expiry information
-  const now = new Date();
-  const expiryTime = expiresAt ? new Date(expiresAt) : null;
-  const isExpiringSoon = expiryTime ?
-    (expiryTime.getTime() - now.getTime()) < (24 * 60 * 60 * 1000) : // 24 hours
-    false;
+  protected override getInitialState(): Partial<ISecurityStatusState> {
+    return {
+      timeUntilExpiry: '',
+      isExpiringSoon: false
+    };
+  }
 
-  // Status configuration
-  const statusConfig = {
-    secure: {
-      color: getColor(theme, 'semantic.success'),
-      label: 'Secure',
-      icon: '🔒'
-    },
-    warning: {
-      color: getColor(theme, 'semantic.warning'),
-      label: 'Warning',
-      icon: '⚠️'
-    },
-    expired: {
-      color: getColor(theme, 'semantic.danger'),
-      label: 'Expired',
-      icon: '🚫'
-    },
-    unknown: {
-      color: getColor(theme, 'semantic.secondary'),
-      label: 'Unknown',
-      icon: '❓'
+  protected override onMount(): void {
+    super.onMount();
+    this.startExpiryTimer();
+  }
+
+  protected override onUnmount(): void {
+    super.onUnmount();
+    this.clearExpiryTimer();
+  }
+
+  /**
+   * Start timer to update session expiry countdown
+   */
+  private startExpiryTimer(): void {
+    this.updateExpiryTime();
+    this.expiryTimer = window.setInterval(() => {
+      this.updateExpiryTime();
+    }, 1000); // Update every second
+  }
+
+  /**
+   * Clear expiry timer
+   */
+  private clearExpiryTimer(): void {
+    if (this.expiryTimer) {
+      clearInterval(this.expiryTimer);
+      this.expiryTimer = null;
+    }
+  }
+
+  /**
+   * Update time until expiry
+   */
+  private updateExpiryTime(): void {
+    const { sessionExpiry } = this.props;
+
+    if (!sessionExpiry) {
+      this.safeSetState({ timeUntilExpiry: '', isExpiringSoon: false });
+      return;
+    }
+
+    const now = new Date().getTime();
+    const expiryTime = sessionExpiry.getTime();
+    const timeDiff = expiryTime - now;
+
+    if (timeDiff <= 0) {
+      this.safeSetState({ timeUntilExpiry: 'Expired', isExpiringSoon: true });
+      this.clearExpiryTimer();
+      return;
+    }
+
+    const hours = Math.floor(timeDiff / (1000 * 60 * 60));
+    const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((timeDiff % (1000 * 60)) / 1000);
+
+    let timeString = '';
+    if (hours > 0) {
+      timeString = `${hours}h ${minutes}m`;
+    } else if (minutes > 0) {
+      timeString = `${minutes}m ${seconds}s`;
+    } else {
+      timeString = `${seconds}s`;
+    }
+
+    const isExpiringSoon = timeDiff < 5 * 60 * 1000; // Less than 5 minutes
+
+    this.safeSetState({
+      timeUntilExpiry: timeString,
+      isExpiringSoon
+    });
+  }
+
+  /**
+   * Handle trust device action
+   */
+  private handleTrustDevice = (): void => {
+    const { onTrustDevice } = this.props;
+    if (onTrustDevice) {
+      onTrustDevice();
     }
   };
 
-  const currentStatus = statusConfig[status] || statusConfig.unknown;
+  /**
+   * Get status badge classes
+   */
+  private getStatusBadgeClasses(isRequired: boolean, isActive: boolean): string {
+    const baseClasses = 'px-2 py-1 rounded text-xs font-medium';
 
-  // Container styles
-  const containerStyles = css`
-    padding: ${getSpacing(theme, 'md')};
-    background-color: ${getColor(theme, 'background.primary')};
-    border-radius: ${getRadius(theme, 'lg')};
-    border: 1px solid ${getColor(theme, 'border.light')};
-    transition: all ${getTransition(theme, 'fast')};
-  `;
+    if (isRequired) {
+      return `${baseClasses} bg-yellow-100 text-yellow-800`;
+    }
 
-  // Status badge styles
-  const badgeStyles = css`
-    display: inline-flex;
-    align-items: center;
-    padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-    background: ${currentStatus.color};
-    color: white;
-    border-radius: ${getRadius(theme, 'full')};
-    font-size: ${getTypography(theme, 'fontSize.sm')};
-    font-weight: ${getTypography(theme, 'fontWeight.medium')};
-    opacity: 0.9;
-    transition: all ${getTransition(theme, 'fast')};
-  `;
+    if (isActive) {
+      return `${baseClasses} bg-green-100 text-green-800`;
+    }
 
-  // Status text styles
-  const textStyles = css`
-    color: ${getColor(theme, 'text.primary')};
-    font-weight: ${getTypography(theme, 'fontWeight.medium')};
-    margin: 0;
-  `;
+    return `${baseClasses} bg-gray-100 text-gray-800`;
+  }
 
-  // Expiry timer styles
-  const timerStyles = css`
-    color: ${isExpiringSoon ? getColor(theme, 'semantic.warning') : getColor(theme, 'text.secondary')};
-    font-size: ${getTypography(theme, 'fontSize.sm')};
-    font-weight: ${getTypography(theme, 'fontWeight.medium')};
-    margin-left: ${getSpacing(theme, 'sm')};
-  `;
+  /**
+   * Get variant classes
+   */
+  private getVariantClasses(): string {
+    const { variant = 'default' } = this.props;
+    const variantMap = {
+      default: 'p-4',
+      compact: 'p-3',
+      detailed: 'p-6'
+    };
+    return variantMap[variant] || variantMap.default;
+  }
 
-  // Security icon styles
-  const iconStyles = css`
-    width: 16px;
-    height: 16px;
-    margin-right: ${getSpacing(theme, 'xs')};
-    color: ${getColor(theme, 'text.secondary')};
-  `;
+  /**
+   * Main render method with theme integration
+   */
+  protected override renderContent(): React.ReactNode {
+    const theme = useTheme();
+    const {
+      requiresTwoFactor,
+      deviceTrusted,
+      sessionExpiry,
+      showSessionExpiry = true,
+      variant = 'default',
+      className
+    } = this.props;
+    const { timeUntilExpiry, isExpiringSoon } = this.state;
 
-  return (
-    <div className={className} css={containerStyles}>
-      {/* Status Badge */}
-      <div css={badgeStyles}>
-        <span css={iconStyles}>{currentStatus.icon}</span>
-        <span css={textStyles}>{currentStatus.label}</span>
-      </div>
+    return (
+      <div
+        css={securityStatusContainerStyles(theme, this.getVariantClasses())}
+        className={`security-status ${this.getVariantClasses()} bg-blue-50 border border-blue-200 rounded-lg ${className}`}
+        data-testid="security-status"
+      >
+        <div css={headerStyles(theme)}>
+          <div className="font-medium mb-2">Security Status</div>
+        </div>
 
-      {/* Status Details */}
-      <div css={textStyles}>
-        {requiresTwoFactor && (
-          <div css={css`margin-top: ${getSpacing(theme, 'sm')};`}>
-            Two-factor authentication is required
+        <div css={statusItemStyles(theme)}>
+          <div className="space-y-2 text-sm">
+            {/* Two-Factor Auth Status */}
+            <div className="flex items-center justify-between">
+              <span>Two-Factor Auth:</span>
+              <span css={statusBadgeStyles(theme, requiresTwoFactor ? 'required' : 'not-required', requiresTwoFactor)}>
+                {requiresTwoFactor ? 'Required' : 'Not Required'}
+              </span>
+            </div>
+
+            {/* Device Trust Status */}
+            <div className="flex items-center justify-between">
+              <span>Device Trust:</span>
+              <span css={statusBadgeStyles(theme, deviceTrusted ? 'trusted' : 'not-trusted', deviceTrusted)}>
+                {deviceTrusted ? 'Trusted' : 'Not Trusted'}
+              </span>
+            </div>
+
+            {/* Session Expiry */}
+            {showSessionExpiry && sessionExpiry && (
+              <div className="flex items-center justify-between">
+                <span>Session Expires:</span>
+                <div className="text-right">
+                  <div css={expiryTimeStyles(theme, isExpiringSoon)}>
+                    {timeUntilExpiry}
+                  </div>
+                  <div css={expiryDateStyles(theme)}>
+                    {sessionExpiry.toLocaleString()}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
+        </div>
+
+        {/* Trust Device Button */}
+        {!deviceTrusted && (
+          <button
+            css={trustDeviceButtonStyles(theme)}
+            onClick={this.handleTrustDevice}
+            data-testid="trust-device-button"
+          >
+            Trust This Device
+          </button>
         )}
 
-        {expiryTime && (
-          <div css={timerStyles}>
-            Session expires: {expiryTime.toLocaleString()}
+        {/* Expiry Warning */}
+        {isExpiringSoon && (
+          <div css={expiryWarningStyles(theme)}>
+            ⚠️ Session expiring soon! Please refresh your session.
           </div>
         )}
       </div>
-
-      {/* Trust Device Button */}
-      {onTrustDevice && (
-        <button
-          css={css`
-            margin-top: ${getSpacing(theme, 'md')};
-            padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-            background: ${getColor(theme, 'brand.500')};
-            color: white;
-            border: none;
-            border-radius: ${getRadius(theme, 'md')};
-            font-size: ${getTypography(theme, 'fontSize.sm')};
-            cursor: pointer;
-            transition: all ${getTransition(theme, 'fast')};
-            
-            &:hover {
-              background: ${getColor(theme, 'brand.600')};
-            }
-          `}
-          onClick={onTrustDevice}
-        >
-          Trust Device
-        </button>
-      )}
-    </div>
-  );
-};
+    );
+  }
+}
 
 export default SecurityStatus;
