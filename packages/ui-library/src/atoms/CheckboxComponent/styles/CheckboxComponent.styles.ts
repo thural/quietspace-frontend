@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getBorderWidth, getTransition } from '../utils';
+import { getSpacing, getColor, getRadius, getBorderWidth, getTransition } from '../../../utils';
 
 // Enterprise Emotion CSS styles for checkbox styling
 export const CheckboxWrapper = (theme: any) => css`

@@ -7,6 +7,7 @@ export * from './TestComponent';
 
 // Layout atoms - properly migrated
 export * from './Container';
+export * from './BoxStyled';
 
 // Typography atoms - properly migrated
 export * from './Text';

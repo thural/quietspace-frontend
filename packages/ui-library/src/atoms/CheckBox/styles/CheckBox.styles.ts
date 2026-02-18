@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getBorderWidth, getTransition } from '../../utils';
+import { getSpacing, getColor, getRadius, getBorderWidth, getTransition } from '../../../utils';
 
 /**
  * CheckBox wrapper styles
@@ -84,21 +84,21 @@ export const CheckBoxInput = (theme: any, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
     transform: translate(-50%, -50%);
     color: ${getColor(theme, 'text.inverse')};
     font-size: ${(() => {
-      switch (size) {
-        case 'xs':
-          return getSpacing(theme, 8);
-        case 'sm':
-          return getSpacing(theme, 10);
-        case 'md':
-          return getSpacing(theme, 12);
-        case 'lg':
-          return getSpacing(theme, 14);
-        case 'xl':
-          return getSpacing(theme, 16);
-        default:
-          return getSpacing(theme, 12);
-      }
-    })()};
+    switch (size) {
+      case 'xs':
+        return getSpacing(theme, 8);
+      case 'sm':
+        return getSpacing(theme, 10);
+      case 'md':
+        return getSpacing(theme, 12);
+      case 'lg':
+        return getSpacing(theme, 14);
+      case 'xl':
+        return getSpacing(theme, 16);
+      default:
+        return getSpacing(theme, 12);
+    }
+  })()};
     font-weight: bold;
   }
   

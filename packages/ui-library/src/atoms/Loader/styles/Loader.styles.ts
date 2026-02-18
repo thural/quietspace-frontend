@@ -9,7 +9,28 @@
  */
 
 import { css, keyframes } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getTransition } from '../../../utils';
+import { getSpacing, getColor, getBorderWidth, getTransition, getComponentSize } from '../../../utils';
+
+/**
+ * Get size utility for loader
+ */
+export const getSize = (theme: any, size?: string): string => {
+  return getComponentSize(theme, 'button', size) || '30px';
+};
+
+/**
+ * Get spinner color utility
+ */
+export const getSpinnerColor = (theme: any, color?: string): string => {
+  return color || getColor(theme, 'brand.500');
+};
+
+/**
+ * Get border width utility
+ */
+export const getBorderWidthUtil = (theme: any, width?: string): string => {
+  return getBorderWidth(theme, width) || '3px';
+};
 
 /**
  * Spin animation keyframes
@@ -32,10 +53,10 @@ export const createLoaderContainerStyles = () => css`
  * Create spinner styles using theme tokens
  */
 export const createSpinnerStyles = (
-    theme: any,
-    size?: string,
-    color?: string,
-    borderWidth?: string
+  theme: any,
+  size?: string,
+  color?: string,
+  borderWidth?: string
 ) => css`
     width: ${size || '30px'};
     height: ${size || '30px'};
