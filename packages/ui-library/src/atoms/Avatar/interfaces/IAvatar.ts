@@ -9,7 +9,12 @@
  */
 
 import { ReactNode, RefObject } from 'react';
-import { BaseComponentProps, ComponentSize } from '../../../types';
+import { BaseComponentProps } from '../../../utils/types';
+
+/**
+ * Component size type
+ */
+export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /**
  * Avatar component props interface

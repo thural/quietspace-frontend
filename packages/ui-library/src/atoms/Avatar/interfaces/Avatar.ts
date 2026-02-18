@@ -5,7 +5,12 @@
  */
 
 import { BaseComponentProps } from "../../../types";
-import { ComponentSize } from "../../../types";
+
+/**
+ * Component size type
+ */
+export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
 import { RefObject, ReactNode } from 'react';
 
 export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {

@@ -9,26 +9,10 @@
  */
 
 import { ReactNode } from 'react';
-
-/**
- * Component size variants
- */
-export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+import { BaseComponentProps, UIComponentSize } from '../../../utils/types';
 
 /**
  * Base component props interface
- */
-export interface BaseComponentProps {
-  /** Theme object for styling */
-  theme?: any;
-  /** Additional CSS class name */
-  className?: string;
-  /** Test ID for testing */
-  testId?: string;
-}
-
-/**
- * Skeleton component props interface
  */
 export interface ISkeletonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   /** Skeleton width */
@@ -40,7 +24,7 @@ export interface ISkeletonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   /** Skeleton variant */
   variant?: 'text' | 'rectangular' | 'circular';
   /** Skeleton size */
-  size?: ComponentSize;
+  size?: string | number | UIComponentSize;
   /** Visibility state */
   visible?: boolean;
   /** Ref for DOM access */

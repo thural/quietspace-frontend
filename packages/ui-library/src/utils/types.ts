@@ -138,8 +138,11 @@ export type ComponentVariant =
     | 'light'
     | 'dark';
 
-// Component size type (temporarily commented out to resolve circular dependency)
-// export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+// Component size type
+export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+// Type alias for components that need ComponentSize but don't want to create circular dependency
+export type UIComponentSize = ComponentSize;
 
 // Theme-aware component styles
 export interface ComponentStyles {

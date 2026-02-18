@@ -6,7 +6,12 @@
 
 import { css, SerializedStyles } from '@emotion/react';
 import { EnhancedTheme } from '../../../utils/theme-utils';
-import { ComponentVariant, ComponentSize } from '../../../utils/types';
+import { BaseComponentProps, ComponentVariant } from '../../../utils/types';
+
+/**
+ * Component size type
+ */
+export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 import {
     getSpacing,
     getColor,

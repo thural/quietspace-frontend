@@ -51,5 +51,8 @@ export {
 export type {
     BaseComponentProps,
     TypographyProps,
-    ComponentVariant
+    ComponentVariant,
+    ComponentSize,
+    UIComponentSize,
+    InteractiveProps
 } from './types';
