@@ -14,7 +14,7 @@ import type {
 } from "../../domain/entities/SettingsEntities";
 import { useSettingsService, useSettingsDI } from "../../di/useSettingsDI";
 import { useReactQuerySettings } from "./useReactQuerySettings";
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 
 /**
  * Settings State interface.

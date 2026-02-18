@@ -47,6 +47,16 @@ export {
     getFocusStyles
 } from './emotion-utils';
 
+// Migration helpers for styled-components to emotion conversion
+export {
+    convertStyledComponentTheme,
+    convertWithConfigPattern,
+    convertThemeInterpolation,
+    createStyledComponentsConverter,
+    migrationTemplates,
+    convertObjectStyles
+} from './emotion-utils';
+
 // Types
 export type {
     BaseComponentProps,

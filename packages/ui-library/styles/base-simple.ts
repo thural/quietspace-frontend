@@ -1,48 +1,50 @@
 /**
- * Enterprise Base Styled Components - Simple Version
+ * Enterprise Base Components - Emotion CSS Version
  * 
- * Base styled components that integrate with the QuietSpace enterprise theme system.
- * These components provide consistent styling patterns and accessibility features.
+ * Base components that integrate with the QuietSpace enterprise theme system.
+ * These components provide consistent styling patterns and accessibility features
+ * using Emotion CSS instead of styled-components.
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '@/core/theme';
+/** @jsxImportSource @emotion/react */
+import { css, SerializedStyles } from '@emotion/react';
+import { EnhancedTheme } from '../src/utils/theme-utils';
 
 /**
- * Simple base container component with theme integration
+ * Simple base container component styles
  */
-export const BaseContainer = styled.div`
+export const baseContainerStyles = (): SerializedStyles => css`
   box-sizing: border-box;
 `;
 
 /**
- * Simple base button component with enterprise styling
+ * Simple base button component styles with enterprise styling
  */
-export const BaseButton = styled.button<{ theme: EnhancedTheme }>`
+export const baseButtonStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
   border: none;
   cursor: pointer;
-  font-family: ${(props) => props.theme.typography.fontFamily.sans};
-  font-weight: ${(props) => props.theme.typography.fontWeight.medium};
-  border-radius: ${(props) => props.theme.radius.md};
-  transition: all ${(props) => props.theme.animation.duration.normal} ${(props) => props.theme.animation.easing.ease};
+  font-family: ${theme.typography.fontFamily.sans};
+  font-weight: ${theme.typography.fontWeight.medium};
+  border-radius: ${theme.radius.md};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
   
   /* Default styling */
-  padding: ${(props) => props.theme.spacing.sm} ${(props) => props.theme.spacing.lg};
-  font-size: ${(props) => props.theme.typography.fontSize.base};
-  background-color: ${(props) => props.theme.colors.brand[500]};
-  color: ${(props) => props.theme.colors.text.inverse};
+  padding: ${theme.spacing.sm} ${theme.spacing.lg};
+  font-size: ${theme.typography.fontSize.base};
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
   
   &:hover {
     opacity: 0.8;
   }
   
   &:focus {
-    outline: 2px solid ${(props) => props.theme.colors.brand[500]};
+    outline: 2px solid ${theme.colors.brand[500]};
     outline-offset: 2px;
   }
   
@@ -54,23 +56,23 @@ export const BaseButton = styled.button<{ theme: EnhancedTheme }>`
 `;
 
 /**
- * Simple base input component with enterprise styling
+ * Simple base input component styles with enterprise styling
  */
-export const BaseInput = styled.input<{ theme: EnhancedTheme }>`
+export const baseInputStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
-  border: 1px solid ${(props) => props.theme.colors.border.light};
-  border-radius: ${(props) => props.theme.radius.sm};
-  font-family: ${(props) => props.theme.typography.fontFamily.sans};
-  font-size: ${(props) => props.theme.typography.fontSize.base};
-  padding: ${(props) => props.theme.spacing.sm} ${(props) => props.theme.spacing.md};
-  transition: all ${(props) => props.theme.animation.duration.normal} ${(props) => props.theme.animation.easing.ease};
-  background-color: ${(props) => props.theme.colors.background.secondary};
-  color: ${(props) => props.theme.colors.text.primary};
+  border: 1px solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  font-family: ${theme.typography.fontFamily.sans};
+  font-size: ${theme.typography.fontSize.base};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+  background-color: ${theme.colors.background.secondary};
+  color: ${theme.colors.text.primary};
   
   &:focus {
     outline: none;
-    border-color: ${(props) => props.theme.colors.brand[500]};
-    box-shadow: 0 0 0 2px ${(props) => props.theme.colors.brand[500]}20;
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[500]}20;
   }
   
   &:disabled {
@@ -81,31 +83,31 @@ export const BaseInput = styled.input<{ theme: EnhancedTheme }>`
 `;
 
 /**
- * Simple base text component with typography integration
+ * Simple base text component styles with typography integration
  */
-export const BaseText = styled.span<{ theme: EnhancedTheme }>`
+export const baseTextStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
-  font-family: ${(props) => props.theme.typography.fontFamily.sans};
-  color: ${(props) => props.theme.colors.text.primary};
+  font-family: ${theme.typography.fontFamily.sans};
+  color: ${theme.colors.text.primary};
   
   /* Default body text */
-  font-size: ${(props) => props.theme.typography.fontSize.base};
-  font-weight: ${(props) => props.theme.typography.fontWeight.normal};
-  line-height: ${(props) => props.theme.typography.lineHeight.normal};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.normal};
+  line-height: ${theme.typography.lineHeight.normal};
 `;
 
 /**
- * Simple base flex container component
+ * Simple base flex container component styles
  */
-export const BaseFlex = styled.div`
+export const baseFlexStyles = (): SerializedStyles => css`
   box-sizing: border-box;
   display: flex;
 `;
 
 /**
- * Simple base center container component
+ * Simple base center container component styles
  */
-export const BaseCenter = styled.div`
+export const baseCenterStyles = (): SerializedStyles => css`
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -113,23 +115,23 @@ export const BaseCenter = styled.div`
 `;
 
 /**
- * Simple base skeleton component for loading states
+ * Simple base skeleton component styles for loading states
  */
-export const BaseSkeleton = styled.div<{ theme: EnhancedTheme }>`
+export const baseSkeletonStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
-  background-color: ${(props) => props.theme.colors.background.secondary};
-  border-radius: ${(props) => props.theme.radius.sm};
+  background-color: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.sm};
   
   /* Animation for skeleton loading */
   @keyframes skeleton-loading {
     0% {
-      background-color: ${(props) => props.theme.colors.background.secondary};
+      background-color: ${theme.colors.background.secondary};
     }
     50% {
-      background-color: ${(props) => props.theme.colors.border.light};
+      background-color: ${theme.colors.border.light};
     }
     100% {
-      background-color: ${(props) => props.theme.colors.background.secondary};
+      background-color: ${theme.colors.background.secondary};
     }
   }
   
@@ -137,16 +139,16 @@ export const BaseSkeleton = styled.div<{ theme: EnhancedTheme }>`
 `;
 
 /**
- * Simple base loading overlay component
+ * Simple base loading overlay component styles
  */
-export const BaseLoadingOverlay = styled.div<{ theme: EnhancedTheme }>`
+export const baseLoadingOverlayStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: ${(props) => props.theme.colors.background.transparent};
+  background-color: ${theme.colors.background.transparent};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -154,14 +156,14 @@ export const BaseLoadingOverlay = styled.div<{ theme: EnhancedTheme }>`
 `;
 
 /**
- * Simple base spinner component
+ * Simple base spinner component styles
  */
-export const BaseSpinner = styled.div<{ theme: EnhancedTheme }>`
+export const baseSpinnerStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
   width: 24px;
   height: 24px;
-  border: 2px solid ${(props) => props.theme.colors.border.light};
-  border-top: 2px solid ${(props) => props.theme.colors.brand[500]};
+  border: 2px solid ${theme.colors.border.light};
+  border-top: 2px solid ${theme.colors.brand[500]};
   border-radius: 50%;
   
   /* Animation for spinner */
@@ -174,16 +176,16 @@ export const BaseSpinner = styled.div<{ theme: EnhancedTheme }>`
 `;
 
 /**
- * Simple base avatar component
+ * Simple base avatar component styles
  */
-export const BaseAvatar = styled.div<{ theme: EnhancedTheme }>`
+export const baseAvatarStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${(props) => props.theme.colors.background.secondary};
-  color: ${(props) => props.theme.colors.text.primary};
-  font-weight: ${(props) => props.theme.typography.fontWeight.bold};
+  background-color: ${theme.colors.background.secondary};
+  color: ${theme.colors.text.primary};
+  font-weight: ${theme.typography.fontWeight.bold};
   border-radius: 50%;
   overflow: hidden;
   
@@ -194,64 +196,82 @@ export const BaseAvatar = styled.div<{ theme: EnhancedTheme }>`
 `;
 
 /**
- * Simple base progress bar component
+ * Simple base progress bar component styles
  */
-export const BaseProgress = styled.div<{ theme: EnhancedTheme }>`
+export const baseProgressStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
   width: 100%;
   height: 8px;
-  background-color: ${(props) => props.theme.colors.background.secondary};
-  border-radius: ${(props) => props.theme.radius.sm};
+  background-color: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.sm};
   overflow: hidden;
 `;
 
-export const BaseProgressBar = styled.div<{ progress?: number; theme: EnhancedTheme }>`
+export const baseProgressBarStyles = (theme: EnhancedTheme, progress?: number): SerializedStyles => css`
   box-sizing: border-box;
   height: 100%;
-  background-color: ${(props) => props.theme.colors.semantic.success};
-  border-radius: ${(props) => props.theme.radius.sm};
-  transition: width ${(props) => props.theme.animation.duration.normal} ${(props) => props.theme.animation.easing.ease};
-  width: ${(props) => props.progress ? `${props.progress}%` : '0%'};
+  background-color: ${theme.colors.semantic.success};
+  border-radius: ${theme.radius.sm};
+  transition: width ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+  width: ${progress ? `${progress}%` : '0%'};
 `;
 
 /**
- * Simple base tabs container
+ * Simple base tabs container styles
  */
-export const BaseTabsContainer = styled.div`
+export const baseTabsContainerStyles = (): SerializedStyles => css`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
 `;
 
-export const BaseTabsList = styled.div<{ theme: EnhancedTheme }>`
+export const baseTabsListStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
   display: flex;
-  border-bottom: 1px solid ${(props) => props.theme.colors.border.light};
+  border-bottom: 1px solid ${theme.colors.border.light};
 `;
 
-export const BaseTab = styled.button<{ active?: boolean; theme: EnhancedTheme }>`
+export const baseTabStyles = (theme: EnhancedTheme, active?: boolean): SerializedStyles => css`
   box-sizing: border-box;
-  padding: ${(props) => props.theme.spacing.sm} ${(props) => props.theme.spacing.lg};
+  padding: ${theme.spacing.sm} ${theme.spacing.lg};
   border: none;
   background: none;
   cursor: pointer;
-  font-family: ${(props) => props.theme.typography.fontFamily.sans};
-  font-size: ${(props) => props.theme.typography.fontSize.base};
-  color: ${(props) => props.active ? props.theme.colors.brand[500] : props.theme.colors.text.secondary};
-  border-bottom: 2px solid ${(props) => props.active ? props.theme.colors.brand[500] : 'transparent'};
-  transition: all ${(props) => props.theme.animation.duration.normal} ${(props) => props.theme.animation.easing.ease};
+  font-family: ${theme.typography.fontFamily.sans};
+  font-size: ${theme.typography.fontSize.base};
+  color: ${active ? theme.colors.brand[500] : theme.colors.text.secondary};
+  border-bottom: 2px solid ${active ? theme.colors.brand[500] : 'transparent'};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   &:hover {
-    color: ${(props) => props.theme.colors.brand[500]};
+    color: ${theme.colors.brand[500]};
   }
   
   &:focus {
-    outline: 2px solid ${(props) => props.theme.colors.brand[500]};
+    outline: 2px solid ${theme.colors.brand[500]};
     outline-offset: 2px;
   }
 `;
 
-export const BaseTabContent = styled.div<{ theme: EnhancedTheme }>`
+export const baseTabContentStyles = (theme: EnhancedTheme): SerializedStyles => css`
   box-sizing: border-box;
-  padding: ${(props) => props.theme.spacing.lg};
+  padding: ${theme.spacing.lg};
 `;
+
+// Legacy exports for backward compatibility
+export const BaseContainer = baseContainerStyles;
+export const BaseButton = baseButtonStyles;
+export const BaseInput = baseInputStyles;
+export const BaseText = baseTextStyles;
+export const BaseFlex = baseFlexStyles;
+export const BaseCenter = baseCenterStyles;
+export const BaseSkeleton = baseSkeletonStyles;
+export const BaseLoadingOverlay = baseLoadingOverlayStyles;
+export const BaseSpinner = baseSpinnerStyles;
+export const BaseAvatar = baseAvatarStyles;
+export const BaseProgress = baseProgressStyles;
+export const BaseProgressBar = baseProgressBarStyles;
+export const BaseTabsContainer = baseTabsContainerStyles;
+export const BaseTabsList = baseTabsListStyles;
+export const BaseTab = baseTabStyles;
+export const BaseTabContent = baseTabContentStyles;

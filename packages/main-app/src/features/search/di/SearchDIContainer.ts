@@ -11,7 +11,7 @@ import { PostSearchRepository } from "@search/data/repositories/PostSearchReposi
 import { MockSearchRepository } from "@search/data/repositories/MockSearchRepository";
 import { SearchService } from "@search/application/services/SearchService";
 import { SearchQueryService } from "@search/application/services/SearchQueryService";
-import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
 
 /**
  * DI Container configuration options.

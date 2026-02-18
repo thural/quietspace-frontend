@@ -9,7 +9,7 @@ import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
 import { useNavbarServices } from './useNavbarServices';
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import type {
   NavigationItemEntity,
   NotificationStatusEntity,

@@ -83,67 +83,65 @@ const DIApp = () => {
         ...chatSocket
     };
 
-    const { connect: connectNotifications, disconnect: disconnectNotifications } = {
-        connect: notificationSocket.connect || (() => Promise.resolve()),
-        disconnect: notificationSocket.disconnect || (() => { }),
-        sendMessage: notificationSocket.sendFeatureMessage || (() => Promise.resolve()),
-        // Initialize WebSocket connections
-        useEffect(() => {
-    connectWebSocket();
-    chatSocket.connect();
-    notificationSocket.connect();
+    const { connect: connectNotifications, disconnect: disconnectNotifications } = notificationSocket;
 
-    return () => {
-        disconnectWebSocket();
-        chatSocket.disconnect();
-        notificationSocket.disconnect();
+    // Initialize WebSocket connections
+    useEffect(() => {
+        connectWebSocket();
+        chatSocket.connect();
+        notificationSocket.connect();
+
+        return () => {
+            disconnectWebSocket();
+            chatSocket.disconnect();
+            notificationSocket.disconnect();
+        };
+    }, [connectWebSocket, disconnectWebSocket, chatSocket, notificationSocket]);
+
+    useGetNotifications();
+    useGetChats();
+
+    const { refreshToken } = useEnterpriseAuth();
+    const { validateSession } = useEnterpriseAuth();
+
+    /**
+     * Initializes authentication by setting up token refresh and validating session.
+     * Redirects to sign-in page on error.
+     */
+    const initAuth = () => {
+        try {
+            refreshToken();
+            // Optional: Validate session with enterprise security
+            validateSession().catch(console.error);
+        } catch (error: unknown) {
+            console.error(error);
+            navigate("/signin");
+        }
     };
-}, [connectWebSocket, disconnectWebSocket, chatSocket, notificationSocket]);
 
-useGetNotifications();
-useGetChats();
+    useEffect(initAuth, []);
 
-const { refreshToken } = useEnterpriseAuth();
-const { validateSession } = useEnterpriseAuth();
-
-/**
- * Initializes authentication by setting up token refresh and validating session.
- * Redirects to sign-in page on error.
- */
-const initAuth = () => {
-    try {
-        refreshToken();
-        // Optional: Validate session with enterprise security
-        validateSession().catch(console.error);
-    } catch (error: unknown) {
-        console.error(error);
-        navigate("/signin");
-    }
-};
-
-useEffect(initAuth, []);
-
-return (
-    <DIProvider container={container}>
-        {/* Theme is now managed by DI ThemeService */}
-        <div>
-            {isUserLoading ? (
-                <LoadingFallback />
-            ) : !isAuthenticated || isUserError ? (
-                <Suspense fallback={<LoadingFallback />}>
-                    <AuthPage />
-                </Suspense>
-            ) : (
-                <>
-                    <NavBar />
-                    <Suspense fallback={<LoadingSpinner size="md" />}>
-                        <RoutesConfig />
+    return (
+        <DIProvider container={container}>
+            {/* Theme is now managed by DI ThemeService */}
+            <div>
+                {isUserLoading ? (
+                    <LoadingFallback />
+                ) : !isAuthenticated || isUserError ? (
+                    <Suspense fallback={<LoadingFallback />}>
+                        <AuthPage />
                     </Suspense>
-                </>
-            )}
-        </div>
-    </DIProvider>
-);
+                ) : (
+                    <>
+                        <NavBar />
+                        <Suspense fallback={<LoadingSpinner size="md" />}>
+                            <RoutesConfig />
+                        </Suspense>
+                    </>
+                )}
+            </div>
+        </DIProvider>
+    );
 };
 
 export default DIApp;

@@ -1,6 +1,3 @@
-import {.*} from '@/core/modules/authentication";
-import { useAuthStore } from "@/core/store/zustand";
-import { useCacheInvalidation } from "@/core/hooks/migrationUtils";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 

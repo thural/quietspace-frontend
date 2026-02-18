@@ -9,7 +9,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useAnalyticsServices } from './useAnalyticsServices';
 import { useDebounce } from './useDebounce';
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import type {
   AnalyticsEntity,
   AnalyticsMetrics,

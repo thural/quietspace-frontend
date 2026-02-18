@@ -10,7 +10,7 @@ import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
 import { useContentServices } from '../di/useContentDI';
 import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import type {
   ContentEntity,
   ContentMetadata,

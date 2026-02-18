@@ -9,7 +9,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useProfileServices } from './useProfileServices';
 import { useDebounce } from './useDebounce';
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import type {
   UserProfileEntity,
   UserProfileStatsEntity,

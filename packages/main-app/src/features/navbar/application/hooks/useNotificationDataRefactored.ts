@@ -9,7 +9,7 @@
 
 import { useCallback } from "react";
 import { useNotifications } from "@/features/notification/application/hooks/useNotifications";
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 
 /**
  * Interface for notification data state

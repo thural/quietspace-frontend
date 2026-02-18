@@ -10,7 +10,7 @@ import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
 import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
 import { useNotificationServices } from './useNotificationServices';
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import type { NotificationPage, NotificationResponse, NotificationType } from '@/features/notification/data/models/notification';
 import type { ResId } from '@/shared/api/models/common';
 import type { NotificationQuery, NotificationFilters } from '../../domain/entities/INotificationRepository';

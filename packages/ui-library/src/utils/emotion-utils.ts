@@ -623,3 +623,227 @@ export const getFocusStyles = (
     box-shadow: 0 0 0 2px ${getColor(theme, color)}40;
   `;
 };
+
+// ============================================================================
+// MIGRATION HELPER FUNCTIONS - Styled Components to Emotion Conversion
+// ============================================================================
+
+/**
+ * Convert styled-component theme prop pattern to emotion utility
+ * 
+ * @param theme - EnhancedTheme object
+ * @param styledComponentCSS - CSS template string with ${props => props.theme.*} patterns
+ * @returns SerializedStyles for emotion
+ */
+export const convertStyledComponentTheme = (
+    theme: EnhancedTheme,
+    styledComponentCSS: TemplateStringsArray,
+    ...values: any[]
+): SerializedStyles => {
+    // Process the CSS template to convert styled-components patterns to emotion
+    let processedCSS = styledComponentCSS[0];
+
+    // Replace common styled-components patterns with direct theme access
+    processedCSS = processedCSS.replace(/\$\{props => props\.theme\./g, '${theme.');
+    processedCSS = processedCSS.replace(/\$\{props\.theme\./g, '${theme.');
+
+    return css([processedCSS, ...values]);
+};
+
+/**
+ * Create emotion styles from styled-component withConfig pattern
+ * 
+ * @param shouldForwardProp - Function to determine which props to forward
+ * @param styledComponentFn - Styled component function
+ * @returns Emotion CSS function
+ */
+export const convertWithConfigPattern = <T extends Record<string, any>>(
+    shouldForwardProp: (prop: keyof T) => boolean,
+    stylesFn: (props: { theme: EnhancedTheme } & T) => SerializedStyles
+) => {
+    return (props: { theme: EnhancedTheme } & T) => {
+        // Filter props based on shouldForwardProp logic
+        const filteredProps = Object.keys(props).reduce((acc, key) => {
+            if (shouldForwardProp(key as keyof T)) {
+                acc[key] = props[key as keyof T];
+            }
+            return acc;
+        }, {} as Partial<T>);
+
+        return stylesFn({ ...props, ...filteredProps });
+    };
+};
+
+/**
+ * Convert styled-component CSS with theme interpolation to emotion
+ * 
+ * @param theme - EnhancedTheme object
+ * @param cssString - CSS string with styled-components theme interpolation
+ * @returns Processed CSS string for emotion
+ */
+export const convertThemeInterpolation = (theme: EnhancedTheme, cssString: string): string => {
+    return cssString
+        // Replace ${props => props.theme.colors.*} patterns
+        .replace(/\$\{props => props\.theme\.colors\.([^}]+)\}/g, (match, colorPath) => {
+            return getColor(theme, colorPath);
+        })
+        // Replace ${props.theme.colors.*} patterns
+        .replace(/\$\{props\.theme\.colors\.([^}]+)\}/g, (match, colorPath) => {
+            return getColor(theme, colorPath);
+        })
+        // Replace ${props => props.theme.spacing.*} patterns
+        .replace(/\$\{props => props\.theme\.spacing\.([^}]+)\}/g, (match, spacingPath) => {
+            return getSpacing(theme, spacingPath);
+        })
+        // Replace ${props.theme.spacing.*} patterns
+        .replace(/\$\{props\.theme\.spacing\.([^}]+)\}/g, (match, spacingPath) => {
+            return getSpacing(theme, spacingPath);
+        })
+        // Replace ${props => props.theme.typography.*} patterns
+        .replace(/\$\{props => props\.theme\.typography\.([^}]+)\}/g, (match, typoPath) => {
+            return getTypography(theme, typoPath);
+        })
+        // Replace ${props.theme.typography.*} patterns
+        .replace(/\$\{props\.theme\.typography\.([^}]+)\}/g, (match, typoPath) => {
+            return getTypography(theme, typoPath);
+        })
+        // Replace ${props => props.theme.radius.*} patterns
+        .replace(/\$\{props => props\.theme\.radius\.([^}]+)\}/g, (match, radiusPath) => {
+            return getRadius(theme, radiusPath);
+        })
+        // Replace ${props.theme.radius.*} patterns
+        .replace(/\$\{props\.theme\.radius\.([^}]+)\}/g, (match, radiusPath) => {
+            return getRadius(theme, radiusPath);
+        });
+};
+
+/**
+ * Create a styled-component to emotion conversion helper
+ * 
+ * @param theme - EnhancedTheme object
+ * @returns Object with conversion utilities
+ */
+export const createStyledComponentsConverter = (theme: EnhancedTheme) => ({
+    /**
+     * Convert a styled-component CSS string to emotion CSS
+     */
+    convert: (cssString: string): SerializedStyles => {
+        const processedCSS = convertThemeInterpolation(theme, cssString);
+        return css([processedCSS]);
+    },
+
+    /**
+     * Convert theme property access
+     */
+    theme: {
+        color: (path: string) => getColor(theme, path),
+        spacing: (path: string) => getSpacing(theme, path),
+        typography: (path: string) => getTypography(theme, path),
+        radius: (path: string) => getRadius(theme, path),
+        shadow: (path: string) => getShadow(theme, path),
+        transition: (properties?: string, duration?: string, easing?: string) =>
+            getTransition(theme, properties, duration, easing),
+        borderWidth: (path: string) => getBorderWidth(theme, path),
+    },
+
+    /**
+     * Create responsive styles
+     */
+    responsive: createResponsiveStyles,
+
+    /**
+     * Create button styles
+     */
+    button: createButtonStyles,
+
+    /**
+     * Create input styles
+     */
+    input: createInputStyles,
+
+    /**
+     * Create container styles
+     */
+    container: createContainerStyles,
+});
+
+/**
+ * Migration template for common styled-component patterns
+ */
+export const migrationTemplates = {
+    /**
+     * Basic styled.div conversion
+     */
+    basicDiv: (theme: EnhancedTheme, styles: string) => {
+        return css([convertThemeInterpolation(theme, styles)]);
+    },
+
+    /**
+     * Styled component with props conversion
+     */
+    withProps: <T extends Record<string, any>>(
+        theme: EnhancedTheme,
+        styles: string,
+        props: T
+    ) => {
+        return css([convertThemeInterpolation(theme, styles)]);
+    },
+
+    /**
+     * Styled component with variant system
+     */
+    withVariants: (
+        theme: EnhancedTheme,
+        baseStyles: string,
+        variants: Record<string, string>,
+        currentVariant?: string
+    ) => {
+        let styles = convertThemeInterpolation(theme, baseStyles);
+
+        if (currentVariant && variants[currentVariant]) {
+            styles += ' ' + convertThemeInterpolation(theme, variants[currentVariant]);
+        }
+
+        return css([styles]);
+    },
+
+    /**
+     * Styled component with size system
+     */
+    withSizes: (
+        theme: EnhancedTheme,
+        baseStyles: string,
+        sizes: Record<string, string>,
+        currentSize?: string
+    ) => {
+        let styles = convertThemeInterpolation(theme, baseStyles);
+
+        if (currentSize && sizes[currentSize]) {
+            styles += ' ' + convertThemeInterpolation(theme, sizes[currentSize]);
+        }
+
+        return css([styles]);
+    },
+};
+
+/**
+ * Helper to convert CSS object styles to emotion CSS
+ */
+export const convertObjectStyles = (
+    theme: EnhancedTheme,
+    styleObject: Record<string, any>
+): SerializedStyles => {
+    const convertedStyles: string[] = [];
+
+    Object.entries(styleObject).forEach(([property, value]) => {
+        if (typeof value === 'string' && value.includes('props.theme')) {
+            // Convert styled-components theme interpolation
+            const convertedValue = convertThemeInterpolation(theme, value);
+            convertedStyles.push(`${property}: ${convertedValue}`);
+        } else {
+            convertedStyles.push(`${property}: ${value}`);
+        }
+    });
+
+    return css([convertedStyles.join('; ')]);
+};

@@ -1,5 +1,5 @@
 import { AuthPages } from "@/features/auth/types/auth.ui.types";
-import {.*} from '@/core/modules/authentication";
+import {.*} from '@/core/legacy-auth/authentication";
 import { ChangeEvent, useEffect } from "react";
 import { useAuthStore } from "@/core/store/zustand";
 

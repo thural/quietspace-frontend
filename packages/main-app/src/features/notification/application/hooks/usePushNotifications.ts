@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
 import { useNotificationServices } from './useNotificationServices';
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import { PushSubscription, DeviceInfo, QuietHours } from '@features/notification/domain/entities/INotificationRepository';
 import { JwtToken } from '@/shared/api/models/common';
 

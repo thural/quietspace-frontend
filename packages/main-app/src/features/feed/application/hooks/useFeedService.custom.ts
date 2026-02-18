@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useInfiniteQuery } from '@tanstack/react-query';
-import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
 import { useDIContainer } from '@quiet-space/core-dependency-injection';
 import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import type {

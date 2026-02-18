@@ -1,6 +1,6 @@
 import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
 import { IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
-import type { MFAMethod as CoreMFAMethod } from '@/core/modules/authentication/mfa/types/mfa.types";
+import type { MFAMethod as CoreMFAMethod } from '@/core/legacy-auth/authentication/mfa/types/mfa.types";
 
 /**
  * MFA Method types - aligned with core MFA types

@@ -1,19 +1,19 @@
 /**
- * @deprecated useEnterpriseAuth from @/core/modules/authentication instead
+ * @deprecated useEnterpriseAuth from @/core/legacy-auth/authentication instead
  * This hook is deprecated and will be removed in a future version.
  * Please migrate to useEnterpriseAuth for better enterprise patterns and security.
  */
 
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 
 export const useJwtAuth = () => {
     // Show deprecation warning in development
     if (process.env.NODE_ENV === 'development') {
         console.warn(
             '⚠️ useJwtAuth is deprecated!\n' +
-            'Please migrate to useEnterpriseAuth from @/core/modules/authentication\n' +
+            'Please migrate to useEnterpriseAuth from @/core/legacy-auth/authentication\n' +
             'This provides better enterprise patterns, security, and maintainability.\n' +
-            'Example: import {.*} from '@/core/modules/authentication";'
+            'Example: import {.*} from '@/core/legacy-auth/authentication";'
         );
     }
 

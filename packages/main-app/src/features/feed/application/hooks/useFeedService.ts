@@ -1,5 +1,5 @@
 // Removed React Query dependency - now using custom data query system from core packages
-import { useFeatureAuth } from '@/core/modules/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
 import { useDIContainer } from '@quiet-space/core-dependency-injection';
 import { TYPES } from '@quiet-space/core-dependency-injection';
 import {

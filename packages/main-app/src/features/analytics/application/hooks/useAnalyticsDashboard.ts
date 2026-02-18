@@ -10,7 +10,7 @@ import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
 import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
 import { useAnalyticsServices } from './useAnalyticsServices';
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import { AnalyticsDashboard, DashboardWidget, DateRange } from '@features/analytics/domain/entities/IAnalyticsRepository';
 import { JwtToken } from '@/shared/api/models/common';
 import { ANALYTICS_CACHE_TTL } from '../data/cache/AnalyticsCacheKeys';

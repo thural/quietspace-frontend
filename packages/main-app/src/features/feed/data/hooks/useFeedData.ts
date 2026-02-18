@@ -4,7 +4,7 @@ import { useCustomInfiniteQuery, useCustomMutation, useCustomQuery } from '@/cor
 import {
   CACHE_TIME_MAPPINGS
 } from '@/core/hooks/migrationUtils';
-import {.*} from '@/core/modules/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
 import type { PostQuery } from '@/features/feed/domain';
 import type { ResId } from '@/shared/api/models/common';
 import type { FeedDataService } from '../FeedDataService';

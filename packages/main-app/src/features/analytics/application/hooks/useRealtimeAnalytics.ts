@@ -8,7 +8,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
 import { useAnalyticsServices } from './useAnalyticsServices';
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import { ANALYTICS_CACHE_TTL } from '../data/cache/AnalyticsCacheKeys';
 
 /**

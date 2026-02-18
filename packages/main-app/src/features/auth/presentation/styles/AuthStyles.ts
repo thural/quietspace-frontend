@@ -1,33 +1,34 @@
 /**
- * Auth Component Styles - Enterprise Styled-Components
+ * Auth Component Styles - Emotion CSS Version
  * 
  * Modernized with EnhancedTheme and direct token access for
  * consistent theme integration and improved performance.
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+/** @jsxImportSource @emotion/react */
+import { css, SerializedStyles } from '@emotion/react';
+import { EnhancedTheme } from '../../../../../packages/ui-library/src/utils/theme-utils';
 
-export const AuthContainer = styled.div<{ theme: EnhancedTheme }>`
+export const authContainerStyles = (theme: EnhancedTheme): SerializedStyles => css`
   display: flex;
   flex-flow: row nowrap;
-  background: ${props => props.theme.colors.background.primary};
+  background: ${theme.colors.background.primary};
   align-items: center;
   justify-content: center;
   height: 100vh;
   font-family: inherit;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   .greeting-text {
     display: flex;
-    padding: ${props => props.theme.spacing.xl};
+    padding: ${theme.spacing.xl};
     flex-flow: column nowrap;
     min-width: min-content;
     align-items: flex-start;
     justify-content: flex-start;
     font-size: 3.2rem;
     align-self: center;
-    gap: ${props => props.theme.spacing.xl};
+    gap: ${theme.spacing.xl};
     height: 360px;
     text-wrap: nowrap;
   }
@@ -68,45 +69,50 @@ export const AuthContainer = styled.div<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const FormContainer = styled.div<{ theme: EnhancedTheme }>`
+export const formContainerStyles = (theme: EnhancedTheme): SerializedStyles => css`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${props => props.theme.spacing.lg};
+  padding: ${theme.spacing.lg};
   min-width: 400px;
-  gap: ${props => props.theme.spacing.md};
-  border-radius: ${props => props.theme.radius.lg};
-  background-color: ${props => props.theme.colors.background.secondary};
+  gap: ${theme.spacing.md};
+  border-radius: ${theme.radius.lg};
+  background-color: ${theme.colors.background.secondary};
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   }
 `;
 
-export const ActivationContainer = styled.div<{ theme: EnhancedTheme }>`
+export const activationContainerStyles = (theme: EnhancedTheme): SerializedStyles => css`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${props => props.theme.spacing.lg};
+  padding: ${theme.spacing.lg};
   min-width: 400px;
-  gap: ${props => props.theme.spacing.md};
-  border-radius: ${props => props.theme.radius.lg};
-  background-color: ${props => props.theme.colors.background.secondary};
+  gap: ${theme.spacing.md};
+  border-radius: ${theme.radius.lg};
+  background-color: ${theme.colors.background.secondary};
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   }
 `;
+
+// Legacy styled-component exports for backward compatibility
+export const AuthContainer = authContainerStyles;
+export const FormContainer = formContainerStyles;
+export const ActivationContainer = activationContainerStyles;
 
 // Legacy export for backward compatibility during migration
 export const AuthStyles = {
-  auth: AuthContainer,
-  form: FormContainer,
-  activation: ActivationContainer,
+  auth: authContainerStyles,
+  form: formContainerStyles,
+  activation: activationContainerStyles,
 };

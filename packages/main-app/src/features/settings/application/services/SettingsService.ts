@@ -8,7 +8,7 @@
 import type { ProfileSettingsRequest, UserProfileResponse } from "@/features/profile/data/models/user";
 import type { JwtToken } from "@/shared/api/models/common";
 import type { ISettingsRepository } from "../../domain/entities/SettingsRepository";
-import {.*} from '@/core/modules/authentication';
+// Removed corrupted import
 import type {
     ProfileSettings,
     PrivacySettings,
