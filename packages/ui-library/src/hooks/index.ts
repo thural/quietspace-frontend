@@ -1,9 +1,15 @@
 /**
- * Hooks for React integration
- *
- * Custom React hooks for UI library components.
+ * UI Library Hooks Index
+ * 
+ * Exports all React hooks for UI integration from the UI library.
  */
 
-// Hooks will be added here as they are properly migrated
-// export * from './TokenRefreshProvider';
-// export * from './providers';
+// Theme hooks
+export { useTheme, useThemeTokens, useThemeContext } from '../styles/theme-context';
+
+// Additional hooks will be added here as the UI library expands
+// - useComponentSize
+// - useBreakpoint
+// - useMediaQuery
+// - useAnimation
+// - useAccessibility

@@ -1,35 +1,147 @@
 /**
  * Shared UI Components Index
  * 
- * Exports all UI components from the shared UI library.
- * This provides a single entry point for all component imports.
+ * Now imports from the modular UI library while maintaining
+ * backward compatibility during the migration period.
  */
 
-// Layout components
+// Import from UI library (new modular approach)
+import {
+    // Layout atoms
+    Container,
+    BoxStyled,
+    CenterContainer,
+    FlexContainer,
+
+    // Typography atoms
+    Text,
+    Title,
+
+    // Display atoms
+    Avatar,
+    Image,
+    Loader,
+    Skeleton,
+    LoadingOverlay,
+
+    // Form atoms
+    Button,
+    Switch,
+    PinInput,
+    Progress,
+    FileInput,
+    CheckBox,
+    CheckboxComponent,
+    SwitchStyled,
+    EnterpriseInput,
+
+    // Organisms
+    Header,
+    Card,
+    Modal,
+    Form,
+
+    // Templates
+    PageLayout,
+    AuthLayout,
+
+    // Theme utilities
+    useTheme,
+    useThemeTokens,
+
+    // Theme token helpers
+    ThemeTokenHelper,
+    ThemedComponent,
+    ThemeTokenMixin,
+    ComponentSize,
+    ComponentVariant,
+
+    // Types
+    ThemeTokens,
+    ColorTokens,
+    TypographyTokens,
+    SpacingTokens,
+    ShadowTokens,
+    BreakpointTokens,
+    RadiusTokens,
+    AnimationTokens,
+    EnhancedTheme
+} from '@quiet-space/ui-library';
+
+// Re-export UI library components
+export {
+    // Layout atoms
+    Container,
+    BoxStyled,
+    CenterContainer,
+    FlexContainer,
+
+    // Typography atoms
+    Text,
+    Title,
+
+    // Display atoms
+    Avatar,
+    Image,
+    Loader,
+    Skeleton,
+    LoadingOverlay,
+
+    // Form atoms
+    Button,
+    Switch,
+    PinInput,
+    Progress,
+    FileInput,
+    CheckBox,
+    CheckboxComponent,
+    SwitchStyled,
+    EnterpriseInput,
+
+    // Organisms
+    Header,
+    Card,
+    Modal,
+    Form,
+
+    // Templates
+    PageLayout,
+    AuthLayout,
+
+    // Theme utilities
+    useTheme,
+    useThemeTokens,
+
+    // Theme token helpers
+    ThemeTokenHelper,
+    ThemedComponent,
+    ThemeTokenMixin,
+    ComponentSize,
+    ComponentVariant,
+
+    // Types
+    ThemeTokens,
+    ColorTokens,
+    TypographyTokens,
+    SpacingTokens,
+    ShadowTokens,
+    BreakpointTokens,
+    RadiusTokens,
+    AnimationTokens,
+    EnhancedTheme
+};
+
+// Legacy exports for components not yet migrated
+// These will be removed as migration completes
 export * from './layout';
-
-// Display components
 export * from './display';
-
-// Form components
 export * from './forms';
-
-// Navigation components
 export * from './navigation';
-
-// User components
 export * from './user';
-
-// Feedback components
 export * from './feedback';
-
-// Interactive components
-export { Button, Input, PinInput, Progress, Switch, FileInput } from './interactive';
-
-// Utility components
 export * from './utility';
 
-// Core exports
+// Core exports not yet migrated
 export { TokenRefreshProvider } from './TokenRefreshProvider';
 
 // New enterprise components (highlighted for easy access)
@@ -45,7 +157,7 @@ export { AuthenticatedActions } from './user/AuthenticatedActions';
 // Export utility components
 export { default as MigrationInfo } from './utility/MigrationInfo';
 
-// Theme integration - Clean API
+// Theme integration - Clean API (re-export from UI library)
 export type {
     ThemeTokens,
     ColorTokens,
@@ -55,26 +167,26 @@ export type {
     BreakpointTokens,
     RadiusTokens,
     AnimationTokens
-} from '@/core/modules/theming/tokens';
+} from '@quiet-space/ui-library';
 
 export type {
     EnhancedTheme
-} from '@/core/modules/theming/internal/types';
+} from '@quiet-space/ui-library';
 
-// Essential hooks for UI integration
+// Essential hooks for UI integration (re-export from UI library)
 export {
     useTheme,
     useThemeTokens
-} from '@/core/modules/theming';
+} from '@quiet-space/ui-library';
 
-// Theme token helpers for class-based components
+// Theme token helpers for class-based components (re-export from UI library)
 export {
     ThemeTokenHelper,
     ThemedComponent,
     ThemeTokenMixin,
     ComponentSize,
     ComponentVariant
-} from '../utils/themeTokenHelpers';
+} from '@quiet-space/ui-library';
 
 // Legacy wildcard exports (deprecated - will be removed in next major version)
 export * from './types';

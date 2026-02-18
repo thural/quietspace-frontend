@@ -42,7 +42,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   // Merge custom theme with default theme
   const mergedTheme = React.useMemo(() => {
     if (!customTheme) return defaultTheme;
-    
+
     return {
       ...defaultTheme,
       ...customTheme,
@@ -109,12 +109,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
  */
 export const useTheme = (): EnhancedTheme => {
   const context = useContext(ThemeContext);
-  
+
   if (!context) {
     console.warn('useTheme must be used within a ThemeProvider, using default theme');
     return defaultTheme;
   }
-  
+
   return context.theme;
 };
 
@@ -123,13 +123,20 @@ export const useTheme = (): EnhancedTheme => {
  */
 export const useThemeContext = (): ThemeContextValue => {
   const context = useContext(ThemeContext);
-  
+
   if (!context) {
     console.warn('useThemeContext must be used within a ThemeProvider, using default context');
     return {
       theme: defaultTheme
     };
   }
-  
+
   return context;
+};
+
+/**
+ * Hook to use theme tokens (convenience hook for accessing theme tokens)
+ */
+export const useThemeTokens = (): EnhancedTheme => {
+  return useTheme();
 };
