@@ -4,7 +4,8 @@
   "description": "QuietSpace monorepo with main application and UI library",
   "private": true,
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "packages/@quiet-space/*"
   ],
   "scripts": {
     "dev": "yarn workspace main-app dev",

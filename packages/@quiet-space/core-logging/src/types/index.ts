@@ -6,9 +6,18 @@
 
 // Core logging types
 export * from './LogLevelTypes';
+
+// Core logging interfaces
 export * from './LoggingInterfaces';
+
+// Logging context classes
 export * from './LoggingContext';
+
+// Logging configuration types
 export * from './LoggingConfiguration';
+
+// Logging context classes
+export { LoggingContext, LoggingContextBuilder, ContextUtils } from './LoggingContext';
 
 // Re-export commonly used types for convenience
 export type {
@@ -33,12 +42,3 @@ export type {
   IConfigurationValidator,
   IValidationResult
 } from './LoggingConfiguration';
-
-export {
-  LogLevel,
-  LoggingContext,
-  LoggingContextBuilder,
-  ContextUtils,
-  DefaultConfigurationFactory,
-  ENVIRONMENT_CONFIGS
-} from './LoggingContext';

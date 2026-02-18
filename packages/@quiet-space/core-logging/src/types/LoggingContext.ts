@@ -78,14 +78,14 @@ export class LoggingContext implements ILoggingContext {
    */
   static createFromEnvironment(): LoggingContext {
     const context = new LoggingContext();
-    
+
     // Environment detection
     if (typeof window !== 'undefined') {
       context.environment = process.env.NODE_ENV || 'development';
       context.userAgent = navigator.userAgent;
       context.route = window.location.pathname;
     }
-    
+
     return context;
   }
 
@@ -236,7 +236,11 @@ export class ContextUtils {
    * Merge multiple contexts
    */
   static merge(...contexts: ILoggingContext[]): LoggingContext {
-    return contexts.reduce((merged, context) => merged.merge(context), new LoggingContext());
+    return contexts.reduce<LoggingContext>((merged, context) => {
+      // Convert ILoggingContext to LoggingContext if needed
+      const contextObj = context instanceof LoggingContext ? context : new LoggingContext(context);
+      return merged.merge(contextObj);
+    }, new LoggingContext());
   }
 
   /**
@@ -248,7 +252,7 @@ export class ContextUtils {
       const { userId, sessionId, requestId, component, action } = context;
       return { userId, sessionId, requestId, component, action };
     }
-    
+
     return context;
   }
 
@@ -257,23 +261,23 @@ export class ContextUtils {
    */
   static sanitize(context: ILoggingContext): ILoggingContext {
     const sanitized: ILoggingContext = {};
-    
+
     // Always include non-sensitive fields
     if (context.component) sanitized.component = context.component;
     if (context.action) sanitized.action = context.action;
     if (context.route) sanitized.route = context.route;
     if (context.environment) sanitized.environment = context.environment;
-    
+
     // Include user/session info only if not sensitive
     if (context.userId) sanitized.userId = this.maskUserId(context.userId);
     if (context.sessionId) sanitized.sessionId = this.maskSessionId(context.sessionId);
     if (context.requestId) sanitized.requestId = context.requestId;
-    
+
     // Include additional data but sanitize it
     if (context.additionalData) {
       sanitized.additionalData = this.sanitizeAdditionalData(context.additionalData);
     }
-    
+
     return sanitized;
   }
 
@@ -298,7 +302,7 @@ export class ContextUtils {
    */
   private static sanitizeAdditionalData(data: Record<string, any>): Record<string, any> {
     const sanitized: Record<string, any> = {};
-    
+
     for (const [key, value] of Object.entries(data)) {
       // Skip sensitive fields
       if (this.isSensitiveField(key)) {
@@ -309,7 +313,7 @@ export class ContextUtils {
         sanitized[key] = value;
       }
     }
-    
+
     return sanitized;
   }
 
@@ -330,7 +334,7 @@ export class ContextUtils {
       /bank/i,
       /account/i
     ];
-    
+
     return sensitivePatterns.some(pattern => pattern.test(fieldName));
   }
 
