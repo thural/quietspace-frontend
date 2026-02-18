@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * Navigation Tab interface

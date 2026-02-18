@@ -5,9 +5,9 @@
  * This eliminates direct store access and maintains proper separation of concerns.
  */
 
-import { SimpleTokenProvider } from '../../network/authenticatedFactory';
+import { SimpleTokenProvider } from '@quiet-space/core-network';
 
-import type { ITokenProvider } from '../../network/authenticatedFactory';
+import type { ITokenProvider } from '@quiet-space/core-network';
 
 /**
  * Authentication service for feature modules

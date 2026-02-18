@@ -9,7 +9,7 @@
  */
 
 import { ReactNode } from 'react';
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * Photo response interface for image data

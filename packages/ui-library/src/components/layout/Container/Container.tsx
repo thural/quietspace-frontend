@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
-import { useTheme } from '@quiet-space/core-theming';
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { getThemeVariants } from '@quiet-space/core-theming';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { IContainerProps, IContainerState } from './interfaces';
 import {
   containerAlignmentStyles,
@@ -56,7 +56,7 @@ export class Container extends BaseClassComponent<IContainerProps, IContainerSta
       containerClassName
     } = this.props;
 
-    const theme = useTheme();
+    const theme = getThemeVariants();
 
     return (
       <div

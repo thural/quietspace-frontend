@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AuthGuard from './AuthGuard';
 import ProtectedRoute from './ProtectedRoute';
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { IEnterpriseRoutesProps, IEnterpriseRoutesState, IRouteLayer, IEnterpriseRoutesService } from './interfaces/EnterpriseRoutesPattern';
 
 /**

@@ -1,5 +1,5 @@
 import React from 'react';
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { NotificationCard as NotificationCardStyled } from "../styles/notificationCardStyles";
 import { Text } from "@/shared/ui/components";
 import { INotificationCardProps, INotificationCardState } from './interfaces/INotificationCard';

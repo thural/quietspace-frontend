@@ -1,9 +1,25 @@
-import React from 'react';
-import { useNavigate } from "react-router-dom";
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
-import { INotificationContainerProps, INotificationContainerState } from './interfaces/INotificationContainer';
-import { DefaultContainer } from "@/shared/DefaultContainer";
-import { SegmentedControl } from "@/shared/ui/components";
+import React, { Component, ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../../utils';
+import { INotificationContainerProps, INotificationContainerState, INotificationTab, INotificationData } from './interfaces/INotificationContainer';
+import Container from '../../layout/Container';
+import { SegmentedControl } from '../../navigation';
+import Button from '../../interactive/Button';
+import Text from '../../typography/Text';
+
+/**
+ * Notification service class for handling notification operations
+ */
+class NotificationService {
+    async getNotifications(): Promise<INotificationData[]> {
+        // In a real implementation, this would call an API
+        console.log('Fetching notifications');
+        return [];
+    }
+
+    async markAllAsRead(): Promise<void> {
+        console.log('Marking all notifications as read');
+    }
+}
 
 /**
  * NotificationContainer Component - Class-based implementation
@@ -14,29 +30,58 @@ import { SegmentedControl } from "@/shared/ui/components";
  * Extends BaseClassComponent for consistent architecture and error handling.
  */
 class NotificationContainer extends BaseClassComponent<INotificationContainerProps, INotificationContainerState> {
-    private navigate: any;
     private notificationService: NotificationService;
+    private refreshInterval: NodeJS.Timeout | null = null;
 
     constructor(props: INotificationContainerProps) {
         super(props);
-        this.navigate = useNavigate();
         this.notificationService = new NotificationService();
     }
 
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.loadNotifications();
-        this.initializeActiveTab();
+    /**
+     * Get initial state for the component
+     */
+    protected getInitialState(): Partial<INotificationContainerState> {
+        const { defaultTab, tabs } = this.props;
+        const activeTab = defaultTab || (tabs?.[0]?.value) || 'all';
+
+        return {
+            activeTab,
+            isLoading: false,
+            isRefreshing: false,
+            lastRefresh: new Date(),
+            notificationData: null
+        };
     }
 
-    override componentDidUpdate(prevProps: INotificationContainerProps): void {
-        if (prevProps.tabs !== this.props.tabs) {
-            this.updateTabs();
+    /**
+     * Called when component mounts
+     */
+    protected onMount(): void {
+        this.loadNotifications();
+        this.setupAutoRefresh();
+    }
+
+    /**
+     * Called when component will unmount
+     */
+    protected onUnmount(): void {
+        if (this.refreshInterval) {
+            clearInterval(this.refreshInterval);
         }
     }
 
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
+    /**
+     * Setup auto refresh if enabled
+     */
+    private setupAutoRefresh(): void {
+        const { autoRefresh, refreshInterval = 30000 } = this.props;
+
+        if (autoRefresh) {
+            this.refreshInterval = setInterval(() => {
+                this.handleRefresh();
+            }, refreshInterval);
+        }
     }
 
     /**
@@ -44,59 +89,24 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
      */
     private loadNotifications = async (): Promise<void> => {
         try {
-            this.setState({ isLoading: true });
+            this.safeSetState({ isLoading: true });
 
             const notifications = await this.notificationService.getNotifications();
 
-            this.setState({
+            this.safeSetState({
                 notificationData: notifications,
-                isLoading: false
+                isLoading: false,
+                lastRefresh: new Date()
             });
         } catch (error) {
-            this.setState({
-                error: error as Error,
+            this.safeSetState({
+                notificationData: null,
                 isLoading: false
             });
-        }
-    };
 
-    /**
-     * Initialize active tab from props or default
-     */
-    private initializeActiveTab = (): void => {
-        const { defaultTab, tabs } = this.props;
-        const activeTab = defaultTab || (tabs?.[0]?.value) || 'all';
-
-        this.setState({
-            activeTab,
-            notificationData: null
-        });
-    };
-
-    /**
-     * Update tabs when props change
-     */
-    private updateTabs = (): void => {
-        const { tabs } = this.props;
-        const { activeTab } = this.state;
-
-        // Check if current active tab still exists in new tabs
-        const tabExists = tabs?.some(tab => tab.value === activeTab);
-
-        if (!tabExists && tabs?.length > 0) {
-            this.setState({ activeTab: tabs[0].value });
-        }
-    };
-
-    /**
-     * Navigate to a specified notification page
-     */
-    private navigateToPage = (tabValue: string): void => {
-        this.setState({ activeTab: tabValue });
-        this.navigate(tabValue);
-
-        if (this.props.onTabChange) {
-            this.props.onTabChange(tabValue);
+            if (this.props.onError) {
+                this.props.onError(error as Error);
+            }
         }
     };
 
@@ -104,26 +114,83 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
      * Handle tab change
      */
     private handleTabChange = (tabValue: string): void => {
-        this.navigateToPage(tabValue);
+        this.safeSetState({ activeTab: tabValue });
+
+        if (this.props.onTabChange) {
+            this.props.onTabChange(tabValue);
+        }
+
+        // Navigate if navigation is enabled
+        if (this.props.enableNavigation && this.props.basePath) {
+            const path = `${this.props.basePath}/${tabValue}`;
+            // Note: Navigation would need to be handled by a parent component
+            // or through a callback prop since we can't use hooks in class components
+            console.log('Navigate to:', path);
+        }
     };
 
     /**
      * Handle refresh
      */
     private handleRefresh = async (): Promise<void> => {
-        await this.loadNotifications();
+        try {
+            this.safeSetState({ isRefreshing: true });
+            await this.loadNotifications();
+            this.safeSetState({ isRefreshing: false });
 
-        if (this.props.onRefresh) {
-            this.props.onRefresh();
+            if (this.props.onRefresh) {
+                this.props.onRefresh();
+            }
+        } catch (error) {
+            this.safeSetState({ isRefreshing: false });
+        }
+    };
+
+    /**
+     * Handle mark all as read
+     */
+    private handleMarkAllAsRead = async (): Promise<void> => {
+        try {
+            this.safeSetState({ isRefreshing: true });
+
+            await this.notificationService.markAllAsRead();
+
+            // Update notification data to reflect read status
+            const { notificationData } = this.state;
+            if (notificationData) {
+                const updatedData = notificationData.map((notification: INotificationData) => ({
+                    ...notification,
+                    read: true
+                }));
+
+                this.safeSetState({
+                    notificationData: updatedData,
+                    isRefreshing: false
+                });
+            }
+
+            if (this.props.onMarkAllAsRead) {
+                this.props.onMarkAllAsRead();
+            }
+        } catch (error) {
+            this.safeSetState({
+                isRefreshing: false
+            });
+
+            if (this.props.onError) {
+                this.props.onError(error as Error);
+            }
         }
     };
 
     /**
      * Render loading state
      */
-    private renderLoadingState = (): React.ReactNode => {
+    private renderLoadingState = (): ReactNode => {
+        if (!this.props.showLoading) return null;
+
         return (
-            <DefaultContainer className="notification-container loading">
+            <Container className="notification-container loading" testId="notification-loading">
                 <div className="loading-header">
                     <div className="skeleton-tabs" />
                 </div>
@@ -140,74 +207,76 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
                         ))}
                     </div>
                 </div>
-            </DefaultContainer>
+            </Container>
         );
     };
 
     /**
      * Render error state
      */
-    private renderErrorState = (): React.ReactNode => {
-        const { error } = this.state;
+    private renderErrorState = (): ReactNode => {
+        if (!this.props.showError) return null;
+
         return (
-            <DefaultContainer className="notification-container error">
+            <Container className="notification-container error" testId="notification-error">
                 <div className="error-content">
-                    <h3>Error loading notifications</h3>
-                    <p>{error?.message}</p>
-                    <button
-                        className="retry-button"
-                        onClick={() => this.loadNotifications()}
+                    <Text variant="h3">Error loading notifications</Text>
+                    <Text variant="body1">Please try again later.</Text>
+                    <Button
+                        variant="secondary"
+                        onClick={this.loadNotifications}
+                        disabled={this.state.isLoading}
                     >
                         Retry
-                    </button>
+                    </Button>
                 </div>
-            </DefaultContainer>
+            </Container>
         );
     };
 
     /**
      * Render control panel
      */
-    private renderControlPanel = (): React.ReactNode => {
-        const { tabs, showTabs = true, showRefresh = true } = this.props;
-        const { activeTab } = this.state;
+    private renderControlPanel = (): ReactNode => {
+        const { tabs, showSegmentedControl = true } = this.props;
+        const { activeTab, isRefreshing } = this.state;
 
         return (
             <div className="control-panel">
-                {showTabs && tabs && (
+                {showSegmentedControl && tabs && tabs.length > 0 && (
                     <SegmentedControl
                         fullWidth
-                        color="rgba(32, 32, 32, 1)"
                         value={activeTab}
                         onChange={this.handleTabChange}
                         data={tabs.map(tab => ({
-                            label: tab.label,
-                            value: tab.value
+                            label: `${tab.label}${tab.count ? ` (${tab.count})` : ''}`,
+                            value: tab.value,
+                            disabled: tab.disabled
                         }))}
                     />
                 )}
 
                 <div className="panel-actions">
-                    {showRefresh && (
-                        <button
-                            className="refresh-button"
-                            onClick={this.handleRefresh}
-                            disabled={this.state.isLoading}
-                            aria-label="Refresh notifications"
-                        >
-                            🔄
-                        </button>
-                    )}
+                    <Button
+                        variant="secondary"
+                        size="sm"
+                        onClick={this.handleRefresh}
+                        disabled={isRefreshing}
+                        aria-label="Refresh notifications"
+                    >
+                        🔄 {isRefreshing ? 'Refreshing...' : 'Refresh'}
+                    </Button>
 
                     {this.props.showMarkAllRead && (
-                        <button
-                            className="mark-all-read-button"
+                        <Button
+                            variant="secondary"
+                            size="sm"
                             onClick={this.handleMarkAllAsRead}
-                            disabled={this.state.isLoading}
+                            disabled={isRefreshing}
                             aria-label="Mark all as read"
                         >
                             ✓ Mark all as read
-                        </button>
+                        </Button>
                     )}
                 </div>
             </div>
@@ -215,48 +284,16 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
     };
 
     /**
-     * Handle mark all as read
-     */
-    private handleMarkAllAsRead = async (): Promise<void> => => {
-        try {
-            this.setState({ isLoading: true });
-
-            await this.notificationService.markAllAsRead();
-
-            // Update notification data to reflect read status
-            if (this.state.notificationData) {
-                const updatedData = this.state.notificationData.map(notification => ({
-                    ...notification,
-                    read: true
-                }));
-
-                this.setState({
-                    notificationData: updatedData
-                });
-            }
-
-            if (this.props.onMarkAllAsRead) {
-                this.props.onMarkAllAsRead();
-            }
-        } catch (error) {
-            this.setState({
-                error: error as Error,
-                isLoading: false
-            });
-        }
-    };
-
-    /**
      * Render notification stats
      */
-    private renderNotificationStats = (): React.ReactNode => {
+    private renderNotificationStats = (): ReactNode => {
         const { notificationData } = this.state;
 
         if (!notificationData || notificationData.length === 0) {
             return null;
         }
 
-        const unreadCount = notificationData.filter(n => !n.read).length;
+        const unreadCount = notificationData.filter((n: INotificationData) => !n.read).length;
         const totalCount = notificationData.length;
 
         return (
@@ -269,61 +306,36 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
                     <span className="stat-count">{unreadCount}</span>
                     <span className="stat-label">Unread</span>
                 </div>
+                <div className="stat-item">
+                    <span className="stat-label">Last refresh:</span>
+                    <span className="stat-time">
+                        {this.state.lastRefresh.toLocaleTimeString()}
+                    </span>
+                </div>
             </div>
         );
     };
 
     /**
-     * Main render method
+     * Render component content
      */
-    override render(): React.ReactNode {
+    protected renderContent(): ReactNode {
         const { children, className = '', testId } = this.props;
-        const { hasError, error, isLoading, notificationData } = this.state;
-
-        // Handle error state
-        if (hasError && error) {
-            return this.renderErrorState();
-        }
+        const { isLoading, notificationData } = this.state;
 
         // Handle loading state
         if (isLoading && !notificationData) {
             return this.renderLoadingState();
         }
 
-        return (
-            <DefaultContainer
-                className={`notification-container ${className}`}
-                data-testid={testId}
-            >
-                {/* Control Panel */}
-                {this.renderControlPanel()}
+        // Handle error state
+        if (!notificationData && this.props.showError) {
+            return this.renderErrorState();
+        }
 
-                {/* Notification Stats */}
-                {this.renderNotificationStats()}
-
-                {/* Child Components */}
-                {children && (
-                    <div className="notification-content">
-                        {children}
-                    </div>
-                )}
-            </DefaultContainer>
-        );
-    }
-}
-
-/**
- * Notification service class for handling notification operations
- */
-class NotificationService {
-    async getNotifications(): Promise<any[]> {
-        // In a real implementation, this would call an API
-        console.log('Fetching notifications');
-        return [];
-    }
-
-    async markAllAsRead(): Promise<void> {
-        console.log('Marking all notifications as read');
+        return React.createElement(Container, {
+            className: `notification-container ${className}`,
+        });
     }
 }
 

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useMFA, useMFAEnrollment, useMFAVerification, MFAMethod } from '@features/auth/application/hooks/useMFA';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
 import { ReactNode } from "react";
 
 /**

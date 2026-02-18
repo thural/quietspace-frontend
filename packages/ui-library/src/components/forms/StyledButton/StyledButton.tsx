@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ReactNode } from 'react';
 import { IStyledButtonProps, IStyledButtonState } from './interfaces';
 import { BaseButtonStyles, VariantStyles, SizeStyles } from './styles';

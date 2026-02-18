@@ -1,5 +1,5 @@
 import React from 'react';
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { ChatHeadline as ChatHeadlineStyles } from "../../styles/chatHeadlineStyles";
 import { FlexContainer, Title } from "@/shared/ui/components";
 import { IChatHeadlineProps, IChatHeadlineState, ConsumerFn } from './interfaces/IChatHeadline';

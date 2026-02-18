@@ -4,7 +4,7 @@
  * Type definitions for the Chart component with various chart types and data structures.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * Chart data point interface

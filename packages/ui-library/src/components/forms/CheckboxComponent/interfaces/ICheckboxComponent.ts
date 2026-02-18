@@ -1,4 +1,4 @@
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 interface ICheckboxProps extends IBaseComponentProps {
   checked?: boolean;

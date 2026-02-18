@@ -1,5 +1,5 @@
 import React from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { LoadingSpinner } from '@shared/ui/components';
 import { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './interfaces';
 import {

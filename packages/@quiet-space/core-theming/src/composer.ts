@@ -13,6 +13,8 @@ import {
   baseShadows,
   baseBreakpoints,
   baseRadius,
+  baseBorder,
+  baseSize,
   baseAnimation
 } from './baseTokens';
 
@@ -161,6 +163,8 @@ export class ThemeComposer {
       shadows: { ...this.getDefaultTokens().shadows, ...base.shadows, ...override.shadows },
       breakpoints: { ...this.getDefaultTokens().breakpoints, ...base.breakpoints, ...override.breakpoints },
       radius: { ...this.getDefaultTokens().radius, ...base.radius, ...override.radius },
+      border: { ...this.getDefaultTokens().border, ...base.border, ...override.border },
+      size: { ...this.getDefaultTokens().size, ...base.size, ...override.size },
       animation: { ...this.getDefaultTokens().animation, ...base.animation, ...override.animation }
     };
   }
@@ -179,6 +183,8 @@ export class ThemeComposer {
       shadows: { ...defaults.shadows, ...tokens.shadows },
       breakpoints: { ...defaults.breakpoints, ...tokens.breakpoints },
       radius: { ...defaults.radius, ...tokens.radius },
+      border: { ...defaults.border, ...tokens.border },
+      size: { ...defaults.size, ...tokens.size },
       animation: { ...defaults.animation, ...tokens.animation }
     };
   }
@@ -194,6 +200,8 @@ export class ThemeComposer {
       shadows: baseShadows,
       breakpoints: baseBreakpoints,
       radius: baseRadius,
+      border: baseBorder,
+      size: baseSize,
       animation: baseAnimation
     };
   }

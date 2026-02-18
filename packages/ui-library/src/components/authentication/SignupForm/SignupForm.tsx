@@ -12,7 +12,7 @@ import PassInput from "@/shared/ui/components/forms/PassInput";
 import { Text } from "@/shared/ui/components/typography/Text";
 import { Title } from "@/shared/ui/components/typography/Title";
 import { ReactNode } from "react";
-import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent";
 
 /**
  * Props for SignupForm component

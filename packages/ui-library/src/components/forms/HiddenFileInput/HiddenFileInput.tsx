@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ReactNode, RefObject, createRef } from 'react';
 import { IHiddenFileInputProps, IHiddenFileInputState } from './interfaces';
 import { HiddenFileInputWrapper, HiddenInput } from './styles';

@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { overlayContainerStyles } from './styles';
 import { IOverlayProps, IOverlayState } from './interfaces';
 import OverlayComponent from '@/shared/ui/components/feedback/OverlayComponent';

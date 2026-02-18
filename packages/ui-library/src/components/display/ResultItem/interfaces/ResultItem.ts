@@ -4,7 +4,7 @@
  * Type definitions for the Result Item component with various types and variants.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * Result Item Type

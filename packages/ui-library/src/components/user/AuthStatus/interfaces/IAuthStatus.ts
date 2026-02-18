@@ -2,7 +2,7 @@
  * Auth Status Component Interfaces
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * User interface for authentication user data

@@ -8,10 +8,7 @@
  * 4. Runtime overrides
  */
 
-import { AuthProviderType, AuthResult } from '../types/auth.domain.types';
-import { EnvironmentAuthConfig, AUTH_ENV_VARS } from './EnvironmentAuthConfig';
-
-import type { IAuthConfig } from '../interfaces/authInterfaces';
+import { AUTH_ENV_VARS } from './EnvironmentAuthConfig';
 
 /**
  * Configuration file structure
@@ -51,22 +48,12 @@ export interface AuthConfigFile {
         apiBaseUrl?: string;
         debugMode?: boolean;
     };
-
-    logging?: {
-        level?: string;
-        retentionDays?: number;
-    };
-
-    [key: string]: unknown; // Allow for environment-specific sections
 }
 
 /**
  * Configuration loader options
  */
 export interface ConfigLoaderOptions {
-    /** Custom environment (overrides NODE_ENV) */
-    environment?: string;
-
     /** Configuration directory path */
     configDir?: string;
 
@@ -75,334 +62,196 @@ export interface ConfigLoaderOptions {
 
     /** Enable environment variable overrides */
     enableEnvOverrides?: boolean;
+
+    /** Environment name */
+    environment?: string;
 }
 
 /**
- * File-based authentication configuration
+ * Configuration loader interface
  */
-class FileBasedAuthConfig implements IAuthConfig {
-    readonly name = 'FileBasedAuthConfig';
-
-    private config: AuthConfigFile;
-
-    constructor(config: AuthConfigFile) {
-        this.config = config;
-    }
-
-    get<T>(key: string): T {
-        return this.config[key] as T;
-    }
-
-    set<T>(key: string, value: T): void {
-        (this.config as any)[key] = value;
-    }
-
-    getAll(): Record<string, unknown> {
-        return { ...this.config };
-    }
-
-    validate(): AuthResult<boolean> {
-        const errors: string[] = [];
-
-        // Validate required fields
-        if (!this.config.provider) {
-            errors.push('Provider is required');
-        }
-
-        const provider = this.config.provider;
-        const allowedProviders = this.config.allowedProviders || [];
-
-        if (!allowedProviders.includes(provider)) {
-            errors.push(`Provider '${provider}' is not in allowed providers: ${allowedProviders.join(', ')}`);
-        }
-
-        // Validate token configuration
-        const tokenConfig = this.config.token || {};
-        if (tokenConfig.refreshInterval && tokenConfig.refreshInterval < 60000) {
-            errors.push('Token refresh interval must be at least 60 seconds');
-        }
-
-        if (tokenConfig.expiration && tokenConfig.expiration < 300000) {
-            errors.push('Token expiration must be at least 5 minutes');
-        }
-
-        // Validate session configuration
-        const sessionConfig = this.config.session || {};
-        if (sessionConfig.timeout && sessionConfig.timeout < 60000) {
-            errors.push('Session timeout must be at least 60 seconds');
-        }
-
-        // Validate security configuration
-        const securityConfig = this.config.security || {};
-        if (securityConfig.maxLoginAttempts && securityConfig.maxLoginAttempts < 1) {
-            errors.push('Max login attempts must be at least 1');
-        }
-
-        if (securityConfig.lockoutDuration && securityConfig.lockoutDuration < 60000) {
-            errors.push('Lockout duration must be at least 60 seconds');
-        }
-
-        if (securityConfig.rateLimitWindow && securityConfig.rateLimitWindow < 60000) {
-            errors.push('Rate limit window must be at least 60 seconds');
-        }
-
-        if (securityConfig.rateLimitMaxAttempts && securityConfig.rateLimitMaxAttempts < 1) {
-            errors.push('Rate limit max attempts must be at least 1');
-        }
-
-        return {
-            success: errors.length === 0,
-            data: errors.length === 0,
-            error: errors.length > 0 ? {
-                type: 'validation_error',
-                message: errors.join('; '),
-                code: 'CONFIG_VALIDATION_FAILED'
-            } : undefined
-        };
-    }
-
-    reset(): void {
-        this.config = {};
-    }
-
-    watch(key: string, callback: (value: unknown) => void): () => void {
-        // Simple implementation - in real scenario would use proper watchers
-        let lastValue = this.config[key];
-
-        const interval = setInterval(() => {
-            const currentValue = this.config[key];
-            if (currentValue !== lastValue) {
-                lastValue = currentValue;
-                callback(currentValue);
-            }
-        }, 1000);
-
-        return () => clearInterval(interval);
-    }
-
-    getSources(): string[] {
-        return ['file'];
-    }
+export interface IAuthConfigLoader {
+    loadConfiguration(): Promise<Map<string, any>>;
+    getConfiguration(key?: string): any;
+    setConfiguration(key: string, value: any): void;
+    clearCache(): void;
 }
 
 /**
- * Main configuration loader function
+ * Authentication Configuration Loader
+ * 
+ * Loads and merges configuration from multiple sources with proper caching
+ * and environment detection.
  */
-export async function loadAuthConfiguration(options?: ConfigLoaderOptions): Promise<IAuthConfig> {
-    try {
-        // Load base configuration
-        const baseConfig: AuthConfigFile = {
-            provider: 'jwt',
-            defaultProvider: 'jwt',
-            allowedProviders: ['jwt', 'oauth', 'saml', 'ldap', 'session'],
-            featureFlags: {
-                mfaRequired: false,
-                encryptionEnabled: true,
-                auditEnabled: true,
-                rateLimitingEnabled: true
-            },
-            token: {
-                refreshInterval: 540000, // 9 minutes
-                expiration: 3600000,
-                maxRetries: 3
-            },
-            session: {
-                timeout: 1800000,
-                maxConcurrentSessions: 3
-            },
-            security: {
-                maxLoginAttempts: 5,
-                lockoutDuration: 900000,
-                rateLimitWindow: 900000,
-                rateLimitMaxAttempts: 10
+export class AuthConfigLoader implements IAuthConfigLoader {
+    private configCache: Map<string, any> | null = null;
+    private environment: string;
+
+    constructor(options?: ConfigLoaderOptions) {
+        this.environment = options?.environment || this.detectEnvironment();
+    }
+
+    /**
+     * Load configuration from all sources
+     */
+    async loadConfiguration(): Promise<Map<string, any>> {
+        if (this.configCache) {
+            return this.configCache;
+        }
+
+        const config = new Map<string, any>();
+
+        try {
+            // Load base configuration
+            const baseConfig = await this.loadBaseConfiguration();
+            this.mergeConfig(config, baseConfig);
+
+            // Load environment-specific configuration
+            const envConfig = await this.loadEnvironmentConfiguration();
+            this.mergeConfig(config, envConfig);
+
+            // Load environment variables
+            const envVars = this.loadEnvironmentVariables();
+            this.mergeConfig(config, envVars);
+
+            this.configCache = config;
+            return config;
+        } catch (error) {
+            console.error('Failed to load authentication configuration:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Get configuration value
+     */
+    getConfiguration(key?: string): any {
+        if (!this.configCache) {
+            throw new Error('Configuration not loaded. Call loadConfiguration() first.');
+        }
+
+        if (key) {
+            return this.configCache.get(key);
+        }
+
+        // Convert Map to object for full config
+        const result: any = {};
+        this.configCache.forEach((value, k) => {
+            result[k] = value;
+        });
+        return result;
+    }
+
+    /**
+     * Set configuration value
+     */
+    setConfiguration(key: string, value: any): void {
+        if (!this.configCache) {
+            this.configCache = new Map();
+        }
+        this.configCache.set(key, value);
+    }
+
+    /**
+     * Clear configuration cache
+     */
+    clearCache(): void {
+        this.configCache = null;
+    }
+
+    /**
+     * Detect current environment
+     */
+    private detectEnvironment(): string {
+        // Type assertion to bypass TypeScript restriction
+        const meta = (globalThis as any).import?.meta;
+        if (meta?.env) {
+            return meta.env.NODE_ENV || 'development';
+        }
+        return 'development';
+    }
+
+    /**
+     * Load base configuration file
+     */
+    private async loadBaseConfiguration(): Promise<any> {
+        try {
+            const defaultConfig = {
+                provider: 'jwt',
+                defaultProvider: 'jwt',
+                allowedProviders: ['jwt', 'oauth', 'saml', 'ldap', 'session']
+            };
+            return defaultConfig;
+        } catch (error) {
+            console.warn('Failed to load base configuration:', error);
+            return {};
+        }
+    }
+
+    /**
+     * Load environment-specific configuration
+     */
+    private async loadEnvironmentConfiguration(): Promise<any> {
+        try {
+            const envConfig = {
+                name: this.environment,
+                debugMode: this.environment === 'development'
+            };
+            return envConfig;
+        } catch (error) {
+            console.warn(`Failed to load ${this.environment} configuration:`, error);
+            return {};
+        }
+    }
+
+    /**
+     * Load configuration from environment variables
+     */
+    private loadEnvironmentVariables(): any {
+        const config: any = {};
+
+        // Map environment variables to config keys
+        Object.entries(AUTH_ENV_VARS).forEach(([key, envVar]) => {
+            const value = process.env[envVar];
+            if (value !== undefined) {
+                config[key] = this.parseValue(value);
             }
-        };
+        });
 
-        // Load environment-specific configuration
-        let envConfig: Partial<AuthConfigFile> = {};
-        if (options?.environment) {
-            const envAuthConfig = new EnvironmentAuthConfig();
-            envConfig = await envAuthConfig.load();
-            envConfig = envAuthConfig.getConfiguration();
+        return config;
+    }
 
-            envConfig = {
-                environment: envConfig.environment,
-                ...envConfig
-            };
-        }
-
-        // Load file-based configuration
-        let fileConfig: Partial<AuthConfigFile> = {};
-        if (options?.configDir) {
-            fileConfig = await loadConfigurationFile(options.configDir + '/auth.base.json');
-            fileConfig = await loadConfigurationFile(options.configDir + '/auth.' + (envConfig.environment || 'development') + '.json');
-        }
-
-        // Merge configurations
-        const mergedConfig = {
-            ...baseConfig,
-            ...envConfig,
-            ...fileConfig
-        };
-
-        // Apply runtime overrides
-        if (options?.customEnv) {
-            Object.assign(mergedConfig, options.customEnv);
-        }
-
-        // Apply environment variable overrides if enabled
-        if (options?.enableEnvOverrides !== false) {
-            // Apply environment variables
-            mergedConfig.provider = process.env.AUTH_PROVIDER || mergedConfig.provider;
-            mergedConfig.defaultProvider = process.env.AUTH_DEFAULT_PROVIDER || mergedConfig.defaultProvider;
-
-            // Apply other environment variables
-            if (process.env.AUTH_DEBUG) {
-                mergedConfig.environment = mergedConfig.environment || process.env.NODE_ENV;
-                mergedConfig.debugMode = true;
+    /**
+     * Merge configuration objects
+     */
+    private mergeConfig(target: Map<string, any>, source: any): void {
+        Object.entries(source).forEach(([key, value]) => {
+            if (value !== undefined) {
+                target.set(key, value);
             }
+        });
+    }
+
+    /**
+     * Parse environment variable value
+     */
+    private parseValue(value: string): any {
+        // Try to parse as JSON first
+        try {
+            return JSON.parse(value);
+        } catch {
+            // If not JSON, try boolean
+            if (value.toLowerCase() === 'true') return true;
+            if (value.toLowerCase() === 'false') return false;
+
+            // Try number
+            const num = parseFloat(value);
+            if (!isNaN(num)) return num;
+
+            // Return as string
+            return value;
         }
-
-        // Create and return configuration instance
-        return new FileBasedAuthConfig(mergedConfig);
-
-    } catch (error) {
-        console.error('Failed to load authentication configuration:', error);
-
-        // Return default configuration on error
-        return new FileBasedAuthConfig(baseConfig);
     }
-}
-
-/**
- * Loads configuration from JSON file
- */
-async function loadConfigurationFile(filePath: string): Promise<AuthConfigFile> {
-    try {
-        // In real implementation, this would use fs/promises
-        // For now, return mock configuration based on environment
-        const isProduction = process.env.NODE_ENV === 'production';
-
-        if (filePath.includes('staging')) {
-            return {
-                provider: 'saml',
-                defaultProvider: 'saml',
-                allowedProviders: ['saml', 'oauth', 'ldap'],
-                featureFlags: {
-                    mfaRequired: true,
-                    encryptionEnabled: true,
-                    auditEnabled: true,
-                    rateLimitingEnabled: true
-                },
-                token: {
-                    refreshInterval: 240000,
-                    expiration: 900000,
-                    maxRetries: 1
-                },
-                session: {
-                    timeout: 600000,
-                    maxConcurrentSessions: 1
-                },
-                security: {
-                    maxLoginAttempts: 3,
-                    lockoutDuration: 3600000,
-                    rateLimitWindow: 300000,
-                    rateLimitMaxAttempts: 2
-                },
-                environment: {
-                    name: 'staging',
-                    apiBaseUrl: 'https://api-staging.quietspace.com',
-                    debugMode: true
-                },
-                logging: {
-                    level: 'info',
-                    retentionDays: 14
-                }
-            };
-        }
-
-        if (filePath.includes('production')) {
-            return {
-                provider: 'saml',
-                defaultProvider: 'saml',
-                allowedProviders: ['saml', 'oauth', 'ldap'],
-                featureFlags: {
-                    mfaRequired: true,
-                    encryptionEnabled: true,
-                    auditEnabled: true,
-                    rateLimitingEnabled: true
-                },
-                token: {
-                    refreshInterval: 240000,
-                    expiration: 900000,
-                    maxRetries: 1
-                },
-                session: {
-                    timeout: 600000,
-                    maxConcurrentSessions: 1
-                },
-                security: {
-                    maxLoginAttempts: 3,
-                    lockoutDuration: 3600000,
-                    rateLimitWindow: 300000,
-                    rateLimitMaxAttempts: 2
-                },
-                environment: {
-                    name: 'production',
-                    apiBaseUrl: 'https://api.quietspace.com',
-                    debugMode: false
-                },
-                logging: {
-                    level: 'warn',
-                    retentionDays: 90
-                }
-            };
-        }
-
-        // Default mock configuration
-        return {
-            provider: 'jwt',
-            defaultProvider: 'jwt',
-            allowedProviders: ['jwt', 'oauth', 'saml', 'ldap', 'session']
-        };
-
-    } catch (error) {
-        console.error(`Failed to load configuration from ${filePath}:`, error);
-        throw error;
-    }
-}
-
-// Type assertion to bypass TypeScript restriction
-const meta = (globalThis as any).import?.meta;
-if (meta?.env) {
-    // ... rest of the code remains the same ...
-}
-
-return {};
-    }
-
-    private parseBoolean(value: string | undefined): boolean | undefined {
-    if (value === undefined) {
-        return undefined;
-    }
-    return value.toLowerCase() === 'true';
-}
-
-    private parseNumber(value: string | undefined): number | undefined {
-    if (value === undefined) {
-        return undefined;
-    }
-    const parsed = parseInt(value, 10);
-    return isNaN(parsed) ? undefined : parsed;
-}
-
-clearCache(): void {
-    this.cachedConfigs.clear();
-}
-
-getEnvironment(): string {
-    return this.environment;
-}
 }
 
 /**
@@ -413,16 +262,60 @@ export function createAuthConfigLoader(options?: ConfigLoaderOptions): AuthConfi
 }
 
 /**
- * Utility function to load configuration with default options
+ * Legacy function for backward compatibility
  */
-export async function loadAuthConfiguration(environment?: string): Promise<IAuthConfig> {
-    const options: ConfigLoaderOptions = {};
-    if (environment !== undefined) {
-        options.environment = environment;
-    }
+export async function loadAuthConfiguration(options?: ConfigLoaderOptions): Promise<Map<string, any>> {
     const loader = createAuthConfigLoader(options);
-    return loader.loadConfiguration();
+    return await loader.loadConfiguration();
 }
 
-// Export FileBasedAuthConfig for external use
-export { FileBasedAuthConfig };
+/**
+ * File-based configuration loader for specific use cases
+ */
+export class FileBasedAuthConfig implements IAuthConfigLoader {
+    private filePath: string;
+    private cache: Map<string, any> | null = null;
+
+    constructor(filePath: string) {
+        this.filePath = filePath;
+    }
+
+    async loadConfiguration(): Promise<Map<string, any>> {
+        if (this.cache) {
+            return this.cache;
+        }
+
+        try {
+            // In a real implementation, this would read from file system
+            // For now, return default configuration
+            const config = new Map<string, any>();
+            config.set('provider', 'jwt');
+            config.set('defaultProvider', 'jwt');
+            config.set('allowedProviders', ['jwt', 'oauth', 'saml', 'ldap', 'session']);
+
+            this.cache = config;
+            return config;
+        } catch (error) {
+            console.error(`Failed to load configuration from ${this.filePath}:`, error);
+            throw error;
+        }
+    }
+
+    getConfiguration(key?: string): any {
+        if (!this.cache) {
+            throw new Error('Configuration not loaded');
+        }
+        return key ? this.cache.get(key) : this.cache;
+    }
+
+    setConfiguration(key: string, value: any): void {
+        if (!this.cache) {
+            this.cache = new Map();
+        }
+        this.cache.set(key, value);
+    }
+
+    clearCache(): void {
+        this.cache = null;
+    }
+}

@@ -14,7 +14,7 @@ import { DefaultAuthConfig } from './config/DefaultAuthConfig';
 import { createDefaultAuthOrchestrator } from './factory';
 
 // Import centralized error handling
-import { createAuthenticationError } from '../error';
+import { createAuthenticationError } from '@quiet-space/core-error';
 
 import type { AuthOrchestrator } from './enterprise/AuthOrchestrator';
 import type { IAuthConfig, IAuthLogger, IAuthMetrics, IAuthRepository, IAuthSecurityService } from './interfaces/authInterfaces';

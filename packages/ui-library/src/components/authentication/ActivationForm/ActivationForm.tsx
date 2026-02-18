@@ -10,7 +10,7 @@ import { Title } from "@/shared/ui/components/typography/Title";
 import { PinInput } from "@/shared/ui/components";
 import { ReactNode } from "react";
 import CountdownTimer from "@/shared/ui/components/utility/CountdownTimer";
-import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent";
 
 /**
  * Props for ActivationForm component

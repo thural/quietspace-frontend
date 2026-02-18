@@ -9,10 +9,10 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
+import {
+  getSpacing,
+  getColor,
+  getRadius,
   getTransition,
   getTypography
 } from '../../../utils';
@@ -30,17 +30,17 @@ export const sidebarContainerStyles = (
 ) => css`
   display: flex;
   flex-direction: column;
-  background-color: ${sidebarTheme === 'dark' ? 
-    getColor(theme, 'background.inverse') : 
+  background-color: ${sidebarTheme === 'dark' ?
+    getColor(theme, 'background.inverse') :
     getColor(theme, 'background.primary')};
-  border-right: ${position === 'left' ? 
-    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` : 
+  border-right: ${position === 'left' ?
+    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` :
     'none'};
-  border-left: ${position === 'right' ? 
-    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` : 
+  border-left: ${position === 'right' ?
+    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` :
     'none'};
-  box-shadow: ${position === 'left' ? 
-    `${getSpacing(theme, 'sm')} 0 ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')}` : 
+  box-shadow: ${position === 'left' ?
+    `${getSpacing(theme, 'sm')} 0 ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')}` :
     `-${getSpacing(theme, 'sm')} 0 ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')}`};
   transition: ${getTransition(theme, 'width', 'medium', 'ease')};
   z-index: ${fixed ? 1000 : 1};
@@ -300,8 +300,8 @@ export const sidebarToggleStyles = (
 ) => css`
   position: fixed;
   top: 50%;
-  ${position}: ${collapsed ? 
-    (position === 'left' ? '60px' : 'calc(100% - 60px)') : 
+  ${position}: ${collapsed ?
+    (position === 'left' ? '60px' : 'calc(100% - 60px)') :
     (position === 'left' ? '280px' : 'calc(100% - 280px)')};
   transform: translateY(-50%);
   width: 24px;
@@ -317,7 +317,7 @@ export const sidebarToggleStyles = (
   font-size: ${getTypography(theme, 'fontSize.sm')};
   transition: ${getTransition(theme, 'all', 'fast', 'ease')};
   z-index: 1001;
-  box-shadow: `0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.medium')}`;
+  box-shadow: 0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.medium')};
 
   &:hover {
     background-color: ${getColor(theme, 'brand.600')};

@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
 import { Container } from '@/shared/ui/components/layout/Container';
 import { ICheckBoxProps, ICheckBoxState } from './interfaces';

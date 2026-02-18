@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { FlexContainer } from "@/shared/ui/components";
 import { flexContainerStyles } from './styles';
 import { IFlexStyledProps, IFlexStyledState } from './interfaces';

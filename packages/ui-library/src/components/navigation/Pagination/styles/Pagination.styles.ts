@@ -9,10 +9,10 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
+import {
+  getSpacing,
+  getColor,
+  getRadius,
   getTransition,
   getTypography
 } from '../../../utils';
@@ -32,7 +32,7 @@ export const paginationContainerStyles = (
   background-color: ${getColor(theme, 'background.primary')};
   border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
   border-radius: ${getRadius(theme, 'md')};
-  box-shadow: `0 ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')} ${getColor(theme, 'shadow.light')}`;
+  box-shadow: 0 ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')} ${getColor(theme, 'shadow.light')};
 `;
 
 /**
@@ -212,8 +212,8 @@ export const paginationNumberStyles = (
 ) => css`
   ${paginationButtonStyles(theme, size, false, isActive)}
   min-width: ${getPaginationNumberSize(theme, size)};
-  font-weight: ${isActive ? 
-    getTypography(theme, 'fontWeight.semibold') : 
+  font-weight: ${isActive ?
+    getTypography(theme, 'fontWeight.semibold') :
     getTypography(theme, 'fontWeight.medium')};
 `;
 

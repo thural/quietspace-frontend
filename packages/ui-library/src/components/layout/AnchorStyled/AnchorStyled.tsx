@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { anchorStyles } from './styles';
 import { IAnchorStyledProps, IAnchorStyledState } from './interfaces';
 

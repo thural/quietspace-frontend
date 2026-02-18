@@ -1,6 +1,6 @@
 import React, { PureComponent } from 'react';
 import { useParams } from "react-router-dom";
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
 import { Container } from "@/shared/ui/components/layout/Container";
 import { FlexContainer } from "@/shared/ui/components/layout/FlexContainer";
 import Typography from "@shared/Typography";

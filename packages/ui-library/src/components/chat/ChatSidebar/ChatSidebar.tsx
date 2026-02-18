@@ -1,5 +1,5 @@
 import React from 'react';
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { IChatSidebarProps, IChatSidebarState, IChatData } from './interfaces/IChatSidebar';
 import { Container } from "@/shared/ui/components";
 import Typography from "@/shared/Typography";

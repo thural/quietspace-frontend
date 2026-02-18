@@ -19,7 +19,7 @@ import { LoadingSpinner } from "@/shared/ui/components";
 import ChatSidebar from "./sidebar/ChatSidebar";
 import React from 'react';
 import { FiBarChart2, FiX, FiRefreshCw } from "react-icons/fi";
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { IChatContainerProps, IChatContainerState, IChatData, IChatMetrics, IPerformanceSummary } from './interfaces/IChatContainer';
 
 /**

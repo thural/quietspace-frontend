@@ -2,7 +2,7 @@ import { Navigate, useLocation } from "react-router-dom";
 import { ReactNode } from "react";
 import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
 import { LoadingSpinner } from "@/shared/ui/components";
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { IProtectedRouteProps, IProtectedRouteState } from './interfaces/ProtectedRoute';
 
 /**

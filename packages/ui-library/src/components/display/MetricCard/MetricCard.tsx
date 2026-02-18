@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { IMetricCardProps, IMetricCardState } from './interfaces';
 import {
   getChangeColor,

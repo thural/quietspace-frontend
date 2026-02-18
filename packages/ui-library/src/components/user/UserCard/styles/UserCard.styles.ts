@@ -9,10 +9,10 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
+import {
+  getSpacing,
+  getColor,
+  getRadius,
   getTransition,
   getTypography
 } from '../../utils';
@@ -29,7 +29,7 @@ export const userCardContainerStyles = (
   background-color: ${getColor(theme, 'background.primary')};
   border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
   border-radius: ${getRadius(theme, 'lg')};
-  box-shadow: `0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')} ${getColor(theme, 'shadow.medium')}`;
+  box-shadow: 0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')} ${getColor(theme, 'shadow.medium')};
   transition: ${getTransition(theme, 'all', 'fast', 'ease')};
   position: relative;
   overflow: hidden;

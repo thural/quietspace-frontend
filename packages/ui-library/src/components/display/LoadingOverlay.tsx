@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import type { ReactNode } from 'react';
 import { css, keyframes } from '@emotion/react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { getColor, getSpacing, getRadius, getShadow, getBorderWidth, getTypography } from '../utils';
 
 // Emotion CSS utility functions

@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/react */
 import React from 'react';
 import { css } from '@emotion/react';
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { ISystemStatusIndicatorProps, ISystemStatusIndicatorState, ISystemStatusItem } from './interfaces';
 import {
   getStatusColor,

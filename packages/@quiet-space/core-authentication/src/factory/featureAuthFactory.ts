@@ -7,8 +7,8 @@
 
 import { FeatureAuthService } from '../services/FeatureAuthService';
 
-import type { Container } from '../../dependency-injection/factory';
-import { TYPES } from '../../dependency-injection/types';
+import type { Container } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection';
 
 /**
  * Create a feature authentication service

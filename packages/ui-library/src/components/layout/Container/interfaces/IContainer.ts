@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps } from '../../../base/BaseClassComponent';
 import { RefObject } from 'react';
 import { ComponentSize, LayoutProps } from '../../../types';
 
@@ -52,5 +52,6 @@ export interface IContainerProps extends IBaseComponentProps, LayoutProps {
  * Container component state interface
  */
 export interface IContainerState extends IBaseComponentState {
+  mounted: boolean;
   // No additional state needed for this component
 }

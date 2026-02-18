@@ -4,7 +4,7 @@
  * Type definitions for the DataGrid component with advanced grid features.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * Column resize configuration interface

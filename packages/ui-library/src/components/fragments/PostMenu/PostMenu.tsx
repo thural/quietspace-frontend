@@ -1,5 +1,5 @@
 import React from 'react';
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { IPostMenuProps, IPostMenuState } from './interfaces/PostMenu';
 import { PiDotsThreeVertical } from "react-icons/pi";
 

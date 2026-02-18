@@ -4,7 +4,7 @@
  * Type definitions for the SwitchStyled component.
  */
 
-import { IBaseComponentProps } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps } from '../../base/BaseClassComponent';
 
 export interface ISwitchStyledProps extends IBaseComponentProps {
   checked?: boolean;

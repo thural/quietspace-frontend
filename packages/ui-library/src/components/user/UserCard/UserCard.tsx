@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { ReactNode } from 'react';
 import { useTheme } from '@quiet-space/core-theming';
 import { IUserCardProps, IUserCardState, IUserCardData } from './interfaces';

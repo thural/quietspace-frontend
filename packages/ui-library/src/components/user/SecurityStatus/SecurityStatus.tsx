@@ -10,7 +10,7 @@
 
 /** @jsxImportSource @emotion/react */
 import React from 'react';
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { useTheme } from '@/shared/hooks';
 import { ISecurityStatusProps, ISecurityStatusState } from './interfaces/ISecurityStatus';
 import {

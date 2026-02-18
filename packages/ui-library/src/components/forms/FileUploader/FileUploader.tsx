@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
 import { formatFileSize } from "@/shared/utils/stringUtils";
 import { IFileUploaderProps, IFileUploaderState } from './interfaces';

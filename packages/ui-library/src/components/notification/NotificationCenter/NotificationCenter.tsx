@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useNotificationsDI } from '@features/notification/application/services/NotificationServiceDI';
 import styles from './NotificationCenter.styles';
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { INotificationCenterProps, INotificationCenterState, INotificationData, NotificationFilter, NotificationTypeFilter } from './interfaces/INotificationCenter';
 
 /**

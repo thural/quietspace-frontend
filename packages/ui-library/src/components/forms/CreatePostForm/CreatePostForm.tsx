@@ -5,7 +5,7 @@ import FormStyled from "@/shared/ui/components/utility/FormStyled";
 import ModalStyled from "@/shared/ui/components/feedback/ModalStyled";
 import Typography from "@/shared/ui/components/utility/Typography";
 import { UserProfileAvatar } from "@/shared/ui/components";
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { ICreatePostFormProps, ICreatePostFormState } from './interfaces/CreatePostForm';
 import { FileInput, Image } from "@/shared/ui/components";
 import { PiChartBarHorizontalFill } from "react-icons/pi";

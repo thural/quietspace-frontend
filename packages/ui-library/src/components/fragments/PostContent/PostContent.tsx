@@ -1,5 +1,5 @@
 import React from 'react';
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { FlexStyled } from "@shared/ui/components/layout/FlexStyled/FlexStyled";
 import Conditional from "@shared/ui/components/utility/Conditional/Conditional";
 import Typography from "@shared/ui/components/utility/Typography/Typography";

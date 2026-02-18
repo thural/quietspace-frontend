@@ -13,7 +13,7 @@ import { validateIsNotUndefined } from "@/shared/utils/validations";
 import { PiChatsCircle } from "react-icons/pi";
 import { useParams } from "react-router-dom";
 import useUserQueries from "@/core/network/api/queries/userQueries";
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
 import { ReactNode } from "react";
 
 /**

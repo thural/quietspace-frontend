@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { errorMessageContainerStyles } from './styles';
 import { IErrorMessageProps, IErrorMessageState } from './interfaces';
 

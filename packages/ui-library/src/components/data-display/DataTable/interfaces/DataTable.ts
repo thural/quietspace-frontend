@@ -4,7 +4,7 @@
  * Type definitions for the DataTable component with data management features.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * Data filter configuration interface

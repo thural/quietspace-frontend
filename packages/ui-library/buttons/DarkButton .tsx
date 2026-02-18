@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Button } from "@/shared/ui/components"
-import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent"
+import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent"
 
 // Import the Button component type for proper ref typing
 type ButtonComponent = InstanceType<typeof Button>;

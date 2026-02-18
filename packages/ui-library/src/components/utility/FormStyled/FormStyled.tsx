@@ -2,43 +2,40 @@
 import { PureComponent, ReactNode } from 'react';
 import { formContainerStyles } from './styles';
 import { IFormStyledProps } from './interfaces';
-import withForwardedRefAndErrBoundary from '@/shared/hooks/withForwardedRef';
 
 /**
- * Enterprise FormStyled Component
+ * FormStyled Component
  * 
- * A styled form container component with enterprise-grade styling,
- * theme integration, and responsive design. Built with Emotion CSS
- * for optimal performance and consistency.
+ * Enterprise form container with theme integration and responsive design.
  * 
+ * @component
  * @example
  * ```tsx
- * <FormStyled>
- *   <form>
- *     {/* Form content */}
- *   </form>
+ * <FormStyled className="my-form">
+ *   <Input placeholder="Email" />
+ *   <Button>Submit</Button>
  * </FormStyled>
  * ```
  */
 class FormStyled extends PureComponent<IFormStyledProps> {
   /**
-   * Renders the form container with enterprise styling
+   * Renders styled form container with theme integration
    * 
-   * @returns JSX element representing the form container
+   * @returns ReactNode - Form container with children
    */
   override render(): ReactNode {
     const { forwardedRef, children, className } = this.props;
 
     return (
-      <form 
-        css={formContainerStyles(undefined)} 
-        ref={forwardedRef} 
+      <div
+        css={formContainerStyles()}
         className={className}
+        ref={forwardedRef}
       >
         {children}
-      </form>
+      </div>
     );
   }
 }
 
-export default withForwardedRefAndErrBoundary(FormStyled);
+export default FormStyled;

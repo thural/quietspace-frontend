@@ -6,7 +6,7 @@ import { Messages } from "../../styles/MessageListStyles";
 import { extractId } from "@/shared/utils/stringUtils";
 import MessageBox from "./MessageBox";
 import { PresenceIndicator } from "@features/chat/components/ChatPresenceComponents";
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
 import { ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import useUserQueries from "@/core/network/api/queries/userQueries";

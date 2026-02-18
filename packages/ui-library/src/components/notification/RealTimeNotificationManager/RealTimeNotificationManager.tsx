@@ -17,7 +17,7 @@
 import { Container, Button, Text, Avatar } from '@/shared/ui/components';
 import { useTheme } from '@/core/theme';
 import { useEnterpriseWebSocket } from '@/core/websocket/hooks/useEnterpriseWebSocket';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
 import { ReactNode } from "react";
 
 /**

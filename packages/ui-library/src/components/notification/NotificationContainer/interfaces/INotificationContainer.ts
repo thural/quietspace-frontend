@@ -1,6 +1,18 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
+import { ISharedComponentProps } from '../../../../interfaces/ISharedComponents';
+import { IBaseComponentState } from '../../../../utils';
 import { ReactNode } from "react";
+
+/**
+ * Notification data interface
+ */
+export interface INotificationData {
+    id: string;
+    title: string;
+    message: string;
+    read: boolean;
+    timestamp: Date;
+    type: 'info' | 'success' | 'warning' | 'error';
+}
 
 /**
  * Notification tab configuration
@@ -29,6 +41,9 @@ export interface INotificationTab {
  * @property {(error: Error) => void} [onError] - Error handler
  * @property {boolean} [autoRefresh] - Whether to enable auto refresh
  * @property {number} [refreshInterval] - Auto refresh interval in milliseconds
+ * @property {boolean} [showMarkAllRead] - Whether to show mark all as read button
+ * @property {() => void} [onMarkAllAsRead] - Mark all as read handler
+ * @property {() => void} [onRefresh] - Refresh handler
  */
 export interface INotificationContainerProps extends ISharedComponentProps {
     children: ReactNode;
@@ -43,6 +58,11 @@ export interface INotificationContainerProps extends ISharedComponentProps {
     onError?: (error: Error) => void;
     autoRefresh?: boolean;
     refreshInterval?: number;
+    showMarkAllRead?: boolean;
+    onMarkAllAsRead?: () => void;
+    onRefresh?: () => void;
+    className?: string;
+    testId?: string;
 }
 
 /**
@@ -52,7 +72,7 @@ export interface INotificationContainerProps extends ISharedComponentProps {
  * @property {string} activeTab - Currently active tab
  * @property {boolean} isLoading - Loading state
  * @property {Error | null} error - Error state
- * @property {any} notificationData - Notification data
+ * @property {INotificationData[] | null} notificationData - Notification data
  * @property {boolean} isRefreshing - Refreshing state
  * @property {Date} lastRefresh - Last refresh timestamp
  */
@@ -61,5 +81,5 @@ export interface INotificationContainerState extends IBaseComponentState {
     isLoading: boolean;
     isRefreshing: boolean;
     lastRefresh: Date;
-    notificationData: any;
+    notificationData: INotificationData[] | null;
 }

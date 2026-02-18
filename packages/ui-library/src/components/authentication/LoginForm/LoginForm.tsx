@@ -13,7 +13,7 @@ import { Text } from "@/shared/ui/components/typography/Text";
 import { Title } from "@/shared/ui/components/typography/Title";
 import React, { PureComponent, ReactNode } from "react";
 import { LoadingSpinner } from "@/shared/ui/components";
-import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent";
 import { ILoginFormProps as ISharedLoginFormProps } from './interfaces/ILoginForm';
 
 /**

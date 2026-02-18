@@ -1,4 +1,4 @@
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { useMFAVerification } from '@features/auth/application/hooks/useMFA';
 import React from 'react';
 import { IMFAMethod, IMFAVerificationProps, IMFAVerificationState } from './interfaces/IMFAVerification';

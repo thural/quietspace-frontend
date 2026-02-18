@@ -1,5 +1,5 @@
 import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
+import { IBaseComponentState } from "../../base/BaseClassComponent";
 import type { MFAMethod as CoreMFAMethod } from '@quiet-space/core-authentication/mfa/types/mfa.types";
 
 /**

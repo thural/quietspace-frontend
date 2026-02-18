@@ -1,4 +1,4 @@
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { IRepostCardProps, IRepostCardState } from './interfaces/RepostCard';
 
 /**

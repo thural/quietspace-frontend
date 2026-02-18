@@ -2,7 +2,7 @@
  * FlexStyled Component Interfaces
  */
 
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { GenericWrapperWithRef } from "@shared-types/sharedComponentTypes";
 import { ReactNode } from 'react';
 

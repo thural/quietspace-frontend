@@ -9,10 +9,10 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
+import {
+  getSpacing,
+  getColor,
+  getRadius,
   getTransition,
   getTypography
 } from '../../../utils';
@@ -28,14 +28,14 @@ export const menuContainerStyles = (
 ) => css`
   display: flex;
   flex-direction: ${mode === 'horizontal' ? 'row' : 'column'};
-  background-color: ${menuTheme === 'dark' ? 
-    getColor(theme, 'background.inverse') : 
+  background-color: ${menuTheme === 'dark' ?
+    getColor(theme, 'background.inverse') :
     getColor(theme, 'background.primary')};
   border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
   border-radius: ${getRadius(theme, 'md')};
   padding: ${getMenuPadding(theme, size)};
   min-width: ${mode === 'horizontal' ? 'auto' : '200px'};
-  box-shadow: ${mode === 'horizontal' ? 'none' : 
+  box-shadow: ${mode === 'horizontal' ? 'none' :
     `0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')}`};
 `;
 
@@ -75,8 +75,8 @@ export const menuItemStyles = (
   border-radius: ${getRadius(theme, 'sm')};
   cursor: ${isDisabled ? 'not-allowed' : 'pointer'};
   font-size: ${getMenuItemFontSize(theme, size)};
-  font-weight: ${isSelected ? 
-    getTypography(theme, 'fontWeight.medium') : 
+  font-weight: ${isSelected ?
+    getTypography(theme, 'fontWeight.medium') :
     getTypography(theme, 'fontWeight.normal')};
   text-decoration: none;
   transition: ${getTransition(theme, 'all', 'fast', 'ease')};
@@ -304,7 +304,7 @@ export const submenuStyles = (
   background-color: ${getColor(theme, 'background.primary')};
   border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
   border-radius: ${getRadius(theme, 'md')};
-  box-shadow: `0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')}`;
+  box-shadow: 0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.light')};
   z-index: 1000;
   min-width: 200px;
   ${mode === 'horizontal' ? css`

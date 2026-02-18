@@ -4,7 +4,7 @@
  * Type definitions for the System Status Indicator component with various status types.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * System Status type

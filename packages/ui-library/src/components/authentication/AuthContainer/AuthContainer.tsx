@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent";
 import { Container } from "@/shared/ui/components/layout/Container";
 import { Text } from "@/shared/ui/components/typography/Text";
 import { Title } from "@/shared/ui/components/typography/Title";

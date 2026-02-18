@@ -5,7 +5,7 @@
  * following enterprise architecture patterns with comprehensive type safety.
  */
 
-import { IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
+import { IBaseComponentProps } from "../../base/BaseClassComponent";
 import { ReactNode } from "react";
 
 export interface IRepostCardProps extends IBaseComponentProps {

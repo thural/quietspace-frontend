@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
 import { IFormFieldProps, IFormFieldState, IFormFieldValidationRule } from './interfaces';
 import { FormFieldContainer, LabelStyles, InputStyles, ErrorStyles, HelpTextStyles } from './styles';

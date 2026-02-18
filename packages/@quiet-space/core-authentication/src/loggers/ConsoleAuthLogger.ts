@@ -9,7 +9,7 @@ import { AuthErrorType, AuthEventType } from '../types/auth.domain.types';
 
 import type { IAuthLogger } from '../interfaces/authInterfaces';
 import type { AuthEvent } from '../types/auth.domain.types';
-import { getLogger } from '../../logging';
+import { getLogger } from '@quiet-space/core-logging';
 
 /**
  * Console authentication logger implementation

@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useFeatureAuth } from '@/core/hooks/useAuthentication';
 import LoadingFallback from '@/app/LoadingFallback';
 import ErrorFallback from '@/shared/ui/components/feedback/ErrorFallback';
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { IAuthGuardProps, IAuthGuardState } from './interfaces/AuthGuard';
 
 /**

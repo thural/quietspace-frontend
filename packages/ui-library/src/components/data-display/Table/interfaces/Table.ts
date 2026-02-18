@@ -4,7 +4,7 @@
  * Type definitions for the Table component with enterprise data display features.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * Table column definition interface

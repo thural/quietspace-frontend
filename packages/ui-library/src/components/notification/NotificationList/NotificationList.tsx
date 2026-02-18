@@ -1,4 +1,4 @@
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { Text } from "@/shared/ui/components";
 import { CenterContainer } from "@/shared/ui/components/layout/CenterContainer";
 import React from 'react';

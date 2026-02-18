@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { loaderWrapperStyles } from './styles';
 import { ILoaderStyledProps, ILoaderStyledState } from './interfaces';
 import Loader from '../display/Loader';

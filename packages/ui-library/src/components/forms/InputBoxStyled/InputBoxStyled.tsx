@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ReactNode } from 'react';
 import { IInputBoxStyledProps, IInputBoxStyledState } from './interfaces';
 import { InputBoxWrapper } from './styles';

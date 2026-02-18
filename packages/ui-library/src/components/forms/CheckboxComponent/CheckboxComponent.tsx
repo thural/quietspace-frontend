@@ -1,4 +1,4 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import React, { ReactNode } from 'react';
 import { ICheckboxProps, ICheckboxState } from './interfaces';
 import { CheckboxWrapper, CheckboxInput, CheckboxLabel } from './styles';

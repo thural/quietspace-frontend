@@ -9,10 +9,10 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
+import {
+  getSpacing,
+  getColor,
+  getRadius,
   getTransition,
   getTypography
 } from '../../utils';
@@ -45,7 +45,7 @@ export const photoDisplayImageContainerStyles = (
   justify-content: center;
   border-radius: ${getRadius(theme, 'md')};
   overflow: hidden;
-  box-shadow: `0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.medium')}`;
+  box-shadow: 0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.medium')};
 `;
 
 /**

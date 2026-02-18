@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@/shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { RefObject } from 'react';
 import { ComponentSize, LayoutProps } from '../../../types';
 

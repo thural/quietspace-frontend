@@ -1,6 +1,6 @@
 import React from 'react';
 import { useParams } from "react-router-dom";
-import { BaseClassComponent } from "@/shared/components/base/BaseClassComponent";
+import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { InputSection, InputForm } from "../../styles/MessageInputStyles";
 import { IMessageInputProps, IMessageInputState } from './interfaces/IMessageInput';
 

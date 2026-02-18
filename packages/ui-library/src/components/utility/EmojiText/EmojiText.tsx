@@ -1,5 +1,5 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { emojiTextContainerStyles } from './styles';
 import { IEmojiTextProps, IEmojiTextState } from './interfaces';
 import emoji from "react-easy-emoji";
