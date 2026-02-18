@@ -7,11 +7,7 @@
 
 import { useCallback, useState } from 'react';
 
-import { useDIContainer } from '@quiet-space/core-dependency-injection';
-import { createFeatureAuthService } from '../factory/featureAuthFactory';
-import { createDefaultAuthOrchestrator } from '../factory';
 
-import type { AuthCredentials } from '../types/auth.domain.types';
 
 // Define signup body type for compatibility
 interface SignupBody {

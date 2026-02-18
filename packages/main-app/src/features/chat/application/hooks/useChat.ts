@@ -6,8 +6,8 @@
  */
 
 import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
-import { useCustomInfiniteQuery, useCustomMutation, useCustomQuery } from '@/core/modules/hooks';
-import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
+import { useCustomInfiniteQuery, useCustomMutation, useCustomQuery } from '@quiet-space/core-data-service';
+import { useCacheInvalidation } from '@quiet-space/core-caching';
 import { ResId } from "@/shared/api/models/common";
 import { CHAT_CACHE_KEYS } from '@chat/data/cache/ChatCacheKeys';
 import { useChatMessaging } from "@features/chat/application/hooks/useChatMessaging";

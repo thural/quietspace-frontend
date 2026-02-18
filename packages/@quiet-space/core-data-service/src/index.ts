@@ -6,7 +6,34 @@
  * Implementation classes are hidden to maintain Black Box principles.
  */
 
-// Public interfaces
+// React hooks for data operations
+export {
+  useCustomQuery
+} from './hooks/useCustomQuery';
+
+export {
+  useCustomMutation
+} from './hooks/useCustomMutation';
+
+export {
+  useCustomInfiniteQuery
+} from './hooks/useCustomInfiniteQuery';
+
+export type {
+  QueryOptions,
+  QueryState
+} from './hooks/useCustomQuery';
+
+export type {
+  MutationOptions,
+  MutationState
+} from './hooks/useCustomMutation';
+
+export type {
+  InfiniteQueryOptions,
+  InfiniteQueryState,
+  InfiniteQueryPage
+} from './hooks/useCustomInfiniteQuery';
 export type {
   IBaseDataService,
   ICacheConfig,

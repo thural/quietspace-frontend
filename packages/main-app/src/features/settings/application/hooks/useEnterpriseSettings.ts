@@ -6,10 +6,10 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
-import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
+import { useCustomQuery } from '@quiet-space/core-data-service';
+import { useCustomMutation } from '@quiet-space/core-data-service';
 import { useSettingsServices } from '../di/useSettingsDI';
-import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
+import { useCacheInvalidation } from '@quiet-space/core-caching';
 // Removed corrupted import
 import type {
   ProfileSettings,

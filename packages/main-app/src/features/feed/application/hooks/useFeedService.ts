@@ -6,10 +6,10 @@ import {
     CACHE_TIME_MAPPINGS,
     convertQueryKeyToCacheKey,
     useCacheInvalidation
-} from '@/core/modules/hooks/migrationUtils';
-import { useCustomInfiniteQuery } from '@/core/modules/hooks/useCustomInfiniteQuery';
-import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
-import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
+} from '@quiet-space/core-caching';
+import { useCustomInfiniteQuery } from '@quiet-space/core-data-service';
+import { useCustomMutation } from '@quiet-space/core-data-service';
+import { useCustomQuery } from '@quiet-space/core-data-service';
 import type { FeedItem } from '@/features/feed/data/services/FeedDataService';
 import type { ICommentDataService } from '@/features/feed/data/services/interfaces/ICommentDataService';
 import type { IFeedDataService } from '@/features/feed/data/services/interfaces/IFeedDataService';

@@ -6,8 +6,8 @@
  */
 
 import { useState, useCallback, useEffect, useMemo } from 'react';
-import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
-import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
+import { useCustomQuery } from '@quiet-space/core-data-service';
+import { useCustomMutation } from '@quiet-space/core-data-service';
 import { useNavbarServices } from './useNavbarServices';
 // Removed corrupted import
 import type {

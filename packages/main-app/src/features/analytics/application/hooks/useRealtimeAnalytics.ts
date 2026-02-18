@@ -6,7 +6,7 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
+import { useCustomQuery } from '@quiet-space/core-data-service';
 import { useAnalyticsServices } from './useAnalyticsServices';
 // Removed corrupted import
 import { ANALYTICS_CACHE_TTL } from '../data/cache/AnalyticsCacheKeys';

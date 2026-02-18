@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
+import { useCustomMutation } from '@quiet-space/core-data-service';
 import { useNotificationServices } from './useNotificationServices';
 // Removed corrupted import
 import { PushSubscription, DeviceInfo, QuietHours } from '@features/notification/domain/entities/INotificationRepository';

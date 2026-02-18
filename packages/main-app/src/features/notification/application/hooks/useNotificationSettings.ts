@@ -1,7 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
-import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
-import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
-import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
+import { useCustomQuery } from '@quiet-space/core-data-service';
+import { useCustomMutation } from '@quiet-space/core-data-service';
+import { useCacheInvalidation } from '@quiet-space/core-caching';
 import { useNotificationServices } from './useNotificationServices';
 // Removed corrupted import
 import { NotificationSettings, NotificationPreferences, QuietHours } from '@features/notification/domain/entities/INotificationRepository';

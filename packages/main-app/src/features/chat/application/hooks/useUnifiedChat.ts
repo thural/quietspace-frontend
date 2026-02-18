@@ -6,9 +6,9 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { useCustomQuery } from '@/core/modules/hooks/useCustomQuery';
-import { useCustomMutation } from '@/core/modules/hooks/useCustomMutation';
-import { useCustomInfiniteQuery } from '@/core/modules/hooks/useCustomInfiniteQuery';
+import { useCustomQuery } from '@quiet-space/core-data-service';
+import { useCustomMutation } from '@quiet-space/core-data-service';
+import { useCustomInfiniteQuery } from '@quiet-space/core-data-service';
 import type { ChatList, ChatResponse, CreateChatRequest, PagedMessage } from "@/features/chat/data/models/chat";
 // Removed corrupted import
 import type { ResId, JwtToken } from "@/shared/api/models/common";
