@@ -1,16 +1,16 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getRadius, getShadow, getTypography, getBreakpoint } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Page layout container styles
  */
-export const pageLayoutContainerStyles = (theme: any, variant: string = 'default', fullscreen: boolean = false) => css`
+export const pageLayoutContainerStyles = (theme: ThemeTokens, variant: string = 'default', fullscreen: boolean = false) => css`
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: ${getColor(theme, 'background.primary')};
-  color: ${getColor(theme, 'text.primary')};
+  background: ${theme.colors.background.primary};
+  color: ${theme.colors.text.primary};
   
   ${fullscreen && css`
     height: 100vh;
@@ -20,7 +20,7 @@ export const pageLayoutContainerStyles = (theme: any, variant: string = 'default
   ${variant === 'centered' && css`
     align-items: center;
     justify-content: center;
-    padding: ${getSpacing(theme, 'xl')};
+    padding: ${theme.spacing.xl};
   `}
   
   ${variant === 'fluid' && css`
@@ -32,21 +32,21 @@ export const pageLayoutContainerStyles = (theme: any, variant: string = 'default
 /**
  * Header container styles
  */
-export const headerContainerStyles = (theme: any, variant: string = 'default') => css`
+export const headerContainerStyles = (theme: ThemeTokens, variant: string = 'default') => css`
   flex-shrink: 0;
   z-index: 100;
   
   ${variant === 'default' && css`
-    border-bottom: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
-    background: ${getColor(theme, 'background.primary')};
-    box-shadow: ${getShadow(theme, 'sm')};
+    border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+    background: ${theme.colors.background.primary};
+    box-shadow: ${theme.shadows.sm};
   `}
   
   ${variant === 'sidebar' && css`
     position: sticky;
     top: 0;
-    background: ${getColor(theme, 'background.primary')};
-    border-bottom: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+    background: ${theme.colors.background.primary};
+    border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
     z-index: 100;
   `}
 `;
@@ -54,7 +54,7 @@ export const headerContainerStyles = (theme: any, variant: string = 'default') =
 /**
  * Main content area styles
  */
-export const mainContentContainerStyles = (theme: any, variant: string = 'default', hasSidebar: boolean = false, sidebarWidth: string = '280px') => css`
+export const mainContentContainerStyles = (theme: ThemeTokens, variant: string = 'default', hasSidebar: boolean = false, sidebarWidth: string = '280px') => css`
   flex: 1;
   display: flex;
   overflow: hidden;
@@ -70,14 +70,14 @@ export const mainContentContainerStyles = (theme: any, variant: string = 'defaul
       .main-content {
         flex: 1;
         overflow-y: auto;
-        padding: ${getSpacing(theme, 'lg')};
+        padding: ${theme.spacing.lg};
       }
       
       .sidebar-content {
         width: ${sidebarWidth};
         flex-shrink: 0;
-        border-right: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
-        background: ${getColor(theme, 'background.secondary')};
+        border-right: ${theme.border.sm} solid ${theme.colors.border.light};
+        background: ${theme.colors.background.secondary};
         overflow-y: auto;
       }
     `}
@@ -86,7 +86,7 @@ export const mainContentContainerStyles = (theme: any, variant: string = 'defaul
   ${variant === 'centered' && css`
     justify-content: center;
     align-items: center;
-    padding: ${getSpacing(theme, 'xl')};
+    padding: ${theme.spacing.xl};
   `}
   
   ${variant === 'fluid' && css`
@@ -97,28 +97,28 @@ export const mainContentContainerStyles = (theme: any, variant: string = 'defaul
 /**
  * Content area styles
  */
-export const contentAreaStyles = (theme: any, padding: string = 'lg') => css`
+export const contentAreaStyles = (theme: ThemeTokens, padding: string = 'lg') => css`
   flex: 1;
-  padding: ${getSpacing(theme, padding)};
+  padding: ${theme.spacing[padding as keyof typeof theme.spacing]};
   overflow-y: auto;
   
-  @media (max-width: ${getBreakpoint(theme, 'md')}) {
-    padding: ${getSpacing(theme, 'md')};
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding: ${theme.spacing.md};
   }
 `;
 
 /**
  * Sidebar container styles
  */
-export const sidebarContainerStyles = (theme: any, position: string = 'left', width: string = '280px', isCollapsed: boolean = false) => css`
+export const sidebarContainerStyles = (theme: ThemeTokens, position: string = 'left', width: string = '280px', isCollapsed: boolean = false) => css`
   width: ${isCollapsed ? '60px' : width};
   flex-shrink: 0;
-  background: ${getColor(theme, 'background.secondary')};
-  border-${position === 'left' ? 'right' : 'left'}: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+  background: ${theme.colors.background.secondary};
+  border-${position === 'left' ? 'right' : 'left'}: ${theme.border.sm} solid ${theme.colors.border.light};
   transition: width 0.3s ease;
   overflow: hidden;
   
-  @media (max-width: ${getBreakpoint(theme, 'lg')}) {
+  @media (max-width: ${theme.breakpoints.lg}) {
     position: fixed;
     top: 0;
     ${position}: 0;
@@ -135,16 +135,16 @@ export const sidebarContainerStyles = (theme: any, position: string = 'left', wi
 /**
  * Footer container styles
  */
-export const footerContainerStyles = (theme: any, variant: string = 'default') => css`
+export const footerContainerStyles = (theme: ThemeTokens, variant: string = 'default') => css`
   flex-shrink: 0;
-  border-top: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
-  background: ${getColor(theme, 'background.secondary')};
-  padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'xl')};
+  border-top: ${theme.border.sm} solid ${theme.colors.border.light};
+  background: ${theme.colors.background.secondary};
+  padding: ${theme.spacing.md} ${theme.spacing.xl};
   
   ${variant === 'sidebar' && css`
     position: sticky;
     bottom: 0;
-    background: ${getColor(theme, 'background.primary')};
+    background: ${theme.colors.background.primary};
     z-index: 100;
   `}
 `;
@@ -152,17 +152,17 @@ export const footerContainerStyles = (theme: any, variant: string = 'default') =
 /**
  * Mobile overlay styles
  */
-export const mobileOverlayStyles = (theme: any, isVisible: boolean = false) => css`
+export const mobileOverlayStyles = (theme: ThemeTokens, isVisible: boolean = false) => css`
   display: none;
   
-  @media (max-width: ${getBreakpoint(theme, 'lg')}) {
+  @media (max-width: ${theme.breakpoints.lg}) {
     display: block;
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: ${getColor(theme, 'overlay.dark')};
+    background: 'rgba(0, 0, 0, 0.5)';
     z-index: 999;
     opacity: ${isVisible ? 1 : 0};
     visibility: ${isVisible ? 'visible' : 'hidden'};

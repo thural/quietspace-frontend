@@ -2,7 +2,7 @@
 import React, { ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { getSpacing, getColor } from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { TextAreaStyledProps } from './interfaces';
 import { createTextAreaContainerStyles } from './styles';
 
@@ -52,9 +52,9 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
 
     return (
       <div css={css`
-        font-size: ${getSpacing(theme, 12)};
-        margin-top: ${getSpacing(theme, 4)};
-        color: ${getColor(theme, 'semantic.error')};
+        font-size: ${theme?.spacing?.xs || '0.75rem'};
+        margin-top: ${theme?.spacing?.xs || '0.25rem'};
+        color: ${(theme as ThemeTokens)?.colors?.semantic?.error || '#dc3545'};
       `}>
         This field has an error
       </div>
@@ -92,8 +92,8 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
           hidden={hidden}
           disabled={disabled}
           css={css`
-            border-color: ${error ? getColor(theme || {} as any, 'semantic.error') : undefined};
-            box-shadow: ${error ? `0 0 0 3px ${getColor(theme || {} as any, 'semantic.error')}20` : undefined};
+            border-color: ${error ? (theme as ThemeTokens)?.colors?.semantic?.error : undefined};
+            box-shadow: ${error ? `0 0 0 3px ${(theme as ThemeTokens)?.colors?.semantic?.error}20` : undefined};
           `}
           rows={rows}
           data-testid={testId}

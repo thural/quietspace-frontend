@@ -9,7 +9,7 @@
  */
 
 import { css, CSSObject } from 'styled-components';
-import { getColor, getSpacing, getTypography } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS, OptionalTheme } from '@quiet-space/core-theming';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
     EnterpriseComponentProps,
@@ -57,7 +57,7 @@ export const getZIndex = (theme: ThemeTokens | undefined, type: string): number 
  * Create responsive styles using theme breakpoints
  */
 export const responsive = (
-    theme: ThemeTokens | undefined,
+    theme: OptionalTheme,
     styles: Partial<ResponsiveProps>
 ): CSSObject => {
     const responsiveStyles: CSSObject = {};
@@ -87,7 +87,7 @@ export const responsive = (
  * Create spacing styles from props
  */
 export const createSpacingStyles = (
-    theme: ThemeTokens | undefined,
+    theme: OptionalTheme,
     props: Partial<SpacingProps>
 ): CSSObject => {
     const styles: CSSObject = {};
@@ -103,7 +103,7 @@ export const createSpacingStyles = (
             const cssProp = prop.replace(/([A-Z])/g, '-$1').toLowerCase();
 
             if (typeof value === 'number') {
-                styles[cssProp] = theme ? getSpacing(theme, value.toString()) : `${value}px`;
+                styles[cssProp] = theme?.spacing?.[value as unknown as keyof typeof THEME_DEFAULTS.spacing] || `${value}px`;
             } else {
                 styles[cssProp] = value;
             }
@@ -117,26 +117,26 @@ export const createSpacingStyles = (
  * Create color styles from props
  */
 export const createColorStyles = (
-    theme: ThemeTokens | undefined,
+    theme: OptionalTheme,
     props: Partial<ColorProps>
 ): CSSObject => {
     const styles: CSSObject = {};
 
     if (props.color) {
         styles.color = props.color.startsWith('theme.')
-            ? (theme ? getColor(theme, props.color.replace('theme.', '')) : props.color)
+            ? (theme?.colors?.[props.color.replace('theme.', '') as keyof typeof THEME_DEFAULTS.colors] as unknown as string || props.color)
             : props.color;
     }
 
     if (props.backgroundColor) {
         styles.backgroundColor = props.backgroundColor.startsWith('theme.')
-            ? (theme ? getColor(theme, props.backgroundColor.replace('theme.', '')) : props.backgroundColor)
+            ? (theme?.colors?.[props.backgroundColor.replace('theme.', '') as keyof typeof THEME_DEFAULTS.colors] as unknown as string || props.backgroundColor)
             : props.backgroundColor;
     }
 
     if (props.borderColor) {
         styles.borderColor = props.borderColor.startsWith('theme.')
-            ? (theme ? getColor(theme, props.borderColor.replace('theme.', '')) : props.borderColor)
+            ? (theme?.colors?.[props.borderColor.replace('theme.', '') as keyof typeof THEME_DEFAULTS.colors] as unknown as string || props.borderColor)
             : props.borderColor;
     }
 
@@ -151,14 +151,14 @@ export const createColorStyles = (
  * Create typography styles from props
  */
 export const createTypographyStyles = (
-    theme: ThemeTokens | undefined,
+    theme: OptionalTheme,
     props: Partial<TypographyProps>
 ): CSSObject => {
     const styles: CSSObject = {};
 
     if (props.fontSize) {
         styles.fontSize = typeof props.fontSize === 'number'
-            ? (theme ? getSpacing(theme, props.fontSize.toString()) : `${props.fontSize}px`)
+            ? (theme?.spacing?.[props.fontSize as unknown as keyof typeof THEME_DEFAULTS.spacing] || `${props.fontSize}px`)
             : props.fontSize;
     }
 
@@ -191,7 +191,7 @@ export const createTypographyStyles = (
  * Combine multiple style utilities
  */
 export const combineStyles = (
-    theme: ThemeTokens | undefined,
+    theme: OptionalTheme,
     props: Partial<EnterpriseComponentProps>
 ): CSSObject => {
     return {
@@ -233,14 +233,14 @@ export const createAccessibilityStyles = (
 /**
  * Create focus styles for accessibility
  */
-export const createFocusStyles = (theme: ThemeTokens | undefined): CSSObject => {
+export const createFocusStyles = (theme: OptionalTheme): CSSObject => {
     return {
         '&:focus': {
-            outline: `2px solid ${theme ? getColor(theme, 'focus') : '#000000'}`,
+            outline: `2px solid ${theme?.colors?.brand?.[500] || THEME_DEFAULTS.colors.brand[500]}`,
             outlineOffset: '2px',
         },
         '&:focus-visible': {
-            outline: `2px solid ${theme ? getColor(theme, 'focus') : '#000000'}`,
+            outline: `2px solid ${theme?.colors?.brand?.[500] || THEME_DEFAULTS.colors.brand[500]}`,
             outlineOffset: '2px',
         },
     };
@@ -250,7 +250,7 @@ export const createFocusStyles = (theme: ThemeTokens | undefined): CSSObject => 
  * Create hover styles with theme transitions
  */
 export const createHoverStyles = (
-    theme: ThemeTokens | undefined,
+    theme: OptionalTheme,
     hoverStyles: CSSObject
 ): CSSObject => {
     return {
@@ -265,7 +265,7 @@ export const createHoverStyles = (
  * Create active styles for interaction feedback
  */
 export const createActiveStyles = (
-    theme: ThemeTokens | undefined,
+    theme: OptionalTheme,
     activeStyles: CSSObject
 ): CSSObject => {
     return {
@@ -279,7 +279,7 @@ export const createActiveStyles = (
 /**
  * Create disabled styles
  */
-export const createDisabledStyles = (theme: ThemeTokens | undefined): CSSObject => {
+export const createDisabledStyles = (theme: OptionalTheme): CSSObject => {
     return {
         '&:disabled, &[disabled]': {
             opacity: 0.6,

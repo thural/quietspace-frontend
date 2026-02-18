@@ -9,56 +9,13 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getRadius, getTypography, getSkeletonStyles } from '../../../utils';
-
-/**
- * Convert dimensions using theme tokens
- */
-export const convertDimension = (theme: any, value: string | number | undefined): string | undefined => {
-    if (typeof value === 'number') return getSpacing(theme, value);
-    return value;
-};
-
-/**
- * Get default dimensions using theme tokens
- */
-export const getDefaultDimensions = (theme: any, variant?: string): { width?: string; height?: string } => {
-    switch (variant) {
-        case 'text':
-            return { width: '60%', height: getTypography(theme, 'fontSize.base') };
-        case 'circular':
-            return { width: getSpacing(theme, 40), height: getSpacing(theme, 40) };
-        case 'rectangular':
-        default:
-            return { width: '100%', height: getSpacing(theme, 20) };
-    }
-};
-
-/**
- * Size mapping using theme tokens
- */
-export const sizeMap = (theme: any) => ({
-    xs: { width: getSpacing(theme, 'xs'), height: getSpacing(theme, 'xs') },
-    sm: { width: getSpacing(theme, 'sm'), height: getSpacing(theme, 'sm') },
-    md: { width: getSpacing(theme, 'md'), height: getSpacing(theme, 'md') },
-    lg: { width: getSpacing(theme, 'lg'), height: getSpacing(theme, 'lg') },
-    xl: { width: getSpacing(theme, 'xl'), height: getSpacing(theme, 'xl') }
-});
-
-/**
- * Get radius value based on variant
- */
-export const getRadiusValue = (theme: any, variant?: string, radius?: string): string => {
-    if (variant === 'circular') return getRadius(theme, 'round');
-    if (variant === 'text') return getRadius(theme, 'sm');
-    return getRadius(theme, radius || 'md');
-};
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create skeleton container styles using theme tokens
  */
 export const createSkeletonContainerStyles = (
-    theme: any,
+    theme: ThemeTokens,
     width?: string | number,
     height?: string | number,
     variant?: string,
@@ -67,7 +24,7 @@ export const createSkeletonContainerStyles = (
 ) => {
     // Convert dimensions using theme tokens
     const convertDimension = (value: string | number | undefined): string | undefined => {
-        if (typeof value === 'number') return getSpacing(theme, value);
+        if (typeof value === 'number') return theme.spacing[value as unknown as keyof typeof theme.spacing] || theme.spacing.md;
         return value;
     };
 
@@ -75,12 +32,12 @@ export const createSkeletonContainerStyles = (
     const getDefaultDimensions = (variant?: string): { width?: string; height?: string } => {
         switch (variant) {
             case 'text':
-                return { width: '60%', height: getTypography(theme, 'fontSize.base') };
+                return { width: '60%', height: theme.typography.fontSize.base };
             case 'circular':
-                return { width: getSpacing(theme, 40), height: getSpacing(theme, 40) };
+                return { width: theme.spacing['3xl'], height: theme.spacing['3xl'] };
             case 'rectangular':
             default:
-                return { width: '100%', height: getSpacing(theme, 20) };
+                return { width: '100%', height: theme.spacing.xl };
         }
     };
 
@@ -92,13 +49,13 @@ export const createSkeletonContainerStyles = (
     let sizeStyles = '';
     if (size) {
         const sizeMap = {
-            xs: { width: getSpacing(theme, 'xs'), height: getSpacing(theme, 'xs') },
-            sm: { width: getSpacing(theme, 'sm'), height: getSpacing(theme, 'sm') },
-            md: { width: getSpacing(theme, 'md'), height: getSpacing(theme, 'md') },
-            lg: { width: getSpacing(theme, 'lg'), height: getSpacing(theme, 'lg') },
-            xl: { width: getSpacing(theme, 'xl'), height: getSpacing(theme, 'xl') }
+            xs: { width: theme.spacing.xs, height: theme.spacing.xs },
+            sm: { width: theme.spacing.sm, height: theme.spacing.sm },
+            md: { width: theme.spacing.md, height: theme.spacing.md },
+            lg: { width: theme.spacing.lg, height: theme.spacing.lg },
+            xl: { width: theme.spacing.xl, height: theme.spacing.xl }
         };
-        const dimensions = sizeMap[size];
+        const dimensions = sizeMap[size as keyof typeof sizeMap];
         if (dimensions) {
             sizeStyles = `
                         width: ${dimensions.width};
@@ -111,33 +68,49 @@ export const createSkeletonContainerStyles = (
     let textStyles = '';
     if (variant === 'text') {
         textStyles = `
-                        height: ${getTypography(theme, 'fontSize.base')};
+                        height: ${theme.typography.fontSize.base};
                         width: 60%;
-                        margin-bottom: ${getSpacing(theme, 'sm')};
+                        margin-bottom: ${theme.spacing.sm};
                     `;
     }
 
     // Border radius styles
-    const getRadiusValue = () => {
-        if (variant === 'circular') return getRadius(theme, 'round');
-        if (variant === 'text') return getRadius(theme, 'sm');
-        return getRadius(theme, radius || 'md');
+    const getRadiusValue = (variant?: string, radius?: string): string => {
+        if (radius) return radius;
+        if (variant === 'circular') return '50%';
+        if (variant === 'rounded') return theme.radius.md;
+        return theme.radius.sm;
     };
+
+    const radiusValue = getRadiusValue(variant, radius);
 
     return css`
             width: ${widthValue || defaultDimensions.width};
             height: ${heightValue || defaultDimensions.height};
-            border-radius: ${getRadiusValue()};
+            border-radius: ${radiusValue};
             
             ${sizeStyles}
             ${textStyles}
             
-            /* Use getSkeletonStyles utility for consistent skeleton appearance */
-            ${getSkeletonStyles(theme || {} as any)}
+            /* Consistent skeleton appearance */
+            background: ${theme.colors.background.tertiary};
+            animation: skeleton-loading 1.5s ease-in-out infinite;
             
             /* Subtle animation on hover */
             &:hover {
                 opacity: 0.8;
+            }
+            
+            @keyframes skeleton-loading {
+                0% {
+                    opacity: 1;
+                }
+                50% {
+                    opacity: 0.4;
+                }
+                100% {
+                    opacity: 1;
+                }
             }
         `;
 };

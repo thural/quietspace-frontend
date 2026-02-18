@@ -5,26 +5,26 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getTypography, getRadius, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create switch styled container styles using theme tokens
  */
-export const createSwitchStyledContainerStyles = (theme?: any, size?: 'md' | 'sm' | 'lg', disabled?: boolean) => css`
+export const createSwitchStyledContainerStyles = (theme: ThemeTokens, size?: 'md' | 'sm' | 'lg', disabled?: boolean) => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   opacity: ${disabled ? 0.6 : 1};
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
   
   .switch-label {
-    font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-    font-size: ${size === 'sm' ? getTypography(theme || {}, 'fontSize.sm') : size === 'lg' ? getTypography(theme || {}, 'fontSize.lg') : getTypography(theme || {}, 'fontSize.base')};
-    font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
-    color: ${getColor(theme, disabled ? 'text.tertiary' : 'text.primary')};
+    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-size: ${size === 'sm' ? theme.typography.fontSize.sm : size === 'lg' ? theme.typography.fontSize.lg : theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.medium};
+    color: ${disabled ? theme.colors.text.tertiary : theme.colors.text.primary};
     user-select: none;
     cursor: ${disabled ? 'not-allowed' : 'pointer'};
-    transition: ${getTransition(theme, 'color', 'fast', 'ease')};
+    transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   }
   
   .switch-input {
@@ -42,33 +42,33 @@ export const createSwitchStyledContainerStyles = (theme?: any, size?: 'md' | 'sm
       position: relative;
       display: inline-block;
       cursor: ${disabled ? 'not-allowed' : 'pointer'};
-      background: ${getColor(theme, disabled ? 'border.light' : 'border.medium')};
-      border-radius: ${size === 'sm' ? getRadius(theme || {}, 'sm') : size === 'lg' ? getRadius(theme || {}, 'lg') : getRadius(theme || {}, 'md')};
-      transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+      background: ${disabled ? theme.colors.border.light : theme.colors.border.medium};
+      border-radius: ${size === 'sm' ? theme.radius.sm : size === 'lg' ? theme.radius.lg : theme.radius.md};
+      transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
       
       &:before {
         position: absolute;
         content: "";
-        height: ${size === 'sm' ? getSpacing(theme || {}, 12) : size === 'lg' ? getSpacing(theme || {}, 24) : getSpacing(theme || {}, 18)};
-        width: ${size === 'sm' ? getSpacing(theme || {}, 12) : size === 'lg' ? getSpacing(theme || {}, 24) : getSpacing(theme || {}, 18)};
-        left: ${size === 'sm' ? getSpacing(theme || {}, 2) : size === 'lg' ? getSpacing(theme || {}, 3) : getSpacing(theme || {}, 2)};
-        bottom: ${size === 'sm' ? getSpacing(theme || {}, 2) : size === 'lg' ? getSpacing(theme || {}, 3) : getSpacing(theme || {}, 2)};
-        background-color: ${getColor(theme, 'text.inverse')};
+        height: ${size === 'sm' ? '12px' : size === 'lg' ? '24px' : '18px'};
+        width: ${size === 'sm' ? '12px' : size === 'lg' ? '24px' : '18px'};
+        left: ${size === 'sm' ? '2px' : size === 'lg' ? '3px' : '2px'};
+        bottom: ${size === 'sm' ? '2px' : size === 'lg' ? '3px' : '2px'};
+        background-color: ${theme.colors.text.inverse};
         border-radius: 50%;
-        transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+        transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
       }
     }
     
     input:checked + .switch-slider {
-      background-color: ${getColor(theme, disabled ? 'border.light' : 'brand.500')};
+      background-color: ${disabled ? theme.colors.border.light : theme.colors.brand[500]};
       
       &:before {
-        transform: translateX(${size === 'sm' ? getSpacing(theme || {}, 16) : size === 'lg' ? getSpacing(theme || {}, 32) : getSpacing(theme || {}, 24)});
+        transform: translateX(${size === 'sm' ? '16px' : size === 'lg' ? '32px' : '24px'});
       }
     }
     
     input:focus + .switch-slider {
-      box-shadow: 0 0 0 3px ${getColor(theme, 'brand.200')};
+      box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
     }
     
     input:disabled + .switch-slider {

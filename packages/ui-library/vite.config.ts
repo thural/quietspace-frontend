@@ -45,6 +45,7 @@ export default defineConfig({
         'styled-components',
         '@emotion/react',
         '@emotion/css',
+        '@quiet-space/core-theming',
         '@shared/ui/components',
         '@shared/components/base/BaseClassComponent',
         '@/core/modules/theming',

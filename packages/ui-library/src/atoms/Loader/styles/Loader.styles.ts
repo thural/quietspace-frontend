@@ -9,27 +9,27 @@
  */
 
 import { css, keyframes } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getTransition, getComponentSize } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Get size utility for loader
  */
-export const getSize = (theme: any, size?: string): string => {
-  return getComponentSize(theme, 'button', size) || '30px';
+export const getSize = (theme: ThemeTokens, size?: string): string => {
+  return theme.size.skeleton.height || '30px';
 };
 
 /**
  * Get spinner color utility
  */
-export const getSpinnerColor = (theme: any, color?: string): string => {
-  return color || getColor(theme, 'brand.500');
+export const getSpinnerColor = (theme: ThemeTokens, color?: string): string => {
+  return color || theme.colors.brand[500];
 };
 
 /**
  * Get border width utility
  */
-export const getBorderWidthUtil = (theme: any, width?: string): string => {
-  return getBorderWidth(theme, width) || '3px';
+export const getBorderWidthUtil = (theme: ThemeTokens, width?: string): string => {
+  return width ? theme.border[width as keyof typeof theme.border] : theme.border.md;
 };
 
 /**
@@ -53,16 +53,16 @@ export const createLoaderContainerStyles = () => css`
  * Create spinner styles using theme tokens
  */
 export const createSpinnerStyles = (
-  theme: any,
+  theme: ThemeTokens,
   size?: string,
   color?: string,
   borderWidth?: string
 ) => css`
     width: ${size || '30px'};
     height: ${size || '30px'};
-    border: ${borderWidth || '3px'} solid ${getColor(theme, 'background.secondary')};
-    border-top: ${borderWidth || '3px'} solid ${color || getColor(theme, 'brand.500')};
+    border: ${borderWidth || theme.border.md} solid ${theme.colors.background.secondary};
+    border-top: ${borderWidth || theme.border.md} solid ${color || theme.colors.brand[500]};
     border-radius: 50%;
     animation: ${spinKeyframes} 1s linear infinite;
-    transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+    transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
 `;

@@ -5,9 +5,5 @@
  */
 
 export {
-    createSkeletonContainerStyles,
-    convertDimension,
-    getDefaultDimensions,
-    sizeMap,
-    getRadiusValue
+    createSkeletonContainerStyles
 } from './Skeleton.styles';

@@ -6,7 +6,7 @@
  * All theme utilities now imported from @quiet-space/core-theming to eliminate duplication.
  */
 
-import { getColor, getSpacing, getTypography } from '@quiet-space/core-theming';
+import { getColor, getSpacing, getTypography, getRadius, getBorderWidth } from '@quiet-space/core-theming';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
     LayoutProps,
@@ -17,26 +17,15 @@ import {
 } from './types';
 
 // Re-export core-theming utilities for backward compatibility
-export { getColor, getSpacing, getTypography } from '@quiet-space/core-theming';
+export { getColor, getSpacing, getTypography, getRadius, getBorderWidth } from '@quiet-space/core-theming';
 export type { ThemeTokens } from '@quiet-space/core-theming';
 
-// Use core-theming getSpacing directly - this is now an alias for backward compatibility
+// Direct aliases for backward compatibility - eliminates wrapper overhead
 export const getSpacingValue = getSpacing;
-
-// Use core-theming getColor directly - this is now an alias for backward compatibility
 export const getColorValue = getColor;
-
-// Use core-theming getTypography directly - this is now an alias for backward compatibility
 export const getTypographyValue = getTypography;
-
-/**
- * Get radius value from theme tokens - simplified utility
- */
-export const getRadiusValue = (theme: ThemeTokens | undefined, size?: string): string => {
-    if (!size) return theme?.radius.md || '8px';
-    if (!theme) return size;
-    return theme.radius[size as keyof typeof theme.radius] || size;
-};
+export const getRadiusValue = getRadius;
+export const getBorderWidthValue = getBorderWidth;
 
 /**
  * Get shadow value from theme tokens - simplified utility
@@ -60,15 +49,6 @@ export const getTransitionValue = (
     const durationValue = duration || theme?.animation?.duration?.fast || '0.2s';
     const easingValue = easing || theme?.animation?.easing?.ease || 'ease';
     return `${properties} ${durationValue} ${easingValue}`;
-};
-
-/**
- * Get border width value from theme tokens - simplified utility
- */
-export const getBorderWidthValue = (theme: ThemeTokens | undefined, size?: string): string => {
-    if (!size) return theme?.border.md || '2px';
-    if (!theme) return size;
-    return theme.border[size as keyof typeof theme.border] || theme.border.md;
 };
 
 /**
@@ -103,4 +83,14 @@ export const getZIndexValue = (_theme: ThemeTokens | undefined, layer: 'overlay'
     };
 
     return zIndexMap[layer];
+};
+
+/**
+ * Get radius value with variant support - specialized utility for components
+ * Used by Skeleton and other components that need variant-specific radius values
+ */
+export const getRadiusValueWithVariant = (theme: ThemeTokens | undefined, variant?: string, radius?: string): string => {
+    if (variant === 'circular') return theme ? getRadius(theme, 'full') : '50%';
+    if (variant === 'text') return theme ? getRadius(theme, 'sm') : '0.25rem';
+    return theme ? getRadius(theme, radius || 'md') : '0.5rem';
 };

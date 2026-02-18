@@ -15,3 +15,4 @@
 export * from './utils';
 export * from './base-working';
 export * from './types';
+export * from './useTheme';

@@ -9,7 +9,7 @@
  */
 
 import { css, keyframes } from '@emotion/react';
-import { getColor, getSpacing, getRadius, getShadow, getBorderWidth, getTypography } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Spin keyframes for spinner animation
@@ -23,7 +23,7 @@ export const spinKeyframes = keyframes`
  * Create overlay container styles
  */
 export const createOverlayContainerStyles = (
-    theme: any,
+    theme: ThemeTokens,
     visible: boolean,
     blur?: number,
     overlayColor?: string
@@ -33,7 +33,7 @@ export const createOverlayContainerStyles = (
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: ${overlayColor || getColor(theme, 'overlay') || 'rgba(0, 0, 0, 0.5)'};
+  background-color: ${overlayColor || theme.colors.background.overlay || 'rgba(0, 0, 0, 0.5)'};
   backdrop-filter: ${blur ? `blur(${blur}px)` : 'none'};
   display: ${visible ? 'flex' : 'none'};
   align-items: center;
@@ -45,33 +45,33 @@ export const createOverlayContainerStyles = (
  * Create loading content styles
  */
 export const createLoadingContentStyles = (
-    theme: any,
+    theme: ThemeTokens,
     radius?: string,
     backgroundColor?: string
 ) => css`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: ${getSpacing(theme, 'md')};
-  padding: ${getSpacing(theme, 'lg')};
-  background-color: ${backgroundColor || getColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, radius || 'md')};
-  box-shadow: ${getShadow(theme, 'lg')};
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.lg};
+  background-color: ${backgroundColor || theme.colors.background.primary};
+  border-radius: ${radius ? theme.radius[radius as keyof typeof theme.radius] : theme.radius.md};
+  box-shadow: ${theme.shadows.lg};
 `;
 
 /**
  * Create spinner styles
  */
 export const createSpinnerStyles = (
-    theme: any,
+    theme: ThemeTokens,
     size?: string,
     color?: string
 ) => css`
-  width: ${getSpacing(theme, size || 'xl')};
-  height: ${getSpacing(theme, size || 'xl')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'background.secondary')};
-  border-top: ${getBorderWidth(theme, 'sm')} solid ${color || getColor(theme, 'brand.500')};
-  border-radius: ${getRadius(theme, 'full')};
+  width: ${theme.spacing[size as keyof typeof theme.spacing] || theme.spacing.xl};
+  height: ${theme.spacing[size as keyof typeof theme.spacing] || theme.spacing.xl};
+  border: ${theme.border.sm} solid ${theme.colors.background.secondary};
+  border-top: ${theme.border.sm} solid ${color || theme.colors.brand[500]};
+  border-radius: ${theme.radius.full};
   animation: ${spinKeyframes} 1s linear infinite;
 `;
 
@@ -79,22 +79,22 @@ export const createSpinnerStyles = (
  * Create message styles
  */
 export const createMessageStyles = (
-    theme: any,
+    theme: ThemeTokens,
     size?: string
 ) => {
     const fontSizeMap = {
-        sm: getTypography(theme, 'fontSize.sm'),
-        md: getTypography(theme, 'fontSize.base'),
-        lg: getTypography(theme, 'fontSize.lg'),
-        xl: getTypography(theme, 'fontSize.xl')
+        sm: theme.typography.fontSize.sm,
+        md: theme.typography.fontSize.base,
+        lg: theme.typography.fontSize.lg,
+        xl: theme.typography.fontSize.xl
     };
 
     return css`
-        color: ${getColor(theme, 'text.primary')};
+        color: ${theme.colors.text.primary};
         font-size: ${fontSizeMap[size as keyof typeof fontSizeMap] || fontSizeMap.md};
-        font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+        font-weight: ${theme.typography.fontWeight.medium};
         text-align: center;
-        margin-top: ${getSpacing(theme, 'xs')};
+        margin-top: ${theme.spacing.xs};
     `;
 };
 

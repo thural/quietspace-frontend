@@ -13,9 +13,5 @@ export type { ISkeletonProps } from './interfaces';
 
 // Style exports
 export {
-    createSkeletonContainerStyles,
-    convertDimension,
-    getDefaultDimensions,
-    sizeMap,
-    getRadiusValue
+    createSkeletonContainerStyles
 } from './styles';

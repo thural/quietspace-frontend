@@ -9,7 +9,9 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getRadius, getTypography, getSkeletonStyles } from '../../../utils';
+import { getSpacing, getRadius, getTypography } from '@quiet-space/core-theming';
+import { getRadiusValueWithVariant } from '../../../utils';
+import { getSkeletonStyles } from '../../../utils';
 
 /**
  * Convert dimensions using theme tokens
@@ -44,15 +46,6 @@ export const sizeMap = (theme: any) => ({
     lg: { width: getSpacing(theme, 'lg'), height: getSpacing(theme, 'lg') },
     xl: { width: getSpacing(theme, 'xl'), height: getSpacing(theme, 'xl') }
 });
-
-/**
- * Get radius value based on variant
- */
-export const getRadiusValue = (theme: any, variant?: string, radius?: string): string => {
-    if (variant === 'circular') return getRadius(theme, 'round');
-    if (variant === 'text') return getRadius(theme, 'sm');
-    return getRadius(theme, radius || 'md');
-};
 
 /**
  * Create skeleton container styles using theme tokens

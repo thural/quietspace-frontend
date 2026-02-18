@@ -1,11 +1,11 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getRadius, getShadow, getTypography, getBreakpoint } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Auth layout container styles
  */
-export const authLayoutContainerStyles = (theme: any, variant: string = 'centered') => css`
+export const authLayoutContainerStyles = (theme: ThemeTokens, variant: string = 'centered') => css`
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -15,7 +15,7 @@ export const authLayoutContainerStyles = (theme: any, variant: string = 'centere
   ${variant === 'centered' && css`
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, ${getColor(theme, 'primary.default')}10 0%, ${getColor(theme, 'primary.dark')}10 100%);
+    background: linear-gradient(135deg, ${theme.colors.brand[500]}10 0%, ${theme.colors.brand[600]}10 100%);
   `}
   
   ${variant === 'split' && css`
@@ -26,11 +26,11 @@ export const authLayoutContainerStyles = (theme: any, variant: string = 'centere
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(135deg, ${getColor(theme, 'primary.default')} 0%, ${getColor(theme, 'primary.dark')} 100%);
+      background: linear-gradient(135deg, ${theme.colors.brand[500]} 0%, ${theme.colors.brand[600]} 100%);
       color: white;
-      padding: ${getSpacing(theme, 'xl')};
+      padding: ${theme.spacing.xl};
       
-      @media (max-width: ${getBreakpoint(theme, 'md')}) {
+      @media (max-width: ${theme.breakpoints.md}) {
         display: none;
       }
     }
@@ -40,47 +40,47 @@ export const authLayoutContainerStyles = (theme: any, variant: string = 'centere
       display: flex;
       align-items: center;
       justify-content: center;
-      background: ${getColor(theme, 'background.primary')};
-      padding: ${getSpacing(theme, 'xl')};
+      background: ${theme.colors.background.primary};
+      padding: ${theme.spacing.xl};
     }
   `}
   
   ${variant === 'card' && css`
     align-items: center;
     justify-content: center;
-    background: ${getColor(theme, 'background.secondary')};
-    padding: ${getSpacing(theme, 'lg')};
+    background: ${theme.colors.background.secondary};
+    padding: ${theme.spacing.lg};
   `}
 `;
 
 /**
  * Auth container styles
  */
-export const authContainerStyles = (theme: any, variant: string = 'centered', maxWidth: string = '400px') => css`
+export const authContainerStyles = (theme: ThemeTokens, variant: string = 'centered', maxWidth: string = '400px') => css`
   width: 100%;
   max-width: ${maxWidth};
-  background: ${variant === 'card' ? getColor(theme, 'background.primary') : 'transparent'};
-  border-radius: ${variant === 'card' ? getRadius(theme, 'lg') : '0'};
-  box-shadow: ${variant === 'card' ? getShadow(theme, 'xl') : 'none'};
-  border: ${variant === 'card' ? `${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')}` : 'none'};
-  padding: ${variant === 'card' ? getSpacing(theme, 'xl') : '0'};
+  background: ${variant === 'card' ? theme.colors.background.primary : 'transparent'};
+  border-radius: ${variant === 'card' ? theme.radius.lg : '0'};
+  box-shadow: ${variant === 'card' ? theme.shadows.xl : 'none'};
+  border: ${variant === 'card' ? `${theme.border.sm} solid ${theme.colors.border.light}` : 'none'};
+  padding: ${variant === 'card' ? theme.spacing.xl : '0'};
   
   ${variant === 'split' && css`
     max-width: none;
     width: 100%;
-    padding: ${getSpacing(theme, 'xl')};
+    padding: ${theme.spacing.xl};
   `}
 `;
 
 /**
  * Auth header styles
  */
-export const authHeaderStyles = (theme: any, showBranding: boolean = true) => css`
+export const authHeaderStyles = (theme: ThemeTokens, showBranding: boolean = true) => css`
   text-align: center;
-  margin-bottom: ${getSpacing(theme, 'xl')};
+  margin-bottom: ${theme.spacing.xl};
   
   .auth-logo {
-    margin-bottom: ${getSpacing(theme, 'lg')};
+    margin-bottom: ${theme.spacing.lg};
     display: flex;
     justify-content: center;
     
@@ -91,16 +91,16 @@ export const authHeaderStyles = (theme: any, showBranding: boolean = true) => cs
   }
   
   .auth-title {
-    font-size: ${getTypography(theme, 'fontSize.xl')};
-    font-weight: ${getTypography(theme, 'fontWeight.bold')};
-    color: ${getColor(theme, 'text.primary')};
-    margin-bottom: ${getSpacing(theme, 'sm')};
+    font-size: ${theme.typography.fontSize.xl};
+    font-weight: ${theme.typography.fontWeight.bold};
+    color: ${theme.colors.text.primary};
+    margin-bottom: ${theme.spacing.sm};
     line-height: 1.2;
   }
   
   .auth-subtitle {
-    font-size: ${getTypography(theme, 'fontSize.md')};
-    color: ${getColor(theme, 'text.secondary')};
+    font-size: ${theme.typography.fontSize.base};
+    color: ${theme.colors.text.secondary};
     line-height: 1.5;
   }
 `;
@@ -108,46 +108,46 @@ export const authHeaderStyles = (theme: any, showBranding: boolean = true) => cs
 /**
  * Auth content styles
  */
-export const authContentStyles = (theme: any) => css`
-  margin-bottom: ${getSpacing(theme, 'xl')};
+export const authContentStyles = (theme: ThemeTokens) => css`
+  margin-bottom: ${theme.spacing.xl};
 `;
 
 /**
  * Auth footer styles
  */
-export const authFooterStyles = (theme: any) => css`
+export const authFooterStyles = (theme: ThemeTokens) => css`
   text-align: center;
-  padding-top: ${getSpacing(theme, 'lg')};
-  border-top: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+  padding-top: ${theme.spacing.lg};
+  border-top: ${theme.border.sm} solid ${theme.colors.border.light};
   
   .auth-links {
     display: flex;
     justify-content: center;
-    gap: ${getSpacing(theme, 'lg')};
-    font-size: ${getTypography(theme, 'fontSize.sm')};
+    gap: ${theme.spacing.lg};
+    font-size: ${theme.typography.fontSize.sm};
     
     a {
-      color: ${getColor(theme, 'primary.default')};
+      color: ${theme.colors.brand[500]};
       text-decoration: none;
       transition: color 0.2s ease;
       
       &:hover {
-        color: ${getColor(theme, 'primary.dark')};
+        color: ${theme.colors.brand[600]};
       }
     }
   }
   
   .auth-copyright {
-    margin-top: ${getSpacing(theme, 'md')};
-    font-size: ${getTypography(theme, 'fontSize.xs')};
-    color: ${getColor(theme, 'text.tertiary')};
+    margin-top: ${theme.spacing.md};
+    font-size: ${theme.typography.fontSize.xs};
+    color: ${theme.colors.text.tertiary};
   }
 `;
 
 /**
  * Auth background styles
  */
-export const authBackgroundStyles = (theme: any) => css`
+export const authBackgroundStyles = (theme: ThemeTokens) => css`
   position: absolute;
   top: 0;
   left: 0;
@@ -163,8 +163,8 @@ export const authBackgroundStyles = (theme: any) => css`
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(circle at 20% 80%, ${getColor(theme, 'primary.default')}20 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, ${getColor(theme, 'primary.dark')}20 0%, transparent 50%);
+    background: radial-gradient(circle at 20% 80%, ${theme.colors.brand[500]}20 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, ${theme.colors.brand[600]}20 0%, transparent 50%);
     opacity: 0.6;
   }
   
@@ -179,21 +179,21 @@ export const authBackgroundStyles = (theme: any) => css`
 /**
  * Auth split content styles
  */
-export const authSplitContentStyles = (theme: any) => css`
+export const authSplitContentStyles = (theme: ThemeTokens) => css`
   text-align: center;
   color: white;
   
   .split-title {
-    font-size: ${getTypography(theme, 'fontSize.3xl')};
-    font-weight: ${getTypography(theme, 'fontWeight.bold')};
-    margin-bottom: ${getSpacing(theme, 'lg')};
+    font-size: ${theme.typography.fontSize['3xl']};
+    font-weight: ${theme.typography.fontWeight.bold};
+    margin-bottom: ${theme.spacing.lg};
     line-height: 1.2;
   }
   
   .split-description {
-    font-size: ${getTypography(theme, 'fontSize.lg')};
+    font-size: ${theme.typography.fontSize.lg};
     line-height: 1.6;
-    margin-bottom: ${getSpacing(theme, 'xl')};
+    margin-bottom: ${theme.spacing.xl};
     opacity: 0.9;
   }
   
@@ -203,12 +203,12 @@ export const authSplitContentStyles = (theme: any) => css`
     .feature-item {
       display: flex;
       align-items: center;
-      margin-bottom: ${getSpacing(theme, 'md')};
+      margin-bottom: ${theme.spacing.md};
       
       .feature-icon {
         width: 24px;
         height: 24px;
-        margin-right: ${getSpacing(theme, 'sm')};
+        margin-right: ${theme.spacing.sm};
         background: rgba(255, 255, 255, 0.2);
         border-radius: 50%;
         display: flex;
@@ -219,7 +219,7 @@ export const authSplitContentStyles = (theme: any) => css`
       
       .feature-text {
         flex: 1;
-        font-size: ${getTypography(theme, 'fontSize.md')};
+        font-size: ${theme.typography.fontSize.base};
         line-height: 1.4;
       }
     }

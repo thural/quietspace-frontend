@@ -1,27 +1,27 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getRadius, getShadow, getTypography, getBreakpoint } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Header container styles
  */
-export const headerContainerStyles = (theme: any, variant: string = 'default', sticky: boolean = false, shadow: boolean = true, height: number = 64) => css`
+export const headerContainerStyles = (theme: ThemeTokens, variant: string = 'default', sticky: boolean = false, shadow: boolean = true, height: number = 64) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
   height: ${height}px;
-  padding: 0 ${getSpacing(theme, 'lg')};
-  background: ${variant === 'transparent' ? 'transparent' : getColor(theme, 'background.primary')};
-  border-bottom: ${variant === 'transparent' ? 'none' : getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
-  box-shadow: ${shadow && variant !== 'transparent' ? getShadow(theme, 'sm') : 'none'};
+  padding: 0 ${theme.spacing.lg};
+  background: ${variant === 'transparent' ? 'transparent' : theme.colors.background.primary};
+  border-bottom: ${variant === 'transparent' ? 'none' : theme.border.sm} solid ${theme.colors.border.light};
+  box-shadow: ${shadow && variant !== 'transparent' ? theme.shadows.sm : 'none'};
   position: ${sticky ? 'sticky' : 'relative'};
   top: ${sticky ? 0 : 'auto'};
   z-index: ${sticky ? 1000 : 'auto'};
   transition: all 0.2s ease;
 
-  @media (max-width: ${getBreakpoint(theme, 'md')}) {
-    padding: 0 ${getSpacing(theme, 'md')};
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding: 0 ${theme.spacing.md};
     height: ${height - 8}px;
   }
 `;
@@ -29,20 +29,20 @@ export const headerContainerStyles = (theme: any, variant: string = 'default', s
 /**
  * Header logo section styles
  */
-export const logoSectionStyles = (theme: any) => css`
+export const logoSectionStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   flex-shrink: 0;
   
   .logo {
-    font-size: ${getTypography(theme, 'fontSize.xl')};
-    font-weight: ${getTypography(theme, 'fontWeight.bold')};
-    color: ${getColor(theme, 'text.primary')};
+    font-size: ${theme.typography.fontSize.xl};
+    font-weight: ${theme.typography.fontWeight.bold};
+    color: ${theme.colors.text.primary};
     text-decoration: none;
     
     &:hover {
-      color: ${getColor(theme, 'primary.default')};
+      color: ${theme.colors.brand[500]};
     }
   }
 `;
@@ -50,13 +50,13 @@ export const logoSectionStyles = (theme: any) => css`
 /**
  * Header navigation styles
  */
-export const navigationStyles = (theme: any) => css`
+export const navigationStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
   flex: 1;
   
-  @media (max-width: ${getBreakpoint(theme, 'lg')}) {
+  @media (max-width: ${theme.breakpoints.lg}) {
     display: none;
   }
 `;
@@ -64,24 +64,24 @@ export const navigationStyles = (theme: any) => css`
 /**
  * Navigation item styles
  */
-export const navItemStyles = (theme: any, active: boolean = false, disabled: boolean = false) => css`
+export const navItemStyles = (theme: ThemeTokens, active: boolean = false, disabled: boolean = false) => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'xs')};
-  padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
-  border-radius: ${getRadius(theme, 'md')};
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${active ? getColor(theme, 'primary.default') : getColor(theme, 'text.primary')};
-  background: ${active ? getColor(theme, 'primary.default') + '10' : 'transparent'};
+  gap: ${theme.spacing.xs};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border-radius: ${theme.radius.md};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${active ? theme.colors.brand[500] : theme.colors.text.primary};
+  background: ${active ? theme.colors.brand[500] + '10' : 'transparent'};
   text-decoration: none;
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
   transition: all 0.2s ease;
   position: relative;
   
   &:hover:not([disabled]) {
-    background: ${active ? getColor(theme, 'primary.default') + '15' : getColor(theme, 'background.secondary')};
-    color: ${active ? getColor(theme, 'primary.dark') : getColor(theme, 'text.primary')};
+    background: ${active ? theme.colors.brand[500] + '15' : theme.colors.background.secondary};
+    color: ${active ? theme.colors.brand[600] : theme.colors.text.primary};
   }
   
   &:active:not([disabled]) {
@@ -97,40 +97,40 @@ export const navItemStyles = (theme: any, active: boolean = false, disabled: boo
 /**
  * Header actions section styles
  */
-export const actionsSectionStyles = (theme: any) => css`
+export const actionsSectionStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
   flex-shrink: 0;
 `;
 
 /**
  * Search container styles
  */
-export const searchContainerStyles = (theme: any, isOpen: boolean = false) => css`
+export const searchContainerStyles = (theme: ThemeTokens, isOpen: boolean = false) => css`
   position: relative;
   display: flex;
   align-items: center;
   
   .search-input {
     width: ${isOpen ? '240px' : '0'};
-    padding: ${isOpen ? getSpacing(theme, 'sm') : '0'};
-    border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-    border-radius: ${getRadius(theme, 'lg')};
-    background: ${getColor(theme, 'background.primary')};
-    font-size: ${getTypography(theme, 'fontSize.sm')};
-    color: ${getColor(theme, 'text.primary')};
+    padding: ${isOpen ? theme.spacing.sm : '0'};
+    border: ${theme.border.sm} solid ${theme.colors.border.medium};
+    border-radius: ${theme.radius.lg};
+    background: ${theme.colors.background.primary};
+    font-size: ${theme.typography.fontSize.sm};
+    color: ${theme.colors.text.primary};
     opacity: ${isOpen ? 1 : 0};
     transition: all 0.3s ease;
     
     &::placeholder {
-      color: ${getColor(theme, 'text.tertiary')};
+      color: ${theme.colors.text.tertiary};
     }
     
     &:focus {
       outline: none;
-      border-color: ${getColor(theme, 'primary.default')};
-      box-shadow: 0 0 0 3px ${getColor(theme, 'primary.default')}20;
+      border-color: ${theme.colors.brand[500]};
+      box-shadow: 0 0 0 3px ${theme.colors.brand[500]}20;
     }
   }
   
@@ -142,14 +142,14 @@ export const searchContainerStyles = (theme: any, isOpen: boolean = false) => cs
     height: 36px;
     border: none;
     background: transparent;
-    color: ${getColor(theme, 'text.secondary')};
+    color: ${theme.colors.text.secondary};
     cursor: pointer;
-    border-radius: ${getRadius(theme, 'md')};
+    border-radius: ${theme.radius.md};
     transition: all 0.2s ease;
     
     &:hover {
-      background: ${getColor(theme, 'background.secondary')};
-      color: ${getColor(theme, 'text.primary')};
+      background: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
     }
   }
 `;
@@ -157,50 +157,50 @@ export const searchContainerStyles = (theme: any, isOpen: boolean = false) => cs
 /**
  * User menu styles
  */
-export const userMenuStyles = (theme: any) => css`
+export const userMenuStyles = (theme: ThemeTokens) => css`
   position: relative;
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
-  padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-  border-radius: ${getRadius(theme, 'lg')};
+  gap: ${theme.spacing.sm};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  border-radius: ${theme.radius.lg};
   cursor: pointer;
   transition: all 0.2s ease;
   
   &:hover {
-    background: ${getColor(theme, 'background.secondary')};
+    background: ${theme.colors.background.secondary};
   }
   
   .user-avatar {
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background: ${getColor(theme, 'primary.default')};
+    background: ${theme.colors.brand[500]};
     color: white;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: ${getTypography(theme, 'fontSize.sm')};
-    font-weight: ${getTypography(theme, 'fontWeight.medium')};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
   }
   
   .user-info {
     display: none;
     
-    @media (min-width: ${getBreakpoint(theme, 'lg')}) {
+    @media (min-width: ${theme.breakpoints.lg}) {
       display: block;
     }
     
     .user-name {
-      font-size: ${getTypography(theme, 'fontSize.sm')};
-      font-weight: ${getTypography(theme, 'fontWeight.medium')};
-      color: ${getColor(theme, 'text.primary')};
+      font-size: ${theme.typography.fontSize.sm};
+      font-weight: ${theme.typography.fontWeight.medium};
+      color: ${theme.colors.text.primary};
       line-height: 1.2;
     }
     
     .user-email {
-      font-size: ${getTypography(theme, 'fontSize.xs')};
-      color: ${getColor(theme, 'text.secondary')};
+      font-size: ${theme.typography.fontSize.xs};
+      color: ${theme.colors.text.secondary};
       line-height: 1.2;
     }
   }
@@ -209,10 +209,10 @@ export const userMenuStyles = (theme: any) => css`
 /**
  * Mobile menu styles
  */
-export const mobileMenuStyles = (theme: any) => css`
+export const mobileMenuStyles = (theme: ThemeTokens) => css`
   display: none;
   
-  @media (max-width: ${getBreakpoint(theme, 'lg')}) {
+  @media (max-width: ${theme.breakpoints.lg}) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -220,13 +220,13 @@ export const mobileMenuStyles = (theme: any) => css`
     height: 40px;
     border: none;
     background: transparent;
-    color: ${getColor(theme, 'text.primary')};
+    color: ${theme.colors.text.primary};
     cursor: pointer;
-    border-radius: ${getRadius(theme, 'md')};
+    border-radius: ${theme.radius.md};
     transition: all 0.2s ease;
     
     &:hover {
-      background: ${getColor(theme, 'background.secondary')};
+      background: ${theme.colors.background.secondary};
     }
   }
 `;
@@ -234,17 +234,17 @@ export const mobileMenuStyles = (theme: any) => css`
 /**
  * Badge styles
  */
-export const badgeStyles = (theme: any) => css`
+export const badgeStyles = (theme: ThemeTokens) => css`
   position: absolute;
   top: -4px;
   right: -4px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  background: ${getColor(theme, 'semantic.error')};
+  background: ${theme.colors.semantic.error};
   color: white;
   font-size: 10px;
-  font-weight: ${getTypography(theme, 'fontWeight.bold')};
+  font-weight: ${theme.typography.fontWeight.bold};
   border-radius: 8px;
   display: flex;
   align-items: center;

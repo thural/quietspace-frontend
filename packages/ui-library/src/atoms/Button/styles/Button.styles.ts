@@ -12,21 +12,13 @@ import { BaseComponentProps, ComponentVariant } from '../../../utils/types';
  * Component size type
  */
 export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-import {
-    getSpacing,
-    getColor,
-    getTypography,
-    getRadius,
-    getBorderWidth
-} from '@quiet-space/core-theming';
 
 /**
  * Get transition value from theme
  */
 const getTransition = (theme: ThemeTokens, properties: string, duration?: string, easing?: string): string => {
-    if (!theme) return `${properties} 0.2s ease`;
-    const durationValue = duration || theme?.animation?.duration?.fast || '0.2s';
-    const easingValue = easing || theme?.animation?.easing?.ease || 'ease';
+    const durationValue = duration || theme.animation.duration.fast;
+    const easingValue = easing || theme.animation.easing.ease;
     return `${properties} ${durationValue} ${easingValue}`;
 };
 
@@ -35,7 +27,7 @@ const getTransition = (theme: ThemeTokens, properties: string, duration?: string
  */
 const getFocusStyles = (theme: ThemeTokens, color: string): SerializedStyles => {
     return css`
-        outline: 2px solid ${getColor(theme, color)};
+        outline: 2px solid ${theme.colors.brand[500]};
         outline-offset: 2px;
     `;
 };
@@ -46,36 +38,36 @@ const getFocusStyles = (theme: ThemeTokens, color: string): SerializedStyles => 
 const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): SerializedStyles => {
     const variantStyles: Record<ComponentVariant, SerializedStyles> = {
         primary: css`
-            background-color: ${getColor(theme, 'brand.500')};
-            color: ${getColor(theme, 'white')};
+            background-color: ${theme.colors.brand[500]};
+            color: white;
         `,
         secondary: css`
-            background-color: ${getColor(theme, 'gray.100')};
-            color: ${getColor(theme, 'gray.900')};
+            background-color: ${theme.colors.background.secondary};
+            color: ${theme.colors.text.primary};
         `,
         danger: css`
-            background-color: ${getColor(theme, 'error.500')};
-            color: ${getColor(theme, 'white')};
+            background-color: ${theme.colors.semantic.error};
+            color: white;
         `,
         success: css`
-            background-color: ${getColor(theme, 'success.500')};
-            color: ${getColor(theme, 'white')};
+            background-color: ${theme.colors.semantic.success};
+            color: white;
         `,
         warning: css`
-            background-color: ${getColor(theme, 'warning.500')};
-            color: ${getColor(theme, 'white')};
+            background-color: ${theme.colors.semantic.warning};
+            color: white;
         `,
         info: css`
-            background-color: ${getColor(theme, 'info.500')};
-            color: ${getColor(theme, 'white')};
+            background-color: ${theme.colors.semantic.info};
+            color: white;
         `,
         light: css`
-            background-color: ${getColor(theme, 'gray.50')};
-            color: ${getColor(theme, 'gray.900')};
+            background-color: ${theme.colors.background.tertiary};
+            color: ${theme.colors.text.primary};
         `,
         dark: css`
-            background-color: ${getColor(theme, 'gray.900')};
-            color: ${getColor(theme, 'white')};
+            background-color: ${theme.colors.text.primary};
+            color: white;
         `
     };
 
@@ -88,24 +80,24 @@ const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): 
 const getSizeStyles = (size: ComponentSize, theme: ThemeTokens): SerializedStyles => {
     const sizeStyles: Record<ComponentSize, SerializedStyles> = {
         xs: css`
-            padding: ${getSpacing(theme, 'xs') as string} ${getSpacing(theme, 'sm') as string};
-            font-size: ${getTypography(theme, 'xs') as string};
+            padding: ${theme.spacing.xs} ${theme.spacing.sm};
+            font-size: ${theme.typography.fontSize.xs};
         `,
         sm: css`
-            padding: ${getSpacing(theme, 'sm') as string} ${getSpacing(theme, 'md') as string};
-            font-size: ${getTypography(theme, 'sm') as string};
+            padding: ${theme.spacing.sm} ${theme.spacing.md};
+            font-size: ${theme.typography.fontSize.sm};
         `,
         md: css`
-            padding: ${getSpacing(theme, 'md') as string} ${getSpacing(theme, 'lg') as string};
-            font-size: ${getTypography(theme, 'md') as string};
+            padding: ${theme.spacing.md} ${theme.spacing.lg};
+            font-size: ${theme.typography.fontSize.base};
         `,
         lg: css`
-            padding: ${getSpacing(theme, 'lg') as string} ${getSpacing(theme, 'xl') as string};
-            font-size: ${getTypography(theme, 'lg') as string};
+            padding: ${theme.spacing.lg} ${theme.spacing.xl};
+            font-size: ${theme.typography.fontSize.lg};
         `,
         xl: css`
-            padding: ${getSpacing(theme, 'xl') as string} ${getSpacing(theme, '2xl') as string};
-            font-size: ${getTypography(theme, 'xl') as string};
+            padding: ${theme.spacing.xl} ${theme.spacing['3xl']};
+            font-size: ${theme.typography.fontSize.xl};
         `
     };
 
@@ -134,6 +126,7 @@ export const createButtonStyles = (
         font-family: inherit;
         ${getTransition(theme, 'all', 'fast', 'ease')};
         outline: none;
+        border-radius: ${theme.radius.md};
         
         ${options?.disabled && css`
             opacity: 0.6;
@@ -152,19 +145,29 @@ export const createButtonStyles = (
         `}
         
         ${options?.rounded && css`
-            border-radius: ${getRadius(theme, 'full')};
+            border-radius: 9999px;
         `}
         
         ${options?.outlined && css`
             background: transparent;
-            border: ${getBorderWidth(theme, 'sm')} solid;
+            border: ${theme.border.sm} solid ${theme.colors.brand[500]};
+            color: ${theme.colors.brand[500]};
         `}
         
         ${options?.gradient && css`
-            background: linear-gradient(45deg, ${getColor(theme, 'brand.500')}, ${getColor(theme, 'brand.600')});
+            background: linear-gradient(45deg, ${theme.colors.brand[500]}, ${theme.colors.brand[600]});
             color: white;
             border: none;
         `}
+        
+        &:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: ${theme.shadows.sm};
+        }
+        
+        &:active:not(:disabled) {
+            transform: translateY(0);
+        }
     `;
 
     return baseStyles;

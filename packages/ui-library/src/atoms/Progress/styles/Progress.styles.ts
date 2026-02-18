@@ -5,7 +5,7 @@
  */
 
 import { css, keyframes } from '@emotion/react';
-import { getColor, getRadius, getSpacing, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Progress stripes animation
@@ -22,20 +22,20 @@ export const progressStripes = keyframes`
 /**
  * Create progress container styles using theme tokens
  */
-export const createProgressContainerStyles = (theme: any, size: 'sm' | 'md' | 'lg' = 'md') => {
+export const createProgressContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => {
     const sizeStyles = {
-        sm: { height: '4px', fontSize: getTypography(theme, 'fontSize.xs') },
-        md: { height: '8px', fontSize: getTypography(theme, 'fontSize.sm') },
-        lg: { height: '12px', fontSize: getTypography(theme, 'fontSize.base') }
+        sm: { height: '4px', fontSize: theme.typography.fontSize.xs },
+        md: { height: '8px', fontSize: theme.typography.fontSize.sm },
+        lg: { height: '12px', fontSize: theme.typography.fontSize.base }
     };
-    
+
     const currentSize = sizeStyles[size] || sizeStyles.md;
-    
+
     return css`
         width: 100%;
         height: ${currentSize.height};
-        background-color: ${getColor(theme, 'background.tertiary')};
-        border-radius: ${getRadius(theme, 'full')};
+        background-color: ${theme.colors.background.tertiary};
+        border-radius: ${theme.radius.full};
         overflow: hidden;
         position: relative;
     `;
@@ -44,15 +44,15 @@ export const createProgressContainerStyles = (theme: any, size: 'sm' | 'md' | 'l
 /**
  * Create progress bar styles using theme tokens
  */
-export const createProgressBarStyles = (theme: any, value: number = 0, max: number = 100, color?: string, striped?: boolean, animated?: boolean) => {
+export const createProgressBarStyles = (theme: ThemeTokens, value: number = 0, max: number = 100, color?: string, striped?: boolean, animated?: boolean) => {
     const percentage = Math.min((value / max) * 100, 100);
-    const barColor = color || getColor(theme, 'brand.500');
-    
+    const barColor = color || theme.colors.brand[500];
+
     return css`
         height: 100%;
         background-color: ${barColor};
-        border-radius: ${getRadius(theme, 'full')};
-        transition: ${getTransition(theme, 'width', 'normal', 'ease')};
+        border-radius: ${theme.radius.full};
+        transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
         width: ${percentage}%;
         
         ${striped && css`

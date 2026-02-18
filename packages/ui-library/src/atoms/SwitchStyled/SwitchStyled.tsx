@@ -2,7 +2,7 @@
 import React, { ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { getSpacing } from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { ISwitchStyledProps } from './interfaces';
 import { createSwitchStyledContainerStyles } from './styles';
 
@@ -140,9 +140,9 @@ export class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitch
     } = this.props;
 
     const switchSize = {
-      sm: { width: getSpacing(theme || {}, 32), height: getSpacing(theme || {}, 16) },
-      md: { width: getSpacing(theme || {}, 48), height: getSpacing(theme || {}, 24) },
-      lg: { width: getSpacing(theme || {}, 64), height: getSpacing(theme || {}, 32) }
+      sm: { width: (theme as ThemeTokens)?.spacing?.xl || '2rem', height: (theme as ThemeTokens)?.spacing?.md || '1rem' },
+      md: { width: (theme as ThemeTokens)?.spacing?.['3xl'] || '3rem', height: (theme as ThemeTokens)?.spacing?.lg || '1.5rem' },
+      lg: { width: (theme as ThemeTokens)?.spacing?.['4xl'] || '4rem', height: (theme as ThemeTokens)?.spacing?.xl || '2rem' }
     };
 
     const currentSize = switchSize[size] || switchSize.md;

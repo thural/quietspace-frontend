@@ -1,5 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
+import { THEME_DEFAULTS, OptionalTheme } from '@quiet-space/core-theming';
 
 /**
  * Create data table container styles
@@ -62,31 +63,35 @@ export const createTableToolbarStyles = () => css`
 `;
 
 /**
- * Create search input styles
+ * Create search input styles using theme tokens
  */
-export const createSearchInputStyles = () => css`
+export const createSearchInputStyles = (theme: OptionalTheme) => css`
     position: relative;
     
     .search-input {
         width: 250px;
-        padding: 0.5rem 2.5rem 0.5rem 0.75rem;
-        border: 1px solid #d1d5db;
-        border-radius: 0.375rem;
-        font-size: 0.875rem;
+        padding: ${theme?.spacing?.sm || THEME_DEFAULTS.spacing.sm} ${theme?.spacing?.lg || THEME_DEFAULTS.spacing.lg} ${theme?.spacing?.sm || THEME_DEFAULTS.spacing.sm} ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md};
+        border: ${theme?.border?.sm || THEME_DEFAULTS.border.sm} solid ${theme?.colors?.border?.medium || THEME_DEFAULTS.colors.border.medium};
+        border-radius: ${theme?.radius?.md || THEME_DEFAULTS.radius.md};
+        font-size: ${theme?.typography?.fontSize?.sm || THEME_DEFAULTS.typography.fontSize.sm};
         
         &:focus {
             outline: none;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 1px #3b82f6;
+            border-color: ${theme?.colors?.brand?.[500] || THEME_DEFAULTS.colors.brand[500]};
+            box-shadow: 0 0 0 3px ${(theme?.colors?.brand?.[500] || THEME_DEFAULTS.colors.brand[500])}20;
+        }
+        
+        &::placeholder {
+            color: ${theme?.colors?.text?.tertiary || THEME_DEFAULTS.colors.text.tertiary};
         }
     }
     
     .search-icon {
         position: absolute;
-        right: 0.75rem;
+        right: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md};
         top: 50%;
         transform: translateY(-50%);
-        color: #6b7280;
+        color: ${theme?.colors?.text?.tertiary || THEME_DEFAULTS.colors.text.tertiary};
         pointer-events: none;
     }
 `;

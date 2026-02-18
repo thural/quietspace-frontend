@@ -1,40 +1,40 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getRadius, getShadow, getTypography, getBreakpoint } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Modal overlay styles
  */
-export const modalOverlayStyles = (theme: any, isVisible: boolean = false, backdropBlur: string = 'md') => css`
+export const modalOverlayStyles = (theme: ThemeTokens, isVisible: boolean = false, backdropBlur: string = 'md') => css`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: ${isVisible ? getColor(theme, 'overlay.dark') : 'transparent'};
+  background: ${isVisible ? 'rgba(0, 0, 0, 0.5)' : 'transparent'};
   backdrop-filter: ${backdropBlur === 'none' ? 'none' : `blur(${backdropBlur === 'sm' ? '4px' : backdropBlur === 'md' ? '8px' : '16px'})`};
   z-index: 1000;
   display: flex;
   align-items: ${isVisible ? 'center' : 'flex-start'};
   justify-content: center;
-  padding: ${getSpacing(theme, 'lg')};
+  padding: ${theme.spacing.lg};
   opacity: ${isVisible ? 1 : 0};
   visibility: ${isVisible ? 'visible' : 'hidden'};
   transition: all 0.3s ease;
   
-  @media (max-width: ${getBreakpoint(theme, 'md')}) {
-    padding: ${getSpacing(theme, 'md')};
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding: ${theme.spacing.md};
   }
 `;
 
 /**
  * Modal container styles
  */
-export const modalContainerStyles = (theme: any, size: string = 'md', centered: boolean = true, isVisible: boolean = false) => css`
-  background: ${getColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, 'lg')};
-  box-shadow: ${getShadow(theme, 'xl')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+export const modalContainerStyles = (theme: ThemeTokens, size: string = 'md', centered: boolean = true, isVisible: boolean = false) => css`
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
+  box-shadow: ${theme.shadows.xl};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
   max-width: ${size === 'sm' ? '400px' : size === 'md' ? '600px' : size === 'lg' ? '800px' : size === 'xl' ? '1200px' : '95%'};
   width: 100%;
   max-height: 90vh;
@@ -46,12 +46,12 @@ export const modalContainerStyles = (theme: any, size: string = 'md', centered: 
   transition: all 0.3s ease;
   
   ${!centered && css`
-    margin-top: ${getSpacing(theme, 'xl')};
+    margin-top: ${theme.spacing.xl};
   `}
   
-  @media (max-width: ${getBreakpoint(theme, 'md')}) {
+  @media (max-width: ${theme.breakpoints.md}) {
     max-width: 95%;
-    margin: ${getSpacing(theme, 'md')};
+    margin: ${theme.spacing.md};
     max-height: 85vh;
   }
 `;
@@ -59,17 +59,17 @@ export const modalContainerStyles = (theme: any, size: string = 'md', centered: 
 /**
  * Modal header styles
  */
-export const modalHeaderStyles = (theme: any) => css`
+export const modalHeaderStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: ${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')};
-  border-bottom: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+  padding: ${theme.spacing.lg} ${theme.spacing.xl};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
   
   .modal-title {
-    font-size: ${getTypography(theme, 'fontSize.lg')};
-    font-weight: ${getTypography(theme, 'fontWeight.semibold')};
-    color: ${getColor(theme, 'text.primary')};
+    font-size: ${theme.typography.fontSize.lg};
+    font-weight: ${theme.typography.fontWeight.semibold};
+    color: ${theme.colors.text.primary};
     margin: 0;
   }
   
@@ -81,20 +81,20 @@ export const modalHeaderStyles = (theme: any) => css`
     height: 32px;
     border: none;
     background: transparent;
-    color: ${getColor(theme, 'text.secondary')};
+    color: ${theme.colors.text.secondary};
     cursor: pointer;
-    border-radius: ${getRadius(theme, 'md')};
+    border-radius: ${theme.radius.md};
     transition: all 0.2s ease;
     
     &:hover {
-      background: ${getColor(theme, 'background.secondary')};
-      color: ${getColor(theme, 'text.primary')};
+      background: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
     }
     
     &:focus {
       outline: none;
-      background: ${getColor(theme, 'background.secondary')};
-      box-shadow: 0 0 0 2px ${getColor(theme, 'primary.default')}40;
+      background: ${theme.colors.background.secondary};
+      box-shadow: 0 0 0 2px ${theme.colors.brand[500]}40;
     }
   }
 `;
@@ -102,9 +102,9 @@ export const modalHeaderStyles = (theme: any) => css`
 /**
  * Modal content styles
  */
-export const modalContentStyles = (theme: any) => css`
+export const modalContentStyles = (theme: ThemeTokens) => css`
   flex: 1;
-  padding: ${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')};
+  padding: ${theme.spacing.lg} ${theme.spacing.xl};
   overflow-y: auto;
   
   &::-webkit-scrollbar {
@@ -112,98 +112,99 @@ export const modalContentStyles = (theme: any) => css`
   }
   
   &::-webkit-scrollbar-track {
-    background: ${getColor(theme, 'background.secondary')};
+    background: ${theme.colors.background.secondary};
   }
   
   &::-webkit-scrollbar-thumb {
-    background: ${getColor(theme, 'border.medium')};
+    background: ${theme.colors.border.medium};
     border-radius: 3px;
   }
   
   &::-webkit-scrollbar-thumb:hover {
-    background: ${getColor(theme, 'border.dark')};
+    background: ${theme.colors.border.dark};
   }
 `;
 
 /**
  * Modal footer styles
  */
-export const modalFooterStyles = (theme: any) => css`
+export const modalFooterStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: ${getSpacing(theme, 'md')};
-  padding: ${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')};
-  border-top: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.lg} ${theme.spacing.xl};
+  border-top: ${theme.border.sm} solid ${theme.colors.border.light};
   
-  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     flex-direction: column;
-    gap: ${getSpacing(theme, 'sm')};
+    gap: ${theme.spacing.sm};
   }
 `;
 
 /**
  * Modal action button styles
  */
-export const modalActionStyles = (theme: any, variant: string = 'primary', disabled: boolean = false) => css`
-  padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')};
-  border-radius: ${getRadius(theme, 'md')};
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  border: ${getBorderWidth(theme, 'sm')} solid;
+export const modalActionStyles = (theme: ThemeTokens, variant: string = 'primary', disabled: boolean = false) => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.lg};
+  border-radius: ${theme.radius.md};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  border: ${theme.border.sm} solid;
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'xs')};
+  gap: ${theme.spacing.xs};
   
   ${variant === 'primary' && css`
-    background: ${disabled ? getColor(theme, 'text.tertiary') : getColor(theme, 'primary.default')};
-    border-color: ${disabled ? getColor(theme, 'text.tertiary') : getColor(theme, 'primary.default')};
+    background: ${disabled ? theme.colors.text.tertiary : theme.colors.brand[500]};
+    border-color: ${disabled ? theme.colors.text.tertiary : theme.colors.brand[500]};
     color: white;
     
     &:hover:not([disabled]) {
-      background: ${getColor(theme, 'primary.dark')};
-      border-color: ${getColor(theme, 'primary.dark')};
+      background: ${theme.colors.brand[600]};
+      border-color: ${theme.colors.brand[600]};
     }
   `}
   
   ${variant === 'secondary' && css`
-    background: ${getColor(theme, 'background.secondary')};
-    border-color: ${getColor(theme, 'border.medium')};
-    color: ${getColor(theme, 'text.primary')};
+    background: ${theme.colors.background.secondary};
+    border-color: ${theme.colors.border.medium};
+    color: ${theme.colors.text.primary};
     
     &:hover:not([disabled]) {
-      background: ${getColor(theme, 'background.tertiary')};
-      border-color: ${getColor(theme, 'border.dark')};
+      background: ${theme.colors.background.tertiary};
+      border-color: ${theme.colors.border.dark};
     }
   `}
   
   ${variant === 'danger' && css`
-    background: ${disabled ? getColor(theme, 'text.tertiary') : getColor(theme, 'semantic.error')};
-    border-color: ${disabled ? getColor(theme, 'text.tertiary') : getColor(theme, 'semantic.error')};
+    background: ${disabled ? theme.colors.text.tertiary : theme.colors.semantic.error};
+    border-color: ${disabled ? theme.colors.text.tertiary : theme.colors.semantic.error};
     color: white;
     
     &:hover:not([disabled]) {
-      background: ${getColor(theme, 'semantic.errorDark')};
-      border-color: ${getColor(theme, 'semantic.errorDark')};
+      background: ${theme.colors.semantic.error};
+      border-color: ${theme.colors.semantic.error};
+      opacity: 0.8;
     }
   `}
   
   ${variant === 'ghost' && css`
     background: transparent;
     border-color: transparent;
-    color: ${getColor(theme, 'text.secondary')};
+    color: ${theme.colors.text.secondary};
     
     &:hover:not([disabled]) {
-      background: ${getColor(theme, 'background.secondary')};
-      color: ${getColor(theme, 'text.primary')};
+      background: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
     }
   `}
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px ${getColor(theme, 'primary.default')}40;
+    box-shadow: 0 0 0 2px ${theme.colors.brand[500]}40;
   }
   
   &:disabled {

@@ -1,15 +1,15 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getRadius, getShadow, getTypography, getBreakpoint } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Form container styles
  */
-export const formContainerStyles = (theme: any, layout: string = 'vertical', size: string = 'md') => css`
+export const formContainerStyles = (theme: ThemeTokens, layout: string = 'vertical', size: string = 'md') => css`
   display: ${layout === 'horizontal' ? 'flex' : layout === 'inline' ? 'flex' : 'block'};
   flex-direction: ${layout === 'horizontal' ? 'row' : 'column'};
   align-items: ${layout === 'horizontal' ? 'flex-end' : 'stretch'};
-  gap: ${getSpacing(theme, size === 'sm' ? 'sm' : size === 'lg' ? 'lg' : 'md')};
+  gap: ${theme.spacing[size === 'sm' ? 'sm' : size === 'lg' ? 'lg' : 'md']};
   
   ${layout === 'inline' && css`
     flex-wrap: wrap;
@@ -20,11 +20,11 @@ export const formContainerStyles = (theme: any, layout: string = 'vertical', siz
 /**
  * Form field container styles
  */
-export const formFieldContainerStyles = (theme: any, layout: string = 'vertical', size: string = 'md', hasError: boolean = false) => css`
+export const formFieldContainerStyles = (theme: ThemeTokens, layout: string = 'vertical', size: string = 'md', hasError: boolean = false) => css`
   display: ${layout === 'horizontal' ? 'flex' : 'block'};
   flex-direction: ${layout === 'horizontal' ? 'row' : 'column'};
   align-items: ${layout === 'horizontal' ? 'center' : 'stretch'};
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   flex: ${layout === 'horizontal' ? '1' : 'auto'};
   
   ${layout === 'inline' && css`
@@ -37,17 +37,17 @@ export const formFieldContainerStyles = (theme: any, layout: string = 'vertical'
 /**
  * Form field label styles
  */
-export const formFieldLabelStyles = (theme: any, size: string = 'md', required: boolean = false) => css`
-  font-size: ${getTypography(theme, `fontSize.${size === 'sm' ? 'xs' : size === 'lg' ? 'md' : 'sm'}`)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${getColor(theme, 'text.primary')};
-  margin-bottom: ${size === 'inline' ? '0' : getSpacing(theme, 'xs')};
+export const formFieldLabelStyles = (theme: ThemeTokens, size: string = 'md', required: boolean = false) => css`
+  font-size: ${theme.typography.fontSize[size === 'sm' ? 'xs' : size === 'lg' ? 'base' : 'sm']};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.primary};
+  margin-bottom: ${size === 'inline' ? '0' : theme.spacing.xs};
   display: ${size === 'inline' ? 'inline' : 'block'};
   
   ${required && css`
     &::after {
       content: ' *';
-      color: ${getColor(theme, 'semantic.error')};
+      color: ${theme.colors.semantic.error};
     }
   `}
 `;
@@ -55,24 +55,24 @@ export const formFieldLabelStyles = (theme: any, size: string = 'md', required: 
 /**
  * Form field input styles
  */
-export const formFieldInputStyles = (theme: any, size: string = 'md', hasError: boolean = false, disabled: boolean = false) => css`
+export const formFieldInputStyles = (theme: ThemeTokens, size: string = 'md', hasError: boolean = false, disabled: boolean = false) => css`
   width: 100%;
-  padding: ${size === 'sm' ? getSpacing(theme, 'xs') : size === 'lg' ? getSpacing(theme, 'md') : getSpacing(theme, 'sm')} ${getSpacing(theme, 'sm')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${hasError ? getColor(theme, 'semantic.error') : getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'md')};
-  background: ${disabled ? getColor(theme, 'background.tertiary') : getColor(theme, 'background.primary')};
-  color: ${getColor(theme, 'text.primary')};
-  font-size: ${getTypography(theme, `fontSize.${size}`)};
+  padding: ${size === 'sm' ? theme.spacing.xs : size === 'lg' ? theme.spacing.md : theme.spacing.sm} ${theme.spacing.sm};
+  border: ${theme.border.sm} solid ${hasError ? theme.colors.semantic.error : theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
+  background: ${disabled ? theme.colors.background.tertiary : theme.colors.background.primary};
+  color: ${theme.colors.text.primary};
+  font-size: ${theme.typography.fontSize[size as keyof typeof theme.typography.fontSize]};
   transition: all 0.2s ease;
   
   &::placeholder {
-    color: ${getColor(theme, 'text.tertiary')};
+    color: ${theme.colors.text.tertiary};
   }
   
   &:focus {
     outline: none;
-    border-color: ${hasError ? getColor(theme, 'semantic.error') : getColor(theme, 'primary.default')};
-    box-shadow: 0 0 0 2px ${hasError ? getColor(theme, 'semantic.error') : getColor(theme, 'primary.default')}20;
+    border-color: ${hasError ? theme.colors.semantic.error : theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${hasError ? theme.colors.semantic.error : theme.colors.brand[500]}20;
   }
   
   &:disabled {
@@ -96,7 +96,7 @@ export const formFieldInputStyles = (theme: any, size: string = 'md', hasError: 
 /**
  * Form field textarea styles
  */
-export const formFieldTextareaStyles = (theme: any, size: string = 'md', hasError: boolean = false, disabled: boolean = false) => css`
+export const formFieldTextareaStyles = (theme: ThemeTokens, size: string = 'md', hasError: boolean = false, disabled: boolean = false) => css`
   ${formFieldInputStyles(theme, size, hasError, disabled)};
   min-height: ${size === 'sm' ? '80px' : size === 'lg' ? '120px' : '100px'};
   resize: vertical;
@@ -106,54 +106,54 @@ export const formFieldTextareaStyles = (theme: any, size: string = 'md', hasErro
 /**
  * Form field select styles
  */
-export const formFieldSelectStyles = (theme: any, size: string = 'md', hasError: boolean = false, disabled: boolean = false) => css`
+export const formFieldSelectStyles = (theme: ThemeTokens, size: string = 'md', hasError: boolean = false, disabled: boolean = false) => css`
   ${formFieldInputStyles(theme, size, hasError, disabled)};
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right ${getSpacing(theme, 'sm')} center;
-  padding-right: ${getSpacing(theme, 'lg')};
+  background-position: right ${theme.spacing.sm} center;
+  padding-right: ${theme.spacing.lg};
 `;
 
 /**
  * Form field checkbox styles
  */
-export const formFieldCheckboxStyles = (theme: any, size: string = 'md', hasError: boolean = false) => css`
+export const formFieldCheckboxStyles = (theme: ThemeTokens, size: string = 'md', hasError: boolean = false) => css`
   width: ${size === 'sm' ? '16px' : size === 'lg' ? '24px' : '20px'};
   height: ${size === 'sm' ? '16px' : size === 'lg' ? '24px' : '20px'};
-  border: ${getBorderWidth(theme, 'sm')} solid ${hasError ? getColor(theme, 'semantic.error') : getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'xs')};
-  background: ${getColor(theme, 'background.primary')};
+  border: ${theme.border.sm} solid ${hasError ? theme.colors.semantic.error : theme.colors.border.medium};
+  border-radius: ${theme.radius.sm};
+  background: ${theme.colors.background.primary};
   cursor: pointer;
   transition: all 0.2s ease;
   
   &:checked {
-    background: ${getColor(theme, 'primary.default')};
-    border-color: ${getColor(theme, 'primary.default')};
+    background: ${theme.colors.brand[500]};
+    border-color: ${theme.colors.brand[500]};
   }
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px ${getColor(theme, 'primary.default')}20;
+    box-shadow: 0 0 0 2px ${theme.colors.brand[500]}20;
   }
 `;
 
 /**
  * Form field radio styles
  */
-export const formFieldRadioStyles = (theme: any, size: string = 'md', hasError: boolean = false) => css`
+export const formFieldRadioStyles = (theme: ThemeTokens, size: string = 'md', hasError: boolean = false) => css`
   width: ${size === 'sm' ? '16px' : size === 'lg' ? '24px' : '20px'};
   height: ${size === 'sm' ? '16px' : size === 'lg' ? '24px' : '20px'};
-  border: ${getBorderWidth(theme, 'sm')} solid ${hasError ? getColor(theme, 'semantic.error') : getColor(theme, 'border.medium')};
+  border: ${theme.border.sm} solid ${hasError ? theme.colors.semantic.error : theme.colors.border.medium};
   border-radius: 50%;
-  background: ${getColor(theme, 'background.primary')};
+  background: ${theme.colors.background.primary};
   cursor: pointer;
   transition: all 0.2s ease;
   
   &:checked {
-    background: ${getColor(theme, 'primary.default')};
-    border-color: ${getColor(theme, 'primary.default')};
+    background: ${theme.colors.brand[500]};
+    border-color: ${theme.colors.brand[500]};
     
     &::after {
       content: '';
@@ -169,42 +169,42 @@ export const formFieldRadioStyles = (theme: any, size: string = 'md', hasError: 
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px ${getColor(theme, 'primary.default')}20;
+    box-shadow: 0 0 0 2px ${theme.colors.brand[500]}20;
   }
 `;
 
 /**
  * Form field error styles
  */
-export const formFieldErrorStyles = (theme: any, size: string = 'md') => css`
-  color: ${getColor(theme, 'semantic.error')};
-  font-size: ${getTypography(theme, `fontSize.${size === 'sm' ? 'xs' : size === 'lg' ? 'sm' : 'xs'}`)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  margin-top: ${getSpacing(theme, 'xs')};
+export const formFieldErrorStyles = (theme: ThemeTokens, size: string = 'md') => css`
+  color: ${theme.colors.semantic.error};
+  font-size: ${theme.typography.fontSize[size === 'sm' ? 'xs' : size === 'lg' ? 'sm' : 'xs']};
+  font-weight: ${theme.typography.fontWeight.medium};
+  margin-top: ${theme.spacing.xs};
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'xs')};
+  gap: ${theme.spacing.xs};
 `;
 
 /**
  * Form field help text styles
  */
-export const formFieldHelpTextStyles = (theme: any, size: string = 'md') => css`
-  color: ${getColor(theme, 'text.secondary')};
-  font-size: ${getTypography(theme, `fontSize.${size === 'sm' ? 'xs' : size === 'lg' ? 'sm' : 'xs'}`)};
-  margin-top: ${getSpacing(theme, 'xs')};
+export const formFieldHelpTextStyles = (theme: ThemeTokens, size: string = 'md') => css`
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize[size === 'sm' ? 'xs' : size === 'lg' ? 'sm' : 'xs']};
+  margin-top: ${theme.spacing.xs};
 `;
 
 /**
  * Form actions container styles
  */
-export const formActionsContainerStyles = (theme: any, layout: string = 'vertical') => css`
+export const formActionsContainerStyles = (theme: ThemeTokens, layout: string = 'vertical') => css`
   display: flex;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
   justify-content: ${layout === 'horizontal' ? 'flex-end' : 'flex-start'};
-  margin-top: ${getSpacing(theme, 'lg')};
+  margin-top: ${theme.spacing.lg};
   
-  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     flex-direction: column;
   }
 `;
@@ -212,66 +212,67 @@ export const formActionsContainerStyles = (theme: any, layout: string = 'vertica
 /**
  * Form action button styles
  */
-export const formActionStyles = (theme: any, variant: string = 'primary', size: string = 'md', disabled: boolean = false, loading: boolean = false) => css`
-  padding: ${size === 'sm' ? getSpacing(theme, 'xs') : size === 'lg' ? getSpacing(theme, 'md') : getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')};
-  border-radius: ${getRadius(theme, 'md')};
-  font-size: ${getTypography(theme, `fontSize.${size}`)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  border: ${getBorderWidth(theme, 'sm')} solid;
+export const formActionStyles = (theme: ThemeTokens, variant: string = 'primary', size: string = 'md', disabled: boolean = false, loading: boolean = false) => css`
+  padding: ${size === 'sm' ? theme.spacing.xs : size === 'lg' ? theme.spacing.md : theme.spacing.sm} ${theme.spacing.lg};
+  border-radius: ${theme.radius.md};
+  font-size: ${theme.typography.fontSize[size as keyof typeof theme.typography.fontSize]};
+  font-weight: ${theme.typography.fontWeight.medium};
+  border: ${theme.border.sm} solid;
   cursor: ${disabled || loading ? 'not-allowed' : 'pointer'};
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'xs')};
+  gap: ${theme.spacing.xs};
   position: relative;
   
   ${variant === 'primary' && css`
-    background: ${disabled ? getColor(theme, 'text.tertiary') : getColor(theme, 'primary.default')};
-    border-color: ${disabled ? getColor(theme, 'text.tertiary') : getColor(theme, 'primary.default')};
+    background: ${disabled ? theme.colors.text.tertiary : theme.colors.brand[500]};
+    border-color: ${disabled ? theme.colors.text.tertiary : theme.colors.brand[500]};
     color: white;
     
     &:hover:not([disabled]) {
-      background: ${getColor(theme, 'primary.dark')};
-      border-color: ${getColor(theme, 'primary.dark')};
+      background: ${theme.colors.brand[600]};
+      border-color: ${theme.colors.brand[600]};
     }
   `}
   
   ${variant === 'secondary' && css`
-    background: ${getColor(theme, 'background.secondary')};
-    border-color: ${getColor(theme, 'border.medium')};
-    color: ${getColor(theme, 'text.primary')};
+    background: ${theme.colors.background.secondary};
+    border-color: ${theme.colors.border.medium};
+    color: ${theme.colors.text.primary};
     
     &:hover:not([disabled]) {
-      background: ${getColor(theme, 'background.tertiary')};
-      border-color: ${getColor(theme, 'border.dark')};
+      background: ${theme.colors.background.tertiary};
+      border-color: ${theme.colors.border.dark};
     }
   `}
   
   ${variant === 'danger' && css`
-    background: ${disabled ? getColor(theme, 'text.tertiary') : getColor(theme, 'semantic.error')};
-    border-color: ${disabled ? getColor(theme, 'text.tertiary') : getColor(theme, 'semantic.error')};
+    background: ${disabled ? theme.colors.text.tertiary : theme.colors.semantic.error};
+    border-color: ${disabled ? theme.colors.text.tertiary : theme.colors.semantic.error};
     color: white;
     
     &:hover:not([disabled]) {
-      background: ${getColor(theme, 'semantic.errorDark')};
-      border-color: ${getColor(theme, 'semantic.errorDark')};
+      background: ${theme.colors.semantic.error};
+      border-color: ${theme.colors.semantic.error};
+      opacity: 0.8;
     }
   `}
   
   ${variant === 'ghost' && css`
     background: transparent;
     border-color: transparent;
-    color: ${getColor(theme, 'text.secondary')};
+    color: ${theme.colors.text.secondary};
     
     &:hover:not([disabled]) {
-      background: ${getColor(theme, 'background.secondary')};
-      color: ${getColor(theme, 'text.primary')};
+      background: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
     }
   `}
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px ${getColor(theme, 'primary.default')}40;
+    box-shadow: 0 0 0 2px ${theme.colors.brand[500]}40;
   }
   
   &:disabled {

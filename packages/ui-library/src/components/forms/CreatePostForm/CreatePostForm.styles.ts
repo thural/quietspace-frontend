@@ -5,10 +5,9 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
+import { ThemeTokens } from '@quiet-space/core-theming';
 import styled from 'styled-components';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { getSpacing, getColor, getTypography } from '@quiet-space/core-theming';
-import { getRadiusValue, getShadowValue, getTransitionValueValue, getBorderWidthValue } from '../../utils';
+import { getRadiusValue, getTransitionValue } from '../../utils';
 
 export const CreatePostFormContainer = styled.div<{ theme: ThemeTokens }>`
   width: 100%;
@@ -17,113 +16,113 @@ export const CreatePostFormContainer = styled.div<{ theme: ThemeTokens }>`
   position: relative;
 
   .title-input {
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
+    margin-bottom: ${(props) => props.theme.spacing.md};
 
     input {
       width: 100%;
-      padding: ${(props: any) => getSpacing(props.theme, 'sm')};
-      border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-      border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-      transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
+      padding: ${(props) => props.theme.spacing.sm};
+      border: ${(props) => props.theme.border.sm} solid ${(props) => props.theme.colors.border.light};
+      border-radius: ${(props) => getRadiusValue(props.theme, 'sm')};
+      font-size: ${(props) => props.theme.typography.fontSize.lg};
+      font-weight: ${(props) => props.theme.typography.fontWeight.semibold};
+      color: ${(props) => props.theme.colors.text.primary};
+      background-color: ${(props) => props.theme.colors.background.primary};
+      transition: ${(props) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
       &::placeholder {
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        color: ${(props) => props.theme.colors.text.tertiary};
       }
 
       &:focus {
         outline: none;
-        border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-        box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}20;
+        border-color: ${(props) => props.theme.colors.brand[500]};
+        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.brand[200]}20;
       }
 
       &:disabled {
-        background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        background-color: ${(props) => props.theme.colors.background.secondary};
+        color: ${(props) => props.theme.colors.text.tertiary};
         cursor: not-allowed;
       }
     }
   }
 
   .text-input {
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
+    margin-bottom: ${(props) => props.theme.spacing.md};
 
     textarea {
       width: 100%;
-      padding: ${(props: any) => getSpacing(props.theme, 'sm')};
-      border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-      border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
+      padding: ${(props) => props.theme.spacing.sm};
+      border: ${(props) => props.theme.border.sm} solid ${(props) => props.theme.colors.border.light};
+      border-radius: ${(props) => getRadiusValue(props.theme, 'sm')};
+      font-size: ${(props) => props.theme.typography.fontSize.base};
       font-family: inherit;
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
+      color: ${(props) => props.theme.colors.text.primary};
+      background-color: ${(props) => props.theme.colors.background.primary};
       resize: vertical;
       min-height: 120px;
-      transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
+      transition: ${(props) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
       &::placeholder {
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        color: ${(props) => props.theme.colors.text.tertiary};
       }
 
       &:focus {
         outline: none;
-        border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-        box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}20;
+        border-color: ${(props) => props.theme.colors.brand[500]};
+        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.brand[200]}20;
       }
 
       &:disabled {
-        background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        background-color: ${(props) => props.theme.colors.background.secondary};
+        color: ${(props) => props.theme.colors.text.tertiary};
         cursor: not-allowed;
       }
     }
   }
 
   .image-preview {
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
+    margin-bottom: ${(props) => props.theme.spacing.md};
     text-align: center;
-    border-radius: ${(props: any) => getRadiusValue(props.theme, 'md')};
+    border-radius: ${(props) => getRadiusValue(props.theme, 'md')};
     overflow: hidden;
-    background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
+    background-color: ${(props) => props.theme.colors.background.secondary};
   }
 
   .poll-form {
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
-    padding: ${(props: any) => getSpacing(props.theme, 'sm')};
-    background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-    border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+    margin-bottom: ${(props) => props.theme.spacing.md};
+    padding: ${(props) => props.theme.spacing.sm};
+    background-color: ${(props) => props.theme.colors.background.secondary};
+    border-radius: ${(props) => getRadiusValue(props.theme, 'sm')};
+    border: ${(props) => props.theme.border.xs} solid ${(props) => props.theme.colors.border.light};
 
     h5 {
-      margin: 0 0 ${(props: any) => getSpacing(props.theme, 'sm')} 0;
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
+      margin: 0 0 ${(props) => props.theme.spacing.sm} 0;
+      font-size: ${(props) => props.theme.typography.fontSize.sm};
+      font-weight: ${(props) => props.theme.typography.fontWeight.semibold};
+      color: ${(props) => props.theme.colors.text.primary};
     }
 
     input {
       width: 100%;
-      padding: ${(props: any) => getSpacing(props.theme, 'xs')} ${(props: any) => getSpacing(props.theme, 'sm')};
-      border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-      border-radius: ${(props: any) => getRadiusValue(props.theme, 'xs')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-      margin-bottom: ${(props: any) => getSpacing(props.theme, 'xs')};
-      transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
+      padding: ${(props) => `${props.theme.spacing.xs} ${props.theme.spacing.sm}`};
+      border: ${(props) => props.theme.border.xs} solid ${(props) => props.theme.colors.border.light};
+      border-radius: ${(props) => getRadiusValue(props.theme, 'xs')};
+      font-size: ${(props) => props.theme.typography.fontSize.sm};
+      color: ${(props) => props.theme.colors.text.primary};
+      background-color: ${(props) => props.theme.colors.background.primary};
+      margin-bottom: ${(props) => props.theme.spacing.xs};
+      transition: ${(props) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
       &:focus {
         outline: none;
-        border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-        box-shadow: 0 0 0 1px ${(props: any) => getColor(props.theme, 'primary.light')}40;
+        border-color: ${(props) => props.theme.colors.brand[500]};
+        box-shadow: 0 0 0 1px ${(props) => props.theme.colors.brand[200]}40;
       }
 
       &:disabled {
-        background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        background-color: ${(props) => props.theme.colors.background.secondary};
+        color: ${(props) => props.theme.colors.text.tertiary};
         cursor: not-allowed;
       }
     }
@@ -132,22 +131,22 @@ export const CreatePostFormContainer = styled.div<{ theme: ThemeTokens }>`
   .form-controls {
     display: flex;
     flex-direction: column;
-    gap: ${(props: any) => getSpacing(props.theme, 'md')};
+    gap: ${(props) => props.theme.spacing.md};
 
     .submit-button {
-      padding: ${(props: any) => `${getSpacing(props.theme, 'sm')} ${getSpacing(props.theme, 'lg')}`};
-      background-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-      color: ${(props: any) => getColor(props.theme, 'text.inverse')};
+      padding: ${(props) => `${props.theme.spacing.sm} ${props.theme.spacing.lg}`};
+      background-color: ${(props) => props.theme.colors.brand[500]};
+      color: ${(props) => props.theme.colors.text.inverse};
       border: none;
-      border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
+      border-radius: ${(props) => getRadiusValue(props.theme, 'sm')};
+      font-size: ${(props) => props.theme.typography.fontSize.base};
+      font-weight: ${(props) => props.theme.typography.fontWeight.semibold};
       cursor: pointer;
-      transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
+      transition: ${(props) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
       align-self: flex-end;
 
       &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'primary.dark')};
+        background-color: ${(props) => props.theme.colors.brand[600]};
         transform: translateY(-1px);
       }
 
@@ -156,8 +155,8 @@ export const CreatePostFormContainer = styled.div<{ theme: ThemeTokens }>`
       }
 
       &:disabled {
-        background-color: ${(props: any) => getColor(props.theme, 'border.medium')};
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        background-color: ${(props) => props.theme.colors.border.medium};
+        color: ${(props) => props.theme.colors.text.tertiary};
         cursor: not-allowed;
         transform: none;
       }
@@ -167,43 +166,43 @@ export const CreatePostFormContainer = styled.div<{ theme: ThemeTokens }>`
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+      gap: ${(props) => props.theme.spacing.sm};
       flex-wrap: wrap;
 
       select {
-        padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'sm')}`};
-        border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-        border-radius: ${(props: any) => getRadiusValue(props.theme, 'xs')};
-        font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-        color: ${(props: any) => getColor(props.theme, 'text.primary')};
-        background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
+        padding: ${(props) => `${props.theme.spacing.xs} ${props.theme.spacing.sm}`};
+        border: ${(props) => props.theme.border.xs} solid ${(props) => props.theme.colors.border.light};
+        border-radius: ${(props) => getRadiusValue(props.theme, 'xs')};
+        font-size: ${(props) => props.theme.typography.fontSize.sm};
+        color: ${(props) => props.theme.colors.text.primary};
+        background-color: ${(props) => props.theme.colors.background.primary};
         cursor: pointer;
-        transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
+        transition: ${(props) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
         &:focus {
           outline: none;
-          border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-          box-shadow: 0 0 0 1px ${(props: any) => getColor(props.theme, 'primary.light')}40;
+          border-color: ${(props) => props.theme.colors.brand[500]};
+          box-shadow: 0 0 0 1px ${(props) => props.theme.colors.brand[200]}40;
         }
 
         &:disabled {
-          background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-          color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+          background-color: ${(props) => props.theme.colors.background.secondary};
+          color: ${(props) => props.theme.colors.text.tertiary};
           cursor: not-allowed;
         }
       }
 
       svg {
-        font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
-        color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-        transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
+        font-size: ${(props) => props.theme.typography.fontSize.lg};
+        color: ${(props) => props.theme.colors.text.secondary};
+        transition: ${(props) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
 
         &:hover {
-          color: ${(props: any) => getColor(props.theme, 'primary.main')};
+          color: ${(props) => props.theme.colors.brand[500]};
         }
 
         &:disabled {
-          color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+          color: ${(props) => props.theme.colors.text.tertiary};
           cursor: not-allowed;
         }
       }
@@ -212,13 +211,13 @@ export const CreatePostFormContainer = styled.div<{ theme: ThemeTokens }>`
 
   @media (max-width: 768px) {
     max-width: 100%;
-    margin: 0 ${(props: any) => getSpacing(props.theme, 'sm')};
+    margin: 0 ${(props) => props.theme.spacing.sm};
 
     .form-controls {
       .form-actions {
         flex-direction: column;
         align-items: stretch;
-        gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+        gap: ${(props) => props.theme.spacing.sm};
 
         select {
           width: 100%;

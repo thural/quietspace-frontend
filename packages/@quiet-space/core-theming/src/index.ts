@@ -26,14 +26,42 @@ export {
 // Type exports for public API - REMOVED (moved to main-app)
 // ThemeProviderProps, ThemeContextValue are now in packages/main-app/src/core/providers/theme/
 
-// Essential utilities - Clean API
+// Essential utilities - Clean API (removed utility functions for direct access)
+// The following utility functions have been removed in favor of direct theme access:
+// getColor, getSpacing, getTypography, getRadius, getBorderWidth
+// Use THEME_DEFAULTS and direct theme property access instead
+
+// Direct theme access exports
+export { THEME_DEFAULTS } from './constants/themeDefaults';
+export type { OptionalTheme } from './constants/themeDefaults';
+export type {
+  ThemePath,
+  DeepPartial
+} from './types/themeHelpers';
 export {
-  getColor,
-  getSpacing,
-  getTypography,
-  getRadius,
-  getBorderWidth
-} from './utils';
+  getThemeProperty,
+  getNestedThemeProperty,
+  getThemePropertySafe,
+  hasValidTheme,
+  isThemeComplete,
+  hasThemeProperty,
+  getThemePropertyType,
+  createThemeAccessor,
+  mergeWithDefaults
+} from './types/themeHelpers';
+
+// Component style utilities - Clean API
+export {
+  createTextInputStyles,
+  createTextAreaStyles,
+  createSearchInputStyles,
+  createEmojiInputStyles,
+  createSegmentedControlStyles,
+  createLoadingSpinnerStyles,
+  createPostListStyles,
+  createPostCardStyles,
+  createTabsStyles
+} from './utils/ComponentStyles';
 
 // Layout utilities - Clean API  
 export type {

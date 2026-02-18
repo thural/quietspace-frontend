@@ -5,20 +5,20 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getTransition, getTypography, getShadow } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create switch container styles using theme tokens
  */
-export const createSwitchContainerStyles = (theme: any, size: 'sm' | 'md' | 'lg' = 'md') => css`
+export const createSwitchContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   
   .switch-label {
-    font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-    font-size: ${size === 'sm' ? getTypography(theme, 'fontSize.sm') : size === 'lg' ? getTypography(theme, 'fontSize.lg') : getTypography(theme, 'fontSize.base')};
-    color: ${getColor(theme, 'text.primary')};
+    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-size: ${size === 'sm' ? theme.typography.fontSize.sm : size === 'lg' ? theme.typography.fontSize.lg : theme.typography.fontSize.base};
+    color: ${theme.colors.text.primary};
     user-select: none;
   }
   
@@ -41,9 +41,9 @@ export const createSwitchContainerStyles = (theme: any, size: 'sm' | 'md' | 'lg'
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: ${getColor(theme, 'border.medium')};
-      transition: ${getTransition(theme, 'all', 'normal', 'ease')};
-      border-radius: ${size === 'sm' ? getRadius(theme, 'sm') : size === 'lg' ? getRadius(theme, 'lg') : getRadius(theme, 'md')};
+      background-color: ${theme.colors.border.medium};
+      transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+      border-radius: ${size === 'sm' ? theme.radius.sm : size === 'lg' ? theme.radius.lg : theme.radius.md};
       
       &:before {
         position: absolute;
@@ -52,14 +52,14 @@ export const createSwitchContainerStyles = (theme: any, size: 'sm' | 'md' | 'lg'
         width: ${size === 'sm' ? '0.75rem' : size === 'lg' ? '1.125rem' : '0.9375rem'};
         left: ${size === 'sm' ? '0.125rem' : size === 'lg' ? '0.1875rem' : '0.15625rem'};
         bottom: ${size === 'sm' ? '0.125rem' : size === 'lg' ? '0.1875rem' : '0.15625rem'};
-        background-color: ${getColor(theme, 'text.inverse')};
-        transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+        background-color: ${theme.colors.text.inverse};
+        transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
         border-radius: 50%;
       }
     }
     
     input:checked + .switch-slider {
-      background-color: ${getColor(theme, 'brand.500')};
+      background-color: ${theme.colors.brand[500]};
       
       &:before {
         transform: translateX(${size === 'sm' ? '1rem' : size === 'lg' ? '1.5rem' : '1.25rem'});
@@ -67,7 +67,7 @@ export const createSwitchContainerStyles = (theme: any, size: 'sm' | 'md' | 'lg'
     }
     
     input:focus + .switch-slider {
-      box-shadow: 0 0 0 3px ${getColor(theme, 'brand.200')};
+      box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
     }
   }
 `;

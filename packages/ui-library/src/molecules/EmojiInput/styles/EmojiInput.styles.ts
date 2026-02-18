@@ -5,59 +5,59 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getTransition, getShadow, getBreakpoint } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create emoji input wrapper styles using theme tokens
  */
-export const createEmojiInputWrapperStyles = (theme?: any) => css`
+export const createEmojiInputWrapperStyles = (theme: ThemeTokens) => css`
   position: relative;
   
   .react-input-emoji--container {
-    background: ${getColor(theme, 'background.primary')};
-    border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-    border-radius: ${getRadius(theme, 'md')};
-    transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+    background: ${theme.colors.background.primary};
+    border: ${theme.border.sm} solid ${theme.colors.border.medium};
+    border-radius: ${theme.radius.md};
+    transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
     
     &:focus-within {
-      border-color: ${getColor(theme, 'brand.500')};
-      box-shadow: 0 0 0 ${getSpacing(theme, 3)} solid ${getColor(theme, 'brand.200')};
+      border-color: ${theme.colors.brand[500]};
+      box-shadow: 0 0 0 ${theme.spacing.xs} solid ${theme.colors.brand[200]};
     }
   }
   
   .react-emoji-picker--wrapper {
     position: absolute;
-    top: ${getSpacing(theme, 48)};
+    top: ${theme.spacing['3xl']};
     right: 0;
-    height: ${getSpacing(theme, 435)};
-    width: ${getSpacing(theme, 352)};
+    height: ${theme.spacing['6xl']};
+    width: ${theme.spacing['5xl']};
     overflow: hidden;
     z-index: 10;
-    background: ${getColor(theme, 'background.primary')};
-    border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-    border-radius: ${getRadius(theme, 'lg')};
-    box-shadow: ${getShadow(theme, 'xl')};
+    background: ${theme.colors.background.primary};
+    border: ${theme.border.sm} solid ${theme.colors.border.medium};
+    border-radius: ${theme.radius.lg};
+    box-shadow: ${theme.shadows.xl};
   }
   
   .react-input-emoji--button {
-    color: ${getColor(theme, 'text.secondary')};
+    color: ${theme.colors.text.secondary};
     right: 0;
     width: fit-content;
     display: flex;
-    padding: ${getSpacing(theme, 'md')};
+    padding: ${theme.spacing.md};
     position: absolute;
-    font-size: ${getTypography(theme, 'fontSize.base')};
-    font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.medium};
     z-index: 1;
     background: none;
     border: none;
     cursor: pointer;
-    border-radius: ${getRadius(theme, 'md')};
-    transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+    border-radius: ${theme.radius.md};
+    transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     
     &:hover {
-      background: ${getColor(theme, 'background.tertiary')};
-      color: ${getColor(theme, 'text.primary')};
+      background: ${theme.colors.background.tertiary};
+      color: ${theme.colors.text.primary};
     }
     
     &:active {
@@ -66,25 +66,25 @@ export const createEmojiInputWrapperStyles = (theme?: any) => css`
   }
   
   .react-input-emoji--input {
-    padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
-    font-size: ${getTypography(theme, 'fontSize.base')};
-    font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-    color: ${getColor(theme, 'text.primary')};
+    padding: ${theme.spacing.md} ${theme.spacing.lg};
+    font-size: ${theme.typography.fontSize.base};
+    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    color: ${theme.colors.text.primary};
     background: transparent;
     border: none;
     outline: none;
     width: 100%;
     
     &::placeholder {
-      color: ${getColor(theme, 'text.tertiary')};
+      color: ${theme.colors.text.tertiary};
     }
   }
   
   // Responsive design
-  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     .react-emoji-picker--wrapper {
-      width: ${getSpacing(theme, 280)};
-      height: ${getSpacing(theme, 350)};
+      width: ${theme.spacing['4xl']};
+      height: ${theme.spacing['5xl']};
     }
   }
 `;

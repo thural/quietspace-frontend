@@ -115,18 +115,18 @@ export const COMPONENT_SPACING = {
     // Button spacing
     BUTTON: {
         PADDING_X: {
-            XS: '0.5rem', // TODO: Use getSpacing(theme, 'xs')
-            SM: '0.75rem', // TODO: Use getSpacing(theme, 'sm')
-            MD: '1rem', // TODO: Use getSpacing(theme, 'md')
-            LG: '1.5rem', // TODO: Use getSpacing(theme, 'lg')
-            XL: '2rem', // TODO: Use getSpacing(theme, 'xl')
+            XS: '0.5rem', // Use getThemeSpacing(theme).BUTTON.PADDING_X.XS
+            SM: '0.75rem', // Use getThemeSpacing(theme).BUTTON.PADDING_X.SM
+            MD: '1rem', // Use getThemeSpacing(theme).BUTTON.PADDING_X.MD
+            LG: '1.5rem', // Use getThemeSpacing(theme).BUTTON.PADDING_X.LG
+            XL: '2rem', // Use getThemeSpacing(theme).BUTTON.PADDING_X.XL
         },
         PADDING_Y: {
-            XS: '0.25rem', // TODO: Use getSpacing(theme, 'xs')
-            SM: '0.375rem', // TODO: Use getSpacing(theme, 'xs')
-            MD: '0.5rem', // TODO: Use getSpacing(theme, 'sm')
-            LG: '0.75rem', // TODO: Use getSpacing(theme, 'sm')
-            XL: '1rem', // TODO: Use getSpacing(theme, 'md')
+            XS: '0.25rem', // Use getThemeSpacing(theme).BUTTON.PADDING_Y.XS
+            SM: '0.375rem', // Use getThemeSpacing(theme).BUTTON.PADDING_Y.SM
+            MD: '0.5rem', // Use getThemeSpacing(theme).BUTTON.PADDING_Y.MD
+            LG: '0.75rem', // Use getThemeSpacing(theme).BUTTON.PADDING_Y.LG
+            XL: '1rem', // Use getThemeSpacing(theme).BUTTON.PADDING_Y.XL
         },
     },
 
