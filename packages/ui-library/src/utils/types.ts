@@ -46,7 +46,7 @@ export interface LayoutProps extends BaseComponentProps {
     paddingLeft?: string | number;
 }
 
-// Flex layout props
+// Flex layout props (internal use only)
 export interface FlexProps extends LayoutProps {
     flexDirection?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
     flexWrap?: 'nowrap' | 'wrap' | 'wrap-reverse';
@@ -138,7 +138,8 @@ export type ComponentVariant =
     | 'light'
     | 'dark';
 
-export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+// Component size type (temporarily commented out to resolve circular dependency)
+// export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 // Theme-aware component styles
 export interface ComponentStyles {

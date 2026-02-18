@@ -9,16 +9,17 @@
  */
 
 import { ReactNode } from 'react';
+import { BaseComponentProps as IBaseComponentProps } from '../../../utils/types';
 
 /**
- * Component size variants
+ * Component size type
  */
 export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /**
- * Base component props interface
+ * Loader component props interface
  */
-export interface BaseComponentProps {
+export interface ILoaderProps extends IBaseComponentProps {
   /** Theme object for styling */
   theme?: any;
   /** Additional CSS class name */
@@ -30,7 +31,7 @@ export interface BaseComponentProps {
 /**
  * Loader component props interface
  */
-export interface ILoaderProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
+export interface ILoaderProps extends Omit<IBaseComponentProps, 'ref' | 'id'> {
   /** Loader size */
   size?: string | number | ComponentSize;
   /** Loader color */

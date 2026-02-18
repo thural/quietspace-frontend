@@ -48,4 +48,8 @@ export {
 } from './emotion-utils';
 
 // Types
-export * from './types';
+export type {
+    BaseComponentProps,
+    TypographyProps,
+    ComponentVariant
+} from './types';

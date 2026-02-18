@@ -9,12 +9,11 @@
  */
 
 import { ReactNode, RefObject } from 'react';
-import { FlexProps, ComponentSize } from '../../../types';
 
 /**
  * FlexContainer component props interface
  */
-export interface IFlexContainerProps extends FlexProps {
+export interface IFlexContainerProps {
   /** Flex direction */
   direction?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   /** Flex wrap behavior */
@@ -24,11 +23,11 @@ export interface IFlexContainerProps extends FlexProps {
   /** Cross axis alignment */
   align?: 'flex-start' | 'flex-end' | 'center' | 'stretch' | 'baseline';
   /** Gap between flex items */
-  gap?: ComponentSize | string;
+  gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
   /** Container padding */
-  padding?: ComponentSize | string;
+  padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
   /** Container margin */
-  margin?: ComponentSize | string;
+  margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
   /** Ref forwarded to container element */
   ref?: RefObject<HTMLDivElement>;
   /** Inline flex display */

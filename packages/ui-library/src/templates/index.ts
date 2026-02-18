@@ -6,12 +6,12 @@
  */
 
 // Layout templates
-export * from './PageLayout';
+export { default as PageLayout, type IPageLayoutProps } from './PageLayout';
 
 // Authentication templates
-export * from './AuthLayout';
+export { AuthLayout, type IAuthLayoutProps } from './AuthLayout';
 
 // More templates will be added here as they are migrated
-// export * from './DashboardLayout';
-// export * from './SettingsLayout';
-// export * from './ErrorLayout';
+// export { default as DashboardLayout, type IDashboardLayoutProps } from './DashboardLayout';
+// export { default as SettingsLayout, type ISettingsLayoutProps } from './SettingsLayout';
+// export { default as ErrorLayout, type IErrorLayoutProps } from './ErrorLayout';

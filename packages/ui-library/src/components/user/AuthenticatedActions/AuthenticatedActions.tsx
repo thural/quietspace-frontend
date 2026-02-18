@@ -1,271 +1,160 @@
 /**
  * Authenticated Actions Component
  * 
- * Enterprise-grade class-based component for authenticated user actions
+ * Enterprise-grade functional component for authenticated user actions
  * with comprehensive theme integration, responsive design, and animations.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
 
-import { Component } from 'react';
-import { BaseClassComponent } from '@/shared/components/base/BaseClassComponent';
-import { IAuthenticatedActionsProps, IAuthenticatedActionsState } from './interfaces/IAuthenticatedActions';
-import {
-  authenticatedActionsContainerStyles,
-  actionButtonStyles,
-  actionIconStyles,
-  actionLabelStyles,
-  loadingStyles,
-  responsiveStyles
-} from './styles/AuthenticatedActions.styles';
+import React from 'react';
+import { css } from '@emotion/react';
+import { getSpacing, getColor, getRadius, getTypography, getTransition } from '../../../utils';
 
 /**
- * Authenticated Actions Component Class
- * 
- * Provides common actions for authenticated users like refresh token,
- * check session, logout, profile, and settings.
- * Follows enterprise patterns with theme integration and accessibility support.
+ * Authenticated Actions component props
  */
-export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActionsProps, IAuthenticatedActionsState> {
-
-  protected override getInitialState(): Partial<IAuthenticatedActionsState> {
-    return {
-      isRefreshing: false,
-      isCheckingSession: false,
-      isLoggingOut: false,
-      lastAction: null
-    };
-  }
-
-  /**
-   * Handle refresh token action
-   */
-  private handleRefreshToken = async (): Promise<void> => {
-    const { onRefreshToken } = this.props;
-
-    if (!onRefreshToken || this.state.isRefreshing) return;
-
-    this.setState({ isRefreshing: true, lastAction: 'refreshToken' });
-
-    try {
-      await onRefreshToken();
-    } catch (error) {
-      console.error('Token refresh failed:', error);
-    } finally {
-      this.setState({ isRefreshing: false });
-    }
-  };
-
-  /**
-   * Handle check session action
-   */
-  private handleCheckSession = async (): Promise<void> => {
-    const { onCheckSession } = this.props;
-
-    if (!onCheckSession || this.state.isCheckingSession) return;
-
-    this.setState({ isCheckingSession: true, lastAction: 'checkSession' });
-
-    try {
-      await onCheckSession();
-    } catch (error) {
-      console.error('Session check failed:', error);
-    } finally {
-      this.setState({ isCheckingSession: false });
-    }
-  };
-
-  /**
-   * Handle logout action
-   */
-  private handleLogout = async (): Promise<void> => {
-    const { onLogout } = this.props;
-
-    if (!onLogout || this.state.isLoggingOut) return;
-
-    this.setState({ isLoggingOut: true, lastAction: 'logout' });
-
-    try {
-      await onLogout();
-    } catch (error) {
-      console.error('Logout failed:', error);
-    } finally {
-      this.setState({ isLoggingOut: false });
-    }
-  };
-
-  /**
-   * Handle profile action
-   */
-  private handleProfile = (): void => {
-    const { onProfile } = this.props;
-    if (onProfile) {
-      this.setState({ lastAction: 'profile' });
-      onProfile();
-    }
-  };
-
-  /**
-   * Handle settings action
-   */
-  private handleSettings = (): void => {
-    const { onSettings } = this.props;
-    if (onSettings) {
-      this.setState({ lastAction: 'settings' });
-      onSettings();
-    }
-  };
-
-  /**
-   * Get button loading state
-   */
-  private getButtonLoadingState = (action: string): boolean => {
-    switch (action) {
-      case 'refreshToken':
-        return this.state.isRefreshing;
-      case 'checkSession':
-        return this.state.isCheckingSession;
-      case 'logout':
-        return this.state.isLoggingOut;
-      default:
-        return false;
-    }
-  };
-
-  /**
-   * Render action button with loading state
-   */
-  private renderActionButton = (
-    theme: any,
-    action: string,
-    icon: React.ReactNode,
-    label: string,
-    onClick: () => void
-  ) => {
-    const { showLabels = true, disabled = false } = this.props;
-    const isLoading = this.getButtonLoadingState(action);
-
-    return (
-      <button
-        css={[
-          actionButtonStyles(theme, disabled || isLoading),
-          isLoading && loadingStyles(theme)
-        ]}
-        onClick={onClick}
-        disabled={disabled || isLoading}
-        aria-label={label}
-        title={label}
-      >
-        <span css={actionIconStyles(theme)}>{icon}</span>
-        {showLabels && (
-          <span css={actionLabelStyles(theme)}>{label}</span>
-        )}
-      </button>
-    );
-  };
-
-  /**
-   * Main render method with theme integration
-   */
-  public override render() {
-    const { variant = 'default', className = '', testId } = this.props;
-
-    return (
-      <ThemeWrapper>
-        {(theme: any) => {
-          const containerStyles = [
-            authenticatedActionsContainerStyles(theme, variant),
-            responsiveStyles(theme)
-          ];
-
-          return (
-            <div
-              css={containerStyles as any}
-              className={`authenticated-actions ${className}`}
-              data-testid={testId || 'authenticated-actions'}
-              role="toolbar"
-              aria-label="User actions"
-            >
-              {this.renderActionButton(
-                theme,
-                'refreshToken',
-                <RefreshIcon />,
-                'Refresh Token',
-                this.handleRefreshToken
-              )}
-
-              {this.renderActionButton(
-                theme,
-                'checkSession',
-                <CheckIcon />,
-                'Check Session',
-                this.handleCheckSession
-              )}
-
-              {this.renderActionButton(
-                theme,
-                'profile',
-                <ProfileIcon />,
-                'Profile',
-                this.handleProfile
-              )}
-
-              {this.renderActionButton(
-                theme,
-                'settings',
-                <SettingsIcon />,
-                'Settings',
-                this.handleSettings
-              )}
-
-              {this.renderActionButton(
-                theme,
-                'logout',
-                <LogoutIcon />,
-                'Logout',
-                this.handleLogout
-              )}
-            </div>
-          );
-        }}
-      </ThemeWrapper>
-    );
-  }
+export interface IAuthenticatedActionsProps {
+  /** Whether to show labels on action buttons */
+  showLabels?: boolean;
+  /** Whether actions are disabled */
+  disabled?: boolean;
+  /** Additional CSS class */
+  className?: string;
+  /** Theme object */
+  theme?: any;
+  /** Test ID for testing */
+  testId?: string;
+  /** Logout action handler */
+  onLogout?: () => void;
+  /** Settings action handler */
+  onSettings?: () => void;
+  /** Profile action handler */
+  onProfile?: () => void;
+  /** Custom actions */
+  actions?: Array<{
+    key: string;
+    label: string;
+    icon?: React.ReactNode;
+    onClick: () => void;
+    variant?: 'primary' | 'secondary' | 'danger';
+  }>;
 }
 
 /**
- * Theme wrapper component for accessing theme context
+ * Authenticated Actions Component
  */
-interface ThemeWrapperProps {
-  children: (theme: any) => React.ReactNode;
-}
+export const AuthenticatedActions: React.FC<IAuthenticatedActionsProps> = ({
+  showLabels = true,
+  disabled = false,
+  className,
+  theme,
+  testId,
+  onLogout,
+  onSettings,
+  onProfile,
+  actions = []
+}) => {
+  // Default actions
+  const defaultActions = [
+    ...(onProfile ? [{
+      key: 'profile',
+      label: 'Profile',
+      icon: '👤',
+      onClick: onProfile,
+      variant: 'secondary' as const
+    }] : []),
+    ...(onSettings ? [{
+      key: 'settings',
+      label: 'Settings',
+      icon: '⚙️',
+      onClick: onSettings,
+      variant: 'secondary' as const
+    }] : []),
+    ...(onLogout ? [{
+      key: 'logout',
+      label: 'Logout',
+      icon: '🚪',
+      onClick: onLogout,
+      variant: 'danger' as const
+    }] : [])
+  ];
 
-/**
- * Theme Wrapper Component - Class-based implementation
- */
-class ThemeWrapper extends Component<ThemeWrapperProps> {
-  override render() {
-    const { children } = this.props;
-    const theme = {
-      colors: {
-        background: { primary: '#ffffff', secondary: '#f8f9fa' },
-        text: { primary: '#333333', secondary: '#666666' },
-        border: { light: '#e0e0e0', medium: '#cccccc' }
-      },
-      spacing: { xs: '4px', sm: '8px', md: '16px', lg: '24px' },
-      radius: { md: '8px' },
-      transition: { fast: '0.2s ease' }
-    };
-    return <>{children(theme)}</>;
-  }
-}
+  const allActions = [...defaultActions, ...actions];
 
-// Icon components (simplified for example)
-const RefreshIcon = () => <span>🔄</span>;
-const CheckIcon = () => <span>✓</span>;
-const ProfileIcon = () => <span>👤</span>;
-const SettingsIcon = () => <span>⚙️</span>;
-const LogoutIcon = () => <span>🚪</span>;
+  // Container styles
+  const containerStyles = css`
+    display: flex;
+    align-items: center;
+    gap: ${getSpacing(theme, 'sm')};
+    padding: ${getSpacing(theme, 'md')};
+    background-color: ${getColor(theme, 'background.primary')};
+    border-radius: ${getRadius(theme, 'lg')};
+    border: 1px solid ${getColor(theme, 'border.light')};
+    transition: all ${getTransition(theme, 'fast')};
+  `;
+
+  // Action button styles
+  const buttonStyles = (variant: string = 'secondary') => css`
+    display: flex;
+    align-items: center;
+    gap: ${getSpacing(theme, 'xs')};
+    padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
+    background: ${variant === 'danger' ? getColor(theme, 'semantic.danger') :
+      variant === 'primary' ? getColor(theme, 'brand.500') :
+        getColor(theme, 'background.secondary')};
+    color: ${variant === 'danger' || variant === 'primary' ? 'white' : getColor(theme, 'text.primary')};
+    border: 1px solid ${variant === 'danger' ? getColor(theme, 'semantic.danger') :
+      variant === 'primary' ? getColor(theme, 'brand.500') :
+        getColor(theme, 'border.light')};
+    border-radius: ${getRadius(theme, 'md')};
+    font-size: ${getTypography(theme, 'fontSize.sm')};
+    font-weight: ${getTypography(theme, 'fontWeight.medium')};
+    cursor: ${disabled ? 'not-allowed' : 'pointer'};
+    opacity: ${disabled ? 0.6 : 1};
+    transition: all ${getTransition(theme, 'fast')};
+
+    &:hover {
+      background: ${variant === 'danger' ? getColor(theme, 'semantic.dangerHover') :
+      variant === 'primary' ? getColor(theme, 'brand.600') :
+        getColor(theme, 'background.hover')};
+    }
+
+    &:active {
+      transform: translateY(1px);
+    }
+  `;
+
+  // Icon styles
+  const iconStyles = css`
+    width: 16px;
+    height: 16px;
+    color: inherit;
+  `;
+
+  // Label styles
+  const labelStyles = css`
+    font-weight: ${getTypography(theme, 'fontWeight.medium')};
+    white-space: nowrap;
+  `;
+
+  return (
+    <div className={className} css={containerStyles} data-testid={testId}>
+      {allActions.map((action) => (
+        <button
+          key={action.key}
+          css={buttonStyles(action.variant)}
+          onClick={action.onClick}
+          disabled={disabled}
+          title={action.label}
+        >
+          {action.icon && <span css={iconStyles}>{action.icon}</span>}
+          {showLabels && <span css={labelStyles}>{action.label}</span>}
+        </button>
+      ))}
+    </div>
+  );
+};
 
 export default AuthenticatedActions;
