@@ -24,9 +24,18 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: {
+        index: resolve(__dirname, 'src/index.ts'),
+        atoms: resolve(__dirname, 'src/atoms/index.ts'),
+        styles: resolve(__dirname, 'src/styles/index.ts')
+      },
       name: 'QuietSpaceUILibrary',
-      fileName: (format) => `index.${format}.js`,
+      fileName: (format, entryName) => {
+        if (entryName === 'index') {
+          return `index.${format}.js`;
+        }
+        return `${entryName}.${format}.js`;
+      },
       formats: ['es', 'cjs']
     },
     rollupOptions: {

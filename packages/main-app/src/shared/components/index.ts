@@ -1,15 +1,9 @@
 /**
  * Shared Components Index
  * 
- * Exports all shared components with enterprise patterns.
+ * Exports all shared components from ui-library.
+ * NOTE: Components have been moved to packages/ui-library/src/components/shared/
  */
 
-// Base Components
-export { BaseClassComponent } from './base/BaseClassComponent';
-export type { IBaseComponentProps, IBaseComponentState } from './base/BaseClassComponent';
-
-// HOCs (Higher-Order Components)
-export * from './hoc';
-
-// UI Components
-export * from '../ui';
+// Re-export from ui-library
+export * from '@quiet-space/ui-library/components/shared';

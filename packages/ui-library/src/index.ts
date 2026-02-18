@@ -35,6 +35,9 @@ export type {
 // Templates - Page-level layouts
 export * from './templates';
 
+// Shared Components - Moved from main-app
+export * from './components/shared';
+
 // Theme provider and utilities
 export { ThemeProvider, useTheme, useThemeContext } from './styles';
 
@@ -43,7 +46,6 @@ export type { ThemeProviderProps, ThemeContextValue } from './styles';
 
 // Utilities and helpers
 export {
-    BaseClassComponent,
     createStyledComponent,
     animations,
     media,
