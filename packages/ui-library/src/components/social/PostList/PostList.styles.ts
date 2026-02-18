@@ -1,63 +1,62 @@
 /**
- * PostList Component Styles - Enterprise Styled-Components
+ * PostList Component Styles - Enterprise Emotion CSS
  * 
  * Theme-integrated styling for PostList component following
  * enterprise patterns with responsive design and accessibility.
  */
 
-import styled from 'styled-components';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { getSpacingValue, getColorValue, getTypographyValue, getRadiusValue, getShadowValue, getTransitionValue, getBorderWidthValue } from '../../utils';
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const PostListContainer = styled.div<{ theme: ThemeTokens }>`
+export const PostListContainer = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${(props: any) => getSpacingValue(props.theme, 'md')};
+  gap: ${theme.spacing.md};
   width: 100%;
 
   @media (max-width: 768px) {
-    gap: ${(props: any) => getSpacingValue(props.theme, 'sm')};
+    gap: ${theme.spacing.sm};
   }
 `;
 
-export const PostListLoading = styled.div<{ theme: ThemeTokens }>`
+export const PostListLoading = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${(props: any) => getSpacingValue(props.theme, 'md')};
+  gap: ${theme.spacing.md};
   width: 100%;
 `;
 
-export const PostSkeleton = styled.div<{ theme: ThemeTokens }>`
-  padding: ${(props: any) => getSpacingValue(props.theme, 'md')};
-  border-radius: ${(props: any) => getRadiusValue(props.theme, 'md')};
-  background-color: ${(props: any) => getColorValue(props.theme, 'background.secondary')};
-  border: ${(props: any) => getBorderWidthValue(props.theme, 'sm')} solid ${(props: any) => getColorValue(props.theme, 'border.light')};
+export const PostSkeleton = (theme: ThemeTokens) => css`
+  padding: ${theme.spacing.md};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.secondary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
 
   .skeleton-header {
     height: 24px;
-    background: linear-gradient(90deg, ${(props: any) => getColorValue(props.theme, 'border.light')} 25%, ${(props: any) => getColorValue(props.theme, 'border.medium')} 50%, ${(props: any) => getColorValue(props.theme, 'border.light')} 75%);
+    background: linear-gradient(90deg, ${theme.colors.border.light} 25%, ${theme.colors.border.medium} 50%, ${theme.colors.border.light} 75%);
     background-size: 200% 100%;
     animation: loading 1.5s infinite;
-    border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
-    margin-bottom: ${(props: any) => getSpacingValue(props.theme, 'sm')};
+    border-radius: ${theme.radius.sm};
+    margin-bottom: ${theme.spacing.sm};
   }
 
   .skeleton-content {
     height: 60px;
-    background: linear-gradient(90deg, ${(props: any) => getColorValue(props.theme, 'border.light')} 25%, ${(props: any) => getColorValue(props.theme, 'border.medium')} 50%, ${(props: any) => getColorValue(props.theme, 'border.light')} 75%);
+    background: linear-gradient(90deg, ${theme.colors.border.light} 25%, ${theme.colors.border.medium} 50%, ${theme.colors.border.light} 75%);
     background-size: 200% 100%;
     animation: loading 1.5s infinite;
-    border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
-    margin-bottom: ${(props: any) => getSpacingValue(props.theme, 'sm')};
+    border-radius: ${theme.radius.sm};
+    margin-bottom: ${theme.spacing.sm};
   }
 
   .skeleton-meta {
     height: 16px;
     width: 120px;
-    background: linear-gradient(90deg, ${(props: any) => getColorValue(props.theme, 'border.light')} 25%, ${(props: any) => getColorValue(props.theme, 'border.medium')} 50%, ${(props: any) => getColorValue(props.theme, 'border.light')} 75%);
+    background: linear-gradient(90deg, ${theme.colors.border.light} 25%, ${theme.colors.border.medium} 50%, ${theme.colors.border.light} 75%);
     background-size: 200% 100%;
     animation: loading 1.5s infinite;
-    border-radius: ${(props: any) => getRadiusValue(props.theme, 'sm')};
+    border-radius: ${theme.radius.sm};
   }
 
   @keyframes loading {
@@ -70,98 +69,98 @@ export const PostSkeleton = styled.div<{ theme: ThemeTokens }>`
   }
 
   @media (max-width: 768px) {
-    padding: ${(props: any) => getSpacingValue(props.theme, 'sm')};
+    padding: ${theme.spacing.sm};
   }
 `;
 
-export const PostListEmpty = styled.div<{ theme: ThemeTokens }>`
+export const PostListEmpty = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: ${(props: any) => getSpacingValue(props.theme, 'xl')};
+  padding: ${theme.spacing.xl};
   text-align: center;
-  background-color: ${(props: any) => getColorValue(props.theme, 'background.secondary')};
-  border-radius: ${(props: any) => getRadiusValue(props.theme, 'md')};
-  border: ${(props: any) => getBorderWidthValue(props.theme, 'sm')} solid ${(props: any) => getColorValue(props.theme, 'border.light')};
+  background-color: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.md};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
 
   p {
     margin: 0;
-    font-size: ${(props: any) => getTypographyValue(props.theme, 'fontSize.base')};
-    color: ${(props: any) => getColorValue(props.theme, 'text.primary')};
-    font-weight: ${(props: any) => getTypographyValue(props.theme, 'fontWeight.medium')};
+    font-size: ${theme.typography.fontSize.base};
+    color: ${theme.colors.text.primary};
+    font-weight: ${theme.typography.fontWeight.medium};
     line-height: 1.3;
   }
 `;
 
-export const PostListItem = styled.div<{ theme: ThemeTokens }>`
+export const PostListItem = (theme: ThemeTokens) => css`
   width: 100%;
 `;
 
-export const PostListItemCard = styled.div<{ theme: ThemeTokens }>`
-  padding: ${(props: any) => getSpacingValue(props.theme, 'md')};
-  border-radius: ${(props: any) => getRadiusValue(props.theme, 'md')};
-  background-color: ${(props: any) => getColorValue(props.theme, 'background.primary')};
-  border: ${(props: any) => getBorderWidthValue(props.theme, 'sm')} solid ${(props: any) => getColorValue(props.theme, 'border.light')};
-  transition: ${(props: any) => getTransitionValue(props.theme, 'all', 'fast', 'ease')};
-  box-shadow: ${(props: any) => getShadowValue(props.theme, 'sm')};
+export const PostListItemCard = (theme: ThemeTokens) => css`
+  padding: ${theme.spacing.md};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  box-shadow: ${theme.shadows.sm};
 
   &:hover {
-    box-shadow: ${(props: any) => getShadowValue(props.theme, 'md')};
+    box-shadow: ${theme.shadows.md};
     transform: translateY(-2px);
   }
 
   .post-header {
-    margin-bottom: ${(props: any) => getSpacingValue(props.theme, 'sm')};
-    padding-bottom: ${(props: any) => getSpacingValue(props.theme, 'sm')};
-    border-bottom: ${(props: any) => getBorderWidthValue(props.theme, 'xs')} solid ${(props: any) => getColorValue(props.theme, 'border.light')};
+    margin-bottom: ${theme.spacing.sm};
+    padding-bottom: ${theme.spacing.sm};
+    border-bottom: ${theme.border.xs} solid ${theme.colors.border.light};
 
     h3 {
       margin: 0;
-      font-size: ${(props: any) => getTypographyValue(props.theme, 'fontSize.lg')};
-      font-weight: ${(props: any) => getTypographyValue(props.theme, 'fontWeight.semibold')};
-      color: ${(props: any) => getColorValue(props.theme, 'text.primary')};
+      font-size: ${theme.typography.fontSize.lg};
+      font-weight: ${theme.typography.fontWeight.semibold};
+      color: ${theme.colors.text.primary};
       line-height: 1.3;
     }
 
     .post-author {
-      margin: ${(props: any) => getSpacingValue(props.theme, 'xs')} 0 0 0;
-      font-size: ${(props: any) => getTypographyValue(props.theme, 'fontSize.sm')};
-      color: ${(props: any) => getColorValue(props.theme, 'text.secondary')};
-      font-weight: ${(props: any) => getTypographyValue(props.theme, 'fontWeight.medium')};
+      margin: ${theme.spacing.xs} 0 0 0;
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.secondary};
+      font-weight: ${theme.typography.fontWeight.medium};
     }
   }
 
   .post-content {
-    margin-bottom: ${(props: any) => getSpacingValue(props.theme, 'md')};
+    margin-bottom: ${theme.spacing.md};
 
     p {
       margin: 0;
-      font-size: ${(props: any) => getTypographyValue(props.theme, 'fontSize.base')};
-      color: ${(props: any) => getColorValue(props.theme, 'text.primary')};
+      font-size: ${theme.typography.fontSize.base};
+      color: ${theme.colors.text.primary};
       line-height: 1.6;
       word-wrap: break-word;
     }
   }
 
   .post-meta {
-    padding-top: ${(props: any) => getSpacingValue(props.theme, 'sm')};
-    border-top: ${(props: any) => getBorderWidthValue(props.theme, 'xs')} solid ${(props: any) => getColorValue(props.theme, 'border.light')};
+    padding-top: ${theme.spacing.sm};
+    border-top: ${theme.border.xs} solid ${theme.colors.border.light};
 
     .post-timestamp {
-      color: ${(props: any) => getColorValue(props.theme, 'text.tertiary')};
-      font-weight: ${(props: any) => getTypographyValue(props.theme, 'fontWeight.regular')};
+      color: ${theme.colors.text.tertiary};
+      font-weight: ${theme.typography.fontWeight.normal};
     }
   }
 
   @media (max-width: 768px) {
-    padding: ${(props: any) => getSpacingValue(props.theme, 'sm')};
+    padding: ${theme.spacing.sm};
 
     .post-header h3 {
-      font-size: ${(props: any) => getTypographyValue(props.theme, 'fontSize.base')};
+      font-size: ${theme.typography.fontSize.base};
     }
 
     .post-content p {
-      font-size: ${(props: any) => getTypographyValue(props.theme, 'fontSize.sm')};
+      font-size: ${theme.typography.fontSize.sm};
     }
   }
 `;
