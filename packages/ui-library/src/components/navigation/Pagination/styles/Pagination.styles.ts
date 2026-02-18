@@ -1,7 +1,7 @@
 /**
  * Pagination Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the Pagination component
+ * Enterprise-grade Emotion CSS styles for Pagination component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,19 +9,13 @@
  */
 
 import { css } from '@emotion/react';
-import {
-  getSpacing,
-  getColor,
-  getRadius,
-  getTransition,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for pagination
  */
 export const paginationContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   display: flex;
@@ -29,23 +23,23 @@ export const paginationContainerStyles = (
   justify-content: center;
   gap: ${getPaginationGap(theme, size)};
   padding: ${getPaginationPadding(theme, size)};
-  background-color: ${getColor(theme, 'background.primary')};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  border-radius: ${getRadius(theme, 'md')};
-  box-shadow: 0 ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')} ${getColor(theme, 'shadow.light')};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  box-shadow: ${theme.shadows.sm};
 `;
 
 /**
  * Get pagination gap based on size
  */
 const getPaginationGap = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const gapMap = {
-    small: getSpacing(theme, 'xs'),
-    medium: getSpacing(theme, 'sm'),
-    large: getSpacing(theme, 'md')
+    small: theme.spacing.xs,
+    medium: theme.spacing.sm,
+    large: theme.spacing.md
   };
   return gapMap[size] || gapMap.medium;
 };
@@ -54,13 +48,13 @@ const getPaginationGap = (
  * Get pagination padding based on size
  */
 const getPaginationPadding = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const paddingMap = {
-    small: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-    medium: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-    large: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`
+    small: `${theme.spacing.xs} ${theme.spacing.sm}`,
+    medium: `${theme.spacing.sm} ${theme.spacing.md}`,
+    large: `${theme.spacing.md} ${theme.spacing.lg}`
   };
   return paddingMap[size] || paddingMap.medium;
 };
@@ -69,7 +63,7 @@ const getPaginationPadding = (
  * Pagination button styles
  */
 export const paginationButtonStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isDisabled: boolean = false,
   isActive: boolean = false
@@ -79,15 +73,15 @@ export const paginationButtonStyles = (
   justify-content: center;
   min-width: ${getPaginationButtonSize(theme, size)};
   height: ${getPaginationButtonSize(theme, size)};
-  padding: 0 ${getSpacing(theme, 'sm')};
+  padding: 0 ${theme.spacing.sm};
   background-color: ${getPaginationButtonBackground(theme, isActive, isDisabled)};
   color: ${getPaginationButtonColor(theme, isActive, isDisabled)};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getPaginationButtonBorder(theme, isActive, isDisabled)};
-  border-radius: ${getRadius(theme, 'sm')};
+  border: ${theme.border.sm} solid ${getPaginationButtonBorder(theme, isActive, isDisabled)};
+  border-radius: ${theme.radius.sm};
   cursor: ${isDisabled ? 'not-allowed' : 'pointer'};
   font-size: ${getPaginationButtonFontSize(theme, size)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  font-weight: ${theme.typography.fontWeight.medium};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   opacity: ${isDisabled ? '0.6' : '1'};
 
   &:hover:not(:disabled) {
@@ -97,7 +91,7 @@ export const paginationButtonStyles = (
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 `;
 
@@ -105,7 +99,7 @@ export const paginationButtonStyles = (
  * Get pagination button size based on size
  */
 const getPaginationButtonSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const sizeMap = {
@@ -120,84 +114,84 @@ const getPaginationButtonSize = (
  * Get pagination button background based on state
  */
 const getPaginationButtonBackground = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   isDisabled: boolean
 ) => {
   if (isDisabled) {
-    return getColor(theme, 'background.disabled');
+    return theme.colors.background.tertiary;
   }
   if (isActive) {
-    return getColor(theme, 'brand.500');
+    return theme.colors.brand[500];
   }
-  return getColor(theme, 'background.primary');
+  return theme.colors.background.primary;
 };
 
 /**
  * Get pagination button color based on state
  */
 const getPaginationButtonColor = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   isDisabled: boolean
 ) => {
   if (isDisabled) {
-    return getColor(theme, 'text.disabled');
+    return theme.colors.text.tertiary;
   }
   if (isActive) {
-    return getColor(theme, 'text.inverse');
+    return theme.colors.text.inverse;
   }
-  return getColor(theme, 'text.primary');
+  return theme.colors.text.primary;
 };
 
 /**
  * Get pagination button border based on state
  */
 const getPaginationButtonBorder = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   isDisabled: boolean
 ) => {
   if (isDisabled) {
-    return getColor(theme, 'border.disabled');
+    return theme.colors.border.light;
   }
   if (isActive) {
-    return getColor(theme, 'brand.500');
+    return theme.colors.brand[500];
   }
-  return getColor(theme, 'border.light');
+  return theme.colors.border.light;
 };
 
 /**
  * Get pagination button hover background
  */
-const getPaginationButtonHoverBackground = (theme?: any, isActive: boolean) => {
+const getPaginationButtonHoverBackground = (theme: ThemeTokens, isActive: boolean) => {
   if (isActive) {
-    return getColor(theme, 'brand.600');
+    return theme.colors.brand[600];
   }
-  return getColor(theme, 'background.secondary');
+  return theme.colors.background.secondary;
 };
 
 /**
  * Get pagination button hover border
  */
-const getPaginationButtonHoverBorder = (theme?: any, isActive: boolean) => {
+const getPaginationButtonHoverBorder = (theme: ThemeTokens, isActive: boolean) => {
   if (isActive) {
-    return getColor(theme, 'brand.600');
+    return theme.colors.brand[600];
   }
-  return getColor(theme, 'border.medium');
+  return theme.colors.border.medium;
 };
 
 /**
  * Get pagination button font size based on size
  */
 const getPaginationButtonFontSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const fontSizes = {
-    small: getTypography(theme, 'fontSize.sm'),
-    medium: getTypography(theme, 'fontSize.base'),
-    large: getTypography(theme, 'fontSize.lg')
+    small: theme.typography.fontSize.sm,
+    medium: theme.typography.fontSize.base,
+    large: theme.typography.fontSize.lg
   };
   return fontSizes[size] || fontSizes.medium;
 };
@@ -206,22 +200,22 @@ const getPaginationButtonFontSize = (
  * Pagination number styles
  */
 export const paginationNumberStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isActive: boolean = false
 ) => css`
   ${paginationButtonStyles(theme, size, false, isActive)}
   min-width: ${getPaginationNumberSize(theme, size)};
   font-weight: ${isActive ?
-    getTypography(theme, 'fontWeight.semibold') :
-    getTypography(theme, 'fontWeight.medium')};
+    theme.typography.fontWeight.semibold :
+    theme.typography.fontWeight.medium};
 `;
 
 /**
  * Get pagination number size based on size
  */
 const getPaginationNumberSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const sizeMap = {
@@ -236,7 +230,7 @@ const getPaginationNumberSize = (
  * Pagination icon styles
  */
 export const paginationIconStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   font-size: ${getPaginationIconSize(theme, size)};
@@ -247,13 +241,13 @@ export const paginationIconStyles = (
  * Get pagination icon size based on size
  */
 const getPaginationIconSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const iconSizes = {
-    small: getTypography(theme, 'fontSize.sm'),
-    medium: getTypography(theme, 'fontSize.base'),
-    large: getTypography(theme, 'fontSize.lg')
+    small: theme.typography.fontSize.sm,
+    medium: theme.typography.fontSize.base,
+    large: theme.typography.fontSize.lg
   };
   return iconSizes[size] || iconSizes.medium;
 };
@@ -262,12 +256,12 @@ const getPaginationIconSize = (
  * Pagination total text styles
  */
 export const paginationTotalStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   font-size: ${getPaginationTotalFontSize(theme, size)};
-  color: ${getColor(theme, 'text.secondary')};
-  font-weight: ${getTypography(theme, 'fontWeight.normal')};
+  color: ${theme.colors.text.secondary};
+  font-weight: ${theme.typography.fontWeight.normal};
   white-space: nowrap;
 `;
 
@@ -275,13 +269,13 @@ export const paginationTotalStyles = (
  * Get pagination total font size based on size
  */
 const getPaginationTotalFontSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const fontSizes = {
-    small: getTypography(theme, 'fontSize.sm'),
-    medium: getTypography(theme, 'fontSize.base'),
-    large: getTypography(theme, 'fontSize.lg')
+    small: theme.typography.fontSize.sm,
+    medium: theme.typography.fontSize.base,
+    large: theme.typography.fontSize.lg
   };
   return fontSizes[size] || fontSizes.medium;
 };
@@ -290,12 +284,12 @@ const getPaginationTotalFontSize = (
  * Pagination quick jumper styles
  */
 export const paginationJumperStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'xs')};
+  gap: ${theme.spacing.xs};
   font-size: ${getPaginationTotalFontSize(theme, size)};
 `;
 
@@ -303,22 +297,22 @@ export const paginationJumperStyles = (
  * Pagination jumper input styles
  */
 export const paginationJumperInputStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   width: ${getPaginationInputWidth(theme, size)};
   height: ${getPaginationInputHeight(theme, size)};
-  padding: 0 ${getSpacing(theme, 'xs')};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  border-radius: ${getRadius(theme, 'sm')};
+  padding: 0 ${theme.spacing.xs};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
   font-size: ${getPaginationTotalFontSize(theme, size)};
   text-align: center;
-  transition: ${getTransition(theme, 'border-color', 'fast', 'ease')};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   &:focus {
     outline: none;
-    border-color: ${getColor(theme, 'brand.500')};
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 `;
 
@@ -326,7 +320,7 @@ export const paginationJumperInputStyles = (
  * Get pagination input width based on size
  */
 const getPaginationInputWidth = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const widthMap = {
@@ -341,7 +335,7 @@ const getPaginationInputWidth = (
  * Get pagination input height based on size
  */
 const getPaginationInputHeight = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large'
 ) => {
   const heightMap = {
@@ -356,43 +350,51 @@ const getPaginationInputHeight = (
  * Pagination size changer styles
  */
 export const paginationSizerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   display: flex;
   align-items: center;
+  gap: ${theme.spacing.xs};
+  height: ${getPaginationInputHeight(theme, size)};
+  padding: 0 ${theme.spacing.sm};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  font-size: ${getPaginationTotalFontSize(theme, size)};
+  background-color: ${theme.colors.background.primary};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
+  }
 `;
 
 /**
  * Pagination size changer select styles
  */
 export const paginationSizerSelectStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   height: ${getPaginationInputHeight(theme, size)};
-  padding: 0 ${getSpacing(theme, 'sm')};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  border-radius: ${getRadius(theme, 'sm')};
+  padding: 0 ${theme.spacing.sm};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
   font-size: ${getPaginationTotalFontSize(theme, size)};
-  background-color: ${getColor(theme, 'background.primary')};
-  transition: ${getTransition(theme, 'border-color', 'fast', 'ease')};
-
-  &:focus {
-    outline: none;
-    border-color: ${getColor(theme, 'brand.500')};
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
-  }
+  background-color: ${theme.colors.background.primary};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Responsive styles for mobile devices
  */
-export const paginationResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const paginationResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${paginationContainerStyles(theme, 'medium')} {
       flex-wrap: wrap;
-      gap: ${getSpacing(theme, 'xs')};
+      gap: ${theme.spacing.xs};
     }
     
     ${paginationButtonStyles(theme, 'medium', false, false)} {
