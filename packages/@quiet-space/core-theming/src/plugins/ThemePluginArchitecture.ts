@@ -505,7 +505,7 @@ export class ThemePluginManager implements IPluginManager {
   /**
    * Create plugin storage
    */
-  private createPluginStorage(plugin: IThemePlugin): IPluginStorage {
+  private createPluginStorage(_plugin: IThemePlugin): IPluginStorage {
     const storage = new Map<string, any>();
 
     return {
