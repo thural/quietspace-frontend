@@ -34,13 +34,13 @@ export class ThemeFactory implements IThemeFactory {
     private readonly errorFactory: IThemeErrorFactory;
 
     constructor(
-        tokenService: ITokenService = tokenService,
-        enhancementService: IEnhancementService = enhancementService,
-        errorFactory: IThemeErrorFactory = themeErrorFactory
+        tokenServiceInstance: ITokenService = tokenService,
+        enhancementServiceInstance: IEnhancementService = enhancementService,
+        errorFactoryInstance: IThemeErrorFactory = themeErrorFactory
     ) {
-        this.tokenService = tokenService;
-        this.enhancementService = enhancementService;
-        this.errorFactory = errorFactory;
+        this.tokenService = tokenServiceInstance;
+        this.enhancementService = enhancementServiceInstance;
+        this.errorFactory = errorFactoryInstance;
     }
 
     /**
@@ -106,7 +106,7 @@ export class ThemeFactory implements IThemeFactory {
             }
 
             // Merge tokens
-            const mergedTokens = this.tokenService.mergeTokens(base, overrides);
+            const mergedTokens = this.tokenService.mergeTokens(base, overrides || {});
 
             // Create enhanced theme
             return this.createEnhancedTheme(mergedTokens);
