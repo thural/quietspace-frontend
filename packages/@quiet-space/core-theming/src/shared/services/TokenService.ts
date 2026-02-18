@@ -12,6 +12,8 @@ import {
     baseShadows,
     baseBreakpoints,
     baseRadius,
+    baseBorder,
+    baseSize,
     baseAnimation
 } from '../../baseTokens';
 
@@ -127,6 +129,8 @@ export class TokenService implements ITokenService {
             shadows: { ...base.shadows, ...override.shadows },
             breakpoints: { ...base.breakpoints, ...override.breakpoints },
             radius: { ...base.radius, ...override.radius },
+            border: { ...base.border, ...override.border },
+            size: { ...base.size, ...override.size },
             animation: { ...base.animation, ...override.animation }
         };
     }
@@ -149,6 +153,8 @@ export class TokenService implements ITokenService {
             shadows: baseShadows,
             breakpoints: baseBreakpoints,
             radius: baseRadius,
+            border: baseBorder,
+            size: baseSize,
             animation: baseAnimation
         };
     }
@@ -197,7 +203,7 @@ export class TokenService implements ITokenService {
      */
     private validateSpacing(
         spacing: Partial<ThemeTokens['spacing']>,
-        errors: string[],
+        _errors: string[],
         warnings: string[]
     ): void {
         const requiredSizes = ['xs', 'sm', 'md', 'lg', 'xl'];
@@ -214,7 +220,7 @@ export class TokenService implements ITokenService {
      */
     private validateShadows(
         shadows: Partial<ThemeTokens['shadows']>,
-        errors: string[],
+        _errors: string[],
         warnings: string[]
     ): void {
         // Check for basic shadow properties
@@ -228,7 +234,7 @@ export class TokenService implements ITokenService {
      */
     private validateBreakpoints(
         breakpoints: Partial<ThemeTokens['breakpoints']>,
-        errors: string[],
+        _errors: string[],
         warnings: string[]
     ): void {
         const requiredBreakpoints = ['xs', 'sm', 'md', 'lg', 'xl'];
@@ -245,7 +251,7 @@ export class TokenService implements ITokenService {
      */
     private validateRadius(
         radius: Partial<ThemeTokens['radius']>,
-        errors: string[],
+        _errors: string[],
         warnings: string[]
     ): void {
         if (!radius.sm && !radius.md) {
@@ -258,7 +264,7 @@ export class TokenService implements ITokenService {
      */
     private validateAnimation(
         animation: Partial<ThemeTokens['animation']>,
-        errors: string[],
+        _errors: string[],
         warnings: string[]
     ): void {
         if (!animation.duration && !animation.easing) {
