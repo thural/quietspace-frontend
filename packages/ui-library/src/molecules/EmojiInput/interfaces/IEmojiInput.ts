@@ -4,10 +4,21 @@
  * Type definitions for the EmojiInput component with emoji support.
  */
 
-import { IBaseComponentProps } from '../../../components/base/BaseClassComponent';
 import { ForwardedRef } from 'react';
 
-export interface IEmojiInputProps extends IBaseComponentProps {
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
+
+export interface IEmojiInputProps extends BaseComponentProps {
   /** Whether emoji input is enabled */
   isEnabled?: boolean;
   /** Input value */
@@ -30,6 +41,4 @@ export interface IEmojiInputProps extends IBaseComponentProps {
   placeholder?: string;
   /** Whether disabled */
   disabled?: boolean;
-  /** Theme object */
-  theme?: any;
 }

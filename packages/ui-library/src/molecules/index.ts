@@ -2,13 +2,11 @@
  * Molecules - Combinations of atoms
  */
 
-// Navigation molecules
+// Molecules will be added here as they are properly migrated
+export * from './InputBoxStyled';
+export * from './EmojiInput';
+export * from './TextAreaStyled';
+export * from './SearchInput';
 export * from './Tabs';
 export * from './SegmentedControl';
-
-// Input molecules
-export * from './TextAreaStyled';
-export * from './InputBoxStyled';
 export * from './TextInputStyled';
-export * from './SearchInput';
-export * from './EmojiInput';

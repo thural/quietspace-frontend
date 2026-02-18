@@ -5,9 +5,13 @@
  * These are page-level layouts that combine organisms and molecules.
  */
 
-// Templates will be added here as page-level layouts are created
-// Currently empty - will be populated with page layouts like:
-// - AuthLayout
-// - MainLayout
-// - DashboardLayout
-// etc.
+// Layout templates
+export * from './PageLayout';
+
+// Authentication templates
+export * from './AuthLayout';
+
+// More templates will be added here as they are migrated
+// export * from './DashboardLayout';
+// export * from './SettingsLayout';
+// export * from './ErrorLayout';

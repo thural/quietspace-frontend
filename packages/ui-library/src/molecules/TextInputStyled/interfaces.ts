@@ -1,9 +1,19 @@
-import { IBaseComponentProps } from '../../components/base/BaseClassComponent';
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 /**
  * TextInputStyled Props Interface
  */
-export interface ITextInputStyledProps extends IBaseComponentProps {
+export interface ITextInputStyledProps extends BaseComponentProps {
   /** Input field name */
   name: string;
   /** Input field value */
@@ -24,13 +34,16 @@ export interface ITextInputStyledProps extends IBaseComponentProps {
   error?: boolean;
   /** Whether field should be styled */
   isStyled?: boolean;
-  /** Theme object */
-  theme?: any;
 }
 
 /**
  * TextInputStyled State Interface
  */
 export interface ITextInputStyledState {
-  /** Additional state if needed */
+  /** Component mounted state */
+  mounted: boolean;
+  /** Error state */
+  error?: Error | null;
+  /** Error info */
+  errorInfo?: any;
 }

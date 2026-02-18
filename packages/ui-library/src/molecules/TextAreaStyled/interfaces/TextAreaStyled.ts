@@ -4,9 +4,19 @@
  * Type definitions for the TextAreaStyled component.
  */
 
-import { IBaseComponentProps } from '../../../components/base/BaseClassComponent';
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
-export interface TextAreaStyledProps extends IBaseComponentProps {
+export interface TextAreaStyledProps extends BaseComponentProps {
   name: string;
   value: string | number;
   handleChange: (value: string | number) => void;
@@ -17,6 +27,4 @@ export interface TextAreaStyledProps extends IBaseComponentProps {
   disabled?: boolean;
   error?: boolean;
   rows?: number;
-  className?: string;
-  theme?: any;
 }

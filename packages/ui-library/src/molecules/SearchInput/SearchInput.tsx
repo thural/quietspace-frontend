@@ -1,7 +1,7 @@
 import React from 'react';
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { Loader } from '../../atoms/Loader';
 import { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './interfaces';
 import {
@@ -24,8 +24,13 @@ import {
  * - Configurable debounce timing and suggestion limits
  * 
  * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchInputState> {
+  static displayName = 'SearchInput';
+
   private searchTimeout: number | null = null;
   private inputRef = React.createRef<HTMLInputElement>();
 

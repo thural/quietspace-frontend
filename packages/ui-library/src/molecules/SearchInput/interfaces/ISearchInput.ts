@@ -1,4 +1,14 @@
-import { IBaseComponentProps, IBaseComponentState } from '../../../components/base/BaseClassComponent';
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 /**
  * Search Suggestion interface
@@ -14,7 +24,7 @@ export interface ISearchSuggestion {
 /**
  * Search Input Props
  */
-export interface ISearchInputProps extends IBaseComponentProps {
+export interface ISearchInputProps extends BaseComponentProps {
   placeholder?: string;
   disabled?: boolean;
   debounceMs?: number;
@@ -23,17 +33,15 @@ export interface ISearchInputProps extends IBaseComponentProps {
   onSearch?: (query: string) => Promise<ISearchSuggestion[]>;
   onSuggestionClick?: (suggestion: ISearchSuggestion) => void;
   onQueryChange?: (query: string) => void;
-  className?: string;
   showSuggestions?: boolean;
   autoFocus?: boolean;
   clearOnSelect?: boolean;
-  theme?: any;
 }
 
 /**
  * Search Input State
  */
-export interface ISearchInputState extends IBaseComponentState {
+export interface ISearchInputState {
   query: string;
   suggestions: ISearchSuggestion[];
   isLoading: boolean;
@@ -41,4 +49,7 @@ export interface ISearchInputState extends IBaseComponentState {
   isDropdownOpen: boolean;
   selectedIndex: number;
   showSuggestions: boolean;
+  mounted: boolean;
+  error?: Error | null;
+  errorInfo?: any;
 }

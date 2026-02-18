@@ -1,25 +1,8 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../components/base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
-import { ITextInputStyledProps, ITextInputStyledState } from './interfaces';
-import { TextInputStyles } from './styles';
-
-/**
- * Extended props interface for TextInputStyled component
- */
-interface ITextInputStyledExtendedProps extends ITextInputStyledProps, IBaseComponentProps {
-  /** Additional className for styling */
-  className?: string;
-  /** Test ID for testing */
-  testId?: string;
-}
-
-/**
- * Extended state interface for TextInputStyled component
- */
-interface ITextInputStyledExtendedState extends ITextInputStyledState, IBaseComponentState {
-  /** Additional state properties if needed */
-}
+import { ITextInputStyledProps, ITextInputStyledState } from './TextInputStyled/interfaces';
+import { TextInputStyles } from './styles/TextInputStyled.styles';
 
 /**
  * Enterprise TextInputStyled Component
@@ -27,16 +10,21 @@ interface ITextInputStyledExtendedState extends ITextInputStyledState, IBaseComp
  * Replaces styled-components based TextInput with Emotion CSS
  * following theme system patterns and class component best practices.
  * Follows enterprise architecture patterns with proper decoupling.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-export class TextInputStyled extends BaseClassComponent<ITextInputStyledExtendedProps, ITextInputStyledExtendedState> {
-  static defaultProps: Partial<ITextInputStyledExtendedProps> = {
+export class TextInputStyled extends BaseClassComponent<ITextInputStyledProps, ITextInputStyledState> {
+  static displayName = 'TextInputStyled';
+
+  static defaultProps: Partial<ITextInputStyledProps> = {
     maxLength: "999",
     minLength: "0",
     hidden: false,
     isStyled: true
   };
 
-  protected override getInitialState(): Partial<ITextInputStyledExtendedState> {
+  protected override getInitialState(): Partial<ITextInputStyledState> {
     return {};
   }
 
@@ -59,6 +47,7 @@ export class TextInputStyled extends BaseClassComponent<ITextInputStyledExtended
       className,
       testId = 'text-input-styled',
       theme,
+      handleChange,
       ...rest
     } = this.props;
 

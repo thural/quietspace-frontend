@@ -1,20 +1,10 @@
 /** @jsxImportSource @emotion/react */
 import React, { ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { getSpacing, getColor } from '../../utils';
 import { TextAreaStyledProps } from './interfaces';
 import { createTextAreaContainerStyles } from './styles';
-
-/**
- * Extended props interface for TextAreaStyled component
- */
-interface ITextAreaStyledExtendedProps extends TextAreaStyledProps, IBaseComponentProps {
-  /** Additional className for styling */
-  className?: string;
-  /** Test ID for testing */
-  testId?: string;
-}
 
 /**
  * Extended state interface for TextAreaStyled component
@@ -28,9 +18,14 @@ interface ITextAreaStyledExtendedState extends IBaseComponentState {
  * 
  * Enhanced textarea component with BaseClassComponent pattern,
  * theme integration, and enterprise-grade features.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-export class TextAreaStyled extends BaseClassComponent<ITextAreaStyledExtendedProps, ITextAreaStyledExtendedState> {
-  static defaultProps: Partial<ITextAreaStyledExtendedProps> = {
+export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITextAreaStyledExtendedState> {
+  static displayName = 'TextAreaStyled';
+
+  static defaultProps: Partial<TextAreaStyledProps> = {
     maxLength: 999,
     minLength: 0,
     hidden: false,
@@ -80,6 +75,7 @@ export class TextAreaStyled extends BaseClassComponent<ITextAreaStyledExtendedPr
       className,
       testId = 'text-area-styled',
       theme,
+      handleChange,
       ...rest
     } = this.props;
 
@@ -100,6 +96,7 @@ export class TextAreaStyled extends BaseClassComponent<ITextAreaStyledExtendedPr
             box-shadow: ${error ? `0 0 0 3px ${getColor(theme || {} as any, 'semantic.error')}20` : undefined};
           `}
           rows={rows}
+          data-testid={testId}
           {...rest}
         />
         {this.renderHelperText(theme || {} as any)}

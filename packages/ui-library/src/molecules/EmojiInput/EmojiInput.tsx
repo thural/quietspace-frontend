@@ -1,19 +1,9 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { PureComponent, ReactNode, ForwardedRef } from 'react';
 import InputEmoji from "react-input-emoji";
 import { IEmojiInputProps } from './interfaces';
 import { createEmojiInputWrapperStyles } from './styles';
-
-/**
- * Extended props interface for EmojiInput component
- */
-interface IEmojiInputExtendedProps extends IEmojiInputProps, IBaseComponentProps {
-  /** Additional className for styling */
-  className?: string;
-  /** Test ID for testing */
-  testId?: string;
-}
 
 /**
  * Extended state interface for EmojiInput component
@@ -27,9 +17,14 @@ interface IEmojiInputExtendedState extends IBaseComponentState {
  * 
  * Enhanced input component with emoji picker support and BaseClassComponent pattern.
  * Provides rich text input with emoji selection and proper accessibility.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-export class EmojiInput extends BaseClassComponent<IEmojiInputExtendedProps, IEmojiInputExtendedState> {
-  static defaultProps: Partial<IEmojiInputExtendedProps> = {
+export class EmojiInput extends BaseClassComponent<IEmojiInputProps, IEmojiInputExtendedState> {
+  static displayName = 'EmojiInput';
+
+  static defaultProps: Partial<IEmojiInputProps> = {
     isEnabled: true,
     value: "",
     maxLength: 500,

@@ -1,19 +1,33 @@
 import { ReactNode } from 'react';
-import { IBaseComponentProps } from '../../../components/base/BaseClassComponent';
+
+/**
+ * Base component props interface
+ */
+export interface BaseComponentProps {
+  /** Theme object for styling */
+  theme?: any;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
 
 /**
  * InputBoxStyled component props interface
  */
-export interface IInputBoxStyledProps extends IBaseComponentProps {
+export interface IInputBoxStyledProps extends BaseComponentProps {
   /** Child elements to render inside the box */
   children?: ReactNode;
-  /** Theme object for styling */
-  theme?: any;
 }
 
 /**
  * InputBoxStyled component state interface
  */
 export interface IInputBoxStyledState {
-  /** Additional state if needed */
+  /** Component mounted state */
+  mounted: boolean;
+  /** Error state */
+  error?: Error | null;
+  /** Error info */
+  errorInfo?: any;
 }
