@@ -1,5 +1,5 @@
 /**
- * @deprecated useEnterpriseAuth from @/core/legacy-auth/authentication instead
+ * @deprecated useEnterpriseAuth from @quiet-space/core-authentication instead
  * This hook is deprecated and will be removed in a future version.
  * Please migrate to useEnterpriseAuth for better enterprise patterns and security.
  */
@@ -11,9 +11,9 @@ export const useJwtAuth = () => {
     if (process.env.NODE_ENV === 'development') {
         console.warn(
             '⚠️ useJwtAuth is deprecated!\n' +
-            'Please migrate to useEnterpriseAuth from @/core/legacy-auth/authentication\n' +
+            'Please migrate to useEnterpriseAuth from @quiet-space/core-authentication\n' +
             'This provides better enterprise patterns, security, and maintainability.\n' +
-            'Example: import {.*} from '@/core/legacy-auth/authentication";'
+            'Example: import {.*} from '@quiet-space/core-authentication";'
         );
     }
 

@@ -1,5 +1,5 @@
 import { useCustomInfiniteQuery, useCustomMutation, useCustomQuery } from '@/core/hooks';
-import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
 import { useDIContainer } from '@quiet-space/core-dependency-injection';
 import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import type { FeedDataService } from '../FeedDataService';

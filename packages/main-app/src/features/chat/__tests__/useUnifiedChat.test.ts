@@ -12,16 +12,16 @@ import { WebSocketService } from '@/features/chat/data/services/WebSocketService
 import { ChatDataService } from '@/features/chat/data/services/ChatDataService';
 import { ChatFeatureService } from '@/features/chat/application/services/ChatFeatureService';
 import { CacheProvider } from '@/core/cache';
-import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
 
 // Mock dependencies
 jest.mock('@/features/chat/application/hooks/useChatServices');
 jest.mock('@core/hooks/migrationUtils');
-jest.mock('@/core/legacy-auth/authentication/hooks/useFeatureAuth');
+jest.mock('@quiet-space/core-authentication/hooks/useFeatureAuth');
 
 const mockUseChatServices = require('@/features/chat/application/hooks/useChatServices').useChatServices;
 const mockUseCacheInvalidation = require('@core/hooks/migrationUtils').useCacheInvalidation;
-const mockUseFeatureAuth = require('@/core/legacy-auth/authentication/hooks/useFeatureAuth').useFeatureAuth;
+const mockUseFeatureAuth = require('@quiet-space/core-authentication/hooks/useFeatureAuth').useFeatureAuth;
 
 describe('useUnifiedChat', () => {
   let mockChatDataService: jest.Mocked<ChatDataService>;

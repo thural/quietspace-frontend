@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
 import { useSessionTimeout } from '../../application/hooks/useSessionTimeout';
 import { useSecurityMonitor } from '../../application/hooks/useSecurityMonitor';
 

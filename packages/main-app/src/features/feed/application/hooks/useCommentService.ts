@@ -1,6 +1,6 @@
 import { useCustomQuery } from '@core/modules/hooks/useCustomQuery';
 import { useCustomMutation } from '@core/modules/hooks/useCustomMutation';
-import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
 import { useDIContainer } from '@quiet-space/core-dependency-injection';
 import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import type { CommentRequest, CommentResponse } from '@/features/feed/data/models/comment';

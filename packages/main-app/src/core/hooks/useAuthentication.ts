@@ -7,11 +7,11 @@
 
 import { useCallback, useState } from 'react';
 
-import { useDIContainer } from '../modules/dependency-injection/providers';
-import { createFeatureAuthService } from '../modules/authentication/factory/featureAuthFactory';
-import { createDefaultAuthOrchestrator } from '../modules/authentication/factory';
+import { useDIContainer } from '../shared/ui/components/providers/DIProvider.tsx';
+import { createFeatureAuthService } from '../legacy-auth/authentication/factory/featureAuthFactory';
+import { createDefaultAuthOrchestrator } from '../legacy-auth/authentication/factory';
 
-import type { AuthCredentials } from '../modules/authentication/types/auth.domain.types';
+import type { AuthCredentials } from '../legacy-auth/authentication/types/auth.domain.types';
 
 // Define signup body type for compatibility
 interface SignupBody {

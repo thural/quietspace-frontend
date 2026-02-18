@@ -1,4 +1,4 @@
-import {.*} from '@/core/legacy-auth/authentication";
+import {.*} from '@quiet-space/core-authentication";
 import { AuthPages } from "@/features/auth/types/auth.ui.types";
 import { fetchResendCode } from "@features/auth/data/authRequests";
 import { useState } from "react";

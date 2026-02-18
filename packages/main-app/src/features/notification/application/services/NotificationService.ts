@@ -9,7 +9,7 @@ import type { NotificationPage, NotificationResponse, NotificationType } from "@
 import type { ResId } from "@/shared/api/models/common";
 import type { INotificationRepository, NotificationQuery } from "../../domain/entities/INotificationRepository";
 import { useDIContainer } from '@quiet-space/core-dependency-injection/providers";
-import {.*} from '@/core/legacy-auth/authentication/factory/featureAuthFactory";
+import {.*} from '@quiet-space/core-authentication/factory/featureAuthFactory";
 
 /**
  * Notification Service interface.

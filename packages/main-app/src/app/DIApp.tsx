@@ -1,7 +1,6 @@
-import 'reflect-metadata';
 import React, { lazy, Suspense, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Frame } from "stompjs";
+import 'reflect-metadata';
 
 import './styles/App.css';
 
@@ -10,15 +9,15 @@ import { DIProvider, useService } from "@core/di";
 import { initializeApp } from "@core/di/AppContainer";
 
 // Legacy imports (to be migrated)
-import { LoadingSpinner } from "../shared/ui/components";
-import LoadingFallback from "./LoadingFallback";
-import RoutesConfig from "./RoutesConfig";
+import { useEnterpriseAuth } from "@/core/hooks/useAuthentication";
+import { useFeatureWebSocket } from "@/core/hooks/useWebSocket";
 import { useGetChats } from "@chat/data/useChatData.ts";
 import { useGetNotifications } from "@notification/data";
 import { useGetCurrentUser } from "@profile/data";
-import { useEnterpriseAuth } from "@/core/hooks/useAuthentication";
-import { useFeatureWebSocket } from "@/core/hooks/useWebSocket";
 import { useAuthStore } from "../core/store/zustand";
+import { LoadingSpinner } from "../shared/ui/components";
+import LoadingFallback from "./LoadingFallback";
+import RoutesConfig from "./RoutesConfig";
 
 // DI Services (new)
 import { ThemeService } from "../core/services/ThemeService";

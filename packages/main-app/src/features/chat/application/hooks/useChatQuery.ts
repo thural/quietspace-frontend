@@ -15,7 +15,7 @@ import { useChatServices } from './useChatServices';
 import { useCacheInvalidation } from '@/core/hooks/migrationUtils';
 import { CHAT_CACHE_KEYS } from '@chat/data/cache/ChatCacheKeys';
 import { CACHE_TIME_MAPPINGS } from '@/core/hooks/migrationUtils';
-import {.*} from '@/core/legacy-auth/authentication";
+import {.*} from '@quiet-space/core-authentication";
 import React, { useRef, useState } from "react";
 import useNavigation from "@/shared/hooks/useNavigation";
 

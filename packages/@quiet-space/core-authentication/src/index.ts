@@ -27,7 +27,15 @@ export {
     UnifiedMFAOrchestrator
 } from './mfa';
 
-// NEW: Security services
+// NEW: React hooks for authentication
+export {
+    useFeatureAuth,
+    useReactiveFeatureAuth,
+    useEnterpriseAuth
+} from './hooks/useFeatureAuth';
+
+// Default export for convenience
+export { default } from './hooks/useFeatureAuth';
 export {
     AuthRateLimiter,
     RateLimiter,

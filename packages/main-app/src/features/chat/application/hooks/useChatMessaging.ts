@@ -5,7 +5,7 @@
  * Handles chat creation, message sending, and real-time communication.
  */
 
-import { useFeatureAuth } from '@/core/legacy-auth/authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
 import { useCustomMutation, useCustomQuery } from '@/core/modules/hooks';
 import { useCacheInvalidation } from '@/core/modules/hooks/migrationUtils';
 import { ChatResponse, CreateChatRequest } from "@/features/chat/data/models/chat";
