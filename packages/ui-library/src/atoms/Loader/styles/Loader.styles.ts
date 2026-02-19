@@ -13,13 +13,21 @@ import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Get size utility for loader
+ * 
+ * @param theme - ThemeTokens object
+ * @param size - Optional size override
+ * @returns Size string from theme or fallback
  */
 export const getSize = (theme: ThemeTokens, size?: string): string => {
-  return theme.size.skeleton.height || '30px';
+  return size || theme.size.skeleton.height || '30px';
 };
 
 /**
  * Get spinner color utility
+ * 
+ * @param theme - ThemeTokens object
+ * @param color - Optional color override
+ * @returns Color string from theme or fallback
  */
 export const getSpinnerColor = (theme: ThemeTokens, color?: string): string => {
   return color || theme.colors.brand[500];
@@ -27,6 +35,10 @@ export const getSpinnerColor = (theme: ThemeTokens, color?: string): string => {
 
 /**
  * Get border width utility
+ * 
+ * @param theme - ThemeTokens object
+ * @param width - Optional border width override
+ * @returns Border width string from theme or fallback
  */
 export const getBorderWidthUtil = (theme: ThemeTokens, width?: string): string => {
   return width ? theme.border[width as keyof typeof theme.border] : theme.border.md;
