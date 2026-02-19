@@ -6,7 +6,6 @@
  * No legacy adapters or migration code - pure modern theme integration.
  */
 
-import { EnhancedTheme } from './theme-utils';
 import {
     LayoutProps,
     FlexProps,
@@ -14,11 +13,12 @@ import {
     ComponentVariant,
     ComponentSize
 } from './types';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Get spacing value from theme tokens or fallback
  */
-export const getSpacing = (theme: EnhancedTheme, value?: string | number): string => {
+export const getSpacing = (theme: ThemeTokens, value?: string | number): string => {
     if (value === undefined || value === null) return '0';
 
     if (typeof value === 'string') {
@@ -35,7 +35,7 @@ export const getSpacing = (theme: EnhancedTheme, value?: string | number): strin
 /**
  * Get color value from theme tokens or fallback
  */
-export const getColor = (theme: EnhancedTheme, colorPath?: string): string => {
+export const getColor = (theme: ThemeTokens, colorPath?: string): string => {
     if (!colorPath) return 'inherit';
 
     // Handle brand colors (e.g., "brand.500")
@@ -69,7 +69,7 @@ export const getColor = (theme: EnhancedTheme, colorPath?: string): string => {
 /**
  * Get typography value from theme tokens
  */
-export const getTypography = (theme: EnhancedTheme, path?: string): any => {
+export const getTypography = (theme: ThemeTokens, path?: string): any => {
     if (!path) return theme.typography;
 
     const parts = path.split('.');
@@ -89,7 +89,7 @@ export const getTypography = (theme: EnhancedTheme, path?: string): any => {
 /**
  * Get radius value from theme tokens
  */
-export const getRadius = (theme: EnhancedTheme, size?: string): string => {
+export const getRadius = (theme: ThemeTokens, size?: string): string => {
     if (!size) return theme.radius.md;
 
     if (theme.radius[size as keyof typeof theme.radius]) {
@@ -102,7 +102,7 @@ export const getRadius = (theme: EnhancedTheme, size?: string): string => {
 /**
  * Get shadow value from theme tokens
  */
-export const getShadow = (theme: EnhancedTheme, type?: string): string => {
+export const getShadow = (theme: ThemeTokens, type?: string): string => {
     if (!type) return theme.shadows.md;
 
     if (theme.shadows[type as keyof typeof theme.shadows]) {
@@ -115,7 +115,7 @@ export const getShadow = (theme: EnhancedTheme, type?: string): string => {
 /**
  * Get animation duration from theme tokens
  */
-export const getAnimationDuration = (theme: EnhancedTheme, duration?: string): string => {
+export const getAnimationDuration = (theme: ThemeTokens, duration?: string): string => {
     if (!duration) return theme.animation.duration.normal;
 
     if (theme.animation.duration[duration as keyof typeof theme.animation.duration]) {
@@ -128,7 +128,7 @@ export const getAnimationDuration = (theme: EnhancedTheme, duration?: string): s
 /**
  * Get animation easing from theme tokens
  */
-export const getAnimationEasing = (theme: EnhancedTheme, easing?: string): string => {
+export const getAnimationEasing = (theme: ThemeTokens, easing?: string): string => {
     if (!easing) return theme.animation.easing.ease;
 
     if (theme.animation.easing[easing as keyof typeof theme.animation.easing]) {
@@ -142,7 +142,7 @@ export const getAnimationEasing = (theme: EnhancedTheme, easing?: string): strin
  * Get transition value from theme animation tokens
  */
 export const getTransition = (
-    theme: EnhancedTheme,
+    theme: ThemeTokens,
     properties: string = 'all',
     duration?: string,
     easing?: string
@@ -155,7 +155,7 @@ export const getTransition = (
 /**
  * Convert layout props to CSS styles using modern theme tokens
  */
-export const layoutPropsToStyles = (props: LayoutProps, theme: EnhancedTheme): string => {
+export const layoutPropsToStyles = (props: LayoutProps, theme: ThemeTokens): string => {
     const styles: string[] = [];
 
     if (props.display) styles.push(`display: ${props.display}`);
@@ -187,7 +187,7 @@ export const layoutPropsToStyles = (props: LayoutProps, theme: EnhancedTheme): s
 /**
  * Convert flex props to CSS styles using modern theme tokens
  */
-export const flexPropsToStyles = (props: FlexProps, theme: EnhancedTheme): string => {
+export const flexPropsToStyles = (props: FlexProps, theme: ThemeTokens): string => {
     const layoutStyles = layoutPropsToStyles(props, theme);
     const flexStyles: string[] = [];
 
@@ -211,24 +211,44 @@ export const flexPropsToStyles = (props: FlexProps, theme: EnhancedTheme): strin
 /**
  * Convert typography props to CSS styles using modern theme tokens
  */
-export const typographyPropsToStyles = (props: TypographyProps, theme: EnhancedTheme): string => {
+export const typographyPropsToStyles = (props: TypographyProps, theme: ThemeTokens): string => {
     const styles: string[] = [];
 
     // Handle variant
     if (props.variant) {
-        const variantStyles = getTypography(theme, props.variant);
-        if (variantStyles.fontSize) styles.push(`font-size: ${variantStyles.fontSize}`);
-        if (variantStyles.fontWeight) styles.push(`font-weight: ${variantStyles.fontWeight}`);
-        if (variantStyles.lineHeight) styles.push(`line-height: ${variantStyles.lineHeight}`);
-        if (variantStyles.fontFamily) styles.push(`font-family: ${variantStyles.fontFamily}`);
+        const variantStyles = {
+            h1: { fontSize: theme.typography.fontSize['3xl'], fontWeight: theme.typography.fontWeight.bold, lineHeight: theme.typography.lineHeight.tight },
+            h2: { fontSize: theme.typography.fontSize['2xl'], fontWeight: theme.typography.fontWeight.semibold, lineHeight: theme.typography.lineHeight.tight },
+            h3: { fontSize: theme.typography.fontSize.xl, fontWeight: theme.typography.fontWeight.semibold, lineHeight: theme.typography.lineHeight.tight },
+            h4: { fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.medium, lineHeight: theme.typography.lineHeight.snug },
+            h5: { fontSize: theme.typography.fontSize.base, fontWeight: theme.typography.fontWeight.medium, lineHeight: theme.typography.lineHeight.normal },
+            h6: { fontSize: theme.typography.fontSize.sm, fontWeight: theme.typography.fontWeight.medium, lineHeight: theme.typography.lineHeight.normal },
+            body1: { fontSize: theme.typography.fontSize.base, fontWeight: theme.typography.fontWeight.normal, lineHeight: theme.typography.lineHeight.normal },
+            body2: { fontSize: theme.typography.fontSize.sm, fontWeight: theme.typography.fontWeight.normal, lineHeight: theme.typography.lineHeight.normal },
+            caption: { fontSize: theme.typography.fontSize.xs, fontWeight: theme.typography.fontWeight.normal, lineHeight: theme.typography.lineHeight.normal },
+            overline: { fontSize: theme.typography.fontSize.xs, fontWeight: theme.typography.fontWeight.medium, lineHeight: theme.typography.lineHeight.tight }
+        };
+
+        const variantStyle = variantStyles[props.variant as keyof typeof variantStyles];
+        if (variantStyle) {
+            if (variantStyle.fontSize) styles.push(`font-size: ${variantStyle.fontSize}`);
+            if (variantStyle.fontWeight) styles.push(`font-weight: ${variantStyle.fontWeight}`);
+            if (variantStyle.lineHeight) styles.push(`line-height: ${variantStyle.lineHeight}`);
+        }
     }
 
     // Handle individual typography properties
-    if (props.size) styles.push(`font-size: ${getSpacing(theme, props.size)}`);
+    if (props.size) styles.push(`font-size: ${theme.spacing[props.size as keyof typeof theme.spacing] || props.size}`);
     if (props.weight) styles.push(`font-weight: ${props.weight}`);
     if (props.lineHeight) styles.push(`line-height: ${props.lineHeight}`);
     if (props.fontFamily) styles.push(`font-family: ${props.fontFamily}`);
-    if (props.color) styles.push(`color: ${getColor(theme, props.color)}`);
+    if (props.color) {
+        if (props.color.startsWith('.')) {
+            styles.push(`color: ${props.color}`);
+        } else {
+            styles.push(`color: ${theme.colors[props.color as keyof typeof theme.colors] || props.color}`);
+        }
+    }
     if (props.textAlign) styles.push(`text-align: ${props.textAlign}`);
     if (props.textTransform) styles.push(`text-transform: ${props.textTransform}`);
     if (props.textDecoration) styles.push(`text-decoration: ${props.textDecoration}`);
@@ -253,7 +273,7 @@ export const typographyPropsToStyles = (props: TypographyProps, theme: EnhancedT
 /**
  * Get variant-specific styles for buttons using modern theme tokens
  */
-export const getButtonVariantStyles = (variant: ComponentVariant, theme: EnhancedTheme): string => {
+export const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): string => {
     const variants: Record<ComponentVariant, string> = {
         primary: `
             background-color: ${getColor(theme, 'brand.500')};
@@ -339,7 +359,7 @@ export const getButtonVariantStyles = (variant: ComponentVariant, theme: Enhance
 /**
  * Get size-specific styles for components using modern theme tokens
  */
-export const getSizeStyles = (size: ComponentSize, theme: EnhancedTheme): string => {
+export const getSizeStyles = (size: ComponentSize, theme: ThemeTokens): string => {
     const sizes = {
         xs: `
             padding: ${theme.spacing.xs} ${theme.spacing.sm};
@@ -381,7 +401,7 @@ export const getSizeStyles = (size: ComponentSize, theme: EnhancedTheme): string
  */
 export const generateResponsiveStyles = (
     baseStyles: string,
-    theme: EnhancedTheme,
+    theme: ThemeTokens,
     responsive?: {
         xs?: string;
         sm?: string;
@@ -414,7 +434,7 @@ export const generateResponsiveStyles = (
 /**
  * Create focus styles using modern theme tokens
  */
-export const getFocusStyles = (theme: EnhancedTheme, color: string = 'brand.500'): string => {
+export const getFocusStyles = (theme: ThemeTokens, color: string = 'brand.500'): string => {
     return `
         &:focus {
             outline: 2px solid ${getColor(theme, color)};
@@ -430,7 +450,7 @@ export const getFocusStyles = (theme: EnhancedTheme, color: string = 'brand.500'
 /**
  * Get border width value from theme tokens
  */
-export const getBorderWidth = (theme: EnhancedTheme, size?: string): string => {
+export const getBorderWidth = (theme: ThemeTokens, size?: string): string => {
     if (!size) return theme.border?.md || '2px';
 
     if (theme.border[size as keyof typeof theme.border]) {
@@ -452,7 +472,7 @@ export const getBorderWidth = (theme: EnhancedTheme, size?: string): string => {
 /**
  * Get micro spacing value from theme tokens
  */
-export const getMicroSpacing = (theme: EnhancedTheme, size?: string): string => {
+export const getMicroSpacing = (theme: ThemeTokens, size?: string): string => {
     if (!size) return theme.spacing?.xs || '4px';
 
     const microSizes = {
