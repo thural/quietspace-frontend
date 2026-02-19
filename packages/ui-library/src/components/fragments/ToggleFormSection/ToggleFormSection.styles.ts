@@ -6,37 +6,36 @@
  */
 
 import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
-export const ToggleFormSectionContainer = styled.div<{ theme: EnhancedTheme }>`
+export const ToggleFormSectionContainer = styled.div<{ theme?: ThemeTokens }>`
   width: 100%;
-  padding: ${(props: any) => getSpacing(props.theme, 'md')};
-  background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-  border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-  border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-  transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+  padding: ${(props) => (props.theme || THEME_DEFAULTS).spacing.md};
+  background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.primary};
+  border-radius: ${(props) => (props.theme || THEME_DEFAULTS).radius.md};
+  border: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
+  transition: all 0.2s ease;
 
   &:hover {
-    border-color: ${(props: any) => getColor(props.theme, 'border.medium')};
+    border-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.border.medium};
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
   }
 
   .form-content {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'md')};
+    gap: ${(props) => (props.theme || THEME_DEFAULTS).spacing.md};
 
     &.vertical {
       flex-direction: column;
       align-items: stretch;
-      gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+      gap: ${(props) => (props.theme || THEME_DEFAULTS).spacing.sm};
     }
 
     &.stacked {
       flex-direction: column;
       align-items: center;
-      gap: ${(props: any) => getSpacing(props.theme, 'lg')};
+      gap: ${(props) => (props.theme || THEME_DEFAULTS).spacing.lg};
     }
   }
 
@@ -45,7 +44,7 @@ export const ToggleFormSectionContainer = styled.div<{ theme: EnhancedTheme }>`
     height: 40px;
     border-radius: 50%;
     object-fit: cover;
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+    border: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
     flex-shrink: 0;
   }
 
@@ -53,59 +52,59 @@ export const ToggleFormSectionContainer = styled.div<{ theme: EnhancedTheme }>`
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: ${(props: any) => getColor(props.theme, 'primary.light')};
-    color: ${(props: any) => getColor(props.theme, 'primary.dark')};
+    background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[100]};
+    color: ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[900]};
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+    font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.base};
+    font-weight: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontWeight.semibold};
+    border: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
     flex-shrink: 0;
   }
 
   .form-input {
     flex: 1;
-    padding: ${(props: any) => `${getSpacing(props.theme, 'sm')} ${getSpacing(props.theme, 'md')}`};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-    background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+    padding: ${(props) => `${(props.theme || THEME_DEFAULTS).spacing.sm} ${(props.theme || THEME_DEFAULTS).spacing.md}`};
+    border: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
+    border-radius: ${(props) => (props.theme || THEME_DEFAULTS).radius.md};
+    background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.secondary};
+    color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.primary};
+    font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.base};
+    transition: all 0.2s ease;
 
     &:focus {
       outline: none;
-      border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-      box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}40;
+      border-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[500]};
+      box-shadow: 0 0 0 2px ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[100]}40;
     }
 
     &:disabled {
-      background-color: ${(props: any) => getColor(props.theme, 'background.tertiary')};
+      background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.tertiary};
       cursor: not-allowed;
       opacity: 0.6;
     }
 
     &::placeholder {
-      color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+      color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.secondary};
     }
   }
 
   .form-button {
-    padding: ${(props: any) => `${getSpacing(props.theme, 'sm')} ${getSpacing(props.theme, 'lg')}`};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'primary.main')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-    background-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-    color: ${(props: any) => getColor(props.theme, 'white')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
+    padding: ${(props) => `${(props.theme || THEME_DEFAULTS).spacing.sm} ${(props.theme || THEME_DEFAULTS).spacing.lg}`};
+    border: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[500]};
+    border-radius: ${(props) => (props.theme || THEME_DEFAULTS).radius.md};
+    background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[500]};
+    color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.inverse};
+    font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.base};
+    font-weight: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontWeight.medium};
     cursor: pointer;
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+    transition: all 0.2s ease;
     white-space: nowrap;
 
     &:hover:not(:disabled) {
-      background-color: ${(props: any) => getColor(props.theme, 'primary.dark')};
-      border-color: ${(props: any) => getColor(props.theme, 'primary.dark')};
+      background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[600]};
+      border-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[600]};
       transform: translateY(-1px);
     }
 
@@ -115,13 +114,13 @@ export const ToggleFormSectionContainer = styled.div<{ theme: EnhancedTheme }>`
 
     &:focus {
       outline: none;
-      box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}40;
+      box-shadow: 0 0 0 2px ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[100]}40;
     }
 
     &:disabled {
-      background-color: ${(props: any) => getColor(props.theme, 'background.tertiary')};
-      border-color: ${(props: any) => getColor(props.theme, 'border.light')};
-      color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+      background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.tertiary};
+      border-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
+      color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.secondary};
       cursor: not-allowed;
       opacity: 0.6;
     }
@@ -155,17 +154,17 @@ export const ToggleFormSectionContainer = styled.div<{ theme: EnhancedTheme }>`
   }
 
   @media (max-width: 768px) {
-    padding: ${(props: any) => getSpacing(props.theme, 'sm')};
+    padding: ${(props) => (props.theme || THEME_DEFAULTS).spacing.sm};
 
     .form-content {
-      gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+      gap: ${(props) => (props.theme || THEME_DEFAULTS).spacing.sm};
 
       &.vertical {
-        gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+        gap: ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs};
       }
 
       &.stacked {
-        gap: ${(props: any) => getSpacing(props.theme, 'md')};
+        gap: ${(props) => (props.theme || THEME_DEFAULTS).spacing.md};
       }
     }
 
@@ -173,17 +172,17 @@ export const ToggleFormSectionContainer = styled.div<{ theme: EnhancedTheme }>`
     .user-avatar-placeholder {
       width: 32px;
       height: 32px;
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
+      font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.sm};
     }
 
     .form-input {
-      padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'sm')}`};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
+      padding: ${(props) => `${(props.theme || THEME_DEFAULTS).spacing.xs} ${(props.theme || THEME_DEFAULTS).spacing.sm}`};
+      font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.sm};
     }
 
     .form-button {
-      padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'md')}`};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
+      padding: ${(props) => `${(props.theme || THEME_DEFAULTS).spacing.xs} ${(props.theme || THEME_DEFAULTS).spacing.md}`};
+      font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.sm};
     }
   }
 `;
