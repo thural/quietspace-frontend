@@ -208,6 +208,7 @@ themeComposer.registerTheme({
       }
     },
     spacing: {
+      xxs: '1px',
       xs: '2px',
       sm: '4px',
       md: '8px',
@@ -262,6 +263,7 @@ themeComposer.registerTheme({
       }
     },
     spacing: {
+      xxs: '3px',
       xs: '6px',
       sm: '12px',
       md: '24px',

@@ -10,8 +10,9 @@ import type { ThemeTokens } from '../tokens';
 // Centralized fallback values
 export const THEME_DEFAULTS = {
   spacing: {
+    xxs: '0.125rem',
     xs: '0.25rem',
-    sm: '0.5rem', 
+    sm: '0.5rem',
     md: '1rem',
     lg: '1.5rem',
     xl: '2rem',
@@ -24,7 +25,7 @@ export const THEME_DEFAULTS = {
   colors: {
     text: {
       primary: '#000000',
-      secondary: '#666666', 
+      secondary: '#666666',
       tertiary: '#999999',
       inverse: '#ffffff'
     },
@@ -121,7 +122,7 @@ export const THEME_DEFAULTS = {
   radius: {
     none: '0',
     sm: '0.25rem',
-    md: '0.5rem', 
+    md: '0.5rem',
     lg: '0.75rem',
     xl: '1rem',
     full: '9999px',
@@ -202,23 +203,23 @@ export const getThemeValue = <T>(
 };
 
 // Common theme property getters with proper typing
-export const getSpacing = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.spacing) => 
+export const getSpacing = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.spacing) =>
   theme?.spacing?.[key] || THEME_DEFAULTS.spacing[key];
 
-export const getColor = (theme: OptionalTheme, path: keyof typeof THEME_DEFAULTS.colors) => 
+export const getColor = (theme: OptionalTheme, path: keyof typeof THEME_DEFAULTS.colors) =>
   theme?.colors?.[path] || THEME_DEFAULTS.colors[path];
 
-export const getTypography = (theme: OptionalTheme, path: keyof typeof THEME_DEFAULTS.typography) => 
+export const getTypography = (theme: OptionalTheme, path: keyof typeof THEME_DEFAULTS.typography) =>
   theme?.typography?.[path] || THEME_DEFAULTS.typography[path];
 
-export const getRadius = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.radius) => 
+export const getRadius = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.radius) =>
   theme?.radius?.[key] || THEME_DEFAULTS.radius[key];
 
-export const getBorder = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.border) => 
+export const getBorder = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.border) =>
   theme?.border?.[key] || THEME_DEFAULTS.border[key];
 
-export const getShadow = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.shadows) => 
+export const getShadow = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.shadows) =>
   theme?.shadows?.[key] || THEME_DEFAULTS.shadows[key];
 
-export const getBreakpoint = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.breakpoints) => 
+export const getBreakpoint = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.breakpoints) =>
   theme?.breakpoints?.[key] || THEME_DEFAULTS.breakpoints[key];

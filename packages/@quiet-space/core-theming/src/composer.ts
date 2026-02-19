@@ -19,11 +19,9 @@ import {
 } from './baseTokens';
 
 import type { ThemeTokens } from './tokens';
-import type { AnimationTokens } from './types/animationTokens';
 import {
   AccessibilityThemeExtensions,
   AccessibilityTestingUtils,
-  WCAGContrastCalculator,
   type AccessibilityTokens,
   type AccessibilityConfig,
   type ContrastResult

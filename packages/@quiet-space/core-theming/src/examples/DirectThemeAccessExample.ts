@@ -55,16 +55,10 @@ export const createComponentStyles = (theme: OptionalTheme) => {
   const spacing = (key: keyof typeof THEME_DEFAULTS.spacing) =>
     theme?.spacing?.[key] || THEME_DEFAULTS.spacing[key];
 
-  const color = (path: keyof typeof THEME_DEFAULTS.colors) =>
-    theme?.colors?.[path] || THEME_DEFAULTS.colors[path];
-
-  const typography = (path: keyof typeof THEME_DEFAULTS.typography) =>
-    theme?.typography?.[path] || THEME_DEFAULTS.typography[path];
-
   return `
     padding: ${spacing('md')};
-    color: ${color('text').primary};
-    font-size: ${typography('fontSize').base};
+    color: ${theme?.colors?.text?.primary || THEME_DEFAULTS.colors.text.primary};
+    font-size: ${theme?.typography?.fontSize?.base || THEME_DEFAULTS.typography.fontSize.base};
     border-radius: ${theme?.radius?.md || THEME_DEFAULTS.radius.md};
   `;
 };

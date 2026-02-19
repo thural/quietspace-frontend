@@ -5,7 +5,6 @@
  * Separated from composition and factory concerns.
  */
 
-import type { ThemeTokens } from '../tokens';
 import type { EnhancedTheme, ComposedTheme } from '../types';
 
 import { IEnhancementService, enhancementService } from '../../shared/services/EnhancementService';
