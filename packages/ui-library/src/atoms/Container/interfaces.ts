@@ -38,6 +38,8 @@ export interface LayoutProps {
  * Container component props interface
  */
 export interface IContainerProps extends IBaseComponentProps, LayoutProps {
+  /** Children */
+  children?: React.ReactNode;
   /** Container variant for different layout behaviors */
   variant?: 'default' | 'centered' | 'fluid' | 'constrained';
   /** Container size for responsive design */

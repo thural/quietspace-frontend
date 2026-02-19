@@ -1,63 +1,63 @@
 /**
  * Theme-Aware Component Constants
  * 
- * Replaces hardcoded component constants with theme token utilities.
- * This completes the TODO comments by providing theme-aware alternatives.
+ * Replaces hardcoded component constants with direct theme token access.
+ * This completes the migration to direct theme access patterns.
  */
 
-import { THEME_DEFAULTS, OptionalTheme } from '@quiet-space/core-theming';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Theme-aware spacing constants
  */
-export const getThemeSpacing = (theme: ThemeTokens | undefined) => ({
+export const getThemeSpacing = (theme: ThemeTokens) => ({
     // Button spacing
     BUTTON: {
         PADDING_X: {
-            XS: theme ? getSpacing(theme, 'xs') : '0.5rem',
-            SM: theme ? getSpacing(theme, 'sm') : '0.75rem',
-            MD: theme ? getSpacing(theme, 'md') : '1rem',
-            LG: theme ? getSpacing(theme, 'lg') : '1.5rem',
-            XL: theme ? getSpacing(theme, 'xl') : '2rem',
+            XS: theme.spacing.xs,
+            SM: theme.spacing.sm,
+            MD: theme.spacing.md,
+            LG: theme.spacing.lg,
+            XL: theme.spacing.xl,
         },
         PADDING_Y: {
-            XS: theme ? getSpacing(theme, 'xs') : '0.25rem',
-            SM: theme ? getSpacing(theme, 'xs') : '0.375rem',
-            MD: theme ? getSpacing(theme, 'sm') : '0.5rem',
-            LG: theme ? getSpacing(theme, 'sm') : '0.75rem',
-            XL: theme ? getSpacing(theme, 'md') : '1rem',
+            XS: theme.spacing.xs,
+            SM: theme.spacing.xs,
+            MD: theme.spacing.sm,
+            LG: theme.spacing.sm,
+            XL: theme.spacing.md,
         },
     },
 
     // Input spacing
     INPUT: {
         PADDING_X: {
-            SM: theme ? getSpacing(theme, 'sm') : '0.75rem',
-            MD: theme ? getSpacing(theme, 'md') : '1rem',
-            LG: theme ? getSpacing(theme, 'lg') : '1.25rem',
+            SM: theme.spacing.sm,
+            MD: theme.spacing.md,
+            LG: theme.spacing.lg,
         },
         PADDING_Y: {
-            SM: theme ? getSpacing(theme, 'sm') : '0.5rem',
-            MD: theme ? getSpacing(theme, 'sm') : '0.625rem',
-            LG: theme ? getSpacing(theme, 'sm') : '0.75rem',
+            SM: theme.spacing.sm,
+            MD: theme.spacing.sm,
+            LG: theme.spacing.sm,
         },
     },
 
     // Container spacing
     CONTAINER: {
         PADDING: {
-            SM: theme ? getSpacing(theme, 'md') : '1rem',
-            MD: theme ? getSpacing(theme, 'lg') : '1.5rem',
-            LG: theme ? getSpacing(theme, 'xl') : '2rem',
-            XL: theme ? getSpacing(theme, '2xl') : '3rem',
-            FULL: theme ? getSpacing(theme, '3xl') : '4rem',
+            SM: theme.spacing.md,
+            MD: theme.spacing.lg,
+            LG: theme.spacing.xl,
+            XL: theme.spacing['2xl'],
+            FULL: theme.spacing['3xl'],
         },
         MARGIN: {
-            SM: theme ? getSpacing(theme, 'md') : '1rem',
-            MD: theme ? getSpacing(theme, 'lg') : '1.5rem',
-            LG: theme ? getSpacing(theme, 'xl') : '2rem',
-            XL: theme ? getSpacing(theme, '2xl') : '3rem',
-            FULL: theme ? getSpacing(theme, '3xl') : '4rem',
+            SM: theme.spacing.md,
+            MD: theme.spacing.lg,
+            LG: theme.spacing.xl,
+            XL: theme.spacing['2xl'],
+            FULL: theme.spacing['3xl'],
         },
     },
 });
@@ -65,90 +65,86 @@ export const getThemeSpacing = (theme: ThemeTokens | undefined) => ({
 /**
  * Theme-aware border radius constants
  */
-export const getThemeBorderRadius = (theme: ThemeTokens | undefined) => ({
+export const getThemeBorderRadius = (theme: ThemeTokens) => ({
     BUTTON: {
-        XS: theme ? getRadius(theme, 'xs') : '0.125rem',
-        SM: theme ? getRadius(theme, 'sm') : '0.25rem',
-        MD: theme ? getRadius(theme, 'md') : '0.375rem',
-        LG: theme ? getRadius(theme, 'lg') : '0.5rem',
-        XL: theme ? getRadius(theme, 'xl') : '0.75rem',
-        FULL: theme ? getRadius(theme, 'full') : '9999px',
+        XS: theme.radius.xs,
+        SM: theme.radius.sm,
+        MD: theme.radius.md,
+        LG: theme.radius.lg,
+        XL: theme.radius.xl,
+        FULL: theme.radius.full,
     },
     INPUT: {
-        SM: theme ? getRadius(theme, 'sm') : '0.25rem',
-        MD: theme ? getRadius(theme, 'md') : '0.375rem',
-        LG: theme ? getRadius(theme, 'lg') : '0.5rem',
-        FULL: theme ? getRadius(theme, 'full') : '9999px',
+        SM: theme.radius.sm,
+        MD: theme.radius.md,
+        LG: theme.radius.lg,
+        FULL: theme.radius.full,
     },
     AVATAR: {
-        XS: theme ? getRadius(theme, 'xs') : '0.125rem',
-        SM: theme ? getRadius(theme, 'sm') : '0.25rem',
-        MD: theme ? getRadius(theme, 'md') : '0.375rem',
-        LG: theme ? getRadius(theme, 'lg') : '0.5rem',
-        XL: theme ? getRadius(theme, 'xl') : '0.75rem',
-        '2XL': theme ? getRadius(theme, '2xl') : '1rem',
-        FULL: theme ? getRadius(theme, 'full') : '50%',
-        LG: theme ? getRadius(theme, 'lg'),
-        XL: theme ? getRadius(theme, 'xl'),
-        '2XL': theme ? getRadius(theme, '2xl'),
-        FULL: theme ? getRadius(theme, 'full'),
+        XS: theme.radius.xs,
+        SM: theme.radius.sm,
+        MD: theme.radius.md,
+        LG: theme.radius.lg,
+        XL: theme.radius.xl,
+        '2XL': theme.radius['2xl'],
+        FULL: theme.radius.full,
     },
     CONTAINER: {
-        SM: theme ? getRadius(theme, 'xs'),
-        MD: theme ? getRadius(theme, 'sm'),
-        LG: theme ? getRadius(theme, 'lg'),
-        XL: theme ? getRadius(theme, 'xl'),
-        FULL: theme ? getRadius(theme, 'full'),
+        SM: theme.radius.xs,
+        MD: theme.radius.sm,
+        LG: theme.radius.lg,
+        XL: theme.radius.xl,
+        FULL: theme.radius.full,
     },
 });
 
 /**
  * Theme-aware typography constants
  */
-export const getThemeTypography = (theme: ThemeTokens | undefined) => ({
+export const getThemeTypography = (theme: ThemeTokens) => ({
     TEXT: {
         FONT_SIZES: {
-            XS: theme ? getTypography(theme, 'fontSize.sm'),
-            SM: theme ? getTypography(theme, 'fontSize.sm'),
-            MD: theme ? getTypography(theme, 'fontSize.base'),
-            LG: theme ? getTypography(theme, 'fontSize.lg'),
-            XL: theme ? getTypography(theme, 'fontSize.xl'),
-            '2XL': theme ? getTypography(theme, 'fontSize.2xl'),
-            '3XL': theme ? getTypography(theme, 'fontSize.3xl'),
+            XS: theme.typography.fontSize.sm,
+            SM: theme.typography.fontSize.sm,
+            MD: theme.typography.fontSize.base,
+            LG: theme.typography.fontSize.lg,
+            XL: theme.typography.fontSize.xl,
+            '2XL': theme.typography.fontSize['2xl'],
+            '3XL': theme.typography.fontSize['3xl'],
         },
         FONT_WEIGHTS: {
-            LIGHT: theme ? getTypography(theme, 'fontWeight.light'),
-            NORMAL: theme ? getTypography(theme, 'fontWeight.normal'),
-            MEDIUM: theme ? getTypography(theme, 'fontWeight.medium'),
-            SEMIBOLD: theme ? getTypography(theme, 'fontWeight.semibold'),
-            BOLD: theme ? getTypography(theme, 'fontWeight.bold'),
+            LIGHT: theme.typography.fontWeight.light,
+            NORMAL: theme.typography.fontWeight.normal,
+            MEDIUM: theme.typography.fontWeight.medium,
+            SEMIBOLD: theme.typography.fontWeight.semibold,
+            BOLD: theme.typography.fontWeight.bold,
         },
         LINE_HEIGHTS: {
-            TIGHT: theme ? getTypography(theme, 'lineHeight.tight'),
-            NORMAL: theme ? getTypography(theme, 'lineHeight.normal'),
-            RELAXED: theme ? getTypography(theme, 'lineHeight.relaxed'),
+            TIGHT: theme.typography.lineHeight.tight,
+            NORMAL: theme.typography.lineHeight.normal,
+            RELAXED: theme.typography.lineHeight.relaxed,
         },
     },
     TITLE: {
         FONT_SIZES: {
-            H1: theme ? getTypography(theme, 'fontSize.2xl'),
-            H2: theme ? getTypography(theme, 'fontSize.xl'),
-            H3: theme ? getTypography(theme, 'fontSize.lg'),
-            H4: theme ? getTypography(theme, 'fontSize.base'),
-            H5: theme ? getTypography(theme, 'fontSize.sm'),
-            H6: theme ? getTypography(theme, 'fontSize.sm'),
+            H1: theme.typography.fontSize['2xl'],
+            H2: theme.typography.fontSize.xl,
+            H3: theme.typography.fontSize.lg,
+            H4: theme.typography.fontSize.base,
+            H5: theme.typography.fontSize.sm,
+            H6: theme.typography.fontSize.sm,
         },
         FONT_WEIGHTS: {
-            LIGHT: theme ? getTypography(theme, 'fontWeight.light'),
-            NORMAL: theme ? getTypography(theme, 'fontWeight.normal'),
-            MEDIUM: theme ? getTypography(theme, 'fontWeight.medium'),
-            SEMIBOLD: theme ? getTypography(theme, 'fontWeight.semibold'),
-            BOLD: theme ? getTypography(theme, 'fontWeight.bold'),
+            LIGHT: theme.typography.fontWeight.light,
+            NORMAL: theme.typography.fontWeight.normal,
+            MEDIUM: theme.typography.fontWeight.medium,
+            SEMIBOLD: theme.typography.fontWeight.semibold,
+            BOLD: theme.typography.fontWeight.bold,
         },
         LINE_HEIGHTS: {
-            TIGHT: theme ? getTypography(theme, 'lineHeight.tight'),
-            NORMAL: theme ? getTypography(theme, 'lineHeight.normal'),
-            RELAXED: theme ? getTypography(theme, 'lineHeight.relaxed'),
+            TIGHT: theme.typography.lineHeight.tight,
+            NORMAL: theme.typography.lineHeight.normal,
+            RELAXED: theme.typography.lineHeight.relaxed,
         },
     },
 });

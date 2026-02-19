@@ -1,101 +1,100 @@
 /**
- * RepostCard Component Styles - Enterprise Styled-Components
+ * RepostCard Component Styles - Enterprise Emotion CSS
  * 
  * Theme-integrated styling for RepostCard component following
  * enterprise patterns with responsive design and accessibility.
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getShadow, getTransition, getBorderWidth } from '../../utils';
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const RepostCardContainer = styled.div<{ theme: EnhancedTheme }>`
-  padding: ${(props: any) => getSpacing(props.theme, 'md')};
-  border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-  background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-  border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-  transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
-  box-shadow: ${(props: any) => getShadow(props.theme, 'sm')};
+export const repostCardContainer = (theme: ThemeTokens) => css`
+  padding: ${theme.spacing.md};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  box-shadow: ${theme.shadows.sm};
   position: relative;
 
   &:hover {
-    box-shadow: ${(props: any) => getShadow(props.theme, 'md')};
+    box-shadow: ${theme.shadows.md};
     transform: translateY(-2px);
   }
 
   @media (max-width: 768px) {
-    padding: ${(props: any) => getSpacing(props.theme, 'sm')};
+    padding: ${theme.spacing.sm};
   }
 `;
 
-export const RepostHeader = styled.div<{ theme: EnhancedTheme }>`
+export const repostHeader = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
-  padding-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
-  border-bottom: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+  margin-bottom: ${theme.spacing.sm};
+  padding-bottom: ${theme.spacing.sm};
+  border-bottom: ${theme.border.xs} solid ${theme.colors.border.light};
 `;
 
-export const RepostInfo = styled.div<{ theme: EnhancedTheme }>`
+export const repostInfo = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  gap: ${(props: any) => getSpacing(props.theme, 'xs')};
-  font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-  color: ${(props: any) => getColor(props.theme, 'text.secondary')};
+  gap: ${theme.spacing.xs};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
 
   .repost-icon {
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
+    font-size: ${theme.typography.fontSize.base};
   }
 
   .repost-text {
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
+    font-weight: ${theme.typography.fontWeight.medium};
+    color: ${theme.colors.text.primary};
   }
 
   .repost-timestamp {
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
-    color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+    font-size: ${theme.typography.fontSize.xs};
+    color: ${theme.colors.text.tertiary};
   }
 
   @media (max-width: 768px) {
     flex-wrap: wrap;
-    gap: ${(props: any) => getSpacing(props.theme, 'xxs')};
+    gap: ${theme.spacing.xs};
   }
 `;
 
-export const OriginalPost = styled.div<{ theme: EnhancedTheme }>`
-  background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-  border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-  padding: ${(props: any) => getSpacing(props.theme, 'sm')};
-  border-left: 3px solid ${(props: any) => getColor(props.theme, 'primary.main')};
+export const originalPost = (theme: ThemeTokens) => css`
+  background-color: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.sm};
+  border-left: 3px solid ${theme.colors.brand[500]};
 
   .post-header {
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
+    margin-bottom: ${theme.spacing.sm};
+  }
 
-    h4 {
-      margin: 0;
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      line-height: 1.3;
-    }
+  h4 {
+    margin: 0;
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.semibold};
+    color: ${theme.colors.text.primary};
+    line-height: 1.3;
+  }
 
-    .post-author {
-      margin: ${(props: any) => getSpacing(props.theme, 'xs')} 0 0 0;
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
-      color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.regular')};
-    }
+  .post-author {
+    margin: ${theme.spacing.xs} 0 0;
+    font-size: ${theme.typography.fontSize.xs};
+    color: ${theme.colors.text.tertiary};
+    font-weight: ${theme.typography.fontWeight.normal};
   }
 
   .post-content {
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
+    margin-bottom: ${theme.spacing.sm};
 
     p {
       margin: 0;
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.primary};
       line-height: 1.5;
       word-wrap: break-word;
     }
@@ -103,27 +102,27 @@ export const OriginalPost = styled.div<{ theme: EnhancedTheme }>`
 
   .post-meta {
     .post-timestamp {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
-      color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.regular')};
+      font-size: ${theme.typography.fontSize.xs};
+      color: ${theme.colors.text.tertiary};
+      font-weight: ${theme.typography.fontWeight.normal};
     }
   }
 
   @media (max-width: 768px) {
-    padding: ${(props: any) => getSpacing(props.theme, 'xs')};
+    padding: ${theme.spacing.xs};
 
     .post-header h4 {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
+      font-size: ${theme.typography.fontSize.sm};
     }
 
     .post-content p {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
+      font-size: ${theme.typography.fontSize.xs};
     }
   }
 `;
 
-export const RepostChildren = styled.div<{ theme: EnhancedTheme }>`
-  margin-top: ${(props: any) => getSpacing(props.theme, 'md')};
-  padding-top: ${(props: any) => getSpacing(props.theme, 'md')};
-  border-top: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+export const repostChildren = (theme: ThemeTokens) => css`
+  margin-top: ${theme.spacing.md};
+  padding-top: ${theme.spacing.md};
+  border-top: ${theme.border.xs} solid ${theme.colors.border.light};
 `;

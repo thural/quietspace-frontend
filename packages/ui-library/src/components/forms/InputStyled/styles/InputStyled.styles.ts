@@ -1,41 +1,41 @@
 /**
  * InputStyled Component Styles
  * 
- * Emotion CSS styles for the InputStyled component with enhanced styling.
+ * Emotion CSS styles for InputStyled component with enhanced styling.
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { ComponentSize } from '../../../types';
 
 /**
  * Create input styled container styles using theme tokens
  */
-export const createInputStyledContainerStyles = (theme?: any, variant?: 'default' | 'outlined' | 'filled', size?: ComponentSize, error?: boolean) => css`
+export const createInputStyledContainerStyles = (theme: ThemeTokens, variant?: 'default' | 'outlined' | 'filled', size?: ComponentSize, error?: boolean) => css`
   position: relative;
   display: flex;
   align-items: center;
   
   .input-field {
     width: 100%;
-    font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-    font-weight: ${theme?.typography?.fontWeight?.normal || '400'};
-    color: ${getColor(theme, 'text.primary')};
-    background: ${getColor(theme, 'background.primary')};
-    border: ${getBorderWidth(theme, 'xs')} solid ${getColor(theme, 'border.medium')};
-    border-radius: ${getRadius(theme, 'md')};
-    transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-weight: ${theme.typography.fontWeight.normal};
+    color: ${theme.colors.text.primary};
+    background: ${theme.colors.background.primary};
+    border: ${theme.border.xs} solid ${theme.colors.border.medium};
+    border-radius: ${theme.radius.md};
+    transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
     outline: none;
     
     /* Size variants using theme spacing tokens */
     ${(() => {
     const currentSize = size || 'md';
     const paddingMap = {
-      xs: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-      sm: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-      md: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`,
-      lg: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')}`,
-      xl: `${getSpacing(theme, 'xl')} ${getSpacing(theme, '2xl')}`
+      xs: `${theme.spacing.xs} ${theme.spacing.sm}`,
+      sm: `${theme.spacing.sm} ${theme.spacing.md}`,
+      md: `${theme.spacing.md} ${theme.spacing.lg}`,
+      lg: `${theme.spacing.lg} ${theme.spacing.xl}`,
+      xl: `${theme.spacing.xl} ${theme.spacing.xl}`
     };
     return css`padding: ${paddingMap[currentSize]};`;
   })()}
@@ -44,78 +44,77 @@ export const createInputStyledContainerStyles = (theme?: any, variant?: 'default
     ${(() => {
     const currentSize = size || 'md';
     const fontSizeMap = {
-      xs: getTypography(theme, 'fontSize.xs'),
-      sm: getTypography(theme, 'fontSize.sm'),
-      md: getTypography(theme, 'fontSize.base'),
-      lg: getTypography(theme, 'fontSize.lg'),
-      xl: getTypography(theme, 'fontSize.xl')
+      xs: theme.typography.fontSize.xs,
+      sm: theme.typography.fontSize.sm,
+      md: theme.typography.fontSize.base,
+      lg: theme.typography.fontSize.lg,
+      xl: theme.typography.fontSize.xl
     };
     return css`font-size: ${fontSizeMap[currentSize]};`;
   })()}
     
     &::placeholder {
-      color: ${getColor(theme, 'text.tertiary')};
+      color: ${theme.colors.text.tertiary};
     }
     
     &:focus {
-      border-color: ${getColor(theme, 'brand.500')};
-      box-shadow: 0 0 0 3px ${theme?.colors?.brand?.[200] || '#80bdff'};
+      border-color: ${theme.colors.brand[500]};
+      box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
     }
     
     &:hover:not(:focus):not(:disabled) {
-      border-color: ${getColor(theme, 'border.dark')};
+      border-color: ${theme.colors.border.dark};
     }
     
     &:disabled {
-      background: ${getColor(theme, 'background.tertiary')};
-      color: ${getColor(theme, 'text.tertiary')};
+      background: ${theme.colors.background.tertiary};
+      color: ${theme.colors.text.tertiary};
       cursor: not-allowed;
       opacity: 0.6;
     }
     
     /* Error state using theme semantic tokens */
     ${error && css`
-      border-color: ${getColor(theme, 'semantic.error')};
+      border-color: ${theme.colors.semantic.error};
       
       &:focus {
-        border-color: ${getColor(theme, 'semantic.error')};
-        box-shadow: 0 0 0 3px ${getColor(theme, 'semantic.error')};
+        border-color: ${theme.colors.semantic.error};
+        box-shadow: 0 0 0 3px ${theme.colors.semantic.error};
       }
     `}
     
     /* Variant styles */
     ${variant === 'outlined' && css`
       background: transparent;
-      border-width: ${getBorderWidth(theme, 'sm')};
+      border-width: ${theme.border.sm};
     `}
     
     ${variant === 'filled' && css`
-      background: ${getColor(theme, 'background.tertiary')};
+      background: ${theme.colors.background.tertiary};
       border: none;
       
       &:focus {
-        background: ${getColor(theme, 'background.primary')};
-        border: ${getBorderWidth(theme, 'xs')} solid ${getColor(theme, 'brand.500')};
+        background: ${theme.colors.background.primary};
+        border: ${theme.border.xs} solid ${theme.colors.brand[500]};
       }
     `}
   }
   
   /* Responsive design using theme breakpoints */
-  @media (max-width: ${theme?.breakpoints?.sm || '768px'}) {
-    .input-field {
-      ${(() => {
+  @media (max-width: ${theme.breakpoints.sm}) {
+    ${(() => {
     const currentSize = size || 'md';
     const paddingMap = {
-      xs: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'xs')}`,
-      sm: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-      md: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-      lg: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`,
-      xl: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'lg')}`
+      xs: `${theme.spacing.xs} ${theme.spacing.xs}`,
+      sm: `${theme.spacing.xs} ${theme.spacing.sm}`,
+      md: `${theme.spacing.xs} ${theme.spacing.md}`,
+      lg: `${theme.spacing.xs} ${theme.spacing.lg}`,
+      xl: `${theme.spacing.xs} ${theme.spacing.lg}`
     };
     return css`padding: ${paddingMap[currentSize]};`;
   })()}
         
-        font-size: ${getTypography(theme, 'fontSize.sm')};
-    }
+    font-size: ${theme.typography.fontSize.sm};
+  }
   }
 `;

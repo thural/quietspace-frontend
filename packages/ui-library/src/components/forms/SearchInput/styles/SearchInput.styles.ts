@@ -1,11 +1,11 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getRadius, getTransition, getTypography, getBreakpoint } from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * SearchInput container styles
  */
-export const SearchInputContainer = (theme: any) => css`
+export const SearchInputContainer = (theme: ThemeTokens) => css`
   position: relative;
   width: 100%;
 `;
@@ -13,56 +13,56 @@ export const SearchInputContainer = (theme: any) => css`
 /**
  * SearchInput input styles
  */
-export const SearchInputField = (theme: any) => css`
+export const SearchInputField = (theme: ThemeTokens) => css`
   width: 100%;
-  padding: ${getSpacing(theme, 'md')};
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-  color: ${getColor(theme, 'text.primary')};
-  background: ${getColor(theme, 'background.primary')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'md')};
-  transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+  padding: ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.base};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  color: ${theme.colors.text.primary};
+  background: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
+  transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   &::placeholder {
-    color: ${getColor(theme, 'text.tertiary')};
+    color: ${theme.colors.text.tertiary};
   }
   
   &:focus {
     outline: none;
-    border-color: ${getColor(theme, 'brand.500')};
-    box-shadow: 0 0 0 ${getSpacing(theme, 3)} solid ${getColor(theme, 'brand.200')};
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 ${theme.spacing.xs} solid ${theme.colors.brand[200]};
   }
   
   &:hover:not(:focus) {
-    border-color: ${getColor(theme, 'border.dark')};
+    border-color: ${theme.colors.border.dark};
   }
   
   &:disabled {
-    background: ${getColor(theme, 'background.tertiary')};
-    color: ${getColor(theme, 'text.tertiary')};
+    background: ${theme.colors.background.tertiary};
+    color: ${theme.colors.text.tertiary};
     cursor: not-allowed;
     opacity: 0.6;
   }
   
   // Responsive design
-  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
-    padding: ${getSpacing(theme, 'sm')};
-    font-size: ${getTypography(theme, 'fontSize.sm')};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.sm};
   }
 `;
 
 /**
  * Suggestions dropdown styles
  */
-export const SuggestionsDropdown = (theme: any) => css`
+export const SuggestionsDropdown = (theme: ThemeTokens) => css`
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
-  background: ${getColor(theme, 'background.primary')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'md')};
+  background: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   z-index: 1000;
   max-height: 300px;
@@ -72,27 +72,27 @@ export const SuggestionsDropdown = (theme: any) => css`
 /**
  * Individual suggestion item styles
  */
-export const SuggestionItem = (theme: any, isSelected: boolean = false) => css`
-  padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
+export const SuggestionItem = (theme: ThemeTokens, isSelected: boolean = false) => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
   cursor: pointer;
-  border-bottom: ${getBorderWidth(theme, 'xs')} solid ${getColor(theme, 'border.light')};
-  transition: ${getTransition(theme, 'background', 'fast', 'ease')};
+  border-bottom: ${theme.border.xs} solid ${theme.colors.border.light};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:last-child {
     border-bottom: none;
   }
   
   &:hover, ${isSelected && css`
-    background: ${getColor(theme, 'background.secondary')};
+    background: ${theme.colors.background.secondary};
   `}
 `;
 
 /**
  * Loading spinner container styles
  */
-export const LoadingContainer = (theme: any) => css`
+export const LoadingContainer = (theme: ThemeTokens) => css`
   position: absolute;
-  right: ${getSpacing(theme, 'md')};
+  right: ${theme.spacing.md};
   top: 50%;
   transform: translateY(-50%);
   display: flex;

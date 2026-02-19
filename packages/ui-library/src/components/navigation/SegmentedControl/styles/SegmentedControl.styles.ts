@@ -1,7 +1,7 @@
 /**
  * SegmentedControl Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the SegmentedControl component
+ * Enterprise-grade Emotion CSS styles for SegmentedControl component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,22 +9,16 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getTransition,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base container styles for the segmented control
+ * Base container styles for segmented control
  */
-export const segmentedContainerStyles = (theme?: any) => css`
+export const segmentedContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
-  background-color: ${getColor(theme, 'background.secondary')};
-  border-radius: ${getRadius(theme, 'sm')};
-  padding: ${getSpacing(theme, 'xs')};
+  background-color: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.xs};
   width: fit-content;
 `;
 
@@ -32,35 +26,35 @@ export const segmentedContainerStyles = (theme?: any) => css`
  * Styles for individual segment buttons
  */
 export const segmentedButtonStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   active: boolean = false,
   color: string = 'brand.500'
 ) => css`
   background: ${active ?
-        getColor(theme, color) :
-        'transparent'};
+    theme.colors.brand[500] :
+    'transparent'};
   color: ${active ?
-        getColor(theme, 'text.inverse') :
-        getColor(theme, 'text.primary')};
+    theme.colors.text.inverse :
+    theme.colors.text.primary};
   border: none;
-  padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')};
+  padding: ${theme.spacing.sm} ${theme.spacing.lg};
   cursor: pointer;
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  border-radius: ${getRadius(theme, 'xs')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
+  font-size: ${theme.typography.fontSize.base};
+  border-radius: ${theme.radius.sm};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  font-weight: ${theme.typography.fontWeight.medium};
   white-space: nowrap;
   position: relative;
 
   &:hover {
     background: ${active ?
-        getColor(theme, color) :
-        getColor(theme, 'background.tertiary')};
+    theme.colors.brand[500] :
+    theme.colors.background.tertiary};
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 
   &:disabled {
@@ -73,29 +67,29 @@ export const segmentedButtonStyles = (
  * Size variant styles for segmented controls
  */
 export const segmentedSizeStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'
 ) => {
   const sizeMap = {
     xs: css`
-      padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-      font-size: ${getTypography(theme, 'fontSize.xs')};
+      padding: ${theme.spacing.xs} ${theme.spacing.sm};
+      font-size: ${theme.typography.fontSize.xs};
     `,
     sm: css`
-      padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
-      font-size: ${getTypography(theme, 'fontSize.sm')};
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
+      font-size: ${theme.typography.fontSize.sm};
     `,
     md: css`
-      padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')};
-      font-size: ${getTypography(theme, 'fontSize.base')};
+      padding: ${theme.spacing.sm} ${theme.spacing.lg};
+      font-size: ${theme.typography.fontSize.base};
     `,
     lg: css`
-      padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'xl')};
-      font-size: ${getTypography(theme, 'fontSize.lg')};
+      padding: ${theme.spacing.md} ${theme.spacing.xl};
+      font-size: ${theme.typography.fontSize.lg};
     `,
     xl: css`
-      padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'xxl')};
-      font-size: ${getTypography(theme, 'fontSize.xl')};
+      padding: ${theme.spacing.md} ${theme.spacing.xxl};
+      font-size: ${theme.typography.fontSize.xl};
     `
   };
 
@@ -105,10 +99,10 @@ export const segmentedSizeStyles = (
 /**
  * Full width styles for segmented controls
  */
-export const segmentedFullWidthStyles = () => css`
+export const segmentedFullWidthStyles = (theme: ThemeTokens) => css`
   width: 100%;
   
-  ${segmentedButtonStyles()} {
+  ${segmentedButtonStyles(theme, false)} {
     flex: 1;
   }
 `;
@@ -116,37 +110,37 @@ export const segmentedFullWidthStyles = () => css`
 /**
  * Compact variant styles
  */
-export const segmentedCompactStyles = (theme?: any) => css`
-  padding: ${getSpacing(theme, 'xxs')};
-  gap: ${getSpacing(theme, 'xxs')};
+export const segmentedCompactStyles = (theme: ThemeTokens) => css`
+  padding: ${theme.spacing.xs};
+  gap: ${theme.spacing.xs};
   
   ${segmentedButtonStyles(theme, false)} {
-    padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-    font-size: ${getTypography(theme, 'fontSize.sm')};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.sm};
   }
 `;
 
 /**
  * Pills variant styles
  */
-export const segmentedPillsStyles = (theme?: any, color: string = 'brand.500') => css`
+export const segmentedPillsStyles = (theme: ThemeTokens, color: string = 'brand.500') => css`
   background-color: transparent;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   
   ${segmentedButtonStyles(theme, false, color)} {
-    background-color: ${getColor(theme, 'background.tertiary')};
-    border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-    border-radius: ${getRadius(theme, 'md')};
+    background-color: ${theme.colors.background.tertiary};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    border-radius: ${theme.radius.md};
     
     &.active {
-      background-color: ${getColor(theme, color)};
-      border-color: ${getColor(theme, color)};
-      color: ${getColor(theme, 'text.inverse')};
+      background-color: ${theme.colors.brand[500]};
+      border-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
     }
     
     &:hover:not(.active) {
-      background-color: ${getColor(theme, 'background.secondary')};
-      border-color: ${getColor(theme, 'border.medium')};
+      background-color: ${theme.colors.background.secondary};
+      border-color: ${theme.colors.border.medium};
     }
   }
 `;
@@ -154,8 +148,8 @@ export const segmentedPillsStyles = (theme?: any, color: string = 'brand.500') =
 /**
  * Responsive styles for mobile devices
  */
-export const segmentedResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const segmentedResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${segmentedContainerStyles(theme)} {
       width: 100%;
       overflow-x: auto;
@@ -168,8 +162,8 @@ export const segmentedResponsiveStyles = (theme?: any) => css`
     }
     
     ${segmentedButtonStyles(theme, false)} {
-      padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'md')};
-      font-size: ${getTypography(theme, 'fontSize.sm')};
+      padding: ${theme.spacing.xs} ${theme.spacing.md};
+      font-size: ${theme.typography.fontSize.sm};
       min-width: fit-content;
     }
   }

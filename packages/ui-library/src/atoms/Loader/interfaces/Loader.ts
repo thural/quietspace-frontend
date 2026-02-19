@@ -5,7 +5,7 @@
  */
 
 import { BaseComponentProps } from "../../../types";
-import { ComponentSize } from "../../../types";
+import type { ComponentSize } from "../../../components/types";
 
 export interface ILoaderProps extends BaseComponentProps {
     size?: string | ComponentSize;

@@ -1,7 +1,7 @@
 /**
  * PhotoDisplay Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the PhotoDisplay component
+ * Enterprise-grade Emotion CSS styles for PhotoDisplay component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,56 +9,50 @@
  */
 
 import { css } from '@emotion/react';
-import {
-  getSpacing,
-  getColor,
-  getRadius,
-  getTransition,
-  getTypography
-} from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for photo display
  */
 export const photoDisplayContainerStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 200px;
-  background-color: ${getColor(theme, 'background.secondary')};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  border-radius: ${getRadius(theme, 'md')};
-  padding: ${getSpacing(theme, 'lg')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  background-color: ${theme.colors.background.secondary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.lg};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Photo image container styles
  */
 export const photoDisplayImageContainerStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: ${getRadius(theme, 'md')};
+  border-radius: ${theme.radius.md};
   overflow: hidden;
-  box-shadow: 0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.medium')};
+  box-shadow: 0 ${theme.spacing.sm} ${theme.spacing.md} ${theme.colors.border.medium};
 `;
 
 /**
  * Photo image styles
  */
 export const photoDisplayImageStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: ${getRadius(theme, 'md')};
-  transition: ${getTransition(theme, 'transform', 'fast', 'ease')};
+  border-radius: ${theme.radius.md};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   &:hover {
     transform: scale(1.02);
@@ -69,31 +63,31 @@ export const photoDisplayImageStyles = (
  * No photo message styles
  */
 export const photoDisplayNoPhotoStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   text-align: center;
-  color: ${getColor(theme, 'text.secondary')};
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  padding: ${getSpacing(theme, 'md')};
-  border: ${getSpacing(theme, 'border.width.dashed')} solid ${getColor(theme, 'border.light')};
-  border-radius: ${getRadius(theme, 'md')};
-  background-color: ${getColor(theme, 'background.tertiary')};
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.medium};
+  padding: ${theme.spacing.md};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.tertiary};
 `;
 
 /**
  * Loading placeholder styles
  */
 export const photoDisplayLoadingStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   width: 100%;
   height: 200px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${getColor(theme, 'background.secondary')};
-  border-radius: ${getRadius(theme, 'md')};
+  background-color: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.md};
   position: relative;
   overflow: hidden;
 
@@ -105,8 +99,8 @@ export const photoDisplayLoadingStyles = (
     width: 20px;
     height: 20px;
     margin: -10px 0 0 -10px;
-    border: ${getSpacing(theme, 'border.width.md')} solid ${getColor(theme, 'border.light')};
-    border-top: ${getSpacing(theme, 'border.width.md')} solid ${getColor(theme, 'brand.500')};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    border-top: ${theme.border.sm} solid ${theme.colors.brand[500]};
     border-radius: 50%;
     animation: photoDisplaySpin 1s linear infinite;
   }
@@ -115,11 +109,11 @@ export const photoDisplayLoadingStyles = (
 /**
  * Responsive styles for mobile devices
  */
-export const photoDisplayResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const photoDisplayResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${photoDisplayContainerStyles(theme)} {
       min-height: 150px;
-      padding: ${getSpacing(theme, 'md')};
+      padding: ${theme.spacing.md};
     }
     
     ${photoDisplayImageContainerStyles(theme)} {

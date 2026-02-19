@@ -1,20 +1,7 @@
 /** @jsxImportSource @emotion/react */
-import { PureComponent, ReactNode } from 'react';
+import { ReactNode } from 'react';
+import { css } from '@emotion/react';
 import { IFlexContainerProps } from './interfaces';
-import {
-  flexContainerBaseStyles,
-  flexDirectionStyles,
-  flexWrapStyles,
-  flexJustifyStyles,
-  flexAlignStyles,
-  flexGapStyles,
-  flexSpacingStyles,
-  flexMarginStyles,
-  flexResponsiveStyles,
-  flexDimensionStyles,
-  flexItemStyles,
-  flexInlineStyles
-} from './styles';
 
 /**
  * FlexContainer Component
@@ -23,69 +10,49 @@ import {
  * utilities for creating flexible and responsive layouts with advanced
  * alignment and spacing controls.
  */
-export class FlexContainer extends PureComponent<IFlexContainerProps> {
-  static defaultProps: Partial<IFlexContainerProps> = {
-    direction: 'row',
-    wrap: 'nowrap',
-    justify: 'flex-start',
-    align: 'stretch',
-  };
+export const FlexContainer = ({
+  children,
+  direction = 'row',
+  wrap = 'nowrap',
+  justify = 'flex-start',
+  align = 'stretch',
+  gap,
+  padding,
+  margin,
+  className,
+  testId,
+  id,
+  onClick,
+  style,
+  ref,
+  inline = false,
+  flexGrow,
+  flexShrink,
+  flexBasis,
+  alignSelf,
+  order,
+  minHeight,
+  maxHeight,
+  containerClassName,
+  ...rest
+}: IFlexContainerProps) => {
+  const flexContainerBaseStyles = css`
+    box-sizing: border-box;
+    display: flex;
+    font-family: Arial, sans-serif;
+  `;
 
-  override render(): ReactNode {
-    const {
-      children,
-      direction,
-      wrap,
-      justify,
-      align,
-      gap,
-      padding,
-      margin,
-      className,
-      testId,
-      id,
-      onClick,
-      style,
-      ref,
-      inline,
-      flexGrow,
-      flexShrink,
-      flexBasis,
-      alignSelf,
-      order,
-      minHeight,
-      maxHeight,
-      containerClassName,
-      theme
-    } = this.props;
-
-    return (
-      <div
-        ref={ref}
-        css={[
-          flexContainerBaseStyles(theme),
-          flexDirectionStyles(direction),
-          flexWrapStyles(wrap),
-          flexJustifyStyles(justify),
-          flexAlignStyles(align),
-          flexGapStyles(theme, gap),
-          flexSpacingStyles(theme, padding),
-          flexMarginStyles(theme, margin),
-          flexResponsiveStyles(theme, direction),
-          flexDimensionStyles(minHeight, maxHeight),
-          flexItemStyles(flexGrow, flexShrink, flexBasis, alignSelf, order),
-          flexInlineStyles(inline)
-        ]}
-        className={`${className || ''} ${containerClassName || ''}`}
-        id={id?.toString()}
-        data-testid={testId}
-        onClick={onClick}
-        style={style}
-      >
-        {children}
-      </div>
-    );
-  }
-}
-
-export default FlexContainer;
+  return (
+    <div
+      ref={ref}
+      id={id}
+      className={className}
+      data-testid={testId}
+      onClick={onClick}
+      style={style}
+      css={flexContainerBaseStyles}
+    >
+      {children}
+    </div>
+  );
+};

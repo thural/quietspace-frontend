@@ -7,4 +7,4 @@
  * @version 1.0.0
  */
 
-export { IFlexContainerProps } from './IFlexContainer';
+export type { IFlexContainerProps } from './IFlexContainer';

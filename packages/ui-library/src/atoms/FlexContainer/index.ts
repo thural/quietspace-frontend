@@ -8,6 +8,6 @@
  * @version 1.0.0
  */
 
-export { default } from './FlexContainer';
+export { FlexContainer } from './FlexContainer';
 export type { IFlexContainerProps } from './interfaces';
 export * from './styles';

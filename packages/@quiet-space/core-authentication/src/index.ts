@@ -49,6 +49,20 @@ export {
     createTestMFAOrchestrator
 } from './mfa';
 
+// MFA Types - Export for UI library integration
+export type {
+    MFAMethod,
+    MFAEnrollment,
+    MFAVerification,
+    MFAChallenge,
+    MFAEnrollmentStatus,
+    MFAVerificationStatus,
+    MFAChallengeStatus,
+    DeviceInfo,
+    EnrollmentMetadata,
+    MFAConfig
+} from './mfa/types/mfa.types';
+
 // Type exports for public API
 export type {
     IAuthRepository,

@@ -10,38 +10,30 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getTypography, 
-  getRadius, 
-  getBorderWidth, 
-  getShadow, 
-  getTransition 
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Error fallback container styles
  */
-export const errorFallbackContainerStyles = (theme?: any) => css`
+export const errorFallbackContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background-color: ${getColor(theme, 'background.secondary')};
-  font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
+  background-color: ${theme.colors.background.secondary};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
 `;
 
 /**
  * Error card styles
  */
-export const errorCardStyles = (theme?: any) => css`
+export const errorCardStyles = (theme: ThemeTokens) => css`
   max-width: 28rem;
   width: 100%;
-  padding: ${getSpacing(theme, 'xl')};
-  background-color: ${getColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, 'lg')};
-  box-shadow: ${getShadow(theme, 'md')};
+  padding: ${theme.spacing.xl};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
+  box-shadow: ${theme.shadows.md};
 `;
 
 /**
@@ -54,77 +46,77 @@ export const errorContentStyles = () => css`
 /**
  * Error icon container styles
  */
-export const errorIconContainerStyles = (theme?: any) => css`
-  margin-bottom: ${getSpacing(theme, 'lg')};
+export const errorIconContainerStyles = (theme: ThemeTokens) => css`
+  margin-bottom: ${theme.spacing.lg};
 `;
 
 /**
  * Error title styles
  */
-export const errorTitleStyles = (theme?: any) => css`
-  font-size: ${getTypography(theme, 'fontSize.xl')};
-  font-weight: ${theme?.typography?.fontWeight?.semibold || '600'};
-  color: ${getColor(theme, 'text.primary')};
-  margin-bottom: ${getSpacing(theme, 'sm')};
+export const errorTitleStyles = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.xl};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.text.primary};
+  margin-bottom: ${theme.spacing.sm};
 `;
 
 /**
  * Error message styles
  */
-export const errorMessageStyles = (theme?: any) => css`
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  color: ${getColor(theme, 'text.secondary')};
-  margin-bottom: ${getSpacing(theme, 'xl')};
-  line-height: ${theme?.typography?.lineHeight?.relaxed || '1.625'};
+export const errorMessageStyles = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.base};
+  color: ${theme.colors.text.secondary};
+  margin-bottom: ${theme.spacing.xl};
+  line-height: ${theme.typography.lineHeight.relaxed};
 `;
 
 /**
  * Action buttons container styles
  */
-export const actionButtonsContainerStyles = (theme?: any) => css`
+export const actionButtonsContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
 `;
 
 /**
  * Styled button styles
  */
-export const styledButtonStyles = (theme?: any, variant: 'primary' | 'secondary' = 'primary') => css`
+export const styledButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' = 'primary') => css`
   width: 100%;
-  padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
-  border: ${getBorderWidth(theme, 'md')} solid ${variant === 'primary'
-    ? getColor(theme, 'brand.500')
-    : getColor(theme, 'border.medium')};
+  padding: ${theme.spacing.md} ${theme.spacing.lg};
+  border: ${theme.border.sm} solid ${variant === 'primary'
+    ? theme.colors.brand[500]
+    : theme.colors.border.medium};
   background-color: ${variant === 'primary'
-    ? getColor(theme, 'brand.500')
+    ? theme.colors.brand[500]
     : 'transparent'};
   color: ${variant === 'primary'
-    ? getColor(theme, 'text.inverse')
-    : getColor(theme, 'brand.500')};
-  border-radius: ${getRadius(theme, 'md')};
-  font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+    ? theme.colors.text.inverse
+    : theme.colors.brand[500]};
+  border-radius: ${theme.radius.md};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.medium};
   cursor: pointer;
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
     transform: translateY(-1px);
-    box-shadow: ${getShadow(theme, 'md')};
+    box-shadow: ${theme.shadows.md};
     ${variant === 'primary' && css`
-      background-color: ${getColor(theme, 'brand.600')};
-      border-color: ${getColor(theme, 'brand.600')};
+      background-color: ${theme.colors.brand[600]};
+      border-color: ${theme.colors.brand[600]};
     `}
     ${variant === 'secondary' && css`
-      background-color: ${getColor(theme, 'background.secondary')};
-      border-color: ${getColor(theme, 'border.dark')};
-      color: ${getColor(theme, 'brand.500')};
+      background-color: ${theme.colors.background.secondary};
+      border-color: ${theme.colors.border.dark};
+      color: ${theme.colors.brand[500]};
     `}
   }
   
   &:focus {
-    outline: 2px solid ${getColor(theme, 'brand.300')};
+    outline: 2px solid ${theme.colors.brand[300]};
     outline-offset: 2px;
   }
   
@@ -139,30 +131,30 @@ export const styledButtonStyles = (theme?: any, variant: 'primary' | 'secondary'
 /**
  * Error details styles
  */
-export const errorDetailsStyles = (theme?: any) => css`
-  margin-top: ${getSpacing(theme, 'lg')};
-  padding: ${getSpacing(theme, 'md')};
-  background-color: ${getColor(theme, 'background.tertiary')};
-  border-radius: ${getRadius(theme, 'md')};
+export const errorDetailsStyles = (theme: ThemeTokens) => css`
+  margin-top: ${theme.spacing.lg};
+  padding: ${theme.spacing.md};
+  background-color: ${theme.colors.background.tertiary};
+  border-radius: ${theme.radius.md};
   font-family: 'monospace';
   font-size: 12px;
-  color: ${getColor(theme, 'text.secondary')};
+  color: ${theme.colors.text.secondary};
   text-align: left;
-  border: ${getBorderWidth(theme, 'thin')} solid ${getColor(theme, 'border.light')};
+  border: ${theme.border.xs} solid ${theme.colors.border.light};
 `;
 
 /**
  * Error code styles
  */
-export const errorCodeStyles = (theme?: any) => css`
+export const errorCodeStyles = (theme: ThemeTokens) => css`
   display: inline-block;
-  margin-top: ${getSpacing(theme, 'sm')};
-  padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-  background-color: ${getColor(theme, 'background.tertiary')};
-  color: ${getColor(theme, 'text.secondary')};
-  border-radius: ${getRadius(theme, 'sm')};
+  margin-top: ${theme.spacing.sm};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  background-color: ${theme.colors.background.tertiary};
+  color: ${theme.colors.text.secondary};
+  border-radius: ${theme.radius.sm};
   font-size: 11px;
-  font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+  font-weight: ${theme.typography.fontWeight.medium};
   text-transform: uppercase;
   letter-spacing: 0.5px;
 `;

@@ -1,55 +1,54 @@
 /**
- * CommentCard Component Styles - Enterprise Styled-Components
+ * CommentCard Component Styles - Enterprise Emotion CSS
  * 
  * Migrated from feed feature implementations to provide
  * consistent styling across the application.
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getTransition, getBreakpoint } from '../utils';
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const CommentCardContainer = styled.div<{ theme: EnhancedTheme; isReply?: boolean }>`
+export const commentCardContainer = (theme: ThemeTokens, isReply: boolean = false) => css`
   display: flex;
-  margin-left: ${(props: any) => props.isReply ? 'auto' : '0'};
-  font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-  gap: ${(props: any) => getSpacing(props.theme, 'md')};
+  margin-left: ${isReply ? 'auto' : '0'};
+  font-size: ${theme.typography.fontSize.sm};
+  gap: ${theme.spacing.md};
 
-  @media (max-width: ${(props: any) => getBreakpoint(props.theme, 'sm')}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     flex-direction: column;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${theme.spacing.sm};
   }
 
   &.reply {
-    margin-left: ${(props: any) => getSpacing(props.theme, 'lg')};
+    margin-left: ${theme.spacing.lg};
   }
 
   .comment-avatar {
-    width: ${(props: any) => getSpacing(props.theme, 'xl')};
-    height: ${(props: any) => getSpacing(props.theme, 'xl')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'full')};
-    background-color: ${(props: any) => getColor(props.theme, 'brand.500')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
+    width: ${theme.spacing.xl};
+    height: ${theme.spacing.xl};
+    border-radius: ${theme.radius.full};
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.primary};
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.bold')};
+    font-size: ${theme.typography.fontSize.lg};
+    font-weight: ${theme.typography.fontWeight.bold};
     flex-shrink: 0;
     object-fit: cover;
   }
 
   .comment-avatar-placeholder {
-    width: ${(props: any) => getSpacing(props.theme, 'xl')};
-    height: ${(props: any) => getSpacing(props.theme, 'xl')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'full')};
-    background-color: ${(props: any) => getColor(props.theme, 'brand.500')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
+    width: ${theme.spacing.xl};
+    height: ${theme.spacing.xl};
+    border-radius: ${theme.radius.full};
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.primary};
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.bold')};
+    font-size: ${theme.typography.fontSize.lg};
+    font-weight: ${theme.typography.fontWeight.bold};
     flex-shrink: 0;
   }
 
@@ -57,38 +56,38 @@ export const CommentCardContainer = styled.div<{ theme: EnhancedTheme; isReply?:
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+    gap: ${theme.spacing.xs};
   }
 
   .comment-header {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'xs')};
+    gap: ${theme.spacing.sm};
+    margin-bottom: ${theme.spacing.xs};
 
     .comment-author {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.bold')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
+      font-size: ${theme.typography.fontSize.sm};
+      font-weight: ${theme.typography.fontWeight.bold};
+      color: ${theme.colors.text.primary};
     }
 
     .comment-timestamp {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-      margin-left: ${(props: any) => getSpacing(props.theme, 'xs')};
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.secondary};
+      margin-left: ${theme.spacing.xs};
     }
   }
 
   .comment-content {
     .comment-text {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      line-height: ${(props: any) => getTypography(props.theme, 'lineHeight.normal')};
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.primary};
+      line-height: ${theme.typography.lineHeight.normal};
       margin: 0;
       word-wrap: break-word;
 
-      @media (max-width: ${(props: any) => getBreakpoint(props.theme, 'sm')}) {
-        font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
+      @media (max-width: ${theme.breakpoints.sm}) {
+        font-size: ${theme.typography.fontSize.sm};
       }
     }
   }
@@ -96,10 +95,10 @@ export const CommentCardContainer = styled.div<{ theme: EnhancedTheme; isReply?:
   .comment-actions {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
-    margin-top: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${theme.spacing.sm};
+    margin-top: ${theme.spacing.sm};
 
-    @media (max-width: ${(props: any) => getBreakpoint(props.theme, 'sm')}) {
+    @media (max-width: ${theme.breakpoints.sm}) {
       justify-content: space-between;
     }
 
@@ -107,31 +106,31 @@ export const CommentCardContainer = styled.div<{ theme: EnhancedTheme; isReply?:
       background: none;
       border: none;
       cursor: pointer;
-      color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      padding: ${(props: any) => getSpacing(props.theme, 'xs')};
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+      color: ${theme.colors.text.secondary};
+      font-size: ${theme.typography.fontSize.sm};
+      padding: ${theme.spacing.xs};
+      border-radius: ${theme.radius.sm};
+      transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
       display: flex;
       align-items: center;
-      gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+      gap: ${theme.spacing.xs};
 
       &:hover {
-        color: ${(props: any) => getColor(props.theme, 'brand.500')};
-        background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
+        color: ${theme.colors.brand[500]};
+        background-color: ${theme.colors.background.secondary};
       }
 
       &.liked {
-        color: ${(props: any) => getColor(props.theme, 'semantic.error')};
+        color: ${theme.colors.semantic.error};
       }
 
       &.active {
-        color: ${(props: any) => getColor(props.theme, 'brand.500')};
+        color: ${theme.colors.brand[500]};
       }
 
       &.delete {
         &:hover {
-          color: ${(props: any) => getColor(props.theme, 'danger')};
+          color: ${theme.colors.semantic.error};
         }
       }
 
@@ -147,22 +146,22 @@ export const CommentCardContainer = styled.div<{ theme: EnhancedTheme; isReply?:
   }
 `;
 
-export const CommentReplyCard = styled.div<{ theme: EnhancedTheme }>`
-  background-color: ${(props: any) => props.theme.colors.background.secondary};
-  border-radius: ${(props: any) => props.theme.radius.md};
-  padding: ${(props: any) => props.theme.spacing.md};
-  margin-top: ${(props: any) => props.theme.spacing.sm};
-  border: 1px solid ${(props: any) => props.theme.colors.border.light};
+export const commentReplyCard = (theme: ThemeTokens) => css`
+  background-color: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.md};
+  margin-top: ${theme.spacing.sm};
+  border: 1px solid ${theme.colors.border.light};
 
-  @media (max-width: ${(props: any) => props.theme.breakpoints.sm}) {
-    margin-left: ${(props: any) => props.theme.spacing.md};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    margin-left: ${theme.spacing.md};
   }
 `;
 
 // Legacy export for backward compatibility
-export const CommentCardStyles = {
-  container: CommentCardContainer,
-  replyCard: CommentReplyCard,
+export const commentCardStyles = {
+  container: commentCardContainer,
+  replyCard: commentReplyCard,
 };
 
-export default CommentCardStyles;
+export default commentCardStyles;

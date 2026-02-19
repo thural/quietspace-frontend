@@ -1,7 +1,7 @@
 /**
  * FilterTabs Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the FilterTabs component
+ * Enterprise-grade Emotion CSS styles for FilterTabs component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,27 +9,21 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getTransition,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for filter tabs
  */
 export const filterTabsContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   variant: 'default' | 'pills' | 'underline' = 'default',
   fullWidth: boolean = false
 ) => css`
   display: flex;
   align-items: center;
   gap: ${getFilterTabsGap(theme, variant)};
-  border-bottom: ${variant === 'underline' ? 
-    `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` : 
+  border-bottom: ${variant === 'underline' ?
+    `${theme.border.sm} solid ${theme.colors.border.light}` :
     'none'};
   width: ${fullWidth ? '100%' : 'fit-content'};
 `;
@@ -38,13 +32,13 @@ export const filterTabsContainerStyles = (
  * Get gap styles based on variant
  */
 const getFilterTabsGap = (
-  theme?: any,
+  theme: ThemeTokens,
   variant: 'default' | 'pills' | 'underline' = 'default'
 ) => {
   const gaps = {
-    default: getSpacing(theme, 'sm'),
-    pills: getSpacing(theme, 'md'),
-    underline: getSpacing(theme, 'lg')
+    default: theme.spacing.sm,
+    pills: theme.spacing.md,
+    underline: theme.spacing.lg
   };
   return gaps[variant];
 };
@@ -53,7 +47,7 @@ const getFilterTabsGap = (
  * Individual filter tab button styles
  */
 export const filterTabButtonStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean = false,
   variant: 'default' | 'pills' | 'underline' = 'default',
   size: 'sm' | 'md' | 'lg' = 'md',
@@ -66,12 +60,12 @@ export const filterTabButtonStyles = (
   padding: ${getFilterTabPadding(theme, size)};
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
   font-size: ${getFilterTabFontSize(theme, size)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
+  font-weight: ${theme.typography.fontWeight.medium};
   border-radius: ${getFilterTabBorderRadius(theme, variant)};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   position: relative;
   white-space: nowrap;
   user-select: none;
@@ -85,7 +79,7 @@ export const filterTabButtonStyles = (
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 `;
 
@@ -93,41 +87,41 @@ export const filterTabButtonStyles = (
  * Get tab background based on state and variant
  */
 const getFilterTabBackground = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'underline'
 ) => {
   if (variant === 'default') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'background.secondary');
+    return isActive ? theme.colors.brand[500] : theme.colors.background.secondary;
   } else if (variant === 'pills') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'background.secondary');
+    return isActive ? theme.colors.brand[500] : theme.colors.background.secondary;
   } else if (variant === 'underline') {
     return 'transparent';
   }
-  return getColor(theme, 'background.secondary');
+  return theme.colors.background.secondary;
 };
 
 /**
  * Get tab color based on state and variant
  */
 const getFilterTabColor = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'underline'
 ) => {
   if (variant === 'default' || variant === 'pills') {
-    return isActive ? getColor(theme, 'text.inverse') : getColor(theme, 'text.primary');
+    return isActive ? theme.colors.text.inverse : theme.colors.text.primary;
   } else if (variant === 'underline') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'text.secondary');
+    return isActive ? theme.colors.brand[500] : theme.colors.text.secondary;
   }
-  return getColor(theme, 'text.primary');
+  return theme.colors.text.primary;
 };
 
 /**
  * Get tab border based on state and variant
  */
 const getFilterTabBorder = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'underline'
 ) => {
@@ -136,8 +130,8 @@ const getFilterTabBorder = (
   } else if (variant === 'pills') {
     return 'none';
   } else if (variant === 'underline') {
-    return `${getSpacing(theme, 'border.width.sm')} solid ${isActive ? 
-      getColor(theme, 'brand.500') : 'transparent'}`;
+    return `${theme.border.sm} solid ${isActive ?
+      theme.colors.brand[500] : 'transparent'}`;
   }
   return 'none';
 };
@@ -146,25 +140,25 @@ const getFilterTabBorder = (
  * Get tab hover background
  */
 const getFilterTabHoverBackground = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'underline'
 ) => {
   if (variant === 'default') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'background.tertiary');
+    return isActive ? theme.colors.brand[500] : theme.colors.background.tertiary;
   } else if (variant === 'pills') {
-    return isActive ? getColor(theme, 'brand.500') : getColor(theme, 'background.tertiary');
+    return isActive ? theme.colors.brand[500] : theme.colors.background.tertiary;
   } else if (variant === 'underline') {
     return 'transparent';
   }
-  return getColor(theme, 'background.tertiary');
+  return theme.colors.background.tertiary;
 };
 
 /**
  * Get tab hover border
  */
 const getFilterTabHoverBorder = (
-  theme?: any,
+  theme: ThemeTokens,
   isActive: boolean,
   variant: 'default' | 'pills' | 'underline'
 ) => {
@@ -173,8 +167,8 @@ const getFilterTabHoverBorder = (
   } else if (variant === 'pills') {
     return 'none';
   } else if (variant === 'underline') {
-    return `${getSpacing(theme, 'border.width.sm')} solid ${isActive ? 
-      getColor(theme, 'brand.500') : getColor(theme, 'border.light')}`;
+    return `${theme.border.sm} solid ${isActive ?
+      theme.colors.brand[500] : theme.colors.border.light}`;
   }
   return 'none';
 };
@@ -183,13 +177,13 @@ const getFilterTabHoverBorder = (
  * Get tab padding based on size
  */
 const getFilterTabPadding = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'sm' | 'md' | 'lg'
 ) => {
   const paddingMap = {
-    sm: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-    md: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-    lg: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`
+    sm: `${theme.spacing.xs} ${theme.spacing.sm}`,
+    md: `${theme.spacing.sm} ${theme.spacing.md}`,
+    lg: `${theme.spacing.md} ${theme.spacing.lg}`
   };
   return paddingMap[size] || paddingMap.md;
 };
@@ -198,13 +192,13 @@ const getFilterTabPadding = (
  * Get tab font size based on size
  */
 const getFilterTabFontSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'sm' | 'md' | 'lg'
 ) => {
   const fontSizes = {
-    sm: getTypography(theme, 'fontSize.sm'),
-    md: getTypography(theme, 'fontSize.base'),
-    lg: getTypography(theme, 'fontSize.lg')
+    sm: theme.typography.fontSize.sm,
+    md: theme.typography.fontSize.base,
+    lg: theme.typography.fontSize.lg
   };
   return fontSizes[size] || fontSizes.md;
 };
@@ -213,41 +207,41 @@ const getFilterTabFontSize = (
  * Get tab border radius based on variant
  */
 const getFilterTabBorderRadius = (
-  theme?: any,
+  theme: ThemeTokens,
   variant: 'default' | 'pills' | 'underline'
 ) => {
   if (variant === 'pills') {
-    return getRadius(theme, 'lg');
+    return theme.radius.lg;
   } else if (variant === 'underline') {
     return '0';
   }
-  return getRadius(theme, 'sm');
+  return theme.radius.sm;
 };
 
 /**
  * Badge styles for tab notifications
  */
-export const filterTabBadgeStyles = (theme?: any) => css`
-  margin-left: ${getSpacing(theme, 'sm')};
+export const filterTabBadgeStyles = (theme: ThemeTokens) => css`
+  margin-left: ${theme.spacing.sm};
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 18px;
   height: 18px;
-  padding: 0 ${getSpacing(theme, 'xs')};
-  border-radius: ${getRadius(theme, 'lg')};
-  background-color: ${getColor(theme, 'error.500')};
-  color: ${getColor(theme, 'text.inverse')};
-  font-size: ${getTypography(theme, 'fontSize.xs')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
+  padding: 0 ${theme.spacing.xs};
+  border-radius: ${theme.radius.lg};
+  background-color: ${theme.colors.semantic.error};
+  color: ${theme.colors.text.inverse};
+  font-size: ${theme.typography.fontSize.xs};
+  font-weight: ${theme.typography.fontWeight.medium};
   line-height: 1;
 `;
 
 /**
  * Responsive styles for mobile devices
  */
-export const filterTabsResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const filterTabsResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${filterTabsContainerStyles(theme, 'default', false)} {
       overflow-x: auto;
       scrollbar-width: none;

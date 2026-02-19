@@ -9,18 +9,12 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getShadow, 
-  getTransition 
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Full loading overlay container styles
  */
-export const fullLoadingOverlayStyles = (theme?: any, options?: {
+export const fullLoadingOverlayStyles = (theme: ThemeTokens, options: {
   blur?: number;
   backgroundColor?: string;
   zIndex?: number;
@@ -30,27 +24,27 @@ export const fullLoadingOverlayStyles = (theme?: any, options?: {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: options.backgroundColor || `${getColor(theme, 'text.primary')}10`;
+  background: ${options.backgroundColor || `${theme.colors.text.primary}10`};
   backdrop-filter: ${options.blur ? `blur(${options.blur}px)` : 'none'};
-  z-index: options.zIndex || theme?.zIndex?.overlay || 999;
+  z-index: ${options.zIndex || 999};
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: ${getTransition(theme, 'opacity', 'normal', 'ease')};
+  transition: all 0.3s ease;
 `;
 
 /**
  * Loading content container styles
  */
-export const loadingContentStyles = (theme?: any, radius?: string) => css`
-  background: ${getColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, radius || 'md')};
-  padding: ${getSpacing(theme, 'xl')};
-  box-shadow: ${getShadow(theme, 'lg')};
+export const loadingContentStyles = (theme: ThemeTokens, radius?: string) => css`
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius[radius as keyof typeof theme.radius] || theme.radius.md};
+  padding: ${theme.spacing.xl};
+  box-shadow: ${theme.shadows.lg};
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
   max-width: 90vw;
   max-height: 90vh;
 `;
@@ -58,11 +52,11 @@ export const loadingContentStyles = (theme?: any, radius?: string) => css`
 /**
  * Loading spinner container styles
  */
-export const loadingSpinnerStyles = (theme?: any) => css`
+export const loadingSpinnerStyles = (theme: ThemeTokens) => css`
   width: 40px;
   height: 40px;
-  border: 3px solid ${getColor(theme, 'border.light')};
-  border-top: 3px solid ${getColor(theme, 'brand.500')};
+  border: 3px solid ${theme.colors.border.light};
+  border-top: 3px solid ${theme.colors.brand[500]};
   border-radius: 50%;
   animation: spin 1s linear infinite;
   
@@ -75,10 +69,10 @@ export const loadingSpinnerStyles = (theme?: any) => css`
 /**
  * Loading message styles
  */
-export const loadingMessageStyles = (theme?: any) => css`
-  color: ${getColor(theme, 'text.primary')};
-  font-size: ${theme?.typography?.fontSize?.base || '14px'};
-  font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+export const loadingMessageStyles = (theme: ThemeTokens) => css`
+  color: ${theme.colors.text.primary};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.medium};
   text-align: center;
   margin: 0;
   line-height: 1.4;

@@ -1,19 +1,20 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-/**
- * Enterprise Input container styles
- */
-export const InputContainer = (theme: any) => css`
+export const inputContainerStyles = (theme: ThemeTokens) => css`
   position: relative;
   display: flex;
   flex-direction: column;
 `;
 
-/**
- * Input field styles
- */
-export const InputStyles = (theme: any, variant: 'default' | 'outlined' | 'filled' = 'default', size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', state: 'default' | 'error' | 'success' | 'warning' = 'default', hasError: boolean = false) => css`
+export const inputStyles = (
+  theme: ThemeTokens,
+  variant: 'default' | 'outlined' | 'filled' = 'default',
+  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
+  state: 'default' | 'error' | 'success' | 'warning' = 'default',
+  hasError: boolean = false
+) => css`
   ${(() => {
     switch (size) {
       case 'xs':
@@ -29,12 +30,12 @@ export const InputStyles = (theme: any, variant: 'default' | 'outlined' | 'fille
     }
   })()};
   
-  border-radius: ${theme?.radius?.md || '6px'};
+  border-radius: ${theme.radius.md};
   border: 1px solid ${(() => {
-    if (hasError) return theme?.colors?.semantic?.error || '#dc3545';
-    if (state === 'success') return theme?.colors?.semantic?.success || '#28a745';
-    if (state === 'warning') return theme?.colors?.semantic?.warning || '#ffc107';
-    return theme?.colors?.border?.medium || '#ccc';
+    if (hasError) return theme.colors.semantic.error;
+    if (state === 'success') return theme.colors.semantic.success;
+    if (state === 'warning') return theme.colors.semantic.warning;
+    return theme.colors.border.medium;
   })()};
   
   ${(() => {
@@ -42,87 +43,65 @@ export const InputStyles = (theme: any, variant: 'default' | 'outlined' | 'fille
       case 'outlined':
         return css`
           background: transparent;
-          color: ${theme?.colors?.text?.primary || '#000'};
+          color: ${theme.colors.text.primary};
         `;
       case 'filled':
         return css`
-          background: ${theme?.colors?.background?.secondary || '#f8f9fa'};
+          background: ${theme.colors.background.secondary};
           border-color: transparent;
-          color: ${theme?.colors?.text?.primary || '#000'};
+          color: ${theme.colors.text.primary};
         `;
       default:
         return css`
-          background: ${theme?.colors?.background?.primary || '#fff'};
-          color: ${theme?.colors?.text?.primary || '#000'};
+          background: ${theme.colors.background.primary};
+          color: ${theme.colors.text.primary};
         `;
     }
   })()};
   
-  transition: all ${theme?.animation?.duration?.fast || '0.15s'} ${theme?.animation?.easing?.ease || 'ease'};
-  
+  outline: none;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+
   &:focus {
     outline: none;
-    border-color: ${theme?.colors?.brand?.[500] || '#007bff'};
-    box-shadow: 0 0 0 2px ${theme?.colors?.brand?.[200] || '#b3d9ff'};
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 3px ${theme.colors.brand[100]};
   }
-  
+
   &:disabled {
-    background: ${theme?.colors?.background?.tertiary || '#f5f5f5'};
-    color: ${theme?.colors?.text?.tertiary || '#999'};
+    opacity: 0.6;
     cursor: not-allowed;
   }
-  
-  &::placeholder {
-    color: ${theme?.colors?.text?.tertiary || '#999'};
-  }
 `;
 
-/**
- * Input label styles
- */
-export const LabelStyles = (theme: any, required: boolean = false) => css`
-  font-size: ${theme?.typography?.fontSize?.sm || '14px'};
-  font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
-  color: ${theme?.colors?.text?.primary || '#000'};
-  margin-bottom: ${theme?.spacing?.xs || '4px'};
+export const helperTextStyles = (theme: ThemeTokens, state: 'default' | 'error' | 'success' | 'warning' = 'default') => css`
+  font-size: ${theme.typography.fontSize.xs};
+  margin-top: ${theme.spacing.xs};
   
-  ${required && css`
-    &::after {
-      content: ' *';
-      color: ${theme?.colors?.semantic?.error || '#dc3545'};
-    }
-  `}
-`;
-
-/**
- * Helper text styles
- */
-export const HelperTextStyles = (theme: any, state: 'default' | 'error' | 'success' | 'warning' = 'default') => css`
-  font-size: ${theme?.typography?.fontSize?.xs || '12px'};
-  margin-top: ${theme?.spacing?.xs || '4px'};
-  
-  ${() => {
+  ${(() => {
     switch (state) {
       case 'error':
-        return css`color: ${theme?.colors?.semantic?.error || '#dc3545'};`;
+        return css`color: ${theme.colors.semantic.error};`;
       case 'success':
-        return css`color: ${theme?.colors?.semantic?.success || '#28a745'};`;
+        return css`color: ${theme.colors.semantic.success};`;
       case 'warning':
-        return css`color: ${theme?.colors?.semantic?.warning || '#ffc107'};`;
+        return css`color: ${theme.colors.semantic.warning};`;
       default:
-        return css`color: ${theme?.colors?.text?.secondary || '#666'};`;
+        return css`color: ${theme.colors.text.secondary};`;
     }
   })()};
 `;
 
-/**
- * Icon container styles
- */
-export const IconStyles = (theme: any, position: 'left' | 'right' = 'left') => css`
-  position: absolute;
-  ${position === 'left' ? 'left: 12px;' : 'right: 12px;'}
-  top: 50%;
-  transform: translateY(-50%);
-  color: ${theme?.colors?.text?.tertiary || '#999'};
-  pointer-events: none;
+export const iconStyles = (theme: ThemeTokens, position: 'left' | 'right' = 'left') => css`
+position: absolute;
+  ${position === 'left' ? css`left: 12px;` : css`right: 12px;`}
+top: 50 %;
+transform: translateY(-50 %);
+color: ${theme.colors.text.tertiary};
+pointer - events: none;
 `;
+
+export const InputContainer = inputContainerStyles;
+export const InputStyles = inputStyles;
+export const HelperTextStyles = helperTextStyles;
+export const IconStyles = iconStyles;

@@ -1,64 +1,64 @@
 /**
- * CreateRepostForm Component Styles - Enterprise Styled-Components
+ * CreateRepostForm Component Styles - Enterprise Emotion CSS
  * 
  * Theme-integrated styling for CreateRepostForm component following
  * enterprise patterns with responsive design and accessibility.
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getShadow, getTransition, getBorderWidth } from '../../utils';
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const CreateRepostFormContainer = styled.div<{ theme: EnhancedTheme }>`
+export const createRepostFormContainer = (theme: ThemeTokens) => css`
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
   position: relative;
 
   .repost-input {
-    flex: 1;
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
+    display: flex;
+    margin-bottom: ${theme.spacing.md};
 
     textarea {
       width: 100%;
-      padding: ${(props: any) => getSpacing(props.theme, 'sm')};
-      border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
+      padding: ${theme.spacing.sm};
+      border: ${theme.border.sm} solid ${theme.colors.border.light};
+      border-radius: ${theme.radius.sm};
+      font-size: ${theme.typography.fontSize.base};
       font-family: inherit;
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
+      color: ${theme.colors.text.primary};
+      background-color: ${theme.colors.background.primary};
       resize: vertical;
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+      transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
       &::placeholder {
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        color: ${theme.colors.text.tertiary};
       }
 
       &:focus {
         outline: none;
-        border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-        box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}20;
+        border-color: ${theme.colors.brand[500]};
+        box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
       }
 
       &:disabled {
-        background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        background-color: ${theme.colors.background.secondary};
+        color: ${theme.colors.text.tertiary};
         cursor: not-allowed;
       }
     }
   }
 
   .original-post-preview {
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
-    padding: ${(props: any) => getSpacing(props.theme, 'sm')};
-    background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+    margin-bottom: ${theme.spacing.md};
+    padding: ${theme.spacing.sm};
+    background-color: ${theme.colors.background.secondary};
+    border-radius: ${theme.radius.sm};
+    border: ${theme.border.xs} solid ${theme.colors.border.light};
+    opacity: 0.8;
 
     .post-card {
-      background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-      border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+      background-color: ${theme.colors.background.primary};
+      border: ${theme.border.xs} solid ${theme.colors.border.light};
       opacity: 0.8;
     }
   }
@@ -66,22 +66,22 @@ export const CreateRepostFormContainer = styled.div<{ theme: EnhancedTheme }>`
   .form-controls {
     display: flex;
     justify-content: flex-end;
-    padding-top: ${(props: any) => getSpacing(props.theme, 'sm')};
-    border-top: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+    padding-top: ${theme.spacing.sm};
+    border-top: ${theme.border.xs} solid ${theme.colors.border.light};
 
     .submit-button {
-      padding: ${(props: any) => `${getSpacing(props.theme, 'sm')} ${getSpacing(props.theme, 'lg')}`};
-      background-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-      color: ${(props: any) => getColor(props.theme, 'text.inverse')};
+      padding: ${theme.spacing.sm} ${theme.spacing.lg};
+      background-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
       border: none;
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
+      border-radius: ${theme.radius.sm};
+      font-size: ${theme.typography.fontSize.base};
+      font-weight: ${theme.typography.fontWeight.semibold};
       cursor: pointer;
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+      transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
       &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'primary.dark')};
+        background-color: ${theme.colors.brand[600]};
         transform: translateY(-1px);
       }
 
@@ -90,8 +90,8 @@ export const CreateRepostFormContainer = styled.div<{ theme: EnhancedTheme }>`
       }
 
       &:disabled {
-        background-color: ${(props: any) => getColor(props.theme, 'border.medium')};
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
+        background-color: ${theme.colors.border.medium};
+        color: ${theme.colors.text.tertiary};
         cursor: not-allowed;
         transform: none;
       }
@@ -100,10 +100,10 @@ export const CreateRepostFormContainer = styled.div<{ theme: EnhancedTheme }>`
 
   @media (max-width: 768px) {
     max-width: 100%;
-    margin: 0 ${(props: any) => getSpacing(props.theme, 'sm')};
+    margin: 0 ${theme.spacing.sm};
 
     .original-post-preview {
-      padding: ${(props: any) => getSpacing(props.theme, 'xs')};
+      padding: ${theme.spacing.xs};
     }
 
     .form-controls {

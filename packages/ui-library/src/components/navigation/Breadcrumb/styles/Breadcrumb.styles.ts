@@ -1,7 +1,7 @@
 /**
  * Breadcrumb Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the Breadcrumb component
+ * Enterprise-grade Emotion CSS styles for Breadcrumb component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,28 +9,22 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getTransition,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for breadcrumb navigation
  */
-export const breadcrumbContainerStyles = (theme?: any) => css`
+export const breadcrumbContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   width: 100%;
-  padding: ${getSpacing(theme, 'sm')} 0;
+  padding: ${theme.spacing.sm} 0;
 `;
 
 /**
  * Navigation list styles
  */
-export const breadcrumbNavStyles = (theme?: any) => css`
+export const breadcrumbNavStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   width: 100%;
@@ -40,7 +34,7 @@ export const breadcrumbNavStyles = (theme?: any) => css`
 /**
  * Breadcrumb list (ordered list) styles
  */
-export const breadcrumbListStyles = (theme?: any) => css`
+export const breadcrumbListStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   list-style: none;
@@ -54,7 +48,7 @@ export const breadcrumbListStyles = (theme?: any) => css`
  * Individual breadcrumb item styles
  */
 export const breadcrumbItemStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isActive: boolean = false,
   isDisabled: boolean = false,
@@ -62,27 +56,27 @@ export const breadcrumbItemStyles = (
 ) => css`
   display: flex;
   align-items: center;
-  color: ${isDisabled ? 
-    getColor(theme, 'text.disabled') : 
-    isActive ? 
-      getColor(theme, 'text.primary') : 
-      getColor(theme, 'text.secondary')};
+  color: ${isDisabled ?
+    theme.colors.text.secondary :
+    isActive ?
+      theme.colors.text.primary :
+      theme.colors.text.secondary};
   font-size: ${getBreadcrumbFontSize(theme, size)};
-  font-weight: ${isActive ? 
-    getTypography(theme, 'fontWeight.medium') : 
-    getTypography(theme, 'fontWeight.normal')};
+  font-weight: ${isActive ?
+    theme.typography.fontWeight.medium :
+    theme.typography.fontWeight.normal};
   text-decoration: none;
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   cursor: ${isDisabled ? 'not-allowed' : 'pointer'};
   opacity: ${isDisabled ? '0.6' : '1'};
 
   &:hover:not(:disabled) {
-    color: ${getColor(theme, 'brand.500')};
+    color: ${theme.colors.brand[500]};
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 `;
 
@@ -90,33 +84,33 @@ export const breadcrumbItemStyles = (
  * Breadcrumb link styles
  */
 export const breadcrumbLinkStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isActive: boolean = false
 ) => css`
   display: flex;
   align-items: center;
-  color: ${isActive ? 
-    getColor(theme, 'text.primary') : 
-    getColor(theme, 'brand.500')};
+  color: ${isActive ?
+    theme.colors.text.primary :
+    theme.colors.brand[500]};
   font-size: ${getBreadcrumbFontSize(theme, size)};
-  font-weight: ${isActive ? 
-    getTypography(theme, 'fontWeight.medium') : 
-    getTypography(theme, 'fontWeight.normal')};
+  font-weight: ${isActive ?
+    theme.typography.fontWeight.medium :
+    theme.typography.fontWeight.normal};
   text-decoration: none;
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   cursor: pointer;
-  border-radius: ${getRadius(theme, 'sm')};
-  padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
 
   &:hover {
-    color: ${getColor(theme, 'brand.600')};
-    background-color: ${getColor(theme, 'background.secondary')};
+    color: ${theme.colors.brand[600]};
+    background-color: ${theme.colors.background.secondary};
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 `;
 
@@ -124,69 +118,69 @@ export const breadcrumbLinkStyles = (
  * Breadcrumb text styles (non-clickable items)
  */
 export const breadcrumbTextStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isActive: boolean = false
 ) => css`
   display: flex;
   align-items: center;
-  color: ${isActive ? 
-    getColor(theme, 'text.primary') : 
-    getColor(theme, 'text.secondary')};
+  color: ${isActive ?
+    theme.colors.text.primary :
+    theme.colors.text.secondary};
   font-size: ${getBreadcrumbFontSize(theme, size)};
-  font-weight: ${isActive ? 
-    getTypography(theme, 'fontWeight.medium') : 
-    getTypography(theme, 'fontWeight.normal')};
+  font-weight: ${isActive ?
+    theme.typography.fontWeight.medium :
+    theme.typography.fontWeight.normal};
 `;
 
 /**
  * Breadcrumb separator styles
  */
-export const breadcrumbSeparatorStyles = (theme?: any) => css`
+export const breadcrumbSeparatorStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  margin: 0 ${getSpacing(theme, 'sm')};
-  color: ${getColor(theme, 'text.tertiary')};
-  font-size: ${getTypography(theme, 'fontSize.sm')};
+  margin: 0 ${theme.spacing.sm};
+  color: ${theme.colors.text.tertiary};
+  font-size: ${theme.typography.fontSize.sm};
   user-select: none;
 `;
 
 /**
  * Breadcrumb icon styles
  */
-export const breadcrumbIconStyles = (theme?: any) => css`
+export const breadcrumbIconStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  margin-right: ${getSpacing(theme, 'xs')};
-  font-size: ${getTypography(theme, 'fontSize.sm')};
+  margin-right: ${theme.spacing.xs};
+  font-size: ${theme.typography.fontSize.sm};
 `;
 
 /**
  * Truncated items indicator styles
  */
 export const breadcrumbTruncatedStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => css`
   display: flex;
   align-items: center;
-  color: ${getColor(theme, 'text.tertiary')};
+  color: ${theme.colors.text.tertiary};
   font-size: ${getBreadcrumbFontSize(theme, size)};
   font-style: italic;
-  margin: 0 ${getSpacing(theme, 'xs')};
+  margin: 0 ${theme.spacing.xs};
 `;
 
 /**
  * Get font size based on breadcrumb size
  */
 const getBreadcrumbFontSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
 ) => {
   const fontSizes = {
-    small: getTypography(theme, 'fontSize.sm'),
-    medium: getTypography(theme, 'fontSize.base'),
-    large: getTypography(theme, 'fontSize.lg')
+    small: theme.typography.fontSize.sm,
+    medium: theme.typography.fontSize.base,
+    large: theme.typography.fontSize.lg
   };
   return fontSizes[size] || fontSizes.medium;
 };
@@ -194,12 +188,12 @@ const getBreadcrumbFontSize = (
 /**
  * Responsive styles for mobile devices
  */
-export const breadcrumbResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const breadcrumbResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${breadcrumbListStyles(theme)} {
       flex-direction: column;
       align-items: flex-start;
-      gap: ${getSpacing(theme, 'xs')};
+      gap: ${theme.spacing.xs};
     }
     
     ${breadcrumbItemStyles(theme, 'medium', false, false, false)} {
@@ -215,13 +209,13 @@ export const breadcrumbResponsiveStyles = (theme?: any) => css`
 /**
  * Compact variant styles
  */
-export const breadcrumbCompactStyles = (theme?: any) => css`
+export const breadcrumbCompactStyles = (theme: ThemeTokens) => css`
   ${breadcrumbItemStyles(theme, 'medium', false, false, false)} {
     padding: 0;
     font-size: ${getBreadcrumbFontSize(theme, 'small')};
   }
   
   ${breadcrumbSeparatorStyles(theme)} {
-    margin: 0 ${getSpacing(theme, 'xs')};
+    margin: 0 ${theme.spacing.xs};
   }
 `;

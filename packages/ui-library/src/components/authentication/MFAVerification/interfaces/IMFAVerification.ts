@@ -1,6 +1,4 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
-import type { MFAMethod as CoreMFAMethod } from '@quiet-space/core-authentication/mfa/types/mfa.types";
+import type { MFAMethod as CoreMFAMethod } from '@quiet-space/core-authentication';
 
 /**
  * MFA Method types - aligned with core MFA types
@@ -32,7 +30,9 @@ export interface IMFAMethod {
  * @property {(error: Error) => void} [onError] - Error handler
  * @property {(method: IMFAMethod) => void} [onMethodSelected] - Method selection handler
  */
-export interface IMFAVerificationProps extends ISharedComponentProps {
+export interface IMFAVerificationProps {
+    testId?: string;
+    className?: string;
     userId: string;
     onVerificationComplete: (success: boolean) => void;
     requiredMethods?: MFAMethod[];
@@ -75,7 +75,7 @@ export interface IMFAVerificationData {
  * @property {boolean} isVerifying - Currently verifying state
  * @property {any} challengeData - Current challenge data
  */
-export interface IMFAVerificationState extends IBaseComponentState {
+export interface IMFAVerificationState {
     selectedMethod: IMFAMethod | null;
     currentStep: string;
     verificationData: IMFAVerificationData;

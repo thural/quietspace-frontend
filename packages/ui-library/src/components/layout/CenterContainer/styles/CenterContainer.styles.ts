@@ -9,12 +9,12 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * CenterContainer base styles
  */
-export const centerContainerBaseStyles = (theme?: any) => css`
+export const centerContainerBaseStyles = (theme: ThemeTokens) => css`
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -24,16 +24,16 @@ export const centerContainerBaseStyles = (theme?: any) => css`
 /**
  * CenterContainer responsive styles
  */
-export const centerContainerResponsiveStyles = (theme?: any) => css`
+export const centerContainerResponsiveStyles = (theme: ThemeTokens) => css`
   @media (max-width: 768px) {
-    padding: ${getSpacing(theme, 'sm')};
+    padding: ${theme.spacing.sm};
   }
 `;
 
 /**
  * CenterContainer variant styles
  */
-export const centerContainerVariantStyles = (variant?: string, theme?: any) => {
+export const centerContainerVariantStyles = (variant?: string, theme?: ThemeTokens) => {
   const variants = {
     default: css``,
     fullscreen: css`

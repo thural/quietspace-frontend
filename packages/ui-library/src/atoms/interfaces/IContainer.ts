@@ -8,22 +8,20 @@
  * @version 1.0.0
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { RefObject } from 'react';
-import { ComponentSize, LayoutProps } from '../../../types';
 
 /**
  * Container component props interface
  */
-export interface IContainerProps extends IBaseComponentProps, LayoutProps {
+export interface IContainerProps {
   /** Container variant for different layout behaviors */
   variant?: 'default' | 'centered' | 'fluid' | 'constrained';
   /** Container size for responsive design */
-  size?: ComponentSize;
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   /** Container padding */
-  padding?: ComponentSize | string;
+  padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
   /** Container margin */
-  margin?: ComponentSize | string;
+  margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
   /** Ref forwarded to container element */
   ref?: RefObject<HTMLDivElement>;
   /** Maximum width for constrained variant */
@@ -46,11 +44,19 @@ export interface IContainerProps extends IBaseComponentProps, LayoutProps {
   boxShadow?: string;
   /** Custom CSS class */
   containerClassName?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** CSS class */
+  className?: string;
+  /** HTML id */
+  id?: string;
+  /** Children */
+  children?: React.ReactNode;
 }
 
 /**
  * Container component state interface
  */
-export interface IContainerState extends IBaseComponentState {
+export interface IContainerState {
   // No additional state needed for this component
 }

@@ -5,394 +5,396 @@
  * theme-aware colors, spacing, and responsive design patterns.
  */
 
-import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getTransition } from '../../utils';
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Main container styles
  */
-export const container = {
-  display: 'flex',
-  flexDirection: 'column' as const,
-  backgroundColor: (props: any) => getColor(props.theme, 'background.primary'),
-  border: (props: any) => `${getBorderWidth(props.theme, 'sm')} solid ${getColor(props.theme, 'border.primary')}`,
-  borderRadius: (props: any) => getRadius(props.theme, 'md'),
-  boxShadow: (props: any) => `0 4px 12px ${getColor(props.theme, 'shadow.medium')}`,
-  overflow: 'hidden',
-  width: '100%',
-  maxWidth: '400px',
-  maxHeight: '600px',
-  fontFamily: (props: any) => getTypography(props.theme, 'fontFamily.primary'),
-};
+export const container = (theme: ThemeTokens) => css`
+  display: flex;
+  flex-direction: column;
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  box-shadow: ${theme.shadows.md};
+  overflow: hidden;
+  width: 100%;
+  max-width: 400px;
+  max-height: 600px;
+  font-family: ${theme.typography.fontFamily.sans[0]};
+`;
 
 /**
  * Loading state styles
  */
-export const loading = {
-  display: 'flex',
-  flexDirection: 'column' as const,
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: (props: any) => getSpacing(props.theme, 'xl'),
-  color: (props: any) => getColor(props.theme, 'text.secondary'),
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.md'),
-};
+export const loading = (theme: ThemeTokens) => css`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing.xl};
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize.base};
+`;
 
 /**
  * Spinner animation styles
  */
-export const spinner = {
-  width: '24px',
-  height: '24px',
-  border: (props: any) => `${getBorderWidth(props.theme, 'md')} solid ${getColor(props.theme, 'border.primary')}`,
-  borderTop: (props: any) => `${getBorderWidth(props.theme, 'md')} solid ${getColor(props.theme, 'brand.500')}`,
-  borderRadius: '50%',
-  animation: 'spin 1s linear infinite',
-  marginBottom: (props: any) => getSpacing(props.theme, 'sm'),
-};
+export const spinner = (theme: ThemeTokens) => css`
+  width: 24px;
+  height: 24px;
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-top: ${theme.border.sm} solid ${theme.colors.brand[500]};
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: ${theme.spacing.sm};
+`;
 
 /**
  * Error state styles
  */
-export const error = {
-  display: 'flex',
-  flexDirection: 'column' as const,
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: (props: any) => getSpacing(props.theme, 'xl'),
-  color: (props: any) => getColor(props.theme, 'error.main'),
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.md'),
-  textAlign: 'center' as const,
-};
+export const error = (theme: ThemeTokens) => css`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing.xl};
+  color: ${theme.colors.semantic.error};
+  font-size: ${theme.typography.fontSize.base};
+  text-align: center;
+`;
 
 /**
  * Retry button styles
  */
-export const retryButton = {
-  marginTop: (props: any) => getSpacing(props.theme, 'md'),
-  padding: `${(props: any) => getSpacing(props.theme, 'sm')} ${(props: any) => getSpacing(props.theme, 'md')}`,
-  backgroundColor: (props: any) => getColor(props.theme, 'brand.500'),
-  color: (props: any) => getColor(props.theme, 'text.inverse'),
-  border: 'none',
-  borderRadius: (props: any) => getRadius(props.theme, 'sm'),
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.sm'),
-  cursor: 'pointer',
-  transition: (props: any) => getTransition(props.theme, 'fast'),
-  '&:hover': {
-    backgroundColor: (props: any) => getColor(props.theme, 'brand.600'),
-  },
-};
+export const retryButton = (theme: ThemeTokens) => css`
+  margin-top: ${theme.spacing.md};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
+  border: none;
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  cursor: pointer;
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  &:hover {
+    background-color: ${theme.colors.brand[600]};
+  }
+`;
 
 /**
  * Empty state styles
  */
-export const emptyState = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  padding: (props: any) => getSpacing(props.theme, 'xl'),
-  color: (props: any) => getColor(props.theme, 'text.secondary'),
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.md'),
-  textAlign: 'center' as const,
-};
+export const emptyState = (theme: ThemeTokens) => css`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing.xl};
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize.base};
+  text-align: center;
+`;
 
 /**
  * Header styles
  */
-export const header = {
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: `${(props: any) => getSpacing(props.theme, 'md')} ${(props: any) => getSpacing(props.theme, 'lg')}`,
-  backgroundColor: (props: any) => getColor(props.theme, 'background.secondary'),
-  borderBottom: (props: any) => `${getBorderWidth(props.theme, 'sm')} solid ${getColor(props.theme, 'border.primary')}`,
-};
+export const header = (theme: ThemeTokens) => css`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: ${theme.spacing.md} ${theme.spacing.lg};
+  background-color: ${theme.colors.background.secondary};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+`;
 
 /**
  * Header left section styles
  */
-export const headerLeft = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: (props: any) => getSpacing(props.theme, 'sm'),
-};
+export const headerLeft = (theme: ThemeTokens) => css`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.sm};
+`;
 
 /**
  * Header right section styles
  */
-export const headerRight = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: (props: any) => getSpacing(props.theme, 'sm'),
-};
+export const headerRight = (theme: ThemeTokens) => css`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.sm};
+`;
 
 /**
  * Title styles
  */
-export const title = {
-  margin: 0,
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.lg'),
-  fontWeight: '600',
-  color: (props: any) => getColor(props.theme, 'text.primary'),
-};
+export const title = (theme: ThemeTokens) => css`
+  margin: 0;
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: 600;
+  color: ${theme.colors.text.primary};
+`;
 
 /**
  * Badge styles
  */
-export const badge = {
-  backgroundColor: (props: any) => getColor(props.theme, 'brand.500'),
-  color: (props: any) => getColor(props.theme, 'text.inverse'),
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.xs'),
-  fontWeight: '600',
-  padding: `2px 6px`,
-  borderRadius: (props: any) => getRadius(props.theme, 'round'),
-  minWidth: '20px',
-  textAlign: 'center' as const,
-};
+export const badge = (theme: ThemeTokens) => css`
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
+  font-size: ${theme.typography.fontSize.xs};
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: ${theme.radius.round};
+  min-width: 20px;
+  text-align: center;
+`;
 
 /**
  * Button styles
  */
-export const button = {
-  backgroundColor: 'transparent',
-  color: (props: any) => getColor(props.theme, 'text.secondary'),
-  border: (props: any) => `${getBorderWidth(props.theme, 'sm')} solid ${getColor(props.theme, 'border.primary')}`,
-  borderRadius: (props: any) => getRadius(props.theme, 'sm'),
-  padding: `${(props: any) => getSpacing(props.theme, 'xs')} ${(props: any) => getSpacing(props.theme, 'sm')}`,
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.sm'),
-  cursor: 'pointer',
-  transition: (props: any) => getTransition(props.theme, 'fast'),
-  '&:hover': {
-    backgroundColor: (props: any) => getColor(props.theme, 'background.tertiary'),
-    color: (props: any) => getColor(props.theme, 'text.primary'),
-  },
-};
+export const button = (theme: ThemeTokens) => css`
+  background-color: transparent;
+  color: ${theme.colors.text.secondary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  cursor: pointer;
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  &:hover {
+    background-color: ${theme.colors.background.tertiary};
+    color: ${theme.colors.text.primary};
+  }
+`;
 
 /**
  * Dropdown styles
  */
-export const dropdown = {
-  position: 'absolute' as const,
-  top: '100%',
-  right: '0',
-  backgroundColor: (props: any) => getColor(props.theme, 'background.primary'),
-  border: (props: any) => `${getBorderWidth(props.theme, 'sm')} solid ${getColor(props.theme, 'border.primary')}`,
-  borderRadius: (props: any) => getRadius(props.theme, 'md'),
-  boxShadow: (props: any) => `0 4px 12px ${getColor(props.theme, 'shadow.medium')}`,
-  padding: (props: any) => getSpacing(props.theme, 'sm'),
-  minWidth: '200px',
-  zIndex: 1000,
-};
+export const dropdown = (theme: ThemeTokens) => css`
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  box-shadow: ${theme.shadows.md};
+  padding: ${theme.spacing.sm};
+  min-width: 200px;
+  z-index: 1000;
+`;
 
 /**
  * Dropdown title styles
  */
-export const dropdownTitle = {
-  margin: `0 0 ${(props: any) => getSpacing(props.theme, 'sm')} 0`,
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.sm'),
-  fontWeight: '600',
-  color: (props: any) => getColor(props.theme, 'text.primary'),
-};
+export const dropdownTitle = (theme: ThemeTokens) => css`
+  margin: 0 0 ${theme.spacing.sm} 0;
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: 600;
+  color: ${theme.colors.text.primary};
+`;
 
 /**
  * Dropdown button styles
  */
-export const dropdownButton = {
-  display: 'block',
-  width: '100%',
-  backgroundColor: 'transparent',
-  color: (props: any) => getColor(props.theme, 'text.primary'),
-  border: 'none',
-  padding: `${(props: any) => getSpacing(props.theme, 'xs')} ${(props: any) => getSpacing(props.theme, 'sm')}`,
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.sm'),
-  textAlign: 'left' as const,
-  cursor: 'pointer',
-  borderRadius: (props: any) => getRadius(props.theme, 'sm'),
-  transition: (props: any) => getTransition(props.theme, 'fast'),
-  '&:hover': {
-    backgroundColor: (props: any) => getColor(props.theme, 'background.tertiary'),
-  },
-};
+export const dropdownButton = (theme: ThemeTokens) => css`
+  display: block;
+  width: 100%;
+  background-color: transparent;
+  color: ${theme.colors.text.primary};
+  border: none;
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  text-align: left;
+  cursor: pointer;
+  border-radius: ${theme.radius.sm};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  &:hover {
+    background-color: ${theme.colors.background.tertiary};
+  }
+`;
 
 /**
  * Filters container styles
  */
-export const filters = {
-  display: 'flex',
-  gap: (props: any) => getSpacing(props.theme, 'md'),
-  padding: `${(props: any) => getSpacing(props.theme, 'md')} ${(props: any) => getSpacing(props.theme, 'lg')}`,
-  backgroundColor: (props: any) => getColor(props.theme, 'background.secondary'),
-  borderBottom: (props: any) => `${getBorderWidth(props.theme, 'sm')} solid ${getColor(props.theme, 'border.primary')}`,
-};
+export const filters = (theme: ThemeTokens) => css`
+  display: flex;
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.md} ${theme.spacing.lg};
+  background-color: ${theme.colors.background.secondary};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+`;
 
 /**
  * Filter group styles
  */
-export const filterGroup = {
-  display: 'flex',
-  flexDirection: 'column' as const,
-  gap: (props: any) => getSpacing(props.theme, 'xs'),
-  flex: 1,
-};
+export const filterGroup = (theme: ThemeTokens) => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.xs};
+  flex: 1;
+`;
 
 /**
  * Filter label styles
  */
-export const filterLabel = {
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.xs'),
-  fontWeight: '600',
-  color: (props: any) => getColor(props.theme, 'text.secondary'),
-  textTransform: 'uppercase' as const,
-};
+export const filterLabel = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.xs};
+  font-weight: 600;
+  color: ${theme.colors.text.secondary};
+  text-transform: uppercase;
+`;
 
 /**
  * Select styles
  */
-export const select = {
-  backgroundColor: (props: any) => getColor(props.theme, 'background.primary'),
-  color: (props: any) => getColor(props.theme, 'text.primary'),
-  border: (props: any) => `${getBorderWidth(props.theme, 'sm')} solid ${getColor(props.theme, 'border.primary')}`,
-  borderRadius: (props: any) => getRadius(props.theme, 'sm'),
-  padding: `${(props: any) => getSpacing(props.theme, 'xs')} ${(props: any) => getSpacing(props.theme, 'sm')}`,
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.sm'),
-  cursor: 'pointer',
-  transition: (props: any) => getTransition(props.theme, 'fast'),
-  '&:focus': {
-    outline: 'none',
-    borderColor: (props: any) => getColor(props.theme, 'brand.500'),
-    boxShadow: (props: any) => `0 0 0 2px ${getColor(props.theme, 'brand.100')}`,
-  },
-};
+export const select = (theme: ThemeTokens) => css`
+  background-color: ${theme.colors.background.primary};
+  color: ${theme.colors.text.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  cursor: pointer;
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[100]};
+  }
+`;
 
 /**
  * Notifications list styles
  */
-export const notificationsList = {
-  flex: 1,
-  overflowY: 'auto' as const,
-  padding: (props: any) => getSpacing(props.theme, 'sm'),
-};
+export const notificationsList = (theme: ThemeTokens) => css`
+  flex: 1;
+  overflow-y: auto;
+  padding: ${theme.spacing.sm};
+`;
 
 /**
  * Notification item styles
  */
-export const notificationItem = {
-  display: 'flex',
-  alignItems: 'flex-start',
-  justifyContent: 'space-between',
-  padding: (props: any) => getSpacing(props.theme, 'md'),
-  backgroundColor: (props: any) => getColor(props.theme, 'background.primary'),
-  borderBottom: (props: any) => `${getBorderWidth(props.theme, 'sm')} solid ${getColor(props.theme, 'border.primary')}`,
-  transition: (props: any) => getTransition(props.theme, 'fast'),
-  cursor: 'pointer',
-  '&:hover': {
-    backgroundColor: (props: any) => getColor(props.theme, 'background.tertiary'),
-  },
-  '&:last-child': {
-    borderBottom: 'none',
-  },
-};
+export const notificationItem = (theme: ThemeTokens) => css`
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: ${theme.spacing.md};
+  background-color: ${theme.colors.background.primary};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  cursor: pointer;
+  &:hover {
+    background-color: ${theme.colors.background.tertiary};
+  }
+  &:last-child {
+    border-bottom: none;
+  }
+`;
 
 /**
  * Notification content styles
  */
-export const notificationContent = {
-  flex: 1,
-  marginRight: (props: any) => getSpacing(props.theme, 'sm'),
-};
+export const notificationContent = (theme: ThemeTokens) => css`
+  flex: 1;
+  margin-right: ${theme.spacing.sm};
+`;
 
 /**
  * Notification header styles
  */
-export const notificationHeader = {
-  display: 'flex',
-  alignItems: 'center',
-  marginBottom: (props: any) => getSpacing(props.theme, 'xs'),
-  gap: (props: any) => getSpacing(props.theme, 'sm'),
-};
+export const notificationHeader = (theme: ThemeTokens) => css`
+  display: flex;
+  align-items: center;
+  margin-bottom: ${theme.spacing.xs};
+  gap: ${theme.spacing.sm};
+`;
 
 /**
  * Notification icon styles
  */
-export const notificationIcon = {
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.md'),
-  flexShrink: 0,
-};
+export const notificationIcon = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.base};
+  flex-shrink: 0;
+`;
 
 /**
  * Notification title styles
  */
-export const notificationTitle = {
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.sm'),
-  fontWeight: '600',
-  color: (props: any) => getColor(props.theme, 'text.primary'),
-  flex: 1,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap' as const,
-};
+export const notificationTitle = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: 600;
+  color: ${theme.colors.text.primary};
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
 
 /**
  * Notification time styles
  */
-export const notificationTime = {
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.xs'),
-  color: (props: any) => getColor(props.theme, 'text.secondary'),
-  flexShrink: 0,
-};
+export const notificationTime = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.xs};
+  color: ${theme.colors.text.secondary};
+  flex-shrink: 0;
+`;
 
 /**
  * Notification message styles
  */
-export const notificationMessage = {
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.sm'),
-  color: (props: any) => getColor(props.theme, 'text.secondary'),
-  lineHeight: '1.4',
-  marginBottom: (props: any) => getSpacing(props.theme, 'xs'),
-};
+export const notificationMessage = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
+  line-height: 1.4;
+  margin-bottom: ${theme.spacing.xs};
+`;
 
 /**
  * Action button styles
  */
-export const actionButton = {
-  backgroundColor: (props: any) => getColor(props.theme, 'brand.500'),
-  color: (props: any) => getColor(props.theme, 'text.inverse'),
-  border: 'none',
-  borderRadius: (props: any) => getRadius(props.theme, 'sm'),
-  padding: `${(props: any) => getSpacing(props.theme, 'xs')} ${(props: any) => getSpacing(props.theme, 'sm')}`,
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.xs'),
-  cursor: 'pointer',
-  transition: (props: any) => getTransition(props.theme, 'fast'),
-  '&:hover': {
-    backgroundColor: (props: any) => getColor(props.theme, 'brand.600'),
-  },
-};
+export const actionButton = (theme: ThemeTokens) => css`
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
+  border: none;
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.xs};
+  cursor: pointer;
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  &:hover {
+    background-color: ${theme.colors.brand[600]};
+  }
+`;
 
 /**
  * Delete button styles
  */
-export const deleteButton = {
-  backgroundColor: (props: any) => getColor(props.theme, 'error.main'),
-  color: (props: any) => getColor(props.theme, 'text.inverse'),
-  border: 'none',
-  borderRadius: (props: any) => getRadius(props.theme, 'sm'),
-  padding: `${(props: any) => getSpacing(props.theme, 'xs')} ${(props: any) => getSpacing(props.theme, 'sm')}`,
-  fontSize: (props: any) => getTypography(props.theme, 'fontSize.xs'),
-  cursor: 'pointer',
-  transition: (props: any) => getTransition(props.theme, 'fast'),
-  '&:hover': {
-    backgroundColor: (props: any) => getColor(props.theme, 'error.dark'),
-  },
-};
+export const deleteButton = (theme: ThemeTokens) => css`
+  background-color: ${theme.colors.semantic.error};
+  color: ${theme.colors.text.inverse};
+  border: none;
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.xs};
+  cursor: pointer;
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  &:hover {
+    background-color: ${theme.colors.semantic.error};
+    opacity: 0.9;
+  }
+`;
 
 /**
  * Notification actions styles
  */
-export const notificationActions = {
-  display: 'flex',
-  flexDirection: 'column' as const,
-  gap: (props: any) => getSpacing(props.theme, 'xs'),
-  flexShrink: 0,
-};
+export const notificationActions = (theme: ThemeTokens) => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.xs};
+  flex-shrink: 0;
+`;
 
 /**
  * Export all styles as a single object for easy import

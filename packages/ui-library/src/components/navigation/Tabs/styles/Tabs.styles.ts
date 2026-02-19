@@ -1,7 +1,7 @@
 /**
  * Tabs Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the Tabs component
+ * Enterprise-grade Emotion CSS styles for Tabs component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,14 +9,7 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getBorderWidth, 
-  getTransition,
-  getBreakpoint,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for the tabs component
@@ -31,61 +24,61 @@ export const tabsContainerStyles = () => css`
  * Styles for the tabs list container
  */
 export const tabsListStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   justify: 'center' | 'start' | 'end' = 'start',
   grow: boolean = false
 ) => css`
   display: flex;
-  justify-content: ${justify === 'center' ? 'center' : 
-                   justify === 'end' ? 'flex-end' : 'flex-start'};
+  justify-content: ${justify === 'center' ? 'center' :
+    justify === 'end' ? 'flex-end' : 'flex-start'};
   ${grow && 'flex: 1;'}
-  border-bottom: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
-  margin-bottom: ${getSpacing(theme, 'md')};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+  margin-bottom: ${theme.spacing.md};
 `;
 
 /**
  * Styles for individual tab buttons
  */
 export const tabButtonStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   active: boolean = false,
   color: string = 'brand.500'
 ) => css`
   background: none;
   border: none;
-  padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')};
+  padding: ${theme.spacing.sm} ${theme.spacing.lg};
   cursor: pointer;
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${active ? 
-        getColor(theme, color) : 
-        getColor(theme, 'text.secondary')};
-  border-bottom: ${getBorderWidth(theme, 'md')} solid ${active ?
-        getColor(theme, color) :
-        'transparent'};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  font-size: ${theme.typography.fontSize.base};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${active ?
+    theme.colors.brand[500] :
+    theme.colors.text.secondary};
+  border-bottom: ${theme.border.sm} solid ${active ?
+    theme.colors.brand[500] :
+    'transparent'};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   position: relative;
   white-space: nowrap;
   user-select: none;
 
   &:hover:not(:disabled) {
-    color: ${getColor(theme, color)};
-    background-color: ${getColor(theme, 'background.secondary')};
+    color: ${theme.colors.brand[500]};
+    background-color: ${theme.colors.background.secondary};
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 
   &:disabled {
     cursor: not-allowed;
     opacity: 0.6;
-    color: ${getColor(theme, 'text.disabled')};
+    color: ${theme.colors.text.secondary};
   }
 
   &::after {
@@ -94,10 +87,10 @@ export const tabButtonStyles = (
     bottom: -1px;
     left: 0;
     right: 0;
-    height: ${getBorderWidth(theme, 'md')};
-    background: ${getColor(theme, color)};
+    height: ${theme.border.sm};
+    background: ${theme.colors.brand[500]};
     transform: ${active ? 'scaleX(1)' : 'scaleX(0)'};
-    transition: ${getTransition(theme, 'transform', 'fast', 'ease')};
+    transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   }
 `;
 
@@ -105,16 +98,16 @@ export const tabButtonStyles = (
  * Styles for tab panel content
  */
 export const tabPanelStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   active: boolean = false
 ) => css`
   display: ${active ? 'block' : 'none'};
   width: 100%;
   opacity: ${active ? '1' : '0'};
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   ${active && css`
-    animation: ${tabPanelFadeIn} ${getTransition(theme, 'duration', 'fast')}ms ${getTransition(theme, 'easing', 'ease')};
+    animation: ${tabPanelFadeIn} ${theme.animation.duration.fast}ms ${theme.animation.easing.ease};
   `}
 `;
 
@@ -137,8 +130,8 @@ const tabPanelFadeIn = css`
 /**
  * Responsive styles for mobile devices
  */
-export const tabsResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
+export const tabsResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${tabsListStyles(theme, 'start', false)} {
       overflow-x: auto;
       scrollbar-width: none;
@@ -150,8 +143,8 @@ export const tabsResponsiveStyles = (theme?: any) => css`
     }
     
     ${tabButtonStyles(theme, false)} {
-      padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
-      font-size: ${getTypography(theme, 'fontSize.sm')};
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
+      font-size: ${theme.typography.fontSize.sm};
       min-width: fit-content;
     }
   }
@@ -161,7 +154,7 @@ export const tabsResponsiveStyles = (theme?: any) => css`
  * Styles for tab indicator (animated underline)
  */
 export const tabIndicatorStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   color: string = 'brand.500',
   left: number = 0,
   width: number = 0
@@ -170,16 +163,16 @@ export const tabIndicatorStyles = (
   bottom: 0;
   left: ${left}px;
   width: ${width}px;
-  height: ${getBorderWidth(theme, 'md')};
-  background: ${getColor(theme, color)};
-  transition: ${getTransition(theme, ['left', 'width'], 'fast', 'ease')};
+  height: ${theme.border.sm};
+  background: ${theme.colors.brand[500]};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   pointer-events: none;
 `;
 
 /**
  * Styles for vertical tabs layout
  */
-export const tabsVerticalStyles = (theme?: any) => css`
+export const tabsVerticalStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: row;
   height: 100%;
@@ -187,20 +180,20 @@ export const tabsVerticalStyles = (theme?: any) => css`
   .tabs-list-vertical {
     flex-direction: column;
     border-bottom: none;
-    border-right: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+    border-right: ${theme.border.sm} solid ${theme.colors.border.light};
     margin-bottom: 0;
-    margin-right: ${getSpacing(theme, 'md')};
+    margin-right: ${theme.spacing.md};
     min-width: 200px;
   }
   
   .tab-button-vertical {
     border-bottom: none;
-    border-right: ${getBorderWidth(theme, 'md')} solid transparent;
+    border-right: ${theme.border.sm} solid transparent;
     justify-content: flex-start;
-    padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
+    padding: ${theme.spacing.md} ${theme.spacing.lg};
     
     &.active {
-      border-right-color: ${getColor(theme, 'brand.500')};
+      border-right-color: ${theme.colors.brand[500]};
     }
   }
   
@@ -214,40 +207,40 @@ export const tabsVerticalStyles = (theme?: any) => css`
 /**
  * Styles for compact tabs variant
  */
-export const tabsCompactStyles = (theme?: any) => css`
+export const tabsCompactStyles = (theme: ThemeTokens) => css`
   ${tabButtonStyles(theme, false)} {
-    padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-    font-size: ${getTypography(theme, 'fontSize.sm')};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.sm};
   }
   
   ${tabsListStyles(theme, 'start', false)} {
-    margin-bottom: ${getSpacing(theme, 'sm')};
+    margin-bottom: ${theme.spacing.sm};
   }
 `;
 
 /**
  * Styles for pills tabs variant
  */
-export const tabsPillsStyles = (theme?: any, color: string = 'brand.500') => css`
+export const tabsPillsStyles = (theme: ThemeTokens, color: string = 'brand.500') => css`
   ${tabsListStyles(theme, 'start', false)} {
     border-bottom: none;
-    gap: ${getSpacing(theme, 'sm')};
-    padding: ${getSpacing(theme, 'xs')};
-    background-color: ${getColor(theme, 'background.tertiary')};
-    border-radius: ${getSpacing(theme, 'border.radius.lg')};
+    gap: ${theme.spacing.sm};
+    padding: ${theme.spacing.xs};
+    background-color: ${theme.colors.background.tertiary};
+    border-radius: ${theme.radius.lg};
   }
   
   ${tabButtonStyles(theme, false, color)} {
     border-bottom: none;
-    border-radius: ${getSpacing(theme, 'border.radius.md')};
-    padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
+    border-radius: ${theme.radius.md};
+    padding: ${theme.spacing.sm} ${theme.spacing.md};
     
     &.active {
-      background-color: ${getColor(theme, color)};
-      color: ${getColor(theme, 'text.inverse')};
+      background-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
       
       &:hover {
-        background-color: ${getColor(theme, color)};
+        background-color: ${theme.colors.brand[500]};
         opacity: 0.9;
       }
     }

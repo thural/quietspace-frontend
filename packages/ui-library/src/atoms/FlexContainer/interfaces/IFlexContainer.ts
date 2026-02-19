@@ -14,6 +14,20 @@ import { ReactNode, RefObject } from 'react';
  * FlexContainer component props interface
  */
 export interface IFlexContainerProps {
+  /** Children */
+  children?: ReactNode;
+  /** CSS class */
+  className?: string;
+  /** HTML id */
+  id?: string;
+  /** Test ID */
+  testId?: string;
+  /** Click handler */
+  onClick?: (event: React.MouseEvent) => void;
+  /** Custom styles */
+  style?: React.CSSProperties;
+  /** Ref */
+  ref?: RefObject<HTMLDivElement>;
   /** Flex direction */
   direction?: 'row' | 'row-reverse' | 'column' | 'column-reverse';
   /** Flex wrap behavior */
@@ -28,8 +42,6 @@ export interface IFlexContainerProps {
   padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
   /** Container margin */
   margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
-  /** Ref forwarded to container element */
-  ref?: RefObject<HTMLDivElement>;
   /** Inline flex display */
   inline?: boolean;
   /** Flex grow factor */
