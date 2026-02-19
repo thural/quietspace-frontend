@@ -1,12 +1,15 @@
 /**
  * Button Component Styles
  * 
- * Emotion CSS styles for the Button component with multiple variants.
+ * Emotion CSS styles for Button component with multiple variants.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css, SerializedStyles } from '@emotion/react';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseComponentProps, ComponentVariant } from '../../../utils/types';
+import { ThemeTokens } from '@quiet-space/core-theming';
+import { BaseComponentProps, ComponentVariant, ComponentSize } from '../../../utils/types';
 
 /**
  * Component size type
