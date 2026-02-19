@@ -1,22 +1,21 @@
 /**
- * TruncatedContent Component Styles - Enterprise Styled-Components
+ * TruncatedContent Component Styles - Enterprise Emotion CSS
  * 
  * Theme-integrated styling for TruncatedContent component following
  * enterprise patterns with responsive design and accessibility.
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../utils';
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const TruncatedContentContainer = styled.div<{ theme: EnhancedTheme }>`
+export const truncatedContentStyles = (theme: ThemeTokens) => css`
   width: 100%;
 
   .content-text {
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-    line-height: ${(props: any) => getTypography(props.theme, 'lineHeight.relaxed')};
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
+    color: ${theme.colors.text.primary};
+    font-size: ${theme.typography.fontSize.base};
+    line-height: ${theme.typography.lineHeight.relaxed};
+    margin-bottom: ${theme.spacing.sm};
     word-wrap: break-word;
     overflow-wrap: break-word;
   }
@@ -24,20 +23,20 @@ export const TruncatedContentContainer = styled.div<{ theme: EnhancedTheme }>`
   .toggle-button {
     background: none;
     border: none;
-    padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'sm')}`};
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    color: ${(props: any) => getColor(props.theme, 'primary.main')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    border-radius: ${theme.radius.sm};
+    color: ${theme.colors.brand[600]};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+    transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'xxs')};
+    gap: ${theme.spacing.xs};
 
     &:hover {
-      background-color: ${(props: any) => getColor(props.theme, 'primary.light')};
-      color: ${(props: any) => getColor(props.theme, 'primary.dark')};
+      background-color: ${theme.colors.brand[100]};
+      color: ${theme.colors.brand[700]};
       text-decoration: underline;
     }
 
@@ -47,7 +46,7 @@ export const TruncatedContentContainer = styled.div<{ theme: EnhancedTheme }>`
 
     &:focus {
       outline: none;
-      box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}40;
+      box-shadow: 0 0 0 2px ${theme.colors.brand[100]}40;
     }
 
     &::before {
@@ -58,8 +57,8 @@ export const TruncatedContentContainer = styled.div<{ theme: EnhancedTheme }>`
       border-left: 4px solid transparent;
       border-right: 4px solid transparent;
       border-top: 4px solid currentColor;
-      margin-right: ${(props: any) => getSpacing(props.theme, 'xxs')};
-      transition: ${(props: any) => getTransition(props.theme, 'transform', 'fast', 'ease')};
+      margin-right: ${theme.spacing.xs};
+      transition: transform 0.2s ease;
     }
 
     &[aria-expanded="true"]::before {
@@ -69,14 +68,14 @@ export const TruncatedContentContainer = styled.div<{ theme: EnhancedTheme }>`
 
   @media (max-width: 768px) {
     .content-text {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      line-height: ${(props: any) => getTypography(props.theme, 'lineHeight.normal')};
-      margin-bottom: ${(props: any) => getSpacing(props.theme, 'xs')};
+      font-size: ${theme.typography.fontSize.sm};
+      line-height: ${theme.typography.lineHeight.normal};
+      margin-bottom: ${theme.spacing.xs};
     }
 
     .toggle-button {
-      padding: ${(props: any) => `${getSpacing(props.theme, 'xxs')} ${getSpacing(props.theme, 'xs')}`};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
+      padding: ${theme.spacing.xs} ${theme.spacing.xs};
+      font-size: ${theme.typography.fontSize.xs};
     }
   }
 `;
