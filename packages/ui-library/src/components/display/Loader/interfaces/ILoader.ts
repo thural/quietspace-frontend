@@ -10,6 +10,7 @@
 
 import { ReactNode } from 'react';
 import { BaseComponentProps, ComponentSize } from '../../../types';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Loader component props interface
@@ -28,5 +29,5 @@ export interface ILoaderProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   /** Unique identifier */
   id?: string;
   /** Theme object for token access */
-  theme?: any;
+  theme?: ThemeTokens;
 }

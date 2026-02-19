@@ -9,7 +9,7 @@
  */
 
 import { css, keyframes } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Spin animation keyframes
@@ -32,16 +32,16 @@ export const createLoaderContainerStyles = () => css`
  * Create spinner styles using theme tokens
  */
 export const createSpinnerStyles = (
-    theme: any,
-    size?: string,
-    color?: string,
-    borderWidth?: string
+  theme: ThemeTokens,
+  size?: string,
+  color?: string,
+  borderWidth?: string
 ) => css`
     width: ${size || '30px'};
     height: ${size || '30px'};
-    border: ${borderWidth || '3px'} solid ${getColor(theme, 'background.secondary')};
-    border-top: ${borderWidth || '3px'} solid ${color || getColor(theme, 'brand.500')};
+    border: ${borderWidth || '3px'} solid ${theme.colors.background.secondary};
+    border-top: ${borderWidth || '3px'} solid ${color || theme.colors.brand[500]};
     border-radius: 50%;
     animation: ${spinKeyframes} 1s linear infinite;
-    transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+    transition: all 0.3s ease;
 `;
