@@ -2,17 +2,16 @@
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { BaseComponentProps } from '../types';
-import { ComponentSize } from '../../utils/themeTokenHelpers';
-import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 interface IBadgeProps extends BaseComponentProps {
     children: ReactNode;
     variant?: 'filled' | 'outline' | 'light';
     color?: string;
-    size?: ComponentSize;
+    size?: string;
     leftSection?: ReactNode;
     rightSection?: ReactNode;
-    theme?: any;
+    theme?: ThemeTokens;
 }
 
 class Badge extends PureComponent<IBadgeProps> {
@@ -22,10 +21,10 @@ class Badge extends PureComponent<IBadgeProps> {
     };
 
     // Get badge color using theme tokens
-    private getBadgeColor = (theme: any, color?: string): string => {
-        if (color) return getColor(theme, color);
+    private getBadgeColor = (theme: ThemeTokens, color?: string): string => {
+        if (color) return (theme.colors as any)[color] || theme.colors.brand[500];
         // Default to brand color from theme
-        return getColor(theme, 'brand.500');
+        return theme.colors.brand[500];
     };
 
     override render(): ReactNode {
@@ -42,69 +41,70 @@ class Badge extends PureComponent<IBadgeProps> {
             theme
         } = this.props;
 
-        const badgeColor = this.getBadgeColor(theme, color);
+        const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
+        const badgeColor = this.getBadgeColor(themeTyped, color);
         const sizeValue = size || 'md';
 
         // Size variants using theme spacing tokens
         const gapMap = {
-            xs: getSpacing(theme, 'xs'),
-            sm: getSpacing(theme, 'sm'),
-            md: getSpacing(theme, 'md'),
-            lg: getSpacing(theme, 'lg'),
-            xl: getSpacing(theme, 'xl')
+            xs: themeTyped.spacing.xs,
+            sm: themeTyped.spacing.sm,
+            md: themeTyped.spacing.md,
+            lg: themeTyped.spacing.lg,
+            xl: themeTyped.spacing.xl
         };
         const paddingMap = {
-            xs: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-            sm: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-            md: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')}`,
-            lg: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'xl')}`,
-            xl: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')}`
+            xs: `${themeTyped.spacing.xs} ${themeTyped.spacing.sm}`,
+            sm: `${themeTyped.spacing.sm} ${themeTyped.spacing.md}`,
+            md: `${themeTyped.spacing.sm} ${themeTyped.spacing.lg}`,
+            lg: `${themeTyped.spacing.md} ${themeTyped.spacing.xl}`,
+            xl: `${themeTyped.spacing.lg} ${themeTyped.spacing.xl}`
         };
         const fontSizeMap = {
-            xs: getTypography(theme, 'fontSize.xs'),
-            sm: getTypography(theme, 'fontSize.sm'),
-            md: getTypography(theme, 'fontSize.base'),
-            lg: getTypography(theme, 'fontSize.lg'),
-            xl: getTypography(theme, 'fontSize.xl')
+            xs: themeTyped.typography.fontSize.xs,
+            sm: themeTyped.typography.fontSize.sm,
+            md: themeTyped.typography.fontSize.base,
+            lg: themeTyped.typography.fontSize.lg,
+            xl: themeTyped.typography.fontSize.xl
         };
         const radiusMap = {
-            xs: getRadius(theme, 'sm'),
-            sm: getRadius(theme, 'sm'),
-            md: getRadius(theme, 'md'),
-            lg: getRadius(theme, 'lg'),
-            xl: getRadius(theme, 'lg')
+            xs: themeTyped.radius.sm,
+            sm: themeTyped.radius.sm,
+            md: themeTyped.radius.md,
+            lg: themeTyped.radius.lg,
+            xl: themeTyped.radius.lg
         };
 
         // Variant styles using theme tokens
         const getBackgroundColor = () => {
             switch (variant) {
                 case 'filled':
-                    return getColor(theme, badgeColor);
+                    return (themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500];
                 case 'outline':
                     return 'transparent';
                 case 'light':
-                    return `${getColor(theme, badgeColor)}15`;
+                    return `${(themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500]}15`;
                 default:
-                    return getColor(theme, badgeColor);
+                    return (themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500];
             }
         };
 
         const getTextColor = () => {
             switch (variant) {
                 case 'filled':
-                    return getColor(theme, 'text.inverse');
+                    return themeTyped.colors.text.inverse;
                 case 'outline':
-                    return getColor(theme, badgeColor);
+                    return (themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500];
                 case 'light':
-                    return getColor(theme, badgeColor);
+                    return (themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500];
                 default:
-                    return getColor(theme, 'text.inverse');
+                    return themeTyped.colors.text.inverse;
             }
         };
 
         const getBorder = () => {
             if (variant === 'outline') {
-                return `${getBorderWidth(theme, 'sm')} solid ${getColor(theme, badgeColor)}`;
+                return `${themeTyped.border.sm} solid ${(themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500]}`;
             }
             return 'none';
         };
@@ -112,15 +112,15 @@ class Badge extends PureComponent<IBadgeProps> {
         const badgeStyles = css`
             display: inline-flex;
             align-items: center;
-            font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
-            font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-            transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+            font-weight: ${themeTyped.typography.fontWeight.medium};
+            font-family: ${(themeTyped.typography.fontFamily.sans as string[]).join(', ')};
+            transition: all ${themeTyped.animation.duration.fast} ${themeTyped.animation.easing.ease};
             
             /* Size variants using theme spacing tokens */
-            gap: ${gapMap[sizeValue]};
-            padding: ${paddingMap[sizeValue]};
-            font-size: ${fontSizeMap[sizeValue]};
-            border-radius: ${radiusMap[sizeValue]};
+            gap: ${(gapMap as any)[sizeValue]};
+            padding: ${(paddingMap as any)[sizeValue]};
+            font-size: ${(fontSizeMap as any)[sizeValue]};
+            border-radius: ${(radiusMap as any)[sizeValue]};
             
             /* Variant styles using theme tokens */
             background-color: ${getBackgroundColor()};
@@ -130,7 +130,7 @@ class Badge extends PureComponent<IBadgeProps> {
             /* Hover states */
             &:hover {
                 transform: translateY(-1px);
-                box-shadow: ${getShadow(theme, 'sm')};
+                box-shadow: ${themeTyped.shadows.sm};
             }
         `;
 
