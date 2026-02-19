@@ -2,7 +2,7 @@
 import { PureComponent, ReactNode } from 'react';
 import { css, keyframes } from '@emotion/react';
 import { BaseComponentProps } from '../types';
-import { getColor, getRadius, getSpacing, getTransition } from '../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 interface IProgressProps extends BaseComponentProps {
   value?: number;
@@ -11,6 +11,7 @@ interface IProgressProps extends BaseComponentProps {
   color?: string;
   striped?: boolean;
   animated?: boolean;
+  theme: ThemeTokens;
 }
 
 const progressStripes = keyframes`
@@ -45,39 +46,34 @@ class Progress extends PureComponent<IProgressProps> {
     } = this.props;
 
     const percentage = this.calculatePercentage(value, max);
+    const themeTyped = theme;
+
+    const sizeMap = {
+      sm: { height: themeTyped.spacing.sm, width: themeTyped.spacing.xl },
+      md: { height: themeTyped.spacing.md, width: themeTyped.spacing.lg },
+      lg: { height: themeTyped.spacing.lg, width: themeTyped.spacing.xl }
+    };
+
+    const { height, width } = sizeMap[size] || sizeMap.md;
 
     const progressContainerStyles = css`
       width: 100%;
-      height: ${size === 'sm'
-        ? getSpacing(theme || {} as any, 2)
-        : size === 'lg'
-          ? getSpacing(theme || {} as any, 12)
-          : getSpacing(theme || {} as any, 8)
-      };
-      background-color: ${getColor(theme || {} as any, 'border.light')};
-      border-radius: ${size === 'sm'
-        ? getRadius(theme || {} as any, 'xs')
-        : size === 'lg'
-          ? getRadius(theme || {} as any, 'sm')
-          : getRadius(theme || {} as any, 'xs')
-      };
+      height: ${height};
+      background-color: ${themeTyped.colors.border.light};
+      border-radius: ${themeTyped.radius.sm};
       overflow: hidden;
     `;
 
     const progressBarStyles = css`
       height: 100%;
       width: ${Math.min(Math.max(percentage, 0), 100)}%;
-      background-color: ${getColor(theme || {} as any, color || 'brand.500')};
+      background-color: ${color || themeTyped.colors.brand[500]};
       border-radius: inherit;
-      transition: ${getTransition(theme || {} as any, 'width', 'normal', 'ease')};
+      transition: all ${themeTyped.animation.duration.normal} ${themeTyped.animation.easing.ease};
       
       ${striped && css`
-        background-image: linear-gradient(45deg, ${getColor(theme || {} as any, 'brand.500')}, ${getColor(theme || {} as any, 'brand.600')});
-        background-size: ${getSpacing(theme || {} as any, 'sm')} ${getSpacing(theme || {} as any, 'sm')};
-      `}
-      
-      ${animated && striped && css`
-        animation: ${progressStripes} 1s linear infinite;
+        background-image: linear-gradient(45deg, ${themeTyped.colors.brand[500]}, ${themeTyped.colors.brand[600]});
+        background-size: ${themeTyped.spacing.sm} ${themeTyped.spacing.sm};
       `}
     `;
 
