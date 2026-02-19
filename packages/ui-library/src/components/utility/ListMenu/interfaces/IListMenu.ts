@@ -8,19 +8,20 @@
  */
 
 import { ReactNode } from 'react';
-import { GenericWrapperWithRef } from "@shared-types/sharedComponentTypes";
+import { BaseComponentProps } from '../../types';
 import { IMenuListStyleProps } from './IMenuListStyleProps';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Props interface for ListMenu component
  */
-export interface IListMenuProps extends GenericWrapperWithRef {
+export interface IListMenuProps extends BaseComponentProps {
   /** Icon to display for the menu trigger */
   menuIcon: ReactNode;
-  
+
   /** Optional style properties for menu customization */
   styleProps?: IMenuListStyleProps;
-  
+
   /** Child elements to render inside the menu */
   children?: ReactNode;
 }

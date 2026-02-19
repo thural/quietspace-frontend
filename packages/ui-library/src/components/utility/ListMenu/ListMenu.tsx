@@ -2,6 +2,7 @@
 import { PureComponent, ReactNode, MouseEvent } from 'react';
 import { menuContainerStyles, menuIconStyles, menuContentStyles } from './styles';
 import { IListMenuProps } from './interfaces';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * ListMenu Component State Interface
@@ -64,14 +65,15 @@ class ListMenu extends PureComponent<IListMenuProps, IListMenuState> {
    * @returns JSX element representing the list menu
    */
   override render(): ReactNode {
-    const { menuIcon, styleProps, children } = this.props;
+    const { menuIcon, styleProps, children, theme } = this.props;
     const { display } = this.state;
+    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
 
     return (
-      <div css={menuContainerStyles(undefined)}>
-        <div css={menuIconStyles(undefined)} onClick={this.toggleDisplay}>{menuIcon}</div>
+      <div css={menuContainerStyles(themeTyped)}>
+        <div css={menuIconStyles(themeTyped)} onClick={this.toggleDisplay}>{menuIcon}</div>
         <div
-          css={menuContentStyles(undefined, { ...styleProps, display })}
+          css={menuContentStyles(themeTyped, { ...styleProps, display })}
           onClick={this.hideMenu}
         >
           {children}
