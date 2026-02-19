@@ -10,6 +10,7 @@
 
 import { ReactNode, RefObject } from 'react';
 import { BaseComponentProps, ComponentSize } from '../../../types';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Avatar component props interface
@@ -34,5 +35,5 @@ export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   /** Unique identifier */
   id?: string;
   /** Theme object for token access */
-  theme?: any;
+  theme?: ThemeTokens;
 }

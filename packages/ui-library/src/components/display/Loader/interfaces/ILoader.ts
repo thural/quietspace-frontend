@@ -8,9 +8,8 @@
  * @version 1.0.0
  */
 
-import { ReactNode } from 'react';
-import { BaseComponentProps, ComponentSize } from '../../../types';
 import { ThemeTokens } from '@quiet-space/core-theming';
+import { BaseComponentProps, ComponentSize } from '../../../types';
 
 /**
  * Loader component props interface
