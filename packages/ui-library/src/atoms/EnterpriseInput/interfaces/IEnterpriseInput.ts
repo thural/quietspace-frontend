@@ -1,4 +1,4 @@
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { BaseComponentProps, BaseComponentState } from '../../../types';
 
 /**
  * Input variants
@@ -18,7 +18,7 @@ export type InputState = 'default' | 'error' | 'success' | 'warning';
 /**
  * Enterprise Input Props
  */
-export interface IEnterpriseInputProps extends IBaseComponentProps {
+export interface IEnterpriseInputProps extends BaseComponentProps {
   // Basic input props
   name?: string;
   value?: string | number;
@@ -76,7 +76,7 @@ export interface IEnterpriseInputProps extends IBaseComponentProps {
 /**
  * Enterprise Input State
  */
-export interface IEnterpriseInputState extends IBaseComponentState {
+export interface IEnterpriseInputState extends BaseComponentState {
   isFocused: boolean;
   isHovered: boolean;
   internalValue: string | number;

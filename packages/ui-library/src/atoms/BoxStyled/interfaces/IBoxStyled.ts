@@ -9,6 +9,7 @@
 
 import { ReactNode } from 'react';
 import { GenericWrapperWithRef } from '../../../types';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Props interface for BoxStyled component
@@ -22,6 +23,8 @@ export interface IBoxStyledProps extends GenericWrapperWithRef {
   testId?: string;
   /** Ref forwarding */
   forwardedRef?: React.Ref<HTMLElement>;
+  /** Theme tokens for styling */
+  theme?: ThemeTokens;
 }
 
 /**
