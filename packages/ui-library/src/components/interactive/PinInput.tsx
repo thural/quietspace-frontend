@@ -2,7 +2,7 @@
 import React, { PureComponent, ReactNode, createRef } from 'react';
 import { css } from '@emotion/react';
 import { BaseComponentProps } from '../types';
-import { getColor, getTypography, getRadius, getBorderWidth, getTransition, getSizeBasedSpacing } from '../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 interface IPinInputProps extends BaseComponentProps {
     length?: number;
@@ -11,51 +11,51 @@ interface IPinInputProps extends BaseComponentProps {
     type?: 'text' | 'number';
     disabled?: boolean;
     size?: 'sm' | 'md' | 'lg';
+    theme: ThemeTokens;
 }
 
 interface IPinInputState {
     pinValues: string[];
 }
 
-const createPinInputContainerStyles = (theme: any, size: 'sm' | 'md' | 'lg') => css`
+const createPinInputContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg') => css`
   display: flex;
-  gap: ${getSizeBasedSpacing(theme, size)};
+  gap: ${size === 'sm' ? theme.spacing.xs : size === 'lg' ? theme.spacing.sm : theme.spacing.md};
 `;
 
-const createPinInputFieldStyles = (theme: any, size: 'sm' | 'md' | 'lg') => {
+const createPinInputFieldStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg') => {
     const sizeStyles = {
-        sm: { width: '2.5rem', height: '2.5rem', fontSize: getTypography(theme, 'fontSize.base') },
-        lg: { width: '3.5rem', height: '3.5rem', fontSize: getTypography(theme, 'fontSize.xl') },
-        md: { width: '3rem', height: '3rem', fontSize: getTypography(theme, 'fontSize.lg') }
+        sm: { width: '2.5rem', height: '2.5rem', fontSize: theme.typography.fontSize.base },
+        lg: { width: '3.5rem', height: '3.5rem', fontSize: theme.typography.fontSize.lg },
+        md: { width: '3rem', height: '3rem', fontSize: theme.typography.fontSize.base }
     };
 
-    const currentSize = sizeStyles[size];
-
     return css`
-    width: ${currentSize.width};
-    height: ${currentSize.height};
-    font-size: ${currentSize.fontSize};
+    width: ${sizeStyles[size].width};
+    height: ${sizeStyles[size].height};
+    font-size: ${sizeStyles[size].fontSize};
     text-align: center;
-    border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-    border-radius: ${getRadius(theme, 'md')};
-    background-color: ${getColor(theme, 'background.primary')};
-    color: ${getColor(theme, 'text.primary')};
-    transition: ${getTransition(theme, 'all')};
-  
+    border: 1px solid ${theme.colors.border.medium};
+    border-radius: ${theme.radius.md};
+    background-color: ${theme.colors.background.primary};
+    color: ${theme.colors.text.primary};
+    transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+
     &:focus {
       outline: none;
-      border-color: ${getColor(theme, 'brand.500')};
-      box-shadow: 0 0 0 2px ${getColor(theme, 'brand.500')}20;
+      border-color: ${theme.colors.brand[500]};
+      box-shadow: 0 0 0 2px ${theme.colors.brand[500]}20;
     }
-  
+
     &:disabled {
-      background-color: ${getColor(theme, 'background.tertiary')};
+      background-color: ${theme.colors.background.tertiary};
       cursor: not-allowed;
+      color: ${theme.colors.text.secondary};
     }
-  
+
     &::selection {
-      background-color: ${getColor(theme, 'brand.500')};
-      color: ${getColor(theme, 'text.inverse')};
+      background-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
     }
   `;
 };
@@ -206,47 +206,6 @@ class PinInput extends PureComponent<IPinInputProps, IPinInputState> {
                 ref.current = el;
             }
         };
-    };
-
-    override render(): ReactNode {
-        const { theme, ...restProps } = this.props;
-        const {
-            length = 6,
-            disabled = false,
-            size = 'md',
-            className,
-            style,
-            testId,
-            type = 'number'
-        } = restProps;
-
-        const { pinValues } = this.state;
-
-        return (
-            <div
-                css={createPinInputContainerStyles(theme || {} as any, size)}
-                className={className}
-                style={style}
-                data-testid={testId}
-            >
-                {Array.from({ length }, (_, index) => (
-                    <input
-                        key={index}
-                        ref={this.setupRef(index)}
-                        css={createPinInputFieldStyles(theme || {} as any, size)}
-                        type={type}
-                        value={pinValues[index] || ''}
-                        onChange={(e) => this.handleChange(index, e.target.value)}
-                        onKeyDown={(e) => this.handleKeyDown(index, e)}
-                        onPaste={this.handlePaste}
-                        disabled={disabled}
-                        maxLength={1}
-                        inputMode={type === 'number' ? 'numeric' : 'text'}
-                        autoComplete="off"
-                    />
-                ))}
-            </div>
-        );
     }
 }
 
