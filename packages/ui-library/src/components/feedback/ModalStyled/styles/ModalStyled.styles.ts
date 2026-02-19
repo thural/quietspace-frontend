@@ -203,7 +203,7 @@ export const modalContentStyles = (theme: ThemeTokens) => css`
 export const modalFooterStyles = (theme: ThemeTokens) => css`
   margin-top: ${theme.spacing.md};
   padding-top: ${theme.spacing.sm};
-  border-top: ${theme.border.thin} solid ${theme.colors.border.light};
+  border-top: ${theme.border.sm} solid ${theme.colors.border.light};
   display: flex;
   gap: ${theme.spacing.sm};
   justify-content: flex-end;

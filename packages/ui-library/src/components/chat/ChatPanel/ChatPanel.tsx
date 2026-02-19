@@ -6,7 +6,7 @@ import { ChatBoard } from "../../styles/ChatPanelStyles";
 import ErrorComponent from "@/shared/errors/ErrorComponent";
 import { Text } from "../../../../shared/ui/components";
 import { useUnifiedChat } from "@features/chat/application/hooks/useUnifiedChat";
-import { MessageInputWithTyping, ChatPresenceBar, PresenceIndicator } from "@features/chat/components/ChatPresenceComponents";
+import { MessageInputWithTyping, ChatPresenceBar, PresenceIndicator, TypingIndicator } from "@features/chat/components/ChatPresenceComponents";
 import withErrorBoundary from "@shared/hooks/withErrorBoundary";
 import styles from "../../styles/chatPanelStyles";
 import { validateIsNotUndefined } from "@/shared/utils/validations";

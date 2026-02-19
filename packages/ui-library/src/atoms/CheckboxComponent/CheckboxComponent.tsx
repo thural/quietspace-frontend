@@ -72,6 +72,8 @@ export class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheck
       ariaLabel,
       ariaDescribedBy,
       testId,
+      onChange,
+      onValueChange,
       ...props
     } = this.props;
 

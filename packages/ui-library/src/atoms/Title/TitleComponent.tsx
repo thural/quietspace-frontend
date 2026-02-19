@@ -2,6 +2,7 @@
 import React from 'react';
 import { useTheme } from '../../styles';
 import { ITitleProps } from './interfaces';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 import {
   titleBaseStyles,
   titleVariantStyles,
@@ -56,7 +57,7 @@ export const Title: React.FC<ITitleProps> = ({
   onClick,
   style
 }) => {
-  const theme = useTheme();
+  const theme = (useTheme() || THEME_DEFAULTS) as ThemeTokens;
 
   const Component = as;
 

@@ -24,8 +24,9 @@ export const createSkeletonContainerStyles = (
 ) => {
     // Convert dimensions using theme tokens
     const convertDimension = (value: string | number | undefined): string | undefined => {
-        if (typeof value === 'number') return theme.spacing[value as unknown as keyof typeof theme.spacing] || theme.spacing.md;
-        return value;
+        if (typeof value === 'number') return `${value}px`;
+        if (typeof value === 'string') return value;
+        return undefined;
     };
 
     // Get default dimensions using theme tokens
