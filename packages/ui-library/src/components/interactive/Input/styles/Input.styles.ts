@@ -9,9 +9,6 @@
 
 import { css, SerializedStyles } from '@emotion/react';
 import { ThemeTokens } from '@quiet-space/core-theming';
-import {
-    getFocusStyles
-} from '../../../utils';
 
 /**
  * Create input styles using theme tokens
@@ -55,7 +52,8 @@ export const createInputStyles = (
         `}
         
         &:focus:not(:disabled) {
-            ${getFocusStyles(theme, 'brand.500')}
+            outline: 2px solid ${theme.colors.brand[500]};
+            outline-offset: 2px;
         }
     `;
 };
