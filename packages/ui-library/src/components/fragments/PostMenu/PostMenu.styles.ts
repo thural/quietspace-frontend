@@ -6,29 +6,28 @@
  */
 
 import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
-export const PostMenuContainer = styled.div<{ theme: EnhancedTheme }>`
+export const PostMenuContainer = styled.div<{ theme?: ThemeTokens }>`
   position: relative;
   display: inline-block;
 
   .menu-trigger {
     background: none;
     border: none;
-    padding: ${(props: any) => getSpacing(props.theme, 'xs')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
+    padding: ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs};
+    border-radius: ${(props) => (props.theme || THEME_DEFAULTS).radius.sm};
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+    color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.secondary};
+    font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.lg};
+    transition: all 0.2s ease;
 
     &:hover {
-      background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
+      background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.secondary};
+      color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.primary};
     }
 
     &:active {
@@ -37,7 +36,7 @@ export const PostMenuContainer = styled.div<{ theme: EnhancedTheme }>`
 
     &:focus {
       outline: none;
-      box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}40;
+      box-shadow: 0 0 0 2px ${(props) => (props.theme || THEME_DEFAULTS).colors.brand[100]}40;
     }
   }
 
@@ -47,9 +46,9 @@ export const PostMenuContainer = styled.div<{ theme: EnhancedTheme }>`
     right: 0;
     z-index: 1000;
     min-width: 120px;
-    background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'md')};
+    background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.primary};
+    border: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
+    border-radius: ${(props) => (props.theme || THEME_DEFAULTS).radius.md};
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     animation: slideDown 0.2s ease-out;
@@ -67,73 +66,73 @@ export const PostMenuContainer = styled.div<{ theme: EnhancedTheme }>`
 
     .menu-item {
       width: 100%;
-      padding: ${(props: any) => `${getSpacing(props.theme, 'sm')} ${getSpacing(props.theme, 'md')}`};
+      padding: ${(props) => `${(props.theme || THEME_DEFAULTS).spacing.sm} ${(props.theme || THEME_DEFAULTS).spacing.md}`};
       border: none;
       background: none;
       text-align: left;
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
+      font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.sm};
+      color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.primary};
       cursor: pointer;
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+      transition: all 0.2s ease;
       display: flex;
       align-items: center;
-      gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+      gap: ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs};
 
       &:hover {
-        background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
+        background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.secondary};
       }
 
       &:active {
-        background-color: ${(props: any) => getColor(props.theme, 'background.tertiary')};
+        background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.tertiary};
       }
 
       &:focus {
         outline: none;
-        background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
+        background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.secondary};
       }
 
       &.edit {
         &:hover {
-          background-color: ${(props: any) => getColor(props.theme, 'info.light')};
-          color: ${(props: any) => getColor(props.theme, 'info.dark')};
+          background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.semantic.info};
+          color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.inverse};
         }
       }
 
       &.delete {
-        color: ${(props: any) => getColor(props.theme, 'error.main')};
+        color: ${(props) => (props.theme || THEME_DEFAULTS).colors.semantic.error};
 
         &:hover {
-          background-color: ${(props: any) => getColor(props.theme, 'error.light')};
-          color: ${(props: any) => getColor(props.theme, 'error.dark')};
+          background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.semantic.error};
+          color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.inverse};
         }
       }
 
       &.save {
         &:hover {
-          background-color: ${(props: any) => getColor(props.theme, 'success.light')};
-          color: ${(props: any) => getColor(props.theme, 'success.dark')};
+          background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.semantic.success};
+          color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.inverse};
         }
       }
 
       &.report {
-        color: ${(props: any) => getColor(props.theme, 'warning.main')};
+        color: ${(props) => (props.theme || THEME_DEFAULTS).colors.semantic.warning};
 
         &:hover {
-          background-color: ${(props: any) => getColor(props.theme, 'warning.light')};
-          color: ${(props: any) => getColor(props.theme, 'warning.dark')};
+          background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.semantic.warning};
+          color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.inverse};
         }
       }
     }
 
     .menu-item + .menu-item {
-      border-top: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+      border-top: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
     }
   }
 
   @media (max-width: 768px) {
     .menu-trigger {
-      padding: ${(props: any) => getSpacing(props.theme, 'xxs')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
+      padding: ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs};
+      font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.base};
     }
 
     .menu-dropdown {
@@ -141,8 +140,8 @@ export const PostMenuContainer = styled.div<{ theme: EnhancedTheme }>`
       right: -8px;
 
       .menu-item {
-        padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'sm')}`};
-        font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
+        padding: ${(props) => `${(props.theme || THEME_DEFAULTS).spacing.xs} ${(props.theme || THEME_DEFAULTS).spacing.sm}`};
+        font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.xs};
       }
     }
   }
