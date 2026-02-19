@@ -2,22 +2,47 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { ComponentSize } from '../../../types';
-import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Get badge color using theme tokens
  */
-export const getBadgeColor = (theme: any, color?: string): string => {
-    if (color) return getColor(theme, color);
+export const getBadgeColor = (theme: ThemeTokens, color?: string): string => {
+    if (color) {
+        // Handle semantic colors
+        if (color.startsWith('semantic.')) {
+            const semanticKey = color.split('.')[1] as keyof typeof theme.colors.semantic;
+            return theme.colors.semantic[semanticKey];
+        }
+        // Handle brand colors
+        if (color.startsWith('brand.')) {
+            const brandKey = color.split('.')[1] as unknown as keyof typeof theme.colors.brand;
+            return theme.colors.brand[brandKey];
+        }
+        // Handle other color paths
+        const colorPath = color.split('.');
+        if (colorPath.length === 2) {
+            const [category, shade] = colorPath;
+            if (category === 'text' && shade in theme.colors.text) {
+                return theme.colors.text[shade as keyof typeof theme.colors.text];
+            }
+            if (category === 'background' && shade in theme.colors.background) {
+                return theme.colors.background[shade as keyof typeof theme.colors.background];
+            }
+            if (category === 'border' && shade in theme.colors.border) {
+                return theme.colors.border[shade as keyof typeof theme.colors.border];
+            }
+        }
+    }
     // Default to brand color from theme
-    return getColor(theme, 'brand.500');
+    return theme.colors.brand[500];
 };
 
 /**
  * Create badge container styles
  */
 export const createBadgeStyles = (
-    theme: any,
+    theme: ThemeTokens,
     variant: 'filled' | 'outline' | 'light',
     color: string,
     size: ComponentSize,
@@ -29,64 +54,64 @@ export const createBadgeStyles = (
 
     // Size variants using theme spacing tokens
     const gapMap = {
-        xs: getSpacing(theme, 'xs'),
-        sm: getSpacing(theme, 'sm'),
-        md: getSpacing(theme, 'md'),
-        lg: getSpacing(theme, 'lg'),
-        xl: getSpacing(theme, 'xl')
+        xs: theme.spacing.xs,
+        sm: theme.spacing.sm,
+        md: theme.spacing.md,
+        lg: theme.spacing.lg,
+        xl: theme.spacing.xl
     };
     const paddingMap = {
-        xs: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-        sm: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-        md: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')}`,
-        lg: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'xl')}`,
-        xl: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')}`
+        xs: `${theme.spacing.xs} ${theme.spacing.sm}`,
+        sm: `${theme.spacing.sm} ${theme.spacing.md}`,
+        md: `${theme.spacing.sm} ${theme.spacing.lg}`,
+        lg: `${theme.spacing.md} ${theme.spacing.xl}`,
+        xl: `${theme.spacing.lg} ${theme.spacing.xl}`
     };
     const fontSizeMap = {
-        xs: getTypography(theme, 'fontSize.xs'),
-        sm: getTypography(theme, 'fontSize.sm'),
-        md: getTypography(theme, 'fontSize.base'),
-        lg: getTypography(theme, 'fontSize.lg'),
-        xl: getTypography(theme, 'fontSize.xl')
+        xs: theme.typography.fontSize.xs,
+        sm: theme.typography.fontSize.sm,
+        md: theme.typography.fontSize.base,
+        lg: theme.typography.fontSize.lg,
+        xl: theme.typography.fontSize.xl
     };
     const radiusMap = {
-        xs: getRadius(theme, 'sm'),
-        sm: getRadius(theme, 'sm'),
-        md: getRadius(theme, 'md'),
-        lg: getRadius(theme, 'lg'),
-        xl: getRadius(theme, 'lg')
+        xs: theme.radius.sm,
+        sm: theme.radius.sm,
+        md: theme.radius.md,
+        lg: theme.radius.lg,
+        xl: theme.radius.lg
     };
 
     // Variant styles using theme tokens
     const getBackgroundColor = () => {
         switch (variant) {
             case 'filled':
-                return getColor(theme, badgeColor);
+                return badgeColor;
             case 'outline':
                 return 'transparent';
             case 'light':
-                return `${getColor(theme, badgeColor)}15`;
+                return `${badgeColor}15`;
             default:
-                return getColor(theme, badgeColor);
+                return badgeColor;
         }
     };
 
     const getTextColor = () => {
         switch (variant) {
             case 'filled':
-                return getColor(theme, 'text.inverse');
+                return theme.colors.text.inverse;
             case 'outline':
-                return getColor(theme, badgeColor);
+                return badgeColor;
             case 'light':
-                return getColor(theme, badgeColor);
+                return badgeColor;
             default:
-                return getColor(theme, 'text.inverse');
+                return theme.colors.text.inverse;
         }
     };
 
     const getBorder = () => {
         if (variant === 'outline') {
-            return `${getBorderWidth(theme, 'sm')} solid ${getColor(theme, badgeColor)}`;
+            return `${theme.border.hairline} solid ${badgeColor}`;
         }
         return 'none';
     };
@@ -94,9 +119,9 @@ export const createBadgeStyles = (
     return css`
         display: inline-flex;
         align-items: center;
-        font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
-        font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-        transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+        font-weight: ${theme.typography.fontWeight.medium};
+        font-family: ${theme.typography.fontFamily.sans.join(', ')};
+        transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
         
         /* Size variants using theme spacing tokens */
         gap: ${gapMap[sizeValue]};
@@ -112,7 +137,7 @@ export const createBadgeStyles = (
         /* Hover states */
         &:hover {
             transform: translateY(-1px);
-            box-shadow: ${getShadow(theme, 'sm')};
+            box-shadow: ${theme.shadows.sm};
         }
     `;
 };
