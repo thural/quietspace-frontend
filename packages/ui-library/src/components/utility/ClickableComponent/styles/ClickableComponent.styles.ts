@@ -3,10 +3,13 @@
  * 
  * Enterprise Emotion CSS styles for the ClickableComponent
  * following theme system patterns and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for clickable container
@@ -17,7 +20,7 @@ import { getSpacing, getColor, getRadius, getTransition } from '../../../utils';
  * @returns CSS object for styled component
  */
 export const clickableContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   variant?: 'default' | 'primary' | 'secondary',
   disabled?: boolean
 ) => css`
@@ -25,35 +28,35 @@ export const clickableContainerStyles = (
   align-items: center;
   justify-content: center;
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
-  border-radius: ${getRadius(theme, 'sm')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  border-radius: ${theme.radius.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   user-select: none;
   
   ${variant === 'primary' ? css`
-    background: ${disabled ? getColor(theme, 'border.light') : getColor(theme, 'brand.500')};
-    color: ${getColor(theme, 'text.inverse')};
-    border: 1px solid ${getColor(theme, 'brand.500')};
+    background: ${disabled ? theme.colors.border.light : theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
+    border: 1px solid ${theme.colors.brand[500]};
     
     &:hover:not(:disabled) {
-      background: ${getColor(theme, 'brand.600')};
-      border-color: ${getColor(theme, 'brand.600')};
+      background: ${theme.colors.brand[600]};
+      border-color: ${theme.colors.brand[600]};
     }
   ` : variant === 'secondary' ? css`
-    background: ${getColor(theme, 'background.secondary')};
-    color: ${getColor(theme, 'text.primary')};
-    border: 1px solid ${getColor(theme, 'border.medium')};
+    background: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
+    border: 1px solid ${theme.colors.border.medium};
     
     &:hover:not(:disabled) {
-      background: ${getColor(theme, 'background.tertiary')};
-      border-color: ${getColor(theme, 'border.dark')};
+      background: ${theme.colors.background.tertiary};
+      border-color: ${theme.colors.border.dark};
     }
   ` : css`
     background: transparent;
-    color: ${getColor(theme, 'text.primary')};
+    color: ${theme.colors.text.primary};
     border: 1px solid transparent;
     
     &:hover:not(:disabled) {
-      background: ${getColor(theme, 'background.secondary')};
+      background: ${theme.colors.background.secondary};
     }
   `}
   
@@ -63,11 +66,11 @@ export const clickableContainerStyles = (
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
   
   // Responsive design
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
-    padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
   }
 `;

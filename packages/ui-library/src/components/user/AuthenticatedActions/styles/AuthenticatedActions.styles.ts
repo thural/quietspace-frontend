@@ -1,7 +1,7 @@
 /**
  * Authenticated Actions Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the AuthenticatedActions component
+ * Enterprise-grade Emotion CSS styles for AuthenticatedActions component
  * with comprehensive theme integration, responsive design, and animations.
  * 
  * @author QuietSpace UI Library
@@ -9,31 +9,24 @@
  */
 
 import { css } from '@emotion/react';
-import { EnhancedTheme } from '@core/modules/theming';
-import {
-  getSpacing,
-  getThemeColor,
-  getRadius,
-  getShadow,
-  getTransition
-} from '../../../../styles/utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Main AuthenticatedActions container styles
  */
-export const authenticatedActionsContainerStyles = (theme?: EnhancedTheme, variant: string = 'default') => css`
+export const authenticatedActionsContainerStyles = (theme: ThemeTokens, variant: string = 'default') => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 1)};
-  padding: ${getSpacing(theme, 1.5)};
-  background-color: ${getThemeColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, 'md')};
-  border: 1px solid ${getThemeColor(theme, 'border.light')};
-  transition: all ${getTransition(theme, 'fast')};
+  gap: ${theme.spacing.xs};
+  padding: ${theme.spacing.sm};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  border: 1px solid ${theme.colors.border.light};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   ${variant === 'compact' && css`
-    padding: ${getSpacing(theme, 0.75)};
-    gap: ${getSpacing(theme, 0.5)};
+    padding: ${theme.spacing.xs};
+    gap: ${theme.spacing.xs};
   `}
 
   ${variant === 'horizontal' && css`
@@ -42,29 +35,29 @@ export const authenticatedActionsContainerStyles = (theme?: EnhancedTheme, varia
   `}
 
   &:hover {
-    border-color: ${getThemeColor(theme, 'border.medium')};
-    box-shadow: ${getShadow(theme, 'sm')};
+    border-color: ${theme.colors.border.medium};
+    box-shadow: ${theme.shadows.sm};
   }
 `;
 
 /**
  * Individual action button styles
  */
-export const actionButtonStyles = (theme?: EnhancedTheme, disabled: boolean = false) => css`
+export const actionButtonStyles = (theme: ThemeTokens, disabled: boolean = false) => css`
   display: flex;
   align-items: center;
-  gap: ${getSpacing(theme, 0.5)};
-  padding: ${getSpacing(theme, 0.75)};
-  background-color: ${getThemeColor(theme, 'background.secondary')};
+  gap: ${theme.spacing.xs};
+  padding: ${theme.spacing.xs};
+  background-color: ${theme.colors.background.secondary};
   border: none;
-  border-radius: ${getRadius(theme, 'sm')};
+  border-radius: ${theme.radius.sm};
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
-  transition: all ${getTransition(theme, 'fast')};
-  color: ${getThemeColor(theme, 'text.primary')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  color: ${theme.colors.text.primary};
 
   &:hover:not(:disabled) {
-    background-color: ${getThemeColor(theme, 'background.hover')};
-    color: ${getThemeColor(theme, 'text.primary')};
+    background-color: ${theme.colors.background.tertiary};
+    color: ${theme.colors.text.primary};
   }
 
   &:active:not(:disabled) {
@@ -80,7 +73,7 @@ export const actionButtonStyles = (theme?: EnhancedTheme, disabled: boolean = fa
 /**
  * Action button icon styles
  */
-export const actionIconStyles = (theme?: EnhancedTheme) => css`
+export const actionIconStyles = (theme: ThemeTokens) => css`
   width: 16px;
   height: 16px;
   flex-shrink: 0;
@@ -89,17 +82,17 @@ export const actionIconStyles = (theme?: EnhancedTheme) => css`
 /**
  * Action button label styles
  */
-export const actionLabelStyles = (theme?: EnhancedTheme) => css`
+export const actionLabelStyles = (theme: ThemeTokens) => css`
   font-size: 14px;
   font-weight: 500;
-  color: ${getThemeColor(theme, 'text.primary')};
+  color: ${theme.colors.text.primary};
   white-space: nowrap;
 `;
 
 /**
  * Loading state styles
  */
-export const loadingStyles = (theme?: EnhancedTheme) => css`
+export const loadingStyles = (theme: ThemeTokens) => css`
   opacity: 0.7;
   pointer-events: none;
   animation: pulse 1.5s ease-in-out infinite;
@@ -117,9 +110,9 @@ export const loadingStyles = (theme?: EnhancedTheme) => css`
 /**
  * Responsive styles for mobile devices
  */
-export const responsiveStyles = (theme?: EnhancedTheme) => css`
+export const responsiveStyles = (theme: ThemeTokens) => css`
   @media (max-width: 768px) {
-    padding: ${getSpacing(theme, 1)};
-    gap: ${getSpacing(theme, 0.75)};
+    padding: ${theme.spacing.xs};
+    gap: ${theme.spacing.xs};
   }
 `;
