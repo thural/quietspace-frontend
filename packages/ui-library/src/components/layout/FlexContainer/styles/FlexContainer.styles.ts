@@ -9,23 +9,15 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getBorderWidth, 
-  getShadow, 
-  getTransition,
-  getBreakpoint
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * FlexContainer base styles
  */
-export const flexContainerBaseStyles = (theme?: any) => css`
+export const flexContainerBaseStyles = (theme: ThemeTokens) => css`
   box-sizing: border-box;
   display: flex;
-  font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
 `;
 
 /**
@@ -89,50 +81,74 @@ export const flexAlignStyles = (align?: string) => {
 /**
  * FlexContainer gap styles
  */
-export const flexGapStyles = (theme?: any, gap?: string | number) => {
+export const flexGapStyles = (theme: ThemeTokens, gap?: string | number) => {
   if (!gap) return '';
 
   if (typeof gap === 'string') {
     return css`gap: ${gap};`;
   }
 
-  return css`gap: ${getSpacing(theme, gap.toString())};`;
+  const spacingMap: { [key: string]: string } = {
+    '1': theme.spacing.xs,
+    '2': theme.spacing.sm,
+    '3': theme.spacing.md,
+    '4': theme.spacing.lg,
+    '5': theme.spacing.xl,
+  };
+
+  return css`gap: ${spacingMap[gap.toString()] || theme.spacing.md};`;
 };
 
 /**
  * FlexContainer spacing styles
  */
-export const flexSpacingStyles = (theme?: any, spacing?: string | number) => {
+export const flexSpacingStyles = (theme: ThemeTokens, spacing?: string | number) => {
   if (!spacing) return '';
 
   if (typeof spacing === 'string') {
     return css`padding: ${spacing};`;
   }
 
-  return css`padding: ${getSpacing(theme, spacing.toString())};`;
+  const spacingMap: { [key: string]: string } = {
+    '1': theme.spacing.xs,
+    '2': theme.spacing.sm,
+    '3': theme.spacing.md,
+    '4': theme.spacing.lg,
+    '5': theme.spacing.xl,
+  };
+
+  return css`padding: ${spacingMap[spacing.toString()] || theme.spacing.md};`;
 };
 
 /**
  * FlexContainer margin styles
  */
-export const flexMarginStyles = (theme?: any, margin?: string | number) => {
+export const flexMarginStyles = (theme: ThemeTokens, margin?: string | number) => {
   if (!margin) return '';
 
   if (typeof margin === 'string') {
     return css`margin: ${margin};`;
   }
 
-  return css`margin: ${getSpacing(theme, margin.toString())};`;
+  const spacingMap: { [key: string]: string } = {
+    '1': theme.spacing.xs,
+    '2': theme.spacing.sm,
+    '3': theme.spacing.md,
+    '4': theme.spacing.lg,
+    '5': theme.spacing.xl,
+  };
+
+  return css`margin: ${spacingMap[margin.toString()] || theme.spacing.md};`;
 };
 
 /**
  * FlexContainer responsive styles
  */
-export const flexResponsiveStyles = (theme?: any, direction?: string) => {
+export const flexResponsiveStyles = (theme: ThemeTokens, direction?: string) => {
   return css`
-    @media (max-width: ${getBreakpoint(theme, 'sm')}) {
+    @media (max-width: ${theme.breakpoints.sm}) {
       flex-direction: ${(direction === 'row' || direction === 'row-reverse') ? 'column' : direction || 'column'};
-      gap: ${getSpacing(theme, 'sm')};
+      gap: ${theme.spacing.sm};
     }
   `;
 };
@@ -157,7 +173,7 @@ export const flexDimensionStyles = (minHeight?: string | number, maxHeight?: str
 /**
  * FlexContainer flex item styles
  */
-export const flexItemStyles = (flexGrow?: number, flexShrink?: number, flexBasis?: string | number, alignSelf?: string) => {
+export const flexItemStyles = (flexGrow?: number, flexShrink?: number, flexBasis?: string | number, alignSelf?: string, order?: number) => {
   const styles = [];
 
   if (flexGrow !== undefined) {
