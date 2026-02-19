@@ -12,6 +12,41 @@ import { css } from '@emotion/react';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
+ * Convert dimensions using theme tokens
+ */
+export const convertDimension = (theme: ThemeTokens, value: string | number | undefined): string | undefined => {
+    if (typeof value === 'number') return `${value}px`;
+    if (typeof value === 'string') return value;
+    return undefined;
+};
+
+/**
+ * Get default dimensions using theme tokens
+ */
+export const getDefaultDimensions = (theme: ThemeTokens, variant?: string): { width?: string; height?: string } => {
+    switch (variant) {
+        case 'text':
+            return { width: '60%', height: theme.typography.fontSize.base };
+        case 'circular':
+            return { width: theme.spacing['3xl'], height: theme.spacing['3xl'] };
+        case 'rectangular':
+        default:
+            return { width: '100%', height: theme.spacing.xl };
+    }
+};
+
+/**
+ * Size mapping using theme tokens
+ */
+export const sizeMap = (theme: ThemeTokens): Record<string, { width: string; height: string }> => ({
+    xs: { width: theme.spacing.xs, height: theme.spacing.xs },
+    sm: { width: theme.spacing.sm, height: theme.spacing.sm },
+    md: { width: theme.spacing.md, height: theme.spacing.md },
+    lg: { width: theme.spacing.lg, height: theme.spacing.lg },
+    xl: { width: theme.spacing.xl, height: theme.spacing.xl }
+});
+
+/**
  * Create skeleton container styles using theme tokens
  */
 export const createSkeletonContainerStyles = (
@@ -22,41 +57,14 @@ export const createSkeletonContainerStyles = (
     size?: string,
     radius?: string
 ) => {
-    // Convert dimensions using theme tokens
-    const convertDimension = (value: string | number | undefined): string | undefined => {
-        if (typeof value === 'number') return `${value}px`;
-        if (typeof value === 'string') return value;
-        return undefined;
-    };
-
-    // Get default dimensions using theme tokens
-    const getDefaultDimensions = (variant?: string): { width?: string; height?: string } => {
-        switch (variant) {
-            case 'text':
-                return { width: '60%', height: theme.typography.fontSize.base };
-            case 'circular':
-                return { width: theme.spacing['3xl'], height: theme.spacing['3xl'] };
-            case 'rectangular':
-            default:
-                return { width: '100%', height: theme.spacing.xl };
-        }
-    };
-
-    const widthValue = convertDimension(width);
-    const heightValue = convertDimension(height);
-    const defaultDimensions = getDefaultDimensions(variant);
+    const widthValue = convertDimension(theme, width);
+    const heightValue = convertDimension(theme, height);
+    const defaultDimensions = getDefaultDimensions(theme, variant);
 
     // Size-based dimensions using theme tokens
     let sizeStyles = '';
     if (size) {
-        const sizeMap = {
-            xs: { width: theme.spacing.xs, height: theme.spacing.xs },
-            sm: { width: theme.spacing.sm, height: theme.spacing.sm },
-            md: { width: theme.spacing.md, height: theme.spacing.md },
-            lg: { width: theme.spacing.lg, height: theme.spacing.lg },
-            xl: { width: theme.spacing.xl, height: theme.spacing.xl }
-        };
-        const dimensions = sizeMap[size as keyof typeof sizeMap];
+        const dimensions = sizeMap(theme)[size as keyof ReturnType<typeof sizeMap>];
         if (dimensions) {
             sizeStyles = `
                         width: ${dimensions.width};

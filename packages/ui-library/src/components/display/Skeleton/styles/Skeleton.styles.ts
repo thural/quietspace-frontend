@@ -12,31 +12,6 @@ import { css } from '@emotion/react';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Convert dimensions using theme tokens
- */
-export const convertDimension = (theme: ThemeTokens, value: string | number | undefined): string | undefined => {
-    if (typeof value === 'number') return theme.spacing.md;
-    return value;
-};
-
-/**
- * Get default dimensions using theme tokens
- */
-export const getDefaultDimensions = (theme: ThemeTokens, variant?: string): { width?: string; height?: string } => {
-    switch (variant) {
-        case 'text':
-            return { width: '60%', height: theme.typography.fontSize.base };
-        case 'circular':
-            return { width: theme.spacing.xl, height: theme.spacing.xl };
-        case 'rectangular':
-        default:
-            return { width: '100%', height: theme.spacing.lg };
-    }
-};
-
-/**
- * Size mapping using theme tokens
- */
 export const sizeMap = (theme: ThemeTokens): Record<string, { width: string; height: string }> => ({
     xs: { width: theme.spacing.xs, height: theme.spacing.xs },
     sm: { width: theme.spacing.sm, height: theme.spacing.sm },
@@ -89,7 +64,7 @@ export const createSkeletonContainerStyles = (
             lg: { width: theme.spacing.lg, height: theme.spacing.lg },
             xl: { width: theme.spacing.xl, height: theme.spacing.xl }
         };
-        const dimensions = sizeMap[size];
+        const dimensions = sizeMap[size as keyof typeof sizeMap];
         if (dimensions) {
             sizeStyles = `
                         width: ${dimensions.width};
