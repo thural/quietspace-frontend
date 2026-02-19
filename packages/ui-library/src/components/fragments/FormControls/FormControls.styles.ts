@@ -6,32 +6,31 @@
  */
 
 import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const FormControlsContainer = styled.div<{ theme: EnhancedTheme }>`
+export const FormControlsContainer = styled.div<{ theme: ThemeTokens }>`
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: ${(props: any) => getSpacing(props.theme, 'md')};
+  gap: ${(props) => props.theme.spacing.md};
 
   &.horizontal {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: ${(props: any) => getSpacing(props.theme, 'lg')};
+    gap: ${(props) => props.theme.spacing.lg};
   }
 
   .controls-children {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${(props) => props.theme.spacing.sm};
   }
 
   .controls-buttons {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${(props) => props.theme.spacing.sm};
 
     &.vertical {
       flex-direction: column;
@@ -40,13 +39,13 @@ export const FormControlsContainer = styled.div<{ theme: EnhancedTheme }>`
   }
 
   .control-button {
-    padding: ${(props: any) => `${getSpacing(props.theme, 'sm')} ${getSpacing(props.theme, 'lg')}`};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid transparent;
-    border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
+    padding: ${(props) => `${props.theme.spacing.sm} ${props.theme.spacing.lg}`};
+    border: 1px solid transparent;
+    border-radius: ${(props) => props.theme.radius.md};
+    font-size: ${(props) => props.theme.typography.fontSize.base};
+    font-weight: ${(props) => props.theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+    transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -63,18 +62,18 @@ export const FormControlsContainer = styled.div<{ theme: EnhancedTheme }>`
     }
 
     &.button-primary {
-      background-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-      color: ${(props: any) => getColor(props.theme, 'white')};
-      border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
+      background-color: ${(props) => props.theme.colors.brand[500]};
+      color: ${(props) => props.theme.colors.text.inverse};
+      border-color: ${(props) => props.theme.colors.brand[500]};
 
       &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'primary.dark')};
-        border-color: ${(props: any) => getColor(props.theme, 'primary.dark')};
+        background-color: ${(props) => props.theme.colors.brand[600]};
+        border-color: ${(props) => props.theme.colors.brand[600]};
         transform: translateY(-1px);
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}40;
+        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.brand[100]}40;
       }
 
       &:active:not(:disabled) {
@@ -83,55 +82,55 @@ export const FormControlsContainer = styled.div<{ theme: EnhancedTheme }>`
     }
 
     &.button-secondary {
-      background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      border-color: ${(props: any) => getColor(props.theme, 'border.medium')};
+      background-color: ${(props) => props.theme.colors.background.secondary};
+      color: ${(props) => props.theme.colors.text.primary};
+      border-color: ${(props) => props.theme.colors.border.medium};
 
       &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'background.tertiary')};
-        border-color: ${(props: any) => getColor(props.theme, 'border.dark')};
+        background-color: ${(props) => props.theme.colors.background.tertiary};
+        border-color: ${(props) => props.theme.colors.border.dark};
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'border.medium')}40;
+        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.border.medium}40;
       }
     }
 
     &.button-danger {
-      background-color: ${(props: any) => getColor(props.theme, 'error.main')};
-      color: ${(props: any) => getColor(props.theme, 'white')};
-      border-color: ${(props: any) => getColor(props.theme, 'error.main')};
+      background-color: ${(props) => props.theme.colors.semantic.error};
+      color: ${(props) => props.theme.colors.text.inverse};
+      border-color: ${(props) => props.theme.colors.semantic.error};
 
       &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'error.dark')};
-        border-color: ${(props: any) => getColor(props.theme, 'error.dark')};
+        background-color: ${(props) => props.theme.colors.semantic.error};
+        border-color: ${(props) => props.theme.colors.semantic.error};
         transform: translateY(-1px);
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'error.light')}40;
+        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.semantic.error}40;
       }
     }
 
     &.button-default {
-      background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      border-color: ${(props: any) => getColor(props.theme, 'border.medium')};
+      background-color: ${(props) => props.theme.colors.background.primary};
+      color: ${(props) => props.theme.colors.text.primary};
+      border-color: ${(props) => props.theme.colors.border.medium};
 
       &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-        border-color: ${(props: any) => getColor(props.theme, 'border.dark')};
+        background-color: ${(props) => props.theme.colors.background.secondary};
+        border-color: ${(props) => props.theme.colors.border.dark};
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'border.medium')}40;
+        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.border.medium}40;
       }
     }
 
     &.cancel {
       min-width: auto;
-      padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'md')}`};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
+      padding: ${(props) => `${props.theme.spacing.xs} ${props.theme.spacing.md}`};
+      font-size: ${(props) => props.theme.typography.fontSize.sm};
     }
 
     &.submit {
@@ -142,7 +141,7 @@ export const FormControlsContainer = styled.div<{ theme: EnhancedTheme }>`
   .button-content {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+    gap: ${(props) => props.theme.spacing.xs};
 
     .loading-spinner {
       display: flex;
@@ -166,29 +165,29 @@ export const FormControlsContainer = styled.div<{ theme: EnhancedTheme }>`
   }
 
   @media (max-width: 768px) {
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${(props) => props.theme.spacing.sm};
 
     &.horizontal {
       flex-direction: column;
       align-items: stretch;
-      gap: ${(props: any) => getSpacing(props.theme, 'md')};
+      gap: ${(props) => props.theme.spacing.md};
     }
 
     .controls-children {
-      gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+      gap: ${(props) => props.theme.spacing.xs};
     }
 
     .controls-buttons {
-      gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+      gap: ${(props) => props.theme.spacing.xs};
 
       &.vertical {
-        gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+        gap: ${(props) => props.theme.spacing.sm};
       }
     }
 
     .control-button {
-      padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'md')}`};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
+      padding: ${(props) => `${props.theme.spacing.xs} ${props.theme.spacing.md}`};
+      font-size: ${(props) => props.theme.typography.fontSize.sm};
       min-height: 36px;
 
       &.submit {
