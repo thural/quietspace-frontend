@@ -30,7 +30,7 @@ export class UpdateStrategy implements IUpdateStrategy {
     return ['merge', 'replace', 'append', 'prepend'].includes(strategy);
   }
 
-  private replace(currentData: any, newData: any): any {
+  private replace(_currentData: any, newData: any): any {
     return newData;
   }
 

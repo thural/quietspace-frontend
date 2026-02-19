@@ -7,7 +7,7 @@
 import type { ICacheManager } from './ICacheManager';
 import type { IUpdateStrategy } from './IUpdateStrategy';
 import type { IWebSocketManager } from './IWebSocketManager';
-import type { IWebSocketService } from '@/core/websocket/types';
+import type { IWebSocketService, WebSocketMessage } from '@quiet-space/core-websocket';
 
 export class WebSocketManager implements IWebSocketManager {
   private readonly unsubscribeFunctions = new Map<string, Map<string, () => void>>();
@@ -15,7 +15,7 @@ export class WebSocketManager implements IWebSocketManager {
   constructor(
     private readonly webSocket: IWebSocketService,
     private readonly updateStrategy: IUpdateStrategy
-  ) {}
+  ) { }
 
   setupListeners(
     queryKey: string,
@@ -27,7 +27,7 @@ export class WebSocketManager implements IWebSocketManager {
     const cacheKey = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
 
     topics.forEach(topic => {
-      const unsubscribe = this.webSocket.subscribe(topic, (message) => {
+      const unsubscribe = this.webSocket.subscribe(topic, (message: WebSocketMessage) => {
         this.handleMessage(cacheKey, message, updateStrategyType, cacheManager, cacheConfig);
       });
 
@@ -72,7 +72,8 @@ export class WebSocketManager implements IWebSocketManager {
   }
 
   storeUnsubscribeFunction(cacheKey: string, topic: string, unsubscribe: () => void): void {
-    const unsubscribeKey = `${cacheKey}:${topic}`;
+    // Key for storing unsubscribe function (reserved for future use)
+    // const unsubscribeKey = `${cacheKey}:${topic}`;
 
     if (!this.unsubscribeFunctions.has(cacheKey)) {
       this.unsubscribeFunctions.set(cacheKey, new Map());

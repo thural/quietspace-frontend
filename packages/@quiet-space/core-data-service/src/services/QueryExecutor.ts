@@ -23,8 +23,8 @@ export class QueryExecutor implements IQueryExecutor {
     const {
       cacheStrategy = 'USER_CONTENT',
       websocketTopics = [],
-      updateStrategy = 'merge',
-      ...queryOptions
+      updateStrategy = 'merge'
+      // ...queryOptions - reserved for future use
     } = options;
 
     const cacheConfig = this.getCacheConfig(cacheStrategy);
@@ -43,18 +43,18 @@ export class QueryExecutor implements IQueryExecutor {
     return fetcher();
   }
 
-  async executeMutation<TData, TError, TVariables>(
+  async executeMutation<TData, _TError, TVariables>(
     fetcher: (variables: TVariables) => Promise<TData>,
-    options: any,
-    cacheManager: ICacheManager,
-    webSocketManager: IWebSocketManager
+    _options: any,
+    // cacheManager: ICacheManager, - reserved for future use
+    // webSocketManager: IWebSocketManager - reserved for future use
   ): Promise<TData> {
-    const {
-      invalidateQueries = [],
-      optimisticUpdate = false,
-      websocketEvents = [],
-      ...mutationOptions
-    } = options;
+    // Destructured options reserved for future use
+    // const {
+    //   invalidateQueries = [],
+    //   optimisticUpdate = false,
+    //   websocketEvents = []
+    // } = options;
 
     return new Promise((resolve, reject) => {
       try {
@@ -75,8 +75,8 @@ export class QueryExecutor implements IQueryExecutor {
   ): Promise<{ data: T[]; hasNextPage: boolean; hasPreviousPage?: boolean }> {
     const {
       cacheStrategy = 'USER_CONTENT',
-      websocketTopics = [],
-      ...infiniteOptions
+      websocketTopics = []
+      // ...infiniteOptions - reserved for future use
     } = options;
 
     const cacheConfig = this.getCacheConfig(cacheStrategy);
@@ -127,19 +127,20 @@ export class QueryExecutor implements IQueryExecutor {
     return configs[strategy as keyof typeof configs] || configs.USER_CONTENT;
   }
 
-  private performOptimisticUpdate(cache: any, variables: any, cacheManager: ICacheManager): (() => void) | void {
-    // Default optimistic update logic
-    return undefined;
-  }
+  // Private methods reserved for future implementation
+  // private performOptimisticUpdate(_cache: any, _variables: any, _cacheManager: ICacheManager): (() => void) | void {
+  //   // Default optimistic update logic - parameters reserved for future use
+  //   return undefined;
+  // }
 
-  private updateCacheAfterMutation(cache: any, data: any, variables: any, cacheManager: ICacheManager): void {
-    // Default cache update logic
-  }
+  // private updateCacheAfterMutation(_cache: any, _data: any, _variables: any, _cacheManager: ICacheManager): void {
+  //   // Default cache update logic - parameters reserved for future use
+  // }
 
-  private emitWebSocketEvents(events: string[], data: any, variables: any, webSocketManager: IWebSocketManager): void {
-    events.forEach(event => {
-      // This would need access to the actual WebSocket service
-      console.log('Emitting WebSocket event:', event, data);
-    });
-  }
+  // private emitWebSocketEvents(events: string[], data: any, _variables: any, _webSocketManager: IWebSocketManager): void {
+  //   events.forEach(event => {
+  //     // This would need access to actual WebSocket service
+  //     console.log('Emitting WebSocket event:', event, data);
+  //   });
+  // }
 }

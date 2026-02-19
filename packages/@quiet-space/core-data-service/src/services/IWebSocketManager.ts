@@ -5,8 +5,6 @@
  */
 
 import type { ICacheManager } from './ICacheManager';
-import type { IUpdateStrategy } from './IUpdateStrategy';
-import type { IWebSocketService } from '@/core/websocket/types';
 
 export interface IWebSocketManager {
   /**
