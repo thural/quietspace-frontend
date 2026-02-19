@@ -1,12 +1,15 @@
 /**
  * BaseCard Component Styles
  * 
- * Enterprise Emotion CSS styles for the BaseCard component
+ * Enterprise Emotion CSS styles for BaseCard component
  * following theme system patterns and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getColor, getBorderWidth, getRadius, getSpacing, getShadow, getTransition, getBreakpoint } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for base card container
@@ -14,21 +17,21 @@ import { getColor, getBorderWidth, getRadius, getSpacing, getShadow, getTransiti
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const baseCardContainerStyles = (theme?: any) => css`
-  background: ${getColor(theme, 'background.primary')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'md')};
-  padding: ${getSpacing(theme, 'md')};
-  box-shadow: ${getShadow(theme, 'sm')};
-  transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+export const baseCardContainerStyles = (theme: ThemeTokens) => css`
+  background: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.md};
+  box-shadow: ${theme.shadows.sm};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   &:hover {
-    box-shadow: ${getShadow(theme, 'md')};
-    border-color: ${getColor(theme, 'border.dark')};
+    box-shadow: ${theme.shadows.md};
+    border-color: ${theme.colors.border.dark};
   }
   
   // Responsive design
-  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
-    padding: ${getSpacing(theme, 'sm')};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm};
   }
 `;
