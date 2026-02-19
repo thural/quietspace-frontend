@@ -1,7 +1,7 @@
 /**
  * InfinateScrollContainer Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the InfinateScrollContainer component
+ * Enterprise-grade Emotion CSS styles for InfinateScrollContainer component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,17 +9,12 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getTransition,
-  getTypography
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for infinite scroll container
  */
-export const infinateScrollContainerBaseStyles = (theme?: any) => css`
+export const infinateScrollContainerBaseStyles = (theme: ThemeTokens) => css`
   position: relative;
   width: 100%;
   min-height: 100vh;
@@ -30,9 +25,9 @@ export const infinateScrollContainerBaseStyles = (theme?: any) => css`
 /**
  * Scroll trigger container styles
  */
-export const scrollTriggerStyles = (theme?: any) => css`
+export const scrollTriggerStyles = (theme: ThemeTokens) => css`
   width: 100%;
-  height: ${getSpacing(theme, 'xl')};
+  height: ${theme.spacing.xl};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -43,25 +38,25 @@ export const scrollTriggerStyles = (theme?: any) => css`
 /**
  * Loading indicator container styles
  */
-export const loadingContainerStyles = (theme?: any) => css`
+export const loadingContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: ${getSpacing(theme, 'lg')};
+  padding: ${theme.spacing.lg};
   width: 100%;
 `;
 
 /**
  * Loading spinner styles
  */
-export const loadingSpinnerStyles = (theme?: any, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'sm') => css`
+export const loadingSpinnerStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'sm') => css`
   width: ${getLoadingSize(size)};
   height: ${getLoadingSize(size)};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  border-top: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'brand.500')};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-top: ${theme.border.sm} solid ${theme.colors.brand[500]};
   border-radius: 50%;
   animation: spin 1s linear infinite;
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   @keyframes spin {
     0% { transform: rotate(0deg); }
@@ -86,14 +81,14 @@ const getLoadingSize = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl') => {
 /**
  * Responsive styles for mobile devices
  */
-export const infinateScrollResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const infinateScrollResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${scrollTriggerStyles(theme)} {
-      height: ${getSpacing(theme, 'lg')};
+      height: ${theme.spacing.lg};
     }
     
     ${loadingContainerStyles(theme)} {
-      padding: ${getSpacing(theme, 'md')};
+      padding: ${theme.spacing.md};
     }
   }
 `;

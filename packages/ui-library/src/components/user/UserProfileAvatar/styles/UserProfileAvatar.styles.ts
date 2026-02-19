@@ -1,7 +1,7 @@
 /**
  * User Profile Avatar Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the UserProfileAvatar component
+ * Enterprise-grade Emotion CSS styles for UserProfileAvatar component
  * with comprehensive theme integration, responsive design, and animations.
  * 
  * @author QuietSpace UI Library
@@ -9,128 +9,121 @@
  */
 
 import { css } from '@emotion/react';
-import { EnhancedTheme } from '@core/modules/theming';
-import {
-  getSpacing,
-  getThemeColor,
-  getRadius,
-  getShadow,
-  getTransition
-} from '../../../../styles/utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Main avatar container styles
  */
-export const avatarContainerStyles = (theme?: EnhancedTheme) => css`
+export const avatarContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  transition: all ${getTransition(theme, 'fast')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Avatar image styles
  */
-export const avatarImageStyles = (theme?: EnhancedTheme, size: string = 'md') => css`
+export const avatarImageStyles = (theme: ThemeTokens, size: string = 'md') => css`
   width: ${size};
   height: ${size};
   object-fit: cover;
-  border-radius: ${getRadius(theme, 'md')};
-  border: 2px solid ${getThemeColor(theme, 'border.light')};
-  transition: all ${getTransition(theme, 'fast')};
+  border-radius: ${theme.radius.md};
+  border: 2px solid ${theme.colors.border.light};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Avatar fallback (initials) styles
  */
-export const avatarFallbackStyles = (theme?: EnhancedTheme, size: string = 'md') => css`
+export const avatarFallbackStyles = (theme: ThemeTokens, size: string = 'md') => css`
   width: ${size};
   height: ${size};
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${getThemeColor(theme, 'primary')};
-  color: ${getThemeColor(theme, 'text.inverse')};
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
   font-weight: 600;
-  border-radius: ${getRadius(theme, 'md')};
+  border-radius: ${theme.radius.md};
   font-size: ${size === 'w-6 h-6' ? '12px' : size === 'w-8 h-8' ? '14px' : '16px'};
 `;
 
 /**
  * Status indicator container styles
  */
-export const statusContainerStyles = (theme?: EnhancedTheme, position: string = 'bottom-right') => css`
+export const statusContainerStyles = (theme: ThemeTokens, position: string = 'bottom-right') => css`
   position: absolute;
   ${position}: 0;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid ${getThemeColor(theme, 'background.primary')};
-  transition: all ${getTransition(theme, 'fast')};
+  border: 2px solid ${theme.colors.background.primary};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
  * Status indicator styles by status type
  */
-export const statusStyles = (status: string, theme?: EnhancedTheme) => {
+export const statusStyles = (status: string, theme: ThemeTokens) => {
   const statusColors = {
-    online: getThemeColor(theme, 'success'),
-    offline: getThemeColor(theme, 'text.secondary'),
-    away: getThemeColor(theme, 'warning'),
-    busy: getThemeColor(theme, 'danger'),
+    online: theme.colors.brand[500],
+    offline: theme.colors.text.secondary,
+    away: theme.colors.brand[500],
+    busy: theme.colors.brand[500],
     invisible: 'transparent'
   };
 
   return css`
     background-color: ${statusColors[status as keyof typeof statusColors] || statusColors.offline};
-    border-color: ${getThemeColor(theme, 'background.primary')};
+    border-color: ${theme.colors.background.primary};
   `;
 };
 
 /**
  * User info container styles
  */
-export const userInfoStyles = (theme?: EnhancedTheme) => css`
+export const userInfoStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 0.5)};
-  margin-left: ${getSpacing(theme, 1)};
+  gap: ${theme.spacing.xs};
+  margin-left: ${theme.spacing.xs};
 `;
 
 /**
  * User name styles
  */
-export const userNameStyles = (theme?: EnhancedTheme) => css`
+export const userNameStyles = (theme: ThemeTokens) => css`
   font-size: 14px;
   font-weight: 500;
-  color: ${getThemeColor(theme, 'text.primary')};
+  color: ${theme.colors.text.primary};
   line-height: 1.2;
 `;
 
 /**
  * Username styles
  */
-export const usernameStyles = (theme?: EnhancedTheme) => css`
+export const usernameStyles = (theme: ThemeTokens) => css`
   font-size: 12px;
-  color: ${getThemeColor(theme, 'text.secondary')};
+  color: ${theme.colors.text.secondary};
   line-height: 1.4;
 `;
 
 /**
  * Hover effects
  */
-export const hoverStyles = (theme?: EnhancedTheme) => css`
+export const hoverStyles = (theme: ThemeTokens) => css`
   &:hover {
     transform: scale(1.05);
-    box-shadow: ${getShadow(theme, 'md')};
+    box-shadow: ${theme.shadows.md};
   }
 `;
 
 /**
  * Clickable cursor styles
  */
-export const clickableStyles = (theme?: EnhancedTheme, isHovered: boolean = false) => css`
+export const clickableStyles = (theme: ThemeTokens, isHovered: boolean = false) => css`
   cursor: pointer;
   ${isHovered ? 'opacity: 0.8;' : ''}
   ${hoverStyles(theme)}
