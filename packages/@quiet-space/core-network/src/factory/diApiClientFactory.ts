@@ -5,11 +5,9 @@
  * This follows the Black Box pattern and maintains proper separation of concerns.
  */
 
-// import { type Container } from '@quiet-space/core-dependency-injection';
 import { createApiClient } from '../factory';
-// import { TokenProvider } from '../providers/TokenProvider';
-
 import type { IApiClient, IApiClientConfig, ITokenProvider } from '../interfaces';
+import { SimpleTokenProvider } from '../authenticatedFactory';
 
 // Interceptor interfaces for type safety
 interface IInterceptors {
@@ -21,8 +19,9 @@ interface IInterceptors {
     };
 }
 
-interface IApiClientWithInterceptors extends IApiClient {
+interface IApiClientWithInterceptors {
     interceptors?: IInterceptors;
+    setAuth?: (token: string) => void;
 }
 
 interface IErrorWithConfig {
@@ -38,11 +37,10 @@ interface IErrorWithConfig {
  * @returns API client with DI-based authentication
  */
 export function createDIAuthenticatedApiClient(
-    container: Container,
     config?: Partial<IApiClientConfig>
 ): IApiClient {
     // Create token provider from DI container
-    const tokenProvider = new TokenProvider(container);
+    const tokenProvider = new SimpleTokenProvider();
 
     // Create API client
     const client = createApiClient(config);
@@ -66,16 +64,10 @@ export function createDIAuthenticatedApiClient(
                     originalRequest._retry = true;
 
                     try {
-                        // Use token provider to refresh
-                        const newToken = await tokenProvider.refreshToken();
-
-                        if (newToken) {
-                            // Retry the original request with new token
-                            if (originalRequest.headers) {
-                                originalRequest.headers.Authorization = `Bearer ${newToken}`;
-                            }
-                            return originalRequest();
-                        }
+                        // SimpleTokenProvider doesn't support refresh, so we just clear the token
+                        // In a real implementation, you would call tokenProvider.refreshToken() here
+                        console.warn('Token expired but refresh not supported by SimpleTokenProvider');
+                        tokenProvider.clearToken();
                     } catch (refreshError) {
                         console.error('Token refresh failed:', refreshError);
                         tokenProvider.clearToken();
@@ -98,11 +90,10 @@ export function createDIAuthenticatedApiClient(
  * @returns API client with automatic token management
  */
 export function createAutoAuthApiClient(
-    container: Container,
     config?: Partial<IApiClientConfig>
 ): IApiClient {
     // Create token provider from DI container
-    const tokenProvider = new TokenProvider(container);
+    const tokenProvider = new SimpleTokenProvider();
 
     // Create API client
     const client = createApiClient(config);
@@ -132,8 +123,8 @@ export function createAutoAuthApiClient(
  * @param container - DI container instance
  * @returns Token provider instance
  */
-export function createTokenProvider(container: Container): ITokenProvider {
-    return new TokenProvider(container);
+export function createTokenProvider(): ITokenProvider {
+    return new SimpleTokenProvider();
 }
 
 /**
@@ -142,12 +133,12 @@ export function createTokenProvider(container: Container): ITokenProvider {
  * @param container - DI container instance
  * @returns Factory function for creating authenticated API clients
  */
-export function createApiClientFactory(container: Container) {
+export function createApiClientFactory() {
     return {
         createAuthenticated: (config?: Partial<IApiClientConfig>) =>
-            createDIAuthenticatedApiClient(container, config),
+            createDIAuthenticatedApiClient(config),
         createAutoAuth: (config?: Partial<IApiClientConfig>) =>
-            createAutoAuthApiClient(container, config),
-        createTokenProvider: () => createTokenProvider(container)
+            createAutoAuthApiClient(config),
+        createTokenProvider: () => createTokenProvider()
     };
 }

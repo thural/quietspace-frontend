@@ -28,6 +28,8 @@ export interface SessionTimeoutConfig {
   inactivityTimeout: number;
   /** Enable performance monitoring (default: true) */
   enableMonitoring: boolean;
+  /** Maximum number of session extensions allowed (default: 3) */
+  maxExtensions: number;
 }
 
 export interface SessionTimeoutState {
@@ -485,7 +487,7 @@ export class SessionTimeoutManager {
    */
   public canExtend(): boolean {
     return this.state.status !== 'expired' &&
-           this.state.extensionsGranted < this.state.maxExtensions;
+      this.state.extensionsGranted < this.state.maxExtensions;
   }
 
   /**

@@ -54,8 +54,8 @@ export const createTextInputStyles = (theme: ThemeTokens, options?: {
         `}
         
         ${options?.error && css`
-            border-color: ${theme?.colors?.error?.[500] || '#dc3545'};
-            box-shadow: 0 0 0 3px ${theme?.colors?.error?.[200] || '#f8d7da'};
+            border-color: ${theme?.colors?.brand?.[500] || '#dc3545'};
+            box-shadow: 0 0 0 3px ${theme?.colors?.brand?.[200] || '#f8d7da'};
         `}
     `;
 };
@@ -85,8 +85,8 @@ export const createTabsStyles = (theme: ThemeTokens, variant: 'start' | 'vertica
             border-bottom: none;
         `,
         compact: css`
-            padding: ${theme?.spacing?.xxs || '4px'};
-            gap: ${theme?.spacing?.xxs || '4px'};
+            padding: ${theme?.spacing?.xxs || theme?.spacing?.xs || '4px'};
+            gap: ${theme?.spacing?.xxs || theme?.spacing?.xs || '4px'};
         `
     };
 
@@ -228,7 +228,7 @@ export const createEmojiInputStyles = (theme: ThemeTokens) => {
 /**
  * Create segmented control styles using theme tokens
  */
-export const createSegmentedControlStyles = (theme: ThemeTokens, variant: 'default' | 'compact' | 'pills' = 'default', color: string = 'brand.500') => {
+export const createSegmentedControlStyles = (theme: ThemeTokens, variant: 'default' | 'compact' | 'pills' = 'default', _color: string = 'brand.500') => {
     const baseStyles = css`
         display: flex;
         background-color: ${theme?.colors?.background?.secondary || '#f8f9fa'};
@@ -242,8 +242,8 @@ export const createSegmentedControlStyles = (theme: ThemeTokens, variant: 'defau
             gap: ${theme?.spacing?.sm || '8px'};
         `,
         compact: css`
-            padding: ${theme?.spacing?.xxs || '4px'};
-            gap: ${theme?.spacing?.xxs || '4px'};
+            padding: ${theme?.spacing?.xxs || theme?.spacing?.xs || '4px'};
+            gap: ${theme?.spacing?.xxs || theme?.spacing?.xs || '4px'};
         `,
         pills: css`
             background-color: transparent;

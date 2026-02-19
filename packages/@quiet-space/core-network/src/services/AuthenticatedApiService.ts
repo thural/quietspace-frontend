@@ -97,7 +97,7 @@ export class AuthenticatedApiService {
             }
 
             // Subscribe to token service changes
-            const _unsubscribe = (this.tokenService as ITokenService).subscribe((token: string | null) => {
+            (this.tokenService as ITokenService).subscribe((token: string | null) => {
                 if (token) {
                     this.tokenProvider.setToken(token);
                 } else {

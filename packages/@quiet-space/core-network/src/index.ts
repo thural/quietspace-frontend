@@ -33,7 +33,9 @@ export {
     createApiClientFromDI,
     createRestClient,
     createAuthenticatedApiClient,
-    createMockApiClient
+    createMockApiClient,
+    createApiClientWithFactory,
+    apiClientFactoryRegistry
 } from './factory';
 
 // Authenticated factory functions - Pre-configured with authentication

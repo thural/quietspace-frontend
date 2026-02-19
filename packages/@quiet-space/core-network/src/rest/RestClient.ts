@@ -6,9 +6,7 @@
  */
 
 import {
-    HTTP_STATUS,
     ERROR_CODES,
-    CONTENT_TYPES,
     DEFAULT_REQUEST_HEADERS
 } from '../constants';
 import {
@@ -16,9 +14,7 @@ import {
     createSuccessResponse,
     createErrorResponse,
     generateRequestId,
-    mergeHeaders,
-    isJsonContent,
-    parseJsonResponse
+    mergeHeaders
 } from '../utils';
 
 import type {
@@ -160,13 +156,13 @@ export class RestClient implements IApiClient {
                     retryCount: 0,
                     requestId
                 }
-            };
+            } as ApiResponse<T>;
 
         } catch (error) {
             // Apply error interceptors
             const apiError = await this.applyErrorInterceptors(error, requestId);
 
-            return createErrorResponse<T>(apiError);
+            return createErrorResponse<T>(apiError) as ApiResponse<T>;
         }
     }
 
@@ -184,13 +180,13 @@ export class RestClient implements IApiClient {
         let finalResponse = { ...response };
 
         for (const interceptor of this.interceptors.response) {
-            finalResponse = interceptor(finalResponse);
+            finalResponse = interceptor(finalResponse) as ApiResponse<T>;
         }
 
         return finalResponse;
     }
 
-    private async applyErrorInterceptors(error: unknown, requestId: string): Promise<ApiError> {
+    private async applyErrorInterceptors(error: unknown, _requestId: string): Promise<ApiError> {
         let apiError = this.normalizeError(error);
 
         for (const interceptor of this.interceptors.error) {
@@ -201,7 +197,7 @@ export class RestClient implements IApiClient {
     }
 
     private buildRequest(config: ApiConfig): RequestInit {
-        const url = this.buildUrl(config.url!);
+        this.buildUrl(config.url!);
         const headers = this.buildHeaders(config);
         const body = this.buildBody(config.data, headers);
 
@@ -302,7 +298,7 @@ export class RestClient implements IApiClient {
 
         } catch (error: unknown) {
             // Handle different error types
-            if (error.name === 'AbortError') {
+            if (error && typeof error === 'object' && 'name' in error && (error as any).name === 'AbortError') {
                 throw createApiError(
                     ERROR_CODES.TIMEOUT_ERROR,
                     'Request timeout',
@@ -320,7 +316,7 @@ export class RestClient implements IApiClient {
 
             throw createApiError(
                 ERROR_CODES.UNKNOWN_ERROR,
-                error.message || 'Unknown error occurred',
+                (error && typeof error === 'object' && 'message' in error) ? String(error.message) : 'Unknown error occurred',
                 { originalError: error }
             );
         }

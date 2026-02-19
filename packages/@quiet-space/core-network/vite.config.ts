@@ -12,10 +12,12 @@ export default defineConfig({
       formats: ['es', 'cjs']
     },
     rollupOptions: {
-      external: ['axios'],
+      external: ['axios', '@quiet-space/core-error', '@quiet-space/core-dependency-injection'],
       output: {
         globals: {
-          'axios': 'axios'
+          'axios': 'axios',
+          '@quiet-space/core-error': 'CoreError',
+          '@quiet-space/core-dependency-injection': 'CoreDependencyInjection'
         }
       }
     },

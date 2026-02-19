@@ -6,6 +6,7 @@
  */
 
 export interface SpacingTokens {
+    xxs: string;
     xs: string;
     sm: string;
     md: string;

@@ -5,26 +5,44 @@
  * Internal implementation classes are completely hidden from consumers.
  */
 
-// import { TYPES } from '@quiet-space/core-dependency-injection';
-
 import { ApiClient } from './api/ApiClient';
 import { RestClient } from './rest/RestClient';
 import { DEFAULT_API_CONFIG, ENVIRONMENT_CONFIG } from './constants';
 
-// Import centralized error handling
-// import { createNetworkError } from '@quiet-space/core-error';
-
 // Import retry strategy pattern
-import { RetryStrategyFactory, type IRetryStrategy, type RetryConfig } from './strategies/RetryStrategy';
+import { RetryStrategyFactory, type IRetryStrategy } from './strategies/RetryStrategy';
 
 // Import input validation
 import {
     InputValidator,
     NetworkValidationMiddleware,
-    ValidationRules,
-    type IRequestValidationConfig,
-    type IValidationResult
+    type IRequestValidationConfig
 } from './validation/NetworkInputValidation';
+
+// Import implementations (internal)
+import type { IApiClient, IApiClientConfig } from './interfaces';
+
+// Import dependency injection
+import { Container, TYPES } from '@quiet-space/core-dependency-injection';
+
+// Configuration interface for external configuration
+export interface NetworkModuleConfig {
+    baseUrl: string;
+    timeout: number;
+    headers: Record<string, string>;
+    retryConfig: {
+        maxAttempts: number;
+        retryDelay: number;
+        retryCondition?: (error: any) => boolean;
+        exponentialBackoff?: boolean;
+    };
+    cacheConfig?: {
+        enabled: boolean;
+        ttl: number;
+        maxSize?: number;
+        keyGenerator?: (url: string, config?: any) => string;
+    };
+}
 
 /**
  * Creates retry strategy from configuration
@@ -44,22 +62,26 @@ function createRetryStrategyFromConfig(retryConfig: any): IRetryStrategy {
     }
 }
 
-// Import implementations (internal)
-
-import type { IApiClient, IApiClientConfig } from './interfaces';
-// import type { Container } from '@quiet-space/core-dependency-injection';
+/**
+ * Creates a network error with proper context
+ */
+function createNetworkError(message: string, statusCode?: number, originalError?: any): Error {
+    const error = new Error(message);
+    (error as any).statusCode = statusCode;
+    (error as any).originalError = originalError;
+    return error;
+}
 
 
 /**
  * Creates an API client with retry strategy support and input validation.
- *
- * @param config - Optional configuration for the API client
+ * @param config - Optional configuration for API client
  * @param retryStrategy - Optional retry strategy override
  * @param validationConfig - Optional validation configuration
  * @returns Configured API client instance
  */
 export function createApiClientWithRetry(
-    config?: Partial<IApiClientConfig>,
+    config?: Partial<NetworkModuleConfig>,
     retryStrategy?: IRetryStrategy,
     validationConfig?: Partial<IRequestValidationConfig>
 ): IApiClient {
@@ -114,13 +136,12 @@ export function createApiClientWithRetry(
                 windowMs: 60000 // 1 minute
             }
         };
-
         const validator = new InputValidator({ ...defaultValidationConfig, ...validationConfig });
         validationMiddleware = new NetworkValidationMiddleware(validator);
     }
 
     try {
-        // Create API client instance with retry strategy and validation
+        // Create API client instance
         const client = new ApiClient(finalConfig);
 
         // Attach retry strategy to client if supported
@@ -145,12 +166,11 @@ export function createApiClientWithRetry(
 }
 
 /**
- * Creates an API client with the specified configuration.
- *
- * @param config - Optional configuration for the API client
+ * Creates an API client with external configuration support.
+ * @param config - Optional configuration for API client
  * @returns Configured API client instance
  */
-export function createApiClient(config?: Partial<IApiClientConfig>): IApiClient {
+export function createApiClient(config?: Partial<NetworkModuleConfig>): IApiClient {
     // Merge with default configuration
     const finalConfig: IApiClientConfig = {
         ...DEFAULT_API_CONFIG,
@@ -177,7 +197,8 @@ export function createApiClient(config?: Partial<IApiClientConfig>): IApiClient 
 
     try {
         // Create API client instance
-        return new ApiClient(finalConfig);
+        const client = new ApiClient(finalConfig);
+        return client;
     } catch (error) {
         const networkError = createNetworkError(
             'Failed to create API client',
@@ -192,12 +213,12 @@ export function createApiClient(config?: Partial<IApiClientConfig>): IApiClient 
  * Creates an API client using dependency injection container.
  *
  * @param container - DI container instance
- * @param config - Optional configuration for the API client
+ * @param config - Optional additional configuration
  * @returns API client from DI container or fallback
  */
 export function createApiClientFromDI(
     container: Container,
-    config?: Partial<IApiClientConfig>
+    config?: Partial<NetworkModuleConfig>
 ): IApiClient {
     try {
         // Try to get from DI container first
@@ -310,7 +331,7 @@ export function createAuthenticatedApiClient(
     token: string,
     config?: Partial<IApiClientConfig>
 ): IApiClient {
-    const authConfig = {
+    const authConfig: Partial<IApiClientConfig> = {
         ...config,
         auth: {
             type: 'bearer' as const,
@@ -334,7 +355,7 @@ export function createAuthenticatedApiClientFromDI(
     token: string,
     config?: Partial<IApiClientConfig>
 ): IApiClient {
-    const authConfig = {
+    const authConfig: Partial<IApiClientConfig> = {
         ...config,
         auth: {
             type: 'bearer' as const,
@@ -409,7 +430,23 @@ class ApiClientFactoryRegistry {
 }
 
 // Global factory registry instance
-export const apiClientFactoryRegistry = new ApiClientFactoryRegistry();
+let _registry: ApiClientFactoryRegistry | null = null;
+
+/**
+ * Gets the factory registry instance
+ */
+function getApiClientFactoryRegistry(): ApiClientFactoryRegistry {
+    if (!_registry) {
+        _registry = new ApiClientFactoryRegistry();
+        // Register default factories
+        _registry.register('default', createApiClient);
+        _registry.register('rest', createRestClient);
+        _registry.register('mock', createMockApiClient);
+    }
+    return _registry;
+}
+
+export const apiClientFactoryRegistry = getApiClientFactoryRegistry();
 
 // Register default factories
 apiClientFactoryRegistry.register('default', createApiClient);

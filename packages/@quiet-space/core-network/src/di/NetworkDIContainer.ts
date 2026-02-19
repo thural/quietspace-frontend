@@ -5,8 +5,7 @@
  * Follows enterprise patterns for service registration and resolution.
  */
 
-// import { Container } from '../../dependency-injection/container/Container';
-// import { TYPES } from '../../di/types';
+import { Container, TYPES } from '@quiet-space/core-dependency-injection';
 import { AuthenticatedApiService } from '../services/AuthenticatedApiService';
 
 /**

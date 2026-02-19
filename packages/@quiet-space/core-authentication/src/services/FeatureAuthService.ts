@@ -18,7 +18,7 @@
 export class FeatureAuthService {
     // private readonly tokenProvider: ITokenProvider;
 
-    constructor(container: any) {
+    constructor(_container: any) {
         // this.tokenProvider = new SimpleTokenProvider();
     }
 
@@ -92,7 +92,7 @@ export class FeatureAuthService {
      * Set authentication token
      * @param token - New authentication token
      */
-    setToken(token: string): void {
+    setToken(_token: string): void {
         // this.tokenProvider.setToken(token);
         console.warn('Token setting not available - core-network dependency removed');
     }

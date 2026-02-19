@@ -20,6 +20,8 @@ import {
 import type { ThemeTokens } from './internal/tokens';
 import type { EnhancedTheme } from './internal/types';
 
+export { EnhancedTheme };
+
 import { IThemeErrorFactory, themeErrorFactory } from './shared/errors/ThemeErrors';
 import { ISmartCache, themeCache } from './shared/caching/SmartCache';
 

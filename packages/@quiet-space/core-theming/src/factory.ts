@@ -10,8 +10,8 @@ import { ThemeSystem } from './ThemeSystem';
 // import { TYPES } from '../dependency-injection/types';
 
 import type { ThemeConfig } from './composer';
-import type { EnhancedTheme } from './public';
 import type { ThemeTokens } from './tokens';
+import type { EnhancedTheme } from './ThemeSystem';
 
 /**
  * Creates a theme with default configuration
@@ -361,10 +361,10 @@ export function createMockTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme
     } as unknown as EnhancedTheme;
 
     // Mock methods - properly typed
-    mockTheme.getSpacing = (key: keyof ThemeTokens['spacing']) => '16px';
-    mockTheme.getColor = (path: string) => '#1976d2';
-    mockTheme.getTypography = (key: keyof ThemeTokens['typography']) => '16px';
-    mockTheme.getBreakpoint = (key: keyof ThemeTokens['breakpoints']) => '1024px';
+    mockTheme.getSpacing = (_key: keyof ThemeTokens['spacing']) => '16px';
+    mockTheme.getColor = (_path: string) => '#1976d2';
+    mockTheme.getTypography = (_key: keyof ThemeTokens['typography']) => '16px';
+    mockTheme.getBreakpoint = (_key: keyof ThemeTokens['breakpoints']) => '1024px';
 
     return mockTheme;
 }
@@ -372,28 +372,12 @@ export function createMockTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme
 /**
  * Creates a theme factory for DI container
  *
- * @param container - DI container instance
+ * @param _container - DI container instance
  * @returns Theme factory function
  */
-export function createThemeFactory(container: Container): (overrides?: Partial<ThemeTokens>) => EnhancedTheme {
-    return (overrides?: Partial<ThemeTokens>) => {
-        try {
-            // Try to get theme service from DI container
-            const themeService = container.getByToken(TYPES.THEME_SERVICE);
-
-            if (themeService && typeof (themeService as any).createTheme === 'function') {
-                return (themeService as any).createTheme('default', overrides);
-            }
-
-            // Fallback to direct creation
-            console.warn('Theme service not found in DI container, using fallback creation');
-            return createDefaultTheme();
-        } catch {
-            // Fallback to direct creation
-            console.warn('DI container not available, using fallback creation');
-            return createDefaultTheme();
-        }
-    };
+export function createThemeFactory(_container: any): (_overrides?: Partial<ThemeTokens>) => EnhancedTheme {
+    // For now, return a simple factory (ThemeSystem handles singleton behavior)
+    return (overrides?: Partial<ThemeTokens>) => createTheme(overrides);
 }
 
 /**
@@ -414,7 +398,7 @@ export function createSingletonTheme(config?: ThemeConfig): EnhancedTheme {
  * @param initialConfig - Initial theme configuration
  * @returns Theme with runtime switching capability
  */
-export function createRuntimeTheme(initialConfig?: ThemeConfig): EnhancedTheme {
+export function createRuntimeTheme(_initialConfig?: ThemeConfig): EnhancedTheme {
     let currentTheme = createDefaultTheme();
 
     return {

@@ -690,8 +690,8 @@ export class MFAService {
     return secret;
   }
 
-  private generateTOTPQRCode(userId: string, secret: string): string {
-    const otpauth = `otpauth://totp/${this.config.totpConfig.issuer}:${userId}?secret=${secret}&issuer=${this.config.totpConfig.issuer}&period=${this.config.totpConfig.period}&digits=${this.config.totpConfig.digits}&algorithm=${this.config.totpConfig.algorithm}`;
+  private generateTOTPQRCode(_userId: string, secret: string): string {
+    const _otpauth = `otpauth://totp/${this.config.totpConfig.issuer}:${_userId}?secret=${secret}&issuer=${this.config.totpConfig.issuer}&period=${this.config.totpConfig.period}&digits=${this.config.totpConfig.digits}&algorithm=${this.config.totpConfig.algorithm}`;
 
     // In a real implementation, this would generate an actual QR code image
     // For now, return the data URI that can be used to generate the QR code
@@ -732,7 +732,7 @@ export class MFAService {
     console.log(`SMS sent to ${phoneNumber}: Your verification code is ${code}`);
   }
 
-  private verifyTOTPCode(secret: string, code: string): boolean {
+  private verifyTOTPCode(_secret: string, code: string): boolean {
     // In a real implementation, this would use a TOTP library
     // For demo purposes, accept any 6-digit code
     return /^\d{6}$/.test(code);
@@ -763,17 +763,17 @@ export class MFAService {
     return true;
   }
 
-  private async verifyBiometric(userId: string, credential: string): Promise<boolean> {
+  private async verifyBiometric(_userId: string, credential: string): Promise<boolean> {
     // In a real implementation, this would use WebAuthn API
     return credential.length > 0;
   }
 
-  private async verifySecurityKey(userId: string, credential: string): Promise<boolean> {
+  private async verifySecurityKey(_userId: string, credential: string): Promise<boolean> {
     // In a real implementation, this would use WebAuthn API
     return credential.length > 0;
   }
 
-  private async verifyEmail(userId: string, code: string): Promise<boolean> {
+  private async verifyEmail(_userId: string, code: string): Promise<boolean> {
     // Similar to SMS verification but for email
     return /^\d{6}$/.test(code);
   }
@@ -820,7 +820,7 @@ export class MFAService {
     let totalVerifications = 0;
     let successfulVerifications = 0;
 
-    for (const [userId, enrollments] of this.enrollments) {
+    for (const [_userId, enrollments] of this.enrollments) {
       for (const enrollment of enrollments) {
         if (enrollment.status === 'active') {
           stats.activeEnrollments++;

@@ -14,6 +14,8 @@ The Core Network package provides a comprehensive, enterprise-grade network laye
 - **Error Handling**: Integration with @quiet-space/core-error
 - **Caching Integration**: Built-in cache support with @quiet-space/core-caching
 - **Black Box Pattern**: Clean public APIs with hidden implementation
+- **Type Safety**: Full TypeScript support throughout
+- **Performance**: Optimized bundles with tree shaking
 
 ## Installation
 
@@ -29,7 +31,15 @@ import { ApiClientFactory } from '@quiet-space/core-network';
 // Create API client
 const apiClient = ApiClientFactory.createApiClient({
   baseURL: 'https://api.example.com',
-  timeout: 10000,
+  timeout: 10000
+});
+
+// Create authenticated client
+const authClient = ApiClientFactory.createAuthenticatedApiClient('your-token');
+
+// Create client with retry
+const retryClient = ApiClientFactory.createApiClientWithRetry({
+  config: { timeout: 5000 },
   retryStrategy: 'exponential-backoff'
 });
 
@@ -40,36 +50,29 @@ const user = await apiClient.post('/users', userData);
 
 ## API
 
-### ApiClientFactory
-
-Factory methods for creating API clients:
-
-- `createApiClient(config)` - Standard API client
-- `createApiClientWithRetry(config, retryStrategy)` - Client with custom retry
-- `createRestClient(config)` - REST-specific client
-
 ### IApiClient
 
-Main API client interface:
+Main interface for API client operations.
 
-- `get<T>(url, config?)` - GET request
-- `post<T>(url, data?, config?)` - POST request
-- `put<T>(url, data?, config?)` - PUT request
-- `delete<T>(url, config?)` - DELETE request
-- `patch<T>(url, data?, config?)` - PATCH request
+### ApiClientFactory
+
+Factory class for creating API clients with different configurations.
 
 ### Retry Strategies
 
-- `ExponentialBackoffStrategy` - Exponential backoff with jitter
-- `LinearRetryStrategy` - Linear retry with fixed delays
-- `NoRetryStrategy` - No retries (fail fast)
-- `CustomRetryStrategy` - Custom retry logic
+- `ExponentialBackoffStrategy`: Exponential backoff with jitter
+- `LinearRetryStrategy`: Linear retry with fixed delays
+- `NoRetryStrategy`: Fail fast without retries
+- `CustomRetryStrategy`: Custom retry logic
 
 ### Validation
 
-- `InputValidator` - Request/response validation
-- `ValidationRules` - Built-in validation patterns
-- `NetworkValidationMiddleware` - Middleware for validation
+- `InputValidator`: Request/response validation
+- `ValidationRules`: Built-in validation patterns
+
+### Error Handling
+
+- Integration with @quiet-space/core-error for consistent error management
 
 ## Advanced Features
 

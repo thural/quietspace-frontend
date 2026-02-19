@@ -139,8 +139,8 @@ export class WCAGContrastCalculator {
     isLargeText: boolean = false
   ): ContrastResult {
     const ratio = this.calculateContrast(foreground, background);
-    
-    const thresholds = isLargeText 
+
+    const thresholds = isLargeText
       ? { AA: 3.0, AAA: 4.5 }
       : { AA: 4.5, AAA: 7.0 };
 
@@ -177,8 +177,8 @@ export class WCAGContrastCalculator {
    * Convert to linear RGB value
    */
   private static toLinear(value: number): number {
-    return value <= 0.03928 
-      ? value / 12.92 
+    return value <= 0.03928
+      ? value / 12.92
       : Math.pow((value + 0.055) / 1.055, 2.4);
   }
 }
@@ -190,7 +190,7 @@ export class AccessibilityThemeExtensions {
   /**
    * Generate high contrast tokens
    */
-  static generateHighContrastTokens(baseColors: Record<string, string>): AccessibilityTokens['highContrast'] {
+  static generateHighContrastTokens(_baseColors: Record<string, string>): AccessibilityTokens['highContrast'] {
     return {
       text: {
         primary: '#FFFFFF',
@@ -250,7 +250,7 @@ export class AccessibilityThemeExtensions {
   /**
    * Generate color blind friendly palettes
    */
-  static generateColorBlindPalettes(baseColors: Record<string, string>): AccessibilityTokens['colorBlind'] {
+  static generateColorBlindPalettes(_baseColors: Record<string, string>): AccessibilityTokens['colorBlind'] {
     return {
       protanopia: {
         red: '#0066CC',
@@ -318,7 +318,7 @@ export class AccessibilityTestingUtils {
         colors[background],
         isLargeText
       );
-      
+
       return {
         name: `Contrast Test ${index + 1}: ${foreground} on ${background}`,
         result,

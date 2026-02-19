@@ -6,14 +6,14 @@
  */
 
 // Mock React Query hooks for testing
-const mockUseQuery = (options: unknown) => ({
+const mockUseQuery = (_options: unknown) => ({
     data: [],
     isLoading: false,
     error: null,
     refetch: jest.fn()
 });
 
-const mockUseMutation = (options: unknown) => ({
+const mockUseMutation = (_options: unknown) => ({
     mutate: jest.fn(),
     isLoading: false,
     error: null,
@@ -89,7 +89,7 @@ export const useSendMessage = () => {
     const queryClient = mockUseQueryClient();
 
     return mockUseMutation({
-        mutationFn: async ({ roomId, content }: { roomId: string; content: string }) => {
+        mutationFn: async ({ content }: { roomId: string; content: string }) => {
             // Mock implementation
             const newMessage: MockChatMessage = {
                 id: `msg-${Date.now()}`,
@@ -101,7 +101,7 @@ export const useSendMessage = () => {
 
             return newMessage;
         },
-        onSuccess: (data: unknown, variables: unknown) => {
+        onSuccess: (_data: unknown, variables: { roomId: string }) => {
             // Invalidate and refetch
             queryClient.invalidateQueries({ queryKey: ['chatMessages', variables.roomId] });
         }

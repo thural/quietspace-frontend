@@ -12,7 +12,7 @@
 import { createDefaultAuthOrchestrator } from '../factory';
 
 import type { AuthOrchestrator } from '../enterprise/AuthOrchestrator';
-import type { IAuthLogger, IAuthMetrics } from '../interfaces/authInterfaces';
+import type { IAuthLogger } from '../interfaces/authInterfaces';
 
 export interface TokenRotationStrategy {
   name: string;
@@ -61,16 +61,26 @@ export class AdvancedTokenRotationManager {
   private readonly authOrchestrator: AuthOrchestrator;
   private readonly authService: any;
   private readonly logger: IAuthLogger;
-  private readonly metrics: TokenRotationMetrics;
+  private readonly metrics: TokenRotationMetrics = {
+    totalRotations: 0,
+    successfulRotations: 0,
+    failedRotations: 0,
+    averageRotationTime: 0,
+    lastRotationTime: null,
+    rotationStrategy: 'adaptive',
+    refreshTokensRotated: 0,
+    validationFailures: 0,
+    fallbackActivations: 0
+  };
   private readonly options: TokenRotationOptions;
   private rotationStrategies: Map<string, TokenRotationStrategy> = new Map();
-  private currentStrategy: TokenRotationStrategy;
-  private isRotating: boolean = false;
-  private rotationQueue: Array<() => Promise<void>> = [];
-  private lastRotationAttempt: Date | null = null;
+  private _currentStrategy: TokenRotationStrategy;
+  private _isRotating: boolean = false;
+  private _rotationQueue: Array<() => Promise<void>> = [];
+  private _lastRotationAttempt: Date | null = null;
   private isActive: boolean = false;
   private rotationCount: number = 0;
-  private rotationIntervalId: number = 0;
+  private rotationIntervalId: number | undefined = undefined;
 
   constructor(options: TokenRotationOptions = {}) {
     this.authOrchestrator = createDefaultAuthOrchestrator();
@@ -95,8 +105,11 @@ export class AdvancedTokenRotationManager {
     }
 
     // Set initial strategy
-    this.currentStrategy = this.getRotationStrategy();
+    this._currentStrategy = this.getAdaptiveStrategy();
+  }
 
+  private _initializeStrategy(): void {
+    this._currentStrategy = this.getRotationStrategy();
   }
 
   /**
@@ -142,7 +155,7 @@ export class AdvancedTokenRotationManager {
 
     if (this.rotationIntervalId) {
       clearInterval(this.rotationIntervalId);
-      this.rotationIntervalId = null;
+      this.rotationIntervalId = undefined;
     }
 
     this.isActive = false;
@@ -215,9 +228,9 @@ export class AdvancedTokenRotationManager {
   updateStrategy(strategy: TokenRotationOptions['strategy'], customStrategy?: TokenRotationStrategy): void {
     this.options.strategy = strategy;
     if (customStrategy) {
-      this.options.customStrategy = customStrategy;
+      this._currentStrategy = customStrategy;
     }
-    this.metrics.rotationStrategy = strategy;
+    this.metrics.rotationStrategy = strategy || 'adaptive';
 
     // Restart rotation with new strategy if active
     if (this.isActive) {
@@ -335,9 +348,8 @@ export class AdvancedTokenRotationManager {
     }
   }
 
-  private async performTokenRotation(tokenInfo: TokenInfo): Promise<boolean> {
-    const startTime = Date.now();
-    this.lastRotationAttempt = new Date();
+  private async performTokenRotation(_tokenInfo: TokenInfo): Promise<boolean> {
+    this._lastRotationAttempt = new Date();
 
     try {
       // Attempt token refresh
@@ -360,7 +372,7 @@ export class AdvancedTokenRotationManager {
     }
   }
 
-  private async rotateRefreshToken(newRefreshToken: string): Promise<void> {
+  private async rotateRefreshToken(_newRefreshToken: string): Promise<void> {
     try {
       // Implement refresh token rotation logic
       // This would typically involve invalidating the old refresh token
@@ -385,7 +397,7 @@ export class AdvancedTokenRotationManager {
     } else {
       // Schedule retry with exponential backoff
       const retryDelay = Math.min(
-        this.options.rotationDelay * Math.pow(2, this.rotationCount),
+        this.options.rotationDelay! * Math.pow(2, this.rotationCount),
         30000 // Max 30 seconds
       );
 
@@ -408,7 +420,7 @@ export class AdvancedTokenRotationManager {
       case 'adaptive':
         return this.getAdaptiveStrategy();
       case 'custom':
-        return this.options.customStrategy;
+        return this.options.customStrategy!;
       default:
         return this.getAdaptiveStrategy();
     }
@@ -419,11 +431,11 @@ export class AdvancedTokenRotationManager {
       name: 'eager',
       shouldRotate: (tokenInfo) => {
         const timeUntilExpiration = tokenInfo.expiresAt.getTime() - Date.now();
-        return timeUntilExpiration <= this.options.rotationBuffer * 2; // Rotate earlier
+        return timeUntilExpiration <= (this.options.rotationBuffer || 300000) * 2; // Rotate earlier
       },
       getRotationDelay: (tokenInfo) => {
         const timeUntilExpiration = tokenInfo.expiresAt.getTime() - Date.now();
-        return Math.max(0, timeUntilExpiration - (this.options.rotationBuffer * 2));
+        return Math.max(0, timeUntilExpiration - ((this.options.rotationBuffer || 300000) * 2));
       }
     };
   }
@@ -433,11 +445,11 @@ export class AdvancedTokenRotationManager {
       name: 'lazy',
       shouldRotate: (tokenInfo) => {
         const timeUntilExpiration = tokenInfo.expiresAt.getTime() - Date.now();
-        return timeUntilExpiration <= this.options.rotationBuffer / 2; // Rotate later
+        return timeUntilExpiration <= (this.options.rotationBuffer || 300000) / 2; // Rotate later
       },
       getRotationDelay: (tokenInfo) => {
         const timeUntilExpiration = tokenInfo.expiresAt.getTime() - Date.now();
-        return Math.max(0, timeUntilExpiration - (this.options.rotationBuffer / 2));
+        return Math.max(0, timeUntilExpiration - ((this.options.rotationBuffer || 300000) / 2));
       }
     };
   }
@@ -451,24 +463,24 @@ export class AdvancedTokenRotationManager {
         // Adaptive logic based on usage patterns and failure rate
         const failureRate = this.metrics.failedRotations / Math.max(1, this.metrics.totalRotations);
         const adaptiveBuffer = failureRate > 0.1
-          ? this.options.rotationBuffer * 1.5 // More buffer if failures
-          : this.options.rotationBuffer;
+          ? (this.options.rotationBuffer || 300000) * 1.5
+          : (this.options.rotationBuffer || 300000);
 
-        return timeUntilExpiration <= adaptiveBuffer;
+        return timeUntilExpiration <= (adaptiveBuffer! || 300000);
       },
       getRotationDelay: (tokenInfo) => {
         const timeUntilExpiration = tokenInfo.expiresAt.getTime() - Date.now();
         const failureRate = this.metrics.failedRotations / Math.max(1, this.metrics.totalRotations);
         const adaptiveBuffer = failureRate > 0.1
-          ? this.options.rotationBuffer * 1.5
-          : this.options.rotationBuffer;
+          ? (this.options.rotationBuffer || 300000) * 1.5
+          : (this.options.rotationBuffer || 300000);
 
-        return Math.max(0, timeUntilExpiration - adaptiveBuffer);
+        return Math.max(0, timeUntilExpiration - (adaptiveBuffer! || 300000));
       }
     };
   }
 
-  private getDefaultStrategy(): TokenRotationStrategy {
+  private __getDefaultStrategy(): TokenRotationStrategy {
     return this.getAdaptiveStrategy();
   }
 

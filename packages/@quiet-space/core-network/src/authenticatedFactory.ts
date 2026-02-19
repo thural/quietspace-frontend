@@ -8,7 +8,7 @@
 import { createApiClient } from './factory';
 import { createApiError, ERROR_CODES } from './utils';
 
-import type { IApiClient, IApiClientConfig, ApiError } from './interfaces';
+import type { IApiClient, IApiClientConfig } from './interfaces';
 
 // DI Container interface for type safety
 interface IDIContainer {
@@ -93,6 +93,8 @@ export interface ITokenProvider {
     clearToken(): void;
     hasToken(): boolean;
     subscribe(callback: (token: string | null) => void): () => void;
+    isAuthenticated(): boolean;
+    refreshToken(): Promise<string | null>;
 }
 
 /**
@@ -127,6 +129,15 @@ export class SimpleTokenProvider implements ITokenProvider {
         return () => {
             this.subscribers.delete(callback);
         };
+    }
+
+    isAuthenticated(): boolean {
+        return !!this.token;
+    }
+
+    refreshToken(): Promise<string | null> {
+        // SimpleTokenProvider doesn't support refresh
+        return Promise.resolve(null);
     }
 
     private notifySubscribers(): void {

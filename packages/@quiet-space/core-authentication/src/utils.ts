@@ -6,7 +6,7 @@
 
 import { AuthErrorType, AuthProviderType } from './types/auth.domain.types';
 
-import type { AuthResult, AuthUser, AuthCredentials, AuthToken, AuthSession } from './types/auth.domain.types';
+import type { AuthResult, AuthUser, AuthToken, AuthSession } from './types/auth.domain.types';
 
 /**
  * Validates authentication configuration
