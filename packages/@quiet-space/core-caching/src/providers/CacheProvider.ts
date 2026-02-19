@@ -18,22 +18,6 @@ import type { ICacheStorage } from '../storage/CacheStorage';
 import type { ICacheStatistics } from '../storage/CacheStatistics';
 import type { IEvictionStrategy } from '../strategies/CacheEvictionStrategy';
 import type { ICleanupManager } from '../strategies/CacheCleanupManager';
-import {
-  CacheWarmingManager,
-  PredictiveCacheEngine,
-  CacheDependencyGraph,
-  CacheAnalyticsDashboard,
-  type CacheWarmingConfig,
-  type PredictiveCacheConfig,
-  type CacheDependencyConfig,
-  type CacheAnalyticsConfig,
-  type ExtendedCacheStats
-} from '../features/AdvancedCacheFeatures';
-import {
-  CacheMemoryManager,
-  type IMemoryPoolConfig,
-  type IMemoryUsageStats
-} from '../optimization/MemoryManagement';
 
 /**
  * Main cache provider implementation.
@@ -47,13 +31,6 @@ export class CacheProvider {
   private readonly cleanupManager: ICleanupManager;
   private config: CacheConfig;
   private readonly events: CacheEvents | undefined;
-
-  // Advanced features
-  private warmingManager?: CacheWarmingManager;
-  private predictiveEngine?: PredictiveCacheEngine;
-  private dependencyGraph?: CacheDependencyGraph;
-  private analyticsDashboard?: CacheAnalyticsDashboard;
-  private memoryManager?: CacheMemoryManager;
 
   /**
    * Creates a new cache provider instance.
