@@ -9,7 +9,7 @@
 
 import { css, SerializedStyles } from '@emotion/react';
 import { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseComponentProps, ComponentVariant, ComponentSize } from '../../../utils/types';
+import { BaseComponentProps, ComponentVariant } from '../../../utils/types';
 
 /**
  * Component size type
@@ -18,6 +18,12 @@ export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /**
  * Get transition value from theme
+ * 
+ * @param theme - ThemeTokens object
+ * @param properties - CSS properties to transition
+ * @param duration - Optional duration override
+ * @param easing - Optional easing override
+ * @returns Transition string
  */
 const getTransition = (theme: ThemeTokens, properties: string, duration?: string, easing?: string): string => {
     const durationValue = duration || theme.animation.duration.fast;
@@ -27,6 +33,10 @@ const getTransition = (theme: ThemeTokens, properties: string, duration?: string
 
 /**
  * Get focus styles
+ * 
+ * @param theme - ThemeTokens object
+ * @param color - Focus color
+ * @returns Focus styles
  */
 const getFocusStyles = (theme: ThemeTokens, color: string): SerializedStyles => {
     return css`
@@ -37,9 +47,13 @@ const getFocusStyles = (theme: ThemeTokens, color: string): SerializedStyles => 
 
 /**
  * Get button variant styles
+ * 
+ * @param variant - Button variant
+ * @param theme - ThemeTokens object
+ * @returns Variant styles
  */
 const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): SerializedStyles => {
-    const variantStyles: Record<ComponentVariant, SerializedStyles> = {
+    const variantStyles = {
         primary: css`
             background-color: ${theme.colors.brand[500]};
             color: white;
@@ -48,16 +62,16 @@ const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): 
             background-color: ${theme.colors.background.secondary};
             color: ${theme.colors.text.primary};
         `,
-        danger: css`
-            background-color: ${theme.colors.semantic.error};
-            color: white;
-        `,
         success: css`
             background-color: ${theme.colors.semantic.success};
             color: white;
         `,
         warning: css`
             background-color: ${theme.colors.semantic.warning};
+            color: white;
+        `,
+        danger: css`
+            background-color: ${theme.colors.semantic.error};
             color: white;
         `,
         info: css`
@@ -79,9 +93,13 @@ const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): 
 
 /**
  * Get size styles
+ * 
+ * @param size - Component size
+ * @param theme - ThemeTokens object
+ * @returns Size styles
  */
 const getSizeStyles = (size: ComponentSize, theme: ThemeTokens): SerializedStyles => {
-    const sizeStyles: Record<ComponentSize, SerializedStyles> = {
+    const sizeStyles = {
         xs: css`
             padding: ${theme.spacing.xs} ${theme.spacing.sm};
             font-size: ${theme.typography.fontSize.xs};
