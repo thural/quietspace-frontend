@@ -13,6 +13,10 @@ import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Convert dimensions using theme tokens
+ * 
+ * @param theme - ThemeTokens object
+ * @param value - Dimension value to convert
+ * @returns Converted dimension string or undefined
  */
 export const convertDimension = (theme: ThemeTokens, value: string | number | undefined): string | undefined => {
     if (typeof value === 'number') return `${value}px`;
@@ -22,6 +26,10 @@ export const convertDimension = (theme: ThemeTokens, value: string | number | un
 
 /**
  * Get default dimensions using theme tokens
+ * 
+ * @param theme - ThemeTokens object
+ * @param variant - Skeleton variant
+ * @returns Default dimensions object
  */
 export const getDefaultDimensions = (theme: ThemeTokens, variant?: string): { width?: string; height?: string } => {
     switch (variant) {
@@ -37,6 +45,9 @@ export const getDefaultDimensions = (theme: ThemeTokens, variant?: string): { wi
 
 /**
  * Size mapping using theme tokens
+ * 
+ * @param theme - ThemeTokens object
+ * @returns Size mapping record
  */
 export const sizeMap = (theme: ThemeTokens): Record<string, { width: string; height: string }> => ({
     xs: { width: theme.spacing.xs, height: theme.spacing.xs },
