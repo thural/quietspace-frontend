@@ -14,7 +14,7 @@ import { ThemeTokens } from '@quiet-space/core-theming';
 /**
  * Modal overlay styles with backdrop and blur effects
  */
-export const modalOverlayStyles = (theme: ThemeTokens, options?: {
+export const modalOverlayStyles = (theme: ThemeTokens, options: {
   backdropBlur?: boolean;
   showOverlay?: boolean;
 } = {}) => css`
@@ -23,9 +23,9 @@ export const modalOverlayStyles = (theme: ThemeTokens, options?: {
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: options.showOverlay !== false 
+  background: ${options.showOverlay !== false
     ? `rgba(0, 0, 0, 0.5)` // 50% opacity overlay
-    : 'transparent';
+    : 'transparent'};
   z-index: 1000;
   display: flex;
   align-items: center;
@@ -37,7 +37,7 @@ export const modalOverlayStyles = (theme: ThemeTokens, options?: {
 /**
  * Modal container styles with positioning and animations
  */
-export const modalContainerStyles = (theme: ThemeTokens, options?: {
+export const modalContainerStyles = (theme: ThemeTokens, options: {
   size?: 'small' | 'medium' | 'large' | 'fullscreen';
   position?: 'center' | 'top' | 'bottom';
 } = {}) => {
