@@ -5,13 +5,13 @@
  * Replaces scattered WebSocket implementations across features.
  */
 
-import { type ICacheServiceManager } from '../../caching';
+import { type ICacheServiceManager } from '@quiet-space/core-caching';
 
 // Import centralized logging
-import { getLogger } from '../../logging';
+import { getLogger } from '@quiet-space/core-logging';
 
 // Import centralized error handling
-import { createSystemError, createNetworkError } from '../../error';
+import { createSystemError, createNetworkError } from '@quiet-space/core-error';
 
 // WebSocket Message Types
 export interface WebSocketMessage {
@@ -76,7 +76,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
   private reconnectTimer: NodeJS.Timeout | null = null;
   private heartbeatTimer: NodeJS.Timeout | null = null;
   private latencyTimer: NodeJS.Timeout | null = null;
-  private connectionStartTime: number = 0;
+  // private connectionStartTime: number = 0; // Unused for now
   private token: string | null = null;
   private readonly logger = getLogger('app.websocket');
 
@@ -89,14 +89,14 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
 
   async connect(token: string, config?: Partial<WebSocketConfig>): Promise<void> {
     if (this.connectionState === 'connected' || this.connectionState === 'connecting') {
-      this.logger.warn('[WebSocket] Already connecting or connected');
+      this.logger.info(undefined, '[WebSocket] Already connecting or connected');
       return;
     }
 
     this.token = token;
     this.config = { ...this.config, ...config };
     this.connectionState = 'connecting';
-    this.connectionStartTime = Date.now();
+    // this.connectionStartTime = Date.now(); // Commented out - unused
 
     try {
       const wsUrl = `${this.config.url}?token=${token}`;
@@ -120,12 +120,12 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
         timeoutPromise
       ]);
 
-      this.logger.info('[WebSocket] Connected successfully');
+      this.logger.info(undefined, '[WebSocket] Connected successfully');
       this.startHeartbeat();
 
     } catch (error) {
       this.connectionState = 'error';
-      this.logger.error('[WebSocket] Connection failed:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocket] Connection failed:', error instanceof Error ? error : new Error(String(error)));
       throw createSystemError('Connection failed', 'EnterpriseWebSocketService', 'connect');
     }
   }
@@ -142,7 +142,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
     this.token = null;
     this.listeners.clear();
 
-    this.logger.info('[WebSocket] Disconnected');
+    this.logger.info(undefined, '[WebSocket] Disconnected');
   }
 
   async sendMessage(message: Omit<WebSocketMessage, 'id' | 'timestamp'>): Promise<void> {
@@ -165,9 +165,9 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
       const websocketCache = this.cache.getCache('websocket');
       websocketCache.set(`ws:sent:${fullMessage.id}`, fullMessage, 60000); // 1 minute
 
-      this.logger.debug('[WebSocket] Message sent:', fullMessage);
+      this.logger.debug(undefined, '[WebSocket] Message sent:', fullMessage);
     } catch (error) {
-      this.logger.error('[WebSocket] Failed to send message:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocket] Failed to send message:', error instanceof Error ? error : new Error(String(error)));
       throw createSystemError('Failed to send message', 'EnterpriseWebSocketService', 'sendMessage');
     }
   }
@@ -180,7 +180,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
     const featureListeners = this.listeners.get(feature)!;
     featureListeners.push(listener);
 
-    this.logger.debug(`[WebSocket] Subscribed to feature: ${feature}`);
+    this.logger.debug(undefined, `[WebSocket] Subscribed to feature: ${feature}`);
 
     // Return unsubscribe function
     return () => {
@@ -196,7 +196,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
 
   unsubscribe(feature: string): void {
     this.listeners.delete(feature);
-    this.logger.debug(`[WebSocket] Unsubscribed from feature: ${feature}`);
+    this.logger.debug(undefined, `[WebSocket] Unsubscribed from feature: ${feature}`);
   }
 
   isConnected(): boolean {
@@ -226,7 +226,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
         this.metrics.connectedAt = new Date();
         this.metrics.reconnectAttempts = 0;
 
-        this.logger.info('[WebSocket] Connection opened');
+        this.logger.info(undefined, '[WebSocket] Connection opened');
         this.notifyListeners('onConnect');
         resolve();
       };
@@ -251,12 +251,12 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
           const websocketCache = this.cache.getCache('websocket');
           websocketCache.set(`ws:received:${message.id}`, message, 300000); // 5 minutes
 
-          this.logger.debug('[WebSocket] Message received:', message);
+          this.logger.debug(undefined, '[WebSocket] Message received:', message);
           this.notifyFeatureListeners(message);
           this.notifyListeners('onMessage', message);
 
         } catch (error) {
-          this.logger.error('[WebSocket] Message parsing error:', error instanceof Error ? error : new Error(String(error)));
+          this.logger.error(undefined, '[WebSocket] Message parsing error:', error instanceof Error ? error : new Error(String(error)));
         }
       };
 
@@ -264,7 +264,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
         this.connectionState = 'disconnected';
         this.clearTimers();
 
-        this.logger.info('[WebSocket] Connection closed:', event);
+        this.logger.info(undefined, '[WebSocket] Connection closed:', event);
         this.notifyListeners('onDisconnect', event);
 
         // Attempt reconnection if not manual disconnect
@@ -275,7 +275,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
 
       this.ws.onerror = (error) => {
         this.connectionState = 'error';
-        this.logger.error('[WebSocket] Connection error:', error instanceof Error ? error : new Error(String(error)));
+        this.logger.error(undefined, '[WebSocket] Connection error:', error instanceof Error ? error : new Error(String(error)));
         this.notifyListeners('onError', error);
         reject(createSystemError('Connection error', 'EnterpriseWebSocketService', 'setupWebSocketHandlers'));
       };
@@ -290,7 +290,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
     this.connectionState = 'reconnecting';
     this.metrics.reconnectAttempts++;
 
-    this.logger.info(`[WebSocket] Reconnect attempt ${this.metrics.reconnectAttempts}/${this.config.reconnectAttempts}`);
+    this.logger.info(undefined, `[WebSocket] Reconnect attempt ${this.metrics.reconnectAttempts}/${this.config.reconnectAttempts}`);
     this.notifyListeners('onReconnect', this.metrics.reconnectAttempts);
 
     const delay = this.config.reconnectDelay * Math.pow(2, this.metrics.reconnectAttempts - 1);
@@ -301,12 +301,12 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
           await this.connect(this.token);
         }
       } catch (error) {
-        this.logger.error('[WebSocket] Reconnection failed:', error instanceof Error ? error : new Error(String(error)));
+        this.logger.error(undefined, '[WebSocket] Reconnection failed:', error instanceof Error ? error : new Error(String(error)));
         if (this.metrics.reconnectAttempts < this.config.reconnectAttempts) {
           this.handleReconnect();
         } else {
           this.connectionState = 'error';
-          this.logger.error('[WebSocket] Max reconnect attempts reached');
+          this.logger.error(undefined, '[WebSocket] Max reconnect attempts reached');
         }
       }
     }, delay);
@@ -320,7 +320,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
           feature: 'system',
           payload: { timestamp: Date.now() }
         }).catch(error => {
-          this.logger.error('[WebSocket] Heartbeat failed:', error instanceof Error ? error : new Error(String(error)));
+          this.logger.error(undefined, '[WebSocket] Heartbeat failed:', error instanceof Error ? error : new Error(String(error)));
         });
       }
     }, this.config.heartbeatInterval);
@@ -374,7 +374,7 @@ export class EnterpriseWebSocketService implements IEnterpriseWebSocketService {
               break;
           }
         } catch (error) {
-          this.logger.error(`[WebSocket] Error in ${event} handler:`, error instanceof Error ? error : new Error(String(error)));
+          this.logger.error(undefined, `[WebSocket] Error in ${event} handler:`, error instanceof Error ? error : new Error(String(error)));
         }
       });
     });

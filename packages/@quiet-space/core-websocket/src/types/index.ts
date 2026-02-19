@@ -71,14 +71,15 @@ export interface WebSocketRequest extends WebSocketMessage {
     params?: Record<string, unknown>;
 }
 
-export interface WebSocketResponse extends WebSocketMessage {
+export interface WebSocketResponse extends Omit<WebSocketMessage, 'data'> {
     requestId: string;
     success: boolean;
     data?: unknown;
-    error?: WebSocketError;
+    responseData?: unknown;
+    error?: WebSocketErrorResponse;
 }
 
-export interface WebSocketError {
+export interface WebSocketErrorResponse {
     code: string;
     message: string;
     details?: Record<string, unknown>;
@@ -356,9 +357,9 @@ export enum WebSocketErrorType {
     INTERNAL_ERROR = 'INTERNAL_ERROR'
 }
 
-export interface WebSocketError extends Error {
+export interface WebSocketSystemError extends Error {
     type: WebSocketErrorType;
-    code?: number;
+    errorCode?: number;
     connectionId?: string;
     timestamp: number;
     metadata?: Record<string, unknown>;

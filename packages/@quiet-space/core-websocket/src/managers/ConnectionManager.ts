@@ -5,8 +5,8 @@
  * for enterprise WebSocket connections.
  */
 
-import { ICacheServiceManager } from '../../caching';
-import { getLogger } from '../../logging';
+import { ICacheServiceManager } from '@quiet-space/core-caching';
+import { getLogger } from '@quiet-space/core-logging';
 import { IEnterpriseWebSocketService } from '../services/EnterpriseWebSocketService';
 
 export interface ConnectionPool {
@@ -49,6 +49,7 @@ export interface IConnectionManager {
   getAllConnections(): ConnectionPool[];
   removeConnection(connectionId: string): Promise<void>;
   performHealthCheck(): Promise<void>;
+  healthStatus: Map<string, ConnectionHealth>;
 }
 
 /**
@@ -60,6 +61,7 @@ export class ConnectionManager implements IConnectionManager {
   private readonly config: ConnectionPoolConfig;
   private roundRobinIndex = 0;
   private readonly logger = getLogger('app.websocket.connectionManager');
+  public readonly healthStatus = new Map<string, ConnectionHealth>();
 
   constructor(
     private readonly cache: ICacheServiceManager

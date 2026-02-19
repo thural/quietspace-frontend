@@ -5,12 +5,12 @@
  * Provides clean service creation with dependency injection support.
  */
 
-import type { Container } from '../di';
+import type { Container } from '@quiet-space/core-dependency-injection';
 import type {
     IWebSocketService,
     WebSocketConfig,
     WebSocketMessage
-} from '../types';
+} from './types';
 
 
 // Local WebSocket state enum

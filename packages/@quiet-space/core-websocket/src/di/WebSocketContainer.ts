@@ -5,13 +5,13 @@
  * enterprise architecture patterns.
  */
 
-import { ICacheServiceManager } from '../../caching';
-import { TYPES } from '../../dependency-injection/types';
+import { ICacheServiceManager } from '@quiet-space/core-caching';
+import { TYPES } from '@quiet-space/core-dependency-injection';
 import { ConnectionManager } from '../managers/ConnectionManager';
 import { EnterpriseWebSocketService } from '../services/EnterpriseWebSocketService';
 import { MessageRouter } from '../services/MessageRouter';
 
-import type { Container } from '../../dependency-injection';
+import type { Container } from '@quiet-space/core-dependency-injection';
 import type { IConnectionManager } from '../managers/ConnectionManager';
 import type { IEnterpriseWebSocketService } from '../services/EnterpriseWebSocketService';
 import type { IMessageRouter } from '../services/MessageRouter';

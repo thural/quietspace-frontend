@@ -5,8 +5,8 @@
  * for enterprise WebSocket communications.
  */
 
-import { ICacheServiceManager } from '../../caching';
-import { getLogger } from '../../logging';
+import { ICacheServiceManager } from '@quiet-space/core-caching';
+import { getLogger } from '@quiet-space/core-logging';
 
 import { WebSocketMessage } from './EnterpriseWebSocketService';
 
@@ -70,7 +70,7 @@ export interface IMessageRouter {
  */
 export class MessageRouter {
   private readonly routes = new Map<string, MessageRoute[]>();
-  private readonly metrics: RoutingMetrics;
+  private metrics: RoutingMetrics;
   private readonly config: MessageRouterConfig;
   private deadLetterQueue: WebSocketMessage[] = [];
   private readonly logger = getLogger('app.websocket.messageRouter');
@@ -96,14 +96,14 @@ export class MessageRouter {
     // Sort by priority (higher priority first)
     routeList.sort((a, b) => b.priority - a.priority);
 
-    this.logger.info(`[MessageRouter] Registered route: ${key}, priority: ${route.priority}`);
+    this.logger.info(undefined, `[MessageRouter] Registered route: ${key}, priority: ${route.priority}`);
   }
 
   unregisterRoute(feature: string, messageType: string): void {
     const key = this.getRouteKey(feature, messageType);
     this.routes.delete(key);
 
-    this.logger.info(`[MessageRouter] Unregistered route: ${key}`);
+    this.logger.info(undefined, '[MessageRouter] Unregistered route: ${key}');
   }
 
   async routeMessage(message: WebSocketMessage): Promise<void> {
@@ -130,7 +130,7 @@ export class MessageRouter {
       // Find first enabled route
       const enabledRoute = routes.find(route => route.enabled);
       if (!enabledRoute) {
-        this.logger.warn(`[MessageRouter] No enabled routes for: ${key}`);
+        this.logger.warn(undefined, '[MessageRouter] No enabled routes for: ${key}');
         await this.handleUnroutableMessage(message);
         return;
       }
@@ -142,11 +142,11 @@ export class MessageRouter {
       this.updateMetrics(message.feature, Date.now() - startTime, true);
       this.metrics.messagesRouted++;
 
-      this.logger.debug(`[MessageRouter] Routed message: ${key}`);
+      this.logger.debug(undefined, '[MessageRouter] Routed message: ${key}');
 
     } catch (error) {
       const errorObj = error instanceof Error ? error : new Error(String(error));
-      this.logger.error('[MessageRouter] Failed to route message:', errorObj);
+      this.logger.error(undefined, '[MessageRouter] Failed to route message:', errorObj);
 
       // Update error metrics
       this.updateMetrics(message.feature, Date.now() - startTime, false);
@@ -180,7 +180,7 @@ export class MessageRouter {
   clearMetrics(): void {
     this.metrics = this.getDefaultMetrics();
     this.deadLetterQueue = [];
-    this.logger.info('[MessageRouter] Metrics cleared');
+    this.logger.info(undefined, '[MessageRouter] Metrics cleared');
   }
 
   enableRoute(feature: string, messageType: string, enabled: boolean): void {
@@ -192,7 +192,7 @@ export class MessageRouter {
         route.enabled = enabled;
       });
 
-      this.logger.info(`[MessageRouter] ${enabled ? 'Enabled' : 'Disabled'} routes for: ${key}`);
+      this.logger.info(undefined, '[MessageRouter] Enabled routes for: ${key}');
     }
   }
 
@@ -249,7 +249,7 @@ export class MessageRouter {
   }
 
   private async handleUnroutableMessage(message: WebSocketMessage): Promise<void> {
-    this.logger.warn(`[MessageRouter] Unroutable message: ${message.feature}:${message.type}`);
+    this.logger.warn(undefined, '[MessageRouter] Unroutable message: ${message.feature}:${message.type}');
     this.metrics.messagesDropped++;
 
     // Add to dead letter queue if enabled
@@ -336,11 +336,11 @@ export class MessageRouter {
       enabled: true
     });
 
-    this.logger.info('[MessageRouter] Default routes initialized');
+    this.logger.info(undefined, '[MessageRouter] Default routes initialized');
   }
 
   private async handleHeartbeat(message: WebSocketMessage): Promise<void> {
-    this.logger.debug('[MessageRouter] Heartbeat received from:', message.metadata?.source);
+    this.logger.debug(undefined, '[MessageRouter] Heartbeat received from:', message.metadata?.source);
 
     // Update connection health in cache
     const systemCache = this.cache.getCache('system');
@@ -351,7 +351,7 @@ export class MessageRouter {
   }
 
   private async handlePing(message: WebSocketMessage): Promise<void> {
-    this.logger.debug('[MessageRouter] Ping received, sending pong');
+    this.logger.debug(undefined, '[MessageRouter] Ping received, sending pong');
 
     // In a real implementation, you would send a pong response
     // For now, just log and cache
@@ -363,7 +363,7 @@ export class MessageRouter {
   }
 
   private async handlePong(message: WebSocketMessage): Promise<void> {
-    this.logger.debug('[MessageRouter] Pong received');
+    this.logger.debug(undefined, '[MessageRouter] Pong received');
 
     // Update latency measurement
     if (message.metadata?.sentAt && typeof message.metadata.sentAt === 'string') {
@@ -377,7 +377,7 @@ export class MessageRouter {
   }
 
   private async handleError(message: WebSocketMessage): Promise<void> {
-    this.logger.error('[MessageRouter] Error message received:', message.payload as Error);
+    this.logger.error(undefined, '[MessageRouter] Error message received:', message.payload as Error);
 
     // Cache error for analysis
     const errorCache = this.cache.getCache('errors');
@@ -434,7 +434,7 @@ export class MessageRouter {
    */
   clearDeadLetterQueue(): void {
     this.deadLetterQueue = [];
-    this.logger.info('[MessageRouter] Dead letter queue cleared');
+    this.logger.info(undefined, '[MessageRouter] Dead letter queue cleared');
   }
 
   /**
@@ -447,10 +447,10 @@ export class MessageRouter {
     for (const message of messages) {
       try {
         await this.routeMessage(message);
-        this.logger.debug(`[MessageRouter] Successfully retried message: ${message.id}`);
+        this.logger.debug(undefined, '[MessageRouter] Successfully retried message: ${message.id}');
       } catch (error) {
         const errorObj = error instanceof Error ? error : new Error(String(error));
-        this.logger.error(`[MessageRouter] Failed to retry message: ${message.id}`, errorObj);
+        this.logger.error(undefined, '[MessageRouter] Failed to retry message: ${message.id}', errorObj);
         // Put it back in the queue
         this.deadLetterQueue.push(message);
       }

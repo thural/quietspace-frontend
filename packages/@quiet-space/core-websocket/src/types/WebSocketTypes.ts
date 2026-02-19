@@ -4,11 +4,6 @@
  * TypeScript type definitions for WebSocket operations.
  */
 
-import { CacheInvalidationConfig } from '../cache/WebSocketCacheManager';
-import { ConnectionPoolConfig } from '../managers/ConnectionManager';
-import { WebSocketConfig } from '../services/EnterpriseWebSocketService';
-import { RoutingMetrics, MessageRouterConfig } from '../services/MessageRouter';
-
 import type { CacheInvalidationStrategy } from '../cache/WebSocketCacheManager';
 import type { ConnectionPool, ConnectionHealth } from '../managers/ConnectionManager';
 import type { WebSocketMessage, ConnectionMetrics } from '../services/EnterpriseWebSocketService';
