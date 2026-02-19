@@ -1,13 +1,13 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getBorderWidth, getRadius, getSpacing, getTypography, getColor } from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base button styles
  */
-export const BaseButtonStyles = (theme: any) => css`
+export const BaseButtonStyles = (theme: ThemeTokens) => css`
   border: none;
-  border-radius: ${getRadius(theme || {} as any, 'md')};
+  border-radius: ${theme.radius.md};
   cursor: pointer;
   font-weight: 600;
   transition: all 0.2s ease;
@@ -21,27 +21,27 @@ export const BaseButtonStyles = (theme: any) => css`
 /**
  * Button variant styles
  */
-export const VariantStyles = (theme: any, variant: 'primary' | 'secondary' | 'outline') => css`
+export const VariantStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' | 'outline') => css`
   ${variant === 'primary' && css`
-    background: ${getColor(theme || {} as any, 'brand.500')};
-    color: ${getColor(theme || {} as any, 'text.inverse')};
+    background: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
     &:hover:not(:disabled) {
-      background: ${getColor(theme || {} as any, 'brand.600')};
+      background: ${theme.colors.brand[600]};
     }
   `}
   ${variant === 'secondary' && css`
-    background: ${getColor(theme || {} as any, 'background.secondary')};
-    color: ${getColor(theme || {} as any, 'text.primary')};
+    background: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
     &:hover:not(:disabled) {
-      background: ${getColor(theme || {} as any, 'background.tertiary')};
+      background: ${theme.colors.background.tertiary};
     }
   `}
   ${variant === 'outline' && css`
     background: transparent;
-    border: ${getBorderWidth(theme || {} as any, 'sm')} solid ${getColor(theme || {} as any, 'brand.500')};
-    color: ${getColor(theme || {} as any, 'brand.500')};
+    border: ${theme.border.sm} solid ${theme.colors.brand[500]};
+    color: ${theme.colors.brand[500]};
     &:hover:not(:disabled) {
-      background: ${getColor(theme || {} as any, 'brand.50')};
+      background: ${theme.colors.brand[50]};
     }
   `}
 `;
@@ -49,17 +49,17 @@ export const VariantStyles = (theme: any, variant: 'primary' | 'secondary' | 'ou
 /**
  * Button size styles
  */
-export const SizeStyles = (theme: any, size: 'sm' | 'md' | 'lg') => css`
+export const SizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg') => css`
   ${size === 'sm' && css`
-    padding: ${getSpacing(theme || {} as any, 'xs')} ${getSpacing(theme || {} as any, 'sm')};
-    font-size: ${getTypography(theme || {} as any, 'fontSize.sm')};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.sm};
   `}
   ${size === 'lg' && css`
-    padding: ${getSpacing(theme || {} as any, 'sm')} ${getSpacing(theme || {} as any, 'lg')};
-    font-size: ${getTypography(theme || {} as any, 'fontSize.lg')};
+    padding: ${theme.spacing.sm} ${theme.spacing.lg};
+    font-size: ${theme.typography.fontSize.lg};
   `}
   ${size === 'md' && css`
-    padding: ${getSpacing(theme || {} as any, 'sm')} ${getSpacing(theme || {} as any, 'md')};
-    font-size: ${getTypography(theme || {} as any, 'fontSize.base')};
+    padding: ${theme.spacing.sm} ${theme.spacing.md};
+    font-size: ${theme.typography.fontSize.base};
   `}
 `;
