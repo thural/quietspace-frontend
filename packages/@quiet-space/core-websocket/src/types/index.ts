@@ -111,6 +111,11 @@ export interface WebSocketConnectionInfo {
     lastActivity?: number;
     reconnectCount?: number;
     error?: Error | null;
+    pingTimeout?: number;
+    pongTimeout?: number;
+    maxPingWait?: number;
+    maxMessageSize?: number;
+    maxConnectionsPerOrigin?: number;
 }
 
 export interface WebSocketConnectionState {

@@ -9,7 +9,8 @@ import type { Container } from '@quiet-space/core-dependency-injection';
 import type {
     IWebSocketService,
     WebSocketConfig,
-    WebSocketMessage
+    WebSocketMessage,
+    WebSocketConnectionInfo
 } from './types';
 
 
@@ -190,24 +191,17 @@ class WebSocketServiceImplementation implements IWebSocketService {
             this.ws.onclose = () => {
                 this.state = WebSocketState.DISCONNECTED;
                 this.emit({ type: 'disconnected', data: {}, timestamp: Date.now() });
-                this.handleReconnect();
+
+                // Attempt reconnection if not manual disconnect
+                if (this.reconnectAttempts < this.config.maxReconnectAttempts) {
+                    this.handleReconnect();
+                }
             };
 
-            this.ws.onerror = () => {
+            this.ws.onerror = (error) => {
                 this.state = WebSocketState.ERROR;
                 this.emit({ type: 'error', data: {}, timestamp: Date.now() });
             };
-
-            // Set timeout
-            if (this.config.timeout) {
-                setTimeout(() => {
-                    if (this.state === WebSocketState.CONNECTING) {
-                        this.ws?.close();
-                        this.state = WebSocketState.ERROR;
-                        this.emit({ type: 'timeout', data: {}, timestamp: Date.now() });
-                    }
-                }, this.config.timeout);
-            }
         } catch (error) {
             this.state = WebSocketState.ERROR;
             throw error;
@@ -215,44 +209,38 @@ class WebSocketServiceImplementation implements IWebSocketService {
     }
 
     async disconnect(): Promise<void> {
-        if (this.reconnectTimer) {
-            clearTimeout(this.reconnectTimer);
-            this.reconnectTimer = null;
-        }
-
         if (this.ws) {
             this.ws.close();
             this.ws = null;
         }
-
         this.state = WebSocketState.DISCONNECTED;
     }
 
     async send(message: WebSocketMessage): Promise<void> {
-        if (this.state !== WebSocketState.CONNECTED || !this.ws) {
-            throw new Error('WebSocket is not connected');
+        if (!this.ws || this.state !== WebSocketState.CONNECTED) {
+            throw new Error('WebSocket not connected');
         }
 
         this.ws.send(JSON.stringify(message));
     }
 
-    subscribe(event: string, handler: (message: WebSocketMessage) => void): () => void {
-        if (!this.subscribers.has(event)) {
-            this.subscribers.set(event, new Set());
+    subscribe(feature: string, listener: (message: WebSocketMessage) => void): () => void {
+        if (!this.subscribers.has(feature)) {
+            this.subscribers.set(feature, new Set());
         }
 
-        this.subscribers.get(event)!.add(handler);
+        this.subscribers.get(feature)!.add(listener);
 
-        // Return unsubscribe function
         return () => {
-            const handlers = this.subscribers.get(event);
-            if (handlers) {
-                handlers.delete(handler);
-                if (handlers.size === 0) {
-                    this.subscribers.delete(event);
-                }
+            const subscribers = this.subscribers.get(feature);
+            if (subscribers) {
+                subscribers.delete(listener);
             }
         };
+    }
+
+    unsubscribe(feature: string): void {
+        this.subscribers.delete(feature);
     }
 
     isConnected(): boolean {
@@ -263,28 +251,35 @@ class WebSocketServiceImplementation implements IWebSocketService {
         return this.state;
     }
 
+    getConnectionInfo(): WebSocketConnectionInfo {
+        return {
+            state: this.state,
+            url: this.config.url,
+            status: this.state === WebSocketState.CONNECTED ? 1 : 0,
+            reconnectCount: this.reconnectAttempts
+        };
+    }
+
+    ping(): Promise<number> {
+        const startTime = Date.now();
+        return this.send({ type: 'ping', data: { timestamp: startTime }, timestamp: startTime }).then(() => Date.now() - startTime);
+    }
+
     private emit(message: WebSocketMessage): void {
-        const handlers = this.subscribers.get(message.type);
-        if (handlers) {
-            handlers.forEach(handler => {
-                try {
-                    handler(message);
-                } catch (error) {
-                    console.error('Error in WebSocket message handler:', error);
-                }
-            });
-        }
+        this.subscribers.forEach((listeners, feature) => {
+            if (message.feature === feature) {
+                listeners.forEach(listener => listener(message));
+            }
+        });
     }
 
     private handleReconnect(): void {
-        if (this.reconnectAttempts >= this.config.maxReconnectAttempts!) {
-            this.state = WebSocketState.ERROR;
-            this.emit({ type: 'reconnect_failed', data: {}, timestamp: Date.now() });
+        if (this.state === WebSocketState.RECONNECTING) {
             return;
         }
 
-        this.reconnectAttempts++;
         this.state = WebSocketState.RECONNECTING;
+        this.reconnectAttempts++;
 
         this.reconnectTimer = setTimeout(() => {
             this.connect();
@@ -328,22 +323,23 @@ class MockWebSocketService implements IWebSocketService {
         console.log('Mock WebSocket sending:', message);
     }
 
-    subscribe(event: string, handler: (message: WebSocketMessage) => void): () => void {
-        if (!this.subscribers.has(event)) {
-            this.subscribers.set(event, new Set());
+    subscribe(feature: string, listener: (message: WebSocketMessage) => void): () => void {
+        if (!this.subscribers.has(feature)) {
+            this.subscribers.set(feature, new Set());
         }
 
-        this.subscribers.get(event)!.add(handler);
+        this.subscribers.get(feature)!.add(listener);
 
         return () => {
-            const handlers = this.subscribers.get(event);
-            if (handlers) {
-                handlers.delete(handler);
-                if (handlers.size === 0) {
-                    this.subscribers.delete(event);
-                }
+            const subscribers = this.subscribers.get(feature);
+            if (subscribers) {
+                subscribers.delete(listener);
             }
         };
+    }
+
+    unsubscribe(feature: string): void {
+        this.subscribers.delete(feature);
     }
 
     isConnected(): boolean {
@@ -354,17 +350,25 @@ class MockWebSocketService implements IWebSocketService {
         return this.state;
     }
 
+    getConnectionInfo(): WebSocketConnectionInfo {
+        return {
+            state: this.state,
+            url: this.config.url || ''
+        };
+    }
+
+    ping(): Promise<number> {
+        const startTime = Date.now();
+        this.emit({ type: 'ping', data: { timestamp: startTime }, timestamp: startTime });
+        return Promise.resolve(Date.now() - startTime);
+    }
+
     private emit(message: WebSocketMessage): void {
-        const handlers = this.subscribers.get(message.type);
-        if (handlers) {
-            handlers.forEach(handler => {
-                try {
-                    handler(message);
-                } catch (error) {
-                    console.error('Error in Mock WebSocket message handler:', error);
-                }
-            });
-        }
+        this.subscribers.forEach((listeners, feature) => {
+            if (message.data === feature) {
+                listeners.forEach(listener => listener(message));
+            }
+        });
     }
 }
 
