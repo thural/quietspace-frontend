@@ -9,19 +9,12 @@
  */
 
 import { css } from '@emotion/react';
-import {
-  getSpacing,
-  getColor,
-  getRadius,
-  getBorderWidth,
-  getShadow,
-  getTransition
-} from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Modal overlay styles with backdrop and blur effects
  */
-export const modalOverlayStyles = (theme?: any, options?: {
+export const modalOverlayStyles = (theme: ThemeTokens, options?: {
   backdropBlur?: boolean;
   showOverlay?: boolean;
 } = {}) => css`
@@ -31,20 +24,20 @@ export const modalOverlayStyles = (theme?: any, options?: {
   width: 100vw;
   height: 100vh;
   background: options.showOverlay !== false 
-    ? `${ getColor(theme, 'text.primary')}20` // 20% opacity
+    ? `rgba(0, 0, 0, 0.5)` // 50% opacity overlay
     : 'transparent';
-  z-index: getZIndex(theme, 'overlay');
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
   backdrop-filter: ${options.backdropBlur ? 'blur(4px)' : 'none'};
-  transition: ${getTransition(theme, 'opacity', 'normal', 'ease')};
+  transition: opacity ${theme.animation.duration.normal} ${theme.animation.easing.ease};
 `;
 
 /**
  * Modal container styles with positioning and animations
  */
-export const modalContainerStyles = (theme?: any, options?: {
+export const modalContainerStyles = (theme: ThemeTokens, options?: {
   size?: 'small' | 'medium' | 'large' | 'fullscreen';
   position?: 'center' | 'top' | 'bottom';
 } = {}) => {
@@ -77,38 +70,38 @@ export const modalContainerStyles = (theme?: any, options?: {
       transform: translate(-50%, -50%);
     `,
     top: css`
-      top: ${getSpacing(theme, 'lg')};
+      top: ${theme.spacing.lg};
       left: 50%;
       transform: translateX(-50%);
     `,
     bottom: css`
-      bottom: ${getSpacing(theme, 'lg')};
+      bottom: ${theme.spacing.lg};
       left: 50%;
       transform: translateX(-50%);
     `,
   };
 
   return css`
-    gap: ${getSpacing(theme, 'md')};
-    color: ${getColor(theme, 'text.primary')};
-    border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+    gap: ${theme.spacing.md};
+    color: ${theme.colors.text.primary};
+    border: ${theme.border.hairline} solid ${theme.colors.border.light};
     display: flex;
-    padding: ${getSpacing(theme, 'lg')};
-    z-index: ${theme?.zIndex?.modal || 1000};
+    padding: ${theme.spacing.lg};
+    z-index: 1000;
     position: fixed;
     flex-direction: column;
-    border-radius: ${getRadius(theme, 'md')};
-    background: ${getColor(theme, 'background.primary')};
-    box-shadow: ${getShadow(theme, 'lg')};
-    transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+    border-radius: ${theme.radius.md};
+    background: ${theme.colors.background.primary};
+    box-shadow: ${theme.shadows.lg};
+    transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
     
     ${sizeStyles[options.size || 'medium']}
     ${positionStyles[options.position || 'center']}
     
     @media (max-width: 720px) {
-      gap: ${getSpacing(theme, 'md')};
+      gap: ${theme.spacing.md};
       width: 95vw;
-      padding: ${getSpacing(theme, 'md')};
+      padding: ${theme.spacing.md};
       
       ${options.position === 'center' && css`
         top: 50%;
@@ -117,13 +110,13 @@ export const modalContainerStyles = (theme?: any, options?: {
       `}
       
       ${options.position === 'top' && css`
-        top: ${getSpacing(theme, 'md')};
+        top: ${theme.spacing.md};
         left: 50%;
         transform: translateX(-50%);
       `}
       
       ${options.position === 'bottom' && css`
-        bottom: ${getSpacing(theme, 'md')};
+        bottom: ${theme.spacing.md};
         left: 50%;
         transform: translateX(-50%);
       `}
@@ -134,31 +127,31 @@ export const modalContainerStyles = (theme?: any, options?: {
 /**
  * Modal close button styles
  */
-export const modalCloseButtonStyles = (theme?: any) => css`
+export const modalCloseButtonStyles = (theme: ThemeTokens) => css`
   position: absolute;
-  top: ${getSpacing(theme, 'sm')};
-  right: ${getSpacing(theme, 'sm')};
+  top: ${theme.spacing.sm};
+  right: ${theme.spacing.sm};
   width: 32px;
   height: 32px;
   border: none;
   background: transparent;
-  color: ${getColor(theme, 'text.secondary')};
+  color: ${theme.colors.text.secondary};
   font-size: 18px;
   font-weight: bold;
   cursor: pointer;
-  border-radius: ${getRadius(theme, 'sm')};
+  border-radius: ${theme.radius.sm};
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    background: ${getColor(theme, 'background.secondary')};
-    color: ${getColor(theme, 'text.primary')};
+    background: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
   }
   
   &:focus {
-    outline: 2px solid ${getColor(theme, 'brand.500')};
+    outline: 2px solid ${theme.colors.brand[500]};
     outline-offset: 2px;
   }
 `;
@@ -166,14 +159,14 @@ export const modalCloseButtonStyles = (theme?: any) => css`
 /**
  * Modal header styles
  */
-export const modalHeaderStyles = (theme?: any) => css`
-  margin-bottom: ${getSpacing(theme, 'md')};
-  padding-bottom: ${getSpacing(theme, 'sm')};
-  border-bottom: ${getBorderWidth(theme, 'thin')} solid ${getColor(theme, 'border.light')};
+export const modalHeaderStyles = (theme: ThemeTokens) => css`
+  margin-bottom: ${theme.spacing.md};
+  padding-bottom: ${theme.spacing.sm};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
   
   h1, h2, h3, h4, h5, h6 {
     margin: 0;
-    color: ${getColor(theme, 'text.primary')};
+    color: ${theme.colors.text.primary};
     font-weight: 600;
   }
 `;
@@ -181,38 +174,38 @@ export const modalHeaderStyles = (theme?: any) => css`
 /**
  * Modal content styles
  */
-export const modalContentStyles = (theme?: any) => css`
+export const modalContentStyles = (theme: ThemeTokens) => css`
   flex: 1;
   overflow-y: auto;
-  color: ${getColor(theme, 'text.primary')};
+  color: ${theme.colors.text.primary};
   
   &::-webkit-scrollbar {
     width: 6px;
   }
   
   &::-webkit-scrollbar-track {
-    background: ${getColor(theme, 'background.secondary')};
+    background: ${theme.colors.background.secondary};
   }
   
   &::-webkit-scrollbar-thumb {
-    background: ${getColor(theme, 'border.medium')};
-    border-radius: ${getRadius(theme, 'sm')};
+    background: ${theme.colors.border.medium};
+    border-radius: ${theme.radius.sm};
   }
   
   &::-webkit-scrollbar-thumb:hover {
-    background: ${getColor(theme, 'border.dark')};
+    background: ${theme.colors.border.dark};
   }
 `;
 
 /**
  * Modal footer styles
  */
-export const modalFooterStyles = (theme?: any) => css`
-  margin-top: ${getSpacing(theme, 'md')};
-  padding-top: ${getSpacing(theme, 'sm')};
-  border-top: ${getBorderWidth(theme, 'thin')} solid ${getColor(theme, 'border.light')};
+export const modalFooterStyles = (theme: ThemeTokens) => css`
+  margin-top: ${theme.spacing.md};
+  padding-top: ${theme.spacing.sm};
+  border-top: ${theme.border.thin} solid ${theme.colors.border.light};
   display: flex;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
   justify-content: flex-end;
   align-items: center;
 `;
