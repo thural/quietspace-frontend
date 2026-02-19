@@ -6,29 +6,28 @@
  */
 
 import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../../core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
-export const PostContentContainer = styled.div<{ theme: EnhancedTheme }>`
+export const PostContentContainer = styled.div<{ theme?: ThemeTokens }>`
   width: 100%;
   cursor: pointer;
-  transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+  transition: all 0.2s ease;
 
   &:hover {
     opacity: 0.8;
   }
 
   .post-photo {
-    margin: ${(props: any) => getSpacing(props.theme, 'md')} 0;
-    border-radius: ${(props: any) => getRadius(props.theme, 'md')};
+    margin: ${(props) => (props.theme || THEME_DEFAULTS).spacing.md} 0;
+    border-radius: ${(props) => (props.theme || THEME_DEFAULTS).radius.md};
     overflow: hidden;
-    background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
+    background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.secondary};
 
     img {
       width: 100%;
       height: auto;
       object-fit: cover;
-      transition: ${(props: any) => getTransition(props.theme, 'transform', 'fast', 'ease')};
+      transition: transform 0.2s ease;
 
       &:hover {
         transform: scale(1.02);
@@ -37,42 +36,42 @@ export const PostContentContainer = styled.div<{ theme: EnhancedTheme }>`
   }
 
   .post-poll {
-    margin: ${(props: any) => getSpacing(props.theme, 'md')} 0;
-    padding: ${(props: any) => getSpacing(props.theme, 'sm')};
-    background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+    margin: ${(props) => (props.theme || THEME_DEFAULTS).spacing.md} 0;
+    padding: ${(props) => (props.theme || THEME_DEFAULTS).spacing.sm};
+    background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.secondary};
+    border-radius: ${(props) => (props.theme || THEME_DEFAULTS).radius.sm};
+    border: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
 
     .poll-question {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
+      font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.base};
+      font-weight: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontWeight.semibold};
+      color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.primary};
+      margin-bottom: ${(props) => (props.theme || THEME_DEFAULTS).spacing.sm};
     }
 
     .poll-options {
       display: flex;
       flex-direction: column;
-      gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+      gap: ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs};
 
       .poll-option {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: ${(props: any) => getSpacing(props.theme, 'xs')} ${(props: any) => getSpacing(props.theme, 'sm')};
-        background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-        border-radius: ${(props: any) => getRadius(props.theme, 'xs')};
-        border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+        padding: ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs} ${(props) => (props.theme || THEME_DEFAULTS).spacing.sm};
+        background-color: ${(props) => (props.theme || THEME_DEFAULTS).colors.background.primary};
+        border-radius: ${(props) => (props.theme || THEME_DEFAULTS).radius.xs};
+        border: 1px solid ${(props) => (props.theme || THEME_DEFAULTS).colors.border.light};
 
         span:first-child {
-          font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-          color: ${(props: any) => getColor(props.theme, 'text.primary')};
+          font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.sm};
+          color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.primary};
         }
 
         .vote-count {
-          font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
-          color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
-          font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
+          font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.xs};
+          color: ${(props) => (props.theme || THEME_DEFAULTS).colors.text.secondary};
+          font-weight: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontWeight.medium};
         }
       }
     }
@@ -80,23 +79,23 @@ export const PostContentContainer = styled.div<{ theme: EnhancedTheme }>`
 
   @media (max-width: 768px) {
     .post-photo {
-      margin: ${(props: any) => getSpacing(props.theme, 'sm')} 0;
+      margin: ${(props) => (props.theme || THEME_DEFAULTS).spacing.sm} 0;
     }
 
     .post-poll {
-      margin: ${(props: any) => getSpacing(props.theme, 'sm')} 0;
-      padding: ${(props: any) => getSpacing(props.theme, 'xs')};
+      margin: ${(props) => (props.theme || THEME_DEFAULTS).spacing.sm} 0;
+      padding: ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs};
 
       .poll-question {
-        font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
+        font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.sm};
       }
 
       .poll-options {
         .poll-option {
-          padding: ${(props: any) => getSpacing(props.theme, 'xxs')} ${(props: any) => getSpacing(props.theme, 'xs')};
+          padding: ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs} ${(props) => (props.theme || THEME_DEFAULTS).spacing.xs};
 
           span:first-child {
-            font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
+            font-size: ${(props) => (props.theme || THEME_DEFAULTS).typography.fontSize.xs};
           }
         }
       }
