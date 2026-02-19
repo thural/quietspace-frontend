@@ -1,36 +1,38 @@
-import styled from 'styled-components';
-import { EnhancedTheme } from '@/core/theme';
+/**
+ * Clickable Component Styles - Enterprise Emotion CSS
+ */
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-// Enterprise styled-components for clickable elements
-export const ClickableContainer = styled.div<{
-  theme: EnhancedTheme;
+// Enterprise Emotion CSS for clickable elements
+export const createClickabeContainerStyles = (theme: ThemeTokens, props?: {
   fontSize?: string;
   fontWeight?: string;
   padding?: string;
-  height?: string
-}>`
+  height?: string;
+}) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: ${props => props.fontSize || 'inherit'};
-  font-weight: ${props => props.fontWeight || 'inherit'};
-  padding: ${props => props.padding || props.theme.spacing.sm};
-  height: ${props => props.height || `calc(${props.theme.spacing.md} * 2)`};
+  font-size: ${props?.fontSize || 'inherit'};
+  font-weight: ${props?.fontWeight || 'inherit'};
+  padding: ${props?.padding || theme.spacing.sm};
+  height: ${props?.height || `calc(${theme.spacing.md} * 2)`};
   cursor: pointer;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    background: ${props => props.theme.colors.background.tertiary};
-    border-radius: ${props => props.theme.radius.sm};
+    background: ${theme.colors.background.tertiary};
+    border-radius: ${theme.radius.sm};
     box-sizing: border-box;
   }
   
   &:active {
-    background: ${props => props.theme.colors.background.secondary};
+    background: ${theme.colors.background.secondary};
   }
   
   &:focus {
-    outline: 2px solid ${props => props.theme.colors.brand[300]};
+    outline: 2px solid ${theme.colors.brand[300]};
     outline-offset: 2px;
   }
   
@@ -46,3 +48,5 @@ export const ClickableContainer = styled.div<{
     align-self: center;
   }
 `;
+
+export default createClickabeContainerStyles;

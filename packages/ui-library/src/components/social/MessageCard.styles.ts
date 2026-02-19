@@ -1,39 +1,29 @@
 /**
- * MessageCard Component Styles - Enterprise Styled-Components
- * 
- * Migrated from chat feature implementations to provide
- * consistent styling across the application.
+ * MessageCard Component Styles - Enterprise Emotion CSS
  */
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/modules/theming';
-
-export const MessageCardContainer = styled.div<{ theme: EnhancedTheme; isOwn?: boolean; isDeleting?: boolean }>`
-  max-width: ${(props: any) => props.theme.size?.messageCard?.maxWidth || '200px'};
+export const createMessageCardContainerStyles = (theme: ThemeTokens, isOwn?: boolean, isDeleting?: boolean) => css`
+  max-width: ${theme.spacing['3xl']};
   position: relative;
   display: flex;
   cursor: pointer;
   flex-flow: column nowrap;
-  justify-items: center;
-  box-shadow: ${(props: any) => props.theme.shadows?.md || '0 4px 6px -1px rgba(0, 0, 0, 0.07)'};
-  border-radius: ${(props: any) => props.theme.radius.md};
-  background-color: ${(props: any) => props.isOwn
-    ? props.theme.colors.brand[500]
-    : props.theme.colors.backgroundTransparentMax
-  };
-  border: 1px solid ${(props: any) => props.theme.colors.borderExtra};
-  padding: ${(props: any) => props.theme.spacing(props.theme.spacingFactor.md * 0.8)};
-  margin: ${(props: any) => props.theme.spacing(props.theme.spacingFactor.md * 0.3)} 0;
-  color: ${(props: any) => props.isOwn
-    ? props.theme.colors.text.primary
-    : props.theme.colors.text
-  };
+  justify-content: center;
+  box-shadow: ${theme.shadows.md};
+  border-radius: ${theme.radius.md};
+  background-color: ${isOwn ? theme.colors.brand[500] : theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  padding: ${theme.spacing.md};
+  margin: ${theme.spacing.sm} 0;
+  color: ${isOwn ? theme.colors.text.inverse : theme.colors.text.primary};
   transition: all 0.2s ease;
-  opacity: ${(props: any) => props.isDeleting ? 0.5 : 1};
+  opacity: ${isDeleting ? 0.5 : 1};
 
   &:hover {
-    border-color: ${(props: any) => props.theme.colors.border.base};
-    box-shadow: ${(props: any) => props.theme.shadows.sm};
+    border-color: ${theme.colors.border.dark};
+    box-shadow: ${theme.shadows.sm};
   }
 
   &.own {
@@ -60,7 +50,7 @@ export const MessageCardContainer = styled.div<{ theme: EnhancedTheme; isOwn?: b
   .message-wrapper {
     display: flex;
     flex-direction: column;
-    gap: ${(props: any) => props.theme.spacing.xs};
+    gap: ${theme.spacing.xs};
   }
 
   .delete-button {
@@ -68,50 +58,50 @@ export const MessageCardContainer = styled.div<{ theme: EnhancedTheme; isOwn?: b
     width: 100%;
     right: 2.5rem;
     cursor: pointer;
-    color: ${(props: any) => props.theme.colors.text};
-    font-size: ${(props: any) => props.theme.typography.fontSize.small};
-    font-weight: ${(props: any) => props.theme.typography.fontWeightThin};
-    margin-bottom: ${(props: any) => props.theme.spacing(props.theme.spacingFactor.md * 0.2)};
+    color: ${theme.colors.text.secondary};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.normal};
+    margin-bottom: ${theme.spacing.xs};
     background: none;
     border: none;
-    padding: ${(props: any) => props.theme.spacing.xs};
-    border-radius: ${(props: any) => props.theme.radius.sm};
+    padding: ${theme.spacing.xs};
+    border-radius: ${theme.radius.sm};
     transition: all 0.2s ease;
 
     &:hover {
-      background-color: ${(props: any) => props.theme.colors.background.secondary};
-      color: ${(props: any) => props.theme.colors.danger};
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.brand[600]};
     }
   }
 `;
 
-export const MessageSender = styled.div<{ theme: EnhancedTheme }>`
+export const createMessageSenderStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  gap: ${(props: any) => props.theme.spacing.sm};
-  margin-bottom: ${(props: any) => props.theme.spacing.xs};
+  gap: ${theme.spacing.sm};
+  margin-bottom: ${theme.spacing.xs};
 
   .sender-avatar {
-    width: ${(props: any) => props.theme.spacing.sm};
-    height: ${(props: any) => props.theme.spacing.sm};
-    border-radius: ${(props: any) => props.theme.radius.full};
+    width: ${theme.spacing.sm};
+    height: ${theme.spacing.sm};
+    border-radius: ${theme.radius.full};
     object-fit: cover;
   }
 
   .sender-name {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    font-weight: ${(props: any) => props.theme.typography.fontWeight.medium};
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
+    color: ${theme.colors.text.secondary};
   }
 `;
 
-export const MessageContent = styled.div<{ theme: EnhancedTheme }>`
+export const createMessageContentStyles = (theme: ThemeTokens) => css`
   .message-text {
     margin: 0;
     padding: 0;
-    font-size: 0.9rem;
-    font-weight: 400;
-    line-height: ${(props: any) => props.theme.typography.lineHeight.normal};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.normal};
+    line-height: ${theme.typography.lineHeight.normal};
     word-wrap: break-word;
 
     p {
@@ -121,32 +111,31 @@ export const MessageContent = styled.div<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const MessageMetadata = styled.div<{ theme: EnhancedTheme }>`
+export const createMessageMetadataStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: ${(props: any) => props.theme.spacing.xs};
-  margin-top: ${(props: any) => props.theme.spacing.xs};
+  gap: ${theme.spacing.xs};
+  margin-top: ${theme.spacing.xs};
 
   .message-timestamp {
-    font-size: ${(props: any) => props.theme.typography.fontSize.xs};
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    font-size: ${theme.typography.fontSize.xs};
+    color: ${theme.colors.text.secondary};
     opacity: 0.8;
   }
 
   .message-status {
-    font-size: ${(props: any) => props.theme.typography.fontSize.xs};
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    font-size: ${theme.typography.fontSize.xs};
+    color: ${theme.colors.text.secondary};
     opacity: 0.8;
   }
 `;
 
-// Legacy export for backward compatibility
 export const MessageCardStyles = {
-  container: MessageCardContainer,
-  sender: MessageSender,
-  content: MessageContent,
-  metadata: MessageMetadata,
+  container: createMessageCardContainerStyles,
+  sender: createMessageSenderStyles,
+  content: createMessageContentStyles,
+  metadata: createMessageMetadataStyles,
 };
 
 export default MessageCardStyles;

@@ -49,14 +49,14 @@ export const getThemeSpacing = (theme: ThemeTokens) => ({
             SM: theme.spacing.md,
             MD: theme.spacing.lg,
             LG: theme.spacing.xl,
-            XL: theme.spacing['2xl'],
+            XL: theme.spacing.xxl,
             FULL: theme.spacing['3xl'],
         },
         MARGIN: {
             SM: theme.spacing.md,
             MD: theme.spacing.lg,
             LG: theme.spacing.xl,
-            XL: theme.spacing['2xl'],
+            XL: theme.spacing.xxl,
             FULL: theme.spacing['3xl'],
         },
     },
@@ -67,7 +67,7 @@ export const getThemeSpacing = (theme: ThemeTokens) => ({
  */
 export const getThemeBorderRadius = (theme: ThemeTokens) => ({
     BUTTON: {
-        XS: theme.radius.xs,
+        XS: theme.radius.sm,
         SM: theme.radius.sm,
         MD: theme.radius.md,
         LG: theme.radius.lg,
@@ -81,16 +81,16 @@ export const getThemeBorderRadius = (theme: ThemeTokens) => ({
         FULL: theme.radius.full,
     },
     AVATAR: {
-        XS: theme.radius.xs,
+        XS: theme.radius.sm,
         SM: theme.radius.sm,
         MD: theme.radius.md,
         LG: theme.radius.lg,
         XL: theme.radius.xl,
-        '2XL': theme.radius['2xl'],
+        '2XL': theme.radius.xl,
         FULL: theme.radius.full,
     },
     CONTAINER: {
-        SM: theme.radius.xs,
+        SM: theme.radius.sm,
         MD: theme.radius.sm,
         LG: theme.radius.lg,
         XL: theme.radius.xl,

@@ -1,30 +1,33 @@
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../core/theme';
+/**
+ * Custom Button Component Styles - Enterprise Emotion CSS
+ */
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const CustomButton = styled.button<{ theme: EnhancedTheme }>`
-  color: ${props => props.theme.colors.text.inverse};
+export const createCustomButtonStyles = (theme: ThemeTokens) => css`
+  color: ${theme.colors.text.inverse};
   margin-left: auto;
   width: fit-content;
-  border: 1px solid ${props => props.theme.colors.border.medium};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
   padding: 6px 12px;
-  font-size: ${props => props.theme.typography.fontSize.base};
-  margin-top: ${props => props.theme.spacing.md};
-  font-weight: ${props => props.theme.typography.fontWeight.medium};
-  border-radius: ${props => props.theme.radius.md};
-  background-color: ${props => props.theme.colors.brand[500]};
+  font-size: ${theme.typography.fontSize.base};
+  margin-top: ${theme.spacing.md};
+  font-weight: ${theme.typography.fontWeight.medium};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.brand[500]};
   cursor: pointer;
-  transition: all ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   &:hover {
-    background-color: ${props => props.theme.colors.brand[600]};
-    border-color: ${props => props.theme.colors.brand[600]};
+    background-color: ${theme.colors.brand[600]};
+    border-color: ${theme.colors.brand[600]};
     transform: translateY(-2px);
-    box-shadow: ${props => props.theme.shadows.md};
+    box-shadow: ${theme.shadows.md};
   }
   
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px ${props => props.theme.colors.brand[200]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
   
   &:active {
@@ -32,9 +35,9 @@ export const CustomButton = styled.button<{ theme: EnhancedTheme }>`
   }
 `;
 
-// Legacy export for backward compatibility during migration
-const styles = () => ({
-  wrapper: '',
-});
+// Consolidated export for backward compatibility
+export const CustomButtonStyles = {
+  wrapper: createCustomButtonStyles,
+};
 
-export default styles;
+export default CustomButtonStyles;

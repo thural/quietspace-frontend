@@ -5,7 +5,7 @@
  * ensuring proper fallback behavior and theme token access.
  */
 
-import { EnhancedTheme } from '@quiet-space/core-theming';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import {
     getSpacing,
     getColor,
@@ -19,7 +19,7 @@ import {
 } from '../utils';
 
 // Mock theme for testing
-const mockTheme: EnhancedTheme = {
+const mockTheme: ThemeTokens = {
     spacing: {
         xs: '4px',
         sm: '8px',

@@ -7,12 +7,12 @@
 
 import React from 'react';
 import { render } from '@testing-library/react';
-import { EnhancedTheme } from '@quiet-space/core-theming';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { UserAvatar } from '../user/UserAvatar';
 import { BaseCard } from '../layout/BaseCard';
 
 // Mock theme for testing
-const mockTheme: EnhancedTheme = {
+const mockTheme: ThemeTokens = {
     spacing: {
         xs: '4px',
         sm: '8px',
@@ -146,13 +146,13 @@ describe('Theme Compliance Integration Tests', () => {
     describe('UserAvatar Component', () => {
         it('should render with theme tokens', () => {
             const { container } = render(
-                <UserAvatar 
+                <UserAvatar
                     theme={mockTheme}
                     size="md"
                     chars="JD"
                 />
             );
-            
+
             // Verify that theme tokens are applied
             expect(container.firstChild).toHaveStyle({
                 width: '40px', // avatar.md from theme
@@ -165,13 +165,13 @@ describe('Theme Compliance Integration Tests', () => {
 
         it('should handle missing theme gracefully', () => {
             const { container } = render(
-                <UserAvatar 
+                <UserAvatar
                     theme={undefined}
                     size="md"
                     chars="JD"
                 />
             );
-            
+
             // Should use fallback values
             expect(container.firstChild).toHaveStyle({
                 width: '40px', // fallback avatar.md
@@ -188,7 +188,7 @@ describe('Theme Compliance Integration Tests', () => {
                     <div>Test Content</div>
                 </BaseCard>
             );
-            
+
             // Verify that the component renders without errors
             expect(container.firstChild).toBeInTheDocument();
         });

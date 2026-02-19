@@ -2,7 +2,7 @@
  * Enterprise Component Utilities
  * 
  * Modern utility functions for theme integration and component styling
- * that work directly with the EnhancedTheme system.
+ * that work directly with the ThemeTokens system.
  * No legacy adapters or migration code - pure modern theme integration.
  */
 
@@ -488,7 +488,7 @@ export const getMicroSpacing = (theme: ThemeTokens, size?: string): string => {
 /**
  * Get component-specific size from theme tokens
  */
-export const getComponentSize = (theme: EnhancedTheme, component: string, size?: string): any => {
+export const getComponentSize = (theme: ThemeTokens, component: string, size?: string): any => {
     if (!theme.size || !theme.size[component as keyof typeof theme.size]) {
         return {};
     }
@@ -502,7 +502,7 @@ export const getComponentSize = (theme: EnhancedTheme, component: string, size?:
 /**
  * Get skeleton component styles from theme tokens
  */
-export const getSkeletonStyles = (theme: EnhancedTheme): string => {
+export const getSkeletonStyles = (theme: ThemeTokens): string => {
     const skeletonSize = getComponentSize(theme, 'skeleton');
     return `
         min-width: ${skeletonSize?.minWidth || '172px'};
@@ -513,7 +513,7 @@ export const getSkeletonStyles = (theme: EnhancedTheme): string => {
 /**
  * Create disabled styles using modern theme tokens
  */
-export const getDisabledStyles = (_theme: EnhancedTheme): string => {
+export const getDisabledStyles = (_theme: ThemeTokens): string => {
     return `
         &:disabled {
             opacity: 0.6;
@@ -530,7 +530,7 @@ export const getDisabledStyles = (_theme: EnhancedTheme): string => {
 /**
  * Get size-based spacing for components (sm, md, lg)
  */
-export const getSizeBasedSpacing = (theme: EnhancedTheme, size: 'sm' | 'md' | 'lg' = 'md'): string => {
+export const getSizeBasedSpacing = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md'): string => {
     const spacingMap = {
         sm: getSpacing(theme, 'sm'),
         md: getSpacing(theme, 'md'),
@@ -542,7 +542,7 @@ export const getSizeBasedSpacing = (theme: EnhancedTheme, size: 'sm' | 'md' | 'l
 /**
  * Get common input field styles
  */
-export const getInputFieldStyles = (theme: EnhancedTheme, size: 'sm' | 'md' | 'lg' = 'md') => {
+export const getInputFieldStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => {
     const sizeStyles = {
         sm: {
             padding: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
@@ -583,7 +583,7 @@ export const getInputFieldStyles = (theme: EnhancedTheme, size: 'sm' | 'md' | 'l
 /**
  * Get breakpoint value from theme tokens or fallback
  */
-export const getBreakpoint = (theme: EnhancedTheme, breakpoint: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'): string => {
+export const getBreakpoint = (theme: ThemeTokens, breakpoint: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl'): string => {
     if (!theme?.breakpoints) return '768px'; // fallback
 
     const breakpointMap = {
@@ -601,7 +601,7 @@ export const getBreakpoint = (theme: EnhancedTheme, breakpoint: 'xs' | 'sm' | 'm
 /**
  * Get common button styles for interactive elements
  */
-export const getInteractiveButtonStyles = (theme: EnhancedTheme, variant: 'primary' | 'secondary' | 'ghost' = 'primary', size: 'sm' | 'md' | 'lg' = 'md') => {
+export const getInteractiveButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' | 'ghost' = 'primary', size: 'sm' | 'md' | 'lg' = 'md') => {
     const sizeStyles = {
         sm: {
             padding: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
@@ -668,7 +668,7 @@ export const getInteractiveButtonStyles = (theme: EnhancedTheme, variant: 'prima
 /**
  * Get common container styles
  */
-export const getContainerStyles = (theme: EnhancedTheme, variant: 'card' | 'modal' | 'panel' = 'card') => {
+export const getContainerStyles = (theme: ThemeTokens, variant: 'card' | 'modal' | 'panel' = 'card') => {
     const baseStyles = {
         backgroundColor: getColor(theme, 'background.primary'),
         borderRadius: getRadius(theme, 'md'),

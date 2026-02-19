@@ -1,55 +1,58 @@
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../core/theme';
+/**
+ * Form Component Styles - Enterprise Emotion CSS
+ */
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const FormContainer = styled.div<{ theme: EnhancedTheme }>`
+export const createFormContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${props => props.theme.spacing.md};
-  padding: ${props => props.theme.spacing.lg};
-  background-color: ${props => props.theme.colors.background.primary};
-  border-radius: ${props => props.theme.radius.lg};
-  box-shadow: ${props => props.theme.shadows.sm};
-  transition: all ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.lg};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
+  box-shadow: ${theme.shadows.sm};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   &:hover {
-    box-shadow: ${props => props.theme.shadows.md};
+    box-shadow: ${theme.shadows.md};
   }
 `;
 
-export const FormGroup = styled.div<{ theme: EnhancedTheme }>`
+export const createFormGroupStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${props => props.theme.spacing.sm};
-  margin-bottom: ${props => props.theme.spacing.md};
+  gap: ${theme.spacing.sm};
+  margin-bottom: ${theme.spacing.md};
 `;
 
-export const FormLabel = styled.label<{ theme: EnhancedTheme }>`
+export const createFormLabelStyles = (theme: ThemeTokens) => css`
   display: block;
-  margin-bottom: ${props => props.theme.spacing.xs};
-  font-weight: ${props => props.theme.typography.fontWeight.medium};
-  color: ${props => props.theme.colors.text.primary};
-  font-size: ${props => props.theme.typography.fontSize.sm};
+  margin-bottom: ${theme.spacing.xs};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.primary};
+  font-size: ${theme.typography.fontSize.sm};
 `;
 
-export const FormError = styled.div<{ theme: EnhancedTheme }>`
-  color: ${props => props.theme.colors.brand[500]};
-  font-size: ${props => props.theme.typography.fontSize.sm};
-  margin-top: ${props => props.theme.spacing.xs};
+export const createFormErrorStyles = (theme: ThemeTokens) => css`
+  color: ${theme.colors.brand[500]};
+  font-size: ${theme.typography.fontSize.sm};
+  margin-top: ${theme.spacing.xs};
 `;
 
-export const FormSuccess = styled.div<{ theme: EnhancedTheme }>`
-  color: ${props => props.theme.colors.success || '#10b981'};
-  font-size: ${props => props.theme.typography.fontSize.sm};
-  margin-top: ${props => props.theme.spacing.xs};
+export const createFormSuccessStyles = (theme: ThemeTokens) => css`
+  color: ${theme.colors.semantic.success};
+  font-size: ${theme.typography.fontSize.sm};
+  margin-top: ${theme.spacing.xs};
 `;
 
-// Legacy export for backward compatibility during migration
-const styles = () => ({
-  form: '',
-  formGroup: '',
-  label: '',
-  error: '',
-  success: '',
-});
+// Consolidated export for backward compatibility
+export const FormStyles = {
+  form: createFormContainerStyles,
+  formGroup: createFormGroupStyles,
+  label: createFormLabelStyles,
+  error: createFormErrorStyles,
+  success: createFormSuccessStyles,
+};
 
-export default styles;
+export default FormStyles;
