@@ -1,27 +1,26 @@
 /**
- * PostHeader Component Styles - Enterprise Styled-Components
+ * PostHeader Component Styles - Enterprise Emotion CSS
  * 
  * Theme-integrated styling for PostHeader component following
  * enterprise patterns with responsive design and accessibility.
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '@core/modules/theming';
-import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../utils';
+import { css } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const PostHeaderContainer = styled.div<{ theme: EnhancedTheme }>`
+export const postHeaderStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: ${(props: any) => getSpacing(props.theme, 'sm')} 0;
+  padding: ${theme.spacing.sm} 0;
   width: 100%;
 
   .author-info {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${theme.spacing.sm};
     cursor: pointer;
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+    transition: all 0.2s ease;
 
     &:hover {
       opacity: 0.8;
@@ -32,26 +31,26 @@ export const PostHeaderContainer = styled.div<{ theme: EnhancedTheme }>`
       height: 32px;
       border-radius: 50%;
       object-fit: cover;
-      border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+      border: 1px solid ${theme.colors.border.light};
     }
 
     .author-details {
       display: flex;
       flex-direction: column;
-      gap: ${(props: any) => getSpacing(props.theme, 'xxs')};
+      gap: ${theme.spacing.xs};
 
       .author-name {
-        font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-        font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
-        color: ${(props: any) => getColor(props.theme, 'text.primary')};
+        font-size: ${theme.typography.fontSize.sm};
+        font-weight: ${theme.typography.fontWeight.semibold};
+        color: ${theme.colors.text.primary};
         display: flex;
         align-items: center;
-        gap: ${(props: any) => getSpacing(props.theme, 'xxs')};
+        gap: ${theme.spacing.xs};
 
         .verified-badge {
-          font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
-          color: ${(props: any) => getColor(props.theme, 'primary.main')};
-          background-color: ${(props: any) => getColor(props.theme, 'primary.light')};
+          font-size: ${theme.typography.fontSize.xs};
+          color: ${theme.colors.brand[600]};
+          background-color: ${theme.colors.brand[100]};
           border-radius: 50%;
           width: 16px;
           height: 16px;
@@ -63,9 +62,9 @@ export const PostHeaderContainer = styled.div<{ theme: EnhancedTheme }>`
       }
 
       .post-timestamp {
-        font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
-        color: ${(props: any) => getColor(props.theme, 'text.tertiary')};
-        font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.regular')};
+        font-size: ${theme.typography.fontSize.xs};
+        color: ${theme.colors.text.secondary};
+        font-weight: ${theme.typography.fontWeight.normal};
       }
     }
   }
@@ -73,19 +72,19 @@ export const PostHeaderContainer = styled.div<{ theme: EnhancedTheme }>`
   .post-menu-button {
     background: none;
     border: none;
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
-    color: ${(props: any) => getColor(props.theme, 'text.secondary')};
+    font-size: ${theme.typography.fontSize.lg};
+    color: ${theme.colors.text.secondary};
     cursor: pointer;
-    padding: ${(props: any) => getSpacing(props.theme, 'xs')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'xs')};
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+    padding: ${theme.spacing.xs};
+    border-radius: ${theme.radius.sm};
+    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     justify-content: center;
 
     &:hover {
-      background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
     }
 
     &:active {
@@ -94,15 +93,15 @@ export const PostHeaderContainer = styled.div<{ theme: EnhancedTheme }>`
 
     &:focus {
       outline: none;
-      box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}40;
+      box-shadow: 0 0 0 2px ${theme.colors.brand[100]}40;
     }
   }
 
   @media (max-width: 768px) {
-    padding: ${(props: any) => getSpacing(props.theme, 'xs')} 0;
+    padding: ${theme.spacing.xs} 0;
 
     .author-info {
-      gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+      gap: ${theme.spacing.xs};
 
       .author-avatar {
         width: 28px;
@@ -111,7 +110,7 @@ export const PostHeaderContainer = styled.div<{ theme: EnhancedTheme }>`
 
       .author-details {
         .author-name {
-          font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
+          font-size: ${theme.typography.fontSize.xs};
 
           .verified-badge {
             width: 14px;
@@ -121,14 +120,14 @@ export const PostHeaderContainer = styled.div<{ theme: EnhancedTheme }>`
         }
 
         .post-timestamp {
-          font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
+          font-size: ${theme.typography.fontSize.xs};
         }
       }
     }
 
     .post-menu-button {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-      padding: ${(props: any) => getSpacing(props.theme, 'xxs')};
+      font-size: ${theme.typography.fontSize.base};
+      padding: ${theme.spacing.xs};
     }
   }
 `;
