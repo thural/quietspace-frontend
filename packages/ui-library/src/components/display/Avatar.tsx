@@ -2,24 +2,21 @@
 import { PureComponent, ReactNode, RefObject } from 'react';
 import { css } from '@emotion/react';
 import { BaseComponentProps } from '../types';
-import { ComponentSize } from '../../utils/themeTokenHelpers';
-import { getComponentSize, getRadius, getColor, getSpacing, getTransition, getShadow } from '../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
-// Props interfaces
 interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     src?: string;
     alt?: string;
-    size?: string | number | ComponentSize;
+    size?: string | number;
     radius?: string;
     color?: string;
     variant?: 'circle' | 'square' | 'rounded';
     children?: ReactNode;
     ref?: RefObject<HTMLDivElement>;
     id?: string;
-    theme?: any; // Add theme prop for theme token access
+    theme?: ThemeTokens;
 }
 
-// Main Avatar class component
 class Avatar extends PureComponent<IAvatarProps> {
     static defaultProps: Partial<IAvatarProps> = {
         alt: '',
@@ -27,52 +24,31 @@ class Avatar extends PureComponent<IAvatarProps> {
         variant: 'circle',
     };
 
-    // Size mapping using theme tokens
-    private readonly sizeMap: Record<string, string> = {
-        xs: '24px',
-        sm: '32px',
-        md: '40px',
-        lg: '48px',
-        xl: '64px'
-    };
-
-    // ComponentSize mapping using theme tokens
-    private readonly componentSizeMap: Record<ComponentSize, string> = {
-        xs: '24px',
-        sm: '32px',
-        md: '40px',
-        lg: '48px',
-        xl: '64px'
-    };
-
-    // Radius mapping using theme tokens
-    private readonly radiusMap: Record<string, string> = {
-        circle: 'round',
-        square: 'none',
-        rounded: 'md'
-    };
-
-    // Get size using theme tokens with variant support
-    private getSize = (theme: any, size: string | number | ComponentSize | undefined): string => {
-        if (typeof size === 'number') return getSpacing(theme, size);
-        if (typeof size === 'string' && this.sizeMap[size]) return getSpacing(theme, this.sizeMap[size]);
-        if (size && this.componentSizeMap[size as ComponentSize]) return getSpacing(theme, this.componentSizeMap[size as ComponentSize]);
-        // Use theme component size if available
-        try {
-            return getComponentSize(theme, 'avatar', 'md');
-        } catch {
-            return getSpacing(theme, this.sizeMap.md);
+    private getSize = (theme: ThemeTokens, size: string | number | undefined): string => {
+        if (typeof size === 'number') return `${size}px`;
+        if (typeof size === 'string') {
+            const sizeMap: Record<string, string> = {
+                xs: '24px',
+                sm: '32px',
+                md: '40px',
+                lg: '48px',
+                xl: '64px'
+            };
+            return sizeMap[size] || sizeMap.md;
         }
+        return theme.spacing.md;
     };
 
-    // Get final radius value using theme tokens
-    private getFinalRadius = (theme: any, variant?: string, radius?: string): string => {
-        if (radius) return getRadius(theme, radius);
-        const radiusVariant = this.radiusMap[variant || 'circle'] || 'round';
-        return getRadius(theme, radiusVariant);
+    private getFinalRadius = (theme: ThemeTokens, variant?: string, radius?: string): string => {
+        if (radius) return theme.radius[radius as keyof typeof theme.radius] || theme.radius.md;
+        const radiusMap: Record<string, keyof typeof theme.radius> = {
+            circle: 'round',
+            square: 'none',
+            rounded: 'md'
+        };
+        return theme.radius[radiusMap[variant || 'circle']] || theme.radius.round;
     };
 
-    // Get initials from text
     private getInitials = (text?: string): string => {
         if (!text) return '';
         const words = text.trim().split(/\s+/);
@@ -82,14 +58,13 @@ class Avatar extends PureComponent<IAvatarProps> {
         return words.slice(0, 2).map(word => word?.charAt(0).toUpperCase() || '').join('');
     };
 
-    // Render image component
-    private renderImage = (src: string, alt: string, radius: string, theme: any): ReactNode => {
+    private renderImage = (src: string, alt: string, radius: string, theme: ThemeTokens): ReactNode => {
         const imageStyles = css`
             width: 100%;
             height: 100%;
             object-fit: cover;
             border-radius: ${radius};
-            transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+            transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
         `;
 
         return (
@@ -101,9 +76,8 @@ class Avatar extends PureComponent<IAvatarProps> {
         );
     };
 
-    // Render placeholder component
-    private renderPlaceholder = (theme: any, color?: string, children?: ReactNode): ReactNode => {
-        const placeholderColor = color || getColor(theme, 'brand.500');
+    private renderPlaceholder = (theme: ThemeTokens, color?: string, children?: ReactNode): ReactNode => {
+        const placeholderColor = color || theme.colors.brand[500];
         const placeholderStyles = css`
             width: 100%;
             height: 100%;
@@ -111,10 +85,10 @@ class Avatar extends PureComponent<IAvatarProps> {
             align-items: center;
             justify-content: center;
             background-color: ${placeholderColor};
-            color: ${getColor(theme, 'text.inverse')};
-            font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+            color: ${theme.colors.text.inverse};
+            font-weight: ${theme.typography.fontWeight.medium};
             text-transform: uppercase;
-            font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
+            font-family: ${(theme.typography.fontFamily.sans as string[]).join(', ')};
         `;
 
         return (
@@ -135,12 +109,13 @@ class Avatar extends PureComponent<IAvatarProps> {
             children,
             className,
             testId,
-            theme,
+            theme = THEME_DEFAULTS,
             ...props
         } = this.props;
 
-        const finalSize = this.getSize(theme, size);
-        const finalRadius = this.getFinalRadius(theme, variant, radius);
+        const themeTyped = theme as ThemeTokens;
+        const finalSize = this.getSize(themeTyped, size);
+        const finalRadius = this.getFinalRadius(themeTyped, variant, radius);
         const placeholderContent = children || this.getInitials(alt);
 
         const avatarContainerStyles = css`
@@ -150,18 +125,18 @@ class Avatar extends PureComponent<IAvatarProps> {
             width: ${finalSize};
             height: ${finalSize};
             border-radius: ${finalRadius};
-            background-color: ${color ? getColor(theme, color) : getColor(theme, 'brand.500')};
-            color: ${getColor(theme, 'text.inverse')};
-            font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+            background-color: ${color ? (themeTyped.colors as any)[color] || themeTyped.colors.brand[500] : themeTyped.colors.brand[500]};
+            color: ${themeTyped.colors.text.inverse};
+            font-weight: ${themeTyped.typography.fontWeight.medium};
             font-size: calc(${finalSize} * 0.4);
-            font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
+            font-family: ${(themeTyped.typography.fontFamily.sans as string[]).join(', ')};
             overflow: hidden;
             position: relative;
-            transition: ${getTransition(theme, 'transform', 'fast', 'ease')};
+            transition: transform ${themeTyped.animation.duration.fast} ${themeTyped.animation.easing.ease};
             
             &:hover {
                 transform: scale(1.05);
-                box-shadow: ${getShadow(theme, 'md')};
+                box-shadow: ${themeTyped.shadows.md};
             }
         `;
 
@@ -173,15 +148,14 @@ class Avatar extends PureComponent<IAvatarProps> {
                 {...props}
             >
                 {src ?
-                    this.renderImage(src, alt || '', finalRadius, theme) :
-                    this.renderPlaceholder(theme, color, placeholderContent)
+                    this.renderImage(src, alt || '', finalRadius, themeTyped) :
+                    this.renderPlaceholder(themeTyped, color, placeholderContent)
                 }
             </div>
         );
     }
 }
 
-// Set display name for debugging
 (Avatar as any).displayName = 'Avatar';
 
 export { Avatar };
