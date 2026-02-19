@@ -2,7 +2,6 @@
 import { PureComponent, ReactNode, MouseEvent } from 'react';
 import { clickableContainerStyles } from './styles';
 import { IClickableComponentProps } from './interfaces';
-import { getSpacing } from '../../utils';
 
 /**
  * Enterprise Clickable Component
@@ -67,7 +66,7 @@ class ClickableComponent extends PureComponent<IClickableComponentProps> {
         style={{
           fontSize: fontSize || 'inherit',
           fontWeight: fontWeight || 'inherit',
-          padding: padding || getSpacing({} as any, 'sm'),
+          padding: padding || '8px',
           height: height || 'auto',
           opacity: disabled ? 0.6 : 1,
           cursor: disabled ? 'not-allowed' : 'pointer'

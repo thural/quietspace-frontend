@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius } from '../../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 export interface IUserProfileAvatarProps {
   /** Avatar URL */
@@ -22,7 +22,7 @@ export interface IUserProfileAvatarProps {
   /** Additional CSS class */
   className?: string;
   /** Theme object */
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 export type UserStatusType = 'online' | 'offline' | 'away' | 'busy';
@@ -30,6 +30,7 @@ export type UserStatusType = 'online' | 'offline' | 'away' | 'busy';
 export class UserProfileAvatar extends React.Component<IUserProfileAvatarProps> {
   render() {
     const { src, name, size = 'md', status, onClick, className, theme } = this.props;
+    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
 
     const sizeMap = {
       xs: 24,
@@ -51,12 +52,12 @@ export class UserProfileAvatar extends React.Component<IUserProfileAvatarProps> 
       width: ${dimensions}px;
       height: ${dimensions}px;
       border-radius: 50%;
-      background: ${getColor(theme, 'background.secondary')};
+      background: ${themeTyped.colors.background.secondary};
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 600;
-      color: ${getColor(theme, 'text.primary')};
+      color: ${themeTyped.colors.text.primary};
     `;
 
     const statusStyles = css`
@@ -66,11 +67,11 @@ export class UserProfileAvatar extends React.Component<IUserProfileAvatarProps> 
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      border: 2px solid ${getColor(theme, 'background.primary')};
-      background: ${status === 'online' ? getColor(theme, 'semantic.success') :
-        status === 'offline' ? getColor(theme, 'semantic.secondary') :
-          status === 'away' ? getColor(theme, 'semantic.warning') :
-            getColor(theme, 'semantic.danger')};
+      border: 2px solid ${themeTyped.colors.background.primary};
+      background: ${status === 'online' ? themeTyped.colors.semantic.success :
+        status === 'offline' ? themeTyped.colors.semantic.info :
+          status === 'away' ? themeTyped.colors.semantic.warning :
+            themeTyped.colors.semantic.error};
     `;
 
     return (
