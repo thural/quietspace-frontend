@@ -9,7 +9,7 @@
  */
 
 import { css, keyframes } from '@emotion/react';
-import { getSpacing, getColor, getBorderWidth, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Spin animation keyframes
@@ -46,7 +46,7 @@ export const dotsKeyframes = keyframes`
 /**
  * LoadingSpinner container styles
  */
-export const loadingSpinnerContainerStyles = (theme?: any, options: {
+export const loadingSpinnerContainerStyles = (theme: ThemeTokens, options: {
   center?: boolean;
   fullscreen?: boolean;
   backdrop?: boolean;
@@ -56,8 +56,8 @@ export const loadingSpinnerContainerStyles = (theme?: any, options: {
   display: flex;
   align-items: ${options.center ? 'center' : 'flex-start'};
   justify-content: ${options.center ? 'center' : 'flex-start'};
-  gap: ${getSpacing(theme, 'sm')};
-  padding: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.sm};
+  padding: ${theme.spacing.md};
   position: ${options.fullscreen ? 'fixed' : 'relative'};
   top: ${options.fullscreen ? '0' : 'auto'};
   left: ${options.fullscreen ? '0' : 'auto'};
@@ -73,7 +73,7 @@ export const loadingSpinnerContainerStyles = (theme?: any, options: {
       left: 0;
       width: 100%;
       height: 100%;
-      background: ${getColor(theme, 'text.primary')}${Math.round((options.backdropOpacity || 0.5) * 255).toString(16).padStart(2, '0')};
+      background: ${theme.colors.text.primary}${Math.round((options.backdropOpacity || 0.5) * 255).toString(16).padStart(2, '0')};
       z-index: -1;
     }
   `}
@@ -95,14 +95,14 @@ export const loadingSpinnerContainerStyles = (theme?: any, options: {
   `}
   
   @media (max-width: 720px) {
-    padding: ${getSpacing(theme, 'sm')};
+    padding: ${theme.spacing.sm};
   }
 `;
 
 /**
  * LoadingSpinner element styles
  */
-export const loadingSpinnerStyles = (theme?: any, options: {
+export const loadingSpinnerStyles = (theme: ThemeTokens, options: {
   size?: string | number;
   color?: string;
   animation?: string;
@@ -116,19 +116,19 @@ export const loadingSpinnerStyles = (theme?: any, options: {
   };
 
   const colorMap = {
-    primary: getColor(theme, 'brand.500'),
-    secondary: getColor(theme, 'brand.300'),
-    success: getColor(theme, 'semantic.success'),
-    error: getColor(theme, 'semantic.error'),
-    warning: getColor(theme, 'semantic.warning'),
-    info: getColor(theme, 'semantic.info')
+    primary: theme.colors.brand[500],
+    secondary: theme.colors.brand[300],
+    success: theme.colors.brand[500],
+    error: theme.colors.brand[500],
+    warning: theme.colors.brand[500],
+    info: theme.colors.brand[500]
   };
 
   const size = typeof options.size === 'string'
     ? sizeMap[options.size as keyof typeof sizeMap] || options.size
     : `${options.size}px`;
 
-  const color = colorMap[options.color as keyof typeof colorMap] || options.color || getColor(theme, 'brand.500');
+  const color = colorMap[options.color as keyof typeof colorMap] || options.color || theme.colors.brand[500];
 
   const duration = options.duration || 1;
 
@@ -142,16 +142,16 @@ export const loadingSpinnerStyles = (theme?: any, options: {
   return css`
     display: inline-block;
     border-radius: 50%;
-    border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'background.secondary')};
-    border-top: ${getBorderWidth(theme, 'sm')} solid ${color};
+    border: ${theme.border.sm} solid ${theme.colors.background.secondary};
+    border-top: ${theme.border.sm} solid ${color};
     width: ${size};
     height: ${size};
-    transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+    transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     
     ${animationMap[options.animation as keyof typeof animationMap] || animationMap.spin}
     
     &:focus {
-      outline: 2px solid ${getColor(theme, 'border.focus')};
+      outline: 2px solid ${theme.colors.brand[300]};
       outline-offset: 2px;
     }
   `;
@@ -160,36 +160,36 @@ export const loadingSpinnerStyles = (theme?: any, options: {
 /**
  * LoadingSpinner label styles
  */
-export const loadingSpinnerLabelStyles = (theme?: any) => css`
-  color: ${getColor(theme, 'text.secondary')};
-  font-size: ${theme?.typography?.fontSize?.sm || '14px'};
-  font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+export const loadingSpinnerLabelStyles = (theme: ThemeTokens) => css`
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
   line-height: 1.4;
   white-space: nowrap;
   
   @media (max-width: 720px) {
-    font-size: ${theme?.typography?.fontSize?.xs || '12px'};
+    font-size: ${theme.typography.fontSize.xs};
   }
 `;
 
 /**
  * LoadingSpinner dots container styles (for dots animation)
  */
-export const loadingSpinnerDotsContainerStyles = (theme?: any) => css`
+export const loadingSpinnerDotsContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
-  gap: ${getSpacing(theme, 'xs')};
+  gap: ${theme.spacing.xs};
   align-items: center;
 `;
 
 /**
  * LoadingSpinner dot styles (for dots animation)
  */
-export const loadingSpinnerDotStyles = (theme?: any, options: {
+export const loadingSpinnerDotStyles = (theme: ThemeTokens, options: {
   color?: string;
   size?: string;
   delay?: number;
 } = {}) => {
-  const color = options.color || getColor(theme, 'brand.500');
+  const color = options.color || theme.colors.brand[500];
   const size = options.size || '8px';
 
   return css`

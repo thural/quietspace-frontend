@@ -6,7 +6,7 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getTransition, getTypography } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for follow toggle button
@@ -15,48 +15,48 @@ import { getSpacing, getColor, getRadius, getTransition, getTypography } from '.
  * @param isFollowing - Whether user is currently being followed
  * @returns CSS object for styled component
  */
-export const followToggleStyles = (theme?: any, isFollowing?: boolean) => css`
+export const followToggleStyles = (theme: ThemeTokens, isFollowing?: boolean) => css`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
-  border-radius: ${getRadius(theme, 'md')};
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  border: 1px solid ${isFollowing ? getColor(theme, 'semantic.success') : getColor(theme, 'brand.500')};
-  background: ${isFollowing ? getColor(theme, 'semantic.success') : 'transparent'};
-  color: ${isFollowing ? getColor(theme, 'text.inverse') : getColor(theme, 'brand.500')};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border-radius: ${theme.radius.md};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  border: 1px solid ${isFollowing ? theme.colors.brand[500] : theme.colors.brand[500]};
+  background: ${isFollowing ? theme.colors.brand[500] : 'transparent'};
+  color: ${isFollowing ? theme.colors.text.inverse : theme.colors.brand[500]};
   cursor: pointer;
-  transition: all ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   user-select: none;
   
   &:hover {
     ${isFollowing ? css`
-      background: ${getColor(theme, 'semantic.error')};
-      border-color: ${getColor(theme, 'semantic.error')};
-      color: ${getColor(theme, 'text.inverse')};
+      background: ${theme.colors.brand[500]};
+      border-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
     ` : css`
-      background: ${getColor(theme, 'brand.500')};
-      color: ${getColor(theme, 'text.inverse')};
+      background: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
     `}
     
     transform: translateY(-1px);
-    box-shadow: ${getRadius(theme, 'sm')} 0 4px 8px ${getColor(theme, 'shadow.medium')};
+    box-shadow: ${theme.shadows.md};
   }
   
   &:active {
     transform: translateY(0);
-    box-shadow: ${getRadius(theme, 'sm')} 0 2px 4px ${getColor(theme, 'shadow.light')};
+    box-shadow: ${theme.shadows.sm};
   }
   
   &:focus {
-    outline: 2px solid ${getColor(theme, 'brand.500')};
+    outline: 2px solid ${theme.colors.brand[500]};
     outline-offset: 2px;
   }
   
   // Responsive design
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
-    padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-    font-size: ${getTypography(theme, 'fontSize.xs')};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.xs};
   }
 `;
