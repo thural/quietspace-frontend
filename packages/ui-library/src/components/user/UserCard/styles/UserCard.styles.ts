@@ -9,28 +9,22 @@
  */
 
 import { css } from '@emotion/react';
-import {
-  getSpacing,
-  getColor,
-  getRadius,
-  getTransition,
-  getTypography
-} from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for user card
  */
 export const userCardContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   isLoading: boolean = false
 ) => css`
   display: flex;
   flex-direction: column;
-  background-color: ${getColor(theme, 'background.primary')};
-  border: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  border-radius: ${getRadius(theme, 'lg')};
-  box-shadow: 0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')} ${getColor(theme, 'shadow.medium')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.hairline} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.lg};
+  box-shadow: 0 ${theme.spacing.sm} ${theme.spacing.lg} ${theme.shadows.md};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   position: relative;
   overflow: hidden;
   opacity: ${isLoading ? '0.7' : '1'};
@@ -41,31 +35,31 @@ export const userCardContainerStyles = (
  * User card header styles
  */
 export const userCardHeaderStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   display: flex;
   align-items: center;
-  padding: ${getSpacing(theme, 'lg')};
-  border-bottom: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
-  background-color: ${getColor(theme, 'background.secondary')};
+  padding: ${theme.spacing.lg};
+  border-bottom: ${theme.border.hairline} solid ${theme.colors.border.light};
+  background-color: ${theme.colors.background.secondary};
 `;
 
 /**
  * User card content styles
  */
 export const userCardContentStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   display: flex;
-  gap: ${getSpacing(theme, 'lg')};
-  padding: ${getSpacing(theme, 'lg')};
+  gap: ${theme.spacing.lg};
+  padding: ${theme.spacing.lg};
 `;
 
 /**
  * User card avatar container styles
  */
 export const userCardAvatarContainerStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   flex-shrink: 0;
 `;
@@ -74,7 +68,7 @@ export const userCardAvatarContainerStyles = (
  * User card details container styles
  */
 export const userCardDetailsContainerStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   flex: 1;
   min-width: 0;
@@ -84,22 +78,22 @@ export const userCardDetailsContainerStyles = (
  * User card details section styles
  */
 export const userCardDetailsStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 'sm')};
+  gap: ${theme.spacing.sm};
 `;
 
 /**
  * User card name styles
  */
 export const userCardNameStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
-  font-size: ${getTypography(theme, 'fontSize.lg')};
-  font-weight: ${getTypography(theme, 'fontWeight.semibold')};
-  color: ${getColor(theme, 'text.primary')};
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.text.primary};
   line-height: 1.2;
 `;
 
@@ -107,25 +101,25 @@ export const userCardNameStyles = (
  * User card email styles
  */
 export const userCardEmailStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  color: ${getColor(theme, 'text.secondary')};
-  margin-top: ${getSpacing(theme, 'xs')};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
+  margin-top: ${theme.spacing.xs};
 `;
 
 /**
  * User card role styles
  */
 export const userCardRoleStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  color: ${getColor(theme, 'text.tertiary')};
-  background-color: ${getColor(theme, 'background.tertiary')};
-  padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
-  border-radius: ${getRadius(theme, 'sm')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.tertiary};
+  background-color: ${theme.colors.background.tertiary};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  border-radius: ${theme.radius.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
   text-transform: uppercase;
   letter-spacing: 0.05em;
 `;
@@ -134,18 +128,18 @@ export const userCardRoleStyles = (
  * User card children section styles
  */
 export const userCardChildrenStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
-  padding: ${getSpacing(theme, 'md')};
-  background-color: ${getColor(theme, 'background.secondary')};
-  border-top: ${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')};
+  padding: ${theme.spacing.md};
+  background-color: ${theme.colors.background.secondary};
+  border-top: ${theme.border.hairline} solid ${theme.colors.border.light};
 `;
 
 /**
  * Loading overlay styles for user card
  */
 export const userCardLoadingOverlayStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   position: absolute;
   top: 0;
@@ -155,8 +149,8 @@ export const userCardLoadingOverlayStyles = (
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${getColor(theme, 'background.overlay')};
-  border-radius: ${getRadius(theme, 'lg')};
+  background-color: ${theme.colors.background.overlay};
+  border-radius: ${theme.radius.lg};
   z-index: 1;
 `;
 
@@ -164,12 +158,12 @@ export const userCardLoadingOverlayStyles = (
  * Loading spinner styles for user card
  */
 export const userCardLoadingSpinnerStyles = (
-  theme?: any
+  theme: ThemeTokens
 ) => css`
   width: 24px;
   height: 24px;
-  border: ${getSpacing(theme, 'border.width.md')} solid ${getColor(theme, 'border.light')};
-  border-top: ${getSpacing(theme, 'border.width.md')} solid ${getColor(theme, 'brand.500')};
+  border: ${theme.border.hairline} solid ${theme.colors.border.light};
+  border-top: ${theme.border.hairline} solid ${theme.colors.brand[500]};
   border-radius: 50%;
   animation: userCardSpin 1s linear infinite;
 `;
@@ -177,15 +171,15 @@ export const userCardLoadingSpinnerStyles = (
 /**
  * Responsive styles for mobile devices
  */
-export const userCardResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const userCardResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${userCardContainerStyles(theme, false)} {
-      margin: ${getSpacing(theme, 'sm')} 0;
+      margin: ${theme.spacing.sm} 0;
     }
     
     ${userCardContentStyles(theme)} {
       flex-direction: column;
-      gap: ${getSpacing(theme, 'md')};
+      gap: ${theme.spacing.md};
     }
   }
 `;
