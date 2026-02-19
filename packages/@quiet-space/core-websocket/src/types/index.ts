@@ -62,6 +62,7 @@ export interface WebSocketMessage {
     correlationId?: string;
     source?: string;
     target?: string;
+    feature?: string;
     metadata?: Record<string, unknown>;
 }
 

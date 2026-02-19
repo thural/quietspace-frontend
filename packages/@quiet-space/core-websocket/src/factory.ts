@@ -12,6 +12,7 @@ import type {
     WebSocketMessage,
     WebSocketConnectionInfo
 } from './types';
+import { WebSocketStatus } from './types';
 
 
 // Local WebSocket state enum
@@ -19,6 +20,7 @@ enum WebSocketState {
     DISCONNECTED = 'disconnected',
     CONNECTING = 'connecting',
     CONNECTED = 'connected',
+    CLOSING = 'closing',
     RECONNECTING = 'reconnecting',
     ERROR = 'error'
 }
@@ -56,7 +58,7 @@ export function createWebSocketService(config: WebSocketConfig): IWebSocketServi
  * @param config - WebSocket configuration
  * @returns WebSocket service instance
  */
-export function createWebSocketServiceFromDI(container: Container, config?: WebSocketConfig): IWebSocketService {
+export function createWebSocketServiceFromDI(_container: Container, config?: WebSocketConfig): IWebSocketService {
     const finalConfig = { ...getDefaultWebSocketConfig(), ...config };
     return new WebSocketServiceImplementation(finalConfig);
 }
@@ -157,7 +159,7 @@ class WebSocketServiceImplementation implements IWebSocketService {
     private state: WebSocketState = WebSocketState.DISCONNECTED;
     private readonly subscribers: Map<string, Set<(message: WebSocketMessage) => void>> = new Map();
     private reconnectAttempts = 0;
-    private reconnectTimer: NodeJS.Timeout | null = null;
+    private _reconnectTimer: NodeJS.Timeout | null = null;
 
     constructor(config: WebSocketConfig) {
         this.config = { ...getDefaultWebSocketConfig(), ...config };
@@ -193,12 +195,12 @@ class WebSocketServiceImplementation implements IWebSocketService {
                 this.emit({ type: 'disconnected', data: {}, timestamp: Date.now() });
 
                 // Attempt reconnection if not manual disconnect
-                if (this.reconnectAttempts < this.config.maxReconnectAttempts) {
+                if (this.reconnectAttempts < (this.config.maxReconnectAttempts ?? 5)) {
                     this.handleReconnect();
                 }
             };
 
-            this.ws.onerror = (error) => {
+            this.ws.onerror = (_error) => {
                 this.state = WebSocketState.ERROR;
                 this.emit({ type: 'error', data: {}, timestamp: Date.now() });
             };
@@ -281,7 +283,7 @@ class WebSocketServiceImplementation implements IWebSocketService {
         this.state = WebSocketState.RECONNECTING;
         this.reconnectAttempts++;
 
-        this.reconnectTimer = setTimeout(() => {
+        this._reconnectTimer = setTimeout(() => {
             this.connect();
         }, this.config.reconnectInterval);
     }
@@ -351,8 +353,29 @@ class MockWebSocketService implements IWebSocketService {
     }
 
     getConnectionInfo(): WebSocketConnectionInfo {
+        // Map WebSocketState to WebSocketStatus
+        let status: WebSocketStatus;
+        switch (this.state) {
+            case WebSocketState.CONNECTING:
+                status = WebSocketStatus.CONNECTING;
+                break;
+            case WebSocketState.CONNECTED:
+                status = WebSocketStatus.OPEN;
+                break;
+            case WebSocketState.CLOSING:
+                status = WebSocketStatus.CLOSING;
+                break;
+            case WebSocketState.DISCONNECTED:
+            case WebSocketState.ERROR:
+            case WebSocketState.RECONNECTING:
+            default:
+                status = WebSocketStatus.CLOSED;
+                break;
+        }
+
         return {
             state: this.state,
+            status,
             url: this.config.url || ''
         };
     }
@@ -384,7 +407,7 @@ class AuthenticatedWebSocketService extends WebSocketServiceImplementation {
 
     async connect(): Promise<void> {
         // Add authentication to URL or headers
-        const finalConfig = {
+        const _finalConfig = {
             ...this.authConfig,
             url: `${this.authConfig.url}?token=${this.token}`
         };

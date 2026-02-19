@@ -5,8 +5,7 @@
  * for real-time cache invalidation and message persistence.
  */
 
-import { type ICacheServiceManager } from '../../caching';
-import { _LoggerService } from '../../../services';
+import { type ICacheServiceManager } from '@quiet-space/core-caching';
 import { WebSocketMessage } from '../services/EnterpriseWebSocketService';
 
 export interface CacheInvalidationStrategy {
@@ -65,13 +64,14 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
   private readonly invalidationStrategies: Map<string, CacheInvalidationStrategy[]> = new Map();
   private metrics: CacheMetrics;
   private readonly config: CacheInvalidationConfig;
+  private readonly logger;
 
   constructor(
-    private readonly cacheManager: ICacheServiceManager,
-    private readonly logger: _LoggerService
+    private readonly cacheManager: ICacheServiceManager
   ) {
     this.config = this.getDefaultConfig();
     this.metrics = this.getDefaultMetrics();
+    this.logger = getLogger('app.websocket.cache');
     this.initializeDefaultStrategies();
   }
 
@@ -154,7 +154,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       const existingMessages = await this.wsCache.get<string[]>(featureListKey) || [];
 
       // Add message ID to the list (keep most recent)
-      const updatedMessages = [message.id, ...existingMessages.filter(id => id !== message.id)]
+      const updatedMessages = [message.id, ...existingMessages.filter((id: string) => id !== message.id)]
         .slice(0, this.config.maxCacheSize);
 
       await this.wsCache.set(featureListKey, updatedMessages, this.config.defaultTTL);
@@ -195,7 +195,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       const messageIds = await this.wsCache.get<string[]>(featureListKey) || [];
 
       const limitedIds = messageIds.slice(0, limit);
-      const messagePromises = limitedIds.map(id => this.getMessage(id));
+      const messagePromises = limitedIds.map((id: string) => this.getMessage(id));
 
       const messages = await Promise.all(messagePromises);
       return messages.filter((msg): msg is WebSocketMessage => msg !== null);
