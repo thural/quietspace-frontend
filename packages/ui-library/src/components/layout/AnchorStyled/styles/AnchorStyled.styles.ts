@@ -1,12 +1,15 @@
 /**
  * AnchorStyled Component Styles
  * 
- * Enterprise Emotion CSS styles for the AnchorStyled component
+ * Enterprise Emotion CSS styles for AnchorStyled component
  * following theme system patterns and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getColor, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for anchor element
@@ -14,30 +17,30 @@ import { getColor, getTransition } from '../../../utils';
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const anchorStyles = (theme?: any) => css`
+export const anchorStyles = (theme: ThemeTokens) => css`
   text-decoration: none;
-  color: ${getColor(theme, 'text.primary')};
+  color: ${theme.colors.text.primary};
   cursor: pointer;
-  transition: ${getTransition(theme, 'color', 'fast', 'ease')};
+  transition: color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   font-weight: inherit;
   font-size: inherit;
   
   &:hover {
-    color: ${getColor(theme, 'brand.500')};
+    color: ${theme.colors.brand[500]};
     text-decoration: underline;
   }
   
   &:focus {
-    outline: 2px solid ${getColor(theme, 'brand.200')};
+    outline: 2px solid ${theme.colors.brand[200]};
     outline-offset: 2px;
   }
   
   &:visited {
-    color: ${getColor(theme, 'text.secondary')};
+    color: ${theme.colors.text.secondary};
   }
   
   // Responsive design
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     font-size: 0.9em;
   }
 `;

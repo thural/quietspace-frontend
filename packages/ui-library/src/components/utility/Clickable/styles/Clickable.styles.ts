@@ -1,12 +1,15 @@
 /**
  * Clickable Component Styles
  * 
- * Enterprise Emotion CSS styles for the Clickable component
+ * Enterprise Emotion CSS styles for Clickable component
  * following theme system patterns and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getTypography } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for clickable text
@@ -14,16 +17,16 @@ import { getSpacing, getColor, getTypography } from '../../../utils';
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const clickableTextStyles = (theme?: any) => css`
+export const clickableTextStyles = (theme: ThemeTokens) => css`
   margin: 0;
-  padding: ${getSpacing(theme, 'xs')} 0;
-  font-size: ${getTypography(theme, 'fontSize.sm')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${getColor(theme, 'text.primary')};
+  padding: ${theme.spacing.xs} 0;
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: 500;
+  color: ${theme.colors.text.primary};
   line-height: 1.4;
   
   // Responsive design
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
-    font-size: ${getTypography(theme, 'fontSize.xs')};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: ${theme.typography.fontSize.xs};
   }
 `;
