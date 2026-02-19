@@ -4,115 +4,114 @@ import { GenericWrapperWithRef } from "../types";
 import Input from "../interactive/Input";
 import { css } from '@emotion/react';
 import React, { PureComponent, ReactNode } from 'react';
-import { ComponentSize } from '../../utils/themeTokenHelpers';
-import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getTransition } from '../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 // Enterprise Emotion CSS for enhanced input styling with theme tokens
-const inputStyledContainerStyles = (theme?: any, variant?: 'default' | 'outlined' | 'filled', size?: ComponentSize, error?: boolean) => css`
+const inputStyledContainerStyles = (theme: ThemeTokens, variant?: 'default' | 'outlined' | 'filled', size?: string, error?: boolean) => css`
   position: relative;
   display: flex;
   align-items: center;
   
   .input-field {
     width: 100%;
-    font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-    font-weight: ${theme?.typography?.fontWeight?.normal || '400'};
-    color: ${getColor(theme, 'text.primary')};
-    background: ${getColor(theme, 'background.primary')};
-    border: ${getBorderWidth(theme, 'xs')} solid ${getColor(theme, 'border.medium')};
-    border-radius: ${getRadius(theme, 'md')};
-    transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+    font-family: ${(theme.typography.fontFamily.sans as string[]).join(', ')};
+    font-weight: ${theme.typography.fontWeight.normal};
+    color: ${theme.colors.text.primary};
+    background: ${theme.colors.background.primary};
+    border: ${theme.border.xs} solid ${theme.colors.border.medium};
+    border-radius: ${theme.radius.md};
+    transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
     outline: none;
     
     /* Size variants using theme spacing tokens */
     ${(() => {
     const currentSize = size || 'md';
     const paddingMap = {
-      xs: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-      sm: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-      md: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`,
-      lg: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')}`,
-      xl: `${getSpacing(theme, 'xl')} ${getSpacing(theme, '2xl')}`
+      xs: `${theme.spacing.xs} ${theme.spacing.sm}`,
+      sm: `${theme.spacing.sm} ${theme.spacing.md}`,
+      md: `${theme.spacing.md} ${theme.spacing.lg}`,
+      lg: `${theme.spacing.lg} ${theme.spacing.xl}`,
+      xl: `${theme.spacing.xl} ${theme.spacing.xxl}`
     };
-    return css`padding: ${paddingMap[currentSize]};`;
+    return css`padding: ${(paddingMap as any)[currentSize]};`;
   })()}
     
     /* Font size using theme typography tokens */
     ${(() => {
     const currentSize = size || 'md';
     const fontSizeMap = {
-      xs: getTypography(theme, 'fontSize.xs'),
-      sm: getTypography(theme, 'fontSize.sm'),
-      md: getTypography(theme, 'fontSize.base'),
-      lg: getTypography(theme, 'fontSize.lg'),
-      xl: getTypography(theme, 'fontSize.xl')
+      xs: theme.typography.fontSize.xs,
+      sm: theme.typography.fontSize.sm,
+      md: theme.typography.fontSize.base,
+      lg: theme.typography.fontSize.lg,
+      xl: theme.typography.fontSize.xl
     };
-    return css`font-size: ${fontSizeMap[currentSize]};`;
+    return css`font-size: ${(fontSizeMap as any)[currentSize]};`;
   })()}
     
     &::placeholder {
-      color: ${getColor(theme, 'text.tertiary')};
+      color: ${theme.colors.text.tertiary};
     }
     
     &:focus {
-      border-color: ${getColor(theme, 'brand.500')};
-      box-shadow: 0 0 0 3px ${theme?.colors?.brand?.[200] || '#80bdff'};
+      border-color: ${theme.colors.brand[500]};
+      box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
     }
     
     &:hover:not(:focus):not(:disabled) {
-      border-color: ${getColor(theme, 'border.dark')};
+      border-color: ${theme.colors.border.dark};
     }
     
     &:disabled {
-      background: ${getColor(theme, 'background.tertiary')};
-      color: ${getColor(theme, 'text.tertiary')};
+      background: ${theme.colors.background.tertiary};
+      color: ${theme.colors.text.tertiary};
       cursor: not-allowed;
       opacity: 0.6;
     }
     
     /* Error state using theme semantic tokens */
     ${error && css`
-      border-color: ${getColor(theme, 'semantic.error')};
+      border-color: ${theme.colors.semantic.error};
       
       &:focus {
-        border-color: ${getColor(theme, 'semantic.error')};
-        box-shadow: 0 0 0 3px ${getColor(theme, 'semantic.error')};
+        border-color: ${theme.colors.semantic.error};
+        box-shadow: 0 0 0 3px ${theme.colors.semantic.error};
       }
     `}
     
     /* Variant styles */
     ${variant === 'outlined' && css`
       background: transparent;
-      border-width: ${getBorderWidth(theme, 'sm')};
+      border-width: ${theme.border.sm};
     `}
     
     ${variant === 'filled' && css`
-      background: ${getColor(theme, 'background.tertiary')};
+      background: ${theme.colors.background.tertiary};
       border: none;
       
       &:focus {
-        background: ${getColor(theme, 'background.primary')};
-        border: ${getBorderWidth(theme, 'xs')} solid ${getColor(theme, 'brand.500')};
+        background: ${theme.colors.background.primary};
+        border: ${theme.border.xs} solid ${theme.colors.brand[500]};
       }
     `}
   }
   
   /* Responsive design using theme breakpoints */
-  @media (max-width: ${theme?.breakpoints?.sm || '768px'}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     .input-field {
       ${(() => {
     const currentSize = size || 'md';
     const paddingMap = {
-      xs: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'xs')}`,
-      sm: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
-      md: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-      lg: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`,
-      xl: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'lg')}`
+      xs: `${theme.spacing.xs} ${theme.spacing.xs}`,
+      sm: `${theme.spacing.xs} ${theme.spacing.sm}`,
+      md: `${theme.spacing.sm} ${theme.spacing.md}`,
+      lg: `${theme.spacing.md} ${theme.spacing.lg}`,
+      xl: `${theme.spacing.lg} ${theme.spacing.lg}`
     };
-    return css`padding: ${paddingMap[currentSize]};`;
+    return css`padding: ${(paddingMap as any)[currentSize]};`;
   })()}
         
-        font-size: ${getTypography(theme, 'fontSize.sm')};
+        font-size: ${theme.typography.fontSize.sm};
     }
   }
 `;
@@ -124,11 +123,12 @@ interface IInputStyledProps extends GenericWrapperWithRef {
   onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
   onBlur?: (event: React.FocusEvent) => void;
   variant?: 'default' | 'outlined' | 'filled';
-  size?: ComponentSize;
+  size?: string;
   disabled?: boolean;
   error?: boolean;
   helperText?: string;
   id?: string; // Restrict id to string only for HTML input compatibility
+  theme?: ThemeTokens;
 }
 
 class InputStyled extends PureComponent<IInputStyledProps> {
@@ -157,15 +157,16 @@ class InputStyled extends PureComponent<IInputStyledProps> {
 
   private renderHelperText = (): ReactNode => {
     const { error, helperText, theme } = this.props;
+    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
 
     if (!helperText) return null;
 
     return (
       <div
         style={{
-          fontSize: getTypography(theme || {} as any, 'fontSize.xs'),
-          marginTop: getSpacing(theme || {} as any, 'xs'),
-          color: error ? getColor(theme || {} as any, 'semantic.error') : getColor(theme || {} as any, 'text.tertiary')
+          fontSize: themeTyped.typography.fontSize.xs,
+          marginTop: themeTyped.spacing.xs,
+          color: error ? themeTyped.colors.semantic.error : themeTyped.colors.text.tertiary
         }}
       >
         {helperText}
@@ -187,9 +188,10 @@ class InputStyled extends PureComponent<IInputStyledProps> {
     } = this.props;
 
     if (isStyled) {
+      const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
       return (
         <div
-          css={inputStyledContainerStyles(theme, variant, size, error)}
+          css={inputStyledContainerStyles(themeTyped, variant, size, error)}
         >
           <input
             ref={forwardedRef}
