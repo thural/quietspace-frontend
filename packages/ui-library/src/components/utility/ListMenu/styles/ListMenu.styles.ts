@@ -1,12 +1,11 @@
 /**
  * ListMenu Styles
  * 
- * Enterprise Emotion CSS styles for the ListMenu component
+ * Enterprise Emotion CSS styles for ListMenu component
  * following theme system patterns and responsive design.
  */
-
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getShadow, getBorderWidth, getBreakpoint } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { IMenuListStyleProps } from '../interfaces';
 
 /**
@@ -15,7 +14,7 @@ import { IMenuListStyleProps } from '../interfaces';
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const menuContainerStyles = (theme?: any) => css`
+export const menuContainerStyles = (theme: ThemeTokens) => css`
   position: relative;
   display: inline-block;
 `;
@@ -26,18 +25,18 @@ export const menuContainerStyles = (theme?: any) => css`
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const menuIconStyles = (theme?: any) => css`
+export const menuIconStyles = (theme: ThemeTokens) => css`
   cursor: pointer;
   margin: 0;
-  padding: ${getSpacing(theme, 'sm')};
+  padding: ${theme.spacing.sm};
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: ${getRadius(theme, 'sm')};
-  transition: all ${theme?.animation?.duration?.fast || '150ms'} ${theme?.animation?.easing?.ease || 'ease'};
+  border-radius: ${theme.radius.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    background: ${getColor(theme, 'background.tertiary')};
+    background: ${theme.colors.background.tertiary};
   }
 `;
 
@@ -48,21 +47,21 @@ export const menuIconStyles = (theme?: any) => css`
  * @param styleProps - Style properties for customization
  * @returns CSS object for styled component
  */
-export const menuContentStyles = (theme?: any, styleProps?: IMenuListStyleProps) => css`
+export const menuContentStyles = (theme: ThemeTokens, styleProps?: IMenuListStyleProps) => css`
   position: ${styleProps?.position || 'absolute'};
   width: ${styleProps?.width || '200px'};
   font-size: ${styleProps?.fontSize || 'inherit'};
   font-weight: ${styleProps?.fontWeight || 'inherit'};
-  border-radius: ${styleProps?.radius || getRadius(theme, 'md')};
-  background: ${getColor(theme, 'background.primary')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-  box-shadow: ${getShadow(theme, 'md')};
+  border-radius: ${styleProps?.radius || theme.radius.md};
+  background: ${theme.colors.background.primary};
+  border: ${theme.border.hairline} solid ${theme.colors.border.medium};
+  box-shadow: ${theme.shadows.md};
   z-index: 1000;
   display: ${styleProps?.display || 'none'};
   
   // Responsive design
-  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     width: ${styleProps?.width || '180px'};
-    font-size: ${theme?.typography?.fontSize?.sm || '14px'};
+    font-size: ${theme.typography.fontSize.sm};
   }
 `;
