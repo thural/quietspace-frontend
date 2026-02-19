@@ -1,7 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { AuthResponse } from '@features/auth/data/models/auth';
+// Auth Response interface for local use
+export interface AuthResponse {
+  id: string;
+  message: string;
+  accessToken: string;
+  userId: string;
+}
 
 // User interface for authentication
 export interface User {
