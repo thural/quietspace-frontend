@@ -2,7 +2,7 @@
 import { PureComponent, ReactNode, ChangeEvent } from 'react';
 import { css } from '@emotion/react';
 import { BaseComponentProps } from '../types';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 interface ISwitchProps extends BaseComponentProps {
     checked?: boolean;
@@ -11,7 +11,7 @@ interface ISwitchProps extends BaseComponentProps {
     labelPosition?: 'left' | 'right';
     disabled?: boolean;
     size?: 'sm' | 'md' | 'lg';
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }
 
 class Switch extends PureComponent<ISwitchProps> {
@@ -30,7 +30,7 @@ class Switch extends PureComponent<ISwitchProps> {
      */
     private renderSwitchContent = (): ReactNode => {
         const { checked = false, disabled = false, size = 'md', theme } = this.props;
-        const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
+        const themeTyped = theme;
 
         const switchInputStyles = css`
             position: absolute;
@@ -98,7 +98,7 @@ class Switch extends PureComponent<ISwitchProps> {
             theme
         } = this.props;
 
-        const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
+        const themeTyped = theme;
 
         const switchContainerStyles = css`
             display: inline-flex;
