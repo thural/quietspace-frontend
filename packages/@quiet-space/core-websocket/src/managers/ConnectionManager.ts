@@ -62,6 +62,7 @@ export class ConnectionManager implements IConnectionManager {
   private roundRobinIndex = 0;
   private readonly logger = getLogger('app.websocket.connectionManager');
   public readonly healthStatus = new Map<string, ConnectionHealth>();
+  private healthCheckTimer: NodeJS.Timeout | null = null;
 
   constructor(
     private readonly cache: ICacheServiceManager
@@ -105,7 +106,7 @@ export class ConnectionManager implements IConnectionManager {
       lastHealthCheck: new Date()
     });
 
-    this.logger.info(`[ConnectionManager] Created connection for feature: ${feature}, ID: ${connectionId}`);
+    this.logger.info(undefined, `[ConnectionManager] Created connection for feature: ${feature}, ID: ${connectionId}`);
 
     return connectionId;
   }
@@ -120,7 +121,7 @@ export class ConnectionManager implements IConnectionManager {
       if (validConnections.length > 0) {
         const selectedConnection = this.selectConnection(validConnections);
         selectedConnection.lastUsed = new Date();
-        this.logger.debug(`[ConnectionManager] Selected cached connection: ${selectedConnection.id} for feature: ${feature}`);
+        this.logger.debug(undefined, `[ConnectionManager] Selected cached connection: ${selectedConnection.id} for feature: ${feature}`);
         return selectedConnection.service || null;
       }
     }
@@ -130,7 +131,7 @@ export class ConnectionManager implements IConnectionManager {
       .sort((a, b) => this.compareConnections(a, b));
 
     if (availableConnections.length === 0) {
-      this.logger.warn(`[ConnectionManager] No available connections for feature: ${feature}`);
+      this.logger.warn(undefined, `[ConnectionManager] No available connections for feature: ${feature}`);
       return null;
     }
 
@@ -140,7 +141,7 @@ export class ConnectionManager implements IConnectionManager {
     const selectedConnection = this.selectConnection(availableConnections);
     selectedConnection.lastUsed = new Date();
 
-    this.logger.debug(`[ConnectionManager] Selected connection: ${selectedConnection.id} for feature: ${feature}`);
+    this.logger.debug(undefined, `[ConnectionManager] Selected connection: ${selectedConnection.id} for feature: ${feature}`);
 
     return selectedConnection.service || null;
   }
@@ -154,7 +155,7 @@ export class ConnectionManager implements IConnectionManager {
       const cacheKey = `connections:${connection.feature}:available`;
       await this.cache.getCache('websocket').invalidate(cacheKey);
 
-      this.logger.debug(`[ConnectionManager] Released connection: ${connectionId}`);
+      this.logger.debug(undefined, `[ConnectionManager] Released connection: ${connectionId}`);
     }
   }
 
@@ -195,7 +196,7 @@ export class ConnectionManager implements IConnectionManager {
       await this.cache.getCache('websocket').invalidate(`health:${connectionId}`);
       await this.cache.getCache('websocket').invalidate(`connections:${connection.feature}:available`);
 
-      this.logger.info(`[ConnectionManager] Removed connection: ${connectionId}`);
+      this.logger.info(undefined, `[ConnectionManager] Removed connection: ${connectionId}`);
     }
   }
 
@@ -213,7 +214,7 @@ export class ConnectionManager implements IConnectionManager {
         } catch (error) {
           // Convert unknown error to Error type
           const errorObj = error instanceof Error ? error : new Error(String(error));
-          this.logger.error(`[ConnectionManager] Health check failed for ${connectionId}:`, errorObj);
+          this.logger.error(undefined, `[ConnectionManager] Health check failed for ${connectionId}:`, errorObj);
 
           // Mark as unhealthy
           const health: ConnectionHealth = {
@@ -402,7 +403,7 @@ export class ConnectionManager implements IConnectionManager {
     }
 
     if (idleConnections.length > 0) {
-      this.logger.info(`[ConnectionManager] Cleaned up ${idleConnections.length} idle connections`);
+      this.logger.info(undefined, `[ConnectionManager] Cleaned up ${idleConnections.length} idle connections`);
     }
   }
 
@@ -416,7 +417,7 @@ export class ConnectionManager implements IConnectionManager {
     }
 
     if (unhealthyConnections.length > 0) {
-      this.logger.warn(`[ConnectionManager] Removed ${unhealthyConnections.length} unhealthy connections`);
+      this.logger.warn(undefined, `[ConnectionManager] Removed ${unhealthyConnections.length} unhealthy connections`);
     }
   }
 
@@ -425,7 +426,7 @@ export class ConnectionManager implements IConnectionManager {
       this.performHealthCheck().catch(error => {
         // Convert unknown error to Error type
         const errorObj = error instanceof Error ? error : new Error(String(error));
-        this.logger.error('[ConnectionManager] Health check failed:', errorObj);
+        this.logger.error(undefined, '[ConnectionManager] Health check failed:', errorObj);
       });
     }, this.config.healthCheckInterval);
   }
@@ -466,6 +467,6 @@ export class ConnectionManager implements IConnectionManager {
     // Clear all WebSocket-related cache entries
     await this.cache.getCache('websocket').clear();
 
-    this.logger.info('[ConnectionManager] Cleanup completed');
+    this.logger.info(undefined, '[ConnectionManager] Cleanup completed');
   }
 }

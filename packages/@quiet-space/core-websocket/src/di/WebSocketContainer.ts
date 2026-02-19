@@ -277,7 +277,7 @@ export class WebSocketServiceFactory {
   /**
    * Create a WebSocket service for a specific feature
    */
-  createFeatureWebSocket(feature: string): IEnterpriseWebSocketService {
+  createFeatureWebSocket(_feature: string): IEnterpriseWebSocketService {
     const service = this.container.getByToken<IEnterpriseWebSocketService>(
       TYPES.ENTERPRISE_WEBSOCKET_SERVICE
     );
@@ -289,7 +289,7 @@ export class WebSocketServiceFactory {
   /**
    * Create a connection manager for a specific feature
    */
-  createFeatureConnectionManager(feature: string): IConnectionManager {
+  createFeatureConnectionManager(_feature: string): IConnectionManager {
     const manager = this.container.getByToken<IConnectionManager>(
       TYPES.CONNECTION_MANAGER
     );
@@ -301,7 +301,7 @@ export class WebSocketServiceFactory {
   /**
    * Create a message router for a specific feature
    */
-  createFeatureMessageRouter(feature: string): IMessageRouter {
+  createFeatureMessageRouter(_feature: string): IMessageRouter {
     const router = this.container.getByToken<IMessageRouter>(
       TYPES.MESSAGE_ROUTER
     );
