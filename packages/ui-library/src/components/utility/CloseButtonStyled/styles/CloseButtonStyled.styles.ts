@@ -3,10 +3,13 @@
  * 
  * Enterprise Emotion CSS styles for the CloseButtonStyled component
  * following theme system patterns and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getTransition, getTypography } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for close button
@@ -16,39 +19,39 @@ import { getSpacing, getColor, getRadius, getTransition, getTypography } from '.
  * @param disabled - Whether the component is disabled
  * @returns CSS object for styled component
  */
-export const getCloseButtonStyles = (theme?: any, variant?: string, disabled?: boolean) => css`
+export const getCloseButtonStyles = (theme: ThemeTokens, variant?: string, disabled?: boolean) => css`
   display: none;
   position: fixed;
-  top: ${getSpacing(theme, 'xs')};
-  right: ${getSpacing(theme, 'sm')};
+  top: ${theme.spacing.xs};
+  right: ${theme.spacing.sm};
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
-  font-size: ${getTypography(theme, 'fontSize.xl')};
+  font-size: ${theme.typography.fontSize.xl};
   background: none;
   border: none;
-  color: ${getColor(theme, 'text.primary')};
-  padding: ${getSpacing(theme, 'sm')};
-  border-radius: ${getRadius(theme, 'md')};
-  transition: all ${getTransition(theme, 'all', 'fast', 'ease')};
+  color: ${theme.colors.text.primary};
+  padding: ${theme.spacing.sm};
+  border-radius: ${theme.radius.md};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   z-index: 1000;
   
   ${variant === 'primary' ? css`
-    color: ${getColor(theme, 'brand.500')};
+    color: ${theme.colors.brand[500]};
     
     &:hover {
-      background: ${getColor(theme, 'brand.100')};
-      color: ${getColor(theme, 'brand.600')};
+      background: ${theme.colors.brand[100]};
+      color: ${theme.colors.brand[600]};
     }
   ` : variant === 'danger' ? css`
-    color: ${getColor(theme, 'semantic.error')};
+    color: ${theme.colors.brand[500]};
     
     &:hover {
-      background: ${getColor(theme, 'semantic.error')};
-      color: ${getColor(theme, 'semantic.error')};
+      background: ${theme.colors.brand[100]};
+      color: ${theme.colors.brand[600]};
     }
   ` : css`
     &:hover {
-      background: ${getColor(theme, 'background.tertiary')};
-      color: ${getColor(theme, 'text.secondary')};
+      background: ${theme.colors.background.tertiary};
+      color: ${theme.colors.text.secondary};
     }
   `}
   
@@ -61,7 +64,7 @@ export const getCloseButtonStyles = (theme?: any, variant?: string, disabled?: b
   }
   
   &:focus {
-    outline: 2px solid ${getColor(theme, 'brand.500')};
+    outline: 2px solid ${theme.colors.brand[500]};
     outline-offset: 2px;
   }
   

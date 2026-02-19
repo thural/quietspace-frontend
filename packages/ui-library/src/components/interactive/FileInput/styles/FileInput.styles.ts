@@ -2,15 +2,18 @@
  * FileInput Component Styles
  * 
  * Emotion CSS styles for the FileInput component with file handling.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getBorderWidth, getColor, getRadius, getSpacing, getTransition, getTypography } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create file input container styles using theme tokens
  */
-export const createFileInputContainerStyles = (theme: any) => css`
+export const createFileInputContainerStyles = (theme: ThemeTokens) => css`
   position: relative;
   display: inline-block;
   width: 100%;
@@ -19,45 +22,45 @@ export const createFileInputContainerStyles = (theme: any) => css`
 /**
  * Create file input button styles using theme tokens
  */
-export const createFileInputButtonStyles = (theme: any, size: 'sm' | 'md' | 'lg' = 'md', disabled?: boolean) => {
+export const createFileInputButtonStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md', disabled?: boolean) => {
     const sizeStyles = {
-        sm: { padding: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`, fontSize: getTypography(theme, 'fontSize.sm') },
-        md: { padding: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`, fontSize: getTypography(theme, 'fontSize.base') },
-        lg: { padding: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`, fontSize: getTypography(theme, 'fontSize.lg') }
+        sm: { padding: `${theme.spacing.xs} ${theme.spacing.sm}`, fontSize: theme.typography.fontSize.sm },
+        md: { padding: `${theme.spacing.sm} ${theme.spacing.md}`, fontSize: theme.typography.fontSize.base },
+        lg: { padding: `${theme.spacing.md} ${theme.spacing.lg}`, fontSize: theme.typography.fontSize.lg }
     };
-    
+
     const currentSize = sizeStyles[size] || sizeStyles.md;
-    
+
     return css`
         display: inline-flex;
         align-items: center;
         justify-content: center;
         padding: ${currentSize.padding};
         font-size: ${currentSize.fontSize};
-        font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-        color: ${getColor(theme, 'text.primary')};
-        background: ${getColor(theme, 'background.primary')};
-        border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-        border-radius: ${getRadius(theme, 'md')};
+        font-family: ${theme.typography.fontFamily.sans.join(', ')};
+        color: ${theme.colors.text.primary};
+        background: ${theme.colors.background.primary};
+        border: ${theme.border.sm} solid ${theme.colors.border.medium};
+        border-radius: ${theme.radius.md};
         cursor: ${disabled ? 'not-allowed' : 'pointer'};
-        transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+        transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
         outline: none;
         
         &:hover:not(:disabled) {
-            background: ${getColor(theme, 'background.secondary')};
-            border-color: ${getColor(theme, 'border.dark')};
+            background: ${theme.colors.background.secondary};
+            border-color: ${theme.colors.border.dark};
         }
         
         &:focus {
-            border-color: ${getColor(theme, 'brand.500')};
-            box-shadow: 0 0 0 3px ${getColor(theme, 'brand.200')};
+            border-color: ${theme.colors.brand[500]};
+            box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
         }
         
         ${disabled && css`
             opacity: 0.6;
             cursor: not-allowed;
-            background: ${getColor(theme, 'background.tertiary')};
-            color: ${getColor(theme, 'text.tertiary')};
+            background: ${theme.colors.background.tertiary};
+            color: ${theme.colors.text.tertiary};
         `}
     `;
 };
