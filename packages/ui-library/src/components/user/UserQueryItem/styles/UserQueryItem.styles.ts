@@ -1,7 +1,7 @@
 /**
  * User Query Item Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the UserQueryItem component
+ * Enterprise-grade Emotion CSS styles for UserQueryItem component
  * with comprehensive theme integration, responsive design, and animations.
  * 
  * @author QuietSpace UI Library
@@ -9,32 +9,26 @@
  */
 
 import { css } from '@emotion/react';
-import {
-  getSpacing,
-  getThemeColor,
-  getRadius,
-  getShadow,
-  getTransition
-} from '../../../../styles/utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Main UserQueryItem container styles
  */
-export const userQueryItemContainerStyles = () => css`
+export const userQueryItemContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(undefined, 1)};
-  padding: ${getSpacing(undefined, 1.5)};
-  background-color: ${getThemeColor(undefined, 'background.primary')};
-  border-radius: ${getRadius(undefined, 'md')};
-  border: 1px solid ${getThemeColor(undefined, 'border.light')};
-  transition: all ${getTransition(undefined, 'fast')};
+  gap: ${theme.spacing.xs};
+  padding: ${theme.spacing.sm};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  border: 1px solid ${theme.colors.border.light};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   cursor: pointer;
   position: relative;
 
   &:hover {
-    border-color: ${getThemeColor(undefined, 'border.medium')};
-    box-shadow: ${getShadow(undefined, 'sm')};
+    border-color: ${theme.colors.border.medium};
+    box-shadow: ${theme.shadows.sm};
     transform: translateY(-2px);
   }
 
@@ -46,39 +40,39 @@ export const userQueryItemContainerStyles = () => css`
 /**
  * User avatar container styles
  */
-export const avatarContainerStyles = () => css`
+export const avatarContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   justify-content: center;
   align-items: center;
-  margin-bottom: ${getSpacing(undefined, 1)};
+  margin-bottom: ${theme.spacing.xs};
 `;
 
 /**
  * User details container styles
  */
-export const detailsContainerStyles = () => css`
+export const detailsContainerStyles = (theme: ThemeTokens) => css`
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(undefined, 0.5)};
+  gap: ${theme.spacing.xs};
 `;
 
 /**
  * Loading state styles
  */
-export const loadingStyles = () => css`
+export const loadingStyles = (theme: ThemeTokens) => css`
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: ${getSpacing(undefined, 2)};
-  color: ${getThemeColor(undefined, 'text.secondary')};
+  padding: ${theme.spacing.md};
+  color: ${theme.colors.text.secondary};
   font-style: italic;
 `;
 
 /**
  * Disabled state styles (for own profile)
  */
-export const disabledStyles = () => css`
+export const disabledStyles = (theme: ThemeTokens) => css`
   opacity: 0.6;
   cursor: not-allowed;
   pointer-events: none;
@@ -86,16 +80,16 @@ export const disabledStyles = () => css`
   &:hover {
     transform: none;
     box-shadow: none;
-    border-color: ${getThemeColor(undefined, 'border.light')};
+    border-color: ${theme.colors.border.light};
   }
 `;
 
 /**
  * Responsive styles for mobile devices
  */
-export const responsiveStyles = () => css`
+export const responsiveStyles = (theme: ThemeTokens) => css`
   @media (max-width: 768px) {
-    padding: ${getSpacing(undefined, 1)};
-    gap: ${getSpacing(undefined, 0.75)};
+    padding: ${theme.spacing.xs};
+    gap: ${theme.spacing.xs};
   }
 `;

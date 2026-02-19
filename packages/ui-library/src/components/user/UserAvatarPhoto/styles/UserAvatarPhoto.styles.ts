@@ -1,7 +1,7 @@
 /**
  * UserAvatarPhoto Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the UserAvatarPhoto component
+ * Enterprise-grade Emotion CSS styles for UserAvatarPhoto component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,19 +9,13 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getTransition,
-  getTypography
-} from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for user avatar photo
  */
 export const userAvatarPhotoContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
   isLoading: boolean = false
 ) => css`
@@ -30,14 +24,17 @@ export const userAvatarPhotoContainerStyles = (
   justify-content: center;
   position: relative;
   opacity: ${isLoading ? '0.6' : '1'};
-  transition: ${getTransition(theme, 'opacity', 'fast', 'ease')};
+  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  width: ${getUserAvatarPhotoSize(theme, size)};
+  height: ${getUserAvatarPhotoSize(theme, size)};
+  border-radius: ${getUserAvatarPhotoRadius(theme, 'round')};
 `;
 
 /**
  * Loading overlay styles for user avatar photo
  */
 export const userAvatarPhotoLoadingStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'
 ) => css`
   position: absolute;
@@ -48,7 +45,7 @@ export const userAvatarPhotoLoadingStyles = (
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${getColor(theme, 'background.overlay')};
+  background-color: ${theme.colors.background.overlay};
   border-radius: ${getUserAvatarPhotoRadius(theme, 'round')};
   z-index: 1;
 `;
@@ -56,11 +53,11 @@ export const userAvatarPhotoLoadingStyles = (
 /**
  * Loading spinner styles for user avatar photo
  */
-export const userAvatarPhotoSpinnerStyles = (theme?: any) => css`
+export const userAvatarPhotoSpinnerStyles = (theme: ThemeTokens) => css`
   width: 20px;
   height: 20px;
-  border: ${getSpacing(theme, 'border.width.md')} solid ${getColor(theme, 'border.light')};
-  border-top: ${getSpacing(theme, 'border.width.md')} solid ${getColor(theme, 'brand.500')};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-top: ${theme.border.sm} solid ${theme.colors.brand[500]};
   border-radius: 50%;
   animation: userAvatarPhotoSpin 1s linear infinite;
 `;
@@ -69,7 +66,7 @@ export const userAvatarPhotoSpinnerStyles = (theme?: any) => css`
  * Get user avatar photo size based on size variant
  */
 const getUserAvatarPhotoSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 ) => {
   const sizeMap = {
@@ -86,15 +83,15 @@ const getUserAvatarPhotoSize = (
  * Get user avatar photo border radius based on radius prop
  */
 const getUserAvatarPhotoRadius = (
-  theme?: any,
+  theme: ThemeTokens,
   radius: 'none' | 'sm' | 'md' | 'lg' | 'full' | 'round'
 ) => {
   const radiusMap = {
     none: '0',
-    sm: getRadius(theme, 'sm'),
-    md: getRadius(theme, 'md'),
-    lg: getRadius(theme, 'lg'),
-    full: getRadius(theme, 'lg'),
+    sm: theme.radius.sm,
+    md: theme.radius.md,
+    lg: theme.radius.lg,
+    full: theme.radius.lg,
     round: '50%'
   };
   return radiusMap[radius] || radiusMap.round;
@@ -103,8 +100,8 @@ const getUserAvatarPhotoRadius = (
 /**
  * Responsive styles for mobile devices
  */
-export const userAvatarPhotoResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const userAvatarPhotoResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${userAvatarPhotoContainerStyles(theme, 'md', false)} {
       width: ${getUserAvatarPhotoSize(theme, 'sm')};
       height: ${getUserAvatarPhotoSize(theme, 'sm')};

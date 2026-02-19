@@ -1,12 +1,15 @@
 /**
  * PrivateBlock Component Styles
  * 
- * Enterprise Emotion CSS styles for the PrivateBlock component
+ * Enterprise Emotion CSS styles for PrivateBlock component
  * following theme system patterns and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getTypography, getShadow } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for private block container
@@ -14,22 +17,22 @@ import { getSpacing, getColor, getRadius, getTypography, getShadow } from '../..
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const privateBlockContainerStyles = (theme?: any) => css`
+export const privateBlockContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${getSpacing(theme, 'xl')};
-  border-radius: ${getRadius(theme, 'lg')};
-  background: ${getColor(theme, 'background.secondary')};
-  border: 2px dashed ${getColor(theme, 'border.medium')};
-  box-shadow: ${getShadow(theme, 'md')};
+  padding: ${theme.spacing.xl};
+  border-radius: ${theme.radius.lg};
+  background: ${theme.colors.background.secondary};
+  border: 2px dashed ${theme.colors.border.medium};
+  box-shadow: ${theme.shadows.md};
   text-align: center;
   min-height: 200px;
   
   // Responsive design
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
-    padding: ${getSpacing(theme, 'lg')};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.lg};
     min-height: 150px;
   }
 `;
@@ -40,10 +43,10 @@ export const privateBlockContainerStyles = (theme?: any) => css`
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const privateBlockIconStyles = (theme?: any) => css`
-  font-size: ${getTypography(theme, 'fontSize.xl')};
-  color: ${getColor(theme, 'semantic.warning')};
-  margin-bottom: ${getSpacing(theme, 'md')};
+export const privateBlockIconStyles = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.xl};
+  color: ${theme.colors.brand[500]};
+  margin-bottom: ${theme.spacing.md};
 `;
 
 /**
@@ -52,10 +55,10 @@ export const privateBlockIconStyles = (theme?: any) => css`
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const privateBlockMessageStyles = (theme?: any) => css`
-  font-size: ${getTypography(theme, 'fontSize.md')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${getColor(theme, 'text.secondary')};
+export const privateBlockMessageStyles = (theme: ThemeTokens) => css`
+  font-size: ${theme.typography.fontSize.md};
+  font-weight: 500;
+  color: ${theme.colors.text.secondary};
   margin: 0;
   line-height: 1.4;
 `;
@@ -66,9 +69,9 @@ export const privateBlockMessageStyles = (theme?: any) => css`
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const privateBlockContentStyles = (theme?: any) => css`
+export const privateBlockContentStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
 `;
