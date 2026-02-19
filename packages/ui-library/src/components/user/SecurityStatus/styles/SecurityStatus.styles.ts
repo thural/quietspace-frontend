@@ -9,136 +9,129 @@
  */
 
 import { css } from '@emotion/react';
-import { EnhancedTheme } from '@core/modules/theming';
-import {
-  getSpacing,
-  getThemeColor,
-  getRadius,
-  getShadow,
-  getTransition
-} from '../../../../styles/utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Main SecurityStatus container styles
  */
-export const securityStatusContainerStyles = (theme?: EnhancedTheme, variant: string = 'default') => css`
-  padding: ${getSpacing(theme, 1.5)};
-  background-color: ${getThemeColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, 'lg')};
-  border: 1px solid ${getThemeColor(theme, 'border.light')};
-  transition: all ${getTransition(theme, 'fast')};
+export const securityStatusContainerStyles = (theme: ThemeTokens, variant: string = 'default') => css`
+  padding: ${theme.spacing.md};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
+  border: 1px solid ${theme.colors.border.light};
+  transition: all ${theme.animation.duration.fast};
 
   ${variant === 'compact' && css`
-    padding: ${getSpacing(theme, 1)};
+    padding: ${theme.spacing.sm};
   `}
 
   ${variant === 'detailed' && css`
-    padding: ${getSpacing(theme, 2)};
+    padding: ${theme.spacing.lg};
   `}
 `;
 
 /**
  * Header styles
  */
-export const headerStyles = (theme?: EnhancedTheme) => css`
+export const headerStyles = (theme: ThemeTokens) => css`
   font-size: 18px;
   font-weight: 600;
-  color: ${getThemeColor(theme, 'text.primary')};
-  margin-bottom: ${getSpacing(theme, 1)};
+  color: ${theme.colors.text.primary};
+  margin-bottom: ${theme.spacing.sm};
 `;
 
 /**
  * Status item container styles
  */
-export const statusItemStyles = (theme?: EnhancedTheme) => css`
+export const statusItemStyles = (theme: ThemeTokens) => css`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: ${getSpacing(theme, 0.75)};
+  margin-bottom: ${theme.spacing.xs};
 `;
 
 /**
  * Status label styles
  */
-export const statusLabelStyles = (theme?: EnhancedTheme) => css`
+export const statusLabelStyles = (theme: ThemeTokens) => css`
   font-size: 14px;
   font-weight: 500;
-  color: ${getThemeColor(theme, 'text.secondary')};
+  color: ${theme.colors.text.secondary};
 `;
 
 /**
  * Status badge styles
  */
-export const statusBadgeStyles = (theme?: EnhancedTheme, status: string, isActive: boolean = false) => css`
-  padding: ${getSpacing(theme, 0.25)} ${getSpacing(theme, 0.5)};
-  border-radius: ${getRadius(theme, 'md')};
+export const statusBadgeStyles = (theme: ThemeTokens, status: string, isActive: boolean = false) => css`
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  border-radius: ${theme.radius.md};
   font-size: 12px;
   font-weight: 600;
-  transition: all ${getTransition(theme, 'fast')};
+  transition: all ${theme.animation.duration.fast};
 
   ${status === 'required' && css`
-    background-color: ${getThemeColor(theme, 'warning')};
-    color: ${getThemeColor(theme, 'text.inverse')};
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
   `}
 
   ${status === 'trusted' && css`
-    background-color: ${getThemeColor(theme, 'success')};
-    color: ${getThemeColor(theme, 'text.inverse')};
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
   `}
 
   ${!isActive && css`
-    background-color: ${getThemeColor(theme, 'background.secondary')};
-    color: ${getThemeColor(theme, 'text.secondary')};
+    background-color: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.secondary};
   `}
 `;
 
 /**
  * Session expiry container styles
  */
-export const sessionExpiryStyles = (theme?: EnhancedTheme) => css`
+export const sessionExpiryStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 0.5)};
-  margin-bottom: ${getSpacing(theme, 1)};
+  gap: ${theme.spacing.xs};
+  margin-bottom: ${theme.spacing.sm};
 `;
 
 /**
  * Expiry time styles
  */
-export const expiryTimeStyles = (theme?: EnhancedTheme, isExpiring: boolean = false) => css`
+export const expiryTimeStyles = (theme: ThemeTokens, isExpiring: boolean = false) => css`
   font-size: 14px;
   font-weight: 500;
-  color: ${isExpiring ? getThemeColor(theme, 'warning') : getThemeColor(theme, 'text.primary')};
+  color: ${isExpiring ? theme.colors.brand[500] : theme.colors.text.primary};
   text-align: right;
 `;
 
 /**
  * Expiry date styles
  */
-export const expiryDateStyles = (theme?: EnhancedTheme) => css`
+export const expiryDateStyles = (theme: ThemeTokens) => css`
   font-size: 12px;
-  color: ${getThemeColor(theme, 'text.secondary')};
+  color: ${theme.colors.text.secondary};
 `;
 
 /**
  * Trust device button styles
  */
-export const trustDeviceButtonStyles = (theme?: EnhancedTheme) => css`
-  padding: ${getSpacing(theme, 0.75)} ${getSpacing(theme, 1)};
-  background-color: ${getThemeColor(theme, 'primary')};
+export const trustDeviceButtonStyles = (theme: ThemeTokens) => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  background-color: ${theme.colors.brand[500]};
   border: none;
-  border-radius: ${getRadius(theme, 'md')};
-  color: ${getThemeColor(theme, 'text.inverse')};
+  border-radius: ${theme.radius.md};
+  color: ${theme.colors.text.inverse};
   font-weight: 500;
   cursor: pointer;
-  transition: all ${getTransition(theme, 'fast')};
+  transition: all ${theme.animation.duration.fast};
 
   &:hover {
-    background-color: ${getThemeColor(theme, 'primary.hover')};
+    background-color: ${theme.colors.brand[600]};
   }
 
   &:focus {
-    outline: 2px solid ${getThemeColor(theme, 'primary')};
+    outline: 2px solid ${theme.colors.brand[500]};
     outline-offset: 2px;
   }
 `;
@@ -146,21 +139,21 @@ export const trustDeviceButtonStyles = (theme?: EnhancedTheme) => css`
 /**
  * Expiry warning styles
  */
-export const expiryWarningStyles = (theme?: EnhancedTheme) => css`
-  padding: ${getSpacing(theme, 0.5)} ${getSpacing(theme, 0.75)};
-  background-color: ${getThemeColor(theme, 'warning')};
-  border: 1px solid ${getThemeColor(theme, 'border.warning')};
-  border-radius: ${getRadius(theme, 'md')};
+export const expiryWarningStyles = (theme: ThemeTokens) => css`
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  background-color: ${theme.colors.brand[500]};
+  border: 1px solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
   font-size: 12px;
-  color: ${getThemeColor(theme, 'text.warning')};
+  color: ${theme.colors.text.primary};
   text-align: center;
 `;
 
 /**
  * Responsive styles for mobile devices
  */
-export const responsiveStyles = (theme?: EnhancedTheme) => css`
+export const responsiveStyles = (theme: ThemeTokens) => css`
   @media (max-width: 768px) {
-    padding: ${getSpacing(theme, 1)};
+    padding: ${theme.spacing.sm};
   }
 `;

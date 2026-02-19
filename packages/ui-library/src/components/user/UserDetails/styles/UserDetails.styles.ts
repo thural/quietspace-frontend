@@ -1,7 +1,7 @@
 /**
  * UserDetails Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the UserDetails component
+ * Enterprise-grade Emotion CSS styles for UserDetails component
  * with comprehensive theme integration, responsive design, and animations.
  * 
  * @author QuietSpace UI Library
@@ -9,41 +9,34 @@
  */
 
 import { css } from '@emotion/react';
-import type { EnhancedTheme } from '@core/modules/theming';
-import {
-  getSpacing,
-  getThemeColor,
-  getRadius,
-  getShadow,
-  getTransition
-} from '../../../../styles/utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Main UserDetails container styles
  */
-export const userDetailsContainerStyles = (theme?: EnhancedTheme) => css`
+export const userDetailsContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 1)};
-  padding: ${getSpacing(theme, 2)};
-  background-color: ${getThemeColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, 'md')};
-  border: 1px solid ${getThemeColor(theme, 'border.light')};
-  transition: all ${getTransition(theme, 'fast')};
+  gap: ${theme.spacing.sm};
+  padding: ${theme.spacing.lg};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  border: 1px solid ${theme.colors.border.light};
+  transition: all ${theme.animation.duration.fast};
 
   &:hover {
-    border-color: ${getThemeColor(theme, 'border.medium')};
-    box-shadow: ${getShadow(theme, 'sm')};
+    border-color: ${theme.colors.border.medium};
+    box-shadow: ${theme.shadows.sm};
   }
 `;
 
 /**
  * User name display styles
  */
-export const userNameStyles = (theme?: EnhancedTheme, scale: number = 1) => css`
+export const userNameStyles = (theme: ThemeTokens, scale: number = 1) => css`
   font-size: calc(16px * ${scale});
   font-weight: 600;
-  color: ${getThemeColor(theme, 'text.primary')};
+  color: ${theme.colors.text.primary};
   margin: 0;
   line-height: 1.2;
 `;
@@ -51,10 +44,10 @@ export const userNameStyles = (theme?: EnhancedTheme, scale: number = 1) => css`
 /**
  * User email display styles
  */
-export const userEmailStyles = (theme?: EnhancedTheme, scale: number = 1) => css`
+export const userEmailStyles = (theme: ThemeTokens, scale: number = 1) => css`
   font-size: calc(14px * ${scale});
   font-weight: 500;
-  color: ${getThemeColor(theme, 'text.secondary')};
+  color: ${theme.colors.text.secondary};
   margin: 0;
   line-height: 1.4;
 `;
@@ -62,7 +55,7 @@ export const userEmailStyles = (theme?: EnhancedTheme, scale: number = 1) => css
 /**
  * User details wrapper styles
  */
-export const userDetailsWrapperStyles = (theme?: EnhancedTheme) => css`
+export const userDetailsWrapperStyles = () => css`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -72,37 +65,37 @@ export const userDetailsWrapperStyles = (theme?: EnhancedTheme) => css`
 /**
  * Responsive styles for mobile devices
  */
-export const userDetailsResponsiveStyles = (theme?: EnhancedTheme) => css`
+export const userDetailsResponsiveStyles = (theme: ThemeTokens) => css`
   @media (max-width: 768px) {
-    padding: ${getSpacing(theme, 1)};
-    gap: ${getSpacing(theme, 0.5)};
+    padding: ${theme.spacing.sm};
+    gap: ${theme.spacing.xs};
   }
 `;
 
 /**
  * Scale variant styles
  */
-export const userDetailsScaleStyles = (theme?: EnhancedTheme, scale: number = 3) => {
+export const userDetailsScaleStyles = (theme: ThemeTokens, scale: number = 3) => {
   const scaleMap = {
     1: css`
-      padding: ${getSpacing(theme, 0.5)};
-      gap: ${getSpacing(theme, 0.5)};
+      padding: ${theme.spacing.xs};
+      gap: ${theme.spacing.xs};
     `,
     2: css`
-      padding: ${getSpacing(theme, 1)};
-      gap: ${getSpacing(theme, 1)};
+      padding: ${theme.spacing.sm};
+      gap: ${theme.spacing.sm};
     `,
     3: css`
-      padding: ${getSpacing(theme, 2)};
-      gap: ${getSpacing(theme, 1)};
+      padding: ${theme.spacing.lg};
+      gap: ${theme.spacing.sm};
     `,
     4: css`
-      padding: ${getSpacing(theme, 3)};
-      gap: ${getSpacing(theme, 2)};
+      padding: ${theme.spacing.xl};
+      gap: ${theme.spacing.lg};
     `,
     5: css`
-      padding: ${getSpacing(theme, 4)};
-      gap: ${getSpacing(theme, 2)};
+      padding: ${theme.spacing.xl};
+      gap: ${theme.spacing.lg};
     `
   };
 
@@ -112,13 +105,13 @@ export const userDetailsScaleStyles = (theme?: EnhancedTheme, scale: number = 3)
 /**
  * Animation styles for user details
  */
-export const userDetailsAnimationStyles = (theme?: EnhancedTheme) => css`
+export const userDetailsAnimationStyles = (theme: ThemeTokens) => css`
   animation: userDetailsFadeIn 0.3s ease;
 
   @keyframes userDetailsFadeIn {
     from {
       opacity: 0;
-      transform: translateY(${getSpacing(theme, 0.5)});
+      transform: translateY(${theme.spacing.xs});
     }
     to {
       opacity: 1;
