@@ -2,7 +2,7 @@
 import { PureComponent, ReactNode, ChangeEvent } from 'react';
 import { css } from '@emotion/react';
 import { BaseComponentProps } from '../types';
-import { getSpacing, getColor, getRadius, getTransition, getTypography, getShadow } from '../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 interface ISwitchProps extends BaseComponentProps {
     checked?: boolean;
@@ -11,6 +11,7 @@ interface ISwitchProps extends BaseComponentProps {
     labelPosition?: 'left' | 'right';
     disabled?: boolean;
     size?: 'sm' | 'md' | 'lg';
+    theme?: ThemeTokens;
 }
 
 class Switch extends PureComponent<ISwitchProps> {
@@ -29,6 +30,7 @@ class Switch extends PureComponent<ISwitchProps> {
      */
     private renderSwitchContent = (): ReactNode => {
         const { checked = false, disabled = false, size = 'md', theme } = this.props;
+        const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
 
         const switchInputStyles = css`
             position: absolute;
@@ -42,30 +44,30 @@ class Switch extends PureComponent<ISwitchProps> {
 
         const switchTrackStyles = css`
             position: relative;
-            width: ${getSpacing(theme || {} as any, size === 'sm' ? '2xl' : size === 'lg' ? '3xl' : '2.5xl')};
-            height: ${getSpacing(theme || {} as any, size === 'sm' ? 'lg' : size === 'lg' ? 'xl' : '2xl')};
+            width: ${size === 'sm' ? themeTyped.spacing.xxl : size === 'lg' ? themeTyped.spacing['3xl'] : themeTyped.spacing['5xl']};
+            height: ${size === 'sm' ? themeTyped.spacing.lg : size === 'lg' ? themeTyped.spacing.xl : themeTyped.spacing.xxl};
             background-color: ${disabled
-                ? getColor(theme || {} as any, 'border.light')
+                ? themeTyped.colors.border.light
                 : checked
-                    ? getColor(theme || {} as any, 'brand.500')
-                    : getColor(theme || {} as any, 'border.light')
+                    ? themeTyped.colors.brand[500]
+                    : themeTyped.colors.border.light
             };
-            border-radius: ${getRadius(theme || {} as any, size === 'sm' ? 'sm' : size === 'lg' ? 'md' : 'sm')};
-            transition: ${getTransition(theme || {} as any)};
+            border-radius: ${size === 'sm' ? themeTyped.radius.sm : size === 'lg' ? themeTyped.radius.md : themeTyped.radius.sm};
+            transition: all ${themeTyped.animation.duration.normal} ${themeTyped.animation.easing.ease};
         `;
 
         const switchThumbStyles = css`
             position: absolute;
             top: 50%;
             transform: translateY(-50%) translateX(${checked ?
-                getSpacing(theme || {} as any, size === 'sm' ? 'lg' : size === 'lg' ? 'xl' : '2xl') : '0'
+                (size === 'sm' ? themeTyped.spacing.lg : size === 'lg' ? themeTyped.spacing.xl : themeTyped.spacing.xxl) : '0'
             });
-            width: ${getSpacing(theme || {} as any, size === 'sm' ? 'sm' : size === 'lg' ? 'md' : 'sm')};
-            height: ${getSpacing(theme || {} as any, size === 'sm' ? 'sm' : size === 'lg' ? 'md' : 'sm')};
-            background-color: ${getColor(theme || {} as any, 'text.inverse')};
-            border-radius: ${getRadius(theme || {} as any, 'full')};
-            transition: ${getTransition(theme || {} as any, 'transform')};
-            box-shadow: ${getShadow(theme || {} as any, 'sm')};
+            width: ${size === 'sm' ? themeTyped.spacing.sm : size === 'lg' ? themeTyped.spacing.md : themeTyped.spacing.sm};
+            height: ${size === 'sm' ? themeTyped.spacing.sm : size === 'lg' ? themeTyped.spacing.md : themeTyped.spacing.sm};
+            background-color: ${themeTyped.colors.text.inverse};
+            border-radius: ${themeTyped.radius.full};
+            transition: transform ${themeTyped.animation.duration.normal} ${themeTyped.animation.easing.ease};
+            box-shadow: ${themeTyped.shadows.sm};
         `;
 
         return (
@@ -96,17 +98,19 @@ class Switch extends PureComponent<ISwitchProps> {
             theme
         } = this.props;
 
+        const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
+
         const switchContainerStyles = css`
             display: inline-flex;
             align-items: center;
-            gap: ${getSpacing(theme || {} as any, size === 'sm' ? 'xs' : size === 'lg' ? 'sm' : 'sm')};
+            gap: ${size === 'sm' ? themeTyped.spacing.xs : size === 'lg' ? themeTyped.spacing.sm : themeTyped.spacing.sm};
             cursor: ${disabled ? 'not-allowed' : 'pointer'};
             opacity: ${disabled ? 0.6 : 1};
         `;
 
         const switchLabelStyles = css`
-            font-size: ${getTypography(theme || {} as any, size === 'sm' ? 'fontSize.xs' : size === 'lg' ? 'fontSize.base' : 'fontSize.sm')};
-            color: ${getColor(theme || {} as any, 'text.primary')};
+            font-size: ${size === 'sm' ? themeTyped.typography.fontSize.xs : size === 'lg' ? themeTyped.typography.fontSize.base : themeTyped.typography.fontSize.sm};
+            color: ${themeTyped.colors.text.primary};
             user-select: none;
         `;
 
