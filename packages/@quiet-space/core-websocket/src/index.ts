@@ -10,11 +10,20 @@
 import { TYPES } from '@quiet-space/core-dependency-injection';
 import type { Container } from '@quiet-space/core-dependency-injection';
 
+// Core WebSocket interfaces - Public API Only (Black Box Pattern)
+export type {
+  IWebSocketService,
+  IWebSocketManager,
+  WebSocketConfig,
+  WebSocketMessage,
+  WebSocketState,
+  WebSocketConnectionInfo
+} from './types';
+
 // Services - Public API Only (Black Box Pattern)
 export type {
   ConnectionMetrics,
-  WebSocketEventListener,
-  WebSocketMessage
+  WebSocketEventListener
 } from './services/EnterpriseWebSocketService';
 
 // Message Router - Public API Only (Black Box Pattern)

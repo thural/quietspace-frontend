@@ -57,7 +57,8 @@ export interface IConnectionManager {
  */
 export class ConnectionManager implements IConnectionManager {
   private readonly connections = new Map<string, ConnectionPool>();
-  private readonly _healthChecks = new Map<string, NodeJS.Timeout>();
+  // Health check timers (reserved for future use)
+  // private readonly _healthChecks = new Map<string, NodeJS.Timeout>();
   private readonly config: ConnectionPoolConfig;
   private roundRobinIndex = 0;
   private readonly logger = getLogger('app.websocket.connectionManager');

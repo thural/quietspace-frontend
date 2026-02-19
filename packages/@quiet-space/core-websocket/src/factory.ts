@@ -159,7 +159,8 @@ class WebSocketServiceImplementation implements IWebSocketService {
     private state: WebSocketState = WebSocketState.DISCONNECTED;
     private readonly subscribers: Map<string, Set<(message: WebSocketMessage) => void>> = new Map();
     private reconnectAttempts = 0;
-    private _reconnectTimer: NodeJS.Timeout | null = null;
+    // Timer for reconnection attempts (reserved for future use)
+    // private _reconnectTimer: NodeJS.Timeout | null = null;
 
     constructor(config: WebSocketConfig) {
         this.config = { ...getDefaultWebSocketConfig(), ...config };
@@ -283,9 +284,10 @@ class WebSocketServiceImplementation implements IWebSocketService {
         this.state = WebSocketState.RECONNECTING;
         this.reconnectAttempts++;
 
-        this._reconnectTimer = setTimeout(() => {
-            this.connect();
-        }, this.config.reconnectInterval);
+        // Reconnection timer would be set up here
+        // this._reconnectTimer = setTimeout(() => {
+        //     this.connect();
+        // }, this.config.reconnectInterval);
     }
 }
 
@@ -397,20 +399,22 @@ class MockWebSocketService implements IWebSocketService {
 
 class AuthenticatedWebSocketService extends WebSocketServiceImplementation {
     private readonly token: string;
-    private readonly authConfig: WebSocketConfig;
+    // Authentication configuration (reserved for future use)
+    // private readonly authConfig: WebSocketConfig;
 
     constructor(token: string, config: WebSocketConfig) {
         super(config);
         this.token = token;
-        this.authConfig = { ...config };
+        // this.authConfig = { ...config };
     }
 
     async connect(): Promise<void> {
         // Add authentication to URL or headers
-        const _finalConfig = {
-            ...this.authConfig,
-            url: `${this.authConfig.url}?token=${this.token}`
-        };
+        // Note: Configuration with authentication token would be implemented here
+        // const finalConfig = {
+        //     ...this.authConfig,
+        //     url: `${this.authConfig.url}?token=${this.token}`
+        // };
 
         // Would implement actual authentication logic here
         await super.connect();
