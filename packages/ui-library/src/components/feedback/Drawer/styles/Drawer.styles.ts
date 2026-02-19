@@ -9,33 +9,33 @@
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getBorderWidth, getShadow, getTransition } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Drawer overlay styles
  */
-export const drawerOverlayStyles = (theme?: any) => css`
+export const drawerOverlayStyles = (theme: ThemeTokens) => css`
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: ${getColor(theme, 'text.primary')}20; // 20% opacity
-  z-index: ${theme?.zIndex?.overlay || 999};
+  background: ${theme.colors.text.primary}20; // 20% opacity
+  z-index: 999;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: ${getTransition(theme, 'opacity', 'normal', 'ease')};
+  transition: opacity ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   @media (max-width: 720px) {
-    z-index: ${theme?.zIndex?.mobileOverlay || 998};
+    z-index: 998;
   }
 `;
 
 /**
  * Drawer container styles
  */
-export const drawerContainerStyles = (theme?: any, position: string = 'right', size: string = 'medium') => {
+export const drawerContainerStyles = (theme: ThemeTokens, position: string = 'right', size: string = 'medium') => {
   const sizeMap = {
     small: { width: '280px', height: '280px' },
     medium: { width: '400px', height: '400px' },
@@ -51,44 +51,44 @@ export const drawerContainerStyles = (theme?: any, position: string = 'right', s
       left: 0;
       width: ${dimensions.width};
       height: 100vh;
-      border-right: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+      border-right: ${theme.border.hairline} solid ${theme.colors.border.light};
     `,
     right: css`
       top: 0;
       right: 0;
       width: ${dimensions.width};
       height: 100vh;
-      border-left: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+      border-left: ${theme.border.hairline} solid ${theme.colors.border.light};
     `,
     top: css`
       top: 0;
       left: 0;
       width: 100vw;
       height: ${dimensions.height};
-      border-bottom: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+      border-bottom: ${theme.border.hairline} solid ${theme.colors.border.light};
     `,
     bottom: css`
       bottom: 0;
       left: 0;
       width: 100vw;
       height: ${dimensions.height};
-      border-top: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+      border-top: ${theme.border.hairline} solid ${theme.colors.border.light};
     `
   };
 
   return css`
     position: fixed;
-    background: ${getColor(theme, 'background.primary')};
-    color: ${getColor(theme, 'text.primary')};
-    z-index: ${theme?.zIndex?.modal || 1000};
+    background: ${theme.colors.background.primary};
+    color: ${theme.colors.text.primary};
+    z-index: 1000;
     display: flex;
     flex-direction: column;
     transform: translate3d(0, 0, 0);
-    transition: ${getTransition(theme, 'all', 'normal', 'ease-out')};
-    box-shadow: ${getShadow(theme, 'lg')};
+    transition: all ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
+    box-shadow: ${theme.shadows.lg};
     border-radius: ${position === 'left' || position === 'right'
-      ? `0 ${getRadius(theme, 'md')} ${getRadius(theme, 'md')} 0`
-      : `${getRadius(theme, 'md')} ${getRadius(theme, 'md')} 0 0`
+      ? `0 ${theme.radius.md} ${theme.radius.md} 0`
+      : `${theme.radius.md} ${theme.radius.md} 0 0`
     };
     
     ${positionStyles[position as keyof typeof positionStyles]}
@@ -106,35 +106,35 @@ export const drawerContainerStyles = (theme?: any, position: string = 'right', s
 /**
  * Drawer header styles
  */
-export const drawerHeaderStyles = (theme?: any) => css`
+export const drawerHeaderStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: ${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')};
-  border-bottom: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
-  background: ${getColor(theme, 'background.secondary')};
-  border-radius: ${getRadius(theme, 'md')} ${getRadius(theme, 'md')} 0 0;
+  padding: ${theme.spacing.lg} ${theme.spacing.xl};
+  border-bottom: ${theme.border.hairline} solid ${theme.colors.border.light};
+  background: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.md} ${theme.radius.md} 0 0;
   
   @media (max-width: 720px) {
-    padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
+    padding: ${theme.spacing.md} ${theme.spacing.lg};
   }
 `;
 
 /**
  * Drawer title styles
  */
-export const drawerTitleStyles = (theme?: any) => css`
+export const drawerTitleStyles = (theme: ThemeTokens) => css`
   margin: 0;
-  font-size: ${theme?.typography?.fontSize?.lg || '18px'};
-  font-weight: ${theme?.typography?.fontWeight?.semibold || '600'};
-  color: ${getColor(theme, 'text.primary')};
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.text.primary};
   line-height: 1.4;
 `;
 
 /**
  * Drawer close button styles
  */
-export const drawerCloseButtonStyles = (theme?: any) => css`
+export const drawerCloseButtonStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,24 +142,24 @@ export const drawerCloseButtonStyles = (theme?: any) => css`
   height: 32px;
   border: none;
   background: transparent;
-  color: ${getColor(theme, 'text.secondary')};
+  color: ${theme.colors.text.secondary};
   cursor: pointer;
-  border-radius: ${getRadius(theme, 'sm')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  border-radius: ${theme.radius.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   font-size: 18px;
   line-height: 1;
   
   &:hover {
-    background: ${getColor(theme, 'background.hover')};
-    color: ${getColor(theme, 'text.primary')};
+    background: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
   }
   
   &:active {
-    background: ${getColor(theme, 'background.active')};
+    background: ${theme.colors.background.tertiary};
   }
   
   &:focus {
-    outline: 2px solid ${getColor(theme, 'border.focus')};
+    outline: 2px solid ${theme.colors.brand[500]};
     outline-offset: 2px;
   }
 `;
@@ -167,34 +167,34 @@ export const drawerCloseButtonStyles = (theme?: any) => css`
 /**
  * Drawer body styles
  */
-export const drawerBodyStyles = (theme?: any) => css`
+export const drawerBodyStyles = (theme: ThemeTokens) => css`
   flex: 1;
-  padding: ${getSpacing(theme, 'xl')};
+  padding: ${theme.spacing.xl};
   overflow-y: auto;
   overflow-x: hidden;
   
   @media (max-width: 720px) {
-    padding: ${getSpacing(theme, 'lg')};
+    padding: ${theme.spacing.lg};
   }
 `;
 
 /**
  * Drawer footer styles
  */
-export const drawerFooterStyles = (theme?: any) => css`
+export const drawerFooterStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: ${getSpacing(theme, 'md')};
-  padding: ${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')};
-  border-top: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
-  background: ${getColor(theme, 'background.secondary')};
-  border-radius: 0 0 ${getRadius(theme, 'md')} ${getRadius(theme, 'md')};
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.lg} ${theme.spacing.xl};
+  border-top: ${theme.border.hairline} solid ${theme.colors.border.light};
+  background: ${theme.colors.background.secondary};
+  border-radius: 0 0 ${theme.radius.md} ${theme.radius.md};
   
   @media (max-width: 720px) {
-    padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
+    padding: ${theme.spacing.md} ${theme.spacing.lg};
     flex-direction: column;
-    gap: ${getSpacing(theme, 'sm')};
+    gap: ${theme.spacing.sm};
   }
 `;
 
