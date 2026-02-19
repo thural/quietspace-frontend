@@ -1,7 +1,7 @@
 /**
  * UserAvatar Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the UserAvatar component
+ * Enterprise-grade Emotion CSS styles for UserAvatar component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
@@ -9,19 +9,13 @@
  */
 
 import { css } from '@emotion/react';
-import { 
-  getSpacing, 
-  getColor, 
-  getRadius, 
-  getTransition,
-  getTypography
-} from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base container styles for user avatar
  */
 export const userAvatarContainerStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
   color: string = 'black',
   radius: 'none' | 'sm' | 'md' | 'lg' | 'full' | 'round' = 'round',
@@ -30,15 +24,15 @@ export const userAvatarContainerStyles = (
   display: flex;
   align-items: center;
   justify-content: center;
-  width: ${getUserAvatarSize(theme, size)};
-  height: ${getUserAvatarSize(theme, size)};
+  width: ${getUserAvatarSize(size)};
+  height: ${getUserAvatarSize(size)};
   background-color: ${hasImage ? 'transparent' : getUserAvatarColor(theme, color)};
   color: ${hasImage ? 'transparent' : getUserAvatarTextColor(theme, color)};
   border-radius: ${getUserAvatarRadius(theme, radius)};
   font-size: ${getUserAvatarFontSize(theme, size)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  border: ${hasImage ? `${getSpacing(theme, 'border.width.sm')} solid ${getColor(theme, 'border.light')}` : 'none'};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  font-weight: ${theme.typography.fontWeight.medium};
+  border: ${hasImage ? `${theme.border.hairline} solid ${theme.colors.border.light}` : 'none'};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   position: relative;
   overflow: hidden;
   text-transform: uppercase;
@@ -47,24 +41,21 @@ export const userAvatarContainerStyles = (
 
   &:hover {
     transform: scale(1.05);
-    box-shadow: ${hasImage ? 
-      `0 ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')} ${getColor(theme, 'shadow.medium')}` : 
-      'none'};
+    box-shadow: ${hasImage ?
+    `0 ${theme.spacing.sm} ${theme.spacing.md} ${theme.shadows.md}` :
+    'none'};
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 ${getSpacing(theme, '2')} ${getColor(theme, 'brand.200')};
+    box-shadow: 0 0 0 ${theme.spacing.xs} ${theme.colors.brand[200]};
   }
 `;
 
 /**
  * Get user avatar size based on size variant
  */
-const getUserAvatarSize = (
-  theme?: any,
-  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-) => {
+const getUserAvatarSize = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl') => {
   const sizeMap = {
     xs: '24px',
     sm: '32px',
@@ -78,16 +69,16 @@ const getUserAvatarSize = (
 /**
  * Get user avatar color based on color prop
  */
-const getUserAvatarColor = (theme?: any, color: string) => {
+const getUserAvatarColor = (theme: ThemeTokens, color: string) => {
   const colorMap: { [key: string]: string } = {
-    black: getColor(theme, 'text.primary'),
-    white: getColor(theme, 'text.inverse'),
-    primary: getColor(theme, 'brand.500'),
-    secondary: getColor(theme, 'background.secondary'),
-    success: getColor(theme, 'success.500'),
-    warning: getColor(theme, 'warning.500'),
-    error: getColor(theme, 'error.500'),
-    info: getColor(theme, 'info.500')
+    black: theme.colors.text.primary,
+    white: theme.colors.text.inverse,
+    primary: theme.colors.brand[500],
+    secondary: theme.colors.background.secondary,
+    success: theme.colors.semantic.success,
+    warning: theme.colors.semantic.warning,
+    error: theme.colors.semantic.error,
+    info: theme.colors.semantic.info
   };
   return colorMap[color] || colorMap.black;
 };
@@ -95,16 +86,16 @@ const getUserAvatarColor = (theme?: any, color: string) => {
 /**
  * Get user avatar text color based on background color
  */
-const getUserAvatarTextColor = (theme?: any, color: string) => {
+const getUserAvatarTextColor = (theme: ThemeTokens, color: string) => {
   const textColorMap: { [key: string]: string } = {
-    black: getColor(theme, 'text.inverse'),
-    white: getColor(theme, 'text.primary'),
-    primary: getColor(theme, 'text.inverse'),
-    secondary: getColor(theme, 'text.primary'),
-    success: getColor(theme, 'text.inverse'),
-    warning: getColor(theme, 'text.inverse'),
-    error: getColor(theme, 'text.inverse'),
-    info: getColor(theme, 'text.inverse')
+    black: theme.colors.text.inverse,
+    white: theme.colors.text.primary,
+    primary: theme.colors.text.inverse,
+    secondary: theme.colors.text.primary,
+    success: theme.colors.text.inverse,
+    warning: theme.colors.text.inverse,
+    error: theme.colors.text.inverse,
+    info: theme.colors.text.inverse
   };
   return textColorMap[color] || textColorMap.black;
 };
@@ -113,15 +104,15 @@ const getUserAvatarTextColor = (theme?: any, color: string) => {
  * Get user avatar border radius based on radius prop
  */
 const getUserAvatarRadius = (
-  theme?: any,
+  theme: ThemeTokens,
   radius: 'none' | 'sm' | 'md' | 'lg' | 'full' | 'round'
 ) => {
   const radiusMap = {
     none: '0',
-    sm: getRadius(theme, 'sm'),
-    md: getRadius(theme, 'md'),
-    lg: getRadius(theme, 'lg'),
-    full: getRadius(theme, 'lg'),
+    sm: theme.radius.sm,
+    md: theme.radius.md,
+    lg: theme.radius.lg,
+    full: theme.radius.lg,
     round: '50%'
   };
   return radiusMap[radius] || radiusMap.round;
@@ -131,15 +122,15 @@ const getUserAvatarRadius = (
  * Get user avatar font size based on size variant
  */
 const getUserAvatarFontSize = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 ) => {
   const fontSizeMap = {
-    xs: getTypography(theme, 'fontSize.xs'),
-    sm: getTypography(theme, 'fontSize.sm'),
-    md: getTypography(theme, 'fontSize.base'),
-    lg: getTypography(theme, 'fontSize.lg'),
-    xl: getTypography(theme, 'fontSize.xl')
+    xs: theme.typography.fontSize.xs,
+    sm: theme.typography.fontSize.sm,
+    md: theme.typography.fontSize.base,
+    lg: theme.typography.fontSize.lg,
+    xl: theme.typography.fontSize.xl
   };
   return fontSizeMap[size] || fontSizeMap.md;
 };
@@ -148,7 +139,7 @@ const getUserAvatarFontSize = (
  * User avatar image styles
  */
 export const userAvatarImageStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'
 ) => css`
   width: 100%;
@@ -161,11 +152,11 @@ export const userAvatarImageStyles = (
  * User avatar text styles
  */
 export const userAvatarTextStyles = (
-  theme?: any,
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'
 ) => css`
   font-size: ${getUserAvatarFontSize(theme, size)};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
+  font-weight: ${theme.typography.fontWeight.medium};
   line-height: 1;
   text-align: center;
   white-space: nowrap;
@@ -176,11 +167,11 @@ export const userAvatarTextStyles = (
 /**
  * Responsive styles for mobile devices
  */
-export const userAvatarResponsiveStyles = (theme?: any) => css`
-  @media (max-width: ${getTypography(theme, 'breakpoints.sm')}) {
+export const userAvatarResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${theme.breakpoints.sm}) {
     ${userAvatarContainerStyles(theme, 'md', 'black', 'round', false)} {
-      width: ${getUserAvatarSize(theme, 'sm')};
-      height: ${getUserAvatarSize(theme, 'sm')};
+      width: ${getUserAvatarSize('sm')};
+      height: ${getUserAvatarSize('sm')};
       font-size: ${getUserAvatarFontSize(theme, 'sm')};
     }
   }
