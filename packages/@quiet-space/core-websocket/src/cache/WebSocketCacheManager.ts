@@ -6,6 +6,7 @@
  */
 
 import { type ICacheServiceManager } from '@quiet-space/core-caching';
+import { getLogger } from '@quiet-space/core-logging';
 import { WebSocketMessage } from '../services/EnterpriseWebSocketService';
 
 export interface CacheInvalidationStrategy {
@@ -93,7 +94,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
     // Sort by priority (higher priority first)
     strategies.sort((a, b) => b.priority - a.priority);
 
-    this.logger.info(`[WebSocketCacheManager] Registered invalidation strategy for: ${strategy.feature}`);
+    this.logger.info(undefined, `[WebSocketCacheManager] Registered invalidation strategy for: ${strategy.feature}`);
   }
 
   async invalidateCache(message: WebSocketMessage): Promise<void> {
@@ -125,12 +126,12 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       this.updateMetrics(processingTime, invalidatedPatterns.length);
 
       if (invalidatedPatterns.length > 0) {
-        this.logger.debug(`[WebSocketCacheManager] Invalidated ${invalidatedPatterns.length} cache patterns for: ${message.feature}`);
+        this.logger.debug(undefined, `[WebSocketCacheManager] Invalidated ${invalidatedPatterns.length} cache patterns for: ${message.feature}`);
       }
 
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      this.logger.error('[WebSocketCacheManager] Cache invalidation failed:', new Error(errorMessage));
+      this.logger.error(undefined, '[WebSocketCacheManager] Cache invalidation failed:', new Error(errorMessage));
       throw new Error(errorMessage);
     }
   }
@@ -161,11 +162,11 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
 
       this.metrics.messagesPersisted++;
 
-      this.logger.debug(`[WebSocketCacheManager] Persisted message: ${message.id} for feature: ${message.feature}`);
+      this.logger.debug(undefined, `[WebSocketCacheManager] Persisted message: ${message.id} for feature: ${message.feature}`);
 
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      this.logger.error('[WebSocketCacheManager] Message persistence failed:', new Error(errorMessage));
+      this.logger.error(undefined, '[WebSocketCacheManager] Message persistence failed:', new Error(errorMessage));
       throw new Error(errorMessage);
     }
   }
@@ -183,7 +184,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       return null;
 
     } catch (error: unknown) {
-      this.logger.error('[WebSocketCacheManager] Failed to get message:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Failed to get message:', error instanceof Error ? error : new Error(String(error)));
       this.metrics.misses++;
       return null;
     }
@@ -201,7 +202,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       return messages.filter((msg): msg is WebSocketMessage => msg !== null);
 
     } catch (error) {
-      this.logger.error('[WebSocketCacheManager] Failed to get feature messages:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Failed to get feature messages:', error instanceof Error ? error : new Error(String(error)));
       return [];
     }
   }
@@ -212,7 +213,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
 
   clearMetrics(): void {
     this.metrics = this.getDefaultMetrics();
-    this.logger.info('[WebSocketCacheManager] Metrics cleared');
+    this.logger.info(undefined, '[WebSocketCacheManager] Metrics cleared');
   }
 
   private initializeDefaultStrategies(): void {
@@ -266,7 +267,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       priority: 2
     });
 
-    this.logger.info('[WebSocketCacheManager] Default invalidation strategies initialized');
+    this.logger.info(undefined, '[WebSocketCacheManager] Default invalidation strategies initialized');
   }
 
   private updateMetrics(processingTime: number, invalidations: number): void {
@@ -322,10 +323,10 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
         }
       }
 
-      this.logger.info('[WebSocketCacheManager] Cleanup completed');
+      this.logger.info(undefined, '[WebSocketCacheManager] Cleanup completed');
 
     } catch (error) {
-      this.logger.error('[WebSocketCacheManager] Cleanup failed:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Cleanup failed:', error instanceof Error ? error : new Error(String(error)));
     }
   }
 
@@ -349,7 +350,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       };
 
     } catch (error) {
-      this.logger.error('[WebSocketCacheManager] Failed to get cache stats:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Failed to get cache stats:', error instanceof Error ? error : new Error(String(error)));
       return {};
     }
   }
@@ -362,7 +363,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       const websocketCache = this.cacheManager.getCache('websocket');
       return await websocketCache.get(key);
     } catch (error) {
-      this.logger.error('[WebSocketCacheManager] Cache get failed:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Cache get failed:', error instanceof Error ? error : new Error(String(error)));
       return undefined;
     }
   }
@@ -374,9 +375,9 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
     try {
       const websocketCache = this.cacheManager.getCache('websocket');
       await websocketCache.clear();
-      this.logger.info('[WebSocketCacheManager] Cache cleared');
+      this.logger.info(undefined, '[WebSocketCacheManager] Cache cleared');
     } catch (error) {
-      this.logger.error('[WebSocketCacheManager] Cache clear failed:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Cache clear failed:', error instanceof Error ? error : new Error(String(error)));
     }
   }
 
@@ -388,7 +389,7 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
       const websocketCache = this.cacheManager.getCache('websocket');
       return await websocketCache.has(key);
     } catch (error) {
-      this.logger.error('[WebSocketCacheManager] Cache has check failed:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Cache has check failed:', error instanceof Error ? error : new Error(String(error)));
       return false;
     }
   }
@@ -400,9 +401,9 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
     try {
       this.clear();
       this.invalidationStrategies.clear();
-      this.logger.info('[WebSocketCacheManager] Disposed');
+      this.logger.info(undefined, '[WebSocketCacheManager] Disposed');
     } catch (error) {
-      this.logger.error('[WebSocketCacheManager] Dispose failed:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Dispose failed:', error instanceof Error ? error : new Error(String(error)));
     }
   }
 
@@ -415,10 +416,10 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
     try {
       const websocketCache = this.cacheManager.getCache('websocket');
       await websocketCache.set(key, value, ttl || this.config.defaultTTL);
-      this.logger.debug(`[WebSocketCacheManager] Cache set: ${key}`);
+      this.logger.debug(undefined, `[WebSocketCacheManager] Cache set: ${key}`);
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      this.logger.error('[WebSocketCacheManager] Cache set failed:', new Error(errorMessage));
+      this.logger.error(undefined, '[WebSocketCacheManager] Cache set failed:', new Error(errorMessage));
       throw new Error(errorMessage);
     }
   }
@@ -430,11 +431,11 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
     try {
       const websocketCache = this.cacheManager.getCache('websocket');
       const result = await websocketCache.invalidate(key);
-      this.logger.debug(`[WebSocketCacheManager] Cache invalidated: ${key}, success: ${result}`);
+      this.logger.debug(undefined, `[WebSocketCacheManager] Cache invalidated: ${key}, success: ${result}`);
       return result;
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      this.logger.error('[WebSocketCacheManager] Cache invalidate failed:', new Error(errorMessage));
+      this.logger.error(undefined, '[WebSocketCacheManager] Cache invalidate failed:', new Error(errorMessage));
       return false;
     }
   }
@@ -446,10 +447,10 @@ export class WebSocketCacheManager implements IWebSocketCacheManager {
     try {
       // Use the cache manager's pattern invalidation
       const invalidatedCount = await this.cacheManager.invalidatePattern(pattern);
-      this.logger.debug(`[WebSocketCacheManager] Cache pattern invalidated: ${pattern}, count: ${invalidatedCount}`);
+      this.logger.debug(undefined, `[WebSocketCacheManager] Cache pattern invalidated: ${pattern}, count: ${invalidatedCount}`);
       return invalidatedCount;
     } catch (error) {
-      this.logger.error('[WebSocketCacheManager] Cache pattern invalidate failed:', error instanceof Error ? error : new Error(String(error)));
+      this.logger.error(undefined, '[WebSocketCacheManager] Cache pattern invalidate failed:', error instanceof Error ? error : new Error(String(error)));
       return 0;
     }
   }
