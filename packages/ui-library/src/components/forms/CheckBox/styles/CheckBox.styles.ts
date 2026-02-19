@@ -1,79 +1,79 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getBorderWidth, getTransition } from '../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * CheckBox wrapper styles
  */
-export const CheckBoxWrapper = (theme: any) => css`
+export const CheckBoxWrapper = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
-  margin: ${getSpacing(theme, 'xs')} 0;
+  margin: ${theme.spacing.xs} 0;
   position: relative;
 `;
 
 /**
  * CheckBox input styles
  */
-export const CheckBoxInput = (theme: any, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', error: boolean = false) => css`
+export const CheckBoxInput = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', error: boolean = false) => css`
   appearance: none;
-  background: ${getColor(theme, 'background.primary')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${error ? getColor(theme, 'semantic.error') : getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'sm')};
+  background: ${theme.colors.background.primary};
+  border: ${theme.border.hairline} solid ${error ? theme.colors.semantic.error : theme.colors.border.medium};
+  border-radius: ${theme.radius.sm};
   outline: none;
   cursor: pointer;
-  margin-right: ${getSpacing(theme, 'sm')};
+  margin-right: ${theme.spacing.sm};
   position: relative;
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   /* Size variants */
   ${(() => {
     switch (size) {
       case 'xs':
         return css`
-          width: ${getSpacing(theme, 12)};
-          height: ${getSpacing(theme, 12)};
+          width: 12px;
+          height: 12px;
         `;
       case 'sm':
         return css`
-          width: ${getSpacing(theme, 16)};
-          height: ${getSpacing(theme, 16)};
+          width: 16px;
+          height: 16px;
         `;
       case 'md':
         return css`
-          width: ${getSpacing(theme, 20)};
-          height: ${getSpacing(theme, 20)};
+          width: 20px;
+          height: 20px;
         `;
       case 'lg':
         return css`
-          width: ${getSpacing(theme, 24)};
-          height: ${getSpacing(theme, 24)};
+          width: 24px;
+          height: 24px;
         `;
       case 'xl':
         return css`
-          width: ${getSpacing(theme, 28)};
-          height: ${getSpacing(theme, 28)};
+          width: 28px;
+          height: 28px;
         `;
       default:
         return css`
-          width: ${getSpacing(theme, 20)};
-          height: ${getSpacing(theme, 20)};
+          width: 20px;
+          height: 20px;
         `;
     }
   })()};
   
   &:hover {
-    border-color: ${error ? getColor(theme, 'semantic.error') : getColor(theme, 'border.dark')};
+    border-color: ${error ? theme.colors.semantic.error : theme.colors.border.dark};
   }
   
   &:focus {
-    outline: 2px solid ${getColor(theme, 'brand.300')};
+    outline: 2px solid ${theme.colors.brand[300]};
     outline-offset: 2px;
   }
   
   &:checked {
-    background: ${getColor(theme, 'brand.500')};
-    border-color: ${getColor(theme, 'brand.500')};
+    background: ${theme.colors.brand[500]};
+    border-color: ${theme.colors.brand[500]};
   }
   
   &:checked::after {
@@ -82,34 +82,34 @@ export const CheckBoxInput = (theme: any, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    color: ${getColor(theme, 'text.inverse')};
+    color: ${theme.colors.text.inverse};
     font-size: ${(() => {
-      switch (size) {
-        case 'xs':
-          return getSpacing(theme, 8);
-        case 'sm':
-          return getSpacing(theme, 10);
-        case 'md':
-          return getSpacing(theme, 12);
-        case 'lg':
-          return getSpacing(theme, 14);
-        case 'xl':
-          return getSpacing(theme, 16);
-        default:
-          return getSpacing(theme, 12);
-      }
-    })()};
+    switch (size) {
+      case 'xs':
+        return '8px';
+      case 'sm':
+        return '10px';
+      case 'md':
+        return '12px';
+      case 'lg':
+        return '14px';
+      case 'xl':
+        return '16px';
+      default:
+        return '12px';
+    }
+  })()};
     font-weight: bold;
   }
   
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    background: ${getColor(theme, 'background.disabled')};
+    background: ${theme.colors.background.tertiary};
   }
   
   &:disabled:checked {
-    background: ${getColor(theme, 'text.disabled')};
-    border-color: ${getColor(theme, 'text.disabled')};
+    background: ${theme.colors.text.tertiary};
+    border-color: ${theme.colors.text.tertiary};
   }
 `;
