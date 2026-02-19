@@ -1,16 +1,15 @@
 /** @jsxImportSource @emotion/react */
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../base/BaseClassComponent';
 import { IImageProps } from './interfaces';
 import { createImageStyles } from './styles';
 
 /**
  * Image Component State
  */
-interface IImageState {
+interface IImageState extends IBaseComponentState {
     hasError?: boolean;
     error?: Error | null;
     errorInfo?: any;
-    isMounted?: boolean;
 }
 
 /**
@@ -46,24 +45,21 @@ export class Image extends BaseClassComponent<IImageProps, IImageState> {
             fit = 'cover',
             className,
             testId,
-            style,
             ...props
         } = this.props;
 
-        const imageStyles = createImageStyles(radius);
+        const imageStyles = createImageStyles(this.props.theme || undefined, radius);
 
         return (
             <img
                 css={imageStyles}
                 src={src}
                 alt={alt}
-                width={width}
-                height={height}
                 style={{
                     objectFit: fit,
                     width,
                     height,
-                    ...style
+                    ...this.props.style
                 }}
                 className={className}
                 data-testid={testId}

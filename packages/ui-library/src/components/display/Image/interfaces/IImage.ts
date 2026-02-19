@@ -10,6 +10,7 @@
 
 import { ReactNode, RefObject } from 'react';
 import { BaseComponentProps } from '../../../types';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Image component props interface
@@ -29,6 +30,6 @@ export interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   fit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
   /** Ref for DOM access */
   ref?: RefObject<HTMLImageElement>;
-  /** Unique identifier */
-  id?: string;
+  /** Theme object for token access */
+  theme?: ThemeTokens;
 }
