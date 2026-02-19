@@ -247,6 +247,13 @@ export interface IErrorStatistics {
         count: number;
         category: ErrorCategory;
     }>;
+    // Legacy compatibility properties
+    byCategory: Record<ErrorCategory, number>;
+    bySeverity: Record<ErrorSeverity, number>;
+    recoverable: number;
+    nonRecoverable: number;
+    oldestError: IError | null;
+    newestError: IError | null;
 }
 
 /**
