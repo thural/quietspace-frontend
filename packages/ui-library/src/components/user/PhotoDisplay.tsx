@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getShadow } from '../../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * PhotoDisplay component props
@@ -32,7 +32,7 @@ export interface IPhotoDisplayProps {
   /** Additional CSS class */
   className?: string;
   /** Theme object */
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**
@@ -80,7 +80,7 @@ export class PhotoDisplay extends React.Component<IPhotoDisplayProps, IPhotoDisp
    */
   getSizeDimensions = (size?: string): { width: string; height: string } => {
     const theme = this.props.theme || {};
-    
+
     const sizeMap: Record<string, { width: string; height: string }> = {
       xs: { width: '24px', height: '24px' },
       sm: { width: '32px', height: '32px' },
@@ -97,16 +97,16 @@ export class PhotoDisplay extends React.Component<IPhotoDisplayProps, IPhotoDisp
    * Get border radius
    */
   getBorderRadius = (shape?: string): string => {
-    const theme = this.props.theme || {};
-    
+    const themeTyped = (this.props.theme || THEME_DEFAULTS) as ThemeTokens;
+
     switch (shape) {
       case 'circle':
         return '50%';
       case 'rounded':
-        return getRadius(theme, 'lg');
+        return themeTyped.radius.lg;
       case 'square':
       default:
-        return getRadius(theme, 'sm');
+        return themeTyped.radius.sm;
     }
   };
 
@@ -114,10 +114,10 @@ export class PhotoDisplay extends React.Component<IPhotoDisplayProps, IPhotoDisp
    * Render component
    */
   render() {
-    const { 
-      src, 
-      alt, 
-      mode = 'cover', 
+    const {
+      src,
+      alt,
+      mode = 'cover',
       shape = 'square',
       size = 'md',
       loading = false,
@@ -128,6 +128,7 @@ export class PhotoDisplay extends React.Component<IPhotoDisplayProps, IPhotoDisp
     } = this.props;
 
     const { imageLoaded, imageError } = this.state;
+    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
     const dimensions = this.getSizeDimensions(size);
     const borderRadius = this.getBorderRadius(shape);
 
@@ -139,18 +140,18 @@ export class PhotoDisplay extends React.Component<IPhotoDisplayProps, IPhotoDisp
       width: ${dimensions.width};
       height: ${dimensions.height};
       border-radius: ${borderRadius};
-      background: ${getColor(theme, 'background.secondary')};
-      box-shadow: ${getShadow(theme, 'sm')};
+      background: ${themeTyped.colors.background.secondary};
+      box-shadow: ${themeTyped.shadows.sm};
       cursor: ${onClick ? 'pointer' : 'default'};
       transition: all 0.2s ease;
       
       &:hover {
-        box-shadow: ${getShadow(theme, 'md')};
+        box-shadow: ${themeTyped.shadows.md};
         transform: scale(1.02);
       }
       
       &:focus {
-        outline: 2px solid ${getColor(theme, 'brand.500')};
+        outline: 2px solid ${themeTyped.colors.brand[500]};
         outline-offset: 2px;
       }
     `;
@@ -173,8 +174,8 @@ export class PhotoDisplay extends React.Component<IPhotoDisplayProps, IPhotoDisp
       transform: translate(-50%, -50%);
       width: 20px;
       height: 20px;
-      border: 2px solid ${getColor(theme, 'border.default')};
-      border-top: 2px solid ${getColor(theme, 'brand.500')};
+      border: 2px solid ${themeTyped.colors.border.medium};
+      border-top: 2px solid ${themeTyped.colors.brand[500]};
       border-radius: 50%;
       animation: spin 1s linear infinite;
     `;
@@ -189,7 +190,7 @@ export class PhotoDisplay extends React.Component<IPhotoDisplayProps, IPhotoDisp
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      color: ${getColor(theme, 'text.secondary')};
+      color: ${themeTyped.colors.text.secondary};
       font-size: 12px;
       text-align: center;
     `;
@@ -231,11 +232,11 @@ export class PhotoDisplay extends React.Component<IPhotoDisplayProps, IPhotoDisp
               onError={this.handleImageError}
             />
           )}
-          
+
           {isLoading && (
             <div css={loadingStyles} />
           )}
-          
+
           {hasError && (
             <div css={errorStyles}>
               <div css={errorIconStyles}>⚠️</div>

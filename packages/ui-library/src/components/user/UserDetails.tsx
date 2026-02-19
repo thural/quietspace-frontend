@@ -7,7 +7,7 @@
 
 import React from 'react';
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getTypography } from '../../utils';
+import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * UserDetails component props
@@ -28,7 +28,7 @@ export interface IUserDetailsProps {
   /** Additional CSS class */
   className?: string;
   /** Theme object */
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**
@@ -39,18 +39,18 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
    * Get status color
    */
   getStatusColor = (status?: string): string => {
-    const theme = this.props.theme || {};
+    const themeTyped = (this.props.theme || THEME_DEFAULTS) as ThemeTokens;
     switch (status) {
       case 'online':
-        return getColor(theme, 'semantic.success');
+        return themeTyped.colors.semantic.success;
       case 'offline':
-        return getColor(theme, 'semantic.secondary');
+        return themeTyped.colors.semantic.info;
       case 'away':
-        return getColor(theme, 'semantic.warning');
+        return themeTyped.colors.semantic.warning;
       case 'busy':
-        return getColor(theme, 'semantic.danger');
+        return themeTyped.colors.semantic.error;
       default:
-        return getColor(theme, 'semantic.secondary');
+        return themeTyped.colors.semantic.info;
     }
   };
 
@@ -67,26 +67,27 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
    */
   render() {
     const { user, mode = 'full', className, theme } = this.props;
+    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
 
     // Container styles
     const containerStyles = css`
-      padding: ${getSpacing(theme, 'md')};
-      background: ${getColor(theme, 'background.primary')};
-      border-radius: ${getRadius(theme, 'md')};
+      padding: ${themeTyped.spacing.md};
+      background: ${themeTyped.colors.background.primary};
+      border-radius: ${themeTyped.radius.md};
     `;
 
     // Header styles
     const headerStyles = css`
       display: flex;
       align-items: center;
-      margin-bottom: ${getSpacing(theme, 'md')};
+      margin-bottom: ${themeTyped.spacing.md};
     `;
 
     // Name styles
     const nameStyles = css`
-      font-size: ${getTypography(theme, 'fontSize.lg')};
-      font-weight: ${getTypography(theme, 'fontWeight.bold')};
-      color: ${getColor(theme, 'text.primary')};
+      font-size: ${themeTyped.typography.fontSize.lg};
+      font-weight: ${themeTyped.typography.fontWeight.bold};
+      color: ${themeTyped.colors.text.primary};
       margin: 0;
     `;
 
@@ -94,20 +95,20 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
     const statusStyles = css`
       display: inline-flex;
       align-items: center;
-      padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
+      padding: ${themeTyped.spacing.xs} ${themeTyped.spacing.sm};
       background: ${this.getStatusColor(user.status)};
       color: white;
-      border-radius: ${getRadius(theme, 'full')};
-      font-size: ${getTypography(theme, 'fontSize.xs')};
-      font-weight: ${getTypography(theme, 'fontWeight.medium')};
-      margin-left: ${getSpacing(theme, 'sm')};
+      border-radius: ${themeTyped.radius.full};
+      font-size: ${themeTyped.typography.fontSize.xs};
+      font-weight: ${themeTyped.typography.fontWeight.medium};
+      margin-left: ${themeTyped.spacing.sm};
     `;
 
     // Details grid styles
     const detailsStyles = css`
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: ${getSpacing(theme, 'md')};
+      gap: ${themeTyped.spacing.md};
     `;
 
     // Detail item styles
@@ -118,16 +119,16 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
 
     // Detail label styles
     const labelStyles = css`
-      font-size: ${getTypography(theme, 'fontSize.sm')};
-      font-weight: ${getTypography(theme, 'fontWeight.medium')};
-      color: ${getColor(theme, 'text.secondary')};
-      margin-bottom: ${getSpacing(theme, 'xs')};
+      font-size: ${themeTyped.typography.fontSize.sm};
+      font-weight: ${themeTyped.typography.fontWeight.medium};
+      color: ${themeTyped.colors.text.secondary};
+      margin-bottom: ${themeTyped.spacing.xs};
     `;
 
     // Detail value styles
     const valueStyles = css`
-      font-size: ${getTypography(theme, 'fontSize.md')};
-      color: ${getColor(theme, 'text.primary')};
+      font-size: ${themeTyped.typography.fontSize.base};
+      color: ${themeTyped.colors.text.primary};
     `;
 
     if (mode === 'minimal') {
@@ -158,28 +159,28 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
                 <div css={valueStyles}>{user.email}</div>
               </div>
             )}
-            
+
             {user.role && (
               <div css={detailItemStyles}>
                 <div css={labelStyles}>Role</div>
                 <div css={valueStyles}>{user.role}</div>
               </div>
             )}
-            
+
             {user.department && (
               <div css={detailItemStyles}>
                 <div css={labelStyles}>Department</div>
                 <div css={valueStyles}>{user.department}</div>
               </div>
             )}
-            
+
             {user.location && (
               <div css={detailItemStyles}>
                 <div css={labelStyles}>Location</div>
                 <div css={valueStyles}>{user.location}</div>
               </div>
             )}
-            
+
             {user.joinDate && (
               <div css={detailItemStyles}>
                 <div css={labelStyles}>Join Date</div>
@@ -196,7 +197,7 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
                 <div css={valueStyles}>{user.email}</div>
               </div>
             )}
-            
+
             {user.role && (
               <div css={detailItemStyles}>
                 <div css={valueStyles}>{user.role}</div>
