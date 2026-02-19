@@ -125,7 +125,7 @@ export function createWebSocketServiceWithHandlers(
     handlers: Record<string, (message: WebSocketMessage) => void>,
     config?: WebSocketConfig
 ): IWebSocketService {
-    const service = createWebSocketService(config);
+    const service = createWebSocketService(config || getDefaultWebSocketConfig());
 
     // Register custom handlers
     Object.entries(handlers).forEach(([event, handler]) => {
