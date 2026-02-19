@@ -1,12 +1,15 @@
 /**
  * ComponentList Component Styles
  * 
- * Enterprise Emotion CSS styles for the ComponentList component
+ * Enterprise Emotion CSS styles for ComponentList component
  * following theme system patterns and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for component list container
@@ -14,18 +17,18 @@ import { getSpacing, getColor } from '../../../utils';
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const componentListContainerStyles = (theme?: any) => css`
+export const componentListContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 'md')};
-  padding: ${getSpacing(theme, 'sm')};
-  background: ${getColor(theme, 'background.primary')};
-  border-radius: ${getSpacing(theme, 'xs')};
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.sm};
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.sm};
   
   // Responsive design
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
-    gap: ${getSpacing(theme, 'sm')};
-    padding: ${getSpacing(theme, 'xs')};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    gap: ${theme.spacing.sm};
+    padding: ${theme.spacing.xs};
   }
 `;
 
@@ -35,15 +38,15 @@ export const componentListContainerStyles = (theme?: any) => css`
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const componentListItemStyles = (theme?: any) => css`
-  padding: ${getSpacing(theme, 'sm')};
-  border-bottom: 1px solid ${getColor(theme, 'border.light')};
+export const componentListItemStyles = (theme: ThemeTokens) => css`
+  padding: ${theme.spacing.sm};
+  border-bottom: 1px solid ${theme.colors.border.light};
   
   &:last-child {
     border-bottom: none;
   }
   
   &:hover {
-    background: ${getColor(theme, 'background.secondary')};
+    background: ${theme.colors.background.secondary};
   }
 `;

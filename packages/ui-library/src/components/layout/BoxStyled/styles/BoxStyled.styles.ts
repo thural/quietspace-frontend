@@ -1,12 +1,15 @@
 /**
  * BoxStyled Component Styles
  * 
- * Enterprise Emotion CSS styles for the BoxStyled component
+ * Enterprise Emotion CSS styles for BoxStyled component
  * following theme system patterns and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getBorderWidth } from '../../../utils';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for box container
@@ -14,27 +17,27 @@ import { getSpacing, getColor, getRadius, getBorderWidth } from '../../../utils'
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const boxContainerStyles = (theme?: any) => css`
+export const boxContainerStyles = (theme: ThemeTokens) => css`
   display: block;
-  padding: ${getSpacing(theme, 'md')};
-  background: ${getColor(theme, 'background.primary')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'md')};
-  box-shadow: 0 2px 8px ${getColor(theme, 'shadow.light')};
+  padding: ${theme.spacing.md};
+  background: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
+  box-shadow: 0 2px 8px ${theme.shadows.sm};
   transition: all 0.2s ease;
   
   &:hover {
-    border-color: ${getColor(theme, 'border.dark')};
-    box-shadow: 0 4px 12px ${getColor(theme, 'shadow.medium')};
+    border-color: ${theme.colors.border.dark};
+    box-shadow: 0 4px 12px ${theme.shadows.md};
   }
   
   &:focus-within {
-    border-color: ${getColor(theme, 'brand.500')};
-    box-shadow: 0 0 0 3px ${getColor(theme, 'brand.200')};
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 3px ${theme.colors.brand[200]}40;
   }
   
   // Responsive design
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
-    padding: ${getSpacing(theme, 'sm')};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm};
   }
 `;
