@@ -42,13 +42,21 @@ export class ErrorHandler implements IErrorHandler {
         this.updateStatistics(standardError);
 
         // Emit error event
-        this.emitEvent('error_occurred', standardError, context);
+        this.emitEvent('error_occurred', standardError);
 
         // Classify error if service is available
         if (this.classificationService) {
             try {
                 const classification = await this.classificationService.classify(standardError, context);
-                this.emitEvent('error_classified', standardError, context, { classification });
+                // Create new error with classification results
+                const classifiedError = {
+                    ...standardError,
+                    category: classification.type,
+                    severity: classification.severity,
+                    recoveryStrategy: classification.retryStrategy,
+                    copy: (modifications: any = {}) => ({ ...standardError, ...modifications }),
+                };
+                return classifiedError;
             } catch (classificationError) {
                 console.warn('Error classification failed:', classificationError);
             }
@@ -61,96 +69,56 @@ export class ErrorHandler implements IErrorHandler {
      * Classify an error
      */
     public async classify(error: Error, context?: IErrorContext): Promise<IErrorClassification> {
-        if (!this.classificationService) {
-            // Fallback classification
-            return this.fallbackClassify(error, context);
+        const standardError = this.standardizeError(error, context);
+
+        if (this.classificationService) {
+            return await this.classificationService.classify(standardError, context);
         }
 
-        // Standardize error first
-        const standardError = this.standardizeError(error, context);
-        const result = await this.classificationService.classify(standardError, context);
-
-        // Convert detailed result to basic classification
-        return {
-            type: result.type,
-            severity: result.severity,
-            recoverable: result.recoverable,
-            userMessage: result.userMessage,
-            suggestedActions: result.suggestedActions,
-            retryStrategy: result.retryStrategy,
-            tags: result.tags,
-            confidence: result.confidence,
-            metadata: result.metadata
-        };
+        // Fallback classification
+        return this.fallbackClassify(error);
     }
 
     /**
      * Report an error
      */
     public async report(error: IError, context?: IErrorContext): Promise<void> {
-        // Create error report
+        this.addToHistory(error);
+        this.updateStatistics(error);
+        this.emitEvent('error_reported', error);
+
         const report = this.createErrorReport(error, context);
-
-        // Emit reporting event
-        this.emitEvent('error_reported', error, context, { report });
-
-        // In a real implementation, this would send to a reporting service
-        console.log('Error reported:', report);
-
-        // Update statistics
-        this.errorStatistics.totalErrors++;
+        console.error('Error Report:', report);
+        return Promise.resolve();
     }
 
     /**
-     * Attempt error recovery
+     * Recover from an error
      */
     public async recover(error: IError, options?: {
         maxRetries?: number;
-        retryDelay?: number;
-        backoffMultiplier?: number;
         timeout?: number;
-        customRecovery?: (error: IError) => Promise<boolean>;
-        fallbackAction?: () => void;
+        strategy?: ErrorRecoveryStrategy;
     }): Promise<boolean> {
-        const {
-            maxRetries = 3,
-            retryDelay = 1000,
-            backoffMultiplier = 2,
-            timeout = 30000,
-            customRecovery,
-            fallbackAction
-        } = options || {};
+        const maxRetries = options?.maxRetries || 3;
+        const timeout = options?.timeout || 5000;
 
-        // Check if error is recoverable
-        if (!error.recoverable || error.recoveryStrategy === ErrorRecoveryStrategy.NONE) {
-            return false;
-        }
-
-        // Use custom recovery if provided
-        if (customRecovery) {
+        for (let attempt = 1; attempt <= maxRetries; attempt++) {
             try {
-                const success = await Promise.race([
-                    customRecovery(error),
-                    this.createTimeoutPromise(timeout)
-                ]);
-
-                if (success) {
-                    this.emitEvent('error_recovered', error);
-                    return true;
-                }
+                await this.defaultRecovery(error, attempt, timeout);
+                this.emitEvent('error_recovered', error);
+                return true;
             } catch (recoveryError) {
-                console.warn('Custom recovery failed:', recoveryError);
+                this.emitEvent('error_recovery_failed', error);
+
+                if (attempt === maxRetries) {
+                    this.emitEvent('error_statistics_updated', error);
+                    return false;
+                }
             }
         }
 
-        // Default recovery based on strategy
-        return await this.defaultRecovery(error, {
-            maxRetries,
-            retryDelay,
-            backoffMultiplier,
-            timeout,
-            fallbackAction
-        });
+        return false;
     }
 
     /**
@@ -159,8 +127,8 @@ export class ErrorHandler implements IErrorHandler {
     public getStatistics(): IErrorStatistics {
         return {
             totalErrors: this.errorStatistics.totalErrors,
-            errorsByCategory: this.errorStatistics.byCategory || {} as Record<ErrorCategory, number>,
-            errorsBySeverity: this.errorStatistics.bySeverity || {} as Record<ErrorSeverity, number>,
+            errorsByCategory: this.errorStatistics.errorsByCategory || {} as Record<ErrorCategory, number>,
+            errorsBySeverity: this.errorStatistics.errorsBySeverity || {} as Record<ErrorSeverity, number>,
             recoverySuccessRate: this.errorStatistics.recoverySuccessRate,
             averageRecoveryTime: this.errorStatistics.averageRecoveryTime,
             mostCommonErrors: this.errorStatistics.mostCommonErrors,
@@ -168,30 +136,11 @@ export class ErrorHandler implements IErrorHandler {
             oldestError: this.errorHistory[0] || null,
             newestError: this.errorHistory[this.errorHistory.length - 1] || null,
             // Legacy compatibility
-            byCategory: this.errorStatistics.byCategory || {} as Record<ErrorCategory, number>,
-            bySeverity: this.errorStatistics.bySeverity || {} as Record<ErrorSeverity, number>,
+            byCategory: this.errorStatistics.errorsByCategory || {} as Record<ErrorCategory, number>,
+            bySeverity: this.errorStatistics.errorsBySeverity || {} as Record<ErrorSeverity, number>,
             recoverable: this.errorStatistics.recoverable,
             nonRecoverable: this.errorStatistics.nonRecoverable
         };
-    }
-
-    /**
-     * Subscribe to error events
-     */
-    public subscribe(eventType: ErrorEventType, listener: (event: IErrorEvent) => void): () => void {
-        const key = `${eventType}_${Date.now()}_${Math.random()}`;
-        this.eventListeners.set(key, listener);
-
-        return () => {
-            this.eventListeners.delete(key);
-        };
-    }
-
-    /**
-     * Get error history
-     */
-    public getErrorHistory(limit?: number): IError[] {
-        return limit ? this.errorHistory.slice(-limit) : [...this.errorHistory];
     }
 
     /**
@@ -226,6 +175,7 @@ export class ErrorHandler implements IErrorHandler {
             metadata: { stack: error.stack },
             cause: error,
             context,
+            copy: (modifications: any) => ({ ...error, ...modifications }),
             toJSON: () => ({
                 id: (error as any).id || this.generateErrorId(),
                 message: error.message,
@@ -237,273 +187,257 @@ export class ErrorHandler implements IErrorHandler {
                 userMessage: error.message,
                 suggestedActions: ['Try again', 'Contact support if issue persists'],
                 timestamp: new Date(),
-                * Check if error is already standardized
+                metadata: { stack: error.stack },
+                cause: error,
+                context
+            })
+        };
+    }
+
+    /**
+     * Check if error is already standardized
      */
-                private isStandardError(error: any): error is IError {
-                    return error &&
-                        typeof error.id === 'string' &&
-                        typeof error.message === 'string' &&
-                        typeof error.code === 'string' &&
-                        typeof error.category === 'string' &&
-                        typeof error.severity === 'string' &&
-                        typeof error.recoverable === 'boolean' &&
-                        typeof error.recoveryStrategy === 'string' &&
-                        typeof error.userMessage === 'string' &&
-                        Array.isArray(error.suggestedActions) &&
-                        error.timestamp instanceof Date &&
-                        typeof error.metadata === 'object';
-                }
+    private isStandardError(error: any): error is IError {
+        return error &&
+            typeof error.id === 'string' &&
+            typeof error.message === 'string' &&
+            typeof error.code === 'string' &&
+            typeof error.category === 'string' &&
+            typeof error.severity === 'string' &&
+            typeof error.recoverable === 'boolean' &&
+            typeof error.recoveryStrategy === 'string' &&
+            typeof error.userMessage === 'string' &&
+            Array.isArray(error.suggestedActions) &&
+            error.timestamp instanceof Date &&
+            typeof error.metadata === 'object';
+    }
 
     /**
      * Add error to history
      */
     private addToHistory(error: IError): void {
-                this.errorHistory.push(error);
+        this.errorHistory.push(error);
 
-                // Maintain history size limit
-                if (this.errorHistory.length > this.maxHistorySize) {
-                    this.errorHistory = this.errorHistory.slice(-this.maxHistorySize);
-                }
-            }
+        // Maintain history size limit
+        if (this.errorHistory.length > this.maxHistorySize) {
+            this.errorHistory.shift();
+        }
+    }
 
     /**
      * Update error statistics
      */
     private updateStatistics(error: IError): void {
-                this.errorStatistics.totalErrors++;
+        this.errorStatistics.totalErrors++;
 
-                // Update category statistics
-                this.errorStatistics.byCategory[error.category] =
-                    (this.errorStatistics.byCategory[error.category] || 0) + 1;
+        // Update category statistics
+        if (!this.errorStatistics.errorsByCategory[error.category]) {
+            this.errorStatistics.errorsByCategory[error.category] = 0;
+        }
+        this.errorStatistics.errorsByCategory[error.category]++;
 
-                // Update severity statistics
-                this.errorStatistics.bySeverity[error.severity] =
-                    (this.errorStatistics.bySeverity[error.severity] || 0) + 1;
+        // Update severity statistics
+        if (!this.errorStatistics.errorsBySeverity[error.severity]) {
+            this.errorStatistics.errorsBySeverity[error.severity] = 0;
+        }
+        this.errorStatistics.errorsBySeverity[error.severity]++;
 
-                // Update recoverable statistics
-                if (error.recoverable) {
-                    this.errorStatistics.recoverable++;
-                } else {
-                    this.errorStatistics.nonRecoverable++;
-                }
-
-                // Update oldest/newest errors
-                if (!this.errorStatistics.oldestError || error.timestamp < this.errorStatistics.oldestError.timestamp) {
-                    this.errorStatistics.oldestError = error;
-                }
-                if (!this.errorStatistics.newestError || error.timestamp > this.errorStatistics.newestError.timestamp) {
-                    this.errorStatistics.newestError = error;
-                }
-            }
+        // Update recoverable statistics
+        if (error.recoverable) {
+            this.errorStatistics.recoverable++;
+        } else {
+            this.errorStatistics.nonRecoverable++;
+        }
+    }
 
     /**
      * Initialize statistics
      */
     private initializeStatistics(): IErrorStatistics {
-                return {
-                    totalErrors: 0,
-                    byCategory: {} as Record<ErrorCategory, number>,
-                    bySeverity: {} as Record<ErrorSeverity, number>,
-                    recoverable: 0,
-                    nonRecoverable: 0,
-                    recoverySuccessRate: 0,
-                    averageRecoveryTime: 0,
-                    mostCommonErrors: [],
-                    errorTrends: []
-                };
-            }
+        return {
+            totalErrors: 0,
+            errorsByCategory: {} as Record<ErrorCategory, number>,
+            errorsBySeverity: {} as Record<ErrorSeverity, number>,
+            recoverySuccessRate: 0,
+            averageRecoveryTime: 0,
+            mostCommonErrors: [],
+            errorTrends: [],
+            oldestError: null,
+            newestError: null,
+            // Legacy compatibility
+            byCategory: {} as Record<ErrorCategory, number>,
+            bySeverity: {} as Record<ErrorSeverity, number>,
+            recoverable: 0,
+            nonRecoverable: 0
+        };
+    }
 
     /**
      * Emit error event
      */
-    private emitEvent(
-                type: ErrorEventType,
-                error: IError,
-                context?: IErrorContext,
-                data?: any
-            ): void {
-                const event: IErrorEvent = {
-                    type,
-                    timestamp: new Date(),
-                    error,
-                    context,
-                    data
-                };
+    private emitEvent(type: ErrorEventType, error: IError, context?: IErrorContext): void {
+        const event: IErrorEvent = {
+            type,
+            error,
+            timestamp: new Date(),
+            context
+        };
 
-                this.eventListeners.forEach(listener => {
-                    try {
-                        listener(event);
-                    } catch (listenerError) {
-                        console.warn('Error event listener failed:', listenerError);
-                    }
-                });
+        this.eventListeners.forEach(listener => {
+            try {
+                listener(event);
+            } catch (listenerError) {
+                console.error('Event listener error:', listenerError);
             }
+        });
+    }
 
     /**
      * Create error report
      */
     private createErrorReport(error: IError, context?: IErrorContext): any {
-                return {
-                    errorId: error.id,
-                    error: {
-                        message: error.message,
-                        code: error.code,
-                        category: error.category,
-                        severity: error.severity,
-                        userMessage: error.userMessage,
-                        suggestedActions: error.suggestedActions
-                    },
-                    context,
-                    timestamp: error.timestamp,
-                    userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : undefined,
-                    url: typeof window !== 'undefined' ? window.location.href : undefined
-                };
-            }
+        return {
+            error: {
+                id: error.id,
+                message: error.message,
+                code: error.code,
+                category: error.category,
+                severity: error.severity,
+                timestamp: error.timestamp
+            },
+            context,
+            statistics: this.getStatistics(),
+            timestamp: new Date()
+        };
+    }
 
     /**
      * Fallback classification
      */
-    private fallbackClassify(error: Error, context?: IErrorContext): IErrorClassification {
-                const message = error.message.toLowerCase();
+    private fallbackClassify(error: Error): IErrorClassification {
+        const message = error.message.toLowerCase();
 
-                // Simple pattern matching for fallback classification
-                if (message.includes('network') || message.includes('fetch') || message.includes('axios')) {
-                    return {
-                        type: ErrorCategory.NETWORK,
-                        severity: ErrorSeverity.MEDIUM,
-                        recoverable: true,
-                        userMessage: 'Network connection issue',
-                        suggestedActions: ['Check internet connection', 'Try again'],
-                        retryStrategy: ErrorRecoveryStrategy.DELAYED,
-                        tags: ['network', 'connection'],
-                        metadata: {},
-                        confidence: 0.7
-                    };
-                }
+        // Simple keyword-based classification
+        if (message.includes('network') || message.includes('connection')) {
+            return {
+                type: ErrorCategory.NETWORK,
+                severity: ErrorSeverity.HIGH,
+                retryStrategy: ErrorRecoveryStrategy.AUTOMATIC,
+                recoverable: true,
+                userMessage: 'Network connection failed',
+                suggestedActions: ['Check connection', 'Try again'],
+                tags: ['network'],
+                metadata: {},
+                confidence: 0.7
+            };
+        }
 
-                if (message.includes('validation') || message.includes('required') || message.includes('invalid')) {
-                    return {
-                        type: ErrorCategory.VALIDATION,
-                        severity: ErrorSeverity.LOW,
-                        recoverable: true,
-                        userMessage: 'Validation error occurred',
-                        suggestedActions: ['Check input values', 'Review form data'],
-                        retryStrategy: ErrorRecoveryStrategy.MANUAL,
-                        tags: ['validation', 'input'],
-                        metadata: {},
-                        confidence: 0.8
-                    };
-                }
+        if (message.includes('permission') || message.includes('unauthorized')) {
+            return {
+                type: ErrorCategory.AUTHENTICATION,
+                severity: ErrorSeverity.HIGH,
+                retryStrategy: ErrorRecoveryStrategy.MANUAL,
+                recoverable: false,
+                userMessage: 'Authentication failed',
+                suggestedActions: ['Check credentials', 'Contact support'],
+                tags: ['auth'],
+                metadata: {},
+                confidence: 0.8
+            };
+        }
 
-                if (message.includes('authentication') || message.includes('unauthorized') || message.includes('login')) {
-                    return {
-                        type: ErrorCategory.AUTHENTICATION,
-                        severity: ErrorSeverity.HIGH,
-                        recoverable: false,
-                        userMessage: 'Authentication failed',
-                        suggestedActions: ['Log in again', 'Check credentials'],
-                        retryStrategy: ErrorRecoveryStrategy.MANUAL,
-                        tags: ['authentication', 'security'],
-                        metadata: {},
-                        confidence: 0.9
-                    };
-                }
+        if (message.includes('validation') || message.includes('invalid')) {
+            return {
+                type: ErrorCategory.VALIDATION,
+                severity: ErrorSeverity.MEDIUM,
+                retryStrategy: ErrorRecoveryStrategy.MANUAL,
+                recoverable: true,
+                userMessage: 'Invalid input provided',
+                suggestedActions: ['Check input format', 'Review requirements'],
+                tags: ['validation'],
+                metadata: {},
+                confidence: 0.9
+            };
+        }
 
-                // Default fallback
-                return {
-                    type: ErrorCategory.UNKNOWN,
-                    severity: ErrorSeverity.MEDIUM,
-                    recoverable: true,
-                    userMessage: 'An unexpected error occurred',
-                    suggestedActions: ['Try again', 'Contact support'],
-                    retryStrategy: ErrorRecoveryStrategy.DELAYED,
-                    tags: ['unknown'],
-                    metadata: {},
-                    confidence: 0.5
-                };
-            }
-
-    /**
-     * Default recovery implementation
-     */
-    private async defaultRecovery(
-                error: IError,
-                options: {
-                    maxRetries: number;
-                    retryDelay: number;
-                    backoffMultiplier: number;
-                    timeout: number;
-                    fallbackAction?: () => void;
-                }
-            ): Promise<boolean> {
-                const { maxRetries, retryDelay, backoffMultiplier, timeout, fallbackAction } = options;
-
-                for (let attempt = 1; attempt <= maxRetries; attempt++) {
-                    try {
-                        // Simulate recovery attempt
-                        await this.simulateRecoveryAttempt(error, attempt, retryDelay * Math.pow(backoffMultiplier, attempt - 1));
-
-                        // If we get here, recovery succeeded
-                        this.emitEvent('error_recovered', error);
-                        return true;
-                    } catch (recoveryError) {
-                        console.warn(`Recovery attempt ${attempt} failed:`, recoveryError);
-
-                        if (attempt === maxRetries) {
-                            // All attempts failed
-                            if (fallbackAction) {
-                                fallbackAction();
-                            }
-                            this.emitEvent('error_recovery_failed', error);
-                            return false;
-                        }
-                    }
-                }
-
-                return false;
-            }
+        // Default classification
+        return {
+            type: ErrorCategory.UNKNOWN,
+            severity: ErrorSeverity.MEDIUM,
+            retryStrategy: ErrorRecoveryStrategy.MANUAL,
+            recoverable: true,
+            userMessage: 'Unknown error occurred',
+            suggestedActions: ['Try again', 'Contact support'],
+            tags: ['unknown'],
+            metadata: {},
+            confidence: 0.5
+        };
+    }
 
     /**
-     * Simulate recovery attempt (placeholder for actual recovery logic)
+     * Default recovery strategy
      */
-    private async simulateRecoveryAttempt(error: IError, attempt: number, delay: number): Promise<void> {
-                // In a real implementation, this would contain actual recovery logic
-                // For now, we just wait to simulate the attempt
-                await new Promise(resolve => setTimeout(resolve, delay));
-            }
+    private async defaultRecovery(error: IError, attempt: number, timeout: number): Promise<void> {
+        switch (error.recoveryStrategy) {
+            case ErrorRecoveryStrategy.AUTOMATIC:
+                const delay = Math.min(1000 * Math.pow(2, attempt), 10000);
+                await this.simulateRecoveryAttempt(error, attempt, delay);
+                break;
+
+            case ErrorRecoveryStrategy.DELAYED:
+                await this.createTimeoutPromise(timeout);
+                break;
+
+            case ErrorRecoveryStrategy.MANUAL:
+            default:
+                throw new Error('Manual recovery required');
+        }
+    }
+
+    /**
+     * Simulate recovery attempt
+     */
+    private async simulateRecoveryAttempt(_error: IError, attempt: number, delay: number): Promise<void> {
+        await new Promise(resolve => setTimeout(resolve, delay));
+
+        // Simulate potential success/failure
+        if (Math.random() > 0.7) {
+            throw new Error(`Recovery attempt ${attempt} failed`);
+        }
+    }
 
     /**
      * Create timeout promise
      */
     private createTimeoutPromise(timeout: number): Promise<never> {
-                return new Promise((_, reject) => {
-                    setTimeout(() => reject(new Error('Recovery timeout')), timeout);
-                });
-            }
+        return new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('Recovery timeout')), timeout);
+        });
+    }
 
     /**
      * Generate error ID
      */
     private generateErrorId(): string {
-                return 'error_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 9);
-            }
-        }
+        return 'error_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 9);
+    }
+}
 
-        // Export singleton instance
-        export const errorHandler = new ErrorHandler();
+// Export singleton instance
+export const errorHandler = new ErrorHandler();
 
-        // Export convenience functions
-        export const handleError = (error: Error, context?: IErrorContext) =>
-            errorHandler.handle(error, context);
+// Export convenience functions
+export const handleError = (error: Error, context?: IErrorContext) =>
+    errorHandler.handle(error, context);
 
-        export const classifyError = (error: Error, context?: IErrorContext) =>
-            errorHandler.classify(error, context);
+export const classifyError = (error: Error, context?: IErrorContext) =>
+    errorHandler.classify(error, context);
 
-        export const reportError = (error: IError, context?: IErrorContext) =>
-            errorHandler.report(error, context);
+export const reportError = (error: IError, context?: IErrorContext) =>
+    errorHandler.report(error, context);
 
-        export const recoverFromError = (error: IError, options?: any) =>
-            errorHandler.recover(error, options);
+export const recoverFromError = (error: IError, options?: any) =>
+    errorHandler.recover(error, options);
 
-        export const getErrorStatistics = () =>
-            errorHandler.getStatistics();
+export const getErrorStatistics = () =>
+    errorHandler.getStatistics();

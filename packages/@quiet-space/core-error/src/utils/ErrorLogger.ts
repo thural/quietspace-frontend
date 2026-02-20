@@ -5,13 +5,12 @@
  */
 
 import { IError, IErrorContext, IErrorLogEntry } from '../types';
-import { ErrorSeverity } from '../types';
 
 /**
  * Simple error logger implementation
  */
 export class ErrorLogger {
-    private logLevel: 'debug' | 'info' | 'warn' | 'error' = 'error';
+    private logLevel: 'debug' | 'info' | 'warn' | 'error' = 'error'; // Used in setLevel method
     private logEntries: IErrorLogEntry[] = [];
     private maxLogEntries: number = 1000;
 
@@ -87,7 +86,7 @@ export class ErrorLogger {
      */
     private addLogEntry(entry: IErrorLogEntry): void {
         this.logEntries.push(entry);
-        
+
         // Maintain max size
         if (this.logEntries.length > this.maxLogEntries) {
             this.logEntries = this.logEntries.slice(-this.maxLogEntries);
@@ -100,7 +99,7 @@ export class ErrorLogger {
     private outputToConsole(entry: IErrorLogEntry): void {
         const timestamp = entry.timestamp.toISOString();
         const contextInfo = entry.context ? ` [${entry.context.component || 'unknown'}]` : '';
-        
+
         switch (entry.level) {
             case 'error':
                 console.error(`[${timestamp}]${contextInfo} ERROR: ${entry.message}`, entry.error || entry.context);
@@ -122,17 +121,17 @@ export class ErrorLogger {
 export const errorLogger = new ErrorLogger();
 
 // Export convenience functions
-export const logError = (error: IError, context?: IErrorContext) => 
+export const logError = (error: IError, context?: IErrorContext) =>
     errorLogger.log(error, context);
 
-export const logWarning = (message: string, context?: IErrorContext) => 
+export const logWarning = (message: string, context?: IErrorContext) =>
     errorLogger.warn(message, context);
 
-export const logInfo = (message: string, context?: IErrorContext) => 
+export const logInfo = (message: string, context?: IErrorContext) =>
     errorLogger.info(message, context);
 
-export const setLogLevel = (level: 'debug' | 'info' | 'warn' | 'error') => 
+export const setLogLevel = (level: 'debug' | 'info' | 'warn' | 'error') =>
     errorLogger.setLevel(level);
 
-export const getLogEntries = (limit?: number) => 
+export const getLogEntries = (limit?: number) =>
     errorLogger.getEntries(limit);

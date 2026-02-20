@@ -111,7 +111,7 @@ export class ErrorMessageGenerator {
 
     const message = this.interpolate(template.technicalMessage, context);
     const userMessage = this.interpolate(template.userMessage, context);
-    
+
     const severity = overrides?.severity || template.severity;
     const category = overrides?.category || template.category;
     const suggestedActions = overrides?.suggestedActions || template.suggestedActions;
@@ -143,7 +143,7 @@ export class ErrorMessageGenerator {
   } {
     const component = context?.component || 'Unknown';
     const action = context?.action || 'Unknown operation';
-    
+
     return {
       message: `Error ${code} occurred in ${component} during ${action}`,
       userMessage: `An error occurred in ${component}. Please try again.`,
@@ -586,7 +586,7 @@ export const StandardErrorMessages: Record<string, ErrorMessageTemplate> = {
  * Initialize standard error messages
  */
 export function initializeStandardErrorMessages(): void {
-  for (const [code, template] of Object.entries(StandardErrorMessages)) {
+  for (const [, template] of Object.entries(StandardErrorMessages)) {
     ErrorMessageGenerator.registerTemplate(template);
   }
 }
@@ -626,7 +626,7 @@ export function createStandardError(
 ): Error {
   const errorInfo = generateErrorMessage(code, context);
   const error = new Error(errorInfo.message);
-  
+
   // Add error metadata
   (error as any).code = code;
   (error as any).severity = errorInfo.severity;
@@ -635,10 +635,10 @@ export function createStandardError(
   (error as any).suggestedActions = errorInfo.suggestedActions;
   (error as any).recoveryOptions = errorInfo.recoveryOptions;
   (error as any).context = context;
-  
+
   if (cause) {
     (error as any).cause = cause;
   }
-  
+
   return error;
 }
