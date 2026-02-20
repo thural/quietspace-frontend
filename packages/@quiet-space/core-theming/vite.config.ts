@@ -12,12 +12,11 @@ export default defineConfig({
       formats: ['es', 'cjs']
     },
     rollupOptions: {
-      external: ['@emotion/css', '@emotion/react', 'styled-components'],
+      external: ['@emotion/css', '@emotion/react'],
       output: {
         globals: {
           '@emotion/css': 'emotion',
-          '@emotion/react': 'emotionReact',
-          'styled-components': 'styled'
+          '@emotion/react': 'emotionReact'
         }
       }
     },

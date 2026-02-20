@@ -1,36 +1,39 @@
 /**
- * FormControls Component Styles - Enterprise Styled-Components
+ * FormControls Component Styles - Enterprise Emotion CSS
  * 
  * Theme-integrated styling for FormControls component following
  * enterprise patterns with responsive design and accessibility.
  */
 
-import styled from 'styled-components';
+import { css } from '@emotion/react';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const FormControlsContainer = styled.div<{ theme: ThemeTokens }>`
+/**
+ * Creates form controls container styles
+ */
+export const createFormControlsStyles = (theme: ThemeTokens) => css`
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: ${(props) => props.theme.spacing.md};
+  gap: ${theme.spacing.md};
 
   &.horizontal {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: ${(props) => props.theme.spacing.lg};
+    gap: ${theme.spacing.lg};
   }
 
   .controls-children {
     display: flex;
     align-items: center;
-    gap: ${(props) => props.theme.spacing.sm};
+    gap: ${theme.spacing.sm};
   }
 
   .controls-buttons {
     display: flex;
     align-items: center;
-    gap: ${(props) => props.theme.spacing.sm};
+    gap: ${theme.spacing.sm};
 
     &.vertical {
       flex-direction: column;
@@ -39,11 +42,11 @@ export const FormControlsContainer = styled.div<{ theme: ThemeTokens }>`
   }
 
   .control-button {
-    padding: ${(props) => `${props.theme.spacing.sm} ${props.theme.spacing.lg}`};
+    padding: ${theme.spacing.sm} ${theme.spacing.lg};
     border: 1px solid transparent;
-    border-radius: ${(props) => props.theme.radius.md};
-    font-size: ${(props) => props.theme.typography.fontSize.base};
-    font-weight: ${(props) => props.theme.typography.fontWeight.medium};
+    border-radius: ${theme.radius.md};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
     transition: all 0.2s ease;
     display: inline-flex;
@@ -62,18 +65,18 @@ export const FormControlsContainer = styled.div<{ theme: ThemeTokens }>`
     }
 
     &.button-primary {
-      background-color: ${(props) => props.theme.colors.brand[500]};
-      color: ${(props) => props.theme.colors.text.inverse};
-      border-color: ${(props) => props.theme.colors.brand[500]};
+      background-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
+      border-color: ${theme.colors.brand[500]};
 
       &:hover:not(:disabled) {
-        background-color: ${(props) => props.theme.colors.brand[600]};
-        border-color: ${(props) => props.theme.colors.brand[600]};
+        background-color: ${theme.colors.brand[600]};
+        border-color: ${theme.colors.brand[600]};
         transform: translateY(-1px);
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.brand[100]}40;
+        box-shadow: 0 0 0 2px ${theme.colors.brand[100]}40;
       }
 
       &:active:not(:disabled) {
@@ -82,55 +85,55 @@ export const FormControlsContainer = styled.div<{ theme: ThemeTokens }>`
     }
 
     &.button-secondary {
-      background-color: ${(props) => props.theme.colors.background.secondary};
-      color: ${(props) => props.theme.colors.text.primary};
-      border-color: ${(props) => props.theme.colors.border.medium};
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
+      border-color: ${theme.colors.border.medium};
 
       &:hover:not(:disabled) {
-        background-color: ${(props) => props.theme.colors.background.tertiary};
-        border-color: ${(props) => props.theme.colors.border.dark};
+        background-color: ${theme.colors.background.tertiary};
+        border-color: ${theme.colors.border.dark};
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.border.medium}40;
+        box-shadow: 0 0 0 2px ${theme.colors.border.medium}40;
       }
     }
 
     &.button-danger {
-      background-color: ${(props) => props.theme.colors.semantic.error};
-      color: ${(props) => props.theme.colors.text.inverse};
-      border-color: ${(props) => props.theme.colors.semantic.error};
+      background-color: ${theme.colors.semantic.error};
+      color: ${theme.colors.text.inverse};
+      border-color: ${theme.colors.semantic.error};
 
       &:hover:not(:disabled) {
-        background-color: ${(props) => props.theme.colors.semantic.error};
-        border-color: ${(props) => props.theme.colors.semantic.error};
+        background-color: ${theme.colors.brand[600]};
+        border-color: ${theme.colors.brand[600]};
         transform: translateY(-1px);
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.semantic.error}40;
+        box-shadow: 0 0 0 2px ${theme.colors.semantic.error}40;
       }
     }
 
     &.button-default {
-      background-color: ${(props) => props.theme.colors.background.primary};
-      color: ${(props) => props.theme.colors.text.primary};
-      border-color: ${(props) => props.theme.colors.border.medium};
+      background-color: ${theme.colors.background.primary};
+      color: ${theme.colors.text.primary};
+      border-color: ${theme.colors.border.medium};
 
       &:hover:not(:disabled) {
-        background-color: ${(props) => props.theme.colors.background.secondary};
-        border-color: ${(props) => props.theme.colors.border.dark};
+        background-color: ${theme.colors.background.secondary};
+        border-color: ${theme.colors.border.dark};
       }
 
       &:focus {
-        box-shadow: 0 0 0 2px ${(props) => props.theme.colors.border.medium}40;
+        box-shadow: 0 0 0 2px ${theme.colors.border.medium}40;
       }
     }
 
     &.cancel {
       min-width: auto;
-      padding: ${(props) => `${props.theme.spacing.xs} ${props.theme.spacing.md}`};
-      font-size: ${(props) => props.theme.typography.fontSize.sm};
+      padding: ${theme.spacing.xs} ${theme.spacing.md};
+      font-size: ${theme.typography.fontSize.sm};
     }
 
     &.submit {
@@ -141,7 +144,7 @@ export const FormControlsContainer = styled.div<{ theme: ThemeTokens }>`
   .button-content {
     display: flex;
     align-items: center;
-    gap: ${(props) => props.theme.spacing.xs};
+    gap: ${theme.spacing.xs};
 
     .loading-spinner {
       display: flex;
@@ -165,29 +168,29 @@ export const FormControlsContainer = styled.div<{ theme: ThemeTokens }>`
   }
 
   @media (max-width: 768px) {
-    gap: ${(props) => props.theme.spacing.sm};
+    gap: ${theme.spacing.sm};
 
     &.horizontal {
       flex-direction: column;
       align-items: stretch;
-      gap: ${(props) => props.theme.spacing.md};
+      gap: ${theme.spacing.md};
     }
 
     .controls-children {
-      gap: ${(props) => props.theme.spacing.xs};
+      gap: ${theme.spacing.xs};
     }
 
     .controls-buttons {
-      gap: ${(props) => props.theme.spacing.xs};
+      gap: ${theme.spacing.xs};
 
       &.vertical {
-        gap: ${(props) => props.theme.spacing.sm};
+        gap: ${theme.spacing.sm};
       }
     }
 
     .control-button {
-      padding: ${(props) => `${props.theme.spacing.xs} ${props.theme.spacing.md}`};
-      font-size: ${(props) => props.theme.typography.fontSize.sm};
+      padding: ${theme.spacing.xs} ${theme.spacing.md};
+      font-size: ${theme.typography.fontSize.sm};
       min-height: 36px;
 
       &.submit {

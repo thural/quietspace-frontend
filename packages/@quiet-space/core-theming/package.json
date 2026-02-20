@@ -19,11 +19,9 @@
     "lint:fix": "eslint src --ext .ts --fix"
   },
   "dependencies": {
-    "@emotion/css": "^11.13.5",
-    "styled-components": "^6.3.8"
+    "@emotion/css": "^11.13.5"
   },
   "devDependencies": {
-    "@types/styled-components": "^5.1.36",
     "typescript": "^5.5.3",
     "vite": "^7.3.1",
     "vite-plugin-dts": "^4.3.0"
