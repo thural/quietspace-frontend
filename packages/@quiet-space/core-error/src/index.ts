@@ -18,7 +18,7 @@ export * from './handlers/index';
 export * from './factories/index';
 
 // Error utilities
-export * from './utils/index';
+export { getErrorStatistics as getErrorStatisticsUtils } from './utils/index';
 
 // Error constants
 export * from './constants/index';

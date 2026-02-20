@@ -5,7 +5,7 @@
  * Supports both pretty and JSON output formats.
  */
 
-import { IAppender, ILayout, ILogEntry, IAppenderConfig } from '../types';
+import { ILayout, ILogEntry, IAppenderConfig } from '../types';
 import { BaseAppender } from '../classes/BaseAppender';
 
 /**
@@ -45,7 +45,7 @@ export class ConsoleAppender extends BaseAppender {
 
     try {
       const formattedMessage = this.formatEntry(entry);
-      this.writeToConsole(entry.level, formattedMessage);
+      this.writeToConsole(entry.level.toString(), formattedMessage);
     } catch (error) {
       this.handleError(error as Error, entry);
     }

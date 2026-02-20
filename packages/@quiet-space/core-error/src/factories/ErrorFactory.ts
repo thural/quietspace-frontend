@@ -26,27 +26,18 @@ import {
 import {
     ValidationError,
     RequiredFieldError,
-    InvalidFormatError,
-    RangeError,
-    LengthError
+    InvalidFormatError
 } from '../classes/index';
 import {
     AuthenticationError,
     InvalidCredentialsError,
     TokenExpiredError,
-    InvalidTokenError,
-    AccountLockedError,
-    PermissionDeniedError,
-    SessionExpiredError
+    PermissionDeniedError
 } from '../classes/index';
 import {
     SystemError,
     MemoryError,
-    DiskSpaceError,
-    CPUError,
     DatabaseError,
-    FileSystemError,
-    ConfigurationError,
     DependencyError
 } from '../classes/index';
 

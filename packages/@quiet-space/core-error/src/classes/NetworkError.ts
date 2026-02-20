@@ -97,11 +97,11 @@ export class NetworkError extends BaseError {
 
         if (this.statusCode === 429) {
             // Rate limiting - use exponential backoff
-            return Math.min(1000 * Math.pow(2, this.retryCount), 60000);
+            return Math.min(1000 * Math.pow(2, this.retryCount || 0), 60000);
         }
 
         // Default exponential backoff
-        return Math.min(1000 * Math.pow(2, this.retryCount), 10000);
+        return Math.min(1000 * Math.pow(2, this.retryCount || 0), 10000);
     }
 }
 
