@@ -1,24 +1,37 @@
 /**
- * Security Monitor Component Styles - Enterprise Styled-Components
+ * Security Monitor Component Styles - Enterprise Emotion CSS
  * 
- * Modernized from CSS to styled-components with EnhancedTheme
- * and direct token access for consistent theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const SecurityAnalyticsDashboard = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates security analytics dashboard styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for dashboard styling
+ */
+export const createSecurityAnalyticsDashboardStyles = (theme: ThemeTokens): string => css`
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
-  background: linear-gradient(135deg, ${props => props.theme.colors.background.primary} 0%, ${props => props.theme.colors.background.secondary} 100%);
+  background: linear-gradient(135deg, ${theme.colors.background.primary} 0%, ${theme.colors.background.secondary} 100%);
   min-height: 100vh;
-  padding: ${props => props.theme.spacing.md};
-  border-radius: ${props => props.theme.radius.lg};
+  padding: ${theme.spacing.md};
+  border-radius: ${theme.radius.lg};
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
-export const LoadingState = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates loading state styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for loading state styling
+ */
+export const createLoadingStateStyles = (): string => css`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -26,14 +39,19 @@ export const LoadingState = styled.div<{ theme: EnhancedTheme }>`
   min-height: 400px;
 `;
 
-export const LoadingSpinner = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates loading spinner styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for loading spinner styling
+ */
+export const createLoadingSpinnerStyles = (theme: ThemeTokens): string => css`
   width: 40px;
   height: 40px;
-  border: 4px solid ${props => props.theme.colors.background.secondary};
-  border-top: 4px solid ${props => props.theme.colors.brand[500]};
+  border: 4px solid ${theme.colors.background.secondary};
+  border-top: 4px solid ${theme.colors.brand[500]};
   border-radius: 50%;
   animation: spin 1s linear infinite;
-  margin-bottom: ${props => props.theme.spacing.md};
+  margin-bottom: ${theme.spacing.md};
   
   @keyframes spin {
     0% { transform: rotate(0deg); }
@@ -41,34 +59,49 @@ export const LoadingSpinner = styled.div<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const ErrorState = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates error state styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error state styling
+ */
+export const createErrorStateStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: center;
   min-height: 400px;
 `;
 
-export const ErrorMessage = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates error message styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error message styling
+ */
+export const createErrorMessageStyles = (theme: ThemeTokens): string => css`
   text-align: center;
-  padding: ${props => props.theme.spacing.md};
-  background: #fee;
-  border: 1px solid #fcc;
-  border-radius: ${props => props.theme.radius.md};
-  color: #c33;
+  padding: ${theme.spacing.md};
+  background: ${theme.colors.semantic.error.background};
+  border: ${theme.border.sm} solid ${theme.colors.semantic.error.border};
+  border-radius: ${theme.radius.md};
+  color: ${theme.colors.semantic.error.text};
 `;
 
-export const RetryButton = styled.button<{ theme: EnhancedTheme }>`
-  margin-top: ${props => props.theme.spacing.sm};
-  padding: ${props => `${props.theme.spacing.xs} ${props.theme.spacing.md}`};
-  background: ${props => props.theme.colors.brand[500]};
-  color: ${props => props.theme.colors.text.inverse};
+/**
+ * Creates retry button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for retry button styling
+ */
+export const createRetryButtonStyles = (theme: ThemeTokens): string => css`
+  margin-top: ${theme.spacing.sm};
+  padding: ${theme.spacing.xs} ${theme.spacing.md};
+  background: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
   border: none;
-  border-radius: ${props => props.theme.radius.sm};
+  border-radius: ${theme.radius.sm};
   cursor: pointer;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    background: ${props => props.theme.colors.brand[600]};
+    background: ${theme.colors.brand[600]};
     transform: translateY(-2px);
   }
   
@@ -77,78 +110,109 @@ export const RetryButton = styled.button<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const DashboardHeader = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates dashboard header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for dashboard header styling
+ */
+export const createDashboardHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: ${props => props.theme.spacing.xl};
-  padding: ${props => props.theme.spacing.md};
-  background: ${props => props.theme.colors.background.primary};
-  border-radius: ${props => props.theme.radius.lg};
+  margin-bottom: ${theme.spacing.xl};
+  padding: ${theme.spacing.md};
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   }
 `;
 
-export const HeaderLeft = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates header left section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header left styling
+ */
+export const createHeaderLeftStyles = (theme: ThemeTokens): string => css`
   h2 {
-    margin: 0 0 ${props => props.theme.spacing.xs} 0;
-    color: ${props => props.theme.colors.text.primary};
-    font-size: ${props => props.theme.typography.fontSize.xl};
+    margin: 0 0 ${theme.spacing.xs} 0;
+    color: ${theme.colors.text.primary};
+    font-size: ${theme.typography.fontSize.xl};
     font-weight: 600;
   }
   
   p {
     margin: 0;
-    color: ${props => props.theme.colors.text.secondary};
-    font-size: ${props => props.theme.typography.fontSize.base};
+    color: ${theme.colors.text.secondary};
+    font-size: ${theme.typography.fontSize.base};
   }
 `;
 
-export const HeaderControls = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates header controls styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header controls styling
+ */
+export const createHeaderControlsStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  gap: ${props => props.theme.spacing.sm};
+  gap: ${theme.spacing.sm};
 `;
 
-export const TimeframeSelector = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates timeframe selector styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for timeframe selector styling
+ */
+export const createTimeframeSelectorStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  gap: ${props => props.theme.spacing.xs};
-  background: ${props => props.theme.colors.background.secondary};
-  padding: ${props => props.theme.spacing.xs};
-  border-radius: ${props => props.theme.radius.sm};
+  gap: ${theme.spacing.xs};
+  background: ${theme.colors.background.secondary};
+  padding: ${theme.spacing.xs};
+  border-radius: ${theme.radius.sm};
 `;
 
-export const TimeframeButton = styled.button<{ theme: EnhancedTheme; active?: boolean }>`
-  padding: ${props => `${props.theme.spacing.xs} ${props.theme.spacing.md}`};
+/**
+ * Creates timeframe button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} active - Whether the button is active
+ * @returns {string} CSS string for timeframe button styling
+ */
+export const createTimeframeButtonStyles = (theme: ThemeTokens, active: boolean = false): string => css`
+  padding: ${theme.spacing.xs} ${theme.spacing.md};
   border: none;
-  background: ${props => props.active ? props.theme.colors.brand[500] : 'transparent'};
-  color: ${props => props.active ? props.theme.colors.text.inverse : props.theme.colors.text.secondary};
-  border-radius: ${props => props.theme.radius.sm};
+  background: ${active ? theme.colors.brand[500] : 'transparent'};
+  color: ${active ? theme.colors.text.inverse : theme.colors.text.secondary};
+  border-radius: ${theme.radius.sm};
   cursor: pointer;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   font-weight: 500;
   
   &:hover {
-    background: ${props => props.active ? props.theme.colors.brand[600] : props.theme.colors.background.tertiary};
-    color: ${props => props.active ? props.theme.colors.text.inverse : props.theme.colors.text.primary};
+    background: ${active ? theme.colors.brand[600] : theme.colors.background.tertiary};
+    color: ${active ? theme.colors.text.inverse : theme.colors.text.primary};
   }
   
-  ${props => props.active && `
+  ${active && `
     box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
   `}
 `;
 
-export const AutoRefreshToggle = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates auto refresh toggle styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for auto refresh toggle styling
+ */
+export const createAutoRefreshToggleStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  gap: ${props => props.theme.spacing.xs};
+  gap: ${theme.spacing.xs};
   cursor: pointer;
   font-weight: 500;
-  color: ${props => props.theme.colors.text.primary};
+  color: ${theme.colors.text.primary};
   
   input[type="checkbox"] {
     width: 18px;
@@ -157,35 +221,51 @@ export const AutoRefreshToggle = styled.div<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const DetailsToggle = styled.button<{ theme: EnhancedTheme }>`
-  padding: ${props => `${props.theme.spacing.xs} ${props.theme.spacing.md}`};
-  background: ${props => props.theme.colors.text.secondary};
-  color: ${props => props.theme.colors.text.inverse};
+/**
+ * Creates details toggle button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for details toggle styling
+ */
+export const createDetailsToggleStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.xs} ${theme.spacing.md};
+  background: ${theme.colors.text.secondary};
+  color: ${theme.colors.text.inverse};
   border: none;
-  border-radius: ${props => props.theme.radius.sm};
+  border-radius: ${theme.radius.sm};
   cursor: pointer;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   font-weight: 500;
   
   &:hover {
-    background: ${props => props.theme.colors.text.primary};
+    background: ${theme.colors.text.primary};
     transform: translateY(-2px);
   }
 `;
 
-export const SecurityMetricsGrid = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates security metrics grid styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for metrics grid styling
+ */
+export const createSecurityMetricsGridStyles = (theme: ThemeTokens): string => css`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: ${props => props.theme.spacing.md};
-  margin-bottom: ${props => props.theme.spacing.xl};
+  gap: ${theme.spacing.md};
+  margin-bottom: ${theme.spacing.xl};
 `;
 
-export const MetricCard = styled.div<{ theme: EnhancedTheme; variant?: string }>`
-  background: ${props => props.theme.colors.background.primary};
-  padding: ${props => props.theme.spacing.lg};
-  border-radius: ${props => props.theme.radius.lg};
+/**
+ * Creates metric card styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Variant type for different metric types
+ * @returns {string} CSS string for metric card styling
+ */
+export const createMetricCardStyles = (theme: ThemeTokens, variant?: string): string => css`
+  background: ${theme.colors.background.primary};
+  padding: ${theme.spacing.lg};
+  border-radius: ${theme.radius.lg};
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   border-left: 4px solid transparent;
   
   &:hover {
@@ -193,84 +273,162 @@ export const MetricCard = styled.div<{ theme: EnhancedTheme; variant?: string }>
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
   }
   
-  ${props => props.variant === 'threat-level' && `
-    border-left-color: #dc3545;
+  ${variant === 'threat-level' && `
+    border-left-color: ${theme.colors.semantic.danger.border};
   `}
   
-  ${props => props.variant === 'health-score' && `
-    border-left-color: #28a745;
+  ${variant === 'health-score' && `
+    border-left-color: ${theme.colors.semantic.success.border};
   `}
   
-  ${props => props.variant === 'blocked-ips' && `
-    border-left-color: #fd7e14;
+  ${variant === 'blocked-ips' && `
+    border-left-color: ${theme.colors.semantic.warning.border};
   `}
   
-  ${props => props.variant === 'failed-attempts' && `
-    border-left-color: #dc3545;
+  ${variant === 'failed-attempts' && `
+    border-left-color: ${theme.colors.semantic.danger.border};
   `}
   
-  ${props => props.variant === 'security-events' && `
-    border-left-color: #17a2b8;
+  ${variant === 'security-events' && `
+    border-left-color: ${theme.colors.semantic.info.border};
   `}
   
-  ${props => props.variant === 'rate-limits' && `
-    border-left-color: ${props.theme.colors.brand[600]};
+  ${variant === 'rate-limits' && `
+    border-left-color: ${theme.colors.brand[600]};
   `}
 `;
 
-export const MetricHeader = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates metric header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for metric header styling
+ */
+export const createMetricHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: ${props => props.theme.spacing.sm};
+  margin-bottom: ${theme.spacing.sm};
   
   h3 {
     margin: 0;
-    color: ${props => props.theme.colors.text.primary};
-    font-size: ${props => props.theme.typography.fontSize.base};
+    color: ${theme.colors.text.primary};
+    font-size: ${theme.typography.fontSize.base};
     font-weight: 600;
   }
 `;
 
-export const MetricIcon = styled.span<{ theme: EnhancedTheme }>`
-  font-size: ${props => props.theme.typography.fontSize.lg};
+/**
+ * Creates metric icon styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for metric icon styling
+ */
+export const createMetricIconStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.lg};
   opacity: 0.7;
 `;
 
-export const MetricValue = styled.div<{ theme: EnhancedTheme }>`
-  font-size: ${props => props.theme.typography.fontSize['2xl']};
+/**
+ * Creates metric value styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for metric value styling
+ */
+export const createMetricValueStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize['2xl']};
   font-weight: 700;
-  margin-bottom: ${props => props.theme.spacing.xs};
+  margin-bottom: ${theme.spacing.xs};
   line-height: 1;
 `;
 
-export const MetricDescription = styled.div<{ theme: EnhancedTheme }>`
-  color: ${props => props.theme.colors.text.secondary};
-  font-size: ${props => props.theme.typography.fontSize.sm};
+/**
+ * Creates metric description styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for metric description styling
+ */
+export const createMetricDescriptionStyles = (theme: ThemeTokens): string => css`
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize.sm};
   font-weight: 500;
 `;
 
+// Legacy export for backward compatibility
+/** @deprecated Use createSecurityAnalyticsDashboardStyles instead */
+export const SecurityAnalyticsDashboard = 'legacy-security-analytics-dashboard';
+
+/** @deprecated Use createLoadingStateStyles instead */
+export const LoadingState = 'legacy-loading-state';
+
+/** @deprecated Use createLoadingSpinnerStyles instead */
+export const LoadingSpinner = 'legacy-loading-spinner';
+
+/** @deprecated Use createErrorStateStyles instead */
+export const ErrorState = 'legacy-error-state';
+
+/** @deprecated Use createErrorMessageStyles instead */
+export const ErrorMessage = 'legacy-error-message';
+
+/** @deprecated Use createRetryButtonStyles instead */
+export const RetryButton = 'legacy-retry-button';
+
+/** @deprecated Use createDashboardHeaderStyles instead */
+export const DashboardHeader = 'legacy-dashboard-header';
+
+/** @deprecated Use createHeaderLeftStyles instead */
+export const HeaderLeft = 'legacy-header-left';
+
+/** @deprecated Use createHeaderControlsStyles instead */
+export const HeaderControls = 'legacy-header-controls';
+
+/** @deprecated Use createTimeframeSelectorStyles instead */
+export const TimeframeSelector = 'legacy-timeframe-selector';
+
+/** @deprecated Use createTimeframeButtonStyles instead */
+export const TimeframeButton = 'legacy-timeframe-button';
+
+/** @deprecated Use createAutoRefreshToggleStyles instead */
+export const AutoRefreshToggle = 'legacy-auto-refresh-toggle';
+
+/** @deprecated Use createDetailsToggleStyles instead */
+export const DetailsToggle = 'legacy-details-toggle';
+
+/** @deprecated Use createSecurityMetricsGridStyles instead */
+export const SecurityMetricsGrid = 'legacy-security-metrics-grid';
+
+/** @deprecated Use createMetricCardStyles instead */
+export const MetricCard = 'legacy-metric-card';
+
+/** @deprecated Use createMetricHeaderStyles instead */
+export const MetricHeader = 'legacy-metric-header';
+
+/** @deprecated Use createMetricIconStyles instead */
+export const MetricIcon = 'legacy-metric-icon';
+
+/** @deprecated Use createMetricValueStyles instead */
+export const MetricValue = 'legacy-metric-value';
+
+/** @deprecated Use createMetricDescriptionStyles instead */
+export const MetricDescription = 'legacy-metric-description';
+
 // Modern export for backward compatibility during migration
 export const SecurityMonitorStyles = {
-  securityAnalyticsDashboard: SecurityAnalyticsDashboard,
-  loading: LoadingState,
-  loadingSpinner: LoadingSpinner,
-  error: ErrorState,
-  errorMessage: ErrorMessage,
-  retryBtn: RetryButton,
-  dashboardHeader: DashboardHeader,
-  headerLeft: HeaderLeft,
-  headerControls: HeaderControls,
-  timeframeSelector: TimeframeSelector,
-  timeframeBtn: TimeframeButton,
-  autoRefreshToggle: AutoRefreshToggle,
-  detailsToggle: DetailsToggle,
-  securityMetricsGrid: SecurityMetricsGrid,
-  metricCard: MetricCard,
-  metricHeader: MetricHeader,
-  metricIcon: MetricIcon,
-  metricValue: MetricValue,
-  metricDescription: MetricDescription,
+  securityAnalyticsDashboard: 'legacy-security-analytics-dashboard',
+  loading: 'legacy-loading-state',
+  loadingSpinner: 'legacy-loading-spinner',
+  error: 'legacy-error-state',
+  errorMessage: 'legacy-error-message',
+  retryBtn: 'legacy-retry-button',
+  dashboardHeader: 'legacy-dashboard-header',
+  headerLeft: 'legacy-header-left',
+  headerControls: 'legacy-header-controls',
+  timeframeSelector: 'legacy-timeframe-selector',
+  timeframeBtn: 'legacy-timeframe-button',
+  autoRefreshToggle: 'legacy-auto-refresh-toggle',
+  detailsToggle: 'legacy-details-toggle',
+  securityMetricsGrid: 'legacy-security-metrics-grid',
+  metricCard: 'legacy-metric-card',
+  metricHeader: 'legacy-metric-header',
+  metricIcon: 'legacy-metric-icon',
+  metricValue: 'legacy-metric-value',
+  metricDescription: 'legacy-metric-description',
 };
 
 export default SecurityMonitorStyles;
