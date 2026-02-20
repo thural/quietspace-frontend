@@ -208,7 +208,7 @@ export interface ILoggerConfig {
   category: string;
 
   /** Log level */
-  level: string;
+  level: LogLevel;
 
   /** Whether logger is additive */
   additive: boolean;

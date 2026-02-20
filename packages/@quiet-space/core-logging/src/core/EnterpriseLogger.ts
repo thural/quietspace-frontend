@@ -5,10 +5,10 @@
  * and performance optimization features.
  */
 
-import { ILogger, IAppender, ILogEntry, ILoggingContext, ILoggerConfig } from '../types';
+import { ILogEntry, ILoggingContext, ILoggerConfig } from '../types';
 import { BaseLogger } from '../classes/BaseLogger';
-import { getLevelPriority } from '../types/LogLevelTypes';
-import { LoggingContext, ContextUtils } from '../types/LoggingContext';
+import { LogLevel } from '../types/LogLevelTypes';
+import { ContextUtils } from '../types/LoggingContext';
 
 /**
  * Enterprise logger implementation with advanced features
@@ -30,7 +30,7 @@ export class EnterpriseLogger extends BaseLogger {
   /**
    * Enhanced log method with performance optimization and sanitization
    */
-  log(level: string, context?: ILoggingContext, message?: string, ...args: any[]): void {
+  log(level: LogLevel, context?: ILoggingContext, message?: string, ...args: any[]): void {
     // Early exit if level is disabled (performance optimization)
     if (!this.isEnabled(level)) {
       return;
@@ -48,7 +48,7 @@ export class EnterpriseLogger extends BaseLogger {
    * Performance-optimized logging with lazy evaluation
    */
   private logWithLazyEvaluation(
-    level: string,
+    level: LogLevel,
     context?: ILoggingContext,
     message?: string,
     args?: any[]
@@ -67,27 +67,27 @@ export class EnterpriseLogger extends BaseLogger {
    * Create optimized log entry
    */
   private createOptimizedLogEntry(
-    level: string,
+    level: LogLevel,
     context?: ILoggingContext,
     message?: string,
     args?: any[]
   ): ILogEntry {
     const timestamp = new Date();
-    
+
     // Format message with performance optimization
     const formattedMessage = this.formatMessageOptimized(message, args);
-    
+
     // Apply message length limit
     const truncatedMessage = this.truncateMessage(formattedMessage);
-    
+
     // Sanitize context if enabled
-    const sanitizedContext = this._sanitizationEnabled 
+    const sanitizedContext = this._sanitizationEnabled
       ? ContextUtils.sanitize(context || {})
       : context;
-    
+
     // Merge context with logger properties
     const mergedContext = this.mergeContext(sanitizedContext);
-    
+
     return {
       id: this.generateEntryId(),
       timestamp,
@@ -113,10 +113,10 @@ export class EnterpriseLogger extends BaseLogger {
     // Use simple string replacement for performance
     let result = message;
     let argIndex = 0;
-    
+
     const placeholderRegex = /\{\}/g;
     let match;
-    
+
     while ((match = placeholderRegex.exec(result)) !== null && argIndex < args.length) {
       const arg = args[argIndex++];
       const replacement = arg !== undefined ? String(arg) : 'null';
@@ -124,7 +124,7 @@ export class EnterpriseLogger extends BaseLogger {
       // Reset regex lastIndex to handle overlapping matches
       placeholderRegex.lastIndex = 0;
     }
-    
+
     return result;
   }
 
@@ -135,7 +135,7 @@ export class EnterpriseLogger extends BaseLogger {
     if (!this._maxMessageLength || message.length <= this._maxMessageLength) {
       return message;
     }
-    
+
     return message.substring(0, this._maxMessageLength - 3) + '...';
   }
 
@@ -144,7 +144,7 @@ export class EnterpriseLogger extends BaseLogger {
    */
   private createOptimizedMetadata(): Record<string, any> {
     const baseMetadata = super.createMetadata();
-    
+
     return {
       ...baseMetadata,
       performanceMode: this._performanceMode,
@@ -156,7 +156,7 @@ export class EnterpriseLogger extends BaseLogger {
   /**
    * Handle logging errors
    */
-  private handleLoggingError(error: any, level: string, message?: string): void {
+  private handleLoggingError(error: any, level: LogLevel, message?: string): void {
     // Try to log error to console as fallback
     console.error(`Logger ${this.category} error at ${level} level:`, error);
     if (message) {
@@ -179,7 +179,7 @@ export class EnterpriseLogger extends BaseLogger {
     try {
       const result = operation();
       const duration = performance.now() - startTime;
-      
+
       // Log performance metrics
       this.metrics(
         { component: this.category, action: 'performance' },
@@ -187,11 +187,11 @@ export class EnterpriseLogger extends BaseLogger {
         operationName,
         duration.toFixed(2)
       );
-      
+
       return result;
     } catch (error) {
       const duration = performance.now() - startTime;
-      
+
       // Log performance metrics with error
       this.error(
         { component: this.category, action: 'performance' },
@@ -200,7 +200,7 @@ export class EnterpriseLogger extends BaseLogger {
         duration.toFixed(2),
         error
       );
-      
+
       throw error;
     }
   }
@@ -220,7 +220,7 @@ export class EnterpriseLogger extends BaseLogger {
     try {
       const result = await operation();
       const duration = performance.now() - startTime;
-      
+
       // Log performance metrics
       this.metrics(
         { component: this.category, action: 'performance' },
@@ -228,11 +228,11 @@ export class EnterpriseLogger extends BaseLogger {
         operationName,
         duration.toFixed(2)
       );
-      
+
       return result;
     } catch (error) {
       const duration = performance.now() - startTime;
-      
+
       // Log performance metrics with error
       this.error(
         { component: this.category, action: 'performance' },
@@ -241,7 +241,7 @@ export class EnterpriseLogger extends BaseLogger {
         duration.toFixed(2),
         error
       );
-      
+
       throw error;
     }
   }
@@ -283,7 +283,7 @@ export class EnterpriseLogger extends BaseLogger {
    */
   getStatistics(): {
     category: string;
-    level: string;
+    level: LogLevel;
     appenderCount: number;
     performanceMode: boolean;
     sanitizationEnabled: boolean;
@@ -316,12 +316,12 @@ export class EnterpriseLogger extends BaseLogger {
     };
 
     const childLogger = new EnterpriseLogger(childCategory, childConfig);
-    
+
     // Copy appenders from parent
     for (const appender of this._appenders) {
       childLogger.addAppender(appender);
     }
-    
+
     return childLogger;
   }
 

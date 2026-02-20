@@ -6,7 +6,6 @@
  */
 
 import { ILogger, ILoggerConfig, IAppender, ILayout, ILoggerFactory } from '../types';
-import { BaseLogger } from '../classes/BaseLogger';
 import { EnterpriseLogger } from '../core/EnterpriseLogger';
 
 /**
@@ -37,7 +36,7 @@ export class LoggerFactory implements ILoggerFactory {
    */
   createLogger(category: string, config?: ILoggerConfig): ILogger {
     const cacheKey = `${category}:${JSON.stringify(config)}`;
-    
+
     // Check cache first
     if (this._loggerCache.has(cacheKey)) {
       return this._loggerCache.get(cacheKey)!;
@@ -45,13 +44,13 @@ export class LoggerFactory implements ILoggerFactory {
 
     // Create default config if none provided
     const loggerConfig = config || this.createDefaultLoggerConfig(category);
-    
+
     // Create logger instance
     const logger = new EnterpriseLogger(category, loggerConfig);
-    
+
     // Cache the logger
     this._loggerCache.set(cacheKey, logger);
-    
+
     return logger;
   }
 
@@ -60,11 +59,11 @@ export class LoggerFactory implements ILoggerFactory {
    */
   createAppender(config: any): IAppender {
     const factory = this._appenderFactories.get(config.type);
-    
+
     if (!factory) {
       throw new Error(`Unknown appender type: ${config.type}`);
     }
-    
+
     return factory(config);
   }
 
@@ -73,11 +72,11 @@ export class LoggerFactory implements ILoggerFactory {
    */
   createLayout(config: any): ILayout {
     const factory = this._layoutFactories.get(config.type);
-    
+
     if (!factory) {
       throw new Error(`Unknown layout type: ${config.type}`);
     }
-    
+
     return factory(config);
   }
 
@@ -152,17 +151,17 @@ export class LoggerFactory implements ILoggerFactory {
       // Will be implemented in ConsoleAppender
       throw new Error('ConsoleAppender not yet implemented');
     });
-    
+
     this.registerAppenderType('remote', (config) => {
       // Will be implemented in RemoteAppender
       throw new Error('RemoteAppender not yet implemented');
     });
-    
+
     this.registerAppenderType('memory', (config) => {
       // Will be implemented in MemoryAppender
       throw new Error('MemoryAppender not yet implemented');
     });
-    
+
     this.registerAppenderType('localStorage', (config) => {
       // Will be implemented in LocalStorageAppender
       throw new Error('LocalStorageAppender not yet implemented');
@@ -173,12 +172,12 @@ export class LoggerFactory implements ILoggerFactory {
       // Will be implemented in JsonLayout
       throw new Error('JsonLayout not yet implemented');
     });
-    
+
     this.registerLayoutType('pretty', (config) => {
       // Will be implemented in PrettyLayout
       throw new Error('PrettyLayout not yet implemented');
     });
-    
+
     this.registerLayoutType('grafana', (config) => {
       // Will be implemented in GrafanaLayout
       throw new Error('GrafanaLayout not yet implemented');

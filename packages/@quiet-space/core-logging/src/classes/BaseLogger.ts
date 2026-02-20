@@ -14,7 +14,7 @@ import { LoggingContext } from '../types/LoggingContext';
  */
 export abstract class BaseLogger implements ILogger {
   public readonly category: string;
-  protected _level: string;
+  protected _level: LogLevel;
   protected _appenders: IAppender[] = [];
   protected _config: ILoggerConfig;
   protected _includeCaller: boolean;
@@ -113,10 +113,10 @@ export abstract class BaseLogger implements ILogger {
   ): ILogEntry {
     const timestamp = new Date();
     const formattedMessage = this.formatMessage(message, args);
-    
+
     // Merge context with logger properties
     const mergedContext = this.mergeContext(context);
-    
+
     return {
       id: this.generateEntryId(),
       timestamp,
@@ -232,15 +232,15 @@ export abstract class BaseLogger implements ILogger {
    */
   updateConfig(config: Partial<ILoggerConfig>): void {
     this._config = { ...this._config, ...config };
-    
+
     if (config.level) {
       this.setLevel(config.level);
     }
-    
+
     if (config.includeCaller !== undefined) {
       this._includeCaller = config.includeCaller;
     }
-    
+
     if (config.properties) {
       this._properties = { ...this._properties, ...config.properties };
     }

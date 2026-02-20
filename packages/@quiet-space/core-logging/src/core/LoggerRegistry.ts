@@ -5,8 +5,7 @@
  * access to loggers with configuration management.
  */
 
-import { ILogger, ILoggerConfig, ILoggingManager, ILoggingSystemConfig } from '../types';
-import { EnterpriseLogger } from './EnterpriseLogger';
+import { ILogger, ILoggerConfig, LogLevel, ILoggingManager, ILoggingSystemConfig } from '../types';
 import { LoggerFactory } from '../factories/LoggerFactory';
 
 /**
@@ -49,10 +48,10 @@ export class LoggerRegistry implements ILoggingManager {
     // Create new logger
     const loggerConfig = this._config.loggers[category] || this.createDefaultLoggerConfig(category);
     const logger = this._factory.createLogger(category, loggerConfig);
-    
+
     // Register logger
     this.registerLogger(logger);
-    
+
     return logger;
   }
 
@@ -86,7 +85,7 @@ export class LoggerRegistry implements ILoggingManager {
    */
   configure(config: ILoggingSystemConfig): void {
     this._config = { ...this._config, ...config };
-    
+
     // Reconfigure existing loggers
     for (const [category, logger] of this._loggers) {
       const loggerConfig = this._config.loggers[category];
@@ -131,7 +130,7 @@ export class LoggerRegistry implements ILoggingManager {
     });
 
     await Promise.all(shutdownPromises);
-    
+
     // Clear registry
     this._loggers.clear();
   }
@@ -181,7 +180,7 @@ export class LoggerRegistry implements ILoggingManager {
    * Get logger by category pattern (regex)
    */
   getLoggersByPattern(pattern: RegExp): ILogger[] {
-    return Array.from(this._loggers.values()).filter(logger => 
+    return Array.from(this._loggers.values()).filter(logger =>
       pattern.test(logger.category)
     );
   }
@@ -189,7 +188,7 @@ export class LoggerRegistry implements ILoggingManager {
   /**
    * Set log level for all loggers
    */
-  setGlobalLevel(level: string): void {
+  setGlobalLevel(level: LogLevel): void {
     for (const logger of this._loggers.values()) {
       logger.setLevel(level);
     }
@@ -198,7 +197,7 @@ export class LoggerRegistry implements ILoggingManager {
   /**
    * Set log level for loggers matching pattern
    */
-  setLevelForPattern(pattern: RegExp, level: string): void {
+  setLevelForPattern(pattern: RegExp, level: LogLevel): void {
     for (const logger of this._loggers.values()) {
       if (pattern.test(logger.category)) {
         logger.setLevel(level);
