@@ -342,7 +342,7 @@ export function getColor(tokens: ThemeTokens, path: string): string {
         }
     }
 
-    return (typeof value === 'string' ? value : tokens.colors.text.primary) || '#000000';
+    return (typeof value === 'string' ? value : tokens.colors.text.primary);
 }
 
 /**
@@ -356,7 +356,7 @@ export function getSpacing(tokens: ThemeTokens, key: string): string {
     // Type-safe access to spacing tokens
     const spacingKeys = ['xs', 'sm', 'md', 'lg', 'xl', 'xxl', '3xl', '4xl', '5xl', '6xl'] as const;
     if (spacingKeys.includes(key as any)) {
-        return tokens.spacing[key as keyof typeof tokens.spacing] || tokens.spacing.md;
+        return tokens.spacing[key as keyof typeof tokens.spacing];
     }
     return tokens.spacing.md;
 }
@@ -381,7 +381,7 @@ export function getTypography(tokens: ThemeTokens, path: string): unknown {
         }
     }
 
-    return value || tokens.typography.fontSize.base;
+    return value;
 }
 
 /**
@@ -395,7 +395,7 @@ export function getRadius(tokens: ThemeTokens, key: string): string {
     // Type-safe access to radius tokens
     const radiusKeys = ['none', 'sm', 'base', 'md', 'lg', 'xl', '2xl', '3xl', 'full'] as const;
     if (radiusKeys.includes(key as any)) {
-        return tokens.radius[key as keyof typeof tokens.radius] || tokens.radius.md;
+        return tokens.radius[key as keyof typeof tokens.radius];
     }
     return tokens.radius.md;
 }
@@ -411,7 +411,7 @@ export function getBorderWidth(tokens: ThemeTokens, key: string): string {
     // Type-safe access to border width tokens
     const borderWidthKeys = ['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
     if (borderWidthKeys.includes(key as any)) {
-        return tokens.border[key as keyof typeof tokens.border] || tokens.border.sm;
+        return tokens.border[key as keyof typeof tokens.border];
     }
     return tokens.border.sm;
 }

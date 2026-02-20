@@ -18,32 +18,32 @@ export const createTextInputStyles = (theme: ThemeTokens, options?: {
 }): string => {
     return css`
         width: 100%;
-        padding: ${theme?.spacing?.md || '12px'};
-        font-size: ${theme?.typography?.fontSize?.base || '16px'};
-        font-family: ${theme?.typography?.fontFamily?.sans?.join(',') || 'system-ui, sans-serif'};
-        color: ${theme?.colors?.text?.primary || '#000'};
-        background: ${theme?.colors?.background?.primary || '#fff'};
-        border: 1px solid ${theme?.colors?.border?.medium || '#ccc'};
-        border-radius: ${theme?.radius?.md || '6px'};
-        transition: all ${theme?.animation?.duration?.normal || '0.2s'} ${theme?.animation?.easing?.ease || 'ease'};
+        padding: ${theme.spacing.md};
+        font-size: ${theme.typography.fontSize.base};
+        font-family: ${theme.typography.fontFamily.sans.join(',')};
+        color: ${theme.colors.text.primary};
+        background: ${theme.colors.background.primary};
+        border: 1px solid ${theme.colors.border.medium};
+        border-radius: ${theme.radius.md};
+        transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
         
         &::placeholder {
-            color: ${theme?.colors?.text?.tertiary || '#999'};
+            color: ${theme.colors.text.tertiary};
         }
         
         &:focus {
             outline: none;
-            border-color: ${theme?.colors?.brand?.[500] || '#007bff'};
-            box-shadow: 0 0 0 3px ${theme?.colors?.brand?.[200] || '#b3d9ff'};
+            border-color: ${theme.colors.brand[500]};
+            box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
         }
         
         &:hover:not(:focus) {
-            border-color: ${theme?.colors?.border?.dark || '#999'};
+            border-color: ${theme.colors.border.dark};
         }
         
         &:disabled {
-            background: ${theme?.colors?.background?.tertiary || '#f5f5f5'};
-            color: ${theme?.colors?.text?.tertiary || '#999'};
+            background: ${theme.colors.background.tertiary};
+            color: ${theme.colors.text.tertiary};
             cursor: not-allowed;
             opacity: 0.6;
         }
@@ -54,8 +54,8 @@ export const createTextInputStyles = (theme: ThemeTokens, options?: {
         `}
         
         ${options?.error && css`
-            border-color: ${theme?.colors?.brand?.[500] || '#dc3545'};
-            box-shadow: 0 0 0 3px ${theme?.colors?.brand?.[200] || '#f8d7da'};
+            border-color: ${theme.colors.semantic.error};
+            box-shadow: 0 0 0 3px ${theme.colors.semantic.error};
         `}
     `;
 };
@@ -66,27 +66,27 @@ export const createTextInputStyles = (theme: ThemeTokens, options?: {
 export const createTabsStyles = (theme: ThemeTokens, variant: 'start' | 'vertical' | 'pills' | 'compact' = 'start') => {
     const baseStyles = css`
         display: flex;
-        background-color: ${theme?.colors?.background?.secondary || '#f8f9fa'};
-        border-radius: ${theme?.radius?.md || '6px'};
+        background-color: ${theme.colors.background.secondary};
+        border-radius: ${theme.radius.md};
     `;
 
     const variantStyles = {
         start: css`
             flex-direction: row;
-            border-bottom: 2px solid ${theme?.colors?.border?.medium || '#ccc'};
+            border-bottom: 2px solid ${theme.colors.border.medium};
         `,
         vertical: css`
             flex-direction: column;
-            border-right: 2px solid ${theme?.colors?.border?.medium || '#ccc'};
+            border-right: 2px solid ${theme.colors.border.medium};
         `,
         pills: css`
-            gap: ${theme?.spacing?.sm || '8px'};
+            gap: ${theme.spacing.sm};
             background-color: transparent;
             border-bottom: none;
         `,
         compact: css`
-            padding: ${theme?.spacing?.xxs || theme?.spacing?.xs || '4px'};
-            gap: ${theme?.spacing?.xxs || theme?.spacing?.xs || '4px'};
+            padding: ${theme.spacing.xxs};
+            gap: ${theme.spacing.xxs};
         `
     };
 
@@ -105,41 +105,41 @@ export const createTextAreaStyles = (theme: ThemeTokens, options?: {
 }): string => {
     return css`
         width: 100%;
-        padding: ${theme?.spacing?.md || '12px'};
-        font-family: ${theme?.typography?.fontFamily?.sans?.join(',') || 'system-ui, sans-serif'};
-        font-size: ${theme?.typography?.fontSize?.base || '16px'};
-        color: ${theme?.colors?.text?.primary || '#000'};
-        background: ${theme?.colors?.background?.primary || '#fff'};
-        border: 1px solid ${theme?.colors?.border?.medium || '#ccc'};
-        border-radius: ${theme?.radius?.md || '6px'};
-        transition: all ${theme?.animation?.duration?.normal || '0.2s'} ${theme?.animation?.easing?.ease || 'ease'};
+        padding: ${theme.spacing.md};
+        font-family: ${theme.typography.fontFamily.sans.join(',')};
+        font-size: ${theme.typography.fontSize.base};
+        color: ${theme.colors.text.primary};
+        background: ${theme.colors.background.primary};
+        border: 1px solid ${theme.colors.border.medium};
+        border-radius: ${theme.radius.md};
+        transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
         resize: vertical;
         min-height: 120px;
         
         &::placeholder {
-            color: ${theme?.colors?.text?.tertiary || '#999'};
+            color: ${theme.colors.text.tertiary};
         }
         
         &:focus {
             outline: none;
-            border-color: ${theme?.colors?.brand?.[500] || '#007bff'};
-            box-shadow: 0 0 0 3px ${theme?.colors?.brand?.[200] || '#b3d9ff'};
+            border-color: ${theme.colors.brand[500]};
+            box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
         }
         
         &:hover:not(:focus) {
-            border-color: ${theme?.colors?.border?.dark || '#999'};
+            border-color: ${theme.colors.border.dark};
         }
         
         &:disabled {
-            background: ${theme?.colors?.background?.tertiary || '#f5f5f5'};
-            color: ${theme?.colors?.text?.tertiary || '#999'};
+            background: ${theme.colors.background.tertiary};
+            color: ${theme.colors.text.tertiary};
             cursor: not-allowed;
             opacity: 0.6;
         }
         
         ${options?.error && css`
-            border-color: ${theme?.colors?.semantic?.error || '#dc3545'};
-            box-shadow: 0 0 0 3px ${theme?.colors?.semantic?.error || '#dc3545'};
+            border-color: ${theme.colors.semantic.error};
+            box-shadow: 0 0 0 3px ${theme.colors.semantic.error};
         `}
     `;
 };
@@ -154,14 +154,14 @@ export const createSearchInputStyles = (theme: ThemeTokens) => {
         
         .input-field {
             width: 100%;
-            padding: ${theme?.spacing?.md || '12px'};
-            font-size: ${theme?.typography?.fontSize?.base || '16px'};
-            font-family: ${theme?.typography?.fontFamily?.sans?.join(',') || 'system-ui, sans-serif'};
-            color: ${theme?.colors?.text?.primary || '#000'};
-            background: ${theme?.colors?.background?.primary || '#fff'};
-            border: 1px solid ${theme?.colors?.border?.light || '#ddd'};
-            border-radius: ${theme?.radius?.sm || '4px'};
-            transition: all ${theme?.animation?.duration?.normal || '0.2s'} ${theme?.animation?.easing?.ease || 'ease'};
+            padding: ${theme.spacing.md};
+            font-size: ${theme.typography.fontSize.base};
+            font-family: ${theme.typography.fontFamily.sans.join(',')};
+            color: ${theme.colors.text.primary};
+            background: ${theme.colors.background.primary};
+            border: 1px solid ${theme.colors.border.light};
+            border-radius: ${theme.radius.sm};
+            transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
         }
         
         .suggestions-dropdown {
@@ -169,20 +169,20 @@ export const createSearchInputStyles = (theme: ThemeTokens) => {
             top: 100%;
             left: 0;
             width: 100%;
-            background: ${theme?.colors?.background?.primary || '#fff'};
-            border: 1px solid ${theme?.colors?.border?.light || '#ddd'};
-            border-radius: ${theme?.radius?.sm || '4px'};
-            box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
+            background: ${theme.colors.background.primary};
+            border: 1px solid ${theme.colors.border.light};
+            border-radius: ${theme.radius.sm};
+            box-shadow: ${theme.shadows.md};
         }
         
         .suggestion-item {
-            padding: ${theme?.spacing?.sm || '8px'} ${theme?.spacing?.md || '12px'};
+            padding: ${theme.spacing.sm} ${theme.spacing.md};
             cursor: pointer;
-            border-bottom: 1px solid ${theme?.colors?.border?.light || '#ddd'};
-            transition: all ${theme?.animation?.duration?.fast || '0.15s'} ${theme?.animation?.easing?.ease || 'ease'};
+            border-bottom: 1px solid ${theme.colors.border.light};
+            transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
             
             &:hover {
-                background: ${theme?.colors?.background?.secondary || '#f8f9fa'};
+                background: ${theme.colors.background.secondary};
             }
             
             &:last-child {
@@ -192,7 +192,7 @@ export const createSearchInputStyles = (theme: ThemeTokens) => {
         
         .loading-container {
             position: absolute;
-            right: ${theme?.spacing?.md || '12px'};
+            right: ${theme.spacing.md};
             top: 50%;
             transform: translateY(-50%);
         }
@@ -212,15 +212,15 @@ export const createEmojiInputStyles = (theme: ThemeTokens) => {
         
         .input-field {
             width: 100%;
-            padding: ${theme?.spacing?.md || '12px'};
-            font-size: ${theme?.typography?.fontSize?.base || '16px'};
-            font-family: ${theme?.typography?.fontFamily?.sans?.join(',') || 'system-ui, sans-serif'};
-            color: ${theme?.colors?.text?.primary || '#000'};
-            background: ${theme?.colors?.background?.primary || '#fff'};
-            border: 1px solid ${theme?.colors?.border?.light || '#ddd'};
-            border-radius: ${theme?.radius?.sm || '4px'};
-            transition: all ${theme?.animation?.duration?.normal || '0.2s'} ${theme?.animation?.easing?.ease || 'ease'};
-            padding-right: ${theme?.spacing?.lg || '16px'};
+            padding: ${theme.spacing.md};
+            font-size: ${theme.typography.fontSize.base};
+            font-family: ${theme.typography.fontFamily.sans.join(',')};
+            color: ${theme.colors.text.primary};
+            background: ${theme.colors.background.primary};
+            border: 1px solid ${theme.colors.border.light};
+            border-radius: ${theme.radius.sm};
+            transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+            padding-right: ${theme.spacing.lg};
         }
     `;
 };
@@ -231,23 +231,23 @@ export const createEmojiInputStyles = (theme: ThemeTokens) => {
 export const createSegmentedControlStyles = (theme: ThemeTokens, variant: 'default' | 'compact' | 'pills' = 'default', _color: string = 'brand.500') => {
     const baseStyles = css`
         display: flex;
-        background-color: ${theme?.colors?.background?.secondary || '#f8f9fa'};
-        border-radius: ${theme?.radius?.sm || '4px'};
-        gap: ${theme?.spacing?.sm || '8px'};
+        background-color: ${theme.colors.background.secondary};
+        border-radius: ${theme.radius.sm};
+        gap: ${theme.spacing.sm};
     `;
 
     const variantStyles = {
         default: css`
-            padding: ${theme?.spacing?.md || '12px'} ${theme?.spacing?.lg || '16px'};
-            gap: ${theme?.spacing?.sm || '8px'};
+            padding: ${theme.spacing.md} ${theme.spacing.lg};
+            gap: ${theme.spacing.sm};
         `,
         compact: css`
-            padding: ${theme?.spacing?.xxs || theme?.spacing?.xs || '4px'};
-            gap: ${theme?.spacing?.xxs || theme?.spacing?.xs || '4px'};
+            padding: ${theme.spacing.xxs};
+            gap: ${theme.spacing.xxs};
         `,
         pills: css`
             background-color: transparent;
-            gap: ${theme?.spacing?.sm || '8px'};
+            gap: ${theme.spacing.sm};
             border-bottom: none;
         `
     };
@@ -270,18 +270,18 @@ export const createLoadingSpinnerStyles = (theme: ThemeTokens, size: 'sm' | 'md'
 
     return css`
         position: absolute;
-        right: ${theme?.spacing?.md || '12px'};
+        right: ${theme.spacing.md};
         top: 50%;
         transform: translateY(-50%);
         width: ${sizeMap[size]};
         height: ${sizeMap[size]};
-        border: 2px solid ${theme?.colors?.border?.medium || '#ccc'};
-        border-top: ${sizeMap[size]} solid ${theme?.colors?.brand?.[500] || '#007bff'};
+        border: 2px solid ${theme.colors.border.medium};
+        border-top: ${sizeMap[size]} solid ${theme.colors.brand[500]};
         border-radius: 50%;
         background: linear-gradient(
             to bottom,
-            ${theme?.colors?.brand?.[400] || '#007bff'},
-            ${theme?.colors?.brand?.[600] || '#0056b3'}
+            ${theme.colors.brand[400]},
+            ${theme.colors.brand[600]}
         );
         animation: spin 1.5s infinite linear;
         
@@ -299,26 +299,26 @@ export const createPostListStyles = (theme: ThemeTokens) => {
     return css`
         display: flex;
         flex-direction: column;
-        gap: ${theme?.spacing?.md || '12px'};
+        gap: ${theme.spacing.md};
         
         .post-item {
-            padding: ${theme?.spacing?.md || '12px'};
-            border-radius: ${theme?.radius?.md || '6px'};
-            background: ${theme?.colors?.background?.primary || '#fff'};
-            border: 1px solid ${theme?.colors?.border?.light || '#ddd'};
-            transition: all ${theme?.animation?.duration?.normal || '0.2s'} ${theme?.animation?.easing?.ease || 'ease'};
+            padding: ${theme.spacing.md};
+            border-radius: ${theme.radius.md};
+            background: ${theme.colors.background.primary};
+            border: 1px solid ${theme.colors.border.light};
+            transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
             
             &:hover {
-                background: ${theme?.colors?.background?.secondary || '#f8f9fa'};
+                background: ${theme.colors.background.secondary};
                 transform: translateY(-2px);
-                box-shadow: ${theme?.shadows?.lg || '0 4px 6px rgba(0, 0, 0, 0.1)'};
+                box-shadow: ${theme.shadows.lg};
             }
         }
         
         .post-skeleton {
-            padding: ${theme?.spacing?.md || '12px'};
-            border-radius: ${theme?.radius?.md || '6px'};
-            background: ${theme?.colors?.background?.secondary || '#f8f9fa'};
+            padding: ${theme.spacing.md};
+            border-radius: ${theme.radius.md};
+            background: ${theme.colors.background.secondary};
             background-size: 200% 100%;
             background-position: -200% 0;
             animation: loading 1.5s infinite;
@@ -332,7 +332,7 @@ export const createPostListStyles = (theme: ThemeTokens) => {
         .post-loading {
             display: flex;
             flex-direction: column;
-            gap: ${theme?.spacing?.md || '12px'};
+            gap: ${theme.spacing.md};
             width: 100%;
             
             .spinner {
@@ -344,9 +344,9 @@ export const createPostListStyles = (theme: ThemeTokens) => {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: ${theme?.spacing?.md || '12px'};
+            gap: ${theme.spacing.md};
             width: 100%;
-            padding: ${theme?.spacing?.lg || '16px'};
+            padding: ${theme.spacing.lg};
         }
     `;
 };
@@ -356,73 +356,73 @@ export const createPostListStyles = (theme: ThemeTokens) => {
  */
 export const createPostCardStyles = (theme: ThemeTokens) => {
     return css`
-        padding: ${theme?.spacing?.md || '12px'};
-        border-radius: ${theme?.radius?.md || '6px'};
-        background: ${theme?.colors?.background?.primary || '#fff'};
-        border: 1px solid ${theme?.colors?.border?.light || '#ddd'};
-        transition: all ${theme?.animation?.duration?.normal || '0.2s'} ${theme?.animation?.easing?.ease || 'ease'};
+        padding: ${theme.spacing.md};
+        border-radius: ${theme.radius.md};
+        background: ${theme.colors.background.primary};
+        border: 1px solid ${theme.colors.border.light};
+        transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
         
         .post-header {
             display: flex;
             flex-direction: column;
-            gap: ${theme?.spacing?.xs || '4px'};
-            margin-bottom: ${theme?.spacing?.md || '12px'};
+            gap: ${theme.spacing.xs};
+            margin-bottom: ${theme.spacing.md};
             
             .author {
                 display: flex;
                 align-items: center;
-                gap: ${theme?.spacing?.xs || '4px'};
+                gap: ${theme.spacing.xs};
                 
                 .avatar {
                     width: 40px;
                     height: 40px;
                     border-radius: 50%;
-                    background: ${theme?.colors?.background?.tertiary || '#e9ecef'};
+                    background: ${theme.colors.background.tertiary};
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    font-weight: ${theme?.typography?.fontWeight?.bold || '700'};
-                    color: ${theme?.colors?.text?.inverse || '#fff'};
+                    font-weight: ${theme.typography.fontWeight.bold};
+                    color: ${theme.colors.text.inverse};
                 }
                 
                 .author-info {
                     display: flex;
                     flex-direction: column;
-                    gap: ${theme?.spacing?.xs || '4px'};
+                    gap: ${theme.spacing.xs};
                 }
                 
                 .author-name {
-                    font-size: ${theme?.typography?.fontSize?.sm || '14px'};
-                    font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
-                    color: ${theme?.colors?.text?.primary || '#000'};
+                    font-size: ${theme.typography.fontSize.sm};
+                    font-weight: ${theme.typography.fontWeight.medium};
+                    color: ${theme.colors.text.primary};
                 }
                 
                 .author-meta {
-                    font-size: ${theme?.typography?.fontSize?.xs || '12px'};
-                    color: ${theme?.colors?.text?.tertiary || '#999'};
+                    font-size: ${theme.typography.fontSize.xs};
+                    color: ${theme.colors.text.tertiary};
                 }
             }
         }
         
         .post-content {
-            margin-bottom: ${theme?.spacing?.md || '12px'};
+            margin-bottom: ${theme.spacing.md};
             
             p {
-                line-height: ${theme?.typography?.lineHeight?.normal || '1.5'};
-                color: ${theme?.colors?.text?.primary || '#000'};
-                margin-bottom: ${theme?.spacing?.sm || '8px'};
+                line-height: ${theme.typography.lineHeight.normal};
+                color: ${theme.colors.text.primary};
+                margin-bottom: ${theme.spacing.sm};
             }
         }
         
         .post-meta {
             display: flex;
             align-items: center;
-            gap: ${theme?.spacing?.xs || '4px'};
-            margin-top: ${theme?.spacing?.sm || '8px'};
+            gap: ${theme.spacing.xs};
+            margin-top: ${theme.spacing.sm};
             
             .timestamp {
-                font-size: ${theme?.typography?.fontSize?.xs || '12px'};
-                color: ${theme?.colors?.text?.tertiary || '#999'};
+                font-size: ${theme.typography.fontSize.xs};
+                color: ${theme.colors.text.tertiary};
             }
         }
     `;

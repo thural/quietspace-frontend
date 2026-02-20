@@ -1,64 +1,108 @@
 /**
- * Example Component - Direct Theme Access Pattern
+ * Direct Theme Access Example
  * 
- * This demonstrates the new direct theme access pattern
- * that replaces utility functions with direct property access.
+ * This example demonstrates the clean pattern for accessing theme values
+ * without fallbacks, since theme object is always guaranteed.
  */
 
-import { THEME_DEFAULTS, OptionalTheme } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '../tokens';
 
-// BEFORE (Utility Function Pattern - DEPRECATED)
-/*
-import { getSpacing, getColor, getTypography } from '@quiet-space/core-theming';
-
-export const OldComponentStyles = (theme: any) => css`
-  padding: ${getSpacing(theme, 'md')};
-  color: ${getColor(theme, 'text.primary')};
-  font-size: ${getTypography(theme, 'fontSize.base')};
+// BEFORE (Old pattern with fallbacks - DEPRECATED)
+export const OldComponentStyles = (theme?: any) => css`
+  /* Spacing - with fallbacks */
+  padding: ${theme?.spacing?.md || '12px'};
+  margin: ${theme?.spacing?.lg || '16px'};
+  gap: ${theme?.spacing?.sm || '8px'};
+  
+  /* Colors - with fallbacks */
+  color: ${theme?.colors?.text?.primary || '#000000'};
+  background-color: ${theme?.colors?.background?.primary || '#ffffff'};
+  border-color: ${theme?.colors?.border?.medium || '#cccccc'};
 `;
-*/
 
 // AFTER (Direct Access Pattern - NEW STANDARD)
-export const ComponentStyles = (theme?: OptionalTheme) => `
-  /* Spacing - direct access with fallback */
-  padding: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md};
-  margin: ${theme?.spacing?.lg || THEME_DEFAULTS.spacing.lg};
-  gap: ${theme?.spacing?.sm || THEME_DEFAULTS.spacing.sm};
+export const ComponentStyles = (theme: ThemeTokens) => css`
+  /* Spacing - direct access, no fallbacks */
+  padding: ${theme.spacing.md};
+  margin: ${theme.spacing.lg};
+  gap: ${theme.spacing.sm};
   
-  /* Colors - direct access with fallback */
-  color: ${theme?.colors?.text?.primary || THEME_DEFAULTS.colors.text.primary};
-  background-color: ${theme?.colors?.background?.primary || THEME_DEFAULTS.colors.background.primary};
-  border-color: ${theme?.colors?.border?.medium || THEME_DEFAULTS.colors.border.medium};
+  /* Colors - direct access, no fallbacks */
+  color: ${theme.colors.text.primary};
+  background-color: ${theme.colors.background.primary};
+  border-color: ${theme.colors.border.medium};
   
-  /* Typography - direct access with fallback */
-  font-size: ${theme?.typography?.fontSize?.base || THEME_DEFAULTS.typography.fontSize.base};
-  font-weight: ${theme?.typography?.fontWeight?.medium || THEME_DEFAULTS.typography.fontWeight.medium};
-  font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || THEME_DEFAULTS.typography.fontFamily.sans.join(', ')};
+  /* Typography - direct access, no fallbacks */
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.medium};
+  font-family: ${theme.typography.fontFamily.sans.join(',')};
   
-  /* Radius - direct access with fallback */
-  border-radius: ${theme?.radius?.md || THEME_DEFAULTS.radius.md};
+  /* Radius - direct access, no fallbacks */
+  border-radius: ${theme.radius.md};
   
-  /* Border - direct access with fallback */
-  border: ${theme?.border?.sm || THEME_DEFAULTS.border.sm} solid ${theme?.colors?.border?.medium || THEME_DEFAULTS.colors.border.medium};
+  /* Border - direct access, no fallbacks */
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
   
-  /* Shadows - direct access with fallback */
-  box-shadow: ${theme?.shadows?.md || THEME_DEFAULTS.shadows.md};
+  /* Shadows - direct access, no fallbacks */
+  box-shadow: ${theme.shadows.md};
   
-  /* Breakpoints - direct access with fallback */
-  @media (max-width: ${theme?.breakpoints?.md || THEME_DEFAULTS.breakpoints.md}) {
-    padding: ${theme?.spacing?.sm || THEME_DEFAULTS.spacing.sm};
+  /* Breakpoints - direct access, no fallbacks */
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding: ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.sm};
+  }
+  
+  /* Animation - direct access, no fallbacks */
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+  
+  /* Semantic colors - direct access, no fallbacks */
+  &:hover {
+    background-color: ${theme.colors.background.secondary};
+  }
+  
+  &:focus {
+    outline: 2px solid ${theme.colors.brand[500]};
+    outline-offset: 2px;
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    color: ${theme.colors.text.tertiary};
   }
 `;
 
-// Example with helper functions for better DX
-export const createComponentStyles = (theme: OptionalTheme) => {
-  const spacing = (key: keyof typeof THEME_DEFAULTS.spacing) =>
-    theme?.spacing?.[key] || THEME_DEFAULTS.spacing[key];
+// Component usage example
+export const createButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' = 'primary') => {
+  const variantStyles = {
+    primary: css`
+      background-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
+      
+      &:hover {
+        background-color: ${theme.colors.brand[600]};
+      }
+    `,
+    secondary: css`
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
+      border: 1px solid ${theme.colors.border.medium};
+      
+      &:hover {
+        background-color: ${theme.colors.background.tertiary};
+      }
+    `
+  };
 
-  return `
-    padding: ${spacing('md')};
-    color: ${theme?.colors?.text?.primary || THEME_DEFAULTS.colors.text.primary};
-    font-size: ${theme?.typography?.fontSize?.base || THEME_DEFAULTS.typography.fontSize.base};
-    border-radius: ${theme?.radius?.md || THEME_DEFAULTS.radius.md};
+  return css`
+    padding: ${theme.spacing.md} ${theme.spacing.lg};
+    border-radius: ${theme.radius.md};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.medium};
+    cursor: pointer;
+    transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+    
+    ${variantStyles[variant]}
   `;
 };

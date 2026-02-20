@@ -31,7 +31,7 @@ export function getSpacingValue(theme: ThemeTokens | undefined, key: string): st
         'xl': 'xl'
     };
 
-    const themeKey = spacingMap[key] || 'md';
+    const themeKey = spacingMap[key] ?? 'md';
     return helper.getSpacing(themeKey);
 }
 
@@ -69,7 +69,7 @@ export function getRadiusValue(theme: ThemeTokens | undefined, key: string): str
         'xl': 'full'
     };
 
-    const themeKey = radiusMap[key] || 'md';
+    const themeKey = radiusMap[key] ?? 'md';
     return helper.getRadius(themeKey);
 }
 
@@ -107,7 +107,7 @@ export function getBorderWidthValue(theme: ThemeTokens | undefined, key: string)
         'xl': 'lg'
     };
 
-    const themeKey = borderMap[key] || 'sm';
+    const themeKey = borderMap[key] ?? 'sm';
     return helper.getBorderWidth(themeKey);
 }
 
@@ -123,7 +123,7 @@ export function getZIndexValue(theme: ThemeTokens | undefined, value: number): n
 /**
  * Theme validation utility
  */
-export function validateTheme(theme: any): boolean {
+export function validateTheme(theme: ThemeTokens): boolean {
     const helper = new ThemeTokenHelper(theme);
     return helper.isValid();
 }

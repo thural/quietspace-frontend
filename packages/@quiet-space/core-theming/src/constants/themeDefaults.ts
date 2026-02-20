@@ -202,24 +202,24 @@ export const getThemeValue = <T>(
   return theme ? path(theme) : fallback;
 };
 
-// Common theme property getters with proper typing
-export const getSpacing = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.spacing) =>
-  theme?.spacing?.[key] || THEME_DEFAULTS.spacing[key];
+// Common theme property getters with direct access (no fallbacks)
+export const getSpacing = (theme: ThemeTokens, key: keyof typeof THEME_DEFAULTS.spacing) =>
+  theme.spacing[key];
 
-export const getColor = (theme: OptionalTheme, path: keyof typeof THEME_DEFAULTS.colors) =>
-  theme?.colors?.[path] || THEME_DEFAULTS.colors[path];
+export const getColor = (theme: ThemeTokens, path: keyof typeof THEME_DEFAULTS.colors) =>
+  theme.colors[path];
 
-export const getTypography = (theme: OptionalTheme, path: keyof typeof THEME_DEFAULTS.typography) =>
-  theme?.typography?.[path] || THEME_DEFAULTS.typography[path];
+export const getTypography = (theme: ThemeTokens, path: keyof typeof THEME_DEFAULTS.typography) =>
+  theme.typography[path];
 
-export const getRadius = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.radius) =>
-  theme?.radius?.[key] || THEME_DEFAULTS.radius[key];
+export const getRadius = (theme: ThemeTokens, key: keyof typeof THEME_DEFAULTS.radius) =>
+  theme.radius[key];
 
-export const getBorder = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.border) =>
-  theme?.border?.[key] || THEME_DEFAULTS.border[key];
+export const getBorder = (theme: ThemeTokens, key: keyof typeof THEME_DEFAULTS.border) =>
+  theme.border[key];
 
-export const getShadow = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.shadows) =>
-  theme?.shadows?.[key] || THEME_DEFAULTS.shadows[key];
+export const getShadow = (theme: ThemeTokens, key: keyof typeof THEME_DEFAULTS.shadows) =>
+  theme.shadows[key];
 
-export const getBreakpoint = (theme: OptionalTheme, key: keyof typeof THEME_DEFAULTS.breakpoints) =>
-  theme?.breakpoints?.[key] || THEME_DEFAULTS.breakpoints[key];
+export const getBreakpoint = (theme: ThemeTokens, key: keyof typeof THEME_DEFAULTS.breakpoints) =>
+  theme.breakpoints[key];

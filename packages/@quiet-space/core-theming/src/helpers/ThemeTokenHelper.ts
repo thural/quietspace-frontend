@@ -17,73 +17,73 @@ export class ThemeTokenHelper {
     /**
      * Get spacing value with fallback
      */
-    getSpacing(key: keyof ThemeTokens['spacing'], fallback?: string): string {
-        return this.theme?.spacing?.[key] || fallback || '0px';
+    getSpacing(key: keyof ThemeTokens['spacing'], _fallback?: string): string {
+        return this.theme.spacing[key];
     }
 
     /**
      * Get color value with fallback
      */
-    getColor(path: string, fallback?: string): string {
+    getColor(path: string, _fallback?: string): string {
         const keys = path.split('.');
-        let value: any = this.theme?.colors;
+        let value: any = this.theme.colors;
 
         for (const key of keys) {
             value = value?.[key];
         }
 
-        return value || fallback || '#000000';
+        return value;
     }
 
     /**
      * Get typography value with fallback
      */
-    getTypography(path: string, fallback?: string): string {
+    getTypography(path: string, _fallback?: string): string {
         const keys = path.split('.');
-        let value: any = this.theme?.typography;
+        let value: any = this.theme.typography;
 
         for (const key of keys) {
             value = value?.[key];
         }
 
-        return value || fallback || '16px';
+        return value;
     }
 
     /**
      * Get radius value with fallback
      */
-    getRadius(key: keyof ThemeTokens['radius'], fallback?: string): string {
-        return this.theme?.radius?.[key] || fallback || '4px';
+    getRadius(key: keyof ThemeTokens['radius'], _fallback?: string): string {
+        return this.theme.radius[key];
     }
 
     /**
      * Get shadow value with fallback
      */
-    getShadow(key: keyof ThemeTokens['shadows'], fallback?: string): string {
-        return this.theme?.shadows?.[key] || fallback || 'none';
+    getShadow(key: keyof ThemeTokens['shadows'], _fallback?: string): string {
+        return this.theme.shadows[key];
     }
 
     /**
      * Get border width value with fallback
      */
-    getBorderWidth(key: keyof ThemeTokens['border'], fallback?: string): string {
-        return this.theme?.border?.[key] || fallback || '1px';
+    getBorderWidth(key: keyof ThemeTokens['border'], _fallback?: string): string {
+        return this.theme.border[key];
     }
 
     /**
      * Get transition value with fallback
      */
     getTransition(properties: string, duration?: string, easing?: string): string {
-        const durationValue = duration || '200ms';
-        const easingValue = easing || 'ease-in-out';
+        const durationValue = duration ?? '200ms';
+        const easingValue = easing ?? 'ease-in-out';
         return `${properties} ${durationValue} ${easingValue}`;
     }
 
     /**
      * Get z-index value with fallback
      */
-    getZIndex(key: number, fallback?: number): number {
-        return key || fallback || 0;
+    getZIndex(key: number, _fallback?: number): number {
+        return key;
     }
 
     /**
