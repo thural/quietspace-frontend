@@ -602,8 +602,8 @@ export class LogAnalytics {
    */
   private createTrendLine(
     timeGroups: Record<number, number>,
-    startTime: Date,
-    interval: number
+    _startTime: Date,
+    _interval: number
   ): Array<{ timestamp: Date; value: number }> {
     return Object.entries(timeGroups)
       .sort((a, b) => parseInt(a[0]) - parseInt(b[0]))
@@ -682,7 +682,7 @@ export class LogAnalytics {
       severity: 'medium',
       enabled: true,
       cooldown: 600000, // 10 minutes
-      callback: (alert, metrics) => {
+      callback: (_alert, metrics) => {
         console.info(`ALERT: High message volume: ${metrics.totalEntries} entries`);
       }
     });

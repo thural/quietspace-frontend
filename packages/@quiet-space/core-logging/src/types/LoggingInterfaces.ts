@@ -340,7 +340,7 @@ export interface ILoggingManager {
  */
 export interface ILoggingSystemConfig {
   /** Default log level */
-  defaultLevel: string;
+  defaultLevel: LogLevel;
 
   /** Logger configurations */
   loggers: Record<string, ILoggerConfig>;

@@ -147,38 +147,38 @@ export class LoggerFactory implements ILoggerFactory {
    */
   private registerDefaultFactories(): void {
     // Register default appender types
-    this.registerAppenderType('console', (config) => {
+    this.registerAppenderType('console', (_config) => {
       // Will be implemented in ConsoleAppender
       throw new Error('ConsoleAppender not yet implemented');
     });
 
-    this.registerAppenderType('remote', (config) => {
+    this.registerAppenderType('remote', (_config) => {
       // Will be implemented in RemoteAppender
       throw new Error('RemoteAppender not yet implemented');
     });
 
-    this.registerAppenderType('memory', (config) => {
+    this.registerAppenderType('memory', (_config) => {
       // Will be implemented in MemoryAppender
       throw new Error('MemoryAppender not yet implemented');
     });
 
-    this.registerAppenderType('localStorage', (config) => {
+    this.registerAppenderType('localStorage', (_config) => {
       // Will be implemented in LocalStorageAppender
       throw new Error('LocalStorageAppender not yet implemented');
     });
 
     // Register default layout types
-    this.registerLayoutType('json', (config) => {
+    this.registerLayoutType('json', (_config) => {
       // Will be implemented in JsonLayout
       throw new Error('JsonLayout not yet implemented');
     });
 
-    this.registerLayoutType('pretty', (config) => {
+    this.registerLayoutType('pretty', (_config) => {
       // Will be implemented in PrettyLayout
       throw new Error('PrettyLayout not yet implemented');
     });
 
-    this.registerLayoutType('grafana', (config) => {
+    this.registerLayoutType('grafana', (_config) => {
       // Will be implemented in GrafanaLayout
       throw new Error('GrafanaLayout not yet implemented');
     });

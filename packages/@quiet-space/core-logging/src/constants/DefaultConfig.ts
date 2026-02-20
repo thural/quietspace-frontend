@@ -5,6 +5,7 @@
  */
 
 import { ILoggingSystemConfig, ISecurityConfig, IPerformanceConfig } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 
 /**
  * Default security configuration
@@ -133,11 +134,11 @@ export const DEVELOPMENT_CONFIG: Partial<ILoggingSystemConfig> = {
  * Test environment configuration
  */
 export const TEST_CONFIG: Partial<ILoggingSystemConfig> = {
-  defaultLevel: 'ERROR',
+  defaultLevel: LogLevel.ERROR,
   loggers: {
     root: {
       category: 'root',
-      level: 'ERROR',
+      level: LogLevel.ERROR,
       additive: true,
       appenders: ['console'],
       includeCaller: false
@@ -217,11 +218,11 @@ export const STAGING_CONFIG: Partial<ILoggingSystemConfig> = {
  * Production environment configuration
  */
 export const PRODUCTION_CONFIG: Partial<ILoggingSystemConfig> = {
-  defaultLevel: 'WARN',
+  defaultLevel: LogLevel.WARN,
   loggers: {
     root: {
       category: 'root',
-      level: 'WARN',
+      level: LogLevel.WARN,
       additive: true,
       appenders: ['remote'],
       includeCaller: false
