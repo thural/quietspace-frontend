@@ -102,7 +102,7 @@ export class PerformanceUtils {
     const measurements = PerformanceUtils.measurements.get(measurement.name);
     if (measurements) {
       measurements.push(measurement);
-      
+
       // Keep only last 1000 measurements per name
       if (measurements.length > 1000) {
         measurements.splice(0, measurements.length - 1000);
@@ -124,11 +124,11 @@ export class PerformanceUtils {
     metadata?: Record<string, any>
   ): Promise<{ result: T; measurement: IPerformanceMeasurement }> {
     const id = PerformanceUtils.startMeasurement(name, metadata);
-    
+
     try {
       const result = await fn();
       const measurement = PerformanceUtils.endMeasurement(id);
-      
+
       if (!measurement) {
         throw new Error('Measurement not found');
       }
@@ -149,11 +149,11 @@ export class PerformanceUtils {
     metadata?: Record<string, any>
   ): { result: T; measurement: IPerformanceMeasurement } {
     const id = PerformanceUtils.startMeasurement(name, metadata);
-    
+
     try {
       const result = fn();
       const measurement = PerformanceUtils.endMeasurement(id);
-      
+
       if (!measurement) {
         throw new Error('Measurement not found');
       }
@@ -194,7 +194,7 @@ export class PerformanceUtils {
       maxDuration,
       totalDuration,
       measurementsPerSecond,
-      memoryUsage: PerformanceUtils.getMemoryUsage()
+      memoryUsage: PerformanceUtils.getMemoryUsage() || undefined
     };
   }
 
@@ -232,7 +232,7 @@ export class PerformanceUtils {
   static getMemoryUsage(): IMemoryUsage | null {
     if (typeof performance !== 'undefined' && 'memory' in performance) {
       const memory = (performance as any).memory;
-      
+
       const used = memory.usedJSHeapSize;
       const total = memory.totalJSHeapSize;
       const usedPercentage = (used / total) * 100;
@@ -310,34 +310,34 @@ export class PerformanceUtils {
   ): T {
     return (async (...args: Parameters<T>) => {
       const measurementId = PerformanceUtils.startMeasurement(name);
-      
+
       try {
         const result = await fn(...args);
         const measurement = PerformanceUtils.endMeasurement(measurementId);
-        
+
         if (measurement && logger) {
           const context = PerformanceUtils.createPerformanceContext(
             name,
             measurement.duration!
           );
-          
+
           logger.info(context, 'Performance: {} completed in {}', name, measurement.duration);
         }
-        
+
         return result;
       } catch (error) {
         const measurement = PerformanceUtils.endMeasurement(measurementId);
-        
+
         if (measurement && logger) {
           const context = PerformanceUtils.createPerformanceContext(
             name,
             measurement.duration!,
             { error: (error as Error).message }
           );
-          
+
           logger.error(context, 'Performance: {} failed in {}', name, measurement.duration);
         }
-        
+
         throw error;
       }
     }) as T;

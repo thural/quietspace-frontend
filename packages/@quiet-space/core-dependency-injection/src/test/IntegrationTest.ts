@@ -86,7 +86,7 @@ export class AppService {
 export function testDIIntegration() {
   console.log('🧪 Testing DI Integration...');
 
-  const container = createContainer();
+  const container = Container.create();
 
   // Register services
   container.registerSingleton(LoggerService);
@@ -106,6 +106,9 @@ export function testDIIntegration() {
   console.log('✅ DI Integration test completed!');
   return { container, logger, appService };
 }
+
+// Export Container for use in other test files
+export { Container };
 
 // Export for use in other test files - container is created via factory function
 export { createContainer };

@@ -14,50 +14,50 @@ import { PerformanceUtils } from '../utils';
 export interface IAnalyticsMetrics {
   /** Total log entries processed */
   totalEntries: number;
-  
+
   /** Entries by level */
   entriesByLevel: Record<string, number>;
-  
+
   /** Entries by category */
   entriesByCategory: Record<string, number>;
-  
+
   /** Average message length */
   averageMessageLength: number;
-  
+
   /** Error rate percentage */
   errorRate: number;
-  
+
   /** Security event count */
   securityEventCount: number;
-  
+
   /** Performance metrics */
   performanceMetrics: {
     averageProcessingTime: number;
     slowestProcessingTime: number;
     fastestProcessingTime: number;
   };
-  
+
   /** Time window for metrics */
   timeWindow: {
     start: Date;
     end: Date;
     duration: number;
   };
-  
+
   /** Top error messages */
   topErrorMessages: Array<{
     message: string;
     count: number;
     percentage: number;
   }>;
-  
+
   /** Top categories */
   topCategories: Array<{
     category: string;
     count: number;
     percentage: number;
   }>;
-  
+
   /** Hourly distribution */
   hourlyDistribution: Record<number, number>;
 }
@@ -68,22 +68,22 @@ export interface IAnalyticsMetrics {
 export interface IAlertConfig {
   /** Alert name */
   name: string;
-  
+
   /** Alert description */
   description: string;
-  
+
   /** Alert condition */
   condition: (metrics: IAnalyticsMetrics) => boolean;
-  
+
   /** Alert severity */
   severity: 'low' | 'medium' | 'high' | 'critical';
-  
+
   /** Whether alert is enabled */
   enabled: boolean;
-  
+
   /** Alert cooldown period in milliseconds */
   cooldown: number;
-  
+
   /** Alert callback */
   callback: (alert: IAlert, metrics: IAnalyticsMetrics) => void;
 }
@@ -94,19 +94,19 @@ export interface IAlertConfig {
 export interface IAlert {
   /** Alert name */
   name: string;
-  
+
   /** Alert description */
   description: string;
-  
+
   /** Alert severity */
   severity: 'low' | 'medium' | 'high' | 'critical';
-  
+
   /** Alert timestamp */
   timestamp: Date;
-  
+
   /** Metrics that triggered the alert */
   metrics: IAnalyticsMetrics;
-  
+
   /** Alert message */
   message: string;
 }
@@ -117,28 +117,64 @@ export interface IAlert {
 export interface ITrendAnalysis {
   /** Trend direction */
   direction: 'increasing' | 'decreasing' | 'stable';
-  
+
   /** Trend percentage */
   percentage: number;
-  
+
   /** Confidence level */
   confidence: number;
-  
+
   /** Time period analyzed */
   period: {
     start: Date;
     end: Date;
     duration: number;
   };
-  
+
   /** Data points analyzed */
   dataPoints: number;
-  
+
   /** Trend line data */
   trendLine: Array<{
     timestamp: Date;
     value: number;
   }>;
+}
+
+/**
+ * Metric point interface for analytics data
+ */
+export interface IMetricPoint {
+  timestamp: Date;
+  value: number;
+  label?: string;
+}
+
+/**
+ * Metric series interface for time-series data
+ */
+export interface IMetricSeries {
+  name: string;
+  points: IMetricPoint[];
+  color?: string;
+}
+
+/**
+ * Dashboard data interface for analytics dashboard
+ */
+export interface IDashboardData {
+  metrics: IAnalyticsMetrics;
+  alerts: IAlert[];
+  trends: ITrendAnalysis[];
+}
+
+/**
+ * Dashboard configuration interface
+ */
+export interface IDashboardConfig {
+  refreshInterval: number;
+  alertThresholds: IAlertConfig[];
+  displayOptions: Record<string, any>;
 }
 
 /**
@@ -164,15 +200,15 @@ export class LogAnalytics {
   addEntry(entry: ILogEntry): void {
     // Add entry to collection
     this._entries.push(entry);
-    
+
     // Maintain max entries limit
     if (this._entries.length > this._maxEntries) {
       this._entries = this._entries.slice(-this._maxEntries);
     }
-    
+
     // Invalidate cache
     this._metricsCache = null;
-    
+
     // Check alerts
     this.checkAlerts();
   }
@@ -191,33 +227,33 @@ export class LogAnalytics {
    */
   getMetrics(timeWindow?: { start: Date; end: Date }): IAnalyticsMetrics {
     const now = Date.now();
-    
+
     // Check cache
     if (this._metricsCache && (now - this._lastCacheUpdate) < this._cacheExpiry && !timeWindow) {
       return this._metricsCache;
     }
-    
+
     // Filter entries by time window
     let entries = this._entries;
     if (timeWindow) {
-      entries = this._entries.filter(entry => 
+      entries = this._entries.filter(entry =>
         entry.timestamp >= timeWindow.start && entry.timestamp <= timeWindow.end
       );
     }
-    
+
     if (entries.length === 0) {
       return this.createEmptyMetrics(timeWindow);
     }
-    
+
     // Calculate metrics
     const metrics = this.calculateMetrics(entries, timeWindow);
-    
+
     // Cache metrics if no time window specified
     if (!timeWindow) {
       this._metricsCache = metrics;
       this._lastCacheUpdate = now;
     }
-    
+
     return metrics;
   }
 
@@ -229,21 +265,21 @@ export class LogAnalytics {
     period: { start: Date; end: Date },
     interval: number = 3600000 // 1 hour
   ): ITrendAnalysis {
-    const entries = this._entries.filter(entry => 
+    const entries = this._entries.filter(entry =>
       entry.timestamp >= period.start && entry.timestamp <= period.end
     );
-    
+
     if (entries.length === 0) {
       return this.createEmptyTrendAnalysis(period);
     }
-    
+
     // Group entries by interval
     const timeGroups = this.groupEntriesByTime(entries, interval);
-    
+
     // Calculate trend
     const values = Object.values(timeGroups);
     const trend = this.calculateTrend(values);
-    
+
     return {
       ...trend,
       period,
@@ -279,7 +315,7 @@ export class LogAnalytics {
    */
   getActiveAlerts(): IAlert[] {
     const alerts: IAlert[] = [];
-    
+
     for (const [name, timestamp] of this._activeAlerts) {
       const config = this._alerts.get(name);
       if (config) {
@@ -294,7 +330,7 @@ export class LogAnalytics {
         });
       }
     }
-    
+
     return alerts;
   }
 
@@ -370,28 +406,28 @@ export class LogAnalytics {
     for (const entry of entries) {
       // Count by level
       entriesByLevel[entry.level] = (entriesByLevel[entry.level] || 0) + 1;
-      
+
       // Count by category
       entriesByCategory[entry.category] = (entriesByCategory[entry.category] || 0) + 1;
-      
+
       // Hourly distribution
       const hour = entry.timestamp.getHours();
       hourlyDistribution[hour] = (hourlyDistribution[hour] || 0) + 1;
-      
+
       // Message length
       messageLengths.push(entry.message.length);
-      
+
       // Error messages
       if (entry.level === 'ERROR' || entry.level === 'FATAL') {
         const key = entry.message.substring(0, 100); // First 100 chars
         errorMessages.set(key, (errorMessages.get(key) || 0) + 1);
       }
-      
+
       // Security events
       if (entry.level === 'SECURITY') {
         securityEventCount++;
       }
-      
+
       // Processing time (if available)
       if (entry.metadata?.processingTime) {
         processingTimes.push(entry.metadata.processingTime);
@@ -399,8 +435,8 @@ export class LogAnalytics {
     }
 
     // Calculate averages
-    const averageMessageLength = messageLengths.length > 0 
-      ? messageLengths.reduce((sum, len) => sum + len, 0) / messageLengths.length 
+    const averageMessageLength = messageLengths.length > 0
+      ? messageLengths.reduce((sum, len) => sum + len, 0) / messageLengths.length
       : 0;
 
     const errorCount = (entriesByLevel['ERROR'] || 0) + (entriesByLevel['FATAL'] || 0);
@@ -408,8 +444,8 @@ export class LogAnalytics {
 
     // Performance metrics
     const performanceMetrics = {
-      averageProcessingTime: processingTimes.length > 0 
-        ? processingTimes.reduce((sum, time) => sum + time, 0) / processingTimes.length 
+      averageProcessingTime: processingTimes.length > 0
+        ? processingTimes.reduce((sum, time) => sum + time, 0) / processingTimes.length
         : 0,
       slowestProcessingTime: processingTimes.length > 0 ? Math.max(...processingTimes) : 0,
       fastestProcessingTime: processingTimes.length > 0 ? Math.min(...processingTimes) : 0
@@ -491,12 +527,12 @@ export class LogAnalytics {
    */
   private groupEntriesByTime(entries: ILogEntry[], interval: number): Record<number, number> {
     const groups: Record<number, number> = {};
-    
+
     for (const entry of entries) {
       const timeSlot = Math.floor(entry.timestamp.getTime() / interval) * interval;
       groups[timeSlot] = (groups[timeSlot] || 0) + 1;
     }
-    
+
     return groups;
   }
 
@@ -516,15 +552,15 @@ export class LogAnalytics {
     const n = values.length;
     const x = Array.from({ length: n }, (_, i) => i);
     const y = values;
-    
+
     const sumX = x.reduce((sum, val) => sum + val, 0);
     const sumY = y.reduce((sum, val) => sum + val, 0);
     const sumXY = x.reduce((sum, val, i) => sum + val * y[i], 0);
     const sumXX = x.reduce((sum, val) => sum + val * val, 0);
-    
+
     const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
     const intercept = (sumY - slope * sumX) / n;
-    
+
     // Calculate R-squared for confidence
     const meanY = sumY / n;
     const totalSumSquares = y.reduce((sum, val) => sum + Math.pow(val - meanY, 2), 0);
@@ -532,16 +568,16 @@ export class LogAnalytics {
       const predicted = slope * i + intercept;
       return sum + Math.pow(val - predicted, 2);
     }, 0);
-    
+
     const rSquared = 1 - (residualSumSquares / totalSumSquares);
     const confidence = Math.max(0, rSquared);
-    
+
     // Determine direction and percentage
     const firstValue = values[0];
     const lastValue = values[values.length - 1];
     const change = lastValue - firstValue;
     const percentage = firstValue !== 0 ? (change / firstValue) * 100 : 0;
-    
+
     let direction: 'increasing' | 'decreasing' | 'stable';
     if (Math.abs(percentage) < 5) {
       direction = 'stable';
@@ -550,7 +586,7 @@ export class LogAnalytics {
     } else {
       direction = 'decreasing';
     }
-    
+
     return { direction, percentage, confidence };
   }
 
@@ -634,16 +670,16 @@ export class LogAnalytics {
   private checkAlerts(): void {
     const metrics = this.getMetrics();
     const now = new Date();
-    
+
     for (const [name, config] of this._alerts) {
       if (!config.enabled) continue;
-      
+
       // Check cooldown
       const lastTriggered = this._activeAlerts.get(name);
       if (lastTriggered && (now.getTime() - lastTriggered.getTime()) < config.cooldown) {
         continue;
       }
-      
+
       // Check condition
       if (config.condition(metrics)) {
         // Trigger alert
@@ -655,10 +691,10 @@ export class LogAnalytics {
           metrics,
           message: this.generateAlertMessage(config, metrics)
         };
-        
+
         // Update active alerts
         this._activeAlerts.set(name, now);
-        
+
         // Call callback
         config.callback(alert, metrics);
       }

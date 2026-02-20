@@ -56,8 +56,8 @@ export { BaseDataService } from './BaseDataService';
 // Note: Configuration is handled internally by the factory functions
 
 // Re-exports for convenience
-export type { ICacheProvider } from '@/core/cache';
-export type { IWebSocketService } from '@/core/websocket/types';
+export type { ICacheProvider } from '@quiet-space/core-caching';
+export type { IWebSocketService } from '@quiet-space/core-websocket';
 
 // Note: React hooks (useQuery, useMutation, useInfiniteQuery) are now exported from
 // @/core/hooks/query for better organization

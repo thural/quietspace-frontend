@@ -240,13 +240,14 @@ export class LoggingUtils {
    */
   static createErrorContext(error: Error, additionalContext?: ILoggingContext): ILoggingContext {
     const errorInfo = LoggingUtils.extractErrorInfo(error);
-    
+
     return {
       ...additionalContext,
       errorName: errorInfo.name,
       errorMessage: errorInfo.message,
       errorCode: errorInfo.code,
-      hasStackTrace: !!errorInfo.stack
+      hasStackTrace: !!errorInfo.stack,
+      timestamp: new Date().toISOString()
     };
   }
 
@@ -256,15 +257,15 @@ export class LoggingUtils {
   static formatError(error: Error): string {
     const info = LoggingUtils.extractErrorInfo(error);
     let formatted = `${info.name}: ${info.message}`;
-    
+
     if (info.code) {
       formatted += ` (Code: ${info.code})`;
     }
-    
+
     if (info.stack) {
       formatted += `\nStack: ${info.stack}`;
     }
-    
+
     return formatted;
   }
 
@@ -284,14 +285,14 @@ export class LoggingUtils {
 
     const lines = stack.split('\n');
     const callerLine = lines[skipFrames + 1];
-    
+
     if (!callerLine) {
       return {};
     }
 
     // Parse caller line format: "at functionName (file:line:column)"
     const match = callerLine.match(/at\s+(.+?)\s+\((.+?):(\d+):(\d+)\)/);
-    
+
     if (match) {
       return {
         function: match[1] !== 'anonymous' ? match[1] : undefined,
@@ -300,7 +301,7 @@ export class LoggingUtils {
         column: parseInt(match[4], 10)
       };
     }
-    
+
     // Alternative format: "at file:line:column"
     const altMatch = callerLine.match(/at\s+(.+?):(\d+):(\d+)/);
     if (altMatch) {
@@ -310,7 +311,7 @@ export class LoggingUtils {
         column: parseInt(altMatch[3], 10)
       };
     }
-    
+
     return {};
   }
 
@@ -443,7 +444,7 @@ export class LoggingUtils {
     wait: number
   ): (...args: Parameters<T>) => void {
     let timeout: NodeJS.Timeout;
-    
+
     return (...args: Parameters<T>) => {
       clearTimeout(timeout);
       timeout = setTimeout(() => func(...args), wait);
@@ -458,7 +459,7 @@ export class LoggingUtils {
     limit: number
   ): (...args: Parameters<T>) => void {
     let inThrottle: boolean;
-    
+
     return (...args: Parameters<T>) => {
       if (!inThrottle) {
         func(...args);
@@ -477,22 +478,22 @@ export class LoggingUtils {
     baseDelay: number = 1000
   ): Promise<T> {
     let lastError: Error;
-    
+
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
         return await operation();
       } catch (error) {
         lastError = error as Error;
-        
+
         if (attempt === maxAttempts) {
           throw lastError;
         }
-        
+
         const delay = baseDelay * Math.pow(2, attempt - 1);
         await new Promise(resolve => setTimeout(resolve, delay));
       }
     }
-    
+
     throw lastError!;
   }
 }

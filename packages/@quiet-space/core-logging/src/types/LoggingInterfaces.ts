@@ -176,6 +176,28 @@ export interface ILoggingContext {
 
   /** Additional context data */
   additionalData?: Record<string, any>;
+
+  /** Error information */
+  errorName?: string;
+  errorMessage?: string;
+  errorCode?: string;
+  hasStackTrace?: boolean;
+
+  /** Timestamp */
+  timestamp?: string;
+
+  /** Performance metrics */
+  operation?: string;
+  duration?: number;
+  durationFormatted?: string;
+
+  /** User action tracking */
+  userAction?: string;
+
+  /** HTTP request tracking */
+  httpMethod?: string;
+  url?: string;
+  statusCode?: number;
 }
 
 /**

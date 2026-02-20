@@ -5,11 +5,39 @@
  * and hidden implementation details.
  */
 
-import type { ICacheProvider } from '@/core/cache';
-import type { InfiniteQueryOptions } from '@/core/hooks/query';
-import type { MutationOptions } from '@/core/hooks/query';
-import type { QueryOptions } from '@/core/hooks/query';
-import type { IWebSocketService } from '@/core/websocket/types';
+import type { ICacheProvider } from '@quiet-space/core-caching';
+// TODO: Fix core-hooks imports when module is available
+// import type { InfiniteQueryOptions } from '@quiet-space/core-hooks';
+// import type { MutationOptions } from '@quiet-space/core-hooks';
+// import type { QueryOptions } from '@quiet-space/core-hooks';
+import type { IWebSocketService } from '@quiet-space/core-websocket';
+
+// Temporary type definitions until core-hooks module is available
+export interface QueryOptions<T = any> {
+  enabled?: boolean;
+  retry?: boolean | number;
+  retryDelay?: number;
+  staleTime?: number;
+  cacheTime?: number;
+  refetchOnWindowFocus?: boolean;
+  refetchOnReconnect?: boolean;
+  onSuccess?: (data: T) => void;
+  onError?: (error: any) => void;
+}
+
+export interface MutationOptions<TData = any, TError = any, TVariables = any> {
+  onMutate?: (variables: TVariables) => any;
+  onSuccess?: (data: TData, variables: TVariables) => void;
+  onError?: (error: TError, variables: TVariables) => void;
+  onSettled?: (data: TData | undefined, error: TError | null, variables: TVariables) => void;
+  retry?: boolean | number;
+  retryDelay?: number;
+}
+
+export interface InfiniteQueryOptions<T = any> extends QueryOptions<T> {
+  getNextPageParam?: (lastPage: T, allPages: T[]) => any;
+  initialPageParam?: any;
+}
 
 /**
  * Data state interface for tracking operation status

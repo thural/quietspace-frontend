@@ -156,9 +156,10 @@ export class NetworkTimeoutError extends NetworkError {
             endpoint?: string;
             retryCount?: number;
             context?: any;
+            cause?: Error;
         } = {}
     ) {
-        const { endpoint, retryCount = 0, context } = options;
+        const { endpoint, retryCount = 0, context, cause } = options;
 
         super(
             message,
@@ -177,7 +178,8 @@ export class NetworkTimeoutError extends NetworkError {
                     'Try again',
                     'Contact support if issue persists'
                 ],
-                context
+                context,
+                cause
             }
         );
     }

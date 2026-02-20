@@ -190,7 +190,7 @@ export class SecurityFilters {
     if (entry.level === 'SECURITY' || entry.level === 'FATAL') {
       // For high-security levels, remove sensitive context
       const filteredEntry = { ...entry };
-      
+
       if (filteredEntry.context) {
         filteredEntry.context = {
           component: filteredEntry.context.component,
@@ -243,14 +243,14 @@ export class SecurityFilters {
 
     if (entry.context?.action) {
       const action = entry.context.action.toLowerCase();
-      
+
       if (sensitiveActions.some(sensitive => action.includes(sensitive))) {
         // For sensitive operations, remove stack trace and limit data
         const filteredEntry = { ...entry };
-        
+
         // Remove stack trace for security
         delete filteredEntry.stackTrace;
-        
+
         // Limit metadata
         if (filteredEntry.metadata) {
           const { timestamp, ...sanitizedMetadata } = filteredEntry.metadata;
@@ -287,14 +287,14 @@ export class SecurityFilters {
         // Keep only essential keys
         const essentialKeys = ['component', 'action', 'userId', 'sessionId'];
         filteredEntry.context = {};
-        
+
         for (const key of essentialKeys) {
-          if (filteredEntry.context[key as keyof typeof filteredEntry.context]) {
-            filteredEntry.context[key as keyof typeof filteredEntry.context] = 
-              filteredEntry.context[key as keyof typeof filteredEntry.context];
+          if (filteredEntry.context && typeof filteredEntry.context === 'object' && key in filteredEntry.context) {
+            const contextObj = filteredEntry.context as Record<string, any>;
+            contextObj[key] = contextObj[key];
           }
+          shouldFilter = true;
         }
-        shouldFilter = true;
       }
     }
 
@@ -354,9 +354,9 @@ export class SecurityFilters {
     const original = { ...entry };
     const filtered = this.applyFilters(entry);
     const filteredOut = filtered === null;
-    
+
     const changes: string[] = [];
-    
+
     if (!filteredOut) {
       if (original.message !== filtered.message) {
         changes.push('message');

@@ -9,32 +9,32 @@ export interface ICacheManager {
   /**
    * Get cached data
    */
-  get<T>(key: string): T | undefined;
+  get<T>(key: string): Promise<T | undefined>;
 
   /**
    * Set cached data with TTL
    */
-  set<T>(key: string, data: T, ttl?: number): void;
+  set<T>(key: string, data: T, ttl?: number): Promise<void>;
 
   /**
    * Invalidate cache entry
    */
-  invalidate(key: string): void;
+  invalidate(key: string): Promise<void>;
 
   /**
    * Get cache entry with metadata
    */
-  getEntry(key: string): { data: any; timestamp: number; ttl?: number } | undefined;
+  getEntry(key: string): Promise<{ data: any; timestamp: number; ttl?: number } | undefined>;
 
   /**
    * Check if data is stale
    */
-  isStale(key: string, staleTime: number): boolean;
+  isStale(key: string, staleTime: number): Promise<boolean>;
 
   /**
    * Get cache statistics
    */
-  getStats(): any;
+  getStats(): Promise<any>;
 
   /**
    * Generate cache key from parameters

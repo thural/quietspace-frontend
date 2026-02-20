@@ -5,37 +5,46 @@
  */
 
 import type { ICacheManager } from './ICacheManager';
-import type { ICacheProvider } from '@/core/cache';
+import type { ICacheProvider } from '@quiet-space/core-caching';
 
 export class CacheManager implements ICacheManager {
-  constructor(private readonly cache: ICacheProvider) {}
+  constructor(private readonly cache: ICacheProvider) { }
 
-  get<T>(key: string): T | undefined {
-    return this.cache.get<T>(key);
+  async get<T>(key: string): Promise<T | undefined> {
+    const result = await this.cache.get<T>(key);
+    return result || undefined;
   }
 
-  set<T>(key: string, data: T, ttl?: number): void {
-    this.cache.set(key, data, ttl);
+  async set<T>(key: string, data: T, ttl?: number): Promise<void> {
+    await this.cache.set(key, data, ttl);
   }
 
-  invalidate(key: string): void {
-    this.cache.invalidate(key);
+  async invalidate(key: string): Promise<void> {
+    await this.cache.invalidate(key);
   }
 
-  getEntry(key: string): { data: any; timestamp: number; ttl?: number } | undefined {
-    return this.cache.getEntry(key);
+  async getEntry(key: string): Promise<{ data: any; timestamp: number; ttl?: number } | undefined> {
+    const entry = await this.cache.getEntry(key);
+    if (entry) {
+      return {
+        data: entry.data,
+        timestamp: entry.timestamp,
+        ttl: entry.ttl
+      };
+    }
+    return undefined;
   }
 
-  isStale(key: string, staleTime: number): boolean {
-    const entry = this.getEntry(key);
+  async isStale(key: string, staleTime: number): Promise<boolean> {
+    const entry = await this.getEntry(key);
     if (!entry) return true;
 
     const cacheAge = Date.now() - entry.timestamp;
     return cacheAge > staleTime;
   }
 
-  getStats(): any {
-    return this.cache.getStats();
+  async getStats(): Promise<any> {
+    return await this.cache.getStats();
   }
 
   generateKey(base: string, params: Record<string, any> = {}): string {
