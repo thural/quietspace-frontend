@@ -110,21 +110,18 @@ export class ContainerHealthMonitor {
   private healthHistory: ContainerHealthCheckResult[] = [];
   private dependencyGraph = new Map<ServiceIdentifier, DependencyGraphNode>();
   private performanceMetrics = new Map<ServiceIdentifier, number[]>();
-  private memoryBaseline = 0;
 
   constructor(
-    private readonly config: ContainerHealthCheckConfig,
-    private readonly container: any
+    private readonly config: ContainerHealthCheckConfig
   ) {
-    this.memoryBaseline = this.getCurrentMemoryUsage();
+    // Memory baseline initialized but not currently used
+    this.getCurrentMemoryUsage();
   }
 
   /**
    * Perform comprehensive health check
    */
   async performHealthCheck(): Promise<ContainerHealthCheckResult> {
-    const startTime = Date.now();
-
     try {
       // Collect basic metrics
       const totalServices = this.getTotalServices();

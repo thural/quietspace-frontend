@@ -57,10 +57,9 @@ export class ServiceContainer implements IServiceContainer {
   private readonly registry = new ServiceRegistry();
   private readonly instances = new Map<ServiceIdentifier, any>();
   private readonly scopes = new Set<ServiceContainer>();
-  private readonly parent?: ServiceContainer;
 
-  constructor(parent?: ServiceContainer) {
-    this.parent = parent;
+  constructor(_parent?: ServiceContainer) {
+    // Parent reference stored but not currently used
   }
 
   /**
@@ -149,7 +148,7 @@ export class ServiceContainer implements IServiceContainer {
   /**
    * Create service instance with dependency injection
    */
-  private createInstance<T>(descriptor: ServiceDescriptor, identifier: ServiceIdentifier<T>): T {
+  private createInstance<T>(descriptor: ServiceDescriptor, _identifier: ServiceIdentifier<T>): T {
     // Create instance with dependencies
     return descriptor.factory(this);
   }

@@ -298,7 +298,7 @@ export class Container {
       if (descriptor.lifetime === ServiceLifetime.Singleton) {
         const instance = this.container.tryGet(identifier);
         if (instance) {
-          childContainer.container.register(identifier, instance);
+          childContainer.container.registerInstance(identifier, instance);
         }
       }
     }

@@ -7,20 +7,10 @@
 
 
 import { Container } from './container/Container';
-
-import type { TypeKeys } from './types';
-import type {
-  ServiceIdentifier,
-  ServiceLifetime,
-  Constructor,
-  InjectionToken
-} from './types/index';
+import type { TypeKeys, ServiceIdentifier, ServiceLifetime } from './types/index';
 
 // Export Container type for external use
 export type { Container };
-
-// Type aliases for the interfaces
-type IContainer = Container;
 
 /**
  * Create a new DI container instance

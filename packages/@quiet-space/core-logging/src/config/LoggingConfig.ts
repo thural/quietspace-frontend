@@ -313,42 +313,41 @@ export class ConfigurationLoader implements IConfigurationLoader {
         };
       };
     }
-  }
 
     return this.merge(DefaultConfigurationFactory.createDefault(), config);
   }
 
-/**
- * Load configuration from object
- */
-loadFromObject(config: object): ILoggingSystemConfig {
-  return config as ILoggingSystemConfig;
-}
-
-/**
- * Merge configurations
- */
-merge(base: ILoggingSystemConfig, override: Partial<ILoggingSystemConfig>): ILoggingSystemConfig {
-  const merged = { ...base };
-
-  // Merge top-level properties
-  for (const [key, value] of Object.entries(override)) {
-    if (value !== undefined) {
-      if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
-        // Deep merge for objects
-        merged[key as keyof ILoggingSystemConfig] = {
-          ...(merged[key as keyof ILoggingSystemConfig] as any),
-          ...value
-        };
-      } else {
-        // Direct assignment for primitives
-        merged[key as keyof ILoggingSystemConfig] = value as any;
-      }
-    }
+  /**
+   * Load configuration from object
+   */
+  loadFromObject(config: object): ILoggingSystemConfig {
+    return config as ILoggingSystemConfig;
   }
 
-  return merged;
-}
+  /**
+   * Merge configurations
+   */
+  merge(base: ILoggingSystemConfig, override: Partial<ILoggingSystemConfig>): ILoggingSystemConfig {
+    const merged = { ...base };
+
+    // Merge top-level properties
+    for (const [key, value] of Object.entries(override)) {
+      if (value !== undefined) {
+        if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
+          // Deep merge for objects
+          merged[key as keyof ILoggingSystemConfig] = {
+            ...(merged[key as keyof ILoggingSystemConfig] as any),
+            ...value
+          };
+        } else {
+          // Direct assignment for primitives
+          merged[key as keyof ILoggingSystemConfig] = value as any;
+        }
+      }
+    }
+
+    return merged;
+  }
 }
 
 /**

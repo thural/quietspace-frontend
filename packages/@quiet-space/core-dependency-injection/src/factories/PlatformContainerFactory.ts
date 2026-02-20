@@ -281,7 +281,7 @@ function registerPlatformRepositories(container: Container, config: BuildConfig)
  * Core Service Registration
  * Services that are common across all platforms
  */
-function registerCoreServices(container: Container, config: BuildConfig): void {
+function registerCoreServices(container: Container, _config: BuildConfig): void {
   // Authentication Service - Core service
   container.registerSingletonByToken(
     TYPES.AUTH_SERVICE,

@@ -20,11 +20,15 @@ export default defineConfig({
           '@quiet-space/core-logging': 'CoreLogging',
           'sockjs-client': 'SockJS',
           'stompjs': 'Stomp'
-        }
+        },
+        exports: 'named'
       }
     },
     sourcemap: true,
     minify: 'esbuild',
     target: 'esnext'
+  },
+  define: {
+    'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development')
   }
 });

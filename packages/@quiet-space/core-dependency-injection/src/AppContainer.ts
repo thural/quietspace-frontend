@@ -15,7 +15,7 @@ import { SearchDataService } from '../../features/search/data/services/SearchDat
 import { SettingsDataService } from '../../features/settings/data/services/SettingsDataService';
 import { createDefaultAuthOrchestrator } from '../authentication';
 import { createCacheProvider, createCacheServiceManager } from '../caching';
-import { createContainer } from './factory';
+import { Container, createContainer } from './factory';
 import { createDIAuthenticatedApiClient } from '../network';
 import { createLogger } from '../../services';
 import { ThemeService } from '../../services/ThemeService';
@@ -25,6 +25,7 @@ import { EnterpriseWebSocketService } from '../websocket/services/EnterpriseWebS
 import { registerHookServices } from './HookServiceRegistration';
 
 import { TYPES } from './types';
+import { ENVIRONMENT_CONFIG } from './config/EnvironmentConfig';
 
 import type { AxiosInstance } from 'axios';
 

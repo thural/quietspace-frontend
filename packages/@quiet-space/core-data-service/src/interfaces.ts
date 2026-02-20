@@ -35,23 +35,24 @@ export interface QueryOptions<T = any> {
   fetcher?: (variables?: any) => Promise<T>;
 }
 
-export interface MutationOptions<TData = any, TError = any, TVariables = any> {
-  onMutate?: (variables: TVariables) => any;
+export interface MutationOptions<TData, TError, TVariables> {
+  fetcher: (variables?: TVariables) => Promise<TData>;
   onSuccess?: (data: TData, variables: TVariables) => void;
   onError?: (error: TError, variables: TVariables) => void;
   onSettled?: (data: TData | undefined, error: TError | null, variables: TVariables) => void;
   retry?: boolean | number;
   retryDelay?: number;
+  variables?: TVariables;
   // Extended properties for data service
   optimisticUpdate?: boolean;
   invalidateQueries?: any[];
   websocketEvents?: string[];
-  fetcher?: (variables?: TVariables) => Promise<TData>;
 }
 
 export interface InfiniteQueryOptions<T = any> extends QueryOptions<T> {
   getNextPageParam?: (lastPage: T, allPages: T[]) => any;
   initialPageParam?: any;
+  keepPreviousData?: boolean;
 }
 
 /**
@@ -208,7 +209,7 @@ export interface ICacheConfig {
 /**
  * WebSocket update strategies
  */
-export type WebSocketUpdateStrategy = 'merge' | 'replace' | 'append' | 'prepend';
+export type WebSocketUpdateStrategy = 'merge' | 'replace' | 'append' | 'prepend' | 'USER_CONTENT' | 'REAL_TIME' | 'STATIC' | 'SESSION';
 
 /**
  * Extended query options with data service features
