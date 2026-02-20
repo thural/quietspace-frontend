@@ -2,8 +2,8 @@
 import withForwardedRefAndErrBoundary from "@/shared/hooks/withForwardedRef";
 import { PureComponent, ReactNode } from 'react';
 import Input from "../interactive/Input";
-import { css } from '@emotion/react';
-import { getSpacing, getColor, getTypography } from '../../../utils';
+import { css } from '@emotion/css';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { IInputStyledProps } from './interfaces';
 import { createInputStyledContainerStyles } from './styles';
 

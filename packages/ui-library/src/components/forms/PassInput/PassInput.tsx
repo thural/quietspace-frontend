@@ -1,5 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { PureComponent, ReactNode } from 'react';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { IPassInputProps } from './interfaces';
 import { createPasswordInputStyles } from './styles';
 
@@ -15,7 +16,7 @@ class PassInput extends PureComponent<IPassInputProps> {
 
     return (
       <input
-        css={createPasswordInputStyles(theme)}
+        css={createPasswordInputStyles(theme || THEME_DEFAULTS)}
         type='password'
         name={name}
         placeholder={name}
