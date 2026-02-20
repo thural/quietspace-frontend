@@ -1,20 +1,28 @@
 /**
- * Message List Component Styles - Enterprise Styled-Components
+ * Message List Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and enhanced theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const Messages = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates messages container styles with custom scrollbar
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for messages container styling
+ */
+export const createMessagesStyles = (theme: ThemeTokens): string => css`
   display: flex;
   padding: 0 4%;
   grid-row: 1/2;
   overflow: auto;
   flex-direction: column-reverse;
-  background-color: ${props => props.theme.colors.background.primary};
+  background-color: ${theme.colors.background.primary};
   
   /* Custom scrollbar styling */
   &::-webkit-scrollbar {
@@ -22,15 +30,15 @@ export const Messages = styled.div<{ theme: EnhancedTheme }>`
   }
   
   &::-webkit-scrollbar-track {
-    background: ${props => props.theme.colors.background.secondary};
+    background: ${theme.colors.background.secondary};
   }
   
   &::-webkit-scrollbar-thumb {
-    background: ${props => props.theme.colors.border};
-    border-radius: ${props => props.theme.radius.full};
+    background: ${theme.colors.border.light};
+    border-radius: ${theme.radius.full};
     
     &:hover {
-      background: ${props => props.theme.colors.brand[400]};
+      background: ${theme.colors.brand[400]};
     }
   }
   
@@ -39,10 +47,13 @@ export const Messages = styled.div<{ theme: EnhancedTheme }>`
   
   /* Hide scrollbar when not hovering */
   scrollbar-width: thin;
-  scrollbar-color: ${props => props.theme.colors.border} ${props => props.theme.colors.background.secondary};
+  scrollbar-color: ${theme.colors.border.light} ${theme.colors.background.secondary};
 `;
 
 // Legacy export for backward compatibility during migration
+/** @deprecated Use createMessagesStyles instead */
+export const Messages = 'legacy-messages-style';
+
 export const messageListStyles = {
   messages: Messages,
 };

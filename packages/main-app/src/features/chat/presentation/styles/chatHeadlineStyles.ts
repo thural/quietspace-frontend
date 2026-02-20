@@ -1,32 +1,43 @@
 /**
- * Chat Headline Component Styles - Enterprise Styled-Components
+ * Chat Headline Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and enhanced theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const ChatHeadline = styled.div<{ theme: EnhancedTheme }>`
-  gap: ${props => props.theme.spacing.md};
+/**
+ * Creates chat headline styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for chat headline styling
+ */
+export const createChatHeadlineStyles = (theme: ThemeTokens): string => css`
+  gap: ${theme.spacing.md};
   position: relative;
-  padding: ${props => `0 ${props.theme.spacing.sm} ${props.theme.spacing.md} ${props.theme.spacing.sm}`};
+  padding: 0 ${theme.spacing.sm} ${theme.spacing.md} ${theme.spacing.sm};
   align-items: center;
-  background-color: ${props => props.theme.colors.background.primary};
-  border-bottom: 1px solid ${props => props.theme.colors.border};
+  background-color: ${theme.colors.background.primary};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
   
   & .title {
     width: 100%;
     position: relative;
-    font-size: ${props => props.theme.typography.fontSize.base};
-    font-weight: ${props => props.theme.typography.fontWeight.semibold};
-    line-height: ${props => props.theme.typography.lineHeight.tight};
-    color: ${props => props.theme.colors.text.primary};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.semibold};
+    line-height: ${theme.typography.lineHeight.tight};
+    color: ${theme.colors.text.primary};
   }
 `;
 
 // Legacy export for backward compatibility during migration
+/** @deprecated Use createChatHeadlineStyles instead */
+export const ChatHeadline = 'legacy-chat-headline-style';
+
 export const chatHeadlineStyles = {
   chatHeadline: ChatHeadline,
 };

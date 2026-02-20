@@ -1,22 +1,30 @@
 /**
- * Chat Sidebar Component Styles - Enterprise Styled-Components
+ * Chat Sidebar Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and enhanced theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const ChatContainer = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates chat container styles with custom scrollbar
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for chat container styling
+ */
+export const createChatContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   width: 24rem;
   flex-flow: column nowrap;
-  border-right: 1px solid ${props => props.theme.colors.border};
+  border-right: ${theme.border.sm} solid ${theme.colors.border.light};
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
-  background-color: ${props => props.theme.colors.background.primary};
+  background-color: ${theme.colors.background.primary};
   
   /* Custom scrollbar styling */
   &::-webkit-scrollbar {
@@ -24,22 +32,25 @@ export const ChatContainer = styled.div<{ theme: EnhancedTheme }>`
   }
   
   &::-webkit-scrollbar-track {
-    background: ${props => props.theme.colors.background.secondary};
+    background: ${theme.colors.background.secondary};
   }
   
   &::-webkit-scrollbar-thumb {
-    background: ${props => props.theme.colors.border};
-    border-radius: ${props => props.theme.radius.full};
+    background: ${theme.colors.border.light};
+    border-radius: ${theme.radius.full};
     
     &:hover {
-      background: ${props => props.theme.colors.brand[400]};
+      background: ${theme.colors.brand[400]};
     }
   }
 `;
 
 // Legacy export for backward compatibility during migration
+/** @deprecated Use createChatContainerStyles instead */
+export const ChatContainer = 'legacy-chat-container-style';
+
 export const chatSidebarStyles = {
-    chatContainer: ChatContainer,
+  chatContainer: ChatContainer,
 };
 
 export default chatSidebarStyles;

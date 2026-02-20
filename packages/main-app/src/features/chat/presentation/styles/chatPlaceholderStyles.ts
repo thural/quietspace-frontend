@@ -1,40 +1,48 @@
 /**
- * Chat Placeholder Component Styles - Enterprise Styled-Components
+ * Chat Placeholder Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and enhanced theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const ChatBoard = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates chat placeholder board styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for chat placeholder board styling
+ */
+export const createChatBoardStyles = (theme: ThemeTokens): string => css`
   display: flex;
   overflow: hidden;
   flex-flow: column nowrap;
   width: 100%;
-  background-color: ${props => props.theme.colors.background.primary};
+  background-color: ${theme.colors.background.primary};
   align-items: center;
   justify-content: center;
   min-height: 200px;
   
   & .add-post-btn {
-    margin-top: ${props => props.theme.spacing.md};
+    margin-top: ${theme.spacing.md};
     width: fit-content;
-    background-color: ${props => props.theme.colors.brand[600]};
-    color: ${props => props.theme.colors.text.inverse};
-    padding: ${props => props.theme.spacing.xs} ${props => props.theme.spacing.sm};
-    border-radius: ${props => props.theme.radius.full};
-    border: 1px solid ${props => props.theme.colors.brand[600]};
-    font-size: ${props => props.theme.typography.fontSize.base};
-    font-weight: ${props => props.theme.typography.fontWeight.medium};
-    margin-bottom: ${props => props.theme.spacing.md};
+    background-color: ${theme.colors.brand[600]};
+    color: ${theme.colors.text.inverse};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    border-radius: ${theme.radius.full};
+    border: ${theme.border.sm} solid ${theme.colors.brand[600]};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.medium};
+    margin-bottom: ${theme.spacing.md};
     cursor: pointer;
-    transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     
     &:hover {
-      background-color: ${props => props.theme.colors.brand[700]};
-      border-color: ${props => props.theme.colors.brand[700]};
+      background-color: ${theme.colors.brand[700]};
+      border-color: ${theme.colors.brand[700]};
       transform: translateY(-1px);
     }
     
@@ -45,23 +53,26 @@ export const ChatBoard = styled.div<{ theme: EnhancedTheme }>`
   
   & .system-message {
     margin-top: 100%;
-    color: ${props => props.theme.colors.text.secondary};
-    font-size: ${props => props.theme.typography.fontSize.sm};
+    color: ${theme.colors.text.secondary};
+    font-size: ${theme.typography.fontSize.sm};
     text-align: center;
-    padding: ${props => props.theme.spacing.md};
+    padding: ${theme.spacing.md};
   }
   
   & .placeholder-text {
-    color: ${props => props.theme.colors.text.tertiary};
-    font-size: ${props => props.theme.typography.fontSize.base};
+    color: ${theme.colors.text.tertiary};
+    font-size: ${theme.typography.fontSize.base};
     text-align: center;
-    margin-bottom: ${props => props.theme.spacing.lg};
+    margin-bottom: ${theme.spacing.lg};
   }
 `;
 
 // Legacy export for backward compatibility during migration
+/** @deprecated Use createChatBoardStyles instead */
+export const ChatBoard = 'legacy-chat-board-style';
+
 export const chatPlaceholderStyles = {
-    chatboard: ChatBoard,
+  chatboard: ChatBoard,
 };
 
 export default chatPlaceholderStyles;
