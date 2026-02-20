@@ -19,8 +19,8 @@
     "lint:fix": "eslint src --ext .ts --fix"
   },
   "dependencies": {
-    "@quiet-space/core-caching": "workspace:*",
-    "@quiet-space/core-logging": "workspace:*",
+    "@quiet-space/core-caching": "file:../core-caching",
+    "@quiet-space/core-logging": "file:../core-logging",
     "sockjs-client": "^1.6.1",
     "stompjs": "^2.3.3"
   },

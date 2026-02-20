@@ -11,7 +11,17 @@ export default defineConfig({
   resolve: {
     alias: {
       ...getViteAliases(),
-      '@quiet-space/ui-library': path.resolve(__dirname, '../ui-library/src')
+      '@quiet-space/ui-library': path.resolve(__dirname, '../ui-library/src'),
+      '@quiet-space/core-authentication': path.resolve(__dirname, '../@quiet-space/core-authentication/dist/index.es.js'),
+      '@quiet-space/core-caching': path.resolve(__dirname, '../@quiet-space/core-caching/dist/index.es.js'),
+      '@quiet-space/core-dependency-injection': path.resolve(__dirname, '../@quiet-space/core-dependency-injection/dist/index.es.js'),
+      '@quiet-space/core-error': path.resolve(__dirname, '../@quiet-space/core-error/dist/index.es.js'),
+      '@quiet-space/core-logging': path.resolve(__dirname, '../@quiet-space/core-logging/dist/index.es.js'),
+      '@quiet-space/core-network': path.resolve(__dirname, '../@quiet-space/core-network/dist/index.es.js'),
+      '@quiet-space/core-theming': path.resolve(__dirname, '../@quiet-space/core-theming/dist/index.es.js'),
+      '@quiet-space/core-websocket': path.resolve(__dirname, '../@quiet-space/core-websocket/dist/index.es.js'),
+      '@quiet-space/core-data-service': path.resolve(__dirname, '../@quiet-space/core-data-service/dist/index.es.js'),
+      '@quiet-space/core-state-management': path.resolve(__dirname, '../@quiet-space/core-state-management/dist/index.es.js')
     }
   },
   optimizeDeps: {
