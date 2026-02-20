@@ -6,6 +6,7 @@
  */
 
 import { ILogEntry, ILoggingContext, ILoggingSystemConfig, IValidationResult, IValidationError, IValidationWarning } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 
 /**
  * Validation rule interface
@@ -166,7 +167,7 @@ export class ValidationUtils {
     // Validate context fields
     for (const [key, value] of Object.entries(context)) {
       const fieldPath = `context.${key}`;
-      
+
       if (typeof value === 'string') {
         const stringValidation = ValidationUtils.validateString(value, fieldPath, opts);
         errors.push(...stringValidation.errors);
@@ -327,7 +328,7 @@ export class ValidationUtils {
         message: 'Default log level is required',
         path: 'defaultLevel'
       });
-    } else if (!ValidationUtils.isValidLogLevel(config.defaultLevel)) {
+    } else if (!ValidationUtils.isValidLogLevel(LogLevel[config.defaultLevel] as string)) {
       errors.push({
         code: 'INVALID_DEFAULT_LEVEL',
         message: 'Invalid default log level',
@@ -484,9 +485,10 @@ export class ValidationUtils {
   /**
    * Check if log level is valid
    */
-  static isValidLogLevel(level: string): boolean {
+  static isValidLogLevel(level: string | LogLevel): boolean {
+    const levelStr = typeof level === 'string' ? level : LogLevel[level];
     const validLevels = ['TRACE', 'DEBUG', 'INFO', 'AUDIT', 'WARN', 'METRICS', 'ERROR', 'SECURITY', 'FATAL'];
-    return validLevels.includes(level.toUpperCase());
+    return validLevels.includes(levelStr?.toUpperCase() || '');
   }
 
   /**

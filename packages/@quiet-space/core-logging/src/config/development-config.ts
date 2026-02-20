@@ -6,14 +6,15 @@
  */
 
 import { ILoggingSystemConfig } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 
 export const developmentLoggingConfig: ILoggingSystemConfig = {
-  defaultLevel: 'DEBUG',
-  
+  defaultLevel: LogLevel.DEBUG,
+
   loggers: {
     'root': {
       category: 'root',
-      level: 'DEBUG',
+      level: LogLevel.DEBUG,
       additive: false,
       appenders: ['console'],
       includeCaller: true,
@@ -23,7 +24,7 @@ export const developmentLoggingConfig: ILoggingSystemConfig = {
     },
     'app': {
       category: 'app',
-      level: 'DEBUG',
+      level: LogLevel.DEBUG,
       additive: true,
       appenders: ['console'],
       includeCaller: true,
@@ -33,27 +34,29 @@ export const developmentLoggingConfig: ILoggingSystemConfig = {
     },
     'app.auth': {
       category: 'app.auth',
-      level: 'DEBUG',
+      level: LogLevel.DEBUG,
       additive: true,
       appenders: ['console'],
       includeCaller: true,
       properties: {
-        environment: 'development'
+        environment: 'development',
+        sensitive: true
       }
     },
     'app.websocket': {
       category: 'app.websocket',
-      level: 'DEBUG',
+      level: LogLevel.DEBUG,
       additive: true,
       appenders: ['console'],
       includeCaller: true,
       properties: {
-        environment: 'development'
+        environment: 'development',
+        sensitive: true
       }
     },
     'app.post': {
       category: 'app.post',
-      level: 'DEBUG',
+      level: LogLevel.DEBUG,
       additive: true,
       appenders: ['console'],
       includeCaller: true,
@@ -63,7 +66,7 @@ export const developmentLoggingConfig: ILoggingSystemConfig = {
     },
     'app.notification': {
       category: 'app.notification',
-      level: 'DEBUG',
+      level: LogLevel.DEBUG,
       additive: true,
       appenders: ['console'],
       includeCaller: true,
@@ -73,7 +76,7 @@ export const developmentLoggingConfig: ILoggingSystemConfig = {
     },
     'app.components': {
       category: 'app.components',
-      level: 'DEBUG',
+      level: LogLevel.DEBUG,
       additive: true,
       appenders: ['console'],
       includeCaller: true,
@@ -82,7 +85,7 @@ export const developmentLoggingConfig: ILoggingSystemConfig = {
       }
     }
   },
-  
+
   appenders: {
     console: {
       name: 'console',
@@ -100,7 +103,7 @@ export const developmentLoggingConfig: ILoggingSystemConfig = {
       }
     }
   },
-  
+
   layouts: {
     pretty: {
       name: 'pretty',
@@ -115,13 +118,13 @@ export const developmentLoggingConfig: ILoggingSystemConfig = {
       pattern: '%d{HH:mm:ss.SSS} [%level] %category - %message'
     }
   },
-  
+
   properties: {
     environment: 'development',
     version: '1.0.0',
     service: 'quiet-space-frontend'
   },
-  
+
   security: {
     enableSanitization: false, // Disabled in development for easier debugging
     sensitiveFields: [],
@@ -129,23 +132,13 @@ export const developmentLoggingConfig: ILoggingSystemConfig = {
     partialMask: false,
     customRules: []
   },
-  
+
   performance: {
-    enableMonitoring: true,
-    slowOperationThreshold: 100, // Lower threshold for development
-    memoryMonitoringInterval: 10000, // More frequent monitoring
-    gcMonitoringEnabled: true,
-    enableProfiling: true // Enable profiling in development
-  },
-  
-  compliance: {
-    enabled: false, // Disabled in development
-    dataRetentionDays: 1,
-    requireConsent: false,
-    anonymizeIPs: false,
-    enableAuditTrail: false,
-    restrictedRegions: [],
-    consentStorageKey: 'logging_consent',
-    auditFields: []
+    enableLazyEvaluation: true,
+    enableBatching: false,
+    monitoring: {
+      enabled: true,
+      sampleRate: 1.0 // Full sampling in development
+    }
   }
 };

@@ -48,11 +48,11 @@ export const DEFAULT_PERFORMANCE_CONFIG: IPerformanceConfig = {
  * Default logging system configuration
  */
 export const DEFAULT_LOGGING_CONFIG: ILoggingSystemConfig = {
-  defaultLevel: 'INFO',
+  defaultLevel: LogLevel.INFO,
   loggers: {
     root: {
       category: 'root',
-      level: 'INFO',
+      level: LogLevel.INFO,
       additive: true,
       appenders: ['console'],
       includeCaller: false
@@ -96,11 +96,11 @@ export const DEFAULT_LOGGING_CONFIG: ILoggingSystemConfig = {
  * Development environment configuration
  */
 export const DEVELOPMENT_CONFIG: Partial<ILoggingSystemConfig> = {
-  defaultLevel: 'DEBUG',
+  defaultLevel: LogLevel.DEBUG,
   loggers: {
     root: {
       category: 'root',
-      level: 'DEBUG',
+      level: LogLevel.DEBUG,
       additive: true,
       appenders: ['console'],
       includeCaller: true
@@ -119,10 +119,14 @@ export const DEVELOPMENT_CONFIG: Partial<ILoggingSystemConfig> = {
     }
   },
   security: {
-    enableSanitization: false
+    enableSanitization: false,
+    sensitiveFields: ['password', 'token'],
+    maskChar: '*',
+    partialMask: true
   },
   performance: {
     enableLazyEvaluation: false,
+    enableBatching: false,
     monitoring: {
       enabled: true,
       sampleRate: 1.0
@@ -145,7 +149,10 @@ export const TEST_CONFIG: Partial<ILoggingSystemConfig> = {
     }
   },
   security: {
-    enableSanitization: true
+    enableSanitization: false,
+    sensitiveFields: ['password', 'token'],
+    maskChar: '*',
+    partialMask: true
   },
   performance: {
     enableLazyEvaluation: true,
@@ -157,11 +164,11 @@ export const TEST_CONFIG: Partial<ILoggingSystemConfig> = {
  * Staging environment configuration
  */
 export const STAGING_CONFIG: Partial<ILoggingSystemConfig> = {
-  defaultLevel: 'INFO',
+  defaultLevel: LogLevel.INFO,
   loggers: {
     root: {
       category: 'root',
-      level: 'INFO',
+      level: LogLevel.INFO,
       additive: true,
       appenders: ['console', 'remote'],
       includeCaller: false
@@ -182,7 +189,9 @@ export const STAGING_CONFIG: Partial<ILoggingSystemConfig> = {
       name: 'remote',
       type: 'remote',
       active: true,
-      url: '/api/logs',
+      properties: {
+        url: '/api/logs'
+      },
       layout: {
         name: 'remote',
         type: 'json',
@@ -202,7 +211,10 @@ export const STAGING_CONFIG: Partial<ILoggingSystemConfig> = {
     }
   },
   security: {
-    enableSanitization: true
+    enableSanitization: true,
+    sensitiveFields: ['password', 'token', 'secret', 'key'],
+    maskChar: '*',
+    partialMask: true
   },
   performance: {
     enableLazyEvaluation: true,
@@ -233,7 +245,9 @@ export const PRODUCTION_CONFIG: Partial<ILoggingSystemConfig> = {
       name: 'remote',
       type: 'remote',
       active: true,
-      url: '/api/logs',
+      properties: {
+        url: '/api/logs'
+      },
       layout: {
         name: 'remote',
         type: 'json',
@@ -253,7 +267,10 @@ export const PRODUCTION_CONFIG: Partial<ILoggingSystemConfig> = {
     }
   },
   security: {
-    enableSanitization: true
+    enableSanitization: true,
+    sensitiveFields: ['password', 'token', 'secret', 'key', 'creditcard', 'ssn'],
+    maskChar: '*',
+    partialMask: false
   },
   performance: {
     enableLazyEvaluation: true,

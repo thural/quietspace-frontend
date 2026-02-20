@@ -28,51 +28,51 @@ export abstract class BaseLogger implements ILogger {
     this._properties = config.properties || {};
   }
 
-  get level(): string {
+  get level(): LogLevel {
     return this._level;
   }
 
-  isEnabled(level: string): boolean {
+  isEnabled(level: LogLevel): boolean {
     return getLevelPriority(level) >= getLevelPriority(this._level);
   }
 
   trace(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('TRACE', context, message, ...args);
+    this.log(LogLevel.TRACE, context, message, ...args);
   }
 
   debug(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('DEBUG', context, message, ...args);
+    this.log(LogLevel.DEBUG, context, message, ...args);
   }
 
   info(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('INFO', context, message, ...args);
+    this.log(LogLevel.INFO, context, message, ...args);
   }
 
   audit(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('AUDIT', context, message, ...args);
+    this.log(LogLevel.AUDIT, context, message, ...args);
   }
 
   warn(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('WARN', context, message, ...args);
+    this.log(LogLevel.WARN, context, message, ...args);
   }
 
   metrics(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('METRICS', context, message, ...args);
+    this.log(LogLevel.METRICS, context, message, ...args);
   }
 
   error(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('ERROR', context, message, ...args);
+    this.log(LogLevel.ERROR, context, message, ...args);
   }
 
   security(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('SECURITY', context, message, ...args);
+    this.log(LogLevel.SECURITY, context, message, ...args);
   }
 
   fatal(context?: ILoggingContext, message?: string, ...args: any[]): void {
-    this.log('FATAL', context, message, ...args);
+    this.log(LogLevel.FATAL, context, message, ...args);
   }
 
-  log(level: string, context?: ILoggingContext, message?: string, ...args: any[]): void {
+  log(level: LogLevel, context?: ILoggingContext, message?: string, ...args: any[]): void {
     if (!this.isEnabled(level)) {
       return;
     }
@@ -81,7 +81,7 @@ export abstract class BaseLogger implements ILogger {
     this.processLogEntry(logEntry);
   }
 
-  setLevel(level: string): void {
+  setLevel(level: LogLevel): void {
     this._level = level;
   }
 
@@ -106,7 +106,7 @@ export abstract class BaseLogger implements ILogger {
    * Create log entry from parameters
    */
   protected createLogEntry(
-    level: string,
+    level: LogLevel,
     context?: ILoggingContext,
     message?: string,
     args?: any[]

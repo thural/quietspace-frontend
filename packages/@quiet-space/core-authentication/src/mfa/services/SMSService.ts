@@ -90,7 +90,7 @@ export class SMSService implements ISMSService {
     /**
      * Verifies SMS enrollment code
      */
-    async verifySMSEnrollment(userId: string, enrollmentId: string, code: string): Promise<SMSVerificationResult> {
+    async verifySMSEnrollment(userId: string, _enrollmentId: string, code: string): Promise<SMSVerificationResult> {
         const startTime = Date.now();
 
         try {

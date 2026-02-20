@@ -7,6 +7,9 @@
 
 import type { Container } from '../container/Container';
 
+// Re-export configuration types
+export * from './ConfigTypes';
+
 /**
  * Service identifier for type-safe dependency resolution
  */

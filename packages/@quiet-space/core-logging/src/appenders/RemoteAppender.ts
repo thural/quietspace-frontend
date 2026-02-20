@@ -6,6 +6,7 @@
  */
 
 import { IAppender, ILayout, ILogEntry, IAppenderConfig, IThrottlingConfig } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 import { BaseAppender } from '../classes/BaseAppender';
 
 /**
@@ -49,7 +50,7 @@ export class RemoteAppender extends BaseAppender {
     this._headers = config.headers || { 'Content-Type': 'application/json' };
     this._timeout = config.timeout || 10000;
     this._contentType = config.contentType || 'application/json';
-    
+
     // Throttling configuration
     const throttling = config.throttling;
     this._maxBatchSize = throttling?.maxBatchSize ?? 100;
@@ -74,12 +75,12 @@ export class RemoteAppender extends BaseAppender {
    */
   async stop(): Promise<void> {
     this._active = false;
-    
+
     if (this._batchTimer) {
       clearInterval(this._batchTimer);
       this._batchTimer = null;
     }
-    
+
     // Send remaining batch
     if (this._batch.length > 0) {
       await this.sendBatch();
@@ -114,18 +115,18 @@ export class RemoteAppender extends BaseAppender {
    */
   protected shouldThrottle(): boolean {
     const now = Date.now();
-    
+
     // Reset counter every second
     if (now - this._currentSecondStart >= 1000) {
       this._currentSecondStart = now;
       this._sendCount = 0;
     }
-    
+
     // Check per-second limit
     if (this._sendCount >= this._maxPerSecond) {
       return true;
     }
-    
+
     return false;
   }
 
@@ -148,7 +149,7 @@ export class RemoteAppender extends BaseAppender {
     } catch (error) {
       // Re-add failed entries to batch for retry
       this._batch.unshift(...batchToSend);
-      
+
       // Limit batch size to prevent infinite growth
       if (this._batch.length > this._maxBatchSize * 2) {
         this._batch = this._batch.slice(0, this._maxBatchSize);
@@ -221,7 +222,7 @@ export class RemoteAppender extends BaseAppender {
     this._maxBatchSize = config.maxBatchSize ?? this._maxBatchSize;
     this._maxBatchInterval = config.maxInterval ?? this._maxBatchInterval;
     this._maxPerSecond = config.maxPerSecond ?? this._maxPerSecond;
-    
+
     // Restart timer if interval changed
     if (this._batchTimer && config.maxInterval !== undefined) {
       clearInterval(this._batchTimer);
@@ -271,7 +272,7 @@ export class RemoteAppender extends BaseAppender {
       const testEntry: ILogEntry = {
         id: 'test-connection',
         timestamp: new Date(),
-        level: 'INFO',
+        level: LogLevel.INFO,
         category: this.name,
         message: 'Connection test',
         thread: 'test'
@@ -290,12 +291,12 @@ export class RemoteAppender extends BaseAppender {
    */
   protected cleanup(): void {
     super.cleanup();
-    
+
     if (this._batchTimer) {
       clearInterval(this._batchTimer);
       this._batchTimer = null;
     }
-    
+
     this._batch = [];
   }
 }

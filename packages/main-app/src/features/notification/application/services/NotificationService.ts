@@ -8,8 +8,8 @@
 import type { NotificationPage, NotificationResponse, NotificationType } from "@/features/notification/data/models/notification";
 import type { ResId } from "@/shared/api/models/common";
 import type { INotificationRepository, NotificationQuery } from "../../domain/entities/INotificationRepository";
-import { useDIContainer } from '@quiet-space/core-dependency-injection/providers";
-import {.*} from '@quiet-space/core-authentication/factory/featureAuthFactory";
+import { useDIContainer } from '@/core/hooks/di/useDIContainer';
+import { createFeatureAuthService } from '@quiet-space/core-authentication';
 
 /**
  * Notification Service interface.

@@ -90,6 +90,31 @@ export function withPerformanceTiming<T extends any[], R>(
  * Performance metrics collector
  */
 export class PerformanceMetricsCollector implements IPerformanceMetrics {
+  // Request metrics
+  totalRequests: number = 0;
+  successfulRequests: number = 0;
+  failedRequests: number = 0;
+  averageResponseTime: number = 0;
+  minResponseTime: number = Infinity;
+  maxResponseTime: number = 0;
+
+  // Cache metrics
+  cacheHits: number = 0;
+  cacheMisses: number = 0;
+  cacheHitRate: number = 0;
+
+  // WebSocket metrics
+  websocketMessagesReceived: number = 0;
+  websocketUpdatesProcessed: number = 0;
+
+  // System metrics
+  memoryUsage: number = 0;
+  activeConnections: number = 0;
+
+  // Timing
+  startTime: number = Date.now();
+  lastResetTime: number = Date.now();
+
   private metrics: IPerformanceMetrics = {
     // Request metrics
     totalRequests: 0,

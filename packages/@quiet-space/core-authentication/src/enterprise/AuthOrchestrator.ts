@@ -11,11 +11,9 @@ import type { IAuthValidator } from '../interfaces/IAuthValidator';
 import type { IAuthRepository } from '../interfaces/authInterfaces';
 import type { IAuthLogger } from '../interfaces/authInterfaces';
 import type { IAuthMetrics } from '../interfaces/authInterfaces';
-import type { IAuthSecurityService } from '../interfaces/authInterfaces';
 import type { IAuthConfig } from '../interfaces/authInterfaces';
 import { AuthProviderType } from '../types/auth.domain.types';
 import type { IAuthenticator } from '../interfaces/IAuthenticator';
-import type { IUserManager } from '../interfaces/IUserManager';
 import type { AuthCredentials, AuthResult, AuthSession } from '../types/auth.domain.types';
 import { AuthErrorType } from '../types/auth.domain.types';
 
@@ -34,7 +32,6 @@ export class AuthOrchestrator implements IAuthService {
         private readonly repository: IAuthRepository,
         private readonly logger: IAuthLogger,
         private readonly metrics: IAuthMetrics,
-        private readonly security: IAuthSecurityService,
         private readonly config: IAuthConfig
     ) { }
 

@@ -5,7 +5,7 @@
  * with recovery options and reporting capabilities.
  */
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, Fragment } from 'react';
 import { createPortal } from 'react-dom';
 import { IError, IErrorContext } from '../../../../core/modules/error/types';
 import { ErrorSeverity, ErrorRecoveryStrategy } from '../../../../core/modules/error/types';
@@ -297,11 +297,11 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({
 
                     {/* Error Details */}
                     <details style={{ marginBottom: '16px' }}>
-                        <summary style={{ 
-                            cursor: 'pointer', 
-                            fontWeight: 'bold', 
+                        <summary style={{
+                            cursor: 'pointer',
+                            fontWeight: 'bold',
                             marginBottom: '8px',
-                            color: '#495057' 
+                            color: '#495057'
                         }}>
                             Error Details
                         </summary>
@@ -317,24 +317,26 @@ export const ErrorModal: React.FC<ErrorModalProps> = ({
                                 <div><strong>Component:</strong> {error.context.component || 'Unknown'}</div>
                             )}
                             {error.suggestedActions && error.suggestedActions.length > 0 && (
-                                <div><strong>Suggested Actions:</strong></div>
-                                <ul style={{ margin: '0', paddingLeft: '20px' }}>
-                                    {error.suggestedActions.map((action, index) => (
-                                        <li key={index} style={{ marginBottom: '4px' }}>
-                                            {action}
-                                        </li>
-                                    ))}
-                                </ul>
+                                <>
+                                    <div><strong>Suggested Actions:</strong></div>
+                                    <ul style={{ margin: '0', paddingLeft: '20px' }}>
+                                        {error.suggestedActions.map((action, index) => (
+                                            <li key={index} style={{ marginBottom: '4px' }}>
+                                                {action}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </>
                             )}
                             <div>
                                 <strong>Metadata:</strong>
-                                <pre style={{ 
-                                    fontSize: '10px', 
-                                    backgroundColor: '#f8f9fa', 
-                                    padding: '8px', 
-                                    borderRadius: '4px', 
-                                    overflow: 'auto', 
-                                    maxHeight: '100px' 
+                                <pre style={{
+                                    fontSize: '10px',
+                                    backgroundColor: '#f8f9fa',
+                                    padding: '8px',
+                                    borderRadius: '4px',
+                                    overflow: 'auto',
+                                    maxHeight: '100px'
                                 }}>
                                     {JSON.stringify(error.metadata, null, 2)}
                                 </pre>

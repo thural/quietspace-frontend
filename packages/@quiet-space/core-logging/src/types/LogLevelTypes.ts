@@ -62,14 +62,20 @@ export interface LogLevelConfig {
 /**
  * Type guard for log level validation
  */
-export function isValidLogLevel(level: string): level is keyof typeof LogLevel {
+export function isValidLogLevel(level: string | LogLevel): level is keyof typeof LogLevel {
+  if (typeof level === 'number') {
+    return Object.values(LogLevel).includes(level);
+  }
   return Object.keys(LogLevel).includes(level);
 }
 
 /**
- * Get level priority by name
+ * Get level priority by name or enum value
  */
-export function getLevelPriority(level: string): number {
+export function getLevelPriority(level: string | LogLevel): number {
+  if (typeof level === 'number') {
+    return level;
+  }
   return DEFAULT_LOG_LEVELS[level.toUpperCase()] ?? Number.MAX_SAFE_INTEGER;
 }
 
@@ -77,10 +83,10 @@ export function getLevelPriority(level: string): number {
  * Compare two log levels
  * @returns -1 if level1 < level2, 0 if equal, 1 if level1 > level2
  */
-export function compareLevels(level1: string, level2: string): number {
+export function compareLevels(level1: string | LogLevel, level2: string | LogLevel): number {
   const priority1 = getLevelPriority(level1);
   const priority2 = getLevelPriority(level2);
-  
+
   if (priority1 < priority2) return -1;
   if (priority1 > priority2) return 1;
   return 0;
@@ -89,6 +95,6 @@ export function compareLevels(level1: string, level2: string): number {
 /**
  * Check if level1 is enabled for level2 threshold
  */
-export function isLevelEnabled(currentLevel: string, thresholdLevel: string): boolean {
+export function isLevelEnabled(currentLevel: string | LogLevel, thresholdLevel: string | LogLevel): boolean {
   return getLevelPriority(currentLevel) >= getLevelPriority(thresholdLevel);
 }

@@ -36,7 +36,7 @@ export class TOTPService implements ITOTPService {
     /**
      * Generates TOTP secret and QR code for enrollment
      */
-    async generateTOTPSecret(userId: string, accountName: string): Promise<TOTPEnrollmentData> {
+    async generateTOTPSecret(_userId: string, _accountName: string): Promise<TOTPEnrollmentData> {
         const startTime = Date.now();
 
         try {
@@ -70,7 +70,7 @@ export class TOTPService implements ITOTPService {
     /**
      * Verifies TOTP code
      */
-    async verifyTOTPCode(secret: string, code: string, window: number = 1): Promise<TOTPVerificationResult> {
+    async verifyTOTPCode(secret: string, code: string, _window: number = 1): Promise<TOTPVerificationResult> {
         const startTime = Date.now();
 
         try {

@@ -5,6 +5,7 @@
  */
 
 import { ILoggingSystemConfig } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 import { developmentLoggingConfig } from './development-config';
 import { productionLoggingConfig } from './production-config';
 
@@ -13,14 +14,14 @@ import { productionLoggingConfig } from './production-config';
  */
 export function getLoggingConfig(): ILoggingSystemConfig {
   const environment = process.env.NODE_ENV || 'development';
-  
+
   switch (environment) {
     case 'production':
       return productionLoggingConfig;
     case 'staging':
       return {
         ...productionLoggingConfig,
-        defaultLevel: 'INFO',
+        defaultLevel: LogLevel.INFO,
         properties: {
           ...productionLoggingConfig.properties,
           environment: 'staging'
@@ -29,11 +30,11 @@ export function getLoggingConfig(): ILoggingSystemConfig {
     case 'test':
       return {
         ...developmentLoggingConfig,
-        defaultLevel: 'ERROR',
+        defaultLevel: LogLevel.ERROR,
         loggers: {
           root: {
             category: 'root',
-            level: 'ERROR',
+            level: LogLevel.ERROR,
             additive: false,
             appenders: ['console'],
             includeCaller: false,
@@ -43,7 +44,7 @@ export function getLoggingConfig(): ILoggingSystemConfig {
           },
           app: {
             category: 'app',
-            level: 'ERROR',
+            level: LogLevel.ERROR,
             additive: true,
             appenders: ['console'],
             includeCaller: false,
@@ -65,21 +66,12 @@ export function getLoggingConfig(): ILoggingSystemConfig {
           customRules: []
         },
         performance: {
-          enableMonitoring: false,
-          slowOperationThreshold: 1000,
-          memoryMonitoringInterval: 30000,
-          gcMonitoringEnabled: false,
-          enableProfiling: false
-        },
-        compliance: {
-          enabled: false,
-          dataRetentionDays: 1,
-          requireConsent: false,
-          anonymizeIPs: false,
-          enableAuditTrail: false,
-          restrictedRegions: [],
-          consentStorageKey: 'logging_consent',
-          auditFields: []
+          enableLazyEvaluation: false,
+          enableBatching: false,
+          monitoring: {
+            enabled: false,
+            sampleRate: 0.1
+          }
         }
       };
     case 'development':
@@ -98,7 +90,7 @@ export function getEnvironmentConfig(env: string = process.env.NODE_ENV || 'deve
     case 'staging':
       return {
         ...productionLoggingConfig,
-        defaultLevel: 'INFO',
+        defaultLevel: LogLevel.INFO,
         properties: {
           ...productionLoggingConfig.properties,
           environment: 'staging'
@@ -107,7 +99,7 @@ export function getEnvironmentConfig(env: string = process.env.NODE_ENV || 'deve
     case 'test':
       return {
         ...developmentLoggingConfig,
-        defaultLevel: 'ERROR',
+        defaultLevel: LogLevel.ERROR,
         properties: {
           ...developmentLoggingConfig.properties,
           environment: 'test'
@@ -123,20 +115,20 @@ export function getEnvironmentConfig(env: string = process.env.NODE_ENV || 'deve
  */
 export function validateConfig(config: ILoggingSystemConfig): { isValid: boolean; errors: string[] } {
   const errors: string[] = [];
-  
+
   // Check required properties
   if (!config.defaultLevel) {
     errors.push('defaultLevel is required');
   }
-  
+
   if (!config.loggers || Object.keys(config.loggers).length === 0) {
     errors.push('At least one logger must be configured');
   }
-  
+
   if (!config.appenders || Object.keys(config.appenders).length === 0) {
     errors.push('At least one appender must be configured');
   }
-  
+
   // Validate logger configurations
   if (config.loggers) {
     for (const [name, logger] of Object.entries(config.loggers)) {
@@ -151,7 +143,7 @@ export function validateConfig(config: ILoggingSystemConfig): { isValid: boolean
       }
     }
   }
-  
+
   // Validate appender configurations
   if (config.appenders) {
     for (const [name, appender] of Object.entries(config.appenders)) {
@@ -163,7 +155,7 @@ export function validateConfig(config: ILoggingSystemConfig): { isValid: boolean
       }
     }
   }
-  
+
   return {
     isValid: errors.length === 0,
     errors

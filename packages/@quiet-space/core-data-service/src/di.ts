@@ -5,10 +5,10 @@
  * Follows Black Box pattern by hiding implementation details.
  */
 
-import { TYPES } from '../di/types';
+import { TYPES } from '@quiet-space/core-dependency-injection';
 
 import type { IBaseDataService, IDataServiceFactoryOptions } from './interfaces';
-import type { Container } from '../di/container/Container';
+import type { Container } from '@quiet-space/core-dependency-injection';
 
 /**
  * Creates a data service using dependency injection container.

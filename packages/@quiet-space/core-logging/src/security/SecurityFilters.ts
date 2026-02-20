@@ -5,7 +5,8 @@
  * Implements field-level filtering and conditional logging rules.
  */
 
-import { ILogEntry } from '../types';
+import { ILogEntry, ILoggingContext } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 import { DataSanitizer } from './DataSanitizer';
 
 /**
@@ -187,7 +188,7 @@ export class SecurityFilters {
    * Filter high-security level logs
    */
   private filterHighSecurity(entry: ILogEntry): ILogEntry | null {
-    if (entry.level === 'SECURITY' || entry.level === 'FATAL') {
+    if (entry.level === LogLevel.SECURITY || entry.level === LogLevel.FATAL) {
       // For high-security levels, remove sensitive context
       const filteredEntry = { ...entry };
 

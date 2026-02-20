@@ -690,17 +690,15 @@ export class MFAService {
     return secret;
   }
 
-  private generateTOTPQRCode(_userId: string, secret: string): string {
-    const _otpauth = `otpauth://totp/${this.config.totpConfig.issuer}:${_userId}?secret=${secret}&issuer=${this.config.totpConfig.issuer}&period=${this.config.totpConfig.period}&digits=${this.config.totpConfig.digits}&algorithm=${this.config.totpConfig.algorithm}`;
-
+  private generateTOTPQRCode(_userId: string, _secret: string): string {
     // In a real implementation, this would generate an actual QR code image
     // For now, return the data URI that can be used to generate the QR code
     return 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
   }
 
-  private formatManualKey(secret: string): string {
+  private formatManualKey(_secret: string): string {
     // Format secret in groups of 4 characters for easier manual entry
-    return secret.match(/.{1,4}/g)?.join(' ') || secret;
+    return _secret.match(/.{1,4}/g)?.join(' ') || _secret;
   }
 
   private generateBackupCodesArray(count: number): string[] {

@@ -6,6 +6,7 @@
  */
 
 import { ILoggingSystemConfig, ILoggerConfig, IAppenderConfig, ILayoutConfig, ISecurityConfig, IPerformanceConfig } from './LoggingInterfaces';
+import { LogLevel } from './LogLevelTypes';
 
 /**
  * Environment-specific configuration
@@ -13,19 +14,19 @@ import { ILoggingSystemConfig, ILoggerConfig, IAppenderConfig, ILayoutConfig, IS
 export interface IEnvironmentConfig {
   /** Environment name */
   name: 'development' | 'staging' | 'production' | 'test';
-  
+
   /** Default log level for this environment */
   defaultLevel: string;
-  
+
   /** Whether to enable console output */
   enableConsole: boolean;
-  
+
   /** Whether to enable remote logging */
   enableRemote: boolean;
-  
+
   /** Whether to enable sanitization */
   enableSanitization: boolean;
-  
+
   /** Performance settings */
   performance: {
     /** Enable lazy evaluation */
@@ -37,7 +38,7 @@ export interface IEnvironmentConfig {
     /** Batch interval (ms) */
     batchInterval: number;
   };
-  
+
   /** Remote logging settings */
   remote?: {
     /** Endpoint URL */
@@ -72,7 +73,7 @@ export const ENVIRONMENT_CONFIGS: Record<string, IEnvironmentConfig> = {
       batchInterval: 1000
     }
   },
-  
+
   staging: {
     name: 'staging',
     defaultLevel: 'INFO',
@@ -95,7 +96,7 @@ export const ENVIRONMENT_CONFIGS: Record<string, IEnvironmentConfig> = {
       }
     }
   },
-  
+
   production: {
     name: 'production',
     defaultLevel: 'WARN',
@@ -118,7 +119,7 @@ export const ENVIRONMENT_CONFIGS: Record<string, IEnvironmentConfig> = {
       }
     }
   },
-  
+
   test: {
     name: 'test',
     defaultLevel: 'ERROR',
@@ -140,16 +141,16 @@ export const ENVIRONMENT_CONFIGS: Record<string, IEnvironmentConfig> = {
 export interface ICategoryConfig {
   /** Category name pattern (regex supported) */
   pattern: string;
-  
+
   /** Log level for this category */
   level: string;
-  
+
   /** Appenders for this category */
   appenders: string[];
-  
+
   /** Whether to inherit parent configuration */
   inherit: boolean;
-  
+
   /** Custom properties */
   properties?: Record<string, any>;
 }
@@ -160,25 +161,25 @@ export interface ICategoryConfig {
 export interface IConfigurationManager {
   /** Get current configuration */
   getCurrentConfig(): ILoggingSystemConfig;
-  
+
   /** Update configuration */
   updateConfig(config: Partial<ILoggingSystemConfig>): void;
-  
+
   /** Get environment configuration */
   getEnvironmentConfig(): IEnvironmentConfig;
-  
+
   /** Set environment */
   setEnvironment(env: string): void;
-  
+
   /** Load configuration from source */
   loadConfig(source: string | object): Promise<void>;
-  
+
   /** Save configuration */
   saveConfig(target?: string): Promise<void>;
-  
+
   /** Validate configuration */
   validateConfig(config: ILoggingSystemConfig): boolean;
-  
+
   /** Reset to defaults */
   resetToDefaults(): void;
 }
@@ -189,16 +190,16 @@ export interface IConfigurationManager {
 export interface IConfigurationLoader {
   /** Load configuration from file */
   loadFromFile(path: string): Promise<ILoggingSystemConfig>;
-  
+
   /** Load configuration from URL */
   loadFromUrl(url: string): Promise<ILoggingSystemConfig>;
-  
+
   /** Load configuration from environment variables */
   loadFromEnvironment(): ILoggingSystemConfig;
-  
+
   /** Load configuration from object */
   loadFromObject(config: object): ILoggingSystemConfig;
-  
+
   /** Merge configurations */
   merge(base: ILoggingSystemConfig, override: Partial<ILoggingSystemConfig>): ILoggingSystemConfig;
 }
@@ -209,19 +210,19 @@ export interface IConfigurationLoader {
 export interface IConfigurationValidator {
   /** Validate complete configuration */
   validate(config: ILoggingSystemConfig): IValidationResult;
-  
+
   /** Validate logger configuration */
   validateLogger(config: ILoggerConfig): IValidationResult;
-  
+
   /** Validate appender configuration */
   validateAppender(config: IAppenderConfig): IValidationResult;
-  
+
   /** Validate layout configuration */
   validateLayout(config: ILayoutConfig): IValidationResult;
-  
+
   /** Validate security configuration */
   validateSecurity(config: ISecurityConfig): IValidationResult;
-  
+
   /** Validate performance configuration */
   validatePerformance(config: IPerformanceConfig): IValidationResult;
 }
@@ -232,10 +233,10 @@ export interface IConfigurationValidator {
 export interface IValidationResult {
   /** Whether validation passed */
   valid: boolean;
-  
+
   /** Validation errors */
   errors: IValidationError[];
-  
+
   /** Validation warnings */
   warnings: IValidationWarning[];
 }
@@ -246,13 +247,13 @@ export interface IValidationResult {
 export interface IValidationError {
   /** Error code */
   code: string;
-  
+
   /** Error message */
   message: string;
-  
+
   /** Path to invalid property */
   path: string;
-  
+
   /** Invalid value */
   value?: any;
 }
@@ -263,13 +264,13 @@ export interface IValidationError {
 export interface IValidationWarning {
   /** Warning code */
   code: string;
-  
+
   /** Warning message */
   message: string;
-  
+
   /** Path to property */
   path: string;
-  
+
   /** Warning value */
   value?: any;
 }
@@ -280,16 +281,16 @@ export interface IValidationWarning {
 export interface IConfigurationChangeEvent {
   /** Change type */
   type: 'added' | 'updated' | 'removed';
-  
+
   /** Property path */
   path: string;
-  
+
   /** Old value */
   oldValue?: any;
-  
+
   /** New value */
   newValue?: any;
-  
+
   /** Timestamp */
   timestamp: Date;
 }
@@ -300,7 +301,7 @@ export interface IConfigurationChangeEvent {
 export interface IConfigurationWatcher {
   /** Watch for configuration changes */
   watch(callback: (event: IConfigurationChangeEvent) => void): () => void;
-  
+
   /** Stop watching */
   stop(): void;
 }
@@ -314,13 +315,13 @@ export class DefaultConfigurationFactory {
    */
   static createDefault(env: string = 'development'): ILoggingSystemConfig {
     const envConfig = ENVIRONMENT_CONFIGS[env] || ENVIRONMENT_CONFIGS.development;
-    
+
     return {
-      defaultLevel: envConfig.defaultLevel,
+      defaultLevel: (LogLevel as any)[envConfig.defaultLevel] || LogLevel.INFO,
       loggers: {
         root: {
           category: 'root',
-          level: envConfig.defaultLevel,
+          level: (LogLevel as any)[envConfig.defaultLevel] || LogLevel.INFO,
           additive: true,
           appenders: ['console'],
           includeCaller: false

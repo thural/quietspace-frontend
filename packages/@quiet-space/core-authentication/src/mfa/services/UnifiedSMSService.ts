@@ -5,7 +5,10 @@
  * to consolidate MFA functionality and reduce complexity.
  */
 
-import type { MFAMethod, MFAMethodType, MFAChallenge, MFAVerification, MFAEnrollment, MFAResult } from '../MFAMethod';
+import type { AuthResult } from '../../types/auth.domain.types';
+import type { MFAMethod, MFAChallenge, MFAEnrollment, MFAResult } from '../MFAMethod';
+import { MFAMethodType } from '../MFAMethod';
+import { AuthErrorType } from '../../types/auth.domain.types';
 
 /**
  * SMS Service implementing unified MFAMethod interface
@@ -75,14 +78,14 @@ export class UnifiedSMSService implements MFAMethod {
     /**
      * Creates SMS challenge
      */
-    async createChallenge(userId: string, metadata?: Record<string, any>): Promise<MFAResult> {
+    async createChallenge(userId: string, metadata?: Record<string, any>): Promise<AuthResult<MFAChallenge>> {
         try {
             const enrollment = this.enrollments.get(userId);
             if (!enrollment || enrollment.status !== 'active') {
                 return {
                     success: false,
                     error: {
-                        type: 'not_enrolled',
+                        type: 'not_enrolled' as AuthErrorType,
                         message: 'User not enrolled in SMS',
                         code: 'SMS_NOT_ENROLLED'
                     }
@@ -95,7 +98,7 @@ export class UnifiedSMSService implements MFAMethod {
                 return {
                     success: false,
                     error: {
-                        type: 'rate_limit_exceeded',
+                        type: 'rate_limit_exceeded' as AuthErrorType,
                         message: `Rate limit exceeded. Try again at ${new Date(rateLimitCheck.nextAvailableTime!).toLocaleTimeString()}`,
                         code: 'SMS_RATE_LIMIT_EXCEEDED'
                     }
@@ -143,7 +146,7 @@ export class UnifiedSMSService implements MFAMethod {
     /**
      * Verifies SMS challenge response
      */
-    async verify(challengeId: string, response: string, metadata?: Record<string, any>): Promise<MFAResult> {
+    async verify(challengeId: string, response: string, _metadata?: Record<string, any>): Promise<MFAResult> {
         try {
             const challenge = this.challenges.get(challengeId);
             if (!challenge) {
@@ -203,11 +206,11 @@ export class UnifiedSMSService implements MFAMethod {
             }
 
             // Remove all challenges for this user
-            for (const [challengeId, challenge] of this.challenges) {
+            Array.from(this.challenges.entries()).forEach(([challengeId, challenge]) => {
                 if (challenge.data.enrollment?.userId === userId) {
                     this.challenges.delete(challengeId);
                 }
-            }
+            });
 
             return {
                 success: true,
@@ -237,14 +240,14 @@ export class UnifiedSMSService implements MFAMethod {
     /**
      * Validates method configuration
      */
-    validateConfig(config: Record<string, any>): Promise<MFAResult> {
+    validateConfig(config: Record<string, any>): AuthResult<boolean> {
         try {
             // Validate required fields
             if (!config.phoneNumber || typeof config.phoneNumber !== 'string') {
                 return {
                     success: false,
                     error: {
-                        type: 'invalid_config',
+                        type: 'invalid_config' as AuthErrorType,
                         message: 'Phone number is required and must be a string',
                         code: 'SMS_INVALID_CONFIG'
                     }
@@ -257,7 +260,7 @@ export class UnifiedSMSService implements MFAMethod {
                 return {
                     success: false,
                     error: {
-                        type: 'invalid_config',
+                        type: 'invalid_config' as AuthErrorType,
                         message: 'Invalid phone number format',
                         code: 'SMS_INVALID_CONFIG'
                     }
@@ -308,7 +311,6 @@ export class UnifiedSMSService implements MFAMethod {
         try {
             // Basic health checks
             const hasEnrollments = this.enrollments.size > 0;
-            const hasActiveChallenges = this.challenges.size > 0;
             const configValid = this.config.provider && this.config.template && this.config.rateLimit;
 
             const healthy = hasEnrollments && configValid;
@@ -356,6 +358,66 @@ export class UnifiedSMSService implements MFAMethod {
         rateLimitData.lastSent = Date.now();
         rateLimitData.count++;
         this.rateLimitStore.set(userId, rateLimitData);
+    }
+
+    /**
+     * Enables SMS for user
+     */
+    async enable(userId: string): Promise<MFAResult> {
+        try {
+            const enrollment = this.enrollments.get(userId);
+            if (enrollment) {
+                enrollment.status = 'active';
+            }
+
+            return {
+                success: true,
+                data: {
+                    enabled: true
+                }
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: {
+                    type: 'enable_failed' as AuthErrorType,
+                    message: error instanceof Error ? error.message : 'SMS enable failed',
+                    code: 'SMS_ENABLE_FAILED'
+                }
+            };
+        }
+    }
+
+    /**
+     * Removes SMS enrollment for user
+     */
+    async remove(userId: string): Promise<MFAResult> {
+        try {
+            this.enrollments.delete(userId);
+
+            // Remove all challenges for this user
+            Array.from(this.challenges.entries()).forEach(([challengeId, challenge]) => {
+                if (challenge.data.enrollment?.userId === userId) {
+                    this.challenges.delete(challengeId);
+                }
+            });
+
+            return {
+                success: true,
+                data: {
+                    removed: true
+                }
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: {
+                    type: 'remove_failed' as AuthErrorType,
+                    message: error instanceof Error ? error.message : 'SMS removal failed',
+                    code: 'SMS_REMOVE_FAILED'
+                }
+            };
+        }
     }
 
     /**

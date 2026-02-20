@@ -30,7 +30,6 @@ export class ConsoleAuthLogger implements IAuthLogger {
     log(event: AuthEvent): void {
         this.logs.push(event);
 
-        const logLevel = this.getLogLevel(event.type);
         const message = this.formatLogMessage(event);
 
         // Use centralized logging with structured context
@@ -173,41 +172,5 @@ export class ConsoleAuthLogger implements IAuthLogger {
         }
 
         return parts.join(' | ');
-    }
-
-    /**
-     * Gets log level for event type
-     */
-    private getLogLevel(eventType: string): 'debug' | 'info' | 'warn' | 'error' | 'security' {
-        switch (eventType) {
-            case 'login_attempt':
-            case 'register_attempt':
-            case 'activate_attempt':
-                return 'debug';
-            case 'login_success':
-            case 'register_success':
-            case 'activate_success':
-                return 'info';
-            case 'login_failure':
-            case 'register_failure':
-            case 'activate_failure':
-                return 'warn';
-            case 'token_refresh':
-            case 'token_refresh_success':
-                return 'info';
-            case 'token_refresh_failure':
-                return 'warn';
-            case 'logout_attempt':
-            case 'logout_success':
-                return 'info';
-            case 'logout_failure':
-                return 'warn';
-            case 'error':
-                return 'error';
-            case 'security':
-                return 'security';
-            default:
-                return 'error';
-        }
     }
 }

@@ -153,9 +153,9 @@ export class SimplifiedMFAOrchestrator {
             // Create challenge using method
             const result = await method.createChallenge(userId, { enrollment, ...metadata });
 
-            if (result.success) {
+            if (result.success && result.data) {
                 // Store challenge
-                this.challenges.set(result.data!.id, result.data);
+                this.challenges.set(result.data.id, result.data);
                 this.statistics.activeChallenges++;
             }
 

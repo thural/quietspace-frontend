@@ -12,7 +12,6 @@
 import { createDefaultAuthOrchestrator } from '../factory';
 
 import type { AuthOrchestrator } from '../enterprise/AuthOrchestrator';
-import type { IAuthLogger } from '../interfaces/authInterfaces';
 
 export interface TokenRotationStrategy {
   name: string;
@@ -60,7 +59,6 @@ export interface TokenRotationMetrics {
 export class AdvancedTokenRotationManager {
   private readonly authOrchestrator: AuthOrchestrator;
   private readonly authService: any;
-  private readonly logger: IAuthLogger;
   private readonly metrics: TokenRotationMetrics = {
     totalRotations: 0,
     successfulRotations: 0,
@@ -74,10 +72,6 @@ export class AdvancedTokenRotationManager {
   };
   private readonly options: TokenRotationOptions;
   private rotationStrategies: Map<string, TokenRotationStrategy> = new Map();
-  private _currentStrategy: TokenRotationStrategy;
-  private _isRotating: boolean = false;
-  private _rotationQueue: Array<() => Promise<void>> = [];
-  private _lastRotationAttempt: Date | null = null;
   private isActive: boolean = false;
   private rotationCount: number = 0;
   private rotationIntervalId: number | undefined = undefined;
@@ -85,7 +79,6 @@ export class AdvancedTokenRotationManager {
   constructor(options: TokenRotationOptions = {}) {
     this.authOrchestrator = createDefaultAuthOrchestrator();
     this.authService = this.authOrchestrator;
-    this.logger = this.authOrchestrator.getLogger;
     this.options = {
       strategy: 'adaptive',
       rotationBuffer: 300000, // 5 minutes
@@ -105,11 +98,7 @@ export class AdvancedTokenRotationManager {
     }
 
     // Set initial strategy
-    this._currentStrategy = this.getAdaptiveStrategy();
-  }
-
-  private _initializeStrategy(): void {
-    this._currentStrategy = this.getRotationStrategy();
+    // this._currentStrategy = this.getAdaptiveStrategy();
   }
 
   /**
@@ -225,11 +214,11 @@ export class AdvancedTokenRotationManager {
   /**
    * Update rotation strategy
    */
-  updateStrategy(strategy: TokenRotationOptions['strategy'], customStrategy?: TokenRotationStrategy): void {
+  updateStrategy(strategy: TokenRotationOptions['strategy'], _customStrategy?: TokenRotationStrategy): void {
     this.options.strategy = strategy;
-    if (customStrategy) {
-      this._currentStrategy = customStrategy;
-    }
+    // if (customStrategy) {
+    //   this._currentStrategy = customStrategy;
+    // }
     this.metrics.rotationStrategy = strategy || 'adaptive';
 
     // Restart rotation with new strategy if active
@@ -349,7 +338,7 @@ export class AdvancedTokenRotationManager {
   }
 
   private async performTokenRotation(_tokenInfo: TokenInfo): Promise<boolean> {
-    this._lastRotationAttempt = new Date();
+    // this._lastRotationAttempt = new Date();
 
     try {
       // Attempt token refresh
@@ -478,10 +467,6 @@ export class AdvancedTokenRotationManager {
         return Math.max(0, timeUntilExpiration - (adaptiveBuffer! || 300000));
       }
     };
-  }
-
-  private __getDefaultStrategy(): TokenRotationStrategy {
-    return this.getAdaptiveStrategy();
   }
 
   private calculateNextRotation(tokenInfo: TokenInfo): Date | null {

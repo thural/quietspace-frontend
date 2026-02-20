@@ -36,7 +36,7 @@ export interface ITokenRefreshHookServiceState extends IBaseComponentState {
   isActive: boolean;
   isRefreshing: boolean;
   metrics: any;
-  subscribers: Set<(state: ITokenRefreshHookServiceState>) => void>;
+  subscribers: Set<(state: ITokenRefreshHookServiceState) => void>;
 }
 
 /**
@@ -58,7 +58,7 @@ export class TokenRefreshHookService extends ContainerClassComponent<ITokenRefre
       const manager = createTokenRefreshManager();
       return manager;
     });
-    
+
     super(props);
     this.container = container;
   }
@@ -75,12 +75,12 @@ export class TokenRefreshHookService extends ContainerClassComponent<ITokenRefre
   protected override onMount(): void {
     // Get enterprise token refresh manager
     this.tokenRefreshManager = this.getService('TokenRefreshManager');
-    
+
     // Start automatic refresh if requested
     if (this.props.options?.autoStart) {
       this.startTokenRefresh();
     }
-    
+
     // Start metrics monitoring if requested
     if (this.props.options?.onMetricsUpdate) {
       this.startMetricsMonitoring();
@@ -136,7 +136,7 @@ export class TokenRefreshHookService extends ContainerClassComponent<ITokenRefre
         rotationBuffer: this.props.options?.rotationBuffer || 5 * 60 * 1000,
         enableRefreshTokenRotation: this.props.options?.enableRefreshTokenRotation || false
       });
-      
+
       this.isActiveRef.current = true;
     } catch (error) {
       console.error('Failed to start token refresh:', error);
@@ -208,7 +208,7 @@ export class TokenRefreshHookService extends ContainerClassComponent<ITokenRefre
       if (this.tokenRefreshManager) {
         const metrics = this.tokenRefreshManager.getMetrics();
         const status = this.tokenRefreshManager.getStatus();
-        
+
         this.safeSetState({
           metrics: { ...metrics, ...status }
         });

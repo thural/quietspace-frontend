@@ -35,15 +35,29 @@ export class WebSocketManager implements IWebSocketManager {
     });
   }
 
-  handleMessage(
+  async handleMessage(
     cacheKey: string,
     message: any,
     updateStrategyType: string,
     cacheManager: ICacheManager,
     cacheConfig: any
-  ): void {
+  ): Promise<void> {
     try {
-      const currentEntry = cacheManager.getEntry(cacheKey);
+      await this.handleWebSocketUpdate(cacheKey, message, updateStrategyType, cacheManager, cacheConfig);
+    } catch (error) {
+      console.error(`Error handling WebSocket update for ${cacheKey}:`, error);
+    }
+  }
+
+  private async handleWebSocketUpdate(
+    cacheKey: string,
+    message: any,
+    updateStrategyType: string,
+    cacheManager: ICacheManager,
+    cacheConfig: any
+  ): Promise<void> {
+    try {
+      const currentEntry = await cacheManager.getEntry(cacheKey);
       const currentData = currentEntry?.data;
       const newData = message.data || message;
 
@@ -53,11 +67,15 @@ export class WebSocketManager implements IWebSocketManager {
 
       // Update cache with same TTL as original
       const ttl = currentEntry?.ttl || cacheConfig.USER_CONTENT?.cacheTime;
-      cacheManager.set(cacheKey, updatedData, ttl);
-
+      await cacheManager.set(cacheKey, updatedData, ttl);
     } catch (error) {
       console.error(`Error handling WebSocket update for ${cacheKey}:`, error);
     }
+  }
+
+  private generateCacheKey(message: any): string {
+    // TO DO: implement cache key generation logic
+    return '';
   }
 
   cleanup(cacheKey: string, topics: string[]): void {

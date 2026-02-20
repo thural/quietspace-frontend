@@ -8,8 +8,8 @@
  */
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { useDIContainer } from '@quiet-space/core-dependency-injection";
-import { TYPES } from '@quiet-space/core-dependency-injection/types";
+import { useDIContainer } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection/types';
 import type { INotificationService } from "../services/NotificationService";
 import type { NotificationResponse, NotificationType } from "../../domain/types/api";
 import type { ResId } from "../../domain/types/api";
@@ -99,19 +99,19 @@ export const useNotificationStatus = (
   // Fetch notification status
   const fetchNotificationStatus = useCallback(async (): Promise<void> => {
     if (!userId) return;
-    
+
     try {
       setState(prev => ({ ...prev, isLoading: true, error: null }));
-      
+
       // Get notifications and unread count
       const [notifications, unreadCount] = await Promise.all([
         notificationService.getNotifications(userId, { page: 0, size: 10 }),
         notificationService.getUnreadCount(userId)
       ]);
-      
+
       const hasUnread = unreadCount > 0;
       const hasPending = notifications.content?.some((n: NotificationResponse) => !n.isSeen) || false;
-      
+
       setState(prev => ({
         ...prev,
         hasUnreadNotifications: hasUnread,
@@ -138,7 +138,7 @@ export const useNotificationStatus = (
   // Get unread count action
   const getUnreadCount = useCallback(async (): Promise<number> => {
     if (!userId) return 0;
-    
+
     try {
       const count = await notificationService.getUnreadCount(userId);
       setState(prev => ({ ...prev, unreadCount: count }));
@@ -152,12 +152,12 @@ export const useNotificationStatus = (
   // Mark all as read action
   const markAllAsRead = useCallback(async (): Promise<void> => {
     if (!state.recentNotifications.length) return;
-    
+
     try {
       const unreadIds = state.recentNotifications
         .filter(n => !n.isSeen)
         .map(n => n.id);
-      
+
       if (unreadIds.length > 0) {
         await notificationService.markMultipleAsRead(unreadIds);
         await fetchNotificationStatus();
@@ -240,10 +240,10 @@ export const useAdvancedNotificationStatus = (
   }
 ): INotificationStatusState & INotificationStatusActions => {
   const baseHook = useNotificationStatus(config);
-  
+
   // Enhanced features can be added here
   // For now, return the base functionality
-  
+
   return baseHook;
 };
 

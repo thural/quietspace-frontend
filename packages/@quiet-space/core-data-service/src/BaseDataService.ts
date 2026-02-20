@@ -16,15 +16,14 @@ import {
 } from './services';
 
 import type {
-  IBaseDataService as IBaseDataService,
   ICacheConfig,
   WebSocketUpdateStrategy,
   IDataServiceQueryOptions,
-  IDataServiceMutationOptions,
   IDataServiceInfiniteQueryOptions,
-  IDataRepository,
   IDataState,
-  IDataStateManager
+  IDataStateManager,
+  IBaseDataService,
+  IDataServiceFactoryOptions
 } from './interfaces';
 import type {
   ICacheManager,
@@ -32,20 +31,22 @@ import type {
   IWebSocketManager,
   IQueryExecutor
 } from './services';
-// import type { ICacheProvider } from '@/core/cache';
-// import type { Container } from '@/core/modules/dependency-injection/container/Container';
-// import type { IWebSocketService } from '@/core/websocket/types';
+import type { QueryOptions, MutationOptions } from './interfaces';
+import { withPerformanceTiming } from './performance/PerformanceMetrics';
 
-// import { useDIContainer } from '@/core/hooks/ui/dependency-injection';
-// import { TYPES } from '@/core/modules/dependency-injection/types';
-// import { useCustomInfiniteQuery } from '@/core/hooks/query';
-// import { useCustomMutation } from '@/core/hooks/query';
-// import { useCustomQuery } from '@/core/hooks/query';
-import { withPerformanceTiming, performanceMetrics } from './performance/PerformanceMetrics';
-
-
-
-
+// Simple mock WebSocket service for fallback
+const mockWebSocketService = {
+  connect: async () => { },
+  disconnect: async () => { },
+  send: async (message: any) => { },
+  subscribe: (topic: string, callback: (message: any) => void) => () => { },
+  unsubscribe: (topic: string, callback: (message: any) => void) => () => { },
+  isConnected: () => false,
+  getConnectionState: () => 'disconnected',
+  getState: () => ({ connections: new Map<string, any>(), activeFeatures: new Set<string>(), metrics: { totalMessages: 0, totalBytes: 0, lastActivity: new Date() } }) as any,
+  getConnectionInfo: () => ({ url: '', protocol: '', readyState: 0 }),
+  ping: async () => true
+};
 
 /**
  * Base Data Service
@@ -62,9 +63,6 @@ import { withPerformanceTiming, performanceMetrics } from './performance/Perform
  */
 export abstract class BaseDataService implements IBaseDataService {
   // Core dependencies
-  // protected cache: ICacheProvider;
-  // protected webSocket: IWebSocketService;
-  // protected container: Container;
   protected performanceMetrics: any;
 
   // Composed services following SRP
@@ -77,18 +75,88 @@ export abstract class BaseDataService implements IBaseDataService {
   // Centralized configuration
   protected readonly CACHE_CONFIG: ICacheConfig = DataServiceConfig.CACHE_CONFIG;
 
-  constructor() {
-    // this.container = useDIContainer();
-    // this.cache = this.container.get<ICacheProvider>(TYPES.CACHE_SERVICE);
-    // this.webSocket = this.container.get<IWebSocketService>(TYPES.WEBSOCKET_SERVICE);
+  constructor(
+    options: IDataServiceFactoryOptions = {}
+  ) {
     this.performanceMetrics = {} as any;
     this.stateManager = new DataStateManager();
 
     // Initialize composed services
-    this.cacheManager = new CacheManager({} as any);
-    this.updateStrategy = new UpdateStrategy();
-    this.webSocketManager = new WebSocketManager({} as any, this.updateStrategy);
-    this.queryExecutor = new QueryExecutor();
+    const cacheProvider = options.cacheManager || (() => {
+      // Simple in-memory cache provider for default case
+      const cache = new Map();
+      return {
+        get: async (key: string) => cache.get(key),
+        set: async (key: string, data: any, ttl?: number) => {
+          cache.set(key, data);
+        },
+        invalidate: async (key: string) => {
+          cache.delete(key);
+        },
+        getEntry: async (key: string) => {
+          const data = cache.get(key);
+          return data ? { data, timestamp: Date.now() } : undefined;
+        },
+        isStale: async (key: string, staleTime: number) => {
+          const entry = cache.get(key);
+          if (!entry) return true;
+          return Date.now() - entry.timestamp > staleTime;
+        },
+        clear: async () => {
+          cache.clear();
+        },
+        delete: async (key: string) => {
+          cache.delete(key);
+        },
+        has: async (key: string) => {
+          return cache.has(key);
+        },
+        getAll: async () => {
+          return Array.from(cache.values());
+        },
+        getAllKeys: async () => {
+          return Array.from(cache.keys());
+        },
+        getAllEntries: async () => {
+          return Array.from(cache.entries());
+        },
+        remove: async (key: string) => {
+          cache.delete(key);
+        },
+        invalidatePattern: async (pattern: string | RegExp) => {
+          let count = 0;
+          for (const key of cache.keys()) {
+            if (typeof pattern === 'string' ? key.includes(pattern) : pattern.test(key)) {
+              cache.delete(key);
+              count++;
+            }
+          }
+          return count;
+        },
+        getStats: () => ({
+          size: cache.size,
+          hitRate: 0,
+          missRate: 0,
+          totalRequests: 0
+        }),
+        getConfig: () => ({
+          maxSize: 1000,
+          defaultTtl: 300000,
+          cleanupInterval: 60000
+        }),
+        updateConfig: async (newConfig: any) => {
+          // Simple implementation - would update config in real cache
+        },
+        dispose: async () => {
+          cache.clear();
+        }
+      };
+    })();
+
+    this.cacheManager = options.cacheManager || new CacheManager(cacheProvider);
+    this.updateStrategy = options.updateStrategy || new UpdateStrategy();
+    this.webSocketManager = options.webSocketManager || new WebSocketManager(mockWebSocketService, this.updateStrategy);
+    this.queryExecutor = options.queryExecutor || new QueryExecutor();
   }
 
   /**
@@ -99,32 +167,29 @@ export abstract class BaseDataService implements IBaseDataService {
    * @param options Query options including cache strategy and WebSocket topics
    * @returns Query result
    */
-  protected executeQuery<T>(
-    key: string | string[],
-    fetcher: () => Promise<T>,
-    options: IDataServiceQueryOptions<T> = {}
-  ) {
+  protected async query<T>(options: QueryOptions<T> = {}): Promise<T[]> {
     const {
       cacheStrategy = 'USER_CONTENT',
       websocketTopics = [],
       updateStrategy = 'merge',
-      ...queryOptions
+      fetcher
     } = options;
 
-    const cacheConfig = this.CACHE_CONFIG[cacheStrategy];
-
     // Set up WebSocket listeners for real-time updates
-    this.setupWebSocketListeners(key, websocketTopics, updateStrategy);
+    this.setupWebSocketListeners(cacheStrategy as any, websocketTopics, updateStrategy);
 
     // Execute query with optimal cache configuration and performance monitoring
-    return withPerformanceTiming(
-      () => {
-        const result = fetcher();
-        // this.performanceMetrics.recordCacheHit();
-        return result;
+    const result = await withPerformanceTiming(
+      async () => {
+        if (!fetcher) {
+          throw new Error('Fetcher function is required');
+        }
+        return await fetcher();
       },
-      `query:${Array.isArray(key) ? key.join(':') : key}`
+      `query:${cacheStrategy}`
     );
+
+    return result as T[];
   }
 
   /**
@@ -134,10 +199,7 @@ export abstract class BaseDataService implements IBaseDataService {
    * @param options Mutation options including invalidation and WebSocket events
    * @returns Mutation result
    */
-  protected executeMutation<TData, TError, TVariables>(
-    fetcher: (variables: TVariables) => Promise<TData>,
-    options: IDataServiceMutationOptions<TData, TError, TVariables> = {}
-  ) {
+  protected async mutate<TData, TError, TVariables>(options: MutationOptions<TData, TError, TVariables> = {}): Promise<TData> {
     const {
       invalidateQueries = [],
       optimisticUpdate,
@@ -146,8 +208,8 @@ export abstract class BaseDataService implements IBaseDataService {
     } = options;
 
     return withPerformanceTiming(
-      () => fetcher(),
-      `mutation:${fetcher.name}`
+      () => mutationOptions.fetcher(mutationOptions.variables),
+      `mutation:${mutationOptions.fetcher.name}`
     );
   }
 
@@ -224,7 +286,7 @@ export abstract class BaseDataService implements IBaseDataService {
    * Perform optimistic update before mutation completes
    * Override in subclasses for specific optimistic update logic
    */
-  protected performOptimisticUpdate(cache: any, variables: any): (() => void) | void {
+  protected performOptimisticUpdate(_cache: any, _variables: any): (() => void) | void {
     // Override in subclasses for specific optimistic update logic
     return undefined;
   }
@@ -233,7 +295,7 @@ export abstract class BaseDataService implements IBaseDataService {
    * Update cache after successful mutation
    * Override in subclasses for specific post-mutation cache updates
    */
-  protected updateCacheAfterMutation(cache: any, data: any, variables: any) {
+  protected updateCacheAfterMutation(_cache: any, _data: any, _variables: any) {
     // Override in subclasses for specific post-mutation cache updates
   }
 
@@ -241,7 +303,7 @@ export abstract class BaseDataService implements IBaseDataService {
    * Emit WebSocket events after successful mutation
    * Override in subclasses for specific WebSocket event logic
    */
-  protected emitWebSocketEvents(events: string[], data: any, variables: any) {
+  protected emitWebSocketEvents(_events: string[], _data: any, _variables: any) {
     // events.forEach(event => {
     //   this.webSocket.send({
     //     type: event,
@@ -256,7 +318,7 @@ export abstract class BaseDataService implements IBaseDataService {
    * Invalidate related queries when data changes
    * Override in subclasses to define related query invalidation logic
    */
-  protected invalidateRelatedQueries(cacheKey: string, newData: any) {
+  protected invalidateRelatedQueries(_cacheKey: string, _newData: any) {
     // Override in subclasses to define related query invalidation logic
   }
 
@@ -299,16 +361,16 @@ export abstract class BaseDataService implements IBaseDataService {
    * Get cached data for a specific key
    * Delegates to CacheManager service
    */
-  protected getCachedData<T>(key: string | string[]): T | undefined {
+  protected async getCachedData<T>(key: string | string[]): Promise<T[]> {
     const cacheKey = Array.isArray(key) ? key.join(':') : key;
-    return this.cacheManager.get<T>(cacheKey);
+    return (await this.cacheManager.get<T>(cacheKey)) ?? null as T[];
   }
 
   /**
    * Check if cached data is stale
    * Delegates to CacheManager service
    */
-  protected isDataStale(key: string | string[], staleTime?: number): boolean {
+  protected isDataStale(key: string | string[], staleTime?: number): Promise<boolean> {
     const cacheKey = Array.isArray(key) ? key.join(':') : key;
     const threshold = staleTime || this.CACHE_CONFIG.USER_CONTENT.staleTime;
     return this.cacheManager.isStale(cacheKey, threshold);

@@ -11,9 +11,7 @@ import type {
     AuthSession,
     AuthEvent,
     AuthErrorType,
-    AuthProviderType,
-    AuthUser,
-    AuthToken
+    AuthProviderType
 } from '../types/auth.domain.types';
 
 import type { IAuthenticator } from './IAuthenticator';

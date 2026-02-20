@@ -5,7 +5,8 @@
  * to consolidate MFA functionality and reduce complexity.
  */
 
-import type { MFAMethod, MFAMethodType, MFAChallenge, MFAVerification, MFAEnrollment, MFAResult, AuthErrorType } from '../MFAMethod';
+import { MFAMethod, MFAMethodType, MFAChallenge, MFAEnrollment, MFAResult } from '../MFAMethod';
+import { AuthResult, AuthErrorType } from '../../types/auth.domain.types';
 
 /**
  * TOTP Service implementing unified MFAMethod interface
@@ -73,16 +74,21 @@ export class UnifiedTOTPService implements MFAMethod {
     /**
      * Creates TOTP challenge
      */
-    async createChallenge(userId: string, metadata?: Record<string, any>): Promise<MFAResult> {
+    async createChallenge(userId: string, metadata?: Record<string, any>): Promise<AuthResult<MFAChallenge>> {
         try {
             const enrollment = this.enrollments.get(userId);
             if (!enrollment || enrollment.status !== 'active') {
                 return {
                     success: false,
                     error: {
-                        type: 'not_enrolled',
+                        type: 'not_enrolled' as AuthErrorType,
                         message: 'User not enrolled in TOTP',
                         code: 'TOTP_NOT_ENROLLED'
+                    },
+                    metadata: {
+                        timestamp: new Date(),
+                        duration: 0,
+                        requestId: `req_${Date.now()}`
                     }
                 };
             }
@@ -106,15 +112,25 @@ export class UnifiedTOTPService implements MFAMethod {
 
             return {
                 success: true,
-                data: challenge
+                data: challenge,
+                metadata: {
+                    timestamp: new Date(),
+                    duration: Date.now() - Date.now(),
+                    requestId: `req_${Date.now()}`
+                }
             };
         } catch (error) {
             return {
                 success: false,
                 error: {
-                    type: 'challenge_creation_failed',
+                    type: 'challenge_creation_failed' as AuthErrorType,
                     message: error instanceof Error ? error.message : 'TOTP challenge creation failed',
                     code: 'TOTP_CHALLENGE_FAILED'
+                },
+                metadata: {
+                    timestamp: new Date(),
+                    duration: 0,
+                    requestId: `req_${Date.now()}`
                 }
             };
         }
@@ -123,7 +139,7 @@ export class UnifiedTOTPService implements MFAMethod {
     /**
      * Verifies TOTP challenge response
      */
-    async verify(challengeId: string, response: string, metadata?: Record<string, any>): Promise<MFAResult> {
+    async verify(challengeId: string, response: string, _metadata?: Record<string, any>): Promise<MFAResult> {
         try {
             const challenge = this.challenges.get(challengeId);
             if (!challenge) {
@@ -167,6 +183,67 @@ export class UnifiedTOTPService implements MFAMethod {
                     type: 'verification_failed',
                     message: error instanceof Error ? error.message : 'TOTP verification failed',
                     code: 'TOTP_VERIFICATION_FAILED'
+                }
+            };
+        }
+    }
+
+    /**
+     * Enables TOTP for user
+     */
+    async enable(userId: string): Promise<MFAResult> {
+        try {
+            const enrollment = this.enrollments.get(userId);
+            if (enrollment) {
+                enrollment.status = 'active';
+            }
+
+            return {
+                success: true,
+                data: {
+                    enabled: true
+                }
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: {
+                    type: 'enable_failed',
+                    message: error instanceof Error ? error.message : 'TOTP enable failed',
+                    code: 'TOTP_ENABLE_FAILED'
+                }
+            };
+        }
+    }
+
+    /**
+     * Removes TOTP enrollment for user
+     */
+    async remove(userId: string): Promise<MFAResult> {
+        try {
+            // Remove enrollment
+            this.enrollments.delete(userId);
+
+            // Remove all challenges for this user
+            for (const [challengeId, challenge] of this.challenges) {
+                if (challenge.data.enrollment?.userId === userId) {
+                    this.challenges.delete(challengeId);
+                }
+            }
+
+            return {
+                success: true,
+                data: {
+                    removed: true
+                }
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: {
+                    type: 'remove_failed',
+                    message: error instanceof Error ? error.message : 'TOTP removal failed',
+                    code: 'TOTP_REMOVE_FAILED'
                 }
             };
         }
@@ -217,16 +294,21 @@ export class UnifiedTOTPService implements MFAMethod {
     /**
      * Validates method configuration
      */
-    validateConfig(config: Record<string, any>): Promise<MFAResult> {
+    validateConfig(config: Record<string, any>): AuthResult<boolean> {
         try {
             // Validate required fields
             if (!config.issuer || typeof config.issuer !== 'string') {
                 return {
                     success: false,
                     error: {
-                        type: 'invalid_config',
+                        type: 'validation_error' as AuthErrorType,
                         message: 'Issuer is required and must be a string',
                         code: 'TOTP_INVALID_CONFIG'
+                    },
+                    metadata: {
+                        timestamp: new Date(),
+                        duration: 0,
+                        requestId: `req_${Date.now()}`
                     }
                 };
             }
@@ -235,9 +317,14 @@ export class UnifiedTOTPService implements MFAMethod {
                 return {
                     success: false,
                     error: {
-                        type: 'invalid_config',
+                        type: 'validation_error' as AuthErrorType,
                         message: 'Period must be 30, 60, or 90 seconds',
                         code: 'TOTP_INVALID_CONFIG'
+                    },
+                    metadata: {
+                        timestamp: new Date(),
+                        duration: 0,
+                        requestId: `req_${Date.now()}`
                     }
                 };
             }
@@ -246,24 +333,39 @@ export class UnifiedTOTPService implements MFAMethod {
                 return {
                     success: false,
                     error: {
-                        type: 'invalid_config',
+                        type: 'validation_error' as AuthErrorType,
                         message: 'Digits must be 6 or 8',
                         code: 'TOTP_INVALID_CONFIG'
+                    },
+                    metadata: {
+                        timestamp: new Date(),
+                        duration: 0,
+                        requestId: `req_${Date.now()}`
                     }
                 };
             }
 
             return {
                 success: true,
-                data: true
+                data: true,
+                metadata: {
+                    timestamp: new Date(),
+                    duration: 0,
+                    requestId: `req_${Date.now()}`
+                }
             };
         } catch (error) {
             return {
                 success: false,
                 error: {
-                    type: 'validation_failed',
+                    type: 'validation_error' as AuthErrorType,
                     message: error instanceof Error ? error.message : 'TOTP config validation failed',
                     code: 'TOTP_VALIDATION_FAILED'
+                },
+                metadata: {
+                    timestamp: new Date(),
+                    duration: 0,
+                    requestId: `req_${Date.now()}`
                 }
             };
         }
@@ -298,7 +400,6 @@ export class UnifiedTOTPService implements MFAMethod {
         try {
             // Basic health checks
             const hasEnrollments = this.enrollments.size > 0;
-            const hasActiveChallenges = this.challenges.size > 0;
             const configValid = this.config.issuer && this.config.period && this.config.digits;
 
             const healthy = hasEnrollments && configValid;

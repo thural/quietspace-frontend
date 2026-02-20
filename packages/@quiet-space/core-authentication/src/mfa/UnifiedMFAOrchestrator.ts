@@ -5,7 +5,8 @@
  * to replace complex MFAOrchestrator and reduce complexity.
  */
 
-import type { MFAMethod, MFAMethodType, MFAChallenge, MFAVerification, MFAEnrollment, MFAResult } from './MFAMethod';
+import type { MFAMethod, MFAChallenge, MFAVerification, MFAEnrollment, MFAResult } from './MFAMethod';
+import { MFAMethodType } from './MFAMethod';
 import { UnifiedTOTPService } from './services/UnifiedTOTPService';
 import { UnifiedSMSService } from './services/UnifiedSMSService';
 import { UnifiedBackupCodeService } from './services/UnifiedBackupCodeService';
@@ -18,7 +19,7 @@ import { UnifiedBackupCodeService } from './services/UnifiedBackupCodeService';
  */
 export class UnifiedMFAOrchestrator {
     readonly name = 'UnifiedMFAOrchestrator';
-    
+
     private readonly methods = new Map<MFAMethodType, MFAMethod>();
     private readonly enrollments = new Map<string, MFAEnrollment[]>();
     private readonly challenges = new Map<string, MFAChallenge>();
@@ -73,7 +74,7 @@ export class UnifiedMFAOrchestrator {
 
             // Enroll using method
             const result = await method.enroll(userId, config);
-            
+
             if (result.success) {
                 // Store enrollment
                 const userEnrollments = this.enrollments.get(userId) || [];
@@ -116,7 +117,7 @@ export class UnifiedMFAOrchestrator {
             // Check if user is enrolled
             const userEnrollments = this.enrollments.get(userId) || [];
             const enrollment = userEnrollments.find(e => e.type === methodType && e.status === 'active');
-            
+
             if (!enrollment) {
                 return {
                     success: false,
@@ -130,10 +131,10 @@ export class UnifiedMFAOrchestrator {
 
             // Create challenge using method
             const result = await method.createChallenge(userId, { enrollment, ...metadata });
-            
-            if (result.success) {
+
+            if (result.success && result.data) {
                 // Store challenge
-                this.challenges.set(result.data!.id, result.data);
+                this.challenges.set(result.data.id, result.data);
                 this.statistics.activeChallenges++;
             }
 
@@ -187,7 +188,7 @@ export class UnifiedMFAOrchestrator {
             };
 
             const result = await method.verify(challengeId, response, verification);
-            
+
             if (result.success) {
                 // Remove challenge
                 this.challenges.delete(challengeId);
@@ -229,7 +230,7 @@ export class UnifiedMFAOrchestrator {
             }
 
             const result = await method.disable(userId);
-            
+
             if (result.success) {
                 // Update enrollment status
                 const userEnrollments = this.enrollments.get(userId) || [];

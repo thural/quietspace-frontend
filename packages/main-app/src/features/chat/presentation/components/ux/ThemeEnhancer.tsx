@@ -459,15 +459,16 @@ className = {`flex items-center space-x-2 px-3 py-2 rounded ${isDarkMode ? 'bg-p
   < span > { currentTheme.colors.primary }</span >
                             </div >
                         </div >
-                        <div>
-                            <div className=\"text-gray-600\">Background</div>
-                            <div className=\"flex items-center space-x-2\">
-  < div
-className =\"w-4 h-4 rounded border\" 
-style = {{ backgroundColor: currentTheme.colors.background }}
-                                />
-  < span > { currentTheme.colors.background }</span >
-                            </div >
+  <div>
+    <div className="text-gray-600">Background</div>
+    <div className="flex items-center space-x-2">
+      <div
+        className="w-4 h-4 rounded border"
+        style={{ backgroundColor: currentTheme.colors.background }}
+      />
+      <span>{currentTheme.colors.background}</span>
+    </div>
+  </div >
                         </div >
                     </div >
                 </div >

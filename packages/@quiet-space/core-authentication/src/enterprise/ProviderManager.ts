@@ -667,7 +667,7 @@ export class ProviderManager implements IProviderManager {
     getProvidersByPriority(priority: ProviderPriority, enabledOnly: boolean = false): IAuthenticator[] {
         const providers: IAuthenticator[] = [];
 
-        for (const [name, registration] of Array.from(this.providers.entries())) {
+        for (const [_name, registration] of Array.from(this.providers.entries())) {
             if (enabledOnly && !registration.enabled) continue;
 
             if (registration.priority === priority) {
@@ -685,7 +685,7 @@ export class ProviderManager implements IProviderManager {
         let bestProvider: IAuthenticator | undefined;
         let bestScore = -1;
 
-        for (const [name, registration] of Array.from(this.providers.entries())) {
+        for (const [_name, registration] of Array.from(this.providers.entries())) {
             if (!registration.enabled) continue;
 
             // Filter by type if specified
@@ -703,5 +703,100 @@ export class ProviderManager implements IProviderManager {
         }
 
         return bestProvider;
+    }
+
+    /**
+     * Gets management capabilities for provider operations
+     * 
+     * @returns Array of management capability identifiers
+     */
+    getManagementCapabilities(): string[] {
+        return [
+            'register_provider',
+            'register_user_manager',
+            'register_token_manager',
+            'remove_provider',
+            'enable_disable_provider',
+            'set_priority',
+            'health_monitoring',
+            'bulk_operations',
+            'statistics',
+            'failover_management'
+        ];
+    }
+
+    /**
+     * Performs comprehensive provider management with multiple operations
+     * 
+     * @param operations - Array of provider management operations
+     * @returns Management result with operation outcomes
+     */
+    async manageProviders(operations: any[]): Promise<any> {
+        const results: any[] = [];
+
+        for (const operation of operations) {
+            try {
+                let result: any;
+
+                switch (operation.type) {
+                    case 'register':
+                        if (operation.providerType === 'authenticator') {
+                            this.registerProvider(operation.provider, operation.options);
+                        } else if (operation.providerType === 'userManager') {
+                            this.registerUserManager(operation.provider, operation.options);
+                        } else if (operation.providerType === 'tokenManager') {
+                            this.registerTokenManager(operation.provider, operation.options);
+                        }
+                        result = { success: true, operation: operation.type };
+                        break;
+
+                    case 'remove':
+                        if (operation.providerType === 'authenticator') {
+                            result = { success: this.removeProvider(operation.name) };
+                        } else if (operation.providerType === 'userManager') {
+                            result = { success: this.removeUserManager(operation.name) };
+                        } else if (operation.providerType === 'tokenManager') {
+                            result = { success: this.removeTokenManager(operation.name) };
+                        }
+                        break;
+
+                    case 'enable':
+                        result = { success: this.setProviderEnabled(operation.name, true) };
+                        break;
+
+                    case 'disable':
+                        result = { success: this.setProviderEnabled(operation.name, false) };
+                        break;
+
+                    case 'setPriority':
+                        result = { success: this.setProviderPriority(operation.name, operation.priority) };
+                        break;
+
+                    default:
+                        result = { success: false, error: `Unknown operation type: ${operation.type}` };
+                }
+
+                results.push({
+                    operation: operation.type,
+                    target: operation.name || operation.provider?.name,
+                    ...result
+                });
+
+            } catch (error) {
+                results.push({
+                    operation: operation.type,
+                    target: operation.name || operation.provider?.name,
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                });
+            }
+        }
+
+        return {
+            totalOperations: operations.length,
+            successfulOperations: results.filter(r => r.success).length,
+            failedOperations: results.filter(r => !r.success).length,
+            results
+        };
     }
 }

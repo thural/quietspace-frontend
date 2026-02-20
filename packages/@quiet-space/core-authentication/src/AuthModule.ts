@@ -39,7 +39,20 @@ export class AuthModuleFactory {
     static async createForEnvironment(environment?: string): Promise<AuthOrchestrator> {
         try {
             // Load configuration for the specified environment
-            const config = await loadAuthConfiguration(environment);
+            const configMap = await loadAuthConfiguration({ environment });
+
+            // Convert Map to plain object
+            const configObj = Object.fromEntries(configMap);
+
+            // Create configuration instance
+            const config = new DefaultAuthConfig();
+
+            // Apply configuration from map
+            Object.entries(configObj).forEach(([key, value]) => {
+                if (value !== undefined) {
+                    (config as any).config[key] = value;
+                }
+            });
 
             // Validate configuration
             const validation = config.validate();
@@ -192,7 +205,7 @@ export class AuthModuleFactory {
     /**
      * Unregisters a provider
      */
-    static async unregisterProvider(serviceId: string, providerName?: string): Promise<{ success: boolean; error?: { code: string; message: string } }> {
+    static async unregisterProvider(serviceId: string, _providerName?: string): Promise<{ success: boolean; error?: { code: string; message: string } }> {
         try {
             this.registeredProviders.delete(serviceId);
             this.activeServices.delete(serviceId);

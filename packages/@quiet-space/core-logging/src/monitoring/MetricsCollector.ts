@@ -6,6 +6,7 @@
  */
 
 import { ILogEntry } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 
 /**
  * Metric point interface
@@ -260,12 +261,12 @@ export class MetricsCollector {
       categoryCounts[entry.category] = (categoryCounts[entry.category] || 0) + 1;
 
       // Count errors
-      if (entry.level === 'ERROR' || entry.level === 'FATAL') {
+      if (entry.level >= LogLevel.ERROR) {
         errorCount++;
       }
 
       // Count security events
-      if (entry.level === 'SECURITY') {
+      if (entry.level === LogLevel.SECURITY) {
         securityCount++;
       }
 

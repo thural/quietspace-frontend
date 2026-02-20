@@ -212,7 +212,7 @@ export interface IErrorHandler {
     /** Handle an error */
     handle(error: Error, context?: IErrorContext): Promise<IError>;
     /** Classify an error */
-    classify(error: Error, context?: IErrorContext): IErrorClassification;
+    classify(error: Error, context?: IErrorContext): Promise<IErrorClassification>;
     /** Report an error */
     report(error: IError, context?: IErrorContext): Promise<void>;
     /** Attempt error recovery */

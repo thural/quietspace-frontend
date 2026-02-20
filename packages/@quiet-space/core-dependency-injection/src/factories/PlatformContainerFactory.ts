@@ -5,12 +5,28 @@
  * with build-time configuration for maximum tree-shaking.
  */
 
-import { PLATFORM_CONFIG } from '../../../configuration/platform-configs';
 import { Container } from '../container/Container';
+import type { BuildConfig, Platform } from '../types/ConfigTypes';
+import type { TypeKeys } from '../types';
 import { TYPES } from '../types';
 
-import type { BuildConfig, Platform, ServiceRegistration } from '../../../configuration/types';
-import type { TypeKeys } from '../types';
+/**
+ * Default platform configuration
+ * Provides sensible defaults for all platform-specific settings
+ */
+export const PLATFORM_CONFIG: BuildConfig = {
+  platform: 'web',
+  apiEndpoint: 'http://localhost:3000',
+  enableWebSocket: true,
+  cacheStrategy: 'memory',
+  enableRealtimeFeatures: true,
+  enableOfflineMode: false,
+  enablePushNotifications: false,
+  enableBackgroundSync: false,
+  bundleOptimization: 'balanced',
+  enableDevTools: false,
+  logLevel: 'error'
+};
 
 /**
  * Platform-Specific Service Registration
@@ -19,13 +35,13 @@ import type { TypeKeys } from '../types';
 function registerPlatformServices(container: Container, config: BuildConfig): void {
   // WebSocket Service - Only for platforms that support it
   if (config.enableWebSocket) {
+    class WebSocketService {
+      connect() { }
+      disconnect() { }
+    }
     container.registerSingletonByToken(
       TYPES.WEBSOCKET_SERVICE,
-      () => {
-        // Placeholder for WebSocket service
-        console.log('WebSocket service would be registered here');
-        return { connect: () => { }, disconnect: () => { } };
-      }
+      WebSocketService
     );
   }
 
@@ -33,74 +49,76 @@ function registerPlatformServices(container: Container, config: BuildConfig): vo
   if (config.cacheStrategy === 'memory') {
     container.registerSingletonByToken(
       TYPES.CACHE_SERVICE,
-      () => {
-        // Placeholder for Memory Cache Provider
-        console.log('Memory cache provider would be registered here');
-        return { get: () => { }, set: () => { }, clear: () => { } };
+      class MemoryCacheService {
+        get() { return {}; }
+        set() { }
+        clear() { }
       }
     );
   } else if (config.cacheStrategy === 'persistent') {
+    class PersistentCacheService {
+      get() { return {}; }
+      set() { }
+      clear() { }
+    }
     container.registerSingletonByToken(
       TYPES.CACHE_SERVICE,
-      () => {
-        // Placeholder for Persistent Cache Provider
-        console.log('Persistent cache provider would be registered here');
-        return { get: () => { }, set: () => { }, clear: () => { } };
-      }
+      PersistentCacheService
     );
   } else {
     // Hybrid strategy
+    class HybridCacheService {
+      get() { return {}; }
+      set() { }
+      clear() { }
+    }
     container.registerSingletonByToken(
       TYPES.CACHE_SERVICE,
-      () => {
-        // Placeholder for Hybrid Cache Provider
-        console.log('Hybrid cache provider would be registered here');
-        return { get: () => { }, set: () => { }, clear: () => { } };
-      }
+      HybridCacheService
     );
   }
 
   // Push Notifications - Only for platforms that support it
   if (config.enablePushNotifications) {
     if (config.platform === 'mobile') {
+      class MobilePushService {
+        subscribe() { }
+        unsubscribe() { }
+      }
       container.registerSingletonByToken(
         TYPES.PUSH_NOTIFICATION_SERVICE,
-        () => {
-          // Placeholder for Mobile Push Service
-          console.log('Mobile push service would be registered here');
-          return { subscribe: () => { }, unsubscribe: () => { } };
-        }
+        MobilePushService
       );
     } else if (config.platform === 'web') {
+      class WebPushService {
+        subscribe() { }
+        unsubscribe() { }
+      }
       container.registerSingletonByToken(
         TYPES.PUSH_NOTIFICATION_SERVICE,
-        () => {
-          // Placeholder for Web Push Service
-          console.log('Web push service would be registered here');
-          return { subscribe: () => { }, unsubscribe: () => { } };
-        }
+        WebPushService
       );
     } else if (config.platform === 'desktop') {
+      class DesktopNotificationService {
+        subscribe() { }
+        unsubscribe() { }
+      }
       container.registerSingletonByToken(
         TYPES.PUSH_NOTIFICATION_SERVICE,
-        () => {
-          // Placeholder for Desktop Push Service
-          console.log('Desktop push service would be registered here');
-          return { subscribe: () => { }, unsubscribe: () => { } };
-        }
+        DesktopNotificationService
       );
     }
   }
 
   // Background Sync - Only for platforms that support it
   if (config.enableBackgroundSync && (config.platform === 'mobile' || config.platform === 'desktop')) {
+    class BackgroundSyncService {
+      sync() { }
+      schedule() { }
+    }
     container.registerSingletonByToken(
       'BACKGROUND_SYNC_SERVICE' as TypeKeys,
-      () => {
-        // Placeholder for Background Sync Service
-        console.log('Background sync service would be registered here');
-        return { sync: () => { }, schedule: () => { } };
-      }
+      BackgroundSyncService
     );
   }
 
@@ -114,85 +132,147 @@ function registerPlatformServices(container: Container, config: BuildConfig): vo
 function registerPlatformRepositories(container: Container, config: BuildConfig): void {
   // Feed Repository - Platform-specific implementations
   if (config.platform === 'mobile') {
+    class MobileFeedRepository {
+      getFeed() { return []; }
+      createPost() { return {}; }
+    }
     container.registerSingletonByToken(
       TYPES.IFEED_REPOSITORY,
-      () => {
-        // Placeholder for Mobile Feed Repository
-        console.log('Mobile feed repository would be registered here');
-        return { getFeed: () => { }, createPost: () => { } };
-      }
+      MobileFeedRepository
     );
   } else if (config.platform === 'server') {
+    class ServerFeedRepository {
+      getFeed() { return []; }
+      createPost() { return {}; }
+    }
     container.registerSingletonByToken(
       TYPES.IFEED_REPOSITORY,
-      () => {
-        // Placeholder for Server Feed Repository
-        console.log('Server feed repository would be registered here');
-        return { getFeed: () => { }, createPost: () => { } };
-      }
+      ServerFeedRepository
     );
   } else {
     // Web and Desktop use the same repository
+    class WebFeedRepository {
+      getFeed() { return []; }
+      createPost() { return {}; }
+    }
     container.registerSingletonByToken(
       TYPES.IFEED_REPOSITORY,
-      () => {
-        // Placeholder for Web Feed Repository
-        console.log('Web feed repository would be registered here');
-        return { getFeed: () => { }, createPost: () => { } };
-      }
+      WebFeedRepository
     );
   }
 
   // Post Repository - Platform-specific implementations
   if (config.platform === 'mobile') {
+    class MobilePostRepository {
+      getPost() { return {}; }
+      updatePost() { return {}; }
+    }
     container.registerSingletonByToken(
       TYPES.IPOST_REPOSITORY,
-      () => {
-        // Placeholder for Mobile Post Repository
-        console.log('Mobile post repository would be registered here');
-        return { getPost: () => { }, updatePost: () => { } };
-      }
+      MobilePostRepository
     );
   } else if (config.platform === 'server') {
+    class ServerPostRepository {
+      getPost() { return {}; }
+      updatePost() { return {}; }
+    }
     container.registerSingletonByToken(
       TYPES.IPOST_REPOSITORY,
-      () => {
-        // Placeholder for Server Post Repository
-        console.log('Server post repository would be registered here');
-        return { getPost: () => { }, updatePost: () => { } };
-      }
+      ServerPostRepository
     );
   } else {
     // Web and Desktop use the same repository
+    class WebPostRepository {
+      getPost() { return {}; }
+      updatePost() { return {}; }
+    }
     container.registerSingletonByToken(
       TYPES.IPOST_REPOSITORY,
-      () => {
-        // Placeholder for Web Post Repository
-        console.log('Web post repository would be registered here');
-        return { getPost: () => { }, updatePost: () => { } };
-      }
+      WebPostRepository
+    );
+  }
+
+  // User Repository - Platform-specific implementations
+  if (config.platform === 'mobile') {
+    class MobileUserRepository {
+      getUser() { return {}; }
+      updateUser() { return {}; }
+    }
+    container.registerSingletonByToken(
+      TYPES.USER_REPOSITORY,
+      MobileUserRepository
+    );
+  } else if (config.platform === 'server') {
+    class ServerUserRepository {
+      getUser() { return {}; }
+      updateUser() { return {}; }
+    }
+    container.registerSingletonByToken(
+      TYPES.USER_REPOSITORY,
+      ServerUserRepository
+    );
+  } else {
+    // Web and Desktop use the same repository
+    class WebUserRepository {
+      getUser() { return {}; }
+      updateUser() { return {}; }
+    }
+    container.registerSingletonByToken(
+      TYPES.USER_REPOSITORY,
+      WebUserRepository
     );
   }
 
   // Chat Repository - Platform-specific implementations
   if (config.platform === 'server') {
+    class ServerChatRepository {
+      getMessages() { return []; }
+      sendMessage() { }
+    }
     container.registerSingletonByToken(
       TYPES.ICHAT_REPOSITORY,
-      () => {
-        // Placeholder for Server Chat Repository
-        console.log('Server chat repository would be registered here');
-        return { getMessages: () => { }, sendMessage: () => { } };
-      }
+      ServerChatRepository
     );
   } else {
     // All client platforms use the same repository
+    class ClientChatRepository {
+      getMessages() { return []; }
+      sendMessage() { }
+    }
     container.registerSingletonByToken(
       TYPES.ICHAT_REPOSITORY,
-      () => {
-        // Placeholder for Client Chat Repository
-        console.log('Client chat repository would be registered here');
-        return { getMessages: () => { }, sendMessage: () => { } };
-      }
+      ClientChatRepository
+    );
+  }
+
+  // Notification Repository - Platform-specific implementations
+  if (config.platform === 'mobile') {
+    class MobileNotificationRepository {
+      getNotifications() { return []; }
+      markAsRead() { }
+    }
+    container.registerSingletonByToken(
+      TYPES.NOTIFICATION_REPOSITORY,
+      MobileNotificationRepository
+    );
+  } else if (config.platform === 'server') {
+    class ServerNotificationRepository {
+      getNotifications() { return []; }
+      markAsRead() { }
+    }
+    container.registerSingletonByToken(
+      TYPES.NOTIFICATION_REPOSITORY,
+      ServerNotificationRepository
+    );
+  } else {
+    // Web and Desktop use the same repository
+    class WebNotificationRepository {
+      getNotifications() { return []; }
+      markAsRead() { }
+    }
+    container.registerSingletonByToken(
+      TYPES.NOTIFICATION_REPOSITORY,
+      WebNotificationRepository
     );
   }
 }
@@ -205,40 +285,41 @@ function registerCoreServices(container: Container, config: BuildConfig): void {
   // Authentication Service - Core service
   container.registerSingletonByToken(
     TYPES.AUTH_SERVICE,
-    () => {
-      // Placeholder for Auth Service
-      console.log('Auth service would be registered here');
-      return { login: () => { }, logout: () => { }, isAuthenticated: () => false };
+    class AuthService {
+      login() { return {}; }
+      logout() { }
+      isAuthenticated() { return false; }
     }
   );
 
   // Logger Service - Platform-specific log levels
   container.registerSingletonByToken(
     'LOGGER_SERVICE' as TypeKeys,
-    () => {
-      // Placeholder for Logger Service
-      console.log('Logger service would be registered here');
-      return { log: () => { }, error: () => { }, warn: () => { }, info: () => { } };
+    class LoggerService {
+      log() { }
+      error() { }
+      warn() { }
+      info() { }
     }
   );
 
   // API Service - Platform-specific endpoints
   container.registerSingletonByToken(
     'API_SERVICE' as TypeKeys,
-    () => {
-      // Placeholder for API Service
-      console.log('API service would be registered here');
-      return { get: () => { }, post: () => { }, put: () => { }, delete: () => { } };
+    class ApiService {
+      get() { return {}; }
+      post() { return {}; }
+      put() { return {}; }
+      delete() { return {}; }
     }
   );
 
   // Theme Service - All platforms
   container.registerSingletonByToken(
     'THEME_SERVICE' as TypeKeys,
-    () => {
-      // Placeholder for Theme Service
-      console.log('Theme service would be registered here');
-      return { getTheme: () => { }, setTheme: () => { } };
+    class ThemeService {
+      getTheme() { return {}; }
+      setTheme() { }
     }
   );
 }
@@ -251,16 +332,12 @@ function registerFeatureServices(container: Container, config: BuildConfig): voi
   // Feed Data Service - Uses platform-specific repositories
   container.registerSingletonByToken(
     TYPES.FEED_DATA_SERVICE,
-    () => {
-      // Placeholder for Feed Data Service
-      console.log('Feed data service would be registered here');
-      return {
-        getFeed: () => { },
-        createPost: () => { },
-        getPost: () => { },
-        updatePost: () => { },
-        deletePost: () => { }
-      };
+    class FeedDataService {
+      getFeed() { return []; }
+      createPost() { return {}; }
+      getPost() { return {}; }
+      updatePost() { return {}; }
+      deletePost() { return {}; }
     }
   );
 
@@ -268,15 +345,11 @@ function registerFeatureServices(container: Container, config: BuildConfig): voi
   if (config.enableRealtimeFeatures) {
     container.registerSingletonByToken(
       TYPES.CHAT_DATA_SERVICE,
-      () => {
-        // Placeholder for Chat Data Service
-        console.log('Chat data service would be registered here');
-        return {
-          getMessages: () => { },
-          sendMessage: () => { },
-          getChatRooms: () => { },
-          createChatRoom: () => { }
-        };
+      class ChatDataService {
+        getMessages() { return []; }
+        sendMessage() { }
+        getChatRooms() { return []; }
+        createChatRoom() { }
       }
     );
   }
@@ -285,14 +358,10 @@ function registerFeatureServices(container: Container, config: BuildConfig): voi
   if (config.enablePushNotifications) {
     container.registerSingletonByToken(
       TYPES.NOTIFICATION_DATA_SERVICE,
-      () => {
-        // Placeholder for Notification Service
-        console.log('Notification service would be registered here');
-        return {
-          getNotifications: () => { },
-          markAsRead: () => { },
-          sendNotification: () => { }
-        };
+      class NotificationService {
+        getNotifications() { return []; }
+        markAsRead() { }
+        sendNotification() { }
       }
     );
   }

@@ -18,10 +18,8 @@ import { SAMLAuthProvider } from './providers/SAMLProvider';
 import { SessionAuthProvider } from './providers/SessionProvider';
 import { LocalAuthRepository } from './repositories/LocalAuthRepository';
 import { EnterpriseSecurityService } from './security/EnterpriseSecurityService';
-import { AuthProviderType } from './types/auth.domain.types';
 
 import type { IAuthRepository, IAuthLogger, IAuthMetrics, IAuthSecurityService, IAuthConfig, IAuthPlugin } from './interfaces/authInterfaces';
-import type { AuthResult, AuthUser, AuthCredentials, AuthToken, AuthSession, AuthEvent } from './types/auth.domain.types';
 
 /**
  * Creates a default authentication orchestrator (SOLID implementation)
@@ -47,7 +45,7 @@ export function createDefaultAuthOrchestrator(config?: Partial<IAuthConfig>): Au
 
     // Create new SOLID services
     const providerManager = new ProviderManager(logger);
-    const authValidator = new AuthValidator(security, finalConfig, logger);
+    const authValidator = new AuthValidator(security, logger);
 
     // Create and configure the orchestrator
     const orchestrator = new AuthOrchestrator(
@@ -56,7 +54,6 @@ export function createDefaultAuthOrchestrator(config?: Partial<IAuthConfig>): Au
         repository,
         logger,
         metrics,
-        security,
         finalConfig
     );
 
@@ -81,7 +78,7 @@ export function createCustomAuthOrchestrator(config: IAuthConfig): AuthOrchestra
 
     // Create new SOLID services
     const providerManager = new ProviderManager(logger);
-    const authValidator = new AuthValidator(security, config, logger);
+    const authValidator = new AuthValidator(security, logger);
 
     // Create and configure the orchestrator
     const orchestrator = new AuthOrchestrator(
@@ -90,7 +87,6 @@ export function createCustomAuthOrchestrator(config: IAuthConfig): AuthOrchestra
         repository,
         logger,
         metrics,
-        security,
         config
     );
 
@@ -124,7 +120,7 @@ export function createAuthOrchestratorWithAllProviders(config?: Partial<IAuthCon
 
     // Create new SOLID services
     const providerManager = new ProviderManager(logger);
-    const authValidator = new AuthValidator(security, finalConfig, logger);
+    const authValidator = new AuthValidator(security, logger);
 
     // Create and configure the orchestrator
     const orchestrator = new AuthOrchestrator(
@@ -133,7 +129,6 @@ export function createAuthOrchestratorWithAllProviders(config?: Partial<IAuthCon
         repository,
         logger,
         metrics,
-        security,
         finalConfig
     );
 
@@ -195,7 +190,7 @@ function registerAllProviders(orchestrator: AuthOrchestrator): void {
  * @param config - Repository configuration
  * @returns Authentication repository
  */
-export function createAuthRepository(type: 'local' | 'remote' = 'local', config?: unknown): IAuthRepository {
+export function createAuthRepository(type: 'local' | 'remote' = 'local', _config?: unknown): IAuthRepository {
     switch (type) {
         case 'local':
             return new LocalAuthRepository();
@@ -232,7 +227,7 @@ export function createAuthRepository(type: 'local' | 'remote' = 'local', config?
  * @param config - Logger configuration
  * @returns Authentication logger
  */
-export function createAuthLogger(type: 'console' | 'file' | 'remote' = 'console', config?: unknown): IAuthLogger {
+export function createAuthLogger(type: 'console' | 'file' | 'remote' = 'console', _config?: unknown): IAuthLogger {
     switch (type) {
         case 'console':
             return new ConsoleAuthLogger();
@@ -254,7 +249,7 @@ export function createAuthLogger(type: 'console' | 'file' | 'remote' = 'console'
  * @param config - Metrics configuration
  * @returns Authentication metrics
  */
-export function createAuthMetrics(type: 'memory' | 'database' | 'remote' = 'memory', config?: unknown): IAuthMetrics {
+export function createAuthMetrics(type: 'memory' | 'database' | 'remote' = 'memory', _config?: unknown): IAuthMetrics {
     switch (type) {
         case 'memory':
             return new InMemoryAuthMetrics();
@@ -275,7 +270,7 @@ export function createAuthMetrics(type: 'memory' | 'database' | 'remote' = 'memo
  * @param config - Security configuration
  * @returns Authentication security service
  */
-export function createAuthSecurityService(config?: unknown): IAuthSecurityService {
+export function createAuthSecurityService(_config?: unknown): IAuthSecurityService {
     return new EnterpriseSecurityService();
 }
 
@@ -326,7 +321,7 @@ export const authFactoryRegistry = {
     /**
      * Register a custom auth factory
      */
-    register(name: string, factory: (config?: Partial<IAuthConfig>) => AuthOrchestrator): void {
+    register(name: string, _factory: (config?: Partial<IAuthConfig>) => AuthOrchestrator): void {
         // In a real implementation, this would store the factory
         console.log(`Registered auth factory: ${name}`);
     },

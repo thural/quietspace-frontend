@@ -9,7 +9,6 @@ import { AuthErrorType, AuthCredentials } from '../types/auth.domain.types';
 
 import type { IAuthValidator, SecurityContext, ValidationResult, ValidationRule, ValidationRuleGroup, AsyncValidationOptions } from '../interfaces/IAuthValidator';
 import type { IAuthSecurityService } from '../interfaces/authInterfaces';
-import type { IAuthConfig } from '../interfaces/authInterfaces';
 import type { IAuthLogger } from '../interfaces/authInterfaces';
 import type { AuthEvent } from '../types/auth.domain.types';
 
@@ -42,7 +41,6 @@ export class AuthValidator implements IAuthValidator {
 
     constructor(
         private readonly security: IAuthSecurityService,
-        private readonly config: IAuthConfig,
         private readonly logger?: IAuthLogger
     ) {
         this.initializeDefaultRules();
@@ -157,7 +155,7 @@ export class AuthValidator implements IAuthValidator {
     /**
      * Validates authentication token
      */
-    validateToken(token: string, context?: SecurityContext): ValidationResult {
+    validateToken(token: string, _context?: SecurityContext): ValidationResult {
         const startTime = Date.now();
         this.statistics.totalValidations++;
 
@@ -240,7 +238,7 @@ export class AuthValidator implements IAuthValidator {
     /**
      * Validates user data
      */
-    validateUser(user: unknown, context?: SecurityContext): ValidationResult {
+    validateUser(user: unknown, _context?: SecurityContext): ValidationResult {
         const startTime = Date.now();
         this.statistics.totalValidations++;
 
@@ -1062,21 +1060,21 @@ export class AuthValidator implements IAuthValidator {
     /**
      * Validates user credentials asynchronously
      */
-    async validateCredentialsAsync(credentials: AuthCredentials, context?: SecurityContext, options?: AsyncValidationOptions): Promise<ValidationResult> {
+    async validateCredentialsAsync(credentials: AuthCredentials, context?: SecurityContext, _options?: AsyncValidationOptions): Promise<ValidationResult> {
         return this.validateCredentials(credentials, context);
     }
 
     /**
      * Validates authentication token asynchronously
      */
-    async validateTokenAsync(token: string, context?: SecurityContext, options?: AsyncValidationOptions): Promise<ValidationResult> {
+    async validateTokenAsync(token: string, context?: SecurityContext, _options?: AsyncValidationOptions): Promise<ValidationResult> {
         return this.validateToken(token, context);
     }
 
     /**
      * Validates user data asynchronously
      */
-    async validateUserAsync(user: unknown, context?: SecurityContext, options?: AsyncValidationOptions): Promise<ValidationResult> {
+    async validateUserAsync(user: unknown, context?: SecurityContext, _options?: AsyncValidationOptions): Promise<ValidationResult> {
         return this.validateUser(user, context);
     }
 

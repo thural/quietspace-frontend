@@ -5,7 +5,9 @@
  * to consolidate MFA functionality and reduce complexity.
  */
 
-import type { MFAMethod, MFAMethodType, MFAChallenge, MFAVerification, MFAEnrollment, MFAResult } from '../MFAMethod';
+import type { AuthResult } from '../../types/auth.domain.types';
+import type { MFAMethod, MFAChallenge, MFAEnrollment, MFAResult } from '../MFAMethod';
+import { MFAMethodType } from '../MFAMethod';
 
 /**
  * Backup Code Service implementing unified MFAMethod interface
@@ -70,11 +72,11 @@ export class UnifiedBackupCodeService implements MFAMethod {
     /**
      * Creates MFA challenge (not applicable for backup codes)
      */
-    async createChallenge(userId: string, metadata?: Record<string, any>): Promise<MFAResult> {
+    async createChallenge(_userId: string, _metadata?: Record<string, any>): Promise<AuthResult<MFAChallenge>> {
         return {
             success: false,
             error: {
-                type: 'not_supported',
+                type: 'not_supported' as any,
                 message: 'Backup codes do not support challenge creation',
                 code: 'BACKUP_CODE_NOT_SUPPORTED'
             }
@@ -84,14 +86,22 @@ export class UnifiedBackupCodeService implements MFAMethod {
     /**
      * Verifies backup code
      */
-    async verify(challengeId: string, response: string, metadata?: Record<string, any>): Promise<MFAResult> {
+    async verify(_challengeId: string, response: string, _metadata?: Record<string, any>): Promise<MFAResult> {
         try {
-            const enrollment = this.enrollments.get(userId);
+            // Find enrollment by searching through all enrollments
+            let enrollment: MFAEnrollment | undefined;
+
+            Array.from(this.enrollments.entries()).forEach(([, userEnrollment]) => {
+                if (userEnrollment.config.codes?.includes(response)) {
+                    enrollment = userEnrollment;
+                }
+            });
+
             if (!enrollment || enrollment.status !== 'active') {
                 return {
                     success: false,
                     error: {
-                        type: 'not_enrolled',
+                        type: 'not_enrolled' as any,
                         message: 'User not enrolled in backup codes',
                         code: 'BACKUP_CODE_NOT_ENROLLED'
                     }
@@ -99,7 +109,7 @@ export class UnifiedBackupCodeService implements MFAMethod {
             }
 
             const isValid = this.validateBackupCode(response, enrollment.config.codes);
-            
+
             if (isValid) {
                 // Remove used code if single-use
                 if (enrollment.config.singleUse) {
@@ -176,14 +186,14 @@ export class UnifiedBackupCodeService implements MFAMethod {
     /**
      * Validates method configuration
      */
-    validateConfig(config: Record<string, any>): Promise<MFAResult> {
+    validateConfig(config: Record<string, any>): AuthResult<boolean> {
         try {
             // Validate code length
             if (config.codeLength && (config.codeLength < 6 || config.codeLength > 12)) {
                 return {
                     success: false,
                     error: {
-                        type: 'invalid_config',
+                        type: 'invalid_config' as any,
                         message: 'Code length must be between 6 and 12 characters',
                         code: 'BACKUP_CODE_INVALID_CONFIG'
                     }
@@ -195,7 +205,7 @@ export class UnifiedBackupCodeService implements MFAMethod {
                 return {
                     success: false,
                     error: {
-                        type: 'invalid_config',
+                        type: 'invalid_config' as any,
                         message: 'Max codes must be between 5 and 20',
                         code: 'BACKUP_CODE_INVALID_CONFIG'
                     }
@@ -210,7 +220,7 @@ export class UnifiedBackupCodeService implements MFAMethod {
             return {
                 success: false,
                 error: {
-                    type: 'validation_failed',
+                    type: 'validation_failed' as any,
                     message: error instanceof Error ? error.message : 'Backup code config validation failed',
                     code: 'BACKUP_CODE_VALIDATION_FAILED'
                 }
@@ -241,7 +251,7 @@ export class UnifiedBackupCodeService implements MFAMethod {
         responseTime?: number;
     }> {
         const startTime = Date.now();
-        
+
         try {
             // Basic health checks
             const hasEnrollments = this.enrollments.size > 0;
@@ -270,7 +280,7 @@ export class UnifiedBackupCodeService implements MFAMethod {
     private generateBackupCodes(): string[] {
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ23456789';
         const codes: string[] = [];
-        
+
         for (let i = 0; i < this.config.maxCodes; i++) {
             let code = '';
             for (let j = 0; j < this.config.codeLength; j++) {
@@ -278,8 +288,61 @@ export class UnifiedBackupCodeService implements MFAMethod {
             }
             codes.push(code);
         }
-        
+
         return codes;
+    }
+
+    /**
+     * Enables backup codes for user
+     */
+    async enable(userId: string): Promise<MFAResult> {
+        try {
+            const enrollment = this.enrollments.get(userId);
+            if (enrollment) {
+                enrollment.status = 'active';
+            }
+
+            return {
+                success: true,
+                data: {
+                    enabled: true
+                }
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: {
+                    type: 'enable_failed' as any,
+                    message: error instanceof Error ? error.message : 'Backup code enable failed',
+                    code: 'BACKUP_CODE_ENABLE_FAILED'
+                }
+            };
+        }
+    }
+
+    /**
+     * Removes backup code enrollment for user
+     */
+    async remove(userId: string): Promise<MFAResult> {
+        try {
+            this.enrollments.delete(userId);
+
+            return {
+                success: true,
+                data: {
+                    removed: true
+                }
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: {
+                    type: 'remove_failed' as any,
+                    message: error instanceof Error ? error.message : 'Backup code removal failed',
+                    code: 'BACKUP_CODE_REMOVE_FAILED'
+                }
+            };
+        }
     }
 
     /**

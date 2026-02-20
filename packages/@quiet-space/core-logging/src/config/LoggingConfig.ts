@@ -5,9 +5,9 @@
  * Provides environment-based configuration and runtime updates.
  */
 
-import { 
-  ILoggingSystemConfig, 
-  IEnvironmentConfig, 
+import {
+  ILoggingSystemConfig,
+  IEnvironmentConfig,
   IConfigurationManager,
   IConfigurationLoader,
   IValidationResult,
@@ -16,6 +16,7 @@ import {
   IConfigurationChangeEvent,
   IConfigurationWatcher
 } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 import { DefaultConfigurationFactory, ENVIRONMENT_CONFIGS } from '../types/LoggingConfiguration';
 
 /**
@@ -80,7 +81,7 @@ export class LoggingConfig implements IConfigurationManager {
   setEnvironment(env: string): void {
     const oldEnv = this._environment;
     this._environment = env;
-    
+
     // Load environment-specific configuration
     const envConfig = this.getEnvironmentConfig();
     this.updateConfig({
@@ -124,7 +125,7 @@ export class LoggingConfig implements IConfigurationManager {
    */
   async saveConfig(target?: string): Promise<void> {
     const filename = target || 'logging-config.json';
-    
+
     if (typeof localStorage !== 'undefined') {
       try {
         localStorage.setItem(filename, JSON.stringify(this._config, null, 2));
@@ -165,7 +166,7 @@ export class LoggingConfig implements IConfigurationManager {
    */
   watch(callback: (event: IConfigurationChangeEvent) => void): () => void {
     this._watchers.push(callback);
-    
+
     // Return unsubscribe function
     return () => {
       const index = this._watchers.indexOf(callback);
@@ -189,10 +190,10 @@ export class LoggingConfig implements IConfigurationManager {
     if (typeof process !== 'undefined' && process.env?.NODE_ENV) {
       return process.env.NODE_ENV;
     }
-    
+
     if (typeof window !== 'undefined') {
       const hostname = window.location.hostname;
-      
+
       if (hostname === 'localhost' || hostname === '127.0.0.1') {
         return 'development';
       } else if (hostname.includes('staging') || hostname.includes('test')) {
@@ -201,7 +202,7 @@ export class LoggingConfig implements IConfigurationManager {
         return 'production';
       }
     }
-    
+
     return 'development';
   }
 
@@ -297,9 +298,9 @@ export class ConfigurationLoader implements IConfigurationLoader {
     if (typeof process !== 'undefined' && process.env) {
       // Load from process.env
       if (process.env.LOG_LEVEL) {
-        config.defaultLevel = process.env.LOG_LEVEL;
+        config.defaultLevel = process.env.LOG_LEVEL as LogLevel;
       }
-      
+
       if (process.env.LOG_REMOTE_URL) {
         config.appenders = {
           remote: {

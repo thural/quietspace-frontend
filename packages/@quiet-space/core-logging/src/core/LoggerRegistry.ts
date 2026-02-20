@@ -154,7 +154,7 @@ export class LoggerRegistry implements ILoggingManager {
       categories: Array.from(this._loggers.keys()),
       isShutdown: this._isShutdown,
       config: {
-        defaultLevel: this._config.defaultLevel,
+        defaultLevel: LogLevel[this._config.defaultLevel],
         loggerCount: Object.keys(this._config.loggers).length,
         appenderCount: Object.keys(this._config.appenders).length,
         layoutCount: Object.keys(this._config.layouts).length
@@ -228,11 +228,11 @@ export class LoggerRegistry implements ILoggingManager {
    */
   private createDefaultConfig(): ILoggingSystemConfig {
     return {
-      defaultLevel: 'INFO',
+      defaultLevel: LogLevel.INFO,
       loggers: {
         root: {
           category: 'root',
-          level: 'INFO',
+          level: LogLevel.INFO,
           additive: true,
           appenders: ['console'],
           includeCaller: false

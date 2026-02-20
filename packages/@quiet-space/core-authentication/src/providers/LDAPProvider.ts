@@ -576,7 +576,7 @@ export class LDAPAuthProvider implements IAuthenticator {
     /**
      * Binds to LDAP with credentials
      */
-    private async bindLDAP(connection: LDAPConnection, dn: string, password: string): Promise<boolean> {
+    private async bindLDAP(connection: LDAPConnection, _dn: string, password: string): Promise<boolean> {
         try {
             // Simulate LDAP bind
             await new Promise(resolve => setTimeout(resolve, 50));
@@ -597,7 +597,7 @@ export class LDAPAuthProvider implements IAuthenticator {
      * Searches LDAP directory
      */
     private async searchLDAP(
-        connection: LDAPConnection,
+        _connection: LDAPConnection,
         baseDN: string,
         filter: string
     ): Promise<{ success: boolean; entries: LDAPSearchResult[] }> {

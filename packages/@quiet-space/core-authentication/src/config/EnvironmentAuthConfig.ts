@@ -7,8 +7,6 @@
  * Supports both Node.js (process.env) and browser (import.meta.env) environments.
  */
 
-/// <reference path="../../../../vite-env.d.ts" />
-
 import { AuthProviderType, AuthErrorType } from '../types/auth.domain.types';
 
 import type { IAuthConfig, AuthResult } from '../interfaces/authInterfaces';

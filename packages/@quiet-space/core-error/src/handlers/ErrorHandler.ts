@@ -5,7 +5,7 @@
  * reporting, and recovery strategies.
  */
 
-import { IError, IErrorHandler, IErrorContext, IErrorStatistics, IErrorEvent, ErrorEventType } from '../types';
+import { IError, IErrorContext, IErrorClassification, IErrorStatistics, IErrorEvent, ErrorEventType, IErrorHandler } from '../types';
 import { ErrorSeverity, ErrorCategory, ErrorRecoveryStrategy } from '../types';
 import { IErrorClassificationService } from '../types/ErrorClassification';
 
@@ -34,16 +34,16 @@ export class ErrorHandler implements IErrorHandler {
     public async handle(error: Error, context?: IErrorContext): Promise<IError> {
         // Convert to standardized error
         const standardError = this.standardizeError(error, context);
-        
+
         // Add to history
         this.addToHistory(standardError);
-        
+
         // Update statistics
         this.updateStatistics(standardError);
-        
+
         // Emit error event
         this.emitEvent('error_occurred', standardError, context);
-        
+
         // Classify error if service is available
         if (this.classificationService) {
             try {
@@ -53,20 +53,35 @@ export class ErrorHandler implements IErrorHandler {
                 console.warn('Error classification failed:', classificationError);
             }
         }
-        
+
         return standardError;
     }
 
     /**
      * Classify an error
      */
-    public classify(error: Error, context?: IErrorContext): IErrorClassification {
+    public async classify(error: Error, context?: IErrorContext): Promise<IErrorClassification> {
         if (!this.classificationService) {
             // Fallback classification
             return this.fallbackClassify(error, context);
         }
-        
-        return this.classificationService.classify(error, context);
+
+        // Standardize error first
+        const standardError = this.standardizeError(error, context);
+        const result = await this.classificationService.classify(standardError, context);
+
+        // Convert detailed result to basic classification
+        return {
+            type: result.type,
+            severity: result.severity,
+            recoverable: result.recoverable,
+            userMessage: result.userMessage,
+            suggestedActions: result.suggestedActions,
+            retryStrategy: result.retryStrategy,
+            tags: result.tags,
+            confidence: result.confidence,
+            metadata: result.metadata
+        };
     }
 
     /**
@@ -75,13 +90,13 @@ export class ErrorHandler implements IErrorHandler {
     public async report(error: IError, context?: IErrorContext): Promise<void> {
         // Create error report
         const report = this.createErrorReport(error, context);
-        
+
         // Emit reporting event
         this.emitEvent('error_reported', error, context, { report });
-        
+
         // In a real implementation, this would send to a reporting service
         console.log('Error reported:', report);
-        
+
         // Update statistics
         this.errorStatistics.totalErrors++;
     }
@@ -118,7 +133,7 @@ export class ErrorHandler implements IErrorHandler {
                     customRecovery(error),
                     this.createTimeoutPromise(timeout)
                 ]);
-                
+
                 if (success) {
                     this.emitEvent('error_recovered', error);
                     return true;
@@ -151,7 +166,7 @@ export class ErrorHandler implements IErrorHandler {
     public subscribe(eventType: ErrorEventType, listener: (event: IErrorEvent) => void): () => void {
         const key = `${eventType}_${Date.now()}_${Math.random()}`;
         this.eventListeners.set(key, listener);
-        
+
         return () => {
             this.eventListeners.delete(key);
         };
@@ -239,7 +254,7 @@ export class ErrorHandler implements IErrorHandler {
      */
     private addToHistory(error: IError): void {
         this.errorHistory.push(error);
-        
+
         // Maintain history size limit
         if (this.errorHistory.length > this.maxHistorySize) {
             this.errorHistory = this.errorHistory.slice(-this.maxHistorySize);
@@ -251,22 +266,22 @@ export class ErrorHandler implements IErrorHandler {
      */
     private updateStatistics(error: IError): void {
         this.errorStatistics.totalErrors++;
-        
+
         // Update category statistics
-        this.errorStatistics.byCategory[error.category] = 
+        this.errorStatistics.byCategory[error.category] =
             (this.errorStatistics.byCategory[error.category] || 0) + 1;
-        
+
         // Update severity statistics
-        this.errorStatistics.bySeverity[error.severity] = 
+        this.errorStatistics.bySeverity[error.severity] =
             (this.errorStatistics.bySeverity[error.severity] || 0) + 1;
-        
+
         // Update recoverable statistics
         if (error.recoverable) {
             this.errorStatistics.recoverable++;
         } else {
             this.errorStatistics.nonRecoverable++;
         }
-        
+
         // Update oldest/newest errors
         if (!this.errorStatistics.oldestError || error.timestamp < this.errorStatistics.oldestError.timestamp) {
             this.errorStatistics.oldestError = error;
@@ -297,9 +312,9 @@ export class ErrorHandler implements IErrorHandler {
      * Emit error event
      */
     private emitEvent(
-        type: ErrorEventType, 
-        error: IError, 
-        context?: IErrorContext, 
+        type: ErrorEventType,
+        error: IError,
+        context?: IErrorContext,
         data?: any
     ): void {
         const event: IErrorEvent = {
@@ -345,7 +360,7 @@ export class ErrorHandler implements IErrorHandler {
      */
     private fallbackClassify(error: Error, context?: IErrorContext): IErrorClassification {
         const message = error.message.toLowerCase();
-        
+
         // Simple pattern matching for fallback classification
         if (message.includes('network') || message.includes('fetch') || message.includes('axios')) {
             return {
@@ -355,52 +370,48 @@ export class ErrorHandler implements IErrorHandler {
                 userMessage: 'Network connection issue',
                 suggestedActions: ['Check internet connection', 'Try again'],
                 retryStrategy: ErrorRecoveryStrategy.DELAYED,
-                category: 'network',
                 tags: ['network', 'connection'],
                 metadata: {},
                 confidence: 0.7
             };
         }
-        
+
         if (message.includes('validation') || message.includes('required') || message.includes('invalid')) {
             return {
                 type: ErrorCategory.VALIDATION,
                 severity: ErrorSeverity.LOW,
                 recoverable: true,
-                userMessage: 'Invalid input provided',
-                suggestedActions: ['Check input data', 'Ensure all fields are filled'],
+                userMessage: 'Validation error occurred',
+                suggestedActions: ['Check input values', 'Review form data'],
                 retryStrategy: ErrorRecoveryStrategy.MANUAL,
-                category: 'validation',
                 tags: ['validation', 'input'],
                 metadata: {},
                 confidence: 0.8
             };
         }
-        
-        if (message.includes('unauthorized') || message.includes('forbidden') || message.includes('auth')) {
+
+        if (message.includes('authentication') || message.includes('unauthorized') || message.includes('login')) {
             return {
                 type: ErrorCategory.AUTHENTICATION,
                 severity: ErrorSeverity.HIGH,
-                recoverable: true,
-                userMessage: 'Authentication required',
+                recoverable: false,
+                userMessage: 'Authentication failed',
                 suggestedActions: ['Log in again', 'Check credentials'],
                 retryStrategy: ErrorRecoveryStrategy.MANUAL,
-                category: 'authentication',
-                tags: ['auth', 'security'],
+                tags: ['authentication', 'security'],
                 metadata: {},
                 confidence: 0.9
             };
         }
-        
-        // Default classification
+
+        // Default fallback
         return {
             type: ErrorCategory.UNKNOWN,
             severity: ErrorSeverity.MEDIUM,
             recoverable: true,
-            userMessage: 'An error occurred',
+            userMessage: 'An unexpected error occurred',
             suggestedActions: ['Try again', 'Contact support'],
-            retryStrategy: ErrorRecoveryStrategy.MANUAL,
-            category: 'unknown',
+            retryStrategy: ErrorRecoveryStrategy.DELAYED,
             tags: ['unknown'],
             metadata: {},
             confidence: 0.5
@@ -411,7 +422,7 @@ export class ErrorHandler implements IErrorHandler {
      * Default recovery implementation
      */
     private async defaultRecovery(
-        error: IError, 
+        error: IError,
         options: {
             maxRetries: number;
             retryDelay: number;
@@ -421,18 +432,18 @@ export class ErrorHandler implements IErrorHandler {
         }
     ): Promise<boolean> {
         const { maxRetries, retryDelay, backoffMultiplier, timeout, fallbackAction } = options;
-        
+
         for (let attempt = 1; attempt <= maxRetries; attempt++) {
             try {
                 // Simulate recovery attempt
                 await this.simulateRecoveryAttempt(error, attempt, retryDelay * Math.pow(backoffMultiplier, attempt - 1));
-                
+
                 // If we get here, recovery succeeded
                 this.emitEvent('error_recovered', error);
                 return true;
             } catch (recoveryError) {
                 console.warn(`Recovery attempt ${attempt} failed:`, recoveryError);
-                
+
                 if (attempt === maxRetries) {
                     // All attempts failed
                     if (fallbackAction) {
@@ -443,7 +454,7 @@ export class ErrorHandler implements IErrorHandler {
                 }
             }
         }
-        
+
         return false;
     }
 
@@ -477,17 +488,17 @@ export class ErrorHandler implements IErrorHandler {
 export const errorHandler = new ErrorHandler();
 
 // Export convenience functions
-export const handleError = (error: Error, context?: IErrorContext) => 
+export const handleError = (error: Error, context?: IErrorContext) =>
     errorHandler.handle(error, context);
 
-export const classifyError = (error: Error, context?: IErrorContext) => 
+export const classifyError = (error: Error, context?: IErrorContext) =>
     errorHandler.classify(error, context);
 
-export const reportError = (error: IError, context?: IErrorContext) => 
+export const reportError = (error: IError, context?: IErrorContext) =>
     errorHandler.report(error, context);
 
-export const recoverFromError = (error: IError, options?: any) => 
+export const recoverFromError = (error: IError, options?: any) =>
     errorHandler.recover(error, options);
 
-export const getErrorStatistics = () => 
+export const getErrorStatistics = () =>
     errorHandler.getStatistics();

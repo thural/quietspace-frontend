@@ -6,6 +6,7 @@
  */
 
 import { ILogEntry } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 
 /**
  * Analytics metrics interface
@@ -421,13 +422,13 @@ export class LogAnalytics {
       messageLengths.push(entry.message.length);
 
       // Error messages
-      if (entry.level === 'ERROR' || entry.level === 'FATAL') {
+      if (entry.level.toString() === 'ERROR' || entry.level.toString() === 'FATAL') {
         const key = entry.message.substring(0, 100); // First 100 chars
         errorMessages.set(key, (errorMessages.get(key) || 0) + 1);
       }
 
       // Security events
-      if (entry.level === 'SECURITY') {
+      if (entry.level.toString() === 'SECURITY') {
         securityEventCount++;
       }
 
@@ -652,7 +653,7 @@ export class LogAnalytics {
     this.addAlert({
       name: 'security-event',
       description: 'Security event detected',
-      condition: (_metrics: IAnalyticsMetrics) => this._entries.some(entry => entry.level === 'SECURITY'),
+      condition: (_metrics: IAnalyticsMetrics) => this._entries.some(entry => entry.level.toString() === 'SECURITY'),
       severity: 'critical',
       enabled: true,
       cooldown: 60000, // 1 minute

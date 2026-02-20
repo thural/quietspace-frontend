@@ -15,8 +15,12 @@ interface EnhancedTheme {
       secondary: string;
       transparent: string;
     };
+    text: {
+      secondary: string;
+    };
   };
   spacing: {
+    xs: string;
     sm: string;
   };
   radius: {
@@ -28,6 +32,11 @@ interface EnhancedTheme {
     };
     easing: {
       ease: string;
+    };
+  };
+  typography: {
+    lineHeight: {
+      tight: string;
     };
   };
 }
@@ -55,34 +64,33 @@ export const chatCardAltStyles = (theme: EnhancedTheme): SerializedStyles => css
 `;
 
 // Legacy styled-component exports for backward compatibility
-export const ChatCard = chatCardStyles;
-export const ChatCardAlt = chatCardAltStyles;
-padding: ${ props => props.theme.spacing.xs } 0;
-background - color: ${ props => props.theme.colors.background.transparent };
-transition: all ${ props => props.theme.animation.duration.fast } ${ props => props.theme.animation.easing.ease };
+export const ChatCard = (theme: EnhancedTheme): SerializedStyles => css`
+  padding: ${theme.spacing.xs} 0;
+  background-color: ${theme.colors.background.transparent};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-  background - color: ${ props => props.theme.colors.background.secondary };
-}
+    background-color: ${theme.colors.background.secondary};
+  }
 `;
 
-export const ChatDetails = styled.div<{ theme: EnhancedTheme }>`
-display: flex;
-flex - direction: column;
-gap: ${ props => props.theme.spacing.xs };
+export const ChatDetails = (theme: EnhancedTheme): SerializedStyles => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.xs};
   
   & p {
-  line - height: ${ props => props.theme.typography.lineHeight.tight };
-  font - weight: inherit;
-  color: ${ props => props.theme.colors.text.secondary };
-  margin: 0;
-}
+    line-height: ${theme.typography.lineHeight.tight};
+    font-weight: inherit;
+    color: ${theme.colors.text.secondary};
+    margin: 0;
+  }
 `;
 
 // Legacy export for backward compatibility during migration
-export const chatCardStyles = {
+export const legacyChatCardStyles = {
   chatCard: ChatCard,
-  chatCardAlt: ChatCardAlt,
+  chatCardAlt: chatCardAltStyles,
   chatDetails: ChatDetails,
 };
 

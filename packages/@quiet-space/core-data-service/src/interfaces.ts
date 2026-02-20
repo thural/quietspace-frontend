@@ -11,6 +11,11 @@ import type { ICacheProvider } from '@quiet-space/core-caching';
 // import type { MutationOptions } from '@quiet-space/core-hooks';
 // import type { QueryOptions } from '@quiet-space/core-hooks';
 import type { IWebSocketService } from '@quiet-space/core-websocket';
+import type { ICacheManager } from './services/ICacheManager';
+import type { IUpdateStrategy } from './services/IUpdateStrategy';
+import type { IWebSocketManager } from './services/IWebSocketManager';
+import type { IQueryExecutor } from './services/IQueryExecutor';
+import type { DataStateManager } from './services/DataStateManager';
 
 // Temporary type definitions until core-hooks module is available
 export interface QueryOptions<T = any> {
@@ -23,6 +28,11 @@ export interface QueryOptions<T = any> {
   refetchOnReconnect?: boolean;
   onSuccess?: (data: T) => void;
   onError?: (error: any) => void;
+  // Extended properties for data service
+  cacheStrategy?: string;
+  websocketTopics?: string[];
+  updateStrategy?: string;
+  fetcher?: (variables?: any) => Promise<T>;
 }
 
 export interface MutationOptions<TData = any, TError = any, TVariables = any> {
@@ -32,6 +42,11 @@ export interface MutationOptions<TData = any, TError = any, TVariables = any> {
   onSettled?: (data: TData | undefined, error: TError | null, variables: TVariables) => void;
   retry?: boolean | number;
   retryDelay?: number;
+  // Extended properties for data service
+  optimisticUpdate?: boolean;
+  invalidateQueries?: any[];
+  websocketEvents?: string[];
+  fetcher?: (variables?: TVariables) => Promise<TData>;
 }
 
 export interface InfiniteQueryOptions<T = any> extends QueryOptions<T> {
@@ -171,22 +186,22 @@ export interface ICacheConfig {
   REALTIME: {
     staleTime: number;
     cacheTime: number;
-    refetchInterval: number;
+    refetchInterval?: number; // Made optional to support all strategies
   };
   USER_CONTENT: {
     staleTime: number;
     cacheTime: number;
-    refetchInterval: number;
+    refetchInterval?: number; // Made optional to support all strategies
   };
   STATIC: {
     staleTime: number;
     cacheTime: number;
-    refetchInterval: number | undefined;
+    refetchInterval?: number; // Made optional to support all strategies
   };
   CRITICAL: {
     staleTime: number;
     cacheTime: number;
-    refetchInterval: number;
+    refetchInterval: number; // Required for critical data
   };
 }
 
@@ -209,7 +224,7 @@ export interface IDataServiceQueryOptions<T> extends QueryOptions<T> {
  */
 export interface IDataServiceMutationOptions<TData, TError, TVariables> extends MutationOptions<TData, TError, TVariables> {
   invalidateQueries?: string[];
-  optimisticUpdate?: (cache: ICacheProvider, variables: TVariables) => (() => void) | void;
+  optimisticUpdateFn?: (cache: ICacheProvider, variables: TVariables) => (() => void) | void;
   websocketEvents?: string[];
 }
 
@@ -225,6 +240,11 @@ export interface IDataServiceInfiniteQueryOptions<T> extends InfiniteQueryOption
  * Data service factory options
  */
 export interface IDataServiceFactoryOptions {
+  cacheManager?: ICacheManager;
+  updateStrategy?: IUpdateStrategy;
+  webSocketManager?: IWebSocketManager;
+  queryExecutor?: IQueryExecutor;
+  stateManager?: DataStateManager;
   cache?: ICacheProvider;
   webSocket?: IWebSocketService;
   customCacheConfig?: Partial<ICacheConfig>;

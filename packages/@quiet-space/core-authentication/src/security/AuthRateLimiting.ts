@@ -5,8 +5,6 @@
  * Includes IP-based limiting, user-based limiting, progressive delays, and DDoS protection.
  */
 
-import { createSystemError } from '../../error';
-
 /**
  * Rate limit configuration
  */
@@ -112,9 +110,9 @@ export class RateLimiter {
 
     const fullKey = identifier ? `${key}:${identifier}` : key;
     const now = new Date();
-    
+
     let entry: IRateLimitEntry;
-    
+
     if (this.storage) {
       entry = await this.storage.get(fullKey) || this.createEntry(now);
     } else {
@@ -143,27 +141,27 @@ export class RateLimiter {
 
     // Check if limit exceeded
     const limitExceeded = entry.count > this.config.maxRequests;
-    
+
     if (limitExceeded) {
       entry.totalViolations++;
-      
+
       // Apply progressive delay if enabled
       if (this.config.enableProgressiveDelays) {
         entry.delayLevel = Math.min(entry.delayLevel + 1, 10);
-        
+
         const delay = Math.min(
           this.config.baseDelayMs * Math.pow(this.config.delayMultiplier, entry.delayLevel - 1),
           this.config.maxDelayMs
         );
-        
+
         entry.blockedUntil = new Date(now.getTime() + delay);
-        
+
         if (this.storage) {
           await this.storage.set(fullKey, entry);
         } else {
           this.entries.set(fullKey, entry);
         }
-        
+
         return {
           allowed: false,
           remaining: 0,
@@ -175,13 +173,13 @@ export class RateLimiter {
       } else {
         // Simple block for the remainder of the window
         entry.blockedUntil = new Date(entry.firstRequest.getTime() + this.config.windowMs);
-        
+
         if (this.storage) {
           await this.storage.set(fullKey, entry);
         } else {
           this.entries.set(fullKey, entry);
         }
-        
+
         return {
           allowed: false,
           remaining: 0,
@@ -212,7 +210,7 @@ export class RateLimiter {
    */
   async reset(key: string, identifier?: string): Promise<void> {
     const fullKey = identifier ? `${key}:${identifier}` : key;
-    
+
     if (this.storage) {
       await this.storage.delete(fullKey);
     } else {
@@ -225,7 +223,7 @@ export class RateLimiter {
    */
   async getStatus(key: string, identifier?: string): Promise<IRateLimitEntry | null> {
     const fullKey = identifier ? `${key}:${identifier}` : key;
-    
+
     if (this.storage) {
       return await this.storage.get(fullKey);
     } else {
@@ -274,7 +272,7 @@ export class RateLimiter {
    */
   private async cleanup(): Promise<void> {
     const now = new Date();
-    
+
     if (this.storage) {
       await this.storage.clearExpired();
     } else {
@@ -303,11 +301,11 @@ export class AuthRateLimiter {
   private limiters = new Map<string, RateLimiter>();
 
   constructor(
-    private configs: Record<string, IRateLimitConfig>,
+    private _configs: Record<string, IRateLimitConfig>,
     storage?: IRateLimitStorage
   ) {
     // Initialize limiters for different types
-    for (const [type, config] of Object.entries(configs)) {
+    for (const [type, config] of Object.entries(this._configs)) {
       this.limiters.set(type, new RateLimiter(config, storage));
     }
   }
@@ -318,7 +316,7 @@ export class AuthRateLimiter {
   async checkLogin(ip: string, email?: string): Promise<IRateLimitResult> {
     const ipResult = await this.limiters.get('login_ip')?.checkLimit('login', ip);
     const emailResult = email ? await this.limiters.get('login_email')?.checkLimit('login', email) : undefined;
-    
+
     if (!ipResult?.allowed || !emailResult?.allowed) {
       return {
         allowed: false,
@@ -329,7 +327,7 @@ export class AuthRateLimiter {
         progressiveDelay: ipResult?.progressiveDelay || emailResult?.progressiveDelay
       };
     }
-    
+
     return ipResult || { allowed: true, remaining: 1, resetTime: new Date(), limitExceeded: false };
   }
 
@@ -337,8 +335,8 @@ export class AuthRateLimiter {
    * Check registration rate limit
    */
   async checkRegistration(ip: string): Promise<IRateLimitResult> {
-    return await this.limiters.get('registration')?.checkLimit('registration', ip) || 
-           { allowed: true, remaining: 1, resetTime: new Date(), limitExceeded: false };
+    return await this.limiters.get('registration')?.checkLimit('registration', ip) ||
+      { allowed: true, remaining: 1, resetTime: new Date(), limitExceeded: false };
   }
 
   /**
@@ -347,7 +345,7 @@ export class AuthRateLimiter {
   async checkPasswordReset(ip: string, email?: string): Promise<IRateLimitResult> {
     const ipResult = await this.limiters.get('password_reset_ip')?.checkLimit('password_reset', ip);
     const emailResult = email ? await this.limiters.get('password_reset_email')?.checkLimit('password_reset', email) : undefined;
-    
+
     if (!ipResult?.allowed || !emailResult?.allowed) {
       return {
         allowed: false,
@@ -358,7 +356,7 @@ export class AuthRateLimiter {
         progressiveDelay: ipResult?.progressiveDelay || emailResult?.progressiveDelay
       };
     }
-    
+
     return ipResult || { allowed: true, remaining: 1, resetTime: new Date(), limitExceeded: false };
   }
 
@@ -368,7 +366,7 @@ export class AuthRateLimiter {
   async checkAccountUnlock(ip: string, email?: string): Promise<IRateLimitResult> {
     const ipResult = await this.limiters.get('account_unlock_ip')?.checkLimit('account_unlock', ip);
     const emailResult = email ? await this.limiters.get('account_unlock_email')?.checkLimit('account_unlock', email) : undefined;
-    
+
     if (!ipResult?.allowed || !emailResult?.allowed) {
       return {
         allowed: false,
@@ -379,7 +377,7 @@ export class AuthRateLimiter {
         progressiveDelay: ipResult?.progressiveDelay || emailResult?.progressiveDelay
       };
     }
-    
+
     return ipResult || { allowed: true, remaining: 1, resetTime: new Date(), limitExceeded: false };
   }
 

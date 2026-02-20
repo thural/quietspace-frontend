@@ -1,5 +1,11 @@
 import 'reflect-metadata';
 import { Injectable, Inject, createContainer } from '../index';
+import { Container } from '../container/Container';
+
+// Export Container for external use
+export { Container };
+
+// Example service interfaces
 
 // Example service interfaces
 interface ILogger {

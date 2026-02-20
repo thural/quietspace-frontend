@@ -6,6 +6,7 @@
  */
 
 import { ILogger, ILoggerConfig, IAppender, ILayout, ILoggerFactory } from '../types';
+import { LogLevel } from '../types/LogLevelTypes';
 import { EnterpriseLogger } from '../core/EnterpriseLogger';
 
 /**
@@ -131,7 +132,7 @@ export class LoggerFactory implements ILoggerFactory {
   private createDefaultLoggerConfig(category: string): ILoggerConfig {
     return {
       category,
-      level: 'INFO',
+      level: LogLevel.INFO,
       additive: true,
       appenders: ['console'],
       includeCaller: false,

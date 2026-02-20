@@ -119,7 +119,7 @@ export interface ILogEntry {
   timestamp: Date;
 
   /** Log level */
-  level: string;
+  level: LogLevel;
 
   /** Logger category */
   category: string;

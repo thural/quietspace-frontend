@@ -57,17 +57,17 @@ export function testDI() {
   // Create container
   const container = Container.create();
 
-  // Register services
+  // Register services with proper identifiers
   container.registerSingleton(LoggerService);
-  container.register(DataService);
-  container.registerScoped(BusinessService);
+  container.register('DataService', DataService);
+  container.registerScoped('BusinessService', BusinessService);
 
   // Test service resolution
   const logger = container.get(LoggerService);
   logger.log('DI System initialized');
 
-  const dataService = container.get(DataService);
-  const businessService = container.get(BusinessService);
+  const dataService = container.get('DataService');
+  const businessService = container.get('BusinessService');
 
   // Test dependency injection
   businessService.processData().then(result => {
