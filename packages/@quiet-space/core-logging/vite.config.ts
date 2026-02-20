@@ -14,6 +14,7 @@ export default defineConfig({
     rollupOptions: {
       external: ['@quiet-space/core-error'],
       output: {
+        exports: 'named',
         globals: {
           '@quiet-space/core-error': 'CoreError'
         }
