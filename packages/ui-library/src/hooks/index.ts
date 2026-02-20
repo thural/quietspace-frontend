@@ -7,6 +7,10 @@
 // Theme hooks
 export { useTheme, useThemeTokens, useThemeContext } from '../styles/theme-context';
 
+// Utility hooks
+export { default as withForwardedRef } from './withForwardedRef';
+export { default as withForwardedRefAndErrBoundary } from './withForwardedRefAndErrBoundary';
+
 // Additional hooks will be added here as the UI library expands
 // - useComponentSize
 // - useBreakpoint

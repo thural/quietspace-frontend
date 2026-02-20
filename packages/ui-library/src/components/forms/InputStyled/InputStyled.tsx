@@ -1,11 +1,11 @@
 /** @jsxImportSource @emotion/react */
-import withForwardedRefAndErrBoundary from "@/shared/hooks/withForwardedRef";
 import { PureComponent, ReactNode } from 'react';
-import Input from "../interactive/Input";
 import { css } from '@emotion/css';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { withForwardedRefAndErrBoundary } from '../../hooks';
 import { IInputStyledProps } from './interfaces';
 import { createInputStyledContainerStyles } from './styles';
+import Input from '../../interactive/Input';
 
 /**
  * InputStyled Component
@@ -45,9 +45,9 @@ class InputStyled extends PureComponent<IInputStyledProps> {
     return (
       <div
         css={css`
-          font-size: ${getTypography(theme || {} as any, 'fontSize.xs')};
-          margin-top: ${getSpacing(theme || {} as any, 'xs')};
-          color: ${error ? getColor(theme || {} as any, 'semantic.error') : getColor(theme || {} as any, 'text.tertiary')};
+          font-size: ${(theme || THEME_DEFAULTS).typography?.fontSize?.xs || '0.75rem'};
+          margin-top: ${(theme || THEME_DEFAULTS).spacing?.xs || '0.25rem'};
+          color: ${error ? '#dc2626' : (theme || THEME_DEFAULTS).colors?.text?.tertiary || '#6b7280'};
         `}
       >
         {helperText}
@@ -100,7 +100,7 @@ class InputStyled extends PureComponent<IInputStyledProps> {
       inputProps.ref = forwardedRef;
     }
 
-    return <Input {...inputProps} />;
+    return <Input {...inputProps} css={createInputStyledContainerStyles(theme || THEME_DEFAULTS, variant, size, error)} />;
   }
 }
 
