@@ -1,24 +1,21 @@
 import useUserQueries from "@/core/network/api/queries/userQueries";
-import DefaultContainer from "@/shared/DefaultContainer";
 import ErrorComponent from "@/shared/errors/ErrorComponent";
+import { LoadingSpinner } from "@/shared/ui/components";
 import { useUnifiedChat } from "@features/chat/application/hooks/useUnifiedChat";
-import { ChatPresenceBar, PresenceIndicator } from "@features/chat/components/ChatPresenceComponents";
-import { AnalyticsProvider, useAnalytics } from "@features/chat/presentation/components/analytics/AnalyticsProvider";
+import { PresenceIndicator } from "@features/chat/components/ChatPresenceComponents";
 import AnalyticsDashboard from "@features/chat/presentation/components/analytics/AnalyticsDashboard";
+import { AnalyticsProvider } from "@features/chat/presentation/components/analytics/AnalyticsProvider";
 import MetricsDisplay from "@features/chat/presentation/components/analytics/MetricsDisplay";
 import {
-    ErrorBoundaryEnhanced,
     errorClassifier,
-    errorReporter,
-    type ErrorContext
+    errorReporter
 } from "@features/chat/presentation/components/errors";
-import withErrorBoundary from "@shared/hooks/withErrorBoundary";
-import { Container, Contacts, Messages } from "../styles/chatContainerStyles";
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
-import { LoadingSpinner } from "@/shared/ui/components";
-import ChatSidebar from "./sidebar/ChatSidebar";
+import withErrorBoundary from "@shared/hooks/withErrorBoundary";
 import React, { useState } from "react";
-import { FiBarChart2, FiX, FiRefreshCw } from "react-icons/fi";
+import { FiBarChart2, FiX } from "react-icons/fi";
+import { Container } from "../styles/chatContainerStyles";
+import ChatSidebar from "./sidebar/ChatSidebar";
 
 /**
  * ChatContainer component that wraps chat-related components and manages chat data fetching.
