@@ -6,7 +6,7 @@
  * These components provide consistent styling patterns and accessibility features.
  */
 
-import styled from 'styled-components';
+import { css } from '@emotion/react';
 import { EnhancedTheme } from '@/core/theme';
 import {
     BaseComponentProps,
@@ -34,7 +34,7 @@ import {
 /**
  * Base container component with theme integration
  */
-export const BaseContainer = styled.div<BaseComponentProps>`
+export const BaseContainer = css`div<BaseComponentProps>`
     box-sizing: border-box;
     ${({ theme }) => `
         transition: ${getTransition(theme)};
@@ -44,7 +44,7 @@ export const BaseContainer = styled.div<BaseComponentProps>`
 /**
  * Base button component with enterprise styling
  */
-export const BaseButton = styled.button<
+export const BaseButton = css`button<
     BaseComponentProps & LayoutProps & TypographyProps
 >`
     box-sizing: border-box;
@@ -85,7 +85,7 @@ export const BaseButton = styled.button<
 /**
  * Base input component with enterprise styling
  */
-export const BaseInput = styled.input<
+export const BaseInput = css`input<
     BaseComponentProps & LayoutProps & TypographyProps
 >`
     box-sizing: border-box;
@@ -124,7 +124,7 @@ export const BaseInput = styled.input<
 /**
  * Base text component with typography integration
  */
-export const BaseText = styled.span<
+export const BaseText = css`span<
     BaseComponentProps & LayoutProps & TypographyProps
 >`
     box-sizing: border-box;
@@ -153,7 +153,7 @@ export const BaseText = styled.span<
 /**
  * Base flex container component
  */
-export const BaseFlex = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseFlex = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     display: flex;
     
@@ -164,7 +164,7 @@ export const BaseFlex = styled.div<BaseComponentProps & LayoutProps>`
 /**
  * Base center container component
  */
-export const BaseCenter = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseCenter = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -177,7 +177,7 @@ export const BaseCenter = styled.div<BaseComponentProps & LayoutProps>`
 /**
  * Base skeleton component for loading states
  */
-export const BaseSkeleton = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseSkeleton = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     
     ${({ theme }) => `
@@ -207,7 +207,7 @@ export const BaseSkeleton = styled.div<BaseComponentProps & LayoutProps>`
 /**
  * Base loading overlay component
  */
-export const BaseLoadingOverlay = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseLoadingOverlay = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     position: absolute;
     top: 0;
@@ -230,7 +230,7 @@ export const BaseLoadingOverlay = styled.div<BaseComponentProps & LayoutProps>`
 /**
  * Base spinner component
  */
-export const BaseSpinner = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseSpinner = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     width: 24px;
     height: 24px;
@@ -257,7 +257,7 @@ export const BaseSpinner = styled.div<BaseComponentProps & LayoutProps>`
 /**
  * Base avatar component
  */
-export const BaseAvatar = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseAvatar = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     display: flex;
     align-items: center;
@@ -287,7 +287,7 @@ export const BaseAvatar = styled.div<BaseComponentProps & LayoutProps>`
 /**
  * Base progress bar component
  */
-export const BaseProgress = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseProgress = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     width: 100%;
     height: 8px;
@@ -302,7 +302,7 @@ export const BaseProgress = styled.div<BaseComponentProps & LayoutProps>`
     ${({ theme, ...props }) => layoutPropsToStyles(props as LayoutProps, theme)}
 `;
 
-export const BaseProgressBar = styled.div<{
+export const BaseProgressBar = css`div<{
     progress?: number;
     theme: EnhancedTheme;
 } & BaseComponentProps & LayoutProps>`
@@ -323,7 +323,7 @@ export const BaseProgressBar = styled.div<{
 /**
  * Base tabs container
  */
-export const BaseTabsContainer = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseTabsContainer = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -332,7 +332,7 @@ export const BaseTabsContainer = styled.div<BaseComponentProps & LayoutProps>`
     ${({ theme, ...props }) => layoutPropsToStyles(props as LayoutProps, theme)}
 `;
 
-export const BaseTabsList = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseTabsList = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     display: flex;
     
@@ -344,7 +344,7 @@ export const BaseTabsList = styled.div<BaseComponentProps & LayoutProps>`
     ${({ theme, ...props }) => layoutPropsToStyles(props as LayoutProps, theme)}
 `;
 
-export const BaseTab = styled.button<{
+export const BaseTab = css`button<{
     active?: boolean;
     theme: EnhancedTheme;
 } & BaseComponentProps & LayoutProps & TypographyProps>`
@@ -378,7 +378,7 @@ export const BaseTab = styled.button<{
     ${({ theme, color }) => color ? `color: ${getColor(theme, color)};` : ''}
 `;
 
-export const BaseTabContent = styled.div<BaseComponentProps & LayoutProps>`
+export const BaseTabContent = css`div<BaseComponentProps & LayoutProps>`
     box-sizing: border-box;
     
     ${({ theme }) => `

@@ -5,7 +5,8 @@
  * with the QuietSpace enterprise theme system.
  */
 
-import { css, CSSObject } from 'styled-components';
+import { css } from '@emotion/react';
+import type { CSSObject } from '@emotion/react';
 import { EnhancedTheme } from '@core/modules/theming';
 import {
     EnterpriseComponentProps,

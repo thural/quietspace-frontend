@@ -10,14 +10,13 @@ export { BaseClassComponent } from './BaseClassComponent';
 export type { IBaseComponentProps, IBaseComponentState } from './BaseClassComponent';
 
 // Animation utilities
-export { animations } from './animations';
+export { fadeIn, slideUp, slideDown, pulse } from './animations';
 
 // Media query utilities
-export { media } from './mediaQueries';
+export { mediaQuery, createResponsiveStyles } from './mediaQueries';
 
 // Emotion utilities (non-theme related)
 export {
-    createResponsiveStyles,
     createButtonStyles,
     createFocusRingStyles,
     createDisabledStyles,

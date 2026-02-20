@@ -1,14 +1,15 @@
 /**
  * Enterprise Styled Components Utilities
  * 
- * Utility functions for creating styled-components that integrate
+ * Utility functions for creating styled components that integrate
  * with QuietSpace enterprise theme system.
  * 
  * Note: Theme utility functions now imported from @quiet-space/core-theming
  * to eliminate duplication and maintain single source of truth.
  */
 
-import { css, CSSObject } from 'styled-components';
+import { css } from '@emotion/react';
+import type { CSSObject } from '@emotion/react';
 import { THEME_DEFAULTS, OptionalTheme } from '@quiet-space/core-theming';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import {

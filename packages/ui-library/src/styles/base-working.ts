@@ -4,19 +4,19 @@
  * Simple styled components that work with the existing theme system.
  */
 
-import styled from 'styled-components';
+import { css } from '@emotion/react';
 
 /**
  * Simple base container component
  */
-export const BaseContainer = styled.div`
+export const createBaseContainerStyles = () => css`
   box-sizing: border-box;
 `;
 
 /**
  * Simple base button component
  */
-export const BaseButton = styled.button`
+export const createBaseButtonStyles = () => css`
   box-sizing: border-box;
   border: none;
   cursor: pointer;
@@ -50,7 +50,7 @@ export const BaseButton = styled.button`
 /**
  * Simple base input component
  */
-export const BaseInput = styled.input`
+export const createBaseInputStyles = () => css`
   box-sizing: border-box;
   border: 1px solid #ccc;
   border-radius: 0.25rem;
@@ -62,18 +62,12 @@ export const BaseInput = styled.input`
     border-color: currentColor;
     box-shadow: 0 0 0 2px currentColor20;
   }
-  
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    pointer-events: none;
-  }
 `;
 
 /**
  * Simple base text component
  */
-export const BaseText = styled.span`
+export const createBaseTextStyles = () => css`
   box-sizing: border-box;
   
   /* Default body text */
@@ -84,7 +78,7 @@ export const BaseText = styled.span`
 /**
  * Simple base flex container component
  */
-export const BaseFlex = styled.div`
+export const createBaseFlexStyles = () => css`
   box-sizing: border-box;
   display: flex;
 `;
@@ -92,7 +86,7 @@ export const BaseFlex = styled.div`
 /**
  * Simple base center container component
  */
-export const BaseCenter = styled.div`
+export const createBaseCenterStyles = () => css`
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -102,7 +96,7 @@ export const BaseCenter = styled.div`
 /**
  * Simple base skeleton component for loading states
  */
-export const BaseSkeleton = styled.div`
+export const createBaseSkeletonStyles = () => css`
   box-sizing: border-box;
   background-color: #f0f0f0;
   border-radius: 0.25rem;
@@ -120,7 +114,7 @@ export const BaseSkeleton = styled.div`
 /**
  * Simple base loading overlay component
  */
-export const BaseLoadingOverlay = styled.div`
+export const createBaseLoadingOverlayStyles = () => css`
   box-sizing: border-box;
   position: absolute;
   top: 0;
@@ -137,7 +131,7 @@ export const BaseLoadingOverlay = styled.div`
 /**
  * Simple base spinner component
  */
-export const BaseSpinner = styled.div`
+export const createBaseSpinnerStyles = () => css`
   box-sizing: border-box;
   width: 24px;
   height: 24px;
@@ -145,93 +139,10 @@ export const BaseSpinner = styled.div`
   border-top: 2px solid currentColor;
   border-radius: 50%;
   
-  /* Animation for spinner */
   @keyframes spin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
   }
   
   animation: spin 1s linear infinite;
-`;
-
-/**
- * Simple base avatar component
- */
-export const BaseAvatar = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #f0f0f0;
-  color: #333;
-  font-weight: bold;
-  border-radius: 50%;
-  overflow: hidden;
-  
-  /* Default size */
-  width: 40px;
-  height: 40px;
-  font-size: 16px;
-`;
-
-/**
- * Simple base progress bar component
- */
-export const BaseProgress = styled.div`
-  box-sizing: border-box;
-  width: 100%;
-  height: 8px;
-  background-color: #f0f0f0;
-  border-radius: 0.25rem;
-  overflow: hidden;
-`;
-
-export const BaseProgressBar = styled.div<{ progress?: number }>`
-  box-sizing: border-box;
-  height: 100%;
-  background-color: #4caf50;
-  border-radius: 0.25rem;
-  transition: width 0.3s ease;
-  width: ${(props) => props.progress ? `${props.progress}%` : '0%'};
-`;
-
-/**
- * Simple base tabs container
- */
-export const BaseTabsContainer = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-`;
-
-export const BaseTabsList = styled.div`
-  box-sizing: border-box;
-  display: flex;
-  border-bottom: 1px solid #ccc;
-`;
-
-export const BaseTab = styled.button<{ active?: boolean }>`
-  box-sizing: border-box;
-  padding: 0.75rem 1.5rem;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-size: 1rem;
-  color: ${(props) => props.active ? 'currentColor' : '#666'};
-  border-bottom: 2px solid ${(props) => props.active ? 'currentColor' : 'transparent'};
-  transition: all 0.3s ease;
-  
-  &:hover {
-    color: currentColor;
-  }
-  
-  &:focus {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
-  }
-`;
-
-export const BaseTabContent = styled.div`
-  box-sizing: border-box;
-  padding: 1.5rem;
 `;

@@ -7,30 +7,23 @@
  * Moved from core theming to shared UI utilities.
  */
 
-import { css, CSSObject } from 'styled-components';
+import { css } from '@emotion/react';
 
 /**
  * Responsive utility for media queries
  */
-export const media = {
-  mobile: (styles: CSSObject) => css`
-    @media (max-width: 768px) {
-      ${styles}
-    }
-  `,
-  wide: (styles: CSSObject) => css`
-    @media (min-width: 769px) {
-      ${styles}
-    }
-  `,
-  tablet: (styles: CSSObject) => css`
-    @media (min-width: 769px) and (max-width: 1024px) {
-      ${styles}
-    }
-  `,
-  desktop: (styles: CSSObject) => css`
-    @media (min-width: 1025px) {
-      ${styles}
-    }
-  `
+export const mediaQuery = {
+  mobile: '@media (max-width: 768px)',
+  wide: '@media (min-width: 769px)',
+  tablet: '@media (min-width: 769px) and (max-width: 1024px)',
+  desktop: '@media (min-width: 1025px)'
 };
+
+/**
+ * Create responsive styles
+ */
+export const createResponsiveStyles = (breakpoint: keyof typeof mediaQuery) => (styles: any) => css`
+    ${mediaQuery[breakpoint]} {
+      ${styles}
+    }
+  `;

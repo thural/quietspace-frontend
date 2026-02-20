@@ -4,19 +4,19 @@
  * Simple styled components that work with the existing theme system.
  */
 
-import styled from 'styled-components';
+import { css } from '@emotion/react';
 
 /**
  * Simple base container component
  */
-export const BaseContainer = styled.div`
+export const BaseContainer = css`div`
   box-sizing: border-box;
 `;
 
 /**
  * Simple base button component
  */
-export const BaseButton = styled.button`
+export const BaseButton = css`button`
   box-sizing: border-box;
   border: none;
   cursor: pointer;
@@ -50,7 +50,7 @@ export const BaseButton = styled.button`
 /**
  * Simple base input component
  */
-export const BaseInput = styled.input`
+export const BaseInput = css`input`
   box-sizing: border-box;
   border: 1px solid #ccc;
   border-radius: 0.25rem;
@@ -73,7 +73,7 @@ export const BaseInput = styled.input`
 /**
  * Simple base text component
  */
-export const BaseText = styled.span`
+export const BaseText = css`span`
   box-sizing: border-box;
   
   /* Default body text */
@@ -84,7 +84,7 @@ export const BaseText = styled.span`
 /**
  * Simple base flex container component
  */
-export const BaseFlex = styled.div`
+export const BaseFlex = css`div`
   box-sizing: border-box;
   display: flex;
 `;
@@ -92,7 +92,7 @@ export const BaseFlex = styled.div`
 /**
  * Simple base center container component
  */
-export const BaseCenter = styled.div`
+export const BaseCenter = css`div`
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -102,7 +102,7 @@ export const BaseCenter = styled.div`
 /**
  * Simple base skeleton component for loading states
  */
-export const BaseSkeleton = styled.div`
+export const BaseSkeleton = css`div`
   box-sizing: border-box;
   background-color: #f0f0f0;
   border-radius: 0.25rem;
@@ -120,7 +120,7 @@ export const BaseSkeleton = styled.div`
 /**
  * Simple base loading overlay component
  */
-export const BaseLoadingOverlay = styled.div`
+export const BaseLoadingOverlay = css`div`
   box-sizing: border-box;
   position: absolute;
   top: 0;
@@ -137,7 +137,7 @@ export const BaseLoadingOverlay = styled.div`
 /**
  * Simple base spinner component
  */
-export const BaseSpinner = styled.div`
+export const BaseSpinner = css`div`
   box-sizing: border-box;
   width: 24px;
   height: 24px;
@@ -157,7 +157,7 @@ export const BaseSpinner = styled.div`
 /**
  * Simple base avatar component
  */
-export const BaseAvatar = styled.div`
+export const BaseAvatar = css`div`
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -177,7 +177,7 @@ export const BaseAvatar = styled.div`
 /**
  * Simple base progress bar component
  */
-export const BaseProgress = styled.div`
+export const BaseProgress = css`div`
   box-sizing: border-box;
   width: 100%;
   height: 8px;
@@ -186,7 +186,7 @@ export const BaseProgress = styled.div`
   overflow: hidden;
 `;
 
-export const BaseProgressBar = styled.div<{ progress?: number }>`
+export const BaseProgressBar = css`div<{ progress?: number }>`
   box-sizing: border-box;
   height: 100%;
   background-color: #4caf50;
@@ -198,19 +198,19 @@ export const BaseProgressBar = styled.div<{ progress?: number }>`
 /**
  * Simple base tabs container
  */
-export const BaseTabsContainer = styled.div`
+export const BaseTabsContainer = css`div`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
 `;
 
-export const BaseTabsList = styled.div`
+export const BaseTabsList = css`div`
   box-sizing: border-box;
   display: flex;
   border-bottom: 1px solid #ccc;
 `;
 
-export const BaseTab = styled.button<{ active?: boolean }>`
+export const BaseTab = css`button<{ active?: boolean }>`
   box-sizing: border-box;
   padding: 0.75rem 1.5rem;
   border: none;
@@ -231,7 +231,7 @@ export const BaseTab = styled.button<{ active?: boolean }>`
   }
 `;
 
-export const BaseTabContent = styled.div`
+export const BaseTabContent = css`div`
   box-sizing: border-box;
   padding: 1.5rem;
 `;

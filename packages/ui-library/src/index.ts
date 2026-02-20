@@ -41,8 +41,12 @@ export * from './components/shared';
 // Utilities and helpers (non-theme related)
 export {
     createStyledComponent,
-    animations,
-    media
+    fadeIn,
+    slideUp,
+    slideDown,
+    pulse,
+    mediaQuery,
+    createResponsiveStyles
 } from './utils';
 
 // Export types from utils

@@ -4,7 +4,7 @@ Enterprise theming system for QuietSpace applications.
 
 ## Overview
 
-The Core Theming package provides a comprehensive, enterprise-grade theming system following the Black Box pattern. It offers theme composition, accessibility features, plugin architecture, and seamless integration with styled-components and Emotion.
+The Core Theming package provides a comprehensive, enterprise-grade theming system following the Black Box pattern. It offers theme composition, accessibility features, plugin architecture, and seamless integration with Emotion CSS.
 
 ## Features
 
@@ -12,7 +12,7 @@ The Core Theming package provides a comprehensive, enterprise-grade theming syst
 - **Accessibility**: WCAG compliance testing and high contrast modes
 - **Plugin Architecture**: Extensible theme system with sandboxing
 - **Design Tokens**: Comprehensive color, typography, and spacing tokens
-- **Multiple Frameworks**: Support for styled-components and Emotion
+- **Framework Agnostic**: Pure CSS-in-JS utilities with Emotion CSS
 - **Black Box Pattern**: Clean public APIs with hidden implementation
 
 ## Installation

@@ -5,7 +5,7 @@
  * Moved from ui-library to establish proper architectural boundaries.
  */
 
-import { css, SerializedStyles } from '@emotion/react';
+import { css } from '@emotion/css';
 import type { ThemeTokens } from '../tokens';
 
 /**
@@ -15,7 +15,7 @@ export const createTextInputStyles = (theme: ThemeTokens, options?: {
     error?: boolean;
     disabled?: boolean;
     multiline?: boolean;
-}): SerializedStyles => {
+}): string => {
     return css`
         width: 100%;
         padding: ${theme?.spacing?.md || '12px'};
@@ -102,7 +102,7 @@ export const createTabsStyles = (theme: ThemeTokens, variant: 'start' | 'vertica
 export const createTextAreaStyles = (theme: ThemeTokens, options?: {
     error?: boolean;
     disabled?: boolean;
-}): SerializedStyles => {
+}): string => {
     return css`
         width: 100%;
         padding: ${theme?.spacing?.md || '12px'};
