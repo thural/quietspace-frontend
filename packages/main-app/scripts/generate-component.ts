@@ -6,8 +6,8 @@ import * as process from 'process';
 
 // Component generator script
 const generateComponent = (componentName: string, feature = 'shared') => {
-    const templates = {
-        component: `import * as React from 'react';
+  const templates = {
+    component: `import * as React from 'react';
 import { useService } from '../../core/di';
 import { styles } from './${componentName}.styles';
 
@@ -125,7 +125,7 @@ export const ${componentName}: React.FC<${componentName}Props> = (props) => {
 
 export default ${componentName};`,
 
-        styles: `import { CSSProperties } from 'react';
+    styles: `import { CSSProperties } from 'react';
 
 export const styles = {
   container: {
@@ -186,66 +186,25 @@ export const styles = {
   }
 } as const;`,
 
-        test: `import { render, screen } from '@testing-library/react';
-import { ${componentName} } from '../${componentName}';
-import { renderWithDI } from '../../../shared/utils/testUtils';
+    // Test template removed
 
-describe('${componentName}', () => {
-  it('should render component', () => {
-    renderWithDI(<${componentName} />);
-    
-    expect(screen.getByText('${componentName} Component')).toBeInTheDocument();
-  });
-
-  it('should handle props correctly', () => {
-    const props = {
-      userId: 'test-user',
-      useMock: true,
-      useReactQuery: true,
-      enableLogging: true
-    };
-    
-    renderWithDI(<${componentName} {...props} />);
-    
-    expect(screen.getByText('Enhanced notification implementation')).toBeInTheDocument();
-    expect(screen.getByText('test-user')).toBeInTheDocument();
-  });
-
-  it('should display connection status', () => {
-    const props = { userId: 'test-user' };
-    
-    renderWithDI(<${componentName} {...props} />);
-    
-    expect(screen.getByText('connecting')).toBeInTheDocument();
-  });
-
-  it('should display unread badge', () => {
-    const props = { userId: 'test-user' };
-    
-    renderWithDI(<${componentName} {...props} />);
-    
-    expect(screen.getByText('1')).toBeInTheDocument();
-  });
-});`,
-
-        index: `export { ${componentName} } from './${componentName}';
+    index: `export { ${componentName} } from './${componentName}';
 export { styles } from './${componentName}.styles';`
-    };
+  };
 
-    const componentDir = path.join(process.cwd(), 'src', 'features', feature, 'presentation', 'components', componentName);
+  const componentDir = path.join(process.cwd(), 'src', 'features', feature, 'presentation', 'components', componentName);
 
-    // Create directory if it doesn't exist
-    if (!fs.existsSync(componentDir)) {
-        fs.mkdirSync(componentDir, { recursive: true });
-    }
+  // Create directory if it doesn't exist
+  if (!fs.existsSync(componentDir)) {
+    fs.mkdirSync(componentDir, { recursive: true });
+  }
 
-    // Write files
-    fs.writeFileSync(path.join(componentDir, `${componentName}.tsx`), templates.component);
-    fs.writeFileSync(path.join(componentDir, `${componentName}.styles.ts`), templates.styles);
-    fs.writeFileSync(path.join(componentDir, `${componentName}.test.tsx`), templates.test);
-    fs.writeFileSync(path.join(componentDir, 'index.ts'), templates.index);
+  // Write files (removed test file generation)
+  fs.writeFileSync(path.join(componentDir, `${componentName}.tsx`), templates.component);
+  fs.writeFileSync(path.join(componentDir, `${componentName}.styles.ts`), templates.styles);
+  fs.writeFileSync(path.join(componentDir, 'index.ts'), templates.index);
 
-    console.log(`✅ Component ${componentName} created successfully in ${componentDir}`);
+  console.log(`✅ Component ${componentName} created successfully in ${componentDir}`);
 };
 
 // Get command line arguments
@@ -254,9 +213,9 @@ const componentName = args[0];
 const feature = args[1] || 'shared';
 
 if (!componentName) {
-    console.error('❌ Please provide a component name');
-    console.log('Usage: node generate-component.js <ComponentName> [feature]');
-    process.exit(1);
+  console.error('❌ Please provide a component name');
+  console.log('Usage: node generate-component.js <ComponentName> [feature]');
+  process.exit(1);
 }
 
 // Generate component

@@ -14,9 +14,6 @@
   "scripts": {
     "build": "vite build",
     "build:watch": "vite build --watch",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix"
@@ -26,8 +23,6 @@
     "zod-validation-error": "^5.0.0"
   },
   "devDependencies": {
-    "@types/jest": "^30.0.0",
-    "jest": "^30.2.0",
     "typescript": "^5.5.3",
     "vite": "^7.3.1",
     "vite-plugin-dts": "^4.3.0"

@@ -132,12 +132,10 @@
       "react-dom",
       "@emotion/react",
       "@emotion/styled",
-      "@babel/core",
-      "jest"
+      "@babel/core"
     ],
     "typeRoots": [
       "./node_modules/@types",
-      "./src/__mocks__",
       "./src/types"
     ]
   },
@@ -145,7 +143,6 @@
     "src",
     "src/**/*",
     "src/vite-env.d.ts",
-    "src/__mocks__/**/*.d.ts",
     "src/shared/types/**/*.d.ts",
     "src/types/**/*.d.ts"
   ],

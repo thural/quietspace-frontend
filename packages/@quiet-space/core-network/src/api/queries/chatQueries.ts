@@ -1,29 +1,29 @@
 /**
  * Chat Queries - Mock Implementation
  *
- * This is a temporary mock implementation to fix test imports.
+ * This is a temporary mock implementation.
  * In a real implementation, these would be actual React Query hooks.
  */
 
-// Mock React Query hooks for testing
+// Mock React Query hooks
 const mockUseQuery = (_options: unknown) => ({
     data: [],
     isLoading: false,
     error: null,
-    refetch: jest.fn()
+    refetch: () => Promise.resolve([])
 });
 
 const mockUseMutation = (_options: unknown) => ({
-    mutate: jest.fn(),
+    mutate: () => Promise.resolve(null),
     isLoading: false,
     error: null,
     data: null
 });
 
 const mockUseQueryClient = () => ({
-    invalidateQueries: jest.fn(),
-    getQueryData: jest.fn(),
-    setQueryData: jest.fn()
+    invalidateQueries: () => {},
+    getQueryData: () => null,
+    setQueryData: () => {}
 });
 
 // Mock types
