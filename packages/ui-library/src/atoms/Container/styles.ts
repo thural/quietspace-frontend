@@ -67,7 +67,7 @@ export const createContainerVariantStyles = (theme: ThemeTokens, variant: Contai
     default: css``
   };
 
-  return variants[variant] ?? variants.default;
+  return variants[variant] || variants.default;
 };
 
 /**
@@ -85,7 +85,7 @@ export const createContainerSizeStyles = (theme: ThemeTokens, size: ContainerSiz
     xl: css`max-width: ${theme.breakpoints.xl};`
   };
 
-  return sizes[size] ?? css``;
+  return sizes[size] || css``;
 };
 
 /**
@@ -193,7 +193,7 @@ export const createContainerOverflowStyles = (overflow: ContainerOverflow): stri
     auto: css`overflow: auto;`
   };
 
-  return overflowStyles[overflow] ?? css``;
+  return overflowStyles[overflow] || css``;
 };
 
 // Legacy exports for backward compatibility
@@ -212,7 +212,7 @@ export const containerVariantStyles = (theme?: any, variant?: ContainerVariant) 
     constrained: css`width: 100%; margin: 0 auto; padding-left: 1rem; padding-right: 1rem;`,
     default: css``
   };
-  return variants[variant ?? 'default'];
+  return variants[variant || 'default'];
 };
 
 /** @deprecated Use createContainerSizeStyles instead */
@@ -224,7 +224,7 @@ export const containerSizeStyles = (theme?: any, size?: ContainerSize) => {
     lg: css`max-width: 1024px;`,
     xl: css`max-width: 1280px;`
   };
-  return sizes[size ?? 'md'];
+  return sizes[size || 'md'];
 };
 
 /** @deprecated Use createContainerSpacingStyles instead */
@@ -280,5 +280,5 @@ export const containerOverflowStyles = (overflow: ContainerOverflow) => {
     scroll: css`overflow: scroll;`,
     auto: css`overflow: auto;`
   };
-  return overflowStyles[overflow] ?? css``;
+  return overflowStyles[overflow] || css``;
 };

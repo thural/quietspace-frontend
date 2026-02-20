@@ -29,8 +29,8 @@ export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
  * @returns {string} Transition string
  */
 const getTransition = (theme: ThemeTokens, properties: string, duration?: string, easing?: string): string => {
-    const durationValue = duration ?? theme.animation.duration.fast;
-    const easingValue = easing ?? theme.animation.easing.ease;
+    const durationValue = duration || theme.animation.duration.fast;
+    const easingValue = easing || theme.animation.easing.ease;
     return `${properties} ${durationValue} ${easingValue}`;
 };
 
@@ -87,7 +87,7 @@ const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): 
         `
     };
 
-    return variantStyles[variant] ?? variantStyles.primary;
+    return variantStyles[variant] || variantStyles.primary;
 };
 
 /**
@@ -120,7 +120,7 @@ const getSizeStyles = (size: ComponentSize, theme: ThemeTokens): string => {
         `
     };
 
-    return sizeStyles[size] ?? sizeStyles.md;
+    return sizeStyles[size] || sizeStyles.md;
 };
 
 /**

@@ -1,11 +1,18 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Card container styles
+ * Creates card container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Card variant ('default', 'outlined', 'filled', 'elevated')
+ * @param {boolean} interactive - Whether card is interactive
+ * @param {boolean} shadow - Whether card should have shadow
+ * @param {boolean} isHovered - Whether card is being hovered
+ * @param {boolean} isFocused - Whether card is focused
+ * @returns {string} CSS string for card container styling
  */
-export const cardContainerStyles = (theme: ThemeTokens, variant: string = 'default', interactive: boolean = false, shadow: boolean = true, isHovered: boolean = false, isFocused: boolean = false) => css`
+export const createCardContainerStyles = (theme: ThemeTokens, variant: string = 'default', interactive: boolean = false, shadow: boolean = true, isHovered: boolean = false, isFocused: boolean = false): string => css`
   display: flex;
   flex-direction: column;
   background: ${variant === 'filled' ? theme.colors.background.secondary : theme.colors.background.primary};
@@ -32,9 +39,11 @@ export const cardContainerStyles = (theme: ThemeTokens, variant: string = 'defau
 `;
 
 /**
- * Card image styles
+ * Creates card image styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for card image styling
  */
-export const cardImageStyles = (theme: ThemeTokens) => css`
+export const createCardImageStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   height: 200px;
   object-fit: cover;
@@ -42,9 +51,12 @@ export const cardImageStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Card content styles
+ * Creates card content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} padding - Padding size ('xs', 'sm', 'md', 'lg', 'xl')
+ * @returns {string} CSS string for card content styling
  */
-export const cardContentStyles = (theme: ThemeTokens, padding: string = 'md') => css`
+export const createCardContentStyles = (theme: ThemeTokens, padding: string = 'md'): string => css`
   flex: 1;
   padding: ${theme.spacing[padding as keyof typeof theme.spacing]};
   

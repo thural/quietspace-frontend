@@ -17,8 +17,8 @@ type FileInputSize = 'sm' | 'md' | 'lg';
  * Size configuration object for file input buttons
  */
 interface FileInputSizeConfig {
-    padding: string;
-    fontSize: string;
+  padding: string;
+  fontSize: string;
 }
 
 /**
@@ -46,42 +46,42 @@ export const createFileInputContainerStyles = (theme: ThemeTokens): string => cs
  * @returns {string} CSS string for file input button styling
  */
 export const createFileInputButtonStyles = (
-    theme: ThemeTokens,
-    size: FileInputSize = 'md',
-    disabled: boolean = false,
-    state: FileInputState = 'default'
+  theme: ThemeTokens,
+  size: FileInputSize = 'md',
+  disabled: boolean = false,
+  state: FileInputState = 'default'
 ): string => {
-    const sizeStyles: Record<FileInputSize, FileInputSizeConfig> = {
-        sm: { padding: `${theme.spacing.xs} ${theme.spacing.sm}`, fontSize: theme.typography.fontSize.sm },
-        md: { padding: `${theme.spacing.sm} ${theme.spacing.md}`, fontSize: theme.typography.fontSize.base },
-        lg: { padding: `${theme.spacing.md} ${theme.spacing.lg}`, fontSize: theme.typography.fontSize.lg }
-    };
+  const sizeStyles: Record<FileInputSize, FileInputSizeConfig> = {
+    sm: { padding: `${theme.spacing.xs} ${theme.spacing.sm}`, fontSize: theme.typography.fontSize.sm },
+    md: { padding: `${theme.spacing.sm} ${theme.spacing.md}`, fontSize: theme.typography.fontSize.base },
+    lg: { padding: `${theme.spacing.md} ${theme.spacing.lg}`, fontSize: theme.typography.fontSize.lg }
+  };
 
-    const currentSize = sizeStyles[size] ?? sizeStyles.md;
+  const currentSize = sizeStyles[size] || sizeStyles.md;
 
-    const getStateStyles = () => {
-        switch (state) {
-            case 'error':
-                return css`
+  const getStateStyles = () => {
+    switch (state) {
+      case 'error':
+        return css`
           border-color: ${theme.colors.semantic.error};
           background-color: ${theme.colors.semantic.error}08;
         `;
-            case 'success':
-                return css`
+      case 'success':
+        return css`
           border-color: ${theme.colors.semantic.success};
           background-color: ${theme.colors.semantic.success}08;
         `;
-            case 'focus':
-                return css`
+      case 'focus':
+        return css`
           border-color: ${theme.colors.brand[500]};
           box-shadow: 0 0 0 3px ${theme.colors.brand[200]}33;
         `;
-            default:
-                return css``;
-        }
-    };
+      default:
+        return css``;
+    }
+  };
 
-    return css`
+  return css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -165,18 +165,18 @@ export const createFileInputLabelStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for file input helper text styling
  */
 export const createFileInputHelperStyles = (theme: ThemeTokens, state: FileInputState = 'default'): string => {
-    const getColor = () => {
-        switch (state) {
-            case 'error':
-                return theme.colors.semantic.error;
-            case 'success':
-                return theme.colors.semantic.success;
-            default:
-                return theme.colors.text.tertiary;
-        }
-    };
+  const getColor = () => {
+    switch (state) {
+      case 'error':
+        return theme.colors.semantic.error;
+      case 'success':
+        return theme.colors.semantic.success;
+      default:
+        return theme.colors.text.tertiary;
+    }
+  };
 
-    return css`
+  return css`
     font-family: ${theme.typography.fontFamily.sans.join(', ')};
     font-size: ${theme.typography.fontSize.xs};
     color: ${getColor()};

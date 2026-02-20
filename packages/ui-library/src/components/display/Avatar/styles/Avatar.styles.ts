@@ -42,7 +42,7 @@ export const createAvatarContainerStyles = (
 ): string => {
     const finalSize = getAvatarSize(theme, size);
     const finalRadius = getAvatarRadius(theme, variant, radius);
-    const avatarColor = color ?? theme.colors.brand[500];
+    const avatarColor = color || theme.colors.brand[500];
 
     return css`
         display: flex;
@@ -88,7 +88,7 @@ export const createAvatarImageStyles = (radius: string, theme: ThemeTokens): str
  * @returns {string} CSS string for placeholder styling
  */
 export const createAvatarPlaceholderStyles = (theme: ThemeTokens, color?: string): string => {
-    const placeholderColor = color ?? theme.colors.brand[500];
+    const placeholderColor = color || theme.colors.brand[500];
 
     return css`
         width: 100%;
@@ -122,7 +122,7 @@ export const getAvatarSize = (theme: ThemeTokens, size: AvatarSize): string => {
     if (typeof size === 'number') return `${size}px`;
     if (typeof size === 'string' && size in sizeMap) return sizeMap[size as keyof typeof sizeMap];
 
-    return theme.spacing[size as keyof typeof theme.spacing] ?? sizeMap.md;
+    return theme.spacing[size as keyof typeof theme.spacing] || sizeMap.md;
 };
 
 /**
@@ -133,7 +133,7 @@ export const getAvatarSize = (theme: ThemeTokens, size: AvatarSize): string => {
  * @returns {string} Radius value
  */
 export const getAvatarRadius = (theme: ThemeTokens, variant: AvatarVariant = 'circle', radius?: string): string => {
-    if (radius) return theme.radius[radius as keyof typeof theme.radius] ?? theme.radius.md;
+    if (radius) return theme.radius[radius as keyof typeof theme.radius] || theme.radius.md;
 
     const radiusMap = {
         circle: '50%',
@@ -141,7 +141,7 @@ export const getAvatarRadius = (theme: ThemeTokens, variant: AvatarVariant = 'ci
         rounded: theme.radius.md
     };
 
-    return radiusMap[variant] ?? radiusMap.circle;
+    return radiusMap[variant] || radiusMap.circle;
 };
 
 // Legacy exports for backward compatibility
@@ -149,7 +149,7 @@ export const getAvatarRadius = (theme: ThemeTokens, variant: AvatarVariant = 'ci
 export const createAvatarContainerStylesLegacy = (theme: ThemeTokens, size: string | number | undefined, variant?: string, radius?: string, color?: string) => {
     const finalSize = getAvatarSize(theme, size as AvatarSize);
     const finalRadius = getAvatarRadius(theme, variant as AvatarVariant, radius);
-    const avatarColor = color ?? theme.colors.brand[500];
+    const avatarColor = color || theme.colors.brand[500];
 
     return css`
         display: flex;
@@ -185,7 +185,7 @@ export const createAvatarImageStylesLegacy = (radius: string, theme: ThemeTokens
 
 /** @deprecated Use createAvatarPlaceholderStyles instead */
 export const createAvatarPlaceholderStylesLegacy = (theme: ThemeTokens, color?: string) => {
-    const placeholderColor = color ?? theme.colors.brand[500];
+    const placeholderColor = color || theme.colors.brand[500];
 
     return css`
         width: 100%;
@@ -214,12 +214,12 @@ export const getAvatarSizeLegacy = (theme: ThemeTokens, size: string | number | 
     if (typeof size === 'number') return `${size}px`;
     if (typeof size === 'string' && sizeMap[size as keyof typeof sizeMap]) return sizeMap[size as keyof typeof sizeMap];
 
-    return theme.spacing[size as keyof typeof theme.spacing] ?? sizeMap.md;
+    return theme.spacing[size as keyof typeof theme.spacing] || sizeMap.md;
 };
 
 /** @deprecated Use getAvatarRadius instead */
 export const getAvatarRadiusLegacy = (theme: ThemeTokens, variant?: string, radius?: string): string => {
-    if (radius) return theme.radius[radius as keyof typeof theme.radius] ?? theme.radius.md;
+    if (radius) return theme.radius[radius as keyof typeof theme.radius] || theme.radius.md;
 
     const radiusMap = {
         circle: '50%',
@@ -227,5 +227,5 @@ export const getAvatarRadiusLegacy = (theme: ThemeTokens, variant?: string, radi
         rounded: theme.radius.md
     };
 
-    return radiusMap[variant as keyof typeof radiusMap] ?? radiusMap.circle;
+    return radiusMap[variant as keyof typeof radiusMap] || radiusMap.circle;
 };

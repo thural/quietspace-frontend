@@ -1,11 +1,15 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Page layout container styles
+ * Creates page layout container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Layout variant ('default', 'centered', 'fluid')
+ * @param {boolean} fullscreen - Whether layout should be fullscreen
+ * @returns {string} CSS string for page layout container styling
  */
-export const pageLayoutContainerStyles = (theme: ThemeTokens, variant: string = 'default', fullscreen: boolean = false) => css`
+export const createPageLayoutContainerStyles = (theme: ThemeTokens, variant: string = 'default', fullscreen: boolean = false): string => css`
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -30,9 +34,12 @@ export const pageLayoutContainerStyles = (theme: ThemeTokens, variant: string = 
 `;
 
 /**
- * Header container styles
+ * Creates header container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Header variant ('default', 'sidebar')
+ * @returns {string} CSS string for header container styling
  */
-export const headerContainerStyles = (theme: ThemeTokens, variant: string = 'default') => css`
+export const createHeaderContainerStyles = (theme: ThemeTokens, variant: string = 'default'): string => css`
   flex-shrink: 0;
   z-index: 100;
   

@@ -24,7 +24,6 @@
     "@quiet-space/core-authentication": "file:../@quiet-space/core-authentication",
     "@quiet-space/core-theming": "file:../@quiet-space/core-theming",
     "@emotion/css": "^11.13.5",
-    "@emotion/react": "^11.14.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
   },
@@ -68,7 +67,7 @@
     "ui-components",
     "design-system",
     "enterprise",
-    "styled-components"
+    "emotion-css"
   ],
   "author": "thural",
   "license": "UNLICENSED"

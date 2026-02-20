@@ -229,7 +229,7 @@ export const createBadgeCountStyles = (
         xl: { minSize: '28px', fontSize: theme.typography.fontSize.lg }
     };
 
-    const currentSize = sizeMap[size] ?? sizeMap.sm;
+    const currentSize = sizeMap[size] || sizeMap.sm;
 
     return css`
     min-width: ${currentSize.minSize};

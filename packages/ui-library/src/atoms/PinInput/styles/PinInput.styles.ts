@@ -17,9 +17,9 @@ type PinInputSize = 'sm' | 'md' | 'lg';
  * Size configuration object for PIN input fields
  */
 interface PinInputSizeConfig {
-    width: string;
-    height: string;
-    fontSize: string;
+  width: string;
+  height: string;
+  fontSize: string;
 }
 
 /**
@@ -40,15 +40,15 @@ export const createPinInputContainerStyles = (theme: ThemeTokens, size: PinInput
  * @returns {string} CSS string for PIN input field styling
  */
 export const createPinInputFieldStyles = (theme: ThemeTokens, size: PinInputSize): string => {
-    const sizeStyles: Record<PinInputSize, PinInputSizeConfig> = {
-        sm: { width: '2.5rem', height: '2.5rem', fontSize: theme.typography.fontSize.base },
-        lg: { width: '3.5rem', height: '3.5rem', fontSize: theme.typography.fontSize.xl },
-        md: { width: '3rem', height: '3rem', fontSize: theme.typography.fontSize.lg }
-    };
+  const sizeStyles: Record<PinInputSize, PinInputSizeConfig> = {
+    sm: { width: '2.5rem', height: '2.5rem', fontSize: theme.typography.fontSize.base },
+    lg: { width: '3.5rem', height: '3.5rem', fontSize: theme.typography.fontSize.xl },
+    md: { width: '3rem', height: '3rem', fontSize: theme.typography.fontSize.lg }
+  };
 
-    const currentSize = sizeStyles[size] ?? sizeStyles.md;
+  const currentSize = sizeStyles[size] || sizeStyles.md;
 
-    return css`
+  return css`
     width: ${currentSize.width};
     height: ${currentSize.height};
     font-size: ${currentSize.fontSize};

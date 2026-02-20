@@ -1,10 +1,15 @@
 /**
  * Input Component Styles - Enterprise Emotion CSS
  */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const createInputStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates input component styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for input styling
+ */
+export const createInputStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   padding: ${theme.spacing.sm};
   border: ${theme.border.sm} solid ${theme.colors.border.medium};

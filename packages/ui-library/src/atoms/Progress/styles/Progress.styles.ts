@@ -17,8 +17,8 @@ type ProgressSize = 'sm' | 'md' | 'lg';
  * Size configuration object for progress bars
  */
 interface ProgressSizeConfig {
-    height: string;
-    fontSize: string;
+  height: string;
+  fontSize: string;
 }
 
 /**
@@ -46,15 +46,15 @@ export const progressStripes = keyframes`
  * @returns {string} CSS string for progress container styling
  */
 export const createProgressContainerStyles = (theme: ThemeTokens, size: ProgressSize = 'md'): string => {
-    const sizeStyles: Record<ProgressSize, ProgressSizeConfig> = {
-        sm: { height: '4px', fontSize: theme.typography.fontSize.xs },
-        md: { height: '8px', fontSize: theme.typography.fontSize.sm },
-        lg: { height: '12px', fontSize: theme.typography.fontSize.base }
-    };
+  const sizeStyles: Record<ProgressSize, ProgressSizeConfig> = {
+    sm: { height: '4px', fontSize: theme.typography.fontSize.xs },
+    md: { height: '8px', fontSize: theme.typography.fontSize.sm },
+    lg: { height: '12px', fontSize: theme.typography.fontSize.base }
+  };
 
-    const currentSize = sizeStyles[size] ?? sizeStyles.md;
+  const currentSize = sizeStyles[size] || sizeStyles.md;
 
-    return css`
+  return css`
     width: 100%;
     height: ${currentSize.height};
     background-color: ${theme.colors.background.tertiary};
@@ -71,18 +71,18 @@ export const createProgressContainerStyles = (theme: ThemeTokens, size: Progress
  * @returns {string} Color value for the progress bar
  */
 const getProgressColor = (theme: ThemeTokens, color: ProgressColor = 'primary'): string => {
-    switch (color) {
-        case 'success':
-            return theme.colors.semantic.success;
-        case 'warning':
-            return theme.colors.semantic.warning;
-        case 'error':
-            return theme.colors.semantic.error;
-        case 'info':
-            return theme.colors.semantic.info;
-        default:
-            return theme.colors.brand[500];
-    }
+  switch (color) {
+    case 'success':
+      return theme.colors.semantic.success;
+    case 'warning':
+      return theme.colors.semantic.warning;
+    case 'error':
+      return theme.colors.semantic.error;
+    case 'info':
+      return theme.colors.semantic.info;
+    default:
+      return theme.colors.brand[500];
+  }
 };
 
 /**
@@ -96,17 +96,17 @@ const getProgressColor = (theme: ThemeTokens, color: ProgressColor = 'primary'):
  * @returns {string} CSS string for progress bar styling
  */
 export const createProgressBarStyles = (
-    theme: ThemeTokens,
-    value: number = 0,
-    max: number = 100,
-    color: ProgressColor = 'primary',
-    striped: boolean = false,
-    animated: boolean = false
+  theme: ThemeTokens,
+  value: number = 0,
+  max: number = 100,
+  color: ProgressColor = 'primary',
+  striped: boolean = false,
+  animated: boolean = false
 ): string => {
-    const percentage = Math.min((value / max) * 100, 100);
-    const barColor = getProgressColor(theme, color);
+  const percentage = Math.min((value / max) * 100, 100);
+  const barColor = getProgressColor(theme, color);
 
-    return css`
+  return css`
     height: 100%;
     background-color: ${barColor};
     border-radius: ${theme.radius.full};
@@ -141,15 +141,15 @@ export const createProgressBarStyles = (
  * @returns {string} CSS string for progress label styling
  */
 export const createProgressLabelStyles = (theme: ThemeTokens, size: ProgressSize = 'md'): string => {
-    const sizeStyles: Record<ProgressSize, ProgressSizeConfig> = {
-        sm: { height: '4px', fontSize: theme.typography.fontSize.xs },
-        md: { height: '8px', fontSize: theme.typography.fontSize.sm },
-        lg: { height: '12px', fontSize: theme.typography.fontSize.base }
-    };
+  const sizeStyles: Record<ProgressSize, ProgressSizeConfig> = {
+    sm: { height: '4px', fontSize: theme.typography.fontSize.xs },
+    md: { height: '8px', fontSize: theme.typography.fontSize.sm },
+    lg: { height: '12px', fontSize: theme.typography.fontSize.base }
+  };
 
-    const currentSize = sizeStyles[size] ?? sizeStyles.md;
+  const currentSize = sizeStyles[size] || sizeStyles.md;
 
-    return css`
+  return css`
     font-family: ${theme.typography.fontFamily.sans.join(', ')};
     font-size: ${currentSize.fontSize};
     font-weight: ${theme.typography.fontWeight.medium};
@@ -178,15 +178,15 @@ export const createProgressWrapperStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for circular progress container styling
  */
 export const createCircularProgressContainerStyles = (theme: ThemeTokens, size: ProgressSize = 'md'): string => {
-    const sizeMap: Record<ProgressSize, number> = {
-        sm: 24,
-        md: 40,
-        lg: 56
-    };
+  const sizeMap: Record<ProgressSize, number> = {
+    sm: 24,
+    md: 40,
+    lg: 56
+  };
 
-    const dimension = `${sizeMap[size] ?? sizeMap.md}px`;
+  const dimension = `${sizeMap[size] || sizeMap.md}px`;
 
-    return css`
+  return css`
     width: ${dimension};
     height: ${dimension};
     position: relative;
@@ -203,9 +203,9 @@ export const createCircularProgressContainerStyles = (theme: ThemeTokens, size: 
  * @returns {string} CSS string for circular progress SVG styling
  */
 export const createCircularProgressSvgStyles = (theme: ThemeTokens, color: ProgressColor = 'primary'): string => {
-    const progressColor = getProgressColor(theme, color);
+  const progressColor = getProgressColor(theme, color);
 
-    return css`
+  return css`
     transform: rotate(-90deg);
     width: 100%;
     height: 100%;

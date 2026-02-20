@@ -77,7 +77,7 @@ const getLoaderSize = (theme: ThemeTokens, size: LoaderSize = 'md'): LoaderSizeC
     xl: { width: '40px', height: '40px', borderWidth: theme.border.xl }
   };
 
-  return sizeMap[size] ?? sizeMap.md;
+  return sizeMap[size] || sizeMap.md;
 };
 
 /**

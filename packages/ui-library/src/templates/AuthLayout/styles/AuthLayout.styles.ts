@@ -1,11 +1,14 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Auth layout container styles
+ * Creates auth layout container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Layout variant ('centered', 'split', 'card')
+ * @returns {string} CSS string for auth layout container styling
  */
-export const authLayoutContainerStyles = (theme: ThemeTokens, variant: string = 'centered') => css`
+export const createAuthLayoutContainerStyles = (theme: ThemeTokens, variant: string = 'centered'): string => css`
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -15,7 +18,7 @@ export const authLayoutContainerStyles = (theme: ThemeTokens, variant: string = 
   ${variant === 'centered' && css`
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, ${theme.colors.brand[500]}10 0%, ${theme.colors.brand[600]}10 100%);
+    background: linear-gradient(135deg, ${theme.colors.brand[500]} 0%, ${theme.colors.brand[600]} 100%);
   `}
   
   ${variant === 'split' && css`
@@ -54,9 +57,13 @@ export const authLayoutContainerStyles = (theme: ThemeTokens, variant: string = 
 `;
 
 /**
- * Auth container styles
+ * Creates auth container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Layout variant ('centered', 'split', 'card')
+ * @param {string} maxWidth - Maximum width for the container
+ * @returns {string} CSS string for auth container styling
  */
-export const authContainerStyles = (theme: ThemeTokens, variant: string = 'centered', maxWidth: string = '400px') => css`
+export const createAuthContainerStyles = (theme: ThemeTokens, variant: string = 'centered', maxWidth: string = '400px'): string => css`
   width: 100%;
   max-width: ${maxWidth};
   background: ${variant === 'card' ? theme.colors.background.primary : 'transparent'};
@@ -73,22 +80,27 @@ export const authContainerStyles = (theme: ThemeTokens, variant: string = 'cente
 `;
 
 /**
- * Auth header styles
+ * Creates auth header styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} showBranding - Whether to show branding elements
+ * @returns {string} CSS string for auth header styling
  */
-export const authHeaderStyles = (theme: ThemeTokens, showBranding: boolean = true) => css`
+export const createAuthHeaderStyles = (theme: ThemeTokens, showBranding: boolean = true): string => css`
   text-align: center;
   margin-bottom: ${theme.spacing.xl};
   
-  .auth-logo {
-    margin-bottom: ${theme.spacing.lg};
-    display: flex;
-    justify-content: center;
-    
-    img {
-      max-height: 48px;
-      max-width: 200px;
+  ${showBranding && css`
+    .auth-logo {
+      margin-bottom: ${theme.spacing.lg};
+      display: flex;
+      justify-content: center;
+      
+      img {
+        max-height: 48px;
+        max-width: 200px;
+      }
     }
-  }
+  `}
   
   .auth-title {
     font-size: ${theme.typography.fontSize.xl};
@@ -106,16 +118,20 @@ export const authHeaderStyles = (theme: ThemeTokens, showBranding: boolean = tru
 `;
 
 /**
- * Auth content styles
+ * Creates auth content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for auth content styling
  */
-export const authContentStyles = (theme: ThemeTokens) => css`
+export const createAuthContentStyles = (theme: ThemeTokens): string => css`
   margin-bottom: ${theme.spacing.xl};
 `;
 
 /**
- * Auth footer styles
+ * Creates auth footer styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for auth footer styling
  */
-export const authFooterStyles = (theme: ThemeTokens) => css`
+export const createAuthFooterStyles = (theme: ThemeTokens): string => css`
   text-align: center;
   padding-top: ${theme.spacing.lg};
   border-top: ${theme.border.sm} solid ${theme.colors.border.light};
@@ -145,9 +161,11 @@ export const authFooterStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Auth background styles
+ * Creates auth background styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for auth background styling
  */
-export const authBackgroundStyles = (theme: ThemeTokens) => css`
+export const createAuthBackgroundStyles = (theme: ThemeTokens): string => css`
   position: absolute;
   top: 0;
   left: 0;
@@ -177,9 +195,11 @@ export const authBackgroundStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Auth split content styles
+ * Creates auth split content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for auth split content styling
  */
-export const authSplitContentStyles = (theme: ThemeTokens) => css`
+export const createAuthSplitContentStyles = (theme: ThemeTokens): string => css`
   text-align: center;
   color: white;
   
@@ -225,3 +245,25 @@ export const authSplitContentStyles = (theme: ThemeTokens) => css`
     }
   }
 `;
+
+// Legacy exports for backward compatibility
+/** @deprecated Use createAuthLayoutContainerStyles instead */
+export const authLayoutContainerStyles = createAuthLayoutContainerStyles;
+
+/** @deprecated Use createAuthContainerStyles instead */
+export const authContainerStyles = createAuthContainerStyles;
+
+/** @deprecated Use createAuthHeaderStyles instead */
+export const authHeaderStyles = createAuthHeaderStyles;
+
+/** @deprecated Use createAuthContentStyles instead */
+export const authContentStyles = createAuthContentStyles;
+
+/** @deprecated Use createAuthFooterStyles instead */
+export const authFooterStyles = createAuthFooterStyles;
+
+/** @deprecated Use createAuthBackgroundStyles instead */
+export const authBackgroundStyles = createAuthBackgroundStyles;
+
+/** @deprecated Use createAuthSplitContentStyles instead */
+export const authSplitContentStyles = createAuthSplitContentStyles;

@@ -54,17 +54,17 @@ export const fadeInKeyframes = keyframes`
  * @returns {string} CSS string for overlay container styling
  */
 export const createOverlayContainerStyles = (
-    theme: ThemeTokens,
-    visible: boolean,
-    blur: number = 0,
-    overlayColor?: string
+  theme: ThemeTokens,
+  visible: boolean,
+  blur: number = 0,
+  overlayColor?: string
 ): string => css`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: ${overlayColor ?? 'rgba(0, 0, 0, 0.5)'};
+  background-color: ${overlayColor || 'rgba(0, 0, 0, 0.5)'};
   backdrop-filter: ${blur > 0 ? `blur(${blur}px)` : 'none'};
   display: ${visible ? 'flex' : 'none'};
   align-items: center;
@@ -81,20 +81,20 @@ export const createOverlayContainerStyles = (
  * @returns {string} CSS string for loading content container styling
  */
 export const createLoadingContentStyles = (
-    theme: ThemeTokens,
-    size: LoadingOverlaySize = 'md',
-    variant: LoadingOverlayVariant = 'spinner'
+  theme: ThemeTokens,
+  size: LoadingOverlaySize = 'md',
+  variant: LoadingOverlayVariant = 'spinner'
 ): string => {
-    const sizeMap: Record<LoadingOverlaySize, string> = {
-        sm: theme.spacing.lg,
-        md: theme.spacing.xl,
-        lg: theme.spacing.xxl,
-        xl: theme.spacing.xxl
-    };
+  const sizeMap: Record<LoadingOverlaySize, string> = {
+    sm: theme.spacing.lg,
+    md: theme.spacing.xl,
+    lg: theme.spacing.xxl,
+    xl: theme.spacing.xxl
+  };
 
-    const padding = sizeMap[size] ?? sizeMap.md;
+  const padding = sizeMap[size] || sizeMap.md;
 
-    return css`
+  return css`
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -116,21 +116,21 @@ export const createLoadingContentStyles = (
  * @returns {string} CSS string for spinner styling
  */
 export const createSpinnerStyles = (
-    theme: ThemeTokens,
-    size: LoadingOverlaySize = 'md',
-    color?: string
+  theme: ThemeTokens,
+  size: LoadingOverlaySize = 'md',
+  color?: string
 ): string => {
-    const sizeMap: Record<LoadingOverlaySize, string> = {
-        sm: '32px',
-        md: '40px',
-        lg: '48px',
-        xl: '64px'
-    };
+  const sizeMap: Record<LoadingOverlaySize, string> = {
+    sm: '32px',
+    md: '40px',
+    lg: '48px',
+    xl: '64px'
+  };
 
-    const spinnerSize = sizeMap[size] ?? sizeMap.md;
-    const spinnerColor = color ?? theme.colors.brand[500];
+  const spinnerSize = sizeMap[size] || sizeMap.md;
+  const spinnerColor = color || theme.colors.brand[500];
 
-    return css`
+  return css`
     width: ${spinnerSize};
     height: ${spinnerSize};
     border: ${theme.border.sm} solid ${theme.colors.border.light};
@@ -147,19 +147,19 @@ export const createSpinnerStyles = (
  * @returns {string} CSS string for message styling
  */
 export const createMessageStyles = (
-    theme: ThemeTokens,
-    size: LoadingOverlaySize = 'md'
+  theme: ThemeTokens,
+  size: LoadingOverlaySize = 'md'
 ): string => {
-    const fontSizeMap: Record<LoadingOverlaySize, string> = {
-        sm: theme.typography.fontSize.sm,
-        md: theme.typography.fontSize.base,
-        lg: theme.typography.fontSize.lg,
-        xl: theme.typography.fontSize.xl
-    };
+  const fontSizeMap: Record<LoadingOverlaySize, string> = {
+    sm: theme.typography.fontSize.sm,
+    md: theme.typography.fontSize.base,
+    lg: theme.typography.fontSize.lg,
+    xl: theme.typography.fontSize.xl
+  };
 
-    const fontSize = fontSizeMap[size] ?? fontSizeMap.md;
+  const fontSize = fontSizeMap[size] || fontSizeMap.md;
 
-    return css`
+  return css`
     color: ${theme.colors.text.primary};
     font-family: ${theme.typography.fontFamily.sans.join(', ')};
     font-size: ${fontSize};
@@ -177,19 +177,19 @@ export const createMessageStyles = (
  * @returns {string} CSS string for skeleton styling
  */
 export const createSkeletonStyles = (
-    theme: ThemeTokens,
-    size: LoadingOverlaySize = 'md'
+  theme: ThemeTokens,
+  size: LoadingOverlaySize = 'md'
 ): string => {
-    const sizeMap: Record<LoadingOverlaySize, { width: string; height: string }> = {
-        sm: { width: '120px', height: '16px' },
-        md: { width: '180px', height: '20px' },
-        lg: { width: '240px', height: '24px' },
-        xl: { width: '320px', height: '32px' }
-    };
+  const sizeMap: Record<LoadingOverlaySize, { width: string; height: string }> = {
+    sm: { width: '120px', height: '16px' },
+    md: { width: '180px', height: '20px' },
+    lg: { width: '240px', height: '24px' },
+    xl: { width: '320px', height: '32px' }
+  };
 
-    const dimensions = sizeMap[size] ?? sizeMap.md;
+  const dimensions = sizeMap[size] || sizeMap.md;
 
-    return css`
+  return css`
     width: ${dimensions.width};
     height: ${dimensions.height};
     background: ${theme.colors.background.tertiary};
@@ -224,19 +224,19 @@ export const createSkeletonStyles = (
  * @returns {string} CSS string for dots styling
  */
 export const createDotsStyles = (
-    theme: ThemeTokens,
-    size: LoadingOverlaySize = 'md'
+  theme: ThemeTokens,
+  size: LoadingOverlaySize = 'md'
 ): string => {
-    const sizeMap: Record<LoadingOverlaySize, string> = {
-        sm: '8px',
-        md: '12px',
-        lg: '16px',
-        xl: '20px'
-    };
+  const sizeMap: Record<LoadingOverlaySize, string> = {
+    sm: '8px',
+    md: '12px',
+    lg: '16px',
+    xl: '20px'
+  };
 
-    const dotSize = sizeMap[size] ?? sizeMap.md;
+  const dotSize = sizeMap[size] || sizeMap.md;
 
-    return css`
+  return css`
     display: flex;
     gap: ${theme.spacing.sm};
     

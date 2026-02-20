@@ -1,11 +1,15 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Modal overlay styles
+ * Creates modal overlay styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isVisible - Whether modal overlay is visible
+ * @param {string} backdropBlur - Backdrop blur intensity ('none', 'sm', 'md', 'lg')
+ * @returns {string} CSS string for modal overlay styling
  */
-export const modalOverlayStyles = (theme: ThemeTokens, isVisible: boolean = false, backdropBlur: string = 'md') => css`
+export const createModalOverlayStyles = (theme: ThemeTokens, isVisible: boolean = false, backdropBlur: string = 'md'): string => css`
   position: fixed;
   top: 0;
   left: 0;
@@ -28,9 +32,14 @@ export const modalOverlayStyles = (theme: ThemeTokens, isVisible: boolean = fals
 `;
 
 /**
- * Modal container styles
+ * Creates modal container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} size - Modal size ('sm', 'md', 'lg', 'xl', 'full')
+ * @param {boolean} centered - Whether modal should be centered vertically
+ * @param {boolean} isVisible - Whether modal is visible
+ * @returns {string} CSS string for modal container styling
  */
-export const modalContainerStyles = (theme: ThemeTokens, size: string = 'md', centered: boolean = true, isVisible: boolean = false) => css`
+export const createModalContainerStyles = (theme: ThemeTokens, size: string = 'md', centered: boolean = true, isVisible: boolean = false): string => css`
   background: ${theme.colors.background.primary};
   border-radius: ${theme.radius.lg};
   box-shadow: ${theme.shadows.xl};

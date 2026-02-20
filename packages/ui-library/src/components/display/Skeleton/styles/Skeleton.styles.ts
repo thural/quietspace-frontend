@@ -105,12 +105,12 @@ export const createSkeletonContainerStyles = (
     const getRadiusValue = (): string => {
         if (variant === 'circular') return theme.radius.round;
         if (variant === 'text') return theme.radius.sm;
-        return radius ?? theme.radius.md;
+        return radius || theme.radius.md;
     };
 
     return css`
-        width: ${widthValue ?? defaultDimensions.width};
-        height: ${heightValue ?? defaultDimensions.height};
+        width: ${widthValue || defaultDimensions.width};
+        height: ${heightValue || defaultDimensions.height};
         border-radius: ${getRadiusValue()};
         
         ${sizeStyles}
@@ -217,8 +217,8 @@ export const createSkeletonContainerStylesLegacy = (
     };
 
     return css`
-        width: ${widthValue ?? defaultDimensions.width};
-        height: ${heightValue ?? defaultDimensions.height};
+        width: ${widthValue || defaultDimensions.width};
+        height: ${heightValue || defaultDimensions.height};
         border-radius: ${getRadiusValue()};
         
         ${sizeStyles}
