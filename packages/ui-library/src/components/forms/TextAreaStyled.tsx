@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import React, { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
 import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 

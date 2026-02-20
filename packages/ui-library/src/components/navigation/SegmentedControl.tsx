@@ -2,7 +2,7 @@
 import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { BaseComponentProps } from '../types';
-import { getColor, getRadius, getSpacing, getTransition, getTypography } from '../utils';
+import { getColor, getRadius, getSpacing, getTypography } from '../utils';
 
 // Emotion CSS utility functions
 const createSegmentedContainerStyles = (theme: any) => css`
@@ -25,7 +25,7 @@ const createSegmentedButtonStyles = (theme: any, active: boolean, color?: string
   cursor: pointer;
   font-size: ${getTypography(theme, 'fontSize.base')};
   border-radius: ${getRadius(theme, 'xs')};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all 200ms ease;
   font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
   white-space: nowrap;
 
