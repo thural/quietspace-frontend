@@ -4,13 +4,15 @@
  * Emotion CSS styles for EmojiInput component with emoji picker support.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Create emoji input wrapper styles using theme tokens
+ * Creates emoji input wrapper styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const createEmojiInputWrapperStyles = (theme: ThemeTokens) => css`
+export const createEmojiInputWrapperStyles = (theme: ThemeTokens): string => css`
   position: relative;
   
   .react-input-emoji--container {
@@ -68,7 +70,7 @@ export const createEmojiInputWrapperStyles = (theme: ThemeTokens) => css`
   .react-input-emoji--input {
     padding: ${theme.spacing.md} ${theme.spacing.lg};
     font-size: ${theme.typography.fontSize.base};
-    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-family: ${theme.typography.fontFamily.sans.join(',')};
     color: ${theme.colors.text.primary};
     background: transparent;
     border: none;
@@ -88,3 +90,8 @@ export const createEmojiInputWrapperStyles = (theme: ThemeTokens) => css`
     }
   }
 `;
+
+/**
+ * @deprecated Use createEmojiInputWrapperStyles instead
+ */
+export const createEmojiInputWrapperStyles_legacy = createEmojiInputWrapperStyles;

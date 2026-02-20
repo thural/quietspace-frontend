@@ -1,183 +1,185 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css, keyframes } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-/**
- * Create dashboard container styles
- */
+const spinKeyframes = keyframes`
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+`;
+
 export const createDashboardStyles = (
-    variant: 'default' | 'compact' | 'detailed',
-    size: 'sm' | 'md' | 'lg',
-    gridColumns: number = 3,
-    className: string = ''
-) => css`
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    
-    ${variant === 'compact' && css`
-        gap: 1rem;
-    `}
-    
-    ${variant === 'detailed' && css`
-        gap: 2rem;
-    `}
-    
-    ${className}
-`;
+    theme: ThemeTokens,
+    options: {
+        variant?: 'default' | 'compact' | 'detailed';
+        size?: 'sm' | 'md' | 'lg';
+        gridColumns?: number;
+    } = {}
+): string => {
+    const { variant = 'default', size = 'md', gridColumns = 3 } = options;
 
-/**
- * Create section styles
- */
-export const createSectionStyles = (
-    showSectionHeaders: boolean = true,
-    columns: number = 3
-) => css`
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    
-    ${showSectionHeaders && css`
-        margin-bottom: 1rem;
-    `}
-`;
-
-/**
- * Create section header styles
- */
-export const createSectionHeaderStyles = () => css`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 1rem;
-    
-    h3 {
-        font-size: 1.125rem;
-        font-weight: 600;
-        color: #1f2937;
-        margin: 0;
-    }
-    
-    p {
-        font-size: 0.875rem;
-        color: #6b7280;
-        margin: 0;
-        margin-top: 0.25rem;
-    }
-`;
-
-/**
- * Create grid styles for metrics
- */
-export const createGridStyles = (
-    columns: number = 3,
-    size: 'sm' | 'md' | 'lg' = 'md'
-) => {
     const gapMap = {
-        sm: '0.75rem',
-        md: '1rem',
-        lg: '1.5rem'
+        sm: theme.spacing.md,
+        md: theme.spacing.lg,
+        lg: theme.spacing.xl
     };
 
     return css`
-        display: grid;
-        grid-template-columns: repeat(${columns}, 1fr);
-        gap: ${gapMap[size]};
-        
-        @media (max-width: 768px) {
-            grid-template-columns: repeat(${Math.min(columns, 2)}, 1fr);
-        }
-        
-        @media (max-width: 480px) {
-            grid-template-columns: 1fr;
-        }
-    `;
+    display: flex;
+    flex-direction: column;
+    gap: ${gapMap[size]};
+    
+    ${variant === 'compact' && css`
+      gap: ${theme.spacing.md};
+    `}
+    
+    ${variant === 'detailed' && css`
+      gap: ${theme.spacing.xl};
+    `}
+  `;
 };
 
-/**
- * Create loading container styles
- */
-export const createLoadingContainerStyles = () => css`
+export const createSectionStyles = (
+    theme: ThemeTokens,
+    options: {
+        showSectionHeaders?: boolean;
+        columns?: number;
+    } = {}
+): string => {
+    const { showSectionHeaders = true, columns = 3 } = options;
+
+    return css`
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem;
-    color: #6b7280;
+    flex-direction: column;
+    gap: ${theme.spacing.md};
     
-    .spinner {
-        width: 2rem;
-        height: 2rem;
-        border: 2px solid #e5e7eb;
-        border-top: 2px solid #3b82f6;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-        margin-right: 0.75rem;
-    }
-    
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
+    ${showSectionHeaders && css`
+      margin-bottom: ${theme.spacing.md};
+    `}
+  `;
+};
+
+export const createSectionHeaderStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: ${theme.spacing.md};
+  
+  h3 {
+    font-size: ${theme.typography.fontSize.lg};
+    font-weight: ${theme.typography.fontWeight.semibold};
+    color: ${theme.colors.text.primary};
+    margin: 0;
+  }
+  
+  p {
+    font-size: ${theme.typography.fontSize.sm};
+    color: ${theme.colors.text.secondary};
+    margin: 0;
+    margin-top: ${theme.spacing.xs};
+  }
 `;
 
-/**
- * Create error container styles
- */
-export const createErrorContainerStyles = () => css`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem;
-    color: #ef4444;
-    text-align: center;
+export const createGridStyles = (
+    theme: ThemeTokens,
+    options: {
+        columns?: number;
+        size?: 'sm' | 'md' | 'lg';
+    } = {}
+): string => {
+    const { columns = 3, size = 'md' } = options;
+
+    const gapMap = {
+        sm: theme.spacing.sm,
+        md: theme.spacing.md,
+        lg: theme.spacing.lg
+    };
+
+    return css`
+    display: grid;
+    grid-template-columns: repeat(${columns}, 1fr);
+    gap: ${gapMap[size]};
     
-    .error-icon {
-        font-size: 3rem;
-        margin-bottom: 1rem;
+    @media (max-width: ${theme.breakpoints.md}) {
+      grid-template-columns: repeat(${Math.min(columns, 2)}, 1fr);
     }
     
-    .error-title {
-        font-size: 1.125rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
+    @media (max-width: ${theme.breakpoints.sm}) {
+      grid-template-columns: 1fr;
     }
-    
-    .error-message {
-        font-size: 0.875rem;
-        color: #6b7280;
-    }
+  `;
+};
+
+export const createLoadingContainerStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing['3xl']};
+  color: ${theme.colors.text.secondary};
+  
+  .spinner {
+    width: ${theme.spacing.xl};
+    height: ${theme.spacing.xl};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    border-top: ${theme.border.sm} solid ${theme.colors.brand?.[500] || '#3b82f6'};
+    border-radius: ${theme.radius.full};
+    animation: ${spinKeyframes} 1s linear infinite;
+    margin-right: ${theme.spacing.sm};
+  }
 `;
 
-/**
- * Create refresh button styles
- */
-export const createRefreshButtonStyles = () => css`
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    background-color: #f3f4f6;
-    border: 1px solid #d1d5db;
-    border-radius: 0.375rem;
-    color: #374151;
-    font-size: 0.875rem;
-    cursor: pointer;
-    transition: all 0.2s;
+export const createErrorContainerStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing['3xl']};
+  color: #ef4444;
+  text-align: center;
+  
+  .error-icon {
+    font-size: ${theme.typography.fontSize['3xl']};
+    margin-bottom: ${theme.spacing.md};
+  }
+  
+  .error-title {
+    font-size: ${theme.typography.fontSize.lg};
+    font-weight: ${theme.typography.fontWeight.semibold};
+    margin-bottom: ${theme.spacing.xs};
+  }
+  
+  .error-message {
+    font-size: ${theme.typography.fontSize.sm};
+    color: ${theme.colors.text.secondary};
+  }
+`;
+
+export const createRefreshButtonStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.xs};
+  padding: ${theme.spacing.xs} ${theme.spacing.md};
+  background-color: ${theme.colors.background.secondary};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.sm};
+  color: ${theme.colors.text.primary};
+  font-size: ${theme.typography.fontSize.sm};
+  cursor: pointer;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:hover {
+    background-color: ${theme.colors.background.tertiary};
+    border-color: ${theme.colors.border.dark};
+  }
+  
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  
+  .refresh-icon {
+    transition: transform ${theme.animation.duration.normal} ${theme.animation.easing.ease};
     
-    &:hover {
-        background-color: #e5e7eb;
-        border-color: #9ca3af;
+    &.spinning {
+      animation: ${spinKeyframes} 1s linear infinite;
     }
-    
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-    
-    .refresh-icon {
-        transition: transform 0.5s;
-        
-        &.spinning {
-            animation: spin 1s linear infinite;
-        }
-    }
+  }
 `;

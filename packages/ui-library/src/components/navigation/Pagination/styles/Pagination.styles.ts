@@ -8,16 +8,19 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base container styles for pagination
+ * Creates pagination container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Pagination size variant
+ * @returns {string} CSS string for pagination container styling
  */
-export const paginationContainerStyles = (
+export const createPaginationContainerStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,14 +63,19 @@ const getPaginationPadding = (
 };
 
 /**
- * Pagination button styles
+ * Creates pagination button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Button size variant
+ * @param {boolean} isDisabled - Whether button is disabled
+ * @param {boolean} isActive - Whether button is active/selected
+ * @returns {string} CSS string for pagination button styling
  */
-export const paginationButtonStyles = (
+export const createPaginationButtonStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isDisabled: boolean = false,
   isActive: boolean = false
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -197,14 +205,18 @@ const getPaginationButtonFontSize = (
 };
 
 /**
- * Pagination number styles
+ * Creates pagination number styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Number size variant
+ * @param {boolean} isActive - Whether number is active/selected
+ * @returns {string} CSS string for pagination number styling
  */
-export const paginationNumberStyles = (
+export const createPaginationNumberStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isActive: boolean = false
-) => css`
-  ${paginationButtonStyles(theme, size, false, isActive)}
+): string => css`
+  ${createPaginationButtonStyles(theme, size, false, isActive)}
   min-width: ${getPaginationNumberSize(theme, size)};
   font-weight: ${isActive ?
     theme.typography.fontWeight.semibold :
@@ -227,12 +239,15 @@ const getPaginationNumberSize = (
 };
 
 /**
- * Pagination icon styles
+ * Creates pagination icon styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Icon size variant
+ * @returns {string} CSS string for pagination icon styling
  */
-export const paginationIconStyles = (
+export const createPaginationIconStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   font-size: ${getPaginationIconSize(theme, size)};
   line-height: 1;
 `;
@@ -253,12 +268,15 @@ const getPaginationIconSize = (
 };
 
 /**
- * Pagination total text styles
+ * Creates pagination total text styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Text size variant
+ * @returns {string} CSS string for pagination total text styling
  */
-export const paginationTotalStyles = (
+export const createPaginationTotalStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   font-size: ${getPaginationTotalFontSize(theme, size)};
   color: ${theme.colors.text.secondary};
   font-weight: ${theme.typography.fontWeight.normal};
@@ -281,12 +299,15 @@ const getPaginationTotalFontSize = (
 };
 
 /**
- * Pagination quick jumper styles
+ * Creates pagination quick jumper styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Jumper size variant
+ * @returns {string} CSS string for pagination jumper styling
  */
-export const paginationJumperStyles = (
+export const createPaginationJumperStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.xs};
@@ -294,12 +315,15 @@ export const paginationJumperStyles = (
 `;
 
 /**
- * Pagination jumper input styles
+ * Creates pagination jumper input styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Input size variant
+ * @returns {string} CSS string for pagination jumper input styling
  */
-export const paginationJumperInputStyles = (
+export const createPaginationJumperInputStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   width: ${getPaginationInputWidth(theme, size)};
   height: ${getPaginationInputHeight(theme, size)};
   padding: 0 ${theme.spacing.xs};
@@ -347,12 +371,15 @@ const getPaginationInputHeight = (
 };
 
 /**
- * Pagination size changer styles
+ * Creates pagination size changer styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Size changer variant
+ * @returns {string} CSS string for pagination size changer styling
  */
-export const paginationSizerStyles = (
+export const createPaginationSizerStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.xs};
@@ -372,12 +399,15 @@ export const paginationSizerStyles = (
 `;
 
 /**
- * Pagination size changer select styles
+ * Creates pagination size changer select styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Select size variant
+ * @returns {string} CSS string for pagination size changer select styling
  */
-export const paginationSizerSelectStyles = (
+export const createPaginationSizerSelectStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   height: ${getPaginationInputHeight(theme, size)};
   padding: 0 ${theme.spacing.sm};
   border: ${theme.border.sm} solid ${theme.colors.border.light};
@@ -388,24 +418,80 @@ export const paginationSizerSelectStyles = (
 `;
 
 /**
- * Responsive styles for mobile devices
+ * Creates responsive styles for mobile devices using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for responsive pagination styling
  */
-export const paginationResponsiveStyles = (theme: ThemeTokens) => css`
+export const createPaginationResponsiveStyles = (theme: ThemeTokens): string => css`
   @media (max-width: ${theme.breakpoints.sm}) {
-    ${paginationContainerStyles(theme, 'medium')} {
+    .pagination-container {
       flex-wrap: wrap;
       gap: ${theme.spacing.xs};
     }
     
-    ${paginationButtonStyles(theme, 'medium', false, false)} {
+    .pagination-button {
       min-width: ${getPaginationButtonSize(theme, 'small')};
       height: ${getPaginationButtonSize(theme, 'small')};
       font-size: ${getPaginationButtonFontSize(theme, 'small')};
     }
     
-    ${paginationNumberStyles(theme, 'medium', false)} {
+    .pagination-number {
       min-width: ${getPaginationNumberSize(theme, 'small')};
       font-size: ${getPaginationButtonFontSize(theme, 'small')};
     }
   }
 `;
+
+// ============================================================================
+// LEGACY EXPORTS (Deprecated - Use create* functions instead)
+// ============================================================================
+
+/**
+ * @deprecated Use createPaginationContainerStyles instead
+ */
+export const paginationContainerStyles = createPaginationContainerStyles;
+
+/**
+ * @deprecated Use createPaginationButtonStyles instead
+ */
+export const paginationButtonStyles = createPaginationButtonStyles;
+
+/**
+ * @deprecated Use createPaginationNumberStyles instead
+ */
+export const paginationNumberStyles = createPaginationNumberStyles;
+
+/**
+ * @deprecated Use createPaginationIconStyles instead
+ */
+export const paginationIconStyles = createPaginationIconStyles;
+
+/**
+ * @deprecated Use createPaginationTotalStyles instead
+ */
+export const paginationTotalStyles = createPaginationTotalStyles;
+
+/**
+ * @deprecated Use createPaginationJumperStyles instead
+ */
+export const paginationJumperStyles = createPaginationJumperStyles;
+
+/**
+ * @deprecated Use createPaginationJumperInputStyles instead
+ */
+export const paginationJumperInputStyles = createPaginationJumperInputStyles;
+
+/**
+ * @deprecated Use createPaginationSizerStyles instead
+ */
+export const paginationSizerStyles = createPaginationSizerStyles;
+
+/**
+ * @deprecated Use createPaginationSizerSelectStyles instead
+ */
+export const paginationSizerSelectStyles = createPaginationSizerSelectStyles;
+
+/**
+ * @deprecated Use createPaginationResponsiveStyles instead
+ */
+export const paginationResponsiveStyles = createPaginationResponsiveStyles;

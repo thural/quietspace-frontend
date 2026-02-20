@@ -8,16 +8,24 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Modal overlay styles with backdrop and blur effects
+ * Creates modal overlay styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Overlay configuration options
+ * @param {boolean} [options.backdropBlur=false] - Whether to apply backdrop blur
+ * @param {boolean} [options.showOverlay=true] - Whether to show overlay
+ * @returns {string} CSS string for modal overlay styling
  */
-export const modalOverlayStyles = (theme: ThemeTokens, options: {
-  backdropBlur?: boolean;
-  showOverlay?: boolean;
-} = {}) => css`
+export const createModalOverlayStyles = (
+  theme: ThemeTokens,
+  options: {
+    backdropBlur?: boolean;
+    showOverlay?: boolean;
+  } = {}
+): string => css`
   position: fixed;
   top: 0;
   left: 0;
@@ -35,12 +43,20 @@ export const modalOverlayStyles = (theme: ThemeTokens, options: {
 `;
 
 /**
- * Modal container styles with positioning and animations
+ * Creates modal container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Container configuration options
+ * @param {'small' | 'medium' | 'large' | 'fullscreen'} [options.size='medium'] - Modal size variant
+ * @param {'center' | 'top' | 'bottom'} [options.position='center'] - Modal position variant
+ * @returns {string} CSS string for modal container styling
  */
-export const modalContainerStyles = (theme: ThemeTokens, options: {
-  size?: 'small' | 'medium' | 'large' | 'fullscreen';
-  position?: 'center' | 'top' | 'bottom';
-} = {}) => {
+export const createModalContainerStyles = (
+  theme: ThemeTokens,
+  options: {
+    size?: 'small' | 'medium' | 'large' | 'fullscreen';
+    position?: 'center' | 'top' | 'bottom';
+  } = {}
+): string => {
   const sizeStyles = {
     small: css`
       width: 320px;
@@ -125,9 +141,11 @@ export const modalContainerStyles = (theme: ThemeTokens, options: {
 };
 
 /**
- * Modal close button styles
+ * Creates modal close button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for modal close button styling
  */
-export const modalCloseButtonStyles = (theme: ThemeTokens) => css`
+export const createModalCloseButtonStyles = (theme: ThemeTokens): string => css`
   position: absolute;
   top: ${theme.spacing.sm};
   right: ${theme.spacing.sm};
@@ -157,9 +175,11 @@ export const modalCloseButtonStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Modal header styles
+ * Creates modal header styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for modal header styling
  */
-export const modalHeaderStyles = (theme: ThemeTokens) => css`
+export const createModalHeaderStyles = (theme: ThemeTokens): string => css`
   margin-bottom: ${theme.spacing.md};
   padding-bottom: ${theme.spacing.sm};
   border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
@@ -172,9 +192,11 @@ export const modalHeaderStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Modal content styles
+ * Creates modal content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for modal content styling
  */
-export const modalContentStyles = (theme: ThemeTokens) => css`
+export const createModalContentStyles = (theme: ThemeTokens): string => css`
   flex: 1;
   overflow-y: auto;
   color: ${theme.colors.text.primary};
@@ -198,9 +220,11 @@ export const modalContentStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Modal footer styles
+ * Creates modal footer styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for modal footer styling
  */
-export const modalFooterStyles = (theme: ThemeTokens) => css`
+export const createModalFooterStyles = (theme: ThemeTokens): string => css`
   margin-top: ${theme.spacing.md};
   padding-top: ${theme.spacing.sm};
   border-top: ${theme.border.sm} solid ${theme.colors.border.light};
@@ -209,3 +233,37 @@ export const modalFooterStyles = (theme: ThemeTokens) => css`
   justify-content: flex-end;
   align-items: center;
 `;
+
+// ============================================================================
+// LEGACY EXPORTS (Deprecated - Use create* functions instead)
+// ============================================================================
+
+/**
+ * @deprecated Use createModalOverlayStyles instead
+ */
+export const modalOverlayStyles = createModalOverlayStyles;
+
+/**
+ * @deprecated Use createModalContainerStyles instead
+ */
+export const modalContainerStyles = createModalContainerStyles;
+
+/**
+ * @deprecated Use createModalCloseButtonStyles instead
+ */
+export const modalCloseButtonStyles = createModalCloseButtonStyles;
+
+/**
+ * @deprecated Use createModalHeaderStyles instead
+ */
+export const modalHeaderStyles = createModalHeaderStyles;
+
+/**
+ * @deprecated Use createModalContentStyles instead
+ */
+export const modalContentStyles = createModalContentStyles;
+
+/**
+ * @deprecated Use createModalFooterStyles instead
+ */
+export const modalFooterStyles = createModalFooterStyles;

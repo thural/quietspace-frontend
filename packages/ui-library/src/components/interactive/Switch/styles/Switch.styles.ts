@@ -7,19 +7,22 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create switch container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'sm' | 'md' | 'lg'} size - Switch size variant
+ * @returns {string} CSS string for styling
  */
-export const createSwitchContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => css`
+export const createSwitchContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md'): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.sm};
   
   .switch-label {
-    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-family: ${theme.typography.fontFamily.sans.join(',')};
     font-size: ${size === 'sm' ? theme.typography.fontSize.sm : size === 'lg' ? theme.typography.fontSize.lg : theme.typography.fontSize.base};
     color: ${theme.colors.text.primary};
     user-select: none;
@@ -70,7 +73,12 @@ export const createSwitchContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md
     }
     
     input:focus + .switch-slider {
-      box-shadow: 0 0 0 3px ${theme.colors.brand[200]}40;
+      box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
     }
   }
 `;
+
+/**
+ * @deprecated Use createSwitchContainerStyles instead
+ */
+export const createSwitchContainerStyles_legacy = createSwitchContainerStyles;

@@ -5,16 +5,19 @@
  * comprehensive theme integration and responsive design.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Drawer overlay styles
+ * Creates drawer overlay styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for drawer overlay styling
  */
-export const drawerOverlayStyles = (theme: ThemeTokens) => css`
+export const createDrawerOverlayStyles = (theme: ThemeTokens): string => css`
   position: fixed;
   top: 0;
   left: 0;
@@ -27,15 +30,28 @@ export const drawerOverlayStyles = (theme: ThemeTokens) => css`
   justify-content: center;
   transition: opacity ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     z-index: 998;
   }
 `;
 
 /**
- * Drawer container styles
+ * Creates drawer container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {object} options - Drawer configuration options
+ * @param {'left' | 'right' | 'top' | 'bottom'} options.position - Drawer position
+ * @param {'small' | 'medium' | 'large' | 'fullscreen'} options.size - Drawer size
+ * @returns {string} CSS string for drawer container styling
  */
-export const drawerContainerStyles = (theme: ThemeTokens, position: string = 'right', size: string = 'medium') => {
+export const createDrawerContainerStyles = (
+  theme: ThemeTokens,
+  options: {
+    position?: 'left' | 'right' | 'top' | 'bottom';
+    size?: 'small' | 'medium' | 'large' | 'fullscreen';
+  } = {}
+): string => {
+  const { position = 'right', size = 'medium' } = options;
+
   const sizeMap = {
     small: { width: '280px', height: '280px' },
     medium: { width: '400px', height: '400px' },
@@ -93,7 +109,7 @@ export const drawerContainerStyles = (theme: ThemeTokens, position: string = 'ri
     
     ${positionStyles[position as keyof typeof positionStyles]}
     
-    @media (max-width: 720px) {
+    @media (max-width: ${theme.breakpoints.sm}) {
       ${position === 'left' || position === 'right' ? css`
         width: ${size === 'fullscreen' ? '100vw' : '85vw'};
       ` : css`
@@ -104,9 +120,11 @@ export const drawerContainerStyles = (theme: ThemeTokens, position: string = 'ri
 };
 
 /**
- * Drawer header styles
+ * Creates drawer header styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for drawer header styling
  */
-export const drawerHeaderStyles = (theme: ThemeTokens) => css`
+export const createDrawerHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -115,15 +133,17 @@ export const drawerHeaderStyles = (theme: ThemeTokens) => css`
   background: ${theme.colors.background.secondary};
   border-radius: ${theme.radius.md} ${theme.radius.md} 0 0;
   
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     padding: ${theme.spacing.md} ${theme.spacing.lg};
   }
 `;
 
 /**
- * Drawer title styles
+ * Creates drawer title styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for drawer title styling
  */
-export const drawerTitleStyles = (theme: ThemeTokens) => css`
+export const createDrawerTitleStyles = (theme: ThemeTokens): string => css`
   margin: 0;
   font-size: ${theme.typography.fontSize.lg};
   font-weight: ${theme.typography.fontWeight.semibold};
@@ -132,21 +152,23 @@ export const drawerTitleStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Drawer close button styles
+ * Creates drawer close button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for drawer close button styling
  */
-export const drawerCloseButtonStyles = (theme: ThemeTokens) => css`
+export const createDrawerCloseButtonStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: ${theme.spacing.xl};
+  height: ${theme.spacing.xl};
   border: none;
   background: transparent;
   color: ${theme.colors.text.secondary};
   cursor: pointer;
   border-radius: ${theme.radius.sm};
   transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
-  font-size: 18px;
+  font-size: ${theme.typography.fontSize.lg};
   line-height: 1;
   
   &:hover {
@@ -159,29 +181,33 @@ export const drawerCloseButtonStyles = (theme: ThemeTokens) => css`
   }
   
   &:focus {
-    outline: 2px solid ${theme.colors.brand[500]};
+    outline: ${theme.border.sm} solid ${theme.colors.brand?.[500] || '#3b82f6'};
     outline-offset: 2px;
   }
 `;
 
 /**
- * Drawer body styles
+ * Creates drawer body styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for drawer body styling
  */
-export const drawerBodyStyles = (theme: ThemeTokens) => css`
+export const createDrawerBodyStyles = (theme: ThemeTokens): string => css`
   flex: 1;
   padding: ${theme.spacing.xl};
   overflow-y: auto;
   overflow-x: hidden;
   
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     padding: ${theme.spacing.lg};
   }
 `;
 
 /**
- * Drawer footer styles
+ * Creates drawer footer styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for drawer footer styling
  */
-export const drawerFooterStyles = (theme: ThemeTokens) => css`
+export const createDrawerFooterStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -191,7 +217,7 @@ export const drawerFooterStyles = (theme: ThemeTokens) => css`
   background: ${theme.colors.background.secondary};
   border-radius: 0 0 ${theme.radius.md} ${theme.radius.md};
   
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     padding: ${theme.spacing.md} ${theme.spacing.lg};
     flex-direction: column;
     gap: ${theme.spacing.sm};
@@ -199,9 +225,22 @@ export const drawerFooterStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Drawer animation styles
+ * Creates drawer animation styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {object} options - Animation configuration options
+ * @param {'left' | 'right' | 'top' | 'bottom'} options.position - Drawer position
+ * @param {boolean} options.isOpen - Whether drawer is open
+ * @returns {string} CSS string for drawer animation styling
  */
-export const drawerAnimationStyles = (position: string, isOpen: boolean) => {
+export const createDrawerAnimationStyles = (
+  theme: ThemeTokens,
+  options: {
+    position?: 'left' | 'right' | 'top' | 'bottom';
+    isOpen?: boolean;
+  } = {}
+): string => {
+  const { position = 'right', isOpen = false } = options;
+
   const animations = {
     left: isOpen
       ? css`transform: translate3d(0, 0, 0);`
@@ -221,9 +260,24 @@ export const drawerAnimationStyles = (position: string, isOpen: boolean) => {
 };
 
 /**
- * Drawer push content styles (when push is enabled)
+ * Creates drawer push content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {object} options - Push content configuration options
+ * @param {'left' | 'right' | 'top' | 'bottom'} options.position - Drawer position
+ * @param {'small' | 'medium' | 'large' | 'fullscreen'} options.size - Drawer size
+ * @param {boolean} options.isOpen - Whether drawer is open
+ * @returns {string} CSS string for drawer push content styling
  */
-export const drawerPushContentStyles = (position: string, size: string, isOpen: boolean) => {
+export const createDrawerPushContentStyles = (
+  theme: ThemeTokens,
+  options: {
+    position?: 'left' | 'right' | 'top' | 'bottom';
+    size?: 'small' | 'medium' | 'large' | 'fullscreen';
+    isOpen?: boolean;
+  } = {}
+): string => {
+  const { position = 'right', size = 'medium', isOpen = false } = options;
+
   const sizeMap = {
     small: { width: '280px', height: '280px' },
     medium: { width: '400px', height: '400px' },
@@ -245,7 +299,35 @@ export const drawerPushContentStyles = (position: string, size: string, isOpen: 
   };
 
   return css`
-    transition: transform 0.3s ease-out;
+    transition: transform ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
     ${pushStyles[position as keyof typeof pushStyles]}
   `;
 };
+
+// Legacy exports for backward compatibility
+/** @deprecated Use createDrawerOverlayStyles instead */
+export const drawerOverlayStyles = createDrawerOverlayStyles;
+
+/** @deprecated Use createDrawerContainerStyles instead */
+export const drawerContainerStyles = createDrawerContainerStyles;
+
+/** @deprecated Use createDrawerHeaderStyles instead */
+export const drawerHeaderStyles = createDrawerHeaderStyles;
+
+/** @deprecated Use createDrawerTitleStyles instead */
+export const drawerTitleStyles = createDrawerTitleStyles;
+
+/** @deprecated Use createDrawerCloseButtonStyles instead */
+export const drawerCloseButtonStyles = createDrawerCloseButtonStyles;
+
+/** @deprecated Use createDrawerBodyStyles instead */
+export const drawerBodyStyles = createDrawerBodyStyles;
+
+/** @deprecated Use createDrawerFooterStyles instead */
+export const drawerFooterStyles = createDrawerFooterStyles;
+
+/** @deprecated Use createDrawerAnimationStyles instead */
+export const drawerAnimationStyles = createDrawerAnimationStyles;
+
+/** @deprecated Use createDrawerPushContentStyles instead */
+export const drawerPushContentStyles = createDrawerPushContentStyles;

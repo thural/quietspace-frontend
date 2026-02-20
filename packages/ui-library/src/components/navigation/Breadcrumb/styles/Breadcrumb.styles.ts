@@ -8,13 +8,15 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base container styles for breadcrumb navigation
+ * Creates breadcrumb container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for breadcrumb container styling
  */
-export const breadcrumbContainerStyles = (theme: ThemeTokens) => css`
+export const createBreadcrumbContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   width: 100%;
@@ -22,9 +24,11 @@ export const breadcrumbContainerStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Navigation list styles
+ * Creates breadcrumb navigation styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for breadcrumb navigation styling
  */
-export const breadcrumbNavStyles = (theme: ThemeTokens) => css`
+export const createBreadcrumbNavStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   width: 100%;
@@ -32,9 +36,11 @@ export const breadcrumbNavStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Breadcrumb list (ordered list) styles
+ * Creates breadcrumb list styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for breadcrumb list styling
  */
-export const breadcrumbListStyles = (theme: ThemeTokens) => css`
+export const createBreadcrumbListStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   list-style: none;
@@ -45,15 +51,21 @@ export const breadcrumbListStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Individual breadcrumb item styles
+ * Creates breadcrumb item styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Item size variant
+ * @param {boolean} isActive - Whether item is active
+ * @param {boolean} isDisabled - Whether item is disabled
+ * @param {boolean} isTruncated - Whether item is truncated
+ * @returns {string} CSS string for breadcrumb item styling
  */
-export const breadcrumbItemStyles = (
+export const createBreadcrumbItemStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isActive: boolean = false,
   isDisabled: boolean = false,
   isTruncated: boolean = false
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   color: ${isDisabled ?
@@ -81,13 +93,17 @@ export const breadcrumbItemStyles = (
 `;
 
 /**
- * Breadcrumb link styles
+ * Creates breadcrumb link styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Link size variant
+ * @param {boolean} isActive - Whether link is active
+ * @returns {string} CSS string for breadcrumb link styling
  */
-export const breadcrumbLinkStyles = (
+export const createBreadcrumbLinkStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isActive: boolean = false
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   color: ${isActive ?
@@ -115,13 +131,17 @@ export const breadcrumbLinkStyles = (
 `;
 
 /**
- * Breadcrumb text styles (non-clickable items)
+ * Creates breadcrumb text styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Text size variant
+ * @param {boolean} isActive - Whether text is active
+ * @returns {string} CSS string for breadcrumb text styling
  */
-export const breadcrumbTextStyles = (
+export const createBreadcrumbTextStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium',
   isActive: boolean = false
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   color: ${isActive ?
@@ -134,9 +154,11 @@ export const breadcrumbTextStyles = (
 `;
 
 /**
- * Breadcrumb separator styles
+ * Creates breadcrumb separator styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for breadcrumb separator styling
  */
-export const breadcrumbSeparatorStyles = (theme: ThemeTokens) => css`
+export const createBreadcrumbSeparatorStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   margin: 0 ${theme.spacing.sm};
@@ -146,9 +168,11 @@ export const breadcrumbSeparatorStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Breadcrumb icon styles
+ * Creates breadcrumb icon styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for breadcrumb icon styling
  */
-export const breadcrumbIconStyles = (theme: ThemeTokens) => css`
+export const createBreadcrumbIconStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   margin-right: ${theme.spacing.xs};
@@ -156,12 +180,15 @@ export const breadcrumbIconStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Truncated items indicator styles
+ * Creates breadcrumb truncated items indicator styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Truncated indicator size variant
+ * @returns {string} CSS string for breadcrumb truncated indicator styling
  */
-export const breadcrumbTruncatedStyles = (
+export const createBreadcrumbTruncatedStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   color: ${theme.colors.text.tertiary};
@@ -186,36 +213,99 @@ const getBreadcrumbFontSize = (
 };
 
 /**
- * Responsive styles for mobile devices
+ * Creates responsive styles for mobile devices using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for responsive breadcrumb styling
  */
-export const breadcrumbResponsiveStyles = (theme: ThemeTokens) => css`
+export const createBreadcrumbResponsiveStyles = (theme: ThemeTokens): string => css`
   @media (max-width: ${theme.breakpoints.sm}) {
-    ${breadcrumbListStyles(theme)} {
+    .breadcrumb-list {
       flex-direction: column;
       align-items: flex-start;
       gap: ${theme.spacing.xs};
     }
     
-    ${breadcrumbItemStyles(theme, 'medium', false, false, false)} {
+    .breadcrumb-item {
       font-size: ${getBreadcrumbFontSize(theme, 'small')};
     }
     
-    ${breadcrumbSeparatorStyles(theme)} {
+    .breadcrumb-separator {
       display: none;
     }
   }
 `;
 
 /**
- * Compact variant styles
+ * Creates compact variant styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for compact breadcrumb styling
  */
-export const breadcrumbCompactStyles = (theme: ThemeTokens) => css`
-  ${breadcrumbItemStyles(theme, 'medium', false, false, false)} {
+export const createBreadcrumbCompactStyles = (theme: ThemeTokens): string => css`
+  .breadcrumb-item {
     padding: 0;
     font-size: ${getBreadcrumbFontSize(theme, 'small')};
   }
   
-  ${breadcrumbSeparatorStyles(theme)} {
+  .breadcrumb-separator {
     margin: 0 ${theme.spacing.xs};
   }
 `;
+
+// ============================================================================
+// LEGACY EXPORTS (Deprecated - Use create* functions instead)
+// ============================================================================
+
+/**
+ * @deprecated Use createBreadcrumbContainerStyles instead
+ */
+export const breadcrumbContainerStyles = createBreadcrumbContainerStyles;
+
+/**
+ * @deprecated Use createBreadcrumbNavStyles instead
+ */
+export const breadcrumbNavStyles = createBreadcrumbNavStyles;
+
+/**
+ * @deprecated Use createBreadcrumbListStyles instead
+ */
+export const breadcrumbListStyles = createBreadcrumbListStyles;
+
+/**
+ * @deprecated Use createBreadcrumbItemStyles instead
+ */
+export const breadcrumbItemStyles = createBreadcrumbItemStyles;
+
+/**
+ * @deprecated Use createBreadcrumbLinkStyles instead
+ */
+export const breadcrumbLinkStyles = createBreadcrumbLinkStyles;
+
+/**
+ * @deprecated Use createBreadcrumbTextStyles instead
+ */
+export const breadcrumbTextStyles = createBreadcrumbTextStyles;
+
+/**
+ * @deprecated Use createBreadcrumbSeparatorStyles instead
+ */
+export const breadcrumbSeparatorStyles = createBreadcrumbSeparatorStyles;
+
+/**
+ * @deprecated Use createBreadcrumbIconStyles instead
+ */
+export const breadcrumbIconStyles = createBreadcrumbIconStyles;
+
+/**
+ * @deprecated Use createBreadcrumbTruncatedStyles instead
+ */
+export const breadcrumbTruncatedStyles = createBreadcrumbTruncatedStyles;
+
+/**
+ * @deprecated Use createBreadcrumbResponsiveStyles instead
+ */
+export const breadcrumbResponsiveStyles = createBreadcrumbResponsiveStyles;
+
+/**
+ * @deprecated Use createBreadcrumbCompactStyles instead
+ */
+export const breadcrumbCompactStyles = createBreadcrumbCompactStyles;

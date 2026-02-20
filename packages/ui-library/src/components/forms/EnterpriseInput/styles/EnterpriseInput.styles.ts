@@ -1,20 +1,34 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const inputContainerStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates input container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createInputContainerStyles = (theme: ThemeTokens): string => css`
   position: relative;
   display: flex;
   flex-direction: column;
 `;
 
-export const inputStyles = (
+/**
+ * Creates input styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'default' | 'outlined' | 'filled'} variant - Input variant
+ * @param {'xs' | 'sm' | 'md' | 'lg' | 'xl'} size - Input size
+ * @param {'default' | 'error' | 'success' | 'warning'} state - Input state
+ * @param {boolean} hasError - Error state flag
+ * @returns {string} CSS string for styling
+ */
+export const createInputStyles = (
   theme: ThemeTokens,
   variant: 'default' | 'outlined' | 'filled' = 'default',
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
   state: 'default' | 'error' | 'success' | 'warning' = 'default',
   hasError: boolean = false
-) => css`
+): string => css`
   ${(() => {
     switch (size) {
       case 'xs':
@@ -74,7 +88,13 @@ export const inputStyles = (
   }
 `;
 
-export const helperTextStyles = (theme: ThemeTokens, state: 'default' | 'error' | 'success' | 'warning' = 'default') => css`
+/**
+ * Creates helper text styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'default' | 'error' | 'success' | 'warning'} state - Helper text state
+ * @returns {string} CSS string for styling
+ */
+export const createHelperTextStyles = (theme: ThemeTokens, state: 'default' | 'error' | 'success' | 'warning' = 'default'): string => css`
   font-size: ${theme.typography.fontSize.xs};
   margin-top: ${theme.spacing.xs};
   
@@ -92,16 +112,57 @@ export const helperTextStyles = (theme: ThemeTokens, state: 'default' | 'error' 
   })()};
 `;
 
-export const iconStyles = (theme: ThemeTokens, position: 'left' | 'right' = 'left') => css`
-position: absolute;
+/**
+ * Creates icon styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'left' | 'right'} position - Icon position
+ * @returns {string} CSS string for styling
+ */
+export const createIconStyles = (theme: ThemeTokens, position: 'left' | 'right' = 'left'): string => css`
+  position: absolute;
   ${position === 'left' ? css`left: 12px;` : css`right: 12px;`}
-top: 50 %;
-transform: translateY(-50 %);
-color: ${theme.colors.text.tertiary};
-pointer - events: none;
+  top: 50%;
+  transform: translateY(-50%);
+  color: ${theme.colors.text.tertiary};
+  pointer-events: none;
 `;
 
-export const InputContainer = inputContainerStyles;
-export const InputStyles = inputStyles;
-export const HelperTextStyles = helperTextStyles;
-export const IconStyles = iconStyles;
+/**
+ * @deprecated Use createInputContainerStyles instead
+ */
+export const inputContainerStyles = createInputContainerStyles;
+
+/**
+ * @deprecated Use createInputStyles instead
+ */
+export const inputStyles = createInputStyles;
+
+/**
+ * @deprecated Use createHelperTextStyles instead
+ */
+export const helperTextStyles = createHelperTextStyles;
+
+/**
+ * @deprecated Use createIconStyles instead
+ */
+export const iconStyles = createIconStyles;
+
+/**
+ * @deprecated Use createInputContainerStyles instead
+ */
+export const InputContainer = createInputContainerStyles;
+
+/**
+ * @deprecated Use createInputStyles instead
+ */
+export const InputStyles = createInputStyles;
+
+/**
+ * @deprecated Use createHelperTextStyles instead
+ */
+export const HelperTextStyles = createHelperTextStyles;
+
+/**
+ * @deprecated Use createIconStyles instead
+ */
+export const IconStyles = createIconStyles;

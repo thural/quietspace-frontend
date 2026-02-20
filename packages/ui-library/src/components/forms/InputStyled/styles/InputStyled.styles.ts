@@ -4,21 +4,26 @@
  * Emotion CSS styles for InputStyled component with enhanced styling.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
-import { ComponentSize } from '../../../types';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize } from '../../../types';
 
 /**
- * Create input styled container styles using theme tokens
+ * Creates input styled container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'default' | 'outlined' | 'filled'} variant - Input variant
+ * @param {ComponentSize} size - Input size
+ * @param {boolean} error - Error state flag
+ * @returns {string} CSS string for styling
  */
-export const createInputStyledContainerStyles = (theme: ThemeTokens, variant?: 'default' | 'outlined' | 'filled', size?: ComponentSize, error?: boolean) => css`
+export const createInputStyledContainerStyles = (theme: ThemeTokens, variant?: 'default' | 'outlined' | 'filled', size?: ComponentSize, error?: boolean): string => css`
   position: relative;
   display: flex;
   align-items: center;
   
   .input-field {
     width: 100%;
-    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-family: ${theme.typography.fontFamily.sans.join(',')};
     font-weight: ${theme.typography.fontWeight.normal};
     color: ${theme.colors.text.primary};
     background: ${theme.colors.background.primary};
@@ -34,7 +39,7 @@ export const createInputStyledContainerStyles = (theme: ThemeTokens, variant?: '
       xs: `${theme.spacing.xs} ${theme.spacing.sm}`,
       sm: `${theme.spacing.sm} ${theme.spacing.md}`,
       md: `${theme.spacing.md} ${theme.spacing.lg}`,
-      lg: `${theme.spacing.lg} ${theme.spacing.xl}`,
+      lg: `${theme.spacing.xl} ${theme.spacing.xl}`,
       xl: `${theme.spacing.xl} ${theme.spacing.xl}`
     };
     return css`padding: ${paddingMap[currentSize]};`;
@@ -87,6 +92,7 @@ export const createInputStyledContainerStyles = (theme: ThemeTokens, variant?: '
     ${variant === 'outlined' && css`
       background: transparent;
       border-width: ${theme.border.sm};
+      border-color: ${theme.colors.text.primary};
     `}
     
     ${variant === 'filled' && css`
@@ -98,23 +104,24 @@ export const createInputStyledContainerStyles = (theme: ThemeTokens, variant?: '
         border: ${theme.border.xs} solid ${theme.colors.brand[500]};
       }
     `}
-  }
-  
-  /* Responsive design using theme breakpoints */
-  @media (max-width: ${theme.breakpoints.sm}) {
-    ${(() => {
-    const currentSize = size || 'md';
-    const paddingMap = {
-      xs: `${theme.spacing.xs} ${theme.spacing.xs}`,
-      sm: `${theme.spacing.xs} ${theme.spacing.sm}`,
-      md: `${theme.spacing.xs} ${theme.spacing.md}`,
-      lg: `${theme.spacing.xs} ${theme.spacing.lg}`,
-      xl: `${theme.spacing.xs} ${theme.spacing.lg}`
-    };
-    return css`padding: ${paddingMap[currentSize]};`;
-  })()}
-        
-    font-size: ${theme.typography.fontSize.sm};
-  }
-  }
+    
+    /* Responsive design using theme breakpoints */
+    @media (max-width: ${theme.breakpoints.sm}) {
+      ${(() => {
+        const currentSize = size || 'md';
+        const paddingMap = {
+          xs: `${theme.spacing.xs} ${theme.spacing.xs}`,
+          sm: `${theme.spacing.sm} ${theme.spacing.sm}`,
+          md: `${theme.spacing.sm} ${theme.spacing.md}`,
+          lg: `${theme.spacing.xl} ${theme.spacing.xl}`,
+          xl: `${theme.spacing.xl} ${theme.spacing.xl}`
+        };
+        return css`padding: ${paddingMap[currentSize]};`;
+      })()}
+    }
 `;
+
+/**
+ * @deprecated Use createInputStyledContainerStyles instead
+ */
+export const createInputStyledContainerStyles_legacy = createInputStyledContainerStyles;

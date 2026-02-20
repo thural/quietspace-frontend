@@ -5,10 +5,15 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const EditPostFormContainer = (theme: ThemeTokens) => css`
+/**
+ * Creates edit post form container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createEditPostFormContainerStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
@@ -56,7 +61,7 @@ export const EditPostFormContainer = (theme: ThemeTokens) => css`
       &:focus {
         outline: none;
         border-color: ${theme.colors.brand[500]};
-        box-shadow: 0 0 0 2px ${theme.colors.brand[200]}20;
+        box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
       }
 
       &:disabled {
@@ -89,7 +94,7 @@ export const EditPostFormContainer = (theme: ThemeTokens) => css`
       &:focus {
         outline: none;
         border-color: ${theme.colors.brand[500]};
-        box-shadow: 0 0 0 2px ${theme.colors.brand[200]}20;
+        box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
       }
 
       &:disabled {
@@ -165,3 +170,8 @@ export const EditPostFormContainer = (theme: ThemeTokens) => css`
     }
   }
 `;
+
+/**
+ * @deprecated Use createEditPostFormContainerStyles instead
+ */
+export const EditPostFormContainer = createEditPostFormContainerStyles;

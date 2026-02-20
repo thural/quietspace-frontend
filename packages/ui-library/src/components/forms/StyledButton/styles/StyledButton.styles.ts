@@ -1,11 +1,13 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base button styles
+ * Creates base button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const BaseButtonStyles = (theme: ThemeTokens) => css`
+export const createBaseButtonStyles = (theme: ThemeTokens): string => css`
   border: none;
   border-radius: ${theme.radius.md};
   cursor: pointer;
@@ -19,9 +21,12 @@ export const BaseButtonStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Button variant styles
+ * Creates button variant styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'primary' | 'secondary' | 'outline'} variant - Button variant
+ * @returns {string} CSS string for styling
  */
-export const VariantStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' | 'outline') => css`
+export const createVariantStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' | 'outline'): string => css`
   ${variant === 'primary' && css`
     background: ${theme.colors.brand[500]};
     color: ${theme.colors.text.inverse};
@@ -47,9 +52,12 @@ export const VariantStyles = (theme: ThemeTokens, variant: 'primary' | 'secondar
 `;
 
 /**
- * Button size styles
+ * Creates button size styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'sm' | 'md' | 'lg'} size - Button size
+ * @returns {string} CSS string for styling
  */
-export const SizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg') => css`
+export const createSizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg'): string => css`
   ${size === 'sm' && css`
     padding: ${theme.spacing.xs} ${theme.spacing.sm};
     font-size: ${theme.typography.fontSize.sm};
@@ -63,3 +71,18 @@ export const SizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg') => css`
     font-size: ${theme.typography.fontSize.base};
   `}
 `;
+
+/**
+ * @deprecated Use createBaseButtonStyles instead
+ */
+export const BaseButtonStyles = createBaseButtonStyles;
+
+/**
+ * @deprecated Use createVariantStyles instead
+ */
+export const VariantStyles = createVariantStyles;
+
+/**
+ * @deprecated Use createSizeStyles instead
+ */
+export const SizeStyles = createSizeStyles;

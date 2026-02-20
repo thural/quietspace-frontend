@@ -8,19 +8,25 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base container styles for user avatar
+ * Creates user avatar container styles with comprehensive theming and variants
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'xs' | 'sm' | 'md' | 'lg' | 'xl'} size - Avatar size variant
+ * @param {string} color - Avatar color theme
+ * @param {'none' | 'sm' | 'md' | 'lg' | 'full' | 'round'} radius - Border radius variant
+ * @param {boolean} hasImage - Whether avatar has an image
+ * @returns {string} CSS string for avatar container styling
  */
-export const userAvatarContainerStyles = (
+export const createUserAvatarContainerStyles = (
   theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
   color: string = 'black',
   radius: 'none' | 'sm' | 'md' | 'lg' | 'full' | 'round' = 'round',
   hasImage: boolean = false
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -136,12 +142,15 @@ const getUserAvatarFontSize = (
 };
 
 /**
- * User avatar image styles
+ * Creates user avatar image styles with proper sizing and fitting
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'xs' | 'sm' | 'md' | 'lg' | 'xl'} size - Avatar size variant
+ * @returns {string} CSS string for avatar image styling
  */
-export const userAvatarImageStyles = (
+export const createUserAvatarImageStyles = (
   theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'
-) => css`
+): string => css`
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -149,12 +158,15 @@ export const userAvatarImageStyles = (
 `;
 
 /**
- * User avatar text styles
+ * Creates user avatar text styles with proper typography and truncation
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'xs' | 'sm' | 'md' | 'lg' | 'xl'} size - Avatar size variant
+ * @returns {string} CSS string for avatar text styling
  */
-export const userAvatarTextStyles = (
+export const createUserAvatarTextStyles = (
   theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'
-) => css`
+): string => css`
   font-size: ${getUserAvatarFontSize(theme, size)};
   font-weight: ${theme.typography.fontWeight.medium};
   line-height: 1;
@@ -167,12 +179,36 @@ export const userAvatarTextStyles = (
 /**
  * Responsive styles for mobile devices
  */
-export const userAvatarResponsiveStyles = (theme: ThemeTokens) => css`
+export const createUserAvatarResponsiveStyles = (theme: ThemeTokens): string => css`
   @media (max-width: ${theme.breakpoints.sm}) {
-    ${userAvatarContainerStyles(theme, 'md', 'black', 'round', false)} {
+    .user-avatar-responsive {
       width: ${getUserAvatarSize('sm')};
       height: ${getUserAvatarSize('sm')};
       font-size: ${getUserAvatarFontSize(theme, 'sm')};
     }
   }
 `;
+
+// ============================================================================
+// LEGACY EXPORTS - @deprecated for backward compatibility only
+// ============================================================================
+
+/**
+ * @deprecated Use createUserAvatarContainerStyles instead
+ */
+export const userAvatarContainerStyles = createUserAvatarContainerStyles;
+
+/**
+ * @deprecated Use createUserAvatarImageStyles instead
+ */
+export const userAvatarImageStyles = createUserAvatarImageStyles;
+
+/**
+ * @deprecated Use createUserAvatarTextStyles instead
+ */
+export const userAvatarTextStyles = createUserAvatarTextStyles;
+
+/**
+ * @deprecated Use createUserAvatarResponsiveStyles instead
+ */
+export const userAvatarResponsiveStyles = createUserAvatarResponsiveStyles;

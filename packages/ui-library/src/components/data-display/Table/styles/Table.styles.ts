@@ -1,14 +1,18 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 
 /**
- * Create table container styles
+ * Creates table container styles using theme tokens
+ * @param {'small' | 'middle' | 'large'} size - Table size
+ * @param {boolean} bordered - Whether table has border
+ * @param {string} className - Additional CSS class name
+ * @returns {string} CSS string for table container styling
  */
 export const createTableContainerStyles = (
     size: 'small' | 'middle' | 'large' = 'middle',
     bordered: boolean = false,
     className: string = ''
-) => {
+): string => {
     const sizeStyles = {
         small: css`
             font-size: 0.875rem;
@@ -38,12 +42,15 @@ export const createTableContainerStyles = (
 };
 
 /**
- * Create table styles
+ * Creates table styles using theme tokens
+ * @param {'auto' | 'fixed'} tableLayout - Table layout type
+ * @param {'small' | 'middle' | 'large'} size - Table size
+ * @returns {string} CSS string for table styling
  */
 export const createTableStyles = (
     tableLayout: 'auto' | 'fixed' = 'auto',
     size: 'small' | 'middle' | 'large' = 'middle'
-) => {
+): string => {
     const paddingStyles = {
         small: '0.5rem 0.75rem',
         middle: '0.75rem 1rem',
@@ -142,12 +149,15 @@ export const createTableStyles = (
 };
 
 /**
- * Create cell styles
+ * Creates cell styles using theme tokens
+ * @param {'left' | 'center' | 'right'} align - Cell alignment
+ * @param {string | number} width - Cell width
+ * @returns {string} CSS string for cell styling
  */
 export const createCellStyles = (
     align: 'left' | 'center' | 'right' = 'left',
     width?: string | number
-) => {
+): string => {
     const alignStyles = {
         left: css`text-align: left;`,
         center: css`text-align: center;`,
@@ -161,9 +171,10 @@ export const createCellStyles = (
 };
 
 /**
- * Create selection column styles
+ * Creates selection column styles using theme tokens
+ * @returns {string} CSS string for selection column styling
  */
-export const createSelectionColumnStyles = () => css`
+export const createSelectionColumnStyles = (): string => css`
     width: 3rem;
     text-align: center;
     
@@ -173,9 +184,10 @@ export const createSelectionColumnStyles = () => css`
 `;
 
 /**
- * Create resize handle styles
+ * Creates resize handle styles using theme tokens
+ * @returns {string} CSS string for resize handle styling
  */
-export const createResizeHandleStyles = () => css`
+export const createResizeHandleStyles = (): string => css`
     position: absolute;
     top: 0;
     right: 0;
@@ -195,11 +207,13 @@ export const createResizeHandleStyles = () => css`
 `;
 
 /**
- * Create pagination styles
+ * Creates pagination styles using theme tokens
+ * @param {'small' | 'middle' | 'large'} size - Pagination size
+ * @returns {string} CSS string for pagination styling
  */
 export const createPaginationStyles = (
     size: 'small' | 'middle' | 'large' = 'middle'
-) => {
+): string => {
     const sizeStyles = {
         small: css`
             padding: 0.5rem;
@@ -293,9 +307,10 @@ export const createPaginationStyles = (
 };
 
 /**
- * Create loading overlay styles
+ * Creates loading overlay styles using theme tokens
+ * @returns {string} CSS string for loading overlay styling
  */
-export const createLoadingOverlayStyles = () => css`
+export const createLoadingOverlayStyles = (): string => css`
     position: absolute;
     top: 0;
     left: 0;
@@ -323,9 +338,10 @@ export const createLoadingOverlayStyles = () => css`
 `;
 
 /**
- * Create empty state styles
+ * Creates empty state styles using theme tokens
+ * @returns {string} CSS string for empty state styling
  */
-export const createEmptyStateStyles = () => css`
+export const createEmptyStateStyles = (): string => css`
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -352,9 +368,10 @@ export const createEmptyStateStyles = () => css`
 `;
 
 /**
- * Create expanded row styles
+ * Creates expanded row styles using theme tokens
+ * @returns {string} CSS string for expanded row styling
  */
-export const createExpandedRowStyles = () => css`
+export const createExpandedRowStyles = (): string => css`
     background-color: #fefce8;
     border-bottom: 1px solid #e5e7eb;
     
@@ -364,13 +381,17 @@ export const createExpandedRowStyles = () => css`
 `;
 
 /**
- * Create fixed column styles
+ * Creates fixed column styles using theme tokens
+ * @param {'left' | 'right'} position - Column position
+ * @param {number} width - Column width
+ * @param {number} zIndex - Z-index value
+ * @returns {string} CSS string for fixed column styling
  */
 export const createFixedColumnStyles = (
     position: 'left' | 'right',
     width: number,
     zIndex: number = 1
-) => {
+): string => {
     const positionStyles = {
         left: css`
             position: sticky;
@@ -394,12 +415,15 @@ export const createFixedColumnStyles = (
 };
 
 /**
- * Create scroll styles
+ * Creates scroll styles using theme tokens
+ * @param {number | string} scrollX - Horizontal scroll value
+ * @param {number | string} scrollY - Vertical scroll value
+ * @returns {string} CSS string for scroll styling
  */
 export const createScrollStyles = (
     scrollX?: number | string,
     scrollY?: number | string
-) => css`
+): string => css`
     ${scrollX && css`
         overflow-x: auto;
         max-width: ${typeof scrollX === 'number' ? `${scrollX}px` : scrollX};

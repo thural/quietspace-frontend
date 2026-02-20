@@ -5,19 +5,34 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const postLoaderContainer = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post loader container using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostLoaderContainerStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   position: relative;
 `;
 
-export const postLoaderLoading = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post loader loading state using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostLoaderLoadingStyles = (theme: ThemeTokens): string => css`
   width: 100%;
 `;
 
-export const postLoaderSkeleton = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post loader skeleton using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostLoaderSkeletonStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.md};
   border-radius: ${theme.radius.md};
   background-color: ${theme.colors.background.secondary};
@@ -64,7 +79,12 @@ export const postLoaderSkeleton = (theme: ThemeTokens) => css`
   }
 `;
 
-export const postLoaderError = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post loader error state using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostLoaderErrorStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.md};
   border-radius: ${theme.radius.md};
   background-color: ${theme.colors.background.secondary};
@@ -83,7 +103,12 @@ export const postLoaderError = (theme: ThemeTokens) => css`
   }
 `;
 
-export const postLoaderRetry = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post loader retry button using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostLoaderRetryStyles = (theme: ThemeTokens): string => css`
   margin-top: ${theme.spacing.sm};
   text-align: center;
 
@@ -112,7 +137,12 @@ export const postLoaderRetry = (theme: ThemeTokens) => css`
   }
 `;
 
-export const postLoaderEmpty = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post loader empty state using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostLoaderEmptyStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -134,3 +164,33 @@ export const postLoaderEmpty = (theme: ThemeTokens) => css`
     padding: ${theme.spacing.sm};
   }
 `;
+
+/**
+ * @deprecated Use createPostLoaderContainerStyles instead
+ */
+export const postLoaderContainer = createPostLoaderContainerStyles;
+
+/**
+ * @deprecated Use createPostLoaderLoadingStyles instead
+ */
+export const postLoaderLoading = createPostLoaderLoadingStyles;
+
+/**
+ * @deprecated Use createPostLoaderSkeletonStyles instead
+ */
+export const postLoaderSkeleton = createPostLoaderSkeletonStyles;
+
+/**
+ * @deprecated Use createPostLoaderErrorStyles instead
+ */
+export const postLoaderError = createPostLoaderErrorStyles;
+
+/**
+ * @deprecated Use createPostLoaderRetryStyles instead
+ */
+export const postLoaderRetry = createPostLoaderRetryStyles;
+
+/**
+ * @deprecated Use createPostLoaderEmptyStyles instead
+ */
+export const postLoaderEmpty = createPostLoaderEmptyStyles;

@@ -1,15 +1,20 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 
 /**
- * Create chart container styles
+ * Creates chart container styles using theme tokens
+ * @param {number | string} width - Chart width
+ * @param {number | string} height - Chart height
+ * @param {boolean} responsive - Whether chart is responsive
+ * @param {string} className - Additional CSS class name
+ * @returns {string} CSS string for chart container styling
  */
 export const createChartContainerStyles = (
     width: number | string,
     height: number | string,
     responsive: boolean = false,
     className: string = ''
-) => css`
+): string => css`
     position: relative;
     width: ${typeof width === 'number' ? `${width}px` : width || '100%'};
     height: ${typeof height === 'number' ? `${height}px` : height || '400px'};
@@ -36,18 +41,20 @@ export const createChartContainerStyles = (
 `;
 
 /**
- * Create chart canvas styles
+ * Creates chart canvas styles
+ * @returns {string} CSS string for chart canvas styling
  */
-export const createChartCanvasStyles = () => css`
+export const createChartCanvasStyles = (): string => css`
     width: 100%;
     height: 100%;
     display: block;
 `;
 
 /**
- * Create chart loading overlay styles
+ * Creates chart loading overlay styles
+ * @returns {string} CSS string for loading overlay styling
  */
-export const createLoadingOverlayStyles = () => css`
+export const createLoadingOverlayStyles = (): string => css`
     position: absolute;
     top: 0;
     left: 0;
@@ -75,9 +82,10 @@ export const createLoadingOverlayStyles = () => css`
 `;
 
 /**
- * Create chart error styles
+ * Creates chart error styles
+ * @returns {string} CSS string for chart error styling
  */
-export const createChartErrorStyles = () => css`
+export const createChartErrorStyles = (): string => css`
     position: absolute;
     top: 0;
     left: 0;
@@ -112,9 +120,10 @@ export const createChartErrorStyles = () => css`
 `;
 
 /**
- * Create chart tooltip styles
+ * Creates chart tooltip styles
+ * @returns {string} CSS string for tooltip styling
  */
-export const createTooltipStyles = () => css`
+export const createTooltipStyles = (): string => css`
     position: absolute;
     background-color: rgba(0, 0, 0, 0.8);
     color: #ffffff;
@@ -137,12 +146,15 @@ export const createTooltipStyles = () => css`
 `;
 
 /**
- * Create chart legend styles
+ * Creates chart legend styles
+ * @param {'top' | 'bottom' | 'left' | 'right'} position - Legend position
+ * @param {'horizontal' | 'vertical'} orientation - Legend orientation
+ * @returns {string} CSS string for legend styling
  */
 export const createLegendStyles = (
     position: 'top' | 'bottom' | 'left' | 'right' = 'bottom',
     orientation: 'horizontal' | 'vertical' = 'horizontal'
-) => {
+): string => {
     const positionStyles = {
         top: css`top: 0; left: 0; right: 0;`,
         bottom: css`bottom: 0; left: 0; right: 0;`,
@@ -197,9 +209,10 @@ export const createLegendStyles = (
 };
 
 /**
- * Create chart grid styles
+ * Creates chart grid styles
+ * @returns {string} CSS string for grid styling
  */
-export const createGridStyles = () => css`
+export const createGridStyles = (): string => css`
     stroke: #e5e7eb;
     stroke-width: 1;
     stroke-dasharray: 2, 2;
@@ -207,9 +220,10 @@ export const createGridStyles = () => css`
 `;
 
 /**
- * Create chart axis styles
+ * Creates chart axis styles
+ * @returns {string} CSS string for axis styling
  */
-export const createAxisStyles = () => css`
+export const createAxisStyles = (): string => css`
     stroke: #6b7280;
     stroke-width: 1;
     
@@ -226,13 +240,17 @@ export const createAxisStyles = () => css`
 `;
 
 /**
- * Create chart data point styles
+ * Creates chart data point styles
+ * @param {string} color - Data point color
+ * @param {number} size - Data point size
+ * @param {boolean} hovered - Whether point is hovered
+ * @returns {string} CSS string for data point styling
  */
 export const createDataPointStyles = (
     color: string,
     size: number = 4,
     hovered: boolean = false
-) => css`
+): string => css`
     fill: ${color};
     stroke: ${color};
     stroke-width: 2;
@@ -247,14 +265,19 @@ export const createDataPointStyles = (
 `;
 
 /**
- * Create chart line styles
+ * Creates chart line styles
+ * @param {string} color - Line color
+ * @param {number} strokeWidth - Line stroke width
+ * @param {number} strokeOpacity - Line stroke opacity
+ * @param {string} dashArray - Line dash array
+ * @returns {string} CSS string for line styling
  */
 export const createLineStyles = (
     color: string,
     strokeWidth: number = 2,
     strokeOpacity: number = 1,
     dashArray?: string
-) => css`
+): string => css`
     stroke: ${color};
     stroke-width: ${strokeWidth}px;
     stroke-opacity: ${strokeOpacity};
@@ -264,12 +287,15 @@ export const createLineStyles = (
 `;
 
 /**
- * Create chart area styles
+ * Creates chart area styles
+ * @param {string} color - Area color
+ * @param {number} fillOpacity - Area fill opacity
+ * @returns {string} CSS string for area styling
  */
 export const createAreaStyles = (
     color: string,
     fillOpacity: number = 0.3
-) => css`
+): string => css`
     fill: ${color};
     fill-opacity: ${fillOpacity};
     stroke: none;
@@ -277,12 +303,15 @@ export const createAreaStyles = (
 `;
 
 /**
- * Create chart bar styles
+ * Creates chart bar styles
+ * @param {string} color - Bar color
+ * @param {boolean} hovered - Whether bar is hovered
+ * @returns {string} CSS string for bar styling
  */
 export const createBarStyles = (
     color: string,
     hovered: boolean = false
-) => css`
+): string => css`
     fill: ${color};
     stroke: ${color};
     stroke-width: 1;

@@ -5,10 +5,15 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const postCardContainer = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post card container using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostCardContainerStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.md};
   position: relative;
   font-size: ${theme.typography.fontSize.base};
@@ -30,7 +35,12 @@ export const postCardContainer = (theme: ThemeTokens) => css`
   }
 `;
 
-export const postHeader = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post header section using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.xs};
@@ -53,14 +63,24 @@ export const postHeader = (theme: ThemeTokens) => css`
   }
 `;
 
-export const postAuthor = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post author information using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostAuthorStyles = (theme: ThemeTokens): string => css`
   margin: 0;
   font-size: ${theme.typography.fontSize.sm};
   color: ${theme.colors.text.secondary};
   font-weight: ${theme.typography.fontWeight.medium};
 `;
 
-export const postContent = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post content using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostContentStyles = (theme: ThemeTokens): string => css`
   margin-bottom: ${theme.spacing.md};
   
   p {
@@ -78,7 +98,12 @@ export const postContent = (theme: ThemeTokens) => css`
   }
 `;
 
-export const postMeta = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post metadata section using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostMetaStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -86,14 +111,59 @@ export const postMeta = (theme: ThemeTokens) => css`
   border-top: ${theme.border.xs} solid ${theme.colors.border.light};
 `;
 
-export const postTimestamp = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post timestamp using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostTimestampStyles = (theme: ThemeTokens): string => css`
   font-size: ${theme.typography.fontSize.xs};
   color: ${theme.colors.text.tertiary};
   font-weight: ${theme.typography.fontWeight.normal};
 `;
 
-export const postChildren = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post children section using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostChildrenStyles = (theme: ThemeTokens): string => css`
   margin-top: ${theme.spacing.md};
   padding-top: ${theme.spacing.md};
   border-top: ${theme.border.xs} solid ${theme.colors.border.light};
 `;
+
+/**
+ * @deprecated Use createPostCardContainerStyles instead
+ */
+export const postCardContainer = createPostCardContainerStyles;
+
+/**
+ * @deprecated Use createPostHeaderStyles instead
+ */
+export const postHeader = createPostHeaderStyles;
+
+/**
+ * @deprecated Use createPostAuthorStyles instead
+ */
+export const postAuthor = createPostAuthorStyles;
+
+/**
+ * @deprecated Use createPostContentStyles instead
+ */
+export const postContent = createPostContentStyles;
+
+/**
+ * @deprecated Use createPostMetaStyles instead
+ */
+export const postMeta = createPostMetaStyles;
+
+/**
+ * @deprecated Use createPostTimestampStyles instead
+ */
+export const postTimestamp = createPostTimestampStyles;
+
+/**
+ * @deprecated Use createPostChildrenStyles instead
+ */
+export const postChildren = createPostChildrenStyles;

@@ -1,11 +1,76 @@
 /**
  * MessageCard Component Styles - Enterprise Emotion CSS
+ * 
+ * Enterprise-grade message card styling using Emotion CSS with
+ * theme integration, responsive design, and comprehensive variants.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
 
-export const createMessageCardContainerStyles = (theme: ThemeTokens, isOwn?: boolean, isDeleting?: boolean) => css`
-  max-width: ${theme.spacing['3xl']};
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * MessageCard component variants
+ */
+type MessageCardVariant = 'sent' | 'received' | 'system' | 'error';
+
+/**
+ * MessageCard component sizes
+ */
+type MessageCardSize = 'sm' | 'md' | 'lg';
+
+/**
+ * MessageCard interaction states
+ */
+interface MessageCardInteractionProps {
+  isOwn?: boolean;
+  isDeleting?: boolean;
+  isRead?: boolean;
+  hasError?: boolean;
+}
+
+// Helper functions
+const getBackgroundColor = (theme: ThemeTokens, variant: MessageCardVariant): string => {
+  switch (variant) {
+    case 'sent': return theme.colors.background.secondary;
+    case 'system': return theme.colors.background.tertiary;
+    case 'error': return theme.colors.semantic.error + '20';
+    default: return theme.colors.background.primary;
+  }
+};
+
+const getBorderColor = (theme: ThemeTokens, variant: MessageCardVariant): string => {
+  switch (variant) {
+    case 'error': return theme.colors.semantic.error;
+    case 'system': return theme.colors.border.light;
+    default: return theme.colors.border.medium;
+  }
+};
+
+/**
+ * Creates message card container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MessageCardVariant} variant - Style variant for message card
+ * @param {MessageCardSize} size - Size variant for message card
+ * @param {MessageCardInteractionProps} interactions - Interaction states
+ * @returns {string} CSS string for styling
+ */
+export const createMessageCardContainerStyles = (
+  theme: ThemeTokens,
+  variant: MessageCardVariant = 'received',
+  size: MessageCardSize = 'md',
+  interactions: MessageCardInteractionProps = {}
+): string => css`
+  max-width: ${(() => {
+    switch (size) {
+      case 'sm': return theme.spacing.xl;
+      case 'lg': return theme.spacing['4xl'];
+      default: return theme.spacing['3xl'];
+    }
+  })()};
   position: relative;
   display: flex;
   cursor: pointer;
@@ -13,32 +78,36 @@ export const createMessageCardContainerStyles = (theme: ThemeTokens, isOwn?: boo
   justify-content: center;
   box-shadow: ${theme.shadows.md};
   border-radius: ${theme.radius.md};
-  background-color: ${isOwn ? theme.colors.brand[500] : theme.colors.background.primary};
-  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  background-color: ${getBackgroundColor(theme, variant)};
+  border: ${theme.border.sm} solid ${getBorderColor(theme, variant)};
   padding: ${theme.spacing.md};
   margin: ${theme.spacing.sm} 0;
-  color: ${isOwn ? theme.colors.text.inverse : theme.colors.text.primary};
-  transition: all 0.2s ease;
-  opacity: ${isDeleting ? 0.5 : 1};
+  color: ${interactions.isOwn ? theme.colors.text.inverse : theme.colors.text.primary};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  opacity: ${interactions.isDeleting ? '0.5' : '1'};
+
+  ${!interactions.isRead ? css`
+    font-weight: ${theme.typography.fontWeight.semibold};
+  ` : ''
+  }
 
   &:hover {
     border-color: ${theme.colors.border.dark};
-    box-shadow: ${theme.shadows.sm};
+    box-shadow: ${theme.shadows.lg};
   }
 
-  &.own {
+  ${interactions.isDeleting ? css`
+    animation: fadeOut 0.3s ease-out forwards;
+  ` : ''
+  }
+
+  ${interactions.isOwn ? css`
     align-self: flex-end;
     margin-left: auto;
-  }
-
-  &.other {
+  ` : css`
     align-self: flex-start;
     margin-right: auto;
-  }
-
-  &.deleting {
-    animation: fadeOut 0.3s ease-out forwards;
-  }
+  `}
 
   @keyframes fadeOut {
     to {
@@ -46,60 +115,81 @@ export const createMessageCardContainerStyles = (theme: ThemeTokens, isOwn?: boo
       transform: scale(0.8);
     }
   }
-
-  .message-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: ${theme.spacing.xs};
-  }
-
-  .delete-button {
-    position: absolute;
-    width: 100%;
-    right: 2.5rem;
-    cursor: pointer;
-    color: ${theme.colors.text.secondary};
-    font-size: ${theme.typography.fontSize.sm};
-    font-weight: ${theme.typography.fontWeight.normal};
-    margin-bottom: ${theme.spacing.xs};
-    background: none;
-    border: none;
-    padding: ${theme.spacing.xs};
-    border-radius: ${theme.radius.sm};
-    transition: all 0.2s ease;
-
-    &:hover {
-      background-color: ${theme.colors.background.secondary};
-      color: ${theme.colors.brand[600]};
-    }
-  }
 `;
 
-export const createMessageSenderStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates message sender styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MessageCardSize} size - Size variant for sender
+ * @returns {string} CSS string for styling
+ */
+export const createMessageSenderStyles = (
+  theme: ThemeTokens,
+  size: MessageCardSize = 'md'
+): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.sm};
   margin-bottom: ${theme.spacing.xs};
 
   .sender-avatar {
-    width: ${theme.spacing.sm};
-    height: ${theme.spacing.sm};
+    width: ${(() => {
+    switch (size) {
+      case 'sm': return theme.spacing.sm;
+      case 'lg': return theme.spacing.lg;
+      default: return theme.spacing.md;
+    }
+  })()};
+    height: ${(() => {
+    switch (size) {
+      case 'sm': return theme.spacing.sm;
+      case 'lg': return theme.spacing.lg;
+      default: return theme.spacing.md;
+    }
+  })()};
     border-radius: ${theme.radius.full};
     object-fit: cover;
+    border: ${theme.border.xs} solid ${theme.colors.border.light};
   }
 
   .sender-name {
-    font-size: ${theme.typography.fontSize.sm};
+    font-size: ${(() => {
+    switch (size) {
+      case 'sm': return theme.typography.fontSize.xs;
+      case 'lg': return theme.typography.fontSize.base;
+      default: return theme.typography.fontSize.sm;
+    }
+  })()};
     font-weight: ${theme.typography.fontWeight.medium};
     color: ${theme.colors.text.secondary};
   }
 `;
 
-export const createMessageContentStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates message content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MessageCardSize} size - Size variant for content
+ * @returns {string} CSS string for styling
+ */
+export const createMessageContentStyles = (
+  theme: ThemeTokens,
+  size: MessageCardSize = 'md'
+): string => css`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.xs};
+
   .message-text {
     margin: 0;
     padding: 0;
-    font-size: ${theme.typography.fontSize.base};
+    font-size: ${(() => {
+    switch (size) {
+      case 'sm': return theme.typography.fontSize.sm;
+      case 'lg': return theme.typography.fontSize.lg;
+      default: return theme.typography.fontSize.base;
+    }
+  })()};
     font-weight: ${theme.typography.fontWeight.normal};
     line-height: ${theme.typography.lineHeight.normal};
     word-wrap: break-word;
@@ -111,7 +201,16 @@ export const createMessageContentStyles = (theme: ThemeTokens) => css`
   }
 `;
 
-export const createMessageMetadataStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates message metadata styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MessageCardSize} size - Size variant for metadata
+ * @returns {string} CSS string for styling
+ */
+export const createMessageMetadataStyles = (
+  theme: ThemeTokens,
+  size: MessageCardSize = 'md'
+): string => css`
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -119,18 +218,106 @@ export const createMessageMetadataStyles = (theme: ThemeTokens) => css`
   margin-top: ${theme.spacing.xs};
 
   .message-timestamp {
-    font-size: ${theme.typography.fontSize.xs};
+    font-size: ${(() => {
+    switch (size) {
+      case 'sm': return theme.typography.fontSize.xs;
+      case 'lg': return theme.typography.fontSize.sm;
+      default: return theme.typography.fontSize.xs;
+    }
+  })()};
     color: ${theme.colors.text.secondary};
     opacity: 0.8;
   }
 
   .message-status {
-    font-size: ${theme.typography.fontSize.xs};
+    font-size: ${(() => {
+    switch (size) {
+      case 'sm': return theme.typography.fontSize.xs;
+      case 'lg': return theme.typography.fontSize.sm;
+      default: return theme.typography.fontSize.xs;
+    }
+  })()};
     color: ${theme.colors.text.secondary};
     opacity: 0.8;
   }
 `;
 
+/**
+ * Creates delete button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createMessageDeleteButtonStyles = (theme: ThemeTokens): string => css`
+  position: absolute;
+  width: 100%;
+  right: ${theme.spacing.sm};
+  cursor: pointer;
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.normal};
+  margin-bottom: ${theme.spacing.xs};
+  background: none;
+  border: none;
+  padding: ${theme.spacing.xs};
+  border-radius: ${theme.radius.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+
+  &:hover {
+    background-color: ${theme.colors.background.secondary};
+    color: ${theme.colors.brand[600]};
+  }
+`;
+
+/**
+ * Creates comprehensive message card styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} props - Message card properties
+ * @returns {string} CSS string for styling
+ */
+export const createMessageCardStyles = (
+  theme: ThemeTokens,
+  props: {
+    variant?: MessageCardVariant;
+    size?: MessageCardSize;
+    isOwn?: boolean;
+    isDeleting?: boolean;
+    isRead?: boolean;
+    hasError?: boolean;
+  } = {}
+): string => {
+  const {
+    variant = 'received',
+    size = 'md',
+    isOwn = false,
+    isDeleting = false,
+    isRead = true,
+    hasError = false
+  } = props;
+
+  return css`
+    ${createMessageCardContainerStyles(theme, variant, size, { isOwn, isDeleting, isRead, hasError })}
+    ${createMessageSenderStyles(theme, size)}
+    ${createMessageContentStyles(theme, size)}
+    ${createMessageMetadataStyles(theme, size)}
+    ${!isOwn ? createMessageDeleteButtonStyles(theme) : ''}
+    ${isOwn ? `
+      margin-left: ${theme.spacing.md};
+      border-bottom-left-radius: 0;
+    ` : `
+      margin-right: ${theme.spacing.md};
+      border-bottom-right-radius: 0;
+    `}
+
+    ${hasError ? `
+      border-color: ${theme.colors.semantic.error};
+    ` : ''}
+  `;
+};
+
+// Legacy exports for backward compatibility
+/**
+ * @deprecated Use createMessageCardContainerStyles instead
+ */
 export const MessageCardStyles = {
   container: createMessageCardContainerStyles,
   sender: createMessageSenderStyles,

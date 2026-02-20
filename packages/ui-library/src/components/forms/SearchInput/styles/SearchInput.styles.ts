@@ -1,23 +1,27 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * SearchInput container styles
+ * Creates SearchInput container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const SearchInputContainer = (theme: ThemeTokens) => css`
+export const createSearchInputContainerStyles = (theme: ThemeTokens): string => css`
   position: relative;
   width: 100%;
 `;
 
 /**
- * SearchInput input styles
+ * Creates SearchInput field styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const SearchInputField = (theme: ThemeTokens) => css`
+export const createSearchInputFieldStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   padding: ${theme.spacing.md};
   font-size: ${theme.typography.fontSize.base};
-  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-family: ${theme.typography.fontFamily.sans.join(',')};
   color: ${theme.colors.text.primary};
   background: ${theme.colors.background.primary};
   border: ${theme.border.sm} solid ${theme.colors.border.medium};
@@ -53,9 +57,11 @@ export const SearchInputField = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Suggestions dropdown styles
+ * Creates suggestions dropdown styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const SuggestionsDropdown = (theme: ThemeTokens) => css`
+export const createSuggestionsDropdownStyles = (theme: ThemeTokens): string => css`
   position: absolute;
   top: 100%;
   left: 0;
@@ -70,9 +76,12 @@ export const SuggestionsDropdown = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Individual suggestion item styles
+ * Creates individual suggestion item styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isSelected - Whether the item is selected
+ * @returns {string} CSS string for styling
  */
-export const SuggestionItem = (theme: ThemeTokens, isSelected: boolean = false) => css`
+export const createSuggestionItemStyles = (theme: ThemeTokens, isSelected: boolean = false): string => css`
   padding: ${theme.spacing.sm} ${theme.spacing.md};
   cursor: pointer;
   border-bottom: ${theme.border.xs} solid ${theme.colors.border.light};
@@ -88,9 +97,11 @@ export const SuggestionItem = (theme: ThemeTokens, isSelected: boolean = false) 
 `;
 
 /**
- * Loading spinner container styles
+ * Creates loading spinner container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const LoadingContainer = (theme: ThemeTokens) => css`
+export const createLoadingContainerStyles = (theme: ThemeTokens): string => css`
   position: absolute;
   right: ${theme.spacing.md};
   top: 50%;
@@ -99,3 +110,28 @@ export const LoadingContainer = (theme: ThemeTokens) => css`
   align-items: center;
   justify-content: center;
 `;
+
+/**
+ * @deprecated Use createSearchInputContainerStyles instead
+ */
+export const SearchInputContainer = createSearchInputContainerStyles;
+
+/**
+ * @deprecated Use createSearchInputFieldStyles instead
+ */
+export const SearchInputField = createSearchInputFieldStyles;
+
+/**
+ * @deprecated Use createSuggestionsDropdownStyles instead
+ */
+export const SuggestionsDropdown = createSuggestionsDropdownStyles;
+
+/**
+ * @deprecated Use createSuggestionItemStyles instead
+ */
+export const SuggestionItem = createSuggestionItemStyles;
+
+/**
+ * @deprecated Use createLoadingContainerStyles instead
+ */
+export const LoadingContainer = createLoadingContainerStyles;

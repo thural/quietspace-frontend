@@ -1,23 +1,13 @@
-/**
- * BaseCard Component Styles
- * 
- * Enterprise Emotion CSS styles for BaseCard component
- * following theme system patterns and responsive design.
- * 
- * @author QuietSpace UI Library
- * @version 1.0.0
- */
-
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Generates styles for base card container
- * 
- * @param theme - Enhanced theme object
- * @returns CSS object for styled component
+ * Creates styles for base card container using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for base card container styling
  */
-export const baseCardContainerStyles = (theme: ThemeTokens) => css`
+export const createBaseCardContainerStyles = (theme: ThemeTokens): string => css`
   background: ${theme.colors.background.primary};
   border: ${theme.border.sm} solid ${theme.colors.border.medium};
   border-radius: ${theme.radius.md};

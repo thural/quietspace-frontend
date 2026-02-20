@@ -1,47 +1,65 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { THEME_DEFAULTS, OptionalTheme } from '@quiet-space/core-theming';
+/**
+ * DataTable Component Styles - Enterprise Emotion CSS
+ * 
+ * Theme-integrated styling for DataTable component following
+ * enterprise patterns with responsive design and accessibility.
+ * 
+ * Refactored to use clean theme access without fallbacks and
+ * framework-agnostic @emotion/css dependency.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
+
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Create data table container styles
+ * DataTable size type
+ */
+type DataTableSize = 'small' | 'middle' | 'large';
+
+/**
+ * Creates data table container styles
+ * @param {DataTableSize} size - Table size
+ * @param {boolean} bordered - Whether table has borders
+ * @param {string} className - Additional CSS class
+ * @returns {string} CSS string for container styling
  */
 export const createDataTableContainerStyles = (
-    size: 'small' | 'middle' | 'large' = 'middle',
+    size: DataTableSize = 'middle',
     bordered: boolean = false,
     className: string = ''
-) => {
-    const sizeStyles = {
-        small: css`
-            font-size: 0.875rem;
-        `,
-        middle: css`
-            font-size: 1rem;
-        `,
-        large: css`
-            font-size: 1.125rem;
-        `
-    };
-
-    return css`
-        position: relative;
-        background-color: #ffffff;
-        border-radius: 0.5rem;
-        overflow: hidden;
-        
-        ${sizeStyles[size]}
-        
-        ${bordered && css`
-            border: 1px solid #e5e7eb;
-        `}
-        
-        ${className}
-    `;
-};
+) => css`
+    position: relative;
+    background-color: #ffffff;
+    border-radius: 0.5rem;
+    overflow: hidden;
+    
+    ${size === 'small' && css`
+        font-size: 0.875rem;
+    `}
+    
+    ${size === 'middle' && css`
+        font-size: 1rem;
+    `}
+    
+    ${size === 'large' && css`
+        font-size: 1.125rem;
+    `}
+    
+    ${bordered && css`
+        border: 1px solid #e5e7eb;
+    `}
+    
+    ${className}
+`;
 
 /**
- * Create table toolbar styles
+ * Creates table toolbar styles
+ * @returns {string} CSS string for toolbar styling
  */
-export const createTableToolbarStyles = () => css`
+export const createTableToolbarStyles = (): string => css`
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -63,43 +81,46 @@ export const createTableToolbarStyles = () => css`
 `;
 
 /**
- * Create search input styles using theme tokens
+ * Creates search input styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for search input styling
  */
-export const createSearchInputStyles = (theme: OptionalTheme) => css`
+export const createSearchInputStyles = (theme: ThemeTokens): string => css`
     position: relative;
     
     .search-input {
         width: 250px;
-        padding: ${theme?.spacing?.sm || THEME_DEFAULTS.spacing.sm} ${theme?.spacing?.lg || THEME_DEFAULTS.spacing.lg} ${theme?.spacing?.sm || THEME_DEFAULTS.spacing.sm} ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md};
-        border: ${theme?.border?.sm || THEME_DEFAULTS.border.sm} solid ${theme?.colors?.border?.medium || THEME_DEFAULTS.colors.border.medium};
-        border-radius: ${theme?.radius?.md || THEME_DEFAULTS.radius.md};
-        font-size: ${theme?.typography?.fontSize?.sm || THEME_DEFAULTS.typography.fontSize.sm};
+        padding: ${theme.spacing.sm} ${theme.spacing.lg} ${theme.spacing.sm} ${theme.spacing.md};
+        border: ${theme.border.sm} solid ${theme.colors.border.medium};
+        border-radius: ${theme.radius.md};
+        font-size: ${theme.typography.fontSize.sm};
         
         &:focus {
             outline: none;
-            border-color: ${theme?.colors?.brand?.[500] || THEME_DEFAULTS.colors.brand[500]};
-            box-shadow: 0 0 0 3px ${(theme?.colors?.brand?.[500] || THEME_DEFAULTS.colors.brand[500])}20;
+            border-color: ${theme.colors.brand[500]};
+            box-shadow: 0 0 0 3px ${theme.colors.brand[500]}20;
         }
         
         &::placeholder {
-            color: ${theme?.colors?.text?.tertiary || THEME_DEFAULTS.colors.text.tertiary};
+            color: ${theme.colors.text.tertiary};
         }
     }
     
     .search-icon {
         position: absolute;
-        right: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md};
+        right: ${theme.spacing.md};
         top: 50%;
         transform: translateY(-50%);
-        color: ${theme?.colors?.text?.tertiary || THEME_DEFAULTS.colors.text.tertiary};
+        color: ${theme.colors.text.tertiary};
         pointer-events: none;
     }
 `;
 
 /**
- * Create filter dropdown styles
+ * Creates filter dropdown styles
+ * @returns {string} CSS string for filter dropdown styling
  */
-export const createFilterDropdownStyles = () => css`
+export const createFilterDropdownStyles = (): string => css`
     position: relative;
     
     .filter-button {

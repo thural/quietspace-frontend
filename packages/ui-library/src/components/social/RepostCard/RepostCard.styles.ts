@@ -5,10 +5,15 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const repostCardContainer = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the repost card container using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createRepostCardContainerStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.md};
   border-radius: ${theme.radius.md};
   background-color: ${theme.colors.background.primary};
@@ -27,7 +32,12 @@ export const repostCardContainer = (theme: ThemeTokens) => css`
   }
 `;
 
-export const repostHeader = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the repost header section using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createRepostHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -36,7 +46,12 @@ export const repostHeader = (theme: ThemeTokens) => css`
   border-bottom: ${theme.border.xs} solid ${theme.colors.border.light};
 `;
 
-export const repostInfo = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the repost information section using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createRepostInfoStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.xs};
@@ -63,7 +78,12 @@ export const repostInfo = (theme: ThemeTokens) => css`
   }
 `;
 
-export const originalPost = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the original post content using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createOriginalPostStyles = (theme: ThemeTokens): string => css`
   background-color: ${theme.colors.background.secondary};
   border-radius: ${theme.radius.sm};
   padding: ${theme.spacing.sm};
@@ -121,8 +141,38 @@ export const originalPost = (theme: ThemeTokens) => css`
   }
 `;
 
-export const repostChildren = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the repost children section using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createRepostChildrenStyles = (theme: ThemeTokens): string => css`
   margin-top: ${theme.spacing.md};
   padding-top: ${theme.spacing.md};
   border-top: ${theme.border.xs} solid ${theme.colors.border.light};
 `;
+
+/**
+ * @deprecated Use createRepostCardContainerStyles instead
+ */
+export const repostCardContainer = createRepostCardContainerStyles;
+
+/**
+ * @deprecated Use createRepostHeaderStyles instead
+ */
+export const repostHeader = createRepostHeaderStyles;
+
+/**
+ * @deprecated Use createRepostInfoStyles instead
+ */
+export const repostInfo = createRepostInfoStyles;
+
+/**
+ * @deprecated Use createOriginalPostStyles instead
+ */
+export const originalPost = createOriginalPostStyles;
+
+/**
+ * @deprecated Use createRepostChildrenStyles instead
+ */
+export const repostChildren = createRepostChildrenStyles;

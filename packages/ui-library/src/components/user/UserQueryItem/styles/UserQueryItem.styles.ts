@@ -8,13 +8,15 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Main UserQueryItem container styles
+ * Creates main UserQueryItem container styles with hover and active states
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for container styling
  */
-export const userQueryItemContainerStyles = (theme: ThemeTokens) => css`
+export const createUserQueryItemContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.xs};
@@ -38,9 +40,11 @@ export const userQueryItemContainerStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * User avatar container styles
+ * Creates user avatar container styles with proper alignment
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for avatar container styling
  */
-export const avatarContainerStyles = (theme: ThemeTokens) => css`
+export const createAvatarContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   justify-content: center;
   align-items: center;
@@ -48,9 +52,11 @@ export const avatarContainerStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * User details container styles
+ * Creates user details container styles with proper flex layout
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for details container styling
  */
-export const detailsContainerStyles = (theme: ThemeTokens) => css`
+export const createDetailsContainerStyles = (theme: ThemeTokens): string => css`
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -58,9 +64,11 @@ export const detailsContainerStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Loading state styles
+ * Creates loading state styles with centered content
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for loading state styling
  */
-export const loadingStyles = (theme: ThemeTokens) => css`
+export const createLoadingStyles = (theme: ThemeTokens): string => css`
   display: flex;
   justify-content: center;
   align-items: center;
@@ -70,9 +78,11 @@ export const loadingStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Disabled state styles (for own profile)
+ * Creates disabled state styles for own profile items
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for disabled state styling
  */
-export const disabledStyles = (theme: ThemeTokens) => css`
+export const createDisabledStyles = (theme: ThemeTokens): string => css`
   opacity: 0.6;
   cursor: not-allowed;
   pointer-events: none;
@@ -85,11 +95,47 @@ export const disabledStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Responsive styles for mobile devices
+ * Creates responsive styles for mobile devices
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for responsive styling
  */
-export const responsiveStyles = (theme: ThemeTokens) => css`
-  @media (max-width: 768px) {
+export const createResponsiveStyles = (theme: ThemeTokens): string => css`
+  @media (max-width: ${theme.breakpoints.md}) {
     padding: ${theme.spacing.xs};
     gap: ${theme.spacing.xs};
   }
 `;
+
+// ============================================================================
+// LEGACY EXPORTS - @deprecated for backward compatibility only
+// ============================================================================
+
+/**
+ * @deprecated Use createUserQueryItemContainerStyles instead
+ */
+export const userQueryItemContainerStyles = createUserQueryItemContainerStyles;
+
+/**
+ * @deprecated Use createAvatarContainerStyles instead
+ */
+export const avatarContainerStyles = createAvatarContainerStyles;
+
+/**
+ * @deprecated Use createDetailsContainerStyles instead
+ */
+export const detailsContainerStyles = createDetailsContainerStyles;
+
+/**
+ * @deprecated Use createLoadingStyles instead
+ */
+export const loadingStyles = createLoadingStyles;
+
+/**
+ * @deprecated Use createDisabledStyles instead
+ */
+export const disabledStyles = createDisabledStyles;
+
+/**
+ * @deprecated Use createResponsiveStyles instead
+ */
+export const responsiveStyles = createResponsiveStyles;

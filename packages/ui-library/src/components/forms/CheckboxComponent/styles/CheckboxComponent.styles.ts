@@ -1,15 +1,25 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// Enterprise Emotion CSS styles for checkbox styling
-export const CheckboxWrapper = (theme: ThemeTokens) => css`
+/**
+ * Creates checkbox wrapper styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createCheckboxWrapperStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   margin: ${theme.spacing.xs} 0;
 `;
 
-export const CheckboxInput = (theme: ThemeTokens, variant?: 'default' | 'primary' | 'secondary') => css`
+/**
+ * Creates checkbox input styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'default' | 'primary' | 'secondary'} variant - Checkbox variant
+ * @returns {string} CSS string for styling
+ */
+export const createCheckboxInputStyles = (theme: ThemeTokens, variant?: 'default' | 'primary' | 'secondary'): string => css`
   width: ${theme.spacing.xl};
   height: ${theme.spacing.xl};
   appearance: none;
@@ -72,7 +82,12 @@ export const CheckboxInput = (theme: ThemeTokens, variant?: 'default' | 'primary
   }
 `;
 
-export const CheckboxLabel = (theme: ThemeTokens) => css`
+/**
+ * Creates checkbox label styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createCheckboxLabelStyles = (theme: ThemeTokens): string => css`
   font-size: ${theme.typography.fontSize.sm};
   color: ${theme.colors.text.primary};
   cursor: pointer;
@@ -82,3 +97,18 @@ export const CheckboxLabel = (theme: ThemeTokens) => css`
     color: ${theme.colors.text.secondary};
   }
 `;
+
+/**
+ * @deprecated Use createCheckboxWrapperStyles instead
+ */
+export const CheckboxWrapper = createCheckboxWrapperStyles;
+
+/**
+ * @deprecated Use createCheckboxInputStyles instead
+ */
+export const CheckboxInput = createCheckboxInputStyles;
+
+/**
+ * @deprecated Use createCheckboxLabelStyles instead
+ */
+export const CheckboxLabel = createCheckboxLabelStyles;

@@ -1,60 +1,70 @@
-/**
- * GridContainer Component Styles
- * 
- * Enterprise-grade grid container styles using Emotion CSS with
- * theme integration. Includes responsive grid design and gap management.
- * 
- * @author QuietSpace UI Library
- * @version 1.0.0
- */
-
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * GridContainer base styles
- * 
- * @param theme - ThemeTokens object
- * @returns Base styles CSS
+ * Creates grid container base styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for grid container base styling
  */
-export const gridContainerBaseStyles = (theme: ThemeTokens) => css`
+export const createGridContainerBaseStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   display: grid;
 `;
 
 /**
- * GridContainer columns styles
- * 
- * @param columns - Number of columns
- * @returns Columns styles CSS
+ * Creates grid container columns styles
+ * @param {number} columns - Number of columns
+ * @returns {string} CSS string for grid columns styling
  */
-export const gridContainerColumnsStyles = (columns?: number) => css`
+export const createGridContainerColumnsStyles = (columns?: number): string => css`
   grid-template-columns: repeat(${columns || 1}, 1fr);
 `;
 
 /**
- * GridContainer gap styles
- * 
- * @param gap - Gap value
- * @param theme - ThemeTokens object
- * @returns Gap styles CSS
+ * Creates grid container gap styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} gap - Gap value
+ * @returns {string} CSS string for grid gap styling
  */
-export const gridContainerGapStyles = (gap?: string, theme?: ThemeTokens) => {
+export const createGridContainerGapStyles = (
+  theme: ThemeTokens,
+  gap?: string
+): string => {
   if (!gap) return '';
 
   return css`
-    gap: ${gap.includes('px') ? gap : theme?.spacing[gap as keyof typeof theme.spacing] || gap};
+    gap: ${gap.includes('px') ? gap : theme.spacing[gap as keyof typeof theme.spacing] || gap};
   `;
 };
 
 /**
- * GridContainer responsive styles
- * 
- * @param theme - ThemeTokens object
- * @returns Responsive styles CSS
+ * Creates grid container responsive styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {object} options - Responsive configuration options
+ * @param {boolean} options.stackOnMobile - Whether to stack on mobile
+ * @param {number} options.mobileColumns - Number of columns on mobile
+ * @returns {string} CSS string for responsive grid styling
  */
-export const gridContainerResponsiveStyles = (theme: ThemeTokens) => css`
-  @media (max-width: ${theme.breakpoints.sm}) {
-    grid-template-columns: 1fr;
-  }
-`;
+export const createGridContainerResponsiveStyles = (
+  theme: ThemeTokens,
+  options: {
+    stackOnMobile?: boolean;
+    mobileColumns?: number;
+  } = {}
+): string => {
+  const { stackOnMobile = true, mobileColumns = 1 } = options;
+
+  return css`
+    @media (max-width: ${theme.breakpoints.sm}) {
+      ${stackOnMobile
+      ? css`grid-template-columns: 1fr;`
+      : css`grid-template-columns: repeat(${mobileColumns}, 1fr);`
+    }
+    }
+    
+    @media (max-width: ${theme.breakpoints.md}) {
+      grid-template-columns: repeat(Math.min(2, mobileColumns || 1), 1fr);
+    }
+  `;
+};

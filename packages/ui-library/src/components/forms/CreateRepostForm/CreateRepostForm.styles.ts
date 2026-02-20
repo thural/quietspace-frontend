@@ -5,10 +5,15 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const createRepostFormContainer = (theme: ThemeTokens) => css`
+/**
+ * Creates create repost form container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createRepostFormContainerStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
@@ -113,3 +118,8 @@ export const createRepostFormContainer = (theme: ThemeTokens) => css`
     }
   }
 `;
+
+/**
+ * @deprecated Use createRepostFormContainerStyles instead
+ */
+export const createRepostFormContainer_legacy = createRepostFormContainerStyles;

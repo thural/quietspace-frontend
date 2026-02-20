@@ -1,38 +1,51 @@
-/**
- * DefaultContainer Component Styles
- * 
- * Enterprise Emotion CSS styles for DefaultContainer component
- * following theme system patterns and responsive design.
- * 
- * @author QuietSpace UI Library
- * @version 1.0.0
- */
-
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Generates styles for default container wrapper
- * 
- * @param theme - Enhanced theme object
- * @returns CSS object for styled component
+ * Creates styles for default container wrapper using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {object} options - Container configuration options
+ * @param {string} options.paddingTop - Top padding value
+ * @param {boolean} options.borderBottom - Whether to show bottom border
+ * @param {boolean} options.showDivider - Whether to show horizontal rule
+ * @returns {string} CSS string for default container wrapper styling
  */
-export const defaultContainerWrapperStyles = (theme: ThemeTokens) => css`
-  padding-top: ${theme.spacing.xl};
-  
-  & hr {
-    border: none;
-    height: 0.1px;
-    background: ${theme.colors.border.medium};
-    margin-top: ${theme.spacing.md};
-  }
-  
-  &:not(:last-child) {
-    border-bottom: ${theme.border.hairline} solid ${theme.colors.border.light};
-  }
-  
-  // Responsive design
-  @media (max-width: 768px) {
-    padding-top: ${theme.spacing.lg};
-  }
-`;
+export const createDefaultContainerWrapperStyles = (
+  theme: ThemeTokens,
+  options: {
+    paddingTop?: string;
+    borderBottom?: boolean;
+    showDivider?: boolean;
+  } = {}
+): string => {
+  const {
+    paddingTop = theme.spacing.xl,
+    borderBottom = true,
+    showDivider = true
+  } = options;
+
+  return css`
+    padding-top: ${paddingTop};
+    
+    ${showDivider && css`
+      & hr {
+        border: none;
+        height: 0.1px;
+        background: ${theme.colors.border.medium};
+        margin-top: ${theme.spacing.md};
+      }
+    `}
+    
+    ${borderBottom && css`
+      &:not(:last-child) {
+        border-bottom: ${theme.border.hairline} solid ${theme.colors.border.light};
+      }
+    `}
+    
+    // Responsive design
+    @media (max-width: ${theme.breakpoints.md || '768px'}) {
+      padding-top: ${theme.spacing.lg};
+    }
+  `;
+};

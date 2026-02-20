@@ -7,17 +7,19 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Create password input styles using theme tokens
+ * Creates password input styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const createPasswordInputStyles = (theme: ThemeTokens) => css`
+export const createPasswordInputStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   padding: ${theme.spacing.md};
   font-size: ${theme.typography.fontSize.base};
-  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-family: ${theme.typography.fontFamily.sans.join(',')};
   color: ${theme.colors.text.primary};
   background: ${theme.colors.background.primary};
   border: ${theme.border.sm} solid ${theme.colors.border.medium};
@@ -51,3 +53,8 @@ export const createPasswordInputStyles = (theme: ThemeTokens) => css`
     font-size: ${theme.typography.fontSize.sm};
   }
 `;
+
+/**
+ * @deprecated Use createPasswordInputStyles instead
+ */
+export const createPasswordInputStyles_legacy = createPasswordInputStyles;

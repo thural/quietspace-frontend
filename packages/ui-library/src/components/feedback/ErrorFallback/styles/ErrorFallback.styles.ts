@@ -9,13 +9,15 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Error fallback container styles
+ * Creates error fallback container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error fallback container styling
  */
-export const errorFallbackContainerStyles = (theme: ThemeTokens) => css`
+export const createErrorFallbackContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -25,9 +27,11 @@ export const errorFallbackContainerStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Error card styles
+ * Creates error card styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error card styling
  */
-export const errorCardStyles = (theme: ThemeTokens) => css`
+export const createErrorCardStyles = (theme: ThemeTokens): string => css`
   max-width: 28rem;
   width: 100%;
   padding: ${theme.spacing.xl};
@@ -37,23 +41,28 @@ export const errorCardStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Error content styles
+ * Creates error content styles using theme tokens
+ * @returns {string} CSS string for error content styling
  */
-export const errorContentStyles = () => css`
+export const createErrorContentStyles = (): string => css`
   text-align: center;
 `;
 
 /**
- * Error icon container styles
+ * Creates error icon container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error icon container styling
  */
-export const errorIconContainerStyles = (theme: ThemeTokens) => css`
+export const createErrorIconContainerStyles = (theme: ThemeTokens): string => css`
   margin-bottom: ${theme.spacing.lg};
 `;
 
 /**
- * Error title styles
+ * Creates error title styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error title styling
  */
-export const errorTitleStyles = (theme: ThemeTokens) => css`
+export const createErrorTitleStyles = (theme: ThemeTokens): string => css`
   font-size: ${theme.typography.fontSize.xl};
   font-weight: ${theme.typography.fontWeight.semibold};
   color: ${theme.colors.text.primary};
@@ -61,9 +70,11 @@ export const errorTitleStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Error message styles
+ * Creates error message styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error message styling
  */
-export const errorMessageStyles = (theme: ThemeTokens) => css`
+export const createErrorMessageStyles = (theme: ThemeTokens): string => css`
   font-size: ${theme.typography.fontSize.base};
   color: ${theme.colors.text.secondary};
   margin-bottom: ${theme.spacing.xl};
@@ -71,18 +82,26 @@ export const errorMessageStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Action buttons container styles
+ * Creates action buttons container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for action buttons container styling
  */
-export const actionButtonsContainerStyles = (theme: ThemeTokens) => css`
+export const createActionButtonsContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.md};
 `;
 
 /**
- * Styled button styles
+ * Creates styled button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'primary' | 'secondary'} variant - Button variant
+ * @returns {string} CSS string for styled button styling
  */
-export const styledButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' = 'primary') => css`
+export const createStyledButtonStyles = (
+  theme: ThemeTokens,
+  variant: 'primary' | 'secondary' = 'primary'
+): string => css`
   width: 100%;
   padding: ${theme.spacing.md} ${theme.spacing.lg};
   border: ${theme.border.sm} solid ${variant === 'primary'
@@ -129,9 +148,11 @@ export const styledButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'sec
 `;
 
 /**
- * Error details styles
+ * Creates error details styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error details styling
  */
-export const errorDetailsStyles = (theme: ThemeTokens) => css`
+export const createErrorDetailsStyles = (theme: ThemeTokens): string => css`
   margin-top: ${theme.spacing.lg};
   padding: ${theme.spacing.md};
   background-color: ${theme.colors.background.tertiary};
@@ -144,9 +165,11 @@ export const errorDetailsStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Error code styles
+ * Creates error code styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error code styling
  */
-export const errorCodeStyles = (theme: ThemeTokens) => css`
+export const createErrorCodeStyles = (theme: ThemeTokens): string => css`
   display: inline-block;
   margin-top: ${theme.spacing.sm};
   padding: ${theme.spacing.xs} ${theme.spacing.sm};
@@ -158,3 +181,57 @@ export const errorCodeStyles = (theme: ThemeTokens) => css`
   text-transform: uppercase;
   letter-spacing: 0.5px;
 `;
+
+// ============================================================================
+// LEGACY EXPORTS (Deprecated - Use create* functions instead)
+// ============================================================================
+
+/**
+ * @deprecated Use createErrorFallbackContainerStyles instead
+ */
+export const errorFallbackContainerStyles = createErrorFallbackContainerStyles;
+
+/**
+ * @deprecated Use createErrorCardStyles instead
+ */
+export const errorCardStyles = createErrorCardStyles;
+
+/**
+ * @deprecated Use createErrorContentStyles instead
+ */
+export const errorContentStyles = createErrorContentStyles;
+
+/**
+ * @deprecated Use createErrorIconContainerStyles instead
+ */
+export const errorIconContainerStyles = createErrorIconContainerStyles;
+
+/**
+ * @deprecated Use createErrorTitleStyles instead
+ */
+export const errorTitleStyles = createErrorTitleStyles;
+
+/**
+ * @deprecated Use createErrorMessageStyles instead
+ */
+export const errorMessageStyles = createErrorMessageStyles;
+
+/**
+ * @deprecated Use createActionButtonsContainerStyles instead
+ */
+export const actionButtonsContainerStyles = createActionButtonsContainerStyles;
+
+/**
+ * @deprecated Use createStyledButtonStyles instead
+ */
+export const styledButtonStyles = createStyledButtonStyles;
+
+/**
+ * @deprecated Use createErrorDetailsStyles instead
+ */
+export const errorDetailsStyles = createErrorDetailsStyles;
+
+/**
+ * @deprecated Use createErrorCodeStyles instead
+ */
+export const errorCodeStyles = createErrorCodeStyles;

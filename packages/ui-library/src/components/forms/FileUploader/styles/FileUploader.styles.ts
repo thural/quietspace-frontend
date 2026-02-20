@@ -1,9 +1,88 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/**
+ * FileUploader Component Styles - Enterprise Emotion CSS
+ * 
+ * Theme-integrated styling for FileUploader component following
+ * enterprise patterns with responsive design and accessibility.
+ * 
+ * Refactored to use clean theme access without fallbacks and
+ * framework-agnostic @emotion/css dependency.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
+
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * FileUploader container styles
+ * FileUploader status type
  */
+type FileUploaderStatus = 'success' | 'error' | 'uploading';
+
+/**
+ * Creates container styles for file uploader
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for container styling
+ */
+export const createFileUploaderContainerStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.lg};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
+  background: ${theme.colors.background.primary};
+`;
+
+/**
+ * Creates file info styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for file info styling
+ */
+export const createFileUploaderInfoStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.sm};
+  background: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
+`;
+
+/**
+ * Creates status message styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {FileUploaderStatus} status - Upload status
+ * @returns {string} CSS string for status styling
+ */
+export const createFileUploaderStatusStyles = (theme: ThemeTokens, status: FileUploaderStatus): string => {
+  const statusStyles = {
+    success: css`
+      background: ${theme.colors.background.secondary};
+      color: ${theme.colors.semantic.success};
+      border: ${theme.border.sm} solid ${theme.colors.semantic.success};
+    `,
+    error: css`
+      background: ${theme.colors.background.secondary};
+      color: ${theme.colors.semantic.error};
+      border: ${theme.border.sm} solid ${theme.colors.semantic.error};
+    `,
+    uploading: css`
+      background: ${theme.colors.background.secondary};
+      color: ${theme.colors.semantic.warning};
+      border: ${theme.border.sm} solid ${theme.colors.semantic.warning};
+    `
+  };
+
+  return css`
+    padding: ${theme.spacing.sm};
+    border-radius: ${theme.radius.sm};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
+    ${statusStyles[status]}
+  `;
+};
+
+// Legacy exports for backward compatibility
+/** @deprecated Use createFileUploaderContainerStyles instead */
 export const FileUploaderContainer = (theme: any) => css`
   display: flex;
   flex-direction: column;
@@ -14,9 +93,7 @@ export const FileUploaderContainer = (theme: any) => css`
   background: ${theme?.colors?.background?.primary || '#fff'};
 `;
 
-/**
- * File info styles
- */
+/** @deprecated Use createFileUploaderInfoStyles instead */
 export const FileInfoStyles = (theme: any) => css`
   padding: ${theme?.spacing?.sm || '8px'};
   background: ${theme?.colors?.background?.secondary || '#f8f9fa'};
@@ -25,10 +102,8 @@ export const FileInfoStyles = (theme: any) => css`
   color: ${theme?.colors?.text?.secondary || '#666'};
 `;
 
-/**
- * Status message styles
- */
-export const StatusStyles = (theme: any, status: 'success' | 'error' | 'uploading') => css`
+/** @deprecated Use createFileUploaderStatusStyles instead */
+export const StatusStyles = (theme: any, status: FileUploaderStatus) => css`
   padding: ${theme?.spacing?.sm || '8px'};
   border-radius: ${theme?.radius?.sm || '4px'};
   font-size: ${theme?.typography?.fontSize?.sm || '14px'};

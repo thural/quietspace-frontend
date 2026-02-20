@@ -7,12 +7,22 @@
  * @version 1.0.0
  */
 
-import { css, SerializedStyles } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
-import { ComponentVariant, ComponentSize } from '../../../types';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentVariant, ComponentSize } from '../../../types';
 
 /**
- * Create button styles using theme tokens
+ * Creates button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ComponentVariant} variant - Button variant
+ * @param {ComponentSize} size - Button size
+ * @param {object} options - Additional button options
+ * @param {boolean} options.fullWidth - Whether button should be full width
+ * @param {boolean} options.rounded - Whether button should be rounded
+ * @param {boolean} options.outlined - Whether button should be outlined
+ * @param {boolean} options.gradient - Whether button should have gradient
+ * @param {boolean} options.disabled - Whether button is disabled
+ * @returns {string} CSS string for styling
  */
 export const createButtonStyles = (
     theme: ThemeTokens,
@@ -25,7 +35,7 @@ export const createButtonStyles = (
         gradient?: boolean;
         disabled?: boolean;
     }
-): SerializedStyles => {
+): string => {
     // Size styles
     const sizeStyles = {
         xs: css`padding: ${theme.spacing.xs} ${theme.spacing.xs}; font-size: ${theme.typography.fontSize.xs};`,
@@ -53,17 +63,19 @@ export const createButtonStyles = (
             }
         `,
         danger: css`
-            background: ${theme.colors.brand[500]};
+            background: ${theme.colors.semantic.error};
             color: ${theme.colors.text.inverse};
             &:hover:not(:disabled) {
-                background: ${theme.colors.brand[600]};
+                background: ${theme.colors.semantic.error};
+                opacity: 0.8;
             }
         `,
         success: css`
-            background: ${theme.colors.brand[500]};
+            background: ${theme.colors.semantic.success};
             color: ${theme.colors.text.inverse};
             &:hover:not(:disabled) {
-                background: ${theme.colors.brand[600]};
+                background: ${theme.colors.semantic.success};
+                opacity: 0.8;
             }
         `
     };
@@ -111,3 +123,8 @@ export const createButtonStyles = (
 
     return baseStyles;
 };
+
+/**
+ * @deprecated Use createButtonStyles instead
+ */
+export const createButtonStyles_legacy = createButtonStyles;

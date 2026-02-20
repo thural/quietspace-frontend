@@ -8,20 +8,27 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base container styles for sidebar
+ * Creates sidebar container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'left' | 'right'} position - Sidebar position
+ * @param {'light' | 'dark'} sidebarTheme - Sidebar theme variant
+ * @param {'small' | 'medium' | 'large'} size - Sidebar size variant
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @param {boolean} fixed - Whether sidebar is fixed positioned
+ * @returns {string} CSS string for sidebar container styling
  */
-export const sidebarContainerStyles = (
+export const createSidebarContainerStyles = (
   theme: ThemeTokens,
   position: 'left' | 'right' = 'left',
   sidebarTheme: 'light' | 'dark' = 'light',
   size: 'small' | 'medium' | 'large' = 'medium',
   collapsed: boolean = false,
   fixed: boolean = true
-) => css`
+): string => css`
   display: flex;
   flex-direction: column;
   background-color: ${sidebarTheme === 'dark' ?
@@ -50,12 +57,15 @@ export const sidebarContainerStyles = (
 `;
 
 /**
- * Sidebar logo styles
+ * Creates sidebar logo styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar logo styling
  */
-export const sidebarLogoStyles = (
+export const createSidebarLogoStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   padding: ${theme.spacing.md};
@@ -71,9 +81,11 @@ export const sidebarLogoStyles = (
 `;
 
 /**
- * Sidebar logo image styles
+ * Creates sidebar logo image styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for sidebar logo image styling
  */
-export const sidebarLogoImageStyles = (theme: ThemeTokens) => css`
+export const createSidebarLogoImageStyles = (theme: ThemeTokens): string => css`
   width: 32px;
   height: 32px;
   object-fit: cover;
@@ -81,12 +93,15 @@ export const sidebarLogoImageStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Sidebar logo text styles
+ * Creates sidebar logo text styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar logo text styling
  */
-export const sidebarLogoTextStyles = (
+export const createSidebarLogoTextStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   margin-left: ${theme.spacing.sm};
   font-size: ${theme.typography.fontSize.lg};
   font-weight: ${theme.typography.fontWeight.semibold};
@@ -96,12 +111,15 @@ export const sidebarLogoTextStyles = (
 `;
 
 /**
- * Sidebar user info styles
+ * Creates sidebar user info styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar user info styling
  */
-export const sidebarUserStyles = (
+export const createSidebarUserStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   padding: ${theme.spacing.md};
@@ -116,9 +134,11 @@ export const sidebarUserStyles = (
 `;
 
 /**
- * Sidebar user avatar styles
+ * Creates sidebar user avatar styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for sidebar user avatar styling
  */
-export const sidebarUserAvatarStyles = (theme: ThemeTokens) => css`
+export const createSidebarUserAvatarStyles = (theme: ThemeTokens): string => css`
   width: 40px;
   height: 40px;
   object-fit: cover;
@@ -127,20 +147,25 @@ export const sidebarUserAvatarStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Sidebar user info text styles
+ * Creates sidebar user info text styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar user info text styling
  */
-export const sidebarUserInfoStyles = (
+export const createSidebarUserInfoStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   opacity: ${collapsed ? 0 : 1};
   transition: opacity ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
 /**
- * Sidebar user name styles
+ * Creates sidebar user name styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for sidebar user name styling
  */
-export const sidebarUserNameStyles = (theme: ThemeTokens) => css`
+export const createSidebarUserNameStyles = (theme: ThemeTokens): string => css`
   font-size: ${theme.typography.fontSize.base};
   font-weight: ${theme.typography.fontWeight.semibold};
   color: ${theme.colors.text.primary};
@@ -148,41 +173,52 @@ export const sidebarUserNameStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Sidebar user email styles
+ * Creates sidebar user email styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for sidebar user email styling
  */
-export const sidebarUserEmailStyles = (theme: ThemeTokens) => css`
+export const createSidebarUserEmailStyles = (theme: ThemeTokens): string => css`
   font-size: ${theme.typography.fontSize.sm};
   color: ${theme.colors.text.secondary};
   margin-top: ${theme.spacing.xs};
 `;
 
 /**
- * Sidebar content styles
+ * Creates sidebar content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for sidebar content styling
  */
-export const sidebarContentStyles = (theme: ThemeTokens) => css`
+export const createSidebarContentStyles = (theme: ThemeTokens): string => css`
   flex: 1;
   overflow-y: auto;
   padding: ${theme.spacing.sm} 0;
 `;
 
 /**
- * Sidebar section styles
+ * Creates sidebar section styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar section styling
  */
-export const sidebarSectionStyles = (
+export const createSidebarSectionStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   margin-bottom: ${theme.spacing.sm};
 `;
 
 /**
- * Sidebar section header styles
+ * Creates sidebar section header styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @param {boolean} collapsible - Whether section is collapsible
+ * @returns {string} CSS string for sidebar section header styling
  */
-export const sidebarSectionHeaderStyles = (
+export const createSidebarSectionHeaderStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false,
   collapsible: boolean = true
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -196,12 +232,15 @@ export const sidebarSectionHeaderStyles = (
 `;
 
 /**
- * Sidebar section title content styles
+ * Creates sidebar section title content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar section title content styling
  */
-export const sidebarSectionTitleContentStyles = (
+export const createSidebarSectionTitleContentStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.sm};
@@ -210,12 +249,15 @@ export const sidebarSectionTitleContentStyles = (
 `;
 
 /**
- * Sidebar section icon styles
+ * Creates sidebar section icon styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Icon size variant
+ * @returns {string} CSS string for sidebar section icon styling
  */
-export const sidebarSectionIconStyles = (
+export const createSidebarSectionIconStyles = (
   theme: ThemeTokens,
   size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+): string => css`
   font-size: ${getSidebarIconSize(theme, size)};
   color: ${theme.colors.text.secondary};
 `;
@@ -236,12 +278,15 @@ const getSidebarIconSize = (
 };
 
 /**
- * Sidebar section title styles
+ * Creates sidebar section title styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar section title styling
  */
-export const sidebarSectionTitleStyles = (
+export const createSidebarSectionTitleStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   font-size: ${theme.typography.fontSize.base};
   font-weight: ${theme.typography.fontWeight.medium};
   color: ${theme.colors.text.primary};
@@ -250,12 +295,15 @@ export const sidebarSectionTitleStyles = (
 `;
 
 /**
- * Sidebar section arrow styles
+ * Creates sidebar section arrow styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar section arrow styling
  */
-export const sidebarSectionArrowStyles = (
+export const createSidebarSectionArrowStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   font-size: ${theme.typography.fontSize.sm};
   color: ${theme.colors.text.tertiary};
   transition: transform ${theme.animation.duration.fast} ${theme.animation.easing.ease};
@@ -263,21 +311,26 @@ export const sidebarSectionArrowStyles = (
 `;
 
 /**
- * Sidebar section content styles
+ * Creates sidebar section content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for sidebar section content styling
  */
-export const sidebarSectionContentStyles = (theme: ThemeTokens) => css`
+export const createSidebarSectionContentStyles = (theme: ThemeTokens): string => css`
   background-color: ${theme.colors.background.secondary};
   border-left: ${theme.border.md} solid ${theme.colors.brand[500]};
   margin-left: ${theme.spacing.md};
 `;
 
 /**
- * Sidebar footer styles
+ * Creates sidebar footer styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar footer styling
  */
-export const sidebarFooterStyles = (
+export const createSidebarFooterStyles = (
   theme: ThemeTokens,
   collapsed: boolean = false
-) => css`
+): string => css`
   padding: ${theme.spacing.md};
   border-top: ${theme.border.sm} solid ${theme.colors.border.light};
   opacity: ${collapsed ? 0 : 1};
@@ -285,13 +338,17 @@ export const sidebarFooterStyles = (
 `;
 
 /**
- * Sidebar toggle button styles
+ * Creates sidebar toggle button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'left' | 'right'} position - Toggle button position
+ * @param {boolean} collapsed - Whether sidebar is collapsed
+ * @returns {string} CSS string for sidebar toggle button styling
  */
-export const sidebarToggleStyles = (
+export const createSidebarToggleStyles = (
   theme: ThemeTokens,
   position: 'left' | 'right' = 'left',
   collapsed: boolean = false
-) => css`
+): string => css`
   position: fixed;
   top: 50%;
   ${position}: ${collapsed ?
@@ -320,21 +377,155 @@ export const sidebarToggleStyles = (
 `;
 
 /**
- * Responsive styles for mobile devices
+ * Creates responsive styles for mobile devices using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for responsive sidebar styling
  */
-export const sidebarResponsiveStyles = (theme: ThemeTokens) => css`
+export const createSidebarResponsiveStyles = (theme: ThemeTokens): string => css`
   @media (max-width: ${theme.breakpoints.md}) {
-    ${sidebarContainerStyles(theme, 'left', 'light', 'medium', false, true)} {
+    .sidebar-container {
       width: 100%;
       transform: translateX(-100%);
     }
     
-    ${sidebarContainerStyles(theme, 'left', 'light', 'medium', false, true)}[data-collapsed="false"] {
+    .sidebar-container[data-collapsed="false"] {
       transform: translateX(0);
     }
     
-    ${sidebarToggleStyles(theme, 'left', false)} {
+    .sidebar-toggle {
       display: none;
+    }
+    
+    .sidebar-section {
+      margin-bottom: ${theme.spacing.md};
+    }
+    
+    .sidebar-section-header {
+      padding: ${theme.spacing.sm};
+    }
+    
+    .sidebar-section-title {
+      font-size: ${theme.typography.fontSize.sm};
+    }
+    
+    .sidebar-section-icon {
+      font-size: ${theme.typography.fontSize.xs};
+    }
+    
+    .sidebar-section-arrow {
+      font-size: ${theme.typography.fontSize.xs};
+    }
+    
+    .sidebar-section-content {
+      padding: ${theme.spacing.sm};
+    }
+    
+    .sidebar-footer {
+      padding: ${theme.spacing.sm};
     }
   }
 `;
+
+// ============================================================================
+// LEGACY EXPORTS (Deprecated - Use create* functions instead)
+// ============================================================================
+
+/**
+ * @deprecated Use createSidebarContainerStyles instead
+ */
+export const sidebarContainerStyles = createSidebarContainerStyles;
+
+/**
+ * @deprecated Use createSidebarLogoStyles instead
+ */
+export const sidebarLogoStyles = createSidebarLogoStyles;
+
+/**
+ * @deprecated Use createSidebarLogoImageStyles instead
+ */
+export const sidebarLogoImageStyles = createSidebarLogoImageStyles;
+
+/**
+ * @deprecated Use createSidebarLogoTextStyles instead
+ */
+export const sidebarLogoTextStyles = createSidebarLogoTextStyles;
+
+/**
+ * @deprecated Use createSidebarUserStyles instead
+ */
+export const sidebarUserStyles = createSidebarUserStyles;
+
+/**
+ * @deprecated Use createSidebarUserAvatarStyles instead
+ */
+export const sidebarUserAvatarStyles = createSidebarUserAvatarStyles;
+
+/**
+ * @deprecated Use createSidebarUserInfoStyles instead
+ */
+export const sidebarUserInfoStyles = createSidebarUserInfoStyles;
+
+/**
+ * @deprecated Use createSidebarUserNameStyles instead
+ */
+export const sidebarUserNameStyles = createSidebarUserNameStyles;
+
+/**
+ * @deprecated Use createSidebarUserEmailStyles instead
+ */
+export const sidebarUserEmailStyles = createSidebarUserEmailStyles;
+
+/**
+ * @deprecated Use createSidebarContentStyles instead
+ */
+export const sidebarContentStyles = createSidebarContentStyles;
+
+/**
+ * @deprecated Use createSidebarSectionStyles instead
+ */
+export const sidebarSectionStyles = createSidebarSectionStyles;
+
+/**
+ * @deprecated Use createSidebarSectionHeaderStyles instead
+ */
+export const sidebarSectionHeaderStyles = createSidebarSectionHeaderStyles;
+
+/**
+ * @deprecated Use createSidebarSectionTitleContentStyles instead
+ */
+export const sidebarSectionTitleContentStyles = createSidebarSectionTitleContentStyles;
+
+/**
+ * @deprecated Use createSidebarSectionIconStyles instead
+ */
+export const sidebarSectionIconStyles = createSidebarSectionIconStyles;
+
+/**
+ * @deprecated Use createSidebarSectionTitleStyles instead
+ */
+export const sidebarSectionTitleStyles = createSidebarSectionTitleStyles;
+
+/**
+ * @deprecated Use createSidebarSectionArrowStyles instead
+ */
+export const sidebarSectionArrowStyles = createSidebarSectionArrowStyles;
+
+/**
+ * @deprecated Use createSidebarSectionContentStyles instead
+ */
+export const sidebarSectionContentStyles = createSidebarSectionContentStyles;
+
+/**
+ * @deprecated Use createSidebarFooterStyles instead
+ */
+export const sidebarFooterStyles = createSidebarFooterStyles;
+
+/**
+ * @deprecated Use createSidebarToggleStyles instead
+ */
+export const sidebarToggleStyles = createSidebarToggleStyles;
+
+/**
+ * @deprecated Use createSidebarResponsiveStyles instead
+ */
+export const sidebarResponsiveStyles = createSidebarResponsiveStyles;

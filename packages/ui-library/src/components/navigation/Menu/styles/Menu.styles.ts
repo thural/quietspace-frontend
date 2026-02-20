@@ -8,30 +8,56 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base container styles for menu
+ * Menu component variants
  */
-export const menuContainerStyles = (
+type MenuMode = 'vertical' | 'horizontal' | 'inline';
+type MenuSize = 'small' | 'medium' | 'large';
+type MenuTheme = 'light' | 'dark';
+
+/**
+ * Creates base container styles for menu using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuMode} mode - Menu display mode
+ * @param {MenuSize} size - Menu size variant
+ * @param {MenuTheme} menuTheme - Menu theme variant
+ * @returns {string} CSS string for styling
+ */
+export const createMenuContainerStyles = (
   theme: ThemeTokens,
-  mode: 'vertical' | 'horizontal' | 'inline' = 'vertical',
-  size: 'small' | 'medium' | 'large' = 'medium',
-  menuTheme: 'light' | 'dark' = 'light'
-) => css`
+  mode: MenuMode = 'vertical',
+  size: MenuSize = 'medium',
+  menuTheme: MenuTheme = 'light'
+): string => css`
   display: flex;
   flex-direction: ${mode === 'horizontal' ? 'row' : 'column'};
-  background-color: ${menuTheme === 'dark' ?
-    theme.colors.text.primary :
-    theme.colors.background.primary};
+  background-color: ${menuTheme === 'dark' ? theme.colors.text.primary : theme.colors.background.primary};
   border: ${theme.border.sm} solid ${theme.colors.border.light};
   border-radius: ${theme.radius.md};
-  padding: ${getMenuPadding(theme, size)};
+  padding: ${(() => {
+    switch (size) {
+      case 'small':
+        return theme.spacing.sm;
+      case 'medium':
+        return theme.spacing.md;
+      case 'large':
+        return theme.spacing.lg;
+      default:
+        return theme.spacing.md;
+    }
+  })()};
   min-width: ${mode === 'horizontal' ? 'auto' : '200px'};
-  box-shadow: ${mode === 'horizontal' ? 'none' :
-    theme.shadows.sm};
+  box-shadow: ${mode === 'horizontal' ? 'none' : theme.shadows.sm};
 `;
+
+/**
+ * @deprecated Use createMenuContainerStyles instead
+ */
+export const menuContainerStyles = createMenuContainerStyles;
 
 /**
  * Get menu padding based on size
@@ -49,40 +75,87 @@ const getMenuPadding = (
 };
 
 /**
- * Individual menu item styles
+ * Creates individual menu item styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuMode} mode - Menu display mode
+ * @param {MenuSize} size - Menu size variant
+ * @param {boolean} isSelected - Whether the menu item is currently selected
+ * @param {boolean} isDisabled - Whether the menu item is disabled
+ * @param {number} level - Nesting level for indentation
+ * @returns {string} CSS string for styling
  */
-export const menuItemStyles = (
+export const createMenuItemStyles = (
   theme: ThemeTokens,
-  mode: 'vertical' | 'horizontal' | 'inline' = 'vertical',
-  size: 'small' | 'medium' | 'large' = 'medium',
+  mode: MenuMode = 'vertical',
+  size: MenuSize = 'medium',
   isSelected: boolean = false,
   isDisabled: boolean = false,
   level: number = 0
-) => css`
+): string => css`
   display: flex;
   align-items: center;
-  padding: ${getMenuItemPadding(theme, size)};
-  margin: ${getMenuItemMargin(theme, mode, size)};
-  color: ${getMenuItemColor(theme, isSelected, isDisabled)};
-  background-color: ${getMenuItemBackground(theme, isSelected, isDisabled)};
+  padding: ${(() => {
+    const basePadding = (() => {
+      switch (size) {
+        case 'small':
+          return `${theme.spacing.xs} ${theme.spacing.sm}`;
+        case 'medium':
+          return `${theme.spacing.sm} ${theme.spacing.md}`;
+        case 'large':
+          return `${theme.spacing.md} ${theme.spacing.lg}`;
+        default:
+          return `${theme.spacing.sm} ${theme.spacing.md}`;
+      }
+    })();
+
+    if (mode === 'horizontal') {
+      return basePadding;
+    }
+
+    const leftPadding = level > 0 ? `${level * 20}px` : basePadding.split(' ')[0];
+    return `${leftPadding} ${basePadding.split(' ')[1]}`;
+  })()};
+  margin: ${(() => {
+    if (mode === 'horizontal') {
+      return `0 ${theme.spacing.xs} 0`;
+    }
+    return `0 0 ${theme.spacing.xs}`;
+  })()};
+  color: ${(() => {
+    if (isDisabled) return theme.colors.text.tertiary;
+    if (isSelected) return theme.colors.brand[500];
+    return theme.colors.text.primary;
+  })()};
+  background-color: ${(() => {
+    if (isDisabled) return 'transparent';
+    if (isSelected) return theme.colors.brand[100];
+    return 'transparent';
+  })()};
   border: none;
   border-radius: ${theme.radius.sm};
   cursor: ${isDisabled ? 'not-allowed' : 'pointer'};
-  font-size: ${getMenuItemFontSize(theme, size)};
-  font-weight: ${isSelected ?
-    theme.typography.fontWeight.medium :
-    theme.typography.fontWeight.normal};
+  font-size: ${(() => {
+    switch (size) {
+      case 'small':
+        return theme.typography.fontSize.sm;
+      case 'medium':
+        return theme.typography.fontSize.base;
+      case 'large':
+        return theme.typography.fontSize.lg;
+      default:
+        return theme.typography.fontSize.base;
+    }
+  })()};
+  font-weight: ${isSelected ? theme.typography.fontWeight.medium : theme.typography.fontWeight.normal};
   text-decoration: none;
   transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   position: relative;
   white-space: nowrap;
   user-select: none;
   opacity: ${isDisabled ? '0.6' : '1'};
-  padding-left: ${level > 0 ? `${level * 20}px` : getMenuItemPadding(theme, size).split(' ')[0]};
 
-  &:hover:not(:disabled) {
-    background-color: ${getMenuItemHoverBackground(theme, isSelected)};
-    color: ${getMenuItemHoverColor(theme, isSelected)};
+  &:hover:not(:disabled):not(.selected) {
+    background-color: ${theme.colors.background.secondary};
   }
 
   &:focus {
@@ -90,6 +163,11 @@ export const menuItemStyles = (
     box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 `;
+
+/**
+ * @deprecated Use createMenuItemStyles instead
+ */
+export const menuItemStyles = createMenuItemStyles;
 
 /**
  * Get menu item padding based on size
@@ -190,18 +268,37 @@ const getMenuItemFontSize = (
 };
 
 /**
- * Menu icon styles
+ * Creates menu icon styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuSize} size - Menu size variant
+ * @returns {string} CSS string for styling
  */
-export const menuIconStyles = (
+export const createMenuIconStyles = (
   theme: ThemeTokens,
-  size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+  size: MenuSize = 'medium'
+): string => css`
   display: flex;
   align-items: center;
   margin-right: ${theme.spacing.sm};
-  font-size: ${getMenuIconFontSize(theme, size)};
+  font-size: ${(() => {
+    switch (size) {
+      case 'small':
+        return theme.typography.fontSize.sm;
+      case 'medium':
+        return theme.typography.fontSize.base;
+      case 'large':
+        return theme.typography.fontSize.lg;
+      default:
+        return theme.typography.fontSize.base;
+    }
+  })()};
   color: inherit;
 `;
+
+/**
+ * @deprecated Use createMenuIconStyles instead
+ */
+export const menuIconStyles = createMenuIconStyles;
 
 /**
  * Get menu icon font size based on size
@@ -219,39 +316,81 @@ const getMenuIconFontSize = (
 };
 
 /**
- * Menu label styles
+ * Creates menu label styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuSize} size - Menu size variant
+ * @returns {string} CSS string for styling
  */
-export const menuLabelStyles = (
+export const createMenuLabelStyles = (
   theme: ThemeTokens,
-  size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
+  size: MenuSize = 'medium'
+): string => css`
   flex: 1;
-  font-size: ${getMenuItemFontSize(theme, size)};
+  font-size: ${(() => {
+    switch (size) {
+      case 'small':
+        return theme.typography.fontSize.sm;
+      case 'medium':
+        return theme.typography.fontSize.base;
+      case 'large':
+        return theme.typography.fontSize.lg;
+      default:
+        return theme.typography.fontSize.base;
+    }
+  })()};
   color: inherit;
 `;
 
 /**
- * Menu arrow/submenu indicator styles
+ * @deprecated Use createMenuLabelStyles instead
  */
-export const menuArrowStyles = (
+export const menuLabelStyles = createMenuLabelStyles;
+
+/**
+ * Creates menu arrow/submenu indicator styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuSize} size - Menu size variant
+ * @param {boolean} isOpen - Whether the submenu is currently open
+ * @returns {string} CSS string for styling
+ */
+export const createMenuArrowStyles = (
   theme: ThemeTokens,
-  size: 'small' | 'medium' | 'large' = 'medium',
+  size: MenuSize = 'medium',
   isOpen: boolean = false
-) => css`
+): string => css`
   margin-left: auto;
-  font-size: ${getMenuIconFontSize(theme, size)};
+  font-size: ${(() => {
+    switch (size) {
+      case 'small':
+        return theme.typography.fontSize.sm;
+      case 'medium':
+        return theme.typography.fontSize.base;
+      case 'large':
+        return theme.typography.fontSize.lg;
+      default:
+        return theme.typography.fontSize.base;
+    }
+  })()};
   color: ${theme.colors.text.tertiary};
   transition: transform ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   transform: ${isOpen ? 'rotate(180deg)' : 'rotate(0deg)'};
 `;
 
 /**
- * Menu divider styles
+ * @deprecated Use createMenuArrowStyles instead
  */
-export const menuDividerStyles = (
+export const menuArrowStyles = createMenuArrowStyles;
+
+/**
+ * Creates menu divider styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuMode} mode - Menu display mode
+ * @returns {string} CSS string for styling
+ */
+export const createMenuDividerStyles = (
   theme: ThemeTokens,
-  mode: 'vertical' | 'horizontal' | 'inline' = 'vertical'
-) => css`
+  mode: MenuMode = 'vertical'
+): string => css`
   height: ${mode === 'horizontal' ? 'auto' : theme.border.sm};
   width: ${mode === 'horizontal' ? theme.border.sm : 'auto'};
   background-color: ${theme.colors.border.light};
@@ -259,26 +398,64 @@ export const menuDividerStyles = (
 `;
 
 /**
- * Menu group styles
+ * @deprecated Use createMenuDividerStyles instead
  */
-export const menuGroupStyles = (
+export const menuDividerStyles = createMenuDividerStyles;
+
+/**
+ * Creates menu group styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuMode} mode - Menu display mode
+ * @returns {string} CSS string for styling
+ */
+export const createMenuGroupStyles = (
   theme: ThemeTokens,
-  mode: 'vertical' | 'horizontal' | 'inline' = 'vertical'
-) => css`
+  mode: MenuMode = 'vertical'
+): string => css`
   display: flex;
   flex-direction: ${mode === 'horizontal' ? 'row' : 'column'};
   margin: ${theme.spacing.sm} 0;
 `;
 
 /**
- * Menu group title styles
+ * @deprecated Use createMenuGroupStyles instead
  */
-export const menuGroupTitleStyles = (
+export const menuGroupStyles = createMenuGroupStyles;
+
+/**
+ * Creates menu group title styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuSize} size - Menu size variant
+ * @returns {string} CSS string for styling
+ */
+export const createMenuGroupTitleStyles = (
   theme: ThemeTokens,
-  size: 'small' | 'medium' | 'large' = 'medium'
-) => css`
-  padding: ${getMenuItemPadding(theme, size)};
-  font-size: ${getMenuItemFontSize(theme, size)};
+  size: MenuSize = 'medium'
+): string => css`
+  padding: ${(() => {
+    switch (size) {
+      case 'small':
+        return `${theme.spacing.xs} ${theme.spacing.sm}`;
+      case 'medium':
+        return `${theme.spacing.sm} ${theme.spacing.md}`;
+      case 'large':
+        return `${theme.spacing.md} ${theme.spacing.lg}`;
+      default:
+        return `${theme.spacing.sm} ${theme.spacing.md}`;
+    }
+  })()};
+  font-size: ${(() => {
+    switch (size) {
+      case 'small':
+        return theme.typography.fontSize.sm;
+      case 'medium':
+        return theme.typography.fontSize.base;
+      case 'large':
+        return theme.typography.fontSize.lg;
+      default:
+        return theme.typography.fontSize.base;
+    }
+  })()};
   font-weight: ${theme.typography.fontWeight.medium};
   color: ${theme.colors.text.secondary};
   text-transform: uppercase;
@@ -286,12 +463,20 @@ export const menuGroupTitleStyles = (
 `;
 
 /**
- * Submenu styles
+ * @deprecated Use createMenuGroupTitleStyles instead
  */
-export const submenuStyles = (
+export const menuGroupTitleStyles = createMenuGroupTitleStyles;
+
+/**
+ * Creates submenu styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {MenuMode} mode - Menu display mode
+ * @returns {string} CSS string for styling
+ */
+export const createSubmenuStyles = (
   theme: ThemeTokens,
-  mode: 'vertical' | 'horizontal' | 'inline' = 'vertical'
-) => css`
+  mode: MenuMode = 'vertical'
+): string => css`
   position: absolute;
   top: 0;
   left: 100%;
@@ -308,18 +493,37 @@ export const submenuStyles = (
 `;
 
 /**
- * Responsive styles for mobile devices
+ * @deprecated Use createSubmenuStyles instead
  */
-export const menuResponsiveStyles = (theme: ThemeTokens) => css`
+export const submenuStyles = createSubmenuStyles;
+
+/**
+ * Creates responsive styles for mobile devices using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createMenuResponsiveStyles = (theme: ThemeTokens): string => css`
   @media (max-width: ${theme.breakpoints.sm}) {
-    ${menuContainerStyles(theme, 'vertical', 'medium', 'light')} {
+    ${createMenuContainerStyles(theme, 'vertical', 'medium', 'light')} {
       width: 100%;
       min-width: auto;
     }
     
-    ${menuItemStyles(theme, 'vertical', 'medium', false, false, 0)} {
-      padding: ${getMenuItemPadding(theme, 'small')};
-      font-size: ${getMenuItemFontSize(theme, 'small')};
+    ${createMenuItemStyles(theme, 'vertical', 'medium', false, false, 0)} {
+      padding: ${(() => {
+    switch ('small') {
+      case 'small':
+        return `${theme.spacing.xs} ${theme.spacing.sm}`;
+      default:
+        return `${theme.spacing.sm} ${theme.spacing.md}`;
+    }
+  })()};
+      font-size: ${theme.typography.fontSize.sm};
     }
   }
 `;
+
+/**
+ * @deprecated Use createMenuResponsiveStyles instead
+ */
+export const menuResponsiveStyles = createMenuResponsiveStyles;

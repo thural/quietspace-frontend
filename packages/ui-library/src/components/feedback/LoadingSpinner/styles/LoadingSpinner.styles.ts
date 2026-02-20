@@ -8,51 +8,78 @@
  * @version 1.0.0
  */
 
-import { css, keyframes } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css, keyframes } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Spin animation keyframes
+ * Creates spin animation keyframes
+ * @returns {string} CSS string for spin animation
  */
-export const spinKeyframes = keyframes`
+export const createSpinKeyframes = (): string => keyframes`
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 `;
 
 /**
- * Pulse animation keyframes
+ * @deprecated Use createSpinKeyframes instead
  */
-export const pulseKeyframes = keyframes`
+export const spinKeyframes = createSpinKeyframes;
+
+/**
+ * Creates pulse animation keyframes
+ * @returns {string} CSS string for pulse animation
+ */
+export const createPulseKeyframes = (): string => keyframes`
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.5; transform: scale(0.95); }
 `;
 
 /**
- * Bounce animation keyframes
+ * @deprecated Use createPulseKeyframes instead
  */
-export const bounceKeyframes = keyframes`
+export const pulseKeyframes = createPulseKeyframes;
+
+/**
+ * Creates bounce animation keyframes
+ * @returns {string} CSS string for bounce animation
+ */
+export const createBounceKeyframes = (): string => keyframes`
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
 `;
 
 /**
- * Dots animation keyframes
+ * @deprecated Use createBounceKeyframes instead
  */
-export const dotsKeyframes = keyframes`
+export const bounceKeyframes = createBounceKeyframes;
+
+/**
+ * Creates dots animation keyframes
+ * @returns {string} CSS string for dots animation
+ */
+export const createDotsKeyframes = (): string => keyframes`
   0%, 80%, 100% { transform: scale(0); opacity: 0; }
   40% { transform: scale(1); opacity: 1; }
 `;
 
 /**
- * LoadingSpinner container styles
+ * @deprecated Use createDotsKeyframes instead
  */
-export const loadingSpinnerContainerStyles = (theme: ThemeTokens, options: {
+export const dotsKeyframes = createDotsKeyframes;
+
+/**
+ * Creates LoadingSpinner container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Container options
+ * @returns {string} CSS string for LoadingSpinner container styling
+ */
+export const createLoadingSpinnerContainerStyles = (theme: ThemeTokens, options: {
   center?: boolean;
   fullscreen?: boolean;
   backdrop?: boolean;
   backdropOpacity?: number;
   labelPosition?: string;
-} = {}) => css`
+} = {}): string => css`
   display: flex;
   align-items: ${options.center ? 'center' : 'flex-start'};
   justify-content: ${options.center ? 'center' : 'flex-start'};
@@ -100,14 +127,22 @@ export const loadingSpinnerContainerStyles = (theme: ThemeTokens, options: {
 `;
 
 /**
- * LoadingSpinner element styles
+ * @deprecated Use createLoadingSpinnerContainerStyles instead
  */
-export const loadingSpinnerStyles = (theme: ThemeTokens, options: {
+export const loadingSpinnerContainerStyles = createLoadingSpinnerContainerStyles;
+
+/**
+ * Creates LoadingSpinner element styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Spinner options
+ * @returns {string} CSS string for LoadingSpinner element styling
+ */
+export const createLoadingSpinnerStyles = (theme: ThemeTokens, options: {
   size?: string | number;
   color?: string;
   animation?: string;
   duration?: number;
-} = {}) => {
+} = {}): string => {
   const sizeMap = {
     small: '16px',
     medium: '24px',
@@ -133,10 +168,10 @@ export const loadingSpinnerStyles = (theme: ThemeTokens, options: {
   const duration = options.duration || 1;
 
   const animationMap = {
-    spin: css`animation: ${spinKeyframes} ${duration}s linear infinite;`,
-    pulse: css`animation: ${pulseKeyframes} ${duration * 1.5}s ease-in-out infinite;`,
-    bounce: css`animation: ${bounceKeyframes} ${duration}s ease-in-out infinite;`,
-    dots: css`animation: ${dotsKeyframes} ${duration * 1.5}s ease-in-out infinite;`
+    spin: css`animation: ${createSpinKeyframes()} ${duration}s linear infinite`,
+    pulse: css`animation: ${createPulseKeyframes()} ${duration * 1.5}s ease-in-out infinite`,
+    bounce: css`animation: ${createBounceKeyframes()} ${duration}s ease-in-out infinite`,
+    dots: css`animation: ${createDotsKeyframes()} ${duration * 1.5}s ease-in-out infinite`
   };
 
   return css`
@@ -158,9 +193,16 @@ export const loadingSpinnerStyles = (theme: ThemeTokens, options: {
 };
 
 /**
- * LoadingSpinner label styles
+ * @deprecated Use createLoadingSpinnerStyles instead
  */
-export const loadingSpinnerLabelStyles = (theme: ThemeTokens) => css`
+export const loadingSpinnerStyles = createLoadingSpinnerStyles;
+
+/**
+ * Creates LoadingSpinner label styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for LoadingSpinner label styling
+ */
+export const createLoadingSpinnerLabelStyles = (theme: ThemeTokens): string => css`
   color: ${theme.colors.text.secondary};
   font-size: ${theme.typography.fontSize.sm};
   font-weight: ${theme.typography.fontWeight.medium};
@@ -173,22 +215,37 @@ export const loadingSpinnerLabelStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * LoadingSpinner dots container styles (for dots animation)
+ * @deprecated Use createLoadingSpinnerLabelStyles instead
  */
-export const loadingSpinnerDotsContainerStyles = (theme: ThemeTokens) => css`
+export const loadingSpinnerLabelStyles = createLoadingSpinnerLabelStyles;
+
+/**
+ * Creates LoadingSpinner dots container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for LoadingSpinner dots container styling
+ */
+export const createLoadingSpinnerDotsContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   gap: ${theme.spacing.xs};
   align-items: center;
 `;
 
 /**
- * LoadingSpinner dot styles (for dots animation)
+ * @deprecated Use createLoadingSpinnerDotsContainerStyles instead
  */
-export const loadingSpinnerDotStyles = (theme: ThemeTokens, options: {
+export const loadingSpinnerDotsContainerStyles = createLoadingSpinnerDotsContainerStyles;
+
+/**
+ * Creates LoadingSpinner dot styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Dot options
+ * @returns {string} CSS string for LoadingSpinner dot styling
+ */
+export const createLoadingSpinnerDotStyles = (theme: ThemeTokens, options: {
   color?: string;
   size?: string;
   delay?: number;
-} = {}) => {
+} = {}): string => {
   const color = options.color || theme.colors.brand[500];
   const size = options.size || '8px';
 
@@ -197,7 +254,12 @@ export const loadingSpinnerDotStyles = (theme: ThemeTokens, options: {
     height: ${size};
     border-radius: 50%;
     background: ${color};
-    animation: ${dotsKeyframes} 1.5s ease-in-out infinite;
+    animation: ${createDotsKeyframes()} 1.5s ease-in-out infinite;
     animation-delay: ${options.delay || 0}s;
   `;
 };
+
+/**
+ * @deprecated Use createLoadingSpinnerDotStyles instead
+ */
+export const loadingSpinnerDotStyles = createLoadingSpinnerDotStyles;

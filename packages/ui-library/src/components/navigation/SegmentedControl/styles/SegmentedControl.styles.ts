@@ -8,13 +8,15 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css, keyframes } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base container styles for segmented control
+ * Creates base container styles for segmented control
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const segmentedContainerStyles = (theme: ThemeTokens) => css`
+export const createSegmentedContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   background-color: ${theme.colors.background.secondary};
   border-radius: ${theme.radius.sm};
@@ -23,13 +25,22 @@ export const segmentedContainerStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Styles for individual segment buttons
+ * @deprecated Use createSegmentedContainerStyles instead
  */
-export const segmentedButtonStyles = (
+export const segmentedContainerStyles = createSegmentedContainerStyles;
+
+/**
+ * Creates styles for individual segment buttons
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} active - Whether the segment is active
+ * @param {string} color - Color variant for the segment
+ * @returns {string} CSS string for styling
+ */
+export const createSegmentedButtonStyles = (
   theme: ThemeTokens,
   active: boolean = false,
   color: string = 'brand.500'
-) => css`
+): string => css`
   background: ${active ?
     theme.colors.brand[500] :
     'transparent'};
@@ -64,12 +75,20 @@ export const segmentedButtonStyles = (
 `;
 
 /**
- * Size variant styles for segmented controls
+ * @deprecated Use createSegmentedButtonStyles instead
  */
-export const segmentedSizeStyles = (
+export const segmentedButtonStyles = createSegmentedButtonStyles;
+
+/**
+ * Creates size variant styles for segmented controls
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'xs' | 'sm' | 'md' | 'lg' | 'xl'} size - Size variant
+ * @returns {string} CSS string for styling
+ */
+export const createSegmentedSizeStyles = (
   theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md'
-) => {
+): string => {
   const sizeMap = {
     xs: css`
       padding: ${theme.spacing.xs} ${theme.spacing.sm};
@@ -97,37 +116,59 @@ export const segmentedSizeStyles = (
 };
 
 /**
- * Full width styles for segmented controls
+ * @deprecated Use createSegmentedSizeStyles instead
  */
-export const segmentedFullWidthStyles = (theme: ThemeTokens) => css`
+export const segmentedSizeStyles = createSegmentedSizeStyles;
+
+/**
+ * Creates full width styles for segmented controls
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createSegmentedFullWidthStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   
-  ${segmentedButtonStyles(theme, false)} {
+  ${createSegmentedButtonStyles(theme, false)} {
     flex: 1;
   }
 `;
 
 /**
- * Compact variant styles
+ * @deprecated Use createSegmentedFullWidthStyles instead
  */
-export const segmentedCompactStyles = (theme: ThemeTokens) => css`
+export const segmentedFullWidthStyles = createSegmentedFullWidthStyles;
+
+/**
+ * Creates compact variant styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createSegmentedCompactStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.xs};
   gap: ${theme.spacing.xs};
   
-  ${segmentedButtonStyles(theme, false)} {
+  ${createSegmentedButtonStyles(theme, false)} {
     padding: ${theme.spacing.xs} ${theme.spacing.sm};
     font-size: ${theme.typography.fontSize.sm};
   }
 `;
 
 /**
- * Pills variant styles
+ * @deprecated Use createSegmentedCompactStyles instead
  */
-export const segmentedPillsStyles = (theme: ThemeTokens, color: string = 'brand.500') => css`
+export const segmentedCompactStyles = createSegmentedCompactStyles;
+
+/**
+ * Creates pills variant styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} color - Color variant for the pills
+ * @returns {string} CSS string for styling
+ */
+export const createSegmentedPillsStyles = (theme: ThemeTokens, color: string = 'brand.500'): string => css`
   background-color: transparent;
   gap: ${theme.spacing.sm};
   
-  ${segmentedButtonStyles(theme, false, color)} {
+  ${createSegmentedButtonStyles(theme, false, color)} {
     background-color: ${theme.colors.background.tertiary};
     border: ${theme.border.sm} solid ${theme.colors.border.light};
     border-radius: ${theme.radius.md};
@@ -146,11 +187,18 @@ export const segmentedPillsStyles = (theme: ThemeTokens, color: string = 'brand.
 `;
 
 /**
- * Responsive styles for mobile devices
+ * @deprecated Use createSegmentedPillsStyles instead
  */
-export const segmentedResponsiveStyles = (theme: ThemeTokens) => css`
+export const segmentedPillsStyles = createSegmentedPillsStyles;
+
+/**
+ * Creates responsive styles for mobile devices
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createSegmentedResponsiveStyles = (theme: ThemeTokens): string => css`
   @media (max-width: ${theme.breakpoints.sm}) {
-    ${segmentedContainerStyles(theme)} {
+    ${createSegmentedContainerStyles(theme)} {
       width: 100%;
       overflow-x: auto;
       scrollbar-width: none;
@@ -161,10 +209,15 @@ export const segmentedResponsiveStyles = (theme: ThemeTokens) => css`
       }
     }
     
-    ${segmentedButtonStyles(theme, false)} {
+    ${createSegmentedButtonStyles(theme, false)} {
       padding: ${theme.spacing.xs} ${theme.spacing.md};
       font-size: ${theme.typography.fontSize.sm};
       min-width: fit-content;
     }
   }
 `;
+
+/**
+ * @deprecated Use createSegmentedResponsiveStyles instead
+ */
+export const segmentedResponsiveStyles = createSegmentedResponsiveStyles;

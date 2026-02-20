@@ -4,13 +4,16 @@
  * Emotion CSS styles for TextAreaStyled component.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Create text area container styles using theme tokens
+ * Creates text area container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} error - Error state flag
+ * @returns {string} CSS string for styling
  */
-export const createTextAreaContainerStyles = (theme: ThemeTokens, error?: boolean) => css`
+export const createTextAreaContainerStyles = (theme: ThemeTokens, error?: boolean): string => css`
   position: relative;
   width: 100%;
   
@@ -22,7 +25,7 @@ export const createTextAreaContainerStyles = (theme: ThemeTokens, error?: boolea
     border-radius: ${theme.radius.md};
     padding: ${theme.spacing.md} ${theme.spacing.lg};
     font-size: ${theme.typography.fontSize.base};
-    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-family: ${theme.typography.fontFamily.sans.join(',')};
     font-weight: ${theme.typography.fontWeight.normal};
     color: ${theme.colors.text.primary};
     background: ${theme.colors.background.primary};
@@ -69,3 +72,8 @@ export const createTextAreaContainerStyles = (theme: ThemeTokens, error?: boolea
     }
   }
 `;
+
+/**
+ * @deprecated Use createTextAreaContainerStyles instead
+ */
+export const createTextAreaContainerStyles_legacy = createTextAreaContainerStyles;

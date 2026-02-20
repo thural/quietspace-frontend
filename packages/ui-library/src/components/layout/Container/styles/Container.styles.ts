@@ -8,21 +8,31 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Container base styles
+ * Creates container base styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const containerBaseStyles = (theme: ThemeTokens) => css`
+export const createContainerBaseStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   font-family: ${theme.typography.fontFamily.sans.join(', ')};
 `;
 
 /**
- * Container variant styles
+ * @deprecated Use createContainerBaseStyles instead
  */
-export const containerVariantStyles = (theme: ThemeTokens, variant?: string) => {
+export const containerBaseStyles = createContainerBaseStyles;
+
+/**
+ * Creates container variant styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Container variant (centered, fluid, constrained, default)
+ * @returns {string} CSS string for styling
+ */
+export const createContainerVariantStyles = (theme: ThemeTokens, variant?: string): string => {
   const variants = {
     centered: css`
       display: flex;
@@ -50,9 +60,17 @@ export const containerVariantStyles = (theme: ThemeTokens, variant?: string) => 
 };
 
 /**
- * Container size styles
+ * @deprecated Use createContainerVariantStyles instead
  */
-export const containerSizeStyles = (theme: ThemeTokens, size?: string) => {
+export const containerVariantStyles = createContainerVariantStyles;
+
+/**
+ * Creates container size styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} size - Container size (xs, sm, md, lg, xl)
+ * @returns {string} CSS string for styling
+ */
+export const createContainerSizeStyles = (theme: ThemeTokens, size?: string): string => {
   if (!size) return '';
 
   const sizeMap = {
@@ -77,9 +95,17 @@ export const containerSizeStyles = (theme: ThemeTokens, size?: string) => {
 };
 
 /**
- * Container spacing styles
+ * @deprecated Use createContainerSizeStyles instead
  */
-export const containerSpacingStyles = (theme: ThemeTokens, spacing?: string | number) => {
+export const containerSizeStyles = createContainerSizeStyles;
+
+/**
+ * Creates container spacing styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string | number} spacing - Spacing value (spacing token or custom value)
+ * @returns {string} CSS string for styling
+ */
+export const createContainerSpacingStyles = (theme: ThemeTokens, spacing?: string | number): string => {
   if (!spacing) return '';
 
   if (typeof spacing === 'string') {
@@ -90,9 +116,17 @@ export const containerSpacingStyles = (theme: ThemeTokens, spacing?: string | nu
 };
 
 /**
- * Container margin styles
+ * @deprecated Use createContainerSpacingStyles instead
  */
-export const containerMarginStyles = (theme: ThemeTokens, margin?: string | number) => {
+export const containerSpacingStyles = createContainerSpacingStyles;
+
+/**
+ * Creates container margin styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string | number} margin - Margin value (spacing token or custom value)
+ * @returns {string} CSS string for styling
+ */
+export const createContainerMarginStyles = (theme: ThemeTokens, margin?: string | number): string => {
   if (!margin) return '';
 
   if (typeof margin === 'string') {
@@ -103,10 +137,18 @@ export const containerMarginStyles = (theme: ThemeTokens, margin?: string | numb
 };
 
 /**
- * Container alignment styles
+ * @deprecated Use createContainerMarginStyles instead
  */
-export const containerAlignmentStyles = (verticalAlign?: string, horizontalAlign?: string) => {
-  const styles = [];
+export const containerMarginStyles = createContainerMarginStyles;
+
+/**
+ * Creates container alignment styles
+ * @param {string} verticalAlign - Vertical alignment (top, center, bottom, stretch)
+ * @param {string} horizontalAlign - Horizontal alignment (left, center, right, stretch)
+ * @returns {string} CSS string for styling
+ */
+export const createContainerAlignmentStyles = (verticalAlign?: string, horizontalAlign?: string): string => {
+  const styles = []
 
   if (verticalAlign) {
     const alignmentMap = {
@@ -132,9 +174,17 @@ export const containerAlignmentStyles = (verticalAlign?: string, horizontalAlign
 };
 
 /**
- * Container responsive styles
+ * @deprecated Use createContainerAlignmentStyles instead
  */
-export const containerResponsiveStyles = (theme: ThemeTokens, variant?: string) => {
+export const containerAlignmentStyles = createContainerAlignmentStyles;
+
+/**
+ * Creates container responsive styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Container variant for responsive behavior
+ * @returns {string} CSS string for styling
+ */
+export const createContainerResponsiveStyles = (theme: ThemeTokens, variant?: string): string => {
   if (variant !== 'constrained') return '';
 
   return css`
@@ -146,10 +196,19 @@ export const containerResponsiveStyles = (theme: ThemeTokens, variant?: string) 
 };
 
 /**
- * Container dimension styles
+ * @deprecated Use createContainerResponsiveStyles instead
  */
-export const containerDimensionStyles = (fullHeight?: boolean, maxWidth?: string, minWidth?: string) => {
-  const styles = [];
+export const containerResponsiveStyles = createContainerResponsiveStyles;
+
+/**
+ * Creates container dimension styles
+ * @param {boolean} fullHeight - Whether to use full viewport height
+ * @param {string} maxWidth - Maximum width value
+ * @param {string} minWidth - Minimum width value
+ * @returns {string} CSS string for styling
+ */
+export const createContainerDimensionStyles = (fullHeight?: boolean, maxWidth?: string, minWidth?: string): string => {
+  const styles = []
 
   if (fullHeight) {
     styles.push(css`height: 100vh;`);
@@ -167,10 +226,20 @@ export const containerDimensionStyles = (fullHeight?: boolean, maxWidth?: string
 };
 
 /**
- * Container appearance styles
+ * @deprecated Use createContainerDimensionStyles instead
  */
-export const containerAppearanceStyles = (theme: ThemeTokens, backgroundColor?: string, borderRadius?: string, boxShadow?: string) => {
-  const styles = [];
+export const containerDimensionStyles = createContainerDimensionStyles;
+
+/**
+ * Creates container appearance styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} backgroundColor - Background color value
+ * @param {string} borderRadius - Border radius value
+ * @param {string} boxShadow - Box shadow value
+ * @returns {string} CSS string for styling
+ */
+export const createContainerAppearanceStyles = (theme: ThemeTokens, backgroundColor?: string, borderRadius?: string, boxShadow?: string): string => {
+  const styles = []
 
   if (backgroundColor) {
     styles.push(css`background-color: ${backgroundColor};`);
@@ -194,10 +263,22 @@ export const containerAppearanceStyles = (theme: ThemeTokens, backgroundColor?: 
 };
 
 /**
- * Container overflow styles
+ * @deprecated Use createContainerAppearanceStyles instead
  */
-export const containerOverflowStyles = (overflow?: string) => {
+export const containerAppearanceStyles = createContainerAppearanceStyles;
+
+/**
+ * Creates container overflow styles
+ * @param {string} overflow - Overflow value (visible, hidden, scroll, auto)
+ * @returns {string} CSS string for styling
+ */
+export const createContainerOverflowStyles = (overflow?: string): string => {
   if (!overflow) return '';
 
   return css`overflow: ${overflow};`;
 };
+
+/**
+ * @deprecated Use createContainerOverflowStyles instead
+ */
+export const containerOverflowStyles = createContainerOverflowStyles;

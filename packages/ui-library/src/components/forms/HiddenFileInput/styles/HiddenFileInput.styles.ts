@@ -1,18 +1,20 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 
 /**
- * HiddenFileInput wrapper styles
+ * Creates HiddenFileInput wrapper styles
+ * @returns {string} CSS string for styling
  */
-export const HiddenFileInputWrapper = css`
+export const createHiddenFileInputWrapperStyles = (): string => css`
   position: relative;
   display: inline-block;
 `;
 
 /**
- * Hidden file input styles
+ * Creates hidden file input styles
+ * @returns {string} CSS string for styling
  */
-export const HiddenInput = css`
+export const createHiddenInputStyles = (): string => css`
   position: absolute;
   width: 1px;
   height: 1px;
@@ -23,3 +25,13 @@ export const HiddenInput = css`
   white-space: nowrap;
   border: 0;
 `;
+
+/**
+ * @deprecated Use createHiddenFileInputWrapperStyles instead
+ */
+export const HiddenFileInputWrapper = createHiddenFileInputWrapperStyles;
+
+/**
+ * @deprecated Use createHiddenInputStyles instead
+ */
+export const HiddenInput = createHiddenInputStyles;

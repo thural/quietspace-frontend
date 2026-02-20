@@ -5,10 +5,15 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const PostListContainer = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post list container using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostListContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.md};
@@ -19,14 +24,24 @@ export const PostListContainer = (theme: ThemeTokens) => css`
   }
 `;
 
-export const PostListLoading = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post list loading state using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostListLoadingStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.md};
   width: 100%;
 `;
 
-export const PostSkeleton = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the post skeleton loader using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostSkeletonStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.md};
   border-radius: ${theme.radius.md};
   background-color: ${theme.colors.background.secondary};
@@ -73,7 +88,12 @@ export const PostSkeleton = (theme: ThemeTokens) => css`
   }
 `;
 
-export const PostListEmpty = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for the empty post list state using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostListEmptyStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -92,11 +112,21 @@ export const PostListEmpty = (theme: ThemeTokens) => css`
   }
 `;
 
-export const PostListItem = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for post list items using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostListItemStyles = (theme: ThemeTokens): string => css`
   width: 100%;
 `;
 
-export const PostListItemCard = (theme: ThemeTokens) => css`
+/**
+ * Creates styles for post list item cards using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createPostListItemCardStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.md};
   border-radius: ${theme.radius.md};
   background-color: ${theme.colors.background.primary};
@@ -164,3 +194,33 @@ export const PostListItemCard = (theme: ThemeTokens) => css`
     }
   }
 `;
+
+/**
+ * @deprecated Use createPostListContainerStyles instead
+ */
+export const PostListContainer = createPostListContainerStyles;
+
+/**
+ * @deprecated Use createPostListLoadingStyles instead
+ */
+export const PostListLoading = createPostListLoadingStyles;
+
+/**
+ * @deprecated Use createPostSkeletonStyles instead
+ */
+export const PostSkeleton = createPostSkeletonStyles;
+
+/**
+ * @deprecated Use createPostListEmptyStyles instead
+ */
+export const PostListEmpty = createPostListEmptyStyles;
+
+/**
+ * @deprecated Use createPostListItemStyles instead
+ */
+export const PostListItem = createPostListItemStyles;
+
+/**
+ * @deprecated Use createPostListItemCardStyles instead
+ */
+export const PostListItemCard = createPostListItemCardStyles;

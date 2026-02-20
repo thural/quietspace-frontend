@@ -1,24 +1,19 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { SystemStatusType } from '../interfaces';
 
-/**
- * Get status color
- */
-export const getStatusColor = (status: SystemStatusType): string => {
+export const getStatusColor = (theme: ThemeTokens, status: SystemStatusType): string => {
     const colors: Record<SystemStatusType, string> = {
         healthy: '#10b981',
         degraded: '#f59e0b',
         down: '#ef4444',
-        unknown: '#6b7280'
+        unknown: theme.colors.text.secondary
     };
 
     return colors[status] || colors.unknown;
 };
 
-/**
- * Get status icon
- */
 export const getStatusIcon = (status: SystemStatusType): string => {
     const icons: Record<SystemStatusType, string> = {
         healthy: '✅',
@@ -30,9 +25,6 @@ export const getStatusIcon = (status: SystemStatusType): string => {
     return icons[status] || icons.unknown;
 };
 
-/**
- * Get status text
- */
 export const getStatusText = (status: SystemStatusType): string => {
     const texts: Record<SystemStatusType, string> = {
         healthy: 'Healthy',
@@ -44,261 +36,272 @@ export const getStatusText = (status: SystemStatusType): string => {
     return texts[status] || texts.unknown;
 };
 
-/**
- * Create container styles
- */
 export const createContainerStyles = (
-    variant: 'dots' | 'cards' | 'list',
-    orientation: 'horizontal' | 'vertical',
-    size: 'sm' | 'md' | 'lg',
-    compact: boolean = false,
-    className: string = ''
-) => {
+    theme: ThemeTokens,
+    options: {
+        variant?: 'dots' | 'cards' | 'list';
+        orientation?: 'horizontal' | 'vertical';
+        size?: 'sm' | 'md' | 'lg';
+        compact?: boolean;
+    } = {}
+): string => {
+    const { variant = 'dots', orientation = 'horizontal', size = 'md', compact = false } = options;
     const isHorizontal = orientation === 'horizontal';
+
     const gapMap = {
-        sm: compact ? '0.5rem' : '0.75rem',
-        md: compact ? '0.75rem' : '1rem',
-        lg: compact ? '1rem' : '1.5rem'
+        sm: compact ? theme.spacing.xs : theme.spacing.sm,
+        md: compact ? theme.spacing.sm : theme.spacing.md,
+        lg: compact ? theme.spacing.md : theme.spacing.lg
     };
 
     return css`
-        display: flex;
-        ${isHorizontal ? 'flex-direction: row;' : 'flex-direction: column;'}
-        gap: ${gapMap[size]};
-        align-items: ${isHorizontal ? 'center' : 'flex-start'};
-        
-        ${variant === 'list' && css`
-            flex-direction: column;
-            align-items: stretch;
-        `}
-        
-        ${className}
-    `;
+    display: flex;
+    ${isHorizontal ? 'flex-direction: row;' : 'flex-direction: column;'}
+    gap: ${gapMap[size]};
+    align-items: ${isHorizontal ? 'center' : 'flex-start'};
+    
+    ${variant === 'list' && css`
+      flex-direction: column;
+      align-items: stretch;
+    `}
+  `;
 };
 
-/**
- * Create status dot styles
- */
 export const createStatusDotStyles = (
+    theme: ThemeTokens,
     status: SystemStatusType,
-    size: 'sm' | 'md' | 'lg'
-) => {
+    options: {
+        size?: 'sm' | 'md' | 'lg';
+    } = {}
+): string => {
+    const { size = 'md' } = options;
+
     const sizeMap = {
-        sm: '0.5rem',
-        md: '0.75rem',
-        lg: '1rem'
+        sm: theme.spacing.xs,
+        md: theme.spacing.sm,
+        lg: theme.spacing.md
     };
 
     return css`
-        width: ${sizeMap[size]};
-        height: ${sizeMap[size]};
-        border-radius: 50%;
-        background-color: ${getStatusColor(status)};
-        border: 2px solid #ffffff;
-        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
-        flex-shrink: 0;
-        
-        &:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 0 2px ${getStatusColor(status)}33;
-        }
-    `;
+    width: ${sizeMap[size]};
+    height: ${sizeMap[size]};
+    border-radius: ${theme.radius.full};
+    background-color: ${getStatusColor(theme, status)};
+    border: ${theme.border.sm} solid ${theme.colors.background.primary};
+    box-shadow: ${theme.shadows.sm};
+    flex-shrink: 0;
+    
+    &:hover {
+      transform: scale(1.1);
+      box-shadow: ${theme.shadows.md};
+    }
+  `;
 };
 
-/**
- * Create status card styles
- */
 export const createStatusCardStyles = (
+    theme: ThemeTokens,
     status: SystemStatusType,
-    size: 'sm' | 'md' | 'lg',
-    isHovered: boolean = false
-) => {
+    options: {
+        size?: 'sm' | 'md' | 'lg';
+        hovered?: boolean;
+    } = {}
+): string => {
+    const { size = 'md', hovered = false } = options;
+
     const paddingMap = {
-        sm: '0.5rem 0.75rem',
-        md: '0.75rem 1rem',
-        lg: '1rem 1.25rem'
+        sm: `${theme.spacing.xs} ${theme.spacing.sm}`,
+        md: `${theme.spacing.sm} ${theme.spacing.md}`,
+        lg: `${theme.spacing.md} ${theme.spacing.lg}`
     };
 
     const fontSizeMap = {
-        sm: '0.75rem',
-        md: '0.875rem',
-        lg: '1rem'
+        sm: theme.typography.fontSize.sm,
+        md: theme.typography.fontSize.base,
+        lg: theme.typography.fontSize.lg
     };
 
     return css`
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: ${paddingMap[size]};
-        background-color: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 0.5rem;
-        font-size: ${fontSizeMap[size]};
-        color: #374151;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        
-        ${isHovered && css`
-            border-color: ${getStatusColor(status)};
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            transform: translateY(-1px);
-        `}
-        
-        .status-dot {
-            width: 0.5rem;
-            height: 0.5rem;
-            border-radius: 50%;
-            background-color: ${getStatusColor(status)};
-            flex-shrink: 0;
-        }
-        
-        .status-icon {
-            font-size: ${size === 'sm' ? '0.875rem' : size === 'md' ? '1rem' : '1.25rem'};
-        }
-        
-        .status-label {
-            font-weight: 500;
-            color: #1f2937;
-        }
-        
-        .status-text {
-            color: #6b7280;
-            font-size: 0.875em;
-        }
-    `;
+    display: flex;
+    align-items: center;
+    gap: ${theme.spacing.xs};
+    padding: ${paddingMap[size]};
+    background-color: ${theme.colors.background.primary};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    border-radius: ${theme.radius.sm};
+    font-size: ${fontSizeMap[size]};
+    color: ${theme.colors.text.primary};
+    cursor: pointer;
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+    
+    ${hovered && css`
+      border-color: ${getStatusColor(theme, status)};
+      box-shadow: ${theme.shadows.md};
+      transform: translateY(-1px);
+    `}
+    
+    .status-dot {
+      width: ${theme.spacing.xs};
+      height: ${theme.spacing.xs};
+      border-radius: ${theme.radius.full};
+      background-color: ${getStatusColor(theme, status)};
+      flex-shrink: 0;
+    }
+    
+    .status-icon {
+      font-size: ${size === 'sm' ? theme.typography.fontSize.base : size === 'md' ? theme.typography.fontSize.lg : theme.typography.fontSize.xl};
+    }
+    
+    .status-label {
+      font-weight: ${theme.typography.fontWeight.medium};
+      color: ${theme.colors.text.primary};
+    }
+    
+    .status-text {
+      color: ${theme.colors.text.secondary};
+      font-size: ${theme.typography.fontSize.sm};
+    }
+  `;
 };
 
-/**
- * Create status list styles
- */
 export const createStatusListStyles = (
-    size: 'sm' | 'md' | 'lg'
-) => {
+    theme: ThemeTokens,
+    options: {
+        size?: 'sm' | 'md' | 'lg';
+    } = {}
+): string => {
+    const { size = 'md' } = options;
+
     const paddingMap = {
-        sm: '0.5rem 0.75rem',
-        md: '0.75rem 1rem',
-        lg: '1rem 1.25rem'
+        sm: `${theme.spacing.xs} ${theme.spacing.sm}`,
+        md: `${theme.spacing.sm} ${theme.spacing.md}`,
+        lg: `${theme.spacing.md} ${theme.spacing.lg}`
     };
 
     return css`
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: ${paddingMap[size]};
-        background-color: #ffffff;
-        border: 1px solid #e5e7eb;
-        border-radius: 0.375rem;
-        font-size: ${size === 'sm' ? '0.875rem' : size === 'md' ? '1rem' : '1.125rem'};
-        
-        &:hover {
-            background-color: #f9fafb;
-            border-color: #d1d5db;
-        }
-        
-        .status-left {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-        }
-        
-        .status-right {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: #6b7280;
-            font-size: 0.875em;
-        }
-        
-        .status-indicator {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        
-        .status-dot {
-            width: 0.5rem;
-            height: 0.5rem;
-            border-radius: 50%;
-            background-color: #6b7280;
-        }
-        
-        .status-label {
-            font-weight: 500;
-            color: #1f2937;
-        }
-        
-        .status-details {
-            color: #6b7280;
-            font-size: 0.875em;
-        }
-    `;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: ${paddingMap[size]};
+    background-color: ${theme.colors.background.primary};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    border-radius: ${theme.radius.sm};
+    font-size: ${size === 'sm' ? theme.typography.fontSize.base : size === 'md' ? theme.typography.fontSize.lg : theme.typography.fontSize.xl};
+    
+    &:hover {
+      background-color: ${theme.colors.background.secondary};
+      border-color: ${theme.colors.border.dark};
+    }
+    
+    .status-left {
+      display: flex;
+      align-items: center;
+      gap: ${theme.spacing.sm};
+    }
+    
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: ${theme.spacing.xs};
+      color: ${theme.colors.text.secondary};
+      font-size: ${theme.typography.fontSize.sm};
+    }
+    
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: ${theme.spacing.xs};
+    }
+    
+    .status-dot {
+      width: ${theme.spacing.xs};
+      height: ${theme.spacing.xs};
+      border-radius: ${theme.radius.full};
+      background-color: ${theme.colors.text.secondary};
+    }
+    
+    .status-label {
+      font-weight: ${theme.typography.fontWeight.medium};
+      color: ${theme.colors.text.primary};
+    }
+    
+    .status-details {
+      color: ${theme.colors.text.secondary};
+      font-size: ${theme.typography.fontSize.sm};
+    }
+  `;
 };
 
-/**
- * Create label styles
- */
 export const createLabelStyles = (
-    size: 'sm' | 'md' | 'lg',
-    showLabels: boolean = true
-) => {
+    theme: ThemeTokens,
+    options: {
+        size?: 'sm' | 'md' | 'lg';
+        showLabels?: boolean;
+    } = {}
+): string => {
+    const { size = 'md', showLabels = true } = options;
+
     if (!showLabels) return css`display: none;`;
 
     const fontSizeMap = {
-        sm: '0.75rem',
-        md: '0.875rem',
-        lg: '1rem'
+        sm: theme.typography.fontSize.sm,
+        md: theme.typography.fontSize.base,
+        lg: theme.typography.fontSize.lg
     };
 
     return css`
-        font-size: ${fontSizeMap[size]};
-        font-weight: 500;
-        color: #374151;
-        margin-left: 0.5rem;
-    `;
+    font-size: ${fontSizeMap[size]};
+    font-weight: ${theme.typography.fontWeight.medium};
+    color: ${theme.colors.text.primary};
+    margin-left: ${theme.spacing.xs};
+  `;
 };
 
-/**
- * Create details styles
- */
 export const createDetailsStyles = (
-    size: 'sm' | 'md' | 'lg',
-    showDetails: boolean = true
-) => {
+    theme: ThemeTokens,
+    options: {
+        size?: 'sm' | 'md' | 'lg';
+        showDetails?: boolean;
+    } = {}
+): string => {
+    const { size = 'md', showDetails = true } = options;
+
     if (!showDetails) return css`display: none;`;
 
     const fontSizeMap = {
-        sm: '0.625rem',
-        md: '0.75rem',
-        lg: '0.875rem'
+        sm: theme.typography.fontSize.xs,
+        md: theme.typography.fontSize.sm,
+        lg: theme.typography.fontSize.base
     };
 
     return css`
-        font-size: ${fontSizeMap[size]};
-        color: #6b7280;
-        margin-top: 0.25rem;
-        line-height: 1.4;
-    `;
+    font-size: ${fontSizeMap[size]};
+    color: ${theme.colors.text.secondary};
+    margin-top: ${theme.spacing.xs};
+    line-height: 1.4;
+  `;
 };
 
-/**
- * Create last checked styles
- */
 export const createLastCheckedStyles = (
-    size: 'sm' | 'md' | 'lg',
-    showLastChecked: boolean = true
-) => {
+    theme: ThemeTokens,
+    options: {
+        size?: 'sm' | 'md' | 'lg';
+        showLastChecked?: boolean;
+    } = {}
+): string => {
+    const { size = 'md', showLastChecked = true } = options;
+
     if (!showLastChecked) return css`display: none;`;
 
     const fontSizeMap = {
-        sm: '0.625rem',
-        md: '0.75rem',
-        lg: '0.875rem'
+        sm: theme.typography.fontSize.xs,
+        md: theme.typography.fontSize.sm,
+        lg: theme.typography.fontSize.base
     };
 
     return css`
-        font-size: ${fontSizeMap[size]};
-        color: #9ca3af;
-        font-style: italic;
-        margin-top: 0.25rem;
-    `;
+    font-size: ${fontSizeMap[size]};
+    color: ${theme.colors.text.tertiary};
+    font-style: italic;
+    margin-top: ${theme.spacing.xs};
+  `;
 };

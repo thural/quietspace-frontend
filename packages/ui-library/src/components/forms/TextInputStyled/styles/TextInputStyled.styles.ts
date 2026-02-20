@@ -1,11 +1,13 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * TextInputStyled input styles
+ * Creates styles for text input component using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const TextInputStyles = (theme: ThemeTokens) => css`
+export const createTextInputStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   padding: ${theme.spacing.md};
   font-size: ${theme.typography.fontSize.base};
@@ -43,3 +45,8 @@ export const TextInputStyles = (theme: ThemeTokens) => css`
     font-size: ${theme.typography.fontSize.sm};
   }
 `;
+
+/**
+ * @deprecated Use createTextInputStyles instead
+ */
+export const TextInputStyles = createTextInputStyles;

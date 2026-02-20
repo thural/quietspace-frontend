@@ -7,13 +7,17 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Create switch styled container styles using theme tokens
+ * Creates switch styled container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'md' | 'sm' | 'lg'} size - Switch size variant
+ * @param {boolean} disabled - Disabled state flag
+ * @returns {string} CSS string for styling
  */
-export const createSwitchStyledContainerStyles = (theme: ThemeTokens, size?: 'md' | 'sm' | 'lg', disabled?: boolean) => css`
+export const createSwitchStyledContainerStyles = (theme: ThemeTokens, size?: 'md' | 'sm' | 'lg', disabled?: boolean): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.sm};
@@ -21,7 +25,7 @@ export const createSwitchStyledContainerStyles = (theme: ThemeTokens, size?: 'md
   cursor: ${disabled ? 'not-allowed' : 'pointer'};
   
   .switch-label {
-    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-family: ${theme.typography.fontFamily.sans.join(',')};
     font-size: ${size === 'sm' ? theme.typography.fontSize.sm : size === 'lg' ? theme.typography.fontSize.lg : theme.typography.fontSize.base};
     font-weight: ${theme.typography.fontWeight.medium};
     color: ${disabled ? theme.colors.text.tertiary : theme.colors.text.primary};
@@ -80,3 +84,8 @@ export const createSwitchStyledContainerStyles = (theme: ThemeTokens, size?: 'md
     }
   }
 `;
+
+/**
+ * @deprecated Use createSwitchStyledContainerStyles instead
+ */
+export const createSwitchStyledContainerStyles_legacy = createSwitchStyledContainerStyles;

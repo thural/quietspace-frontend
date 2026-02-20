@@ -1,14 +1,18 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 
 /**
- * Create data grid container styles
+ * Creates data grid container styles using theme tokens
+ * @param {'small' | 'middle' | 'large'} size - Grid size
+ * @param {boolean} bordered - Whether grid has border
+ * @param {string} className - Additional CSS class name
+ * @returns {string} CSS string for data grid container styling
  */
 export const createDataGridContainerStyles = (
     size: 'small' | 'middle' | 'large' = 'middle',
     bordered: boolean = false,
     className: string = ''
-) => {
+): string => {
     const sizeStyles = {
         small: css`
             font-size: 0.875rem;
@@ -38,12 +42,15 @@ export const createDataGridContainerStyles = (
 };
 
 /**
- * Create table styles
+ * Creates table styles using theme tokens
+ * @param {'auto' | 'fixed'} tableLayout - Table layout type
+ * @param {boolean} virtual - Whether table is virtualized
+ * @returns {string} CSS string for table styling
  */
 export const createTableStyles = (
     tableLayout: 'auto' | 'fixed' = 'auto',
     virtual: boolean = false
-) => css`
+): string => css`
     width: 100%;
     border-collapse: collapse;
     table-layout: ${tableLayout};
@@ -56,11 +63,13 @@ export const createTableStyles = (
 `;
 
 /**
- * Create table header styles
+ * Creates table header styles using theme tokens
+ * @param {'small' | 'middle' | 'large'} size - Header size
+ * @returns {string} CSS string for table header styling
  */
 export const createTableHeaderStyles = (
     size: 'small' | 'middle' | 'large' = 'middle'
-) => {
+): string => {
     const paddingStyles = {
         small: '0.5rem 0.75rem',
         middle: '0.75rem 1rem',
@@ -105,9 +114,10 @@ export const createTableHeaderStyles = (
 };
 
 /**
- * Create table body styles
+ * Creates table body styles using theme tokens
+ * @returns {string} CSS string for table body styling
  */
-export const createTableBodyStyles = () => css`
+export const createTableBodyStyles = (): string => css`
     tr {
         border-bottom: 1px solid #f3f4f6;
         transition: background-color 0.2s ease;
@@ -137,12 +147,15 @@ export const createTableBodyStyles = () => css`
 `;
 
 /**
- * Create cell styles
+ * Creates cell styles using theme tokens
+ * @param {'left' | 'center' | 'right'} align - Cell alignment
+ * @param {boolean} editable - Whether cell is editable
+ * @returns {string} CSS string for cell styling
  */
 export const createCellStyles = (
     align: 'left' | 'center' | 'right' = 'left',
     editable: boolean = false
-) => {
+): string => {
     const alignStyles = {
         left: css`text-align: left;`,
         center: css`text-align: center;`,
@@ -163,11 +176,13 @@ export const createCellStyles = (
 };
 
 /**
- * Create pagination styles
+ * Creates pagination styles using theme tokens
+ * @param {'small' | 'middle' | 'large'} size - Pagination size
+ * @returns {string} CSS string for pagination styling
  */
 export const createPaginationStyles = (
     size: 'small' | 'middle' | 'large' = 'middle'
-) => {
+): string => {
     const sizeStyles = {
         small: css`
             padding: 0.5rem;
@@ -237,9 +252,10 @@ export const createPaginationStyles = (
 };
 
 /**
- * Create selection column styles
+ * Creates selection column styles using theme tokens
+ * @returns {string} CSS string for selection column styling
  */
-export const createSelectionColumnStyles = () => css`
+export const createSelectionColumnStyles = (): string => css`
     width: 3rem;
     text-align: center;
     
@@ -249,9 +265,10 @@ export const createSelectionColumnStyles = () => css`
 `;
 
 /**
- * Create resize handle styles
+ * Creates resize handle styles using theme tokens
+ * @returns {string} CSS string for resize handle styling
  */
-export const createResizeHandleStyles = () => css`
+export const createResizeHandleStyles = (): string => css`
     position: absolute;
     top: 0;
     right: 0;
@@ -270,9 +287,10 @@ export const createResizeHandleStyles = () => css`
 `;
 
 /**
- * Create filter dropdown styles
+ * Creates filter dropdown styles using theme tokens
+ * @returns {string} CSS string for filter dropdown styling
  */
-export const createFilterDropdownStyles = () => css`
+export const createFilterDropdownStyles = (): string => css`
     position: absolute;
     top: 100%;
     left: 0;
@@ -328,9 +346,10 @@ export const createFilterDropdownStyles = () => css`
 `;
 
 /**
- * Create loading overlay styles
+ * Creates loading overlay styles using theme tokens
+ * @returns {string} CSS string for loading overlay styling
  */
-export const createLoadingOverlayStyles = () => css`
+export const createLoadingOverlayStyles = (): string => css`
     position: absolute;
     top: 0;
     left: 0;
@@ -358,9 +377,10 @@ export const createLoadingOverlayStyles = () => css`
 `;
 
 /**
- * Create empty state styles
+ * Creates empty state styles using theme tokens
+ * @returns {string} CSS string for empty state styling
  */
-export const createEmptyStateStyles = () => css`
+export const createEmptyStateStyles = (): string => css`
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -387,9 +407,10 @@ export const createEmptyStateStyles = () => css`
 `;
 
 /**
- * Create expanded row styles
+ * Creates expanded row styles using theme tokens
+ * @returns {string} CSS string for expanded row styling
  */
-export const createExpandedRowStyles = () => css`
+export const createExpandedRowStyles = (): string => css`
     background-color: #fefce8;
     border-bottom: 1px solid #e5e7eb;
     
