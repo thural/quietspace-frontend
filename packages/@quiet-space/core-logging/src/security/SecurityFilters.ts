@@ -5,7 +5,7 @@
  * Implements field-level filtering and conditional logging rules.
  */
 
-import { ILogEntry, ILoggingContext } from '../types';
+import { ILogEntry } from '../types';
 import { LogLevel } from '../types/LogLevelTypes';
 import { DataSanitizer } from './DataSanitizer';
 

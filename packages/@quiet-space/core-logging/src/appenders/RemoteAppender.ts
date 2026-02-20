@@ -5,7 +5,7 @@
  * Features batching, throttling, and retry logic for reliability.
  */
 
-import { IAppender, ILayout, ILogEntry, IAppenderConfig, IThrottlingConfig } from '../types';
+import { ILayout, ILogEntry, IAppenderConfig, IThrottlingConfig } from '../types';
 import { LogLevel } from '../types/LogLevelTypes';
 import { BaseAppender } from '../classes/BaseAppender';
 

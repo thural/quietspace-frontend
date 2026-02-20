@@ -6,7 +6,6 @@
  */
 
 import { ILogEntry } from '../types';
-import { LogLevel } from '../types/LogLevelTypes';
 
 /**
  * Analytics metrics interface

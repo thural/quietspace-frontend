@@ -67,14 +67,14 @@ export abstract class BaseAppender implements IAppender {
    */
   configure(config: IAppenderConfig): void {
     this._config = { ...this._config, ...config };
-    
+
     if (config.layout) {
       this._layout.configure(config.layout);
     }
-    
+
     this._throttlingConfig = config.throttling;
     this._retryConfig = config.retry;
-    
+
     // Update active status
     this._active = config.active ?? true;
   }
@@ -110,7 +110,7 @@ export abstract class BaseAppender implements IAppender {
   protected handleError(error: Error, entry?: ILogEntry): void {
     this._errorCount++;
     this._lastError = error;
-    
+
     // Log error to console as fallback
     console.error(`Appender ${this.name} error:`, error);
     if (entry) {
@@ -123,7 +123,7 @@ export abstract class BaseAppender implements IAppender {
    */
   protected shouldThrottle(): boolean {
     if (!this._throttlingConfig) return false;
-    
+
     // Implementation depends on specific throttling strategy
     // This is a basic check - subclasses can override
     return false;
@@ -134,7 +134,7 @@ export abstract class BaseAppender implements IAppender {
    */
   protected async applyRetry<T>(
     operation: () => Promise<T>,
-    context: string
+    _context: string
   ): Promise<T> {
     if (!this._retryConfig) {
       return operation();
@@ -153,7 +153,7 @@ export abstract class BaseAppender implements IAppender {
         return await operation();
       } catch (error) {
         lastError = error as Error;
-        
+
         if (attempt === maxAttempts) {
           this.handleError(lastError);
           throw lastError;
@@ -161,7 +161,7 @@ export abstract class BaseAppender implements IAppender {
 
         // Wait before retry
         await this.delay(delay);
-        
+
         // Calculate next delay
         if (exponentialBackoff) {
           delay = Math.min(delay * 2, maxDelay);

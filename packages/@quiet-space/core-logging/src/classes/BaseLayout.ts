@@ -44,19 +44,19 @@ export abstract class BaseLayout implements ILayout {
    */
   configure(config: ILayoutConfig): void {
     this._config = { ...this._config, ...config };
-    
+
     if (config.includeColors !== undefined) {
       this._includeColors = config.includeColors;
     }
-    
+
     if (config.dateFormat) {
       this._dateFormat = config.dateFormat;
     }
-    
+
     if (config.pattern) {
       this._pattern = config.pattern;
     }
-    
+
     if (config.fields) {
       this._fields = { ...this._fields, ...config.fields };
     }
@@ -114,7 +114,7 @@ export abstract class BaseLayout implements ILayout {
 
     const reset = '\x1b[0m';
     const color = colors[level as keyof typeof colors] || '';
-    
+
     return `${color}${level}${reset}`;
   }
 
@@ -167,7 +167,7 @@ export abstract class BaseLayout implements ILayout {
     // Limit stack trace length for performance
     const maxLines = 10;
     const lines = stackTrace.split('\n');
-    
+
     if (lines.length <= maxLines) {
       return stackTrace;
     }
@@ -181,7 +181,7 @@ export abstract class BaseLayout implements ILayout {
   protected replacePattern(pattern: string, entry: ILogEntry): string {
     const replacements: Record<string, string> = {
       '%d': this.formatTimestamp(entry.timestamp),
-      '%level': entry.level,
+      '%level': entry.level.toString(),
       '%category': entry.category,
       '%message': entry.message,
       '%thread': entry.thread || 'main',
@@ -189,7 +189,7 @@ export abstract class BaseLayout implements ILayout {
     };
 
     let result = pattern;
-    
+
     for (const [placeholder, value] of Object.entries(replacements)) {
       result = result.replace(new RegExp(placeholder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'), value);
     }

@@ -7,14 +7,13 @@
 
 import {
   ILoggingSystemConfig,
-  IEnvironmentConfig,
   IConfigurationManager,
-  IConfigurationLoader,
-  IValidationResult,
-  IValidationError,
   IValidationWarning,
   IConfigurationChangeEvent,
-  IConfigurationWatcher
+  IConfigurationLoader,
+  IEnvironmentConfig,
+  IValidationResult,
+  IValidationError
 } from '../types';
 import { LogLevel } from '../types/LogLevelTypes';
 import { DefaultConfigurationFactory, ENVIRONMENT_CONFIGS } from '../types/LoggingConfiguration';
@@ -85,7 +84,7 @@ export class LoggingConfig implements IConfigurationManager {
     // Load environment-specific configuration
     const envConfig = this.getEnvironmentConfig();
     this.updateConfig({
-      defaultLevel: envConfig.defaultLevel,
+      defaultLevel: (envConfig.defaultLevel as unknown) as LogLevel,
       properties: {
         ...this._config.properties,
         environment: env
@@ -298,7 +297,7 @@ export class ConfigurationLoader implements IConfigurationLoader {
     if (typeof process !== 'undefined' && process.env) {
       // Load from process.env
       if (process.env.LOG_LEVEL) {
-        config.defaultLevel = process.env.LOG_LEVEL as LogLevel;
+        config.defaultLevel = (process.env.LOG_LEVEL as unknown) as LogLevel;
       }
 
       if (process.env.LOG_REMOTE_URL) {
@@ -307,46 +306,49 @@ export class ConfigurationLoader implements IConfigurationLoader {
             name: 'remote',
             type: 'remote',
             active: true,
-            url: process.env.LOG_REMOTE_URL
+            properties: {
+              url: process.env.LOG_REMOTE_URL
+            }
           }
         };
-      }
+      };
     }
+  }
 
     return this.merge(DefaultConfigurationFactory.createDefault(), config);
   }
 
-  /**
-   * Load configuration from object
-   */
-  loadFromObject(config: object): ILoggingSystemConfig {
-    return config as ILoggingSystemConfig;
-  }
+/**
+ * Load configuration from object
+ */
+loadFromObject(config: object): ILoggingSystemConfig {
+  return config as ILoggingSystemConfig;
+}
 
-  /**
-   * Merge configurations
-   */
-  merge(base: ILoggingSystemConfig, override: Partial<ILoggingSystemConfig>): ILoggingSystemConfig {
-    const merged = { ...base };
+/**
+ * Merge configurations
+ */
+merge(base: ILoggingSystemConfig, override: Partial<ILoggingSystemConfig>): ILoggingSystemConfig {
+  const merged = { ...base };
 
-    // Merge top-level properties
-    for (const [key, value] of Object.entries(override)) {
-      if (value !== undefined) {
-        if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
-          // Deep merge for objects
-          merged[key as keyof ILoggingSystemConfig] = {
-            ...(merged[key as keyof ILoggingSystemConfig] as any),
-            ...value
-          };
-        } else {
-          // Direct assignment for primitives
-          merged[key as keyof ILoggingSystemConfig] = value as any;
-        }
+  // Merge top-level properties
+  for (const [key, value] of Object.entries(override)) {
+    if (value !== undefined) {
+      if (typeof value === 'object' && !Array.isArray(value) && value !== null) {
+        // Deep merge for objects
+        merged[key as keyof ILoggingSystemConfig] = {
+          ...(merged[key as keyof ILoggingSystemConfig] as any),
+          ...value
+        };
+      } else {
+        // Direct assignment for primitives
+        merged[key as keyof ILoggingSystemConfig] = value as any;
       }
     }
-
-    return merged;
   }
+
+  return merged;
+}
 }
 
 /**
