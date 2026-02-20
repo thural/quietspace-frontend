@@ -1,9 +1,8 @@
 /** @jsxImportSource @emotion/react */
-import withForwardedRefAndErrBoundary from "@/shared/hooks/withForwardedRef";
-import { GenericWrapperWithRef } from "@shared-types/sharedComponentTypes";
+import { withForwardedRefAndErrBoundary } from '../hooks';
 import { PureComponent, ReactNode } from 'react';
 import InputEmoji from "react-input-emoji";
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 // Enterprise Emotion CSS using theme system
@@ -86,7 +85,8 @@ const emojiInputWrapperStyles = (theme: ThemeTokens) => css`
   }
 `;
 
-interface IEmojiInputProps extends GenericWrapperWithRef {
+interface IEmojiInputProps {
+  forwardedRef?: React.Ref<any>;
   isEnabled?: boolean;
   value?: string;
   onChange?: (value: string) => void;
@@ -126,7 +126,23 @@ class EmojiInput extends PureComponent<IEmojiInputProps> {
     } = this.props;
 
     return (
-      <div css={emojiInputWrapperStyles((theme || THEME_DEFAULTS) as ThemeTokens)}>
+      <div css={css`
+        position: relative;
+  
+        .react-input-emoji--container {
+          background: ${(theme || THEME_DEFAULTS).colors?.background?.primary || '#ffffff'};
+          border: ${(theme || THEME_DEFAULTS).border?.sm || '1px'} solid ${(theme || THEME_DEFAULTS).colors?.border?.medium || '#d1d5db'};
+          border-radius: ${(theme || THEME_DEFAULTS).radius?.md || '8px'};
+          transition: all ${(theme || THEME_DEFAULTS).animation?.duration?.normal || '200ms'} ${(theme || THEME_DEFAULTS).animation?.easing?.ease || 'ease'};
+        }
+        
+        @media (max-width: ${(theme || THEME_DEFAULTS).breakpoints?.sm || '640px'}) {
+          .react-input-emoji--wrapper {
+            width: 280px;
+            height: 350px;
+          }
+        }
+      `}>
         <InputEmoji
           ref={forwardedRef}
           value={value || ''}
