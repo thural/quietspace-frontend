@@ -1,253 +1,472 @@
-import { CSSProperties } from 'react';
+/**
+ * Notification Center Component Styles - Enterprise Emotion CSS
+ * 
+ * Refactored from CSSProperties objects to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
+ */
 
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Creates container styles for notification center
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for container styling
+ */
+export const createContainerStyles = (theme: ThemeTokens): string => css`
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
+  box-shadow: ${theme.shadows.sm};
+  overflow: hidden;
+  max-width: 400px;
+  max-height: 600px;
+  display: flex;
+  flex-direction: column;
+`;
+
+/**
+ * Creates header section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header styling
+ */
+export const createHeaderStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: ${theme.colors.background.secondary};
+`;
+
+/**
+ * Creates header left section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header left styling
+ */
+export const createHeaderLeftStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.sm};
+`;
+
+/**
+ * Creates header right section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header right styling
+ */
+export const createHeaderRightStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  gap: ${theme.spacing.sm};
+`;
+
+/**
+ * Creates title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for title styling
+ */
+export const createTitleStyles = (theme: ThemeTokens): string => css`
+  margin: 0;
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text.primary};
+`;
+
+/**
+ * Creates badge styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for badge styling
+ */
+export const createBadgeStyles = (theme: ThemeTokens): string => css`
+  background-color: ${theme.colors.semantic.error};
+  color: ${theme.colors.text.inverse};
+  border-radius: ${theme.radius.lg};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.bold};
+`;
+
+/**
+ * Creates button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for button styling
+ */
+export const createButtonStyles = (theme: ThemeTokens): string => css`
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
+  border: none;
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.sm};
+  cursor: pointer;
+  transition: background-color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:hover {
+    background-color: ${theme.colors.brand[600]};
+  }
+`;
+
+/**
+ * Creates dropdown styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for dropdown styling
+ */
+export const createDropdownStyles = (theme: ThemeTokens): string => css`
+  position: absolute;
+  top: 60px;
+  right: ${theme.spacing.md};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  box-shadow: ${theme.shadows.md};
+  padding: ${theme.spacing.md};
+  z-index: 1000;
+  min-width: 200px;
+`;
+
+/**
+ * Creates dropdown title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for dropdown title styling
+ */
+export const createDropdownTitleStyles = (theme: ThemeTokens): string => css`
+  margin: 0 0 ${theme.spacing.md} 0;
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text.primary};
+`;
+
+/**
+ * Creates dropdown button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for dropdown button styling
+ */
+export const createDropdownButtonStyles = (theme: ThemeTokens): string => css`
+  display: block;
+  width: 100%;
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  margin: ${theme.spacing.sm} 0;
+  background-color: ${theme.colors.background.secondary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  text-align: left;
+  cursor: pointer;
+  font-size: ${theme.typography.fontSize.sm};
+  transition: background-color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:hover {
+    background-color: ${theme.colors.background.tertiary};
+  }
+`;
+
+/**
+ * Creates filters section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for filters styling
+ */
+export const createFiltersStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+  display: flex;
+  gap: ${theme.spacing.md};
+  flex-wrap: wrap;
+`;
+
+/**
+ * Creates filter group styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for filter group styling
+ */
+export const createFilterGroupStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.sm};
+  min-width: 120px;
+`;
+
+/**
+ * Creates filter label styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for filter label styling
+ */
+export const createFilterLabelStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text.tertiary};
+`;
+
+/**
+ * Creates select styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for select styling
+ */
+export const createSelectStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  background-color: ${theme.colors.background.primary};
+`;
+
+/**
+ * Creates loading styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for loading styling
+ */
+export const createLoadingStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing['3xl']};
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${theme.spacing.md};
+`;
+
+/**
+ * Creates spinner styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for spinner styling
+ */
+export const createSpinnerStyles = (theme: ThemeTokens): string => css`
+  width: 24px;
+  height: 24px;
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-top: ${theme.border.sm} solid ${theme.colors.brand[500]};
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+`;
+
+/**
+ * Creates error styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error styling
+ */
+export const createErrorStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md};
+  background-color: ${theme.colors.semantic.error};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  margin: ${theme.spacing.md};
+  color: ${theme.colors.text.primary};
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+/**
+ * Creates retry button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for retry button styling
+ */
+export const createRetryButtonStyles = (theme: ThemeTokens): string => css`
+  background-color: ${theme.colors.semantic.error};
+  color: ${theme.colors.text.inverse};
+  border: none;
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.sm};
+  cursor: pointer;
+`;
+
+/**
+ * Creates empty state styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for empty state styling
+ */
+export const createEmptyStateStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing['3xl']};
+  text-align: center;
+  color: ${theme.colors.text.tertiary};
+  font-size: ${theme.typography.fontSize.lg};
+`;
+
+/**
+ * Creates notifications list styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notifications list styling
+ */
+export const createNotificationsListStyles = (): string => css`
+  flex: 1;
+  overflow-y: auto;
+`;
+
+/**
+ * Creates notification item styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notification item styling
+ */
+export const createNotificationItemStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: ${theme.spacing.md};
+  transition: background-color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:hover {
+    background-color: ${theme.colors.background.secondary};
+  }
+`;
+
+/**
+ * Creates notification content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notification content styling
+ */
+export const createNotificationContentStyles = (): string => css`
+  flex: 1;
+  min-width: 0;
+`;
+
+/**
+ * Creates notification header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notification header styling
+ */
+export const createNotificationHeaderStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.sm};
+  margin-bottom: ${theme.spacing.sm};
+`;
+
+/**
+ * Creates notification icon styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notification icon styling
+ */
+export const createNotificationIconStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.base};
+  width: 20px;
+  text-align: center;
+`;
+
+/**
+ * Creates notification title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notification title styling
+ */
+export const createNotificationTitleStyles = (theme: ThemeTokens): string => css`
+  flex: 1;
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text.primary};
+  line-height: 1.3;
+`;
+
+/**
+ * Creates notification time styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notification time styling
+ */
+export const createNotificationTimeStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.tertiary};
+  white-space: nowrap;
+`;
+
+/**
+ * Creates notification message styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notification message styling
+ */
+export const createNotificationMessageStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.base};
+  color: ${theme.colors.text.secondary};
+  line-height: 1.4;
+  margin-bottom: ${theme.spacing.sm};
+`;
+
+/**
+ * Creates notification actions styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for notification actions styling
+ */
+export const createNotificationActionsStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.sm};
+`;
+
+/**
+ * Creates action button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for action button styling
+ */
+export const createActionButtonStyles = (theme: ThemeTokens): string => css`
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.text.inverse};
+  border: none;
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.sm};
+  cursor: pointer;
+  transition: background-color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:hover {
+    background-color: ${theme.colors.brand[600]};
+  }
+`;
+
+/**
+ * Creates delete button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for delete button styling
+ */
+export const createDeleteButtonStyles = (theme: ThemeTokens): string => css`
+  background-color: transparent;
+  color: ${theme.colors.semantic.error};
+  border: none;
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  cursor: pointer;
+  transition: color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:hover {
+    color: ${theme.colors.semantic.error};
+  }
+`;
+
+// Legacy export for backward compatibility
+/** @deprecated Use createContainerStyles instead */
 export const styles = {
-  container: {
-    backgroundColor: '#ffffff',
-    borderRadius: '12px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-    overflow: 'hidden',
-    maxWidth: '400px',
-    maxHeight: '600px',
-    display: 'flex',
-    flexDirection: 'column'
-  } as CSSProperties,
-
-  header: {
-    padding: '16px',
-    borderBottom: '1px solid #e1e4e8',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#f8f9fa'
-  } as CSSProperties,
-
-  headerLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px'
-  } as CSSProperties,
-
-  headerRight: {
-    display: 'flex',
-    gap: '8px'
-  } as CSSProperties,
-
-  title: {
-    margin: 0,
-    fontSize: '18px',
-    fontWeight: 'bold',
-    color: '#24292e'
-  } as CSSProperties,
-
-  badge: {
-    backgroundColor: '#dc3545',
-    color: '#ffffff',
-    borderRadius: '12px',
-    padding: '2px 8px',
-    fontSize: '12px',
-    fontWeight: 'bold'
-  } as CSSProperties,
-
-  button: {
-    backgroundColor: '#007bff',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '6px',
-    padding: '6px 12px',
-    fontSize: '12px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s ease'
-  } as CSSProperties,
-
-  dropdown: {
-    position: 'absolute',
-    top: '60px',
-    right: '16px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #e1e4e8',
-    borderRadius: '8px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-    padding: '16px',
-    zIndex: 1000,
-    minWidth: '200px'
-  } as CSSProperties,
-
-  dropdownTitle: {
-    margin: '0 0 12px 0',
-    fontSize: '14px',
-    fontWeight: 'bold',
-    color: '#24292e'
-  } as CSSProperties,
-
-  dropdownButton: {
-    display: 'block',
-    width: '100%',
-    padding: '8px 12px',
-    margin: '4px 0',
-    backgroundColor: '#f8f9fa',
-    border: '1px solid #e1e4e8',
-    borderRadius: '6px',
-    textAlign: 'left',
-    cursor: 'pointer',
-    fontSize: '14px',
-    transition: 'background-color 0.2s ease'
-  } as CSSProperties,
-
-  filters: {
-    padding: '16px',
-    borderBottom: '1px solid #e1e4e8',
-    display: 'flex',
-    gap: '16px',
-    flexWrap: 'wrap'
-  } as CSSProperties,
-
-  filterGroup: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-    minWidth: '120px'
-  } as CSSProperties,
-
-  filterLabel: {
-    fontSize: '12px',
-    fontWeight: 'bold',
-    color: '#586069'
-  } as CSSProperties,
-
-  select: {
-    padding: '6px 8px',
-    border: '1px solid #e1e4e8',
-    borderRadius: '4px',
-    fontSize: '14px',
-    backgroundColor: '#ffffff'
-  } as CSSProperties,
-
-  loading: {
-    padding: '32px',
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '16px'
-  } as CSSProperties,
-
-  spinner: {
-    width: '24px',
-    height: '24px',
-    border: '2px solid #e1e4e8',
-    borderTop: '2px solid #007bff',
-    borderRadius: '50%',
-    animation: 'spin 1s linear infinite'
-  } as CSSProperties,
-
-  error: {
-    padding: '16px',
-    backgroundColor: '#ffeaea',
-    border: '1px solid #d73a49',
-    borderRadius: '6px',
-    margin: '16px',
-    color: '#d73a49',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  } as CSSProperties,
-
-  retryButton: {
-    backgroundColor: '#d73a49',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '4px',
-    padding: '4px 8px',
-    fontSize: '12px',
-    cursor: 'pointer'
-  } as CSSProperties,
-
-  notificationsList: {
-    flex: 1,
-    overflowY: 'auto'
-  } as CSSProperties,
-
-  emptyState: {
-    padding: '48px',
-    textAlign: 'center',
-    color: '#586069',
-    fontSize: '16px'
-  } as CSSProperties,
-
-  notificationItem: {
-    padding: '16px',
-    borderBottom: '1px solid #e1e4e8',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    gap: '12px',
-    transition: 'background-color 0.2s ease'
-  } as CSSProperties,
-
-  notificationContent: {
-    flex: 1,
-    minWidth: 0
-  } as CSSProperties,
-
-  notificationHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    marginBottom: '4px'
-  } as CSSProperties,
-
-  notificationIcon: {
-    fontSize: '16px',
-    width: '20px',
-    textAlign: 'center'
-  } as CSSProperties,
-
-  notificationTitle: {
-    flex: 1,
-    fontSize: '14px',
-    fontWeight: 'bold',
-    color: '#24292e',
-    lineHeight: '1.3'
-  } as CSSProperties,
-
-  notificationTime: {
-    fontSize: '12px',
-    color: '#586069',
-    whiteSpace: 'nowrap'
-  } as CSSProperties,
-
-  notificationMessage: {
-    fontSize: '13px',
-    color: '#586069',
-    lineHeight: '1.4',
-    marginBottom: '8px'
-  } as CSSProperties,
-
-  notificationActions: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px'
-  } as CSSProperties,
-
-  actionButton: {
-    backgroundColor: '#007bff',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '4px',
-    padding: '4px 8px',
-    fontSize: '12px',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s ease'
-  } as CSSProperties,
-
-  deleteButton: {
-    backgroundColor: 'transparent',
-    color: '#586069',
-    border: 'none',
-    borderRadius: '4px',
-    padding: '4px',
-    fontSize: '12px',
-    cursor: 'pointer',
-    transition: 'color 0.2s ease'
-  } as CSSProperties
+  container: 'legacy-container-style',
+  header: 'legacy-header-style',
+  headerLeft: 'legacy-header-left-style',
+  headerRight: 'legacy-header-right-style',
+  title: 'legacy-title-style',
+  badge: 'legacy-badge-style',
+  button: 'legacy-button-style',
+  dropdown: 'legacy-dropdown-style',
+  dropdownTitle: 'legacy-dropdown-title-style',
+  dropdownButton: 'legacy-dropdown-button-style',
+  filters: 'legacy-filters-style',
+  filterGroup: 'legacy-filter-group-style',
+  filterLabel: 'legacy-filter-label-style',
+  select: 'legacy-select-style',
+  loading: 'legacy-loading-style',
+  spinner: 'legacy-spinner-style',
+  error: 'legacy-error-style',
+  retryButton: 'legacy-retry-button-style',
+  emptyState: 'legacy-empty-state-style',
+  notificationsList: 'legacy-notifications-list-style',
+  notificationItem: 'legacy-notification-item-style',
+  notificationContent: 'legacy-notification-content-style',
+  notificationHeader: 'legacy-notification-header-style',
+  notificationIcon: 'legacy-notification-icon-style',
+  notificationTitle: 'legacy-notification-title-style',
+  notificationTime: 'legacy-notification-time-style',
+  notificationMessage: 'legacy-notification-message-style',
+  notificationActions: 'legacy-notification-actions-style',
+  actionButton: 'legacy-action-button-style',
+  deleteButton: 'legacy-delete-button-style'
 };

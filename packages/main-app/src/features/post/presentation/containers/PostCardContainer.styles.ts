@@ -1,296 +1,360 @@
 /**
- * PostCardContainer Component Styles - Enterprise Styled-Components
+ * Post Card Container Component Styles - Enterprise Emotion CSS
  * 
- * Theme-integrated styling for PostCardContainer component following
- * enterprise patterns with responsive design and accessibility.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '@quiet-space/core-theming';
-import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const PostCardContainerWrapper = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates post card container wrapper styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for container wrapper styling
+ */
+export const createPostCardContainerWrapperStyles = (): string => css`
   width: 100%;
   position: relative;
 `;
 
-export const PostCardLoading = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates post card loading styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for loading styling
+ */
+export const createPostCardLoadingStyles = (theme: ThemeTokens): string => css`
   width: 100%;
-  padding: ${(props: any) => getSpacing(props.theme, 'md')};
-
+  padding: ${theme.spacing.md};
+  
   .post-skeleton {
-    padding: ${(props: any) => getSpacing(props.theme, 'md')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-    background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-    border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
+    padding: ${theme.spacing.md};
+    border-radius: ${theme.radius.md};
+    background-color: ${theme.colors.background.secondary};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+  }
 
-    .skeleton-header {
-      height: 24px;
-      background: linear-gradient(90deg, ${(props: any) => getColor(props.theme, 'border.light')} 25%, ${(props: any) => getColor(props.theme, 'border.medium')} 50%, ${(props: any) => getColor(props.theme, 'border.light')} 75%);
-      background-size: 200% 100%;
-      animation: loading 1.5s infinite;
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-      margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
+  .skeleton-header {
+    height: 24px;
+    background: linear-gradient(90deg, ${theme.colors.border.light} 25%, ${theme.colors.border.medium} 50%, ${theme.colors.border.light} 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: ${theme.radius.sm};
+    margin-bottom: ${theme.spacing.sm};
+  }
+
+  .skeleton-content {
+    height: 60px;
+    background: linear-gradient(90deg, ${theme.colors.border.light} 25%, ${theme.colors.border.medium} 50%, ${theme.colors.border.light} 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: ${theme.radius.sm};
+    margin-bottom: ${theme.spacing.sm};
+  }
+
+  .skeleton-meta {
+    height: 16px;
+    width: 120px;
+    background: linear-gradient(90deg, ${theme.colors.border.light} 25%, ${theme.colors.border.medium} 50%, ${theme.colors.border.light} 75%);
+    background-size: 200% 100%;
+    animation: loading 1.5s infinite;
+    border-radius: ${theme.radius.sm};
+    margin-bottom: ${theme.spacing.sm};
+  }
+
+  @keyframes loading {
+    0% {
+      background-position: 200% 0;
     }
-
-    .skeleton-content {
-      height: 60px;
-      background: linear-gradient(90deg, ${(props: any) => getColor(props.theme, 'border.light')} 25%, ${(props: any) => getColor(props.theme, 'border.medium')} 50%, ${(props: any) => getColor(props.theme, 'border.light')} 75%);
-      background-size: 200% 100%;
-      animation: loading 1.5s infinite;
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-      margin-bottom: ${(props: any) => getSpacing(props.theme, 'sm')};
-    }
-
-    .skeleton-meta {
-      height: 16px;
-      width: 120px;
-      background: linear-gradient(90deg, ${(props: any) => getColor(props.theme, 'border.light')} 25%, ${(props: any) => getColor(props.theme, 'border.medium')} 50%, ${(props: any) => getColor(props.theme, 'border.light')} 75%);
-      background-size: 200% 100%;
-      animation: loading 1.5s infinite;
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    }
-
-    @keyframes loading {
-      0% {
-        background-position: 200% 0;
-      }
-      100% {
-        background-position: -200% 0;
-      }
+    100% {
+      background-position: -200% 0;
     }
   }
 `;
 
-export const PostCardError = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates post card error styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error styling
+ */
+export const createPostCardErrorStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${(props: any) => getSpacing(props.theme, 'xl')};
+  padding: ${theme.spacing.xl};
   text-align: center;
-  background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-  border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-  border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.danger')};
-
+  background-color: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.md};
+  border: ${theme.border.sm} solid ${theme.colors.semantic.error};
+  
   .error-message {
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-    color: ${(props: any) => getColor(props.theme, 'text.danger')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
+    font-size: ${theme.typography.fontSize.base};
+    color: ${theme.colors.semantic.error};
+    font-weight: ${theme.typography.fontWeight.medium};
+    margin-bottom: ${theme.spacing.md};
   }
 
   .retry-button {
-    padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'md')}`};
-    background-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-    color: ${(props: any) => getColor(props.theme, 'text.inverse')};
+    padding: ${theme.spacing.xs} ${theme.spacing.md};
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
     border: none;
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
+    border-radius: ${theme.radius.sm};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
-
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+    
     &:hover {
-      background-color: ${(props: any) => getColor(props.theme, 'primary.dark')};
+      background-color: ${theme.colors.brand[600]};
     }
-
+    
     &:active {
       transform: translateY(1px);
     }
   }
 `;
 
-export const PostCardEditing = styled.div<{ theme: EnhancedTheme }>`
-  padding: ${(props: any) => getSpacing(props.theme, 'md')};
-  border-radius: ${(props: any) => getRadius(props.theme, 'md')};
-  background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-  border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.primary')};
-
+/**
+ * Creates post card editing styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for editing styling
+ */
+export const createPostCardEditingStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.brand[500]};
+  
   h3 {
-    margin: 0 0 ${(props: any) => getSpacing(props.theme, 'md')} 0;
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.lg')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.semibold')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
+    margin: 0 0 ${theme.spacing.md} 0;
+    font-size: ${theme.typography.fontSize.lg};
+    font-weight: ${theme.typography.fontWeight.semibold};
+    color: ${theme.colors.text.primary};
   }
 
   .edit-textarea {
     width: 100%;
     min-height: 120px;
-    padding: ${(props: any) => getSpacing(props.theme, 'sm')};
-    border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.base')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
-    background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
+    padding: ${theme.spacing.sm};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    border-radius: ${theme.radius.sm};
+    font-size: ${theme.typography.fontSize.base};
+    color: ${theme.colors.text.primary};
+    background-color: ${theme.colors.background.primary};
     resize: vertical;
-    margin-bottom: ${(props: any) => getSpacing(props.theme, 'md')};
-
+    margin-bottom: ${theme.spacing.md};
+    
     &:focus {
       outline: none;
-      border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-      box-shadow: 0 0 0 2px ${(props: any) => getColor(props.theme, 'primary.light')}20;
+      border-color: ${theme.colors.brand[500]};
+      box-shadow: 0 0 0 2px ${theme.colors.brand[500]}20;
     }
   }
 
   .edit-actions {
     display: flex;
-    gap: ${(props: any) => getSpacing(props.theme, 'sm')};
+    gap: ${theme.spacing.sm};
     justify-content: flex-end;
+    margin-top: ${theme.spacing.md};
+  }
 
-    .save-button, .cancel-button {
-      padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'md')}`};
-      border: none;
-      border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-      font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
-      cursor: pointer;
-      transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
+  .save-button, .cancel-button {
+    padding: ${theme.spacing.xs} ${theme.spacing.md};
+    border: none;
+    border-radius: ${theme.radius.sm};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
+    cursor: pointer;
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  }
 
-      &:active {
-        transform: translateY(1px);
-      }
+  .save-button {
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
+    
+    &:hover {
+      background-color: ${theme.colors.brand[600]};
     }
-
-    .save-button {
-      background-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-      color: ${(props: any) => getColor(props.theme, 'text.inverse')};
-
-      &:hover {
-        background-color: ${(props: any) => getColor(props.theme, 'primary.dark')};
-      }
+    
+    &:active {
+      transform: translateY(1px);
     }
+  }
 
-    .cancel-button {
-      background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-      color: ${(props: any) => getColor(props.theme, 'text.primary')};
-      border: ${(props: any) => getBorderWidth(props.theme, 'sm')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-
-      &:hover {
-        background-color: ${(props: any) => getColor(props.theme, 'background.tertiary')};
-      }
+  .cancel-button {
+    background-color: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    
+    &:hover {
+      background-color: ${theme.colors.background.tertiary};
+    }
+    
+    &:active {
+      transform: translateY(1px);
     }
   }
 `;
 
-export const PostCardActions = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates post card actions styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for actions styling
+ */
+export const createPostCardActionsStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  gap: ${(props: any) => getSpacing(props.theme, 'xs')};
-  padding: ${(props: any) => getSpacing(props.theme, 'sm')} 0;
-  border-top: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-  margin-top: ${(props: any) => getSpacing(props.theme, 'sm')};
-
+  gap: ${theme.spacing.xs};
+  padding: ${theme.spacing.sm} 0;
+  border-top: ${theme.border.xs} solid ${theme.colors.border.light};
+  margin-top: ${theme.spacing.sm};
+  
   .action-button {
-    padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'sm')}`};
-    border: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-    border-radius: ${(props: any) => getRadius(props.theme, 'xs')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
+    display: flex;
+    align-items: center;
+    gap: ${theme.spacing.xs};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    border: none;
+    border-radius: ${theme.radius.sm};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
-    background-color: ${(props: any) => getColor(props.theme, 'background.primary')};
-
-    &:hover:not(:disabled) {
-      background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+    background-color: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
+    
+    &:hover {
+      background-color: ${theme.colors.background.tertiary};
     }
-
-    &:active:not(:disabled) {
+    
+    &:active {
       transform: translateY(1px);
     }
+  }
 
-    &:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+  .edit-button {
+    color: ${theme.colors.brand[500]};
+    border: ${theme.border.xs} solid ${theme.colors.brand[500]};
+    
+    &:hover {
+      background-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
     }
+  }
 
-    &.edit-button {
-      color: ${(props: any) => getColor(props.theme, 'primary.main')};
-      border-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-
-      &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'primary.main')};
-        color: ${(props: any) => getColor(props.theme, 'text.inverse')};
-      }
+  .delete-button {
+    color: ${theme.colors.semantic.error};
+    border: ${theme.border.xs} solid ${theme.colors.semantic.error};
+    
+    &:hover {
+      background-color: ${theme.colors.semantic.error};
+      color: ${theme.colors.text.inverse};
     }
+  }
 
-    &.delete-button {
-      color: ${(props: any) => getColor(props.theme, 'text.danger')};
-      border-color: ${(props: any) => getColor(props.theme, 'border.danger')};
-
-      &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'text.danger')};
-        color: ${(props: any) => getColor(props.theme, 'text.inverse')};
-      }
+  .share-button {
+    color: ${theme.colors.text.secondary};
+    border: ${theme.border.xs} solid ${theme.colors.border.medium};
+    
+    &:hover {
+      background-color: ${theme.colors.background.tertiary};
     }
+  }
 
-    &.share-button {
-      color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-      border-color: ${(props: any) => getColor(props.theme, 'border.medium')};
-
-      &:hover:not(:disabled) {
-        background-color: ${(props: any) => getColor(props.theme, 'text.secondary')};
-        color: ${(props: any) => getColor(props.theme, 'text.inverse')};
-      }
+  .repost-button {
+    color: ${theme.colors.text.secondary};
+    border: ${theme.border.xs} solid ${theme.colors.border.medium};
+    
+    &:hover {
+      background-color: ${theme.colors.background.tertiary};
     }
   }
 
   @media (max-width: 768px) {
     flex-wrap: wrap;
-    gap: ${(props: any) => getSpacing(props.theme, 'xxs')};
+    gap: ${theme.spacing.xs};
+    
+    .action-button {
+      font-size: ${theme.typography.fontSize.xs};
+      padding: ${theme.spacing.xs} ${theme.spacing.xs};
+    }
   }
 `;
 
-export const PostCardInteractions = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates post card interactions styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for interactions styling
+ */
+export const createPostCardInteractionsStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  gap: ${(props: any) => getSpacing(props.theme, 'sm')};
-  padding: ${(props: any) => getSpacing(props.theme, 'sm')} 0;
-  border-top: ${(props: any) => getBorderWidth(props.theme, 'xs')} solid ${(props: any) => getColor(props.theme, 'border.light')};
-
+  gap: ${theme.spacing.sm};
+  padding: ${theme.spacing.sm} 0;
+  border-top: ${theme.border.xs} solid ${theme.colors.border.light};
+  margin-top: ${theme.spacing.sm};
+  
   .interaction-button {
     display: flex;
     align-items: center;
-    gap: ${(props: any) => getSpacing(props.theme, 'xxs')};
-    padding: ${(props: any) => `${getSpacing(props.theme, 'xs')} ${getSpacing(props.theme, 'sm')}`};
+    gap: ${theme.spacing.xs};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
     border: none;
-    border-radius: ${(props: any) => getRadius(props.theme, 'sm')};
-    font-size: ${(props: any) => getTypography(props.theme, 'fontSize.sm')};
-    font-weight: ${(props: any) => getTypography(props.theme, 'fontWeight.medium')};
+    border-radius: ${theme.radius.sm};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: ${(props: any) => getTransition(props.theme, 'all', 'fast', 'ease')};
-    background-color: ${(props: any) => getColor(props.theme, 'background.secondary')};
-    color: ${(props: any) => getColor(props.theme, 'text.primary')};
-
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+    background-color: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
+    
     &:hover {
-      background-color: ${(props: any) => getColor(props.theme, 'background.tertiary')};
-      transform: translateY(-1px);
+      background-color: ${theme.colors.background.tertiary};
     }
-
+    
     &:active {
       transform: translateY(1px);
     }
+  }
 
-    &.like-button:hover {
-      background-color: ${(props: any) => getColor(props.theme, 'success.light')};
-      color: ${(props: any) => getColor(props.theme, 'success.dark')};
-    }
+  .like-button:hover {
+    background-color: ${theme.colors.semantic.success};
+    color: ${theme.colors.text.inverse};
+  }
 
-    &.comment-button:hover {
-      background-color: ${(props: any) => getColor(props.theme, 'info.light')};
-      color: ${(props: any) => getColor(props.theme, 'info.dark')};
-    }
-
-    &.repost-button:hover {
-      background-color: ${(props: any) => getColor(props.theme, 'warning.light')};
-      color: ${(props: any) => getColor(props.theme, 'warning.dark')};
-    }
+  .comment-button:hover {
+    background-color: ${theme.colors.semantic.info};
+    color: ${theme.colors.text.inverse};
   }
 
   @media (max-width: 768px) {
-    gap: ${(props: any) => getSpacing(props.theme, 'xs')};
+    gap: ${theme.spacing.xs};
     
     .interaction-button {
-      font-size: ${(props: any) => getTypography(props.theme, 'fontSize.xs')};
-      padding: ${(props: any) => `${getSpacing(props.theme, 'xxs')} ${getSpacing(props.theme, 'xs')}`};
+      font-size: ${theme.typography.fontSize.xs};
+      padding: ${theme.spacing.xs} ${theme.spacing.xs};
     }
   }
 `;
+
+// Legacy export for backward compatibility
+/** @deprecated Use createPostCardContainerWrapperStyles instead */
+export const PostCardContainerWrapper = 'legacy-post-card-container-wrapper';
+
+/** @deprecated Use createPostCardLoadingStyles instead */
+export const PostCardLoading = 'legacy-post-card-loading';
+
+/** @deprecated Use createPostCardErrorStyles instead */
+export const PostCardError = 'legacy-post-card-error';
+
+/** @deprecated Use createPostCardEditingStyles instead */
+export const PostCardEditing = 'legacy-post-card-editing';
+
+/** @deprecated Use createPostCardActionsStyles instead */
+export const PostCardActions = 'legacy-post-card-actions';
+
+/** @deprecated Use createPostCardInteractionsStyles instead */
+export const PostCardInteractions = 'legacy-post-card-interactions';

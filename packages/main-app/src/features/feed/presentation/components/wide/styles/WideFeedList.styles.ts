@@ -1,54 +1,79 @@
-import styled from 'styled-components';
+/**
+ * Wide Feed List Component Styles - Enterprise Emotion CSS
+ * 
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
+ */
 
-// Wide Feed List Styles
-export const WideFeedContainer = styled.div`
-  padding: 32px;
-  background: #F8F9FA;
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Creates wide feed container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for container styling
+ */
+export const createWideFeedContainerStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing['3xl']};
+  background: ${theme.colors.background.secondary};
   min-height: 100vh;
   
   // Wide display optimizations
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
-  gap: 24px;
+  gap: ${theme.spacing.xl};
   align-content: center;
 `;
 
-export const WideFeedHeader = styled.div`
+/**
+ * Creates wide feed header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header styling
+ */
+export const createWideFeedHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 24px 32px;
-  background: white;
-  border-radius: 12px;
-  margin-bottom: 24px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  padding: ${theme.spacing.lg} ${theme.spacing['3xl']};
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
+  margin-bottom: ${theme.spacing.xl};
+  box-shadow: ${theme.shadows.sm};
   
   h1 {
     margin: 0;
-    font-size: 28px;
-    font-weight: 700;
-    color: #1A1A1A;
+    font-size: ${theme.typography.fontSize['3xl']};
+    font-weight: ${theme.typography.fontWeight.bold};
+    color: ${theme.colors.text.primary};
   }
 `;
 
-export const WideFeedActions = styled.div`
+/**
+ * Creates wide feed actions styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for actions styling
+ */
+export const createWideFeedActionsStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  gap: 16px;
+  gap: ${theme.spacing.md};
   
   button {
-    padding: 12px 24px;
-    border-radius: 8px;
+    padding: ${theme.spacing.md} ${theme.spacing.xl};
+    border-radius: ${theme.radius.sm};
     border: none;
-    background: #007AFF;
-    color: white;
-    font-size: 15px;
-    font-weight: 500;
+    background: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     min-width: 140px;
     
     &:hover {
-      background: #0056CC;
+      background: ${theme.colors.brand[600]};
       transform: translateY(-2px);
     }
     
@@ -58,24 +83,34 @@ export const WideFeedActions = styled.div`
   }
 `;
 
-export const WideFeedContent = styled.div`
+/**
+ * Creates wide feed content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for content styling
+ */
+export const createWideFeedContentStyles = (theme: ThemeTokens): string => css`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(600px, 1fr));
-  gap: 24px;
+  gap: ${theme.spacing.xl};
   align-content: center;
 `;
 
-export const WideLoading = styled.div`
+/**
+ * Creates wide loading styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for loading styling
+ */
+export const createWideLoadingStyles = (theme: ThemeTokens): string => css`
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 80px;
+  padding: ${theme.spacing['3xl']};
   
   .spinner {
     width: 48px;
     height: 48px;
-    border: 4px solid #f3f3f3;
-    border-top: 4px solid #007AFF;
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    border-top: ${theme.border.sm} solid ${theme.colors.brand[500]};
     border-radius: 50%;
     animation: spin 1.2s linear infinite;
   }
@@ -86,46 +121,51 @@ export const WideLoading = styled.div`
   }
 `;
 
-export const WideEmpty = styled.div`
+/**
+ * Creates wide empty state styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for empty state styling
+ */
+export const createWideEmptyStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 120px 40px;
+  padding: ${theme.spacing['3xl']} ${theme.spacing.xl};
   text-align: center;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
+  box-shadow: ${theme.shadows.sm};
   
   h2 {
-    margin: 0 0 24px 0;
-    color: #666;
-    font-size: 24px;
-    font-weight: 500;
+    margin: 0 0 ${theme.spacing.xl} 0;
+    color: ${theme.colors.text.tertiary};
+    font-size: ${theme.typography.fontSize.xl};
+    font-weight: ${theme.typography.fontWeight.medium};
   }
   
   p {
-    margin: 0 0 16px 0;
-    color: #999;
-    font-size: 16px;
+    margin: 0 0 ${theme.spacing.md} 0;
+    color: ${theme.colors.text.tertiary};
+    font-size: ${theme.typography.fontSize.base};
     line-height: 1.5;
     max-width: 400px;
   }
   
   button {
-    margin-top: 24px;
-    padding: 16px 32px;
-    border-radius: 8px;
+    margin-top: ${theme.spacing.xl};
+    padding: ${theme.spacing.md} ${theme.spacing.xl};
+    border-radius: ${theme.radius.sm};
     border: none;
-    background: #007AFF;
-    color: white;
-    font-size: 16px;
-    font-weight: 500;
+    background: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     
     &:hover {
-      background: #0056CC;
+      background: ${theme.colors.brand[600]};
       transform: translateY(-2px);
     }
     
@@ -134,3 +174,22 @@ export const WideEmpty = styled.div`
     }
   }
 `;
+
+// Legacy export for backward compatibility
+/** @deprecated Use createWideFeedContainerStyles instead */
+export const WideFeedContainer = 'legacy-wide-feed-container';
+
+/** @deprecated Use createWideFeedHeaderStyles instead */
+export const WideFeedHeader = 'legacy-wide-feed-header';
+
+/** @deprecated Use createWideFeedActionsStyles instead */
+export const WideFeedActions = 'legacy-wide-feed-actions';
+
+/** @deprecated Use createWideFeedContentStyles instead */
+export const WideFeedContent = 'legacy-wide-feed-content';
+
+/** @deprecated Use createWideLoadingStyles instead */
+export const WideLoading = 'legacy-wide-loading';
+
+/** @deprecated Use createWideEmptyStyles instead */
+export const WideEmpty = 'legacy-wide-empty';

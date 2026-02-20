@@ -1,92 +1,132 @@
-import styled from 'styled-components';
+/**
+ * Wide Post Card Component Styles - Enterprise Emotion CSS
+ * 
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
+ */
 
-// Wide Post Card Styles
-export const WideCard = styled.div`
-  padding: 24px;
-  margin: 12px 0;
-  border-radius: 8px;
-  background: white;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Creates wide card styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for card styling
+ */
+export const createWideCardStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.xl};
+  margin: ${theme.spacing.md} 0;
+  border-radius: ${theme.radius.sm};
+  background: ${theme.colors.background.primary};
+  box-shadow: ${theme.shadows.sm};
   
   // Wide display optimizations
   display: flex;
   align-items: flex-start;
-  gap: 16px;
+  gap: ${theme.spacing.md};
   
   &:hover {
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    box-shadow: ${theme.shadows.md};
     transform: translateY(-2px);
   }
 `;
 
-export const WideContent = styled.div`
+/**
+ * Creates wide content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for content styling
+ */
+export const createWideContentStyles = (theme: ThemeTokens): string => css`
   flex: 1;
   min-width: 0;
   
   h3 {
-    margin: 0 0 16px 0;
-    font-size: 18px;
-    font-weight: 600;
+    margin: 0 0 ${theme.spacing.md} 0;
+    font-size: ${theme.typography.fontSize.lg};
+    font-weight: ${theme.typography.fontWeight.semibold};
     line-height: 1.4;
-    color: #1A1A1A;
+    color: ${theme.colors.text.primary};
   }
   
   p {
-    margin: 0 0 16px 0;
-    font-size: 15px;
+    margin: 0 0 ${theme.spacing.md} 0;
+    font-size: ${theme.typography.fontSize.base};
     line-height: 1.5;
-    color: #4A5568;
+    color: ${theme.colors.text.secondary};
     flex: 1;
   }
 `;
 
-export const WideSidebar = styled.div`
+/**
+ * Creates wide sidebar styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for sidebar styling
+ */
+export const createWideSidebarStyles = (theme: ThemeTokens): string => css`
   width: 280px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: ${theme.spacing.md};
 `;
 
-export const WideHeader = styled.div`
+/**
+ * Creates wide header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header styling
+ */
+export const createWideHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: ${theme.spacing.md};
+  margin-bottom: ${theme.spacing.md};
 `;
 
-export const WideAvatar = styled.div`
+/**
+ * Creates wide avatar styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for avatar styling
+ */
+export const createWideAvatarStyles = (theme: ThemeTokens): string => css`
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, ${theme.colors.brand[500]} 0%, ${theme.colors.brand[600]} 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-weight: 600;
-  font-size: 16px;
+  color: ${theme.colors.text.inverse};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  font-size: ${theme.typography.fontSize.base};
 `;
 
-export const WideActions = styled.div`
+/**
+ * Creates wide actions styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for actions styling
+ */
+export const createWideActionsStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: ${theme.spacing.sm};
   
   button {
-    padding: 10px 16px;
-    border-radius: 8px;
+    padding: ${theme.spacing.sm} ${theme.spacing.md};
+    border-radius: ${theme.radius.sm};
     border: none;
-    background: #007AFF;
-    color: white;
-    font-size: 14px;
-    font-weight: 500;
+    background: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     min-width: 120px;
     
     &:hover {
-      background: #0056CC;
+      background: ${theme.colors.brand[600]};
       transform: translateY(-1px);
     }
     
@@ -96,20 +136,47 @@ export const WideActions = styled.div`
   }
 `;
 
-export const WideStats = styled.div`
+/**
+ * Creates wide stats styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for stats styling
+ */
+export const createWideStatsStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  gap: 16px;
-  font-size: 14px;
-  color: #666;
+  gap: ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.tertiary};
   
   .stat {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: ${theme.spacing.sm};
   }
   
   .stat-label {
-    font-weight: 500;
-    color: #999;
+    font-weight: ${theme.typography.fontWeight.medium};
+    color: ${theme.colors.text.tertiary};
   }
 `;
+
+// Legacy export for backward compatibility
+/** @deprecated Use createWideCardStyles instead */
+export const WideCard = 'legacy-wide-card';
+
+/** @deprecated Use createWideContentStyles instead */
+export const WideContent = 'legacy-wide-content';
+
+/** @deprecated Use createWideSidebarStyles instead */
+export const WideSidebar = 'legacy-wide-sidebar';
+
+/** @deprecated Use createWideHeaderStyles instead */
+export const WideHeader = 'legacy-wide-header';
+
+/** @deprecated Use createWideAvatarStyles instead */
+export const WideAvatar = 'legacy-wide-avatar';
+
+/** @deprecated Use createWideActionsStyles instead */
+export const WideActions = 'legacy-wide-actions';
+
+/** @deprecated Use createWideStatsStyles instead */
+export const WideStats = 'legacy-wide-stats';

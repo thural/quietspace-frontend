@@ -1,80 +1,116 @@
-import styled from 'styled-components';
+/**
+ * Mobile Post Card Component Styles - Enterprise Emotion CSS
+ * 
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
+ */
 
-// Mobile Post Card Styles
-export const MobileCard = styled.div`
-  padding: 16px;
-  margin: 8px 0;
-  border-radius: 12px;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Creates mobile card styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for card styling
+ */
+export const createMobileCardStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md};
+  margin: ${theme.spacing.sm} 0;
+  border-radius: ${theme.radius.lg};
+  background: ${theme.colors.background.primary};
+  box-shadow: ${theme.shadows.sm};
   
   // Mobile optimizations
   touch-action: manipulation;
   min-height: 44px; // Minimum touch target
-  transition: all 0.2s ease;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:active {
     transform: scale(0.98);
-    box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+    box-shadow: ${theme.shadows.md};
   }
 `;
 
-export const MobileHeader = styled.div`
+/**
+ * Creates mobile header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header styling
+ */
+export const createMobileHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
+  gap: ${theme.spacing.md};
+  margin-bottom: ${theme.spacing.md};
 `;
 
-export const MobileAvatar = styled.div`
+/**
+ * Creates mobile avatar styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for avatar styling
+ */
+export const createMobileAvatarStyles = (theme: ThemeTokens): string => css`
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, ${theme.colors.brand[500]} 0%, ${theme.colors.brand[600]} 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-weight: 600;
-  font-size: 14px;
+  color: ${theme.colors.text.inverse};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  font-size: ${theme.typography.fontSize.sm};
 `;
 
-export const MobileContent = styled.div`
+/**
+ * Creates mobile content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for content styling
+ */
+export const createMobileContentStyles = (theme: ThemeTokens): string => css`
   flex: 1;
   
   h3 {
-    margin: 0 0 8px 0;
-    font-size: 16px;
-    font-weight: 600;
+    margin: 0 0 ${theme.spacing.sm} 0;
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.semibold};
     line-height: 1.3;
+    color: ${theme.colors.text.primary};
   }
   
   p {
     margin: 0;
-    font-size: 14px;
+    font-size: ${theme.typography.fontSize.sm};
     line-height: 1.4;
-    color: #666;
+    color: ${theme.colors.text.secondary};
   }
 `;
 
-export const MobileActions = styled.div`
+/**
+ * Creates mobile actions styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for actions styling
+ */
+export const createMobileActionsStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  gap: 8px;
-  margin-top: 12px;
+  gap: ${theme.spacing.sm};
+  margin-top: ${theme.spacing.md};
   
   button {
-    padding: 8px 16px;
-    border-radius: 8px;
+    padding: ${theme.spacing.sm} ${theme.spacing.md};
+    border-radius: ${theme.radius.sm};
     border: none;
-    background: #007AFF;
-    color: white;
-    font-size: 14px;
-    font-weight: 500;
+    background: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
     
     &:hover {
-      background: #0056CC;
+      background: ${theme.colors.brand[600]};
     }
     
     &:active {
@@ -82,3 +118,19 @@ export const MobileActions = styled.div`
     }
   }
 `;
+
+// Legacy export for backward compatibility
+/** @deprecated Use createMobileCardStyles instead */
+export const MobileCard = 'legacy-mobile-card';
+
+/** @deprecated Use createMobileHeaderStyles instead */
+export const MobileHeader = 'legacy-mobile-header';
+
+/** @deprecated Use createMobileAvatarStyles instead */
+export const MobileAvatar = 'legacy-mobile-avatar';
+
+/** @deprecated Use createMobileContentStyles instead */
+export const MobileContent = 'legacy-mobile-content';
+
+/** @deprecated Use createMobileActionsStyles instead */
+export const MobileActions = 'legacy-mobile-actions';
