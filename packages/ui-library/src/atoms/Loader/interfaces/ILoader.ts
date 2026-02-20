@@ -17,6 +17,11 @@ import { BaseComponentProps as IBaseComponentProps } from '../../../utils/types'
 export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /**
+ * Loader color type
+ */
+export type LoaderColor = 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
+
+/**
  * Loader component props interface
  */
 export interface ILoaderProps extends IBaseComponentProps {
@@ -35,9 +40,9 @@ export interface ILoaderProps extends Omit<IBaseComponentProps, 'ref' | 'id'> {
   /** Loader size */
   size?: string | number | ComponentSize;
   /** Loader color */
-  color?: string;
+  color?: LoaderColor;
   /** Loader variant */
-  variant?: ComponentSize;
+  variant?: 'spinner' | 'dots' | 'pulse' | 'bars' | ComponentSize;
   /** Border width */
   borderWidth?: string;
   /** Ref for DOM access */

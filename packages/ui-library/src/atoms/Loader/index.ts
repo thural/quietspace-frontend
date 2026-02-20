@@ -16,7 +16,10 @@ export {
     spinKeyframes,
     createLoaderContainerStyles,
     createSpinnerStyles,
-    getSize,
-    getBorderWidthUtil,
-    getSpinnerColor
+    createDotsLoaderStyles,
+    createPulseLoaderStyles,
+    createBarsLoaderStyles,
+    createLoaderTextStyles,
+    // Legacy exports for backward compatibility
+    createContainerStyles
 } from './styles';

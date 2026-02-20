@@ -1,124 +1,152 @@
 /**
  * Tabs Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the Tabs component
+ * Enterprise-grade Emotion CSS styles for Tabs component
  * with theme integration, animations, and responsive design.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Base container styles for the tabs component
+ * Tabs component variants
  */
-export const tabsContainerStyles = () => css`
+type TabsVariant = 'default' | 'pills' | 'compact' | 'vertical';
+
+type TabsAlignment = 'start' | 'center' | 'end';
+
+type TabColor = 'brand.500' | 'semantic.primary' | 'semantic.secondary' | 'semantic.success' | 'semantic.warning' | 'semantic.error';
+
+/**
+ * Creates base container styles for tabs component using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createTabsContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   width: 100%;
 `;
 
 /**
- * Styles for the tabs list container
+ * @deprecated Use createTabsContainerStyles instead
  */
-export const tabsListStyles = (
+export const tabsContainerStyles = createTabsContainerStyles;
+
+/**
+ * Creates styles for tabs list container using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {TabsAlignment} justify - Tab alignment within container
+ * @param {boolean} grow - Whether tabs should grow to fill available space
+ * @returns {string} CSS string for styling
+ */
+export const createTabsListStyles = (
   theme: ThemeTokens,
-  justify: 'center' | 'start' | 'end' = 'start',
+  justify: TabsAlignment = 'start',
   grow: boolean = false
-) => css`
+): string => css`
   display: flex;
-  justify-content: ${justify === 'center' ? 'center' :
-    justify === 'end' ? 'flex-end' : 'flex-start'};
-  ${grow && 'flex: 1;'}
-  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
-  margin-bottom: ${theme.spacing.md};
+  flex-direction: row;
+  align-items: center;
+  justify-content: ${justify === 'center' ? 'center' : justify === 'end' ? 'flex-end' : 'flex-start'};
+  border-bottom: ${theme.border.hairline} solid ${theme.colors.border.light};
+  flex-grow: ${grow ? '1' : '0'};
+  position: relative;
 `;
 
 /**
- * Styles for individual tab buttons
+ * @deprecated Use createTabsListStyles instead
  */
-export const tabButtonStyles = (
+export const tabsListStyles = createTabsListStyles;
+
+/**
+ * Creates styles for individual tab buttons using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} active - Whether tab is currently active
+ * @param {TabColor} color - Color theme for the tab
+ * @param {boolean} disabled - Whether tab is disabled
+ * @param {TabsVariant} variant - Tab variant style
+ * @returns {string} CSS string for styling
+ */
+export const createTabButtonStyles = (
   theme: ThemeTokens,
   active: boolean = false,
-  color: string = 'brand.500'
-) => css`
+  color: TabColor = 'brand.500',
+  disabled: boolean = false,
+  variant: TabsVariant = 'default'
+): string => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
   background: none;
   border: none;
-  padding: ${theme.spacing.sm} ${theme.spacing.lg};
-  cursor: pointer;
+  border-bottom: ${variant === 'pills' ? 'none' : theme.border.hairline} solid ${active ? (() => {
+    const [category, shade] = color.split('.');
+    return (theme.colors as any)[category]?.[shade] || theme.colors.brand[500];
+  })() : 'transparent'};
+  color: ${active ? (() => {
+    const [category, shade] = color.split('.');
+    return (theme.colors as any)[category]?.[shade] || theme.colors.brand[500];
+  })() : theme.colors.text.secondary};
+  cursor: ${disabled ? 'not-allowed' : 'pointer'};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   font-size: ${theme.typography.fontSize.base};
-  font-family: ${theme.typography.fontFamily.sans.join(', ')};
-  font-weight: ${theme.typography.fontWeight.medium};
-  color: ${active ?
-    (theme.colors as any)[color.split('.')[0]][color.split('.')[1]] :
-    theme.colors.text.secondary};
-  border-bottom: ${theme.border.md} solid ${active ?
-    (theme.colors as any)[color.split('.')[0]][color.split('.')[1]] :
-    'transparent'};
-  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
-  display: flex;
-  align-items: center;
-  gap: ${theme.spacing.sm};
-  position: relative;
+  font-weight: ${active ? theme.typography.fontWeight.semibold : theme.typography.fontWeight.medium};
   white-space: nowrap;
-  user-select: none;
+  position: relative;
+  opacity: ${disabled ? '0.6' : '1'};
 
   &:hover:not(:disabled) {
-    color: ${(theme.colors as any)[color.split('.')[0]][color.split('.')[1]]};
-    background-color: ${theme.colors.background.secondary};
+    color: ${(() => {
+    const [category, shade] = color.split('.');
+    return (theme.colors as any)[category]?.[shade] || theme.colors.brand[500];
+  })()};
+    background-color: ${variant === 'pills' ? theme.colors.background.tertiary : 'transparent'};
   }
 
   &:focus {
     outline: none;
     box-shadow: 0 0 0 ${theme.spacing.xs} ${theme.colors.brand[200]};
   }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.6;
-    color: ${theme.colors.text.tertiary};
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    right: 0;
-    height: ${theme.border.md};
-    background: ${(theme.colors as any)[color.split('.')[0]][color.split('.')[1]]};
-    transform: ${active ? 'scaleX(1)' : 'scaleX(0)'};
-    transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
-  }
 `;
 
 /**
- * Styles for tab panel content
+ * @deprecated Use createTabButtonStyles instead
  */
-export const tabPanelStyles = (
+export const tabButtonStyles = createTabButtonStyles;
+
+/**
+ * Creates styles for tab panel content using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} active - Whether panel is currently active
+ * @returns {string} CSS string for styling
+ */
+export const createTabPanelStyles = (
   theme: ThemeTokens,
   active: boolean = false
-) => css`
+): string => css`
+  padding: ${theme.spacing.lg};
   display: ${active ? 'block' : 'none'};
-  width: 100%;
-  opacity: ${active ? '1' : '0'};
-  transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
-  
-  ${active && css`
-    animation: ${tabPanelFadeIn} ${theme.animation.duration.fast}ms ${theme.animation.easing.ease};
-  `}
+  animation: ${active ? 'tabPanelFadeIn 0.3s ease' : 'none'};
 `;
 
 /**
- * Keyframe animation for tab panel fade-in effect
+ * @deprecated Use createTabPanelStyles instead
  */
-const tabPanelFadeIn = css`
+export const tabPanelStyles = createTabPanelStyles;
+
+/**
+ * Creates keyframe animation for tab panel fade-in effect using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for animation
+ */
+export const createTabPanelFadeIn = (theme: ThemeTokens): string => css`
   @keyframes tabPanelFadeIn {
     from {
       opacity: 0;
-      transform: translateY(8px);
+      transform: translateY(${theme.spacing.xs});
     }
     to {
       opacity: 1;
@@ -128,12 +156,21 @@ const tabPanelFadeIn = css`
 `;
 
 /**
- * Responsive styles for mobile devices
+ * @deprecated Use createTabPanelFadeIn instead
  */
-export const tabsResponsiveStyles = (theme: ThemeTokens) => css`
+export const tabPanelFadeIn = createTabPanelFadeIn;
+
+/**
+ * Creates responsive styles for mobile devices
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {TabsVariant} variant - Tab variant for responsive styling
+ * @returns {string} CSS string for responsive styling
+ */
+export const createTabsResponsiveStyles = (theme: ThemeTokens, variant: TabsVariant = 'default'): string => css`
   @media (max-width: ${theme.breakpoints.sm}) {
-    ${tabsListStyles(theme, 'start', false)} {
+    .tabs-list {
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
       
@@ -142,37 +179,56 @@ export const tabsResponsiveStyles = (theme: ThemeTokens) => css`
       }
     }
     
-    ${tabButtonStyles(theme, false)} {
-      padding: ${theme.spacing.sm} ${theme.spacing.md};
-      font-size: ${theme.typography.fontSize.sm};
-      min-width: fit-content;
+    .tab-button {
+      flex-shrink: 0;
+      white-space: nowrap;
     }
   }
 `;
 
 /**
- * Styles for tab indicator (animated underline)
+ * @deprecated Use createTabsResponsiveStyles instead
  */
-export const tabIndicatorStyles = (
+export const tabsResponsiveStyles = createTabsResponsiveStyles;
+
+/**
+ * Creates styles for tab indicator (animated underline) using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {TabColor} color - Color theme for the indicator
+ * @param {number} left - Left position of the indicator
+ * @param {number} width - Width of the indicator
+ * @returns {string} CSS string for styling
+ */
+export const createTabIndicatorStyles = (
   theme: ThemeTokens,
-  color: string = 'brand.500',
+  color: TabColor = 'brand.500',
   left: number = 0,
   width: number = 0
-) => css`
+): string => css`
   position: absolute;
   bottom: 0;
   left: ${left}px;
   width: ${width}px;
   height: ${theme.border.md};
-  background: ${(theme.colors as any)[color.split('.')[0]][color.split('.')[1]]};
+  background: ${(() => {
+    const [category, shade] = color.split('.');
+    return (theme.colors as any)[category]?.[shade] || theme.colors.brand[500];
+  })()};
   transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease}, ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   pointer-events: none;
 `;
 
 /**
- * Styles for vertical tabs layout
+ * @deprecated Use createTabIndicatorStyles instead
  */
-export const tabsVerticalStyles = (theme: ThemeTokens) => css`
+export const tabIndicatorStyles = createTabIndicatorStyles;
+
+/**
+ * Creates styles for vertical tabs layout using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createTabsVerticalStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: row;
   height: 100%;
@@ -180,21 +236,8 @@ export const tabsVerticalStyles = (theme: ThemeTokens) => css`
   .tabs-list-vertical {
     flex-direction: column;
     border-bottom: none;
-    border-right: ${theme.border.sm} solid ${theme.colors.border.light};
-    margin-bottom: 0;
-    margin-right: ${theme.spacing.md};
+    border-right: ${theme.border.hairline} solid ${theme.colors.border.light};
     min-width: 200px;
-  }
-  
-  .tab-button-vertical {
-    border-bottom: none;
-    border-right: ${theme.border.md} solid transparent;
-    justify-content: flex-start;
-    padding: ${theme.spacing.md} ${theme.spacing.lg};
-    
-    &.active {
-      border-right-color: ${theme.colors.brand[500]};
-    }
   }
   
   .tabs-panels-vertical {
@@ -205,24 +248,42 @@ export const tabsVerticalStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Styles for compact tabs variant
+ * @deprecated Use createTabsVerticalStyles instead
  */
-export const tabsCompactStyles = (theme: ThemeTokens) => css`
-  ${tabButtonStyles(theme, false)} {
+export const tabsVerticalStyles = createTabsVerticalStyles;
+
+/**
+ * Creates styles for compact tabs variant using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createTabsCompactStyles = (theme: ThemeTokens): string => css`
+  .tab-button {
     padding: ${theme.spacing.xs} ${theme.spacing.sm};
     font-size: ${theme.typography.fontSize.sm};
   }
   
-  ${tabsListStyles(theme, 'start', false)} {
+  .tabs-list {
     margin-bottom: ${theme.spacing.sm};
   }
 `;
 
 /**
- * Styles for pills tabs variant
+ * @deprecated Use createTabsCompactStyles instead
  */
-export const tabsPillsStyles = (theme: ThemeTokens, color: string = 'brand.500') => css`
-  ${tabsListStyles(theme, 'start', false)} {
+export const tabsCompactStyles = createTabsCompactStyles;
+
+/**
+ * Creates styles for pills tabs variant using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {TabColor} color - Color theme for the pills
+ * @returns {string} CSS string for styling
+ */
+export const createTabsPillsStyles = (
+  theme: ThemeTokens,
+  color: TabColor = 'brand.500'
+): string => css`
+  .tabs-list {
     border-bottom: none;
     gap: ${theme.spacing.sm};
     padding: ${theme.spacing.xs};
@@ -230,17 +291,23 @@ export const tabsPillsStyles = (theme: ThemeTokens, color: string = 'brand.500')
     border-radius: ${theme.radius.lg};
   }
   
-  ${tabButtonStyles(theme, false, color)} {
+  .tab-button {
     border-bottom: none;
     border-radius: ${theme.radius.md};
     padding: ${theme.spacing.sm} ${theme.spacing.md};
     
     &.active {
-      background-color: ${(theme.colors as any)[color.split('.')[0]][color.split('.')[1]]};
+      background-color: ${(() => {
+    const [category, shade] = color.split('.');
+    return (theme.colors as any)[category]?.[shade] || theme.colors.brand[500];
+  })()};
       color: ${theme.colors.text.inverse};
       
       &:hover {
-        background-color: ${(theme.colors as any)[color.split('.')[0]][color.split('.')[1]]};
+        background-color: ${(() => {
+    const [category, shade] = color.split('.');
+    return (theme.colors as any)[category]?.[shade] || theme.colors.brand[500];
+  })()};
         opacity: 0.9;
       }
     }
@@ -250,3 +317,8 @@ export const tabsPillsStyles = (theme: ThemeTokens, color: string = 'brand.500')
     }
   }
 `;
+
+/**
+ * @deprecated Use createTabsPillsStyles instead
+ */
+export const tabsPillsStyles = createTabsPillsStyles;

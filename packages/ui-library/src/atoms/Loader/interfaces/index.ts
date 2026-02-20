@@ -4,4 +4,4 @@
  * Exports all Loader component interfaces.
  */
 
-export type { ILoaderProps } from './ILoader';
+export type { ILoaderProps, ComponentSize, LoaderColor } from './ILoader';

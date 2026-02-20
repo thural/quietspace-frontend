@@ -1,11 +1,13 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * CheckBox wrapper styles
+ * Creates CheckBox wrapper styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const CheckBoxWrapper = (theme: ThemeTokens) => css`
+export const createCheckBoxWrapperStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   margin: ${theme.spacing.xs} 0;
@@ -13,9 +15,27 @@ export const CheckBoxWrapper = (theme: ThemeTokens) => css`
 `;
 
 /**
- * CheckBox input styles
+ * @deprecated Use createCheckBoxWrapperStyles instead
  */
-export const CheckBoxInput = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', error: boolean = false) => css`
+export const CheckBoxWrapper = createCheckBoxWrapperStyles;
+
+/**
+ * CheckBox size variants
+ */
+type CheckBoxSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+/**
+ * Creates CheckBox input styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {CheckBoxSize} size - CheckBox size variant
+ * @param {boolean} error - Whether the CheckBox is in error state
+ * @returns {string} CSS string for styling
+ */
+export const createCheckBoxInputStyles = (
+  theme: ThemeTokens,
+  size: CheckBoxSize = 'md',
+  error: boolean = false
+): string => css`
   appearance: none;
   background: ${theme.colors.background.primary};
   border: ${theme.border.sm} solid ${error ? theme.colors.semantic.error : theme.colors.border.medium};
@@ -113,3 +133,8 @@ export const CheckBoxInput = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg
     border-color: ${theme.colors.text.tertiary};
   }
 `;
+
+/**
+ * @deprecated Use createCheckBoxInputStyles instead
+ */
+export const CheckBoxInput = createCheckBoxInputStyles;

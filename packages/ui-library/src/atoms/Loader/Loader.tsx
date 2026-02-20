@@ -2,12 +2,14 @@
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ILoaderProps } from './interfaces';
+import type { ComponentSize, LoaderColor } from './interfaces';
 import {
     createLoaderContainerStyles,
     createSpinnerStyles,
-    getSize,
-    getSpinnerColor,
-    getBorderWidthUtil
+    createDotsLoaderStyles,
+    createPulseLoaderStyles,
+    createBarsLoaderStyles,
+    createLoaderTextStyles
 } from './styles';
 
 /**
@@ -45,10 +47,9 @@ export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
      */
     protected override renderContent(): ReactNode {
         const {
-            size,
-            color,
-            variant = 'md',
-            borderWidth,
+            size = 'md',
+            color = 'primary',
+            variant = 'spinner',
             className,
             testId,
             theme,
@@ -56,20 +57,32 @@ export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
         } = this.props;
 
         // Use variant prop first, then size prop, then default
-        const finalSize = getSize(theme, variant);
-        const finalColor = getSpinnerColor(theme, color);
-        const finalBorderWidth = getBorderWidthUtil(theme, borderWidth || 'normal');
+        const finalSize = size as ComponentSize;
+        const finalColor = color as LoaderColor;
+        const finalBorderWidth = 'normal';
 
         return (
             <div
-                css={createLoaderContainerStyles()}
+                css={createLoaderContainerStyles(theme, "md", true)}
                 className={className}
                 data-testid={testId}
-                {...props}
             >
                 <div
-                    css={createSpinnerStyles(theme, finalSize, finalColor, finalBorderWidth)}
-                />
+                    css={createLoaderTextStyles(theme)}
+                >
+                    {variant === 'spinner' && (
+                        <div css={createSpinnerStyles(theme, finalSize, finalColor)} />
+                    )}
+                    {variant === 'dots' && (
+                        <div css={createDotsLoaderStyles(theme, finalSize, finalColor)} />
+                    )}
+                    {variant === 'pulse' && (
+                        <div css={createPulseLoaderStyles(theme, finalSize, finalColor)} />
+                    )}
+                    {variant === 'bars' && (
+                        <div css={createBarsLoaderStyles(theme, finalSize, finalColor)} />
+                    )}
+                </div>
             </div>
         );
     }

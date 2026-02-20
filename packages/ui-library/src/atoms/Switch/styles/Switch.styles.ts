@@ -1,16 +1,25 @@
 /**
  * Switch Component Styles
  * 
- * Emotion CSS styles for the Switch component with toggle functionality.
+ * Enterprise-grade CSS-in-JS styles for the Switch component with toggle functionality.
+ * Refactored to use @emotion/css with clean theme access and semantic colors.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Create switch container styles using theme tokens
+ * Size variants for the switch component
  */
-export const createSwitchContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => css`
+type SwitchSize = 'sm' | 'md' | 'lg';
+
+/**
+ * Creates switch container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {SwitchSize} size - Size variant for the switch (default: 'md')
+ * @returns {string} CSS string for switch container styling
+ */
+export const createSwitchContainerStyles = (theme: ThemeTokens, size: SwitchSize = 'md'): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.sm};
@@ -59,7 +68,7 @@ export const createSwitchContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md
     }
     
     input:checked + .switch-slider {
-      background-color: ${theme.colors.brand[500]};
+      background-color: ${theme.colors.semantic.success};
       
       &:before {
         transform: translateX(${size === 'sm' ? '1rem' : size === 'lg' ? '1.5rem' : '1.25rem'});
@@ -67,7 +76,54 @@ export const createSwitchContainerStyles = (theme: ThemeTokens, size: 'sm' | 'md
     }
     
     input:focus + .switch-slider {
-      box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
+      box-shadow: 0 0 0 3px ${theme.colors.semantic.success}33;
     }
   }
 `;
+
+/**
+ * Creates switch track styles for different states
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isChecked - Whether the switch is checked
+ * @param {boolean} isDisabled - Whether the switch is disabled
+ * @returns {string} CSS string for switch track styling
+ */
+export const createSwitchTrackStyles = (
+  theme: ThemeTokens,
+  isChecked: boolean = false,
+  isDisabled: boolean = false
+): string => css`
+  background-color: ${isDisabled
+    ? theme.colors.border.light
+    : isChecked
+      ? theme.colors.semantic.success
+      : theme.colors.border.medium
+  };
+  opacity: ${isDisabled ? 0.6 : 1};
+  cursor: ${isDisabled ? 'not-allowed' : 'pointer'};
+`;
+
+/**
+ * Creates switch thumb styles for animation
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {SwitchSize} size - Size variant for the switch
+ * @param {boolean} isChecked - Whether the switch is checked
+ * @returns {string} CSS string for switch thumb styling
+ */
+export const createSwitchThumbStyles = (
+  theme: ThemeTokens,
+  size: SwitchSize = 'md',
+  isChecked: boolean = false
+): string => css`
+  transform: translateX(${isChecked
+    ? (size === 'sm' ? '1rem' : size === 'lg' ? '1.5rem' : '1.25rem')
+    : '0'
+  });
+  background-color: ${theme.colors.text.inverse};
+`;
+
+// Legacy exports for backward compatibility
+/**
+ * @deprecated Use createSwitchContainerStyles instead
+ */
+export const createStyles = createSwitchContainerStyles;

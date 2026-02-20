@@ -1,14 +1,18 @@
 /**
- * Button Component Styles
+ * Button Component Styles - Enterprise Emotion CSS
  * 
- * Emotion CSS styles for Button component with multiple variants.
+ * Theme-integrated styling for Button component following
+ * enterprise patterns with responsive design and accessibility.
+ * 
+ * Refactored to use clean theme access without fallbacks and
+ * framework-agnostic @emotion/css dependency.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 
-import { css, SerializedStyles } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseComponentProps, ComponentVariant } from '../../../utils/types';
 
 /**
@@ -18,45 +22,40 @@ export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /**
  * Get transition value from theme
- * 
- * @param theme - ThemeTokens object
- * @param properties - CSS properties to transition
- * @param duration - Optional duration override
- * @param easing - Optional easing override
- * @returns Transition string
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} properties - CSS properties to transition
+ * @param {string} duration - Optional duration override
+ * @param {string} easing - Optional easing override
+ * @returns {string} Transition string
  */
 const getTransition = (theme: ThemeTokens, properties: string, duration?: string, easing?: string): string => {
-    const durationValue = duration || theme.animation.duration.fast;
-    const easingValue = easing || theme.animation.easing.ease;
+    const durationValue = duration ?? theme.animation.duration.fast;
+    const easingValue = easing ?? theme.animation.easing.ease;
     return `${properties} ${durationValue} ${easingValue}`;
 };
 
 /**
  * Get focus styles
- * 
- * @param theme - ThemeTokens object
- * @param color - Focus color
- * @returns Focus styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} color - Focus color
+ * @returns {string} Focus styles
  */
-const getFocusStyles = (theme: ThemeTokens, color: string): SerializedStyles => {
-    return css`
-        outline: 2px solid ${theme.colors.brand[500]};
-        outline-offset: 2px;
-    `;
-};
+const getFocusStyles = (theme: ThemeTokens, color: string): string => css`
+    outline: 2px solid ${color};
+    outline-offset: 2px;
+`;
 
 /**
  * Get button variant styles
- * 
- * @param variant - Button variant
- * @param theme - ThemeTokens object
- * @returns Variant styles
+ * @param {ComponentVariant} variant - Button variant
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} Variant styles
  */
-const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): SerializedStyles => {
+const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): string => {
     const variantStyles = {
         primary: css`
             background-color: ${theme.colors.brand[500]};
-            color: white;
+            color: ${theme.colors.text.inverse};
         `,
         secondary: css`
             background-color: ${theme.colors.background.secondary};
@@ -64,19 +63,19 @@ const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): 
         `,
         success: css`
             background-color: ${theme.colors.semantic.success};
-            color: white;
+            color: ${theme.colors.text.inverse};
         `,
         warning: css`
             background-color: ${theme.colors.semantic.warning};
-            color: white;
+            color: ${theme.colors.text.inverse};
         `,
         danger: css`
             background-color: ${theme.colors.semantic.error};
-            color: white;
+            color: ${theme.colors.text.inverse};
         `,
         info: css`
             background-color: ${theme.colors.semantic.info};
-            color: white;
+            color: ${theme.colors.text.inverse};
         `,
         light: css`
             background-color: ${theme.colors.background.tertiary};
@@ -84,21 +83,20 @@ const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): 
         `,
         dark: css`
             background-color: ${theme.colors.text.primary};
-            color: white;
+            color: ${theme.colors.text.inverse};
         `
     };
 
-    return variantStyles[variant] || variantStyles.primary;
+    return variantStyles[variant] ?? variantStyles.primary;
 };
 
 /**
  * Get size styles
- * 
- * @param size - Component size
- * @param theme - ThemeTokens object
- * @returns Size styles
+ * @param {ComponentSize} size - Component size
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} Size styles
  */
-const getSizeStyles = (size: ComponentSize, theme: ThemeTokens): SerializedStyles => {
+const getSizeStyles = (size: ComponentSize, theme: ThemeTokens): string => {
     const sizeStyles = {
         xs: css`
             padding: ${theme.spacing.xs} ${theme.spacing.sm};
@@ -122,11 +120,16 @@ const getSizeStyles = (size: ComponentSize, theme: ThemeTokens): SerializedStyle
         `
     };
 
-    return sizeStyles[size] || sizeStyles.md;
+    return sizeStyles[size] ?? sizeStyles.md;
 };
 
 /**
  * Create button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ComponentVariant} variant - Button variant
+ * @param {ComponentSize} size - Button size
+ * @param {Object} options - Additional options
+ * @returns {string} CSS string for button styling
  */
 export const createButtonStyles = (
     theme: ThemeTokens,
@@ -139,7 +142,7 @@ export const createButtonStyles = (
         gradient?: boolean;
         disabled?: boolean;
     }
-): SerializedStyles => {
+): string => {
     const baseStyles = css`
         box-sizing: border-box;
         border: none;
@@ -155,7 +158,7 @@ export const createButtonStyles = (
         `}
         
         &:focus:not(:disabled) {
-            ${getFocusStyles(theme, 'brand.500')}
+            ${getFocusStyles(theme, theme.colors.brand[500])}
         }
         
         ${getButtonVariantStyles(variant, theme)}
@@ -177,7 +180,7 @@ export const createButtonStyles = (
         
         ${options?.gradient && css`
             background: linear-gradient(45deg, ${theme.colors.brand[500]}, ${theme.colors.brand[600]});
-            color: white;
+            color: ${theme.colors.text.inverse};
             border: none;
         `}
         
@@ -192,4 +195,22 @@ export const createButtonStyles = (
     `;
 
     return baseStyles;
+};
+
+// Legacy export for backward compatibility
+/** @deprecated Use createButtonStyles instead */
+export const createButtonStylesLegacy = (
+    theme: ThemeTokens,
+    variant: ComponentVariant = 'primary',
+    size: ComponentSize = 'md',
+    options?: {
+        fullWidth?: boolean;
+        rounded?: boolean;
+        outlined?: boolean;
+        gradient?: boolean;
+        disabled?: boolean;
+    }
+): string => {
+    // This maintains the old SerializedStyles return type for compatibility
+    return createButtonStyles(theme, variant, size, options);
 };

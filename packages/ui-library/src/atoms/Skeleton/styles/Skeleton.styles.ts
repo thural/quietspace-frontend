@@ -8,30 +8,33 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Convert dimensions using theme tokens
- * 
- * @param theme - ThemeTokens object
- * @param value - Dimension value to convert
- * @returns Converted dimension string or undefined
+ * Converts dimensions using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string | number | undefined} value - Dimension value to convert
+ * @returns {string | undefined} Converted dimension string or undefined
  */
-export const convertDimension = (theme: ThemeTokens, value: string | number | undefined): string | undefined => {
+export const createConvertDimension = (theme: ThemeTokens, value: string | number | undefined): string | undefined => {
     if (typeof value === 'number') return `${value}px`;
     if (typeof value === 'string') return value;
     return undefined;
 };
 
 /**
- * Get default dimensions using theme tokens
- * 
- * @param theme - ThemeTokens object
- * @param variant - Skeleton variant
- * @returns Default dimensions object
+ * @deprecated Use createConvertDimension instead
  */
-export const getDefaultDimensions = (theme: ThemeTokens, variant?: string): { width?: string; height?: string } => {
+export const convertDimension = createConvertDimension;
+
+/**
+ * Gets default dimensions using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Skeleton variant
+ * @returns {Object} Default dimensions object
+ */
+export const createGetDefaultDimensions = (theme: ThemeTokens, variant?: string): { width?: string; height?: string } => {
     switch (variant) {
         case 'text':
             return { width: '60%', height: theme.typography.fontSize.base };
@@ -44,12 +47,16 @@ export const getDefaultDimensions = (theme: ThemeTokens, variant?: string): { wi
 };
 
 /**
- * Size mapping using theme tokens
- * 
- * @param theme - ThemeTokens object
- * @returns Size mapping record
+ * @deprecated Use createGetDefaultDimensions instead
  */
-export const sizeMap = (theme: ThemeTokens): Record<string, { width: string; height: string }> => ({
+export const getDefaultDimensions = createGetDefaultDimensions;
+
+/**
+ * Creates size mapping using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {Record<string, { width: string; height: string }>} Size mapping record
+ */
+export const createSizeMap = (theme: ThemeTokens): Record<string, { width: string; height: string }> => ({
     xs: { width: theme.spacing.xs, height: theme.spacing.xs },
     sm: { width: theme.spacing.sm, height: theme.spacing.sm },
     md: { width: theme.spacing.md, height: theme.spacing.md },
@@ -58,24 +65,36 @@ export const sizeMap = (theme: ThemeTokens): Record<string, { width: string; hei
 });
 
 /**
- * Create skeleton container styles using theme tokens
+ * @deprecated Use createSizeMap instead
  */
-export const createSkeletonContainerStyles = (
+export const sizeMap = createSizeMap;
+
+/**
+ * Creates skeleton container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string | number | undefined} width - Width value
+ * @param {string | number | undefined} height - Height value
+ * @param {string | undefined} variant - Skeleton variant
+ * @param {string | undefined} size - Skeleton size
+ * @param {string | undefined} radius - Border radius value
+ * @returns {string} CSS string for skeleton container styling
+ */
+export const createSkeletonStyles = (
     theme: ThemeTokens,
     width?: string | number,
     height?: string | number,
     variant?: string,
     size?: string,
     radius?: string
-) => {
-    const widthValue = convertDimension(theme, width);
-    const heightValue = convertDimension(theme, height);
-    const defaultDimensions = getDefaultDimensions(theme, variant);
+): string => {
+    const widthValue = createConvertDimension(theme, width);
+    const heightValue = createConvertDimension(theme, height);
+    const defaultDimensions = createGetDefaultDimensions(theme, variant);
 
     // Size-based dimensions using theme tokens
     let sizeStyles = '';
     if (size) {
-        const dimensions = sizeMap(theme)[size as keyof ReturnType<typeof sizeMap>];
+        const dimensions = createSizeMap(theme)[size as keyof ReturnType<typeof createSizeMap>];
         if (dimensions) {
             sizeStyles = `
                         width: ${dimensions.width};
@@ -134,3 +153,8 @@ export const createSkeletonContainerStyles = (
             }
         `;
 };
+
+/**
+ * @deprecated Use createSkeletonStyles instead
+ */
+export const createSkeletonContainerStyles = createSkeletonStyles;

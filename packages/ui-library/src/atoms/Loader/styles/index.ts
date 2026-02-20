@@ -8,10 +8,10 @@ export {
     spinKeyframes,
     createLoaderContainerStyles,
     createSpinnerStyles,
-    sizeMap,
-    variantSizeMap,
-    borderWidthMap,
-    getSize,
-    getBorderWidthUtil,
-    getSpinnerColor
+    createDotsLoaderStyles,
+    createPulseLoaderStyles,
+    createBarsLoaderStyles,
+    createLoaderTextStyles,
+    // Legacy exports for backward compatibility
+    createContainerStyles
 } from './Loader.styles';
