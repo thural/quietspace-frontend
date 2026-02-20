@@ -5,7 +5,7 @@
  * Provides helper methods for formatting, validation, and manipulation.
  */
 
-import { ILogEntry, ILoggingContext, LogLevel } from '../types';
+import { ILogEntry, ILoggingContext } from '../types';
 
 /**
  * Utility class for logging operations
@@ -147,10 +147,10 @@ export class LoggingUtils {
   /**
    * Merge multiple objects
    */
-  static merge<T extends Record<string, any>>(...objects: Partial<T>[]): T {
+  static merge<T extends Record<string, any>>(...objects: Partial<T>[]): Partial<T> {
     return objects.reduce((result, obj) => {
       return { ...result, ...obj };
-    }, {} as T);
+    }, {} as Partial<T>);
   }
 
   /**
@@ -229,7 +229,7 @@ export class LoggingUtils {
 
     // Extract error code if available
     if ('code' in error) {
-      info.code = (error as any).code;
+      (info as any).code = (error as any).code;
     }
 
     return info;

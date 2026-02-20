@@ -214,7 +214,7 @@ export class FormatUtils {
       const hours = Math.floor(milliseconds / 3600000);
       const minutes = Math.floor((milliseconds % 3600000) / 60000);
       const seconds = ((milliseconds % 60000) / 1000).toFixed(0);
-      
+
       if (hours > 0) {
         return `${hours}h ${minutes}m ${seconds}s`;
       } else {
@@ -268,7 +268,7 @@ export class FormatUtils {
    */
   static formatStackTrace(stack: string, maxLines: number = 10): string {
     const lines = stack.split('\n');
-    
+
     if (lines.length <= maxLines) {
       return stack;
     }
@@ -279,7 +279,7 @@ export class FormatUtils {
   /**
    * Format JSON for logging
    */
-  static formatJson(obj: any, pretty: boolean = false, maxDepth: number = 5): string {
+  static formatJson(obj: any, pretty: boolean = false, _maxDepth: number = 5): string {
     try {
       if (pretty) {
         return JSON.stringify(obj, null, 2);
@@ -301,7 +301,7 @@ export class FormatUtils {
 
     const displayed = array.slice(0, maxItems);
     const remaining = array.length - maxItems;
-    
+
     return `[${displayed.map(item => FormatUtils.truncateString(String(item), maxItemLength)).join(', ')}, ... and ${remaining} more items]`;
   }
 

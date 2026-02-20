@@ -10,7 +10,9 @@ export * from './ComplianceRules';
 
 // Re-export commonly used types for convenience
 export type {
-  ISecurityFilter,
+  ISecurityFilter
+} from './SecurityFilters';
+export type {
   IComplianceConfig,
   IConsentRecord,
   IAuditTrailEntry

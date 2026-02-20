@@ -13,9 +13,13 @@ export * from './ValidationUtils';
 export type {
   IPerformanceMeasurement,
   IMemoryUsage,
-  IPerformanceMetrics,
+  IPerformanceMetrics
+} from './PerformanceUtils';
+export type {
   IFormatOptions,
-  ITemplateVariables,
+  ITemplateVariables
+} from './FormatUtils';
+export type {
   IValidationRule,
   IValidationOptions
-} from './PerformanceUtils';
+} from './ValidationUtils';

@@ -306,7 +306,10 @@ export class PerformanceUtils {
   static createPerformanceMonitor<T extends (...args: any[]) => any>(
     name: string,
     fn: T,
-    logger?: { info: (context: any, message: string, ...args: any[]) => void }
+    logger?: {
+      info: (context: any, message: string, ...args: any[]) => void;
+      error: (context: any, message: string, ...args: any[]) => void;
+    }
   ): T {
     return (async (...args: Parameters<T>) => {
       const measurementId = PerformanceUtils.startMeasurement(name);

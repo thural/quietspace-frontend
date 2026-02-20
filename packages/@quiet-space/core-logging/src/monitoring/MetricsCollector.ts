@@ -5,7 +5,7 @@
  * Provides real-time monitoring and historical data analysis.
  */
 
-import { ILogEntry, LogLevel } from '../types';
+import { ILogEntry } from '../types';
 
 /**
  * Metric point interface
@@ -13,10 +13,10 @@ import { ILogEntry, LogLevel } from '../types';
 export interface IMetricPoint {
   /** Timestamp */
   timestamp: Date;
-  
+
   /** Metric value */
   value: number;
-  
+
   /** Metric labels */
   labels?: Record<string, string>;
 }
@@ -27,22 +27,22 @@ export interface IMetricPoint {
 export interface IMetricSeries {
   /** Metric name */
   name: string;
-  
+
   /** Metric description */
   description: string;
-  
+
   /** Metric type */
   type: 'counter' | 'gauge' | 'histogram' | 'summary';
-  
+
   /** Metric points */
   points: IMetricPoint[];
-  
+
   /** Aggregated value */
   aggregatedValue?: number;
-  
+
   /** Unit */
   unit?: string;
-  
+
   /** Labels */
   labels?: Record<string, string>;
 }
@@ -77,7 +77,7 @@ export class MetricsCollector {
     unit?: string
   ): void {
     let series = this._series.get(name);
-    
+
     if (!series) {
       series = {
         name,
@@ -89,24 +89,24 @@ export class MetricsCollector {
       };
       this._series.set(name, series);
     }
-    
+
     // Add point
     const point: IMetricPoint = {
       timestamp: new Date(),
       value,
       labels
     };
-    
+
     series.points.push(point);
-    
+
     // Maintain max points limit
     if (series.points.length > this._maxPoints) {
       series.points = series.points.slice(-this._maxPoints);
     }
-    
+
     // Update aggregated value
     this.updateAggregatedValue(series);
-    
+
     // Trigger aggregation if needed
     this.checkAggregation();
   }
@@ -156,18 +156,18 @@ export class MetricsCollector {
   ): number | undefined {
     const series = this._series.get(name);
     if (!series) return undefined;
-    
+
     let points = series.points;
-    
+
     // Filter by time window
     if (timeWindow) {
-      points = points.filter(point => 
+      points = points.filter(point =>
         point.timestamp >= timeWindow.start && point.timestamp <= timeWindow.end
       );
     }
-    
+
     if (points.length === 0) return undefined;
-    
+
     // Apply aggregation
     switch (aggregation) {
       case 'sum':
@@ -205,24 +205,24 @@ export class MetricsCollector {
   } | undefined {
     const series = this._series.get(name);
     if (!series) return undefined;
-    
+
     let points = series.points;
-    
+
     // Filter by time window
     if (timeWindow) {
-      points = points.filter(point => 
+      points = points.filter(point =>
         point.timestamp >= timeWindow.start && point.timestamp <= timeWindow.end
       );
     }
-    
+
     if (points.length === 0) return undefined;
-    
+
     const values = points.map(point => point.value);
     const sum = values.reduce((acc, val) => acc + val, 0);
-    const timeSpan = points.length > 1 
+    const timeSpan = points.length > 1
       ? points[points.length - 1].timestamp.getTime() - points[0].timestamp.getTime()
       : 0;
-    
+
     return {
       count: points.length,
       sum,
@@ -239,54 +239,54 @@ export class MetricsCollector {
   processLogEntries(entries: ILogEntry[]): void {
     // Log level counts
     const levelCounts: Record<string, number> = {};
-    
+
     // Category counts
     const categoryCounts: Record<string, number> = {};
-    
+
     // Error rate
     let errorCount = 0;
-    
+
     // Security events
     let securityCount = 0;
-    
+
     // Processing times
     const processingTimes: number[] = [];
-    
+
     for (const entry of entries) {
       // Count by level
       levelCounts[entry.level] = (levelCounts[entry.level] || 0) + 1;
-      
+
       // Count by category
       categoryCounts[entry.category] = (categoryCounts[entry.category] || 0) + 1;
-      
+
       // Count errors
       if (entry.level === 'ERROR' || entry.level === 'FATAL') {
         errorCount++;
       }
-      
+
       // Count security events
       if (entry.level === 'SECURITY') {
         securityCount++;
       }
-      
+
       // Extract processing time
       if (entry.metadata?.processingTime) {
         processingTimes.push(entry.metadata.processingTime);
       }
     }
-    
+
     // Record metrics
     for (const [level, count] of Object.entries(levelCounts)) {
       this.incrementCounter(`logs_by_level_${level.toLowerCase()}`, count, { level });
     }
-    
+
     for (const [category, count] of Object.entries(categoryCounts)) {
       this.incrementCounter('logs_by_category', count, { category });
     }
-    
+
     this.incrementCounter('error_logs', errorCount);
     this.incrementCounter('security_logs', securityCount);
-    
+
     // Processing time metrics
     if (processingTimes.length > 0) {
       const avgProcessingTime = processingTimes.reduce((sum, time) => sum + time, 0) / processingTimes.length;
@@ -294,10 +294,10 @@ export class MetricsCollector {
       this.setGauge('max_processing_time', Math.max(...processingTimes));
       this.setGauge('min_processing_time', Math.min(...processingTimes));
     }
-    
+
     // Total logs
     this.incrementCounter('total_logs', entries.length);
-    
+
     // Error rate
     const errorRate = entries.length > 0 ? (errorCount / entries.length) * 100 : 0;
     this.setGauge('error_rate', errorRate);
@@ -331,7 +331,7 @@ export class MetricsCollector {
     const errorRate = this.getAggregatedValue('error_rate', 'avg') || 0;
     const securityEvents = this.getAggregatedValue('security_logs', 'sum') || 0;
     const avgProcessingTime = this.getAggregatedValue('avg_processing_time', 'avg') || 0;
-    
+
     // Generate metrics list
     const metrics = [
       { name: 'Total Logs', value: totalLogs, type: 'counter' },
@@ -339,10 +339,10 @@ export class MetricsCollector {
       { name: 'Security Events', value: securityEvents, type: 'counter' },
       { name: 'Avg Processing Time', value: avgProcessingTime, unit: 'ms', type: 'gauge' }
     ];
-    
+
     // Generate alerts
     const alerts = [];
-    
+
     if (errorRate > 10) {
       alerts.push({
         metric: 'error_rate',
@@ -351,7 +351,7 @@ export class MetricsCollector {
         message: `High error rate: ${errorRate.toFixed(2)}%`
       });
     }
-    
+
     if (securityEvents > 0) {
       alerts.push({
         metric: 'security_logs',
@@ -360,7 +360,7 @@ export class MetricsCollector {
         message: `Security events detected: ${securityEvents}`
       });
     }
-    
+
     return {
       summary: {
         totalLogs,
@@ -378,24 +378,24 @@ export class MetricsCollector {
    */
   exportPrometheusMetrics(): string {
     const lines: string[] = [];
-    
+
     for (const series of this._series.values()) {
       const helpLine = `# HELP ${series.name} ${series.description}`;
       const typeLine = `# TYPE ${series.name} ${series.type}`;
-      
+
       lines.push(helpLine);
       lines.push(typeLine);
-      
+
       if (series.points.length > 0) {
         const latestPoint = series.points[series.points.length - 1];
-        const labels = series.labels ? 
+        const labels = series.labels ?
           Object.entries(series.labels).map(([k, v]) => `${k}="${v}"`).join(',') : '';
         const labelStr = labels ? `{${labels}}` : '';
-        
+
         lines.push(`${series.name}${labelStr} ${latestPoint.value}`);
       }
     }
-    
+
     return lines.join('\n');
   }
 
@@ -418,7 +418,7 @@ export class MetricsCollector {
     const totalSeries = this._series.size;
     const totalPoints = Array.from(this._series.values())
       .reduce((sum, series) => sum + series.points.length, 0);
-    
+
     return {
       totalSeries,
       totalPoints,
@@ -432,7 +432,7 @@ export class MetricsCollector {
    */
   private updateAggregatedValue(series: IMetricSeries): void {
     if (series.points.length === 0) return;
-    
+
     switch (series.type) {
       case 'counter':
         series.aggregatedValue = series.points.reduce((sum, point) => sum + point.value, 0);
@@ -454,7 +454,7 @@ export class MetricsCollector {
    */
   private checkAggregation(): void {
     const now = Date.now();
-    
+
     if (now - this._lastAggregation >= this._aggregationInterval) {
       this.performAggregation();
       this._lastAggregation = now;

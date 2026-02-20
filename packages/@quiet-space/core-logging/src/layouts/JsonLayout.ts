@@ -5,7 +5,7 @@
  * Optimized for log aggregation systems like Grafana/Loki.
  */
 
-import { ILayout, ILogEntry, ILayoutConfig } from '../types';
+import { ILogEntry, ILayoutConfig } from '../types';
 import { BaseLayout } from '../classes/BaseLayout';
 
 /**
@@ -20,11 +20,11 @@ export class JsonLayout extends BaseLayout {
 
   constructor(name: string, config: ILayoutConfig) {
     super(name, config);
-    this._includeStackTrace = config.properties?.includeStackTrace ?? true;
-    this._includeContext = config.properties?.includeContext ?? true;
-    this._includeMetadata = config.properties?.includeMetadata ?? true;
-    this._prettyPrint = config.properties?.prettyPrint ?? false;
-    this._fieldOrder = config.properties?.fieldOrder;
+    this._includeStackTrace = config.fields?.includeStackTrace ?? true;
+    this._includeContext = config.fields?.includeContext ?? true;
+    this._includeMetadata = config.fields?.includeMetadata ?? true;
+    this._prettyPrint = config.fields?.prettyPrint ?? false;
+    this._fieldOrder = config.fields?.fieldOrder;
   }
 
   /**
@@ -36,7 +36,7 @@ export class JsonLayout extends BaseLayout {
     }
 
     const jsonEntry = this.buildJsonEntry(entry);
-    
+
     try {
       return JSON.stringify(jsonEntry, null, this._prettyPrint ? 2 : 0);
     } catch (error) {
@@ -126,7 +126,11 @@ export class JsonLayout extends BaseLayout {
   /**
    * Format stack trace
    */
-  private formatStackTrace(stackTrace: string): string {
+  protected formatStackTrace(stackTrace?: string): string {
+    if (!stackTrace) {
+      return '';
+    }
+
     if (!this._prettyPrint) {
       return stackTrace;
     }
@@ -151,13 +155,13 @@ export class JsonLayout extends BaseLayout {
    */
   configure(config: ILayoutConfig): void {
     super.configure(config);
-    
-    if (config.properties) {
-      this._includeStackTrace = config.properties.includeStackTrace ?? this._includeStackTrace;
-      this._includeContext = config.properties.includeContext ?? this._includeContext;
-      this._includeMetadata = config.properties.includeMetadata ?? this._includeMetadata;
-      this._prettyPrint = config.properties.prettyPrint ?? this._prettyPrint;
-      this._fieldOrder = config.properties.fieldOrder ?? this._fieldOrder;
+
+    if (config.fields) {
+      this._includeStackTrace = config.fields.includeStackTrace ?? this._includeStackTrace;
+      this._includeContext = config.fields.includeContext ?? this._includeContext;
+      this._includeMetadata = config.fields.includeMetadata ?? this._includeMetadata;
+      this._prettyPrint = config.fields.prettyPrint ?? this._prettyPrint;
+      this._fieldOrder = config.fields.fieldOrder ?? this._fieldOrder;
     }
   }
 

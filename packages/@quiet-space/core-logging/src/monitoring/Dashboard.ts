@@ -5,7 +5,7 @@
  * Provides visualization components and data aggregation.
  */
 
-import { ILogEntry, LogLevel } from '../types';
+import { ILogEntry } from '../types';
 import { LogAnalytics, IAnalyticsMetrics } from './LogAnalytics';
 import { MetricsCollector } from './MetricsCollector';
 
@@ -22,7 +22,7 @@ export interface IDashboardData {
     activeLoggers: number;
     uptime: number;
   };
-  
+
   /** Recent activity */
   recentActivity: Array<{
     timestamp: Date;
@@ -31,7 +31,7 @@ export interface IDashboardData {
     message: string;
     severity: 'low' | 'medium' | 'high' | 'critical';
   }>;
-  
+
   /** Top errors */
   topErrors: Array<{
     message: string;
@@ -39,7 +39,7 @@ export interface IDashboardData {
     percentage: number;
     lastOccurrence: Date;
   }>;
-  
+
   /** Performance metrics */
   performance: {
     avgProcessingTime: number;
@@ -47,16 +47,16 @@ export interface IDashboardData {
     minProcessingTime: number;
     throughput: number;
   };
-  
+
   /** Level distribution */
   levelDistribution: Record<string, number>;
-  
+
   /** Category distribution */
   categoryDistribution: Record<string, number>;
-  
+
   /** Hourly activity */
   hourlyActivity: Record<number, number>;
-  
+
   /** Alerts */
   alerts: Array<{
     name: string;
@@ -64,7 +64,7 @@ export interface IDashboardData {
     message: string;
     timestamp: Date;
   }>;
-  
+
   /** Health status */
   health: {
     status: 'healthy' | 'warning' | 'critical';
@@ -79,20 +79,20 @@ export interface IDashboardData {
 export interface IDashboardConfig {
   /** Update interval in milliseconds */
   updateInterval: number;
-  
+
   /** Maximum recent activity items */
   maxRecentActivity: number;
-  
+
   /** Maximum top errors to display */
   maxTopErrors: number;
-  
+
   /** Time window for metrics */
   timeWindow: {
     recent: number; // minutes
     hourly: number; // hours
     daily: number; // days
   };
-  
+
   /** Alert thresholds */
   thresholds: {
     errorRate: number;
@@ -117,7 +117,7 @@ export class LoggingDashboard {
     this._analytics = new LogAnalytics();
     this._metricsCollector = new MetricsCollector();
     this._startTime = new Date();
-    
+
     this._config = {
       updateInterval: 30000, // 30 seconds
       maxRecentActivity: 50,
@@ -142,11 +142,11 @@ export class LoggingDashboard {
    */
   start(): void {
     if (this._updateTimer) return;
-    
+
     this._updateTimer = setInterval(() => {
       this.update();
     }, this._config.updateInterval);
-    
+
     // Initial update
     this.update();
   }
@@ -186,20 +186,19 @@ export class LoggingDashboard {
       start: new Date(now.getTime() - this._config.timeWindow.recent * 60000),
       end: now
     };
-    
+
     const metrics = this._analytics.getMetrics(recentWindow);
-    const dashboardMetrics = this._metricsCollector.getDashboardData();
-    
+
     return {
-      overview: this.calculateOverview(metrics, dashboardMetrics),
-      recentActivity: this.getRecentActivity(recentWindow),
+      overview: this.calculateOverview(metrics),
+      recentActivity: this.getRecentActivity(),
       topErrors: this.getTopErrors(metrics),
       performance: this.getPerformanceMetrics(metrics),
       levelDistribution: metrics.entriesByLevel,
       categoryDistribution: metrics.entriesByCategory,
-      hourlyActivity: metrics.hourlyActivity,
+      hourlyActivity: {}, // Default empty object for hourly activity
       alerts: this.getActiveAlerts(),
-      health: this.calculateHealth(metrics, dashboardMetrics)
+      health: this.calculateHealth(metrics)
     };
   }
 
@@ -218,9 +217,9 @@ export class LoggingDashboard {
       start: new Date(now - 60000), // Last minute
       end: new Date(now)
     };
-    
+
     const metrics = this._analytics.getMetrics(recentWindow);
-    
+
     return {
       logsPerSecond: metrics.totalEntries / 60,
       errorRate: metrics.errorRate,
@@ -252,7 +251,7 @@ export class LoggingDashboard {
    */
   updateConfig(config: Partial<IDashboardConfig>): void {
     this._config = { ...this._config, ...config };
-    
+
     // Restart timer if interval changed
     if (config.updateInterval && this._updateTimer) {
       this.stop();
@@ -272,7 +271,7 @@ export class LoggingDashboard {
     healthScore: number;
   } {
     const dashboardData = this.getDashboardData();
-    
+
     return {
       uptime: Date.now() - this._startTime.getTime(),
       lastUpdate: this._lastUpdate,
@@ -288,7 +287,7 @@ export class LoggingDashboard {
    */
   private update(): void {
     this._lastUpdate = new Date();
-    
+
     // Trigger any additional updates
     this.checkHealthAlerts();
   }
@@ -297,8 +296,7 @@ export class LoggingDashboard {
    * Calculate overview metrics
    */
   private calculateOverview(
-    analytics: IAnalyticsMetrics,
-    dashboardMetrics: any
+    analytics: IAnalyticsMetrics
   ): IDashboardData['overview'] {
     return {
       totalLogs: analytics.totalEntries,
@@ -313,7 +311,7 @@ export class LoggingDashboard {
   /**
    * Get recent activity
    */
-  private getRecentActivity(timeWindow: { start: Date; end: Date }): IDashboardData['recentActivity'] {
+  private getRecentActivity(): IDashboardData['recentActivity'] {
     // This would need access to recent log entries
     // For now, return empty array
     return [];
@@ -346,7 +344,7 @@ export class LoggingDashboard {
    */
   private getActiveAlerts(): IDashboardData['alerts'] {
     const analyticsAlerts = this._analytics.getActiveAlerts();
-    
+
     return analyticsAlerts.map(alert => ({
       name: alert.name,
       severity: alert.severity,
@@ -359,8 +357,7 @@ export class LoggingDashboard {
    * Calculate health status
    */
   private calculateHealth(
-    analytics: IAnalyticsMetrics,
-    dashboardMetrics: any
+    analytics: IAnalyticsMetrics
   ): IDashboardData['health'] {
     const issues: string[] = [];
     let score = 100;
@@ -412,7 +409,7 @@ export class LoggingDashboard {
    */
   private checkHealthAlerts(): void {
     const dashboardData = this.getDashboardData();
-    
+
     // Emit health alerts if needed
     if (dashboardData.health.status === 'critical') {
       console.error('CRITICAL: Logging system health issues detected:', dashboardData.health.issues);
@@ -524,7 +521,7 @@ export class DashboardManager {
     for (const [name, dashboard] of this._dashboards) {
       const data = dashboard.getDashboardData();
       dashboards[name] = data;
-      
+
       totalLogs += data.overview.totalLogs;
       totalErrors += Math.floor(data.overview.totalLogs * data.overview.errorRate / 100);
       totalSecurityEvents += data.overview.securityEvents;
@@ -532,10 +529,10 @@ export class DashboardManager {
     }
 
     // Calculate overall health
-    const avgHealthScore = healthScores.length > 0 
-      ? healthScores.reduce((sum, score) => sum + score, 0) / healthScores.length 
+    const avgHealthScore = healthScores.length > 0
+      ? healthScores.reduce((sum, score) => sum + score, 0) / healthScores.length
       : 100;
-    
+
     let overallHealth: 'healthy' | 'warning' | 'critical';
     if (avgHealthScore >= 80) {
       overallHealth = 'healthy';
@@ -565,7 +562,7 @@ export class DashboardManager {
     exportTimestamp: string;
   } {
     const dashboards: Record<string, any> = {};
-    
+
     for (const [name, dashboard] of this._dashboards) {
       dashboards[name] = dashboard.exportData();
     }

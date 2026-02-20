@@ -5,8 +5,7 @@
  * Provides metrics collection, trend analysis, and alerting features.
  */
 
-import { ILogEntry, ILoggingContext, LogLevel } from '../types';
-import { PerformanceUtils } from '../utils';
+import { ILogEntry } from '../types';
 
 /**
  * Analytics metrics interface
@@ -246,7 +245,7 @@ export class LogAnalytics {
     }
 
     // Calculate metrics
-    const metrics = this.calculateMetrics(entries, timeWindow);
+    const metrics = this.calculateMetrics(entries);
 
     // Cache metrics if no time window specified
     if (!timeWindow) {
@@ -261,9 +260,9 @@ export class LogAnalytics {
    * Get trend analysis
    */
   getTrendAnalysis(
-    metric: keyof IAnalyticsMetrics,
+    _metric: keyof IAnalyticsMetrics,
     period: { start: Date; end: Date },
-    interval: number = 3600000 // 1 hour
+    _interval: number = 3600000 // 1 hour
   ): ITrendAnalysis {
     const entries = this._entries.filter(entry =>
       entry.timestamp >= period.start && entry.timestamp <= period.end
@@ -274,7 +273,7 @@ export class LogAnalytics {
     }
 
     // Group entries by interval
-    const timeGroups = this.groupEntriesByTime(entries, interval);
+    const timeGroups = this.groupEntriesByTime(entries, _interval);
 
     // Calculate trend
     const values = Object.values(timeGroups);
@@ -282,9 +281,13 @@ export class LogAnalytics {
 
     return {
       ...trend,
-      period,
+      period: {
+        start: period.start,
+        end: period.end,
+        duration: period.end.getTime() - period.start.getTime()
+      },
       dataPoints: values.length,
-      trendLine: this.createTrendLine(timeGroups, period.start, interval)
+      trendLine: this.createTrendLine(timeGroups, period.start, _interval)
     };
   }
 
@@ -392,7 +395,7 @@ export class LogAnalytics {
   /**
    * Calculate metrics from entries
    */
-  private calculateMetrics(entries: ILogEntry[], timeWindow?: { start: Date; end: Date }): IAnalyticsMetrics {
+  private calculateMetrics(entries: ILogEntry[]): IAnalyticsMetrics {
     const totalEntries = entries.length;
     const entriesByLevel: Record<string, number> = {};
     const entriesByCategory: Record<string, number> = {};
@@ -511,7 +514,11 @@ export class LogAnalytics {
         slowestProcessingTime: 0,
         fastestProcessingTime: 0
       },
-      timeWindow: timeWindow || {
+      timeWindow: timeWindow ? {
+        start: timeWindow.start,
+        end: timeWindow.end,
+        duration: timeWindow.end.getTime() - timeWindow.start.getTime()
+      } : {
         start: now,
         end: now,
         duration: 0
@@ -614,7 +621,11 @@ export class LogAnalytics {
       direction: 'stable',
       percentage: 0,
       confidence: 0,
-      period,
+      period: {
+        start: period.start,
+        end: period.end,
+        duration: period.end.getTime() - period.start.getTime()
+      },
       dataPoints: 0,
       trendLine: []
     };
@@ -628,25 +639,38 @@ export class LogAnalytics {
     this.addAlert({
       name: 'high-error-rate',
       description: 'Error rate exceeds threshold',
-      condition: (metrics) => metrics.errorRate > 10,
+      condition: (metrics: IAnalyticsMetrics) => metrics.errorRate > 5,
       severity: 'high',
       enabled: true,
       cooldown: 300000, // 5 minutes
-      callback: (alert, metrics) => {
-        console.warn(`ALERT: High error rate detected: ${metrics.errorRate.toFixed(2)}%`);
+      callback: (_alert, metrics) => {
+        console.warn(`ALERT: High error rate: ${metrics.errorRate.toFixed(2)}%`);
       }
     });
 
-    // Security events alert
+    // Security event alert
     this.addAlert({
-      name: 'security-events',
-      description: 'Security events detected',
-      condition: (metrics) => metrics.securityEventCount > 0,
+      name: 'security-event',
+      description: 'Security event detected',
+      condition: (_metrics: IAnalyticsMetrics) => this._entries.some(entry => entry.level === 'SECURITY'),
       severity: 'critical',
       enabled: true,
       cooldown: 60000, // 1 minute
-      callback: (alert, metrics) => {
-        console.error(`ALERT: Security events detected: ${metrics.securityEventCount}`);
+      callback: (_alert, _metrics) => {
+        console.error(`ALERT: Security event detected`);
+      }
+    });
+
+    // Performance degradation alert
+    this.addAlert({
+      name: 'performance-degradation',
+      description: 'Performance degradation detected',
+      condition: (metrics: IAnalyticsMetrics) => metrics.performanceMetrics.averageProcessingTime > 1000,
+      severity: 'medium',
+      enabled: true,
+      cooldown: 600000, // 10 minutes
+      callback: (_alert, metrics) => {
+        console.warn(`ALERT: Performance degradation: ${metrics.performanceMetrics.averageProcessingTime}ms`);
       }
     });
 
