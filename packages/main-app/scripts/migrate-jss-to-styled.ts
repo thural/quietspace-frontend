@@ -1,10 +1,13 @@
 #!/usr/bin/env ts-node
 
 /**
- * JSS to Styled-Components Migration Script
+ * JSS to Emotion CSS Migration Script
  * 
- * This script automatically migrates JSS style files to styled-components
+ * This script automatically migrates JSS style files to @emotion/css
  * while maintaining the same styling behavior and theme integration.
+ * 
+ * @deprecated This script was used for the initial migration from JSS to styled-components.
+ * The project has now been fully migrated to @emotion/css with ThemeTokens.
  */
 
 import * as fs from 'fs';
@@ -17,27 +20,32 @@ interface JSSStyleFile {
     componentName: string;
 }
 
-// Template for styled-components migration
-const STYLED_COMPONENTS_TEMPLATE = (componentName: string, styles: string) => `/**
- * ${componentName} Component Styles - Enterprise Styled-Components
+// Template for @emotion/css migration
+const EMOTION_CSS_TEMPLATE = (componentName: string, styles: string) => `/**
+ * ${componentName} Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { Theme } from '@/app/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 ${styles}
 
 // Legacy export for backward compatibility during migration
 export const ${componentName}Styles = {
-  ${Object.keys(JSON.parse(styles.replace(/.*?export const (\w+) = styled\.component.*?{([^}]+)}.*/gs, '$1:$2'))).join(',\n  ')},
+  // Add legacy exports here if needed
 };
+
+export default ${componentName}Styles;
 `;
 
-// Convert JSS createUseStyles to styled-components
-const convertJSSToStyled = (jssContent: string, componentName: string): string => {
+// Convert JSS createUseStyles to @emotion/css
+const convertJSSToEmotion = (jssContent: string, componentName: string): string => {
     // Extract the styles object from createUseStyles
     const stylesMatch = jssContent.match(/createUseStyles\(\(theme: Theme\) => \(([\s\S]*?)\)\)/);
     if (!stylesMatch) {
@@ -46,8 +54,8 @@ const convertJSSToStyled = (jssContent: string, componentName: string): string =
 
     const stylesObject = stylesMatch[1];
 
-    // Convert JSS syntax to styled-components
-    let styledComponents = '';
+    // Convert JSS syntax to @emotion/css
+    let emotionFunctions = '';
 
     // Parse each style rule
     const styleRules = stylesObject.match(/(\w+):\s*{([^}]+)}/g);
@@ -56,17 +64,26 @@ const convertJSSToStyled = (jssContent: string, componentName: string): string =
             const ruleMatch = rule.match(/(\w+):\s*{([^}]+)}/);
             if (ruleMatch) {
                 const [, ruleName, ruleStyles] = ruleMatch;
-                const componentNameCamel = ruleName.charAt(0).toUpperCase() + ruleName.slice(1);
+                const functionName = `create${ruleName.charAt(0).toUpperCase() + ruleName.slice(1)}Styles`;
 
                 // Convert JSS styles to CSS
                 const cssStyles = convertJSSToCSS(ruleStyles);
 
-                styledComponents += `export const ${componentNameCamel} = styled.div<{ theme: Theme }>\`\n${cssStyles}\`;\n\n`;
+                emotionFunctions += `/**
+ * Creates ${ruleName} styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for ${ruleName} styling
+ */
+export const ${functionName} = (theme: ThemeTokens): string => css\`
+${cssStyles}
+\`;
+
+`;
             }
         });
     }
 
-    return styledComponents;
+    return emotionFunctions;
 };
 
 // Convert JSS style syntax to CSS
@@ -74,16 +91,16 @@ const convertJSSToCSS = (jssStyles: string): string => {
     let css = jssStyles;
 
     // Convert theme.spacing() calls
-    css = css.replace(/theme\.spacing\(([^)]+)\)/g, 'props.theme.spacing($1)');
+    css = css.replace(/theme\.spacing\(([^)]+)\)/g, '${theme.spacing($1)}');
 
     // Convert theme.colors references
-    css = css.replace(/theme\.colors\.(\w+)/g, 'props.theme.colors?.$1 || "default"');
+    css = css.replace(/theme\.colors\.(\w+)/g, '${theme.colors.$1}');
 
     // Convert theme.typography references
-    css = css.replace(/theme\.typography\.(\w+)/g, 'props.theme.typography.$1');
+    css = css.replace(/theme\.typography\.(\w+)/g, '${theme.typography.$1}');
 
     // Convert theme.radius references
-    css = css.replace(/theme\.radius\.(\w+)/g, 'props.theme.radius.$1');
+    css = css.replace(/theme\.radius\.(\w+)/g, '${theme.radius.$1}');
 
     // Convert nested selectors (&.hover, etc.)
     css = css.replace(/&\s*\./g, '&.');
@@ -121,30 +138,14 @@ const findJSSFiles = async (): Promise<JSSStyleFile[]> => {
 // Migrate a single JSS file
 const migrateJSSFile = async (jssFile: JSSStyleFile): Promise<void> => {
     try {
-        const styledComponents = convertJSSToStyled(jssFile.content, jssFile.componentName);
+        const emotionFunctions = convertJSSToEmotion(jssFile.content, jssFile.componentName);
 
-        // Create new file with .tsx extension for styled-components
+        // Create new file with .tsx extension for @emotion/css
         const newPath = jssFile.filePath.replace(/\.ts$/, '.tsx');
         const newFileName = path.basename(newPath, '.tsx');
         const pascalCaseName = newFileName.charAt(0).toUpperCase() + newFileName.slice(1);
 
-        const newContent = `/**
- * ${pascalCaseName} Component Styles - Enterprise Styled-Components
- * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and theme integration.
- */
-
-import styled from 'styled-components';
-import { Theme } from '@/app/theme';
-
-${styledComponents}
-
-// Legacy export for backward compatibility during migration
-export const ${jssFile.componentName} = {
-  // Add legacy exports here if needed
-};
-`;
+        const newContent = EMOTION_CSS_TEMPLATE(pascalCaseName, emotionFunctions);
 
         // Write the new file
         fs.writeFileSync(newPath, newContent, 'utf-8');
@@ -163,7 +164,7 @@ export const ${jssFile.componentName} = {
 
 // Main migration function
 const main = async (): Promise<void> => {
-    console.log('🚀 Starting JSS to Styled-Components Migration...\n');
+    console.log('🚀 Starting JSS to Emotion CSS Migration...\n');
 
     try {
         const jssFiles = await findJSSFiles();
@@ -175,7 +176,7 @@ const main = async (): Promise<void> => {
 
         console.log('\n✨ Migration completed!');
         console.log('📝 Next steps:');
-        console.log('1. Update component imports to use new styled-components');
+        console.log('1. Update component imports to use new @emotion/css functions');
         console.log('2. Test all migrated components');
         console.log('3. Remove react-jss dependency from package.json');
         console.log('4. Clean up backup files if migration is successful');
@@ -191,4 +192,4 @@ if (require.main === module) {
     main();
 }
 
-export { migrateJSSFile, findJSSFiles, convertJSSToStyled };
+export { migrateJSSFile, findJSSFiles, convertJSSToEmotion };
