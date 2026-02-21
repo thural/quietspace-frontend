@@ -4,6 +4,8 @@
 
 QuietSpace is a social media application designed for meaningful digital interactions through a simple interface. Built with modern web technologies, the platform focuses on user experience and demonstrates enterprise-grade software engineering practices with comprehensive core modules.
 
+**This is the main application package within the QuietSpace monorepo.** For the complete project structure, see the [root README](../../README.md).
+
 ## Key Features
 
 ### User Experience
@@ -197,11 +199,30 @@ The project includes a comprehensive core modules system providing enterprise-gr
 
 ## Project Structure
 
+This is the **main application** package within the QuietSpace monorepo:
+
 ```
-QuietSpace-Frontend/
+quiet-space-monorepo/
+├── packages/
+│   ├── main-app/           # ← YOU ARE HERE - Main application
+│   │   ├── src/           # Application source code
+│   │   ├── public/        # Static assets
+│   │   ├── docs/          # API documentation
+│   │   └── package.json   # Main app dependencies
+│   └── ui-library/        # Shared UI components library
+├── .github/               # CI/CD workflows
+├── backup-critical-files/  # Critical file backups
+└── README.md             # Root monorepo documentation
+```
+
+### Main Application Structure
+
+```
+packages/main-app/
 │
 ├── public/                 # Static assets and entry point
 │   ├── index.html
+│   ├── third-party-licenses.txt
 │   └── favicon.ico
 │
 ├── src/                   # Application source code
@@ -230,35 +251,10 @@ QuietSpace-Frontend/
 │
 ├── scripts/               # Build and development scripts
 ├── config/               # Configuration files
-└── infrastructure/        # Deployment and infrastructure
-```
-├── src/
-│   ├── features/           # Modular feature architecture
-│   │   ├── auth/           # Authentication system
-│   │   ├── content/        # Content management and feed
-│   │   ├── notifications/  # Real-time notifications
-│   │   ├── theme/          # UI theming system
-│   │   └── # Each feature contains:
-│   │       ├── domain/         # Business entities and interfaces
-│   │       ├── data/           # Repository implementations
-│   │       ├── application/    # Services and hooks
-│   │       ├── presentation/   # UI components
-│   │       └── di/             # DI container
-│   ├── core/               # Shared core functionality
-│   │   ├── auth/           # Core authentication providers
-│   │   ├── cache/          # Enterprise caching system
-│   │   ├── websocket/      # WebSocket management
-│   │   ├── theme/          # Theme system and tokens
-│   │   ├── di/             # Main DI container
-│   │   └── network/        # Network system (Black Box)
-│   ├── shared/             # Application-wide shared code
-│   │   ├── components/     # Reusable UI components
-│   │   ├── hooks/          # Shared hooks
-│   │   ├── utils/          # Utility functions
-│   │   └── types/          # Shared types
-│   └── app/                # Application-level code
-├── docs/                  # Documentation
-└── tests/                 # Test files
+├── infrastructure/        # Deployment and infrastructure
+├── LICENSE.md            # Proprietary license
+├── THIRD_PARTY_LICENSES.md # Third-party license notices
+└── package.json          # Dependencies and scripts
 ```
 
 ### Architecture Compliance
@@ -324,11 +320,15 @@ The project implements enterprise-grade architectural patterns:
 ### Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-username/QuietSpace-Frontend.git
-cd QuietSpace-Frontend
+# Clone the monorepo (recommended)
+git clone https://github.com/thural/QuietSpace-Frontend.git
+quiet-space-monorepo
+cd packages/main-app
 
-# Install dependencies
+# Install dependencies (from monorepo root)
+yarn install
+
+# Or install only main-app dependencies
 npm install
 
 # Start development server
@@ -347,8 +347,14 @@ npm test
 # Build for production
 npm run build
 
+# Generate third-party licenses
+npm run generate-licenses
+
 # Run E2E tests
 npm run test:e2e
+
+# Validate core modules
+npm run validate:all
 ```
 
 ## Documentation
@@ -388,11 +394,22 @@ npm run test:e2e
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+### Main Application License
+This application is licensed under a **proprietary educational license** - see [LICENSE.md](LICENSE.md) for complete terms.
+
+### Third-Party Licenses
+All third-party packages are used under their respective open-source licenses. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for complete license information.
+
+### License Summary
+- **Main Application**: Proprietary (Educational Use Only)
+- **Third-Party Dependencies**: MIT (14 packages), Apache-2.0 (2 packages)
+- **Total Dependencies**: 16 production packages
 
 ## Acknowledgments
 
 Built with modern web technologies and enterprise-grade architectural patterns to demonstrate software engineering best practices.
+
+**Third-party software attribution:** This project incorporates open-source software from numerous contributors. See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for complete attribution and license information.
 
 ## Key Development Scripts
 
@@ -422,17 +439,20 @@ Built with modern web technologies and enterprise-grade architectural patterns t
 
 ### Local Development
 
-1. Clone the repository
+1. Clone the monorepo
 ```bash
 git clone https://github.com/thural/QuietSpace-Frontend.git
-cd QuietSpace-Frontend
+quiet-space-monorepo
+cd packages/main-app
 ```
 
 2. Install dependencies
 ```bash
-npm install
-# or
+# From monorepo root (recommended)
 yarn install
+
+# Or install only main-app dependencies
+npm install
 ```
 
 3. Install Playwright browsers (for E2E testing)
@@ -457,6 +477,9 @@ npm run test:e2e
 
 # All tests with coverage
 npm run test:coverage
+
+# Validate core modules
+npm run validate:all
 ```
 
 ### Docker Deployment
@@ -499,7 +522,7 @@ Reach out via GitHub issues or discussions for any queries, bug reports, or feat
 
 ## Project Status
 
-**Status**: 🚧 In Development (v0.6 alpha)
+**Status**: 🚧 In Development (v1.0.0 alpha)
 
 This project is a social media platform currently in early development with:
 - 7-layer architecture with data coordination
@@ -509,38 +532,42 @@ This project is a social media platform currently in early development with:
 - Privacy-focused design with minimal distractions
 - Dependency injection system
 - Caching and real-time data integration
+- Enterprise-grade core modules
+- Comprehensive third-party license compliance
 
 The system demonstrates modern software engineering practices and is actively being developed.
 
-# License Notice
+## Monorepo Information
 
-**Proprietary Software – Strictly Limited to Educational Purposes Only – All Other Rights Reserved**
+This is the **main application** package within the QuietSpace monorepo. For:
+- **Complete project overview**: See [root README](../../README.md)
+- **UI library**: See [packages/ui-library](../ui-library/)
+- **All packages**: See [packages/](../) directory
 
-Copyright © 2026 Tural Musaibov. All rights reserved.
+## Key Development Scripts
 
-This software and all associated materials (the "Software") are the exclusive proprietary property of Tural Musaibov.
-
-**Limited License Granted Solely for Educational Purposes**  
-A narrow, revocable, non-transferable license is granted **only** for bona fide personal or institutional non-commercial educational use (e.g., learning, study, academic coursework, non-profit teaching/demos).  
-
-**Mandatory Attribution**: Any use must prominently credit:  
-"This work is based on proprietary software © 2026 Tural Musaibov. All rights reserved. Used under limited educational license only."
-
-**All Other Uses Strictly Prohibited**  
-No rights are granted for commercial, professional, production, deployment, modification, distribution, sale, or any non-educational purpose without my explicit prior written permission.
-
-The Software is provided "AS IS" with no warranties. I disclaim all liability.
-
-For any other use or permissions, contact:  
-Tural Musaibov  
-tural.musaibov@gmail.com  
-LinkedIn: https://linkedin.com/in/tural-musaibov
-
-# Third-Party License Notices
-
-This project uses open-source third-party libraries under permissive licenses (primarily MIT, Apache-2.0, and BSD variants). Full license texts, copyright notices, and attributions for all production dependencies are available in:
-
-- /third-party-licenses.txt (in the deployed app)  
-- Or in the repository's `/public/third-party-licenses.txt` file.
-
-All third-party code is used in compliance with their respective licenses. No copyleft obligations apply, and this project remains proprietary (see License Notice above).
+```json
+{
+  "dev": "vite --port 5000",
+  "dev:web": "vite --config vite.config.web.ts --port 5000",
+  "dev:mobile": "vite --config vite.config.mobile.ts --port 5001",
+  "build": "npm run generate-licenses && tsc -b && vite build",
+  "build:web": "npm run generate-licenses && tsc -b && vite build --config vite.config.web.ts",
+  "build:mobile": "npm run generate-licenses && tsc -b && vite build --config vite.config.mobile.ts",
+  "build:all": "npm run build:web && npm run build:mobile",
+  "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+  "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
+  "test:coverage": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
+  "test:e2e": "playwright test",
+  "test:e2e:ui": "playwright test --ui",
+  "test:e2e:headed": "playwright test --headed",
+  "lint": "eslint .",
+  "lint:fix": "eslint . --fix",
+  "format": "prettier --write .",
+  "type-check": "tsc --noEmit",
+  "generate-licenses": "generate-license-file --input ./package.json --output ./public/third-party-licenses.txt --overwrite",
+  "validate:all": "node validation/scripts/complete-black-box-validation.cjs",
+  "preview": "vite preview",
+  "serve-json": "json-server --watch development/test-data/db.json --port 4000"
+}
+```
