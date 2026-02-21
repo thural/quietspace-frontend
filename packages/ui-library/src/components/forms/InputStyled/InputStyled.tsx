@@ -1,7 +1,6 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { withForwardedRefAndErrBoundary } from '../../hooks';
 import { IInputStyledProps } from './interfaces';
 import { createInputStyledContainerStyles } from './styles';
@@ -45,9 +44,9 @@ class InputStyled extends PureComponent<IInputStyledProps> {
     return (
       <div
         css={css`
-          font-size: ${(theme || THEME_DEFAULTS).typography?.fontSize?.xs || '0.75rem'};
-          margin-top: ${(theme || THEME_DEFAULTS).spacing?.xs || '0.25rem'};
-          color: ${error ? '#dc2626' : (theme || THEME_DEFAULTS).colors?.text?.tertiary || '#6b7280'};
+          font-size: ${theme.typography.fontSize.xs};
+          margin-top: ${theme.spacing.xs};
+          color: ${error ? '#dc2626' : theme.colors.text.tertiary};
         `}
       >
         {helperText}
@@ -100,7 +99,7 @@ class InputStyled extends PureComponent<IInputStyledProps> {
       inputProps.ref = forwardedRef;
     }
 
-    return <Input {...inputProps} css={createInputStyledContainerStyles(theme || THEME_DEFAULTS, variant, size, error)} />;
+    return <Input {...inputProps} css={createInputStyledContainerStyles(theme, variant, size, error)} />;
   }
 }
 

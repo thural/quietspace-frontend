@@ -27,7 +27,7 @@ export const Image: React.FC<IImageProps> = ({
     theme = THEME_DEFAULTS,
     ...props
 }) => {
-    const imageStyles = createImageStyles(theme, radius);
+    const imageStyles = createImageStyles(theme, 'default', fit);
 
     return (
         <img
@@ -36,10 +36,7 @@ export const Image: React.FC<IImageProps> = ({
             alt={alt}
             width={width}
             height={height}
-            style={{
-                objectFit: fit,
-                ...style
-            }}
+            style={style}
             className={className}
             data-testid={testId}
             {...props}

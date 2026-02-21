@@ -1,3 +1,5 @@
+/** @jsxImportSource @emotion/css */
+
 /**
  * BoxStyled Component Styles
  * 
@@ -5,7 +7,7 @@
  * following theme system patterns and responsive design.
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**

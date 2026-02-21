@@ -1,19 +1,8 @@
 /** @jsxImportSource @emotion/react */
-import React from 'react';
-import { useTheme } from '../../styles';
+import { useTheme } from '@emotion/react';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { createContainerInlineStyles } from './ContainerInline.styles';
 import { IContainerProps } from './interfaces';
-import {
-  containerAlignmentStyles,
-  containerAppearanceStyles,
-  containerBaseStyles,
-  containerDimensionStyles,
-  containerMarginStyles,
-  containerOverflowStyles,
-  containerResponsiveStyles,
-  containerSizeStyles,
-  containerSpacingStyles,
-  containerVariantStyles
-} from './styles';
 
 /**
  * Container Component
@@ -24,43 +13,46 @@ import {
  */
 export const Container: React.FC<IContainerProps> = ({
   children,
-  variant = 'default',
-  size,
-  padding,
-  margin,
-  className,
-  testId,
+  className = '',
   id,
+  testId,
   onClick,
   style,
+  variant = 'default',
+  size = 'md',
+  padding = 'md',
+  margin = 'none',
   maxWidth,
   minWidth,
   fullHeight,
-  verticalAlign,
-  horizontalAlign,
-  overflow,
+  verticalAlign = 'center',
+  horizontalAlign = 'stretch',
+  overflow = 'visible',
   backgroundColor,
   borderRadius,
   boxShadow,
   containerClassName
 }) => {
-  const theme = useTheme();
+  const theme = (useTheme() || THEME_DEFAULTS) as any;
+
+  const containerStyles = createContainerInlineStyles(
+    theme,
+    verticalAlign,
+    horizontalAlign,
+    padding,
+    size,
+    margin,
+    overflow,
+    borderRadius,
+    variant,
+    boxShadow,
+    backgroundColor
+  );
 
   return (
     <div
-      css={[
-        containerBaseStyles(theme),
-        containerVariantStyles(theme, variant),
-        containerSizeStyles(theme, size),
-        containerSpacingStyles(theme, padding),
-        containerMarginStyles(theme, margin),
-        containerAlignmentStyles(verticalAlign, horizontalAlign),
-        containerResponsiveStyles(theme, variant),
-        containerDimensionStyles(fullHeight, maxWidth, minWidth),
-        containerAppearanceStyles(theme, backgroundColor, borderRadius, boxShadow),
-        containerOverflowStyles(overflow)
-      ]}
-      className={`${className || ''} ${containerClassName || ''}`}
+      className={`${className || ''} ${variant || ''}`}
+      css={containerStyles}
       id={id?.toString()}
       data-testid={testId}
       onClick={onClick}

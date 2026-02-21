@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
@@ -133,74 +133,73 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
 
     if (mode === 'minimal') {
       return (
-        <div className={className} css={containerStyles}>
-          <div css={nameStyles}>{user.name}</div>
+        <div className={`${className} ${containerStyles}`}>
+          <div className={nameStyles}>{user.name}</div>
           {user.status && (
-            <span css={statusStyles}>{user.status}</span>
+            <span className={statusStyles}>{user.status}</span>
           )}
         </div>
       );
     }
 
     return (
-      <div className={className} css={containerStyles}>
-        <div css={headerStyles}>
-          <div css={nameStyles}>{user.name}</div>
+      <div className={`${className} ${containerStyles}`}>
+        <div className={headerStyles}>
+          <div className={nameStyles}>{user.name}</div>
           {user.status && (
-            <span css={statusStyles}>{user.status}</span>
+            <span className={statusStyles}>{user.status}</span>
           )}
         </div>
 
         {mode === 'full' && (
-          <div css={detailsStyles}>
+          <div className={detailsStyles}>
             {user.email && (
-              <div css={detailItemStyles}>
-                <div css={labelStyles}>Email</div>
-                <div css={valueStyles}>{user.email}</div>
+              <div className={detailItemStyles}>
+                <div className={labelStyles}>Email</div>
+                <div className={valueStyles}>{user.email}</div>
               </div>
             )}
 
             {user.role && (
-              <div css={detailItemStyles}>
-                <div css={labelStyles}>Role</div>
-                <div css={valueStyles}>{user.role}</div>
+              <div className={detailItemStyles}>
+                <div className={labelStyles}>Role</div>
+                <div className={valueStyles}>{user.role}</div>
               </div>
             )}
 
             {user.department && (
-              <div css={detailItemStyles}>
-                <div css={labelStyles}>Department</div>
-                <div css={valueStyles}>{user.department}</div>
+              <div className={detailItemStyles}>
+                <div className={labelStyles}>Department</div>
+                <div className={valueStyles}>{user.department}</div>
               </div>
             )}
 
             {user.location && (
-              <div css={detailItemStyles}>
-                <div css={labelStyles}>Location</div>
-                <div css={valueStyles}>{user.location}</div>
+              <div className={detailItemStyles}>
+                <div className={labelStyles}>Location</div>
+                <div className={valueStyles}>{user.location}</div>
               </div>
             )}
 
             {user.joinDate && (
-              <div css={detailItemStyles}>
-                <div css={labelStyles}>Join Date</div>
-                <div css={valueStyles}>{this.formatDate(user.joinDate)}</div>
+              <div className={detailItemStyles}>
+                <div className={labelStyles}>Join Date</div>
+                <div className={valueStyles}>{this.formatDate(user.joinDate)}</div>
               </div>
             )}
           </div>
         )}
 
         {mode === 'compact' && (
-          <div css={detailsStyles}>
+          <div className={detailsStyles}>
             {user.email && (
-              <div css={detailItemStyles}>
-                <div css={valueStyles}>{user.email}</div>
+              <div className={detailItemStyles}>
+                <div className={valueStyles}>{user.email}</div>
               </div>
             )}
-
             {user.role && (
-              <div css={detailItemStyles}>
-                <div css={valueStyles}>{user.role}</div>
+              <div className={detailItemStyles}>
+                <div className={valueStyles}>{user.role}</div>
               </div>
             )}
           </div>

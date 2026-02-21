@@ -1,8 +1,8 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
-import { css, keyframes } from '@emotion/react';
+import { ThemeTokens } from '@quiet-space/core-theming';
+import { css, keyframes } from '@emotion/css';
 import { IProgressProps } from './interfaces';
 import { createProgressContainerStyles, createProgressBarStyles } from './styles';
 
@@ -89,7 +89,7 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
             animated = false,
             className,
             testId,
-            theme = THEME_DEFAULTS,
+            theme,
             ...props
         } = this.props;
 
@@ -99,10 +99,10 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
 
         const containerStyles = createProgressContainerStyles(themeTyped, finalSize);
         const barStyles = createProgressBarStyles(
-            themeTyped, 
-            finalSize, 
-            percentage, 
-            striped, 
+            themeTyped,
+            finalSize,
+            percentage,
+            striped,
             animated
         );
 

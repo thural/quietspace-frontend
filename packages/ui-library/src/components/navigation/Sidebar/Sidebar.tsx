@@ -1,6 +1,5 @@
-/** @jsxImportSource @emotion/react */
 import { PureComponent, ReactNode, createRef, RefObject } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
 import { ISidebarProps, ISidebarSection, ISidebarState } from './interfaces';
 import {
   sidebarContainerStyles,
@@ -20,6 +19,9 @@ import {
   sidebarSectionTitleStyles,
   sidebarSectionArrowStyles,
   sidebarSectionContentStyles,
+  sidebarSectionItemStyles,
+  sidebarSectionItemLinkStyles,
+  sidebarSectionItemIconStyles,
   sidebarFooterStyles,
   sidebarToggleStyles,
   sidebarResponsiveStyles
@@ -111,25 +113,25 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
    */
   private renderLogo = (): ReactNode => {
     const { logo, showLogo, collapsed } = this.props;
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
 
     if (!showLogo || !logo) return null;
 
     const logoContent = (
-      <div css={sidebarLogoStyles(theme, collapsed)}>
-        <img src={logo.src} alt={logo.alt} css={sidebarLogoImageStyles(theme)} />
+      <div className={sidebarLogoStyles(theme, collapsed)}>
+        <img src={logo.src} alt={logo.alt} className={sidebarLogoImageStyles(theme)} />
         {!collapsed && (
-          <span css={sidebarLogoTextStyles(theme, collapsed)}>QuietSpace</span>
+          <span className={sidebarLogoTextStyles(theme, collapsed)}>QuietSpace</span>
         )}
       </div>
     );
 
     return logo.href ? (
-      <a href={logo.href} css={sidebarLogoStyles(theme, collapsed)}>
+      <a href={logo.href} className={sidebarLogoStyles(theme, collapsed)}>
         {logoContent}
       </a>
     ) : (
-      <div css={sidebarLogoStyles(theme, collapsed)}>
+      <div className={sidebarLogoStyles(theme, collapsed)}>
         {logoContent}
       </div>
     );
@@ -140,20 +142,20 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
    */
   private renderUser = (): ReactNode => {
     const { user, collapsed } = this.props;
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
 
     if (!user) return null;
 
     const userContent = (
-      <div css={sidebarUserStyles(theme, collapsed)}>
+      <div className={sidebarUserStyles(theme, collapsed)}>
         {user.avatar && (
-          <img src={user.avatar} alt={user.name} css={sidebarUserAvatarStyles(theme)} />
+          <img src={user.avatar} alt={user.name} className={sidebarUserAvatarStyles(theme)} />
         )}
         {!collapsed && (
-          <div css={sidebarUserInfoStyles(theme, collapsed)}>
-            <div css={sidebarUserNameStyles(theme)}>{user.name}</div>
+          <div className={sidebarUserInfoStyles(theme, collapsed)}>
+            <div className={sidebarUserNameStyles(theme, collapsed)}>{user.name}</div>
             {user.email && (
-              <div css={sidebarUserEmailStyles(theme)}>{user.email}</div>
+              <div className={sidebarUserEmailStyles(theme, collapsed)}>{user.email}</div>
             )}
           </div>
         )}
@@ -161,7 +163,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
     );
 
     return user.href ? (
-      <a href={user.href} css={sidebarUserStyles(theme, collapsed)}>
+      <a href={user.href} className={sidebarUserStyles(theme, collapsed)}>
         {userContent}
       </a>
     ) : (
@@ -178,39 +180,46 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
     const { collapsedSections } = this.state;
     const { collapsed, size = 'medium' } = this.props;
     const isCollapsed = collapsedSections.has(section.key);
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
 
     return (
-      <div key={section.key} css={sidebarSectionStyles(theme, collapsed)}>
+      <div key={section.key} className={sidebarSectionStyles(theme, collapsed)}>
         <div
-          css={sidebarSectionHeaderStyles(theme, collapsed, section.collapsible || false)}
+          className={sidebarSectionHeaderStyles(theme, collapsed, section.collapsible || false)}
           onClick={() => section.collapsible && this.handleSectionToggle(section.key)}
         >
-          <div css={sidebarSectionTitleContentStyles(theme, collapsed)}>
+          <div className={sidebarSectionTitleContentStyles(theme, collapsed)}>
             {section.icon && (
-              <span css={sidebarSectionIconStyles(theme, size)}>
+              <span className={sidebarSectionIconStyles(theme, size)}>
                 {section.icon}
               </span>
             )}
-            {!collapsed && (
-              <span css={sidebarSectionTitleStyles(theme, collapsed)}>
-                {section.title}
-              </span>
-            )}
+            <span className={sidebarSectionTitleStyles(theme, size)}>{section.title}</span>
           </div>
-          {section.collapsible && (
-            <span css={sidebarSectionArrowStyles(theme, isCollapsed)}>
-              ▼
-            </span>
-          )}
         </div>
-
-        {!isCollapsed && (
-          <div css={sidebarSectionContentStyles(theme)}>
-            {/* Simple menu rendering - in real implementation, would use Menu component */}
+        {section.items && (
+          <div>
             {section.items.map(item => (
-              <div key={item.key} style={{ padding: '8px 16px' }}>
-                {item.label}
+              <div key={item.key} className={sidebarSectionStyles(theme, collapsed)}>
+                {item.href ? (
+                  <a href={item.href} className={sidebarSectionStyles(theme, collapsed)}>
+                    {item.icon && (
+                      <span className={sidebarSectionIconStyles(theme, size)}>
+                        {item.icon}
+                      </span>
+                    )}
+                    <span>{item.label}</span>
+                  </a>
+                ) : (
+                  <span className={sidebarSectionStyles(theme, collapsed)}>
+                    {item.icon && (
+                      <span className={sidebarSectionIconStyles(theme, size)}>
+                        {item.icon}
+                      </span>
+                    )}
+                    <span>{item.label}</span>
+                  </span>
+                )}
               </div>
             ))}
           </div>
@@ -224,11 +233,11 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
    */
   private renderToggleButton = (): ReactNode => {
     const { collapsed, position = 'left' } = this.props;
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
 
     return (
       <button
-        css={sidebarToggleStyles(theme, position, collapsed)}
+        className={sidebarToggleStyles(theme, position, collapsed)}
         onClick={this.handleCollapse}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
@@ -246,7 +255,6 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
       collapsed = false,
       fixed = true,
       position = 'left',
-      sidebarTheme = 'light',
       size = 'medium',
       className,
       testId,
@@ -256,11 +264,11 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
       footer,
     } = this.props;
 
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
 
     const sidebarStyle = {
-      width: collapsed ? 
-        (size === 'small' ? 60 : size === 'large' ? 100 : 80) : 
+      width: collapsed ?
+        (size === 'small' ? 60 : size === 'large' ? 100 : 80) :
         width,
       ...style,
     };
@@ -269,11 +277,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
       <>
         <div
           ref={this.sidebarRef}
-          css={[
-            sidebarContainerStyles(theme, position, sidebarTheme, size, collapsed, fixed),
-            sidebarResponsiveStyles(theme)
-          ]}
-          className={className}
+          className={`${sidebarContainerStyles(theme, position, sidebarTheme, size, collapsed, fixed)} ${sidebarResponsiveStyles(theme)}`}
           data-testid={testId}
           id={id?.toString()}
           onClick={onClick}
@@ -282,7 +286,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
         >
           {this.renderLogo()}
 
-          <div css={sidebarContentStyles(theme)}>
+          <div className={sidebarContentStyles(theme)}>
             {this.renderUser()}
 
             <div>
@@ -291,7 +295,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
           </div>
 
           {footer && (
-            <div css={sidebarFooterStyles(theme, collapsed)}>
+            <div className={sidebarFooterStyles(theme, collapsed)}>
               {footer}
             </div>
           )}

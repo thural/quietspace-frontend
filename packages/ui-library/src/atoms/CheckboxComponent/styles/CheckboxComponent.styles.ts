@@ -1,6 +1,6 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Enterprise Emotion CSS styles for checkbox styling
 export const CheckboxWrapper = (theme: ThemeTokens) => css`

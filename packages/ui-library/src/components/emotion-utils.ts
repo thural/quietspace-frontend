@@ -1,3 +1,5 @@
+/** @jsxImportSource @emotion/css */
+
 /**
  * Emotion CSS Utilities
  * 
@@ -6,7 +8,7 @@
  * ThemeTokens system and maintain compatibility with existing components.
  */
 
-import { css, SerializedStyles } from '@emotion/react';
+import { css } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
 import {
     LayoutProps,

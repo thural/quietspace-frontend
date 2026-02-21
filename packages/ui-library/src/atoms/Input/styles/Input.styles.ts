@@ -4,8 +4,8 @@
  * Emotion CSS styles for the Input component with various states.
  */
 
-import { css, SerializedStyles } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create input styles using theme tokens
@@ -18,7 +18,7 @@ export const createInputStyles = (
         disabled?: boolean;
         multiline?: boolean;
     }
-): SerializedStyles => {
+): string => {
     // Size-based padding
     const sizePadding = {
         sm: '8px 12px',

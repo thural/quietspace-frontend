@@ -10,4 +10,3 @@
 
 export { CenterContainer } from './CenterContainer';
 export type { ICenterContainerProps } from './interfaces/index';
-export * from './styles/index';

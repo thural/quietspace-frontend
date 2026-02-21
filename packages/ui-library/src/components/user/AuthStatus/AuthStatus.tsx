@@ -1,4 +1,5 @@
 import React from 'react';
+import { css } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { IAuthStatusProps, IAuthStatusState } from './interfaces';
 import {
@@ -31,7 +32,7 @@ import {
  * Built using enterprise BaseClassComponent pattern with lifecycle management.
  */
 export class AuthStatus extends BaseClassComponent<IAuthStatusProps, IAuthStatusState> {
-  
+
   protected override getInitialState(): Partial<IAuthStatusState> {
     return {
       isExpanded: false
@@ -85,22 +86,21 @@ export class AuthStatus extends BaseClassComponent<IAuthStatusProps, IAuthStatus
   }
 
   protected override renderContent(): React.ReactNode {
-    const { 
-      isAuthenticated, 
-      user, 
+    const {
+      isAuthenticated,
+      user,
       showUserId = true,
       showRole = true,
       showAvatar = true,
       variant = 'default',
-      className = '' 
+      className = ''
     } = this.props;
     const { isExpanded } = this.state;
 
     if (!isAuthenticated || !user) {
       return (
-        <div 
-          css={[unauthenticatedStyles, variantSpacing[variant]]}
-          className={className}
+        <div
+          className={`${className} ${unauthenticatedStyles} ${variantSpacing[variant]}`}
           data-testid="auth-status-unauthenticated"
         >
           <div>Not Authenticated</div>
@@ -112,27 +112,26 @@ export class AuthStatus extends BaseClassComponent<IAuthStatusProps, IAuthStatus
     const initials = this.getUserInitials();
 
     return (
-      <div 
-        css={[authenticatedStyles, variantSpacing[variant]]}
-        className={className}
+      <div
+        className={`${className} ${authenticatedStyles} ${variantSpacing[variant]}`}
         data-testid="auth-status-authenticated"
       >
         {/* Header */}
-        <div css={headerContainer}>
-          <div css={userInfoContainer}>
+        <div className={headerContainer}>
+          <div className={userInfoContainer}>
             {/* Avatar */}
             {showAvatar && (
-              <div css={avatarContainer}>
+              <div className={avatarContainer}>
                 {user.avatar ? (
                   <img
                     src={user.avatar}
                     alt={displayName}
-                    css={avatarImage}
+                    className={avatarImage}
                     data-testid="user-avatar"
                   />
                 ) : (
-                  <div 
-                    css={avatarPlaceholder}
+                  <div
+                    className={avatarPlaceholder}
                     data-testid="user-avatar-placeholder"
                   >
                     {initials}
@@ -143,10 +142,10 @@ export class AuthStatus extends BaseClassComponent<IAuthStatusProps, IAuthStatus
 
             {/* User Info */}
             <div>
-              <div css={userName}>
+              <div className={userName}>
                 {displayName}
               </div>
-              <div css={userEmail}>
+              <div className={userEmail}>
                 {user.email || user.username}
               </div>
             </div>
@@ -156,7 +155,7 @@ export class AuthStatus extends BaseClassComponent<IAuthStatusProps, IAuthStatus
           {variant === 'detailed' && (
             <button
               onClick={this.toggleExpanded}
-              css={toggleButton}
+              className={toggleButton}
               data-testid="auth-status-toggle"
             >
               {isExpanded ? '▲' : '▼'}
@@ -166,34 +165,34 @@ export class AuthStatus extends BaseClassComponent<IAuthStatusProps, IAuthStatus
 
         {/* User ID */}
         {showUserId && (
-          <div css={userId} data-testid="user-id">
+          <div className={userId} data-testid="user-id">
             User ID: {user.userId}
           </div>
         )}
 
         {/* Expanded Details */}
         {isExpanded && variant === 'detailed' && (
-          <div css={expandedDetails}>
+          <div className={expandedDetails}>
             {/* Role */}
             {showRole && user.role && (
-              <div css={detailRow}>
-                <span css={detailLabel}>Role:</span>
-                <span css={detailValue}>{user.role}</span>
+              <div className={detailRow}>
+                <span className={detailLabel}>Role:</span>
+                <span className={detailValue}>{user.role}</span>
               </div>
             )}
 
             {/* Additional Info */}
-            <div css={detailRow}>
-              <span css={detailLabel}>Status:</span>
-              <span css={statusBadge}>
+            <div className={detailRow}>
+              <span className={detailLabel}>Status:</span>
+              <span className={statusBadge}>
                 Active
               </span>
             </div>
 
             {/* Timestamp */}
-            <div css={detailRow}>
-              <span css={detailLabel}>Session:</span>
-              <span css={timestamp}>
+            <div className={detailRow}>
+              <span className={detailLabel}>Session:</span>
+              <span className={timestamp}>
                 {new Date().toLocaleString()}
               </span>
             </div>
@@ -201,11 +200,11 @@ export class AuthStatus extends BaseClassComponent<IAuthStatusProps, IAuthStatus
         )}
 
         {/* Success Indicator */}
-        <div css={successIndicator}>
-          <svg css={{ width: '1rem', height: '1rem' }} fill="currentColor" viewBox="0 0 20 20">
+        <div className={successIndicator}>
+          <svg className={css`width: 1rem; height: 1rem;`} fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
           </svg>
-          <span css={successText}>Authenticated</span>
+          <span className={successText}>Authenticated</span>
         </div>
       </div>
     );

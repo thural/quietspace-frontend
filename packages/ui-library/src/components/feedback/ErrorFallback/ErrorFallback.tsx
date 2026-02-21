@@ -1,7 +1,7 @@
-/** @jsxImportSource @emotion/react */
 import { PureComponent, ReactNode } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
-import { getSpacing, getColor } from '../../utils';
+import { css } from '@emotion/css';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { IErrorFallbackProps } from './interfaces';
 import {
   errorFallbackContainerStyles,
@@ -48,7 +48,7 @@ export class ErrorFallback extends PureComponent<IErrorFallbackProps> {
    * Render error icon SVG
    */
   private renderErrorIcon = (): ReactNode => {
-    const theme = useTheme();
+    const theme: ThemeTokens = THEME_DEFAULTS;
     const { customIcon } = this.props;
 
     if (customIcon) {
@@ -58,8 +58,8 @@ export class ErrorFallback extends PureComponent<IErrorFallbackProps> {
     return (
       <svg
         css={{
-          width: getSpacing(theme, 'xl'),
-          height: getSpacing(theme, 'xl'),
+          width: (THEME_DEFAULTS as any).spacing.xl,
+          height: (THEME_DEFAULTS as any).spacing.xl,
           margin: '0 auto',
           color: getColor(theme, 'semantic.error')
         }}
@@ -82,7 +82,7 @@ export class ErrorFallback extends PureComponent<IErrorFallbackProps> {
    */
   private renderActionButtons = (): ReactNode => {
     const { onRetry, variant, actions } = this.props;
-    const theme = useTheme();
+    const theme: ThemeTokens = THEME_DEFAULTS;
 
     // If custom actions are provided, render them
     if (actions) {
@@ -136,7 +136,7 @@ export class ErrorFallback extends PureComponent<IErrorFallbackProps> {
       errorCode
     } = this.props;
 
-    const theme = useTheme();
+    const theme: ThemeTokens = THEME_DEFAULTS;
 
     return (
       <div

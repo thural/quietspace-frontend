@@ -1,5 +1,5 @@
-/** @jsxImportSource @emotion/react */
-import { THEME_DEFAULTS, ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { ReactNode } from 'react';
 import { createClickHandler, createFocusHandlers, createHoverHandlers } from '../../utils/EventHandlers';
 import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
@@ -83,7 +83,7 @@ export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
     protected override renderContent(): ReactNode {
         const {
             children,
-            theme = THEME_DEFAULTS,
+            theme,
             className,
             testId,
             disabled = false,

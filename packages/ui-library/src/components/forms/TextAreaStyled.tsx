@@ -1,8 +1,8 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 interface TextAreaStyledProps extends GenericWrapper {
   name: string;
@@ -136,7 +136,7 @@ class TextAreaStyled extends PureComponent<TextAreaStyledProps> {
         `;
 
     return (
-      <div css={textAreaContainerStyles((theme || THEME_DEFAULTS) as ThemeTokens, error)} className={className}>
+      <div css={textAreaContainerStyles(theme as ThemeTokens, error)} className={className}>
         <textarea
           className="textarea-field"
           name={name}
@@ -148,13 +148,13 @@ class TextAreaStyled extends PureComponent<TextAreaStyledProps> {
           hidden={hidden}
           disabled={disabled}
           style={{
-            borderColor: error ? (theme || THEME_DEFAULTS as any).colors.semantic.error : undefined,
-            boxShadow: error ? `0 0 0 3px ${(theme || THEME_DEFAULTS as any).colors.semantic.error}20` : undefined
+            borderColor: error ? (theme as ThemeTokens).colors.semantic.error : undefined,
+            boxShadow: error ? `0 0 0 3px ${(theme as ThemeTokens).colors.semantic.error}20` : undefined
           }}
           rows={rows}
           {...props}
         />
-        {this.renderHelperText((theme || THEME_DEFAULTS) as ThemeTokens)}
+        {this.renderHelperText(theme as ThemeTokens)}
       </div>
     );
   }

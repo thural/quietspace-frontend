@@ -1,7 +1,6 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { TextAreaStyledProps } from './interfaces';
 import { createTextAreaContainerStyles } from './styles';
 
@@ -62,7 +61,7 @@ class TextAreaStyled extends PureComponent<TextAreaStyledProps> {
     } = this.props;
 
     return (
-      <div css={createTextAreaContainerStyles(theme || THEME_DEFAULTS, error)} className={className}>
+      <div css={createTextAreaContainerStyles(theme, error)} className={className}>
         <textarea
           className="textarea-field"
           name={name}
@@ -80,7 +79,7 @@ class TextAreaStyled extends PureComponent<TextAreaStyledProps> {
           rows={rows}
           {...props}
         />
-        {this.renderHelperText(theme || THEME_DEFAULTS)}
+        {this.renderHelperText(theme)}
       </div>
     );
   }

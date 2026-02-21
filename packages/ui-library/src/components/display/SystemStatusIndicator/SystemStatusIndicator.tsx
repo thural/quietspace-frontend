@@ -1,7 +1,7 @@
-/** @jsxImportSource @emotion/react */
 import React from 'react';
-import { css } from '@emotion/react';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
+import { css } from '@emotion/css';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { BaseClassComponent } from '../../../base/BaseClassComponent';
 import { ISystemStatusIndicatorProps, ISystemStatusIndicatorState, ISystemStatusItem } from './interfaces';
 import {
   getStatusColor,
@@ -121,21 +121,22 @@ export class SystemStatusIndicator extends BaseClassComponent<ISystemStatusIndic
    */
   private renderDots = (): React.ReactNode => {
     const { items, size = 'md', showLabels = true } = this.props;
+    const theme = (THEME_DEFAULTS as any);
 
     return (
-      <div css={createContainerStyles('dots', 'horizontal', size)}>
+      <div className={createContainerStyles(theme, 'dots', 'horizontal', size)}>
         {items.map((item) => (
           <div
             key={item.id}
-            css={css`
-                display: flex;
-                align-items: center;
-                gap: 0.5rem;
-                cursor: pointer;
-                
-                &:hover {
-                    opacity: 0.8;
-                }
+            className={css`
+              display: flex;
+              align-items: center;
+              gap: ${theme.spacing.sm};
+              cursor: pointer;
+              
+              &:hover {
+                opacity: 0.8;
+              }
             `}
             onClick={() => this.handleItemClick(item)}
             role="button"

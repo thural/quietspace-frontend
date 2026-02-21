@@ -1,3 +1,5 @@
+/** @jsxImportSource @emotion/css */
+
 /**
  * FlexContainer Component Styles
  * 
@@ -8,8 +10,8 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * FlexContainer base styles

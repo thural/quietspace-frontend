@@ -1,8 +1,4 @@
-/**
- * InputStyled Component Styles
- * 
- * Emotion CSS styles for InputStyled component with enhanced styling.
- */
+/** @jsxImportSource @emotion/css */
 
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
@@ -108,16 +104,16 @@ export const createInputStyledContainerStyles = (theme: ThemeTokens, variant?: '
     /* Responsive design using theme breakpoints */
     @media (max-width: ${theme.breakpoints.sm}) {
       ${(() => {
-        const currentSize = size || 'md';
-        const paddingMap = {
-          xs: `${theme.spacing.xs} ${theme.spacing.xs}`,
-          sm: `${theme.spacing.sm} ${theme.spacing.sm}`,
-          md: `${theme.spacing.sm} ${theme.spacing.md}`,
-          lg: `${theme.spacing.xl} ${theme.spacing.xl}`,
-          xl: `${theme.spacing.xl} ${theme.spacing.xl}`
-        };
-        return css`padding: ${paddingMap[currentSize]};`;
-      })()}
+    const currentSize = size || 'md';
+    const paddingMap = {
+      xs: `${theme.spacing.xs} ${theme.spacing.xs}`,
+      sm: `${theme.spacing.sm} ${theme.spacing.sm}`,
+      md: `${theme.spacing.sm} ${theme.spacing.md}`,
+      lg: `${theme.spacing.xl} ${theme.spacing.xl}`,
+      xl: `${theme.spacing.xl} ${theme.spacing.xl}`
+    };
+    return css`padding: ${paddingMap[currentSize]};`;
+  })()}
     }
 `;
 

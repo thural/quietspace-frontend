@@ -12,6 +12,7 @@
 
 import React from 'react';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { createInputCustomStyles, createPlaceholderStyles } from './EnterpriseInput.styles';
 
 /**
  * Input variants
@@ -81,6 +82,7 @@ export interface IEnterpriseInputProps extends IBaseComponentProps {
 
   // Theme control
   useTheme?: boolean;
+  theme?: any; // ThemeTokens type but using any for compatibility
 
   // Ref forwarding
   inputRef?: React.RefObject<HTMLInputElement>;
@@ -118,8 +120,7 @@ export class EnterpriseInput extends BaseClassComponent<IEnterpriseInputProps, I
       isHovered: false,
       internalValue: this.props.value || this.props.defaultValue || '',
       validationError: null,
-      isValid: true,
-      error: null // BaseClassComponent error property
+      isValid: true
     };
   }
 
@@ -440,6 +441,7 @@ export class EnterpriseInput extends BaseClassComponent<IEnterpriseInputProps, I
       errorMessage,
       inputRef,
       useTheme = true,
+      theme,
       testId,
       backgroundColor,
       borderColor,
@@ -458,17 +460,11 @@ export class EnterpriseInput extends BaseClassComponent<IEnterpriseInputProps, I
     const displayError = validationError || errorMessage;
     const hasError = !isValid && (showError || displayError);
 
-    // Custom styles
-    const customStyles: React.CSSProperties = {};
-    if (backgroundColor) customStyles.backgroundColor = backgroundColor;
-    if (borderColor) customStyles.borderColor = borderColor;
-    if (textColor) customStyles.color = textColor;
+    // Custom styles using CSS classes
+    const customInputStyles = createInputCustomStyles(theme, backgroundColor, borderColor, textColor);
 
-    // Handle placeholder color with inline style
-    const placeholderStyle: React.CSSProperties = {};
-    if (placeholderColor && !useTheme) {
-      placeholderStyle.color = placeholderColor;
-    }
+    // Handle placeholder color with CSS classes
+    const placeholderClasses = createPlaceholderStyles(theme, placeholderColor && !useTheme ? placeholderColor : undefined);
 
     return (
       <div className={this.getContainerClasses()}>
@@ -510,8 +506,8 @@ export class EnterpriseInput extends BaseClassComponent<IEnterpriseInputProps, I
             maxLength={maxLength}
             minLength={minLength}
             pattern={pattern}
-            className={this.getInputClasses()}
-            style={customStyles}
+            className={`${this.getInputClasses()} ${customInputStyles}`}
+            css={placeholderClasses}
             onChange={this.handleInputChange}
             onFocus={this.handleFocus}
             onBlur={this.handleBlur}

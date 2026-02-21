@@ -220,7 +220,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
     const isReadonly = readonly || field.readonly;
 
     return (
-      <div key={field.key} css={formContainerStyles({ theme: this.props.theme, layout, size, variant: 'field' })}>
+      <div key={field.key} css={formContainerStyles({ theme: this.props.theme, layout, size })}>
         {showLabels && field.label && (
           <label css={formFieldLabelStyles({ theme: this.props.theme, size, required: field.required })}>
             {field.label}
@@ -324,13 +324,13 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
         </div>
 
         {showErrors && hasError && (
-          <div css={formFieldErrorStyles(this.props.theme, size)}>
+          <div css={formFieldErrorStyles(this.props.theme)}>
             {error}
           </div>
         )}
 
         {showHelpText && field.helpText && (
-          <div css={formFieldHelpTextStyles(this.props.theme, size)}>
+          <div css={formFieldHelpTextStyles(this.props.theme)}>
             {field.helpText}
           </div>
         )}
@@ -345,11 +345,11 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
     if (actions.length === 0) return null;
 
     return (
-      <div css={formActionsContainerStyles(this.props.theme, layout)}>
+      <div css={formActionsContainerStyles(this.props.theme)}>
         {actions.map(action => (
           <button
             key={action.key}
-            css={formActionStyles(this.props.theme, action.variant, size, disabled || action.disabled, loading || action.loading)}
+            css={formActionStyles(this.props.theme)}
             type={action.type || 'button'}
             disabled={disabled || action.disabled || loading || action.loading}
             onClick={() => {
@@ -390,7 +390,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
     return (
       <form
         ref={this.formRef}
-        css={formContainerStyles(theme, layout, size)}
+        css={formContainerStyles(theme)}
         className={`${formClassName || ''} ${className || ''}`}
         data-testid={testId}
         onSubmit={this.handleSubmit}

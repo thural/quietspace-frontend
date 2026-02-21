@@ -4,7 +4,7 @@
  * Type definitions for the System Status Indicator component with various status types.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
 
 /**
  * System Status type
@@ -35,6 +35,7 @@ export interface ISystemStatusIndicatorProps extends IBaseComponentProps {
   compact?: boolean;
   orientation?: 'horizontal' | 'vertical';
   className?: string;
+  testId?: string;
   onItemClick?: (item: ISystemStatusItem) => void;
   refreshInterval?: number;
   onRefresh?: () => void;
@@ -44,6 +45,7 @@ export interface ISystemStatusIndicatorProps extends IBaseComponentProps {
  * System Status Indicator State
  */
 export interface ISystemStatusIndicatorState extends IBaseComponentState {
+  mounted: boolean;
   lastRefresh: Date | null;
   isRefreshing: boolean;
 }

@@ -1,6 +1,5 @@
-/** @jsxImportSource @emotion/react */
 import { PureComponent, ReactNode } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
 import { IBreadcrumbProps, IBreadcrumbItem, IBreadcrumbSeparator } from './interfaces';
 import {
   breadcrumbContainerStyles,
@@ -41,7 +40,7 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
    */
   private handleItemClick = (item: IBreadcrumbItem, index: number): void => {
     const { onItemClick } = this.props;
-    
+
     if (item.disabled) return;
 
     if (item.onClick) {
@@ -58,11 +57,11 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
    */
   private renderSeparator = (): ReactNode => {
     const { separator } = this.props;
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
 
     if (typeof separator === 'string') {
       return (
-        <span css={breadcrumbSeparatorStyles(theme)}>
+        <span className={breadcrumbSeparatorStyles(theme)}>
           {separator}
         </span>
       );
@@ -73,7 +72,7 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
     }
 
     return (
-      <span css={breadcrumbSeparatorStyles(theme)}>
+      <span className={breadcrumbSeparatorStyles(theme)}>
         /
       </span>
     );
@@ -84,16 +83,16 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
    */
   private renderItem = (item: IBreadcrumbItem, index: number, isLast: boolean): ReactNode => {
     const { size = 'medium' } = this.props;
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
     const isActive = isLast;
     const isClickable = item.clickable !== false && (item.href || item.onClick);
 
     // Custom render function
     if (item.render) {
       return (
-        <li 
-          key={item.key} 
-          css={breadcrumbItemStyles(theme, size, isActive, item.disabled || false)}
+        <li
+          key={item.key}
+          className={breadcrumbItemStyles(theme, size, isActive, item.disabled || false)}
         >
           {item.render(item)}
           {!isLast && this.renderSeparator()}
@@ -104,33 +103,38 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
     // Default rendering
     const content = (
       <>
-        {item.icon && <span css={breadcrumbIconStyles(theme)}>{item.icon}</span>}
+        {item.icon && <span className={breadcrumbIconStyles(theme)}>{item.icon}</span>}
         <span>{item.label}</span>
       </>
     );
 
-    const itemElement = isClickable ? (
-      <a
-        href={item.href}
-        onClick={() => this.handleItemClick(item, index)}
-        css={breadcrumbLinkStyles(theme, size, isActive)}
-        aria-current={isActive ? 'page' : undefined}
-      >
-        {content}
-      </a>
-    ) : (
-      <span css={breadcrumbTextStyles(theme, size, isActive)}>
-        {content}
-      </span>
-    );
+    // Link rendering
+    if (isClickable) {
+      return (
+        <li
+          key={item.key}
+          className={breadcrumbItemStyles(theme, size, isActive, item.disabled || false)}
+        >
+          <a
+            href={item.href}
+            onClick={() => this.handleItemClick(item, index)}
+            className={breadcrumbLinkStyles(theme, size, isActive)}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {content}
+          </a>
+          {!isLast && this.renderSeparator()}
+        </li>
+      );
+    }
 
+    // Text rendering
     return (
-      <li 
-        key={item.key} 
-        css={breadcrumbItemStyles(theme, size, isActive, item.disabled || false)}
+      <li
+        key={item.key}
+        className={breadcrumbItemStyles(theme, size, isActive, item.disabled || false)}
       >
-        {itemElement}
-        {!isLast && this.renderSeparator()}
+        {content}
       </li>
     );
   };
@@ -140,24 +144,24 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
    */
   private renderTruncatedItems = (visibleItems: IBreadcrumbItem[], hiddenItems: IBreadcrumbItem[]): ReactNode => {
     const { size = 'medium' } = this.props;
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
 
     return (
       <li css={breadcrumbTruncatedStyles(theme, size)}>
         <span css={breadcrumbTextStyles(theme, size)}>
-          {visibleItems[visibleItems.length - 2]?.icon && 
+          {visibleItems[visibleItems.length - 2]?.icon &&
             <span css={breadcrumbIconStyles(theme)}>{visibleItems[visibleItems.length - 2].icon}</span>}
           ...
         </span>
         {this.renderSeparator()}
         <span css={breadcrumbTextStyles(theme, size)}>
-          {hiddenItems[0]?.icon && 
+          {hiddenItems[0]?.icon &&
             <span css={breadcrumbIconStyles(theme)}>{hiddenItems[0].icon}</span>}
           {hiddenItems[0]?.label}
         </span>
         {this.renderSeparator()}
         <span css={breadcrumbTextStyles(theme, size)}>
-          {hiddenItems[hiddenItems.length - 1]?.icon && 
+          {hiddenItems[hiddenItems.length - 1]?.icon &&
             <span css={breadcrumbIconStyles(theme)}>{hiddenItems[hiddenItems.length - 1].icon}</span>}
           {hiddenItems[hiddenItems.length - 1]?.label}
         </span>
@@ -180,7 +184,7 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
       style
     } = this.props;
 
-    const theme = useTheme();
+    const theme = (THEME_DEFAULTS as any);
 
     // Add home item if enabled
     const allItems = showHome && homeItem ? [homeItem as IBreadcrumbItem, ...items] : items;
@@ -197,19 +201,19 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
 
     return (
       <div
-        css={[
+        className={[
           breadcrumbContainerStyles(theme),
-          breadcrumbResponsiveStyles(theme)
-        ]}
-        className={className}
+          breadcrumbResponsiveStyles(theme),
+          className
+        ].join(' ')}
         data-testid={testId}
         id={id?.toString()}
         onClick={onClick}
         style={style}
       >
-        <nav css={breadcrumbNavStyles(theme)} aria-label="Breadcrumb navigation">
-          <ol css={breadcrumbListStyles(theme)}>
-            {visibleItems.map((item, index) => 
+        <nav className={breadcrumbNavStyles(theme)} aria-label="Breadcrumb navigation">
+          <ol className={breadcrumbListStyles(theme)}>
+            {visibleItems.map((item, index) =>
               this.renderItem(item, index, index === visibleItems.length - 1 && hiddenItems.length === 0)
             )}
             {hiddenItems.length > 0 && this.renderTruncatedItems(visibleItems, hiddenItems)}

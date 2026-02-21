@@ -12,6 +12,22 @@ import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
+ * Gets font size for breadcrumb items based on theme and size variant
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'small' | 'medium' | 'large'} size - Size variant
+ * @returns {string} Font size value
+ */
+const getBreadcrumbFontSize = (theme: ThemeTokens, size: 'small' | 'medium' | 'large'): string => {
+  const sizeMap = {
+    small: theme.typography.fontSize.sm || '0.875rem',
+    medium: theme.typography.fontSize.base || '1rem',
+    large: theme.typography.fontSize.lg || '1.125rem'
+  };
+
+  return sizeMap[size] || sizeMap.medium;
+};
+
+/**
  * Creates breadcrumb container styles using theme tokens
  * @param {ThemeTokens} theme - Theme tokens object
  * @returns {string} CSS string for breadcrumb container styling
@@ -196,21 +212,6 @@ export const createBreadcrumbTruncatedStyles = (
   font-style: italic;
   margin: 0 ${theme.spacing.xs};
 `;
-
-/**
- * Get font size based on breadcrumb size
- */
-const getBreadcrumbFontSize = (
-  theme: ThemeTokens,
-  size: 'small' | 'medium' | 'large' = 'medium'
-) => {
-  const fontSizes = {
-    small: theme.typography.fontSize.sm,
-    medium: theme.typography.fontSize.base,
-    large: theme.typography.fontSize.lg
-  };
-  return fontSizes[size] || fontSizes.medium;
-};
 
 /**
  * Creates responsive styles for mobile devices using theme tokens

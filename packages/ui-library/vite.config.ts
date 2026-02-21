@@ -16,8 +16,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
-        atoms: resolve(__dirname, 'src/atoms/index.ts'),
-        styles: resolve(__dirname, 'src/styles/index.ts')
+        atoms: resolve(__dirname, 'src/atoms/index.ts')
       },
       name: 'QuietSpaceUILibrary',
       fileName: (format, entryName) => {

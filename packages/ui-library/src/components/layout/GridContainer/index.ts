@@ -10,4 +10,3 @@
 
 export { GridContainer } from './GridContainer';
 export type { IGridContainerProps } from './interfaces/index';
-export * from './styles/index';
