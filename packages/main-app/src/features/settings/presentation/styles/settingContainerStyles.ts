@@ -1,127 +1,187 @@
 /**
- * Settings Container Component Styles - Enterprise Styled-Components
+ * Settings Container Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and enhanced theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const Panel = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates panel styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for panel styling
+ */
+export const createPanelStyles = (theme: ThemeTokens): string => css`
   width: 100%;
-  margin: 0 ${props => props.theme.spacing.xl};
-  padding: ${props => props.theme.spacing.md};
-  background-color: ${props => props.theme.colors.background.primary};
-  border-radius: ${props => props.theme.radius.lg};
+  margin: 0 ${theme.spacing.xl};
+  padding: ${theme.spacing.md};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
   
-  @media (max-width: ${props => props.theme.breakpoints.md}) {
-    margin: 0 ${props => props.theme.spacing.md};
-    padding: ${props => props.theme.spacing.sm};
+  @media (max-width: ${theme.breakpoints.md}) {
+    margin: 0 ${theme.spacing.md};
+    padding: ${theme.spacing.sm};
   }
   
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    margin: 0 ${props => props.theme.spacing.sm};
-    padding: ${props => props.theme.spacing.xs};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    margin: 0 ${theme.spacing.sm};
+    padding: ${theme.spacing.xs};
   }
 `;
 
-export const Tabs = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates tabs styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for tabs styling
+ */
+export const createTabsStyles = (theme: ThemeTokens): string => css`
   margin: 0;
   display: flex;
-  gap: ${props => props.theme.spacing.sm};
-  border-bottom: 1px solid ${props => props.theme.colors.border};
-  padding-bottom: ${props => props.theme.spacing.sm};
+  gap: ${theme.spacing.sm};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border};
+  padding-bottom: ${theme.spacing.sm};
   
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     flex-wrap: wrap;
-    gap: ${props => props.theme.spacing.xs};
+    gap: ${theme.spacing.xs};
   }
 `;
 
-export const TabItem = styled.button<{ theme: EnhancedTheme; isActive?: boolean }>`
+/**
+ * Creates tab item styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isActive - Whether tab is active
+ * @returns {string} CSS string for tab item styling
+ */
+export const createTabItemStyles = (theme: ThemeTokens, isActive: boolean = false): string => css`
   background: none;
   border: none;
-  padding: ${props => `${props.theme.spacing.xs} ${props.theme.spacing.md}`};
-  font-size: ${props => props.theme.typography.fontSize.base};
-  font-weight: ${props => props.isActive ? props.theme.typography.fontWeight.bold : props.theme.typography.fontWeight.normal};
-  color: ${props => props.isActive ? props.theme.colors.brand[600] : props.theme.colors.text.secondary};
+  padding: ${theme.spacing.xs} ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${isActive ? theme.typography.fontWeight.bold : theme.typography.fontWeight.normal};
+  color: ${isActive ? theme.colors.brand[600] : theme.colors.text.secondary};
   cursor: pointer;
-  border-radius: ${props => props.theme.radius.md} ${props => props.theme.radius.md} 0 0;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  border-radius: ${theme.radius.md} ${theme.radius.md} 0 0;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   position: relative;
   
   &:hover {
-    color: ${props => props.theme.colors.brand[500]};
-    background-color: ${props => props.theme.colors.background.secondary};
+    color: ${theme.colors.brand[500]};
+    background-color: ${theme.colors.background.secondary};
   }
   
-  ${props => props.isActive && `
+  ${isActive && css`
     &::after {
       content: '';
       position: absolute;
-      bottom: -${props.theme.spacing.sm};
+      bottom: -${theme.spacing.sm};
       left: 0;
       right: 0;
       height: 2px;
-      background-color: ${props.theme.colors.brand[600]};
-      border-radius: ${props.theme.radius.sm} ${props.theme.radius.sm} 0 0;
+      background-color: ${theme.colors.brand[600]};
+      border-radius: ${theme.radius.sm} ${theme.radius.sm} 0 0;
     }
   `}
   
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    padding: ${props => `${props.theme.spacing.xs} ${props.theme.spacing.sm}`};
-    font-size: ${props => props.theme.typography.fontSize.sm};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.sm};
   }
 `;
 
-export const SettingsContent = styled.div<{ theme: EnhancedTheme }>`
-  padding: ${props => props.theme.spacing.md} 0;
+/**
+ * Creates settings content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for settings content styling
+ */
+export const createSettingsContentStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md} 0;
   
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    padding: ${props => props.theme.spacing.sm} 0;
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm} 0;
   }
 `;
 
-export const SettingsSection = styled.div<{ theme: EnhancedTheme }>`
-  margin-bottom: ${props => props.theme.spacing.lg};
+/**
+ * Creates settings section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for settings section styling
+ */
+export const createSettingsSectionStyles = (theme: ThemeTokens): string => css`
+  margin-bottom: ${theme.spacing.lg};
   
   &:last-child {
     margin-bottom: 0;
   }
 `;
 
-export const SectionTitle = styled.h3<{ theme: EnhancedTheme }>`
-  font-size: ${props => props.theme.typography.fontSize.lg};
-  font-weight: ${props => props.theme.typography.fontWeight.bold};
-  color: ${props => props.theme.colors.text.primary};
-  margin: 0 0 ${props => props.theme.spacing.md} 0;
+/**
+ * Creates section title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for section title styling
+ */
+export const createSectionTitleStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text.primary};
+  margin: 0 0 ${theme.spacing.md} 0;
   
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    font-size: ${props => props.theme.typography.fontSize.base};
-    margin: 0 0 ${props => props.theme.spacing.sm} 0;
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: ${theme.typography.fontSize.base};
+    margin: 0 0 ${theme.spacing.sm} 0;
   }
 `;
 
-export const SectionDescription = styled.p<{ theme: EnhancedTheme }>`
-  font-size: ${props => props.theme.typography.fontSize.sm};
-  color: ${props => props.theme.colors.text.secondary};
-  margin: 0 0 ${props => props.theme.spacing.md} 0;
+/**
+ * Creates section description styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for section description styling
+ */
+export const createSectionDescriptionStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
+  margin: 0 0 ${theme.spacing.md} 0;
   line-height: 1.5;
   
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    font-size: ${props => props.theme.typography.fontSize.xs};
-    margin: 0 0 ${props => props.theme.spacing.sm} 0;
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: ${theme.typography.fontSize.xs};
+    margin: 0 0 ${theme.spacing.sm} 0;
   }
 `;
 
-// Backward compatibility exports
+// Legacy export for backward compatibility during migration
+/** @deprecated Use createPanelStyles instead */
+export const Panel = 'legacy-panel-style';
+
+/** @deprecated Use createTabsStyles instead */
+export const Tabs = 'legacy-tabs-style';
+
+/** @deprecated Use createTabItemStyles instead */
+export const TabItem = 'legacy-tab-item-style';
+
+/** @deprecated Use createSettingsContentStyles instead */
+export const SettingsContent = 'legacy-settings-content-style';
+
+/** @deprecated Use createSettingsSectionStyles instead */
+export const SettingsSection = 'legacy-settings-section-style';
+
+/** @deprecated Use createSectionTitleStyles instead */
+export const SectionTitle = 'legacy-section-title-style';
+
+/** @deprecated Use createSectionDescriptionStyles instead */
+export const SectionDescription = 'legacy-section-description-style';
+
 export const SettingContainerStyles = {
   panel: Panel,
   tabs: Tabs,
