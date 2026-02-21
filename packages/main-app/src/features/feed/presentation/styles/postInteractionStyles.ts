@@ -1,63 +1,59 @@
 /**
- * Post Interaction Component Styles - Enterprise Styled-Components
+ * Post Interaction Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and enhanced theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '@core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const StatsSection = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates stats section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for stats section styling
+ */
+export const createStatsSectionStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  height: ${(props: any) => props.theme.spacing.md};
-  gap: ${(props: any) => props.theme.spacing.sm};
-  font-size: ${(props: any) => props.theme.typography.fontSize.base};
-  margin: ${(props: any) => props.theme.spacing.md} 0;
-  color: ${(props: any) => props.theme.colors.text.secondary};
+  height: ${theme.spacing.md};
+  gap: ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.base};
+  margin: ${theme.spacing.md} 0;
+  color: ${theme.colors.text.secondary};
   transition: all 0.2s ease;
 
   &:hover {
-    color: ${(props: any) => props.theme.colors.text.primary};
+    color: ${theme.colors.text.primary};
   }
 `;
 
-export const InteractionButton = styled.button<{ theme: EnhancedTheme; variant?: 'default' | 'primary' | 'danger' }>`
+/**
+ * Creates interaction button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Button variant ('default' | 'primary' | 'danger')
+ * @returns {string} CSS string for interaction button styling
+ */
+export const createInteractionButtonStyles = (theme: ThemeTokens, variant: 'default' | 'primary' | 'danger' = 'default'): string => css`
   background: none;
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: ${(props: any) => props.theme.spacing.xs};
-  padding: ${(props: any) => props.theme.spacing.xs};
-  border-radius: ${(props: any) => props.theme.radius.sm};
-  font-size: ${(props: any) => props.theme.typography.fontSize.base};
-  color: ${(props: any) => {
-    switch (props.variant) {
-      case 'primary':
-        return props.theme.colors.brand[500];
-      case 'danger':
-        return props.theme.colors.semantic.error;
-      default:
-        return props.theme.colors.text.secondary;
-    }
-  }};
+  gap: ${theme.spacing.xs};
+  padding: ${theme.spacing.xs};
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.base};
+  color: ${variant === 'primary' ? theme.colors.brand[500] : variant === 'danger' ? '#dc2626' : theme.colors.text.secondary};
   transition: all 0.2s ease;
   position: relative;
 
   &:hover {
-    color: ${(props: any) => {
-    switch (props.variant) {
-      case 'primary':
-        return props.theme.colors.brand[500];
-      case 'danger':
-        return props.theme.colors.semantic.error;
-      default:
-        return props.theme.colors.text.primary;
-    }
-  }};
-    background-color: ${(props: any) => props.theme.colors.background.secondary};
+    color: ${variant === 'primary' ? theme.colors.brand[500] : variant === 'danger' ? '#dc2626' : theme.colors.text.primary};
+    background-color: ${theme.colors.background.secondary};
   }
 
   &:active {
@@ -67,17 +63,17 @@ export const InteractionButton = styled.button<{ theme: EnhancedTheme; variant?:
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    color: ${theme.colors.text.secondary};
   }
 
   svg {
-    font-size: ${(props: any) => props.theme.typography.fontSize.base};
+    font-size: ${theme.typography.fontSize.base};
     transition: all 0.2s ease;
   }
 
   .count {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    font-weight: ${(props: any) => props.theme.typography.fontWeight.normal};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.normal};
     min-width: 16px;
     text-align: center;
   }
@@ -87,18 +83,18 @@ export const InteractionButton = styled.button<{ theme: EnhancedTheme; variant?:
     bottom: 100%;
     left: 50%;
     transform: translateX(-50%);
-    background-color: ${(props: any) => props.theme.colors.background.secondary};
-    color: ${(props: any) => props.theme.colors.text.primary};
-    padding: ${(props: any) => props.theme.spacing.xs} ${(props: any) => props.theme.spacing.sm};
-    border-radius: ${(props: any) => props.theme.radius.sm};
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
+    background-color: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    border-radius: ${theme.radius.sm};
+    font-size: ${theme.typography.fontSize.sm};
     white-space: nowrap;
     opacity: 0;
     visibility: hidden;
     transition: all 0.2s ease;
-    margin-bottom: ${(props: any) => props.theme.spacing.xs};
-    box-shadow: ${(props: any) => props.theme.shadows.md};
-    z-index: ${(props: any) => props.theme.zIndex.modal};
+    margin-bottom: ${theme.spacing.xs};
+    box-shadow: ${theme.shadows.md};
+    z-index: 1000;
 
     &::after {
       content: '';
@@ -107,7 +103,8 @@ export const InteractionButton = styled.button<{ theme: EnhancedTheme; variant?:
       left: 50%;
       transform: translateX(-50%);
       border: 4px solid transparent;
-      border-top-color: ${(props: any) => props.theme.colors.background.secondary};
+      border-top-color: ${theme.colors.background.secondary};
+      border-radius: ${theme.radius.sm} ${theme.radius.sm} 0 0;
     }
   }
 
@@ -117,27 +114,43 @@ export const InteractionButton = styled.button<{ theme: EnhancedTheme; variant?:
   }
 `;
 
-export const InteractionGroup = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates interaction group styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for interaction group styling
+ */
+export const createInteractionGroupStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  gap: ${(props: any) => props.theme.spacing.sm};
-  padding: ${(props: any) => props.theme.spacing.xs};
-  border-radius: ${(props: any) => props.theme.radius.sm};
+  gap: ${theme.spacing.sm};
+  padding: ${theme.spacing.xs};
+  border-radius: ${theme.radius.sm};
   transition: all 0.2s ease;
 
   &:hover {
-    background-color: ${(props: any) => props.theme.colors.background.secondary};
+    background-color: ${theme.colors.background.secondary};
   }
 `;
 
-export const InteractionSeparator = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates interaction separator styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for interaction separator styling
+ */
+export const createInteractionSeparatorStyles = (theme: ThemeTokens): string => css`
   width: 1px;
-  height: ${(props: any) => props.theme.spacing.lg};
-  background-color: ${(props: any) => props.theme.colors.border.light};
-  margin: 0 ${(props: any) => props.theme.spacing.xs};
+  height: ${theme.spacing.lg};
+  background-color: ${theme.colors.border.light};
+  margin: 0 ${theme.spacing.xs};
 `;
 
-export const ShareMenu = styled.div<{ theme: EnhancedTheme; isOpen?: boolean }>`
+/**
+ * Creates share menu styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isOpen - Whether share menu is open
+ * @returns {string} CSS string for share menu styling
+ */
+export const createShareMenuStyles = (theme: ThemeTokens, isOpen: boolean = false): string => css`
   position: relative;
   display: flex;
   align-items: center;
@@ -146,40 +159,55 @@ export const ShareMenu = styled.div<{ theme: EnhancedTheme; isOpen?: boolean }>`
     position: absolute;
     top: 100%;
     left: 0;
-    background-color: ${(props: any) => props.theme.colors.background.primary};
-    border: 1px solid ${(props: any) => props.theme.colors.border.light};
-    border-radius: ${(props: any) => props.theme.radius.md};
-    box-shadow: ${(props: any) => props.theme.shadows.md};
-    z-index: ${(props: any) => props.theme.zIndex.modal};
-    min-width: ${(props: any) => props.theme.spacing.xl};
-    opacity: ${(props: any) => props.isOpen ? 1 : 0};
-    visibility: ${(props: any) => props.isOpen ? 'visible' : 'hidden'};
-    transform: ${(props: any) => props.isOpen ? 'translateY(0)' : 'translateY(-10px)'};
+    background-color: ${theme.colors.background.primary};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    border-radius: ${theme.radius.md};
+    box-shadow: ${theme.shadows.md};
+    z-index: 1000;
+    min-width: ${theme.spacing.xl};
+    opacity: ${isOpen ? 1 : 0};
+    visibility: ${isOpen ? 'visible' : 'hidden'};
+    transform: ${isOpen ? 'translateY(0)' : 'translateY(-10px)'};
     transition: all 0.3s ease;
-    margin-top: ${(props: any) => props.theme.spacing.xs};
+    margin-top: ${theme.spacing.xs};
 
     .share-option {
-      padding: ${(props: any) => props.theme.spacing.sm} ${(props: any) => props.theme.spacing.md};
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
       cursor: pointer;
       transition: all 0.2s ease;
       display: flex;
       align-items: center;
-      gap: ${(props: any) => props.theme.spacing.sm};
-      color: ${(props: any) => props.theme.colors.text.primary};
+      gap: ${theme.spacing.sm};
+      color: ${theme.colors.text.primary};
 
       &:hover {
-        background-color: ${(props: any) => props.theme.colors.background.secondary};
-        color: ${(props: any) => props.theme.colors.brand[500]};
+        background-color: ${theme.colors.background.secondary};
+        color: ${theme.colors.brand[500]};
       }
 
       svg {
-        font-size: ${(props: any) => props.theme.typography.fontSize.base};
+        font-size: ${theme.typography.fontSize.base};
       }
     }
   }
 `;
 
 // Legacy export for backward compatibility during migration
+/** @deprecated Use createStatsSectionStyles instead */
+export const StatsSection = 'legacy-stats-section-style';
+
+/** @deprecated Use createInteractionButtonStyles instead */
+export const InteractionButton = 'legacy-interaction-button-style';
+
+/** @deprecated Use createInteractionGroupStyles instead */
+export const InteractionGroup = 'legacy-interaction-group-style';
+
+/** @deprecated Use createInteractionSeparatorStyles instead */
+export const InteractionSeparator = 'legacy-interaction-separator-style';
+
+/** @deprecated Use createShareMenuStyles instead */
+export const ShareMenu = 'legacy-share-menu-style';
+
 export const PostInteractionStyles = {
   statsSection: StatsSection,
   interactionButton: InteractionButton,

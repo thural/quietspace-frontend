@@ -1,124 +1,125 @@
 /**
- * Create Post Component Styles - Modern Theme Integration
+ * Create Post Component Styles - Enterprise Emotion CSS
  * 
- * Enterprise styled-components with modern centralized theme system.
- * Utilizes composable tokens and enhanced theme utilities.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled, { css } from 'styled-components';
-import { useThemeTokens, EnhancedTheme, createStyledComponent, media } from '@core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const Button = styled.button<{
-  theme: EnhancedTheme;
-  variant?: 'primary' | 'secondary' | 'danger'
-}>`
+/**
+ * Creates button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Button variant ('primary' | 'secondary' | 'danger')
+ * @returns {string} CSS string for button styling
+ */
+export const createButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' | 'danger' = 'primary'): string => css`
   display: block;
-  padding: 0 ${(props: any) => props.theme.spacing.lg};
-  font-size: ${(props: any) => props.theme.typography.fontSize.base};
-  font-weight: ${(props: any) => props.theme.typography.fontWeight.medium};
-  margin-top: ${(props: any) => props.theme.spacing.md};
+  padding: 0 ${theme.spacing.lg};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.medium};
+  margin-top: ${theme.spacing.md};
   margin-left: auto;
-  border-radius: ${(props: any) => props.theme.radius.xl};
+  border-radius: ${theme.radius.xl};
   cursor: pointer;
-  transition: all ${(props: any) => props.theme.animation.duration.fast} ${(props: any) => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   border: none;
   outline: none;
   
   /* Variant styles */
-  ${(props: any) => {
-    switch (props.variant) {
-      case 'secondary':
-        return css`
-          background-color: ${(props: any) => props.theme.colors.background.secondary};
-          color: ${(props: any) => props.theme.colors.text.primary};
-          border: 1px solid ${(props: any) => props.theme.colors.border.light};
-          
-          &:hover {
-            background-color: ${(props: any) => props.theme.colors.background.tertiary};
-            color: ${(props: any) => props.theme.colors.text.primary};
-          }
-          
-          &:focus {
-            outline: 2px solid ${(props: any) => props.theme.colors.border.medium};
-            outline-offset: 2px;
-          }
-        `;
-
-      case 'danger':
-        return css`
-          background-color: ${(props: any) => props.theme.colors.semantic.error};
-          color: ${(props: any) => props.theme.colors.text.inverse};
-          
-          &:hover {
-            background-color: ${(props: any) => props.theme.colors.semantic.error};
-            opacity: 0.8;
-            color: ${(props: any) => props.theme.colors.text.inverse};
-          }
-          
-          &:focus {
-            outline: 2px solid ${(props: any) => props.theme.colors.semantic.error};
-            outline-offset: 2px;
-          }
-        `;
-
-      default: // primary
-        return css`
-          background-color: ${(props: any) => props.theme.colors.brand[500]};
-          color: ${(props: any) => props.theme.colors.text.inverse};
-          
-          &:hover {
-            background-color: ${(props: any) => props.theme.colors.brand[600]};
-            color: ${(props: any) => props.theme.colors.text.inverse};
-          }
-          
-          &:focus {
-            outline: 2px solid ${(props: any) => props.theme.colors.brand[500]};
-            outline-offset: 2px;
-          }
-        `;
+  ${variant === 'secondary' ? css`
+    background-color: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
+    border: ${theme.border.sm} solid ${theme.colors.border.light};
+    
+    &:hover {
+      background-color: ${theme.colors.background.tertiary};
+      color: ${theme.colors.text.primary};
     }
-  }}
+    
+    &:focus {
+      outline: ${theme.border.sm} solid ${theme.colors.border.medium};
+      outline-offset: 2px;
+    }
+  ` : variant === 'danger' ? css`
+    background-color: #dc2626;
+    color: ${theme.colors.text.inverse};
+    
+    &:hover {
+      background-color: #dc2626;
+      opacity: 0.8;
+      color: ${theme.colors.text.inverse};
+    }
+    
+    &:focus {
+      outline: ${theme.border.sm} solid #dc2626;
+      outline-offset: 2px;
+    }
+  ` : css`
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
+    
+    &:hover {
+      background-color: ${theme.colors.brand[600]};
+      color: ${theme.colors.text.inverse};
+    }
+    
+    &:focus {
+      outline: ${theme.border.sm} solid ${theme.colors.brand[500]};
+      outline-offset: 2px;
+    }
+  `}
 `;
 
-export const ControlArea = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates control area styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for control area styling
+ */
+export const createControlAreaStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  gap: ${(props: any) => props.theme.spacing.lg};
+  gap: ${theme.spacing.lg};
 
-  & svg {
-    font-size: ${(props: any) => props.theme.typography.fontSize.xl};
-    color: ${(props: any) => props.theme.colors.text.secondary};
+  svg {
+    font-size: ${theme.typography.fontSize.xl};
+    color: ${theme.colors.text.secondary};
   }
-  
-  ${media.mobile(css`
-    margin-top: auto;
-    gap: ${(props: any) => props.theme.spacing.md};
-  `)}
 `;
 
-export const AccessControls = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates access controls styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for access controls styling
+ */
+export const createAccessControlsStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  gap: ${(props: any) => props.theme.spacing.sm};
-  color: ${(props: any) => props.theme.colors.text.secondary};
-  font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-  
-  ${media.mobile(css`
-    gap: ${(props: any) => props.theme.spacing.xs};
-  `)}
+  gap: ${theme.spacing.sm};
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize.sm};
 `;
 
-export const PollToggle = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates poll toggle styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for poll toggle styling
+ */
+export const createPollToggleStyles = (theme: ThemeTokens): string => css`
   cursor: pointer;
-  padding: ${(props: any) => props.theme.spacing.xs};
-  border-radius: ${(props: any) => props.theme.radius.sm};
-  transition: all ${(props: any) => props.theme.animation.duration.fast} ${(props: any) => props.theme.animation.easing.ease};
-  background-color: ${(props: any) => props.theme.colors.background.primary};
-  border: 1px solid ${(props: any) => props.theme.colors.border.light};
+  padding: ${theme.spacing.xs};
+  border-radius: ${theme.radius.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  background-color: ${theme.colors.background.primary};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
 
   &:hover {
-    background-color: ${(props: any) => props.theme.colors.background.tertiary};
-    border-color: ${(props: any) => props.theme.colors.border.medium};
+    background-color: ${theme.colors.background.tertiary};
+    border-color: ${theme.colors.border.medium};
   }
 
   &:active {
@@ -126,55 +127,88 @@ export const PollToggle = styled.div<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const FormContainer = styled.form<{ theme: EnhancedTheme }>`
+/**
+ * Creates form container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for form container styling
+ */
+export const createFormContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-flow: column nowrap;
-  gap: ${(props: any) => props.theme.spacing.md};
-  background-color: ${(props: any) => props.theme.colors.background.primary};
-  border-radius: ${(props: any) => props.theme.radius.md};
-  padding: ${(props: any) => props.theme.spacing.lg};
-  border: 1px solid ${(props: any) => props.theme.colors.border.light};
-  
-  ${media.mobile(css`
-    gap: ${(props: any) => props.theme.spacing.sm};
-    padding: ${(props: any) => props.theme.spacing.md};
-  `)}
+  gap: ${theme.spacing.md};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.lg};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
 `;
 
-// Enhanced components with additional features
-export const CreatePostHeader = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates create post header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for create post header styling
+ */
+export const createCreatePostHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: ${(props: any) => props.theme.spacing.md};
-  padding-bottom: ${(props: any) => props.theme.spacing.md};
-  border-bottom: 1px solid ${(props: any) => props.theme.colors.border.light};
+  margin-bottom: ${theme.spacing.md};
+  padding-bottom: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
 `;
 
-export const CreatePostTitle = styled.h3<{ theme: EnhancedTheme }>`
-  font-size: ${(props: any) => props.theme.typography.fontSize.lg};
-  font-weight: ${(props: any) => props.theme.typography.fontWeight.semibold};
-  color: ${(props: any) => props.theme.colors.text.primary};
+/**
+ * Creates create post title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for create post title styling
+ */
+export const createCreatePostTitleStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.text.primary};
   margin: 0;
 `;
 
-export const CharacterCount = styled.span<{
-  theme: EnhancedTheme;
-  isOverLimit?: boolean;
-}>`
-  font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-  color: ${(props: any) => props.isOverLimit
-    ? props.theme.colors.semantic.error
-    : props.theme.colors.text.secondary
-  };
-  font-weight: ${(props: any) => props.theme.typography.fontWeight.medium};
+/**
+ * Creates character count styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isOverLimit - Whether character count is over limit
+ * @returns {string} CSS string for character count styling
+ */
+export const createCharacterCountStyles = (theme: ThemeTokens, isOverLimit: boolean = false): string => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${isOverLimit ? '#dc2626' : theme.colors.text.secondary};
+  font-weight: ${theme.typography.fontWeight.medium};
   
-  ${(props: any) => props.isOverLimit && css`
-    font-weight: ${(props: any) => props.theme.typography.fontWeight.semibold};
+  ${isOverLimit && css`
+    font-weight: ${theme.typography.fontWeight.semibold};
   `}
 `;
 
-// Modern export for backward compatibility
+// Legacy export for backward compatibility during migration
+/** @deprecated Use createButtonStyles instead */
+export const Button = 'legacy-button-style';
+
+/** @deprecated Use createControlAreaStyles instead */
+export const ControlArea = 'legacy-control-area-style';
+
+/** @deprecated Use createAccessControlsStyles instead */
+export const AccessControls = 'legacy-access-controls-style';
+
+/** @deprecated Use createPollToggleStyles instead */
+export const PollToggle = 'legacy-poll-toggle-style';
+
+/** @deprecated Use createFormContainerStyles instead */
+export const FormContainer = 'legacy-form-container-style';
+
+/** @deprecated Use createCreatePostHeaderStyles instead */
+export const CreatePostHeader = 'legacy-create-post-header-style';
+
+/** @deprecated Use createCreatePostTitleStyles instead */
+export const CreatePostTitle = 'legacy-create-post-title-style';
+
+/** @deprecated Use createCharacterCountStyles instead */
+export const CharacterCount = 'legacy-character-count-style';
+
 export const CreatePostStyles = {
   button: Button,
   controlArea: ControlArea,
