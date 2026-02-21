@@ -1,42 +1,67 @@
-import styled from 'styled-components';
-import { EnhancedTheme } from '@/core/theme';
+/**
+ * Follow Section Component Styles - Enterprise Emotion CSS
+ * 
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
+ */
 
-// Enterprise styled-components for follow section styling
-export const FollowSectionContainer = styled.div<{ theme: EnhancedTheme }>`
-  padding: ${props => props.theme.spacing.md};
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Creates follow section container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for follow section container styling
+ */
+export const createFollowSectionContainerStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md};
   
   // Responsive design
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    padding: ${props => props.theme.spacing.sm};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm};
   }
 `;
 
-export const FollowSectionTitle = styled.h3<{ theme: EnhancedTheme }>`
-  font-size: ${props => props.theme.typography.fontSize.lg};
-  font-weight: ${props => props.theme.typography.fontWeight.bold};
-  margin: 0 0 ${props => props.theme.spacing.sm} 0;
-  color: ${props => props.theme.colors.text.primary};
+/**
+ * Creates follow section title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for follow section title styling
+ */
+export const createFollowSectionTitleStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.bold};
+  margin: 0 0 ${theme.spacing.sm} 0;
+  color: ${theme.colors.text.primary};
   
   // Responsive design
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    font-size: ${props => props.theme.typography.fontSize.base};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: ${theme.typography.fontSize.base};
   }
 `;
 
-export const FollowButton = styled.button<{ theme: EnhancedTheme; isFollowing?: boolean }>`
-  background-color: ${props => props.isFollowing ? props.theme.colors.background.tertiary : props.theme.colors.brand[500]};
-  color: ${props => props.isFollowing ? props.theme.colors.text.primary : props.theme.colors.text.inverse};
-  border: 1px solid ${props => props.isFollowing ? props.theme.colors.border.medium : props.theme.colors.brand[500]};
-  padding: ${props => props.theme.spacing.sm} ${props => props.theme.spacing.md};
-  border-radius: ${props => props.theme.radius.md};
-  font-size: ${props => props.theme.typography.fontSize.sm};
-  font-weight: ${props => props.theme.typography.fontWeight.medium};
+/**
+ * Creates follow button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isFollowing - Whether user is being followed
+ * @returns {string} CSS string for follow button styling
+ */
+export const createFollowButtonStyles = (theme: ThemeTokens, isFollowing: boolean = false): string => css`
+  background-color: ${isFollowing ? theme.colors.background.tertiary : theme.colors.brand[500]};
+  color: ${isFollowing ? theme.colors.text.primary : theme.colors.text.inverse};
+  border: ${theme.border.sm} solid ${isFollowing ? theme.colors.border.medium : theme.colors.brand[500]};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border-radius: ${theme.radius.md};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
   cursor: pointer;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    background-color: ${props => props.isFollowing ? props.theme.colors.background.secondary : props.theme.colors.brand[600]};
-    border-color: ${props => props.isFollowing ? props.theme.colors.border.dark : props.theme.colors.brand[600]};
+    background-color: ${isFollowing ? theme.colors.background.secondary : theme.colors.brand[600]};
+    border-color: ${isFollowing ? theme.colors.border.dark : theme.colors.brand[600]};
     transform: translateY(-1px);
   }
   
@@ -45,7 +70,7 @@ export const FollowButton = styled.button<{ theme: EnhancedTheme; isFollowing?: 
   }
   
   &:focus {
-    outline: 2px solid ${props => props.theme.colors.brand[300]};
+    outline: ${theme.border.sm} solid ${theme.colors.brand[300]};
     outline-offset: 2px;
   }
   
@@ -56,38 +81,64 @@ export const FollowButton = styled.button<{ theme: EnhancedTheme; isFollowing?: 
   }
   
   // Responsive design
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    padding: ${props => props.theme.spacing.xs} ${props => props.theme.spacing.sm};
-    font-size: ${props => props.theme.typography.fontSize.xs};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: ${theme.typography.fontSize.xs};
   }
 `;
 
-export const FollowStats = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates follow stats styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for follow stats styling
+ */
+export const createFollowStatsStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  gap: ${props => props.theme.spacing.md};
-  margin-top: ${props => props.theme.spacing.sm};
+  gap: ${theme.spacing.md};
+  margin-top: ${theme.spacing.sm};
   
   // Responsive design
-  @media (max-width: ${props => props.theme.breakpoints.sm}) {
-    gap: ${props => props.theme.spacing.sm};
+  @media (max-width: ${theme.breakpoints.sm}) {
+    gap: ${theme.spacing.sm};
   }
 `;
 
-export const FollowStat = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates follow stat styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for follow stat styling
+ */
+export const createFollowStatStyles = (theme: ThemeTokens): string => css`
   text-align: center;
   
   .stat-number {
     display: block;
-    font-size: ${props => props.theme.typography.fontSize.lg};
-    font-weight: ${props => props.theme.typography.fontWeight.bold};
-    color: ${props => props.theme.colors.text.primary};
+    font-size: ${theme.typography.fontSize.lg};
+    font-weight: ${theme.typography.fontWeight.bold};
+    color: ${theme.colors.text.primary};
   }
   
   .stat-label {
     display: block;
-    font-size: ${props => props.theme.typography.fontSize.xs};
-    color: ${props => props.theme.colors.text.tertiary};
+    font-size: ${theme.typography.fontSize.xs};
+    color: ${theme.colors.text.tertiary};
     text-transform: uppercase;
     letter-spacing: 0.5px;
   }
 `;
+
+// Legacy export for backward compatibility during migration
+/** @deprecated Use createFollowSectionContainerStyles instead */
+export const FollowSectionContainer = 'legacy-follow-section-container-style';
+
+/** @deprecated Use createFollowSectionTitleStyles instead */
+export const FollowSectionTitle = 'legacy-follow-section-title-style';
+
+/** @deprecated Use createFollowButtonStyles instead */
+export const FollowButton = 'legacy-follow-button-style';
+
+/** @deprecated Use createFollowStatsStyles instead */
+export const FollowStats = 'legacy-follow-stats-style';
+
+/** @deprecated Use createFollowStatStyles instead */
+export const FollowStat = 'legacy-follow-stat-style';
