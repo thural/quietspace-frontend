@@ -1,5 +1,6 @@
 import { PureComponent, ReactNode, createRef, RefObject } from 'react';
 import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { ISidebarProps, ISidebarSection, ISidebarState } from './interfaces';
 import {
   sidebarContainerStyles,
@@ -113,7 +114,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
    */
   private renderLogo = (): ReactNode => {
     const { logo, showLogo, collapsed } = this.props;
-    const theme = (THEME_DEFAULTS as any);
+    const theme = (this.props.theme as ThemeTokens) || ({} as ThemeTokens);
 
     if (!showLogo || !logo) return null;
 
@@ -142,7 +143,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
    */
   private renderUser = (): ReactNode => {
     const { user, collapsed } = this.props;
-    const theme = (THEME_DEFAULTS as any);
+    const theme = (this.props.theme as ThemeTokens) || ({} as ThemeTokens);
 
     if (!user) return null;
 
@@ -180,7 +181,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
     const { collapsedSections } = this.state;
     const { collapsed, size = 'medium' } = this.props;
     const isCollapsed = collapsedSections.has(section.key);
-    const theme = (THEME_DEFAULTS as any);
+    const theme = (this.props.theme as ThemeTokens) || ({} as ThemeTokens);
 
     return (
       <div key={section.key} className={sidebarSectionStyles(theme, collapsed)}>
@@ -194,7 +195,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
                 {section.icon}
               </span>
             )}
-            <span className={sidebarSectionTitleStyles(theme, size)}>{section.title}</span>
+            <span className={sidebarSectionTitleStyles(theme, size as string)}>{section.title}</span>
           </div>
         </div>
         {section.items && (
@@ -233,7 +234,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
    */
   private renderToggleButton = (): ReactNode => {
     const { collapsed, position = 'left' } = this.props;
-    const theme = (THEME_DEFAULTS as any);
+    const theme = (this.props.theme as ThemeTokens) || ({} as ThemeTokens);
 
     return (
       <button
@@ -251,20 +252,24 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
   override render(): ReactNode {
     const {
       sections,
-      width,
-      collapsed = false,
-      fixed = true,
+      collapsed,
+      fixed,
       position = 'left',
+      width,
       size = 'medium',
+      showLogo,
+      logo,
+      user,
+      footer,
+      theme,
       className,
       testId,
       id,
       onClick,
       style,
-      footer,
     } = this.props;
 
-    const theme = (THEME_DEFAULTS as any);
+    const currentTheme = theme || ({} as ThemeTokens);
 
     const sidebarStyle = {
       width: collapsed ?
@@ -277,7 +282,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
       <>
         <div
           ref={this.sidebarRef}
-          className={`${sidebarContainerStyles(theme, position, sidebarTheme, size, collapsed, fixed)} ${sidebarResponsiveStyles(theme)}`}
+          className={`${sidebarContainerStyles(currentTheme, position, this.props.theme as string, size, collapsed, fixed)} ${sidebarResponsiveStyles(currentTheme)}`}
           data-testid={testId}
           id={id?.toString()}
           onClick={onClick}
@@ -286,7 +291,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
         >
           {this.renderLogo()}
 
-          <div className={sidebarContentStyles(theme)}>
+          <div className={sidebarContentStyles(currentTheme)}>
             {this.renderUser()}
 
             <div>
@@ -295,7 +300,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
           </div>
 
           {footer && (
-            <div className={sidebarFooterStyles(theme, collapsed)}>
+            <div className={sidebarFooterStyles(currentTheme, collapsed)}>
               {footer}
             </div>
           )}
