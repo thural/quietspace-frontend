@@ -49,11 +49,7 @@ class TextAreaStyled extends PureComponent<TextAreaStyledProps> {
     if (!error) return null;
 
     return (
-      <div style={{
-        fontSize: '12px',
-        marginTop: theme.spacing.xs,
-        color: theme.colors.semantic.error
-      }}>
+      <div className="textarea-helper-text">
         This field has an error
       </div>
     );
@@ -126,6 +122,13 @@ class TextAreaStyled extends PureComponent<TextAreaStyledProps> {
                 `}
             }
             
+            /* Helper text styles using theme tokens */
+            .textarea-helper-text {
+                font-size: ${theme.typography.fontSize.xs};
+                margin-top: ${theme.spacing.xs};
+                color: ${theme.colors.semantic.error};
+            }
+            
             /* Responsive design */
             @media (max-width: ${theme.breakpoints.sm}) {
                 .textarea-field {
@@ -147,10 +150,6 @@ class TextAreaStyled extends PureComponent<TextAreaStyledProps> {
           minLength={minLength}
           hidden={hidden}
           disabled={disabled}
-          style={{
-            borderColor: error ? (theme as ThemeTokens).colors.semantic.error : undefined,
-            boxShadow: error ? `0 0 0 3px ${(theme as ThemeTokens).colors.semantic.error}20` : undefined
-          }}
           rows={rows}
           {...props}
         />

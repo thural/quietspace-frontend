@@ -9,6 +9,7 @@ import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { ICreatePostFormProps, ICreatePostFormState } from './interfaces/CreatePostForm';
 import { FileInput, Image } from "@/shared/ui/components";
 import { PiChartBarHorizontalFill } from "react-icons/pi";
+import { createPostFormContainerStyles } from './CreatePostForm.styles';
 
 /**
  * CreatePostForm Service - Handles form data management and operations
@@ -258,8 +259,10 @@ class CreatePostForm extends BaseClassComponent<ICreatePostFormProps, ICreatePos
      * Main render method
      */
     override render(): React.ReactNode {
-        const { disabled = false, loading = false, testId } = this.props;
+        const { disabled = false, loading = false, testId, theme } = this.props;
         const { formData, isSubmitting, showPollOptions } = this.state;
+
+        const styles = createPostFormContainerStyles(theme);
 
         // Mock view access options
         const viewAccessOptions = [
@@ -269,10 +272,10 @@ class CreatePostForm extends BaseClassComponent<ICreatePostFormProps, ICreatePos
         ];
 
         return (
-            <div className="create-post-form" data-testid={testId}>
+            <div className={`${styles} create-post-form`} data-testid={testId}>
                 <ModalStyled>
                     <CloseButtonStyled handleToggle={this.props.toggleForm} />
-                    <Typography style={{ alignSelf: "center" }} type="h4">Create Post</Typography>
+                    <Typography className="typography-center" type="h4">Create Post</Typography>
                     <UserProfileAvatar size="md" username={String(this.props.userId || '')} />
                     <FormStyled>
                         {this.renderError()}
@@ -303,7 +306,6 @@ class CreatePostForm extends BaseClassComponent<ICreatePostFormProps, ICreatePos
                                     radius="md"
                                     width="auto"
                                     fit="scale-down"
-                                    style={{ maxHeight: "50vh" }}
                                     src={formData.imageUrl}
                                 />
                             </div>
@@ -349,7 +351,7 @@ class CreatePostForm extends BaseClassComponent<ICreatePostFormProps, ICreatePos
 
                                 <Conditional isEnabled={!formData.imageUrl}>
                                     <PiChartBarHorizontalFill
-                                        style={{ cursor: 'pointer' }}
+                                        className="cursor-pointer"
                                         onClick={this.togglePoll}
                                     />
                                 </Conditional>

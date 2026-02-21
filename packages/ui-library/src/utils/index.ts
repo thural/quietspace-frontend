@@ -26,3 +26,14 @@ export {
     createConditionalStyles,
     createThemeAwareStyles
 } from './emotion-utils';
+
+// Theme utilities
+export {
+    getSpacing,
+    getColor,
+    getTypography,
+    getRadius,
+    getBorderWidth,
+    getTransition,
+    getShadow
+} from './utils';

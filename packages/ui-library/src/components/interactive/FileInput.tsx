@@ -1,8 +1,7 @@
-
 import { ChangeEvent, PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { getBorderWidth, getColor, getRadius, getSpacing, getTransition, getTypography } from '../utils';
+import { getBorderWidth, getColor, getRadius, getSpacing, getTypography } from '../utils';
 
 interface IFileInputProps extends BaseComponentProps {
   value?: File | null;
@@ -69,7 +68,7 @@ const createFileInputButtonStyles = (theme: any, size: 'sm' | 'md' | 'lg', disab
     color: ${getColor(theme, disabled ? 'text.secondary' : 'brand.500')};
     font-size: ${fontSizeStyles[size]};
     font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
-    transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+    transition: all 0.2s ease;
     cursor: ${disabled ? 'not-allowed' : 'pointer'};
   
     &:hover {
@@ -119,21 +118,19 @@ class FileInput extends PureComponent<IFileInputProps> {
 
     return (
       <div
-        css={createFileInputContainerStyles()}
-        className={className}
-        style={style}
+        className={`${createFileInputContainerStyles()} ${className || ''}`}
         data-testid={testId}
       >
         <input
-          css={createFileInputInputStyles(disabled)}
+          className={createFileInputInputStyles(disabled)}
           type="file"
           onChange={this.handleChange}
           accept={accept}
           disabled={disabled}
           multiple={multiple}
         />
-        <div css={createFileInputButtonStyles(theme || {} as any, size, disabled)}>
-          <span css={createFileInputTextStyles(theme || {} as any, size)}>{displayText}</span>
+        <div className={createFileInputButtonStyles(theme || {} as any, size, disabled)}>
+          <span className={createFileInputTextStyles(theme || {} as any, size)}>{displayText}</span>
         </div>
       </div>
     );

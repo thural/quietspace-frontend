@@ -163,7 +163,7 @@ class Drawer extends PureComponent<IDrawerProps> {
   public override render(): ReactNode {
     const theme = undefined; // Theme will be passed through CSS prop context
     const {
-      open,
+      open = false,
       position = 'right',
       size = 'medium',
       showOverlay = true,
@@ -171,7 +171,6 @@ class Drawer extends PureComponent<IDrawerProps> {
       className,
       drawerClassName,
       overlayClassName,
-      style,
       zIndex
     } = this.props;
 
@@ -181,10 +180,9 @@ class Drawer extends PureComponent<IDrawerProps> {
 
     return (
       <div
-        css={drawerOverlayStyles(theme)}
+        css={drawerOverlayStyles(theme, zIndex)}
         className={overlayClassName}
         onClick={closeOnOverlayClick ? this.handleOverlayClick : undefined}
-        style={{ zIndex: zIndex || 999 }}
       >
         <div
           css={[
@@ -192,7 +190,6 @@ class Drawer extends PureComponent<IDrawerProps> {
             drawerAnimationStyles(position, true)
           ]}
           className={`${drawerClassName} ${className || ''}`}
-          style={style}
           role="dialog"
           aria-modal="true"
           aria-labelledby={this.props.title ? 'drawer-title' : undefined}

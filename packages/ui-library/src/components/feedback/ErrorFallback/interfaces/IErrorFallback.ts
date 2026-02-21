@@ -10,6 +10,7 @@
 
 import { ReactNode } from 'react';
 import { BaseComponentProps } from '../../../types';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * ErrorFallback component props interface
@@ -33,4 +34,6 @@ export interface IErrorFallbackProps extends BaseComponentProps {
   errorCode?: string;
   /** Show detailed error information */
   showDetails?: boolean;
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }

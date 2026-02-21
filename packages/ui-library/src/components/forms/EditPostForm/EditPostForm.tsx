@@ -6,6 +6,7 @@ import { ModalStyled } from "@shared/ui/components/feedback";
 import Typography from "@/shared/ui/components/utility/Typography";
 import { UserAvatarPhoto } from "@shared/ui/components/user";
 import { IEditPostFormProps, IEditPostFormState } from './interfaces/EditPostForm';
+import { createEditPostFormContainerStyles } from './EditPostForm.styles';
 
 /**
  * EditPostForm Service - Handles edit post form data management and operations
@@ -190,18 +191,21 @@ class EditPostForm extends BaseClassComponent<IEditPostFormProps, IEditPostFormS
             minHeight = "3rem",
             placeholder = "What's on your mind?",
             showTitle = true,
-            testId
+            testId,
+            theme
         } = this.props;
         const { postData, isLoading, hasError } = this.state;
+
+        const styles = createEditPostFormContainerStyles(theme);
 
         if (isLoading) return this.renderLoading();
         if (hasError) return this.renderError();
 
         return (
-            <div className="edit-post-form" data-testid={testId}>
+            <div className={`${styles} edit-post-form`} data-testid={testId}>
                 <ModalStyled onClick={this.handleModalClick}>
                     <CloseButtonStyled handleToggle={this.props.onCancel} />
-                    <Typography style={{ alignSelf: "center" }} type="h4">Edit Post</Typography>
+                    <Typography className="typography-center" type="h4">Edit Post</Typography>
                     <UserAvatarPhoto userId={String(user?.id || '')} />
                     <FormStyled>
                         {showTitle && (
@@ -222,7 +226,6 @@ class EditPostForm extends BaseClassComponent<IEditPostFormProps, IEditPostFormS
                                 placeholder={placeholder}
                                 disabled={isDisabled}
                                 rows={5}
-                                style={{ minHeight }}
                             />
                         </div>
                         <div className="form-controls">

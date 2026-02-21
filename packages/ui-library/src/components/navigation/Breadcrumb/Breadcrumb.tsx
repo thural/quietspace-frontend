@@ -56,8 +56,7 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
    * Render separator
    */
   private renderSeparator = (): ReactNode => {
-    const { separator } = this.props;
-    const theme = (THEME_DEFAULTS as any);
+    const { separator, theme } = this.props;
 
     if (typeof separator === 'string') {
       return (
@@ -82,8 +81,7 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
    * Render individual breadcrumb item
    */
   private renderItem = (item: IBreadcrumbItem, index: number, isLast: boolean): ReactNode => {
-    const { size = 'medium' } = this.props;
-    const theme = (THEME_DEFAULTS as any);
+    const { size = 'medium', theme } = this.props;
     const isActive = isLast;
     const isClickable = item.clickable !== false && (item.href || item.onClick);
 
@@ -143,8 +141,7 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
    * Render truncated items indicator
    */
   private renderTruncatedItems = (visibleItems: IBreadcrumbItem[], hiddenItems: IBreadcrumbItem[]): ReactNode => {
-    const { size = 'medium' } = this.props;
-    const theme = (THEME_DEFAULTS as any);
+    const { size = 'medium', theme } = this.props;
 
     return (
       <li css={breadcrumbTruncatedStyles(theme, size)}>
@@ -172,19 +169,19 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
   override render(): ReactNode {
     const {
       items,
-      maxItems,
-      showHome,
+      separator,
+      maxItems = 5,
+      showHome = false,
       homeItem,
-      responsive,
+      responsive = true,
       size = 'medium',
+      onItemClick,
+      theme,
       className,
       testId,
       id,
-      onClick,
-      style
+      onClick
     } = this.props;
-
-    const theme = (THEME_DEFAULTS as any);
 
     // Add home item if enabled
     const allItems = showHome && homeItem ? [homeItem as IBreadcrumbItem, ...items] : items;
@@ -209,7 +206,6 @@ export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
         data-testid={testId}
         id={id?.toString()}
         onClick={onClick}
-        style={style}
       >
         <nav className={breadcrumbNavStyles(theme)} aria-label="Breadcrumb navigation">
           <ol className={breadcrumbListStyles(theme)}>

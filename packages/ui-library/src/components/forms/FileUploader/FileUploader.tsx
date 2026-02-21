@@ -2,7 +2,7 @@ import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '..
 import { ChangeEvent, ReactNode } from 'react';
 import { formatFileSize } from "@/shared/utils/stringUtils";
 import { IFileUploaderProps, IFileUploaderState } from './interfaces';
-import { FileUploaderContainer, FileInfoStyles, StatusStyles } from './styles';
+import { FileUploaderContainer, FileInfoStyles, StatusStyles, createFileInputStyles, createUploadButtonStyles } from './styles';
 
 /**
  * Extended props interface for FileUploader component
@@ -48,7 +48,7 @@ export class FileUploader extends BaseClassComponent<IFileUploaderExtendedProps,
   private handleFileChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const files = event.target.files;
     if (files && files.length > 0) {
-      this.safeSetState({ 
+      this.safeSetState({
         file: files[0] || null,
         status: 'idle'
       });
@@ -92,28 +92,20 @@ export class FileUploader extends BaseClassComponent<IFileUploaderExtendedProps,
       <div css={FileUploaderContainer(theme)} className={className} data-testid={testId}>
         <input
           type="file"
+          css={createFileInputStyles(theme as any)}
           onChange={this.handleFileChange}
           accept={accept}
           multiple={multiple}
-          style={{ marginBottom: '12px' }}
         />
-        
+
         <button
+          css={createUploadButtonStyles(theme as any, !file || status === 'uploading')}
           onClick={this.handleFileUpload}
           disabled={!file || status === 'uploading'}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: !file || status === 'uploading' ? '#ccc' : '#007bff',
-            color: !file || status === 'uploading' ? '#666' : '#fff',
-            border: 'none',
-            borderRadius: '4px',
-            cursor: !file || status === 'uploading' ? 'not-allowed' : 'pointer',
-            marginBottom: '12px'
-          }}
         >
           {status === 'uploading' ? 'Uploading...' : uploadText}
         </button>
-        
+
         {status !== 'idle' && (
           <div css={StatusStyles(theme, status)}>
             {status === 'uploading' && 'Uploading...'}
@@ -121,7 +113,7 @@ export class FileUploader extends BaseClassComponent<IFileUploaderExtendedProps,
             {status === 'error' && 'Upload failed. Please try again.'}
           </div>
         )}
-        
+
         {showPreview && file && (
           <div css={FileInfoStyles(theme)}>
             <div>file name: {file.name}</div>

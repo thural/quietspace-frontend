@@ -11,7 +11,7 @@
 
 
 import React, { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import {
   getSpacing,
   getThemeColor,

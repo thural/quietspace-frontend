@@ -1,8 +1,7 @@
-
 import { PureComponent, ReactNode, ChangeEvent } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 interface ISwitchProps extends BaseComponentProps {
     checked?: boolean;
@@ -11,7 +10,7 @@ interface ISwitchProps extends BaseComponentProps {
     labelPosition?: 'left' | 'right';
     disabled?: boolean;
     size?: 'sm' | 'md' | 'lg';
-    theme: ThemeTokens;
+    theme?: ThemeTokens;
 }
 
 class Switch extends PureComponent<ISwitchProps> {

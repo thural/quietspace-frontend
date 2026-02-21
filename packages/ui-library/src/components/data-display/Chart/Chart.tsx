@@ -7,6 +7,8 @@
  */
 
 import React from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { IChartProps, IChartState, IChartSeries } from './interfaces';
 import {
@@ -362,9 +364,14 @@ export class Chart extends BaseClassComponent<IChartProps, IChartState> {
    * Render legend
    */
   private renderLegend = (): React.ReactNode => {
-    const { legend, data } = this.props;
+    const { legend, data, theme } = this.props;
 
     if (!legend?.show || !data.length) return null;
+
+    // Create a CSS class for legend color with theme fallback
+    const legendColorStyles = css`
+      background-color: ${theme?.colors?.brand?.[500] || '#3b82f6'};
+    `;
 
     return (
       <div css={createLegendStyles(legend.position, legend.orientation)}>
@@ -372,7 +379,7 @@ export class Chart extends BaseClassComponent<IChartProps, IChartState> {
           <div key={series.name} className="legend-item">
             <div
               className="legend-color"
-              style={{ backgroundColor: series.color || '#3b82f6' }}
+              css={legendColorStyles}
             />
             <span className="legend-label">{series.name}</span>
           </div>

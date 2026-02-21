@@ -1,6 +1,5 @@
 
 import { PureComponent, ReactNode, MouseEvent } from 'react';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { ButtonProps } from './interfaces';
 import { createButtonStyles } from './styles';
 
@@ -44,7 +43,7 @@ class Button extends PureComponent<ButtonProps> {
       ...buttonProps
     } = this.props;
 
-    const buttonStyles = createButtonStyles(theme || THEME_DEFAULTS, {
+    const buttonStyles = createButtonStyles(theme, {
       variant,
       size,
       fullWidth,

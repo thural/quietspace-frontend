@@ -1,6 +1,6 @@
 
 import { PureComponent, ReactNode } from 'react';
-import { css, keyframes } from '@emotion/react';
+import { css, keyframes } from '@emotion/css';
 import { BaseComponentProps } from '../types';
 import { ComponentSize } from '../../utils/themeTokenHelpers';
 import { getSpacing, getColor, getBorderWidth, getTransition } from '../utils';

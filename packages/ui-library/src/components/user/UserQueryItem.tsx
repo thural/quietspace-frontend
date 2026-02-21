@@ -6,8 +6,8 @@
  */
 
 import React from 'react';
-import { css } from '@emotion/react';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * UserQueryItem component props
@@ -53,18 +53,22 @@ export class UserQueryItem extends React.Component<IUserQueryItemProps> {
    * Get status color
    */
   getStatusColor = (status?: string): string => {
-    const themeTyped = (this.props.theme || THEME_DEFAULTS) as ThemeTokens;
+    const { theme } = this.props;
+    if (!theme) {
+      throw new Error('UserQueryItem component requires a theme prop');
+    }
+
     switch (status) {
       case 'online':
-        return themeTyped.colors.semantic.success;
+        return theme.colors.semantic.success;
       case 'offline':
-        return themeTyped.colors.semantic.info;
+        return theme.colors.semantic.info;
       case 'away':
-        return themeTyped.colors.semantic.warning;
+        return theme.colors.semantic.warning;
       case 'busy':
-        return themeTyped.colors.semantic.error;
+        return theme.colors.semantic.error;
       default:
-        return themeTyped.colors.semantic.info;
+        return theme.colors.semantic.info;
     }
   };
 
@@ -73,14 +77,17 @@ export class UserQueryItem extends React.Component<IUserQueryItemProps> {
    */
   highlightText = (text: string, query?: string): React.ReactNode => {
     if (!query || !text) return text;
-    const themeTyped = (this.props.theme || THEME_DEFAULTS) as ThemeTokens;
+    const { theme } = this.props;
+    if (!theme) {
+      throw new Error('UserQueryItem component requires a theme prop');
+    }
 
     const parts = text.split(new RegExp(`(${query})`, 'gi'));
     return parts.map((part, index) =>
       part.toLowerCase() === query.toLowerCase() ? (
         <mark key={index} css={css`
-          background: ${themeTyped.colors.brand[100]};
-          color: ${themeTyped.colors.brand[700]};
+          background: ${theme.colors.brand[100]};
+          color: ${theme.colors.brand[700]};
           padding: 1px 2px;
           border-radius: 2px;
         `}>
@@ -97,26 +104,28 @@ export class UserQueryItem extends React.Component<IUserQueryItemProps> {
    */
   render() {
     const { user, query, selected = false, className, theme } = this.props;
-    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
+    if (!theme) {
+      throw new Error('UserQueryItem component requires a theme prop');
+    }
 
     // Container styles
     const containerStyles = css`
       display: flex;
       align-items: center;
-      padding: ${themeTyped.spacing.sm} ${themeTyped.spacing.md};
-      background: ${selected ? themeTyped.colors.brand[50] : themeTyped.colors.background.primary};
-      border: 1px solid ${selected ? themeTyped.colors.brand[200] : themeTyped.colors.border.medium};
-      border-radius: ${themeTyped.radius.md};
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
+      background: ${selected ? theme.colors.brand[50] : theme.colors.background.primary};
+      border: 1px solid ${selected ? theme.colors.brand[200] : theme.colors.border.medium};
+      border-radius: ${theme.radius.md};
       cursor: pointer;
       transition: all 0.2s ease;
       
       &:hover {
-        background: ${themeTyped.colors.background.secondary};
-        border-color: ${themeTyped.colors.border.dark};
+        background: ${theme.colors.background.secondary};
+        border-color: ${theme.colors.border.dark};
       }
       
       &:focus {
-        outline: 2px solid ${themeTyped.colors.brand[500]};
+        outline: 2px solid ${theme.colors.brand[500]};
         outline-offset: 2px;
       }
     `;
@@ -126,14 +135,14 @@ export class UserQueryItem extends React.Component<IUserQueryItemProps> {
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      margin-right: ${themeTyped.spacing.sm};
-      background: ${themeTyped.colors.background.secondary};
+      margin-right: ${theme.spacing.sm};
+      background: ${theme.colors.background.secondary};
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: ${themeTyped.typography.fontSize.sm};
-      font-weight: ${themeTyped.typography.fontWeight.medium};
-      color: ${themeTyped.colors.text.primary};
+      font-size: ${theme.typography.fontSize.sm};
+      font-weight: ${theme.typography.fontWeight.medium};
+      color: ${theme.colors.text.primary};
       flex-shrink: 0;
     `;
 
@@ -145,10 +154,10 @@ export class UserQueryItem extends React.Component<IUserQueryItemProps> {
 
     // Name styles
     const nameStyles = css`
-      font-size: ${themeTyped.typography.fontSize.base};
-      font-weight: ${themeTyped.typography.fontWeight.medium};
-      color: ${themeTyped.colors.text.primary};
-      margin: 0 0 ${themeTyped.spacing.xs} 0;
+      font-size: ${theme.typography.fontSize.base};
+      font-weight: ${theme.typography.fontWeight.medium};
+      color: ${theme.colors.text.primary};
+      margin: 0 0 ${theme.spacing.xs} 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -156,8 +165,8 @@ export class UserQueryItem extends React.Component<IUserQueryItemProps> {
 
     // Email styles
     const emailStyles = css`
-      font-size: ${themeTyped.typography.fontSize.sm};
-      color: ${themeTyped.colors.text.secondary};
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.secondary};
       margin: 0;
       white-space: nowrap;
       overflow: hidden;
@@ -166,8 +175,8 @@ export class UserQueryItem extends React.Component<IUserQueryItemProps> {
 
     // Role styles
     const roleStyles = css`
-      font-size: ${themeTyped.typography.fontSize.xs};
-      color: ${themeTyped.colors.text.secondary};
+      font-size: ${theme.typography.fontSize.xs};
+      color: ${theme.colors.text.secondary};
       margin: 0;
     `;
 
@@ -177,7 +186,7 @@ export class UserQueryItem extends React.Component<IUserQueryItemProps> {
       height: 6px;
       border-radius: 50%;
       background: ${this.getStatusColor(user.status)};
-      margin-left: ${themeTyped.spacing.xs};
+      margin-left: ${theme.spacing.xs};
       flex-shrink: 0;
     `;
 

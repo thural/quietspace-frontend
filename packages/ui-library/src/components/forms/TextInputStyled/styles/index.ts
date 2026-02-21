@@ -2,4 +2,4 @@
  * TextInputStyled styles barrel export
  */
 
-export { TextInputStyles } from './TextInputStyled.styles';
+export { createTextInputStyles, TextInputStyles } from './TextInputStyled.styles';

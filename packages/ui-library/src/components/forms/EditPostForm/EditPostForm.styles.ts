@@ -72,6 +72,10 @@ export const createEditPostFormContainerStyles = (theme: ThemeTokens): string =>
     }
   }
 
+  .typography-center {
+    align-self: center;
+  }
+
   .content-input {
     margin-bottom: ${theme.spacing.md};
 
@@ -85,6 +89,7 @@ export const createEditPostFormContainerStyles = (theme: ThemeTokens): string =>
       color: ${theme.colors.text.primary};
       background-color: ${theme.colors.background.primary};
       resize: vertical;
+      min-height: 3rem;
       transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
       &::placeholder {

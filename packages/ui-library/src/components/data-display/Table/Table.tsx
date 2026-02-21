@@ -1,25 +1,25 @@
 
 import React from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { 
-    ITableProps, 
-    ITableState,
-    ITableColumn,
-    ITableSelection,
-    ITableSort,
-    ITablePagination
+import {
+  ITableProps,
+  ITableState,
+  ITableColumn,
+  ITableSelection,
+  ITableSort,
+  ITablePagination
 } from './interfaces';
-import { 
-    createTableContainerStyles,
-    createTableStyles,
-    createSelectionColumnStyles,
-    createResizeHandleStyles,
-    createPaginationStyles,
-    createLoadingOverlayStyles,
-    createEmptyStateStyles,
-    createExpandedRowStyles,
-    createScrollStyles
+import {
+  createTableContainerStyles,
+  createTableStyles,
+  createSelectionColumnStyles,
+  createResizeHandleStyles,
+  createPaginationStyles,
+  createLoadingOverlayStyles,
+  createEmptyStateStyles,
+  createExpandedRowStyles,
+  createScrollStyles
 } from './styles';
 
 /**
@@ -76,11 +76,11 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
    */
   private getRowKey = (record: T, index: number): string | number => {
     const { rowKey } = this.props;
-    
+
     if (typeof rowKey === 'function') {
       return rowKey(record);
     }
-    
+
     return (record as any)[rowKey] || index;
   };
 
@@ -111,11 +111,11 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
    */
   private handleSelectionChange = (selectedRowKeys: (string | number)[]): void => {
     const { selection } = this.props;
-    
+
     this.safeSetState({ selectedRowKeys });
 
     if (selection?.onChange) {
-      const selectedRows = this.props.dataSource.filter((record, index) => 
+      const selectedRows = this.props.dataSource.filter((record, index) =>
         selectedRowKeys.includes(this.getRowKey(record, index))
       );
       selection.onChange(selectedRowKeys, selectedRows);
@@ -127,10 +127,10 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
    */
   private handlePageChange = (page: number, pageSize: number): void => {
     const { pagination } = this.props;
-    
-    this.safeSetState({ 
+
+    this.safeSetState({
       currentPage: page,
-      pageSize 
+      pageSize
     });
 
     if (pagination && pagination.onChange) {
@@ -139,7 +139,7 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
   };
 
   protected override renderContent(): React.ReactNode {
-    const { 
+    const {
       dataSource,
       columns,
       rowKey,
@@ -175,7 +175,7 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
                         checked={this.state.selectedRowKeys.length === dataSource.length}
                         onChange={(e) => {
                           if (e.target.checked) {
-                            const allKeys = dataSource.map((record, index) => 
+                            const allKeys = dataSource.map((record, index) =>
                               this.getRowKey(record, index)
                             );
                             this.handleSelectionChange(allKeys);
@@ -191,8 +191,8 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
                       key={column.key}
                       className={column.sortable ? 'sortable' : ''}
                       css={css`
-                        ${column.sortable && this.state.sort?.field === column.key ? 
-                          (this.state.sort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc') : 
+                        ${column.sortable && this.state.sort?.field === column.key ?
+                          (this.state.sort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc') :
                           ''
                         }
                       `}
@@ -242,7 +242,7 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
                       )}
                       {columns.map((column) => (
                         <td key={column.key}>
-                          {column.render 
+                          {column.render
                             ? column.render((record as any)[column.dataIndex], record, index)
                             : (record as any)[column.dataIndex]
                           }
@@ -255,7 +255,7 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
             </tbody>
           </table>
         </div>
-        
+
         {pagination && (
           <div css={createPaginationStyles()}>
             <div className="pagination-info">
@@ -272,14 +272,14 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
               >
                 Previous
               </button>
-              
+
               <button
                 className="active"
                 onClick={() => this.handlePageChange(this.state.currentPage, this.state.pageSize)}
               >
                 {this.state.currentPage}
               </button>
-              
+
               <button
                 disabled={this.state.currentPage === Math.ceil(dataSource.length / this.state.pageSize)}
                 onClick={() => this.handlePageChange(this.state.currentPage + 1, this.state.pageSize)}
@@ -289,7 +289,7 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
             </div>
           </div>
         )}
-        
+
         {loading && (
           <div css={createLoadingOverlayStyles()}>
             <div className="spinner" />

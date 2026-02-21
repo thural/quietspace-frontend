@@ -5,8 +5,8 @@
  */
 
 import React from 'react';
-import { css } from '@emotion/react';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface IUserProfileAvatarProps {
   /** Avatar URL */
@@ -30,7 +30,9 @@ export type UserStatusType = 'online' | 'offline' | 'away' | 'busy';
 export class UserProfileAvatar extends React.Component<IUserProfileAvatarProps> {
   render() {
     const { src, name, size = 'md', status, onClick, className, theme } = this.props;
-    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
+    if (!theme) {
+      throw new Error('UserProfileAvatar component requires a theme prop');
+    }
 
     const sizeMap = {
       xs: 24,
@@ -52,12 +54,12 @@ export class UserProfileAvatar extends React.Component<IUserProfileAvatarProps> 
       width: ${dimensions}px;
       height: ${dimensions}px;
       border-radius: 50%;
-      background: ${themeTyped.colors.background.secondary};
+      background: ${theme.colors.background.secondary};
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 600;
-      color: ${themeTyped.colors.text.primary};
+      color: ${theme.colors.text.primary};
     `;
 
     const statusStyles = css`
@@ -67,11 +69,11 @@ export class UserProfileAvatar extends React.Component<IUserProfileAvatarProps> 
       width: 12px;
       height: 12px;
       border-radius: 50%;
-      border: 2px solid ${themeTyped.colors.background.primary};
-      background: ${status === 'online' ? themeTyped.colors.semantic.success :
-        status === 'offline' ? themeTyped.colors.semantic.info :
-          status === 'away' ? themeTyped.colors.semantic.warning :
-            themeTyped.colors.semantic.error};
+      border: 2px solid ${theme.colors.background.primary};
+      background: ${status === 'online' ? theme.colors.semantic.success :
+        status === 'offline' ? theme.colors.semantic.info :
+          status === 'away' ? theme.colors.semantic.warning :
+            theme.colors.semantic.error};
     `;
 
     return (

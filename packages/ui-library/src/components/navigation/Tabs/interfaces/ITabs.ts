@@ -52,7 +52,7 @@ export interface ITabPanelProps {
 /**
  * Main tabs component props interface
  */
-export interface ITabsProps extends BaseComponentProps {
+export interface ITabsProps extends Omit<BaseComponentProps, 'style'> {
   /** Default active tab value (uncontrolled mode) */
   defaultValue?: string;
   /** Current active tab value (controlled mode) */

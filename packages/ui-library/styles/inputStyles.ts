@@ -1,7 +1,13 @@
-import { css } from '@emotion/react';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const createInputStyles = (theme = THEME_DEFAULTS) => css`
+/**
+ * Creates input styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createInputStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   padding: ${theme.spacing.sm};
   border: 1px solid ${theme.colors.border.medium};

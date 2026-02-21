@@ -346,7 +346,6 @@ export class Toast extends PureComponent<IToastProps, IToastState> {
     const {
       position,
       className,
-      style,
     } = this.props;
 
     const theme = useTheme();
@@ -356,7 +355,6 @@ export class Toast extends PureComponent<IToastProps, IToastState> {
         ref={this.containerRef}
         css={toastContainerStyles(theme, position)}
         className={`toast-container ${className || ''}`}
-        style={style}
         aria-live="polite"
         aria-atomic="true"
       >

@@ -187,5 +187,3 @@ export interface ComponentConfig {
         virtualization?: boolean;
     };
 }
-
-// Export all types for easy importing

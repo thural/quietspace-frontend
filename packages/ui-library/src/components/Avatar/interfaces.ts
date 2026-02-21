@@ -45,8 +45,8 @@ export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     ref?: RefObject<HTMLDivElement>;
     /** Unique identifier */
     id?: string;
-    /** Theme object for token access */
-    theme?: ThemeTokens;
+    /** Theme object for token access (required) */
+    theme: ThemeTokens;
     /** Enable hover effects */
     hover?: boolean;
     /** Enable click handler */

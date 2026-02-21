@@ -1,8 +1,7 @@
-
 import { PureComponent, ReactNode, RefObject } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     src?: string;
@@ -14,7 +13,8 @@ interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     children?: ReactNode;
     ref?: RefObject<HTMLDivElement>;
     id?: string;
-    theme?: ThemeTokens;
+    /** Theme object (required) */
+    theme: ThemeTokens;
 }
 
 class Avatar extends PureComponent<IAvatarProps> {
@@ -109,7 +109,7 @@ class Avatar extends PureComponent<IAvatarProps> {
             children,
             className,
             testId,
-            theme = THEME_DEFAULTS,
+            theme,
             ...props
         } = this.props;
 

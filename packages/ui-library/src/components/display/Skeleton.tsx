@@ -7,7 +7,7 @@
 
 
 import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
 import { ComponentSize } from '../../utils/themeTokenHelpers';
 import { getSpacing, getRadius, getTypography, getSkeletonStyles } from '../utils';

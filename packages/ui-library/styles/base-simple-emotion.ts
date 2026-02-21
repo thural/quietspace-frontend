@@ -6,21 +6,24 @@
  * using Emotion CSS instead of styled-components.
  */
 
-/** @jsxImportSource @emotion/react */
-import { css, SerializedStyles } from '@emotion/react';
-import { EnhancedTheme } from '../src/utils/theme-utils';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Simple base container component styles
+ * @returns {string} CSS string for styling
  */
-export const baseContainerStyles = (): SerializedStyles => css`
+export const baseContainerStyles = (): string => css`
   box-sizing: border-box;
 `;
 
 /**
  * Simple base button component styles with enterprise styling
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const baseButtonStyles = (theme: EnhancedTheme): SerializedStyles => css`
+export const baseButtonStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   border: none;
   cursor: pointer;
@@ -57,8 +60,10 @@ export const baseButtonStyles = (theme: EnhancedTheme): SerializedStyles => css`
 
 /**
  * Simple base input component styles with enterprise styling
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const baseInputStyles = (theme: EnhancedTheme): SerializedStyles => css`
+export const baseInputStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   border: 1px solid ${theme.colors.border.light};
   border-radius: ${theme.radius.sm};
@@ -84,8 +89,10 @@ export const baseInputStyles = (theme: EnhancedTheme): SerializedStyles => css`
 
 /**
  * Simple base text component styles with typography integration
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const baseTextStyles = (theme: EnhancedTheme): SerializedStyles => css`
+export const baseTextStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   font-family: ${theme.typography.fontFamily.sans};
   color: ${theme.colors.text.primary};
@@ -98,16 +105,18 @@ export const baseTextStyles = (theme: EnhancedTheme): SerializedStyles => css`
 
 /**
  * Simple base flex container component styles
+ * @returns {string} CSS string for styling
  */
-export const baseFlexStyles = (): SerializedStyles => css`
+export const baseFlexStyles = (): string => css`
   box-sizing: border-box;
   display: flex;
 `;
 
 /**
  * Simple base center container component styles
+ * @returns {string} CSS string for styling
  */
-export const baseCenterStyles = (): SerializedStyles => css`
+export const baseCenterStyles = (): string => css`
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -116,8 +125,10 @@ export const baseCenterStyles = (): SerializedStyles => css`
 
 /**
  * Simple base skeleton component styles for loading states
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const baseSkeletonStyles = (theme: EnhancedTheme): SerializedStyles => css`
+export const baseSkeletonStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   background-color: ${theme.colors.background.secondary};
   border-radius: ${theme.radius.sm};
@@ -140,8 +151,10 @@ export const baseSkeletonStyles = (theme: EnhancedTheme): SerializedStyles => cs
 
 /**
  * Simple base loading overlay component styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const baseLoadingOverlayStyles = (theme: EnhancedTheme): SerializedStyles => css`
+export const baseLoadingOverlayStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   position: absolute;
   top: 0;
@@ -157,8 +170,10 @@ export const baseLoadingOverlayStyles = (theme: EnhancedTheme): SerializedStyles
 
 /**
  * Simple base spinner component styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const baseSpinnerStyles = (theme: EnhancedTheme): SerializedStyles => css`
+export const baseSpinnerStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   width: 24px;
   height: 24px;
@@ -177,8 +192,10 @@ export const baseSpinnerStyles = (theme: EnhancedTheme): SerializedStyles => css
 
 /**
  * Simple base avatar component styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const baseAvatarStyles = (theme: EnhancedTheme): SerializedStyles => css`
+export const baseAvatarStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -197,8 +214,10 @@ export const baseAvatarStyles = (theme: EnhancedTheme): SerializedStyles => css`
 
 /**
  * Simple base progress bar component styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const baseProgressStyles = (theme: EnhancedTheme): SerializedStyles => css`
+export const baseProgressStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   width: 100%;
   height: 8px;
@@ -207,7 +226,13 @@ export const baseProgressStyles = (theme: EnhancedTheme): SerializedStyles => cs
   overflow: hidden;
 `;
 
-export const baseProgressBarStyles = (theme: EnhancedTheme, progress?: number): SerializedStyles => css`
+/**
+ * Simple base progress bar fill styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {number} [progress] - Progress percentage (0-100)
+ * @returns {string} CSS string for styling
+ */
+export const baseProgressBarStyles = (theme: ThemeTokens, progress?: number): string => css`
   box-sizing: border-box;
   height: 100%;
   background-color: ${theme.colors.semantic.success};
@@ -218,20 +243,32 @@ export const baseProgressBarStyles = (theme: EnhancedTheme, progress?: number): 
 
 /**
  * Simple base tabs container styles
+ * @returns {string} CSS string for styling
  */
-export const baseTabsContainerStyles = (): SerializedStyles => css`
+export const baseTabsContainerStyles = (): string => css`
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
 `;
 
-export const baseTabsListStyles = (theme: EnhancedTheme): SerializedStyles => css`
+/**
+ * Simple base tabs list styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const baseTabsListStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   display: flex;
   border-bottom: 1px solid ${theme.colors.border.light};
 `;
 
-export const baseTabStyles = (theme: EnhancedTheme, active?: boolean): SerializedStyles => css`
+/**
+ * Simple base tab styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} [active] - Whether the tab is active
+ * @returns {string} CSS string for styling
+ */
+export const baseTabStyles = (theme: ThemeTokens, active?: boolean): string => css`
   box-sizing: border-box;
   padding: ${theme.spacing.sm} ${theme.spacing.lg};
   border: none;
@@ -253,7 +290,12 @@ export const baseTabStyles = (theme: EnhancedTheme, active?: boolean): Serialize
   }
 `;
 
-export const baseTabContentStyles = (theme: EnhancedTheme): SerializedStyles => css`
+/**
+ * Simple base tab content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const baseTabContentStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   padding: ${theme.spacing.lg};
 `;

@@ -1,25 +1,25 @@
 
 import React from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { 
-    IDataTableProps, 
-    IDataTableState,
-    IDataTableColumn,
-    IDataTableSelection,
-    IDataTableSort,
-    IDataTablePagination
+import {
+  IDataTableProps,
+  IDataTableState,
+  IDataTableColumn,
+  IDataTableSelection,
+  IDataTableSort,
+  IDataTablePagination
 } from './interfaces';
-import { 
-    createDataTableContainerStyles,
-    createTableToolbarStyles,
-    createSearchInputStyles,
-    createFilterDropdownStyles,
-    createExportButtonStyles,
-    createTableStyles,
-    createPaginationStyles,
-    createLoadingOverlayStyles,
-    createEmptyStateStyles
+import {
+  createDataTableContainerStyles,
+  createTableToolbarStyles,
+  createSearchInputStyles,
+  createFilterDropdownStyles,
+  createExportButtonStyles,
+  createTableStyles,
+  createPaginationStyles,
+  createLoadingOverlayStyles,
+  createEmptyStateStyles
 } from './styles';
 
 /**
@@ -64,11 +64,11 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
    */
   private getRowKey = (record: T, index: number): string | number => {
     const { rowKey } = this.props;
-    
+
     if (typeof rowKey === 'function') {
       return rowKey(record);
     }
-    
+
     return (record as any)[rowKey] || index;
   };
 
@@ -77,14 +77,14 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
    */
   private handleSearch = (query: string): void => {
     const { search } = this.props;
-    
+
     if (this.searchTimeout) {
       clearTimeout(this.searchTimeout);
     }
 
     this.searchTimeout = window.setTimeout(() => {
       this.safeSetState({ searchQuery: query });
-      
+
       if (search?.onSearch) {
         search.onSearch(query);
       }
@@ -97,15 +97,15 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
   private handleFilterChange = (key: string, value: any): void => {
     const { filters } = this.props;
     const { activeFilters } = this.state;
-    
+
     const newFilters = { ...activeFilters, [key]: value };
-    
+
     if (!value) {
       delete newFilters[key];
     }
-    
+
     this.safeSetState({ activeFilters: newFilters });
-    
+
     const filter = filters?.find(f => f.key === key);
     if (filter?.onChange) {
       filter.onChange(value);
@@ -117,7 +117,7 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
    */
   private handleExport = (format: string): void => {
     const { export: exportConfig, dataSource } = this.props;
-    
+
     if (exportConfig?.onExport) {
       exportConfig.onExport(format, dataSource);
     }
@@ -150,11 +150,11 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
    */
   private handleSelectionChange = (selectedRowKeys: (string | number)[]): void => {
     const { selection } = this.props;
-    
+
     this.safeSetState({ selectedRowKeys });
 
     if (selection?.onChange) {
-      const selectedRows = this.props.dataSource.filter((record, index) => 
+      const selectedRows = this.props.dataSource.filter((record, index) =>
         selectedRowKeys.includes(this.getRowKey(record, index))
       );
       selection.onChange(selectedRowKeys, selectedRows);
@@ -166,10 +166,10 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
    */
   private handlePageChange = (page: number, pageSize: number): void => {
     const { pagination } = this.props;
-    
-    this.safeSetState({ 
+
+    this.safeSetState({
       currentPage: page,
-      pageSize 
+      pageSize
     });
 
     if (pagination && pagination.onChange) {
@@ -200,14 +200,14 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
               <span className="search-icon">🔍</span>
             </div>
           )}
-          
+
           {filters && (
             <div css={createFilterDropdownStyles()}>
               <button className={`filter-button ${Object.keys(activeFilters).length > 0 ? 'active' : ''}`}>
                 Filters {Object.keys(activeFilters).length > 0 && `(${Object.keys(activeFilters).length})`}
                 <span>▼</span>
               </button>
-              
+
               <div className="filter-dropdown" style={{ display: 'none' }}>
                 {filters.map((filter) => (
                   <div key={filter.key} className="filter-item">
@@ -236,7 +236,7 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
                     )}
                   </div>
                 ))}
-                
+
                 <div className="filter-actions">
                   <button onClick={() => this.safeSetState({ activeFilters: {} })}>
                     Clear
@@ -249,14 +249,14 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
             </div>
           )}
         </div>
-        
+
         <div className="toolbar-right">
           {exportConfig && exportConfig.showButton !== false && (
             <div css={createExportButtonStyles()}>
               <button className="export-button">
                 Export <span>▼</span>
               </button>
-              
+
               <div className="export-dropdown" style={{ display: 'none' }}>
                 {exportConfig.formats.map((format) => (
                   <button
@@ -292,7 +292,7 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
                 checked={this.state.selectedRowKeys.length === this.props.dataSource.length}
                 onChange={(e) => {
                   if (e.target.checked) {
-                    const allKeys = this.props.dataSource.map((record, index) => 
+                    const allKeys = this.props.dataSource.map((record, index) =>
                       this.getRowKey(record, index)
                     );
                     this.handleSelectionChange(allKeys);
@@ -308,10 +308,10 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
               key={column.key}
               className={column.sortable ? 'sortable' : ''}
               css={css`
-                  ${column.sortable && sort?.field === column.key ? 
-                    (sort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc') : 
-                    ''
-                  }
+                  ${column.sortable && sort?.field === column.key ?
+                  (sort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc') :
+                  ''
+                }
               `}
               onClick={() => column.sortable && this.handleSortChange(column.key)}
             >
@@ -372,11 +372,11 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
               )}
               {columns.map((column) => (
                 <td key={column.key}>
-                  {column.render 
+                  {column.render
                     ? column.render((record as any)[column.key], record, index)
                     : column.format
-                    ? column.format((record as any)[column.key])
-                    : (record as any)[column.key]
+                      ? column.format((record as any)[column.key])
+                      : (record as any)[column.key]
                   }
                 </td>
               ))}
@@ -412,7 +412,7 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
           >
             Previous
           </button>
-          
+
           {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
             const pageNum = i + 1;
             return (
@@ -425,7 +425,7 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
               </button>
             );
           })}
-          
+
           <button
             disabled={currentPage === totalPages}
             onClick={() => this.handlePageChange(currentPage + 1, pageSize)}
@@ -453,7 +453,7 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
   };
 
   protected override renderContent(): React.ReactNode {
-    const { 
+    const {
       size = 'middle',
       bordered = false,
       showHeader = true,
@@ -467,14 +467,14 @@ export class DataTable<T = any> extends BaseClassComponent<IDataTableProps<T>, I
     return (
       <div css={containerStyles} data-testid={testId}>
         {this.renderToolbar()}
-        
+
         <div style={{ overflowX: 'auto' }}>
           <table css={tableStyles}>
             {showHeader && this.renderTableHeader()}
             {this.renderTableBody()}
           </table>
         </div>
-        
+
         {this.renderPagination()}
         {this.renderLoading()}
       </div>

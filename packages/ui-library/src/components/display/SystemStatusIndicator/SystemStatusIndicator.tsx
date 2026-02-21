@@ -1,6 +1,5 @@
 import React from 'react';
 import { css } from '@emotion/css';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { BaseClassComponent } from '../../../base/BaseClassComponent';
 import { ISystemStatusIndicatorProps, ISystemStatusIndicatorState, ISystemStatusItem } from './interfaces';
 import {
@@ -120,8 +119,7 @@ export class SystemStatusIndicator extends BaseClassComponent<ISystemStatusIndic
    * Render dots variant
    */
   private renderDots = (): React.ReactNode => {
-    const { items, size = 'md', showLabels = true } = this.props;
-    const theme = (THEME_DEFAULTS as any);
+    const { items, size = 'md', showLabels = true, theme } = this.props;
 
     return (
       <div className={createContainerStyles(theme, 'dots', 'horizontal', size)}>

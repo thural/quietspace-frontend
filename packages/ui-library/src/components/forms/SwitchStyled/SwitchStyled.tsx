@@ -1,6 +1,6 @@
 
 import React, { ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { getSpacing } from '../../../utils';
 import { ISwitchStyledProps } from './interfaces';

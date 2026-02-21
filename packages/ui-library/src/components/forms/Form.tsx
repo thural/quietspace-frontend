@@ -10,7 +10,6 @@
  */
 
 import React, { PureComponent, createRef, RefObject } from 'react';
-import { TableContainer } from '../data-display/Table.styles';
 
 /**
  * Form validation rule interface
@@ -90,8 +89,6 @@ export interface IFormConfig {
   validationMode?: 'onChange' | 'onBlur' | 'onSubmit';
   /** Form CSS class */
   className?: string;
-  /** Form style */
-  style?: React.CSSProperties;
   /** Submit handler */
   onSubmit?: (values: Record<string, any>) => void | Promise<void>;
   /** Reset handler */
@@ -492,13 +489,14 @@ export class Form extends PureComponent<IFormConfig, IFormState> {
       showReset,
       showSubmit,
       className,
-      style,
+      onSubmit,
+      onReset,
     } = this.props;
 
     const { isSubmitting, isValid } = this.state;
 
     return (
-      <TableContainer className={`form form-${layout} form-${size} ${className || ''}`} style={style}>
+      <div className={`form form-${layout} form-${size} ${className || ''}`}>
         <form ref={this.formRef} onSubmit={this.handleSubmit} className="form-content">
           {fields.map(field => this.renderField(field))}
 
@@ -527,7 +525,7 @@ export class Form extends PureComponent<IFormConfig, IFormState> {
             </div>
           )}
         </form>
-      </TableContainer>
+      </div>
     );
   }
 }

@@ -37,4 +37,7 @@ export interface IListMenuProps extends BaseComponentProps {
 
   /** Child elements to render inside the menu */
   children?: ReactNode;
+
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }

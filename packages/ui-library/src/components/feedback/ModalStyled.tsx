@@ -1,8 +1,8 @@
 
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
+import { GenericWrapper } from '../types';
 import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
-import { getSpacing, getColor, getRadius, getBorderWidth, getShadow, getTransition } from '../utils';
+import { css } from '@emotion/css';
+import { getSpacing, getColor, getRadius, getBorderWidth } from '../utils';
 
 const modalContainerStyles = (theme?: any) => css`
   gap: ${getSpacing(theme, 'md')};
@@ -65,3 +65,4 @@ class ModalStyled extends PureComponent<IModalStyledProps> {
 }
 
 export default ModalStyled;
+// Export all types for easy importing

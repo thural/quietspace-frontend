@@ -1,43 +1,37 @@
 /**
- * Enterprise Styled Components Utilities
+ * Enterprise Styled Components Utilities - Emotion CSS Version
  * 
- * Utility functions for creating styled-components that integrate
+ * Utility functions for creating Emotion CSS styles that integrate
  * with the QuietSpace enterprise theme system.
  */
 
-import { css } from '@emotion/react';
-import type { CSSObject } from '@emotion/react';
-import { EnhancedTheme } from '@core/modules/theming';
-import {
-    EnterpriseComponentProps,
-    EnterpriseStyledProps,
-    ResponsiveProps,
-    SpacingProps,
-    ColorProps,
-    TypographyProps,
-    ThemeFunction,
-    CSSInterpolation
-} from './types';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Get theme spacing value
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string | number} [value] - Spacing value or factor name
+ * @returns {string} CSS spacing value
  */
-export const getSpacing = (theme: EnhancedTheme | undefined, factor: number): string => {
-    return theme?.spacing.md || '1rem'; /* TODO: Update to use proper spacing calculation */
-};
-
-/**
- * Get theme spacing by factor name
- */
-export const getSpacingByName = (theme: EnhancedTheme | undefined, factorName: keyof EnhancedTheme['spacing']): string => {
-    return theme?.spacing[factorName] || '0px';
+export const getSpacing = (theme: ThemeTokens, value?: string | number): string => {
+    if (typeof value === 'number') {
+        return `${value}px`;
+    }
+    if (typeof value === 'string' && theme.spacing[value as keyof typeof theme.spacing]) {
+        return theme.spacing[value as keyof typeof theme.spacing];
+    }
+    return theme.spacing.md;
 };
 
 /**
  * Get theme color by path
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} path - Color path (e.g., 'brand.500', 'text.primary')
+ * @returns {string} CSS color value
  */
-export const getThemeColor = (theme: EnhancedTheme | undefined, path: string): string => {
-    if (!theme) return '#000000';
+export const getColor = (theme: ThemeTokens, path: string): string => {
     const keys = path.split('.');
     let value: any = theme.colors;
 
@@ -50,271 +44,341 @@ export const getThemeColor = (theme: EnhancedTheme | undefined, path: string): s
 
 /**
  * Get theme typography value
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} path - Typography path (e.g., 'fontSize.base', 'fontWeight.medium')
+ * @returns {string} CSS typography value
  */
-export const getTypography = (theme: EnhancedTheme | undefined, variant: keyof EnhancedTheme['typography']): any => {
-    return theme?.typography[variant] || {};
+export const getTypography = (theme: ThemeTokens, path: string): string => {
+    const keys = path.split('.');
+    let value: any = theme.typography;
+
+    for (const key of keys) {
+        value = value?.[key];
+    }
+
+    return value || '';
 };
 
 /**
  * Get theme radius value
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} [size='md'] - Radius size name
+ * @returns {string} CSS radius value
  */
-export const getRadius = (theme: EnhancedTheme | undefined, size: keyof EnhancedTheme['radius']): string => {
-    return theme?.radius[size] || '0px';
+export const getRadius = (theme: ThemeTokens, size: string = 'md'): string => {
+    return theme.radius[size as keyof typeof theme.radius] || theme.radius.md;
 };
 
 /**
  * Get theme shadow value
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} [type='md'] - Shadow type name
+ * @returns {string} CSS shadow value
  */
-export const getShadow = (theme: EnhancedTheme | undefined, type: keyof EnhancedTheme['shadows']): string => {
-    return theme?.shadows[type] || 'none';
+export const getShadow = (theme: ThemeTokens, type: string = 'md'): string => {
+    return theme.shadows[type as keyof typeof theme.shadows] || theme.shadows.md;
 };
 
 /**
  * Get theme transition value
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} [properties='all'] - CSS properties to transition
+ * @param {string} [duration] - Transition duration
+ * @param {string} [easing] - Transition easing function
+ * @returns {string} CSS transition value
  */
-export const getTransition = (theme: EnhancedTheme | undefined, type: string = 'default'): string => {
-    return theme?.animation.duration.fast || '0.2s'; /* TODO: Update to use proper transition mapping */
+export const getTransition = (
+    theme: ThemeTokens,
+    properties: string = 'all',
+    duration?: string,
+    easing?: string
+): string => {
+    const dur = duration || theme.animation.duration.normal;
+    const eas = easing || theme.animation.easing.ease;
+    return `${properties} ${dur} ${eas}`;
 };
 
 /**
- * Get theme z-index value
+ * Get theme border width value
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} [size='sm'] - Border width size name
+ * @returns {string} CSS border width value
  */
-export const getZIndex = (theme: EnhancedTheme | undefined, type: string): number => {
-    return 1000; /* TODO: Update to use proper zIndex mapping */
+export const getBorderWidth = (theme: ThemeTokens, size: string = 'sm'): string => {
+    const borderWidths: Record<string, string> = {
+        xs: '1px',
+        sm: '2px',
+        md: '3px',
+        lg: '4px',
+        xl: '5px'
+    };
+    return borderWidths[size] || borderWidths.sm;
+};
+
+/**
+ * Get focus styles for interactive elements
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} [color='brand.500'] - Focus color path
+ * @returns {string} CSS focus styles
+ */
+export const getFocusStyles = (theme: ThemeTokens, color: string = 'brand.500'): string => {
+    return `
+        &:focus {
+            outline: 2px solid ${getColor(theme, color)};
+            outline-offset: 2px;
+        }
+        
+        &:focus-visible {
+            outline: 2px solid ${getColor(theme, color)};
+            outline-offset: 2px;
+        }
+    `;
+};
+
+/**
+ * Get disabled styles for interactive elements
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS disabled styles
+ */
+export const getDisabledStyles = (theme: ThemeTokens): string => {
+    return `
+        &:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+    `;
 };
 
 /**
  * Create responsive styles using theme breakpoints
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} styles - Responsive style definitions
+ * @returns {string} CSS with responsive media queries
  */
-export const responsive = (
-    theme: EnhancedTheme | undefined,
-    styles: Partial<ResponsiveProps>
-): CSSObject => {
-    const responsiveStyles: CSSObject = {};
-
-    if (styles.mobile && theme) {
-        responsiveStyles[`@media (max-width: ${theme.breakpoints.sm})`] = {
-            css: styles.mobile
-        };
+export const createResponsiveStyles = (
+    theme: ThemeTokens,
+    styles: {
+        xs?: string;
+        sm?: string;
+        md?: string;
+        lg?: string;
+        xl?: string;
     }
+): string => {
+    let responsiveCSS = '';
 
-    if (styles.tablet && theme) {
-        responsiveStyles[`@media (min-width: ${theme.breakpoints.sm}) and (max-width: ${theme.breakpoints.lg})`] = {
-            css: styles.tablet
-        };
-    }
-
-    if (styles.desktop && theme) {
-        responsiveStyles[`@media (min-width: ${theme.breakpoints.lg})`] = {
-            css: styles.desktop
-        };
-    }
-
-    return responsiveStyles;
-};
-
-/**
- * Create spacing styles from props
- */
-export const createSpacingStyles = (
-    theme: EnhancedTheme | undefined,
-    props: Partial<SpacingProps>
-): CSSObject => {
-    const styles: CSSObject = {};
-
-    const spacingProps: (keyof SpacingProps)[] = [
-        'margin', 'marginTop', 'marginRight', 'marginBottom', 'marginLeft',
-        'padding', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'
-    ];
-
-    spacingProps.forEach(prop => {
-        const value = props[prop];
-        if (value !== undefined) {
-            const cssProp = prop.replace(/([A-Z])/g, '-$1').toLowerCase();
-
-            if (typeof value === 'number') {
-                styles[cssProp] = getSpacing(theme, value);
-            } else {
-                styles[cssProp] = value;
+    if (styles.xs) {
+        responsiveCSS += css`
+            @media (max-width: ${theme.breakpoints.xs}) {
+                ${styles.xs}
             }
-        }
-    });
+        `;
+    }
 
-    return styles;
+    if (styles.sm) {
+        responsiveCSS += css`
+            @media (max-width: ${theme.breakpoints.sm}) {
+                ${styles.sm}
+            }
+        `;
+    }
+
+    if (styles.md) {
+        responsiveCSS += css`
+            @media (max-width: ${theme.breakpoints.md}) {
+                ${styles.md}
+            }
+        `;
+    }
+
+    if (styles.lg) {
+        responsiveCSS += css`
+            @media (max-width: ${theme.breakpoints.lg}) {
+                ${styles.lg}
+            }
+        `;
+    }
+
+    if (styles.xl) {
+        responsiveCSS += css`
+            @media (max-width: ${theme.breakpoints.xl}) {
+                ${styles.xl}
+            }
+        `;
+    }
+
+    return responsiveCSS;
 };
 
 /**
- * Create color styles from props
+ * Create layout styles from props
+ * @param {Object} props - Layout props
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS layout styles
  */
-export const createColorStyles = (
-    theme: EnhancedTheme | undefined,
-    props: Partial<ColorProps>
-): CSSObject => {
-    const styles: CSSObject = {};
+export const layoutPropsToStyles = (props: any, theme: ThemeTokens): string => {
+    const styles: string[] = [];
 
-    if (props.color) {
-        styles.color = props.color.startsWith('theme.')
-            ? getThemeColor(theme, props.color.replace('theme.', ''))
-            : props.color;
+    if (props.display) {
+        styles.push(`display: ${props.display};`);
     }
 
-    if (props.backgroundColor) {
-        styles.backgroundColor = props.backgroundColor.startsWith('theme.')
-            ? getThemeColor(theme, props.backgroundColor.replace('theme.', ''))
-            : props.backgroundColor;
+    if (props.width || props.w) {
+        styles.push(`width: ${getSpacing(theme, props.width || props.w)};`);
     }
 
-    if (props.borderColor) {
-        styles.borderColor = props.borderColor.startsWith('theme.')
-            ? getThemeColor(theme, props.borderColor.replace('theme.', ''))
-            : props.borderColor;
+    if (props.height || props.h) {
+        styles.push(`height: ${getSpacing(theme, props.height || props.h)};`);
     }
 
-    if (props.opacity !== undefined) {
-        styles.opacity = props.opacity;
+    if (props.margin || props.m) {
+        styles.push(`margin: ${getSpacing(theme, props.margin || props.m)};`);
     }
 
-    return styles;
+    if (props.padding || props.p) {
+        styles.push(`padding: ${getSpacing(theme, props.padding || props.p)};`);
+    }
+
+    if (props.flexDirection) {
+        styles.push(`flex-direction: ${props.flexDirection};`);
+    }
+
+    if (props.alignItems) {
+        styles.push(`align-items: ${props.alignItems};`);
+    }
+
+    if (props.justifyContent) {
+        styles.push(`justify-content: ${props.justifyContent};`);
+    }
+
+    return styles.join(' ');
 };
 
 /**
  * Create typography styles from props
+ * @param {Object} props - Typography props
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS typography styles
  */
-export const createTypographyStyles = (
-    theme: EnhancedTheme | undefined,
-    props: Partial<TypographyProps>
-): CSSObject => {
-    const styles: CSSObject = {};
+export const typographyPropsToStyles = (props: any, theme: ThemeTokens): string => {
+    const styles: string[] = [];
 
     if (props.fontSize) {
-        styles.fontSize = typeof props.fontSize === 'number'
-            ? getSpacing(theme, props.fontSize)
-            : props.fontSize;
+        styles.push(`font-size: ${getTypography(theme, `fontSize.${props.fontSize}`)};`);
     }
 
     if (props.fontWeight) {
-        styles.fontWeight = props.fontWeight;
+        styles.push(`font-weight: ${getTypography(theme, `fontWeight.${props.fontWeight}`)};`);
     }
 
     if (props.fontFamily) {
-        styles.fontFamily = props.fontFamily;
+        styles.push(`font-family: ${getTypography(theme, `fontFamily.${props.fontFamily}`)};`);
     }
 
     if (props.lineHeight) {
-        styles.lineHeight = typeof props.lineHeight === 'number'
-            ? props.lineHeight
-            : props.lineHeight;
+        styles.push(`line-height: ${getTypography(theme, `lineHeight.${props.lineHeight}`)};`);
     }
 
-    if (props.textAlign) {
-        styles.textAlign = props.textAlign;
+    if (props.color) {
+        styles.push(`color: ${getColor(theme, props.color)};`);
     }
 
-    if (props.textTransform) {
-        styles.textTransform = props.textTransform;
-    }
-
-    return styles;
+    return styles.join(' ');
 };
 
 /**
- * Combine multiple style utilities
+ * Create flex styles from props
+ * @param {Object} props - Flex props
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS flex styles
  */
-export const combineStyles = (
-    theme: EnhancedTheme | undefined,
-    props: Partial<EnterpriseComponentProps>
-): CSSObject => {
+export const flexPropsToStyles = (props: any, theme: ThemeTokens): string => {
+    const styles: string[] = [];
+
+    if (props.wrap) {
+        styles.push(`flex-wrap: ${props.wrap};`);
+    }
+
+    if (props.grow) {
+        styles.push(`flex-grow: ${props.grow};`);
+    }
+
+    if (props.shrink) {
+        styles.push(`flex-shrink: ${props.shrink};`);
+    }
+
+    if (props.basis) {
+        styles.push(`flex-basis: ${getSpacing(theme, props.basis)};`);
+    }
+
+    return styles.join(' ');
+};
+
+/**
+ * Get input field styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} [size='md'] - Input size
+ * @returns {Object} Input field style object
+ */
+export const getInputFieldStyles = (theme: ThemeTokens, size: string = 'md'): Record<string, string> => {
+    const sizeMap = {
+        sm: { padding: `${theme.spacing.xs} ${theme.spacing.sm}`, fontSize: theme.typography.fontSize.sm },
+        md: { padding: `${theme.spacing.sm} ${theme.spacing.md}`, fontSize: theme.typography.fontSize.base },
+        lg: { padding: `${theme.spacing.md} ${theme.spacing.lg}`, fontSize: theme.typography.fontSize.lg }
+    };
+
+    const styles = sizeMap[size as keyof typeof sizeMap] || sizeMap.md;
+
     return {
-        ...createSpacingStyles(theme, props),
-        ...createColorStyles(theme, props),
-        ...createTypographyStyles(theme, props),
-        ...responsive(theme, props),
+        ...styles,
+        border: `1px solid ${theme.colors.border.light}`,
+        borderRadius: theme.radius.sm,
+        backgroundColor: theme.colors.background.primary,
+        color: theme.colors.text.primary,
+        fontFamily: theme.typography.fontFamily.sans,
+        transition: `${theme.animation.duration.normal} ${theme.animation.easing.ease}`
     };
 };
 
 /**
- * Create CSS function with theme integration
+ * Get container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} [variant='card'] - Container variant
+ * @returns {Object} Container style object
  */
-export const themedCSS = <T = {}>(styles: ThemeFunction<T>) => css<T & EnterpriseStyledProps>;
+export const getContainerStyles = (theme: ThemeTokens, variant: string = 'card'): Record<string, string> => {
+    const baseStyles = {
+        boxSizing: 'border-box',
+        transition: `${theme.animation.duration.normal} ${theme.animation.easing.ease}`
+    };
 
-/**
- * Create accessibility styles
- */
-export const createAccessibilityStyles = (
-    props: Partial<EnterpriseComponentProps>
-): CSSObject => {
-    const styles: CSSObject = {};
-
-    if (props['aria-label']) {
-        styles['&[aria-label]'] = {};
+    switch (variant) {
+        case 'card':
+            return {
+                ...baseStyles,
+                backgroundColor: theme.colors.background.primary,
+                borderRadius: theme.radius.lg,
+                boxShadow: theme.shadows.sm,
+                padding: theme.spacing.lg
+            };
+        case 'modal':
+            return {
+                ...baseStyles,
+                backgroundColor: theme.colors.background.primary,
+                borderRadius: theme.radius.lg,
+                boxShadow: theme.shadows.xl,
+                padding: theme.spacing.xl
+            };
+        case 'panel':
+            return {
+                ...baseStyles,
+                backgroundColor: theme.colors.background.secondary,
+                borderRadius: theme.radius.md,
+                border: `1px solid ${theme.colors.border.light}`,
+                padding: theme.spacing.md
+            };
+        default:
+            return baseStyles;
     }
-
-    if (props.role) {
-        styles['&[role]'] = {};
-    }
-
-    if (props.tabIndex !== undefined) {
-        styles['&[tabindex]'] = {};
-    }
-
-    return styles;
-};
-
-/**
- * Create focus styles for accessibility
- */
-export const createFocusStyles = (theme: EnhancedTheme | undefined): CSSObject => {
-    return {
-        '&:focus': {
-            outline: `2px solid ${getThemeColor(theme, 'focus')}`,
-            outlineOffset: '2px',
-        },
-        '&:focus-visible': {
-            outline: `2px solid ${getThemeColor(theme, 'focus')}`,
-            outlineOffset: '2px',
-        },
-    };
-};
-
-/**
- * Create hover styles with theme transitions
- */
-export const createHoverStyles = (
-    theme: EnhancedTheme | undefined,
-    hoverStyles: CSSObject
-): CSSObject => {
-    return {
-        '&:hover': {
-            ...hoverStyles,
-            transition: getTransition(theme, 'fast'),
-        },
-    };
-};
-
-/**
- * Create active styles for interaction feedback
- */
-export const createActiveStyles = (
-    theme: EnhancedTheme | undefined,
-    activeStyles: CSSObject
-): CSSObject => {
-    return {
-        '&:active': {
-            ...activeStyles,
-            transition: getTransition(theme, 'fast'),
-        },
-    };
-};
-
-/**
- * Create disabled styles
- */
-export const createDisabledStyles = (theme: EnhancedTheme | undefined): CSSObject => {
-    return {
-        '&:disabled, &[disabled]': {
-            opacity: 0.6,
-            cursor: 'not-allowed',
-            pointerEvents: 'none',
-        },
-    };
 };

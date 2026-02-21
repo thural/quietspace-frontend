@@ -11,7 +11,7 @@
 
 import React, { PureComponent, createRef, RefObject } from 'react';
 import { TableContainer } from './Table.styles';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Chart data point interface
@@ -82,8 +82,8 @@ export interface IChartProps {
   onClick?: (point: IChartDataPoint, series: IChartSeries) => void;
   /** Hover handler */
   onHover?: (point: IChartDataPoint | null, series: IChartSeries | null) => void;
-  /** Theme object */
-  theme?: ThemeTokens;
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }
 
 /**
@@ -159,27 +159,21 @@ export class Chart extends PureComponent<IChartProps, IChartState> {
    */
   private getThemeColors = (): string[] => {
     const { colors, theme } = this.props;
-    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
 
     // If custom colors are provided, use them
     if (colors && colors.length > 0) {
       return colors;
     }
 
-    // Otherwise, use theme colors with fallbacks
-    if (theme) {
-      return [
-        themeTyped.colors.brand[500] || '#3b82f6',
-        themeTyped.colors.semantic.success || '#10b981',
-        themeTyped.colors.semantic.warning || '#f59e0b',
-        themeTyped.colors.semantic.error || '#ef4444',
-        themeTyped.colors.brand[600] || '#2563eb',
-        themeTyped.colors.text.primary || '#8b5cf6'
-      ];
-    }
-
-    // Fallback to default colors
-    return ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
+    // Use theme colors
+    return [
+      theme.colors.brand[500] || '#3b82f6',
+      theme.colors.semantic.success || '#10b981',
+      theme.colors.semantic.warning || '#f59e0b',
+      theme.colors.semantic.error || '#ef4444',
+      theme.colors.brand[600] || '#2563eb',
+      theme.colors.text.primary || '#8b5cf6'
+    ];
   };
 
   /**
@@ -596,12 +590,11 @@ export class Chart extends PureComponent<IChartProps, IChartState> {
    */
   private drawDataLabels = (ctx: CanvasRenderingContext2D) => {
     const { theme, data, dataLabelFormat } = this.props;
-    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
     const chartWidth = ctx.canvas.width - 80;
     const chartHeight = ctx.canvas.height - 80;
 
-    ctx.fillStyle = themeTyped.colors.text.primary;
-    ctx.font = themeTyped.typography.fontSize.sm + ' sans-serif';
+    ctx.fillStyle = theme.colors.text.primary;
+    ctx.font = theme.typography.fontSize.sm + ' sans-serif';
     ctx.textAlign = 'center';
 
     data.forEach(series => {
@@ -620,11 +613,10 @@ export class Chart extends PureComponent<IChartProps, IChartState> {
    */
   private drawAxes = (ctx: CanvasRenderingContext2D) => {
     const { theme } = this.props;
-    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
     const chartWidth = ctx.canvas.width - 80;
     const chartHeight = ctx.canvas.height - 80;
 
-    ctx.strokeStyle = themeTyped.colors.border.light;
+    ctx.strokeStyle = theme.colors.border.light;
     ctx.lineWidth = 1;
 
     // X-axis

@@ -7,7 +7,17 @@ import {
   SearchInputField,
   SuggestionsDropdown,
   SuggestionItem,
-  LoadingContainer
+  LoadingContainer,
+  createLoadingTextStyles,
+  createErrorMessageStyles,
+  createNoResultsMessageStyles,
+  createSuggestionItemContainerStyles,
+  createSuggestionIconStyles,
+  createSuggestionContentStyles,
+  createSuggestionTextStyles,
+  createSuggestionMetadataStyles,
+  createInputContainerStyles,
+  createClearButtonStyles
 } from './styles';
 
 /**
@@ -269,7 +279,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
         {isLoading && (
           <div css={LoadingContainer(theme)}>
             <LoadingSpinner size="sm" color="primary" />
-            <span style={{ marginLeft: '8px', fontSize: '14px', color: theme?.colors?.text?.secondary }}>
+            <span css={createLoadingTextStyles(theme)}>
               Searching...
             </span>
           </div>
@@ -279,11 +289,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
         {errorMessage && (
           <div
             role="alert"
-            style={{
-              padding: '12px 16px',
-              fontSize: '14px',
-              color: theme?.colors?.semantic?.error
-            }}
+            css={createErrorMessageStyles(theme)}
           >
             {errorMessage}
           </div>
@@ -291,12 +297,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
 
         {/* Suggestions */}
         {!isLoading && !errorMessage && suggestions.length === 0 && (
-          <div style={{
-            padding: '12px 16px',
-            fontSize: '14px',
-            color: theme?.colors?.text?.tertiary,
-            textAlign: 'center'
-          }}>
+          <div css={createNoResultsMessageStyles(theme)}>
             No suggestions found
           </div>
         )}
@@ -311,24 +312,16 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
                 css={SuggestionItem(theme, selectedIndex === index)}
                 onClick={() => this.handleSuggestionClick(suggestion)}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span style={{ fontSize: '18px' }}>
+                <div css={createSuggestionItemContainerStyles(theme)}>
+                  <span css={createSuggestionIconStyles(theme)}>
                     {this.getSuggestionIcon(suggestion.type)}
                   </span>
-                  <div style={{ flex: 1 }}>
-                    <div style={{
-                      fontSize: '14px',
-                      fontWeight: '500',
-                      color: theme?.colors?.text?.primary
-                    }}>
+                  <div css={createSuggestionContentStyles(theme)}>
+                    <div css={createSuggestionTextStyles(theme)}>
                       {suggestion.text}
                     </div>
                     {suggestion.metadata && (
-                      <div style={{
-                        fontSize: '12px',
-                        color: theme?.colors?.text?.tertiary,
-                        marginTop: '4px'
-                      }}>
+                      <div css={createSuggestionMetadataStyles(theme)}>
                         {suggestion.metadata.category || suggestion.type}
                       </div>
                     )}
@@ -355,7 +348,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
     return (
       <div css={SearchInputContainer(theme)} className={className}>
         {/* Search Input */}
-        <div style={{ position: 'relative' }}>
+        <div css={createInputContainerStyles(theme)}>
           <input
             ref={this.inputRef}
             css={SearchInputField(theme)}
@@ -384,9 +377,8 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
           {!isLoading && query && (
             <button
               onClick={this.clearSearch}
-              css={LoadingContainer(theme)}
+              css={createClearButtonStyles(theme)}
               aria-label="Clear search"
-              style={{ cursor: 'pointer', color: theme?.colors?.text?.tertiary }}
             >
               ✕
             </button>

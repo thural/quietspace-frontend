@@ -2,9 +2,9 @@
 import withForwardedRefAndErrBoundary from "@/shared/hooks/withForwardedRef";
 import { GenericWrapperWithRef } from "../types";
 import Input from "../interactive/Input";
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import React, { PureComponent, ReactNode } from 'react';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Enterprise Emotion CSS for enhanced input styling with theme tokens
 const inputStyledContainerStyles = (theme: ThemeTokens, variant?: 'default' | 'outlined' | 'filled', size?: string, error?: boolean) => css`
@@ -96,6 +96,17 @@ const inputStyledContainerStyles = (theme: ThemeTokens, variant?: 'default' | 'o
     `}
   }
   
+  /* Helper text styles using theme tokens */
+  .input-helper-text {
+    font-size: ${theme.typography.fontSize.xs};
+    margin-top: ${theme.spacing.xs};
+    color: ${theme.colors.text.tertiary};
+    
+    &.error {
+      color: ${theme.colors.semantic.error};
+    }
+  }
+  
   /* Responsive design using theme breakpoints */
   @media (max-width: ${theme.breakpoints.sm}) {
     .input-field {
@@ -156,19 +167,12 @@ class InputStyled extends PureComponent<IInputStyledProps> {
   };
 
   private renderHelperText = (): ReactNode => {
-    const { error, helperText, theme } = this.props;
-    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
+    const { theme, error, helperText } = this.props;
 
     if (!helperText) return null;
 
     return (
-      <div
-        style={{
-          fontSize: themeTyped.typography.fontSize.xs,
-          marginTop: themeTyped.spacing.xs,
-          color: error ? themeTyped.colors.semantic.error : themeTyped.colors.text.tertiary
-        }}
-      >
+      <div className={`input-helper-text ${error ? 'error' : ''}`}>
         {helperText}
       </div>
     );
@@ -188,7 +192,7 @@ class InputStyled extends PureComponent<IInputStyledProps> {
     } = this.props;
 
     if (isStyled) {
-      const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
+      const themeTyped = theme as ThemeTokens;
       return (
         <div
           css={inputStyledContainerStyles(themeTyped, variant, size, error)}

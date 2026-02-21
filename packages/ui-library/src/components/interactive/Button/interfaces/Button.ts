@@ -5,6 +5,7 @@
  */
 
 import { InteractiveProps } from "../../../types";
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface ButtonProps extends InteractiveProps {
     type?: 'button' | 'submit' | 'reset';
@@ -15,4 +16,6 @@ export interface ButtonProps extends InteractiveProps {
     rounded?: boolean;
     outlined?: boolean;
     gradient?: boolean;
+    /** Theme object (required) */
+    theme: ThemeTokens;
 }

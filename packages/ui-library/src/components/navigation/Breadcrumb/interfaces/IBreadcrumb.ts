@@ -10,6 +10,7 @@
 
 import { ReactNode, CSSProperties } from 'react';
 import { BaseComponentProps } from '../../../types';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Individual breadcrumb item interface
@@ -46,7 +47,7 @@ export interface IBreadcrumbSeparator {
 /**
  * Breadcrumb component props interface
  */
-export interface IBreadcrumbProps extends BaseComponentProps {
+export interface IBreadcrumbProps extends Omit<BaseComponentProps, 'style'> {
   /** Array of breadcrumb items */
   items: IBreadcrumbItem[];
   /** Separator configuration */
@@ -63,4 +64,6 @@ export interface IBreadcrumbProps extends BaseComponentProps {
   size?: 'small' | 'medium' | 'large';
   /** Click handler for breadcrumb items */
   onItemClick?: (item: IBreadcrumbItem, index: number) => void;
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }

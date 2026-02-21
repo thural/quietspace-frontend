@@ -1,15 +1,14 @@
 /**
  * Enterprise Tabs Component
  * 
- * A versatile tabs component that replaces the original Tabs component
+ * A versatile tabs component that replaces original Tabs component
  * with enhanced theme integration and enterprise patterns.
  */
 
-
 import { Children, PureComponent, ReactNode, isValidElement } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { getBorderWidth, getColor, getSpacing, getTransition, getTypography } from '../utils';
+import { getBorderWidth, getColor, getSpacing, getTypography } from '../utils';
 
 const tabsContainerStyles = () => css`
   display: flex;
@@ -37,7 +36,7 @@ const tabButtonStyles = (theme?: any, active?: boolean, color?: string) => css`
   border-bottom: ${getBorderWidth(theme, 'md')} solid ${active ?
         getColor(theme, color || 'brand.500') :
         'transparent'};
-  transition: ${getTransition(theme, 'all', 'fast', 'ease')};
+  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   gap: ${getSpacing(theme, 'sm')};
@@ -56,6 +55,10 @@ const tabButtonStyles = (theme?: any, active?: boolean, color?: string) => css`
 const tabPanelStyles = (theme?: any, active?: boolean) => css`
   display: ${active ? 'block' : 'none'};
   width: 100%;
+`;
+
+const tabPanelHiddenStyles = () => css`
+  display: none;
 `;
 
 // Props interfaces
@@ -99,7 +102,7 @@ class Tab extends PureComponent<ITabProps> {
 
         return (
             <button
-                css={tabButtonStyles(undefined, false, undefined)}
+                className={tabButtonStyles(undefined, false, undefined)}
                 disabled={disabled}
             >
                 {leftSection}
@@ -116,7 +119,7 @@ class TabsListInternal extends PureComponent<ITabsListProps> {
         const { children, justify, grow } = this.props;
 
         return (
-            <div css={tabsListStyles(undefined, justify, grow)}>
+            <div className={tabsListStyles(undefined, justify, grow)}>
                 {children}
             </div>
         );
@@ -129,7 +132,7 @@ class TabPanelInternal extends PureComponent<ITabPanelProps> {
         const { value, children } = this.props;
 
         return (
-            <div css={tabPanelStyles(undefined, false)} style={{ display: 'none' }}>
+            <div className={tabPanelStyles(undefined, false)} style={{ display: 'none' }}>
                 {children}
             </div>
         );
@@ -187,27 +190,29 @@ class TabsInternal extends PureComponent<ITabsProps, ITabsState> {
                 if (child.type === TabsListInternal) {
                     Children.forEach(child.props.children, (listChild) => {
                         if (isValidElement(listChild) && listChild.type === Tab) {
-                            const isActive = listChild.props.value === activeValue;
+                            const listChildProps = listChild.props as ITabProps;
+                            const isActive = listChildProps.value === activeValue;
                             tabs.push(
                                 <button
-                                    key={listChild.props.value}
-                                    css={tabButtonStyles(undefined, listChild.props.value === activeValue, color)}
-                                    onClick={() => this.handleTabClick(listChild.props.value)}
-                                    disabled={listChild.props.disabled}
+                                    key={listChildProps.value}
+                                    className={tabButtonStyles(undefined, listChildProps.value === activeValue, color)}
+                                    onClick={() => this.handleTabClick(listChildProps.value)}
+                                    disabled={listChildProps.disabled}
                                 >
-                                    {listChild.props.leftSection}
-                                    {listChild.props.label}
-                                    {listChild.props.rightSection}
+                                    {listChildProps.leftSection}
+                                    {listChildProps.label}
+                                    {listChildProps.rightSection}
                                 </button>
                             );
                             if (isActive) activeTabFound = true;
                         }
                     });
                 } else if (child.type === TabPanelInternal) {
-                    const isActive = child.props.value === activeValue;
+                    const childProps = child.props as ITabPanelProps;
+                    const isActive = childProps.value === activeValue;
                     panels.push(
-                        <div key={child.props.value} css={tabPanelStyles(undefined, child.props.value === activeValue)}>
-                            {child.props.children}
+                        <div key={childProps.value} className={tabPanelStyles(undefined, childProps.value === activeValue)}>
+                            {childProps.children}
                         </div>
                     );
                 }
@@ -230,8 +235,8 @@ class TabsInternal extends PureComponent<ITabsProps, ITabsState> {
         const { tabs, panels } = this.processChildren();
 
         return (
-            <div css={tabsContainerStyles()} className={className} data-testid={testId} {...props}>
-                <div css={tabsListStyles(undefined, justify, grow)}>
+            <div className={`${tabsContainerStyles()} ${className || ''}`} data-testid={testId} {...props}>
+                <div className={tabsListStyles(undefined, justify, grow)}>
                     {tabs}
                 </div>
                 {panels}
@@ -293,27 +298,29 @@ class TabsComponent extends PureComponent<ITabsProps, ITabsState> {
                 if (child.type === TabsListInternal) {
                     Children.forEach(child.props.children, (listChild) => {
                         if (isValidElement(listChild) && listChild.type === Tab) {
-                            const isActive = listChild.props.value === activeValue;
+                            const listChildProps = listChild.props as ITabProps;
+                            const isActive = listChildProps.value === activeValue;
                             tabs.push(
                                 <button
-                                    key={listChild.props.value}
-                                    css={tabButtonStyles(undefined, listChild.props.value === activeValue, color)}
-                                    onClick={() => this.handleTabClick(listChild.props.value)}
-                                    disabled={listChild.props.disabled}
+                                    key={listChildProps.value}
+                                    className={tabButtonStyles(undefined, listChildProps.value === activeValue, color)}
+                                    onClick={() => this.handleTabClick(listChildProps.value)}
+                                    disabled={listChildProps.disabled}
                                 >
-                                    {listChild.props.leftSection}
-                                    {listChild.props.label}
-                                    {listChild.props.rightSection}
+                                    {listChildProps.leftSection}
+                                    {listChildProps.label}
+                                    {listChildProps.rightSection}
                                 </button>
                             );
                             if (isActive) activeTabFound = true;
                         }
                     });
                 } else if (child.type === TabPanelInternal) {
-                    const isActive = child.props.value === activeValue;
+                    const childProps = child.props as ITabPanelProps;
+                    const isActive = childProps.value === activeValue;
                     panels.push(
-                        <div key={child.props.value} css={tabPanelStyles(undefined, child.props.value === activeValue)}>
-                            {child.props.children}
+                        <div key={childProps.value} className={tabPanelStyles(undefined, childProps.value === activeValue)}>
+                            {childProps.children}
                         </div>
                     );
                 }
@@ -336,8 +343,8 @@ class TabsComponent extends PureComponent<ITabsProps, ITabsState> {
         const { tabs, panels } = this.processChildren();
 
         return (
-            <div css={tabsContainerStyles()} className={className} data-testid={testId} {...props}>
-                <div css={tabsListStyles(undefined, justify, grow)}>
+            <div className={`${tabsContainerStyles()} ${className || ''}`} data-testid={testId} {...props}>
+                <div className={tabsListStyles(undefined, justify, grow)}>
                     {tabs}
                 </div>
                 {panels}

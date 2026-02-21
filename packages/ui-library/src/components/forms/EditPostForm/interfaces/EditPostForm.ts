@@ -6,6 +6,7 @@
  */
 
 import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface IEditPostFormProps extends ISharedComponentProps {
     post: any;
@@ -19,6 +20,7 @@ export interface IEditPostFormProps extends ISharedComponentProps {
     minHeight?: string;
     placeholder?: string;
     showTitle?: boolean;
+    theme: ThemeTokens;
 }
 
 export interface IEditPostFormState {

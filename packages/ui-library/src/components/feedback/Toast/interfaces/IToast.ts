@@ -53,8 +53,6 @@ export interface IToastProps {
   size?: 'small' | 'medium' | 'large';
   /** Component CSS class */
   className?: string;
-  /** Component style */
-  style?: React.CSSProperties;
   /** Auto-dismiss toasts */
   autoDismiss?: boolean;
   /** Default duration */

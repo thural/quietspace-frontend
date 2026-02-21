@@ -1,8 +1,7 @@
-
 import { PureComponent, ReactNode } from 'react';
-import { css, keyframes } from '@emotion/react';
+import { css, keyframes } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 interface IProgressProps extends BaseComponentProps {
   value?: number;
@@ -11,7 +10,7 @@ interface IProgressProps extends BaseComponentProps {
   color?: string;
   striped?: boolean;
   animated?: boolean;
-  theme: ThemeTokens;
+  theme?: ThemeTokens;
 }
 
 const progressStripes = keyframes`
@@ -79,12 +78,10 @@ class Progress extends PureComponent<IProgressProps> {
 
     return (
       <div
-        css={progressContainerStyles}
-        className={className}
-        style={style}
+        className={`${progressContainerStyles} ${className || ''}`}
         data-testid={testId}
       >
-        <div css={progressBarStyles} />
+        <div className={progressBarStyles} />
       </div>
     );
   }

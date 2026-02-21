@@ -15,23 +15,24 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 /**
  * Creates drawer overlay styles using theme tokens
  * @param {ThemeTokens} theme - Theme tokens object
+ * @param {number} zIndex - Custom z-index for overlay
  * @returns {string} CSS string for drawer overlay styling
  */
-export const createDrawerOverlayStyles = (theme: ThemeTokens): string => css`
+export const createDrawerOverlayStyles = (theme: ThemeTokens, zIndex?: number): string => css`
   position: fixed;
   top: 0;
   left: 0;
   width: 100vw;
   height: 100vh;
   background: ${theme.colors.text.primary}20; // 20% opacity
-  z-index: 999;
+  z-index: ${zIndex || 999};
   display: flex;
   align-items: center;
   justify-content: center;
   transition: opacity ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   @media (max-width: ${theme.breakpoints.sm}) {
-    z-index: 998;
+    z-index: ${zIndex ? zIndex - 1 : 998};
   }
 `;
 

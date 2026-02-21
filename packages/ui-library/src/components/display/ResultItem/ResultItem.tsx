@@ -1,6 +1,5 @@
-
 import React from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { IResultItemProps, IResultItemState } from './interfaces';
 import {
@@ -116,7 +115,7 @@ export class ResultItem extends BaseClassComponent<IResultItemProps, IResultItem
     if (thumbnail) {
       return (
         <img
-          css={thumbnailStyles}
+          className={thumbnailStyles}
           src={thumbnail}
           alt={`${this.props.title} thumbnail`}
           onError={(e) => {
@@ -132,7 +131,7 @@ export class ResultItem extends BaseClassComponent<IResultItemProps, IResultItem
     }
 
     return (
-      <div css={thumbnailStyles}>
+      <div className={thumbnailStyles}>
         {typeIcon}
       </div>
     );

@@ -53,8 +53,6 @@ export interface IPaginationProps {
   size?: 'small' | 'medium' | 'large';
   /** Component CSS class */
   className?: string;
-  /** Component style */
-  style?: React.CSSProperties;
   /** Show page numbers */
   showPageNumbers?: boolean;
   /** Maximum page numbers to show */
@@ -107,7 +105,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
   private getPageRange = (): [number, number] => {
     const { pagination } = this.props;
     const currentPage = pagination.current;
-    
+
     return [
       (currentPage - 1) * pagination.pageSize + 1,
       Math.min(currentPage * pagination.pageSize, pagination.total)
@@ -120,7 +118,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
   private handlePageChange = (page: number) => {
     const { pagination, onChange } = this.props;
     const totalPages = this.getTotalPages();
-    
+
     if (page < 1 || page > totalPages || page === pagination.current) {
       return;
     }
@@ -137,7 +135,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
     const { pagination, onChange } = this.props;
     const totalPages = Math.ceil(pagination.total / pageSize);
     const newPage = Math.min(pagination.current, totalPages);
-    
+
     if (onChange) {
       onChange(newPage, pageSize);
     }
@@ -151,7 +149,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
     const totalPages = this.getTotalPages();
     const currentPage = pagination.current;
     const maxPageNumbersValue = maxPageNumbers || 5;
-    
+
     if (totalPages <= maxPageNumbersValue) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
@@ -351,7 +349,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
    */
   private renderTotal = () => {
     const { pagination, renderTotal, showTotal } = this.props;
-    
+
     if (!showTotal) return null;
 
     const range = this.getPageRange();
@@ -371,34 +369,11 @@ export class Pagination extends PureComponent<IPaginationProps> {
       pagination,
       size,
       className,
-      style,
       showPageNumbers,
       showFirstLast,
       showPrevNext,
       disabled,
     } = this.props;
-
-    const totalPages = this.getTotalPages();
-    const hasMultiplePages = totalPages > 1;
-
-    return (
-      <div className={`pagination pagination-${size} ${className || ''}`} style={style}>
-        <div className="pagination-content">
-          {showFirstLast && this.renderFirstButton()}
-          {showPrevNext && this.renderPrevButton()}
-          
-          {showPageNumbers && hasMultiplePages && this.renderPageNumbers()}
-          
-          {showPrevNext && this.renderNextButton()}
-          {showFirstLast && this.renderLastButton()}
-          
-          {pagination.showTotal && this.renderTotal()}
-          
-          {pagination.showQuickJumper && this.renderQuickJumper()}
-          {pagination.showSizeChanger && this.renderSizeChanger()}
-        </div>
-      </div>
-    );
   }
 }
 

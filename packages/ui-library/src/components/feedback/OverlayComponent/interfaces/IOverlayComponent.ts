@@ -8,7 +8,7 @@ import { ReactNode } from 'react';
 /**
  * OverlayComponent Props
  */
-export interface IOverlayComponentProps extends IBaseComponentProps {
+export interface IOverlayComponentProps extends Omit<IBaseComponentProps, 'style'> {
   show: boolean;
   onClose?: () => void;
   children: ReactNode;

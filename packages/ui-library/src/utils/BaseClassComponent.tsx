@@ -1,4 +1,39 @@
 import { PureComponent, ReactNode, ErrorInfo } from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Creates error fallback styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+const createErrorFallbackStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.md};
+  border: 1px solid ${theme.colors.semantic.error};
+  border-radius: ${theme.radius.sm};
+  background-color: ${theme.colors.semantic.error}20;
+  color: ${theme.colors.text.primary};
+
+  h3 {
+    margin: 0 0 ${theme.spacing.sm} 0;
+    color: ${theme.colors.semantic.error};
+  }
+
+  details {
+    white-space: pre-wrap;
+    margin-top: ${theme.spacing.sm};
+    
+    summary {
+      cursor: pointer;
+      font-weight: 500;
+      color: ${theme.colors.text.secondary};
+      
+      &:hover {
+        color: ${theme.colors.text.primary};
+      }
+    }
+  }
+`;
 
 /**
  * Base interface for all class component props
@@ -149,10 +184,22 @@ export abstract class BaseClassComponent<
   protected renderError(): ReactNode {
     const { error } = this.state;
     if (error) {
+      // Use default theme if no theme provided
+      const theme: ThemeTokens = {
+        spacing: { md: '16px', sm: '8px' },
+        colors: {
+          semantic: { error: '#ff6b6b' },
+          text: { primary: '#000000', secondary: '#666666' }
+        },
+        radius: { sm: '4px' }
+      } as any;
+
+      const errorStyles = createErrorFallbackStyles(theme);
+
       return (
-        <div role="alert" style={{ padding: '16px', border: '1px solid #ff6b6b', borderRadius: '4px', backgroundColor: '#ffe0e0' }}>
+        <div role="alert" className={errorStyles}>
           <h3>Something went wrong</h3>
-          <details style={{ whiteSpace: 'pre-wrap' }}>
+          <details>
             <summary>Error details</summary>
             {error && error.toString()}
           </details>

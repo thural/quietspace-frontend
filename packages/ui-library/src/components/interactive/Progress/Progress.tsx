@@ -1,6 +1,5 @@
 
 import { PureComponent, ReactNode } from 'react';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { IProgressProps } from './interfaces';
 import { progressStripes, createProgressContainerStyles, createProgressBarStyles } from './styles';
 
@@ -32,8 +31,8 @@ class Progress extends PureComponent<IProgressProps> {
             testId
         } = this.props;
 
-        const containerStyles = createProgressContainerStyles(theme || THEME_DEFAULTS, size);
-        const barStyles = createProgressBarStyles(theme || THEME_DEFAULTS, value, max, color, striped, animated);
+        const containerStyles = createProgressContainerStyles(theme, size);
+        const barStyles = createProgressBarStyles(theme, value, max, color, striped, animated);
 
         return (
             <div

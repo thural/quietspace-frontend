@@ -5,6 +5,7 @@ import { ModalStyled } from "@shared/ui/components/feedback";
 import { UserAvatarPhoto } from "@shared/ui/components/user";
 import { PostCard } from "@shared/ui/components/social";
 import { ICreateRepostFormProps, ICreateRepostFormState } from './interfaces/CreateRepostForm';
+import { createRepostTextareaStyles } from './CreateRepostForm.styles';
 
 /**
  * CreateRepostForm Service - Handles repost form data management and operations
@@ -191,7 +192,7 @@ class CreateRepostForm extends BaseClassComponent<ICreateRepostFormProps, ICreat
     /**
      * Main render method
      */
-    override render(): React.ReactNode {
+    override renderContent(): React.ReactNode {
         const {
             user,
             isSubmitting = false,
@@ -218,7 +219,7 @@ class CreateRepostForm extends BaseClassComponent<ICreateRepostFormProps, ICreat
                                 onChange={(e) => this.handleTextChange(e.target.value)}
                                 placeholder={placeholder}
                                 disabled={isDisabled || isLoading}
-                                style={{ minHeight }}
+                                css={createRepostTextareaStyles(this.props.theme, minHeight)}
                                 rows={3}
                             />
                         </div>

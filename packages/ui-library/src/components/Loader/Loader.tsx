@@ -1,8 +1,8 @@
 
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
-import { css, keyframes } from '@emotion/react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { css, keyframes } from '@emotion/css';
 import { ILoaderProps } from './interfaces';
 import { createLoaderContainerStyles, createSpinnerStyles } from './styles';
 
@@ -211,9 +211,13 @@ export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
             type = 'spinner',
             className,
             testId,
-            theme = THEME_DEFAULTS,
+            theme,
             ...props
         } = this.props;
+
+        if (!theme) {
+            throw new Error('Loader component requires a theme prop');
+        }
 
         const themeTyped = theme as ThemeTokens;
         const finalSize = this.getSize(themeTyped, size);

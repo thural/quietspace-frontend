@@ -5,6 +5,7 @@
  */
 
 import { GenericWrapperWithRef, ComponentSize } from "../../../types";
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface IInputStyledProps extends GenericWrapperWithRef {
   isStyled?: boolean;
@@ -18,4 +19,6 @@ export interface IInputStyledProps extends GenericWrapperWithRef {
   error?: boolean;
   helperText?: string;
   id?: string; // Restrict id to string only for HTML input compatibility
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }

@@ -5,6 +5,7 @@
  */
 
 import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * System Status type
@@ -28,6 +29,8 @@ export interface ISystemStatusItem {
 export interface ISystemStatusIndicatorProps extends IBaseComponentProps {
   items: ISystemStatusItem[];
   variant?: 'dots' | 'cards' | 'list';
+  /** Theme object (required) */
+  theme: ThemeTokens;
   size?: 'sm' | 'md' | 'lg';
   showLabels?: boolean;
   showDetails?: boolean;

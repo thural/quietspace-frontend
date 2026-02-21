@@ -1,8 +1,13 @@
-/** @jsxImportSource @emotion/react */
-import { css, SerializedStyles } from '@emotion/react';
-import { EnhancedTheme } from '../src/utils/theme-utils';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const customButtonStyles = (theme: EnhancedTheme): SerializedStyles => css`
+/**
+ * Creates custom button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const customButtonStyles = (theme: ThemeTokens): string => css`
   color: ${theme.colors.text.inverse};
   margin-left: auto;
   width: fit-content;

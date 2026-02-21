@@ -56,7 +56,7 @@ class TabPanelInternal extends PureComponent<ITabPanelProps> {
     const theme = useTheme();
 
     return (
-      <div css={tabPanelStyles(theme, false)} style={{ display: 'none' }}>
+      <div css={tabPanelStyles(theme, false)}>
         {children}
       </div>
     );
@@ -163,7 +163,6 @@ export class Tabs extends PureComponent<ITabsProps, ITabsState> {
       testId,
       id,
       onClick,
-      style,
       children
     } = this.props;
 
@@ -180,7 +179,6 @@ export class Tabs extends PureComponent<ITabsProps, ITabsState> {
         data-testid={testId}
         id={id?.toString()}
         onClick={onClick}
-        style={style}
       >
         <div css={tabsListStyles(theme, justify, grow)}>
           {tabs}

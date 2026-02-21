@@ -112,6 +112,109 @@ export const createLoadingContainerStyles = (theme: ThemeTokens): string => css`
 `;
 
 /**
+ * Creates loading text styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createLoadingTextStyles = (theme: ThemeTokens): string => css`
+  margin-left: ${theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
+`;
+
+/**
+ * Creates error message styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createErrorMessageStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.lg};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.semantic.error};
+`;
+
+/**
+ * Creates no results message styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createNoResultsMessageStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.lg};
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.tertiary};
+`;
+
+/**
+ * Creates suggestion item container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createSuggestionItemContainerStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.md};
+`;
+
+/**
+ * Creates suggestion icon styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createSuggestionIconStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.lg};
+`;
+
+/**
+ * Creates suggestion content styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createSuggestionContentStyles = (theme: ThemeTokens): string => css`
+  flex: 1;
+`;
+
+/**
+ * Creates suggestion text styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createSuggestionTextStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.primary};
+`;
+
+/**
+ * Creates suggestion metadata styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createSuggestionMetadataStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.xs};
+  color: ${theme.colors.text.tertiary};
+  margin-top: ${theme.spacing.xs};
+`;
+
+/**
+ * Creates input container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createInputContainerStyles = (theme: ThemeTokens): string => css`
+  position: relative;
+`;
+
+/**
+ * Creates clear button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createClearButtonStyles = (theme: ThemeTokens): string => css`
+  cursor: pointer;
+  color: ${theme.colors.text.tertiary};
+`;
+
+/**
  * @deprecated Use createSearchInputContainerStyles instead
  */
 export const SearchInputContainer = createSearchInputContainerStyles;

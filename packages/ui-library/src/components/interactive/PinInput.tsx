@@ -1,8 +1,7 @@
-
 import React, { PureComponent, ReactNode, createRef } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 interface IPinInputProps extends BaseComponentProps {
     length?: number;
@@ -11,7 +10,7 @@ interface IPinInputProps extends BaseComponentProps {
     type?: 'text' | 'number';
     disabled?: boolean;
     size?: 'sm' | 'md' | 'lg';
-    theme: ThemeTokens;
+    theme?: ThemeTokens;
 }
 
 interface IPinInputState {

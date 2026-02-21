@@ -2,12 +2,12 @@
  * UserDetails Component
  * 
  * Enterprise user details component with comprehensive user information display.
- * Follows atomic design principles with theme integration.
+ * Follows atomic design principles with themeTyped integration.
  */
 
 import React from 'react';
 import { css } from '@emotion/css';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * UserDetails component props
@@ -28,7 +28,7 @@ export interface IUserDetailsProps {
   /** Additional CSS class */
   className?: string;
   /** Theme object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**
@@ -39,18 +39,18 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
    * Get status color
    */
   getStatusColor = (status?: string): string => {
-    const themeTyped = (this.props.theme || THEME_DEFAULTS) as ThemeTokens;
+    const { theme } = this.props;
     switch (status) {
       case 'online':
-        return themeTyped.colors.semantic.success;
+        return theme.colors.semantic.success;
       case 'offline':
-        return themeTyped.colors.semantic.info;
+        return theme.colors.semantic.info;
       case 'away':
-        return themeTyped.colors.semantic.warning;
+        return theme.colors.semantic.warning;
       case 'busy':
-        return themeTyped.colors.semantic.error;
+        return theme.colors.semantic.error;
       default:
-        return themeTyped.colors.semantic.info;
+        return theme.colors.semantic.info;
     }
   };
 
@@ -67,27 +67,26 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
    */
   render() {
     const { user, mode = 'full', className, theme } = this.props;
-    const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
 
     // Container styles
     const containerStyles = css`
-      padding: ${themeTyped.spacing.md};
-      background: ${themeTyped.colors.background.primary};
-      border-radius: ${themeTyped.radius.md};
+      padding: ${theme.spacing.md};
+      background: ${theme.colors.background.primary};
+      border-radius: ${theme.radius.md};
     `;
 
     // Header styles
     const headerStyles = css`
       display: flex;
       align-items: center;
-      margin-bottom: ${themeTyped.spacing.md};
+      margin-bottom: ${theme.spacing.md};
     `;
 
     // Name styles
     const nameStyles = css`
-      font-size: ${themeTyped.typography.fontSize.lg};
-      font-weight: ${themeTyped.typography.fontWeight.bold};
-      color: ${themeTyped.colors.text.primary};
+      font-size: ${theme.typography.fontSize.lg};
+      font-weight: ${theme.typography.fontWeight.bold};
+      color: ${theme.colors.text.primary};
       margin: 0;
     `;
 
@@ -95,20 +94,20 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
     const statusStyles = css`
       display: inline-flex;
       align-items: center;
-      padding: ${themeTyped.spacing.xs} ${themeTyped.spacing.sm};
+      padding: ${theme.spacing.xs} ${theme.spacing.sm};
       background: ${this.getStatusColor(user.status)};
       color: white;
-      border-radius: ${themeTyped.radius.full};
-      font-size: ${themeTyped.typography.fontSize.xs};
-      font-weight: ${themeTyped.typography.fontWeight.medium};
-      margin-left: ${themeTyped.spacing.sm};
+      border-radius: ${theme.radius.full};
+      font-size: ${theme.typography.fontSize.xs};
+      font-weight: ${theme.typography.fontWeight.medium};
+      margin-left: ${theme.spacing.sm};
     `;
 
     // Details grid styles
     const detailsStyles = css`
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: ${themeTyped.spacing.md};
+      gap: ${theme.spacing.md};
     `;
 
     // Detail item styles
@@ -119,16 +118,16 @@ export class UserDetails extends React.Component<IUserDetailsProps> {
 
     // Detail label styles
     const labelStyles = css`
-      font-size: ${themeTyped.typography.fontSize.sm};
-      font-weight: ${themeTyped.typography.fontWeight.medium};
-      color: ${themeTyped.colors.text.secondary};
-      margin-bottom: ${themeTyped.spacing.xs};
+      font-size: ${theme.typography.fontSize.sm};
+      font-weight: ${theme.typography.fontWeight.medium};
+      color: ${theme.colors.text.secondary};
+      margin-bottom: ${theme.spacing.xs};
     `;
 
     // Detail value styles
     const valueStyles = css`
-      font-size: ${themeTyped.typography.fontSize.base};
-      color: ${themeTyped.colors.text.primary};
+      font-size: ${theme.typography.fontSize.base};
+      color: ${theme.colors.text.primary};
     `;
 
     if (mode === 'minimal') {

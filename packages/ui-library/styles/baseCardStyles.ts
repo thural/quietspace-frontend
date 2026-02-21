@@ -1,8 +1,13 @@
-/** @jsxImportSource @emotion/react */
-import { css, SerializedStyles } from '@emotion/react';
-import { EnhancedTheme } from '../src/utils/theme-utils';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const baseCardStyles = (theme: EnhancedTheme): SerializedStyles => css`
+/**
+ * Creates base card styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const baseCardStyles = (theme: ThemeTokens): string => css`
   align-items: center;
   background: ${theme.colors.background.secondary};
   padding: ${theme.spacing.sm};

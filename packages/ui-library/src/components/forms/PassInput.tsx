@@ -1,5 +1,5 @@
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
 import { ChangeEvent, PureComponent, ReactNode } from 'react';
 import { getBorderWidth, getBreakpoint, getColor, getRadius, getSpacing, getTransition, getTypography } from '../utils';

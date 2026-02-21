@@ -15,7 +15,7 @@ import { GenericWrapperWithRef } from '../../../types';
 /**
  * Drawer component props interface
  */
-export interface IDrawerProps extends GenericWrapperWithRef {
+export interface IDrawerProps extends Omit<GenericWrapperWithRef, 'style'> {
   /** Drawer visibility state */
   open?: boolean;
   /** Drawer title */

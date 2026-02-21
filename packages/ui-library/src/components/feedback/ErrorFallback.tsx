@@ -1,6 +1,6 @@
 
 import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
 import { getColor, getSpacing, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../utils';
 
@@ -29,6 +29,13 @@ const createErrorContentStyles = () => css`
 
 const createErrorIconContainerStyles = (theme: any) => css`
   margin-bottom: ${getSpacing(theme, 'lg')};
+`;
+
+const createErrorIconStyles = (theme: any) => css`
+  width: ${getSpacing(theme, 64)};
+  height: ${getSpacing(theme, 64)};
+  margin: 0 auto;
+  color: ${getColor(theme, 'semantic.error')};
 `;
 
 const createErrorTitleStyles = (theme: any) => css`
@@ -130,12 +137,7 @@ class ErrorFallback extends PureComponent<IErrorFallbackProps> {
         const { theme } = this.props;
         return (
             <svg
-                style={{
-                    width: getSpacing(theme, 64),
-                    height: getSpacing(theme, 64),
-                    margin: '0 auto',
-                    color: getColor(theme, 'semantic.error')
-                }}
+                css={createErrorIconStyles(theme)}
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"

@@ -5,6 +5,7 @@
  */
 
 import { BaseComponentProps } from "../../../types";
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface IProgressProps extends BaseComponentProps {
   value?: number;
@@ -13,4 +14,6 @@ export interface IProgressProps extends BaseComponentProps {
   color?: string;
   striped?: boolean;
   animated?: boolean;
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }

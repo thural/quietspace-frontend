@@ -1,6 +1,5 @@
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { IErrorFallbackProps } from './interfaces';
 import {
@@ -48,8 +47,7 @@ export class ErrorFallback extends PureComponent<IErrorFallbackProps> {
    * Render error icon SVG
    */
   private renderErrorIcon = (): ReactNode => {
-    const theme: ThemeTokens = THEME_DEFAULTS;
-    const { customIcon } = this.props;
+    const { theme, customIcon } = this.props;
 
     if (customIcon) {
       return customIcon;
@@ -58,8 +56,8 @@ export class ErrorFallback extends PureComponent<IErrorFallbackProps> {
     return (
       <svg
         css={{
-          width: (THEME_DEFAULTS as any).spacing.xl,
-          height: (THEME_DEFAULTS as any).spacing.xl,
+          width: theme.spacing.xl,
+          height: theme.spacing.xl,
           margin: '0 auto',
           color: getColor(theme, 'semantic.error')
         }}
@@ -81,8 +79,7 @@ export class ErrorFallback extends PureComponent<IErrorFallbackProps> {
    * Render action buttons
    */
   private renderActionButtons = (): ReactNode => {
-    const { onRetry, variant, actions } = this.props;
-    const theme: ThemeTokens = THEME_DEFAULTS;
+    const { onRetry, variant, actions, theme } = this.props;
 
     // If custom actions are provided, render them
     if (actions) {
@@ -125,18 +122,7 @@ export class ErrorFallback extends PureComponent<IErrorFallbackProps> {
   };
 
   override render(): ReactNode {
-    const {
-      error,
-      variant,
-      className,
-      testId,
-      title,
-      showIcon,
-      showDetails,
-      errorCode
-    } = this.props;
-
-    const theme: ThemeTokens = THEME_DEFAULTS;
+    const { theme, error, variant, title, showIcon, customIcon, actions, errorCode, showDetails, className, testId } = this.props;
 
     return (
       <div

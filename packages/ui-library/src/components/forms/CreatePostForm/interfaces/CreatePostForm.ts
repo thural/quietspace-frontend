@@ -7,6 +7,7 @@
 
 import { ConsumerFn } from "@/shared/types/genericTypes";
 import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface ICreatePostFormProps extends ISharedComponentProps {
     toggleForm: ConsumerFn;
@@ -16,6 +17,7 @@ export interface ICreatePostFormProps extends ISharedComponentProps {
     viewAccess?: string;
     disabled?: boolean;
     loading?: boolean;
+    theme: ThemeTokens;
 }
 
 export interface ICreatePostFormState {

@@ -94,6 +94,15 @@ export const createPostFormContainerStyles = (theme: ThemeTokens): string => css
     border-radius: ${theme.radius.md};
     overflow: hidden;
     background-color: ${theme.colors.background.secondary};
+    max-height: 50vh;
+  }
+
+  .typography-center {
+    align-self: center;
+  }
+
+  .cursor-pointer {
+    cursor: pointer;
   }
 
   .poll-form {

@@ -1,8 +1,8 @@
 /**
  * SearchBar Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from styled-components to Emotion CSS with
- * direct theme access for consistent styling across the application.
+ * Theme-integrated styling with direct theme access for consistent
+ * styling across the application.
  */
 
 

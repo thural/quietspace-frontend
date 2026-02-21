@@ -1,10 +1,10 @@
 
 import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { 
-  overlayWrapperStyles, 
-  overlayBackdropStyles, 
-  overlayContentStyles, 
-  overlayCloseButtonStyles 
+import {
+  overlayWrapperStyles,
+  overlayBackdropStyles,
+  overlayContentStyles,
+  overlayCloseButtonStyles
 } from './styles';
 import { IOverlayComponentProps, IOverlayComponentState } from './interfaces';
 
@@ -64,7 +64,6 @@ export class OverlayComponent extends BaseClassComponent<IOverlayComponentProps,
       testId,
       id,
       onClick,
-      style,
       ...props
     } = this.props;
 
@@ -73,12 +72,11 @@ export class OverlayComponent extends BaseClassComponent<IOverlayComponentProps,
     }
 
     return (
-      <div 
+      <div
         css={overlayWrapperStyles}
         data-testid={testId}
         id={id?.toString()}
         onClick={onClick}
-        style={style}
       >
         {backdrop && (
           <div css={overlayBackdropStyles} onClick={this.handleBackdropClick} />

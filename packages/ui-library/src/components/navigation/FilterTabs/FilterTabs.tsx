@@ -61,9 +61,9 @@ export class FilterTabs extends PureComponent<IFilterTabsProps, IFilterTabsState
     this.setState({ isAnimating: true });
 
     // Change active tab
-    this.setState({ 
+    this.setState({
       activeTabId: tabId,
-      isAnimating: false 
+      isAnimating: false
     });
 
     // Call callback
@@ -129,11 +129,11 @@ export class FilterTabs extends PureComponent<IFilterTabsProps, IFilterTabsState
    * Render individual filter tab
    */
   private renderTab = (tab: IFilterTab, isActive: boolean): ReactNode => {
-    const { 
-      variant = 'default', 
-      size = 'md', 
+    const {
+      variant = 'default',
+      size = 'md',
       fullWidth = false,
-      showBadge = true 
+      showBadge = true
     } = this.props;
     const theme = useTheme();
 
@@ -141,10 +141,10 @@ export class FilterTabs extends PureComponent<IFilterTabsProps, IFilterTabsState
       <button
         key={tab.id}
         css={filterTabButtonStyles(
-          theme, 
-          isActive, 
-          variant, 
-          size, 
+          theme,
+          isActive,
+          variant,
+          size,
           tab.disabled || false,
           fullWidth
         )}
@@ -156,7 +156,7 @@ export class FilterTabs extends PureComponent<IFilterTabsProps, IFilterTabsState
         aria-disabled={tab.disabled}
         tabIndex={isActive ? 0 : -1}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing?.spacing?.sm || '8px' }}>
+        <div>
           {tab.icon && <span>{tab.icon}</span>}
           <span>{tab.label}</span>
           {showBadge && tab.badge && tab.badge > 0 && this.renderBadge(tab.badge)}
@@ -166,12 +166,12 @@ export class FilterTabs extends PureComponent<IFilterTabsProps, IFilterTabsState
   };
 
   override render(): ReactNode {
-    const { 
-      tabs, 
-      disabled = false, 
-      className = '', 
+    const {
+      tabs,
+      disabled = false,
+      className = '',
       variant = 'default',
-      fullWidth = false 
+      fullWidth = false
     } = this.props;
     const { activeTabId } = this.state;
 

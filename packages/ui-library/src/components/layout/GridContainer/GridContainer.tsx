@@ -1,12 +1,11 @@
-
 import React, { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { IGridContainerProps } from './interfaces';
 import {
-  gridContainerBaseStyles,
-  gridContainerColumnsStyles,
-  gridContainerGapStyles,
-  gridContainerResponsiveStyles
+  createGridContainerBaseStyles,
+  createGridContainerColumnsStyles,
+  createGridContainerGapStyles,
+  createGridContainerResponsiveStyles
 } from './styles';
 
 /**
@@ -29,10 +28,10 @@ export class GridContainer extends PureComponent<IGridContainerProps> {
     const { columns = 1, gap } = this.props;
 
     return css`
-      ${gridContainerBaseStyles(theme)}
-      ${gridContainerColumnsStyles(columns)}
-      ${gridContainerGapStyles(gap, theme)}
-      ${gridContainerResponsiveStyles(theme)}
+      ${createGridContainerBaseStyles(theme)}
+      ${createGridContainerColumnsStyles(columns)}
+      ${createGridContainerGapStyles(theme, gap)}
+      ${createGridContainerResponsiveStyles(theme)}
     `;
   };
 

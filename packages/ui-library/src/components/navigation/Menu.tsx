@@ -10,6 +10,7 @@
  */
 
 import React, { PureComponent, createRef, RefObject } from 'react';
+import { createMenuItemStyles } from './Menu.styles';
 
 /**
  * Menu item interface
@@ -61,8 +62,6 @@ export interface IMenuProps {
   selectedKeys?: string[];
   /** Component CSS class */
   className?: string;
-  /** Component style */
-  style?: React.CSSProperties;
   /** Click handler */
   onClick?: (item: IMenuItem) => void;
   /** Select handler */
@@ -185,9 +184,6 @@ export class Menu extends PureComponent<IMenuProps, IMenuState> {
     });
   };
 
-  /**
-   * Render menu item
-   */
   private renderMenuItem = (item: IMenuItem, level: number = 0) => {
     const { mode, size, showIcons, selectedKeys } = this.props;
     const { openKeys } = this.state;
@@ -269,8 +265,8 @@ export class Menu extends PureComponent<IMenuProps, IMenuState> {
     return (
       <div
         key={item.key}
+        css={createMenuItemStyles(this.props.theme, mode, size, isSelected, item.disabled, level)}
         className={`menu-item menu-item-${mode} menu-item-${size} ${isSelected ? 'menu-item-selected' : ''} ${item.disabled ? 'menu-item-disabled' : ''}`}
-        style={{ paddingLeft: `${level * 20}px` }}
         onMouseEnter={() => hasChildren && this.handleSubmenuHover(item.key, true)}
         onMouseLeave={() => hasChildren && this.handleSubmenuHover(item.key, false)}
       >
@@ -291,14 +287,12 @@ export class Menu extends PureComponent<IMenuProps, IMenuState> {
       theme,
       size,
       className,
-      style,
     } = this.props;
 
     return (
       <div
         ref={this.menuRef}
         className={`menu menu-${mode} menu-${theme} menu-${size} ${className || ''}`}
-        style={style}
         role="menu"
       >
         {items.map(item => this.renderMenuItem(item))}

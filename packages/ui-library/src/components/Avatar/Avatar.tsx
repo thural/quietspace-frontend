@@ -1,5 +1,5 @@
 
-import { THEME_DEFAULTS, ThemeTokens } from '@quiet-space/core-theming';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
 import { IAvatarProps } from '.';
@@ -133,7 +133,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
             children,
             className,
             testId,
-            theme = THEME_DEFAULTS,
+            theme,
             ...props
         } = this.props;
 

@@ -1,7 +1,7 @@
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
 import { ITextInputStyledProps, ITextInputStyledState } from './interfaces';
-import { TextInputStyles } from './styles';
+import { createTextInputStyles } from './styles';
 
 /**
  * Extended props interface for TextInputStyled component
@@ -23,9 +23,9 @@ interface ITextInputStyledExtendedState extends ITextInputStyledState, IBaseComp
 /**
  * Enterprise TextInputStyled Component
  * 
- * Replaces styled-components based TextInput with Emotion CSS
- * following theme system patterns and class component best practices.
- * Follows enterprise architecture patterns with proper decoupling.
+ * Uses Emotion CSS with theme system patterns and class component
+ * best practices. Follows enterprise architecture patterns with
+ * proper decoupling and theme integration.
  */
 export class TextInputStyled extends BaseClassComponent<ITextInputStyledExtendedProps, ITextInputStyledExtendedState> {
   static defaultProps: Partial<ITextInputStyledExtendedProps> = {
@@ -63,7 +63,7 @@ export class TextInputStyled extends BaseClassComponent<ITextInputStyledExtended
 
     return (
       <input
-        css={isStyled ? TextInputStyles(theme || {} as any) : undefined}
+        css={isStyled ? createTextInputStyles(theme || {} as any) : undefined}
         type='text'
         name={name}
         placeholder={placeholder ? placeholder : name}

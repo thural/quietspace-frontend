@@ -1,6 +1,6 @@
 
 import React, { ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { getSpacing, getColor, getTypography, getRadius, getTransition } from '../utils';
 
@@ -40,6 +40,8 @@ const switchStyledContainerStyles = (theme?: any, size?: 'md' | 'sm' | 'lg', dis
       background: ${getColor(theme, disabled ? 'border.light' : 'border.medium')};
       border-radius: ${size === 'sm' ? getRadius(theme || {}, 'sm') : size === 'lg' ? getRadius(theme || {}, 'lg') : getRadius(theme || {}, 'md')};
       transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+      width: ${size === 'sm' ? getSpacing(theme || {}, 32) : size === 'lg' ? getSpacing(theme || {}, 64) : getSpacing(theme || {}, 48)};
+      height: ${size === 'sm' ? getSpacing(theme || {}, 16) : size === 'lg' ? getSpacing(theme || {}, 32) : getSpacing(theme || {}, 24)};
       
       &:before {
         position: absolute;
@@ -48,8 +50,8 @@ const switchStyledContainerStyles = (theme?: any, size?: 'md' | 'sm' | 'lg', dis
         width: ${size === 'sm' ? getSpacing(theme || {}, 12) : size === 'lg' ? getSpacing(theme || {}, 24) : getSpacing(theme || {}, 18)};
         left: ${size === 'sm' ? getSpacing(theme || {}, 2) : size === 'lg' ? getSpacing(theme || {}, 3) : getSpacing(theme || {}, 2)};
         bottom: ${size === 'sm' ? getSpacing(theme || {}, 2) : size === 'lg' ? getSpacing(theme || {}, 3) : getSpacing(theme || {}, 2)};
-        background-color: ${getColor(theme, 'text.inverse')};
-        border-radius: 50%;
+        background: ${getColor(theme, disabled ? 'background.tertiary' : 'background.primary')};
+        border-radius: ${size === 'sm' ? getRadius(theme || {}, 'xs') : size === 'lg' ? getRadius(theme || {}, 'md') : getRadius(theme || {}, 'sm')};
         transition: ${getTransition(theme, 'all', 'normal', 'ease')};
       }
     }
@@ -266,10 +268,6 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
           />
           <span
             className="switch-slider"
-            style={{
-              width: currentSize.width,
-              height: currentSize.height
-            }}
           />
         </label>
 

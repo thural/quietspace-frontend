@@ -5,19 +5,10 @@
  * with enhanced theme integration and enterprise patterns.
  */
 
-
 import { PureComponent, ReactNode, RefObject } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseComponentProps } from '../types';
-
-// Emotion CSS utility function
-const createImageStyles = (radius?: string) => css`
-  max-width: 100%;
-  height: auto;
-  border-radius: ${radius || '0'};
-  object-fit: cover;
-  display: block;
-`;
 
 // Props interfaces
 interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
@@ -27,15 +18,40 @@ interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     height?: string | number;
     radius?: string;
     fit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
+    theme?: ThemeTokens;
     ref?: RefObject<HTMLImageElement>;
     id?: string;
 }
+
+/**
+ * Creates image styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} radius - Border radius value
+ * @returns {string} CSS string for styling
+ */
+const createImageStyles = (theme: ThemeTokens, radius?: string): string => css`
+  max-width: 100%;
+  height: auto;
+  border-radius: ${radius || theme.radius.none};
+  object-fit: cover;
+  display: block;
+`;
+
+/**
+ * Creates image fit styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} fit - Object fit value
+ * @returns {string} CSS string for styling
+ */
+const createImageFitStyles = (theme: ThemeTokens, fit?: string): string => css`
+  object-fit: ${fit || 'cover'};
+`;
 
 // Main Image component
 class Image extends PureComponent<IImageProps> {
     static defaultProps: Partial<IImageProps> = {
         alt: '',
-        radius: '0',
+        radius: 'none',
         fit: 'cover'
     };
 
@@ -47,24 +63,25 @@ class Image extends PureComponent<IImageProps> {
             height,
             radius,
             fit,
+            theme,
             className,
             testId,
-            style,
             ...props
         } = this.props;
 
+        const imageTheme = theme || {} as ThemeTokens;
+        const imageStyles = [
+            createImageStyles(imageTheme, radius),
+            createImageFitStyles(imageTheme, fit)
+        ].join(' ');
+
         return (
             <img
-                css={createImageStyles(radius)}
+                className={`${imageStyles} ${className || ''}`}
                 src={src}
                 alt={alt}
                 width={width}
                 height={height}
-                style={{
-                    objectFit: fit,
-                    ...style
-                }}
-                className={className}
                 data-testid={testId}
                 {...props}
             />

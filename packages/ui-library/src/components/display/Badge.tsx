@@ -1,8 +1,8 @@
 
 import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 interface IBadgeProps extends BaseComponentProps {
     children: ReactNode;
@@ -22,6 +22,9 @@ class Badge extends PureComponent<IBadgeProps> {
 
     // Get badge color using theme tokens
     private getBadgeColor = (theme: ThemeTokens, color?: string): string => {
+        if (!theme) {
+            throw new Error('Badge component requires a theme prop');
+        }
         if (color) return (theme.colors as any)[color] || theme.colors.brand[500];
         // Default to brand color from theme
         return theme.colors.brand[500];
@@ -41,70 +44,73 @@ class Badge extends PureComponent<IBadgeProps> {
             theme
         } = this.props;
 
-        const themeTyped = (theme || THEME_DEFAULTS) as ThemeTokens;
-        const badgeColor = this.getBadgeColor(themeTyped, color);
+        if (!theme) {
+            throw new Error('Badge component requires a theme prop');
+        }
+
+        const badgeColor = this.getBadgeColor(theme, color);
         const sizeValue = size || 'md';
 
         // Size variants using theme spacing tokens
         const gapMap = {
-            xs: themeTyped.spacing.xs,
-            sm: themeTyped.spacing.sm,
-            md: themeTyped.spacing.md,
-            lg: themeTyped.spacing.lg,
-            xl: themeTyped.spacing.xl
+            xs: theme.spacing.xs,
+            sm: theme.spacing.sm,
+            md: theme.spacing.md,
+            lg: theme.spacing.lg,
+            xl: theme.spacing.xl
         };
         const paddingMap = {
-            xs: `${themeTyped.spacing.xs} ${themeTyped.spacing.sm}`,
-            sm: `${themeTyped.spacing.sm} ${themeTyped.spacing.md}`,
-            md: `${themeTyped.spacing.sm} ${themeTyped.spacing.lg}`,
-            lg: `${themeTyped.spacing.md} ${themeTyped.spacing.xl}`,
-            xl: `${themeTyped.spacing.lg} ${themeTyped.spacing.xl}`
+            xs: `${theme.spacing.xs} ${theme.spacing.sm}`,
+            sm: `${theme.spacing.sm} ${theme.spacing.md}`,
+            md: `${theme.spacing.sm} ${theme.spacing.lg}`,
+            lg: `${theme.spacing.md} ${theme.spacing.xl}`,
+            xl: `${theme.spacing.lg} ${theme.spacing.xl}`
         };
         const fontSizeMap = {
-            xs: themeTyped.typography.fontSize.xs,
-            sm: themeTyped.typography.fontSize.sm,
-            md: themeTyped.typography.fontSize.base,
-            lg: themeTyped.typography.fontSize.lg,
-            xl: themeTyped.typography.fontSize.xl
+            xs: theme.typography.fontSize.xs,
+            sm: theme.typography.fontSize.sm,
+            md: theme.typography.fontSize.base,
+            lg: theme.typography.fontSize.lg,
+            xl: theme.typography.fontSize.xl
         };
         const radiusMap = {
-            xs: themeTyped.radius.sm,
-            sm: themeTyped.radius.sm,
-            md: themeTyped.radius.md,
-            lg: themeTyped.radius.lg,
-            xl: themeTyped.radius.lg
+            xs: theme.radius.sm,
+            sm: theme.radius.sm,
+            md: theme.radius.md,
+            lg: theme.radius.lg,
+            xl: theme.radius.lg
         };
 
         // Variant styles using theme tokens
         const getBackgroundColor = () => {
             switch (variant) {
                 case 'filled':
-                    return (themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500];
+                    return (theme.colors as any)[badgeColor] || theme.colors.brand[500];
                 case 'outline':
                     return 'transparent';
                 case 'light':
-                    return `${(themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500]}15`;
+                    return `${(theme.colors as any)[badgeColor] || theme.colors.brand[500]}15`;
                 default:
-                    return (themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500];
+                    return (theme.colors as any)[badgeColor] || theme.colors.brand[500];
             }
         };
 
         const getTextColor = () => {
             switch (variant) {
                 case 'filled':
-                    return themeTyped.colors.text.inverse;
+                    return theme.colors.text.inverse;
                 case 'outline':
-                    return (themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500];
+                    return (theme.colors as any)[badgeColor] || theme.colors.brand[500];
                 case 'light':
-                    return (themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500];
+                    return (theme.colors as any)[badgeColor] || theme.colors.brand[500];
                 default:
-                    return themeTyped.colors.text.inverse;
+                    return theme.colors.text.inverse;
             }
         };
 
         const getBorder = () => {
             if (variant === 'outline') {
-                return `${themeTyped.border.sm} solid ${(themeTyped.colors as any)[badgeColor] || themeTyped.colors.brand[500]}`;
+                return `${theme.border.sm} solid ${(theme.colors as any)[badgeColor] || theme.colors.brand[500]}`;
             }
             return 'none';
         };
@@ -112,9 +118,9 @@ class Badge extends PureComponent<IBadgeProps> {
         const badgeStyles = css`
             display: inline-flex;
             align-items: center;
-            font-weight: ${themeTyped.typography.fontWeight.medium};
-            font-family: ${(themeTyped.typography.fontFamily.sans as string[]).join(', ')};
-            transition: all ${themeTyped.animation.duration.fast} ${themeTyped.animation.easing.ease};
+            font-weight: ${theme.typography.fontWeight.medium};
+            font-family: ${(theme.typography.fontFamily.sans as string[]).join(', ')};
+            transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
             
             /* Size variants using theme spacing tokens */
             gap: ${(gapMap as any)[sizeValue]};
@@ -130,15 +136,13 @@ class Badge extends PureComponent<IBadgeProps> {
             /* Hover states */
             &:hover {
                 transform: translateY(-1px);
-                box-shadow: ${themeTyped.shadows.sm};
+                box-shadow: ${theme.shadows.sm};
             }
         `;
 
         return (
             <span
-                css={badgeStyles}
-                className={className}
-                style={style}
+                className={`${badgeStyles} ${className || ''}`}
                 data-testid={testId}
             >
                 {leftSection}

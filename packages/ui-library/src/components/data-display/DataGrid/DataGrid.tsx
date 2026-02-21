@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import {
   IDataGridProps,
