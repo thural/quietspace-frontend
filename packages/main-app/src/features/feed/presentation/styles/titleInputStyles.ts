@@ -1,166 +1,133 @@
 /**
- * Title Input Component Styles - Modern Theme Integration
+ * Title Input Component Styles - Enterprise Emotion CSS
  * 
- * Enterprise styled-components with modern centralized theme system.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '@core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const TitleInput = styled.input<{
-  theme: EnhancedTheme;
-  variant?: 'h1' | 'h2' | 'h3';
-}>`
+/**
+ * Creates title input styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Input variant ('h1' | 'h2' | 'h3')
+ * @returns {string} CSS string for title input styling
+ */
+export const createTitleInputStyles = (theme: ThemeTokens, variant: 'h1' | 'h2' | 'h3' = 'h1'): string => css`
   width: 100%;
   border: none;
-  height: ${(props: any) => props.theme.spacing.lg};
+  height: ${theme.spacing.lg};
   box-sizing: border-box;
-  font-weight: ${(props: any) => props.theme.typography.fontWeight.bold};
-  margin-bottom: ${(props: any) => props.theme.spacing.sm};
-  background-color: ${(props: any) => props.theme.colors.background.primary};
-  color: ${(props: any) => props.theme.colors.text.primary};
-  font-size: ${(props: any) => {
-    switch (props.variant) {
-      case 'h1':
-        return props.theme.typography.fontSize['3xl'];
-      case 'h2':
-        return props.theme.typography.fontSize['2xl'];
-      case 'h3':
-        return props.theme.typography.fontSize.xl;
-      default:
-        return props.theme.typography.fontSize.xl;
-    }
-  }};
-  font-family: ${(props: any) => props.theme.typography.fontFamily.sans.join(', ')};
-  line-height: ${(props: any) => props.theme.typography.lineHeight.normal};
-  padding: 0 ${(props: any) => props.theme.spacing.sm};
-  border-radius: ${(props: any) => props.theme.radius.sm};
+  font-weight: ${theme.typography.fontWeight.bold};
+  margin-bottom: ${theme.spacing.sm};
+  background-color: ${theme.colors.background.primary};
+  color: ${theme.colors.text.primary};
+  font-size: ${variant === 'h1' ? theme.typography.fontSize['3xl'] : variant === 'h2' ? theme.typography.fontSize['2xl'] : theme.typography.fontSize.xl};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  line-height: ${theme.typography.lineHeight.normal};
+  padding: 0 ${theme.spacing.sm};
+  border-radius: ${theme.radius.sm};
   transition: all 0.2s ease;
-
+  
   &::placeholder {
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    color: ${theme.colors.text.secondary};
     opacity: 0.7;
-    font-weight: ${(props: any) => props.theme.typography.fontWeight.normal};
+    font-weight: ${theme.typography.fontWeight.normal};
   }
-
+  
   &:focus {
     outline: none;
-    border: 2px solid ${(props: any) => props.theme.colors.brand[500]};
-    background-color: ${(props: any) => props.theme.colors.background.secondary};
-    box-shadow: ${(props: any) => props.theme.shadows.sm};
+    border: ${theme.border.sm} solid ${theme.colors.brand[500]};
+    background-color: ${theme.colors.background.secondary};
+    box-shadow: ${theme.shadows.sm};
   }
-
+  
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: ${(props: any) => props.theme.colors.background.primary};
+    background-color: ${theme.colors.background.primary};
+    color: ${theme.colors.text.secondary};
   }
-
+  
   &:invalid {
-    border-color: ${(props: any) => props.theme.colors.semantic.error};
-    background-color: ${(props: any) => props.theme.colors.semantic.error}10;
+    border-color: #dc2626;
+    background-color: #dc262610;
   }
 `;
 
-export const TitleInputContainer = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates title input container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for title input container styling
+ */
+export const createTitleInputContainerStyles = (theme: ThemeTokens): string => css`
   position: relative;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: ${(props: any) => props.theme.spacing.xs};
-
+  gap: ${theme.spacing.xs};
+  
   .input-label {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    font-weight: ${(props: any) => props.theme.typography.fontWeight.normal};
-    color: ${(props: any) => props.theme.colors.text.primary};
-    margin-bottom: ${(props: any) => props.theme.spacing.xs};
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.normal};
+    color: ${theme.colors.text.primary};
+    margin-bottom: ${theme.spacing.xs};
     display: flex;
     align-items: center;
-    gap: ${(props: any) => props.theme.spacing.xs};
-
-    .required-indicator {
-      color: ${(props: any) => props.theme.colors.semantic.error};
-      font-weight: ${(props: any) => props.theme.typography.fontWeight.bold};
-    }
+    gap: ${theme.spacing.xs};
   }
-
+  
+  .required-indicator {
+    color: #dc2626;
+    font-weight: ${theme.typography.fontWeight.bold};
+  }
+  
   .character-count {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    font-size: ${theme.typography.fontSize.sm};
+    color: ${theme.colors.text.secondary};
     text-align: right;
-    margin-top: ${(props: any) => props.theme.spacing.xs};
+    margin-top: ${theme.spacing.xs};
     align-self: flex-end;
   }
-
+  
   .helper-text {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    color: ${(props: any) => props.theme.colors.text.secondary};
-    margin-top: ${(props: any) => props.theme.spacing.xs};
+    font-size: ${theme.typography.fontSize.sm};
+    color: ${theme.colors.text.secondary};
+    margin-top: ${theme.spacing.xs};
   }
-
+  
   .error-message {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    color: ${(props: any) => props.theme.colors.semantic.error};
-    margin-top: ${(props: any) => props.theme.spacing.xs};
+    font-size: ${theme.typography.fontSize.sm};
+    color: #dc2626;
+    margin-top: ${theme.spacing.xs};
     display: flex;
     align-items: center;
-    gap: ${(props: any) => props.theme.spacing.xs};
+    gap: ${theme.spacing.xs};
   }
 `;
 
-export const TitleInputWrapper = styled.div<{
-  theme: EnhancedTheme;
-  hasError?: boolean;
-}>`
+/**
+ * Creates title input wrapper styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} hasError - Whether has error
+ * @returns {string} CSS string for title input wrapper styling
+ */
+export const createTitleInputWrapperStyles = (theme: ThemeTokens, hasError: boolean = false): string => css`
   position: relative;
   width: 100%;
-
-  ${TitleInput} {
-    border: 1px solid ${(props: any) => props.hasError
-    ? props.theme.colors.semantic.error
-    : 'transparent'
-  };
-    
-    &:focus {
-      border-color: ${(props: any) => props.hasError
-    ? props.theme.colors.semantic.error
-    : props.theme.colors.brand[500]
-  };
-    }
+  
+  ${createTitleInputStyles(theme)} {
+    border: ${theme.border.sm} solid ${hasError ? '#dc2626' : 'transparent'};
   }
-
-  .input-icon {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    right: ${(props: any) => props.theme.spacing.sm};
-    color: ${(props: any) => props.theme.colors.text.secondary};
-    pointer-events: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: ${(props: any) => props.theme.typography.fontSize.lg};
-  }
-
-  .clear-button {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    right: ${(props: any) => props.theme.spacing.sm};
-    background: none;
-    border: none;
-    color: ${(props: any) => props.theme.colors.text.secondary};
-    cursor: pointer;
-    padding: ${(props: any) => props.theme.spacing.xs};
-    border-radius: ${(props: any) => props.theme.radius.sm};
-    transition: all 0.2s ease;
-    font-size: ${(props: any) => props.theme.typography.fontSize.lg};
-
-    &:hover {
-      background-color: ${(props: any) => props.theme.colors.background.secondary};
-      color: ${(props: any) => props.theme.colors.text.primary};
+  
+  &:focus {
+    ${createTitleInputStyles(theme)} {
+      border-color: ${hasError ? '#dc2626' : theme.colors.brand[500]};
     }
-
     &:focus {
       outline: 2px solid ${(props: any) => props.theme.colors.brand[500]};
       outline-offset: 2px;
