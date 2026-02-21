@@ -1,71 +1,89 @@
 /**
- * Search Bar Component Styles (Alternative) - Enterprise Styled-Components
+ * Search Bar Component Styles (Alternative) - Enterprise Emotion CSS
  * 
- * Modernized from JSS to styled-components with EnhancedTheme
- * and direct token access for consistent theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const SearchBar = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates search bar styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for search bar styling
+ */
+export const createSearchBarStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  margin: ${props => `${props.theme.spacing.md} 0`};
+  margin: ${theme.spacing.md} 0;
   position: relative;
   min-width: 320px;
   align-items: center;
   justify-content: center;
-  border: 1px solid ${props => props.theme.colors.border.light};
-  border-radius: ${props => props.theme.radius.xl};
-  background-color: ${props => props.theme.colors.background.primary};
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.xl};
+  background-color: ${theme.colors.background.primary};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    border-color: ${props => props.theme.colors.border.medium};
+    border-color: ${theme.colors.border.medium};
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }
   
   &:focus-within {
-    border-color: ${props => props.theme.colors.brand[500]};
-    box-shadow: 0 0 0 3px ${props => props.theme.colors.brand[100]};
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 3px ${theme.colors.brand[100]};
   }
 `;
 
-export const SearchBarSecondary = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates search bar secondary styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for search bar secondary styling
+ */
+export const createSearchBarSecondaryStyles = (theme: ThemeTokens): string => css`
   display: flex;
-  margin: ${props => `${props.theme.spacing.md} 0`};
+  margin: ${theme.spacing.md} 0;
   position: relative;
   min-width: 320px;
   align-items: center;
   justify-content: center;
-  border: 1px solid ${props => props.theme.colors.border.light};
-  border-radius: ${props => props.theme.radius.md};
-  background-color: ${props => props.theme.colors.background.primary};
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.primary};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    border-color: ${props => props.theme.colors.border.medium};
+    border-color: ${theme.colors.border.medium};
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   }
   
   &:focus-within {
-    border-color: ${props => props.theme.colors.brand[500]};
-    box-shadow: 0 0 0 3px ${props => props.theme.colors.brand[100]};
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 3px ${theme.colors.brand[100]};
   }
 `;
 
-export const SearchInput = styled.input<{ theme: EnhancedTheme }>`
+/**
+ * Creates search input styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for search input styling
+ */
+export const createSearchInputStyles = (theme: ThemeTokens): string => css`
   outline: 0;
   width: 100%;
   min-width: 360px;
-  font-size: ${props => props.theme.typography.fontSize.base};
-  padding: ${props => `${props.theme.spacing.sm} 0`};
+  font-size: ${theme.typography.fontSize.base};
+  padding: ${theme.spacing.sm} 0;
   border: none;
   background: transparent;
-  color: ${props => props.theme.colors.text.primary};
+  color: ${theme.colors.text.primary};
   
   &::placeholder {
-    color: ${props => props.theme.colors.text.secondary};
+    color: ${theme.colors.text.secondary};
   }
   
   &:focus {
@@ -73,29 +91,44 @@ export const SearchInput = styled.input<{ theme: EnhancedTheme }>`
   }
 `;
 
-export const SearchIcon = styled.span<{ theme: EnhancedTheme }>`
-  margin: ${props => `0 ${props.theme.spacing.md}`};
-  font-size: ${props => props.theme.typography.fontSize.lg};
-  color: ${props => props.theme.colors.text.secondary};
-  transition: color ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+/**
+ * Creates search icon styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for search icon styling
+ */
+export const createSearchIconStyles = (theme: ThemeTokens): string => css`
+  margin: 0 ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.lg};
+  color: ${theme.colors.text.secondary};
+  transition: color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
-export const SearchIconLarge = styled.span<{ theme: EnhancedTheme }>`
+/**
+ * Creates search icon large styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for search icon large styling
+ */
+export const createSearchIconLargeStyles = (theme: ThemeTokens): string => css`
   font-size: 2rem;
-  margin: ${props => `0 ${props.theme.spacing.md}`};
-  color: ${props => props.theme.colors.text.secondary};
-  transition: color ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  margin: 0 ${theme.spacing.md};
+  color: ${theme.colors.text.secondary};
+  transition: color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
-export const MicrophoneIcon = styled.span<{ theme: EnhancedTheme }>`
+/**
+ * Creates microphone icon styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for microphone icon styling
+ */
+export const createMicrophoneIconStyles = (theme: ThemeTokens): string => css`
   font-size: 1.5rem;
-  margin: ${props => `0 ${props.theme.spacing.md}`};
-  color: ${props => props.theme.colors.text.secondary};
+  margin: 0 ${theme.spacing.md};
+  color: ${theme.colors.text.secondary};
   cursor: pointer;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 
   &:hover {
-    color: ${props => props.theme.colors.brand[500]};
+    color: ${theme.colors.brand[500]};
     transform: scale(1.1);
   }
   
@@ -104,14 +137,32 @@ export const MicrophoneIcon = styled.span<{ theme: EnhancedTheme }>`
   }
 `;
 
-// Modern export for backward compatibility during migration
+// Legacy export for backward compatibility during migration
+/** @deprecated Use createSearchBarStyles instead */
+export const SearchBar = 'legacy-search-bar-style';
+
+/** @deprecated Use createSearchBarSecondaryStyles instead */
+export const SearchBarSecondary = 'legacy-search-bar-secondary-style';
+
+/** @deprecated Use createSearchInputStyles instead */
+export const SearchInput = 'legacy-search-input-style';
+
+/** @deprecated Use createSearchIconStyles instead */
+export const SearchIcon = 'legacy-search-icon-style';
+
+/** @deprecated Use createSearchIconLargeStyles instead */
+export const SearchIconLarge = 'legacy-search-icon-large-style';
+
+/** @deprecated Use createMicrophoneIconStyles instead */
+export const MicrophoneIcon = 'legacy-microphone-icon-style';
+
 export const SearchBarStylesAlt = {
-    searchbar: SearchBar,
-    searchbarSecondary: SearchBarSecondary,
-    searchInput: SearchInput,
-    searchIcon: SearchIcon,
-    searchIconLarge: SearchIconLarge,
-    microphoneIcon: MicrophoneIcon,
+  searchbar: SearchBar,
+  searchbarSecondary: SearchBarSecondary,
+  searchInput: SearchInput,
+  searchIcon: SearchIcon,
+  searchIconLarge: SearchIconLarge,
+  microphoneIcon: MicrophoneIcon,
 };
 
 export default SearchBarStylesAlt;

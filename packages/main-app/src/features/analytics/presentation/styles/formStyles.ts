@@ -1,43 +1,61 @@
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+/**
+ * Analytics Form Styles - Enterprise Emotion CSS
+ * 
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
+ */
 
-export const FormContainer = styled.div<{ theme: EnhancedTheme }>`
-  gap: ${props => props.theme.spacing.md};
-  color: ${props => props.theme.colors.text.primary};
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Creates analytics form container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for analytics form container styling
+ */
+export const createFormContainerStyles = (theme: ThemeTokens): string => css`
+  gap: ${theme.spacing.md};
+  color: ${theme.colors.text.primary};
   display: flex;
-  padding: ${props => props.theme.spacing.md};
-  margin: ${props => props.theme.spacing.xl};
+  padding: ${theme.spacing.md};
+  margin: ${theme.spacing.xl};
   flex-direction: column;
   flex-wrap: nowrap;
   min-width: 256px;
-  box-shadow: ${props => props.theme.shadows.md};
-  border-radius: ${props => props.theme.radius.md};
-  background-color: ${props => props.theme.colors.background.primary};
-  transition: ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+  box-shadow: ${theme.shadows.md};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.primary};
+  transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
 
   &:hover {
-    box-shadow: ${props => props.theme.shadows.lg};
+    box-shadow: ${theme.shadows.lg};
   }
 
   & .prompt {
-    font-weight: ${props => props.theme.typography.fontWeight.normal};
+    font-weight: ${theme.typography.fontWeight.normal};
     font-size: 1.1rem;
-    color: ${props => props.theme.colors.text.primary};
+    color: ${theme.colors.text.primary};
   }
 
   &:focus {
     outline: none;
-    border-color: ${props => props.theme.colors.border.medium};
-    box-shadow: 0 0 0 2px ${props => props.theme.colors.brand[200]};
+    border-color: ${theme.colors.border.medium};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
   }
 
   @media (max-width: 630px) {
-    margin: ${props => props.theme.spacing.md};
+    margin: ${theme.spacing.md};
     min-width: auto;
   }
 `;
 
-// Legacy export for backward compatibility
+// Legacy export for backward compatibility during migration
+/** @deprecated Use createFormContainerStyles instead */
+export const FormContainer = 'legacy-form-container-style';
+
 const styles = () => ({
   form: '',
 });

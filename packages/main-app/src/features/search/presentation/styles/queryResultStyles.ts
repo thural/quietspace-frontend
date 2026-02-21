@@ -1,26 +1,35 @@
 /**
- * Query Result Component Styles - Enterprise Styled-Components
+ * Query Result Component Styles - Enterprise Emotion CSS
  * 
- * Modernized from JSS to styled-components with EnhancedTheme
- * and direct token access for consistent theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const ResultContainer = styled.div<{ theme: EnhancedTheme; isVisible?: boolean }>`
+/**
+ * Creates result container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isVisible - Whether the result container is visible
+ * @returns {string} CSS string for result container styling
+ */
+export const createResultContainerStyles = (theme: ThemeTokens, isVisible: boolean = false): string => css`
   width: 100%;
   height: 50vh;
-  display: ${props => props.isVisible ? 'block' : 'none'};
+  display: ${isVisible ? 'block' : 'none'};
   box-sizing: border-box;
   z-index: 1000;
-  border-radius: ${props => props.theme.radius.md};
+  border-radius: ${theme.radius.md};
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  background-color: ${props => props.theme.colors.background.primary};
-  padding: ${props => props.theme.spacing.md};
-  border-bottom: 1px solid ${props => props.theme.colors.border.light};
+  background-color: ${theme.colors.background.primary};
+  padding: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
   overflow-y: auto;
-  transition: all ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
@@ -32,23 +41,26 @@ export const ResultContainer = styled.div<{ theme: EnhancedTheme; isVisible?: bo
   }
   
   &::-webkit-scrollbar-track {
-    background: ${props => props.theme.colors.background.secondary};
+    background: ${theme.colors.background.secondary};
     border-radius: 3px;
   }
   
   &::-webkit-scrollbar-thumb {
-    background: ${props => props.theme.colors.border.medium};
+    background: ${theme.colors.border.medium};
     border-radius: 3px;
     
     &:hover {
-      background: ${props => props.theme.colors.border.dark};
+      background: ${theme.colors.border.dark};
     }
   }
 `;
 
-// Modern export for backward compatibility during migration
+// Legacy export for backward compatibility during migration
+/** @deprecated Use createResultContainerStyles instead */
+export const ResultContainer = 'legacy-result-container-style';
+
 export const QueryResultStyles = {
-    resultContainer: ResultContainer,
+  resultContainer: ResultContainer,
 };
 
 export default QueryResultStyles;

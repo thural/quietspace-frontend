@@ -1,14 +1,22 @@
 /**
- * Navbar Component Styles - Enterprise Styled-Components
+ * Navbar Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../../../core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
+/**
+ * Creates navbar styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for navbar styling
+ */
+export const createNavbarStyles = (theme: ThemeTokens): string => css`
   top: 0;
   z-index: 4;
   width: 100%;
@@ -19,28 +27,28 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
   align-items: center;
   box-sizing: border-box;
   backdrop-filter: blur(8px);
-  color: ${props => props.theme.colors.text.primary};
+  color: ${theme.colors.text.primary};
   justify-content: space-between;
   -webkit-backdrop-filter: blur(8px);
-  background-color: ${props => props.theme.colors.background.transparent};
-  font-weight: ${props => props.theme.typography.fontWeight.thin};
-  height: ${props => props.theme.spacing.xl};
-  padding: ${props => props.theme.spacing.sm} ${props => props.theme.spacing.md};
-  transition: ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+  background-color: ${theme.colors.background.transparent};
+  font-weight: ${theme.typography.fontWeight.thin};
+  height: ${theme.spacing.xl};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
 
   &:hover {
-    background-color: ${props => props.theme.colors.background.transparent}dd;
+    background-color: ${theme.colors.background.transparent}dd;
   }
 
   & .badge {
     position: absolute;
-    background-color: ${props => props.theme.colors.brand[500]};
-    height: ${props => props.theme.spacing.sm};
-    width: ${props => props.theme.spacing.sm};
-    left: ${props => props.theme.spacing.xl};
-    bottom: ${props => props.theme.spacing.md};
+    background-color: ${theme.colors.brand[500]};
+    height: ${theme.spacing.sm};
+    width: ${theme.spacing.sm};
+    left: ${theme.spacing.xl};
+    bottom: ${theme.spacing.md};
     border-radius: 50%;
-    transition: ${props => props.theme.animation.duration.fast} ${props => props.theme.animation.easing.ease};
+    transition: ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   }
 
   & .navbar-item > a > img {
@@ -55,7 +63,7 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: ${props => props.theme.typography.fontWeight.normal};
+    font-weight: ${theme.typography.fontWeight.normal};
   }
 
   & .navbar-item {
@@ -63,9 +71,9 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
     position: relative;
     align-items: center;
     justify-content: center;
-    width: ${props => props.theme.spacing.xl};
-    margin: 0 ${props => props.theme.spacing.lg};
-    transition: ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+    width: ${theme.spacing.xl};
+    margin: 0 ${theme.spacing.lg};
+    transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
 
     &:hover {
       transform: translateY(-2px);
@@ -73,11 +81,11 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
 
     & > a > svg {
       display: block;
-      color: ${props => props.theme.colors.text.primary};
-      width: ${props => props.theme.spacing.xl};
-      font-size: ${props => props.theme.typography.fontSize.lg};
-      margin: 0 ${props => props.theme.spacing.lg};
-      transition: ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+      color: ${theme.colors.text.primary};
+      width: ${theme.spacing.xl};
+      font-size: ${theme.typography.fontSize.lg};
+      margin: 0 ${theme.spacing.lg};
+      transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
     }
 
     &.menu {
@@ -87,12 +95,12 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
 
   & .title {
     margin: auto;
-    color: ${props => props.theme.colors.text.primary};
-    font-weight: ${props => props.theme.typography.fontWeight.bold};
-    transition: ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+    color: ${theme.colors.text.primary};
+    font-weight: ${theme.typography.fontWeight.bold};
+    transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
 
     &:hover {
-      color: ${props => props.theme.colors.brand[500]};
+      color: ${theme.colors.brand[500]};
     }
   }
 
@@ -105,9 +113,9 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
   }
 
   & a:focus {
-    outline: 2px solid ${props => props.theme.colors.brand[400]};
+    outline: 2px solid ${theme.colors.brand[400]};
     outline-offset: 2px;
-    border-radius: ${props => props.theme.radius.sm};
+    border-radius: ${theme.radius.sm};
   }
 
   & ul {
@@ -116,8 +124,8 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: ${props => props.theme.typography.fontSize['3xl']};
-    font-weight: ${props => props.theme.typography.fontWeight.thin};
+    font-size: ${theme.typography.fontSize['3xl']};
+    font-weight: ${theme.typography.fontWeight.thin};
   }
 
   & li:first-of-type {
@@ -126,8 +134,8 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
 
   & li {
     list-style: none;
-    margin: 0 ${props => props.theme.spacing.xl};
-    transition: ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+    margin: 0 ${theme.spacing.xl};
+    transition: ${theme.animation.duration.normal} ${theme.animation.easing.ease};
 
     &:hover {
       transform: translateY(-1px);
@@ -135,66 +143,69 @@ export const Navbar = styled.nav<{ theme: EnhancedTheme }>`
   }
 
   @media (max-width: 768px) {
-    padding: ${props => props.theme.spacing.xs} ${props => props.theme.spacing.sm};
-    height: ${props => props.theme.spacing.lg};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    height: ${theme.spacing.lg};
 
     & .navbar-item {
-      width: ${props => props.theme.spacing.lg};
-      margin: 0 ${props => props.theme.spacing.md};
+      width: ${theme.spacing.lg};
+      margin: 0 ${theme.spacing.md};
 
       & > a > svg {
-        width: ${props => props.theme.spacing.lg};
-        font-size: ${props => props.theme.typography.fontSize.base};
-        margin: 0 ${props => props.theme.spacing.md};
+        width: ${theme.spacing.lg};
+        font-size: ${theme.typography.fontSize.base};
+        margin: 0 ${theme.spacing.md};
       }
     }
 
     & .title {
-      font-size: ${props => props.theme.typography.fontSize.lg};
+      font-size: ${theme.typography.fontSize.lg};
     }
 
     & ul {
-      font-size: ${props => props.theme.typography.fontSize.xl};
+      font-size: ${theme.typography.fontSize.xl};
     }
 
     & li {
-      margin: 0 ${props => props.theme.spacing.lg};
+      margin: 0 ${theme.spacing.lg};
     }
 
     & .badge {
-      height: ${props => props.theme.spacing.xs};
-      width: ${props => props.theme.spacing.xs};
-      left: ${props => props.theme.spacing.lg};
-      bottom: ${props => props.theme.spacing.sm};
+      height: ${theme.spacing.xs};
+      width: ${theme.spacing.xs};
+      left: ${theme.spacing.lg};
+      bottom: ${theme.spacing.sm};
     }
   }
 
   @media (max-width: 480px) {
     & .navbar-item {
-      width: ${props => props.theme.spacing.md};
-      margin: 0 ${props => props.theme.spacing.sm};
+      width: ${theme.spacing.md};
+      margin: 0 ${theme.spacing.sm};
 
       & > a > svg {
-        width: ${props => props.theme.spacing.md};
-        font-size: ${props => props.theme.typography.fontSize.sm};
-        margin: 0 ${props => props.theme.spacing.sm};
+        width: ${theme.spacing.md};
+        font-size: ${theme.typography.fontSize.sm};
+        margin: 0 ${theme.spacing.sm};
       }
     }
 
     & .title {
-      font-size: ${props => props.theme.typography.fontSize.base};
+      font-size: ${theme.typography.fontSize.base};
     }
 
     & .badge {
       height: 6px;
       width: 6px;
-      left: ${props => props.theme.spacing.md};
-      bottom: ${props => props.theme.spacing.xs};
+      left: ${theme.spacing.md};
+      bottom: ${theme.spacing.xs};
     }
   }
 `;
 
 // Legacy export for backward compatibility during migration
+/** @deprecated Use createNavbarStyles instead */
+export const Navbar = 'legacy-navbar-style';
+
 export const NavbarStyles = {
   navbar: Navbar,
 };

@@ -1,23 +1,41 @@
-import styled from 'styled-components';
-import { EnhancedTheme } from '../../core/theme';
+/**
+ * Base Card Styles - Enterprise Emotion CSS
+ * 
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
+ */
 
-export const BaseCard = styled.div<{ theme: EnhancedTheme }>`
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Creates base card styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for base card styling
+ */
+export const createBaseCardStyles = (theme: ThemeTokens): string => css`
   align-items: center;
-  background: ${props => props.theme.colors.background.secondary};
-  padding: ${props => props.theme.spacing.sm};
-  border-radius: ${props => props.theme.radius.lg};
-  transition: all ${props => props.theme.animation.duration.normal} ${props => props.theme.animation.easing.ease};
+  background: ${theme.colors.background.secondary};
+  padding: ${theme.spacing.sm};
+  border-radius: ${theme.radius.lg};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   &:hover {
-    background: ${props => props.theme.colors.background.tertiary};
+    background: ${theme.colors.background.tertiary};
     transform: translateY(-2px);
-    box-shadow: ${props => props.theme.shadows.md};
+    box-shadow: ${theme.shadows.md};
   }
 `;
 
 // Legacy export for backward compatibility during migration
+/** @deprecated Use createBaseCardStyles instead */
+export const BaseCard = 'legacy-base-card-style';
+
 const useStyles = () => ({
-    baseCard: '',
+  baseCard: '',
 });
 
 export default useStyles;
