@@ -1,26 +1,34 @@
 /**
- * Comment Panel Component Styles - Enterprise Styled-Components
+ * Comment Panel Component Styles - Enterprise Emotion CSS
  * 
- * Migrated from JSS to styled-components while maintaining
- * the same styling behavior and enhanced theme integration.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '@core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const CommentSection = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates comment section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for comment section styling
+ */
+export const createCommentSectionStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-flow: column nowrap;
-  font-size: ${(props: any) => props.theme.typography.fontSize.base};
-  margin-top: ${(props: any) => props.theme.spacing.sm};
-  gap: ${(props: any) => props.theme.spacing.sm};
+  font-size: ${theme.typography.fontSize.base};
+  margin-top: ${theme.spacing.sm};
+  gap: ${theme.spacing.sm};
 
   /* React Input Emoji Styles */
   .react-input-emoji--container {
-    font-size: ${(props: any) => props.theme.typography.fontSize.base};
-    font-family: ${(props: any) => props.theme.typography.fontFamily.sans.join(', ')};
+    font-size: ${theme.typography.fontSize.base};
+    font-family: ${theme.typography.fontFamily.sans.join(', ')};
     padding: 0;
-    margin: ${(props: any) => props.theme.spacing.sm};
+    margin: ${theme.spacing.sm};
     position: relative;
   }
 
@@ -28,17 +36,17 @@ export const CommentSection = styled.div<{ theme: EnhancedTheme }>`
     display: flex;
     font: inherit;
     cursor: pointer;
-    font-size: ${(props: any) => props.theme.typography.fontSize.base};
+    font-size: ${theme.typography.fontSize.base};
     margin-left: 0;
-    border: 1px solid ${(props: any) => props.theme.colors.border.light};
-    border-radius: ${(props: any) => props.theme.radius.md};
-    background-color: ${(props: any) => props.theme.colors.background.primary};
-    padding: ${(props: any) => props.theme.spacing.xs};
+    border: ${theme.border.sm} solid ${theme.colors.border.medium};
+    border-radius: ${theme.radius.md};
+    background-color: ${theme.colors.background.primary};
+    padding: ${theme.spacing.xs};
     transition: all 0.2s ease;
 
     &:hover {
-      background-color: ${(props: any) => props.theme.colors.background.secondary};
-      border-color: ${(props: any) => props.theme.colors.border.base};
+      background-color: ${theme.colors.background.secondary};
+      border-color: ${theme.colors.border.medium};
     }
 
     &:active {
@@ -46,14 +54,14 @@ export const CommentSection = styled.div<{ theme: EnhancedTheme }>`
     }
 
     svg {
-      color: ${(props: any) => props.theme.colors.text.secondary};
+      color: ${theme.colors.text.secondary};
     }
   }
 
   .react-input-emoji--input {
     margin: 0;
     padding: 0;
-    font-weight: ${(props: any) => props.theme.typography.fontWeight.light};
+    font-weight: ${theme.typography.fontWeight.light};
     max-height: 100px;
     min-height: 20px;
     outline: none;
@@ -66,123 +74,149 @@ export const CommentSection = styled.div<{ theme: EnhancedTheme }>`
     width: 100%;
     user-select: text;
     text-align: left;
-    color: ${(props: any) => props.theme.colors.text.primary};
+    color: ${theme.colors.text.primary};
     background-color: transparent;
     border: none;
     resize: none;
-    font-family: ${(props: any) => props.theme.typography.fontFamily.sans.join(', ')};
-    line-height: ${(props: any) => props.theme.typography.lineHeight.normal};
+    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    line-height: ${theme.typography.lineHeight.normal};
 
     &::placeholder {
-      color: ${(props: any) => props.theme.colors.text.secondary};
+      color: ${theme.colors.text.secondary};
       opacity: 0.7;
     }
 
     &:focus {
-      outline: 2px solid ${(props: any) => props.theme.colors.brand[500]};
+      outline: ${theme.border.sm} solid ${theme.colors.brand[500]};
       outline-offset: 2px;
-      border-radius: ${(props: any) => props.theme.radius.xs};
+      border-radius: ${theme.radius.sm};
     }
   }
 
   .react-input-emoji--placeholder {
     left: 0;
     z-index: 1;
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    color: ${theme.colors.text.secondary};
     opacity: 0.7;
     position: absolute;
     pointer-events: none;
     top: 0;
-    padding: ${(props: any) => props.theme.spacing.xs};
+    padding: ${theme.spacing.xs};
   }
 `;
 
-export const CommentInput = styled.textarea<{ theme: EnhancedTheme }>`
+/**
+ * Creates comment input styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for comment input styling
+ */
+export const createCommentInputStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   border: none;
   height: auto;
   resize: none;
   outline: none;
-  padding: ${(props: any) => props.theme.spacing.sm};
+  padding: ${theme.spacing.sm};
   overflow: hidden;
   box-sizing: border-box;
   max-height: 200px;
-  border-radius: ${(props: any) => props.theme.radius.xs};
+  border-radius: ${theme.radius.sm};
   background-color: transparent;
-  font-size: ${(props: any) => props.theme.typography.fontSize.base};
-  font-family: ${(props: any) => props.theme.typography.fontFamily.sans.join(', ')};
-  color: ${(props: any) => props.theme.colors.text.primary};
-  line-height: ${(props: any) => props.theme.typography.lineHeight.normal};
+  font-size: ${theme.typography.fontSize.base};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  color: ${theme.colors.text.primary};
+  line-height: ${theme.typography.lineHeight.normal};
   transition: all 0.2s ease;
 
   &::placeholder {
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    color: ${theme.colors.text.secondary};
     opacity: 0.7;
   }
 
   &:focus {
-    outline: 2px solid ${(props: any) => props.theme.colors.brand[500]};
+    outline: ${theme.border.sm} solid ${theme.colors.brand[500]};
     outline-offset: 2px;
-    background-color: ${(props: any) => props.theme.colors.background.secondary};
+    background-color: ${theme.colors.background.secondary};
   }
 
   &:hover {
-    background-color: ${(props: any) => props.theme.colors.background.secondary};
+    background-color: ${theme.colors.background.secondary};
   }
 
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: ${(props: any) => props.theme.colors.background.secondary};
+    background-color: ${theme.colors.background.secondary};
   }
 `;
 
-export const CommentPanelContainer = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates comment panel container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for comment panel container styling
+ */
+export const createCommentPanelContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
-  gap: ${(props: any) => props.theme.spacing.md};
-  padding: ${(props: any) => props.theme.spacing.lg};
-  background-color: ${(props: any) => props.theme.colors.background.primary};
-  border-radius: ${(props: any) => props.theme.radius.md};
-  border: 1px solid ${(props: any) => props.theme.colors.border.light};
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.lg};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  border: ${theme.border.sm} solid ${theme.colors.border.medium};
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: ${(props: any) => props.theme.colors.border.base};
-    box-shadow: ${(props: any) => props.theme.shadows.sm};
+    border-color: ${theme.colors.border.medium};
+    box-shadow: ${theme.shadows.sm};
   }
 `;
 
-export const CommentPanelHeader = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates comment panel header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for comment panel header styling
+ */
+export const createCommentPanelHeaderStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: ${(props: any) => props.theme.spacing.md};
-  border-bottom: 1px solid ${(props: any) => props.theme.colors.border.light};
+  padding-bottom: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
 
   h3 {
-    font-size: ${(props: any) => props.theme.typography.fontSize.base};
-    font-weight: ${(props: any) => props.theme.typography.fontWeight.bold};
-    color: ${(props: any) => props.theme.colors.text.primary};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.bold};
+    color: ${theme.colors.text.primary};
     margin: 0;
   }
 `;
 
-export const CommentPanelActions = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates comment panel actions styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for comment panel actions styling
+ */
+export const createCommentPanelActionsStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
-  gap: ${(props: any) => props.theme.spacing.sm};
+  gap: ${theme.spacing.sm};
   justify-content: flex-end;
-  padding-top: ${(props: any) => props.theme.spacing.md};
-  border-top: 1px solid ${(props: any) => props.theme.colors.border.light};
+  padding-top: ${theme.spacing.md};
+  border-top: ${theme.border.sm} solid ${theme.colors.border.light};
 
-  @media (max-width: ${(props: any) => props.theme.breakpoints.sm}) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     flex-direction: column;
-    gap: ${(props: any) => props.theme.spacing.md};
+    gap: ${theme.spacing.md};
   }
 `;
 
-export const EmojiPickerWrapper = styled.div<{ theme: EnhancedTheme; isOpen?: boolean }>`
+/**
+ * Creates emoji picker wrapper styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isOpen - Whether emoji picker is open
+ * @returns {string} CSS string for emoji picker wrapper styling
+ */
+export const createEmojiPickerWrapperStyles = (theme: ThemeTokens, isOpen: boolean = false): string => css`
   position: relative;
   display: flex;
   align-items: center;
@@ -191,22 +225,40 @@ export const EmojiPickerWrapper = styled.div<{ theme: EnhancedTheme; isOpen?: bo
     position: absolute;
     bottom: 100%;
     left: 0;
-    background-color: ${(props: any) => props.theme.colors.background.primary};
-    border: 1px solid ${(props: any) => props.theme.colors.border.light};
-    border-radius: ${(props: any) => props.theme.radius.md};
-    box-shadow: ${(props: any) => props.theme.shadows.md};
-    z-index: ${(props: any) => props.theme.zIndex.modal};
-    opacity: ${(props: any) => props.isOpen ? 1 : 0};
-    visibility: ${(props: any) => props.isOpen ? 'visible' : 'hidden'};
-    transform: ${(props: any) => props.isOpen ? 'translateY(0)' : 'translateY(10px)'};
+    background-color: ${theme.colors.background.primary};
+    border: ${theme.border.sm} solid ${theme.colors.border.medium};
+    border-radius: ${theme.radius.md};
+    box-shadow: ${theme.shadows.md};
+    z-index: 1000;
+    opacity: ${isOpen ? 1 : 0};
+    visibility: ${isOpen ? 'visible' : 'hidden'};
+    transform: ${isOpen ? 'translateY(0)' : 'translateY(10px)'};
     transition: all 0.3s ease;
-    margin-bottom: ${(props: any) => props.theme.spacing.xs};
+    margin-bottom: ${theme.spacing.xs};
     max-height: 300px;
     overflow-y: auto;
   }
 `;
 
 // Legacy export for backward compatibility during migration
+/** @deprecated Use createCommentSectionStyles instead */
+export const CommentSection = 'legacy-comment-section-style';
+
+/** @deprecated Use createCommentInputStyles instead */
+export const CommentInput = 'legacy-comment-input-style';
+
+/** @deprecated Use createCommentPanelContainerStyles instead */
+export const CommentPanelContainer = 'legacy-comment-panel-container-style';
+
+/** @deprecated Use createCommentPanelHeaderStyles instead */
+export const CommentPanelHeader = 'legacy-comment-panel-header-style';
+
+/** @deprecated Use createCommentPanelActionsStyles instead */
+export const CommentPanelActions = 'legacy-comment-panel-actions-style';
+
+/** @deprecated Use createEmojiPickerWrapperStyles instead */
+export const EmojiPickerWrapper = 'legacy-emoji-picker-wrapper-style';
+
 export const CommentPanelStyles = {
   commentSection: CommentSection,
   commentInput: CommentInput,
