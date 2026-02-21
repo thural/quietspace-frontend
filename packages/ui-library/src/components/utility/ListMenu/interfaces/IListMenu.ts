@@ -9,8 +9,21 @@
 
 import { ReactNode } from 'react';
 import { BaseComponentProps } from '../../types';
-import { IMenuListStyleProps } from './IMenuListStyleProps';
 import { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Props interface for menu list style customization
+ */
+export interface IMenuListStyleProps {
+  /** Custom padding value */
+  padding?: string;
+
+  /** Custom minimum width */
+  minWidth?: string;
+
+  /** Custom maximum width */
+  maxWidth?: string;
+}
 
 /**
  * Props interface for ListMenu component

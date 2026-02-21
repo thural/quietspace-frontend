@@ -6,10 +6,10 @@ import {
   createPageLayoutContainerStyles,
   createHeaderContainerStyles,
   mainContentContainerStyles,
-  createContentAreaStyles,
-  createSidebarContainerStyles,
-  createFooterContainerStyles,
-  createMobileOverlayStyles
+  contentAreaStyles,
+  sidebarContainerStyles,
+  footerContainerStyles,
+  mobileOverlayStyles
 } from './styles/PageLayout.styles';
 
 /**
@@ -95,7 +95,7 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
     if (!showHeader || !header) return null;
 
     return (
-      <header css={headerContainerStyles(theme, variant)}>
+      <header css={createHeaderContainerStyles(theme, variant)}>
         {header}
       </header>
     );
@@ -186,7 +186,7 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
 
     return (
       <div
-        css={pageLayoutContainerStyles(theme, variant, fullscreen)}
+        css={createPageLayoutContainerStyles(theme, variant, fullscreen)}
         className={`${className || ''} ${isMobileSidebarOpen ? 'mobile-sidebar-open' : ''}`}
         data-testid={testId}
         {...rest}

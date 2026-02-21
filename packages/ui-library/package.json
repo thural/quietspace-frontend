@@ -34,7 +34,6 @@
     "@storybook/test": "^8.6.15",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "@vitejs/plugin-react": "^5.1.2",
     "eslint": "^9.11.1",
     "storybook": "^10.2.9",
     "typescript": "^5.5.3",

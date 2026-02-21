@@ -1,11 +1,12 @@
 /**
  * ListMenu Styles
  * 
- * Enterprise Emotion CSS styles for ListMenu component
- * following theme system patterns and responsive design.
+ * Enterprise Emotion CSS styles for ListMenu component following
+ * theme system patterns and responsive design.
  */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { IMenuListStyleProps } from '../interfaces';
 
 /**
@@ -48,16 +49,25 @@ export const menuIconStyles = (theme: ThemeTokens) => css`
  * @returns CSS object for styled component
  */
 export const menuContentStyles = (theme: ThemeTokens, styleProps?: IMenuListStyleProps) => css`
-  position: ${styleProps?.position || 'absolute'};
-  width: ${styleProps?.width || '200px'};
-  font-size: ${styleProps?.fontSize || 'inherit'};
-  font-weight: ${styleProps?.fontWeight || 'inherit'};
-  border-radius: ${styleProps?.radius || theme.radius.md};
+  position: absolute;
+  top: 100%;
+  left: 0;
   background: ${theme.colors.background.primary};
-  border: ${theme.border.hairline} solid ${theme.colors.border.medium};
-  box-shadow: ${theme.shadows.md};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  box-shadow: ${theme.shadows.lg};
   z-index: 1000;
-  display: ${styleProps?.display || 'none'};
+  min-width: 200px;
+  max-width: 300px;
+  padding: ${styleProps?.padding || theme.spacing.md};
+  
+  ${styleProps?.maxWidth && css`
+    max-width: ${styleProps.maxWidth};
+  `}
+  
+  ${styleProps?.minWidth && css`
+    min-width: ${styleProps.minWidth};
+  `}
   
   // Responsive design
   @media (max-width: ${theme.breakpoints.sm}) {

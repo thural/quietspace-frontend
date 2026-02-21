@@ -111,6 +111,8 @@ export interface IFormProps extends BaseComponentProps {
   layout?: 'vertical' | 'horizontal' | 'inline';
   /** Form size */
   size?: 'sm' | 'md' | 'lg';
+  /** Form variant */
+  variant?: 'default' | 'compact' | 'spacious';
   /** Whether to show field labels */
   showLabels?: boolean;
   /** Whether to show field errors */

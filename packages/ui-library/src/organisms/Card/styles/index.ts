@@ -9,4 +9,4 @@ export {
     createCardImageStyles,
     createCardContentStyles,
     cardFooterStyles
-} from './CardStyles';
+} from './Card.styles';
