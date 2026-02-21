@@ -1,6 +1,5 @@
-/** @jsxImportSource @emotion/react */
-import { useTheme } from '@emotion/react';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { createContainerInlineStyles } from './ContainerInline.styles';
 import { IContainerProps } from './interfaces';
 
@@ -31,12 +30,13 @@ export const Container: React.FC<IContainerProps> = ({
   backgroundColor,
   borderRadius,
   boxShadow,
-  containerClassName
+  containerClassName,
+  theme
 }) => {
-  const theme = (useTheme() || THEME_DEFAULTS) as any;
+  const currentTheme = theme || ({} as ThemeTokens);
 
   const containerStyles = createContainerInlineStyles(
-    theme,
+    currentTheme,
     verticalAlign,
     horizontalAlign,
     padding,
