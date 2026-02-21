@@ -5,10 +5,16 @@
  * direct theme access for consistent styling across the application.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const searchBarContainerStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates search bar container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const searchBarContainerStyles = (theme: ThemeTokens): string => css`
   display: flex;
   margin: 0 ${theme.spacing.md};
   position: relative;
@@ -111,21 +117,36 @@ export const searchBarContainerStyles = (theme: ThemeTokens) => css`
   }
 `;
 
-export const searchIconStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates search icon styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const searchIconStyles = (theme: ThemeTokens): string => css`
   margin: 0 ${theme.spacing.md};
   font-size: ${theme.typography.fontSize.lg};
   color: ${theme.colors.text.secondary};
   transition: color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
-export const searchIconLargeStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates search icon large styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const searchIconLargeStyles = (theme: ThemeTokens): string => css`
   font-size: 2rem;
   margin: 0 ${theme.spacing.md};
   color: ${theme.colors.text.secondary};
   transition: color ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
-export const microphoneIconStyles = (theme: ThemeTokens) => css`
+/**
+ * Creates microphone icon styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const microphoneIconStyles = (theme: ThemeTokens): string => css`
   font-size: 1.5rem;
   margin: 0 ${theme.spacing.md};
   color: ${theme.colors.text.secondary};

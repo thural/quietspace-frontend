@@ -7,7 +7,8 @@
  * Moved from core theming to shared UI utilities.
  */
 
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 
 /**
  * Responsive utility for media queries

@@ -8,22 +8,28 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Text base styles
+ * Creates text base styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const textBaseStyles = (theme: ThemeTokens) => css`
+export const textBaseStyles = (theme: ThemeTokens): string => css`
   margin: 0;
   box-sizing: border-box;
   font-family: ${theme.typography.fontFamily.sans.join(', ')};
 `;
 
 /**
- * Text variant styles
+ * Creates text variant styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Text variant
+ * @returns {string} CSS string for styling
  */
-export const textVariantStyles = (theme: ThemeTokens, variant?: string) => {
+export const textVariantStyles = (theme: ThemeTokens, variant?: string): string => {
   const variants = {
     h1: css`
       font-size: ${theme.typography.fontSize['3xl']};
@@ -84,9 +90,11 @@ export const textVariantStyles = (theme: ThemeTokens, variant?: string) => {
 };
 
 /**
- * Text size styles
+ * Creates text size styles
+ * @param {string | number} size - Text size
+ * @returns {string} CSS string for styling
  */
-export const textSizeStyles = (size?: string | number) => {
+export const textSizeStyles = (size?: string | number): string => {
   if (!size) return css``;
 
   if (typeof size === 'number') {
@@ -97,9 +105,11 @@ export const textSizeStyles = (size?: string | number) => {
 };
 
 /**
- * Text weight styles
+ * Creates text weight styles
+ * @param {string} weight - Text weight
+ * @returns {string} CSS string for styling
  */
-export const textWeightStyles = (weight?: string) => {
+export const textWeightStyles = (weight?: string): string => {
   if (!weight) return css``;
 
   const weights = {
@@ -117,45 +127,56 @@ export const textWeightStyles = (weight?: string) => {
 };
 
 /**
- * Text color styles
+ * Creates text color styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} color - Text color
+ * @returns {string} CSS string for styling
  */
-export const textColorStyles = (theme: ThemeTokens, color?: string) => {
+export const textColorStyles = (theme: ThemeTokens, color?: string): string => {
   if (!color) return css``;
 
   return css`color: ${theme.colors[color as keyof typeof theme.colors] as any};`;
 };
 
 /**
- * Text alignment styles
+ * Creates text alignment styles
+ * @param {string} align - Text alignment
+ * @returns {string} CSS string for styling
  */
-export const textAlignStyles = (align?: string) => {
+export const textAlignStyles = (align?: string): string => {
   if (!align) return css``;
 
   return css`text-align: ${align};`;
 };
 
 /**
- * Text transformation styles
+ * Creates text transformation styles
+ * @param {string} transform - Text transformation
+ * @returns {string} CSS string for styling
  */
-export const textTransformStyles = (transform?: string) => {
+export const textTransformStyles = (transform?: string): string => {
   if (!transform) return css``;
 
   return css`text-transform: ${transform};`;
 };
 
 /**
- * Text decoration styles
+ * Creates text decoration styles
+ * @param {string} decoration - Text decoration
+ * @returns {string} CSS string for styling
  */
-export const textDecorationStyles = (decoration?: string) => {
+export const textDecorationStyles = (decoration?: string): string => {
   if (!decoration) return css``;
 
   return css`text-decoration: ${decoration};`;
 };
 
 /**
- * Text truncation styles
+ * Creates text truncation styles
+ * @param {'end' | 'start' | boolean} truncate - Truncate direction
+ * @returns {string} CSS string for styling
  */
-export const textTruncateStyles = (truncate?: 'end' | 'start' | boolean) => {
+export const textTruncateStyles = (truncate?: 'end' | 'start' | boolean): string => {
   if (!truncate) return css``;
 
   const direction = truncate === true ? 'end' : truncate;
@@ -169,9 +190,11 @@ export const textTruncateStyles = (truncate?: 'end' | 'start' | boolean) => {
 };
 
 /**
- * Text line clamp styles
+ * Creates text line clamp styles
+ * @param {number} lineClamp - Number of lines to clamp
+ * @returns {string} CSS string for styling
  */
-export const textLineClampStyles = (lineClamp?: number) => {
+export const textLineClampStyles = (lineClamp?: number): string => {
   if (!lineClamp) return css``;
 
   return css`
@@ -183,9 +206,12 @@ export const textLineClampStyles = (lineClamp?: number) => {
 };
 
 /**
- * Text spacing styles
+ * Creates text spacing styles
+ * @param {string | number} lineHeight - Line height
+ * @param {string | number} letterSpacing - Letter spacing
+ * @returns {string} CSS string for styling
  */
-export const textSpacingStyles = (lineHeight?: string | number, letterSpacing?: string | number) => {
+export const textSpacingStyles = (lineHeight?: string | number, letterSpacing?: string | number): string => {
   const styles: string[] = [];
 
   if (lineHeight) {
@@ -200,9 +226,11 @@ export const textSpacingStyles = (lineHeight?: string | number, letterSpacing?: 
 };
 
 /**
- * Text font family styles
+ * Creates text font family styles
+ * @param {string} fontFamily - Font family
+ * @returns {string} CSS string for styling
  */
-export const textFontFamilyStyles = (fontFamily?: string) => {
+export const textFontFamilyStyles = (fontFamily?: string): string => {
   if (!fontFamily) return css``;
 
   return css`font-family: ${fontFamily};`;

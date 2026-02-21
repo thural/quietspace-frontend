@@ -6,7 +6,8 @@
  * the ThemeTokens system and maintain compatibility with existing components.
  */
 
-import { css, SerializedStyles } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
     LayoutProps,
@@ -92,15 +93,15 @@ export const createEmotionStyles = (theme: ThemeTokens) => ({
  */
 export const createResponsiveStyles = (
     theme: ThemeTokens,
-    baseStyles: SerializedStyles,
+    baseStyles: string,
     responsive?: {
-        xs?: SerializedStyles;
-        sm?: SerializedStyles;
-        md?: SerializedStyles;
-        lg?: SerializedStyles;
-        xl?: SerializedStyles;
+        xs?: string;
+        sm?: string;
+        md?: string;
+        lg?: string;
+        xl?: string;
     }
-): SerializedStyles => {
+): string => {
     let styles = baseStyles;
 
     if (responsive?.xs) {
@@ -161,7 +162,7 @@ export const createButtonStyles = (
         gradient?: boolean;
         disabled?: boolean;
     }
-): SerializedStyles => {
+): string => {
     const baseStyles = css`
         box-sizing: border-box;
         border: none;
@@ -216,7 +217,7 @@ export const createInputStyles = (
         disabled?: boolean;
         multiline?: boolean;
     }
-): SerializedStyles => {
+): string => {
     const baseInputStyles = getInputFieldStyles(theme, size);
 
     return css`
@@ -254,7 +255,7 @@ export const createContainerStyles = (
         fullWidth?: boolean;
         padding?: string | number;
     }
-): SerializedStyles => {
+): string => {
     const baseContainerStyles = getContainerStyles(theme, variant);
 
     return css`
@@ -282,7 +283,7 @@ export const createContainerStyles = (
 export const createLayoutStyles = (
     theme: ThemeTokens,
     props: LayoutProps
-): SerializedStyles => {
+): string => {
     return css`
         ${layoutPropsToStyles(props, theme)}
     `;
@@ -294,7 +295,7 @@ export const createLayoutStyles = (
 export const createFlexStyles = (
     theme: ThemeTokens,
     props: LayoutProps
-): SerializedStyles => {
+): string => {
     return css`
         ${flexPropsToStyles(props, theme)}
     `;
@@ -306,7 +307,7 @@ export const createFlexStyles = (
 export const createTypographyStyles = (
     theme: ThemeTokens,
     props: TypographyProps
-): SerializedStyles => {
+): string => {
     return css`
         ${typographyPropsToStyles(props, theme)}
     `;
@@ -315,7 +316,7 @@ export const createTypographyStyles = (
 /**
  * Create skeleton styles using Emotion CSS
  */
-export const createSkeletonStyles = (theme: ThemeTokens): SerializedStyles => {
+export const createSkeletonStyles = (theme: ThemeTokens): string => {
     return css`
         background: linear-gradient(90deg, ${getColor(theme, 'background.tertiary')} 25%, ${getColor(theme, 'background.secondary')} 50%, ${getColor(theme, 'background.tertiary')} 75%);
         background-size: 200% 100%;
@@ -337,7 +338,7 @@ export const createSkeletonStyles = (theme: ThemeTokens): SerializedStyles => {
 export const createLoadingSpinnerStyles = (
     _theme: ThemeTokens,
     size: 'sm' | 'md' | 'lg' = 'md'
-): SerializedStyles => {
+): string => {
     const sizeMap = {
         sm: '16px',
         md: '24px',
@@ -362,7 +363,7 @@ export const createLoadingSpinnerStyles = (
 /**
  * Create modal styles using Emotion CSS
  */
-export const createModalStyles = (theme: ThemeTokens): SerializedStyles => {
+export const createModalStyles = (theme: ThemeTokens): string => {
     return css`
         position: fixed;
         top: 0;
@@ -390,7 +391,7 @@ export const createModalStyles = (theme: ThemeTokens): SerializedStyles => {
 export const createToastStyles = (
     theme: ThemeTokens,
     variant: 'success' | 'error' | 'warning' | 'info' = 'info'
-): SerializedStyles => {
+): string => {
     const variantColors = {
         success: getColor(theme, 'semantic.success'),
         error: getColor(theme, 'semantic.error'),
@@ -421,7 +422,7 @@ export const createFocusRingStyles = (
     theme: ThemeTokens,
     color: string = 'brand.500',
     width: string = '2px'
-): SerializedStyles => {
+): string => {
     return css`
         &:focus {
             outline: ${width} solid ${getColor(theme, color)};
@@ -438,7 +439,7 @@ export const createFocusRingStyles = (
 /**
  * Create disabled styles using Emotion CSS
  */
-export const createDisabledStyles = (_theme: ThemeTokens): SerializedStyles => {
+export const createDisabledStyles = (_theme: ThemeTokens): string => {
     return css`
         &:disabled {
             opacity: 0.6;
@@ -453,8 +454,8 @@ export const createDisabledStyles = (_theme: ThemeTokens): SerializedStyles => {
  */
 export const createHoverStyles = (
     _theme: ThemeTokens,
-    hoverStyles: SerializedStyles
-): SerializedStyles => {
+    hoverStyles: string
+): string => {
     return css`
         &:hover {
             ${hoverStyles}
@@ -467,8 +468,8 @@ export const createHoverStyles = (
  */
 export const createActiveStyles = (
     _theme: ThemeTokens,
-    activeStyles: SerializedStyles
-): SerializedStyles => {
+    activeStyles: string
+): string => {
     return css`
         &:active {
             ${activeStyles}
@@ -479,7 +480,7 @@ export const createActiveStyles = (
 /**
  * Combine multiple Emotion styles
  */
-export const combineStyles = (...styles: (SerializedStyles | undefined)[]): SerializedStyles => {
+export const combineStyles = (...styles: (string | undefined)[]): string => {
     return css`
         ${styles.filter(Boolean).join(' ')}
     `;
@@ -490,8 +491,8 @@ export const combineStyles = (...styles: (SerializedStyles | undefined)[]): Seri
  */
 export const createConditionalStyles = (
     condition: boolean,
-    styles: SerializedStyles
-): SerializedStyles | undefined => {
+    styles: string
+): string | undefined => {
     return condition ? styles : undefined;
 };
 
@@ -500,9 +501,9 @@ export const createConditionalStyles = (
  */
 export const createThemeAwareStyles = (
     theme: ThemeTokens | undefined,
-    styles: SerializedStyles,
-    fallbackStyles?: SerializedStyles
-): SerializedStyles => {
+    styles: string,
+    fallbackStyles?: string
+): string => {
     return theme ? styles : (fallbackStyles || css``);
 };
 
@@ -512,7 +513,7 @@ export const createThemeAwareStyles = (
 export const getButtonVariantStyles = (
     variant: ComponentVariant,
     theme: ThemeTokens
-): SerializedStyles => {
+): string => {
     const variantColors = {
         primary: css`
       background-color: ${getColor(theme, 'brand.500')};
@@ -585,7 +586,7 @@ export const getButtonVariantStyles = (
 export const getSizeStyles = (
     size: ComponentSize,
     theme: ThemeTokens
-): SerializedStyles => {
+): string => {
     const sizeStyles = {
         xs: css`
       padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
@@ -618,232 +619,8 @@ export const getSizeStyles = (
 export const getFocusStyles = (
     theme: ThemeTokens,
     color: string = 'brand.500'
-): SerializedStyles => {
+): string => {
     return css`
     box-shadow: 0 0 0 2px ${getColor(theme, color)}40;
   `;
-};
-
-// ============================================================================
-// MIGRATION HELPER FUNCTIONS - Styled Components to Emotion Conversion
-// ============================================================================
-
-/**
- * Convert styled-component theme prop pattern to emotion utility
- * 
- * @param theme - ThemeTokens object
- * @param styledComponentCSS - CSS template string with ${props => props.theme.*} patterns
- * @returns SerializedStyles for emotion
- */
-export const convertStyledComponentTheme = (
-    theme: ThemeTokens,
-    styledComponentCSS: TemplateStringsArray,
-    ...values: any[]
-): SerializedStyles => {
-    // Process the CSS template to convert styled-components patterns to emotion
-    let processedCSS = styledComponentCSS[0];
-
-    // Replace common styled-components patterns with direct theme access
-    processedCSS = processedCSS.replace(/\$\{props => props\.theme\./g, '${theme.');
-    processedCSS = processedCSS.replace(/\$\{props\.theme\./g, '${theme.');
-
-    return css([processedCSS, ...values]);
-};
-
-/**
- * Create emotion styles from styled-component withConfig pattern
- * 
- * @param shouldForwardProp - Function to determine which props to forward
- * @param styledComponentFn - Styled component function
- * @returns Emotion CSS function
- */
-export const convertWithConfigPattern = <T extends Record<string, any>>(
-    shouldForwardProp: (prop: keyof T) => boolean,
-    stylesFn: (props: { theme: ThemeTokens } & T) => SerializedStyles
-) => {
-    return (props: { theme: ThemeTokens } & T) => {
-        // Filter props based on shouldForwardProp logic
-        const filteredProps: Partial<T> = {};
-        Object.keys(props).forEach((key) => {
-            if (shouldForwardProp(key as keyof T)) {
-                (filteredProps as any)[key] = props[key as keyof T];
-            }
-        });
-
-        return stylesFn({ ...props, ...filteredProps });
-    };
-};
-
-/**
- * Convert styled-component CSS with theme interpolation to emotion
- * 
- * @param theme - ThemeTokens object
- * @param cssString - CSS string with styled-components theme interpolation
- * @returns Processed CSS string for emotion
- */
-export const convertThemeInterpolation = (theme: ThemeTokens, cssString: string): string => {
-    return cssString
-        // Replace ${props => props.theme.colors.*} patterns
-        .replace(/\$\{props => props\.theme\.colors\.([^}]+)\}/g, (match, colorPath) => {
-            return getColor(theme, colorPath);
-        })
-        // Replace ${props.theme.colors.*} patterns
-        .replace(/\$\{props\.theme\.colors\.([^}]+)\}/g, (match, colorPath) => {
-            return getColor(theme, colorPath);
-        })
-        // Replace ${props => props.theme.spacing.*} patterns
-        .replace(/\$\{props => props\.theme\.spacing\.([^}]+)\}/g, (match, spacingPath) => {
-            return getSpacing(theme, spacingPath);
-        })
-        // Replace ${props.theme.spacing.*} patterns
-        .replace(/\$\{props\.theme\.spacing\.([^}]+)\}/g, (match, spacingPath) => {
-            return getSpacing(theme, spacingPath);
-        })
-        // Replace ${props => props.theme.typography.*} patterns
-        .replace(/\$\{props => props\.theme\.typography\.([^}]+)\}/g, (match, typoPath) => {
-            return getTypography(theme, typoPath);
-        })
-        // Replace ${props.theme.typography.*} patterns
-        .replace(/\$\{props\.theme\.typography\.([^}]+)\}/g, (match, typoPath) => {
-            return getTypography(theme, typoPath);
-        })
-        // Replace ${props => props.theme.radius.*} patterns
-        .replace(/\$\{props => props\.theme\.radius\.([^}]+)\}/g, (match, radiusPath) => {
-            return getRadius(theme, radiusPath);
-        })
-        // Replace ${props.theme.radius.*} patterns
-        .replace(/\$\{props\.theme\.radius\.([^}]+)\}/g, (match, radiusPath) => {
-            return getRadius(theme, radiusPath);
-        });
-};
-
-/**
- * Create a styled-component to emotion conversion helper
- * 
- * @param theme - ThemeTokens object
- * @returns Object with conversion utilities
- */
-export const createStyledComponentsConverter = (theme: ThemeTokens) => ({
-    /**
-     * Convert a styled-component CSS string to emotion CSS
-     */
-    convert: (cssString: string): SerializedStyles => {
-        const processedCSS = convertThemeInterpolation(theme, cssString);
-        return css([processedCSS]);
-    },
-
-    /**
-     * Convert theme property access
-     */
-    theme: {
-        color: (path: string) => getColor(theme, path),
-        spacing: (path: string) => getSpacing(theme, path),
-        typography: (path: string) => getTypography(theme, path),
-        radius: (path: string) => getRadius(theme, path),
-        shadow: (path: string) => getShadow(theme, path),
-        transition: (properties?: string, duration?: string, easing?: string) =>
-            getTransition(theme, properties, duration, easing),
-        borderWidth: (path: string) => getBorderWidth(theme, path),
-    },
-
-    /**
-     * Create responsive styles
-     */
-    responsive: createResponsiveStyles,
-
-    /**
-     * Create button styles
-     */
-    button: createButtonStyles,
-
-    /**
-     * Create input styles
-     */
-    input: createInputStyles,
-
-    /**
-     * Create container styles
-     */
-    container: createContainerStyles,
-});
-
-/**
- * Migration template for common styled-component patterns
- */
-export const migrationTemplates = {
-    /**
-     * Basic styled.div conversion
-     */
-    basicDiv: (theme: ThemeTokens, styles: string) => {
-        return css([convertThemeInterpolation(theme, styles)]);
-    },
-
-    /**
-     * Styled component with props conversion
-     */
-    withProps: <T extends Record<string, any>>(
-        theme: ThemeTokens,
-        styles: string,
-        props: T
-    ) => {
-        return css([convertThemeInterpolation(theme, styles)]);
-    },
-
-    /**
-     * Styled component with variant system
-     */
-    withVariants: (
-        theme: ThemeTokens,
-        baseStyles: string,
-        variants: Record<string, string>,
-        currentVariant?: string
-    ) => {
-        let styles = convertThemeInterpolation(theme, baseStyles);
-
-        if (currentVariant && variants[currentVariant]) {
-            styles += ' ' + convertThemeInterpolation(theme, variants[currentVariant]);
-        }
-
-        return css([styles]);
-    },
-
-    /**
-     * Styled component with size system
-     */
-    withSizes: (
-        theme: ThemeTokens,
-        baseStyles: string,
-        sizes: Record<string, string>,
-        currentSize?: string
-    ) => {
-        let styles = convertThemeInterpolation(theme, baseStyles);
-
-        if (currentSize && sizes[currentSize]) {
-            styles += ' ' + convertThemeInterpolation(theme, sizes[currentSize]);
-        }
-
-        return css([styles]);
-    },
-};
-
-/**
- * Helper to convert CSS object styles to emotion CSS
- */
-export const convertObjectStyles = (
-    theme: ThemeTokens,
-    styleObject: Record<string, any>
-): SerializedStyles => {
-    const convertedStyles: string[] = [];
-
-    Object.entries(styleObject).forEach(([property, value]) => {
-        if (typeof value === 'string' && value.includes('props.theme')) {
-            // Convert styled-components theme interpolation
-            const convertedValue = convertThemeInterpolation(theme, value);
-            convertedStyles.push(`${property}: ${convertedValue}`);
-        } else {
-            convertedStyles.push(`${property}: ${value}`);
-        }
-    });
-
-    return css([convertedStyles.join('; ')]);
 };

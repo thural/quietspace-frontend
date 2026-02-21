@@ -8,13 +8,16 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * CenterContainer base styles
+ * Creates center container base styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const centerContainerBaseStyles = (theme: ThemeTokens) => css`
+export const centerContainerBaseStyles = (theme: ThemeTokens): string => css`
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -22,18 +25,23 @@ export const centerContainerBaseStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * CenterContainer responsive styles
+ * Creates center container responsive styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const centerContainerResponsiveStyles = (theme: ThemeTokens) => css`
+export const centerContainerResponsiveStyles = (theme: ThemeTokens): string => css`
   @media (max-width: 768px) {
     padding: ${theme.spacing.sm};
   }
 `;
 
 /**
- * CenterContainer variant styles
+ * Creates center container variant styles using theme tokens
+ * @param {string} variant - Container variant
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const centerContainerVariantStyles = (variant?: string, theme?: ThemeTokens) => {
+export const centerContainerVariantStyles = (variant?: string, theme?: ThemeTokens): string => {
   const variants = {
     default: css``,
     fullscreen: css`

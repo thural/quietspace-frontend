@@ -1,11 +1,17 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Header container styles
+ * Creates header container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Header variant
+ * @param {boolean} sticky - Whether header is sticky
+ * @param {boolean} shadow - Whether to show shadow
+ * @param {number} height - Header height
+ * @returns {string} CSS string for styling
  */
-export const headerContainerStyles = (theme: ThemeTokens, variant: string = 'default', sticky: boolean = false, shadow: boolean = true, height: number = 64) => css`
+export const headerContainerStyles = (theme: ThemeTokens, variant: string = 'default', sticky: boolean = false, shadow: boolean = true, height: number = 64): string => css`
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -27,9 +33,11 @@ export const headerContainerStyles = (theme: ThemeTokens, variant: string = 'def
 `;
 
 /**
- * Header logo section styles
+ * Creates header logo section styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const logoSectionStyles = (theme: ThemeTokens) => css`
+export const logoSectionStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.sm};
@@ -48,9 +56,11 @@ export const logoSectionStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Header navigation styles
+ * Creates header navigation styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const navigationStyles = (theme: ThemeTokens) => css`
+export const navigationStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.md};
@@ -62,9 +72,13 @@ export const navigationStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Navigation item styles
+ * Creates navigation item styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} active - Whether item is active
+ * @param {boolean} disabled - Whether item is disabled
+ * @returns {string} CSS string for styling
  */
-export const navItemStyles = (theme: ThemeTokens, active: boolean = false, disabled: boolean = false) => css`
+export const navItemStyles = (theme: ThemeTokens, active: boolean = false, disabled: boolean = false): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.xs};
@@ -95,9 +109,11 @@ export const navItemStyles = (theme: ThemeTokens, active: boolean = false, disab
 `;
 
 /**
- * Header actions section styles
+ * Creates header actions section styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const actionsSectionStyles = (theme: ThemeTokens) => css`
+export const actionsSectionStyles = (theme: ThemeTokens): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.md};
@@ -105,9 +121,12 @@ export const actionsSectionStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Search container styles
+ * Creates search container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isOpen - Whether search is open
+ * @returns {string} CSS string for styling
  */
-export const searchContainerStyles = (theme: ThemeTokens, isOpen: boolean = false) => css`
+export const searchContainerStyles = (theme: ThemeTokens, isOpen: boolean = false): string => css`
   position: relative;
   display: flex;
   align-items: center;
@@ -155,9 +174,11 @@ export const searchContainerStyles = (theme: ThemeTokens, isOpen: boolean = fals
 `;
 
 /**
- * User menu styles
+ * Creates user menu styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const userMenuStyles = (theme: ThemeTokens) => css`
+export const userMenuStyles = (theme: ThemeTokens): string => css`
   position: relative;
   display: flex;
   align-items: center;
@@ -207,9 +228,11 @@ export const userMenuStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Mobile menu styles
+ * Creates mobile menu styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const mobileMenuStyles = (theme: ThemeTokens) => css`
+export const mobileMenuStyles = (theme: ThemeTokens): string => css`
   display: none;
   
   @media (max-width: ${theme.breakpoints.lg}) {
@@ -232,9 +255,11 @@ export const mobileMenuStyles = (theme: ThemeTokens) => css`
 `;
 
 /**
- * Badge styles
+ * Creates badge styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const badgeStyles = (theme: ThemeTokens) => css`
+export const badgeStyles = (theme: ThemeTokens): string => css`
   position: absolute;
   top: -4px;
   right: -4px;

@@ -2,7 +2,8 @@
  * Moved from core theming to shared UI utilities.
  */
 
-import { keyframes } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { keyframes } from '@emotion/css';
 
 /**
  * Optimized keyframes for animations

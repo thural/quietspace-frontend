@@ -4,13 +4,18 @@
  * Emotion CSS styles for the SwitchStyled component.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Create switch styled container styles using theme tokens
+ * Creates switch styled container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {'md' | 'sm' | 'lg'} size - Switch size
+ * @param {boolean} disabled - Whether switch is disabled
+ * @returns {string} CSS string for styling
  */
-export const createSwitchStyledContainerStyles = (theme: ThemeTokens, size?: 'md' | 'sm' | 'lg', disabled?: boolean) => css`
+export const createSwitchStyledContainerStyles = (theme: ThemeTokens, size?: 'md' | 'sm' | 'lg', disabled?: boolean): string => css`
   display: flex;
   align-items: center;
   gap: ${theme.spacing.sm};
