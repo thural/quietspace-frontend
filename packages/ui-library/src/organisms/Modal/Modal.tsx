@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ReactNode, createRef } from 'react';
 import { IModalProps, IModalState, IModalAction } from './interfaces/IModal';

@@ -8,6 +8,7 @@
  */
 
 import { css } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for typography wrapper
@@ -15,7 +16,7 @@ import { css } from '@emotion/css';
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const typographyWrapperStyles = (theme?: any) => css`
+export const typographyWrapperStyles = (theme: ThemeTokens) => css`
   display: contents;
   
   // Ensure proper accessibility and semantic structure
@@ -24,7 +25,7 @@ export const typographyWrapperStyles = (theme?: any) => css`
   }
   
   // Responsive font sizing
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
+  @media (max-width: ${theme.breakpoints.sm || '640px'}) {
     font-size: 0.9em;
   }
 `;

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ReactNode } from 'react';
 import { IPageLayoutProps, IPageLayoutState } from './interfaces/IPageLayout';
