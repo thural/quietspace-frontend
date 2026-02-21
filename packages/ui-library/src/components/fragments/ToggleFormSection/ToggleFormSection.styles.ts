@@ -5,37 +5,38 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Creates toggle form section container styles
+ * Creates toggle form section container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const createToggleFormSectionStyles = (theme?: ThemeTokens) => {
-  const currentTheme = theme || THEME_DEFAULTS;
-  
+export const createToggleFormSectionStyles = (theme: ThemeTokens): string => {
   return css`
     width: 100%;
-    padding: ${currentTheme.spacing.md};
-    background-color: ${currentTheme.colors.background.primary};
-    border-radius: ${currentTheme.radius.md};
-    border: 1px solid ${currentTheme.colors.border.light};
+    padding: ${theme.spacing.md};
+    background-color: ${theme.colors.background.primary};
+    border-radius: ${theme.radius.md};
+    border: 1px solid ${theme.colors.border.light};
     transition: all 0.2s ease;
 
     &:hover {
-      border-color: ${currentTheme.colors.border.medium};
+      border-color: ${theme.colors.border.medium};
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
     .form-content {
       display: flex;
       align-items: center;
-      gap: ${currentTheme.spacing.md};
+      gap: ${theme.spacing.md};
 
       &.vertical {
         flex-direction: column;
         align-items: flex-start;
-        gap: ${currentTheme.spacing.sm};
+        gap: ${theme.spacing.sm};
       }
     }
 
@@ -43,30 +44,30 @@ export const createToggleFormSectionStyles = (theme?: ThemeTokens) => {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: ${currentTheme.spacing.sm};
+      margin-bottom: ${theme.spacing.sm};
 
       .title {
-        font-size: ${currentTheme.typography.fontSize.lg};
-        font-weight: ${currentTheme.typography.fontWeight.semibold};
-        color: ${currentTheme.colors.text.primary};
+        font-size: ${theme.typography.fontSize.lg};
+        font-weight: ${theme.typography.fontWeight.semibold};
+        color: ${theme.colors.text.primary};
       }
 
       .toggle-button {
         background: none;
         border: none;
-        padding: ${currentTheme.spacing.xs} ${currentTheme.spacing.sm};
-        border-radius: ${currentTheme.radius.sm};
+        padding: ${theme.spacing.xs} ${theme.spacing.sm};
+        border-radius: ${theme.radius.sm};
         cursor: pointer;
         display: flex;
         align-items: center;
-        gap: ${currentTheme.spacing.xs};
-        color: ${currentTheme.colors.text.secondary};
-        font-size: ${currentTheme.typography.fontSize.sm};
+        gap: ${theme.spacing.xs};
+        color: ${theme.colors.text.secondary};
+        font-size: ${theme.typography.fontSize.sm};
         transition: all 0.2s ease;
 
         &:hover {
-          background-color: ${currentTheme.colors.background.secondary};
-          color: ${currentTheme.colors.text.primary};
+          background-color: ${theme.colors.background.secondary};
+          color: ${theme.colors.text.primary};
         }
 
         &:active {
@@ -84,7 +85,7 @@ export const createToggleFormSectionStyles = (theme?: ThemeTokens) => {
     }
 
     .form-body {
-      margin-bottom: ${currentTheme.spacing.md};
+      margin-bottom: ${theme.spacing.md};
 
       &.collapsed {
         display: none;
@@ -92,20 +93,20 @@ export const createToggleFormSectionStyles = (theme?: ThemeTokens) => {
     }
 
     @media (max-width: 768px) {
-      padding: ${currentTheme.spacing.sm};
+      padding: ${theme.spacing.sm};
 
       .form-content {
-        gap: ${currentTheme.spacing.sm};
+        gap: ${theme.spacing.sm};
 
         &.vertical {
-          gap: ${currentTheme.spacing.xs};
+          gap: ${theme.spacing.xs};
         }
       }
 
       .form-header {
         flex-direction: column;
         align-items: flex-start;
-        gap: ${currentTheme.spacing.sm};
+        gap: ${theme.spacing.sm};
 
         .toggle-button {
           align-self: flex-end;

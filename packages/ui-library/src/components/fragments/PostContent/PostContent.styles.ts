@@ -5,15 +5,13 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Creates post content container styles
  */
-export const createPostContentStyles = (theme?: ThemeTokens) => {
-  const currentTheme = theme || THEME_DEFAULTS;
-
+export const createPostContentStyles = (theme: ThemeTokens) => {
   return css`
     width: 100%;
     cursor: pointer;
@@ -24,10 +22,10 @@ export const createPostContentStyles = (theme?: ThemeTokens) => {
     }
 
     .post-photo {
-      margin: ${currentTheme.spacing.md} 0;
-      border-radius: ${currentTheme.radius.md};
+      margin: ${theme.spacing.md} 0;
+      border-radius: ${theme.radius.md};
       overflow: hidden;
-      background-color: ${currentTheme.colors.background.secondary};
+      background-color: ${theme.colors.background.secondary};
 
       img {
         width: 100%;
@@ -42,48 +40,48 @@ export const createPostContentStyles = (theme?: ThemeTokens) => {
     }
 
     .post-poll {
-      margin: ${currentTheme.spacing.md} 0;
-      padding: ${currentTheme.spacing.sm};
-      background-color: ${currentTheme.colors.background.secondary};
-      border-radius: ${currentTheme.radius.sm};
-      border: 1px solid ${currentTheme.colors.border.light};
+      margin: ${theme.spacing.md} 0;
+      padding: ${theme.spacing.sm};
+      background-color: ${theme.colors.background.secondary};
+      border-radius: ${theme.radius.sm};
+      border: 1px solid ${theme.colors.border.light};
 
       .poll-question {
-        font-size: ${currentTheme.typography.fontSize.base};
-        font-weight: ${currentTheme.typography.fontWeight.semibold};
-        color: ${currentTheme.colors.text.primary};
-        margin-bottom: ${currentTheme.spacing.sm};
+        font-size: ${theme.typography.fontSize.base};
+        font-weight: ${theme.typography.fontWeight.semibold};
+        color: ${theme.colors.text.primary};
+        margin-bottom: ${theme.spacing.sm};
       }
 
       .poll-options {
         .poll-option {
-          padding: ${currentTheme.spacing.xs} ${currentTheme.spacing.xs};
+          padding: ${theme.spacing.xs} ${theme.spacing.xs};
 
           span:first-child {
-            font-size: ${currentTheme.typography.fontSize.xs};
+            font-size: ${theme.typography.fontSize.xs};
           }
         }
 
         .vote-count {
-          font-size: ${currentTheme.typography.fontSize.xs};
-          color: ${currentTheme.colors.text.secondary};
-          font-weight: ${currentTheme.typography.fontWeight.medium};
+          font-size: ${theme.typography.fontSize.xs};
+          color: ${theme.colors.text.secondary};
+          font-weight: ${theme.typography.fontWeight.medium};
         }
       }
     }
 
     @media (max-width: 768px) {
       .post-photo {
-        margin: ${currentTheme.spacing.sm} 0;
+        margin: ${theme.spacing.sm} 0;
       }
 
       .post-poll {
-        margin: ${currentTheme.spacing.sm} 0;
-        padding: ${currentTheme.spacing.xs};
+        margin: ${theme.spacing.sm} 0;
+        padding: ${theme.spacing.xs};
 
         .poll-options {
           .poll-option {
-            padding: ${currentTheme.spacing.xs} ${currentTheme.spacing.xs};
+            padding: ${theme.spacing.xs} ${theme.spacing.xs};
           }
         }
       }
