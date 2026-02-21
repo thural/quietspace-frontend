@@ -1,3 +1,4 @@
+/** @jsxImportSource @emotion/css */
 /**
  * FollowToggle Component Styles
  * 
@@ -5,8 +6,8 @@
  * following theme system patterns and responsive design.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for follow toggle button

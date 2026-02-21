@@ -1,3 +1,4 @@
+/** @jsxImportSource @emotion/css */
 /**
  * Conditional Component Styles
  * 
@@ -6,7 +7,7 @@
  * for consistency with the enterprise pattern.
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 
 /**
  * Generates styles for conditional wrapper
