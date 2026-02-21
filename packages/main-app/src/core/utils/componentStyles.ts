@@ -2,11 +2,11 @@
  * Component Style Utilities
  * 
  * Utility functions for creating component styles using theme tokens.
- * Moved from ui-library to establish proper architectural boundaries.
+ * Moved from @quiet-space/core-theming to maintain proper architectural boundaries.
  */
 
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '../tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create text input styles using theme tokens

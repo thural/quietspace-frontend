@@ -50,18 +50,8 @@ export {
   mergeWithDefaults
 } from './types/themeHelpers';
 
-// Component style utilities - Clean API
-export {
-  createTextInputStyles,
-  createTextAreaStyles,
-  createSearchInputStyles,
-  createEmojiInputStyles,
-  createSegmentedControlStyles,
-  createLoadingSpinnerStyles,
-  createPostListStyles,
-  createPostCardStyles,
-  createTabsStyles
-} from './utils/ComponentStyles';
+// Component style utilities - MOVED to main-app
+// Component style utilities are now in packages/main-app/src/core/utils/componentStyles.ts
 
 // Layout utilities - Clean API  
 export type {

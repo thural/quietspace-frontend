@@ -8,9 +8,6 @@
 // Types and interfaces
 export * from './types/index';
 
-// Classes
-export * from './classes/index';
-
 // Core implementations
 export * from './core/LoggerRegistry';
 

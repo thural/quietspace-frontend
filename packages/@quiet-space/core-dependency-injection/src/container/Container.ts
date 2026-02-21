@@ -322,8 +322,7 @@ export class Container {
       };
 
       this.healthMonitor = new ContainerHealthMonitor(
-        { ...defaultConfig, ...config },
-        this
+        { ...defaultConfig, ...config }
       );
     }
 

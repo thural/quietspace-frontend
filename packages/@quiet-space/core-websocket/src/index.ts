@@ -6,10 +6,6 @@
  * Internal implementation is completely encapsulated.
  */
 
-// Import types for factory function signatures
-import { TYPES } from '@quiet-space/core-dependency-injection';
-import type { Container } from '@quiet-space/core-dependency-injection';
-
 // Core WebSocket interfaces - Public API Only (Black Box Pattern)
 export type {
   IWebSocketService,
@@ -17,7 +13,8 @@ export type {
   WebSocketConfig,
   WebSocketMessage,
   WebSocketState,
-  WebSocketConnectionInfo
+  WebSocketConnectionInfo,
+  WebSocketStatus
 } from './types';
 
 // Services - Public API Only (Black Box Pattern)
@@ -36,57 +33,35 @@ export type {
   RoutingMetrics
 } from './services/MessageRouter';
 
-// Connection Manager - Public API Only (Black Box Pattern)
-// export type {
-//   ConnectionMetrics as ConnectionManagerMetrics
-// } from './managers/ConnectionManager';
-
-// Cache Manager - Public API Only (Black Box Pattern)
-// export type {
-//   CacheMetrics
-// } from './cache/WebSocketCacheManager';
-
-// Factory functions - Clean API for service creation
-export function createWebSocketService(
-  container: Container
-): any {
-  try {
-    // Get required dependencies from DI container
-    const cacheService = container.getByToken(TYPES.CACHE_SERVICE);
-    const loggerService = container.getByToken(TYPES.LOGGER_SERVICE);
-
-    // Use dependencies to avoid warnings
-    console.log('WebSocket service created with dependencies:', { cacheService, loggerService });
-
-    // Return a mock service for now
-    return {
-      cacheManager: null,
-      isConnected: false,
-      connect: () => Promise.resolve(),
-      disconnect: () => Promise.resolve(),
-      send: () => Promise.resolve()
-    };
-  } catch (error) {
-    console.error('Failed to create WebSocket service:', error);
-    throw error;
-  }
-}
+// Contract-based factory functions - Dependency inversion support
+export {
+  createContractBasedWebSocketService,
+  createWebSocketServiceFromDI,
+  type ContractBasedWebSocketConfig
+} from './factory/ContractBasedWebSocketFactory';
 
 // Default export for convenience
-export default createWebSocketService;
+import { createContractBasedWebSocketService } from './factory/ContractBasedWebSocketFactory';
+export default createContractBasedWebSocketService;
 
 // Module information
 export const WEBSOCKET_MODULE_VERSION = '1.0.0';
 export const WEBSOCKET_MODULE_INFO = {
   name: 'Enterprise WebSocket Module',
   version: WEBSOCKET_MODULE_VERSION,
-  description: 'Enterprise WebSocket service with caching and reconnection',
+  description: 'Enterprise WebSocket service with contract-based abstractions',
   features: [
     'Automatic reconnection',
     'Message caching',
     'Connection pooling',
     'Enterprise patterns',
     'TypeScript support',
-    'Black Box architecture'
+    'Black Box architecture',
+    'Dependency inversion',
+    'Contract-based abstractions'
+  ],
+  dependencies: [
+    '@quiet-space/core-contracts',
+    '@quiet-space/core-dependency-injection'
   ]
 };

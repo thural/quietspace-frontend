@@ -1,7 +1,7 @@
 /**
  * Cache Module Index - Black Box Pattern
  *
- * Exports only public interfaces and factory functions.
+ * Core exports only public interfaces and factory functions.
  * Internal implementation details are completely hidden.
  */
 

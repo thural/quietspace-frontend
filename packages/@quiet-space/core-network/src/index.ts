@@ -27,33 +27,23 @@ export type {
     ResponseType
 } from './interfaces';
 
-// Factory functions - Clean API for service creation
+// Contract-based factory functions - Dependency inversion support
 export {
-    createApiClient,
+    createContractBasedApiClient,
     createApiClientFromDI,
-    createRestClient,
-    createAuthenticatedApiClient,
-    createMockApiClient,
-    createApiClientWithFactory,
-    apiClientFactoryRegistry
-} from './factory';
+    createContractBasedRestClient,
+    createRestClientFromDI,
+    type ContractBasedApiClientConfig
+} from './factory/ContractBasedApiClientFactory';
 
 // Authenticated factory functions - Pre-configured with authentication
 export {
-    createAuthenticatedApiClient as createAuthApiClient,
-    createAuthenticatedApiClientFromDI as createAuthApiClientFromDI,
+    createAuthenticatedApiClient,
+    createAuthenticatedApiClientFromDI,
     createTokenProvider,
     createAutoAuthApiClient,
     SimpleTokenProvider
 } from './authenticatedFactory';
-
-// DI-based factory functions
-export {
-    createDIAuthenticatedApiClient,
-    createAutoAuthApiClient as createDIAutoAuthApiClient,
-    createTokenProvider as createDITokenProvider,
-    createApiClientFactory
-} from './factory/diApiClientFactory';
 
 // Token provider interface
 export type { ITokenProvider } from './authenticatedFactory';
@@ -133,11 +123,6 @@ export {
 // Default client instance for convenience
 export { defaultApiClient } from './factory';
 
-// Legacy exports for backward compatibility (deprecated)
-// These will be removed in a future major version
-export { ApiClient as _ApiClient } from './api/ApiClient';
-export { RestClient as _RestClient } from './rest/RestClient';
-
 /**
  * Network Module Version
  */
@@ -149,7 +134,7 @@ export const NETWORK_MODULE_VERSION = '1.0.0';
 export const NETWORK_MODULE_INFO = {
     name: 'Enterprise Network Module',
     version: NETWORK_MODULE_VERSION,
-    description: 'Centralized network management with enterprise patterns',
+    description: 'Centralized network management with enterprise patterns and dependency inversion',
     features: [
         'HTTP client with full REST support',
         'Authentication management',
@@ -157,13 +142,13 @@ export const NETWORK_MODULE_INFO = {
         'Request/response interceptors',
         'Environment-specific configurations',
         'Dependency injection support',
+        'Contract-based abstractions',
         'Type safety throughout',
         'Timeout and cancellation support',
         'Response parsing for multiple formats'
     ],
     dependencies: [
-        '@core/di',
-        '@core/cache',
-        '@core/services'
+        '@quiet-space/core-contracts',
+        '@quiet-space/core-dependency-injection'
     ]
 };
