@@ -1,6 +1,6 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import React, { ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ThemeTokens } from '@quiet-space/core-theming';
 import { ISwitchStyledProps } from './interfaces';

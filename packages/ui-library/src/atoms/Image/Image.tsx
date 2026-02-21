@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import { ReactNode } from 'react';
 import { IImageProps } from './interfaces';
 import { createImageStyles } from './styles';
