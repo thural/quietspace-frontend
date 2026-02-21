@@ -58,7 +58,7 @@ export const privateBlockIconStyles = (theme: ThemeTokens) => css`
  * @returns CSS object for styled component
  */
 export const privateBlockMessageStyles = (theme: ThemeTokens) => css`
-  font-size: ${theme.typography.fontSize.md};
+  font-size: ${theme.typography.fontSize.base};
   font-weight: 500;
   color: ${theme.colors.text.secondary};
   margin: 0;

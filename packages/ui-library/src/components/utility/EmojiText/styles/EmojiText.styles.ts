@@ -1,8 +1,9 @@
+/** @jsxImportSource @emotion/css */
 /**
  * EmojiText Component Styles
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 
 /**
  * Base emoji text container styles

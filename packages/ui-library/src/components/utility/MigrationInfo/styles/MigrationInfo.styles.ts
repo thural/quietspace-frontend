@@ -1,8 +1,9 @@
+/** @jsxImportSource @emotion/css */
 /**
  * MigrationInfo Component Styles
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 
 /**
  * Base migration info container styles
