@@ -247,32 +247,53 @@ const LazyComponent = React.lazy(() => import('@/shared/ui/components/Component'
 
 ## Styling
 
-Components use styled-components with theme integration:
+Components use @emotion/css exclusively for styling. The @emotion/react, styled-components, and react-jss libraries have been eliminated:
 
 ```typescript
-import { ThemeProvider } from 'styled-components';
+// MyComponent.styles.js - Dedicated style file
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import { getSpacing, getColor, getRadius } from '@/shared/ui/components/utils';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-const App = () => {
-  return (
-    <ThemeProvider theme={theme}>
-      <YourComponents />
-    </ThemeProvider>
-  );
-};
+/**
+ * Creates base styles for component using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getBaseStyle = (theme: ThemeTokens) => css`
+  background-color: ${getColor(theme, 'background.primary')};
+  color: ${getColor(theme, 'text.primary')};
+  padding: ${getSpacing(theme, 'md')};
+  border-radius: ${getRadius(theme, 'md')};
+`;
 ```
 
-## Testing
-
-Components are designed to be testable:
-
+### ❌ INCORRECT - These libraries are eliminated
 ```typescript
-import { render, screen } from '@testing-library/react';
-import { LoginForm } from '@/shared/ui/components/authentication';
+// DO NOT USE - @emotion/react eliminated
+import { css } from '@emotion/react';
 
-test('LoginForm renders correctly', () => {
-  render(<LoginForm onSubmit={jest.fn()} />);
-  expect(screen.getByRole('form')).toBeInTheDocument();
-});
+// DO NOT USE - styled-components eliminated
+import styled from 'styled-components';
+
+// DO NOT USE - react-jss eliminated
+import { createUseStyles } from 'react-jss';
+
+// DO NOT USE - THEME_DEFAULTS eliminated
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+
+// DO NOT USE - Fallback values eliminated
+const styles = (theme?: ThemeTokens) => css`
+  padding: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md}; // ❌ NO
+`;
+
+// DO NOT USE - Style functions declared in components
+// ❌ WRONG - Never declare style functions in component files
+const MyComponent = ({ theme }) => {
+  const getStyles = (theme) => css`...`; // ❌ NEVER DO THIS
+  return <div className={getStyles(theme)}>Content</div>;
+};
 ```
 
 ## Migration Guide

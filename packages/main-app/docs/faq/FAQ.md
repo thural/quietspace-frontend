@@ -154,22 +154,24 @@ class UserService {
 ```typescript
 // 1. Create component file
 // src/shared/ui/components/custom/MyComponent.tsx
-import styled from 'styled-components';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
 
 interface MyComponentProps extends BaseComponentProps {
   variant?: 'primary' | 'secondary';
 }
 
-const StyledComponent = styled.div<{ theme: EnhancedTheme }>`
-  padding: ${props => props.theme.spacing.md};
-  background-color: ${props => props.theme.colors.background.primary};
+const createMyComponentStyles = (theme: any) => css`
+  padding: ${theme.spacing?.md || '16px'};
+  background-color: ${theme.colors?.background?.primary || '#ffffff'};
 `;
 
+// In component
 export const MyComponent: React.FC<MyComponentProps> = ({ children, variant = 'primary' }) => (
-  <StyledComponent variant={variant}>
+  <div css={createMyComponentStyles}>
     {children}
-  </StyledComponent>
+  </div>
 );
 ```
 
@@ -194,13 +196,13 @@ const MyComponent = () => {
 };
 ```
 
-### **Q: What's the difference between styled-components and JSS?**
+### **Q: What's the difference between @emotion/css and traditional CSS-in-JS?**
 
 **A:** 
-- **Styled-components**: CSS-in-JS with template literals, better performance, theme integration
-- **JSS**: Object-based styling, slower runtime, being phased out
+- **@emotion/css**: CSS-in-JS with zero-runtime overhead, better performance, theme integration
+- **Traditional CSS**: Static stylesheets, slower development, no theme integration
 
-**Migration**: QuietSpace has migrated from JSS to styled-components for better performance and developer experience.
+**Migration**: QuietSpace has migrated to @emotion/css for better performance, zero-runtime overhead, and seamless theme integration.
 
 ---
 
@@ -519,7 +521,7 @@ useEffect(() => {
 
 **A:** Check these:
 1. **Theme provider wrapper**: Ensure app is wrapped in ThemeProvider
-2. **CSS specificity**: Styled-components have higher specificity
+2. **CSS specificity**: Emotion CSS has predictable specificity
 3. **Import order**: Import theme before components
 4. **Class names**: Check for conflicting class names
 
@@ -557,7 +559,7 @@ useEffect(() => {
 ### **External Resources:**
 - [React Documentation](https://react.dev/)
 - [TypeScript Handbook](https://www.typescriptlang.org/docs/)
-- [Styled Components Docs](https://styled-components.com/docs)
+- [Emotion CSS Docs](https://emotion.sh/docs/css)
 - [Testing Library Docs](https://testing-library.com/docs/)
 
 ---

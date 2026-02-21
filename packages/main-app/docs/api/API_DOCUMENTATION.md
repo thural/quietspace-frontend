@@ -441,25 +441,23 @@ interface EnhancedTheme {
 #### **Theme Usage Examples**
 
 ```typescript
-// Using theme in styled-components
-const StyledComponent = styled.div<{ theme: EnhancedTheme }>`
-  padding: ${props => props.theme.spacing.lg};
-  background-color: ${props => props.theme.colors.background.primary};
-  color: ${props => props.theme.colors.text.primary};
-  border-radius: ${props => props.theme.radius.md};
-  transition: ${props => props.theme.transitions.normal};
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+
+const componentStyles = (theme: any) => css`
+  padding: ${theme.spacing?.lg || '16px'};
+  background-color: ${theme.colors?.background?.primary || '#ffffff'};
+  color: ${theme.colors?.text?.primary || '#000000'};
+  border-radius: ${theme.radius?.md || '8px'};
+  transition: all ${theme.transitions?.normal || '0.2s ease'};
 `;
 
 // Using theme in components
 const ThemedComponent = () => {
   const { theme } = useEnhancedTheme();
-  
+
   return (
-    <div style={{
-      padding: theme.spacing.md,
-      backgroundColor: theme.colors.background.secondary,
-      color: theme.colors.text.primary
-    }}>
+    <div css={componentStyles(theme)}>
       Content
     </div>
   );

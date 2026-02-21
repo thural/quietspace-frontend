@@ -180,54 +180,56 @@ export interface IComponentNameProps extends BaseComponentProps {
 ## 🎨 Style Architecture
 
 ### **Emotion CSS Integration**
-All styling uses Emotion CSS with consistent patterns:
+All styling uses @emotion/css exclusively. @emotion/react has been eliminated:
 
 ```typescript
-import { css } from '@emotion/react';
-import { themeUtilities } from '../../../utils';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import { getSpacing, getColor, getRadius, getBreakpoint } from '../../../utils';
+import type { ThemeTokens } from '@/core/theming';
 
 /**
  * ComponentName Styles
- * 
+ *
  * Enterprise-grade Emotion CSS styles for ComponentName
- * with theme integration and responsive design.
+ * with theme dependency injection and responsive design.
  */
-export const componentStyles = (theme?: any, props?: IComponentNameProps) => css`
+export const getBaseStyle = (theme: ThemeTokens) => css`
   /* Base styles */
   display: flex;
   align-items: center;
   padding: ${getSpacing(theme, 'md')};
   background: ${getColor(theme, 'background.primary')};
   border-radius: ${getRadius(theme, 'md')};
-  
+
   /* Variant-specific styles */
-  ${props?.variant === 'primary' ? css`
+  ${props.variant === 'primary' ? css`
     background: ${getColor(theme, 'brand.500')};
     color: ${getColor(theme, 'text.inverse')};
-  ` : props?.variant === 'secondary' ? css`
+  ` : props.variant === 'secondary' ? css`
     background: ${getColor(theme, 'background.secondary')};
     color: ${getColor(theme, 'text.primary')};
   ` : css`
     background: ${getColor(theme, 'background.primary')};
     color: ${getColor(theme, 'text.primary')};
   `}
-  
+
   /* Responsive design */
-  @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
+  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
     padding: ${getSpacing(theme, 'sm')};
   }
-  
+
   /* Interactive states */
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px ${getColor(theme, 'shadow.medium')};
   }
-  
+
   &:focus {
     outline: 2px solid ${getColor(theme, 'brand.500')};
     outline-offset: 2px;
   }
-  
+
   /* Disabled state */
   &:disabled {
     opacity: 0.6;

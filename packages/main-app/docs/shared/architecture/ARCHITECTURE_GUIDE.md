@@ -73,7 +73,7 @@ This guide provides comprehensive understanding of QuietSpace's large-scale modu
 - **React 18+** with TypeScript
 - **React Native** for mobile
 - **Electron** for desktop
-- **styled-components** for styling
+- **@emotion/css** for styling
 - **React Router** for navigation
 
 **Backend:**
@@ -537,7 +537,7 @@ import { getSpacing, getColor } from '../utils';
 import { BaseButton } from '../base-components';
 
 // ✅ CORRECT: Theme integration
-import { useTheme } from 'styled-components';
+import { useTheme } from '../core/theme';
 
 // ❌ INCORRECT: Direct main app imports
 import { someMainAppUtil } from '../../../main-app/src/utils';

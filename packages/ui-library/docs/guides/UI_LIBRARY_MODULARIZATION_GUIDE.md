@@ -96,7 +96,7 @@ mv my-app-monorepo/packages/main-app/src/shared/ui/* my-app-monorepo/packages/ui
   "peerDependencies": {
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
-    "styled-components": "^5.3.0"
+    "@emotion/css": "^11.11.0"
   },
   "dependencies": {
     "classnames": "^2.3.0"
@@ -310,7 +310,8 @@ export default Button;
 #### **Button Styles with Theme Integration**
 ```typescript
 // src/atoms/Button/Button.styles.ts
-import styled, { css } from 'styled-components';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 import { getSpacing, getColor, getRadius, getBorderWidth, getTransition } from '../../utils';
 
 interface IButtonStyledProps {
@@ -321,108 +322,108 @@ interface IButtonStyledProps {
   outlined: boolean;
 }
 
-const sizeStyles = {
+const sizeStyles = (theme: any) => ({
   xs: css`
-    padding: ${getSpacing('xs')} ${getSpacing('sm')};
+    padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
     font-size: 0.75rem;
   `,
   sm: css`
-    padding: ${getSpacing('sm')} ${getSpacing('md')};
+    padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
     font-size: 0.875rem;
   `,
   md: css`
-    padding: ${getSpacing('md')} ${getSpacing('lg')};
+    padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
     font-size: 1rem;
   `,
   lg: css`
-    padding: ${getSpacing('lg')} ${getSpacing('xl')};
+    padding: ${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')};
     font-size: 1.125rem;
   `,
   xl: css`
-    padding: ${getSpacing('xl')} ${getSpacing('2xl')};
+    padding: ${getSpacing(theme, 'xl')} ${getSpacing(theme, '2xl')};
     font-size: 1.25rem;
   `
-};
+});
 
-const variantStyles = {
+const variantStyles = (theme: any) => ({
   primary: css`
-    background-color: ${getColor('brand.500')};
-    color: ${getColor('text.inverse')};
-    border: ${getBorderWidth('none')};
-    
+    background-color: ${getColor(theme, 'brand.500')};
+    color: ${getColor(theme, 'text.inverse')};
+    border: ${getBorderWidth(theme, 'none')};
+
     &:hover:not(:disabled) {
-      background-color: ${getColor('brand.600')};
+      background-color: ${getColor(theme, 'brand.600')};
     }
   `,
   secondary: css`
-    background-color: ${getColor('background.secondary')};
-    color: ${getColor('text.primary')};
-    border: ${getBorderWidth('sm')} solid ${getColor('border.light')};
-    
+    background-color: ${getColor(theme, 'background.secondary')};
+    color: ${getColor(theme, 'text.primary')};
+    border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
+
     &:hover:not(:disabled) {
-      background-color: ${getColor('background.tertiary')};
+      background-color: ${getColor(theme, 'background.tertiary')};
     }
   `,
   danger: css`
-    background-color: ${getColor('semantic.error')};
-    color: ${getColor('text.inverse')};
-    border: ${getBorderWidth('none')};
-    
+    background-color: ${getColor(theme, 'semantic.error')};
+    color: ${getColor(theme, 'text.inverse')};
+    border: ${getBorderWidth(theme, 'none')};
+
     &:hover:not(:disabled) {
-      background-color: ${getColor('semantic.errorDark')};
+      background-color: ${getColor(theme, 'semantic.errorDark')};
     }
   `,
   ghost: css`
     background-color: transparent;
-    color: ${getColor('text.secondary')};
-    border: ${getBorderWidth('none')};
-    
+    color: ${getColor(theme, 'text.secondary')};
+    border: ${getBorderWidth(theme, 'none')};
+
     &:hover:not(:disabled) {
-      background-color: ${getColor('background.secondary')};
+      background-color: ${getColor(theme, 'background.secondary')};
     }
   `
-};
+});
 
-export const StyledButton = styled.button<IButtonStyledProps>`
+export const createButtonStyles = (props: IButtonStyledProps, theme: any) => css`
   /* Base styles */
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: ${props => props.rounded ? getRadius('round') : getRadius('md')};
-  border: ${getBorderWidth('sm')} solid transparent;
-  cursor: ${props => props.disabled ? 'not-allowed' : 'pointer'};
-  transition: ${getTransition('fast')};
+  border-radius: ${props.rounded ? getRadius(theme, 'round') : getRadius(theme, 'md')};
+  border: ${getBorderWidth(theme, 'sm')} solid transparent;
+  cursor: ${props.disabled ? 'not-allowed' : 'pointer'};
+  transition: ${getTransition(theme, 'fast')};
   font-weight: 500;
   text-decoration: none;
   outline: none;
-  
+
   /* Focus styles */
   &:focus {
-    outline: 2px solid ${getColor('brand.500')};
+    outline: 2px solid ${getColor(theme, 'brand.500')};
     outline-offset: 2px;
   }
-  
+
   /* Disabled styles */
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
   }
-  
+
   /* Size styles */
-  ${props => sizeStyles[props.size]}
-  
+  ${sizeStyles(theme)[props.size]}
+
   /* Variant styles */
-  ${props => variantStyles[props.variant]}
-  
+  ${variantStyles(theme)[props.variant]}
+
   /* Outlined override */
-  ${props => props.outlined && css`
+  ${props.outlined && css`
     background-color: transparent;
-    border: ${getBorderWidth('sm')} solid ${getColor('brand.500')};
-    color: ${getColor('brand.500')};
-    
+    border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'brand.500')};
+    color: ${getColor(theme, 'brand.500')};
+
     &:hover:not(:disabled) {
-      background-color: ${getColor('brand.500')};
-      color: ${getColor('text.inverse')};
+      background-color: ${getColor(theme, 'brand.500')};
+      color: ${getColor(theme, 'text.inverse')};
     }
   `}
 `;
@@ -533,12 +534,12 @@ export default defineConfig({
       formats: ['es', 'cjs']
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'styled-components'],
+      external: ['react', 'react-dom', '@emotion/css'],
       output: {
         globals: {
           react: 'React',
           'react-dom': 'ReactDOM',
-          'styled-components': 'styled'
+          '@emotion/css': 'emotionCss'
         }
       }
     },
@@ -630,7 +631,7 @@ module.exports = {
 ```javascript
 // .storybook/preview.js
 import React from 'react';
-import { ThemeProvider } from 'styled-components';
+import { ThemeProvider } from '@emotion/react';
 import { theme } from '../src/styles/theme';
 
 export const decorators = [
@@ -802,7 +803,7 @@ describe('Button', () => {
     "@quietspace/ui-library": "workspace:*",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
-    "styled-components": "^5.3.0"
+    "@emotion/css": "^11.11.0"
   }
 }
 ```
@@ -1067,11 +1068,11 @@ Components integrate with existing [UI Library Styling Compliance](../ui-library
 import { getSpacing, getColor, getRadius, getBorderWidth } from '@quietspace/ui-library/utils';
 
 // All styling uses theme tokens
-const styledComponent = styled.div`
-  padding: ${getSpacing('md')};
-  background-color: ${getColor('background.primary')};
-  border-radius: ${getRadius('md')};
-  border: ${getBorderWidth('sm')} solid ${getColor('border.light')};
+const createStyledComponent = (theme: any) => css`
+  padding: ${getSpacing(theme, 'md')};
+  background-color: ${getColor(theme, 'background.primary')};
+  border-radius: ${getRadius(theme, 'md')};
+  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.light')};
 `;
 ```
 

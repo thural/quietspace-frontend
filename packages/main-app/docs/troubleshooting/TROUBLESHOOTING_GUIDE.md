@@ -135,19 +135,19 @@ import { createCacheProvider } from './core/cache';
 
 **Problem**:
 ```
-Error: Cannot resolve module 'styled-components'
+Error: Cannot resolve module '@emotion/css'
 ```
 
 **Solution**:
 ```bash
 # Check if module is installed
-npm list styled-components
+npm list @emotion/css
 
 # Install missing module
-npm install styled-components
+npm install @emotion/css
 
 # Check for version conflicts
-npm ls styled-components
+npm ls @emotion/css
 ```
 
 ### **Issue: ESLint Configuration Errors**

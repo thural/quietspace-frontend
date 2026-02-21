@@ -80,28 +80,36 @@ export interface IComponentNameState {
 ```
 
 ### **Style Extraction**
-All styling logic is extracted into dedicated style files:
+All styling logic is extracted into dedicated style files with theme dependency injection:
 ```typescript
 // styles/ComponentName.styles.ts
-import { css } from '@emotion/react';
-import { themeUtilities } from '../../../utils';
+import { css } from '@emotion/css';
+import { getSpacing, getColor, getRadius } from '../../../utils';
+import { ThemeTokens } from '@/core/theming';
 
-export const componentStyles = (theme?: any, props?: any) => css`
-  // Enterprise-grade Emotion CSS with theme integration
+export const createComponentStyles = (props: IComponentNameProps & { theme: ThemeTokens }) => css`
+  // Enterprise-grade Emotion CSS with theme dependency injection
+  padding: ${getSpacing(props.theme, 'md')};
+  background-color: ${getColor(props.theme, 'background.primary')};
+  border-radius: ${getRadius(props.theme, 'md')};
 `;
 ```
 
 ### **Component Purity**
-Components contain only pure logic:
+Components contain only pure logic with theme dependency injection:
 ```typescript
 // ComponentName.tsx
-import { ComponentStyles } from './styles';
+import { createComponentStyles } from './styles';
 import { IComponentNameProps } from './interfaces';
 
-class ComponentName extends PureComponent<IComponentNameProps> {
+interface IComponentNamePropsWithTheme extends IComponentNameProps {
+  theme: ThemeTokens;
+}
+
+class ComponentName extends PureComponent<IComponentNamePropsWithTheme> {
   override render() {
-    // Pure rendering logic with no inline styles
-    return <div css={ComponentStyles(undefined, this.props)}>...</div>;
+    // Pure rendering logic with theme dependency injection
+    return <div css={createComponentStyles(this.props)}>...</div>;
   }
 }
 ```
@@ -124,12 +132,18 @@ import {
 ```
 
 ### **Responsive Design Patterns**
-Mobile-first approach with consistent breakpoints:
+Mobile-first approach with theme dependency injection:
 ```typescript
-// Responsive CSS in styles
-@media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
-  // Mobile-specific styles
-}
+// Responsive CSS in styles with theme dependency injection
+export const createResponsiveStyles = (props: { theme: ThemeTokens }) => css`
+  // Mobile-first base styles
+  padding: ${getSpacing(props.theme, 'sm')};
+
+  // Tablet and desktop adjustments
+  @media (min-width: ${getBreakpoint(props.theme, 'md')}) {
+    padding: ${getSpacing(props.theme, 'md')};
+  }
+`;
 ```
 
 ### **Component Variants**
@@ -174,12 +188,35 @@ class ComponentName extends PureComponent<IComponentNameProps> {
 ```
 
 ### **Emotion CSS Optimization**
-Zero runtime overhead with compile-time CSS:
-```typescript
-import { css } from '@emotion/react';
+Zero runtime overhead with compile-time CSS using @emotion/css exclusively:
 
-// No runtime style object creation
-const styles = css`...`;
+```typescript
+// MyComponent.styles.js - Dedicated style file
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+
+export const getBaseStyle = (theme) => css`
+  padding: ${theme.spacing.medium};
+  background-color: ${theme.colors.background};
+  border-radius: ${theme.borderRadius.default};
+`;
+
+const MyComponent = ({ theme, className, children }) => {
+  return (
+    <div className={`${getBaseStyle(theme)} ${className || ''}`}>
+      {children}
+    </div>
+  );
+};
+
+// ❌ INCORRECT - @emotion/react eliminated
+// import { css } from '@emotion/react'; // DO NOT USE
+
+// ❌ WRONG - Never declare style functions in component files
+const MyComponent = ({ theme }) => {
+  const getStyles = (theme) => css`...`; // ❌ NEVER DO THIS
+  return <div className={getStyles(theme)}>Content</div>;
+};
 ```
 
 ---
