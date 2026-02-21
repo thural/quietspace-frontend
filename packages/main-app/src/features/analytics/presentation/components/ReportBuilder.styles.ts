@@ -1,418 +1,414 @@
-import { CSSProperties } from 'react';
+/**
+ * Report Builder Component Styles - Enterprise Emotion CSS
+ * 
+ * Converted from CSS-in-JS to @emotion/css with theme integration
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
+ */
 
-export const styles = {
-  container: {
-    backgroundColor: '#ffffff',
-    borderRadius: '12px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-    overflow: 'hidden',
-    maxWidth: '1400px',
-    margin: '0 auto'
-  } as CSSProperties,
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-  header: {
-    padding: '24px',
-    borderBottom: '1px solid #e1e4e8',
-    backgroundColor: '#f8f9fa',
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  } as CSSProperties,
-
-  headerLeft: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px'
-  } as CSSProperties,
-
-  title: {
-    margin: 0,
-    fontSize: '28px',
-    fontWeight: 'bold',
-    color: '#24292e'
-  } as CSSProperties,
-
-  subtitle: {
-    margin: 0,
-    fontSize: '14px',
-    color: '#586069'
-  } as CSSProperties,
-
-  headerRight: {
-    display: 'flex',
-    alignItems: 'center'
-  } as CSSProperties,
-
-  button: {
-    padding: '8px 16px',
-    backgroundColor: '#6c757d',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '6px',
-    fontSize: '14px',
-    fontWeight: '500',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s ease'
-  } as CSSProperties,
-
-  buttonActive: {
-    backgroundColor: '#007bff'
-  } as CSSProperties,
-
-  templateSection: {
-    padding: '24px',
-    borderBottom: '1px solid #e1e4e8'
-  } as CSSProperties,
-
-  sectionTitle: {
-    margin: '0 0 20px 0',
-    fontSize: '20px',
-    fontWeight: 'bold',
-    color: '#24292e'
-  } as CSSProperties,
-
-  templateGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '16px'
-  } as CSSProperties,
-
-  templateCard: {
-    border: '2px solid #e1e4e8',
-    borderRadius: '8px',
-    padding: '16px',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px'
-  } as CSSProperties,
-
-  templateCardActive: {
-    borderColor: '#007bff',
-    backgroundColor: '#f0f8ff'
-  } as CSSProperties,
-
-  templateIcon: {
-    fontSize: '32px'
-  } as CSSProperties,
-
-  templateContent: {
-    flex: 1
-  } as CSSProperties,
-
-  templateName: {
-    fontSize: '16px',
-    fontWeight: 'bold',
-    color: '#24292e',
-    marginBottom: '4px'
-  } as CSSProperties,
-
-  templateDescription: {
-    fontSize: '14px',
-    color: '#586069',
-    lineHeight: '1.4'
-  } as CSSProperties,
-
-  configSection: {
-    padding: '24px',
-    borderBottom: '1px solid #e1e4e8'
-  } as CSSProperties,
-
-  configGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '24px'
-  } as CSSProperties,
-
-  configColumn: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '16px'
-  } as CSSProperties,
-
-  field: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px'
-  } as CSSProperties,
-
-  fieldLabel: {
-    fontSize: '14px',
-    fontWeight: '500',
-    color: '#24292e'
-  } as CSSProperties,
-
-  input: {
-    padding: '12px',
-    border: '1px solid #e1e4e8',
-    borderRadius: '6px',
-    fontSize: '14px',
-    outline: 'none',
-    transition: 'border-color 0.2s ease'
-  } as CSSProperties,
-
-  textarea: {
-    padding: '12px',
-    border: '1px solid #e1e4e8',
-    borderRadius: '6px',
-    fontSize: '14px',
-    outline: 'none',
-    resize: 'vertical',
-    fontFamily: 'inherit',
-    lineHeight: '1.5',
-    transition: 'border-color 0.2s ease'
-  } as CSSProperties,
-
-  select: {
-    padding: '12px',
-    border: '1px solid #e1e4e8',
-    borderRadius: '6px',
-    fontSize: '14px',
-    outline: 'none',
-    backgroundColor: '#ffffff',
-    transition: 'border-color 0.2s ease'
-  } as CSSProperties,
-
-  timeInput: {
-    padding: '12px',
-    border: '1px solid #e1e4e8',
-    borderRadius: '6px',
-    fontSize: '14px',
-    outline: 'none',
-    transition: 'border-color 0.2s ease'
-  } as CSSProperties,
-
-  scheduleGroup: {
-    display: 'flex',
-    gap: '12px'
-  } as CSSProperties,
-
-  sectionsSection: {
-    padding: '24px',
-    borderBottom: '1px solid #e1e4e8'
-  } as CSSProperties,
-
-  sectionsBuilder: {
-    display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
-    gap: '24px'
-  } as CSSProperties,
-
-  sectionsPanel: {
-    backgroundColor: '#f8f9fa',
-    border: '1px solid #e1e4e8',
-    borderRadius: '8px',
-    padding: '16px'
-  } as CSSProperties,
-
-  panelTitle: {
-    margin: '0 0 16px 0',
-    fontSize: '16px',
-    fontWeight: 'bold',
-    color: '#24292e'
-  } as CSSProperties,
-
-  sectionsList: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px'
-  } as CSSProperties,
-
-  sectionItem: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '12px',
-    backgroundColor: '#ffffff',
-    border: '1px solid #e1e4e8',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease'
-  } as CSSProperties,
-
-  sectionIcon: {
-    fontSize: '20px'
-  } as CSSProperties,
-
-  sectionInfo: {
-    flex: 1,
-    minWidth: 0
-  } as CSSProperties,
-
-  sectionName: {
-    fontSize: '14px',
-    fontWeight: '500',
-    color: '#24292e',
-    marginBottom: '2px'
-  } as CSSProperties,
-
-  sectionDescription: {
-    fontSize: '12px',
-    color: '#586069',
-    lineHeight: '1.3'
-  } as CSSProperties,
-
-  selectedSections: {
-    minHeight: '200px',
-    backgroundColor: '#ffffff',
-    border: '2px dashed #007bff',
-    borderRadius: '8px',
-    padding: '16px'
-  } as CSSProperties,
-
-  emptyState: {
-    height: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: '#586069'
-  } as CSSProperties,
-
-  emptyIcon: {
-    fontSize: '48px',
-    marginBottom: '16px'
-  } as CSSProperties,
-
-  emptyText: {
-    fontSize: '14px',
-    textAlign: 'center'
-  } as CSSProperties,
-
-  selectedSection: {
-    backgroundColor: '#f8f9fa',
-    border: '1px solid #e1e4e8',
-    borderRadius: '6px',
-    padding: '12px',
-    marginBottom: '8px'
-  } as CSSProperties,
-
-  selectedSectionHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '8px'
-  } as CSSProperties,
-
-  selectedSectionTitle: {
-    fontSize: '14px',
-    fontWeight: 'bold',
-    color: '#24292e'
-  } as CSSProperties,
-
-  removeButton: {
-    background: 'none',
-    border: 'none',
-    color: '#dc3545',
-    cursor: 'pointer',
-    fontSize: '16px',
-    padding: '4px',
-    borderRadius: '4px',
-    transition: 'background-color 0.2s ease'
-  } as CSSProperties,
-
-  sectionOrder: {
-    fontSize: '12px',
-    color: '#586069'
-  } as CSSProperties,
-
-  actionsSection: {
-    padding: '24px',
-    borderTop: '1px solid #e1e4e8'
-  } as CSSProperties,
-
-  actionsGrid: {
-    display: 'flex',
-    gap: '12px',
-    justifyContent: 'center'
-  } as CSSProperties,
-
-  primaryButton: {
-    padding: '12px 24px',
-    backgroundColor: '#007bff',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '6px',
-    fontSize: '16px',
-    fontWeight: '500',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s ease'
-  } as CSSProperties,
-
-  secondaryButton: {
-    padding: '12px 24px',
-    backgroundColor: '#6c757d',
-    color: '#ffffff',
-    border: 'none',
-    borderRadius: '6px',
-    fontSize: '16px',
-    fontWeight: '500',
-    cursor: 'pointer',
-    transition: 'background-color 0.2s ease'
-  } as CSSProperties,
-
-  tertiaryButton: {
-    padding: '12px 24px',
-    backgroundColor: '#f8f9fa',
-    color: '#24292e',
-    border: '1px solid #e1e4e8',
-    borderRadius: '6px',
-    fontSize: '16px',
-    fontWeight: '500',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease'
-  } as CSSProperties,
-
-  existingReports: {
-    padding: '24px'
-  } as CSSProperties,
-
-  reportsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: '16px'
-  } as CSSProperties,
-
-  reportCard: {
-    backgroundColor: '#ffffff',
-    border: '1px solid #e1e4e8',
-    borderRadius: '8px',
-    padding: '16px'
-  } as CSSProperties,
-
-  reportHeader: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: '12px'
-  } as CSSProperties,
-
-  reportTitle: {
-    fontSize: '16px',
-    fontWeight: 'bold',
-    color: '#24292e'
-  } as CSSProperties,
-
-  reportStatus: {
-    fontSize: '12px',
-    padding: '4px 8px',
-    borderRadius: '4px',
-    backgroundColor: '#f8f9fa'
-  } as CSSProperties,
-
-  reportDescription: {
-    fontSize: '14px',
-    color: '#586069',
-    marginBottom: '12px',
-    lineHeight: '1.4'
-  } as CSSProperties,
-
-  reportMeta: {
-    display: 'flex',
-    gap: '16px',
-    fontSize: '12px',
-    color: '#586069',
-    flexWrap: 'wrap'
-  } as CSSProperties
+/**
+ * Creates shadow utility with theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} size - Shadow size (sm, md, lg)
+ * @returns {string} Shadow value
+ */
+const getShadow = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg'): string => {
+  const shadows = {
+    sm: theme.shadows.sm,
+    md: theme.shadows.md,
+    lg: theme.shadows.lg
+  };
+  return shadows[size] || theme.shadows.md;
 };
+
+/**
+ * Creates report builder container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for container styling
+ */
+export const createReportBuilderContainerStyles = (theme: ThemeTokens): string => css`
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  box-shadow: ${getShadow(theme, 'sm')};
+  overflow: hidden;
+  max-width: 1400px;
+  margin: 0 auto;
+`;
+
+/**
+ * Creates report builder header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header styling
+ */
+export const createReportBuilderHeaderStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.lg};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+  background-color: ${theme.colors.background.secondary};
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+`;
+
+/**
+ * Creates report builder header left section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header left styling
+ */
+export const createReportBuilderHeaderLeftStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.xs};
+`;
+
+/**
+ * Creates report builder title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for title styling
+ */
+export const createReportBuilderTitleStyles = (theme: ThemeTokens): string => css`
+  margin: 0;
+  font-size: ${theme.typography.fontSize['2xl']};
+  color: ${theme.colors.text.primary};
+`;
+
+/**
+ * Creates report builder subtitle styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for subtitle styling
+ */
+export const createReportBuilderSubtitleStyles = (theme: ThemeTokens): string => css`
+  margin: 0;
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
+  font-weight: 500;
+`;
+
+/**
+ * Creates report builder controls styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for controls styling
+ */
+export const createReportBuilderControlsStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  gap: ${theme.spacing.md};
+`;
+
+/**
+ * Creates report builder button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Button variant (primary, secondary)
+ * @returns {string} CSS string for button styling
+ */
+export const createReportBuilderButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' = 'primary'): string => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  background: ${variant === 'primary' ? theme.colors.brand[500] : theme.colors.background.tertiary};
+  color: ${variant === 'primary' ? theme.colors.text.inverse : theme.colors.text.secondary};
+  border: none;
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: 500;
+  cursor: pointer;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:hover {
+    background: ${variant === 'primary' ? theme.colors.brand[600] : theme.colors.background.tertiary};
+  }
+`;
+
+/**
+ * Creates report builder content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for content styling
+ */
+export const createReportBuilderContentStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.lg};
+  display: flex;
+  gap: ${theme.spacing.lg};
+`;
+
+/**
+ * Creates report builder sidebar styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for sidebar styling
+ */
+export const createReportBuilderSidebarStyles = (theme: ThemeTokens): string => css`
+  width: 300px;
+  flex-shrink: 0;
+  background: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.md};
+`;
+
+/**
+ * Creates report builder main content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for main content styling
+ */
+export const createReportBuilderMainContentStyles = (theme: ThemeTokens): string => css`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.md};
+`;
+
+/**
+ * Creates report builder section styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for section styling
+ */
+export const createReportBuilderSectionStyles = (theme: ThemeTokens): string => css`
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.lg};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+`;
+
+/**
+ * Creates report builder section header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for section header styling
+ */
+export const createReportBuilderSectionHeaderStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: ${theme.spacing.md};
+`;
+
+/**
+ * Creates report builder section title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for section title styling
+ */
+export const createReportBuilderSectionTitleStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: 600;
+  color: ${theme.colors.text.primary};
+`;
+
+/**
+ * Creates report builder form styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for form styling
+ */
+export const createReportBuilderFormStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.md};
+`;
+
+/**
+ * Creates report builder form group styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for form group styling
+ */
+export const createReportBuilderFormGroupStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.sm};
+`;
+
+/**
+ * Creates report builder label styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for label styling
+ */
+export const createReportBuilderLabelStyles = (theme: ThemeTokens): string => css`
+  font-weight: 500;
+  color: ${theme.colors.text.primary};
+  margin-bottom: ${theme.spacing.xs};
+`;
+
+/**
+ * Creates report builder input styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for input styling
+ */
+export const createReportBuilderInputStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.sm};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
+  }
+`;
+
+/**
+ * Creates report builder select styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for select styling
+ */
+export const createReportBuilderSelectStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.sm};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  background: ${theme.colors.background.primary};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
+  }
+`;
+
+/**
+ * Creates report builder textarea styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for textarea styling
+ */
+export const createReportBuilderTextareaStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.sm};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  font-family: inherit;
+  resize: vertical;
+  min-height: 100px;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
+  }
+`;
+
+/**
+ * Creates report builder checkbox styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for checkbox styling
+ */
+export const createReportBuilderCheckboxStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.sm};
+  cursor: pointer;
+`;
+
+/**
+ * Creates report builder checkbox input styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for checkbox input styling
+ */
+export const createReportBuilderCheckboxInputStyles = (theme: ThemeTokens): string => css`
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+`;
+
+/**
+ * Creates report builder checkbox label styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for checkbox label styling
+ */
+export const createReportBuilderCheckboxLabelStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.primary};
+  cursor: pointer;
+`;
+
+/**
+ * Creates report builder date range styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for date range styling
+ */
+export const createReportBuilderDateRangeStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  gap: ${theme.spacing.sm};
+  align-items: center;
+`;
+
+/**
+ * Creates report builder date picker styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for date picker styling
+ */
+export const createReportBuilderDatePickerStyles = (theme: ThemeTokens): string => css`
+  padding: ${theme.spacing.sm};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.sm};
+  font-size: ${theme.typography.fontSize.sm};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
+  }
+`;
+
+/**
+ * Creates report builder actions styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for actions styling
+ */
+export const createReportBuilderActionsStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  gap: ${theme.spacing.sm};
+  justify-content: flex-end;
+  margin-top: ${theme.spacing.lg};
+  padding-top: ${theme.spacing.lg};
+  border-top: ${theme.border.sm} solid ${theme.colors.border.light};
+`;
+
+/**
+ * Creates report builder preview styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for preview styling
+ */
+export const createReportBuilderPreviewStyles = (theme: ThemeTokens): string => css`
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.lg};
+  border: ${theme.border.sm} solid ${theme.colors.border.light};
+`;
+
+/**
+ * Creates report builder preview header styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for preview header styling
+ */
+export const createReportBuilderPreviewHeaderStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: ${theme.spacing.md};
+  padding-bottom: ${theme.spacing.md};
+  border-bottom: ${theme.border.sm} solid ${theme.colors.border.light};
+`;
+
+/**
+ * Creates report builder preview title styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for preview title styling
+ */
+export const createReportBuilderPreviewTitleStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: 600;
+  color: ${theme.colors.text.primary};
+`;
+
+/**
+ * Creates report builder preview content styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for preview content styling
+ */
+export const createReportBuilderPreviewContentStyles = (theme: ThemeTokens): string => css`
+  min-height: 200px;
+  background: ${theme.colors.background.secondary};
+  border-radius: ${theme.radius.sm};
+  padding: ${theme.spacing.md};
+`;

@@ -32,7 +32,6 @@ export default defineConfig({
       jsxImportSource: '@emotion/react',
       babel: {
         plugins: [
-          'babel-plugin-styled-components',
           ['@babel/plugin-proposal-decorators', { legacy: true }],
           ['@babel/plugin-transform-class-properties', { loose: true }]
         ]
@@ -52,9 +51,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'styled-components': [
-            'styled-components'
-          ],
           'react-vendor': [
             'react',
             'react-dom',

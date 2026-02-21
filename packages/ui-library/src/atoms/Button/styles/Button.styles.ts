@@ -197,20 +197,3 @@ export const createButtonStyles = (
     return baseStyles;
 };
 
-// Legacy export for backward compatibility
-/** @deprecated Use createButtonStyles instead */
-export const createButtonStylesLegacy = (
-    theme: ThemeTokens,
-    variant: ComponentVariant = 'primary',
-    size: ComponentSize = 'md',
-    options?: {
-        fullWidth?: boolean;
-        rounded?: boolean;
-        outlined?: boolean;
-        gradient?: boolean;
-        disabled?: boolean;
-    }
-): string => {
-    // This maintains the old SerializedStyles return type for compatibility
-    return createButtonStyles(theme, variant, size, options);
-};

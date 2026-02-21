@@ -12,6 +12,36 @@ import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
+ * Creates shadow utility with theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} size - Shadow size (sm, md, lg)
+ * @returns {string} Shadow value
+ */
+const getShadow = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg'): string => {
+  const shadows = {
+    sm: theme.shadows.sm,
+    md: theme.shadows.md,
+    lg: theme.shadows.lg
+  };
+  return shadows[size] || theme.shadows.md;
+};
+
+/**
+ * Creates brand color utility with opacity
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {number} opacity - Opacity value (0-1)
+ * @returns {string} RGBA color value
+ */
+const getBrandColorWithOpacity = (theme: ThemeTokens, opacity: number): string => {
+  // Convert hex to rgba for opacity
+  const hex = theme.colors.brand[500].replace('#', '');
+  const r = parseInt(hex.substring(0, 2), 16);
+  const g = parseInt(hex.substring(2, 4), 16);
+  const b = parseInt(hex.substring(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+};
+
+/**
  * Creates security analytics dashboard styles
  * @param {ThemeTokens} theme - Theme tokens object
  * @returns {string} CSS string for dashboard styling
@@ -22,7 +52,7 @@ export const createSecurityAnalyticsDashboardStyles = (theme: ThemeTokens): stri
   min-height: 100vh;
   padding: ${theme.spacing.md};
   border-radius: ${theme.radius.lg};
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: ${getShadow(theme, 'md')};
   transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
 `;
 
@@ -123,11 +153,11 @@ export const createDashboardHeaderStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.md};
   background: ${theme.colors.background.primary};
   border-radius: ${theme.radius.lg};
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: ${getShadow(theme, 'sm')};
   transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   
   &:hover {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: ${getShadow(theme, 'md')};
   }
 `;
 
@@ -196,8 +226,8 @@ export const createTimeframeButtonStyles = (theme: ThemeTokens, active: boolean 
     color: ${active ? theme.colors.text.inverse : theme.colors.text.primary};
   }
   
-  ${active && `
-    box-shadow: 0 2px 8px rgba(52, 152, 219, 0.3);
+  ${active && css`
+    box-shadow: 0 2px 8px ${getBrandColorWithOpacity(theme, 0.3)};
   `}
 `;
 
@@ -264,33 +294,33 @@ export const createMetricCardStyles = (theme: ThemeTokens, variant?: string): st
   background: ${theme.colors.background.primary};
   padding: ${theme.spacing.lg};
   border-radius: ${theme.radius.lg};
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  box-shadow: ${getShadow(theme, 'sm')};
   transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
   border-left: 4px solid transparent;
   
   &:hover {
     transform: translateY(-5px);
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    box-shadow: ${getShadow(theme, 'md')};
   }
   
   ${variant === 'threat-level' && `
-    border-left-color: ${theme.colors.semantic.danger.border};
+    border-left-color: ${theme.colors.semantic.danger};
   `}
   
   ${variant === 'health-score' && `
-    border-left-color: ${theme.colors.semantic.success.border};
+    border-left-color: ${theme.colors.semantic.success};
   `}
   
   ${variant === 'blocked-ips' && `
-    border-left-color: ${theme.colors.semantic.warning.border};
+    border-left-color: ${theme.colors.semantic.warning};
   `}
   
   ${variant === 'failed-attempts' && `
-    border-left-color: ${theme.colors.semantic.danger.border};
+    border-left-color: ${theme.colors.semantic.danger};
   `}
   
   ${variant === 'security-events' && `
-    border-left-color: ${theme.colors.semantic.info.border};
+    border-left-color: ${theme.colors.semantic.info};
   `}
   
   ${variant === 'rate-limits' && `
@@ -350,27 +380,6 @@ export const createMetricDescriptionStyles = (theme: ThemeTokens): string => css
   font-weight: 500;
 `;
 
-// Legacy export for backward compatibility
-/** @deprecated Use createSecurityAnalyticsDashboardStyles instead */
-export const SecurityAnalyticsDashboard = 'legacy-security-analytics-dashboard';
-
-/** @deprecated Use createLoadingStateStyles instead */
-export const LoadingState = 'legacy-loading-state';
-
-/** @deprecated Use createLoadingSpinnerStyles instead */
-export const LoadingSpinner = 'legacy-loading-spinner';
-
-/** @deprecated Use createErrorStateStyles instead */
-export const ErrorState = 'legacy-error-state';
-
-/** @deprecated Use createErrorMessageStyles instead */
-export const ErrorMessage = 'legacy-error-message';
-
-/** @deprecated Use createRetryButtonStyles instead */
-export const RetryButton = 'legacy-retry-button';
-
-/** @deprecated Use createDashboardHeaderStyles instead */
-export const DashboardHeader = 'legacy-dashboard-header';
 
 /** @deprecated Use createHeaderLeftStyles instead */
 export const HeaderLeft = 'legacy-header-left';

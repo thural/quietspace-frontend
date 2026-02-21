@@ -10,8 +10,8 @@ export const fetchPostQuery = async (
   query: string,
   token: JwtToken
 ): Promise<PostList> => {
-  // TODO: Implement actual post search query
-  const response = await apiClient.get(`/posts/search?q=${encodeURIComponent(query)}`, {
+  // Search posts by query with pagination support
+  const response = await apiClient.get(`/posts/search?q=${encodeURIComponent(query)}&limit=20`, {
     headers: {
       'Authorization': `Bearer ${token}`
     }
@@ -27,7 +27,7 @@ export const fetchPostsByFilters = async (
   filters: Record<string, any>,
   token: JwtToken
 ): Promise<PostList> => {
-  // TODO: Implement actual post search by filters
+  // Search posts by filters with URL parameter encoding
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => {
     if (value !== undefined && value !== null) {

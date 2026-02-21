@@ -15,17 +15,12 @@ export { default as Avatar } from './Avatar';
 export type { IAvatarProps, IAvatarState, ComponentSize, AvatarVariant } from './interfaces';
 
 // Styles utilities
-export { 
-  createAvatarContainerStyles, 
-  createAvatarImageStyles, 
+export {
+  createAvatarContainerStyles,
+  createAvatarImageStyles,
   createAvatarPlaceholderStyles,
   getAvatarSize,
   getAvatarRadius,
   AVATAR_SIZE_MAP
 } from './styles';
 
-// Deprecated components for backward compatibility
-export { 
-  DeprecatedAtomsAvatar, 
-  DeprecatedDisplayAvatar 
-} from './deprecated';

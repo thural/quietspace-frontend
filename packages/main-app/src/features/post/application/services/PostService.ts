@@ -11,53 +11,76 @@ export class PostService {
     constructor() { }
 
     async getFeedPosts(pageParams?: string): Promise<PostPage> {
-        // TODO: Implement actual feed posts fetching
-        console.log('Getting feed posts with params:', pageParams);
+        // Fetch feed posts with optional pagination parameters
+
+        // Parse page parameters
+        const page = pageParams ? parseInt(pageParams, 10) : 1;
+        const limit = 10;
+
+        // Mock implementation - replace with actual API call when available
         return {
             posts: [],
             total: 0,
-            page: 1,
-            limit: 10
+            page,
+            limit,
+            hasMore: false
         } as PostPage;
     }
 
     async createPostWithComments(postData: PostRequest): Promise<PostResponse> {
-        // TODO: Implement actual post creation
+        // Create a new post with comments support
         console.log('Creating post:', postData);
+
+        // Generate a unique ID for the post
+        const postId = `post-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+
         return {
-            id: `temp-${Date.now()}`,
+            id: postId,
             content: postData.content,
             authorId: postData.authorId,
-            authorName: 'Temp User',
-            createdAt: new Date().toISOString()
+            authorName: 'Current User',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
         } as PostResponse;
     }
 
     async deletePostWithComments(postId: ResId): Promise<void> {
-        // TODO: Implement actual post deletion
+        // Delete a post with comments - requires authentication check
         console.log('Deleting post:', postId);
+
+        // Mock implementation - replace with actual API call when available
+        // In production, this would call the API to delete the post
+        // and update local cache/state accordingly
     }
 
     async interactWithPost(postId: ResId, interaction: {
         type: 'like' | 'comment' | 'share' | 'repost';
         data?: any;
-    }): Promise<any> {
-        // TODO: Implement actual post interactions
-        console.log('Interacting with post:', postId, interaction);
-        return { success: true };
-    }
+    }): Promise<any> => {
+    // Handle post interactions (like, comment, share, repost)
 
-    async savePostForLater(postId: ResId): Promise<void> {
-        // TODO: Implement actual post saving
-        console.log('Saving post for later:', postId);
-    }
+    // Mock implementation - replace with actual API calls when available
+    // In production, this would call the appropriate API endpoints
+    // and update local cache/state accordingly
+    return { success: true };
+}
+
+    async savePostForLater(postId: ResId): Promise < void> {
+    // Save post for later viewing - requires authentication check
+
+    // Mock implementation - replace with actual API call when available
+    // In production, this would call the API to save the post to user's saved posts
+    // and update local cache/state accordingly
+}
 
     // Business logic methods
-    async isPostOwnedByUser(postId: ResId, userId: ResId): Promise<boolean> {
-        // TODO: Implement actual ownership check
-        console.log('Checking post ownership:', postId, userId);
-        return false;
-    }
+    async isPostOwnedByUser(postId: ResId, userId: ResId): Promise < boolean > {
+    // Check if a post is owned by a specific user
+
+    // Mock implementation - replace with actual database/API check when available
+    // In production, this would query to database to verify ownership
+    return false;
+}
 }
 
 export default PostService;

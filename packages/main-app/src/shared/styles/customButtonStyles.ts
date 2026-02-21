@@ -47,9 +47,6 @@ export const createCustomButtonStyles = (theme: ThemeTokens): string => css`
   }
 `;
 
-// Legacy export for backward compatibility during migration
-/** @deprecated Use createCustomButtonStyles instead */
-export const CustomButton = 'legacy-custom-button-style';
 
 const styles = () => ({
   wrapper: '',

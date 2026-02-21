@@ -30,13 +30,3 @@ export const createAppContainerStyles = (theme: ThemeTokens): string => css`
     background-color: ${theme.colors.background.primary};
   }
 `;
-
-// Legacy export for backward compatibility during migration
-/** @deprecated Use createAppContainerStyles instead */
-export const AppContainer = 'legacy-app-container-style';
-
-const styles = () => ({
-  app: '',
-});
-
-export default styles;

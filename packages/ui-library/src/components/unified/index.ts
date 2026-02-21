@@ -40,17 +40,3 @@ export {
     createInteractiveHandlers
 } from '../../utils/EventHandlers';
 
-// Deprecated components for backward compatibility
-export {
-    DeprecatedAtomsAvatar,
-    DeprecatedDisplayAvatar
-} from '../Avatar/deprecated';
-
-// Re-export deprecated button components
-export {
-    DeprecatedCustomButton,
-    DeprecatedDarkButton,
-    DeprecatedGradientButton,
-    DeprecatedLightButton,
-    DeprecatedOutlineButton
-} from '../Button/deprecated';
