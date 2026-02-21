@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 
 /**
  * Loading Overlay Component

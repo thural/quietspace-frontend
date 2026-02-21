@@ -1,8 +1,8 @@
-/** @jsxImportSource @emotion/react */
+/** @jsxImportSource @emotion/css */
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { IProgressProps } from './interfaces';
-import { progressStripes, createProgressContainerStyles, createProgressBarStyles } from './styles';
+import { createProgressBarStyles, createProgressContainerStyles } from './styles';
 
 /**
  * Progress Component State

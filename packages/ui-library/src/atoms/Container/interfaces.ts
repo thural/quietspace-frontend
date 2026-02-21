@@ -9,6 +9,7 @@
  */
 
 import React from 'react';
+import { BaseComponentProps } from '../../components/types';
 
 /**
  * Base component props interface
@@ -37,7 +38,7 @@ export interface LayoutProps {
 /**
  * Container component props interface
  */
-export interface IContainerProps extends IBaseComponentProps, LayoutProps {
+export interface IContainerProps extends BaseComponentProps, LayoutProps {
   /** Children */
   children?: React.ReactNode;
   /** Container variant for different layout behaviors */
