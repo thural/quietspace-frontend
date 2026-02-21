@@ -1,8 +1,9 @@
+/** @jsxImportSource @emotion/css */
 /**
  * Table Component Styles - Enterprise Emotion CSS
  */
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 export const createTableContainerStyles = (theme: ThemeTokens) => css`
   width: 100%;

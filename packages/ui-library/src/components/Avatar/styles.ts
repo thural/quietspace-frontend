@@ -1,3 +1,5 @@
+/** @jsxImportSource @emotion/css */
+
 /**
  * Unified Avatar Component Styles
  * 
@@ -8,8 +10,8 @@
  * @version 2.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create avatar container styles with comprehensive theme support
@@ -26,10 +28,10 @@ export const createAvatarContainerStyles = (
     justify-content: center;
     width: ${size};
     height: ${size};
-    border-radius: ${radius ? theme.radius[radius as keyof typeof theme.radius] || theme.radius.md : 
-        variant === 'circle' ? '50%' : 
-        variant === 'square' ? '0' : 
-        theme.radius.md};
+    border-radius: ${radius ? theme.radius[radius as keyof typeof theme.radius] || theme.radius.md :
+        variant === 'circle' ? '50%' :
+            variant === 'square' ? '0' :
+                theme.radius.md};
     background-color: ${color ? (theme.colors as any)[color] || theme.colors.brand[500] : theme.colors.brand[500]};
     color: ${theme.colors.text.inverse};
     font-weight: ${theme.typography.fontWeight.medium};
@@ -110,7 +112,7 @@ export const getAvatarRadius = (
     radius?: string
 ): string => {
     if (radius) return theme.radius[radius as keyof typeof theme.radius] || theme.radius.md;
-    
+
     const radiusMap: Record<string, keyof typeof theme.radius> = {
         circle: 'round',
         square: 'none',

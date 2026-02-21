@@ -1,3 +1,5 @@
+/** @jsxImportSource @emotion/css */
+
 /**
  * Title Component Styles
  * 
@@ -5,7 +7,7 @@
  * following theme system patterns and responsive design.
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { TypographyProps } from '../../../types';
 import { typographyPropsToStyles } from '../../../utils';
 
@@ -24,10 +26,10 @@ export const titleStyles = (theme?: any, typographyProps?: TypographyProps) => c
   
   // Responsive design
   @media (max-width: ${theme?.breakpoints?.sm || '640px'}) {
-    font-size: ${typographyProps?.size ? 
-      `calc(${typeof typographyProps.size === 'number' ? typographyProps.size + 'px' : typographyProps.size} * 0.9)` : 
-      'inherit'
-    };
+    font-size: ${typographyProps?.size ?
+    `calc(${typeof typographyProps.size === 'number' ? typographyProps.size + 'px' : typographyProps.size} * 0.9)` :
+    'inherit'
+  };
   }
   
   // Accessibility improvements
