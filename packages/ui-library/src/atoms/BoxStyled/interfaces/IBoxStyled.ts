@@ -24,7 +24,7 @@ export interface IBoxStyledProps extends GenericWrapperWithRef {
   /** Ref forwarding */
   forwardedRef?: React.Ref<HTMLElement>;
   /** Theme tokens for styling */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

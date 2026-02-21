@@ -6,238 +6,309 @@ This guide provides comprehensive instructions for using theme tokens and utilit
 
 ## 🎯 Core Principles
 
-1. **No Hard-coded Values**: Never use hard-coded colors, spacing, typography, or other styling values
-2. **Use Utility Functions**: Always access theme tokens through the provided utility functions
-3. **Provide Fallbacks**: All utility functions include sensible fallbacks for missing theme values
-4. **Consistent Patterns**: Follow established patterns for theme token usage
+1. **@emotion/css Only**: All styling must use @emotion/css exclusively. @emotion/react has been eliminated.
+2. **Theme Exclusive Values**: All style property values must come exclusively from the theme object (ThemeTokens)
+3. **No Fallbacks**: Never provide fallback values in styles - theme values are required
+4. **No Theme Defaults**: Do not use THEME_DEFAULTS or any default theme objects
+5. **Dependency Injection**: Theme object must be passed through component props to style methods/functions
+6. **No Direct Imports**: Style files must not directly import theme objects
+7. **No Inline Styles**: Components must not use inline style props - use CSS classes instead
+8. **Strict Function Signatures**: All style functions must follow `(theme: ThemeTokens): string` pattern
 
 ## 🛠️ Utility Functions
 
 ### Spacing Utilities
 
 ```typescript
-import { getSpacing } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const styles = {
-  padding: getSpacing(theme, 'md'),
-  margin: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')}`
-};
+/**
+ * Creates spacing styles for component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getSpacingStyles = (theme: ThemeTokens) => css`
+  padding: ${getSpacing(theme, 'md')};
+  margin: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')};
+`;
 
-// ❌ Incorrect - Hard-coded values
-const styles = {
-  padding: '16px',
-  margin: '8px 24px'
-};
+// ❌ Incorrect - Wrong function signature, fallback values
+const styles = (theme?: ThemeTokens) => css`
+  padding: ${getSpacing(theme, 'md') || '16px'}; // No fallbacks allowed
+`;
 ```
 
 ### Color Utilities
 
 ```typescript
-import { getColor } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const styles = {
-  backgroundColor: getColor(theme, 'primary'),
-  color: getColor(theme, 'text.primary'),
-  borderColor: getColor(theme, 'border.medium')
-};
+/**
+ * Creates color styles for button component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getButtonStyles = (theme: ThemeTokens) => css`
+  background-color: ${getColor(theme, 'primary')};
+  color: ${getColor(theme, 'text.primary')};
+  border-color: ${getColor(theme, 'border.medium')};
+`;
 
-// ❌ Incorrect - Hard-coded values
-const styles = {
-  backgroundColor: '#007bff',
-  color: '#212529',
-  borderColor: '#ced4da'
-};
+// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+const styles = (theme?: ThemeTokens) => css`
+  background-color: ${getColor(theme, 'primary') || '#007bff'}; // No fallbacks
+  color: '#212529'; // No hard-coded values
+  border-color: ${getColor(theme, 'border.medium') || '#ced4da'}; // No fallbacks
+`;
 ```
 
 ### Typography Utilities
 
 ```typescript
-import { getTypography } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const styles = {
-  fontSize: getTypography(theme, 'fontSize.md'),
-  fontWeight: getTypography(theme, 'fontWeight.bold'),
-  lineHeight: getTypography(theme, 'lineHeight.normal')
-};
+/**
+ * Creates typography styles for text component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getTextStyles = (theme: ThemeTokens) => css`
+  font-size: ${getTypography(theme, 'fontSize.md')};
+  font-weight: ${getTypography(theme, 'fontWeight.bold')};
+  line-height: ${getTypography(theme, 'lineHeight.normal')};
+`;
 
-// ❌ Incorrect - Hard-coded values
-const styles = {
-  fontSize: '1rem',
-  fontWeight: 700,
-  lineHeight: 1.5
-};
+// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+const styles = (theme?: ThemeTokens) => css`
+  font-size: ${getTypography(theme, 'fontSize.md') || '1rem'}; // No fallbacks
+  font-weight: 700; // No hard-coded values
+  line-height: ${getTypography(theme, 'lineHeight.normal') || 1.5}; // No fallbacks
+`;
 ```
 
 ### Border Radius Utilities
 
 ```typescript
-import { getRadius } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const styles = {
-  borderRadius: getRadius(theme, 'md'),
-  borderTopLeftRadius: getRadius(theme, 'full')
-};
+/**
+ * Creates border radius styles for card component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getCardStyles = (theme: ThemeTokens) => css`
+  border-radius: ${getRadius(theme, 'md')};
+  border-top-left-radius: ${getRadius(theme, 'full')};
+`;
 
-// ❌ Incorrect - Hard-coded values
-const styles = {
-  borderRadius: '0.375rem',
-  borderTopLeftRadius: '50px'
-};
+// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+const styles = (theme?: ThemeTokens) => css`
+  border-radius: ${getRadius(theme, 'md') || '0.375rem'}; // No fallbacks
+  border-top-left-radius: '50px'; // No hard-coded values
+`;
 ```
 
 ### Border Width Utilities
 
 ```typescript
-import { getBorderWidth } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const styles = {
-  borderWidth: getBorderWidth(theme, 'sm'),
-  border: `${getBorderWidth(theme, 'md')} solid ${getColor(theme, 'border.light')}`
-};
+/**
+ * Creates border styles for input component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getInputStyles = (theme: ThemeTokens) => css`
+  border-width: ${getBorderWidth(theme, 'sm')};
+  border: ${getBorderWidth(theme, 'md')} solid ${getColor(theme, 'border.light')};
+`;
 
-// ❌ Incorrect - Hard-coded values
-const styles = {
-  borderWidth: '2px',
-  border: '2px solid #dee2e6'
-};
+// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+const styles = (theme?: ThemeTokens) => css`
+  border-width: ${getBorderWidth(theme, 'sm') || '2px'}; // No fallbacks
+  border: '2px solid #dee2e6'; // No hard-coded values
+`;
 ```
 
 ### Shadow Utilities
 
 ```typescript
-import { getShadow } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const styles = {
-  boxShadow: getShadow(theme, 'md'),
-  boxShadow: `${getShadow(theme, 'sm')} 0 0 0 2px ${getColor(theme, 'brand.500')}`
-};
+/**
+ * Creates shadow styles for elevated component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getShadowStyles = (theme: ThemeTokens) => css`
+  box-shadow: ${getShadow(theme, 'md')};
+  box-shadow: ${getShadow(theme, 'sm')} 0 0 0 2px ${getColor(theme, 'brand.500')};
+`;
 
-// ❌ Incorrect - Hard-coded values
-const styles = {
-  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.07)',
-  boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05) 0 0 0 2px #007bff'
-};
+// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+const styles = (theme?: ThemeTokens) => css`
+  box-shadow: ${getShadow(theme, 'md') || '0 4px 6px -1px rgba(0, 0, 0, 0.07)'}; // No fallbacks
+  box-shadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05) 0 0 0 2px #007bff'; // No hard-coded values
+`;
 ```
 
 ### Transition Utilities
 
 ```typescript
-import { getTransition } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const styles = {
-  transition: getTransition(theme, 'all', 'normal', 'ease'),
-  transition: `opacity ${getTransition(theme, 'duration.fast', 'ease')}`
-};
+/**
+ * Creates transition styles for animated component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getAnimatedStyles = (theme: ThemeTokens) => css`
+  transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+  transition: opacity ${getTransition(theme, 'duration.fast', 'ease')};
+`;
 
-// ❌ Incorrect - Hard-coded values
-const styles = {
-  transition: 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)',
-  transition: 'opacity 150ms ease'
-};
+// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+const styles = (theme?: ThemeTokens) => css`
+  transition: ${getTransition(theme, 'all', 'normal', 'ease') || 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)'}; // No fallbacks
+  transition: 'opacity 150ms ease'; // No hard-coded values
+`;
 ```
 
 ### Breakpoint Utilities
 
 ```typescript
-import { getBreakpoint } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const styles = {
-  '@media (max-width: 768px)': {
-    flexDirection: 'column'
+/**
+ * Creates responsive styles for component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getResponsiveStyles = (theme: ThemeTokens) => css`
+  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
+    flex-direction: column;
   }
-};
+`;
 
-const responsiveStyles = {
-  '@media (max-width: ${getBreakpoint(theme, 'sm')})': {
-    flexDirection: 'column'
+// ❌ Incorrect - Wrong signature, hard-coded values
+const styles = (theme?: ThemeTokens) => css`
+  @media (max-width: 768px) {
+    flex-direction: column;
   }
-};
-
-// ❌ Incorrect - Hard-coded values
-const styles = {
-  '@media (max-width: 768px)': {
-    flexDirection: 'column'
-  }
-};
+`;
 ```
 
 ### Component Size Utilities
 
 ```typescript
-import { getComponentSize } from '@/shared/ui/components/utils';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// ✅ Correct - Uses theme tokens
-const avatarSize = getComponentSize(theme, 'avatar', 'md');
-const modalSize = getComponentSize(theme, 'modal', 'large');
+/**
+ * Creates size styles for avatar component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getAvatarStyles = (theme: ThemeTokens) => css`
+  width: ${getComponentSize(theme, 'avatar', 'md')};
+  height: ${getComponentSize(theme, 'avatar', 'md')};
+`;
 
-// ❌ Incorrect - Hard-coded values
-const avatarSize = '40px';
-const modalSize = { maxWidth: '800px', width: '90%' };
+/**
+ * Creates size styles for modal component
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getModalStyles = (theme: ThemeTokens) => css`
+  max-width: ${getComponentSize(theme, 'modal', 'large').maxWidth};
+  width: ${getComponentSize(theme, 'modal', 'large').width};
+`;
+
+// ❌ Incorrect - Wrong signature, hard-coded values
+const avatarSize = '40px'; // No hard-coded values
+const modalSize = { maxWidth: '800px', width: '90%' }; // No hard-coded values
 ```
 
-## 🎨 Styled Components Integration
+## 🎨 @emotion/css Integration
 
-### Using with Styled Components
+### Using @emotion/css (Standard Pattern)
+
+All styling must use @emotion/css exclusively. The @emotion/react library has been eliminated:
 
 ```typescript
-import styled from 'styled-components';
-import { getSpacing, getColor, getRadius } from '@/shared/ui/components/utils';
+// MyComponent.styles.js
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-const StyledComponent = styled.div<{ theme: EnhancedTheme }>`
-  padding: ${props => getSpacing(props.theme, 'md')};
-  background-color: ${props => getColor(props.theme, 'background.primary')};
-  border-radius: ${props => getRadius(props.theme, 'lg')};
-  
-  &:hover {
-    background-color: ${props => getColor(props.theme, 'background.secondary')};
-  }
-  
-  @media (max-width: ${props => getBreakpoint(props.theme, 'sm')}) {
-    padding: ${props => getSpacing(props.theme, 'sm')};
-  }
+/**
+ * Creates base styles for ComponentName using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS class name for styling
+ */
+export const getBaseStyle = (theme: ThemeTokens) => css`
+  background-color: ${getColor(theme, 'background.primary')};
+  color: ${getColor(theme, 'text.primary')};
+  padding: ${getSpacing(theme, 'md')};
+  border-radius: ${getRadius(theme, 'md')};
 `;
+```
+
+### ❌ Eliminated Patterns
+
+```typescript
+// DO NOT USE - @emotion/react eliminated
+/** @jsxImportSource @emotion/react */
+import { css } from '@emotion/react';
+
+// DO NOT USE - styled-components eliminated
+import styled from 'styled-components';
+
+// DO NOT USE - THEME_DEFAULTS eliminated
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+
+// DO NOT USE - Fallback values eliminated
+const styles = (theme?: ThemeTokens) => css`
+  padding: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md}; // ❌ NO
+`;
+
+// DO NOT USE - Style functions declared in components
+// ❌ WRONG - Never declare style functions in component files
+const MyComponent = ({ theme }) => {
+  const getStyles = (theme) => css`...`; // ❌ NEVER DO THIS
+  return <div className={getStyles(theme)}>Content</div>;
+};
 ```
 
 ### Using with React Components
 
 ```typescript
 import React from 'react';
-import { getSpacing, getColor } from '@/shared/ui/components/utils';
+import { getBaseStyle } from './MyComponent.styles';
 
-interface ComponentProps {
-  theme: EnhancedTheme;
+interface MyComponentProps {
+  theme: ThemeTokens;
+  className?: string;
+  children?: React.ReactNode;
 }
 
-class Component extends React.Component<ComponentProps> {
-  private getStyles = () => {
-    const { theme } = this.props;
-    
-    return {
-      container: {
-        padding: getSpacing(theme, 'md'),
-        backgroundColor: getColor(theme, 'primary'),
-        borderRadius: getRadius(theme, 'md')
-      }
-    };
-  };
-
-  render() {
-    const styles = this.getStyles();
-    return (
-      <div style={styles.container}>
-        {this.props.children}
-      </div>
-    );
-  }
+function MyComponent({ theme, className, children }: MyComponentProps) {
+  return (
+    <div className={`${getBaseStyle(theme)} ${className || ''}`}>
+      {children}
+    </div>
+  );
 }
+
+export default MyComponent;
 ```
 
 ## 📋 Theme Token Reference
@@ -363,14 +434,16 @@ The following ESLint rules are configured to prevent hard-coded values:
 
 ## 📚 Best Practices
 
-1. **Always Use Utilities**: Never access theme properties directly
-2. **Provide Fallbacks**: Utilities handle missing theme values gracefully
-3. **Consistent Naming**: Use standard token names across components
-4. **Responsive Design**: Use breakpoint utilities for media queries
-5. **Semantic Colors**: Use semantic color tokens for states (error, success, etc.)
-6. **Component Sizes**: Use component-specific size tokens when available
-7. **Documentation**: Document any new theme tokens or utilities
-8. **Testing**: Test components with different theme configurations
+1. **Theme Exclusive Values**: All style property values must come exclusively from the theme object
+2. **Dependency Injection**: Always pass theme through component props to style methods/functions
+3. **No Direct Imports**: Never directly import theme objects in style files
+4. **No Fallbacks**: Never provide fallback values - theme values are required
+5. **No Theme Defaults**: Do not use THEME_DEFAULTS or any default theme objects
+6. **Consistent Patterns**: Follow established patterns for theme dependency injection
+7. **Responsive Design**: Use breakpoint utilities for media queries
+8. **Semantic Colors**: Use semantic color tokens for states (error, success, etc.)
+9. **Component Sizes**: Use component-specific size tokens when available
+10. **Documentation**: Document any new theme tokens or utilities
 
 ## 🔧 Troubleshooting
 

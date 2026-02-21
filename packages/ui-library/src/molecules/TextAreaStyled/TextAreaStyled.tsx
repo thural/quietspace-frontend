@@ -1,8 +1,8 @@
 
 import React, { ReactNode } from 'react';
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { TextAreaStyledProps } from './interfaces';
 import { createTextAreaContainerStyles } from './styles';
 

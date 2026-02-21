@@ -1,7 +1,7 @@
 import React from 'react';
 import { css } from '@emotion/css';
 import { ITextProps } from './interfaces';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Text Component
@@ -27,9 +27,11 @@ export const Text: React.FC<ITextProps> = ({
   testId,
   id,
   onClick,
-  style
+  theme
 }) => {
-  const theme = (THEME_DEFAULTS as unknown) as ThemeTokens;
+  if (!theme) {
+    throw new Error('Text component requires a theme prop');
+  }
 
   const getVariantStyles = () => {
     const variants = {
@@ -91,7 +93,6 @@ export const Text: React.FC<ITextProps> = ({
       data-testid={testId}
       id={id}
       onClick={onClick}
-      style={style}
     >
       {children}
     </Component>

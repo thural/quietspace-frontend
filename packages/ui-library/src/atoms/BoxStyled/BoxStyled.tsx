@@ -2,7 +2,7 @@
 import React from 'react';
 import { boxContainerStyles } from './styles/BoxStyled.styles';
 import { IBoxStyledProps, IBoxStyledState } from './interfaces/IBoxStyled';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Enterprise BoxStyled Component
@@ -23,12 +23,16 @@ export const BoxStyled: React.FC<IBoxStyledProps> = ({
   children,
   className,
   testId,
-  theme = THEME_DEFAULTS,
+  theme,
   ...props
 }) => {
+  if (!theme) {
+    throw new Error('BoxStyled component requires a theme prop');
+  }
+
   return (
     <div
-      css={boxContainerStyles(theme as any)}
+      css={boxContainerStyles(theme)}
       ref={forwardedRef as React.Ref<HTMLDivElement>}
       className={className}
       data-testid={testId}

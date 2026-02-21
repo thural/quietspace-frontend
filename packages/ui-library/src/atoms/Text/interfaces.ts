@@ -9,6 +9,7 @@
  */
 
 import React from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base component props interface
@@ -58,4 +59,6 @@ export interface ITextProps extends IBaseComponentProps {
   lineClamp?: number;
   /** HTML element to render */
   as?: 'p' | 'span' | 'div' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }

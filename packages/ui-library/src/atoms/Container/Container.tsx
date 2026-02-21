@@ -16,7 +16,6 @@ export const Container: React.FC<IContainerProps> = ({
   id,
   testId,
   onClick,
-  style,
   variant = 'default',
   size = 'md',
   padding = 'md',
@@ -51,12 +50,11 @@ export const Container: React.FC<IContainerProps> = ({
 
   return (
     <div
-      className={`${className || ''} ${variant || ''}`}
       css={containerStyles}
+      className={`${className} ${containerClassName || ''}`}
       id={id?.toString()}
       data-testid={testId}
       onClick={onClick}
-      style={style}
     >
       {children}
     </div>

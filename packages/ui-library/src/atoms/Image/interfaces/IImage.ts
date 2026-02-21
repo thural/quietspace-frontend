@@ -38,8 +38,6 @@ export interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   radius?: string;
   /** Object fit property */
   fit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
-  /** Additional CSS styles */
-  style?: React.CSSProperties;
   /** Ref for DOM access */
   ref?: RefObject<HTMLImageElement>;
   /** Unique identifier */

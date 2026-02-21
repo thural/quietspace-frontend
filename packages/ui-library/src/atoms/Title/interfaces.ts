@@ -58,4 +58,6 @@ export interface ITitleProps extends IBaseComponentProps {
   lineClamp?: number;
   /** HTML element to render */
   as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div' | 'span';
+  /** Theme tokens object */
+  theme?: import('@quiet-space/core-theming').ThemeTokens;
 }

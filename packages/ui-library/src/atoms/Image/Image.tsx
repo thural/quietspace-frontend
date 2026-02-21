@@ -1,8 +1,6 @@
 
-import { ReactNode } from 'react';
 import { IImageProps } from './interfaces';
 import { createImageStyles } from './styles';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Image Component
@@ -23,10 +21,13 @@ export const Image: React.FC<IImageProps> = ({
     fit = 'cover',
     className,
     testId,
-    style,
-    theme = THEME_DEFAULTS,
+    theme,
     ...props
 }) => {
+    if (!theme) {
+        throw new Error('Image component requires a theme prop');
+    }
+
     const imageStyles = createImageStyles(theme, 'default', fit);
 
     return (
@@ -36,7 +37,6 @@ export const Image: React.FC<IImageProps> = ({
             alt={alt}
             width={width}
             height={height}
-            style={style}
             className={className}
             data-testid={testId}
             {...props}

@@ -1,5 +1,3 @@
-
-import { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { IFlexContainerProps } from './interfaces';
 
@@ -23,7 +21,6 @@ export const FlexContainer = ({
   testId,
   id,
   onClick,
-  style,
   ref,
   inline = false,
   flexGrow,
@@ -49,7 +46,6 @@ export const FlexContainer = ({
       className={className}
       data-testid={testId}
       onClick={onClick}
-      style={style}
       css={flexContainerBaseStyles}
     >
       {children}

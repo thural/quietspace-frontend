@@ -1,7 +1,7 @@
 import React from 'react';
 import { css } from '@emotion/css';
 import { ITitleProps } from './interfaces';
-import { ThemeTokens, THEME_DEFAULTS } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Title Component
@@ -40,9 +40,11 @@ export const Title: React.FC<ITitleProps> = ({
   testId,
   id,
   onClick,
-  style
+  theme
 }) => {
-  const theme = (THEME_DEFAULTS as unknown) as ThemeTokens;
+  if (!theme) {
+    throw new Error('Title component requires a theme prop');
+  }
 
   const getVariantStyles = () => {
     const variants = {
@@ -103,7 +105,6 @@ export const Title: React.FC<ITitleProps> = ({
       data-testid={testId}
       id={id}
       onClick={onClick}
-      style={style}
     >
       {children}
     </Component>

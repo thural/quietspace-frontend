@@ -32,6 +32,4 @@ export interface ICenterContainerProps extends BaseComponentProps {
   variant?: 'default' | 'fullscreen' | 'inline';
   /** Children to render */
   children?: ReactNode;
-  /** Additional CSS styles */
-  style?: React.CSSProperties;
 }

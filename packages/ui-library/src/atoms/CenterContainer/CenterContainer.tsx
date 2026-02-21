@@ -59,7 +59,6 @@ export class CenterContainer extends BaseClassComponent<ICenterContainerProps, I
             theme,
             className,
             testId,
-            style,
             variant,
             ...props
         } = this.props;
@@ -71,7 +70,6 @@ export class CenterContainer extends BaseClassComponent<ICenterContainerProps, I
                 css={containerStyles}
                 className={className}
                 data-testid={testId}
-                style={style}
                 {...props}
             >
                 {children}
