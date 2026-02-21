@@ -1,8 +1,9 @@
+/** @jsxImportSource @emotion/css */
 /**
  * TokenRefreshProvider Component Styles
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 
 /**
  * Base token refresh provider styles

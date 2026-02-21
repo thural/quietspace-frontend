@@ -1,3 +1,5 @@
+/** @jsxImportSource @emotion/css */
+
 /**
  * NotificationCenter Styles - Enterprise styling with theme integration
  * 
@@ -5,8 +7,8 @@
  * theme-aware colors, spacing, and responsive design patterns.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Main container styles

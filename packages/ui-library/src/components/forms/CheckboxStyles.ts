@@ -1,5 +1,5 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 // Enterprise Emotion CSS styles for checkbox styling

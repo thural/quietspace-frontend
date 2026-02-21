@@ -1,5 +1,5 @@
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 import { getSpacing, getColor, getRadius, getShadow, getTransition, getTypography } from '../utils';
 
 // Enterprise Emotion CSS for overlay styling

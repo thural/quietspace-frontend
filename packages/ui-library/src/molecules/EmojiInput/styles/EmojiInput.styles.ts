@@ -1,11 +1,13 @@
+/** @jsxImportSource @emotion/css */
+
 /**
  * EmojiInput Component Styles
  * 
  * Emotion CSS styles for the EmojiInput component with emoji picker support.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create emoji input wrapper styles using theme tokens
