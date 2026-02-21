@@ -4,7 +4,7 @@
  * Emotion CSS styles for Avatar component with various shapes and sizes.
  */
 
-/** @jsxImportSource @emotion/css */
+
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 

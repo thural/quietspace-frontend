@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { IFlexContainerProps } from './interfaces';

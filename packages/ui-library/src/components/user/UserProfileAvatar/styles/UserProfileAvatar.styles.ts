@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 
 /**
  * User Profile Avatar Component Styles

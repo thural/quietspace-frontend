@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode } from 'react';
 import { typographyWrapperStyles } from './styles';
 import { ITypographyProps, headingSize } from './interfaces';

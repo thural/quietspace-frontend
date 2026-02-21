@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode } from 'react';
 import { conditionalWrapperStyles } from './styles';
 import { IConditionalProps } from './interfaces';

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode } from 'react';
 import { useTheme } from '@quiet-space/core-theming';
 import { ITabNavigationProps, INavigationTab, ITabNavigationState } from './interfaces';

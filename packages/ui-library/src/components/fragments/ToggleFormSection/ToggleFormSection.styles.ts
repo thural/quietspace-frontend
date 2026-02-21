@@ -5,7 +5,7 @@
  * enterprise patterns with responsive design and accessibility.
  */
 
-/** @jsxImportSource @emotion/css */
+
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 

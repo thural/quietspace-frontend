@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode, MouseEventHandler } from 'react';
 import { clickableTextStyles } from './styles';
 import { IClickableProps } from './interfaces';

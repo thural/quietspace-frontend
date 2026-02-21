@@ -1,4 +1,3 @@
-/** @jsxImportSource @emotion/css */
 import { PureComponent, ReactNode, MouseEvent } from 'react';
 import { ButtonProps } from './interfaces';
 import { createButtonStyles } from './styles';

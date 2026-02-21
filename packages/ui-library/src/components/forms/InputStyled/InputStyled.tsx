@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { withForwardedRefAndErrBoundary } from '../../hooks';

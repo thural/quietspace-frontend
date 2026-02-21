@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 /**
  * PostHeader Component Styles - Enterprise Emotion CSS
  * 

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
 import { ILoaderProps } from './interfaces';
 import {

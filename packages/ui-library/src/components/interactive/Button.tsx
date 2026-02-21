@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode, MouseEvent } from 'react';
 import { ButtonProps } from '../types';
 import { createButtonStyles } from '../emotion-utils';

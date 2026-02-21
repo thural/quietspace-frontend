@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import React, { PureComponent, ReactNode, createRef } from 'react';
 import { css } from '@emotion/react';
 import { BaseComponentProps } from '../types';

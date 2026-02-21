@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import React from 'react';
 import { css } from '@emotion/css';
 import { ITitleProps } from './interfaces';

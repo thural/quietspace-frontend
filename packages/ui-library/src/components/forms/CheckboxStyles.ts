@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { css } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
 

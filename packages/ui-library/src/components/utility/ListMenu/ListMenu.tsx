@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode, MouseEvent } from 'react';
 import { menuContainerStyles, menuIconStyles, menuContentStyles } from './styles';
 import { IListMenuProps } from './interfaces';

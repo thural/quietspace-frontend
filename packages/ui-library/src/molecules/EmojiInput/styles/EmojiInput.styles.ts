@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 
 /**
  * EmojiInput Component Styles

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { IGridContainerProps } from './interfaces';

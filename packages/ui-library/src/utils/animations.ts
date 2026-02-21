@@ -2,7 +2,7 @@
  * Moved from core theming to shared UI utilities.
  */
 
-/** @jsxImportSource @emotion/css */
+
 import { keyframes } from '@emotion/css';
 
 /**

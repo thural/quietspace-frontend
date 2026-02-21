@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ISkeletonProps } from './interfaces';

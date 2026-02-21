@@ -5,7 +5,7 @@
  * with enhanced theme integration and enterprise patterns.
  */
 
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { BaseComponentProps } from '../types';

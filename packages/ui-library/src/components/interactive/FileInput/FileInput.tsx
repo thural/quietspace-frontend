@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { ChangeEvent, PureComponent, ReactNode, createRef } from 'react';
 import { IFileInputProps } from './interfaces';
 import { createFileInputContainerStyles, createFileInputButtonStyles, createFileInputHiddenStyles } from './styles';

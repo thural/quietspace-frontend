@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { ThemeTokens } from '@quiet-space/core-theming';
 import { ReactNode } from 'react';
 import { createClickHandler, createFocusHandlers, createHoverHandlers } from '../../utils/EventHandlers';

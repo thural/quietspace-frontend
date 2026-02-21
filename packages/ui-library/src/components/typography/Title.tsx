@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 /**
  * Enterprise Title Component
  * 

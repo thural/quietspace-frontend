@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode, ChangeEvent } from 'react';
 import { ISwitchProps } from './interfaces';
 import { createSwitchContainerStyles } from './styles';

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { boxContainerStyles } from './styles';
 import { IBoxStyledProps, IBoxStyledState } from './interfaces';

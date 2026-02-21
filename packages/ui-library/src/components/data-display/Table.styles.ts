@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 /**
  * Table Component Styles - Enterprise Emotion CSS
  */

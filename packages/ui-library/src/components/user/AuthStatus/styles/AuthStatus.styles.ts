@@ -2,7 +2,7 @@
  * Auth Status Component Styles
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 
 /**
  * Base auth status container styles

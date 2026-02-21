@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { baseCardContainerStyles } from './styles';
 import { IBaseCardProps, IBaseCardState } from './interfaces';

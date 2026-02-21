@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/react';

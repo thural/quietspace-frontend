@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-/** @jsxImportSource @emotion/react */
+
 import React from 'react';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { useTheme } from '@/shared/hooks';

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { TextAreaStyledProps } from './interfaces';

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ReactNode, createRef } from 'react';
 import { IHeaderProps, IHeaderState, IHeaderNavItem, IHeaderUserMenu } from './interfaces/IHeader';

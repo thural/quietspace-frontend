@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { css, keyframes } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 

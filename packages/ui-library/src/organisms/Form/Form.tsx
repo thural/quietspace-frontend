@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ReactNode, createRef } from 'react';
 import { IFormProps, IFormState, IFormField, IFormAction } from './interfaces/IForm';

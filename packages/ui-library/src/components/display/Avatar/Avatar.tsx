@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { ReactNode } from 'react';
 import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
 import { IAvatarProps } from './interfaces';

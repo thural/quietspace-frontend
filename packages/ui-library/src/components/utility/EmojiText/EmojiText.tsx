@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { emojiTextContainerStyles } from './styles';
 import { IEmojiTextProps, IEmojiTextState } from './interfaces';

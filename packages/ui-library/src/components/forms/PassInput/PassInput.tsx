@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { PureComponent, ReactNode } from 'react';
 import { IPassInputProps } from './interfaces';
 import { createPasswordInputStyles } from './styles';

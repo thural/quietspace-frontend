@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode, MouseEvent } from 'react';
 import { followToggleStyles } from './styles';
 import { IFollowToggleProps } from './interfaces';

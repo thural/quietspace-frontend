@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode } from 'react';
 import { textStyles } from './styles';
 import { ITextProps } from './interfaces';

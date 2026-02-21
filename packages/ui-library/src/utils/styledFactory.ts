@@ -7,7 +7,7 @@
  * Moved from core theming to shared UI utilities.
  */
 
-/** @jsxImportSource @emotion/css */
+
 import { css } from '@emotion/css';
 
 /**

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { useEffect, useRef, useCallback } from 'react';
 import { tokenRefreshProviderStyles } from './styles';

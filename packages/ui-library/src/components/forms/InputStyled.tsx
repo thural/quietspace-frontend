@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import withForwardedRefAndErrBoundary from "@/shared/hooks/withForwardedRef";
 import { GenericWrapperWithRef } from "../types";
 import Input from "../interactive/Input";

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import withForwardedRefAndErrBoundary from "@/shared/hooks/withForwardedRefAndErrBoundary";
 import { PureComponent, ReactNode } from 'react';
 import InputEmoji from "react-input-emoji";

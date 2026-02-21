@@ -1,7 +1,7 @@
 /**
  * Clickable Component Styles - Enterprise Emotion CSS
  */
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 // Enterprise Emotion CSS for clickable elements

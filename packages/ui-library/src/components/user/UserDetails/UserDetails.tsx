@@ -21,7 +21,7 @@ import {
   userDetailsAnimationStyles
 } from './styles/UserDetails.styles';
 
-/** @jsxImportSource @emotion/react */
+
 
 /**
  * UserDetails Component Class

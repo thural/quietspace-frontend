@@ -8,7 +8,7 @@
  * @version 2.0.0
  */
 
-/** @jsxImportSource @emotion/css */
+
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 

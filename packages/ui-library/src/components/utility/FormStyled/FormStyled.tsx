@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode } from 'react';
 import { formContainerStyles } from './styles';
 import { IFormStyledProps } from './interfaces';

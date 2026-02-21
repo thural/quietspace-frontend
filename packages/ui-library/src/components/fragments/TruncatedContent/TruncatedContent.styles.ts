@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 /**
  * TruncatedContent Component Styles - Enterprise Emotion CSS
  * 

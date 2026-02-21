@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-import { css } from '@emotion/react';
+import { css } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**

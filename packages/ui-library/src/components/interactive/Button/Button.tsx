@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode, MouseEvent } from 'react';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { ButtonProps } from './interfaces';

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode } from 'react';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import { IProgressProps } from './interfaces';

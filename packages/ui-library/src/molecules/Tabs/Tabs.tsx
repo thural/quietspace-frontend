@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { Children, ReactNode, isValidElement } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ITabsProps, ITabProps, ITabsListProps, ITabPanelProps, ITabsState } from './interfaces';

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import React from 'react';
 import { boxContainerStyles } from './styles/BoxStyled.styles';
 import { IBoxStyledProps, IBoxStyledState } from './interfaces/IBoxStyled';

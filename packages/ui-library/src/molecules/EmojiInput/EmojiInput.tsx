@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { PureComponent, ReactNode, ForwardedRef } from 'react';
 import InputEmoji from "react-input-emoji";

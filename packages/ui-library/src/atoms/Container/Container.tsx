@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { createContainerInlineStyles } from './ContainerInline.styles';
 import { IContainerProps } from './interfaces';

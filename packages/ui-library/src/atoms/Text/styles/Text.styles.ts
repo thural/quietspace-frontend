@@ -5,7 +5,7 @@
  * following theme system patterns and responsive design.
  */
 
-/** @jsxImportSource @emotion/css */
+
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { TypographyProps } from '../../../types';

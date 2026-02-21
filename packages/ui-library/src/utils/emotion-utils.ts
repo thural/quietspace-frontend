@@ -6,7 +6,7 @@
  * the ThemeTokens system and maintain compatibility with existing components.
  */
 
-/** @jsxImportSource @emotion/css */
+
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import {

@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { PureComponent, ReactNode } from 'react';
 import { getCloseButtonStyles } from './styles';
 import { ICloseButtonStyledProps } from './interfaces';

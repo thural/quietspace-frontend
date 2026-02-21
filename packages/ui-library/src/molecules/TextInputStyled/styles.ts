@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/css */
+
 import { css } from '@emotion/css';
 import { getSpacing, getColor, getBorderWidth, getRadius } from '../../utils';
 

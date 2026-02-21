@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { searchBarContainerStyles } from './styles';
 import { ISearchBarProps, ISearchBarState } from './interfaces';
