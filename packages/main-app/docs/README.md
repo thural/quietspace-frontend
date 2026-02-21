@@ -29,9 +29,26 @@ Welcome to the comprehensive documentation center for QuietSpace Frontend. This 
 - **[DI Implementation Guide](core-modules/DI_IMPLEMENTATION_GUIDE.md)** - Dependency injection patterns
 
 ### 🎯 **Feature Documentation**
-- **[Features Guide](features/FEATURES_GUIDE.md)** - Complete feature documentation
+- **[Features Guide](FEATURES_GUIDE.md)** - Complete feature documentation overview
 - **[Feature Architecture](features/FEATURE_ARCHITECTURE.md)** - Feature architecture patterns
 - **[Feature Migration Status](features/FEATURE_MIGRATION_STATUS.md)** - Migration progress and status
+
+#### 📚 **Individual Feature Documentation**
+- **[Authentication](../src/features/auth/docs/README.md)** - Enterprise authentication system
+- **[Search](../src/features/search/docs/README.md)** - Advanced search capabilities
+- **[Notifications](../src/features/notification/docs/README.md)** - Real-time notification system
+- **[Profile](../src/features/profile/docs/README.md)** - User profile management
+- **[Analytics](../src/features/analytics/README.md)** - Analytics and reporting
+- **[Post](../src/features/post/README.md)** - Content management system
+- **[Chat](features/chat/)** - Chat and messaging system
+- **[Feed](features/feed/)** - News feed and content discovery
+
+### 📚 **Shared Documentation**
+- **[Shared Guides](shared/README.md)** - Cross-module guides and patterns
+  - **[Class-Based React Guide](shared/guides/CLASS_BASED_REACT_GUIDE.md)** - Enterprise React patterns
+  - **[UI Component Conversion](shared/guides/ui-component-class-conversion.md)** - Component conversion strategies
+- **[Shared Architecture](shared/architecture/)** - System architecture documentation
+- **[Development Guides](shared/development-guides/)** - Development best practices
 
 ### **API & Reference**
 - **[API Documentation](api/API_DOCUMENTATION.md)** - Complete API reference for all modules

@@ -2,4 +2,12 @@
  * SearchInput styles barrel export
  */
 
-export { SearchInputContainer, SearchInputField, SuggestionsDropdown, SuggestionItem, LoadingContainer } from './SearchInput.styles';
+export {
+    searchInputContainer,
+    searchInputField,
+    suggestionsDropdown,
+    suggestionItem,
+    loadingContainer,
+    noSuggestions,
+    errorMessage
+} from './SearchInput.styles';

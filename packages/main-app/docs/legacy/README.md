@@ -1,23 +1,39 @@
-# Legacy Code Archive
+# Legacy Documentation Archive
 
-This directory contains legacy code that was removed from the core modules during cleanup.
+This directory contains archived documentation from previous development phases.
 
-## Restored Files Structure:
+## 📁 Archived Materials
 
-### Core Legacy Files
-- `legacy.ts` - Contained deprecated exports for backward compatibility
+### **📦 Dependency Injection Legacy**
+- **[archive/LEGACY_DI.md](./archive/LEGACY_DI.md)** - Legacy DI components from TypeScript to JavaScript migration
 
-### Backup Files (.bak)
-- `auth/AuthModule.js.bak` - Backup of AuthModule JavaScript implementation
-- `auth/services/TokenRefreshManager.ts.bak` - Backup of TokenRefreshManager
-- `auth/services/AdvancedTokenRotationManager.ts.bak` - Backup of AdvancedTokenRotationManager
-- `auth/services/SessionTimeoutManager.ts.bak` - Backup of SessionTimeoutManager
-- `auth/services/FeatureAuthService.ts.bak` - Backup of FeatureAuthService
-- `cache/utils.ts.bak` - Backup of cache utilities
+### **🎨 UI Components Legacy**  
+- **[archive/LEGACY_UI_COMPONENTS.md](./archive/LEGACY_UI_COMPONENTS.md)** - Legacy UI components from consolidation effort
 
-### Duplicate .jsx Files (Replaced by .tsx versions)
-- `di/providers/ReactProvider.jsx` - Older JSX version (replaced by .tsx)
-- `theme/EnhancedThemeProvider.jsx` - Older JSX version (replaced by .tsx)
+## 🎯 Purpose
+
+These materials are preserved for:
+- **Historical Reference**: Understanding past architecture decisions
+- **Migration Context**: Documentation of previous migration efforts
+- **Educational Value**: Learning from past refactoring experiences
+
+## 📋 Current Status
+
+- **Components**: Successfully migrated to enterprise patterns in UI library
+- **Architecture**: Modern patterns implemented and documented
+- **Documentation**: Current documentation available in feature directories
+
+## 🔗 Related Documentation
+
+- **[Current Architecture](../shared/architecture/ARCHITECTURE_GUIDE.md)** - Current system architecture
+- **[UI Library](../../../../packages/ui-library/docs/README.md)** - Current UI library documentation
+- **[Feature Documentation](../src/features/)** - Current feature documentation
+
+---
+
+**Last Updated**: 2026-02-21  
+**Status**: ✅ **ARCHIVED FOR HISTORICAL REFERENCE**  
+**Maintained by**: QuietSpace Development Team
 - `theme/providers/ThemeProvider.jsx` - Basic theme provider (replaced by enhanced version)
 - `websocket/hooks/WebSocketHooksExample.jsx` - Older JSX example (replaced by .tsx)
 

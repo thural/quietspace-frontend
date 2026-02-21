@@ -8,8 +8,9 @@
  * @version 2.0.0
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Button style configuration interface
@@ -41,9 +42,9 @@ export const BUTTON_SIZE_MAP: Record<string, string> = {
 export const createButtonStyles = (
     theme: ThemeTokens,
     variant: string,
-    size: string,
+    size: keyof typeof BUTTON_SIZE_MAP,
     config: IButtonStyleConfig
-) => {
+): string => {
     const {
         fullWidth = false,
         rounded = false,
@@ -56,7 +57,7 @@ export const createButtonStyles = (
 
     const sizeValue = BUTTON_SIZE_MAP[size] || BUTTON_SIZE_MAP.md;
     const paddingMap = {
-        xs: `${theme.spacing.xs} ${theme.spacing.sm}`,
+        xs: `${theme.spacing.xxs} ${theme.spacing.sm}`,
         sm: `${theme.spacing.sm} ${theme.spacing.md}`,
         md: `${theme.spacing.md} ${theme.spacing.lg}`,
         lg: `${theme.spacing.lg} ${theme.spacing.xl}`,
@@ -79,8 +80,8 @@ export const createButtonStyles = (
         overflow: hidden;
         
         /* Size variants */
-        padding: ${paddingMap[size] || paddingMap.md};
-        font-size: ${theme.typography.fontSize[size] || theme.typography.fontSize.base};
+        padding: ${paddingMap[size as keyof typeof paddingMap] || paddingMap.md};
+        font-size: ${theme.typography.fontSize[size as keyof typeof theme.typography.fontSize] || theme.typography.fontSize.base};
         
         /* Full width modifier */
         ${fullWidth && css`

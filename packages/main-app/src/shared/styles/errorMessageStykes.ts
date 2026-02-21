@@ -1,9 +1,17 @@
-import { createUseStyles } from "react-jss";
+/**
+ * Error Message Component Styles - Enterprise @emotion/css
+ * 
+ * Migrated from react-jss to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ */
 
-const styles = createUseStyles({
-    errorMessage: {
-        display: "block"
-    }
-})
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 
-export default styles
+/**
+ * Creates error message styles using theme tokens
+ * @returns {string} CSS string for styling
+ */
+export const createErrorMessageStyles = (): string => css`
+    display: block;
+`;

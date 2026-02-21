@@ -3,10 +3,10 @@ import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '..
 import { ReactNode, createRef } from 'react';
 import { IModalProps, IModalState, IModalAction } from './interfaces/IModal';
 import {
-  modalOverlayStyles,
-  modalContainerStyles,
+  createModalOverlayStyles,
+  createModalContainerStyles,
   modalHeaderStyles,
-  modalContentStyles,
+  createModalContentStyles,
   modalFooterStyles,
   modalActionStyles
 } from './styles/Modal.styles';

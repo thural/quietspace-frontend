@@ -4,4 +4,9 @@
  * Exports all style definitions for the Card component.
  */
 
-export * from './Card.styles';
+export {
+    createCardContainerStyles,
+    createCardImageStyles,
+    createCardContentStyles,
+    cardFooterStyles
+} from './CardStyles';

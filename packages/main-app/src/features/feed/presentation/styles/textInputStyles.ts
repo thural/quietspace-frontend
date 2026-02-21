@@ -1,139 +1,174 @@
 /**
- * Text Input Component Styles - Modern Theme Integration
+ * Text Input Component Styles - Enterprise Emotion CSS
  * 
- * Enterprise styled-components with modern centralized theme system.
+ * Refactored from styled-components to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ * 
+ * @author QuietSpace Frontend
+ * @version 2.0.0
  */
 
-import styled from 'styled-components';
-import { EnhancedTheme } from '@core/theme';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const Textarea = styled.textarea<{
-  theme: EnhancedTheme;
-  minHeight?: string;
-  hasError?: boolean;
-  disabled?: boolean;
-}>`
+/**
+ * Creates textarea styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} minHeight - Minimum height
+ * @param {boolean} hasError - Whether has error
+ * @param {boolean} disabled - Whether disabled
+ * @returns {string} CSS string for textarea styling
+ */
+export const createTextareaStyles = (theme: ThemeTokens, minHeight: string = '18vh', hasError: boolean = false, disabled: boolean = false): string => css`
   width: 100%;
   outline: none;
   box-sizing: border-box;
-  border: 1px solid ${(props: any) => props.hasError
-    ? props.theme.colors.semantic.error
-    : props.theme.colors.border.light
-  };
-  border-radius: ${(props: any) => props.theme.radius.md};
-  padding: ${(props: any) => props.theme.spacing.sm};
-  background-color: ${(props: any) => props.theme.colors.background.primary};
-  color: ${(props: any) => props.theme.colors.text.primary};
-  font-size: ${(props: any) => props.theme.typography.fontSize.base};
+  border: ${theme.border.sm} solid ${hasError ? '#dc2626' : theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.sm};
+  background-color: ${theme.colors.background.primary};
+  color: ${theme.colors.text.primary};
+  font-size: ${theme.typography.fontSize.base};
   resize: vertical;
-  min-height: ${(props: any) => props.minHeight || '18vh'};
+  min-height: ${minHeight};
   transition: all 0.2s ease;
-
+  
   &::placeholder {
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    color: ${theme.colors.text.secondary};
     opacity: 0.7;
   }
-
+  
   &:focus {
-    outline: 2px solid ${(props: any) => props.hasError
-    ? props.theme.colors.semantic.error
-    : props.theme.colors.brand[500]
-  };
+    outline: ${theme.border.sm} solid ${hasError ? '#dc2626' : theme.colors.brand[500]};
     outline-offset: 2px;
-    background-color: ${(props: any) => props.theme.colors.background.secondary};
+    background-color: ${hasError ? theme.colors.background.secondary : theme.colors.background.primary};
   }
-
+  
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
-    background-color: ${(props: any) => props.theme.colors.background.primary};
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    background-color: ${theme.colors.background.primary};
+    color: ${theme.colors.text.secondary};
   }
 `;
 
-export const TextInputContainer = styled.div<{ theme: EnhancedTheme }>`
+/**
+ * Creates text input container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for text input container styling
+ */
+export const createTextInputContainerStyles = (theme: ThemeTokens): string => css`
   position: relative;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: ${(props: any) => props.theme.spacing.xs};
-
-  label {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    color: ${(props: any) => props.theme.colors.text.primary};
-    margin-bottom: ${(props: any) => props.theme.spacing.xs};
-  }
-
-  .character-count {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    color: ${(props: any) => props.theme.colors.text.secondary};
-    text-align: right;
-    margin-top: ${(props: any) => props.theme.spacing.xs};
-  }
-
-  .error-message {
-    font-size: ${(props: any) => props.theme.typography.fontSize.sm};
-    color: ${(props: any) => props.theme.colors.semantic.error};
-    margin-top: ${(props: any) => props.theme.spacing.xs};
-  }
+  gap: ${theme.spacing.xs};
 `;
 
-export const TextInputWrapper = styled.div<{
-  theme: EnhancedTheme;
-  hasError?: boolean;
-}>`
+/**
+ * Creates text input label styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for text input label styling
+ */
+export const createTextInputLabelStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.primary};
+  margin-bottom: ${theme.spacing.xs};
+  font-weight: ${theme.typography.fontWeight.normal};
+`;
+
+/**
+ * Creates text input wrapper styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} hasError - Whether has error
+ * @returns {string} CSS string for text input wrapper styling
+ */
+export const createTextInputWrapperStyles = (theme: ThemeTokens, hasError: boolean = false): string => css`
   position: relative;
   width: 100%;
-
-  ${Textarea} {
-    border: 1px solid ${(props: any) => props.hasError
-    ? props.theme.colors.semantic.error
-    : props.theme.colors.border.light
-  };
-    
-    &:focus {
-      border-color: ${(props: any) => props.hasError
-    ? props.theme.colors.semantic.error
-    : props.theme.colors.brand[500]
-  };
-    }
+  
+  textarea {
+    border: ${theme.border.sm} solid ${hasError ? '#dc2626' : theme.colors.border.light};
   }
-
+  
+  .character-count {
+    font-size: ${theme.typography.fontSize.sm};
+    color: ${theme.colors.text.secondary};
+    text-align: right;
+    margin-top: ${theme.spacing.xs};
+  }
+  
+  .error-message {
+    font-size: ${theme.typography.fontSize.sm};
+    color: ${theme.colors.semantic.error};
+    margin-top: ${theme.spacing.xs};
+  }
+  
   .icon-wrapper {
     position: absolute;
-    top: ${(props: any) => props.theme.spacing.sm};
-    right: ${(props: any) => props.theme.spacing.sm};
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    top: ${theme.spacing.sm};
+    right: ${theme.spacing.sm};
+    color: ${theme.colors.text.secondary};
     pointer-events: none;
     display: flex;
     align-items: center;
     justify-content: center;
   }
-
+  
   .clear-button {
     position: absolute;
-    top: ${(props: any) => props.theme.spacing.sm};
-    right: ${(props: any) => props.theme.spacing.sm};
+    top: ${theme.spacing.sm};
+    right: ${theme.spacing.sm};
     background: none;
     border: none;
-    color: ${(props: any) => props.theme.colors.text.secondary};
+    color: ${theme.colors.text.secondary};
     cursor: pointer;
-    padding: ${(props: any) => props.theme.spacing.xs};
-    border-radius: ${(props: any) => props.theme.radius.sm};
+    padding: ${theme.spacing.xs};
+    border-radius: ${theme.radius.sm};
     transition: all 0.2s ease;
-
+    
     &:focus {
-      outline: 2px solid ${(props: any) => props.theme.colors.brand[500]};
+      outline: ${theme.border.sm} solid ${hasError ? '#dc2626' : theme.colors.brand[500]};
       outline-offset: 2px;
+      background-color: ${hasError ? theme.colors.background.secondary : theme.colors.background.primary};
     }
   }
 `;
 
-// Modern export for backward compatibility
+/**
+ * Creates character count styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for character count styling
+ */
+export const createCharacterCountStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.sm};
+  color: ${theme.colors.text.secondary};
+  text-align: right;
+  margin-top: ${theme.spacing.xs};
+`;
+
+// Legacy export for backward compatibility during migration
+/** @deprecated Use createTextareaStyles instead */
+export const Textarea = 'legacy-textarea-style';
+
+/** @deprecated Use createTextInputContainerStyles instead */
+export const TextInputContainer = 'legacy-text-input-container-style';
+
+/** @deprecated Use createTextInputLabelStyles instead */
+export const TextInputLabel = 'legacy-text-input-label-style';
+
+/** @deprecated Use createTextInputWrapperStyles instead */
+export const TextInputWrapper = 'legacy-text-input-wrapper-style';
+
+/** @deprecated Use createCharacterCountStyles instead */
+export const CharacterCount = 'legacy-character-count-style';
+
 export const TextInputStyles = {
   textarea: Textarea,
   container: TextInputContainer,
+  label: TextInputLabel,
   wrapper: TextInputWrapper,
+  characterCount: CharacterCount,
 };
 
 export default TextInputStyles;

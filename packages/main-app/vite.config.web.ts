@@ -29,10 +29,9 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react({
-        jsxImportSource: '@emotion/react',
+        jsxImportSource: '@emotion/css',
         babel: {
           plugins: [
-            'babel-plugin-styled-components',
             // Remove decorator plugin for manual registration
             // ['@babel/plugin-proposal-decorators', { legacy: true }],
             ['@babel/plugin-transform-class-properties', { loose: true }]
@@ -40,9 +39,7 @@ export default defineConfig(({ mode }) => {
         }
       }),
       // Remove console logs in production for smaller bundles
-      !isDevelopment && removeConsole({
-        exclude: ['error', 'warn']
-      })
+      !isDevelopment && removeConsole()
     ].filter(Boolean),
     server: {
       host: true,
@@ -75,9 +72,7 @@ export default defineConfig(({ mode }) => {
             ],
             // UI components
             'ui-components': [
-              'styled-components',
-              '@emotion/react',
-              '@emotion/styled'
+              '@emotion/css'
             ],
             // Feature modules
             'features-chat': [
@@ -109,15 +104,7 @@ export default defineConfig(({ mode }) => {
       },
       // Web-specific build optimizations
       cssCodeSplit: true,
-      chunkSizeWarningLimit: 1000,
-      // Enable dead code elimination
-      terserOptions: {
-        compress: {
-          drop_console: !isDevelopment,
-          drop_debugger: !isDevelopment,
-          pure_funcs: ['console.log', 'console.info', 'console.debug']
-        }
-      }
+      chunkSizeWarningLimit: 1000
     },
     // Web-specific optimizations
     optimizeDeps: {
@@ -125,9 +112,7 @@ export default defineConfig(({ mode }) => {
         'react',
         'react-dom',
         'react-router-dom',
-        'styled-components',
-        '@emotion/react',
-        '@emotion/styled'
+        '@emotion/css'
       ],
       exclude: []
     },

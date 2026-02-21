@@ -5,16 +5,6 @@ import dts from 'vite-plugin-dts';
 
 export default defineConfig({
   plugins: [
-    react({
-      jsxImportSource: '@emotion/react',
-      babel: {
-        plugins: [
-          'babel-plugin-styled-components',
-          ['@babel/plugin-proposal-decorators', { legacy: true }],
-          ['@babel/plugin-transform-class-properties', { loose: true }]
-        ]
-      }
-    }),
     dts({
       include: ['src/**/*'],
       exclude: ['src/**/*.test.tsx', 'src/**/*.stories.tsx'],
@@ -42,8 +32,6 @@ export default defineConfig({
       external: [
         'react',
         'react-dom',
-        'styled-components',
-        '@emotion/react',
         '@emotion/css',
         '@quiet-space/core-theming',
         '@shared/ui/components',
@@ -55,8 +43,6 @@ export default defineConfig({
         globals: {
           'react': 'React',
           'react-dom': 'ReactDOM',
-          'styled-components': 'styled',
-          '@emotion/react': 'emotionReact',
           '@emotion/css': 'emotionCss'
         },
         assetFileNames: (assetInfo) => {

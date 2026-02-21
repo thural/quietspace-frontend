@@ -6,6 +6,12 @@
  */
 
 import React from 'react';
+import {
+  cardContainerStyles,
+  cardImageStyles,
+  cardContentStyles,
+  cardFooterStyles
+} from '../Card/CardStyles';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
@@ -57,7 +63,7 @@ export interface IMetricCardState extends IBaseComponentState {
  * Built using enterprise BaseClassComponent pattern with lifecycle management.
  */
 export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCardState> {
-  
+
   protected override getInitialState(): Partial<IMetricCardState> {
     return {
       isHovered: false
@@ -121,7 +127,7 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
     const { isHovered } = this.state;
 
     const baseStyles = 'bg-white rounded-lg shadow transition-all duration-200';
-    
+
     const sizeStyles = {
       sm: 'p-3',
       md: 'p-4',

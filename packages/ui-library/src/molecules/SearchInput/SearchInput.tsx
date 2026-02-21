@@ -1,15 +1,16 @@
 import React from 'react';
-/** @jsxImportSource @emotion/react */
-import { css } from '@emotion/react';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { cx } from '@emotion/css';
 import { Loader } from '../../atoms/Loader';
+import { BaseClassComponent } from '../../components/base/BaseClassComponent';
 import { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './interfaces';
 import {
-  SearchInputContainer,
-  SearchInputField,
-  SuggestionsDropdown,
-  SuggestionItem,
-  LoadingContainer
+  loadingContainer,
+  searchInputContainer,
+  searchInputField,
+  suggestionItem,
+  suggestionsDropdown,
+  noSuggestions,
+  errorMessage as errorMessageStyles
 } from './styles';
 
 /**
@@ -263,7 +264,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
   /**
    * Render suggestions dropdown
    */
-  private renderSuggestionsDropdown = (theme: any): React.ReactNode => {
+  private rendersuggestionsDropdown = (theme: any): React.ReactNode => {
     const { suggestions, isLoading, errorMessage, selectedIndex, isDropdownOpen } = this.state;
 
     if (!isDropdownOpen) {
@@ -271,10 +272,10 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
     }
 
     return (
-      <div css={SuggestionsDropdown(theme)}>
+      <div className={cx(suggestionsDropdown({ theme, variant: 'default' }))}>
         {/* Loading State */}
         {isLoading && (
-          <div css={LoadingContainer(theme)}>
+          <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
             <Loader size="sm" color="primary" />
             <span style={{ marginLeft: '8px', fontSize: '14px', color: theme?.colors?.text?.secondary }}>
               Searching...
@@ -286,11 +287,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
         {errorMessage && (
           <div
             role="alert"
-            style={{
-              padding: '12px 16px',
-              fontSize: '14px',
-              color: theme?.colors?.semantic?.error
-            }}
+            className={cx(errorMessageStyles({ theme }))}
           >
             {errorMessage}
           </div>
@@ -298,12 +295,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
 
         {/* Suggestions */}
         {!isLoading && !errorMessage && suggestions.length === 0 && (
-          <div style={{
-            padding: '12px 16px',
-            fontSize: '14px',
-            color: theme?.colors?.text?.tertiary,
-            textAlign: 'center'
-          }}>
+          <div className={cx(noSuggestions({ theme }))}>
             No suggestions found
           </div>
         )}
@@ -315,7 +307,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
                 key={suggestion.id}
                 role="option"
                 aria-selected={selectedIndex === index}
-                css={SuggestionItem(theme, selectedIndex === index)}
+                className={cx(suggestionItem({ theme, isSelected: selectedIndex === index }))}
                 onClick={() => this.handleSuggestionClick(suggestion)}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -360,12 +352,12 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
     const { query, isLoading } = this.state;
 
     return (
-      <div css={SearchInputContainer(theme)} className={className}>
+      <div className={cx(searchInputContainer({ theme }), className)}>
         {/* Search Input */}
         <div style={{ position: 'relative' }}>
           <input
             ref={this.inputRef}
-            css={SearchInputField(theme)}
+            className={cx(searchInputField({ theme, variant: 'default', size: 'md' }))}
             type="text"
             value={query}
             onChange={this.handleInputChange}
@@ -382,7 +374,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
 
           {/* Loading Indicator */}
           {isLoading && (
-            <div css={LoadingContainer(theme)}>
+            <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
               <Loader size="sm" color="primary" />
             </div>
           )}
@@ -391,7 +383,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
           {!isLoading && query && (
             <button
               onClick={this.clearSearch}
-              css={LoadingContainer(theme)}
+              className={cx(loadingContainer({ theme, variant: 'default' }))}
               aria-label="Clear search"
               style={{ cursor: 'pointer', color: theme?.colors?.text?.tertiary }}
             >
@@ -401,14 +393,14 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
 
           {/* Search Icon */}
           {!isLoading && !query && (
-            <div css={LoadingContainer(theme)}>
+            <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
               🔍
             </div>
           )}
         </div>
 
         {/* Suggestions Dropdown */}
-        {this.renderSuggestionsDropdown(theme)}
+        {this.rendersuggestionsDropdown(theme)}
       </div>
     );
   }

@@ -3,11 +3,11 @@ import { BaseClassComponent, IBaseComponentState } from '../../components/base/B
 import { ReactNode } from 'react';
 import { ICardProps, ICardState } from './interfaces/ICard';
 import {
-  cardContainerStyles,
-  cardImageStyles,
-  cardContentStyles,
+  createCardContainerStyles,
+  createCardImageStyles,
+  createCardContentStyles,
   cardFooterStyles
-} from './styles/Card.styles';
+} from './styles/CardStyles';
 
 /**
  * Extended state interface for Card component
@@ -81,7 +81,7 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!image) return null;
 
     return (
-      <div css={cardImageStyles(theme)}>
+      <div css={createCardImageStyles(theme)}>
         <img src={image} alt="Card image" />
       </div>
     );
@@ -93,7 +93,7 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!title && !subtitle && !children) return null;
 
     return (
-      <div css={cardContentStyles(theme, padding)}>
+      <div css={createCardContentStyles(theme, padding)}>
         {title && <h3 className="card-title">{title}</h3>}
         {subtitle && <p className="card-subtitle">{subtitle}</p>}
         {children && <div className="card-description">{children}</div>}
@@ -128,7 +128,7 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
 
     return (
       <div
-        css={cardContainerStyles(theme, variant, interactive, shadow, isHovered, isFocused)}
+        css={createCardContainerStyles(theme, variant, interactive, shadow, isHovered, isFocused)}
         className={className}
         data-testid={testId}
         onMouseEnter={this.handleMouseEnter}

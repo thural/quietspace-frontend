@@ -3,13 +3,13 @@ import { BaseClassComponent, IBaseComponentState } from '../../components/base/B
 import { ReactNode } from 'react';
 import { IPageLayoutProps, IPageLayoutState } from './interfaces/IPageLayout';
 import {
-  pageLayoutContainerStyles,
-  headerContainerStyles,
+  createPageLayoutContainerStyles,
+  createHeaderContainerStyles,
   mainContentContainerStyles,
-  contentAreaStyles,
-  sidebarContainerStyles,
-  footerContainerStyles,
-  mobileOverlayStyles
+  createContentAreaStyles,
+  createSidebarContainerStyles,
+  createFooterContainerStyles,
+  createMobileOverlayStyles
 } from './styles/PageLayout.styles';
 
 /**

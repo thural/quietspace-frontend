@@ -1,16 +1,23 @@
 /**
  * Avatar Component Styles
  * 
- * Emotion CSS styles for the Avatar component with various shapes and sizes.
+ * Emotion CSS styles for Avatar component with various shapes and sizes.
  */
 
-import { css } from '@emotion/react';
-import { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Create avatar container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string|number|undefined} size - Avatar size
+ * @param {string} [variant] - Avatar variant
+ * @param {string} [radius] - Custom radius
+ * @param {string} [color] - Custom color
+ * @returns {string} CSS string for styling
  */
-export const createAvatarContainerStyles = (theme: ThemeTokens, size: string | number | undefined, variant?: string, radius?: string, color?: string) => {
+export const createAvatarContainerStyles = (theme: ThemeTokens, size: string | number | undefined, variant?: string, radius?: string, color?: string): string => {
     const finalSize = getAvatarSize(theme, size);
     const finalRadius = getAvatarRadius(theme, variant, radius);
     const avatarColor = color || theme.colors.brand[500];
@@ -40,8 +47,11 @@ export const createAvatarContainerStyles = (theme: ThemeTokens, size: string | n
 
 /**
  * Create avatar image styles using theme tokens
+ * @param {string} radius - Border radius value
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
  */
-export const createAvatarImageStyles = (radius: string, theme: ThemeTokens) => css`
+export const createAvatarImageStyles = (radius: string, theme: ThemeTokens): string => css`
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -51,8 +61,11 @@ export const createAvatarImageStyles = (radius: string, theme: ThemeTokens) => c
 
 /**
  * Create avatar placeholder styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} [color] - Custom color
+ * @returns {string} CSS string for styling
  */
-export const createAvatarPlaceholderStyles = (theme: ThemeTokens, color?: string) => {
+export const createAvatarPlaceholderStyles = (theme: ThemeTokens, color?: string): string => {
     const placeholderColor = color || theme.colors.brand[500];
 
     return css`

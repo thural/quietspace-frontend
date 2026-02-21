@@ -299,6 +299,20 @@ test('LoginForm renders correctly', () => {
 4. **Ensure accessibility** compliance
 5. **Test components thoroughly** before deployment
 
+## Documentation
+
+📚 **Comprehensive documentation is now available in the [docs/](./docs/) directory:**
+
+- **[Getting Started Guide](./docs/README.md)** - Navigation and overview of all documentation
+- **[Guides](./docs/guides/)** - Step-by-step guides for implementation and usage
+- **[Reports](./docs/reports/)** - Analysis and compliance reports
+- **[Implementation](./docs/implementation/)** - Technical implementation details
+
+### Key Documentation
+- **[Styling Compliance Guide](./docs/guides/STYLING_COMPLIANCE_GUIDE.md)** - Complete styling standards
+- **[UI Library Modularization Guide](./docs/guides/UI_LIBRARY_MODULARIZATION_GUIDE.md)** - Setup and configuration
+- **[Theme Usage Guide](./docs/guides/theme-usage-guide.md)** - Theme system integration
+
 ## Contributing
 
 When adding new components:

@@ -1,31 +1,40 @@
-import { createUseStyles } from "react-jss";
-import { Theme } from "../types/theme";
+/**
+ * User Details Component Styles - Enterprise @emotion/css
+ * 
+ * Migrated from react-jss to @emotion/css with clean theme access
+ * and comprehensive JSDoc documentation for better maintainability.
+ */
 
-const styles = createUseStyles((theme: Theme) => ({
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-    userDetails: {
-        color: theme.colors.text,
-        width: '100%',
-        alignItems: 'center',
-        alignContent: 'center',
-        boxSizing: 'border-box',
-        fontWeight: theme.typography.fontWeightRegular,
-        '& .username': {
-            alignSelf: 'center',
-            alignItems: 'center',
-            margin: `0 ${theme.spacing(0.5)}`,
-            fontWeight: theme.typography.fontWeightBold,
-        },
-        '& .email': {
-            maxWidth: '50%',
-            alignSelf: 'center',
-            alignItems: 'center',
-            margin: `0 ${theme.spacing(0.5)}`,
-            fontSize: theme.typography.fontSize,
-            fontWeight: theme.typography.fontWeightRegular,
-        }
+/**
+ * Creates user details styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createUserDetailsStyles = (theme: ThemeTokens): string => css`
+    color: ${theme.colors.text.primary};
+    width: 100%;
+    align-items: center;
+    align-content: center;
+    box-sizing: border-box;
+    font-weight: ${theme.typography.fontWeight.normal};
+    
+    & .username {
+        align-self: center;
+        align-items: center;
+        margin: 0 ${theme.spacing.sm};
+        font-weight: ${theme.typography.fontWeight.bold};
     }
-
-}));
-
-export default styles
+    
+    & .email {
+        max-width: 50%;
+        align-self: center;
+        align-items: center;
+        margin: 0 ${theme.spacing.sm};
+        font-size: ${theme.typography.fontSize.base};
+        font-weight: ${theme.typography.fontWeight.normal};
+    }
+`;
