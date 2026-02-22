@@ -73,11 +73,6 @@ export class WebSocketManager implements IWebSocketManager {
     }
   }
 
-  private generateCacheKey(message: any): string {
-    // TO DO: implement cache key generation logic
-    return '';
-  }
-
   cleanup(cacheKey: string, topics: string[]): void {
     topics.forEach(topic => {
       const unsubscribeKey = `${cacheKey}:${topic}`;

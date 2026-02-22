@@ -5,14 +5,15 @@
   "private": true,
   "workspaces": [
     "packages/*",
-    "packages/@quiet-space/*"
+    "packages/@quiet-space/*",
+    "tools/*"
   ],
   "scripts": {
     "dev": "yarn workspace main-app dev",
     "dev:web": "yarn workspace main-app dev:web",
     "dev:mobile": "yarn workspace main-app dev:mobile",
     "build:contracts": "yarn workspace @quiet-space/core-contracts build",
-    "build:core": "yarn build:contracts && yarn workspace @quiet-space/core-error build && yarn workspace @quiet-space/core-logging build && yarn workspace @quiet-space/core-caching build && yarn workspace @quiet-space/core-dependency-injection build && yarn workspace @quiet-space/core-network build && yarn workspace @quiet-space/core-theming build && yarn workspace @quiet-space/core-websocket build && yarn workspace @quiet-space/core-authentication build && yarn workspace @quiet-space/core-data-service build && yarn workspace @quiet-space/core-state-management build",
+    "build:core": "yarn build:contracts && yarn workspace @quiet-space/core-error build && yarn workspace @quiet-space/core-logging build && yarn workspace @quiet-space/core-caching build && yarn workspace @quiet-space/core-dependency-injection build && yarn workspace @quiet-space/core-network build && yarn workspace @quiet-space/core-theming build && yarn workspace @quiet-space/core-websocket build && yarn workspace @quiet-space/core-authentication build && yarn workspace @quiet-space/core-data-service build && yarn workspace @quiet-space/core-state-management build && yarn workspace @quiet-space/core-auth-basic build && yarn workspace @quiet-space/core-auth-mfa build && yarn workspace @quiet-space/core-auth-providers build && yarn workspace @quiet-space/core-auth-security build && yarn workspace @quiet-space/core-lazy-loading build",
     "build": "yarn build:core && yarn workspace @quiet-space/ui-library build && yarn workspace main-app build",
     "build:web": "yarn build:core && yarn workspace @quiet-space/ui-library build && yarn workspace main-app build:web",
     "build:mobile": "yarn build:core && yarn workspace @quiet-space/ui-library build && yarn workspace main-app build:mobile",
@@ -25,10 +26,10 @@
     "ui:test:coverage": "yarn workspace @quiet-space/ui-library test:coverage",
     "ui:lint": "yarn workspace @quiet-space/ui-library lint",
     "ui:lint:fix": "yarn workspace @quiet-space/ui-library lint:fix",
-    "core:build": "yarn build:core",
-    "core:test": "yarn workspace @quiet-space/core-error test && yarn workspace @quiet-space/core-logging test && yarn workspace @quiet-space/core-caching test && yarn workspace @quiet-space/core-dependency-injection test && yarn workspace @quiet-space/core-network test && yarn workspace @quiet-space/core-theming test && yarn workspace @quiet-space/core-websocket test && yarn workspace @quiet-space/core-authentication test && yarn workspace @quiet-space/core-data-service test && yarn workspace @quiet-space/core-state-management test",
-    "core:type-check": "yarn workspace @quiet-space/core-error type-check && yarn workspace @quiet-space/core-logging type-check && yarn workspace @quiet-space/core-caching type-check && yarn workspace @quiet-space/core-dependency-injection type-check && yarn workspace @quiet-space/core-network type-check && yarn workspace @quiet-space/core-theming type-check && yarn workspace @quiet-space/core-websocket type-check && yarn workspace @quiet-space/core-authentication type-check && yarn workspace @quiet-space/core-data-service type-check && yarn workspace @quiet-space/core-state-management type-check",
-    "core:lint": "yarn workspace @quiet-space/core-error lint && yarn workspace @quiet-space/core-logging lint && yarn workspace @quiet-space/core-caching lint && yarn workspace @quiet-space/core-dependency-injection lint && yarn workspace @quiet-space/core-network lint && yarn workspace @quiet-space/core-theming lint && yarn workspace @quiet-space/core-websocket lint && yarn workspace @quiet-space/core-authentication lint && yarn workspace @quiet-space/core-data-service lint && yarn workspace @quiet-space/core-state-management lint",
+    "core:build": "yarn build:contracts && yarn workspace @quiet-space/core-error build && yarn workspace @quiet-space/core-logging build && yarn workspace @quiet-space/core-caching build && yarn workspace @quiet-space/core-dependency-injection build && yarn workspace @quiet-space/core-network build && yarn workspace @quiet-space/core-theming build && yarn workspace @quiet-space/core-websocket build && yarn workspace @quiet-space/core-authentication build && yarn workspace @quiet-space/core-data-service build && yarn workspace @quiet-space/core-state-management build && yarn workspace @quiet-space/core-auth-basic build && yarn workspace @quiet-space/core-auth-mfa build && yarn workspace @quiet-space/core-auth-providers build && yarn workspace @quiet-space/core-auth-security build",
+    "core:test": "yarn workspace @quiet-space/core-error test && yarn workspace @quiet-space/core-logging test && yarn workspace @quiet-space/core-caching test && yarn workspace @quiet-space/core-dependency-injection test && yarn workspace @quiet-space/core-network test && yarn workspace @quiet-space/core-theming test && yarn workspace @quiet-space/core-websocket test && yarn workspace @quiet-space/core-authentication test && yarn workspace @quiet-space/core-data-service test && yarn workspace @quiet-space/core-state-management test && yarn workspace @quiet-space/core-auth-basic test && yarn workspace @quiet-space/core-auth-mfa test && yarn workspace @quiet-space/core-auth-providers test && yarn workspace @quiet-space/core-auth-security test",
+    "core:type-check": "yarn workspace @quiet-space/core-error type-check && yarn workspace @quiet-space/core-logging type-check && yarn workspace @quiet-space/core-caching type-check && yarn workspace @quiet-space/core-dependency-injection type-check && yarn workspace @quiet-space/core-network type-check && yarn workspace @quiet-space/core-theming type-check && yarn workspace @quiet-space/core-websocket type-check && yarn workspace @quiet-space/core-authentication type-check && yarn workspace @quiet-space/core-data-service type-check && yarn workspace @quiet-space/core-state-management type-check && yarn workspace @quiet-space/core-auth-basic type-check && yarn workspace @quiet-space/core-auth-mfa type-check && yarn workspace @quiet-space/core-auth-providers type-check && yarn workspace @quiet-space/core-auth-security type-check",
+    "core:lint": "yarn workspace @quiet-space/core-error lint && yarn workspace @quiet-space/core-logging lint && yarn workspace @quiet-space/core-caching lint && yarn workspace @quiet-space/core-dependency-injection lint && yarn workspace @quiet-space/core-network lint && yarn workspace @quiet-space/core-theming lint && yarn workspace @quiet-space/core-websocket lint && yarn workspace @quiet-space/core-authentication lint && yarn workspace @quiet-space/core-data-service lint && yarn workspace @quiet-space/core-state-management lint && yarn workspace @quiet-space/core-auth-basic lint && yarn workspace @quiet-space/core-auth-mfa lint && yarn workspace @quiet-space/core-auth-providers lint && yarn workspace @quiet-space/core-auth-security lint",
     "test": "yarn workspace main-app test",
     "test:e2e": "yarn workspace main-app test:e2e",
     "test:e2e:ui": "yarn workspace main-app test:e2e:ui",
@@ -41,14 +42,18 @@
     "preview": "yarn workspace main-app preview",
     "preview:web": "yarn workspace main-app preview:web",
     "preview:mobile": "yarn workspace main-app preview:mobile",
-    "prepare": "yarn workspace main-app prepare"
+    "prepare": "yarn workspace main-app prepare",
+    "bundle:analyze": "cd tools/bundle-analyzer && ./scripts/monitor.sh",
+    "bundle:watch": "cd tools/bundle-analyzer && yarn build && yarn analyze",
+    "lazy:build": "yarn workspace @quiet-space/core-lazy-loading build",
+    "lazy:example": "cd packages/@quiet-space/core-lazy-loading && node dist/example.js"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^8.7.0",
     "@typescript-eslint/parser": "^8.7.0",
-    "eslint": "^9.11.1",
+    "eslint": "^10.0.1",
     "prettier": "^3.4.2",
-    "typescript": "^5.5.3"
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": ">=18.0.0",
