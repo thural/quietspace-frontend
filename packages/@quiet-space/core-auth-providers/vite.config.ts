@@ -11,10 +11,15 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: {
+        'index': resolve(__dirname, 'src/index.ts'),
+        'oauth': resolve(__dirname, 'src/oauth/index.ts'),
+        'social': resolve(__dirname, 'src/social/index.ts'),
+        'enterprise': resolve(__dirname, 'src/enterprise/index.ts'),
+      },
       name: 'CoreAuthProviders',
       formats: ['es', 'cjs'],
-      fileName: (format) => `index.${format === 'es' ? 'es' : 'cjs'}.js`,
+      fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'es' : 'cjs'}.js`,
     },
     rollupOptions: {
       external: ['@quiet-space/core-authentication'],

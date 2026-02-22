@@ -1,7 +1,7 @@
 {
   "name": "@quiet-space/core-auth-providers",
   "version": "1.0.0",
-  "description": "Core Authentication Providers Module - External authentication provider interfaces and utilities",
+  "description": "Core Authentication Providers Module - Enterprise authentication providers (OAuth, SAML, LDAP, JWT, Session)",
   "main": "dist/index.js",
   "module": "dist/index.es.js",
   "types": "dist/index.d.ts",
@@ -24,6 +24,21 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+    },
+    "./oauth": {
+      "types": "./dist/oauth.d.ts",
+      "import": "./dist/oauth.es.js",
+      "require": "./dist/oauth.cjs.js"
+    },
+    "./social": {
+      "types": "./dist/social.d.ts",
+      "import": "./dist/social.es.js",
+      "require": "./dist/social.cjs.js"
+    },
+    "./enterprise": {
+      "types": "./dist/enterprise.d.ts",
+      "import": "./dist/enterprise.es.js",
+      "require": "./dist/enterprise.cjs.js"
     }
   },
   "license": "UNLICENSED"
