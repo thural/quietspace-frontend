@@ -232,12 +232,14 @@ export class ConfigurationWatcher {
         const fs = await import('fs');
 
         // Set up polling-based watcher (simplified version without chokidar)
-        let pollInterval: NodeJS.Timeout;
+        let pollInterval: NodeJS.Timeout | null = null;
 
         const watcher = {
             close: () => {
                 // Stop polling
-                clearInterval(pollInterval);
+                if (pollInterval) {
+                    clearInterval(pollInterval);
+                }
             }
         };
 
@@ -267,12 +269,14 @@ export class ConfigurationWatcher {
         const fs = await import('fs');
 
         // Set up polling-based watcher
-        const pollInterval: NodeJS.Timeout;
+        let pollInterval: NodeJS.Timeout | null = null;
 
         const watcher = {
             close: () => {
                 // Stop polling
-                clearInterval(pollInterval);
+                if (pollInterval) {
+                    clearInterval(pollInterval);
+                }
             }
         };
 
