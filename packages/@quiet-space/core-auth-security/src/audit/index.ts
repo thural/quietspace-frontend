@@ -191,6 +191,8 @@ export interface AuditLogFilters {
     outcome?: string;
     /** IP address filter */
     ipAddress?: string;
+    /** User ID filter */
+    userId?: string;
     /** Pagination */
     limit?: number;
     offset?: number;
