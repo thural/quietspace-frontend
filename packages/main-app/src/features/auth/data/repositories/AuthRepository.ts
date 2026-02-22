@@ -1,4 +1,3 @@
-import type { AxiosInstance } from 'axios';
 import {
     ACTIVATE_ACCOUNT,
     LOGIN_URL,
@@ -8,8 +7,9 @@ import {
     SIGNUP_URL
 } from "@/shared/constants/apiPath";
 import { AuthRequest, AuthResponse, RefreshTokenResponse, RegisterRequest } from "@auth/data/models/auth";
-import { createMockAuthResult, createMockAuthSession, createMockAuthToken, createMockAuthUser } from '@quiet-space/core-authentication/essentials';
-import { IAuthRepository, UserSession, LoginAttempt, SecurityEvent, UserProfile, UserDevice, DeviceInfo, TwoFactorStatus, TwoFactorSetup, RateLimitResult, AuditEntry, ActivityEntry } from "@features/auth/domain/entities/IAuthRepository";
+import { ActivityEntry, AuditEntry, DeviceInfo, IAuthRepository, LoginAttempt, RateLimitResult, SecurityEvent, TwoFactorSetup, TwoFactorStatus, UserDevice, UserProfile, UserSession } from "@features/auth/domain/entities/IAuthRepository";
+import { LocalAuthRepository } from "@quiet-space/core-authentication/src/repositories/LocalAuthRepository"
+import type { AxiosInstance } from 'axios';
 
 /**
  * Auth Repository - Handles authentication-related API operations
