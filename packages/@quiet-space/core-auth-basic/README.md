@@ -9,7 +9,7 @@ The `core-auth-basic` module provides the foundational authentication functional
 ## Installation
 
 ```bash
-npm install @quiet-space/core-auth-basic
+yarn add @quiet-space/core-auth-basic
 ```
 
 ## Quick Start

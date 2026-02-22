@@ -9,7 +9,7 @@ The `core-auth-security` module provides comprehensive security features for aut
 ## Installation
 
 ```bash
-npm install @quiet-space/core-auth-security
+yarn add @quiet-space/core-auth-security
 ```
 
 ## Quick Start

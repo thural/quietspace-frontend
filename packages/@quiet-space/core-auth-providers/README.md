@@ -9,7 +9,7 @@ The `core-auth-providers` module provides enterprise-grade authentication provid
 ## Installation
 
 ```bash
-npm install @quiet-space/core-auth-providers
+yarn add @quiet-space/core-auth-providers
 ```
 
 ## Quick Start

@@ -318,7 +318,7 @@ The project implements enterprise-grade architectural patterns:
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+ and npm
+- Node.js 18+ and Yarn
 - Modern web browser with ES2022+ support
 
 ### Installation
@@ -329,26 +329,26 @@ git clone https://github.com/your-username/QuietSpace-Frontend.git
 cd QuietSpace-Frontend
 
 # Install dependencies
-npm install
+yarn add
 
 # Start development server
-npm run dev
+yarn run dev
 ```
 
 ### Development
 
 ```bash
 # Start development server
-npm run dev
+yarn run dev
 
 # Run tests
-npm test
+yarn test
 
 # Build for production
-npm run build
+yarn run build
 
 # Run E2E tests
-npm run test:e2e
+yarn run test:e2e
 ```
 
 ## Documentation
@@ -416,7 +416,7 @@ Built with modern web technologies and enterprise-grade architectural patterns t
 
 ### Prerequisites
 - Node.js 18+ 
-- npm 9+ or Yarn
+- Yarn >=1.22.0
 - Docker (optional)
 - Playwright browsers (for E2E testing)
 
@@ -430,7 +430,7 @@ cd QuietSpace-Frontend
 
 2. Install dependencies
 ```bash
-npm install
+yarn add
 # or
 yarn install
 ```
@@ -442,7 +442,7 @@ npx playwright install
 
 4. Start development server
 ```bash
-npm run dev
+yarn run dev
 # or 
 yarn dev
 ```
@@ -450,13 +450,13 @@ yarn dev
 5. Run tests
 ```bash
 # Unit tests
-npm run test
+yarn run test
 
 # E2E tests
-npm run test:e2e
+yarn run test:e2e
 
 # All tests with coverage
-npm run test:coverage
+yarn run test:coverage
 ```
 
 ### Docker Deployment

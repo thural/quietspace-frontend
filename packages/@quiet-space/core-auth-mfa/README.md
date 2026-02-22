@@ -9,7 +9,7 @@ The `core-auth-mfa` module provides comprehensive multi-factor authentication ca
 ## Installation
 
 ```bash
-npm install @quiet-space/core-auth-mfa
+yarn add @quiet-space/core-auth-mfa
 ```
 
 ## Quick Start
