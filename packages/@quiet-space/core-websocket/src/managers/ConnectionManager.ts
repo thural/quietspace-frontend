@@ -2,11 +2,10 @@
  * WebSocket Connection Manager.
  *
  * Manages connection pooling, health monitoring, and automatic failover
- * for enterprise WebSocket connections.
+ * for enterprise WebSocket connections using contract-based dependencies.
  */
 
-import { ICacheServiceManager } from '@quiet-space/core-caching';
-import { getLogger } from '@quiet-space/core-logging';
+import { ICacher, ILogger } from '@quiet-space/core-contracts';
 import { IEnterpriseWebSocketService } from '../services/EnterpriseWebSocketService';
 
 export interface ConnectionPool {
@@ -61,15 +60,46 @@ export class ConnectionManager implements IConnectionManager {
   // private readonly _healthChecks = new Map<string, NodeJS.Timeout>();
   private readonly config: ConnectionPoolConfig;
   private roundRobinIndex = 0;
-  private readonly logger = getLogger('app.websocket.connectionManager');
+  private readonly logger: ILogger;
   public readonly healthStatus = new Map<string, ConnectionHealth>();
   private healthCheckTimer: NodeJS.Timeout | null = null;
 
   constructor(
-    private readonly cache: ICacheServiceManager
+    private readonly cache: ICacher,
+    logger?: ILogger
   ) {
     this.config = this.getDefaultConfig();
+    this.logger = logger || this.createFallbackLogger();
     this.startHealthChecks();
+  }
+
+  private createFallbackLogger(): ILogger {
+    return {
+      debug: (message: string, context?: any): void => {
+        console.debug(`[ConnectionManager] ${message}`, context);
+      },
+      info: (message: string, context?: any): void => {
+        console.info(`[ConnectionManager] ${message}`, context);
+      },
+      warn: (message: string, context?: any): void => {
+        console.warn(`[ConnectionManager] ${message}`, context);
+      },
+      error: (message: string, error?: Error, context?: any): void => {
+        console.error(`[ConnectionManager] ${message}`, error, context);
+      },
+      critical: (message: string, error?: Error, context?: any): void => {
+        console.error(`[ConnectionManager] CRITICAL: ${message}`, error, context);
+      },
+      child: (_context: any): ILogger => {
+        return this.createFallbackLogger();
+      },
+      setLevel: (_level: 'debug' | 'info' | 'warn' | 'error' | 'critical'): void => {
+        console.warn(`Log level setting not supported in fallback logger`);
+      },
+      getLevel: (): 'debug' | 'info' | 'warn' | 'error' | 'critical' => {
+        return 'info';
+      }
+    };
   }
 
   async createConnection(feature: string, priority: number = 1): Promise<string> {
@@ -107,7 +137,7 @@ export class ConnectionManager implements IConnectionManager {
       lastHealthCheck: new Date()
     });
 
-    this.logger.info(undefined, `[ConnectionManager] Created connection for feature: ${feature}, ID: ${connectionId}`);
+    this.logger.info(`[ConnectionManager] Created connection for feature: ${feature}, ID: ${connectionId}`, { connectionId, feature });
 
     return connectionId;
   }
@@ -116,13 +146,13 @@ export class ConnectionManager implements IConnectionManager {
     const cacheKey = `connections:${feature}:available`;
 
     // Try to get cached available connections first
-    const cachedConnections = await this.cache.getCache('websocket').get<ConnectionPool[]>(cacheKey);
+    const cachedConnections = await this.cache.get<ConnectionPool[]>(cacheKey);
     if (cachedConnections) {
       const validConnections = cachedConnections.filter(conn => conn.isActive);
       if (validConnections.length > 0) {
         const selectedConnection = this.selectConnection(validConnections);
         selectedConnection.lastUsed = new Date();
-        this.logger.debug(undefined, `[ConnectionManager] Selected cached connection: ${selectedConnection.id} for feature: ${feature}`);
+        this.logger.debug(`[ConnectionManager] Selected cached connection: ${selectedConnection.id} for feature: ${feature}`, { connectionId: selectedConnection.id, feature });
         return selectedConnection.service || null;
       }
     }
