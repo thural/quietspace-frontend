@@ -192,82 +192,15 @@ export class MessageCard extends BaseClassComponent<IMessageCardProps, IMessageC
   };
 
   /**
-   * Create theme object for styles
-   */
-  private createTheme = (): ThemeTokens => ({
-    colors: {
-      primary: '#007bff',
-      secondary: '#6c757d',
-      success: '#28a745',
-      warning: '#ffc107',
-      danger: '#dc3545',
-      info: '#17a2b8',
-      light: '#f8f9fa',
-      dark: '#343a40',
-      background: {
-        primary: '#ffffff',
-        secondary: '#f8f9fa'
-      },
-      text: {
-        primary: '#212529',
-        secondary: '#6c757d',
-        tertiary: '#868e96',
-        inverse: '#ffffff'
-      },
-      border: {
-        primary: '#dee2e6',
-        secondary: '#ced4da'
-      },
-      error: {
-        primary: '#dc3545'
-      }
-    },
-    spacing: {
-      xs: '0.25rem',
-      sm: '0.5rem',
-      md: '1rem',
-      lg: '1.5rem',
-      xl: '2rem'
-    },
-    typography: {
-      fontFamily: {
-        primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-      },
-      fontSize: {
-        sm: '0.875rem',
-        md: '1rem',
-        lg: '1.125rem'
-      },
-      fontWeight: {
-        medium: '500',
-        regular: '400'
-      }
-    },
-    radius: {
-      lg: '0.5rem',
-      md: '0.375rem'
-    },
-    animation: {
-      duration: {
-        fast: '0.2s',
-        normal: '0.3s'
-      },
-      easing: {
-        ease: 'ease'
-      }
-    },
-    breakpoints: {
-      md: '768px'
-    }
-  } as ThemeTokens);
-
-  /**
    * Render main component
    */
   protected override renderContent(): React.ReactNode {
-    const { className, style, onClick, isOwn } = this.props;
+    const { className, style, onClick, isOwn, theme } = this.props;
     const { isDeleting } = this.state;
-    const theme = this.createTheme();
+
+    if (!theme) {
+      throw new Error('MessageCard component requires a theme prop');
+    }
 
     return (
       <div

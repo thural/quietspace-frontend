@@ -10,6 +10,7 @@
  */
 
 import { IBaseComponentProps } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Message sender interface
@@ -53,6 +54,8 @@ export interface IMessageCardProps extends IBaseComponentProps {
   onClick?: () => void;
   /** Message variant */
   variant?: MessageVariant;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }
 
 /**

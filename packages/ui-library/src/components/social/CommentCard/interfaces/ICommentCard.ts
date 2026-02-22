@@ -1,4 +1,5 @@
 import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Comment author interface
@@ -31,6 +32,8 @@ export interface ICommentCardProps extends IBaseComponentProps {
   onReply?: () => void;
   /** Like action handler */
   onLike?: () => void;
+  /** Edit action handler */
+  onEdit?: () => void;
   /** Delete action handler */
   onDelete?: () => void;
   /** Number of likes */
@@ -41,6 +44,8 @@ export interface ICommentCardProps extends IBaseComponentProps {
   showActions?: boolean;
   /** Comment variant */
   variant?: CommentVariant;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }
 
 /**
