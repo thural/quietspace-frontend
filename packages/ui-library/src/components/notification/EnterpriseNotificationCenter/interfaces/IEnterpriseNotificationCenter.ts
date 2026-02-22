@@ -1,5 +1,5 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
+import { IBaseComponentProps, IBaseComponentState } from "../../../base/BaseClassComponent";
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Notification data interface
@@ -31,6 +31,18 @@ export interface IEnterpriseNotificationSettings {
         enabled: boolean;
         startTime: string;
         endTime: string;
+        timezone: string;
+    };
+    sound: {
+        enabled: boolean;
+        volume: number;
+        type: 'default' | 'gentle' | 'alert';
+    };
+    appearance: {
+        position: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
+        duration: number;
+        showAvatar: boolean;
+        showTimestamp: boolean;
     };
     frequency: 'real-time' | 'batched' | 'scheduled';
     categories: {
@@ -43,14 +55,14 @@ export interface IEnterpriseNotificationSettings {
 }
 
 /**
- * Props for EnterpriseNotificationCenter component
+ * Props for Enterprise notification center props interface
  * 
  * @interface IEnterpriseNotificationCenterProps
- * @property {string} userId - User ID for notifications
- * @property {string} [organizationId] - Organization ID
+ * @property {string} userId - User identifier
+ * @property {string} [organizationId] - Organization identifier
  * @property {IEnterpriseNotificationSettings} [settings] - Notification settings
  * @property {boolean} [showSettings] - Whether to show settings panel
- * @property {boolean} [showAnalytics] - Whether to show analytics
+ * @property {boolean} [showAnalytics] - Whether to show analytics panel
  * @property {boolean} [enableBatching] - Whether to enable notification batching
  * @property {boolean} [enablePrioritization] - Whether to enable notification prioritization
  * @property {(settings: IEnterpriseNotificationSettings) => void} [onSettingsChange] - Settings change handler
@@ -58,8 +70,9 @@ export interface IEnterpriseNotificationSettings {
  * @property {(error: Error) => void} [onError] - Error handler
  * @property {number} [maxNotifications] - Maximum notifications to display
  * @property {boolean} [realTimeUpdates] - Whether to enable real-time updates
+ * @property {ThemeTokens} [theme] - Theme tokens object
  */
-export interface IEnterpriseNotificationCenterProps extends ISharedComponentProps {
+export interface IEnterpriseNotificationCenterProps extends IBaseComponentProps {
     userId: string;
     organizationId?: string;
     settings?: IEnterpriseNotificationSettings;
@@ -72,6 +85,7 @@ export interface IEnterpriseNotificationCenterProps extends ISharedComponentProp
     onError?: (error: Error) => void;
     maxNotifications?: number;
     realTimeUpdates?: boolean;
+    theme?: ThemeTokens;
 }
 
 /**
