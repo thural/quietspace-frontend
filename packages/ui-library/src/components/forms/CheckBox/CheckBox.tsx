@@ -1,13 +1,22 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+/**
+ * CheckBox Component
+ * 
+ * A reusable checkbox component that follows enterprise architecture patterns.
+ * Features proper decoupling, BaseClassComponent inheritance, and Emotion CSS styling.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
+
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
-import { Container } from '@/shared/ui/components/layout/Container';
 import { ICheckBoxProps, ICheckBoxState } from './interfaces';
-import { CheckBoxWrapper, CheckBoxInput } from './styles';
+import { createCheckBoxWrapperStyles, createCheckBoxInputStyles, createCheckBoxLabelStyles } from './styles';
 
 /**
  * Extended props interface for CheckBox component
  */
-interface ICheckBoxExtendedProps extends ICheckBoxProps, IBaseComponentProps {
+interface ICheckBoxExtendedProps extends ICheckBoxProps {
   /** Additional className for styling */
   className?: string;
   /** Test ID for testing */
@@ -15,27 +24,17 @@ interface ICheckBoxExtendedProps extends ICheckBoxProps, IBaseComponentProps {
 }
 
 /**
- * Extended state interface for CheckBox component
- */
-interface ICheckBoxExtendedState extends ICheckBoxState, IBaseComponentState {
-  /** Additional state properties if needed */
-}
-
-/**
  * Enterprise CheckBox Component
- * 
- * A reusable checkbox component that follows the enterprise architecture patterns.
- * Features proper decoupling, BaseClassComponent inheritance, and Emotion CSS styling.
  */
-export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckBoxExtendedState> {
-  static defaultProps: Partial<ICheckBoxExtendedProps> = {
+export class CheckBox extends BaseClassComponent<ICheckBoxProps, ICheckBoxState> {
+  static defaultProps: Partial<ICheckBoxProps> = {
     size: 'md',
     disabled: false,
     error: false,
     checked: false
   };
 
-  protected override getInitialState(): Partial<ICheckBoxExtendedState> {
+  protected override getInitialState(): Partial<ICheckBoxState> {
     return {
       checked: false,
       isFocused: false
@@ -45,10 +44,10 @@ export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckB
   private handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const { onChange } = this.props;
     const checked = event.target.checked;
-    
+
     // Update internal state
     this.setState({ checked });
-    
+
     // Call external onChange handler
     if (onChange) {
       onChange(event);
@@ -76,24 +75,30 @@ export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckB
 
     const { checked, isFocused } = this.state;
 
+    const wrapperStyles = createCheckBoxWrapperStyles(theme, { size, disabled, error });
+    const inputStyles = createCheckBoxInputStyles(theme, { checked, size, error, focused: isFocused });
+    const labelStyles = createCheckBoxLabelStyles(theme, { size });
+
     return (
-      <Container theme={theme} className={className}>
-        <div css={CheckBoxWrapper(theme || {} as any)}>
-          <input
-            css={CheckBoxInput(theme || {} as any, size, error)}
-            type="checkbox"
-            checked={checked}
-            disabled={disabled}
-            onChange={this.handleChange}
-            onFocus={this.handleFocus}
-            onBlur={this.handleBlur}
-            value={value}
-            data-testid={testId}
-            aria-checked={checked}
-            aria-disabled={disabled}
-          />
-        </div>
-      </Container>
+      <div css={wrapperStyles} className={className} data-testid={testId}>
+        <input
+          css={inputStyles}
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={this.handleChange}
+          onFocus={this.handleFocus}
+          onBlur={this.handleBlur}
+          value={value}
+          aria-checked={checked}
+          aria-disabled={disabled}
+        />
+        {label && (
+          <span css={labelStyles}>
+            {label}
+          </span>
+        )}
+      </div>
     );
   }
 }

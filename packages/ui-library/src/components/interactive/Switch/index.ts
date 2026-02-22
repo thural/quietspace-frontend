@@ -1,15 +1,20 @@
 /**
  * Switch Component Index
  * 
- * Clean public API exports for the Switch component.
- * Exports component, interfaces, and styles separately.
+ * Clean barrel exports for Switch component.
  */
 
-// Component export
-export { default } from './Switch';
-
-// Interface exports
-export type { ISwitchProps } from './interfaces/Switch';
-
-// Style exports
-export { createSwitchContainerStyles } from './styles';
+export { default as Switch } from './Switch';
+export type {
+    ISwitchProps,
+    ISwitchStyleConfig,
+    SwitchSize,
+    SwitchLabelPosition
+} from './interfaces';
+export {
+    createSwitchInputStyles,
+    createSwitchTrackStyles,
+    createSwitchThumbStyles,
+    createSwitchContainerStyles,
+    createSwitchLabelStyles
+} from './styles';

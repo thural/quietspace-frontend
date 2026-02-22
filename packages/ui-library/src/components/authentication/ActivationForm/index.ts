@@ -10,3 +10,12 @@
 
 export { default } from './ActivationForm';
 export type { IActivationFormProps, IActivationFormState, IActivationFormData } from './interfaces/IActivationForm';
+export {
+    createActivationContainerStyles,
+    createActivationTitleStyles,
+    createActivationTextStyles,
+    createEmailTextStyles,
+    createActivationFormStyles,
+    createResendSectionStyles,
+    ActivationContainerStyles
+} from './styles/ActivationForm.styles';

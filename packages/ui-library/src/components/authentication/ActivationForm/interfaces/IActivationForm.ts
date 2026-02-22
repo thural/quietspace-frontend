@@ -1,5 +1,4 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
+import { IBaseComponentState } from "../../../base/BaseClassComponent";
 
 /**
  * Props for ActivationForm component
@@ -15,7 +14,13 @@ import { IBaseComponentState } from "../../base/BaseClassComponent";
  * @property {() => Promise<void>} [onResendCode] - Custom resend handler
  * @property {'number' | 'text'} [inputType] - Input type for PIN
  */
-export interface IActivationFormProps extends ISharedComponentProps {
+export interface IActivationFormProps {
+    className?: string;
+    children?: React.ReactNode;
+    testId?: string;
+    id?: string;
+    onClick?: (event: React.MouseEvent) => void;
+    style?: React.CSSProperties;
     title?: string;
     submitText?: string;
     resendText?: string;
@@ -49,6 +54,7 @@ export interface IActivationFormData {
  * @property {boolean} isValid - Form validity
  * @property {boolean} canResend - Whether code can be resent
  * @property {number} remainingTime - Remaining countdown time
+ * @property {boolean} mounted - Component mount status
  */
 export interface IActivationFormState extends IBaseComponentState {
     formData: IActivationFormData;

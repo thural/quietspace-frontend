@@ -1,17 +1,22 @@
-import { PureComponent, ReactNode, ChangeEvent } from 'react';
-import { css } from '@emotion/css';
-import { BaseComponentProps } from '../types';
-import type { ThemeTokens } from '@quiet-space/core-theming';
+/**
+ * Switch Component
+ * 
+ * A toggle switch component with theme integration and separated concerns.
+ * Uses proper theme prop pattern and comprehensive styling.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
 
-interface ISwitchProps extends BaseComponentProps {
-    checked?: boolean;
-    onChange?: (checked: boolean) => void;
-    label?: string;
-    labelPosition?: 'left' | 'right';
-    disabled?: boolean;
-    size?: 'sm' | 'md' | 'lg';
-    theme?: ThemeTokens;
-}
+import { PureComponent, ReactNode, ChangeEvent } from 'react';
+import { ISwitchProps } from './interfaces';
+import {
+    createSwitchInputStyles,
+    createSwitchTrackStyles,
+    createSwitchThumbStyles,
+    createSwitchContainerStyles,
+    createSwitchLabelStyles
+} from './styles';
 
 class Switch extends PureComponent<ISwitchProps> {
     /**
@@ -29,119 +34,62 @@ class Switch extends PureComponent<ISwitchProps> {
      */
     private renderSwitchContent = (): ReactNode => {
         const { checked = false, disabled = false, size = 'md', theme } = this.props;
-        const themeTyped = theme;
 
-        const switchInputStyles = css`
-            position: absolute;
-            opacity: 0;
-            cursor: pointer;
-            
-            &:disabled {
-                cursor: not-allowed;
-            }
-        `;
+        if (!theme) {
+            throw new Error('Switch component requires a theme prop');
+        }
 
-        const switchTrackStyles = css`
-            position: relative;
-            width: ${size === 'sm' ? themeTyped.spacing.xxl : size === 'lg' ? themeTyped.spacing['3xl'] : themeTyped.spacing['5xl']};
-            height: ${size === 'sm' ? themeTyped.spacing.lg : size === 'lg' ? themeTyped.spacing.xl : themeTyped.spacing.xxl};
-            background-color: ${disabled
-                ? themeTyped.colors.border.light
-                : checked
-                    ? themeTyped.colors.brand[500]
-                    : themeTyped.colors.border.light
-            };
-            border-radius: ${size === 'sm' ? themeTyped.radius.sm : size === 'lg' ? themeTyped.radius.md : themeTyped.radius.sm};
-            transition: all ${themeTyped.animation.duration.normal} ${themeTyped.animation.easing.ease};
-        `;
-
-        const switchThumbStyles = css`
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%) translateX(${checked ?
-                (size === 'sm' ? themeTyped.spacing.lg : size === 'lg' ? themeTyped.spacing.xl : themeTyped.spacing.xxl) : '0'
-            });
-            width: ${size === 'sm' ? themeTyped.spacing.sm : size === 'lg' ? themeTyped.spacing.md : themeTyped.spacing.sm};
-            height: ${size === 'sm' ? themeTyped.spacing.sm : size === 'lg' ? themeTyped.spacing.md : themeTyped.spacing.sm};
-            background-color: ${themeTyped.colors.text.inverse};
-            border-radius: ${themeTyped.radius.full};
-            transition: transform ${themeTyped.animation.duration.normal} ${themeTyped.animation.easing.ease};
-            box-shadow: ${themeTyped.shadows.sm};
-        `;
+        const inputStyles = createSwitchInputStyles();
+        const trackStyles = createSwitchTrackStyles(theme, { checked, size });
+        const thumbStyles = createSwitchThumbStyles(theme, { checked, size });
 
         return (
-            <>
+            <div css={trackStyles}>
                 <input
-                    css={switchInputStyles}
+                    css={inputStyles}
                     type="checkbox"
                     checked={checked}
-                    onChange={this.handleChange}
                     disabled={disabled}
+                    onChange={this.handleChange}
                 />
-                <div css={switchTrackStyles}>
-                    <div css={switchThumbStyles} />
-                </div>
-            </>
+                <div css={thumbStyles} />
+            </div>
+        );
+    };
+
+    /**
+     * Render switch with label
+     */
+    private renderSwitchWithLabel = (): ReactNode => {
+        const { label, labelPosition = 'right', theme, size, disabled } = this.props;
+
+        if (!theme) {
+            throw new Error('Switch component requires a theme prop');
+        }
+
+        const containerStyles = createSwitchContainerStyles(theme, { size, disabled });
+        const labelStyles = createSwitchLabelStyles(theme, { size });
+
+        const switchContent = this.renderSwitchContent();
+        const labelElement = label ? <span css={labelStyles}>{label}</span> : null;
+
+        return (
+            <div css={containerStyles}>
+                {labelPosition === 'left' && labelElement}
+                {switchContent}
+                {labelPosition === 'right' && labelElement}
+            </div>
         );
     };
 
     override render(): ReactNode {
-        const {
-            label,
-            labelPosition = 'right',
-            disabled = false,
-            size = 'md',
-            className,
-            style,
-            testId,
-            theme
-        } = this.props;
-
-        const themeTyped = theme;
-
-        const switchContainerStyles = css`
-            display: inline-flex;
-            align-items: center;
-            gap: ${size === 'sm' ? themeTyped.spacing.xs : size === 'lg' ? themeTyped.spacing.sm : themeTyped.spacing.sm};
-            cursor: ${disabled ? 'not-allowed' : 'pointer'};
-            opacity: ${disabled ? 0.6 : 1};
-        `;
-
-        const switchLabelStyles = css`
-            font-size: ${size === 'sm' ? themeTyped.typography.fontSize.xs : size === 'lg' ? themeTyped.typography.fontSize.base : themeTyped.typography.fontSize.sm};
-            color: ${themeTyped.colors.text.primary};
-            user-select: none;
-        `;
+        const { label } = this.props;
 
         if (label) {
-            return (
-                <div
-                    css={switchContainerStyles}
-                    className={className}
-                    style={style}
-                    data-testid={testId}
-                >
-                    {labelPosition === 'left' && (
-                        <span css={switchLabelStyles}>{label}</span>
-                    )}
-                    {this.renderSwitchContent()}
-                    {labelPosition === 'right' && (
-                        <span css={switchLabelStyles}>{label}</span>
-                    )}
-                </div>
-            );
+            return this.renderSwitchWithLabel();
         }
 
-        return (
-            <div
-                css={switchContainerStyles}
-                className={className}
-                style={style}
-                data-testid={testId}
-            >
-                {this.renderSwitchContent()}
-            </div>
-        );
+        return this.renderSwitchContent();
     }
 }
 

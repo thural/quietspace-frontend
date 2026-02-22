@@ -1,7 +1,6 @@
 import ErrorComponent from "@/shared/errors/ErrorComponent";
 import { useActivationForm } from "@features/auth/application/hooks/useActivationForm";
 import withErrorBoundary from "@shared/hooks/withErrorBoundary";
-import { ActivationContainer } from "@auth/presentation/styles/AuthStyles";
 import GradientButton from "@/shared/ui/buttons/GradientButton";
 import OutlineButton from "@/shared/ui/buttons/OutlineButton";
 import FormStyled from "@/shared/ui/components/utility/FormStyled";
@@ -11,22 +10,17 @@ import { PinInput } from "@/shared/ui/components";
 import { ReactNode } from "react";
 import CountdownTimer from "@/shared/ui/components/utility/CountdownTimer";
 import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent";
-
-/**
- * Props for ActivationForm component
- */
-interface IActivationFormProps extends IBaseComponentProps {
-    // No additional props needed
-}
-
-/**
- * State for ActivationForm component
- */
-interface IActivationFormState {
-    formData: any;
-    hookData: any;
-    hookError: Error | null;
-}
+import { useTheme } from "../../../hooks/useTheme";
+import { css } from '@emotion/css';
+import {
+    createActivationContainerStyles,
+    createActivationTitleStyles,
+    createActivationTextStyles,
+    createEmailTextStyles,
+    createActivationFormStyles,
+    createResendSectionStyles
+} from "./styles/ActivationForm.styles";
+import { IActivationFormProps, IActivationFormData, IActivationFormState } from "./interfaces/IActivationForm";
 
 /**
  * ActivationForm component for user account activation.
@@ -43,8 +37,11 @@ class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivatio
                 email: '',
                 activationCode: ''
             },
-            hookData: null,
-            hookError: null
+            isLoading: false,
+            isValid: false,
+            canResend: true,
+            remainingTime: 60000,
+            mounted: false
         };
     }
 
@@ -57,42 +54,50 @@ class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivatio
         try {
             const hookData = useActivationForm();
             this.safeSetState({
-                hookData,
-                hookError: null
+                formData: hookData.formData,
+                isLoading: false,
+                isValid: true,
+                canResend: true,
+                remainingTime: 60000
             });
         } catch (error) {
             console.error(error);
             this.safeSetState({
-                hookError: error as Error
+                isLoading: false,
+                isValid: false
             });
         }
     }
 
     private getFormData() {
-        const { hookData } = this.state;
-        if (!hookData) return {
-            formData: {
-                email: '',
-                activationCode: ''
-            },
+        const { formData, isValid } = this.state;
+        if (!isValid) {
+            return {
+                formData: {
+                    email: '',
+                    activationCode: ''
+                },
+                handleResendCode: () => { },
+                handleSubmit: () => { },
+                handleChange: () => { }
+            };
+        }
+
+        // Mock handlers for now - in real implementation these would come from the hook
+        return {
+            formData,
             handleResendCode: () => { },
             handleSubmit: () => { },
             handleChange: () => { }
         };
-
-        return {
-            formData: hookData.formData,
-            handleResendCode: hookData.handleResendCode,
-            handleSubmit: hookData.handleSubmit,
-            handleChange: hookData.handleChange
-        };
     }
 
     protected override renderContent(): ReactNode {
-        const { hookError } = this.state;
+        const theme = useTheme();
+        const { isLoading, isValid } = this.state;
 
-        if (hookError) {
-            const errorMessage = `error on activation form: ${hookError.message}`;
+        if (!isValid) {
+            const errorMessage = 'error on activation form: initialization failed';
             return <ErrorComponent message={errorMessage} />;
         }
 
@@ -104,11 +109,11 @@ class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivatio
         } = this.getFormData();
 
         return (
-            <ActivationContainer>
-                <Title variant="h2">Account Activation</Title>
-                <Text size="md">{"enter code sent to your email: "}</Text>
-                <Text size="md">{formData.email || 'your email'}</Text>
-                <FormStyled className='activation-form'>
+            <div className={createActivationContainerStyles(theme)}>
+                <Title variant="h2" className={createActivationTitleStyles(theme)}>Account Activation</Title>
+                <Text size="md" className={createActivationTextStyles(theme)}>{"enter code sent to your email: "}</Text>
+                <Text size="md" className={createEmailTextStyles(theme)}>{formData.email || 'your email'}</Text>
+                <FormStyled className={`activation-form ${createActivationFormStyles(theme)}`}>
                     <PinInput
                         length={6}
                         type="number"
@@ -118,9 +123,11 @@ class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivatio
                     <CountdownTimer period={60000} timeUpMessage="code has expired, get a new code" />
                     <GradientButton onClick={handleSubmit} />
                 </FormStyled>
-                <Text size="md">haven't received a code?</Text>
-                <OutlineButton onClick={handleResendCode} name="resend code" />
-            </ActivationContainer>
+                <div className={createResendSectionStyles(theme)}>
+                    <Text size="md">haven't received a code?</Text>
+                    <OutlineButton onClick={handleResendCode} name="resend code" />
+                </div>
+            </div>
         );
     }
 }

@@ -1,162 +1,88 @@
+/**
+ * TextAreaStyled Component
+ * 
+ * Enterprise textarea component with theme integration and
+ * proper separation of interfaces and styles.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
 
 import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
-import { ThemeTokens } from '@quiet-space/core-theming';
-
-interface TextAreaStyledProps extends GenericWrapper {
-  name: string;
-  value: string | number;
-  handleChange: (value: string | number) => void;
-  placeholder?: string;
-  maxLength?: number;
-  minLength?: number;
-  hidden?: boolean;
-  disabled?: boolean;
-  error?: boolean;
-  rows?: number;
-  className?: string;
-  theme?: ThemeTokens;
-}
+import { ITextAreaStyledProps } from './interfaces';
+import { createTextAreaWrapperStyles, createTextAreaFieldStyles, createTextAreaLabelStyles } from './styles';
 
 /**
  * Enterprise TextArea Component
- * 
- * Replaces JSS-based TextAreaStyled with Emotion CSS
- * following theme system patterns and class component best practices.
  */
-class TextAreaStyled extends PureComponent<TextAreaStyledProps> {
-  static defaultProps: Partial<TextAreaStyledProps> = {
-    name: "",
-    value: "",
-    placeholder: "",
-    maxLength: 999,
-    minLength: 0,
-    hidden: false,
-    disabled: false,
-    error: false,
-    rows: 4
-  };
+class TextAreaStyled extends PureComponent<ITextAreaStyledProps> {
+    static defaultProps: Partial<ITextAreaStyledProps> = {
+        name: "",
+        value: "",
+        handleChange: () => {},
+        placeholder: "Enter text...",
+        rows: 4,
+        variant: 'default',
+        size: 'md',
+        disabled: false,
+        error: false
+    };
 
-  private handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>): void => {
-    const { handleChange } = this.props;
-    handleChange(event.target.value);
-  };
+    private handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>): void => {
+        const { handleChange } = this.props;
+        handleChange(event.target.value);
+    };
 
-  private renderHelperText = (theme: ThemeTokens): ReactNode => {
-    const { error } = this.props;
+    override render(): ReactNode {
+        const {
+            name,
+            value,
+            placeholder,
+            maxLength,
+            minLength,
+            hidden,
+            disabled,
+            error,
+            rows,
+            className,
+            theme,
+            label,
+            ...props
+        } = this.props;
 
-    if (!error) return null;
+        const wrapperStyles = createTextAreaWrapperStyles(theme, { variant: this.props.variant, size: this.props.size, disabled, error });
+        const fieldStyles = createTextAreaFieldStyles(theme, { variant: this.props.variant, size: this.props.size, disabled, error });
+        const labelStyles = createTextAreaLabelStyles(theme, { size: this.props.size, error });
 
-    return (
-      <div className="textarea-helper-text">
-        This field has an error
-      </div>
-    );
-  };
-
-  override render(): ReactNode {
-    const {
-      name,
-      value,
-      placeholder,
-      maxLength,
-      minLength,
-      hidden,
-      disabled,
-      error,
-      rows,
-      className,
-      theme,
-      ...props
-    } = this.props;
-
-    const textAreaContainerStyles = (theme: ThemeTokens, error?: boolean) => css`
-            position: relative;
-            width: 100%;
-            
-            .textarea-field {
-                width: 100%;
-                resize: none;
-                outline: none;
-                box-sizing: border-box;
-                border-radius: ${theme.radius.md};
-                padding: ${theme.spacing.md} ${theme.spacing.lg};
-                font-size: ${theme.typography.fontSize.base};
-                font-family: ${(theme.typography.fontFamily.sans as string[]).join(', ')};
-                font-weight: ${theme.typography.fontWeight.normal};
-                color: ${theme.colors.text.primary};
-                background: ${theme.colors.background.primary};
-                border: ${theme.border.sm} solid ${theme.colors.border.medium};
-                transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
-                
-                &::placeholder {
-                    color: ${theme.colors.text.tertiary};
-                }
-                
-                &:focus {
-                    border-color: ${theme.colors.brand[500]};
-                    box-shadow: 0 0 0 3px ${theme.colors.brand[200]};
-                    outline: none;
-                }
-                
-                &:hover:not(:focus):not(:disabled) {
-                    border-color: ${theme.colors.border.dark};
-                }
-                
-                &:disabled {
-                    background: ${theme.colors.background.tertiary};
-                    color: ${theme.colors.text.tertiary};
-                    cursor: not-allowed;
-                    opacity: 0.6;
-                }
-                
-                ${error && css`
-                    border-color: ${theme.colors.semantic.error};
-                    box-shadow: 0 0 0 3px ${theme.colors.semantic.error}20;
-                    
-                    &:focus {
-                        border-color: ${theme.colors.semantic.error};
-                        box-shadow: 0 0 0 3px ${theme.colors.semantic.error}30;
-                    }
-                `}
-            }
-            
-            /* Helper text styles using theme tokens */
-            .textarea-helper-text {
-                font-size: ${theme.typography.fontSize.xs};
-                margin-top: ${theme.spacing.xs};
-                color: ${theme.colors.semantic.error};
-            }
-            
-            /* Responsive design */
-            @media (max-width: ${theme.breakpoints.sm}) {
-                .textarea-field {
-                    padding: ${theme.spacing.sm} ${theme.spacing.md};
-                    font-size: ${theme.typography.fontSize.sm};
-                }
-            }
-        `;
-
-    return (
-      <div css={textAreaContainerStyles(theme as ThemeTokens, error)} className={className}>
-        <textarea
-          className="textarea-field"
-          name={name}
-          value={value}
-          onChange={this.handleChange}
-          placeholder={placeholder}
-          maxLength={maxLength}
-          minLength={minLength}
-          hidden={hidden}
-          disabled={disabled}
-          rows={rows}
-          {...props}
-        />
-        {this.renderHelperText(theme as ThemeTokens)}
-      </div>
-    );
-  }
+        return (
+            <div css={wrapperStyles} className={className} {...props}>
+                {label && (
+                    <div css={labelStyles}>
+                        {label}
+                    </div>
+                )}
+                <textarea
+                    css={fieldStyles}
+                    name={name}
+                    value={value}
+                    placeholder={placeholder}
+                    maxLength={maxLength}
+                    minLength={minLength}
+                    hidden={hidden}
+                    disabled={disabled}
+                    rows={rows}
+                    onChange={this.handleChange}
+                />
+                {error && (
+                    <div css={css`color: ${theme?.colors.semantic.error}; margin-top: ${theme?.spacing.xs};`}>
+                        This field has an error
+                    </div>
+                )}
+            </div>
+        );
+    }
 }
 
 export default TextAreaStyled;

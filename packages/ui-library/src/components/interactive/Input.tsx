@@ -62,9 +62,9 @@ class Input extends PureComponent<InputProps> {
                         htmlFor={id}
                         css={css`
                             display: block;
-                            margin-bottom: 4px;
-                            font-size: 14px;
-                            color: ${theme ? theme.colors.text.primary : '#333'};
+                            margin-bottom: ${theme?.spacing.xs || '4px'};
+                            font-size: ${theme?.typography.fontSize.sm || '14px'};
+                            color: ${theme?.colors.text.primary || '#333'};
                         `}
                     >
                         {label}
@@ -73,7 +73,7 @@ class Input extends PureComponent<InputProps> {
 
                 <div css={css`display: flex; align-items: center;`}>
                     {startAdornment && (
-                        <span css={css`margin-right: 8px;`}>{startAdornment}</span>
+                        <span css={css`margin-right: ${theme?.spacing.sm || '8px'};`}>{startAdornment}</span>
                     )}
 
                     <input
@@ -100,17 +100,17 @@ class Input extends PureComponent<InputProps> {
                     />
 
                     {endAdornment && (
-                        <span css={css`margin-left: 8px;`}>{endAdornment}</span>
+                        <span css={css`margin-left: ${theme?.spacing.sm || '8px'};`}>{endAdornment}</span>
                     )}
                 </div>
 
                 {helperText && (
                     <div css={css`
-                        font-size: 12px;
-                        margin-top: 6px;
+                        font-size: ${theme?.typography.fontSize.xs || '12px'};
+                        margin-top: ${theme?.spacing.xs || '6px'};
                         color: ${error
-                            ? (theme ? theme.colors.semantic.error : '#dc3545')
-                            : (theme ? theme.colors.text.secondary : '#666')
+                            ? (theme?.colors.semantic.error || '#dc3545')
+                            : (theme?.colors.text.secondary || '#666')
                         };
                     `}>
                         {helperText}

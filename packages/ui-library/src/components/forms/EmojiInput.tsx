@@ -1,104 +1,19 @@
 
-import { withForwardedRefAndErrBoundary } from '../../hooks';
+/**
+ * EmojiInput Component
+ * 
+ * An input component with emoji support using proper
+ * theme prop pattern and separated concerns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
+
 import { PureComponent, ReactNode } from 'react';
 import InputEmoji from "react-input-emoji";
 import { css } from '@emotion/css';
-import { ThemeTokens } from '@quiet-space/core-theming';
-
-// Enterprise Emotion CSS using theme system
-const emojiInputWrapperStyles = (theme: ThemeTokens) => css`
-  position: relative;
-  
-  .react-input-emoji--container {
-    background: ${theme.colors.background.primary};
-    border: ${theme.border.sm} solid ${theme.colors.border.medium};
-    border-radius: ${theme.radius.md};
-    transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
-    
-    &:focus-within {
-      border-color: ${theme.colors.brand[500]};
-      box-shadow: 0 0 0 3px solid ${theme.colors.brand[200]};
-    }
-  }
-  
-  .react-emoji-picker--wrapper {
-    position: absolute;
-    top: 48px;
-    right: 0;
-    height: 435px;
-    width: 352px;
-    overflow: hidden;
-    z-index: 10;
-    background: ${theme.colors.background.primary};
-    border: ${theme.border.sm} solid ${theme.colors.border.medium};
-    border-radius: ${theme.radius.lg};
-    box-shadow: ${theme.shadows.xl};
-  }
-  
-  .react-input-emoji--button {
-    color: ${theme.colors.text.secondary};
-    right: 0;
-    width: fit-content;
-    display: flex;
-    padding: ${theme.spacing.md};
-    position: absolute;
-    font-size: ${theme.typography.fontSize.base};
-    font-weight: ${theme.typography.fontWeight.medium};
-    z-index: 1;
-    background: none;
-    border: none;
-    cursor: pointer;
-    border-radius: ${theme.radius.md};
-    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
-    
-    &:hover {
-      background: ${theme.colors.background.tertiary};
-      color: ${theme.colors.text.primary};
-    }
-    
-    &:active {
-      transform: scale(0.95);
-    }
-  }
-  
-  .react-input-emoji--input {
-    padding: ${theme.spacing.md} ${theme.spacing.lg};
-    font-size: ${theme.typography.fontSize.base};
-    font-family: ${(theme.typography.fontFamily.sans as string[]).join(', ')};
-    color: ${theme.colors.text.primary};
-    background: transparent;
-    border: none;
-    outline: none;
-    width: 100%;
-    
-    &::placeholder {
-      color: ${theme.colors.text.tertiary};
-    }
-  }
-  
-  // Responsive design
-  @media (max-width: ${theme.breakpoints.sm}) {
-    .react-emoji-picker--wrapper {
-      width: 280px;
-      height: 350px;
-    }
-  }
-`;
-
-interface IEmojiInputProps {
-  forwardedRef?: React.Ref<any>;
-  isEnabled?: boolean;
-  value?: string;
-  onChange?: (value: string) => void;
-  maxLength?: number;
-  fontSize?: number;
-  onEnter?: () => void;
-  variant?: 'default' | 'outlined' | 'filled';
-  size?: 'sm' | 'md' | 'lg';
-  placeholder?: string;
-  disabled?: boolean;
-  theme?: ThemeTokens;
-}
+import { IEmojiInputProps } from './interfaces';
+import { createEmojiInputWrapperStyles } from './styles';
 
 class EmojiInput extends PureComponent<IEmojiInputProps> {
   static defaultProps: Partial<IEmojiInputProps> = {
@@ -125,8 +40,10 @@ class EmojiInput extends PureComponent<IEmojiInputProps> {
       ...props
     } = this.props;
 
+    const wrapperStyles = createEmojiInputWrapperStyles(theme, variant, size);
+
     return (
-      <div css={emojiInputWrapperStyles(theme || {} as ThemeTokens)}>
+      <div css={wrapperStyles}>
         <InputEmoji
           ref={forwardedRef}
           value={value || ''}
@@ -140,6 +57,7 @@ class EmojiInput extends PureComponent<IEmojiInputProps> {
           shouldReturn={true}
           shouldConvertEmojiToImage={false}
           placeholder={placeholder}
+          disabled={disabled}
           {...props}
         />
       </div>
@@ -147,4 +65,4 @@ class EmojiInput extends PureComponent<IEmojiInputProps> {
   }
 }
 
-export default withForwardedRefAndErrBoundary(EmojiInput);
+export default EmojiInput;

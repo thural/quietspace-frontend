@@ -1,68 +1,44 @@
 
-import { css } from '@emotion/css';
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
+/**
+ * PassInput Component
+ * 
+ * Enterprise password input component with theme integration and
+ * proper separation of interfaces and styles.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
+
 import { ChangeEvent, PureComponent, ReactNode } from 'react';
-import { getBorderWidth, getBreakpoint, getColor, getRadius, getSpacing, getTransition, getTypography } from '../utils';
+import { IPassInputProps } from './interfaces';
+import { createPassInputStyles } from './styles';
 
-// Enterprise Emotion CSS for password input styling
-const passwordInputStyles = (theme?: any) => css`
-  width: 100%;
-  padding: ${getSpacing(theme, 'md')};
-  font-size: ${getTypography(theme, 'fontSize.base')};
-  font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-  color: ${getColor(theme, 'text.primary')};
-  background: ${getColor(theme, 'background.primary')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'border.medium')};
-  border-radius: ${getRadius(theme, 'md')};
-  transition: ${getTransition(theme, 'all', 'normal', 'ease')};
-  
-  &::placeholder {
-    color: ${getColor(theme, 'text.tertiary')};
-  }
-  
-  &:focus {
-    outline: none;
-    border-color: ${getColor(theme, 'brand.500')};
-    box-shadow: 0 0 0 ${getSpacing(theme, 3)} solid ${getColor(theme, 'brand.200')};
-  }
-  
-  &:hover:not(:focus) {
-    border-color: ${getColor(theme, 'border.dark')};
-  }
-  
-  &:disabled {
-    background: ${getColor(theme, 'background.tertiary')};
-    color: ${getColor(theme, 'text.tertiary')};
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-  
-  // Responsive design
-  @media (max-width: ${getBreakpoint(theme, 'sm')}) {
-    padding: ${getSpacing(theme, 'sm')};
-    font-size: ${getTypography(theme, 'fontSize.sm')};
-  }
-`;
-
-interface IPassInputProps extends GenericWrapper {
-  name?: string;
-  value?: string;
-  handleChange?: (event: ChangeEvent<HTMLInputElement>) => void;
-  theme?: any;
-}
-
+/**
+ * Enterprise PassInput Component
+ */
 class PassInput extends PureComponent<IPassInputProps> {
+  static defaultProps: Partial<IPassInputProps> = {
+    name: "",
+    value: "",
+    handleChange: () => { },
+    variant: 'default',
+    size: 'md'
+  };
+
   override render(): ReactNode {
-    const { name, value, handleChange, theme, ...props } = this.props;
+    const { name, value, handleChange, theme, className, ...props } = this.props;
+
+    const inputStyles = createPassInputStyles(theme, { variant: this.props.variant, size: this.props.size });
 
     return (
       <input
-        css={passwordInputStyles(theme)}
+        css={inputStyles}
         type='password'
         name={name}
         placeholder={name}
         value={value}
         onChange={handleChange}
+        className={className}
         {...props}
       />
     );

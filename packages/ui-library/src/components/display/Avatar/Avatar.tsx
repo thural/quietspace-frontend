@@ -1,6 +1,6 @@
-
 import { ReactNode } from 'react';
 import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { IAvatarProps } from './interfaces';
 import {
     createAvatarContainerStyles,
@@ -15,7 +15,7 @@ import {
 interface IAvatarState {
     hasError?: boolean;
     error?: Error | null;
-    errorInfo?: any;
+    errorInfo?: React.ErrorInfo;
     isMounted?: boolean;
 }
 
@@ -54,7 +54,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
     /**
      * Render image component
      */
-    private renderImage = (src: string, alt: string, radius: string, theme: any): ReactNode => {
+    private renderImage = (src: string, alt: string, radius: string, theme: ThemeTokens): ReactNode => {
         const imageStyles = createAvatarImageStyles(radius, theme);
 
         return (
@@ -69,7 +69,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
     /**
      * Render placeholder component
      */
-    private renderPlaceholder = (theme: any, color?: string, children?: ReactNode): ReactNode => {
+    private renderPlaceholder = (theme: ThemeTokens, color?: string, children?: ReactNode): ReactNode => {
         const placeholderStyles = createAvatarPlaceholderStyles(theme, color);
 
         return (

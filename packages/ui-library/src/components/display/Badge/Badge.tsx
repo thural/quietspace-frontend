@@ -1,45 +1,24 @@
-
-import { ReactNode } from 'react';
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
-import { IBadgeProps } from './interfaces';
-import {
-    createBadgeStyles
-} from './styles';
-
-/**
- * Badge Component State
- */
-interface IBadgeState {
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
-    isMounted?: boolean;
-}
-
 /**
  * Badge Component
  * 
- * A versatile badge component that supports different variants, sizes,
- * and optional left/right sections. Built using enterprise class-based
- * pattern with theme integration and responsive design.
+ * A flexible badge component with variants, sizes, and theme integration.
+ * Uses proper theme prop pattern and separated concerns.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
-export class Badge extends BaseClassComponent<IBadgeProps, IBadgeState> {
-    static displayName = 'Badge';
 
-    /**
-     * Get initial state for component
-     */
-    protected override getInitialState(): Partial<IBadgeState> {
-        return {};
-    }
+import { PureComponent, ReactNode } from 'react';
+import { IBadgeProps } from './interfaces';
+import { createBadgeStyles, getBadgeColor } from './styles';
 
-    /**
-     * Main render method
-     */
-    protected override renderContent(): ReactNode {
+class Badge extends PureComponent<IBadgeProps> {
+    static defaultProps: Partial<IBadgeProps> = {
+        variant: 'filled',
+        size: 'md'
+    };
+
+    override render(): ReactNode {
         const {
             children,
             variant = 'filled',
@@ -49,17 +28,25 @@ export class Badge extends BaseClassComponent<IBadgeProps, IBadgeState> {
             rightSection,
             className,
             testId,
-            theme,
-            style
+            theme
         } = this.props;
 
-        const badgeStyles = createBadgeStyles(theme, variant, color || 'brand.500', size);
+        if (!theme) {
+            throw new Error('Badge component requires a theme prop');
+        }
+
+        const badgeColor = getBadgeColor(theme, color);
+
+        const badgeStyles = createBadgeStyles(theme, {
+            variant,
+            size,
+            color,
+            badgeColor
+        });
 
         return (
             <span
-                css={badgeStyles}
-                className={className}
-                style={style}
+                className={`${badgeStyles} ${className || ''}`}
                 data-testid={testId}
             >
                 {leftSection}
@@ -69,3 +56,5 @@ export class Badge extends BaseClassComponent<IBadgeProps, IBadgeState> {
         );
     }
 }
+
+export default Badge;

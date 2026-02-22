@@ -1,11 +1,16 @@
 /**
  * Badge Component Index
  * 
- * Clean barrel exports for the Badge component.
+ * Clean barrel exports for Badge component.
  */
 
-export { Badge } from './Badge';
-export type { IBadgeProps } from './interfaces';
+export { default as Badge } from './Badge';
+export type {
+    IBadgeProps,
+    IBadgeStyleConfig,
+    BadgeVariant,
+    BadgeSize
+} from './interfaces';
 export {
     getBadgeColor,
     createBadgeStyles
