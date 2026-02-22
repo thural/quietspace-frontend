@@ -1,12 +1,13 @@
 import { defineConfig } from 'vite';
-import dts from 'vite-plugin-dts';
+import dts from 'unplugin-dts/vite';
 import { resolve } from 'path';
 
 export default defineConfig({
   plugins: [
     dts({
-      insertTypesEntry: true,
-      rollupTypes: true,
+      tsconfigPath: './tsconfig.json',
+      include: ['src/**/*'],
+      exclude: ['**/*.test.ts', '**/*.spec.ts'],
     }),
   ],
   build: {
@@ -23,7 +24,20 @@ export default defineConfig({
       fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'es' : 'cjs'}.js`,
     },
     rollupOptions: {
-      external: ['@quiet-space/core-authentication'],
-    },
+      external: [
+        '@quiet-space/core-contracts',
+        '@quiet-space/core-dependency-injection',
+        '@quiet-space/core-error',
+        '@quiet-space/core-logging'
+      ],
+      output: {
+        globals: {
+          '@quiet-space/core-contracts': 'CoreContracts',
+          '@quiet-space/core-dependency-injection': 'CoreDependencyInjection',
+          '@quiet-space/core-error': 'CoreError',
+          '@quiet-space/core-logging': 'CoreLogging'
+        }
+      }
+    }
   },
 });
