@@ -16,6 +16,7 @@ import { AuthErrorType, AuthProviderType } from '../types/auth.domain.types';
 import type { IAuthenticator } from '../interfaces/authInterfaces';
 import type { HealthCheckResult, PerformanceMetrics } from '../interfaces/IAuthenticator';
 import type { AuthCredentials, AuthResult, AuthSession } from '../types/auth.domain.types';
+import { getBrowserOrigin } from '../utils/environment';
 
 /**
  * Supported SAML providers
@@ -662,7 +663,7 @@ export class SAMLAuthProvider implements IAuthenticator {
             destination: config.ssoUrl,
             issuer: config.entityId,
             issueInstant,
-            assertionConsumerServiceUrl: `${window.location.origin}/auth/saml/callback`,
+            assertionConsumerServiceUrl: `${getBrowserOrigin()}/auth/saml/callback`,
             protocolBinding: 'urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST',
             nameIdPolicy: config.nameIdFormat,
             requestedAuthnContext: 'urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport',

@@ -17,6 +17,7 @@ import { AuthErrorType, AuthProviderType } from '../types/auth.domain.types';
 
 import type { IAuthenticator, HealthCheckResult, PerformanceMetrics } from '../interfaces/IAuthenticator';
 import type { AuthCredentials, AuthResult, AuthSession } from '../types/auth.domain.types';
+import { getBrowserOrigin, safeRedirect } from '../utils/environment';
 
 /**
  * Supported OAuth providers
@@ -362,7 +363,7 @@ export class OAuthAuthProvider implements IAuthenticator {
             const authUrl = `${providerConfig.authorizationEndpoint}?${authParams.toString()}`;
 
             // Redirect to OAuth provider
-            window.location.href = authUrl;
+            safeRedirect(authUrl);
 
             // This will not be reached due to redirect
             return {
@@ -505,7 +506,7 @@ export class OAuthAuthProvider implements IAuthenticator {
         // Google OAuth configuration
         this.providerConfigs.set(OAUTH_PROVIDERS.GOOGLE, {
             clientId: process.env.VITE_GOOGLE_CLIENT_ID || 'test-google-client-id',
-            redirectUri: process.env.VITE_GOOGLE_REDIRECT_URI || `${window.location.origin}/auth/google/callback`,
+            redirectUri: process.env.VITE_GOOGLE_REDIRECT_URI || `${getBrowserOrigin()}/auth/google/callback`,
             scope: ['openid', 'email', 'profile'],
             authorizationEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
             tokenEndpoint: 'https://oauth2.googleapis.com/token',
@@ -516,7 +517,7 @@ export class OAuthAuthProvider implements IAuthenticator {
         // GitHub OAuth configuration
         this.providerConfigs.set(OAUTH_PROVIDERS.GITHUB, {
             clientId: process.env.VITE_GITHUB_CLIENT_ID || 'test-github-client-id',
-            redirectUri: process.env.VITE_GITHUB_REDIRECT_URI || `${window.location.origin}/auth/github/callback`,
+            redirectUri: process.env.VITE_GITHUB_REDIRECT_URI || `${getBrowserOrigin()}/auth/github/callback`,
             scope: ['user:email'],
             authorizationEndpoint: 'https://github.com/login/oauth/authorize',
             tokenEndpoint: 'https://github.com/login/oauth/access_token',
@@ -527,7 +528,7 @@ export class OAuthAuthProvider implements IAuthenticator {
         // Microsoft OAuth configuration
         this.providerConfigs.set(OAUTH_PROVIDERS.MICROSOFT, {
             clientId: process.env.VITE_MICROSOFT_CLIENT_ID || 'test-microsoft-client-id',
-            redirectUri: process.env.VITE_MICROSOFT_REDIRECT_URI || `${window.location.origin}/auth/microsoft/callback`,
+            redirectUri: process.env.VITE_MICROSOFT_REDIRECT_URI || `${getBrowserOrigin()}/auth/microsoft/callback`,
             scope: ['openid', 'email', 'profile'],
             authorizationEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
             tokenEndpoint: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',

@@ -34,6 +34,15 @@ export {
     createMockAuthSession
 } from '../utils';
 
+// Environment utilities
+export {
+    isBrowser,
+    getBrowserOrigin,
+    getBrowserHref,
+    safeRedirect,
+    safeWindowOpen
+} from '../utils/environment';
+
 // Core constants and enums
 export {
     AuthProviderType,
