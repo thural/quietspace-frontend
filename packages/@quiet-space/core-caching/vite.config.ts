@@ -3,13 +3,23 @@ import dts from 'vite-plugin-dts';
 import { resolve } from 'path';
 
 export default defineConfig({
-  plugins: [dts({ include: ['src'] })],
+  plugins: [
+    dts({
+      insertTypesEntry: true,
+      rollupTypes: true,
+    }),
+  ],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
-      name: 'CoreCaching',
-      fileName: (format) => `index.${format}.js`,
-      formats: ['es', 'cjs']
+      entry: {
+        'index': resolve(__dirname, 'src/index.ts'),
+        'memory': resolve(__dirname, 'src/memory/index.ts'),
+        'persistent': resolve(__dirname, 'src/persistent/index.ts'),
+        'distributed': resolve(__dirname, 'src/distributed/index.ts'),
+      },
+      name: 'CoreCache',
+      formats: ['es', 'cjs'],
+      fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'es' : 'cjs'}.js`,
     },
     rollupOptions: {
       external: ['@quiet-space/core-dependency-injection', '@quiet-space/core-error', '@quiet-space/core-logging'],

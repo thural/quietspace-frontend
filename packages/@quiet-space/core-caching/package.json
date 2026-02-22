@@ -29,8 +29,23 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.esm.js",
+      "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+    },
+    "./memory": {
+      "types": "./dist/memory.d.ts",
+      "import": "./dist/memory.es.js",
+      "require": "./dist/memory.cjs.js"
+    },
+    "./persistent": {
+      "types": "./dist/persistent.d.ts",
+      "import": "./dist/persistent.es.js",
+      "require": "./dist/persistent.cjs.js"
+    },
+    "./distributed": {
+      "types": "./dist/distributed.d.ts",
+      "import": "./dist/distributed.es.js",
+      "require": "./dist/distributed.cjs.js"
     }
   },
   "repository": {
