@@ -13,6 +13,12 @@ export default defineConfig({
         'providers': resolve(__dirname, 'src/features/providers/index.ts'),
         'security': resolve(__dirname, 'src/features/security/index.ts'),
         'workflows': resolve(__dirname, 'src/features/workflows/index.ts'),
+        // New optimized bundles
+        'essentials': resolve(__dirname, 'src/essentials/index.ts'),
+        'orchestrator': resolve(__dirname, 'src/orchestrator/index.ts'),
+        'jwt-provider': resolve(__dirname, 'src/providers/jwt/index.ts'),
+        'totp': resolve(__dirname, 'src/mfa/totp/index.ts'),
+        'rate-limiter': resolve(__dirname, 'src/security/rate-limiter/index.ts'),
         // Split constants bundles
         'constants.config': resolve(__dirname, 'src/constants/config.constants.ts'),
         'constants.domain': resolve(__dirname, 'src/constants/domain.constants.ts'),

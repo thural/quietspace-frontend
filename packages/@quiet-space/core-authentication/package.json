@@ -58,6 +58,31 @@
       "types": "./dist/workflows.d.ts",
       "import": "./dist/workflows.es.js",
       "require": "./dist/workflows.cjs.js"
+    },
+    "./essentials": {
+      "types": "./dist/essentials.d.ts",
+      "import": "./dist/essentials.es.js",
+      "require": "./dist/essentials.cjs.js"
+    },
+    "./orchestrator": {
+      "types": "./dist/orchestrator.d.ts",
+      "import": "./dist/orchestrator.es.js",
+      "require": "./dist/orchestrator.cjs.js"
+    },
+    "./jwt-provider": {
+      "types": "./dist/jwt-provider.d.ts",
+      "import": "./dist/jwt-provider.es.js",
+      "require": "./dist/jwt-provider.cjs.js"
+    },
+    "./totp": {
+      "types": "./dist/totp.d.ts",
+      "import": "./dist/totp.es.js",
+      "require": "./dist/totp.cjs.js"
+    },
+    "./rate-limiter": {
+      "types": "./dist/rate-limiter.d.ts",
+      "import": "./dist/rate-limiter.es.js",
+      "require": "./dist/rate-limiter.cjs.js"
     }
   },
   "repository": {
