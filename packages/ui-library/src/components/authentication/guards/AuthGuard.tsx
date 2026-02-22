@@ -1,5 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
+// TODO: Update import path - React hooks moved to main-app
+// TODO: Replace with: import { useFeatureAuth } from '@quiet-space/main-app/src/core/hooks/authentication';
 import { useFeatureAuth } from '@/core/hooks/useAuthentication';
 import LoadingFallback from '@/app/LoadingFallback';
 import ErrorFallback from '@/shared/ui/components/feedback/ErrorFallback';

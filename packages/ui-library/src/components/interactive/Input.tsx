@@ -9,9 +9,7 @@
  */
 
 import React, { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/css';
 import { BaseClassComponent } from '../base/BaseClassComponent';
-import type { ThemeTokens } from '@quiet-space/core-theming';
 import { IInputProps, IInputState, InputSize, InputVariant } from './Input/interfaces/IInput';
 import { createInputStyles } from './Input/styles/Input.styles';
 
@@ -37,89 +35,6 @@ export class Input extends BaseClassComponent<IInputProps, IInputState> {
     protected override getInitialState(): Partial<IInputState> {
         return {};
     }
-
-    /**
-     * Create theme object for styles
-     */
-    private createTheme = (): ThemeTokens => ({
-        colors: {
-            primary: '#007bff',
-            secondary: '#6c757d',
-            success: '#28a745',
-            warning: '#ffc107',
-            danger: '#dc3545',
-            info: '#17a2b8',
-            light: '#f8f9fa',
-            dark: '#343a40',
-            background: {
-                primary: '#ffffff',
-                secondary: '#f8f9fa',
-                tertiary: '#e9ecef'
-            },
-            text: {
-                primary: '#212529',
-                secondary: '#6c757d',
-                tertiary: '#868e96',
-                inverse: '#ffffff'
-            },
-            border: {
-                primary: '#dee2e6',
-                secondary: '#ced4da',
-                medium: '#adb5bd'
-            },
-            semantic: {
-                error: '#dc3545',
-                error20: 'rgba(220, 53, 69, 0.1)'
-            },
-            brand: {
-                '500': '#007bff'
-            }
-        },
-        spacing: {
-            xs: '0.25rem',
-            sm: '0.5rem',
-            md: '1rem',
-            lg: '1.5rem',
-            xl: '2rem'
-        },
-        typography: {
-            fontFamily: {
-                primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-            },
-            fontSize: {
-                xs: '0.75rem',
-                sm: '0.875rem',
-                base: '1rem',
-                md: '1rem',
-                lg: '1.125rem',
-                xl: '1.25rem'
-            },
-            fontWeight: {
-                medium: '500',
-                regular: '400'
-            }
-        },
-        radius: {
-            sm: '0.25rem',
-            md: '0.375rem',
-            lg: '0.5rem'
-        },
-        border: {
-            sm: '1px'
-        },
-        animation: {
-            duration: {
-                normal: '0.3s',
-                fast: '0.2s'
-            },
-            easing: {
-                ease: 'ease'
-            }
-        },
-        breakpoints: {
-            md: '768px'
-        }
-    } as ThemeTokens);
 
     /**
      * Render main component
@@ -154,37 +69,37 @@ export class Input extends BaseClassComponent<IInputProps, IInputState> {
             onChange,
             onMouseEnter,
             onMouseLeave,
+            theme,
             className,
             testId,
             inputProps
         } = this.props;
 
-        const theme = this.createTheme();
+        if (!theme) {
+            throw new Error('Input component requires a theme prop');
+        }
 
         return (
             <div
-                className={className}
+                className={[
+                    createInputStyles(theme, size, { error, disabled }),
+                    className || ''
+                ].join(' ')}
                 data-testid={testId || 'input'}
             >
                 {label && (
                     <label
                         htmlFor={id}
-                        className={css`
-              display: block;
-              margin-bottom: ${theme.spacing.xs};
-              font-size: ${theme.typography.fontSize.sm};
-              color: ${theme.colors.text.primary};
-              font-weight: ${theme.typography.fontWeight.medium};
-            `}
+                        className="input-label"
                     >
                         {label}
                         {required && ' *'}
                     </label>
                 )}
 
-                <div className={css`display: flex; align-items: center;`}>
+                <div className="input-wrapper">
                     {startAdornment && (
-                        <span className={css`margin-right: ${theme.spacing.sm};`}>
+                        <span className="input-adornment input-adornment-start">
                             {startAdornment}
                         </span>
                     )}
@@ -211,17 +126,185 @@ export class Input extends BaseClassComponent<IInputProps, IInputState> {
                         onChange={onChange}
                         onMouseEnter={onMouseEnter}
                         onMouseLeave={onMouseLeave}
-                        className={createInputStyles(theme, size, { error, disabled })}
                     />
 
                     {endAdornment && (
-                        <span className={css`margin-left: ${theme.spacing.sm};`}>
+                        <span className="input-adornment input-adornment-end">
                             {endAdornment}
                         </span>
                     )}
 
                     {loading && (
-                        <span className={css`
+                        <span className="input-loading">
+                            ⟳
+                        </span>
+                    )}
+                </div>
+
+                {helperText && (
+                    <div className="input-helper-text">
+                        {helperText}
+                    </div>
+                )}
+            </div>
+        );
+    }
+}
+
+export default Input;
+error20: 'rgba(220, 53, 69, 0.1)'
+            },
+brand: {
+    '500': '#007bff'
+}
+        },
+spacing: {
+    xs: '0.25rem',
+        sm: '0.5rem',
+            md: '1rem',
+                lg: '1.5rem',
+                    xl: '2rem'
+},
+typography: {
+    fontFamily: {
+        primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+    },
+    fontSize: {
+        xs: '0.75rem',
+            sm: '0.875rem',
+                base: '1rem',
+                    md: '1rem',
+                        lg: '1.125rem',
+                            xl: '1.25rem'
+    },
+    fontWeight: {
+        medium: '500',
+            regular: '400'
+    }
+},
+radius: {
+    sm: '0.25rem',
+        md: '0.375rem',
+            lg: '0.5rem'
+},
+border: {
+    sm: '1px'
+},
+animation: {
+    duration: {
+        normal: '0.3s',
+            fast: '0.2s'
+    },
+    easing: {
+        ease: 'ease'
+    }
+},
+breakpoints: {
+    md: '768px'
+}
+    } as ThemeTokens);
+
+    /**
+     * Render main component
+     */
+    protected override renderContent(): ReactNode {
+    const {
+        type = 'text',
+        value,
+        defaultValue,
+        placeholder,
+        name,
+        id,
+        required = false,
+        readOnly = false,
+        maxLength,
+        minLength,
+        pattern,
+        autoComplete,
+        autoFocus = false,
+        disabled = false,
+        error = false,
+        helperText,
+        label,
+        startAdornment,
+        endAdornment,
+        size = 'md',
+        variant = 'default',
+        loading = false,
+        onClick,
+        onFocus,
+        onBlur,
+        onChange,
+        onMouseEnter,
+        onMouseLeave,
+        className,
+        testId,
+        inputProps
+    } = this.props;
+
+    const theme = this.props.theme;
+
+    return (
+        <div
+            className={className}
+            data-testid={testId || 'input'}
+        >
+            {label && (
+                <label
+                    htmlFor={id}
+                    className={css`
+              display: block;
+              margin-bottom: ${theme.spacing.xs};
+              font-size: ${theme.typography.fontSize.sm};
+              color: ${theme.colors.text.primary};
+              font-weight: ${theme.typography.fontWeight.medium};
+            `}
+                >
+                    {label}
+                    {required && ' *'}
+                </label>
+            )}
+
+            <div className={css`display: flex; align-items: center;`}>
+                {startAdornment && (
+                    <span className={css`margin-right: ${theme.spacing.sm};`}>
+                        {startAdornment}
+                    </span>
+                )}
+
+                <input
+                    {...inputProps}
+                    type={type}
+                    value={value}
+                    defaultValue={defaultValue}
+                    placeholder={placeholder}
+                    name={name}
+                    id={id}
+                    required={required}
+                    readOnly={readOnly}
+                    maxLength={maxLength}
+                    minLength={minLength}
+                    pattern={pattern}
+                    autoComplete={autoComplete}
+                    autoFocus={autoFocus}
+                    disabled={disabled}
+                    onClick={onClick}
+                    onFocus={onFocus}
+                    onBlur={onBlur}
+                    onChange={onChange}
+                    onMouseEnter={onMouseEnter}
+                    onMouseLeave={onMouseLeave}
+                    className={createInputStyles(theme, size, { error, disabled })}
+                />
+
+                {endAdornment && (
+                    <span className={css`margin-left: ${theme.spacing.sm};`}>
+                        {endAdornment}
+                    </span>
+                )}
+
+                {loading && (
+                    <span className={css`
               margin-left: ${theme.spacing.sm};
               animation: spin 1s linear infinite;
               @keyframes spin {
@@ -229,26 +312,26 @@ export class Input extends BaseClassComponent<IInputProps, IInputState> {
                 to { transform: rotate(360deg); }
               }
             `}>
-                            ⟳
-                        </span>
-                    )}
-                </div>
+                        ⟳
+                    </span>
+                )}
+            </div>
 
-                {helperText && (
-                    <div className={css`
+            {helperText && (
+                <div className={css`
             font-size: ${theme.typography.fontSize.xs};
             margin-top: ${theme.spacing.xs};
             color: ${error
-                            ? theme.colors.semantic.error
-                            : theme.colors.text.secondary
-                        };
+                        ? theme.colors.semantic.error
+                        : theme.colors.text.secondary
+                    };
           `}>
-                        {helperText}
-                    </div>
-                )}
-            </div>
-        );
-    }
+                    {helperText}
+                </div>
+            )}
+        </div>
+    );
+}
 }
 
 export default Input;
