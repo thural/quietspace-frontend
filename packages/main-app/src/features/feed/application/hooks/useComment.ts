@@ -1,4 +1,4 @@
-import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@/core/hooks/authentication/useFeatureAuth';
 import { CommentResponse } from "@/features/feed/data/models/comment";
 import { ReactionType } from "@/features/feed/data/models/types/reactionNative";
 import useUserQueries from "@features/profile/data/userQueries";
