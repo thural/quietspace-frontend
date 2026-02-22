@@ -11,100 +11,6 @@ export {
     AuthModuleFactory
 } from './AuthModule';
 
-// NEW: SOLID architecture services
-export {
-    AuthOrchestrator
-} from './enterprise/AuthOrchestrator';
-export {
-    ProviderManager
-} from './enterprise/ProviderManager';
-export {
-    AuthValidator
-} from './enterprise/AuthValidator';
-
-// NEW: MFA services (refactored from MFAService)
-export {
-    UnifiedMFAOrchestrator
-} from './mfa';
-
-// NEW: React hooks for authentication - REMOVED (moved to main-app)
-// React hooks are now in packages/main-app/src/core/hooks/authentication/
-export {
-    AuthRateLimiter,
-    RateLimiter,
-    InMemoryRateLimitStorage,
-    DefaultRateLimitConfigs
-} from './security/AuthRateLimiting';
-export type {
-    IRateLimitConfig,
-    IRateLimitEntry,
-    IRateLimitResult,
-    IRateLimitStorage
-} from './security/AuthRateLimiting';
-
-// MFA Factory functions
-export {
-    createDefaultMFAOrchestrator,
-    createCustomMFAOrchestrator,
-    createTestMFAOrchestrator
-} from './mfa';
-
-// MFA Types - Export for UI library integration
-export type {
-    MFAMethod,
-    MFAEnrollment,
-    MFAVerification,
-    MFAChallenge,
-    MFAEnrollmentStatus,
-    MFAVerificationStatus,
-    MFAChallengeStatus,
-    DeviceInfo,
-    EnrollmentMetadata,
-    MFAConfig
-} from './mfa/types/mfa.types';
-
-// Type exports for public API
-export type {
-    IAuthRepository,
-    IAuthValidator,
-    IAuthLogger,
-    IAuthMetrics,
-    IAuthSecurityService,
-    IAuthConfig,
-    IAuthPlugin
-} from './interfaces/authInterfaces';
-
-// NEW: Segregated interfaces for SOLID compliance
-export type {
-    IAuthenticator
-} from './interfaces/IAuthenticator';
-export type {
-    IUserManager
-} from './interfaces/IUserManager';
-export type {
-    ITokenManager
-} from './interfaces/ITokenManager';
-export type {
-    IProviderManager
-} from './interfaces/IProviderManager';
-export type {
-    SecurityContext,
-    ValidationResult
-} from './interfaces/IAuthValidator';
-export type {
-    TokenInfo
-} from './interfaces/ITokenManager';
-
-// Domain types - Clean API
-export type {
-    AuthResult,
-    AuthUser,
-    AuthCredentials,
-    AuthToken,
-    AuthSession,
-    AuthEvent
-} from './types/auth.domain.types';
-
 // Utility functions - Enhanced workflow API
 export {
     createCompleteAuthService,
@@ -119,13 +25,6 @@ export {
     getServiceHealthStatus
 } from './utils/authWorkflows';
 
-// Feature authentication factory functions - DI-based auth for features
-export {
-    createFeatureAuthService,
-    createFeatureAuthServiceFromDI,
-    createSingletonFeatureAuthService
-} from './factory/featureAuthFactory';
-
 // Utility functions - Clean API
 export {
     validateAuthConfig,
@@ -136,7 +35,6 @@ export {
     isAuthError,
     isAuthToken,
     isAuthSession,
-    isAuthUser,
     isTokenExpired,
     isSessionExpired,
     getTokenTimeToExpiry,
@@ -174,6 +72,106 @@ export const AUTH_MODULE_INFO = {
         'Provider management'
     ]
 };
+
+// NEW: MFA services (refactored from MFAService)
+export {
+    UnifiedMFAOrchestrator
+} from './mfa';
+
+// MFA Factory functions
+export {
+    createDefaultMFAOrchestrator,
+    createCustomMFAOrchestrator,
+    createTestMFAOrchestrator
+} from './mfa';
+
+// MFA Types - Export for UI library integration
+export type {
+    MFAMethod,
+    MFAEnrollment,
+    MFAVerification,
+    MFAChallenge,
+    MFAEnrollmentStatus,
+    MFAVerificationStatus,
+    MFAChallengeStatus,
+    DeviceInfo,
+    EnrollmentMetadata,
+    MFAConfig
+} from './mfa/types/mfa.types';
+
+// NEW: React hooks for authentication - REMOVED (moved to main-app)
+// React hooks are now in packages/main-app/src/core/hooks/authentication/
+export {
+    AuthRateLimiter,
+    RateLimiter,
+    InMemoryRateLimitStorage,
+    DefaultRateLimitConfigs
+} from './security/AuthRateLimiting';
+export type {
+    IRateLimitConfig,
+    IRateLimitEntry,
+    IRateLimitResult,
+    IRateLimitStorage
+} from './security/AuthRateLimiting';
+
+// NEW: SOLID architecture services
+export {
+    AuthOrchestrator
+} from './enterprise/AuthOrchestrator';
+export {
+    ProviderManager
+} from './enterprise/ProviderManager';
+export {
+    AuthValidator
+} from './enterprise/AuthValidator';
+
+
+export type {
+    IAuthRepository,
+    IAuthValidator,
+    IAuthLogger,
+    IAuthMetrics,
+    IAuthSecurityService,
+    IAuthConfig,
+    IAuthPlugin
+} from './interfaces/authInterfaces';
+
+export type {
+    IAuthenticator
+} from './interfaces/IAuthenticator';
+
+export type {
+    IUserManager
+} from './interfaces/IUserManager';
+
+export type {
+    ITokenManager
+} from './interfaces/ITokenManager';
+
+export type {
+    IProviderManager
+} from './interfaces/IProviderManager';
+
+export type {
+    SecurityContext,
+    ValidationResult
+} from './interfaces/IAuthValidator';
+
+export type {
+    TokenInfo
+} from './interfaces/ITokenManager';
+
+// Domain types - Clean API
+export type {
+    AuthResult,
+    AuthUser,
+    AuthCredentials,
+    AuthToken,
+    AuthSession,
+    AuthEvent
+} from './types/auth.domain.types';
+
+// Module information
 export { EnvironmentAuthConfig, createEnvironmentAuthConfig } from './config/EnvironmentAuthConfig';
 
 // Plugin functions - Clean API
@@ -182,38 +180,3 @@ export {
     registerAuthPlugin,
     getAuthPlugin
 } from './factory';
-
-// React hooks for integration (if available)
-// Note: React hooks are planned but not yet implemented
-// TODO: Implement React hooks for authentication
-// export {
-//     useAuth,
-//     useAuthUser,
-//     useAuthLogin,
-//     useAuthLogout,
-//     useAuthStatus
-// } from './hooks';
-
-// Enterprise Token Refresh Manager
-export {
-    EnterpriseTokenRefreshManager,
-    createTokenRefreshManager
-} from './services/TokenRefreshManager';
-
-export type {
-    TokenRefreshOptions,
-    TokenRefreshMetrics
-} from './services/TokenRefreshManager';
-
-// Permission System - Export from feature domain
-// Note: Permission system should be imported from the feature layer when needed
-// export {
-//     PERMISSIONS,
-//     ROLES,
-//     ROLE_PERMISSIONS,
-//     hasPermission,
-//     getRolePermissions,
-//     checkUserPermissions,
-//     type Permission,
-//     type Role
-// } from '@/features/auth/domain/permissions';

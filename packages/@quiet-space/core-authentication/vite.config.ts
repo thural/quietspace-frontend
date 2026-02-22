@@ -6,9 +6,16 @@ export default defineConfig({
   plugins: [dts({ include: ['src'] })],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: {
+        'index': resolve(__dirname, 'src/index.ts'),
+        'basic': resolve(__dirname, 'src/features/basic/index.ts'),
+        'mfa': resolve(__dirname, 'src/features/mfa/index.ts'),
+        'providers': resolve(__dirname, 'src/features/providers/index.ts'),
+        'security': resolve(__dirname, 'src/features/security/index.ts'),
+        'workflows': resolve(__dirname, 'src/features/workflows/index.ts')
+      },
       name: 'CoreAuthentication',
-      fileName: (format) => `index.${format}.js`,
+      fileName: (format, entryName) => `${entryName}.${format}.js`,
       formats: ['es', 'cjs']
     },
     rollupOptions: {
