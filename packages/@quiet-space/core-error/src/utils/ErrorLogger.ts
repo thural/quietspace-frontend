@@ -10,7 +10,7 @@ import { IError, IErrorContext, IErrorLogEntry } from '../types';
  * Simple error logger implementation
  */
 export class ErrorLogger {
-    private logLevel: 'debug' | 'info' | 'warn' | 'error' = 'error'; // Used in setLevel method
+    private logLevel: 'debug' | 'info' | 'warn' | 'error' = 'error';
     private logEntries: IErrorLogEntry[] = [];
     private maxLogEntries: number = 1000;
 
@@ -100,7 +100,7 @@ export class ErrorLogger {
         const timestamp = entry.timestamp.toISOString();
         const contextInfo = entry.context ? ` [${entry.context.component || 'unknown'}]` : '';
 
-        switch (entry.level) {
+        switch (this.logLevel) {
             case 'error':
                 console.error(`[${timestamp}]${contextInfo} ERROR: ${entry.message}`, entry.error || entry.context);
                 break;

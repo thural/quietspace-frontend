@@ -22,7 +22,7 @@ export interface IQueryExecutor {
   /**
    * Execute a mutation with optimistic updates
    */
-  executeMutation<TData, TError, TVariables>(
+  executeMutation<TData, _TError, TVariables>(
     fetcher: (variables: TVariables) => Promise<TData>,
     options: any,
     cacheManager: ICacheManager,

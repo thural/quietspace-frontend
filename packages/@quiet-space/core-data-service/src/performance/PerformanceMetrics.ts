@@ -145,7 +145,7 @@ export class PerformanceMetricsCollector implements IPerformanceMetrics {
   /**
    * Record a successful request
    */
-  recordRequest(context: string, duration: number, success: boolean): void {
+  recordRequest(_context: string, duration: number, success: boolean): void {
     this.metrics.totalRequests++;
 
     if (success) {
@@ -325,7 +325,7 @@ function determineHealthStatus(metrics: IPerformanceMetrics): {
  */
 function generateRecommendations(
   metrics: IPerformanceMetrics,
-  healthStatus: { status: string; issues: string[] }
+  _healthStatus: { status: string; issues: string[] }
 ): string[] {
   const recommendations: string[] = [];
 

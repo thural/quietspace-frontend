@@ -179,7 +179,7 @@ export abstract class BaseDataService implements IBaseDataService {
 
     // Set up WebSocket listeners for real-time updates
     if (this.isValidWebSocketStrategy(cacheStrategy)) {
-      this.setupWebSocketListeners(cacheStrategy as WebSocketUpdateStrategy, websocketTopics, updateStrategy);
+      this.setupWebSocketListeners(cacheStrategy, websocketTopics, updateStrategy);
     }
 
     // Execute query with optimal cache configuration and performance monitoring
@@ -255,7 +255,7 @@ export abstract class BaseDataService implements IBaseDataService {
   protected setupWebSocketListeners(
     queryKey: string | string[],
     topics: string[],
-    updateStrategy: WebSocketUpdateStrategy
+    updateStrategy: string
   ) {
     const cacheKey = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
 
@@ -275,7 +275,7 @@ export abstract class BaseDataService implements IBaseDataService {
   protected handleWebSocketUpdate(
     cacheKey: string,
     message: any,
-    updateStrategy: WebSocketUpdateStrategy
+    updateStrategy: string
   ) {
     this.webSocketManager.handleMessage(
       cacheKey,
@@ -421,7 +421,7 @@ export abstract class BaseDataService implements IBaseDataService {
   /**
    * Type guard to validate WebSocket strategy
    */
-  private isValidWebSocketStrategy(strategy: string): strategy is WebSocketUpdateStrategy {
+  private isValidWebSocketStrategy(strategy: string): boolean {
     const validStrategies: WebSocketUpdateStrategy[] = [
       'merge', 'replace', 'append', 'prepend',
       'USER_CONTENT', 'REAL_TIME', 'STATIC', 'SESSION'

@@ -19,7 +19,7 @@ import type { Container } from '@quiet-space/core-dependency-injection';
  */
 export function createDataServiceFromDI(
   container: Container,
-  options?: IDataServiceFactoryOptions
+  _options?: IDataServiceFactoryOptions
 ): IBaseDataService {
   // Try to get from DI container first
   try {
@@ -64,7 +64,7 @@ export function createDefaultDataServiceFromDI(
  */
 export function createDataServiceWithCacheFromDI(
   container: Container,
-  options?: IDataServiceFactoryOptions
+  _options?: IDataServiceFactoryOptions
 ): IBaseDataService {
   // Try to get from DI container first
   try {
@@ -79,18 +79,19 @@ export function createDataServiceWithCacheFromDI(
 }
 
 /**
- * Register Data Service in DI container (for advanced usage)
- *
- * @param container - DI container instance
- * @param dataService - Data service instance to register
+ * Registers a data service in the DI container
+ * 
+ * @param _container - DI container instance (unused as registration is not implemented)
+ * @param _dataService - Data service instance to register (unused as registration is not implemented)
  */
 export function registerDataServiceInDI(
-  container: Container,
-  dataService: IBaseDataService
+  _container: Container,
+  _dataService: IBaseDataService
 ): void {
   // This would require the container to have registration methods
   // For now, consumers should register their data services manually
   console.warn('Data Service DI registration not implemented. Please register manually.');
+  // Note: Both parameters are unused as registration is not implemented
 }
 
 /**
