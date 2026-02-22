@@ -1,6 +1,6 @@
 
-import { PureComponent, ReactNode } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../base/BaseClassComponent';
 import { IPaginationProps, IPaginationConfig } from './interfaces';
 import {
   paginationContainerStyles,
@@ -21,13 +21,17 @@ import {
  * Enterprise-grade pagination component with comprehensive theme integration,
  * page size options, quick jumpers, and responsive design.
  */
-export class Pagination extends PureComponent<IPaginationProps> {
+export class Pagination extends BaseClassComponent<IPaginationProps, IBaseComponentState> {
   static defaultProps: Partial<IPaginationProps> = {
     size: 'medium',
     showPageNumbers: true,
     maxPageNumbers: 5,
     disabled: false,
   };
+
+  protected override getInitialState(): Partial<IBaseComponentState> {
+    return {};
+  }
 
   /**
    * Calculate total pages
@@ -43,7 +47,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
   private getPageRange = (): [number, number] => {
     const { pagination } = this.props;
     const currentPage = pagination.current;
-    
+
     return [
       (currentPage - 1) * pagination.pageSize + 1,
       Math.min(currentPage * pagination.pageSize, pagination.total)
@@ -56,7 +60,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
   private handlePageChange = (page: number): void => {
     const { pagination, onChange } = this.props;
     const totalPages = this.getTotalPages();
-    
+
     if (page < 1 || page > totalPages || page === pagination.current) {
       return;
     }
@@ -73,7 +77,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
     const { pagination, onChange } = this.props;
     const totalPages = Math.ceil(pagination.total / pageSize);
     const newPage = Math.min(pagination.current, totalPages);
-    
+
     if (onChange) {
       onChange(newPage, pageSize);
     }
@@ -87,7 +91,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
     const totalPages = this.getTotalPages();
     const currentPage = pagination.current;
     const maxPageNumbersValue = maxPageNumbers || 5;
-    
+
     if (totalPages <= maxPageNumbersValue) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
@@ -104,23 +108,84 @@ export class Pagination extends PureComponent<IPaginationProps> {
   };
 
   /**
+   * Main render method with theme integration
+   */
+  protected override renderContent(): ReactNode {
+    const {
+      pagination,
+      size = 'medium',
+      disabled,
+      showPageNumbers = true,
+      maxPageNumbers = 5,
+      className,
+      testId,
+      theme
+    } = this.props;
+
+    if (!theme) {
+      throw new Error('Pagination component requires a theme prop');
+    }
+
+    const totalPages = this.getTotalPages();
+    const containerStyles = [
+      paginationContainerStyles(theme),
+      paginationResponsiveStyles(theme),
+      className || ''
+    ].join(' ');
+
+    return (
+      <div
+        className={containerStyles}
+        data-testid={testId || 'pagination'}
+      >
+        {/* First/Last buttons */}
+        {pagination.showFirstLast && (
+          <>
+            {this.renderFirstButton(theme, size, disabled)}
+            {this.renderLastButton(theme, size, disabled)}
+          </>
+        )}
+
+        {/* Prev/Next buttons */}
+        {pagination.showPrevNext && (
+          <>
+            {this.renderPrevButton(theme, size, disabled)}
+            {this.renderNextButton(theme, size, disabled)}
+          </>
+        )}
+
+        {/* Page numbers */}
+        {showPageNumbers && this.renderPageNumbers(theme, size, disabled, maxPageNumbers)}
+
+        {/* Total items */}
+        {pagination.showTotal && this.renderTotal(theme)}
+
+        {/* Quick jumper */}
+        {pagination.showQuickJumper && this.renderQuickJumper(theme)}
+
+        {/* Size changer */}
+        {pagination.showSizeChanger && this.renderSizeChanger(theme)}
+      </div>
+    );
+  }
+
+  /**
    * Render first button
    */
-  private renderFirstButton = (): ReactNode => {
-    const { pagination, size = 'medium', disabled } = this.props;
+  private renderFirstButton = (theme: any, size: string, disabled: boolean): ReactNode => {
+    const { pagination } = this.props;
     const totalPages = this.getTotalPages();
     const isFirst = pagination.current === 1;
-    const theme = useTheme();
 
     return (
       <button
-        css={paginationButtonStyles(theme, size, isFirst || disabled, false)}
+        className={paginationButtonStyles(theme, size, isFirst || disabled, false)}
         disabled={isFirst || disabled}
         onClick={() => this.handlePageChange(1)}
         aria-label="First page"
         title="Go to first page"
       >
-        <span css={paginationIconStyles(theme, size)}>«</span>
+        <span className={paginationIconStyles(theme, size)}>«</span>
       </button>
     );
   };
@@ -128,21 +193,20 @@ export class Pagination extends PureComponent<IPaginationProps> {
   /**
    * Render last button
    */
-  private renderLastButton = (): ReactNode => {
-    const { pagination, size = 'medium', disabled } = this.props;
+  private renderLastButton = (theme: any, size: string, disabled: boolean): ReactNode => {
+    const { pagination } = this.props;
     const totalPages = this.getTotalPages();
     const isLast = pagination.current === totalPages;
-    const theme = useTheme();
 
     return (
       <button
-        css={paginationButtonStyles(theme, size, isLast || disabled, false)}
+        className={paginationButtonStyles(theme, size, isLast || disabled, false)}
         disabled={isLast || disabled}
         onClick={() => this.handlePageChange(totalPages)}
         aria-label="Last page"
         title="Go to last page"
       >
-        <span css={paginationIconStyles(theme, size)}>»</span>
+        <span className={paginationIconStyles(theme, size)}>»</span>
       </button>
     );
   };
@@ -150,20 +214,19 @@ export class Pagination extends PureComponent<IPaginationProps> {
   /**
    * Render prev button
    */
-  private renderPrevButton = (): ReactNode => {
-    const { pagination, size = 'medium', disabled } = this.props;
+  private renderPrevButton = (theme: any, size: string, disabled: boolean): ReactNode => {
+    const { pagination } = this.props;
     const isFirst = pagination.current === 1;
-    const theme = useTheme();
 
     return (
       <button
-        css={paginationButtonStyles(theme, size, isFirst || disabled, false)}
+        className={paginationButtonStyles(theme, size, isFirst || disabled, false)}
         disabled={isFirst || disabled}
         onClick={() => this.handlePageChange(pagination.current - 1)}
         aria-label="Previous page"
         title="Go to previous page"
       >
-        <span css={paginationIconStyles(theme, size)}>‹</span>
+        <span className={paginationIconStyles(theme, size)}>‹</span>
       </button>
     );
   };
@@ -171,21 +234,20 @@ export class Pagination extends PureComponent<IPaginationProps> {
   /**
    * Render next button
    */
-  private renderNextButton = (): ReactNode => {
-    const { pagination, size = 'medium', disabled } = this.props;
+  private renderNextButton = (theme: any, size: string, disabled: boolean): ReactNode => {
+    const { pagination } = this.props;
     const totalPages = this.getTotalPages();
     const isLast = pagination.current === totalPages;
-    const theme = useTheme();
 
     return (
       <button
-        css={paginationButtonStyles(theme, size, isLast || disabled, false)}
+        className={paginationButtonStyles(theme, size, isLast || disabled, false)}
         disabled={isLast || disabled}
         onClick={() => this.handlePageChange(pagination.current + 1)}
         aria-label="Next page"
         title="Go to next page"
       >
-        <span css={paginationIconStyles(theme, size)}>›</span>
+        <span className={paginationIconStyles(theme, size)}>›</span>
       </button>
     );
   };
@@ -193,63 +255,77 @@ export class Pagination extends PureComponent<IPaginationProps> {
   /**
    * Render page numbers
    */
-  private renderPageNumbers = (): ReactNode => {
-    const { pagination, size = 'medium', renderPageNumber } = this.props;
-    const visiblePages = this.getVisiblePageNumbers();
+  private renderPageNumbers = (theme: any, size: string, disabled: boolean, maxPageNumbers: number): ReactNode => {
+    const { pagination } = this.props;
+    const totalPages = this.getTotalPages();
     const currentPage = pagination.current;
-    const theme = useTheme();
+
+    // Calculate page range
+    let startPage = Math.max(1, currentPage - Math.floor(maxPageNumbers / 2));
+    let endPage = Math.min(totalPages, startPage + maxPageNumbers - 1);
+
+    if (endPage - startPage + 1 < maxPageNumbers) {
+      startPage = Math.max(1, endPage - maxPageNumbers + 1);
+    }
+
+    const pages = [];
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(
+        <button
+          key={i}
+          className={paginationNumberStyles(theme, size, i === currentPage, disabled)}
+          onClick={() => this.handlePageChange(i)}
+          aria-current={i === currentPage ? 'page' : undefined}
+          aria-label={`Go to page ${i}`}
+        >
+          {i}
+        </button>
+      );
+    }
+
+    return <div className={paginationContainerStyles(theme)}>{pages}</div>;
+  };
+
+  /**
+   * Render total items
+   */
+  private renderTotal = (theme: any): ReactNode => {
+    const { pagination } = this.props;
+    const range = this.getPageRange();
 
     return (
-      <div style={{ display: 'flex', gap: theme.spacing?.spacing?.xs || '4px' }}>
-        {visiblePages.map(page => {
-          const isActive = page === currentPage;
-          const pageNumber = renderPageNumber ? (
-            renderPageNumber(page, isActive)
-          ) : (
-            <button
-              key={page}
-              css={paginationNumberStyles(theme, size, isActive)}
-              onClick={() => this.handlePageChange(page)}
-              aria-current={isActive ? 'page' : undefined}
-              aria-label={`Go to page ${page}`}
-            >
-              {page}
-            </button>
-          );
-          return pageNumber;
-        })}
-      </div>
+      <span className={paginationTotalStyles(theme)}>
+        {pagination.totalTemplate ?
+          pagination.totalTemplate(pagination.total, range) :
+          `${range[0]}-${range[1]} of ${pagination.total} items`
+        }
+      </span>
     );
   };
 
   /**
    * Render quick jumper
    */
-  private renderQuickJumper = (): ReactNode => {
-    const { pagination, size = 'medium', renderQuickJumper } = this.props;
+  private renderQuickJumper = (theme: any): ReactNode => {
+    const { pagination } = this.props;
     const totalPages = this.getTotalPages();
-    const theme = useTheme();
-
-    if (renderQuickJumper) {
-      return renderQuickJumper(pagination.current, totalPages, this.handlePageChange);
-    }
 
     return (
-      <div css={paginationJumperStyles(theme, size)}>
+      <div className={paginationJumperStyles(theme)}>
         <span>Go to</span>
         <input
           type="number"
           min={1}
           max={totalPages}
-          value={pagination.current}
+          defaultValue={pagination.current}
           onChange={(e) => {
-            const page = parseInt(e.target.value, 10);
-            if (!isNaN(page)) {
+            const page = parseInt(e.target.value);
+            if (page >= 1 && page <= totalPages) {
               this.handlePageChange(page);
             }
           }}
-          css={paginationJumperInputStyles(theme, size)}
-          aria-label="Jump to page"
+          className={paginationJumperInputStyles(theme)}
+          aria-label="Page number"
         />
       </div>
     );
@@ -258,31 +334,27 @@ export class Pagination extends PureComponent<IPaginationProps> {
   /**
    * Render size changer
    */
-  private renderSizeChanger = (): ReactNode => {
-    const { pagination, size = 'medium', renderSizeChanger } = this.props;
-    const { pageSizeOptions } = pagination;
-    const theme = useTheme();
-
-    if (renderSizeChanger) {
-      return renderSizeChanger(pagination.pageSize, pageSizeOptions || [], this.handlePageSizeChange);
-    }
+  private renderSizeChanger = (theme: any): ReactNode => {
+    const { pagination } = this.props;
+    const { pageSize, pageSizeOptions = [10, 20, 50, 100] } = pagination;
 
     return (
-      <div css={paginationSizerStyles(theme, size)}>
+      <div className={paginationSizerStyles(theme)}>
         <select
-          value={pagination.pageSize}
+          value={pageSize}
           onChange={(e) => {
-            const pageSize = parseInt(e.target.value, 10);
-            if (!isNaN(pageSize)) {
-              this.handlePageSizeChange(pageSize);
-            }
+            const newPageSize = parseInt(e.target.value);
+            this.handlePageSizeChange(newPageSize);
           }}
-          css={paginationSizerSelectStyles(theme, size)}
-          aria-label="Items per page"
+          className={paginationSizerSelectStyles(theme)}
+          aria-label="Page size"
         >
-          {(pageSizeOptions || [10, 20, 50, 100]).map(size => (
+          {pageSizeOptions.map(size => (
             <option key={size} value={size}>
-              {size} items
+              {pagination.pageSizeTemplate ?
+                pagination.pageSizeTemplate(size) :
+                `${size} / page`
+              }
             </option>
           ))}
         </select>
@@ -296,7 +368,7 @@ export class Pagination extends PureComponent<IPaginationProps> {
   private renderTotal = (): ReactNode => {
     const { pagination, renderTotal, showTotal } = this.props;
     const theme = useTheme();
-    
+
     if (!showTotal) return null;
 
     const range = this.getPageRange();
@@ -345,14 +417,14 @@ export class Pagination extends PureComponent<IPaginationProps> {
         <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing?.spacing?.sm || '8px' }}>
           {showFirstLast && this.renderFirstButton()}
           {showPrevNext && this.renderPrevButton()}
-          
+
           {showPageNumbers && hasMultiplePages && this.renderPageNumbers()}
-          
+
           {showPrevNext && this.renderNextButton()}
           {showFirstLast && this.renderLastButton()}
-          
+
           {pagination.showTotal && this.renderTotal()}
-          
+
           {pagination.showQuickJumper && this.renderQuickJumper()}
           {pagination.showSizeChanger && this.renderSizeChanger()}
         </div>

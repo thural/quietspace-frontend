@@ -1,7 +1,7 @@
 /**
  * Tabs Component Interface
  * 
- * Defines the contract for the Tabs component with enterprise-grade
+ * Defines contract for Tabs component with enterprise-grade
  * navigation functionality including variants, animations, and accessibility.
  * 
  * @author QuietSpace UI Library
@@ -9,7 +9,8 @@
  */
 
 import { ReactNode } from 'react';
-import { BaseComponentProps } from '../../../types';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Individual tab item props interface
@@ -25,6 +26,8 @@ export interface ITabProps {
   rightSection?: ReactNode;
   /** Whether the tab is disabled */
   disabled?: boolean;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }
 
 /**
@@ -37,6 +40,8 @@ export interface ITabsListProps {
   justify?: 'center' | 'start' | 'end';
   /** Whether tabs should grow to fill available space */
   grow?: boolean;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }
 
 /**
@@ -47,12 +52,14 @@ export interface ITabPanelProps {
   value: string;
   /** Panel content to display when tab is active */
   children: ReactNode;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }
 
 /**
  * Main tabs component props interface
  */
-export interface ITabsProps extends Omit<BaseComponentProps, 'style'> {
+export interface ITabsProps extends IBaseComponentProps {
   /** Default active tab value (uncontrolled mode) */
   defaultValue?: string;
   /** Current active tab value (controlled mode) */
@@ -67,12 +74,14 @@ export interface ITabsProps extends Omit<BaseComponentProps, 'style'> {
   grow?: boolean;
   /** Tab items and panels */
   children: ReactNode;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }
 
 /**
  * Tabs component internal state interface
  */
-export interface ITabsState {
+export interface ITabsState extends IBaseComponentState {
   /** Internal active tab value for uncontrolled mode */
   internalValue: string;
 }

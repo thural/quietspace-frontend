@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Navigation Tab interface
@@ -34,6 +35,8 @@ export interface ITabNavigationProps extends IBaseComponentProps {
   orientation?: 'horizontal' | 'vertical';
   showContent?: boolean;
   contentClassName?: string;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }
 
 /**
@@ -58,7 +61,7 @@ export interface ITabNavigationState extends IBaseComponentState {
  * Built using enterprise BaseClassComponent pattern with lifecycle management.
  */
 export class TabNavigation extends BaseClassComponent<ITabNavigationProps, ITabNavigationState> {
-  
+
   protected override getInitialState(): Partial<ITabNavigationState> {
     const { defaultTabId, tabs } = this.props;
 
@@ -95,9 +98,9 @@ export class TabNavigation extends BaseClassComponent<ITabNavigationProps, ITabN
 
     // Change active tab with transition
     setTimeout(() => {
-      this.safeSetState({ 
+      this.safeSetState({
         activeTabId: tabId,
-        isTransitioning: false 
+        isTransitioning: false
       });
 
       // Call callback
@@ -150,7 +153,7 @@ export class TabNavigation extends BaseClassComponent<ITabNavigationProps, ITabN
     const { variant = 'default', size = 'md', orientation = 'horizontal' } = this.props;
 
     const baseStyles = 'font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2';
-    
+
     const sizeStyles = {
       sm: 'px-3 py-1 text-sm',
       md: 'px-4 py-2 text-sm',
@@ -161,11 +164,11 @@ export class TabNavigation extends BaseClassComponent<ITabNavigationProps, ITabN
       default: isActive
         ? 'bg-blue-500 text-white shadow-sm'
         : 'bg-gray-100 text-gray-700 hover:bg-gray-200',
-      
+
       pills: isActive
         ? 'bg-blue-500 text-white shadow-md rounded-full'
         : 'bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-full',
-      
+
       cards: isActive
         ? 'bg-white text-blue-600 border-2 border-blue-500 shadow-md'
         : 'bg-gray-50 text-gray-700 border-2 border-gray-200 hover:border-gray-300'
@@ -259,14 +262,13 @@ export class TabNavigation extends BaseClassComponent<ITabNavigationProps, ITabN
     }
 
     return (
-      <div 
+      <div
         className={this.getContentContainerStyles()}
         role="tabpanel"
         aria-labelledby={`tab-${activeTabId}`}
       >
-        <div className={`transition-opacity duration-150 ${
-          isTransitioning ? 'opacity-0' : 'opacity-100'
-        }`}>
+        <div className={`transition-opacity duration-150 ${isTransitioning ? 'opacity-0' : 'opacity-100'
+          }`}>
           {activeTab.content}
         </div>
       </div>
@@ -284,7 +286,7 @@ export class TabNavigation extends BaseClassComponent<ITabNavigationProps, ITabN
     return (
       <div className="tab-navigation">
         {/* Tab Navigation */}
-        <div 
+        <div
           className={this.getContainerStyles()}
           role="tablist"
           aria-disabled={disabled}

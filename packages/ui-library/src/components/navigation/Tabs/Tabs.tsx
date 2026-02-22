@@ -1,6 +1,6 @@
 
-import { Children, PureComponent, ReactNode, isValidElement } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
+import { Children, ReactNode, isValidElement } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ITabsProps, ITabProps, ITabsListProps, ITabPanelProps, ITabsState } from './interfaces';
 import {
   tabsContainerStyles,
@@ -13,14 +13,21 @@ import {
 /**
  * Individual Tab component
  */
-class Tab extends PureComponent<ITabProps> {
-  override render(): ReactNode {
-    const { value, label, leftSection, rightSection, disabled } = this.props;
-    const theme = useTheme();
+class Tab extends BaseClassComponent<ITabProps, IBaseComponentState> {
+  protected override getInitialState(): Partial<IBaseComponentState> {
+    return {};
+  }
+
+  protected override renderContent(): ReactNode {
+    const { value, label, leftSection, rightSection, disabled, theme } = this.props;
+
+    if (!theme) {
+      throw new Error('Tab component requires a theme prop');
+    }
 
     return (
       <button
-        css={tabButtonStyles(theme, false, undefined)}
+        className={tabButtonStyles(theme, false, undefined)}
         disabled={disabled}
       >
         {leftSection}
@@ -34,10 +41,17 @@ class Tab extends PureComponent<ITabProps> {
 /**
  * TabsList component
  */
-class TabsListInternal extends PureComponent<ITabsListProps> {
-  override render(): ReactNode {
-    const { children, justify, grow } = this.props;
-    const theme = useTheme();
+class TabsListInternal extends BaseClassComponent<ITabsListProps, IBaseComponentState> {
+  protected override getInitialState(): Partial<IBaseComponentState> {
+    return {};
+  }
+
+  protected override renderContent(): ReactNode {
+    const { children, justify, grow, theme } = this.props;
+
+    if (!theme) {
+      throw new Error('TabsList component requires a theme prop');
+    }
 
     return (
       <div css={tabsListStyles(theme, justify, grow)}>

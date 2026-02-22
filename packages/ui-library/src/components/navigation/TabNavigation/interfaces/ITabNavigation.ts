@@ -1,7 +1,7 @@
 /**
  * TabNavigation Component Interface
  * 
- * Defines the contract for the TabNavigation component with enterprise-grade
+ * Defines contract for TabNavigation component with enterprise-grade
  * navigation functionality including variants, animations, and accessibility.
  * 
  * @author QuietSpace UI Library
@@ -9,19 +9,20 @@
  */
 
 import { ReactNode } from 'react';
-import { BaseComponentProps } from '../../../types';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Individual navigation tab interface
  */
 export interface INavigationTab {
-  /** Unique identifier for the tab */
+  /** Unique identifier for tab */
   id: string;
-  /** Display label for the tab */
+  /** Display label for tab */
   label: string;
-  /** Optional icon for the tab */
+  /** Optional icon for tab */
   icon?: string;
-  /** Whether the tab is disabled */
+  /** Whether to tab is disabled */
   disabled?: boolean;
   /** Optional badge count for notifications */
   badge?: number;
@@ -32,14 +33,14 @@ export interface INavigationTab {
 /**
  * TabNavigation component props interface
  */
-export interface ITabNavigationProps extends BaseComponentProps {
+export interface ITabNavigationProps extends IBaseComponentProps {
   /** Array of navigation tabs */
   tabs: INavigationTab[];
   /** Default active tab ID */
   defaultTabId?: string;
   /** Callback when tab changes */
   onTabChange?: (tabId: string) => void;
-  /** Whether the entire navigation is disabled */
+  /** Whether entire navigation is disabled */
   disabled?: boolean;
   /** Additional CSS class for navigation container */
   className?: string;
@@ -53,12 +54,14 @@ export interface ITabNavigationProps extends BaseComponentProps {
   showContent?: boolean;
   /** Additional CSS class for content container */
   contentClassName?: string;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }
 
 /**
  * TabNavigation component internal state interface
  */
-export interface ITabNavigationState {
+export interface ITabNavigationState extends IBaseComponentState {
   /** Currently active tab ID */
   activeTabId: string;
   /** Whether a transition is in progress */

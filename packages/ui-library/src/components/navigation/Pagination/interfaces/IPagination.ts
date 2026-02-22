@@ -1,7 +1,7 @@
 /**
  * Pagination Component Interface
  * 
- * Defines the contract for the Pagination component with enterprise-grade
+ * Defines contract for Pagination component with enterprise-grade
  * navigation functionality including page size options, quick jumpers, and accessibility.
  * 
  * @author QuietSpace UI Library
@@ -9,7 +9,8 @@
  */
 
 import { ReactNode, CSSProperties } from 'react';
-import { BaseComponentProps } from '../../../types';
+import { IBaseComponentProps } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Pagination configuration interface
@@ -44,7 +45,7 @@ export interface IPaginationConfig {
 /**
  * Pagination component props interface
  */
-export interface IPaginationProps extends BaseComponentProps {
+export interface IPaginationProps extends IBaseComponentProps {
   /** Pagination configuration */
   pagination: IPaginationConfig;
   /** Page change handler */
@@ -65,4 +66,6 @@ export interface IPaginationProps extends BaseComponentProps {
   renderQuickJumper?: (currentPage: number, totalPages: number, onChange: (page: number) => void) => ReactNode;
   /** Disabled state */
   disabled?: boolean;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }

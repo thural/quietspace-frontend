@@ -1,6 +1,6 @@
 
-import { PureComponent, ReactNode } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
+import { ReactNode } from 'react';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { ITabNavigationProps, INavigationTab, ITabNavigationState } from './interfaces';
 import {
   tabNavigationContainerStyles,
@@ -18,7 +18,7 @@ import {
  * Enterprise-grade tab navigation component with comprehensive theme integration,
  * animations, accessibility features, and responsive design.
  */
-export class TabNavigation extends PureComponent<ITabNavigationProps, ITabNavigationState> {
+export class TabNavigation extends BaseClassComponent<ITabNavigationProps, ITabNavigationState> {
   static defaultProps: Partial<ITabNavigationProps> = {
     variant: 'default',
     size: 'md',
@@ -27,16 +27,10 @@ export class TabNavigation extends PureComponent<ITabNavigationProps, ITabNaviga
     disabled: false,
   };
 
-  constructor(props: ITabNavigationProps) {
-    super(props);
-
-    const { defaultTabId, tabs } = props;
-
-    // Determine initial active tab
-    const initialTabId = defaultTabId || (tabs.length > 0 ? tabs[0].id : '');
-
-    this.state = {
-      activeTabId: initialTabId,
+  protected override getInitialState(): Partial<ITabNavigationState> {
+    const { defaultTabId, tabs } = this.props;
+    return {
+      activeTabId: defaultTabId || (tabs && tabs.length > 0 ? tabs[0].id : ''),
       isTransitioning: false
     };
   }
@@ -46,31 +40,21 @@ export class TabNavigation extends PureComponent<ITabNavigationProps, ITabNaviga
    */
   private handleTabChange = (tabId: string): void => {
     const { onTabChange, disabled } = this.props;
+    const { activeTabId, isTransitioning } = this.state;
 
-    if (disabled) {
+    if (disabled || isTransitioning || tabId === activeTabId) {
       return;
     }
 
-    const tab = this.props.tabs.find(t => t.id === tabId);
-    if (tab?.disabled) {
-      return;
-    }
+    this.safeSetState({ isTransitioning: true });
 
-    if (tabId === this.state.activeTabId) {
-      return; // Already active
-    }
-
-    // Trigger transition
-    this.setState({ isTransitioning: true });
-
-    // Change active tab with transition
+    // Simulate transition delay
     setTimeout(() => {
-      this.setState({ 
+      this.safeSetState({
         activeTabId: tabId,
-        isTransitioning: false 
+        isTransitioning: false
       });
 
-      // Call callback
       if (onTabChange) {
         onTabChange(tabId);
       }
@@ -78,82 +62,40 @@ export class TabNavigation extends PureComponent<ITabNavigationProps, ITabNaviga
   };
 
   /**
-   * Handle keyboard navigation
+   * Render individual tab button
    */
-  private handleKeyDown = (e: React.KeyboardEvent, tabId: string): void => {
-    const { tabs } = this.props;
-    const currentIndex = tabs.findIndex(tab => tab.id === tabId);
+  private renderTab = (tab: INavigationTab): ReactNode => {
+    const { theme, size, variant, disabled } = this.props;
+    const { activeTabId } = this.state;
 
-    switch (e.key) {
-      case 'ArrowLeft':
-      case 'ArrowUp':
-        e.preventDefault();
-        const prevIndex = currentIndex > 0 ? currentIndex - 1 : tabs.length - 1;
-        const prevTab = tabs[prevIndex];
-        if (prevTab && !prevTab.disabled) {
-          this.handleTabChange(prevTab.id);
-        }
-        break;
-
-      case 'ArrowRight':
-      case 'ArrowDown':
-        e.preventDefault();
-        const nextIndex = currentIndex < tabs.length - 1 ? currentIndex + 1 : 0;
-        const nextTab = tabs[nextIndex];
-        if (nextTab && !nextTab.disabled) {
-          this.handleTabChange(nextTab.id);
-        }
-        break;
-
-      case 'Enter':
-      case ' ':
-        e.preventDefault();
-        this.handleTabChange(tabId);
-        break;
-    }
-  };
-
-  /**
-   * Render badge for tab notifications
-   */
-  private renderBadge = (badge: number): ReactNode => {
-    if (!badge || badge <= 0) {
-      return null;
+    if (!theme) {
+      throw new Error('TabNavigation component requires a theme prop');
     }
 
-    const theme = useTheme();
-
-    return (
-      <span css={tabBadgeStyles(theme)}>
-        {badge > 99 ? '99+' : badge}
-      </span>
-    );
-  };
-
-  /**
-   * Render individual tab
-   */
-  private renderTab = (tab: INavigationTab, isActive: boolean): ReactNode => {
-    const { variant = 'default', size = 'md', orientation = 'horizontal' } = this.props;
-    const theme = useTheme();
+    const isActive = tab.id === activeTabId;
+    const isTabDisabled = disabled || tab.disabled;
 
     return (
       <button
         key={tab.id}
-        css={tabButtonStyles(theme, isActive, variant, size, orientation, tab.disabled || false)}
+        className={[
+          tabButtonStyles(theme, isActive, variant, size, undefined, isTabDisabled),
+          'tab-button'
+        ].join(' ')}
         onClick={() => this.handleTabChange(tab.id)}
-        onKeyDown={(e) => this.handleKeyDown(e, tab.id)}
-        disabled={tab.disabled}
+        disabled={isTabDisabled}
         role="tab"
         aria-selected={isActive}
-        aria-disabled={tab.disabled}
+        aria-controls={`panel-${tab.id}`}
         tabIndex={isActive ? 0 : -1}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: theme.spacing?.spacing?.sm || '8px' }}>
-          {tab.icon && <span>{tab.icon}</span>}
-          <span>{tab.label}</span>
-          {tab.badge && tab.badge > 0 && this.renderBadge(tab.badge)}
-        </div>
+        {tab.icon && <span className="tab-icon">{tab.icon}</span>}
+        <span className="tab-label">{tab.label}</span>
+        {tab.badge !== undefined && tab.badge > 0 && (
+          <span className={tabBadgeStyles(theme)}>
+            {tab.badge > 99 ? '99+' : tab.badge}
+          </span>
+        )}
       </button>
     );
   };
@@ -161,66 +103,79 @@ export class TabNavigation extends PureComponent<ITabNavigationProps, ITabNaviga
   /**
    * Render tab content panel
    */
-  private renderTabContent = (): ReactNode => {
-    const { tabs, showContent = true, contentClassName = '' } = this.props;
-    const { activeTabId, isTransitioning } = this.state;
+  private renderTabPanel = (tab: INavigationTab): ReactNode => {
+    const { theme, showContent, contentClassName } = this.props;
+    const { activeTabId } = this.state;
 
-    if (!showContent) {
-      return null;
+    if (!theme) {
+      throw new Error('TabNavigation component requires a theme prop');
     }
 
-    const activeTab = tabs.find(tab => tab.id === activeTabId);
-
-    if (!activeTab || !activeTab.content) {
+    if (!showContent || tab.id !== activeTabId || !tab.content) {
       return null;
     }
-
-    const theme = useTheme();
 
     return (
-      <div 
-        css={[
-          tabContentContainerStyles(theme, this.props.orientation || 'horizontal'),
-          tabPanelStyles(theme, isTransitioning)
-        ]}
+      <div
+        key={`panel-${tab.id}`}
+        className={[
+          tabPanelStyles(theme),
+          contentClassName || ''
+        ].join(' ')}
         role="tabpanel"
-        aria-labelledby={`tab-${activeTabId}`}
-        className={contentClassName}
+        id={`panel-${tab.id}`}
+        aria-labelledby={`tab-${tab.id}`}
       >
-        {activeTab.content}
+        {tab.content}
       </div>
     );
   };
 
-  override render(): ReactNode {
-    const { tabs, disabled = false, className = '', variant = 'default', orientation = 'horizontal' } = this.props;
+  /**
+   * Main render method with theme integration
+   */
+  protected override renderContent(): ReactNode {
+    const {
+      tabs,
+      className,
+      contentClassName,
+      variant,
+      size,
+      orientation,
+      showContent,
+      theme,
+      testId
+    } = this.props;
     const { activeTabId } = this.state;
 
-    if (tabs.length === 0) {
+    if (!theme) {
+      throw new Error('TabNavigation component requires a theme prop');
+    }
+
+    if (!tabs || tabs.length === 0) {
       return null;
     }
 
-    const theme = useTheme();
+    const containerStyles = [
+      tabNavigationContainerStyles(theme),
+      className || ''
+    ];
 
     return (
       <div
-        css={[
-          tabNavigationContainerStyles(theme),
-          tabNavigationResponsiveStyles(theme)
-        ]}
-        className={className}
+        className={containerStyles.join(' ')}
+        data-testid={testId || 'tab-navigation'}
+        role="tablist"
       >
-        {/* Tab Navigation */}
-        <div 
-          css={tabListStyles(theme, variant, orientation)}
-          role="tablist"
-          aria-disabled={disabled}
-        >
-          {tabs.map((tab) => this.renderTab(tab, tab.id === activeTabId))}
+        <div className={tabListStyles(theme, variant, orientation)}>
+          {tabs.map(this.renderTab)}
         </div>
 
-        {/* Tab Content */}
-        {this.renderTabContent()}
+        {showContent && (
+          <div className={tabContentContainerStyles(theme)}>
+            {tabs.map(this.renderTabPanel)}
+          </div>
+        )}
       </div>
     );
   }
