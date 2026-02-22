@@ -11,7 +11,7 @@ export {
     RateLimiter,
     InMemoryRateLimitStorage,
     DefaultRateLimitConfigs
-} from '@quiet-space/core-authentication';
+} from '@quiet-space/core-authentication/rate-limiter';
 
 // Rate limiting types
 export type {
@@ -19,7 +19,7 @@ export type {
     IRateLimitEntry,
     IRateLimitResult,
     IRateLimitStorage
-} from '@quiet-space/core-authentication';
+} from '@quiet-space/core-authentication/rate-limiter';
 
 // Module information
 export const AUTH_SECURITY_VERSION = '1.0.0';

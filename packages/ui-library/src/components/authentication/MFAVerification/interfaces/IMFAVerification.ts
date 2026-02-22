@@ -1,9 +1,9 @@
-import type { MFAMethod as CoreMFAMethod } from '@quiet-space/core-authentication';
+import type { MFAMethod } from '@quiet-space/core-authentication/totp';
 
 /**
  * MFA Method types - aligned with core MFA types
  */
-export type MFAMethod = CoreMFAMethod['type'];
+export type MFAMethodType = MFAMethod['type'];
 
 /**
  * MFA Method interface - compatible with core MFA method

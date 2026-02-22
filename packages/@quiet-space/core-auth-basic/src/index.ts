@@ -6,21 +6,17 @@
  */
 
 // Core authentication factory
-export { AuthModuleFactory } from '@quiet-space/core-authentication';
+export { AuthModuleFactory } from '@quiet-space/core-authentication/essentials';
 
 // Essential types
 export type {
-    IAuthRepository,
-    IAuthValidator,
-    IAuthLogger,
-    IAuthConfig,
+    AuthCredentials,
     AuthResult,
     AuthUser,
-    AuthCredentials,
     AuthToken,
     AuthSession,
     AuthEvent
-} from '@quiet-space/core-authentication';
+} from '@quiet-space/core-authentication/essentials';
 
 // Core utilities
 export {
@@ -36,8 +32,12 @@ export {
     isSessionExpired,
     getTokenTimeToExpiry,
     getSessionTimeToExpiry,
-    formatToken
-} from '@quiet-space/core-authentication';
+    formatToken,
+    createMockAuthResult,
+    createMockAuthSession,
+    createMockAuthToken,
+    createMockAuthUser
+} from '@quiet-space/core-authentication/essentials';
 
 // Constants
 export {
@@ -48,7 +48,7 @@ export {
     DEFAULT_AUTH_CONFIG,
     AUTH_CONSTANTS,
     AuthLogLevel
-} from '@quiet-space/core-authentication';
+} from '@quiet-space/core-authentication/essentials';
 
 // Module information
 export const AUTH_BASIC_VERSION = '1.0.0';

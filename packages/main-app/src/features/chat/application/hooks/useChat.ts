@@ -5,7 +5,7 @@
  * Manages chat data, messages, and user interactions.
  */
 
-import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@/core/hooks/authentication/useFeatureAuth';
 import { useCustomInfiniteQuery, useCustomMutation, useCustomQuery } from '@quiet-space/core-data-service';
 import { useCacheInvalidation } from '@quiet-space/core-caching';
 import { ResId } from "@/shared/api/models/common";

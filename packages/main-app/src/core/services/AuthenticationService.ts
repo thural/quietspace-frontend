@@ -6,10 +6,10 @@
  * Maintains separation between UI layer and core business logic.
  */
 
-import { AuthModuleFactory } from '@quiet-space/core-authentication';
-import type { AuthOrchestrator } from '@quiet-space/core-authentication';
-import type { IAuthService } from '@quiet-space/core-authentication';
-import type { AuthCredentials, AuthResult, AuthSession } from '@quiet-space/core-authentication';
+import { AuthModuleFactory } from '@quiet-space/core-authentication/essentials';
+import type { AuthOrchestrator } from '@quiet-space/core-authentication/orchestrator';
+import type { IAuthService } from '@quiet-space/core-authentication/orchestrator';
+import type { AuthCredentials, AuthResult, AuthSession } from '@quiet-space/core-authentication/essentials';
 
 /**
  * Authentication event types for reactive updates

@@ -1,5 +1,7 @@
 import { ReactNode, ComponentType } from "react";
-import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
+// TODO: Update import path - React hooks moved to main-app
+// TODO: Replace with: import { useFeatureAuth } from '@quiet-space/main-app/src/core/hooks/authentication';
+import { useFeatureAuth } from '@quiet-space/main-app/src/core/hooks/authentication';
 import { LoadingSpinner } from "@/shared/ui/components";
 import ErrorComponent from "@/shared/errors/ErrorComponent";
 

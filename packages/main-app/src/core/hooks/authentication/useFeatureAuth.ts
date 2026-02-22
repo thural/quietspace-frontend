@@ -7,7 +7,7 @@
 
 import { useCallback, useState, useEffect } from 'react';
 import { authService, AuthEvent } from '../../services/AuthenticationService';
-import type { AuthCredentials, AuthSession } from '@quiet-space/core-authentication';
+import type { AuthCredentials, AuthSession } from '@quiet-space/core-authentication/essentials';
 
 // Define signup body type for compatibility
 interface SignupBody {

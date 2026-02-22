@@ -7,15 +7,9 @@
 
 // MFA orchestrator and services
 export {
-    UnifiedMFAOrchestrator
-} from '@quiet-space/core-authentication';
-
-// MFA Factory functions
-export {
-    createDefaultMFAOrchestrator,
-    createCustomMFAOrchestrator,
-    createTestMFAOrchestrator
-} from '@quiet-space/core-authentication';
+    UnifiedTOTPService,
+    TOTPService
+} from '@quiet-space/core-authentication/totp';
 
 // MFA Types
 export type {
@@ -29,7 +23,7 @@ export type {
     DeviceInfo,
     EnrollmentMetadata,
     MFAConfig
-} from '@quiet-space/core-authentication';
+} from '@quiet-space/core-authentication/totp';
 
 // Module information
 export const AUTH_MFA_VERSION = '1.0.0';

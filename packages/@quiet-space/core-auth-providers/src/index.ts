@@ -7,18 +7,33 @@
 
 // Enterprise provider management
 export {
-    ProviderManager
-} from '@quiet-space/core-authentication';
+    JwtAuthProvider,
+    BaseAuthenticator
+} from '@quiet-space/core-authentication/jwt-provider';
 
 // Provider types
 export type {
-    IProviderManager
-} from '@quiet-space/core-authentication';
+    AuthCredentials,
+    AuthResult,
+    AuthSession
+} from '@quiet-space/core-authentication/jwt-provider';
 
 // Provider utilities
 export {
-    performManageProviders
-} from '@quiet-space/core-authentication';
+    createMockUser,
+    createMockToken,
+    createMockSession,
+    createSuccessResult,
+    createFailureResult,
+    isValidEmail,
+    validatePasswordStrength,
+    sanitizeInput,
+    generateSessionId,
+    isTokenExpired,
+    getTokenTimeToExpiry,
+    formatErrorForLogging,
+    delay
+} from '@quiet-space/core-authentication/jwt-provider';
 
 // Module information
 export const AUTH_PROVIDERS_VERSION = '1.0.0';
