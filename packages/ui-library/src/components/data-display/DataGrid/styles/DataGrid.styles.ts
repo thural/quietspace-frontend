@@ -1,40 +1,44 @@
 
 import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { getSpacing, getColor, getTypography, getRadius } from '../../../utils';
 
 /**
  * Creates data grid container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
  * @param {'small' | 'middle' | 'large'} size - Grid size
  * @param {boolean} bordered - Whether grid has border
  * @param {string} className - Additional CSS class name
  * @returns {string} CSS string for data grid container styling
  */
 export const createDataGridContainerStyles = (
+    theme: ThemeTokens,
     size: 'small' | 'middle' | 'large' = 'middle',
     bordered: boolean = false,
     className: string = ''
 ): string => {
     const sizeStyles = {
         small: css`
-            font-size: 0.875rem;
+            font-size: ${getTypography(theme, 'fontSize.sm')};
         `,
         middle: css`
-            font-size: 1rem;
+            font-size: ${getTypography(theme, 'fontSize.md')};
         `,
         large: css`
-            font-size: 1.125rem;
+            font-size: ${getTypography(theme, 'fontSize.lg')};
         `
     };
 
     return css`
         position: relative;
-        background-color: #ffffff;
-        border-radius: 0.5rem;
+        background-color: ${getColor(theme, 'background.primary')};
+        border-radius: ${getRadius(theme, 'md')};
         overflow: hidden;
         
         ${sizeStyles[size]}
         
         ${bordered && css`
-            border: 1px solid #e5e7eb;
+            border: 1px solid ${getColor(theme, 'border.primary')};
         `}
         
         ${className}
@@ -43,11 +47,13 @@ export const createDataGridContainerStyles = (
 
 /**
  * Creates table styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
  * @param {'auto' | 'fixed'} tableLayout - Table layout type
  * @param {boolean} virtual - Whether table is virtualized
  * @returns {string} CSS string for table styling
  */
 export const createTableStyles = (
+    theme: ThemeTokens,
     tableLayout: 'auto' | 'fixed' = 'auto',
     virtual: boolean = false
 ): string => css`
@@ -64,53 +70,63 @@ export const createTableStyles = (
 
 /**
  * Creates table header styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
  * @param {'small' | 'middle' | 'large'} size - Header size
  * @returns {string} CSS string for table header styling
  */
 export const createTableHeaderStyles = (
+    theme: ThemeTokens,
     size: 'small' | 'middle' | 'large' = 'middle'
 ): string => {
     const paddingStyles = {
-        small: '0.5rem 0.75rem',
-        middle: '0.75rem 1rem',
-        large: '1rem 1.25rem'
+        small: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
+        middle: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
+        large: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`
     };
 
     return css`
-        background-color: #f9fafb;
-        border-bottom: 1px solid #e5e7eb;
+        background-color: ${getColor(theme, 'background.secondary')};
+        border-bottom: 1px solid ${getColor(theme, 'border.primary')};
+        font-weight: ${getTypography(theme, 'fontWeight.semibold')};
+        color: ${getColor(theme, 'text.primary')};
+        padding: ${paddingStyles[size]};
+        text-align: left;
+    `;
+};
+background - color: #f9fafb;
+border - bottom: 1px solid #e5e7eb;
         
         th {
-            padding: ${paddingStyles[size]};
-            font-weight: 600;
-            color: #374151;
-            text-align: left;
-            border-right: 1px solid #e5e7eb;
+    padding: ${ paddingStyles[size] };
+    font - weight: 600;
+    color: #374151;
+    text - align: left;
+    border - right: 1px solid #e5e7eb;
             
-            &:last-child {
-                border-right: none;
-            }
+            &: last - child {
+        border - right: none;
+    }
             
             &.sortable {
-                cursor: pointer;
-                user-select: none;
+        cursor: pointer;
+        user - select: none;
                 
                 &:hover {
-                    background-color: #f3f4f6;
-                }
-            }
-            
-            &.sorted-asc::after {
-                content: ' ↑';
-                color: #3b82f6;
-            }
-            
-            &.sorted-desc::after {
-                content: ' ↓';
-                color: #3b82f6;
-            }
+            background - color: #f3f4f6;
         }
-    `;
+    }
+            
+            &.sorted - asc::after {
+        content: ' ↑';
+        color: #3b82f6;
+    }
+            
+            &.sorted - desc::after {
+        content: ' ↓';
+        color: #3b82f6;
+    }
+}
+`;
 };
 
 /**
@@ -119,31 +135,31 @@ export const createTableHeaderStyles = (
  */
 export const createTableBodyStyles = (): string => css`
     tr {
-        border-bottom: 1px solid #f3f4f6;
-        transition: background-color 0.2s ease;
+    border - bottom: 1px solid #f3f4f6;
+    transition: background - color 0.2s ease;
         
         &:hover {
-            background-color: #f9fafb;
-        }
+        background - color: #f9fafb;
+    }
         
         &.selected {
-            background-color: #eff6ff;
-        }
+        background - color: #eff6ff;
+    }
         
         &.expanded {
-            background-color: #fefce8;
-        }
+        background - color: #fefce8;
     }
+}
     
     td {
-        padding: 0.75rem 1rem;
-        color: #374151;
-        border-right: 1px solid #f3f4f6;
+    padding: 0.75rem 1rem;
+    color: #374151;
+    border - right: 1px solid #f3f4f6;
         
-        &:last-child {
-            border-right: none;
-        }
+        &: last - child {
+        border - right: none;
     }
+}
 `;
 
 /**
@@ -157,22 +173,23 @@ export const createCellStyles = (
     editable: boolean = false
 ): string => {
     const alignStyles = {
-        left: css`text-align: left;`,
-        center: css`text-align: center;`,
-        right: css`text-align: right;`
+        left: css`text - align: left; `,
+        center: css`text - align: center; `,
+        right: css`text - align: right; `
     };
 
     return css`
-        ${alignStyles[align]}
+        ${ alignStyles[align] }
         
-        ${editable && css`
+        ${
+    editable && css`
             cursor: pointer;
             
             &:hover {
                 background-color: #f3f4f6;
             }
         `}
-    `;
+`;
 };
 
 /**
@@ -185,70 +202,70 @@ export const createPaginationStyles = (
 ): string => {
     const sizeStyles = {
         small: css`
-            padding: 0.5rem;
-            font-size: 0.75rem;
-        `,
+padding: 0.5rem;
+font - size: 0.75rem;
+`,
         middle: css`
-            padding: 0.75rem;
-            font-size: 0.875rem;
-        `,
+padding: 0.75rem;
+font - size: 0.875rem;
+`,
         large: css`
-            padding: 1rem;
-            font-size: 1rem;
-        `
+padding: 1rem;
+font - size: 1rem;
+`
     };
 
     return css`
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.75rem 1rem;
-        background-color: #ffffff;
-        border-top: 1px solid #e5e7eb;
+display: flex;
+align - items: center;
+justify - content: space - between;
+padding: 0.75rem 1rem;
+background - color: #ffffff;
+border - top: 1px solid #e5e7eb;
         
-        ${sizeStyles[size]}
+        ${ sizeStyles[size] }
         
-        .pagination-info {
-            color: #6b7280;
-        }
+        .pagination - info {
+    color: #6b7280;
+}
         
-        .pagination-controls {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
+        .pagination - controls {
+    display: flex;
+    align - items: center;
+    gap: 0.5rem;
+}
         
-        .pagination-button {
-            padding: 0.25rem 0.5rem;
-            border: 1px solid #d1d5db;
-            background-color: #ffffff;
-            color: #374151;
-            border-radius: 0.25rem;
-            cursor: pointer;
+        .pagination - button {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #d1d5db;
+    background - color: #ffffff;
+    color: #374151;
+    border - radius: 0.25rem;
+    cursor: pointer;
             
-            &:hover:not(:disabled) {
-                background-color: #f9fafb;
-            }
+            &: hover: not(: disabled) {
+        background - color: #f9fafb;
+    }
             
             &:disabled {
-                opacity: 0.5;
-                cursor: not-allowed;
-            }
+        opacity: 0.5;
+        cursor: not - allowed;
+    }
             
             &.active {
-                background-color: #3b82f6;
-                color: #ffffff;
-                border-color: #3b82f6;
-            }
-        }
+        background - color: #3b82f6;
+        color: #ffffff;
+        border - color: #3b82f6;
+    }
+}
         
-        .page-size-selector {
-            padding: 0.25rem 0.5rem;
-            border: 1px solid #d1d5db;
-            border-radius: 0.25rem;
-            background-color: #ffffff;
-        }
-    `;
+        .page - size - selector {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #d1d5db;
+    border - radius: 0.25rem;
+    background - color: #ffffff;
+}
+`;
 };
 
 /**
@@ -256,12 +273,12 @@ export const createPaginationStyles = (
  * @returns {string} CSS string for selection column styling
  */
 export const createSelectionColumnStyles = (): string => css`
-    width: 3rem;
-    text-align: center;
+width: 3rem;
+text - align: center;
     
-    .selection-checkbox {
-        cursor: pointer;
-    }
+    .selection - checkbox {
+    cursor: pointer;
+}
 `;
 
 /**
@@ -269,21 +286,21 @@ export const createSelectionColumnStyles = (): string => css`
  * @returns {string} CSS string for resize handle styling
  */
 export const createResizeHandleStyles = (): string => css`
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 4px;
-    background-color: transparent;
-    cursor: col-resize;
+position: absolute;
+top: 0;
+right: 0;
+bottom: 0;
+width: 4px;
+background - color: transparent;
+cursor: col - resize;
     
     &:hover {
-        background-color: #3b82f6;
-    }
+    background - color: #3b82f6;
+}
     
     &.resizing {
-        background-color: #3b82f6;
-    }
+    background - color: #3b82f6;
+}
 `;
 
 /**
@@ -291,58 +308,58 @@ export const createResizeHandleStyles = (): string => css`
  * @returns {string} CSS string for filter dropdown styling
  */
 export const createFilterDropdownStyles = (): string => css`
-    position: absolute;
-    top: 100%;
-    left: 0;
-    z-index: 1000;
-    background-color: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 0.375rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    padding: 0.75rem;
-    min-width: 200px;
+position: absolute;
+top: 100 %;
+left: 0;
+z - index: 1000;
+background - color: #ffffff;
+border: 1px solid #e5e7eb;
+border - radius: 0.375rem;
+box - shadow: 0 10px 15px - 3px rgba(0, 0, 0, 0.1);
+padding: 0.75rem;
+min - width: 200px;
     
-    .filter-input {
-        width: 100%;
-        padding: 0.5rem;
-        border: 1px solid #d1d5db;
-        border-radius: 0.25rem;
-        margin-bottom: 0.5rem;
+    .filter - input {
+    width: 100 %;
+    padding: 0.5rem;
+    border: 1px solid #d1d5db;
+    border - radius: 0.25rem;
+    margin - bottom: 0.5rem;
         
         &:focus {
-            outline: none;
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 1px #3b82f6;
-        }
+        outline: none;
+        border - color: #3b82f6;
+        box - shadow: 0 0 0 1px #3b82f6;
     }
+}
     
-    .filter-buttons {
-        display: flex;
-        gap: 0.5rem;
-        justify-content: flex-end;
+    .filter - buttons {
+    display: flex;
+    gap: 0.5rem;
+    justify - content: flex - end;
         
         button {
-            padding: 0.25rem 0.75rem;
-            border: 1px solid #d1d5db;
-            border-radius: 0.25rem;
-            background-color: #ffffff;
-            cursor: pointer;
+        padding: 0.25rem 0.75rem;
+        border: 1px solid #d1d5db;
+        border - radius: 0.25rem;
+        background - color: #ffffff;
+        cursor: pointer;
             
             &:hover {
-                background-color: #f9fafb;
-            }
+            background - color: #f9fafb;
+        }
             
             &.primary {
-                background-color: #3b82f6;
-                color: #ffffff;
-                border-color: #3b82f6;
+            background - color: #3b82f6;
+            color: #ffffff;
+            border - color: #3b82f6;
                 
                 &:hover {
-                    background-color: #2563eb;
-                }
+                background - color: #2563eb;
             }
         }
     }
+}
 `;
 
 /**
@@ -350,30 +367,30 @@ export const createFilterDropdownStyles = (): string => css`
  * @returns {string} CSS string for loading overlay styling
  */
 export const createLoadingOverlayStyles = (): string => css`
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(255, 255, 255, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+bottom: 0;
+background - color: rgba(255, 255, 255, 0.8);
+display: flex;
+align - items: center;
+justify - content: center;
+z - index: 10;
     
     .spinner {
-        width: 2rem;
-        height: 2rem;
-        border: 2px solid #e5e7eb;
-        border-top: 2px solid #3b82f6;
-        border-radius: 50%;
-        animation: spin 1s linear infinite;
-    }
-    
-    @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-    }
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid #e5e7eb;
+    border - top: 2px solid #3b82f6;
+    border - radius: 50 %;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0 % { transform: rotate(0deg); }
+    100 % { transform: rotate(360deg); }
+}
 `;
 
 /**
@@ -381,29 +398,29 @@ export const createLoadingOverlayStyles = (): string => css`
  * @returns {string} CSS string for empty state styling
  */
 export const createEmptyStateStyles = (): string => css`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem;
-    color: #6b7280;
+display: flex;
+flex - direction: column;
+align - items: center;
+justify - content: center;
+padding: 3rem;
+color: #6b7280;
     
-    .empty-icon {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        opacity: 0.5;
-    }
+    .empty - icon {
+    font - size: 3rem;
+    margin - bottom: 1rem;
+    opacity: 0.5;
+}
     
-    .empty-title {
-        font-size: 1.125rem;
-        font-weight: 600;
-        margin-bottom: 0.5rem;
-    }
+    .empty - title {
+    font - size: 1.125rem;
+    font - weight: 600;
+    margin - bottom: 0.5rem;
+}
     
-    .empty-description {
-        font-size: 0.875rem;
-        text-align: center;
-    }
+    .empty - description {
+    font - size: 0.875rem;
+    text - align: center;
+}
 `;
 
 /**
@@ -411,10 +428,10 @@ export const createEmptyStateStyles = (): string => css`
  * @returns {string} CSS string for expanded row styling
  */
 export const createExpandedRowStyles = (): string => css`
-    background-color: #fefce8;
-    border-bottom: 1px solid #e5e7eb;
+background - color: #fefce8;
+border - bottom: 1px solid #e5e7eb;
     
-    .expanded-content {
-        padding: 1rem;
-    }
+    .expanded - content {
+    padding: 1rem;
+}
 `;
