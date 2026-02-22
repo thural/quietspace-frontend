@@ -17,7 +17,7 @@ export default defineConfig({
       fileName: (format) => `index.${format === 'es' ? 'es' : 'cjs'}.js`,
     },
     rollupOptions: {
-      external: ['@quiet-space/core-authentication'],
+      external: ['@quiet-space/core-authentication', '@quiet-space/core-logging'],
     },
   },
 });

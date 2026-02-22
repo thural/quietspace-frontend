@@ -3,7 +3,13 @@ import dts from 'vite-plugin-dts';
 import { resolve } from 'path';
 
 export default defineConfig({
-  plugins: [dts({ include: ['src'] })],
+  plugins: [dts({
+    include: ['src'],
+    entryRoot: './src',
+    outDir: './dist',
+    exclude: ['**/*.test.ts', '**/*.spec.ts'],
+    insertTypesEntry: true
+  })],
   build: {
     lib: {
       entry: {
