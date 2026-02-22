@@ -9,7 +9,7 @@ Get up and running with the Profile Feature in minutes!
 ### 1. Install Dependencies
 
 ```bash
-npm install @tanstack/react-query zustand reflect-metadata
+yarn add @tanstack/react-query zustand reflect-metadata
 ```
 
 ### 2. Setup DI Container

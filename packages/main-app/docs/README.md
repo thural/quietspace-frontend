@@ -264,15 +264,15 @@ import { useChat } from '@/features/chat';
 
 ```bash
 # Development
-npm run dev              # Start development server
-npm run build            # Build for production
-npm run test             # Run tests
-npm run lint             # Run ESLint
-npm run type-check       # Run TypeScript check
+yarn run dev              # Start development server
+yarn run build            # Build for production
+yarn run test             # Run tests
+yarn run lint             # Run ESLint
+yarn run type-check       # Run TypeScript check
 
 # Documentation
-npm run docs:dev         # Start documentation server
-npm run docs:build       # Build documentation
+yarn run docs:dev         # Start documentation server
+yarn run docs:build       # Build documentation
 ```
 
 ### **Environment Setup**
@@ -285,7 +285,7 @@ npm install
 cp .env.example .env.local
 
 # Start development
-npm run dev
+yarn run dev
 ```
 
 ---

@@ -320,7 +320,7 @@ The project implements enterprise-grade architectural patterns:
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+ and npm
+- Node.js 18+ and Yarn
 - Modern web browser with ES2022+ support
 
 ### Installation
@@ -335,32 +335,32 @@ cd packages/main-app
 yarn install
 
 # Or install only main-app dependencies
-npm install
+yarn add
 
 # Start development server
-npm run dev
+yarn run dev
 ```
 
 ### Development
 
 ```bash
 # Start development server
-npm run dev
+yarn run dev
 
 # Run tests
-npm test
+yarn test
 
 # Build for production
-npm run build
+yarn run build
 
 # Generate third-party licenses
-npm run generate-licenses
+yarn run generate-licenses
 
 # Run E2E tests
-npm run test:e2e
+yarn run test:e2e
 
 # Validate core modules
-npm run validate:all
+yarn run validate:all
 ```
 
 ## Documentation
@@ -439,7 +439,7 @@ Built with modern web technologies and enterprise-grade architectural patterns t
 
 ### Prerequisites
 - Node.js 18+ 
-- npm 9+ or Yarn
+- Yarn >=1.22.0
 - Docker (optional)
 - Playwright browsers (for E2E testing)
 
@@ -458,7 +458,7 @@ cd packages/main-app
 yarn install
 
 # Or install only main-app dependencies
-npm install
+yarn add
 ```
 
 3. Install Playwright browsers (for E2E testing)
@@ -468,7 +468,7 @@ npx playwright install
 
 4. Start development server
 ```bash
-npm run dev
+yarn run dev
 # or 
 yarn dev
 ```
@@ -476,16 +476,16 @@ yarn dev
 5. Run tests
 ```bash
 # Unit tests
-npm run test
+yarn run test
 
 # E2E tests
-npm run test:e2e
+yarn run test:e2e
 
 # All tests with coverage
-npm run test:coverage
+yarn run test:coverage
 
 # Validate core modules
-npm run validate:all
+yarn run validate:all
 ```
 
 ### Docker Deployment
@@ -557,10 +557,10 @@ This is the **main application** package within the QuietSpace monorepo. For:
   "dev": "vite --port 5000",
   "dev:web": "vite --config vite.config.web.ts --port 5000",
   "dev:mobile": "vite --config vite.config.mobile.ts --port 5001",
-  "build": "npm run generate-licenses && tsc -b && vite build",
-  "build:web": "npm run generate-licenses && tsc -b && vite build --config vite.config.web.ts",
-  "build:mobile": "npm run generate-licenses && tsc -b && vite build --config vite.config.mobile.ts",
-  "build:all": "npm run build:web && npm run build:mobile",
+  "build": "yarn run generate-licenses && tsc -b && vite build",
+  "build:web": "yarn run generate-licenses && tsc -b && vite build --config vite.config.web.ts",
+  "build:mobile": "yarn run generate-licenses && tsc -b && vite build --config vite.config.mobile.ts",
+  "build:all": "yarn run build:web && yarn run build:mobile",
   "test": "NODE_OPTIONS=--experimental-vm-modules jest",
   "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
   "test:coverage": "NODE_OPTIONS=--experimental-vm-modules jest --coverage",
