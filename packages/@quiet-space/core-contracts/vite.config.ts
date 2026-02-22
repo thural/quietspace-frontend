@@ -13,7 +13,7 @@ export default defineConfig({
       entry: 'src/index.ts',
       name: 'CoreContracts',
       formats: ['es', 'cjs'],
-      fileName: (format) => `index.${format === 'es' ? 'esm' : 'cjs'}.js`,
+      fileName: (format) => `index.${format}.js`,
     },
     rollupOptions: {
       external: [],
