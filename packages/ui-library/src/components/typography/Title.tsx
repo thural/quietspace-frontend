@@ -1,27 +1,26 @@
-
 /**
  * Enterprise Title Component
  * 
  * A title component that replaces the original Title component
  * with enhanced theme integration and enterprise patterns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
-import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/css';
-import { TypographyProps } from '../types';
-import { typographyPropsToStyles } from '../utils';
+import React, { PureComponent, ReactNode } from 'react';
+import { BaseClassComponent } from '../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { ITitleProps } from './Title/interfaces/ITitle';
+import { IBaseComponentState } from '../base/BaseClassComponent';
+import { titleStyles } from './Title/styles/Title.styles';
 
-interface ITitleProps extends TypographyProps {
-    children?: ReactNode;
+/**
+ * Title Component State
+ */
+interface ITitleState extends IBaseComponentState {
+    // No additional state needed
 }
-
-// Emotion CSS implementation
-const titleStyles = (theme?: any, typographyProps?: TypographyProps) => css`
-  margin: 0;
-  box-sizing: border-box;
-  font-weight: bold;
-  ${typographyProps ? typographyPropsToStyles(typographyProps, theme) : ''}
-`;
 
 /**
  * Title Component
@@ -29,18 +28,43 @@ const titleStyles = (theme?: any, typographyProps?: TypographyProps) => css`
  * A specialized heading component for titles and headings
  * with consistent styling and theme integration.
  * 
- * @param props - Typography props for title styling
- * @returns JSX Element
+ * Features:
+ * - Theme integration with Emotion CSS
+ * - Responsive design
+ * - Accessibility support
+ * - Enterprise BaseClassComponent pattern
+ * - Bold font weight by default
  */
-class Title extends PureComponent<ITitleProps> {
-    override render(): ReactNode {
-        const { children, theme, className, testId, ...typographyProps } = this.props;
+export class Title extends BaseClassComponent<ITitleProps, ITitleState> {
+    static defaultProps: Partial<ITitleProps> = {
+        size: 'lg',
+        weight: 'bold',
+        color: 'primary'
+    };
+
+    protected override getInitialState(): Partial<ITitleState> {
+        return {
+            mounted: false
+        };
+    }
+
+    /**
+     * Render main component
+     */
+    protected override renderContent(): ReactNode {
+        const { children, className, testId, theme, ...typographyProps } = this.props;
+
+        if (!theme) {
+            throw new Error('Title component requires a theme prop');
+        }
 
         return (
             <h1
-                css={titleStyles(theme, typographyProps)}
-                className={className}
-                data-testid={testId}
+                className={[
+                    titleStyles(theme, typographyProps),
+                    className || ''
+                ].join(' ')}
+                data-testid={testId || 'title'}
             >
                 {children}
             </h1>

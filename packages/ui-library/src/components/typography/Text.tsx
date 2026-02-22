@@ -1,26 +1,26 @@
-
 /**
  * Enterprise Text Component
  * 
  * A versatile text component that replaces the original Text component
  * with enhanced theme integration and enterprise patterns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
-import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/css';
-import { TypographyProps } from '../types';
-import { typographyPropsToStyles } from '../utils';
+import React, { PureComponent, ReactNode } from 'react';
+import { BaseClassComponent } from '../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { ITextProps } from './Text/interfaces/IText';
+import { IBaseComponentState } from '../base/BaseClassComponent';
+import { textStyles } from './Text/styles/Text.styles';
 
-interface ITextProps extends TypographyProps {
-    children?: ReactNode;
+/**
+ * Text Component State
+ */
+interface ITextState extends IBaseComponentState {
+    // No additional state needed
 }
-
-// Emotion CSS implementation
-const textStyles = (theme?: any, typographyProps?: TypographyProps) => css`
-  margin: 0;
-  box-sizing: border-box;
-  ${typographyProps ? typographyPropsToStyles(typographyProps, theme) : ''}
-`;
 
 /**
  * Text Component
@@ -28,21 +28,45 @@ const textStyles = (theme?: any, typographyProps?: TypographyProps) => css`
  * A comprehensive text component that provides consistent typography
  * across the application with full theme integration.
  * 
- * @param props - Typography props for text styling
- * @returns JSX Element
+ * Features:
+ * - Theme integration with Emotion CSS
+ * - Responsive design
+ * - Accessibility support
+ * - Enterprise BaseClassComponent pattern
  */
-class Text extends PureComponent<ITextProps> {
-    override render(): ReactNode {
-        const { children, theme, className, testId, ...typographyProps } = this.props;
+export class Text extends BaseClassComponent<ITextProps, ITextState> {
+    static defaultProps: Partial<ITextProps> = {
+        size: 'md',
+        weight: 'normal',
+        color: 'primary'
+    };
+
+    protected override getInitialState(): Partial<ITextState> {
+        return {
+            mounted: false
+        };
+    }
+
+    /**
+     * Render main component
+     */
+    protected override renderContent(): ReactNode {
+        const { children, className, testId, theme, ...typographyProps } = this.props;
+
+        if (!theme) {
+            throw new Error('Text component requires a theme prop');
+        }
 
         return (
-            <p
-                css={textStyles(theme, typographyProps)}
-                className={className}
-                data-testid={testId}
+            <span
+                className={[
+                    textStyles(theme, typographyProps),
+                    className || ''
+                ].join(' ')}
+                data-testid={testId || 'text'}
             >
                 {children}
-            </p>
+            </span>
         );
     }
 }

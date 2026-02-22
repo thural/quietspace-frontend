@@ -3,111 +3,151 @@
  * 
  * A skeleton loading component that replaces the original Skeleton component
  * with enhanced theme integration and enterprise patterns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
+import React, { PureComponent, ReactNode } from 'react';
+import { BaseClassComponent } from '../base/BaseClassComponent';
+import { ISkeletonProps } from './Skeleton/interfaces/ISkeleton';
+import { IBaseComponentState } from '../base/BaseClassComponent';
+import { createSkeletonContainerStyles } from './Skeleton/styles/Skeleton.styles';
 
-import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/css';
-import { BaseComponentProps } from '../types';
-import { ComponentSize } from '../../utils/themeTokenHelpers';
-import { getSpacing, getRadius, getTypography, getSkeletonStyles } from '../utils';
-
-// Props interfaces
-interface ISkeletonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
-  width?: string | number;
-  height?: string | number;
-  radius?: string;
-  variant?: 'text' | 'rectangular' | 'circular';
-  size?: ComponentSize;
-  visible?: boolean;
-  ref?: React.RefObject<HTMLDivElement>;
-  id?: string;
-  theme?: any;
+/**
+ * Skeleton Component State
+ */
+interface ISkeletonState extends IBaseComponentState {
+  // No additional state needed
 }
 
-// Main Skeleton component
-class Skeleton extends PureComponent<ISkeletonProps> {
+/**
+ * Skeleton Component
+ * 
+ * A versatile skeleton loading component for displaying placeholder
+ * content during loading states with consistent styling and theme integration.
+ * 
+ * Features:
+ * - Multiple variants (text, circular, rectangular)
+ * - Customizable dimensions and sizing
+ * - Theme integration with Emotion CSS
+ * - Enterprise BaseClassComponent pattern
+ * - Smooth loading animations
+ */
+export class Skeleton extends BaseClassComponent<ISkeletonProps, ISkeletonState> {
   static defaultProps: Partial<ISkeletonProps> = {
     variant: 'rectangular',
+    size: 'md',
     visible: true
   };
 
-  // Convert dimensions using theme tokens
-  private convertDimension = (theme: any, value: string | number | undefined): string | undefined => {
-    if (typeof value === 'number') return getSpacing(theme, value);
-    return value;
-  };
+  protected override getInitialState(): Partial<ISkeletonState> {
+    return {
+      mounted: false
+    };
+  }
 
-  // Get default dimensions using theme tokens
-  private getDefaultDimensions = (theme: any, variant?: string): { width?: string; height?: string } => {
-    switch (variant) {
-      case 'text':
-        return { width: '60%', height: getTypography(theme, 'fontSize.base') };
-      case 'circular':
-        return { width: getSpacing(theme, 40), height: getSpacing(theme, 40) };
-      case 'rectangular':
-      default:
-        return { width: '100%', height: getSpacing(theme, 20) };
-    }
-  };
-
-  override render(): ReactNode {
+  /**
+   * Render main component
+   */
+  protected override renderContent(): ReactNode {
     const {
       width,
       height,
-      radius,
-      variant,
+      variant = 'rectangular',
       size,
-      visible,
-      className,
-      testId,
+      radius,
+      visible = true,
       theme,
-      ...props
+      className,
+      testId
     } = this.props;
 
-    if (!visible) return null;
+    if (!visible) {
+      return null;
+    }
 
-    const widthValue = this.convertDimension(theme, width);
-    const heightValue = this.convertDimension(theme, height);
-    const defaultDimensions = this.getDefaultDimensions(theme, variant);
+    if (!theme) {
+      throw new Error('Skeleton component requires a theme prop');
+    }
 
-    // Size-based dimensions using theme tokens
-    let sizeStyles = '';
-    if (size) {
-      const sizeMap = {
-        xs: { width: getSpacing(theme, 'xs'), height: getSpacing(theme, 'xs') },
-        sm: { width: getSpacing(theme, 'sm'), height: getSpacing(theme, 'sm') },
-        md: { width: getSpacing(theme, 'md'), height: getSpacing(theme, 'md') },
-        lg: { width: getSpacing(theme, 'lg'), height: getSpacing(theme, 'lg') },
-        xl: { width: getSpacing(theme, 'xl'), height: getSpacing(theme, 'xl') }
-      };
-      const dimensions = sizeMap[size];
-      if (dimensions) {
-        sizeStyles = `
+    return (
+      <div
+        className={[
+          createSkeletonContainerStyles(
+            theme,
+            width,
+            height,
+            variant,
+            size,
+            radius
+          ),
+          className || ''
+        ].join(' ')}
+        data-testid={testId || 'skeleton'}
+        role="presentation"
+        aria-hidden="true"
+      />
+    );
+  }
+}
+
+const {
+  width,
+  height,
+  radius,
+  variant,
+  size,
+  visible,
+  className,
+  testId,
+  theme,
+  ...props
+} = this.props;
+
+if (!visible) return null;
+
+const widthValue = this.convertDimension(theme, width);
+const heightValue = this.convertDimension(theme, height);
+const defaultDimensions = this.getDefaultDimensions(theme, variant);
+
+// Size-based dimensions using theme tokens
+let sizeStyles = '';
+if (size) {
+  const sizeMap = {
+    xs: { width: getSpacing(theme, 'xs'), height: getSpacing(theme, 'xs') },
+    sm: { width: getSpacing(theme, 'sm'), height: getSpacing(theme, 'sm') },
+    md: { width: getSpacing(theme, 'md'), height: getSpacing(theme, 'md') },
+    lg: { width: getSpacing(theme, 'lg'), height: getSpacing(theme, 'lg') },
+    xl: { width: getSpacing(theme, 'xl'), height: getSpacing(theme, 'xl') }
+  };
+  const dimensions = sizeMap[size];
+  if (dimensions) {
+    sizeStyles = `
                     width: ${dimensions.width};
                     height: ${dimensions.height};
                 `;
-      }
-    }
+  }
+}
 
-    // Text variant styles
-    let textStyles = '';
-    if (variant === 'text') {
-      textStyles = `
+// Text variant styles
+let textStyles = '';
+if (variant === 'text') {
+  textStyles = `
                 height: ${getTypography(theme, 'fontSize.base')};
                 width: 60%;
                 margin-bottom: ${getSpacing(theme, 'sm')};
             `;
-    }
+}
 
-    // Border radius styles
-    const getRadiusValue = () => {
-      if (variant === 'circular') return getRadius(theme, 'round');
-      if (variant === 'text') return getRadius(theme, 'sm');
-      return getRadius(theme, radius || 'md');
-    };
+// Border radius styles
+const getRadiusValue = () => {
+  if (variant === 'circular') return getRadius(theme, 'round');
+  if (variant === 'text') return getRadius(theme, 'sm');
+  return getRadius(theme, radius || 'md');
+};
 
-    const skeletonStyles = css`
+const skeletonStyles = css`
             width: ${widthValue || defaultDimensions.width};
             height: ${heightValue || defaultDimensions.height};
             border-radius: ${getRadiusValue()};
@@ -124,15 +164,15 @@ class Skeleton extends PureComponent<ISkeletonProps> {
             }
         `;
 
-    return (
-      <div
-        css={skeletonStyles}
-        className={className}
-        data-testid={testId}
-        {...props}
-      />
-    );
-  }
+return (
+  <div
+    css={skeletonStyles}
+    className={className}
+    data-testid={testId}
+    {...props}
+  />
+);
+}
 }
 
 // Set display name for debugging

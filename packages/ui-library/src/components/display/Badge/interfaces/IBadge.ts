@@ -10,6 +10,7 @@
 
 import { ReactNode } from 'react';
 import { BaseComponentProps, ComponentSize } from '../../../types';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Badge component props interface
@@ -28,5 +29,5 @@ export interface IBadgeProps extends BaseComponentProps {
   /** Right section content */
   rightSection?: ReactNode;
   /** Theme object for token access */
-  theme?: any;
+  theme?: ThemeTokens;
 }
