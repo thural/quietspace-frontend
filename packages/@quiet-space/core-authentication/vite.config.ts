@@ -12,10 +12,15 @@ export default defineConfig({
         'mfa': resolve(__dirname, 'src/features/mfa/index.ts'),
         'providers': resolve(__dirname, 'src/features/providers/index.ts'),
         'security': resolve(__dirname, 'src/features/security/index.ts'),
-        'workflows': resolve(__dirname, 'src/features/workflows/index.ts')
+        'workflows': resolve(__dirname, 'src/features/workflows/index.ts'),
+        // Split constants bundles
+        'constants.config': resolve(__dirname, 'src/constants/config.constants.ts'),
+        'constants.domain': resolve(__dirname, 'src/constants/domain.constants.ts'),
+        'constants.error': resolve(__dirname, 'src/constants/error.constants.ts'),
+        'constants.validation': resolve(__dirname, 'src/constants/validation.constants.ts')
       },
       name: 'CoreAuthentication',
-      fileName: (format, entryName) => `${entryName}.${format}.js`,
+      fileName: (format: string, entryName: string) => `${entryName}.${format}.js`,
       formats: ['es', 'cjs']
     },
     rollupOptions: {

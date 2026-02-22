@@ -23,6 +23,7 @@
     "zod-validation-error": "^5.0.0"
   },
   "devDependencies": {
+    "rollup-plugin-visualizer": "^7.0.0",
     "typescript": "^5.9.3",
     "vite": "^7.3.1",
     "vite-plugin-dts": "^4.5.4"
