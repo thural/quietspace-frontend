@@ -1,11 +1,13 @@
 /**
  * Enterprise Authentication Hooks.
  *
- * React hooks for integrating with the enterprise authentication system.
+ * React hooks for integrating with enterprise authentication system.
  * Provides type-safe authentication functionality for React components.
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useEffect } from 'react';
+import { authService, AuthEvent } from '../../services/AuthenticationService';
+import type { AuthCredentials, AuthSession } from '@quiet-space/core-authentication';
 
 // Define signup body type for compatibility
 interface SignupBody {
@@ -27,60 +29,166 @@ interface LoginBody {
  * @returns Authentication state and methods
  */
 export const useFeatureAuth = () => {
-    // TODO: Fix DI container integration
-    // For now, return mock implementation to avoid breaking the app
+    // React state for reactive updates
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<Error | null>(null);
+    const [session, setSession] = useState<AuthSession | null>(null);
+
+    // Initialize auth service on mount
+    useEffect(() => {
+        const initializeAuth = async () => {
+            try {
+                setIsLoading(true);
+                await authService.initialize();
+                setSession(authService.getCurrentSession());
+            } catch (err) {
+                setError(err instanceof Error ? err : new Error(String(err)));
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        initializeAuth();
+    }, []);
+
+    // Listen to authentication events for reactive updates
+    useEffect(() => {
+        const handleAuthEvent = (event: AuthEvent) => {
+            switch (event.type) {
+                case 'auth:login':
+                case 'auth:token_refresh':
+                    setSession(authService.getCurrentSession());
+                    break;
+                case 'auth:logout':
+                    setSession(null);
+                    break;
+                case 'auth:error':
+                    setError(event.error || null);
+                    break;
+            }
+        };
+
+        // Add event listeners
+        authService.addEventListener('auth:login', handleAuthEvent);
+        authService.addEventListener('auth:logout', handleAuthEvent);
+        authService.addEventListener('auth:token_refresh', handleAuthEvent);
+        authService.addEventListener('auth:error', handleAuthEvent);
+
+        // Cleanup
+        return () => {
+            authService.removeEventListener('auth:login', handleAuthEvent);
+            authService.removeEventListener('auth:logout', handleAuthEvent);
+            authService.removeEventListener('auth:token_refresh', handleAuthEvent);
+            authService.removeEventListener('auth:error', handleAuthEvent);
+        };
+    }, []);
+
+    // Authentication methods
+    const authenticate = useCallback(async (credentials: LoginBody | AuthCredentials, providerName?: string) => {
+        try {
+            setIsLoading(true);
+            setError(null);
+
+            // Convert LoginBody to AuthCredentials if needed
+            const authCredentials: AuthCredentials = 'email' in credentials ?
+                { email: credentials.email, password: credentials.password ?? undefined, token: undefined, apiKey: undefined } :
+                { email: credentials.email, password: credentials.password ?? undefined, username: credentials.username, token: undefined, apiKey: undefined };
+
+            const result = await authService.authenticate(authCredentials, providerName);
+            return result;
+        } catch (err) {
+            const authError = err instanceof Error ? err : new Error(String(err));
+            setError(authError);
+            throw authError;
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    const logout = useCallback(async () => {
+        try {
+            setIsLoading(true);
+            await authService.logout();
+        } catch (err) {
+            setError(err instanceof Error ? err : new Error(String(err)));
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    const refreshAuthToken = useCallback(async () => {
+        try {
+            setIsLoading(true);
+            setError(null);
+
+            const result = await authService.refreshToken();
+            return result;
+        } catch (err) {
+            const authError = err instanceof Error ? err : new Error(String(err));
+            setError(authError);
+            throw authError;
+        } finally {
+            setIsLoading(false);
+        }
+    }, []);
+
+    // Utility methods
     const getToken = useCallback(() => {
-        return localStorage.getItem('auth_token') || null;
+        return authService.getCurrentToken();
     }, []);
 
     const getAuthData = useCallback(() => {
-        const token = getToken();
-        return token ? { token, isAuthenticated: true } : null;
-    }, [getToken]);
+        const currentSession = authService.getCurrentSession();
+        return currentSession ? {
+            token: currentSession.token?.accessToken || null,
+            isAuthenticated: authService.isAuthenticated(),
+            user: currentSession.user,
+            session: currentSession
+        } : null;
+    }, []);
 
     const isAuthenticated = useCallback(() => {
-        return !!getToken();
+        return authService.isAuthenticated();
     }, []);
 
     const getUserId = useCallback(() => {
-        return localStorage.getItem('user_id') || null;
+        return authService.getCurrentUser()?.id || null;
     }, []);
 
     const getUserEmail = useCallback(() => {
-        return localStorage.getItem('user_email') || null;
+        return authService.getCurrentUser()?.email || null;
     }, []);
+
+    const clearAuth = useCallback(async () => {
+        await logout();
+    }, [logout]);
 
     const getAuthHeader = useCallback(() => {
         const token = getToken();
         return token ? `Bearer ${token}` : null;
     }, [getToken]);
 
-    const hasPermission = useCallback((permission: string) => {
+    const hasPermission = useCallback((_permission: string) => {
         // Mock implementation - in real app, check user permissions
         return true;
     }, []);
 
-    const hasAnyRole = useCallback((roles: string[]) => {
+    const hasAnyRole = useCallback((_roles: string[]) => {
         // Mock implementation - in real app, check user roles
         return true;
     }, []);
 
-    const setToken = useCallback((token: string) => {
-        localStorage.setItem('auth_token', token);
-    }, []);
-
-    const clearAuth = useCallback(() => {
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('user_id');
-        localStorage.removeItem('user_email');
-    }, []);
-
-    const refreshToken = useCallback(async () => {
-        // Mock implementation - in real app, refresh token with server
-        return null;
+    const setToken = useCallback((_token: string) => {
+        // This would be handled by the auth service in real implementation
+        console.warn('setToken should be handled by auth service');
     }, []);
 
     return {
+        // State
+        isLoading,
+        error,
+        session,
+
         // State getters
         token: getToken(),
         authData: getAuthData(),
@@ -94,12 +202,14 @@ export const useFeatureAuth = () => {
         hasAnyRole,
 
         // Actions
+        authenticate,
+        logout,
+        refreshAuthToken,
         setToken,
         clearAuth,
-        refreshToken,
 
         // Raw service access (for advanced usage)
-        authService: null // Mock service for now
+        authService: authService.getAuthOrchestrator()
     };
 };
 
@@ -127,159 +237,59 @@ export const useEnterpriseAuth = () => {
     const auth = useFeatureAuth();
 
     // React state for loading and error management
-    const [isLoading, setIsLoading] = useState(false);
-    const [error, setError] = useState<Error | null>(null);
+    const [enterpriseLoading, setEnterpriseLoading] = useState(false);
+    const [enterpriseError, setEnterpriseError] = useState<Error | null>(null);
 
     /**
      * Authenticates user with credentials
      */
     const authenticate = useCallback(async (credentials: LoginBody) => {
         try {
-            setIsLoading(true);
-            setError(null);
+            setEnterpriseLoading(true);
+            setEnterpriseError(null);
 
-            // Mock authentication - in real app, call auth service
-            const mockToken = 'mock-jwt-token';
-            const mockUserId = 'mock-user-id';
-            const mockUserEmail = credentials.email;
-
-            // Store in localStorage for now
-            localStorage.setItem('auth_token', mockToken);
-            localStorage.setItem('user_id', mockUserId);
-            localStorage.setItem('user_email', mockUserEmail);
-
-            return {
-                user: {
-                    id: mockUserId,
-                    email: mockUserEmail,
-                    username: credentials.email
-                },
-                token: {
-                    accessToken: mockToken,
-                    refreshToken: 'mock-refresh-token',
-                    expiresAt: new Date(Date.now() + 3600000),
-                    tokenType: 'Bearer'
-                }
-            };
+            // Use the core auth service
+            const result = await auth.authenticate(credentials);
+            return result;
         } catch (error) {
             const authError = error instanceof Error ? error : new Error(String(error));
-            setError(authError);
+            setEnterpriseError(authError);
             throw authError;
         } finally {
-            setIsLoading(false);
+            setEnterpriseLoading(false);
         }
-    }, []);
+    }, [auth]);
 
     /**
      * Registers new user
      */
     const signup = useCallback(async (userData: SignupBody) => {
         try {
-            setIsLoading(true);
-            setError(null);
+            setEnterpriseLoading(true);
+            setEnterpriseError(null);
 
             // Mock registration - in real app, call registration service
-            const mockToken = 'mock-jwt-token';
-            const mockUserId = 'mock-user-id';
-            const mockUserEmail = userData.email;
-
-            localStorage.setItem('auth_token', mockToken);
-            localStorage.setItem('user_id', mockUserId);
-            localStorage.setItem('user_email', mockUserEmail);
-
-            return {
-                user: {
-                    id: mockUserId,
-                    email: mockUserEmail,
-                    username: userData.username || userData.email
-                },
-                token: {
-                    accessToken: mockToken,
-                    refreshToken: 'mock-refresh-token',
-                    expiresAt: new Date(Date.now() + 3600000),
-                    tokenType: 'Bearer'
-                }
-            };
-        } catch (error) {
-            const authError = error instanceof Error ? error : new Error(String(error));
-            setError(authError);
-            throw authError;
-        } finally {
-            setIsLoading(false);
-        }
-    }, []);
-
-    /**
-     * Signs out current user
-     */
-    const signout = useCallback(async () => {
-        try {
-            setIsLoading(true);
-            setError(null);
-
-            // Clear auth data
-            auth.clearAuth();
-        } catch (error) {
-            const authError = error instanceof Error ? error : new Error(String(error));
-            setError(authError);
-            // Always clear local auth even if server signout fails
-            auth.clearAuth();
-            throw authError;
-        } finally {
-            setIsLoading(false);
-        }
-    }, [auth]);
-
-    /**
-     * Refreshes authentication token
-     */
-    const refreshToken = useCallback(async () => {
-        try {
-            setIsLoading(true);
-            setError(null);
-
-            // Mock token refresh - in real app, call refresh service
+            console.warn('Signup not yet implemented with core auth service');
             return null;
         } catch (error) {
             const authError = error instanceof Error ? error : new Error(String(error));
-            setError(authError);
+            setEnterpriseError(authError);
             throw authError;
         } finally {
-            setIsLoading(false);
+            setEnterpriseLoading(false);
         }
     }, []);
 
     return {
-        // Authentication operations
+        // Base auth state
+        ...auth,
+
+        // Enterprise-specific state
+        isLoading: enterpriseLoading || auth.isLoading,
+        error: enterpriseError || auth.error,
+
+        // Enterprise actions
         authenticate,
-        signup,
-        signout,
-        refreshToken,
-
-        // State from feature auth
-        token: auth.token,
-        authData: auth.authData,
-        isAuthenticated: auth.isAuthenticated,
-        userId: auth.userId,
-        userEmail: auth.userEmail,
-        authHeader: auth.authHeader,
-
-        // Permission checks
-        hasPermission: auth.hasPermission,
-        hasAnyRole: auth.hasAnyRole,
-
-        // React state
-        isLoading,
-        error,
-        setIsLoading,
-        setError,
-
-        // Raw service access (for advanced usage)
-        featureAuth: auth
+        signup
     };
 };
-
-/**
- * Default export for convenience
- */
-export default useEnterpriseAuth;

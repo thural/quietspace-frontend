@@ -4,7 +4,7 @@ Enterprise authentication system for QuietSpace applications.
 
 ## Overview
 
-The Core Authentication package provides a comprehensive, enterprise-grade authentication system following the Black Box pattern. It offers multi-factor authentication, OAuth integration, rate limiting, and seamless integration with error handling and caching systems.
+The Core Authentication package provides a comprehensive, enterprise-grade authentication system following Black Box pattern. It offers multi-factor authentication, OAuth integration, rate limiting, session management, token rotation, and seamless integration with error handling and caching systems.
 
 ## Features
 
