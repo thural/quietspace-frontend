@@ -69,7 +69,7 @@ fi
 # Check if eslint-plugin-jsdoc is installed
 if ! npm list eslint-plugin-jsdoc &> /dev/null; then
     echo -e "${YELLOW}⚠️  Warning: eslint-plugin-jsdoc not found. Installing...${NC}"
-    npm install --save-dev eslint eslint-plugin-jsdoc
+    yarn add --save-dev eslint eslint-plugin-jsdoc
 fi
 
 # Build arguments for Node.js script

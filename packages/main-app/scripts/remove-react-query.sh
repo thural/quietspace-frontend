@@ -7,7 +7,7 @@ echo "🚀 Starting React Query Removal Process..."
 
 # Step 1: Remove React Query packages
 echo "📦 Removing React Query packages..."
-# npm uninstall @tanstack/react-query @tanstack/react-query-devtools
+# yarn remove @tanstack/react-query @tanstack/react-query-devtools
 
 # Step 2: Clean up any remaining references
 echo "🧹 Cleaning up remaining references..."
