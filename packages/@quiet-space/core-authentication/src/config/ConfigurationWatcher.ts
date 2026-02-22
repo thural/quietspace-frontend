@@ -267,7 +267,7 @@ export class ConfigurationWatcher {
         const fs = await import('fs');
 
         // Set up polling-based watcher
-        let pollInterval: NodeJS.Timeout;
+        const pollInterval: NodeJS.Timeout;
 
         const watcher = {
             close: () => {
