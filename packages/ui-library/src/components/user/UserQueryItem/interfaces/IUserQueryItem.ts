@@ -9,7 +9,8 @@
  */
 
 import { ReactNode } from 'react';
-import { IBaseComponentProps, IBaseComponentState } from '../../../../../../shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * User data interface for UserQueryItem
@@ -29,8 +30,11 @@ export interface UserProfileResponse {
   id: string;
   name: string;
   email: string;
-  username?: string;
+  username: string;
   avatar?: string;
+  role?: string;
+  status?: 'active' | 'inactive';
+  lastActive?: string;
 }
 
 /**
@@ -64,4 +68,7 @@ export interface IUserQueryItemProps extends IBaseComponentProps {
 
   /** Optional children to render alongside the user info */
   children?: ReactNode;
+
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 }

@@ -1,7 +1,5 @@
-
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { ReactNode } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
 import { IPhotoDisplayProps, IPhotoDisplayState, IPhotoResponse } from './interfaces';
 import {
   photoDisplayContainerStyles,
@@ -31,63 +29,100 @@ export class PhotoDisplay extends BaseClassComponent<IPhotoDisplayProps, IPhotoD
   }
 
   protected override componentDidUpdate(prevProps: IPhotoDisplayProps): void {
-    const { photoResponse } = this.props;
-    const { photoResponse: prevPhotoResponse } = prevProps;
-
-    if (photoResponse !== prevPhotoResponse) {
+    if (prevProps.photoResponse !== this.props.photoResponse) {
       this.processPhotoData();
     }
   }
 
   /**
-   * Process photo data to create base64 image source
+   * Process photo data and convert to data URL
    */
   private processPhotoData = (): void => {
     const { photoResponse } = this.props;
 
-    if (photoResponse && photoResponse.data) {
-      // Construct the base64 image source
-      const photoData = `data:${photoResponse.type};base64,${photoResponse.data}`;
-      this.safeSetState({ photoData });
+    if (photoResponse?.data) {
+      const dataUrl = `data:${photoResponse.type};base64,${photoResponse.data}`;
+      this.safeSetState({ photoData: dataUrl });
     } else {
       this.safeSetState({ photoData: null });
     }
   };
 
+  /**
+   * Render main component
+   */
   protected override renderContent(): ReactNode {
-    const { photoResponse, className, testId, id, onClick, style } = this.props;
+    const { photoResponse, className, testId, theme } = this.props;
     const { photoData } = this.state;
-    const theme = useTheme();
-    const hasPhoto = !!photoData;
+
+    if (!theme) {
+      throw new Error('PhotoDisplay component requires a theme prop');
+    }
+
+    const containerStyles = [
+      photoDisplayContainerStyles(theme),
+      photoDisplayResponsiveStyles(theme)
+    ];
+
+    if (photoData) {
+      return (
+        <div
+          className={[...containerStyles, className].join(' ')}
+          data-testid={testId || 'photo-display'}
+        >
+          <div className={photoDisplayImageContainerStyles(theme)}>
+            <img
+              src={photoData}
+              alt={photoResponse?.name || 'User photo'}
+              className={photoDisplayImageStyles(theme)}
+              onError={(e) => {
+                console.error('Failed to load photo:', e);
+                this.safeSetState({ photoData: null });
+              }}
+            />
+          </div>
+        </div>
+      );
+    }
 
     return (
       <div
-        css={[
-          photoDisplayContainerStyles(theme),
-          photoDisplayResponsiveStyles(theme)
-        ]}
-        className={className}
-        data-testid={testId}
-        id={id?.toString()}
-        onClick={onClick}
-        style={style}
+        className={[...containerStyles, className].join(' ')}
+        data-testid={testId || 'photo-display'}
       >
-        {hasPhoto ? (
-          <div css={photoDisplayImageContainerStyles(theme)}>
-            <img
-              src={photoData}
-              alt={photoResponse?.name || 'Photo'}
-              css={photoDisplayImageStyles(theme)}
-            />
-          </div>
-        ) : (
-          <div css={photoDisplayNoPhotoStyles(theme)}>
-            No photo available
-          </div>
-        )}
+        <div className={photoDisplayNoPhotoStyles(theme)}>
+          No photo available
+        </div>
       </div>
     );
   }
+}
+
+export default PhotoDisplay;
+      ]}
+className = { className }
+data - testid={ testId }
+id = { id?.toString() }
+onClick = { onClick }
+style = { style }
+  >
+{
+  hasPhoto?(
+        <div css = { photoDisplayImageContainerStyles(theme) } >
+      <img
+        src={photoData}
+        alt={photoResponse?.name || 'Photo'}
+        css={photoDisplayImageStyles(theme)}
+      />
+        </div>
+      ) : (
+  <div css={photoDisplayNoPhotoStyles(theme)}>
+    No photo available
+  </div>
+)}
+    </div >
+  );
+}
 }
 
 export default PhotoDisplay;

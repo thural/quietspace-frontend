@@ -8,7 +8,8 @@
  * @version 1.0.0
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '@shared/components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Authenticated Actions Component Props
@@ -40,6 +41,9 @@ export interface IAuthenticatedActionsProps extends IBaseComponentProps {
 
   /** Whether the component is disabled */
   disabled?: boolean;
+
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 
   /** Additional CSS class name */
   className?: string;
