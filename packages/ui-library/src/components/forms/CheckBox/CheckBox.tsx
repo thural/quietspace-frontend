@@ -1,0 +1,106 @@
+/**
+ * CheckBox Component
+ * 
+ * A reusable checkbox component that follows enterprise architecture patterns.
+ * Features proper decoupling, BaseClassComponent inheritance, and Emotion CSS styling.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
+
+import { BaseClassComponent } from '../../base/BaseClassComponent';
+import { ChangeEvent, ReactNode } from 'react';
+import { ICheckBoxProps, ICheckBoxState } from './interfaces';
+import { createCheckBoxWrapperStyles, createCheckBoxInputStyles, createCheckBoxLabelStyles } from './styles';
+
+/**
+ * Extended props interface for CheckBox component
+ */
+interface ICheckBoxExtendedProps extends ICheckBoxProps {
+  /** Additional className for styling */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+}
+
+/**
+ * Enterprise CheckBox Component
+ */
+export class CheckBox extends BaseClassComponent<ICheckBoxProps, ICheckBoxState> {
+  static defaultProps: Partial<ICheckBoxProps> = {
+    size: 'md',
+    disabled: false,
+    error: false,
+    checked: false
+  };
+
+  protected override getInitialState(): Partial<ICheckBoxState> {
+    return {
+      checked: false,
+      isFocused: false
+    };
+  }
+
+  private handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const { onChange } = this.props;
+    const checked = event.target.checked;
+
+    // Update internal state
+    this.setState({ checked });
+
+    // Call external onChange handler
+    if (onChange) {
+      onChange(event);
+    }
+  };
+
+  private handleFocus = (): void => {
+    this.setState({ isFocused: true });
+  };
+
+  private handleBlur = (): void => {
+    this.setState({ isFocused: false });
+  };
+
+  protected override renderContent(): ReactNode {
+    const {
+      value,
+      size = 'md',
+      disabled = false,
+      error = false,
+      theme,
+      className,
+      testId = 'checkbox'
+    } = this.props;
+
+    const { checked, isFocused } = this.state;
+
+    const wrapperStyles = createCheckBoxWrapperStyles(theme, { size, disabled, error });
+    const inputStyles = createCheckBoxInputStyles(theme, { checked, size, error, focused: isFocused });
+    const labelStyles = createCheckBoxLabelStyles(theme, { size });
+
+    return (
+      <div css={wrapperStyles} className={className} data-testid={testId}>
+        <input
+          css={inputStyles}
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={this.handleChange}
+          onFocus={this.handleFocus}
+          onBlur={this.handleBlur}
+          value={value}
+          aria-checked={checked}
+          aria-disabled={disabled}
+        />
+        {label && (
+          <span css={labelStyles}>
+            {label}
+          </span>
+        )}
+      </div>
+    );
+  }
+}
+
+export default CheckBox;

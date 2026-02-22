@@ -1,0 +1,223 @@
+import { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/css';
+import { IBreadcrumbProps, IBreadcrumbItem, IBreadcrumbSeparator } from './interfaces';
+import {
+  breadcrumbContainerStyles,
+  breadcrumbNavStyles,
+  breadcrumbListStyles,
+  breadcrumbItemStyles,
+  breadcrumbLinkStyles,
+  breadcrumbTextStyles,
+  breadcrumbSeparatorStyles,
+  breadcrumbIconStyles,
+  breadcrumbTruncatedStyles,
+  breadcrumbResponsiveStyles
+} from './styles';
+
+/**
+ * Breadcrumb Component
+ * 
+ * Enterprise-grade breadcrumb navigation component with comprehensive theme integration,
+ * separators, truncation, and responsive design.
+ */
+export class Breadcrumb extends PureComponent<IBreadcrumbProps> {
+  static defaultProps: Partial<IBreadcrumbProps> = {
+    separator: '/',
+    maxItems: 5,
+    showHome: false,
+    responsive: true,
+    size: 'medium',
+    homeItem: {
+      key: 'home',
+      label: 'Home',
+      href: '/',
+      clickable: true,
+    },
+  };
+
+  /**
+   * Handle item click
+   */
+  private handleItemClick = (item: IBreadcrumbItem, index: number): void => {
+    const { onItemClick } = this.props;
+
+    if (item.disabled) return;
+
+    if (item.onClick) {
+      item.onClick(item);
+    }
+
+    if (onItemClick) {
+      onItemClick(item, index);
+    }
+  };
+
+  /**
+   * Render separator
+   */
+  private renderSeparator = (): ReactNode => {
+    const { separator, theme } = this.props;
+
+    if (typeof separator === 'string') {
+      return (
+        <span className={breadcrumbSeparatorStyles(theme)}>
+          {separator}
+        </span>
+      );
+    }
+
+    if (separator?.render) {
+      return separator.render();
+    }
+
+    return (
+      <span className={breadcrumbSeparatorStyles(theme)}>
+        /
+      </span>
+    );
+  };
+
+  /**
+   * Render individual breadcrumb item
+   */
+  private renderItem = (item: IBreadcrumbItem, index: number, isLast: boolean): ReactNode => {
+    const { size = 'medium', theme } = this.props;
+    const isActive = isLast;
+    const isClickable = item.clickable !== false && (item.href || item.onClick);
+
+    // Custom render function
+    if (item.render) {
+      return (
+        <li
+          key={item.key}
+          className={breadcrumbItemStyles(theme, size, isActive, item.disabled || false)}
+        >
+          {item.render(item)}
+          {!isLast && this.renderSeparator()}
+        </li>
+      );
+    }
+
+    // Default rendering
+    const content = (
+      <>
+        {item.icon && <span className={breadcrumbIconStyles(theme)}>{item.icon}</span>}
+        <span>{item.label}</span>
+      </>
+    );
+
+    // Link rendering
+    if (isClickable) {
+      return (
+        <li
+          key={item.key}
+          className={breadcrumbItemStyles(theme, size, isActive, item.disabled || false)}
+        >
+          <a
+            href={item.href}
+            onClick={() => this.handleItemClick(item, index)}
+            className={breadcrumbLinkStyles(theme, size, isActive)}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            {content}
+          </a>
+          {!isLast && this.renderSeparator()}
+        </li>
+      );
+    }
+
+    // Text rendering
+    return (
+      <li
+        key={item.key}
+        className={breadcrumbItemStyles(theme, size, isActive, item.disabled || false)}
+      >
+        {content}
+      </li>
+    );
+  };
+
+  /**
+   * Render truncated items indicator
+   */
+  private renderTruncatedItems = (visibleItems: IBreadcrumbItem[], hiddenItems: IBreadcrumbItem[]): ReactNode => {
+    const { size = 'medium', theme } = this.props;
+
+    return (
+      <li css={breadcrumbTruncatedStyles(theme, size)}>
+        <span css={breadcrumbTextStyles(theme, size)}>
+          {visibleItems[visibleItems.length - 2]?.icon &&
+            <span css={breadcrumbIconStyles(theme)}>{visibleItems[visibleItems.length - 2].icon}</span>}
+          ...
+        </span>
+        {this.renderSeparator()}
+        <span css={breadcrumbTextStyles(theme, size)}>
+          {hiddenItems[0]?.icon &&
+            <span css={breadcrumbIconStyles(theme)}>{hiddenItems[0].icon}</span>}
+          {hiddenItems[0]?.label}
+        </span>
+        {this.renderSeparator()}
+        <span css={breadcrumbTextStyles(theme, size)}>
+          {hiddenItems[hiddenItems.length - 1]?.icon &&
+            <span css={breadcrumbIconStyles(theme)}>{hiddenItems[hiddenItems.length - 1].icon}</span>}
+          {hiddenItems[hiddenItems.length - 1]?.label}
+        </span>
+      </li>
+    );
+  };
+
+  override render(): ReactNode {
+    const {
+      items,
+      separator,
+      maxItems = 5,
+      showHome = false,
+      homeItem,
+      responsive = true,
+      size = 'medium',
+      onItemClick,
+      theme,
+      className,
+      testId,
+      id,
+      onClick
+    } = this.props;
+
+    // Add home item if enabled
+    const allItems = showHome && homeItem ? [homeItem as IBreadcrumbItem, ...items] : items;
+
+    // Handle truncation for responsive design
+    let visibleItems = allItems;
+    let hiddenItems: IBreadcrumbItem[] = [];
+
+    if (responsive && allItems.length > maxItems) {
+      const showCount = maxItems - 2; // Keep room for truncation indicator
+      visibleItems = allItems.slice(0, showCount);
+      hiddenItems = allItems.slice(showCount);
+    }
+
+    return (
+      <div
+        className={[
+          breadcrumbContainerStyles(theme),
+          breadcrumbResponsiveStyles(theme),
+          className
+        ].join(' ')}
+        data-testid={testId}
+        id={id?.toString()}
+        onClick={onClick}
+      >
+        <nav className={breadcrumbNavStyles(theme)} aria-label="Breadcrumb navigation">
+          <ol className={breadcrumbListStyles(theme)}>
+            {visibleItems.map((item, index) =>
+              this.renderItem(item, index, index === visibleItems.length - 1 && hiddenItems.length === 0)
+            )}
+            {hiddenItems.length > 0 && this.renderTruncatedItems(visibleItems, hiddenItems)}
+          </ol>
+        </nav>
+      </div>
+    );
+  }
+}
+
+export default Breadcrumb;

@@ -1,0 +1,54 @@
+{
+  "name": "@quiet-space/core-websocket",
+  "version": "1.0.0",
+  "description": "Enterprise WebSocket system for QuietSpace applications",
+  "private": true,
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix"
+  },
+  "dependencies": {
+    "@quiet-space/core-contracts": "file:../core-contracts",
+    "@quiet-space/core-dependency-injection": "file:../core-dependency-injection",
+    "sockjs-client": "^1.6.1",
+    "stompjs": "^2.3.3"
+  },
+  "devDependencies": {
+    "@types/sockjs-client": "^1.5.4",
+    "@types/stompjs": "^2.3.10",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vite-plugin-dts": "^4.5.4"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
+  },
+  "keywords": [
+    "websocket",
+    "real-time",
+    "enterprise",
+    "typescript",
+    "black-box-pattern"
+  ],
+  "author": "thural",
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,103 @@
+{
+  "name": "@quiet-space/core-authentication",
+  "version": "1.0.0",
+  "description": "Enterprise authentication system for QuietSpace applications",
+  "private": true,
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix"
+  },
+  "dependencies": {
+    "zod": "^4.3.6",
+    "zod-validation-error": "^5.0.0"
+  },
+  "devDependencies": {
+    "rollup-plugin-visualizer": "^7.0.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vite-plugin-dts": "^4.5.4"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.es.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./basic": {
+      "types": "./dist/basic.d.ts",
+      "import": "./dist/basic.es.js",
+      "require": "./dist/basic.cjs.js"
+    },
+    "./mfa": {
+      "types": "./dist/mfa.d.ts",
+      "import": "./dist/mfa.es.js",
+      "require": "./dist/mfa.cjs.js"
+    },
+    "./providers": {
+      "types": "./dist/providers.d.ts",
+      "import": "./dist/providers.es.js",
+      "require": "./dist/providers.cjs.js"
+    },
+    "./security": {
+      "types": "./dist/security.d.ts",
+      "import": "./dist/security.es.js",
+      "require": "./dist/security.cjs.js"
+    },
+    "./workflows": {
+      "types": "./dist/workflows.d.ts",
+      "import": "./dist/workflows.es.js",
+      "require": "./dist/workflows.cjs.js"
+    },
+    "./essentials": {
+      "types": "./dist/essentials.d.ts",
+      "import": "./dist/essentials.es.js",
+      "require": "./dist/essentials.cjs.js"
+    },
+    "./orchestrator": {
+      "types": "./dist/orchestrator.d.ts",
+      "import": "./dist/orchestrator.es.js",
+      "require": "./dist/orchestrator.cjs.js"
+    },
+    "./jwt-provider": {
+      "types": "./dist/jwt-provider.d.ts",
+      "import": "./dist/jwt-provider.es.js",
+      "require": "./dist/jwt-provider.cjs.js"
+    },
+    "./totp": {
+      "types": "./dist/totp.d.ts",
+      "import": "./dist/totp.es.js",
+      "require": "./dist/totp.cjs.js"
+    },
+    "./rate-limiter": {
+      "types": "./dist/rate-limiter.d.ts",
+      "import": "./dist/rate-limiter.es.js",
+      "require": "./dist/rate-limiter.cjs.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
+  },
+  "keywords": [
+    "authentication",
+    "security",
+    "enterprise",
+    "typescript",
+    "black-box-pattern",
+    "mfa",
+    "oauth"
+  ],
+  "author": "thural",
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,39 @@
+/**
+ * Cache Module Index - Black Box Pattern
+ *
+ * Core exports only public interfaces and factory functions.
+ * Internal implementation details are completely hidden.
+ */
+
+// Public interfaces - Clean API for consumers
+export type {
+    ICacheProvider,
+    ICacheServiceManager,
+    CacheEntry,
+    CacheConfig,
+    CacheStats,
+    CacheEvents,
+    CacheServiceConfig
+} from './types/interfaces';
+
+// Factory functions - Clean service creation
+export {
+    createCacheProvider,
+    createCacheServiceManager,
+    createCacheProviderFromDI,
+    createCacheServiceManagerFromDI,
+    createDefaultCacheProvider,
+    createDefaultCacheServiceManager,
+    DEFAULT_CACHE_CONFIG
+} from './factory';
+
+// Constants - Public configuration values
+export {
+    DEFAULT_TTL,
+    CACHE_SIZE_LIMITS,
+    CLEANUP_INTERVALS,
+    CACHE_KEY_PREFIXES,
+    CACHE_ERROR_CODES,
+    CACHE_EVENTS,
+    FEATURE_CACHE_CONFIGS
+} from './types/constants';

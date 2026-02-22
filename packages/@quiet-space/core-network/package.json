@@ -1,0 +1,51 @@
+{
+  "name": "@quiet-space/core-network",
+  "version": "1.0.0",
+  "description": "Enterprise network layer for QuietSpace applications",
+  "private": true,
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix"
+  },
+  "dependencies": {
+    "axios": "^1.13.5",
+    "@quiet-space/core-contracts": "file:../core-contracts",
+    "@quiet-space/core-dependency-injection": "file:../core-dependency-injection"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vite-plugin-dts": "^4.5.4"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.esm.js",
+      "require": "./dist/index.cjs.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
+  },
+  "keywords": [
+    "network",
+    "http-client",
+    "enterprise",
+    "typescript",
+    "black-box-pattern"
+  ],
+  "author": "thural",
+  "license": "UNLICENSED"
+}

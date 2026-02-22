@@ -1,0 +1,71 @@
+{
+  "name": "@quiet-space/core-error",
+  "version": "1.0.0",
+  "description": "Enterprise error handling system for QuietSpace applications",
+  "private": true,
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.esm.js",
+  "types": "dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "build:watch": "vite build --watch",
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vite-plugin-dts": "^4.5.4"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.es.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./types": {
+      "types": "./dist/error.types.d.ts",
+      "import": "./dist/error.types.es.js",
+      "require": "./dist/error.types.cjs.js"
+    },
+    "./classes": {
+      "types": "./dist/error.classes.d.ts",
+      "import": "./dist/error.classes.es.js",
+      "require": "./dist/error.classes.cjs.js"
+    },
+    "./handlers": {
+      "types": "./dist/error.handlers.d.ts",
+      "import": "./dist/error.handlers.es.js",
+      "require": "./dist/error.handlers.cjs.js"
+    },
+    "./messages": {
+      "types": "./dist/error.messages.d.ts",
+      "import": "./dist/error.messages.es.js",
+      "require": "./dist/error.messages.cjs.js"
+    },
+    "./factories": {
+      "types": "./dist/error.factories.d.ts",
+      "import": "./dist/error.factories.es.js",
+      "require": "./dist/error.factories.cjs.js"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
+  },
+  "keywords": [
+    "error-handling",
+    "enterprise",
+    "typescript",
+    "black-box-pattern"
+  ],
+  "author": "thural",
+  "license": "UNLICENSED"
+}

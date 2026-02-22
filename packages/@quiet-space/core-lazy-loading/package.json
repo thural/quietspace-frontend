@@ -1,0 +1,44 @@
+{
+  "name": "@quiet-space/core-lazy-loading",
+  "version": "1.0.0",
+  "description": "Core Lazy Loading Module - Dynamic import and lazy loading utilities",
+  "main": "dist/index.js",
+  "module": "dist/index.es.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vite-plugin-dts": "^4.5.4",
+    "react": "^19.2.4",
+    "@types/react": "^19.0.0",
+    "@types/node": "^25.3.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.es.js",
+      "require": "./dist/index.cjs.js"
+    }
+  },
+  "license": "UNLICENSED",
+  "peerDependencies": {
+    "@quiet-space/core-auth-basic": "workspace:*",
+    "@quiet-space/core-auth-mfa": "workspace:*",
+    "@quiet-space/core-auth-providers": "workspace:*",
+    "@quiet-space/core-auth-security": "workspace:*",
+    "@quiet-space/core-theming": "workspace:*",
+    "@quiet-space/core-network": "workspace:*",
+    "@quiet-space/core-websocket": "workspace:*",
+    "@quiet-space/core-data-service": "workspace:*",
+    "@quiet-space/core-error": "workspace:*",
+    "@quiet-space/core-state-management": "workspace:*"
+  }
+}
