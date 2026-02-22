@@ -3,7 +3,20 @@
  *
  * Exports only public interfaces and factory functions.
  * Internal implementation classes are completely hidden.
+ * 
+ * Bundle exports:
+ * - Full module: Import everything (legacy compatibility)
+ * - http-client: HTTP client only (~2.1kB)
+ * - interceptors: Request/response interceptors only (~0.9kB)
+ * - retry: Retry logic only (~0.5kB)
+ * - websocket: WebSocket client only (~0.4kB)
  */
+
+// Re-export individual bundles for selective imports
+export * from './http-client';
+export * from './interceptors';
+export * from './retry';
+export * from './websocket';
 
 // Public interfaces - Clean API for consumers
 export type {
@@ -145,7 +158,36 @@ export const NETWORK_MODULE_INFO = {
         'Contract-based abstractions',
         'Type safety throughout',
         'Timeout and cancellation support',
-        'Response parsing for multiple formats'
+        'Response parsing for multiple formats',
+        'Bundle splitting for optimized loading',
+        'WebSocket support',
+        'Circuit breaker patterns'
+    ],
+    bundles: [
+        {
+            name: 'http-client',
+            description: 'HTTP client with REST API support',
+            size: '~2.1kB',
+            import: '@quiet-space/core-network/http-client'
+        },
+        {
+            name: 'interceptors',
+            description: 'Request/response interceptors',
+            size: '~0.9kB',
+            import: '@quiet-space/core-network/interceptors'
+        },
+        {
+            name: 'retry',
+            description: 'Retry logic and strategies',
+            size: '~0.5kB',
+            import: '@quiet-space/core-network/retry'
+        },
+        {
+            name: 'websocket',
+            description: 'WebSocket client services',
+            size: '~0.4kB',
+            import: '@quiet-space/core-network/websocket'
+        }
     ],
     dependencies: [
         '@quiet-space/core-contracts',

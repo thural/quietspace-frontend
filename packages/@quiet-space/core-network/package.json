@@ -31,8 +31,28 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.esm.js",
+      "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+    },
+    "./http-client": {
+      "types": "./dist/http-client.d.ts",
+      "import": "./dist/http-client.es.js",
+      "require": "./dist/http-client.cjs.js"
+    },
+    "./interceptors": {
+      "types": "./dist/interceptors.d.ts",
+      "import": "./dist/interceptors.es.js",
+      "require": "./dist/interceptors.cjs.js"
+    },
+    "./retry": {
+      "types": "./dist/retry.d.ts",
+      "import": "./dist/retry.es.js",
+      "require": "./dist/retry.cjs.js"
+    },
+    "./websocket": {
+      "types": "./dist/websocket.d.ts",
+      "import": "./dist/websocket.es.js",
+      "require": "./dist/websocket.cjs.js"
     }
   },
   "repository": {
