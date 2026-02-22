@@ -1,4 +1,4 @@
-import { useFeatureAuth } from '@quiet-space/core-authentication/hooks/useFeatureAuth';
+import { useFeatureAuth } from '@/core/hooks/authentication/useFeatureAuth';
 import { ResId } from "@/shared/api/models/common";
 import { useFeedServices } from "./useFeedService";
 

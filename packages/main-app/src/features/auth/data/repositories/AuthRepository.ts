@@ -8,7 +8,7 @@ import {
     SIGNUP_URL
 } from "@/shared/constants/apiPath";
 import { AuthRequest, AuthResponse, RefreshTokenResponse, RegisterRequest } from "@auth/data/models/auth";
-import {.*} from '@quiet-space/core-authentication/repositories/LocalAuthRepository";
+import { createMockAuthResult, createMockAuthSession, createMockAuthToken, createMockAuthUser } from '@quiet-space/core-authentication/essentials';
 import { IAuthRepository, UserSession, LoginAttempt, SecurityEvent, UserProfile, UserDevice, DeviceInfo, TwoFactorStatus, TwoFactorSetup, RateLimitResult, AuditEntry, ActivityEntry } from "@features/auth/domain/entities/IAuthRepository";
 
 /**

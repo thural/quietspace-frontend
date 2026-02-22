@@ -1,5 +1,5 @@
 import { AuthPages } from "@/features/auth/types/auth.ui.types";
-import {.*} from '@quiet-space/core-authentication";
+import { validateAuthConfig, sanitizeAuthData, extractAuthError } from '@quiet-space/core-authentication/essentials';
 import { ChangeEvent, useEffect } from "react";
 import { useAuthStore } from "@/core/store/zustand";
 
