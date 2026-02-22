@@ -39,6 +39,11 @@
       "types": "./dist/enterprise.d.ts",
       "import": "./dist/enterprise.es.js",
       "require": "./dist/enterprise.cjs.js"
+    },
+    "./lazy": {
+      "types": "./dist/lazy.d.ts",
+      "import": "./dist/lazy.es.js",
+      "require": "./dist/lazy.cjs.js"
     }
   },
   "license": "UNLICENSED"

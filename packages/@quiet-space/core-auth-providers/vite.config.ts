@@ -16,6 +16,7 @@ export default defineConfig({
         'oauth': resolve(__dirname, 'src/oauth/index.ts'),
         'social': resolve(__dirname, 'src/social/index.ts'),
         'enterprise': resolve(__dirname, 'src/enterprise/index.ts'),
+        'lazy': resolve(__dirname, 'src/lazy/index.ts'),
       },
       name: 'CoreAuthProviders',
       formats: ['es', 'cjs'],
