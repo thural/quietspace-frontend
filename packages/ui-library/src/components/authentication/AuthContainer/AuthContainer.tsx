@@ -1,120 +1,218 @@
-import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent";
-import { Container } from "@/shared/ui/components/layout/Container";
-import { Text } from "@/shared/ui/components/typography/Text";
-import { Title } from "@/shared/ui/components/typography/Title";
-import { AuthContainer as StyledAuthContainer } from "../styles/AuthStyles";
-import withErrorBoundary from "@/shared/hooks/withErrorBoundary";
-import { ReactNode } from "react";
-import ActivationForm from "./ActivationForm";
-import LoginForm from "./LoginForm";
-import { SecurityMonitor } from "./SecurityMonitor";
-import SignupForm from "./SignupForm";
-
-/**
- * Props for AuthContainer component
- */
-interface IAuthContainerProps extends IBaseComponentProps {
-    // No additional props needed
-}
-
-/**
- * State for AuthContainer component
- */
-interface IAuthContainerState {
-    currentPath: string;
-    location: any;
-}
+import React from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { getSpacing, getColor, getTypography, getRadius } from '../../../utils';
+import { IAuthContainerProps, IAuthContainerState } from './interfaces/IAuthContainer';
+import {
+    createAuthContainerStyles,
+    createGreetingSectionStyles,
+    createBrandTitleStyles,
+    createPrimaryTextStyles,
+    createSecondaryTextStyles,
+    createFormContainerStyles,
+    createSecurityMonitorStyles
+} from "./styles/AuthContainer.styles";
+import ActivationForm from "../ActivationForm";
+import LoginForm from "../LoginForm";
+import SignupForm from "../SignupForm";
 
 /**
  * AuthContainer component manages authentication forms (Login, Signup, Activation).
- * Uses global auth store for centralized state management.
  * 
- * Converted to class-based component following enterprise patterns with proper state management
- * and lifecycle handling.
+ * Converted to functional component following enterprise patterns with proper
+ * interface/style separation and theme integration.
  */
-class AuthContainer extends BaseClassComponent<IAuthContainerProps, IAuthContainerState> {
+const AuthContainer: React.FC<IAuthContainerProps> = (props) => {
+    const {
+        children,
+        mode = 'login',
+        title = 'Welcome to QuietSpace',
+        subtitle = 'social media without distraction',
+        showLogo = true,
+        showBackground = true,
+        alignment = 'center',
+        onModeChange
+    } = props;
 
-    protected override getInitialState(): Partial<IAuthContainerState> {
-        return {
-            currentPath: '',
-            location: null
-        };
-    }
+    const [currentMode, setCurrentMode] = React.useState(mode);
+    const [isLoading, setIsLoading] = React.useState(false);
+    const [isTransitioning, setIsTransitioning] = React.useState(false);
 
-    protected override onMount(): void {
-        super.onMount();
-        this.initializeLocation();
-    }
-
-    protected override onUpdate(_prevProps: IAuthContainerProps, prevState: IAuthContainerState): void {
-        // Handle location changes
-        const currentLocation = this.getLocation();
-        if (currentLocation !== prevState.location) {
-            this.safeSetState({
-                location: currentLocation,
-                currentPath: this.getCurrentPath(currentLocation)
-            });
+    // Create theme object for styles
+    const theme: ThemeTokens = {
+        colors: {
+            primary: '#007bff',
+            secondary: '#6c757d',
+            success: '#28a745',
+            warning: '#ffc107',
+            danger: '#dc3545',
+            info: '#17a2b8',
+            light: '#f8f9fa',
+            dark: '#343a40',
+            background: {
+                primary: '#ffffff',
+                secondary: '#f8f9fa'
+            },
+            text: {
+                primary: '#212529',
+                secondary: '#6c757d',
+                tertiary: '#868e96'
+            },
+            border: {
+                primary: '#dee2e6',
+                secondary: '#ced4da'
+            }
+        },
+        spacing: {
+            xs: '0.25rem',
+            sm: '0.5rem',
+            md: '1rem',
+            lg: '1.5rem',
+            xl: '2rem'
+        },
+        typography: {
+            fontFamily: {
+                primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+            },
+            fontSize: {
+                h1: '3rem',
+                h2: '2rem',
+                md: '1rem'
+            },
+            fontWeight: {
+                bold: '600',
+                medium: '500',
+                regular: '400'
+            }
+        },
+        radius: {
+            lg: '0.5rem',
+            md: '0.375rem'
         }
-    }
+    } as ThemeTokens;
 
-    private initializeLocation(): void {
-        const location = this.getLocation();
-        this.safeSetState({
-            location,
-            currentPath: this.getCurrentPath(location)
-        });
-    }
+    const handleModeChange = (newMode: string) => {
+        setIsTransitioning(true);
+        setCurrentMode(newMode);
+        if (onModeChange) {
+            onModeChange(newMode);
+        }
+        setTimeout(() => setIsTransitioning(false), 300);
+    };
 
-    private getLocation(): any {
-        // In a real implementation, this would get the location from router context
-        // For now, we'll simulate it
-        return {
-            pathname: window.location.pathname
+    const renderForm = (): React.ReactNode => {
+        const formProps = {
+            onLoginClick: () => handleModeChange('login'),
+            onSignupClick: () => handleModeChange('signup'),
+            onSubmit: async () => {
+                setIsLoading(true);
+                // Simulate API call
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                setIsLoading(false);
+            }
         };
-    }
 
-    private getCurrentPath(location: any): string {
-        if (!location) return '';
-
-        // Split the path by "/" and take the last segment
-        const segments = location.pathname.split("/");
-        return segments.pop() || ""; // fallback if empty
-    }
-
-    private renderForm(): ReactNode {
-        const { currentPath } = this.state;
-
-        switch (currentPath) {
-            case "signup":
-                return <SignupForm />;
-            case "login":
-                return <LoginForm />;
-            case "activation":
-                return <ActivationForm />;
+        switch (currentMode) {
+            case 'signup':
+                return <SignupForm {...formProps} />;
+            case 'login':
+                return <LoginForm {...formProps} />;
+            case 'forgot-password':
+                return (
+                    <div style={{ textAlign: 'center', padding: getSpacing(theme, 'lg') }}>
+                        <h3>Password Reset</h3>
+                        <p>Password reset functionality coming soon.</p>
+                        <button onClick={() => handleModeChange('login')}>
+                            Back to Login
+                        </button>
+                    </div>
+                );
             default:
-                return null;
+                return <LoginForm {...formProps} />;
         }
-    }
+    };
 
-    protected override renderContent(): ReactNode {
+    const renderModeSwitcher = (): React.ReactNode => {
         return (
-            <StyledAuthContainer>
-                <Container className="greeting-text">
-                    <Title className="brand" variant="h1" size="4rem">QuietSpace</Title>
-                    <Text className="primary-text" size="1.5rem">social media without distraction</Text>
-                    <Text className="secondary-text">where free speech and privacy is the priority</Text>
-                </Container>
-                {this.renderForm()}
-
-                {/* Security Monitor - Admin Only */}
-                {process.env.NODE_ENV === 'development' && (
-                    <Container className="security-monitor-section" style={{ marginTop: '2rem', padding: '1rem', border: '1px solid #ccc' }}>
-                        <SecurityMonitor />
-                    </Container>
-                )}
-            </StyledAuthContainer>
+            <div style={{
+                display: 'flex',
+                gap: getSpacing(theme, 'md'),
+                justifyContent: 'center',
+                marginBottom: getSpacing(theme, 'lg')
+            }}>
+                <button
+                    onClick={() => handleModeChange('login')}
+                    style={{
+                        padding: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
+                        border: currentMode === 'login' ? `1px solid ${getColor(theme, 'primary')}` : '1px solid transparent',
+                        backgroundColor: currentMode === 'login' ? getColor(theme, 'primary') : 'transparent',
+                        color: currentMode === 'login' ? 'white' : getColor(theme, 'text.primary'),
+                        borderRadius: getRadius(theme, 'md'),
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
+                    }}
+                >
+                    Login
+                </button>
+                <button
+                    onClick={() => handleModeChange('signup')}
+                    style={{
+                        padding: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
+                        border: currentMode === 'signup' ? `1px solid ${getColor(theme, 'primary')}` : '1px solid transparent',
+                        backgroundColor: currentMode === 'signup' ? getColor(theme, 'primary') : 'transparent',
+                        color: currentMode === 'signup' ? 'white' : getColor(theme, 'text.primary'),
+                        borderRadius: getRadius(theme, 'md'),
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease'
+                    }}
+                >
+                    Sign Up
+                </button>
+            </div>
         );
-    }
-}
+    };
 
-export default withErrorBoundary(AuthContainer);
+    return (
+        <div className={createAuthContainerStyles(theme)}>
+            {showBackground && (
+                <div style={{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    background: 'radial-gradient(circle at 20% 80%, rgba(0, 123, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(108, 117, 125, 0.1) 0%, transparent 50%)',
+                    zIndex: 0
+                }} />
+            )}
+
+            <div className={createGreetingSectionStyles(theme)}>
+                {showLogo && (
+                    <h1 className={createBrandTitleStyles(theme)}>QuietSpace</h1>
+                )}
+                <p className={createPrimaryTextStyles(theme)}>{subtitle}</p>
+                <p className={createSecondaryTextStyles(theme)}>where free speech and privacy is the priority</p>
+            </div>
+
+            <div className={createFormContainerStyles(theme)} style={{
+                opacity: isTransitioning ? 0.7 : 1,
+                transition: 'opacity 0.3s ease'
+            }}>
+                {renderModeSwitcher()}
+                {children || renderForm()}
+            </div>
+
+            {/* Security Monitor - Development Only */}
+            {process.env.NODE_ENV === 'development' && (
+                <div className={createSecurityMonitorStyles(theme)}>
+                    <h4>Development Monitor</h4>
+                    <p>Current Mode: {currentMode}</p>
+                    <p>Loading: {isLoading ? 'Yes' : 'No'}</p>
+                    <p>Transitioning: {isTransitioning ? 'Yes' : 'No'}</p>
+                </div>
+            )}
+        </div>
+    );
+};
+
+export default AuthContainer;

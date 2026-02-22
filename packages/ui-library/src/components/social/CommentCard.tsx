@@ -9,46 +9,25 @@
  */
 
 import React, { PureComponent } from 'react';
-import { GenericWrapper } from '../../types/sharedComponentTypes';
-
-/**
- * Comment card component props interface
- */
-export interface ICommentCardProps extends GenericWrapper {
-  /** Comment content */
-  content: string;
-  /** Author information */
-  author: {
-    name: string;
-    avatar?: string;
-  };
-  /** Comment timestamp */
-  timestamp?: string;
-  /** Whether this is a reply to another comment */
-  isReply?: boolean;
-  /** Reply action handler */
-  onReply?: () => void;
-  /** Like action handler */
-  onLike?: () => void;
-  /** Delete action handler */
-  onDelete?: () => void;
-  /** Number of likes */
-  likes?: number;
-  /** Whether the current user liked this comment */
-  isLiked?: boolean;
-  /** Show actions */
-  showActions?: boolean;
-  /** Comment variant */
-  variant?: 'default' | 'compact' | 'detailed';
-}
-
-/**
- * Comment card component state interface
- */
-interface ICommentCardState {
-  isLiked: boolean;
-  isReplying: boolean;
-}
+import { BaseClassComponent } from '../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { ICommentCardProps, ICommentCardState, CommentVariant } from './CommentCard/interfaces/ICommentCard';
+import {
+  createCommentCardContainerStyles,
+  createCommentWrapperStyles,
+  createCommentAvatarPlaceholderStyles,
+  createCommentAvatarStyles,
+  createCommentHeaderStyles,
+  createCommentAuthorStyles,
+  createCommentTimestampStyles,
+  createCommentContentStyles,
+  createCommentTextStyles,
+  createCommentActionsStyles,
+  createCommentActionStyles,
+  createCompactVariantStyles,
+  createDetailedVariantStyles,
+  createCommentCardResponsiveStyles
+} from './CommentCard/styles/CommentCard.styles';
 
 /**
  * CommentCard Component
@@ -56,7 +35,7 @@ interface ICommentCardState {
  * Enterprise-grade comment card component with theme integration,
  * accessibility features, and performance optimization.
  */
-export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
+export class CommentCard extends BaseClassComponent<ICommentCardProps, ICommentCardState> {
   static defaultProps: Partial<ICommentCardProps> = {
     isReply: false,
     likes: 0,
@@ -65,11 +44,9 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
     variant: 'default',
   };
 
-  constructor(props: ICommentCardProps) {
-    super(props);
-    
-    this.state = {
-      isLiked: props.isLiked || false,
+  protected override getInitialState(): Partial<ICommentCardState> {
+    return {
+      isLiked: this.props.isLiked || false,
       isReplying: false,
     };
   }
@@ -80,9 +57,9 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
   private handleLikeToggle = (): void => {
     const { onLike } = this.props;
     const { isLiked } = this.state;
-    
-    this.setState(prevState => ({ isLiked: !prevState.isLiked }));
-    
+
+    this.safeSetState(prevState => ({ isLiked: !prevState.isLiked }));
+
     if (onLike) {
       onLike();
     }
@@ -93,9 +70,9 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
    */
   private handleReplyClick = (): void => {
     const { onReply } = this.props;
-    
-    this.setState(prevState => ({ isReplying: !prevState.isReplying }));
-    
+
+    this.safeSetState(prevState => ({ isReplying: !prevState.isReplying }));
+
     if (onReply) {
       onReply();
     }
@@ -106,7 +83,7 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
    */
   private handleDeleteClick = (): void => {
     const { onDelete } = this.props;
-    
+
     if (onDelete) {
       onDelete();
     }
@@ -115,22 +92,22 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
   /**
    * Render author avatar
    */
-  private renderAvatar = (): React.ReactNode => {
+  private renderAvatar = (theme: ThemeTokens): React.ReactNode => {
     const { author } = this.props;
 
     if (!author.avatar) {
       return (
-        <div className="comment-avatar-placeholder">
+        <div className={createCommentAvatarPlaceholderStyles(theme)}>
           {author.name.charAt(0).toUpperCase()}
         </div>
       );
     }
 
     return (
-      <img 
-        src={author.avatar} 
+      <img
+        src={author.avatar}
         alt={author.name}
-        className="comment-avatar"
+        className={createCommentAvatarStyles(theme)}
       />
     );
   };
@@ -138,14 +115,14 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
   /**
    * Render comment header
    */
-  private renderHeader = (): React.ReactNode => {
+  private renderHeader = (theme: ThemeTokens): React.ReactNode => {
     const { author, timestamp } = this.props;
 
     return (
-      <div className="comment-header">
-        <span className="comment-author">{author.name}</span>
+      <div className={createCommentHeaderStyles(theme)}>
+        <span className={createCommentAuthorStyles(theme)}>{author.name}</span>
         {timestamp && (
-          <span className="comment-timestamp">{timestamp}</span>
+          <span className={createCommentTimestampStyles(theme)}>{timestamp}</span>
         )}
       </div>
     );
@@ -154,12 +131,12 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
   /**
    * Render comment content
    */
-  private renderContent = (): React.ReactNode => {
+  private renderCommentContent = (theme: ThemeTokens): React.ReactNode => {
     const { content } = this.props;
 
     return (
-      <div className="comment-content">
-        <p className="comment-text">{content}</p>
+      <div className={createCommentContentStyles(theme)}>
+        <p className={createCommentTextStyles(theme)}>{content}</p>
       </div>
     );
   };
@@ -167,31 +144,31 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
   /**
    * Render comment actions
    */
-  private renderActions = (): React.ReactNode => {
+  private renderActions = (theme: ThemeTokens): React.ReactNode => {
     const { showActions, likes, onDelete } = this.props;
     const { isLiked, isReplying } = this.state;
 
     if (!showActions) return null;
 
     return (
-      <div className="comment-actions">
-        <button 
-          className={`comment-action ${isLiked ? 'liked' : ''}`}
+      <div className={createCommentActionsStyles(theme)}>
+        <button
+          className={createCommentActionStyles(theme, isLiked, false)}
           onClick={this.handleLikeToggle}
           aria-label={isLiked ? 'Unlike comment' : 'Like comment'}
         >
           {isLiked ? '❤️' : '🤍'} {likes || 0}
         </button>
-        <button 
-          className={`comment-action ${isReplying ? 'active' : ''}`}
+        <button
+          className={createCommentActionStyles(theme, isReplying, false)}
           onClick={this.handleReplyClick}
           aria-label="Reply to comment"
         >
           💬 Reply
         </button>
         {onDelete && (
-          <button 
-            className="comment-action delete"
+          <button
+            className={createCommentActionStyles(theme, false, true)}
             onClick={this.handleDeleteClick}
             aria-label="Delete comment"
           >
@@ -203,23 +180,115 @@ export class CommentCard extends PureComponent<ICommentCardProps, ICommentCardSt
   };
 
   /**
+   * Get variant-specific styles
+   */
+  private getVariantStyles = (theme: ThemeTokens): string => {
+    const { variant = 'default' } = this.props;
+
+    switch (variant) {
+      case 'compact':
+        return createCompactVariantStyles(theme);
+      case 'detailed':
+        return createDetailedVariantStyles(theme);
+      default:
+        return '';
+    }
+  };
+
+  /**
+   * Create theme object for styles
+   */
+  private createTheme = (): ThemeTokens => ({
+    colors: {
+      primary: '#007bff',
+      secondary: '#6c757d',
+      success: '#28a745',
+      warning: '#ffc107',
+      danger: '#dc3545',
+      info: '#17a2b8',
+      light: '#f8f9fa',
+      dark: '#343a40',
+      background: {
+        primary: '#ffffff',
+        secondary: '#f8f9fa'
+      },
+      text: {
+        primary: '#212529',
+        secondary: '#6c757d',
+        tertiary: '#868e96',
+        inverse: '#ffffff'
+      },
+      border: {
+        primary: '#dee2e6',
+        secondary: '#ced4da'
+      },
+      error: {
+        primary: '#dc3545'
+      }
+    },
+    spacing: {
+      xs: '0.25rem',
+      sm: '0.5rem',
+      md: '1rem',
+      lg: '1.5rem',
+      xl: '2rem'
+    },
+    typography: {
+      fontFamily: {
+        primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+      },
+      fontSize: {
+        sm: '0.875rem',
+        md: '1rem',
+        lg: '1.125rem'
+      },
+      fontWeight: {
+        medium: '500',
+        regular: '400'
+      }
+    },
+    radius: {
+      lg: '0.5rem',
+      md: '0.375rem'
+    },
+    animation: {
+      duration: {
+        fast: '0.2s',
+        normal: '0.3s'
+      },
+      easing: {
+        ease: 'ease'
+      }
+    },
+    breakpoints: {
+      md: '768px'
+    }
+  } as ThemeTokens);
+
+  /**
    * Render main component
    */
-  public override render(): React.ReactNode {
+  protected override renderContent(): React.ReactNode {
     const { className, style, isReply } = this.props;
+    const theme = this.createTheme();
 
     return (
-      <div 
-        className={`comment-card ${isReply ? 'reply' : ''} ${className || ''}`}
+      <div
+        className={[
+          createCommentCardContainerStyles(theme, isReply),
+          createCommentCardResponsiveStyles(theme),
+          this.getVariantStyles(theme),
+          className || ''
+        ].join(' ')}
         style={style}
         role="article"
         aria-label="Comment"
       >
-        {this.renderAvatar()}
-        <div className="comment-wrapper">
-          {this.renderHeader()}
-          {this.renderContent()}
-          {this.renderActions()}
+        {this.renderAvatar(theme)}
+        <div className={createCommentWrapperStyles(theme)}>
+          {this.renderHeader(theme)}
+          {this.renderCommentContent(theme)}
+          {this.renderActions(theme)}
         </div>
       </div>
     );

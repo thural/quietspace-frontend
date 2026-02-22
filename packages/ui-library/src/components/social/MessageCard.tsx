@@ -9,42 +9,25 @@
  */
 
 import React, { PureComponent } from 'react';
-import { GenericWrapper } from '../../types/sharedComponentTypes';
-
-/**
- * Message card component props interface
- */
-export interface IMessageCardProps extends GenericWrapper {
-  /** Message content */
-  message: string;
-  /** Sender information */
-  sender?: {
-    name: string;
-    avatar?: string;
-  };
-  /** Message timestamp */
-  timestamp?: string;
-  /** Whether the message is from the current user */
-  isOwn?: boolean;
-  /** Message status (sent, delivered, read) */
-  status?: 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
-  /** Whether to show delete button */
-  showDelete?: boolean;
-  /** Delete handler */
-  onDelete?: () => void;
-  /** Click handler */
-  onClick?: () => void;
-  /** Message variant */
-  variant?: 'default' | 'compact' | 'detailed';
-}
-
-/**
- * Message card component state interface
- */
-interface IMessageCardState {
-  isHovered: boolean;
-  isDeleting: boolean;
-}
+import { BaseClassComponent } from '../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { IMessageCardProps, IMessageCardState, MessageStatus, MessageVariant } from './MessageCard/interfaces/IMessageCard';
+import {
+  createMessageCardContainerStyles,
+  createMessageWrapperStyles,
+  createMessageSenderStyles,
+  createSenderAvatarStyles,
+  createSenderNameStyles,
+  createMessageContentStyles,
+  createMessageTextStyles,
+  createMessageMetadataStyles,
+  createMessageTimestampStyles,
+  createMessageStatusStyles,
+  createDeleteButtonStyles,
+  createCompactVariantStyles,
+  createDetailedVariantStyles,
+  createMessageCardResponsiveStyles
+} from './MessageCard/styles/MessageCard.styles';
 
 /**
  * MessageCard Component
@@ -52,7 +35,7 @@ interface IMessageCardState {
  * Enterprise-grade message card component with theme integration,
  * accessibility features, and performance optimization.
  */
-export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardState> {
+export class MessageCard extends BaseClassComponent<IMessageCardProps, IMessageCardState> {
   static defaultProps: Partial<IMessageCardProps> = {
     isOwn: false,
     status: 'sent',
@@ -60,10 +43,8 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
     variant: 'default',
   };
 
-  constructor(props: IMessageCardProps) {
-    super(props);
-    
-    this.state = {
+  protected override getInitialState(): Partial<IMessageCardState> {
+    return {
       isHovered: false,
       isDeleting: false,
     };
@@ -73,14 +54,14 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
    * Handle mouse enter event
    */
   private handleMouseEnter = (): void => {
-    this.setState({ isHovered: true });
+    this.safeSetState({ isHovered: true });
   };
 
   /**
    * Handle mouse leave event
    */
   private handleMouseLeave = (): void => {
-    this.setState({ isHovered: false });
+    this.safeSetState({ isHovered: false });
   };
 
   /**
@@ -88,9 +69,9 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
    */
   private handleDeleteClick = (): void => {
     const { onDelete } = this.props;
-    
+
     if (onDelete) {
-      this.setState({ isDeleting: true });
+      this.safeSetState({ isDeleting: true });
       onDelete();
     }
   };
@@ -100,7 +81,7 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
    */
   private getStatusIndicator = (): string => {
     const { status } = this.props;
-    
+
     switch (status) {
       case 'sending':
         return '⏳';
@@ -120,21 +101,21 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
   /**
    * Render sender information
    */
-  private renderSender = (): React.ReactNode => {
+  private renderSender = (theme: ThemeTokens): React.ReactNode => {
     const { sender, isOwn } = this.props;
 
     if (!sender || isOwn) return null;
 
     return (
-      <div className="message-sender">
+      <div className={createMessageSenderStyles(theme)}>
         {sender.avatar && (
-          <img 
-            src={sender.avatar} 
+          <img
+            src={sender.avatar}
             alt={sender.name}
-            className="sender-avatar"
+            className={createSenderAvatarStyles(theme)}
           />
         )}
-        <span className="sender-name">{sender.name}</span>
+        <span className={createSenderNameStyles(theme)}>{sender.name}</span>
       </div>
     );
   };
@@ -142,12 +123,12 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
   /**
    * Render message content
    */
-  private renderContent = (): React.ReactNode => {
+  private renderMessageContent = (theme: ThemeTokens): React.ReactNode => {
     const { message } = this.props;
 
     return (
-      <div className="message-content">
-        <p className="message-text">{message}</p>
+      <div className={createMessageContentStyles(theme)}>
+        <p className={createMessageTextStyles(theme)}>{message}</p>
       </div>
     );
   };
@@ -155,18 +136,18 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
   /**
    * Render message metadata
    */
-  private renderMetadata = (): React.ReactNode => {
+  private renderMetadata = (theme: ThemeTokens): React.ReactNode => {
     const { timestamp, status, isOwn } = this.props;
 
     if (!timestamp && !status) return null;
 
     return (
-      <div className="message-metadata">
+      <div className={createMessageMetadataStyles(theme, isOwn)}>
         {timestamp && (
-          <span className="message-timestamp">{timestamp}</span>
+          <span className={createMessageTimestampStyles(theme)}>{timestamp}</span>
         )}
         {status && isOwn && (
-          <span className="message-status">
+          <span className={createMessageStatusStyles(theme)}>
             {this.getStatusIndicator()}
           </span>
         )}
@@ -177,15 +158,15 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
   /**
    * Render delete button
    */
-  private renderDeleteButton = (): React.ReactNode => {
+  private renderDeleteButton = (theme: ThemeTokens): React.ReactNode => {
     const { showDelete, isOwn } = this.props;
     const { isHovered, isDeleting } = this.state;
 
     if (!showDelete || !isOwn || !isHovered || isDeleting) return null;
 
     return (
-      <button 
-        className="delete-button"
+      <button
+        className={createDeleteButtonStyles(theme)}
         onClick={this.handleDeleteClick}
         aria-label="Delete message"
       >
@@ -195,15 +176,107 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
   };
 
   /**
+   * Get variant-specific styles
+   */
+  private getVariantStyles = (theme: ThemeTokens): string => {
+    const { variant = 'default' } = this.props;
+
+    switch (variant) {
+      case 'compact':
+        return createCompactVariantStyles(theme);
+      case 'detailed':
+        return createDetailedVariantStyles(theme);
+      default:
+        return '';
+    }
+  };
+
+  /**
+   * Create theme object for styles
+   */
+  private createTheme = (): ThemeTokens => ({
+    colors: {
+      primary: '#007bff',
+      secondary: '#6c757d',
+      success: '#28a745',
+      warning: '#ffc107',
+      danger: '#dc3545',
+      info: '#17a2b8',
+      light: '#f8f9fa',
+      dark: '#343a40',
+      background: {
+        primary: '#ffffff',
+        secondary: '#f8f9fa'
+      },
+      text: {
+        primary: '#212529',
+        secondary: '#6c757d',
+        tertiary: '#868e96',
+        inverse: '#ffffff'
+      },
+      border: {
+        primary: '#dee2e6',
+        secondary: '#ced4da'
+      },
+      error: {
+        primary: '#dc3545'
+      }
+    },
+    spacing: {
+      xs: '0.25rem',
+      sm: '0.5rem',
+      md: '1rem',
+      lg: '1.5rem',
+      xl: '2rem'
+    },
+    typography: {
+      fontFamily: {
+        primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+      },
+      fontSize: {
+        sm: '0.875rem',
+        md: '1rem',
+        lg: '1.125rem'
+      },
+      fontWeight: {
+        medium: '500',
+        regular: '400'
+      }
+    },
+    radius: {
+      lg: '0.5rem',
+      md: '0.375rem'
+    },
+    animation: {
+      duration: {
+        fast: '0.2s',
+        normal: '0.3s'
+      },
+      easing: {
+        ease: 'ease'
+      }
+    },
+    breakpoints: {
+      md: '768px'
+    }
+  } as ThemeTokens);
+
+  /**
    * Render main component
    */
-  public override render(): React.ReactNode {
+  protected override renderContent(): React.ReactNode {
     const { className, style, onClick, isOwn } = this.props;
     const { isDeleting } = this.state;
+    const theme = this.createTheme();
 
     return (
-      <div 
-        className={`message-card ${isOwn ? 'own' : 'other'} ${isDeleting ? 'deleting' : ''} ${className || ''}`}
+      <div
+        className={[
+          createMessageCardContainerStyles(theme, isOwn, isDeleting),
+          createMessageCardResponsiveStyles(theme),
+          this.getVariantStyles(theme),
+          className || ''
+        ].join(' ')}
         style={style}
         onMouseEnter={this.handleMouseEnter}
         onMouseLeave={this.handleMouseLeave}
@@ -211,12 +284,12 @@ export class MessageCard extends PureComponent<IMessageCardProps, IMessageCardSt
         role="article"
         aria-label="Message"
       >
-        <div className="message-wrapper">
-          {this.renderSender()}
-          {this.renderContent()}
-          {this.renderMetadata()}
+        <div className={createMessageWrapperStyles(theme, isOwn)}>
+          {this.renderSender(theme)}
+          {this.renderMessageContent(theme)}
+          {this.renderMetadata(theme)}
         </div>
-        {this.renderDeleteButton()}
+        {this.renderDeleteButton(theme)}
       </div>
     );
   }

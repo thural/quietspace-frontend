@@ -1,147 +1,194 @@
-import ErrorComponent from "@/shared/errors/ErrorComponent";
-import InputBoxStyled from "@/shared/InputBoxStyled";
-import { Input } from "@/shared/ui/components";
-import { useLoginForm } from "@features/auth/application/hooks/useLoginForm";
-import withErrorBoundary from "@shared/hooks/withErrorBoundary";
-import { FormContainer } from "@auth/presentation/styles/AuthStyles";
-import { Container } from "@/shared/ui/components/layout/Container";
-import GradientButton from "@/shared/buttons/GradientButton";
-import OutlineButton from "@/shared/buttons/OutlineButton";
-import FormStyled from "@/shared/FormStyled";
-import PassInput from "@/shared/PassInput";
-import { Text } from "@/shared/ui/components/typography/Text";
-import { Title } from "@/shared/ui/components/typography/Title";
-import React, { PureComponent, ReactNode } from "react";
-import { LoadingSpinner } from "@/shared/ui/components";
-import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent";
-import { ILoginFormProps as ISharedLoginFormProps } from './interfaces/ILoginForm';
-
-/**
- * Props for LoginForm component
- */
-interface ILoginFormProps extends ISharedLoginFormProps, IBaseComponentProps {
-    // No additional props needed
-}
-
-/**
- * State for LoginForm component
- */
-interface ILoginFormState {
-    formData: any;
-    isAuthenticating: boolean;
-    isError: boolean;
-    error: string | null;
-    hookData: any;
-    hookError: Error | null;
-}
+import React from 'react';
+import { BaseClassComponent } from "../../base/BaseClassComponent";
+import { useTheme } from "../../../hooks/useTheme";
+import { Text, Title } from "../../typography";
+import { Input, Button } from "../../interactive";
+import ErrorComponent from "../../errors/ErrorComponent";
+import withErrorBoundary from "../../hooks/withErrorBoundary";
+import {
+    createLoginFormContainerStyles,
+    createLoginFormTitleStyles,
+    createLoginFormStyles,
+    createFormInputsStyles,
+    createSignupSectionStyles,
+    createSignupTextStyles
+} from "./styles/LoginForm.styles";
+import { ILoginFormProps, ILoginFormData, ILoginFormState } from "./interfaces/ILoginForm";
 
 /**
  * LoginForm component for user authentication.
- * Uses global auth store for state management.
- * 
- * Converted to class-based component following enterprise patterns with proper state management
+ * Uses class-based component following enterprise patterns with proper state management
  * and lifecycle handling.
  */
 class LoginForm extends BaseClassComponent<ILoginFormProps, ILoginFormState> {
+    private emailInputRef = React.createRef<HTMLInputElement>();
+    private passwordInputRef = React.createRef<HTMLInputElement>();
 
     protected override getInitialState(): Partial<ILoginFormState> {
         return {
-            formData: { email: '', password: '' },
+            formData: {
+                email: '',
+                password: ''
+            },
             isAuthenticating: false,
             isError: false,
             error: null,
+            isValid: true,
+            fieldErrors: {},
             hookData: null,
-            hookError: null
+            hookError: null,
+            mounted: false
         };
     }
 
     protected override onMount(): void {
         super.onMount();
-        this.initializeHookData();
+        this.safeSetState({ mounted: true });
     }
 
-    private initializeHookData(): void {
-        try {
-            const hookData = useLoginForm();
-            this.safeSetState({
-                hookData,
-                hookError: null
-            });
-        } catch (error) {
-            console.error(error);
-            this.safeSetState({
-                hookError: error as Error
-            });
+    private validateForm = (): boolean => {
+        const { formData } = this.state;
+        const fieldErrors: Record<string, string> = {};
+
+        if (!formData.email) {
+            fieldErrors.email = 'Email is required';
+        } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+            fieldErrors.email = 'Invalid email format';
         }
-    }
 
-    private getFormData() {
-        const { hookData } = this.state;
-        if (!hookData) return {
-            formData: { email: '', password: '' },
-            isAuthenticating: false,
+        if (!formData.password) {
+            fieldErrors.password = 'Password is required';
+        } else if (formData.password.length < 6) {
+            fieldErrors.password = 'Password must be at least 6 characters';
+        }
+
+        this.safeSetState({ fieldErrors });
+        return Object.keys(fieldErrors).length === 0;
+    };
+
+    private handleInputChange = (field: keyof ILoginFormData, value: string): void => {
+        const { formData } = this.state;
+        const newFormData = { ...formData, [field]: value };
+
+        this.safeSetState({
+            formData: newFormData,
             isError: false,
-            error: null,
-            handleLoginForm: () => { },
-            handleFormChange: () => { },
-            handleSignupBtn: () => { }
-        };
+            error: null
+        });
+    };
 
-        return {
-            formData: hookData.formData,
-            isAuthenticating: hookData.isAuthenticating,
-            isError: hookData.isError,
-            error: hookData.error,
-            handleLoginForm: hookData.handleLoginForm,
-            handleFormChange: hookData.handleFormChange,
-            handleSignupBtn: hookData.handleSignupBtn
-        };
-    }
-
-    protected override renderContent(): ReactNode {
-        const { hookError } = this.state;
-
-        if (hookError) {
-            const errorMessage = `error on login form: ${hookError.message}`;
-            return <ErrorComponent message={errorMessage} />;
+    private handleSubmit = async (): Promise<void> => {
+        if (!this.validateForm()) {
+            return;
         }
+
+        const { formData } = this.state;
+        const { onSubmit } = this.props;
+
+        this.safeSetState({ isAuthenticating: true, isError: false, error: null });
+
+        try {
+            if (onSubmit) {
+                await onSubmit(formData.email, formData.password);
+            }
+        } catch (error) {
+            this.safeSetState({
+                isError: true,
+                error: error instanceof Error ? error.message : 'Login failed'
+            });
+        } finally {
+            this.safeSetState({ isAuthenticating: false });
+        }
+    };
+
+    private handleEmailChange = (value: string): void => {
+        this.handleInputChange('email', value);
+    };
+
+    private handlePasswordChange = (value: string): void => {
+        this.handleInputChange('password', value);
+    };
+
+    protected override renderContent(): React.ReactNode {
+        const theme = useTheme();
+        const {
+            title = 'Welcome Back',
+            submitText = 'Sign In',
+            signupText = "Don't have an account?",
+            showSignupLink = true,
+            onSignupClick,
+            layout = 'default'
+        } = this.props;
 
         const {
             formData,
             isAuthenticating,
             isError,
             error,
-            handleLoginForm,
-            handleFormChange,
-            handleSignupBtn,
-        } = this.getFormData();
+            fieldErrors
+        } = this.state;
 
-        if (isAuthenticating) return <LoadingSpinner size="md" />;
-        if (isError) return <ErrorComponent message={`could not authenticate! error: ${error}`} />;
+        if (isError && error) {
+            return <ErrorComponent message={error} />;
+        }
 
         return (
-            <FormContainer>
-                <Title variant="h2">login</Title>
-                <FormStyled>
-                    <Container>
+            <div className={createLoginFormContainerStyles(theme)}>
+                <Title variant="h2" className={createLoginFormTitleStyles(theme)}>
+                    {title}
+                </Title>
+
+                <div className={createLoginFormStyles(theme)}>
+                    <div className={createFormInputsStyles(theme)}>
                         <Input
-                            placeholder="username or email"
-                            name='email'
+                            ref={this.emailInputRef}
+                            type="email"
+                            placeholder="Email address"
                             value={formData.email}
-                            onChange={handleFormChange}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handleEmailChange(e.target.value)}
+                            error={fieldErrors.email}
+                            disabled={isAuthenticating}
+                            testId="login-email-input"
                         />
-                        <PassInput
-                            placeholder="password"
-                            name='password'
+
+                        <Input
+                            ref={this.passwordInputRef}
+                            type="password"
+                            placeholder="Password"
                             value={formData.password}
-                            handleChange={handleFormChange}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handlePasswordChange(e.target.value)}
+                            error={fieldErrors.password}
+                            disabled={isAuthenticating}
+                            testId="login-password-input"
                         />
-                    </Container>
-                </FormStyled>
-                <GradientButton onClick={handleLoginForm} />
-                <Text variant="h4">don't have an account?</Text>
-                <OutlineButton onClick={handleSignupBtn} name="signup" />
-            </FormContainer>
+                    </div>
+
+                    <Button
+                        onClick={this.handleSubmit}
+                        disabled={isAuthenticating}
+                        variant="primary"
+                        testId="login-submit-button"
+                    >
+                        {isAuthenticating ? 'Signing In...' : submitText}
+                    </Button>
+                </div>
+
+                {showSignupLink && (
+                    <div className={createSignupSectionStyles(theme)}>
+                        <Text size="md" className={createSignupTextStyles(theme)}>
+                            {signupText}
+                        </Text>
+                        <Button
+                            onClick={onSignupClick}
+                            disabled={isAuthenticating}
+                            variant="outline"
+                            testId="signup-link-button"
+                        >
+                            Sign Up
+                        </Button>
+                    </div>
+                )}
+            </div>
         );
     }
 }

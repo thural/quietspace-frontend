@@ -15,38 +15,428 @@
  */
 
 import React, { Component, ReactNode, ErrorInfo } from 'react';
-import { Container, Button, Text, Avatar, Skeleton } from '@/shared/ui/components';
-import { useTheme } from '@/core/theme';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import type {
   NotificationResponse,
   NotificationType,
   ResId
 } from '../../domain/types/api';
 import { NotificationType as NativeNotificationType } from '../../data/models/notificationNative';
+import { IEnterpriseNotificationCenterProps, IEnterpriseNotificationCenterState, INotificationData } from './interfaces/IEnterpriseNotificationCenter';
+import {
+  createEnterpriseNotificationCenterContainerStyles,
+  createNotificationHeaderStyles,
+  createNotificationHeaderTitleStyles,
+  createNotificationBadgeStyles,
+  createNotificationListStyles,
+  createNotificationItemStyles,
+  createNotificationContentStyles,
+  createNotificationTitleStyles,
+  createNotificationMessageStyles,
+  createNotificationMetadataStyles,
+  createNotificationTimestampStyles,
+  createNotificationAvatarStyles,
+  createNotificationAvatarPlaceholderStyles,
+  createNotificationActionsStyles,
+  createNotificationActionStyles,
+  createEmptyStateStyles,
+  createEmptyStateIconStyles,
+  createEmptyStateTextStyles,
+  createLoadingStateStyles,
+  createLoadingSpinnerStyles,
+  createEnterpriseNotificationCenterResponsiveStyles
+} from './styles/EnterpriseNotificationCenter.styles';
 
 /**
- * Props interface for EnterpriseNotificationCenter
+ * EnterpriseNotificationCenter Component
+ * 
+ * Enterprise-grade notification center component with theme integration,
+ * accessibility features, and performance optimization.
  */
-interface IEnterpriseNotificationCenterProps {
-  /** User ID for notifications */
-  userId: string;
-  /** Maximum number of notifications to display */
-  maxNotifications?: number;
-  /** Show notification badge */
-  showBadge?: boolean;
-  /** Enable real-time updates */
-  enableRealTime?: boolean;
-  /** Custom CSS class name */
-  className?: string;
-  /** Callback when notification is clicked */
-  onNotificationClick?: (notification: NotificationResponse) => void;
-  /** Callback when notification is marked as read */
-  onMarkAsRead?: (notificationId: ResId) => void;
-  /** Callback when notification is deleted */
-  onDelete?: (notificationId: ResId) => void;
-  /** Test ID for testing */
-  testId?: string;
+export class EnterpriseNotificationCenter extends BaseClassComponent<IEnterpriseNotificationCenterProps, IEnterpriseNotificationCenterState> {
+  static defaultProps: Partial<IEnterpriseNotificationCenterProps> = {
+    maxNotifications: 10,
+    showBadge: false,
+    enableRealTime: false,
+  };
+
+  protected override getInitialState(): Partial<IEnterpriseNotificationCenterState> {
+    return {
+      notifications: [],
+      isLoading: false,
+      error: null,
+      refreshing: false,
+      loadingMore: false,
+      hasMore: true,
+      mounted: false
+    };
+  }
+
+  protected override onMount(): void {
+    super.onMount();
+    this.safeSetState({ mounted: true });
+    this.loadNotifications();
+  }
+
+  /**
+   * Load notifications
+   */
+  private loadNotifications = async (): Promise<void> => {
+    this.safeSetState({ isLoading: true, error: null });
+
+    try {
+      // Mock implementation - replace with actual API call
+      const mockNotifications: INotificationData[] = [
+        {
+          id: '1',
+          title: 'New Message',
+          message: 'You have a new message from John Doe',
+          type: 'info',
+          read: false,
+          timestamp: new Date(),
+          senderName: 'John Doe',
+          avatar: undefined
+        },
+        {
+          id: '2',
+          title: 'Task Completed',
+          message: 'Your task has been marked as complete',
+          type: 'success',
+          read: true,
+          timestamp: new Date(Date.now() - 3600000),
+          senderName: 'System',
+          avatar: undefined
+        }
+      ];
+
+      this.safeSetState({
+        notifications: mockNotifications,
+        isLoading: false
+      });
+    } catch (error) {
+      this.safeSetState({
+        error: error instanceof Error ? error : new Error('Failed to load notifications'),
+        isLoading: false
+      });
+    }
+  };
+
+  /**
+   * Handle notification click
+   */
+  private handleNotificationClick = (notification: INotificationData): void => {
+    const { onNotificationClick } = this.props;
+
+    if (onNotificationClick) {
+      onNotificationClick(notification as NotificationResponse);
+    }
+
+    // Mark as read
+    this.markAsRead(notification.id);
+  };
+
+  /**
+   * Mark notification as read
+   */
+  private markAsRead = (notificationId: string): void => {
+    const { onMarkAsRead } = this.props;
+
+    this.safeSetState(prevState => ({
+      notifications: prevState.notifications.map(notification =>
+        notification.id === notificationId
+          ? { ...notification, read: true }
+          : notification
+      )
+    }));
+
+    if (onMarkAsRead) {
+      onMarkAsRead(notificationId as ResId);
+    }
+  };
+
+  /**
+   * Delete notification
+   */
+  private deleteNotification = (notificationId: string): void => {
+    const { onDelete } = this.props;
+
+    this.safeSetState(prevState => ({
+      notifications: prevState.notifications.filter(notification => notification.id !== notificationId)
+    }));
+
+    if (onDelete) {
+      onDelete(notificationId as ResId);
+    }
+  };
+
+  /**
+   * Refresh notifications
+   */
+  private refreshNotifications = async (): Promise<void> => {
+    const { onRefresh } = this.props;
+
+    this.safeSetState({ refreshing: true });
+
+    try {
+      if (onRefresh) {
+        await onRefresh();
+      } else {
+        await this.loadNotifications();
+      }
+    } catch (error) {
+      console.error('Failed to refresh notifications:', error);
+    } finally {
+      this.safeSetState({ refreshing: false });
+    }
+  };
+
+  /**
+   * Create theme object for styles
+   */
+  private createTheme = (): ThemeTokens => ({
+    colors: {
+      primary: '#007bff',
+      secondary: '#6c757d',
+      success: '#28a745',
+      warning: '#ffc107',
+      danger: '#dc3545',
+      info: '#17a2b8',
+      light: '#f8f9fa',
+      dark: '#343a40',
+      background: {
+        primary: '#ffffff',
+        secondary: '#f8f9fa'
+      },
+      text: {
+        primary: '#212529',
+        secondary: '#6c757d',
+        tertiary: '#868e96',
+        inverse: '#ffffff'
+      },
+      border: {
+        primary: '#dee2e6',
+        secondary: '#ced4da'
+      },
+      error: {
+        primary: '#dc3545'
+      }
+    },
+    spacing: {
+      xs: '0.25rem',
+      sm: '0.5rem',
+      md: '1rem',
+      lg: '1.5rem',
+      xl: '2rem'
+    },
+    typography: {
+      fontFamily: {
+        primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+      },
+      fontSize: {
+        sm: '0.875rem',
+        md: '1rem',
+        lg: '1.125rem'
+      },
+      fontWeight: {
+        medium: '500',
+        regular: '400',
+        semibold: '600'
+      }
+    },
+    radius: {
+      lg: '0.5rem',
+      md: '0.375rem',
+      full: '50%'
+    },
+    animation: {
+      duration: {
+        fast: '0.2s',
+        normal: '0.3s'
+      },
+      easing: {
+        ease: 'ease'
+      }
+    },
+    breakpoints: {
+      md: '768px'
+    }
+  } as ThemeTokens);
+
+  /**
+   * Render notification avatar
+   */
+  private renderAvatar = (theme: ThemeTokens, notification: INotificationData): React.ReactNode => {
+    if (notification.avatar) {
+      return (
+        <img
+          src={notification.avatar}
+          alt={notification.senderName || 'Avatar'}
+          className={createNotificationAvatarStyles(theme)}
+        />
+      );
+    }
+
+    return (
+      <div className={createNotificationAvatarPlaceholderStyles(theme)}>
+        {notification.senderName?.charAt(0).toUpperCase() || 'N'}
+      </div>
+    );
+  };
+
+  /**
+   * Render notification item
+   */
+  private renderNotificationItem = (theme: ThemeTokens, notification: INotificationData): React.ReactNode => {
+    return (
+      <div
+        key={notification.id}
+        className={createNotificationItemStyles(theme, notification.read, notification.type)}
+        onClick={() => this.handleNotificationClick(notification)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => e.key === 'Enter' && this.handleNotificationClick(notification)}
+        aria-label={`Notification: ${notification.title}`}
+      >
+        {this.renderAvatar(theme, notification)}
+        <div className={createNotificationContentStyles(theme)}>
+          <h4 className={createNotificationTitleStyles(theme)}>
+            {notification.title}
+          </h4>
+          <p className={createNotificationMessageStyles(theme)}>
+            {notification.message}
+          </p>
+          <div className={createNotificationMetadataStyles(theme)}>
+            <span>{notification.senderName || 'System'}</span>
+            <span className={createNotificationTimestampStyles(theme)}>
+              {notification.timestamp.toLocaleString()}
+            </span>
+          </div>
+        </div>
+        <div className={createNotificationActionsStyles(theme)}>
+          {!notification.read && (
+            <button
+              className={createNotificationActionStyles(theme, false)}
+              onClick={(e) => {
+                e.stopPropagation();
+                this.markAsRead(notification.id);
+              }}
+              aria-label="Mark as read"
+            >
+              ✓
+            </button>
+          )}
+          <button
+            className={createNotificationActionStyles(theme, false)}
+            onClick={(e) => {
+              e.stopPropagation();
+              this.deleteNotification(notification.id);
+            }}
+            aria-label="Delete notification"
+          >
+            ×
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render empty state
+   */
+  private renderEmptyState = (theme: ThemeTokens): React.ReactNode => {
+    return (
+      <div className={createEmptyStateStyles(theme)}>
+        <div className={createEmptyStateIconStyles(theme)}>
+          📭
+        </div>
+        <p className={createEmptyStateTextStyles(theme)}>
+          No notifications
+        </p>
+      </div>
+    );
+  };
+
+  /**
+   * Render loading state
+   */
+  private renderLoadingState = (theme: ThemeTokens): React.ReactNode => {
+    return (
+      <div className={createLoadingStateStyles(theme)}>
+        <div className={createLoadingSpinnerStyles(theme)} />
+        <p>Loading notifications...</p>
+      </div>
+    );
+  };
+
+  /**
+   * Render main component
+   */
+  protected override renderContent(): React.ReactNode {
+    const { userId, maxNotifications = 10, showBadge = false, className, testId } = this.props;
+    const { notifications, isLoading, error, refreshing } = this.state;
+    const theme = this.createTheme();
+
+    const displayNotifications = notifications.slice(0, maxNotifications);
+    const unreadCount = notifications.filter(n => !n.read).length;
+
+    return (
+      <div
+        className={[
+          createEnterpriseNotificationCenterContainerStyles(theme),
+          createEnterpriseNotificationCenterResponsiveStyles(theme),
+          className || ''
+        ].join(' ')}
+        data-testid={testId || 'enterprise-notification-center'}
+      >
+        {/* Header */}
+        <div className={createNotificationHeaderStyles(theme)}>
+          <h2 className={createNotificationHeaderTitleStyles(theme)}>
+            Notifications
+          </h2>
+          {showBadge && (
+            <span className={createNotificationBadgeStyles(theme, unreadCount > 0)}>
+              {unreadCount}
+            </span>
+          )}
+          <button
+            className={createNotificationActionStyles(theme, false)}
+            onClick={this.refreshNotifications}
+            disabled={refreshing}
+            aria-label="Refresh notifications"
+          >
+            {refreshing ? '⟳' : '↻'}
+          </button>
+        </div>
+
+        {/* Content */}
+        {isLoading ? (
+          this.renderLoadingState(theme)
+        ) : error ? (
+          <div className={createEmptyStateStyles(theme)}>
+            <p>Error loading notifications: {error.message}</p>
+            <button
+              className={createNotificationActionStyles(theme, true)}
+              onClick={this.loadNotifications}
+            >
+              Retry
+            </button>
+          </div>
+        ) : displayNotifications.length === 0 ? (
+          this.renderEmptyState(theme)
+        ) : (
+          <div className={createNotificationListStyles(theme)}>
+            {displayNotifications.map(notification =>
+              this.renderNotificationItem(theme, notification)
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
 }
+
+export default EnterpriseNotificationCenter;
 
 /**
  * State interface for EnterpriseNotificationCenter

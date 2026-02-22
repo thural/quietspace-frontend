@@ -41,7 +41,7 @@ export function createWebSocketContainer(
     cacheService as any // Type cast for FeatureCacheService compatibility
   );
 
-  const connectionManager = new ConnectionManager(cacheService);
+  const connectionManager = new ConnectionManager(cacheService as any); // Type cast for ICacher compatibility
   const messageRouter = new MessageRouter(cacheService);
 
   // Register service instances

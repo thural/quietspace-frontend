@@ -1,26 +1,131 @@
-
-import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/css';
-import { InputProps } from '../types';
-import { createInputStyles } from '../emotion-utils';
-
 /**
  * Input Component
  * 
  * A comprehensive input component with validation states,
  * sizing options, and theme integration.
  * 
- * @param props - Input props for styling and behavior
- * @returns JSX Element
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
-class Input extends PureComponent<InputProps> {
-    override render(): ReactNode {
+
+import React, { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/css';
+import { BaseClassComponent } from '../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { IInputProps, IInputState, InputSize, InputVariant } from './Input/interfaces/IInput';
+import { createInputStyles } from './Input/styles/Input.styles';
+
+/**
+ * Input Component
+ * 
+ * Enterprise-grade input component with theme integration,
+ * accessibility features, and performance optimization.
+ */
+export class Input extends BaseClassComponent<IInputProps, IInputState> {
+    static defaultProps: Partial<IInputProps> = {
+        type: 'text',
+        size: 'md',
+        variant: 'default',
+        required: false,
+        readOnly: false,
+        disabled: false,
+        error: false,
+        autoFocus: false,
+        loading: false
+    };
+
+    protected override getInitialState(): Partial<IInputState> {
+        return {};
+    }
+
+    /**
+     * Create theme object for styles
+     */
+    private createTheme = (): ThemeTokens => ({
+        colors: {
+            primary: '#007bff',
+            secondary: '#6c757d',
+            success: '#28a745',
+            warning: '#ffc107',
+            danger: '#dc3545',
+            info: '#17a2b8',
+            light: '#f8f9fa',
+            dark: '#343a40',
+            background: {
+                primary: '#ffffff',
+                secondary: '#f8f9fa',
+                tertiary: '#e9ecef'
+            },
+            text: {
+                primary: '#212529',
+                secondary: '#6c757d',
+                tertiary: '#868e96',
+                inverse: '#ffffff'
+            },
+            border: {
+                primary: '#dee2e6',
+                secondary: '#ced4da',
+                medium: '#adb5bd'
+            },
+            semantic: {
+                error: '#dc3545',
+                error20: 'rgba(220, 53, 69, 0.1)'
+            },
+            brand: {
+                '500': '#007bff'
+            }
+        },
+        spacing: {
+            xs: '0.25rem',
+            sm: '0.5rem',
+            md: '1rem',
+            lg: '1.5rem',
+            xl: '2rem'
+        },
+        typography: {
+            fontFamily: {
+                primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
+            },
+            fontSize: {
+                xs: '0.75rem',
+                sm: '0.875rem',
+                base: '1rem',
+                md: '1rem',
+                lg: '1.125rem',
+                xl: '1.25rem'
+            },
+            fontWeight: {
+                medium: '500',
+                regular: '400'
+            }
+        },
+        radius: {
+            sm: '0.25rem',
+            md: '0.375rem',
+            lg: '0.5rem'
+        },
+        border: {
+            sm: '1px'
+        },
+        animation: {
+            duration: {
+                normal: '0.3s',
+                fast: '0.2s'
+            },
+            easing: {
+                ease: 'ease'
+            }
+        },
+        breakpoints: {
+            md: '768px'
+        }
+    } as ThemeTokens);
+
+    /**
+     * Render main component
+     */
+    protected override renderContent(): ReactNode {
         const {
-            theme,
-            className,
-            testId,
-            disabled = false,
-            error = false,
             type = 'text',
             value,
             defaultValue,
@@ -34,50 +139,58 @@ class Input extends PureComponent<InputProps> {
             pattern,
             autoComplete,
             autoFocus = false,
+            disabled = false,
+            error = false,
             helperText,
             label,
             startAdornment,
             endAdornment,
+            size = 'md',
+            variant = 'default',
+            loading = false,
             onClick,
             onFocus,
             onBlur,
             onChange,
-            size = 'md',
-            variant,
             onMouseEnter,
             onMouseLeave,
-            loading,
-            ...inputProps
+            className,
+            testId,
+            inputProps
         } = this.props;
 
-        const inputStyles = createInputStyles(theme || {} as any, size as 'sm' | 'md' | 'lg', {
-            error,
-            disabled
-        });
+        const theme = this.createTheme();
 
         return (
-            <div className={className} data-testid={testId}>
+            <div
+                className={className}
+                data-testid={testId || 'input'}
+            >
                 {label && (
                     <label
                         htmlFor={id}
-                        css={css`
-                            display: block;
-                            margin-bottom: ${theme?.spacing.xs || '4px'};
-                            font-size: ${theme?.typography.fontSize.sm || '14px'};
-                            color: ${theme?.colors.text.primary || '#333'};
-                        `}
+                        className={css`
+              display: block;
+              margin-bottom: ${theme.spacing.xs};
+              font-size: ${theme.typography.fontSize.sm};
+              color: ${theme.colors.text.primary};
+              font-weight: ${theme.typography.fontWeight.medium};
+            `}
                     >
                         {label}
+                        {required && ' *'}
                     </label>
                 )}
 
-                <div css={css`display: flex; align-items: center;`}>
+                <div className={css`display: flex; align-items: center;`}>
                     {startAdornment && (
-                        <span css={css`margin-right: ${theme?.spacing.sm || '8px'};`}>{startAdornment}</span>
+                        <span className={css`margin-right: ${theme.spacing.sm};`}>
+                            {startAdornment}
+                        </span>
                     )}
 
                     <input
-                        css={inputStyles as any}
+                        {...inputProps}
                         type={type}
                         value={value}
                         defaultValue={defaultValue}
@@ -96,23 +209,40 @@ class Input extends PureComponent<InputProps> {
                         onFocus={onFocus}
                         onBlur={onBlur}
                         onChange={onChange}
-                        {...inputProps}
+                        onMouseEnter={onMouseEnter}
+                        onMouseLeave={onMouseLeave}
+                        className={createInputStyles(theme, size, { error, disabled })}
                     />
 
                     {endAdornment && (
-                        <span css={css`margin-left: ${theme?.spacing.sm || '8px'};`}>{endAdornment}</span>
+                        <span className={css`margin-left: ${theme.spacing.sm};`}>
+                            {endAdornment}
+                        </span>
+                    )}
+
+                    {loading && (
+                        <span className={css`
+              margin-left: ${theme.spacing.sm};
+              animation: spin 1s linear infinite;
+              @keyframes spin {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+              }
+            `}>
+                            ⟳
+                        </span>
                     )}
                 </div>
 
                 {helperText && (
-                    <div css={css`
-                        font-size: ${theme?.typography.fontSize.xs || '12px'};
-                        margin-top: ${theme?.spacing.xs || '6px'};
-                        color: ${error
-                            ? (theme?.colors.semantic.error || '#dc3545')
-                            : (theme?.colors.text.secondary || '#666')
+                    <div className={css`
+            font-size: ${theme.typography.fontSize.xs};
+            margin-top: ${theme.spacing.xs};
+            color: ${error
+                            ? theme.colors.semantic.error
+                            : theme.colors.text.secondary
                         };
-                    `}>
+          `}>
                         {helperText}
                     </div>
                 )}

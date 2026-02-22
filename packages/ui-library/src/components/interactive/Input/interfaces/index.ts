@@ -4,4 +4,5 @@
  * Exports all Input component interfaces.
  */
 
-export type { InputProps } from './Input';
+export { IInputProps, IInputState } from './IInput';
+export type { InputSize, InputVariant } from './IInput';

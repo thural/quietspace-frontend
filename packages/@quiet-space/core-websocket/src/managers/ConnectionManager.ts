@@ -162,17 +162,17 @@ export class ConnectionManager implements IConnectionManager {
       .sort((a, b) => this.compareConnections(a, b));
 
     if (availableConnections.length === 0) {
-      this.logger.warn(undefined, `[ConnectionManager] No available connections for feature: ${feature}`);
+      this.logger.warn(`[ConnectionManager] No available connections for feature: ${feature}`, { feature });
       return null;
     }
 
     // Cache the available connections for 30 seconds
-    await this.cache.getCache('websocket').set(cacheKey, availableConnections, 30000);
+    await this.cache.set(cacheKey, availableConnections, 30000);
 
     const selectedConnection = this.selectConnection(availableConnections);
     selectedConnection.lastUsed = new Date();
 
-    this.logger.debug(undefined, `[ConnectionManager] Selected connection: ${selectedConnection.id} for feature: ${feature}`);
+    this.logger.debug(`[ConnectionManager] Selected connection: ${selectedConnection.id} for feature: ${feature}`, { connectionId: selectedConnection.id, feature });
 
     return selectedConnection.service || null;
   }
@@ -184,9 +184,9 @@ export class ConnectionManager implements IConnectionManager {
 
       // Invalidate cached connections for this feature
       const cacheKey = `connections:${connection.feature}:available`;
-      await this.cache.getCache('websocket').invalidate(cacheKey);
+      await this.cache.invalidate(cacheKey);
 
-      this.logger.debug(undefined, `[ConnectionManager] Released connection: ${connectionId}`);
+      this.logger.debug(`[ConnectionManager] Released connection: ${connectionId}`, { connectionId });
     }
   }
 
@@ -194,7 +194,7 @@ export class ConnectionManager implements IConnectionManager {
     const cacheKey = `health:${connectionId}`;
 
     // Try to get cached health status first
-    const cachedHealth = await this.cache.getCache('websocket').get<ConnectionHealth>(cacheKey);
+    const cachedHealth = await this.cache.get<ConnectionHealth>(cacheKey);
     if (cachedHealth) {
       return cachedHealth;
     }
@@ -202,7 +202,7 @@ export class ConnectionManager implements IConnectionManager {
     const health = this.healthStatus.get(connectionId) || null;
     if (health) {
       // Cache health status for 15 seconds
-      await this.cache.getCache('websocket').set(cacheKey, health, 15000);
+      await this.cache.set(cacheKey, health, 15000);
     }
 
     return health;
@@ -224,10 +224,10 @@ export class ConnectionManager implements IConnectionManager {
       this.healthStatus.delete(connectionId);
 
       // Invalidate all cache entries related to this connection
-      await this.cache.getCache('websocket').invalidate(`health:${connectionId}`);
-      await this.cache.getCache('websocket').invalidate(`connections:${connection.feature}:available`);
+      await this.cache.invalidate(`health:${connectionId}`);
+      await this.cache.invalidate(`connections:${connection.feature}:available`);
 
-      this.logger.info(undefined, `[ConnectionManager] Removed connection: ${connectionId}`);
+      this.logger.info(`[ConnectionManager] Removed connection: ${connectionId}`, { connectionId });
     }
   }
 
@@ -241,11 +241,11 @@ export class ConnectionManager implements IConnectionManager {
 
           // Update cached health status
           const cacheKey = `health:${connectionId}`;
-          await this.cache.getCache('websocket').set(cacheKey, health, 15000);
+          await this.cache.set(cacheKey, health, 15000);
         } catch (error) {
           // Convert unknown error to Error type
           const errorObj = error instanceof Error ? error : new Error(String(error));
-          this.logger.error(undefined, `[ConnectionManager] Health check failed for ${connectionId}:`, errorObj);
+          this.logger.error(`[ConnectionManager] Health check failed for ${connectionId}:`, errorObj);
 
           // Mark as unhealthy
           const health: ConnectionHealth = {
@@ -263,7 +263,7 @@ export class ConnectionManager implements IConnectionManager {
 
           // Update cached health status
           const cacheKey = `health:${connectionId}`;
-          await this.cache.getCache('websocket').set(cacheKey, health, 15000);
+          await this.cache.set(cacheKey, health, 15000);
         }
       }
     );
@@ -434,7 +434,7 @@ export class ConnectionManager implements IConnectionManager {
     }
 
     if (idleConnections.length > 0) {
-      this.logger.info(undefined, `[ConnectionManager] Cleaned up ${idleConnections.length} idle connections`);
+      this.logger.info(`[ConnectionManager] Cleaned up ${idleConnections.length} idle connections`, { count: idleConnections.length });
     }
   }
 
@@ -448,7 +448,7 @@ export class ConnectionManager implements IConnectionManager {
     }
 
     if (unhealthyConnections.length > 0) {
-      this.logger.warn(undefined, `[ConnectionManager] Removed ${unhealthyConnections.length} unhealthy connections`);
+      this.logger.warn(`[ConnectionManager] Removed ${unhealthyConnections.length} unhealthy connections`, { count: unhealthyConnections.length });
     }
   }
 
@@ -457,7 +457,7 @@ export class ConnectionManager implements IConnectionManager {
       this.performHealthCheck().catch(error => {
         // Convert unknown error to Error type
         const errorObj = error instanceof Error ? error : new Error(String(error));
-        this.logger.error(undefined, '[ConnectionManager] Health check failed:', errorObj);
+        this.logger.error('[ConnectionManager] Health check failed:', errorObj);
       });
     }, this.config.healthCheckInterval);
   }
@@ -496,8 +496,8 @@ export class ConnectionManager implements IConnectionManager {
     await Promise.all(disconnectPromises);
 
     // Clear all WebSocket-related cache entries
-    await this.cache.getCache('websocket').clear();
+    await this.cache.clear();
 
-    this.logger.info(undefined, '[ConnectionManager] Cleanup completed');
+    this.logger.info('[ConnectionManager] Cleanup completed', { timestamp: Date.now() });
   }
 }
