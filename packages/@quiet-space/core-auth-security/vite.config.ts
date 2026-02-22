@@ -11,10 +11,15 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: {
+        'index': resolve(__dirname, 'src/index.ts'),
+        'rate-limiter': resolve(__dirname, 'src/rate-limiter/index.ts'),
+        'encryption': resolve(__dirname, 'src/encryption/index.ts'),
+        'audit': resolve(__dirname, 'src/audit/index.ts'),
+      },
       name: 'CoreAuthSecurity',
       formats: ['es', 'cjs'],
-      fileName: (format) => `index.${format === 'es' ? 'es' : 'cjs'}.js`,
+      fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'es' : 'cjs'}.js`,
     },
     rollupOptions: {
       external: ['@quiet-space/core-authentication'],

@@ -1,7 +1,7 @@
 {
   "name": "@quiet-space/core-auth-security",
   "version": "1.0.0",
-  "description": "Core Authentication Security Module - Security interfaces and utilities for authentication",
+  "description": "Core Authentication Security Module - Authentication security features including rate limiting and monitoring",
   "main": "dist/index.js",
   "module": "dist/index.es.js",
   "types": "dist/index.d.ts",
@@ -24,6 +24,21 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+    },
+    "./rate-limiter": {
+      "types": "./dist/rate-limiter.d.ts",
+      "import": "./dist/rate-limiter.es.js",
+      "require": "./dist/rate-limiter.cjs.js"
+    },
+    "./encryption": {
+      "types": "./dist/encryption.d.ts",
+      "import": "./dist/encryption.es.js",
+      "require": "./dist/encryption.cjs.js"
+    },
+    "./audit": {
+      "types": "./dist/audit.d.ts",
+      "import": "./dist/audit.es.js",
+      "require": "./dist/audit.cjs.js"
     }
   },
   "license": "UNLICENSED"
