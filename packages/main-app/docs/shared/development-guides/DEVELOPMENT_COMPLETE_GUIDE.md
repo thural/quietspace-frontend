@@ -43,13 +43,13 @@ cd QuietSpace-Frontend
 npm install
 
 # Start development server
-npm run dev
+yarn run dev
 
 # Run tests
-npm test
+yarn test
 
 # Build for production
-npm run build
+yarn run build
 ```
 
 ### **Environment Configuration**
@@ -568,7 +568,7 @@ COPY package*.json ./
 RUN npm ci --only=production
 
 COPY . .
-RUN npm run build
+RUN yarn run build
 
 FROM nginx:alpine
 COPY --from=builder /app/dist /usr/share/nginx/html
@@ -650,13 +650,13 @@ jobs:
         run: npm ci
       
       - name: Run linting
-        run: npm run lint
+        run: yarn run lint
       
       - name: Run type checking
-        run: npm run type-check
+        run: yarn run type-check
       
       - name: Run tests
-        run: npm run test:coverage
+        run: yarn run test:coverage
       
       - name: Upload coverage
         uses: codecov/codecov-action@v3
@@ -678,7 +678,7 @@ jobs:
         run: npm ci
       
       - name: Build application
-        run: npm run build
+        run: yarn run build
       
       - name: Build Docker image
         run: docker build -t quitespace-frontend:${{ github.sha }} .

@@ -347,7 +347,7 @@ export default defineConfig({
     "build": "vite build",
     "build:analyze": "vite build && npx vite-bundle-analyzer dist/static/js/*.js",
     "build:stats": "vite build && npx rollup-plugin-visualizer dist/static/js/*.js",
-    "size-check": "npm run build && bundlesize"
+    "size-check": "yarn run build && bundlesize"
   }
 }
 ```

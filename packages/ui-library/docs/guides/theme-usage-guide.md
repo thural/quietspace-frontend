@@ -417,7 +417,7 @@ export default MyComponent;
 node scripts/validate-theme-usage.cjs
 
 # Run tests
-npm test -- theme-compliance
+yarn test -- theme-compliance
 ```
 
 ### ESLint Rules

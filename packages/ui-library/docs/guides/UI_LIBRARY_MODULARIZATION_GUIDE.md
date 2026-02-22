@@ -913,9 +913,9 @@ yarn build:all
 {
   "version": "0.1.0",
   "scripts": {
-    "version:patch": "npm version patch",
-    "version:minor": "npm version minor",
-    "version:major": "npm version major",
+    "version:patch": "yarn version patch",
+    "version:minor": "yarn version minor",
+    "version:major": "yarn version major",
     "preversion": "yarn test && yarn lint",
     "version": "yarn build",
     "postversion": "git push && git push --tags"

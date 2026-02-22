@@ -67,7 +67,7 @@ rm -rf node_modules package-lock.json
 npm install
 
 # If still failing, try with legacy peer deps
-npm install --legacy-peer-deps
+yarn add --legacy-peer-deps
 ```
 
 ### **Issue: Port Already in Use**
@@ -86,7 +86,7 @@ lsof -i :3000
 kill -9 <PID>
 
 # Or use different port
-npm run dev -- --port 3001
+yarn run dev -- --port 3001
 ```
 
 ---
@@ -144,10 +144,10 @@ Error: Cannot resolve module '@emotion/css'
 npm list @emotion/css
 
 # Install missing module
-npm install @emotion/css
+yarn add @emotion/css
 
 # Check for version conflicts
-npm ls @emotion/css
+yarn list @emotion/css
 ```
 
 ### **Issue: ESLint Configuration Errors**
@@ -166,7 +166,7 @@ npx eslint --print-config .eslintrc.js
 2. **Check for syntax errors** in config file
 3. **Update to latest ESLint**:
 ```bash
-npm install eslint@latest --save-dev
+yarn add eslint@latest --save-dev
 ```
 
 ---
@@ -249,7 +249,7 @@ const handleClick = useCallback(() => {
 **Solution**:
 1. **Check bundle size**:
 ```bash
-npm run build
+yarn run build
 npx vite-bundle-analyzer dist
 ```
 

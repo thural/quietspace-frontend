@@ -320,16 +320,16 @@ jobs:
         run: npm ci
       
       - name: Run linting
-        run: npm run lint
+        run: yarn run lint
       
       - name: Run type checking
-        run: npm run type-check
+        run: yarn run type-check
       
       - name: Run unit tests
-        run: npm run test:unit -- --coverage
+        run: yarn run test:unit -- --coverage
       
       - name: Run integration tests
-        run: npm run test:integration
+        run: yarn run test:integration
       
       - name: Upload coverage reports
         uses: codecov/codecov-action@v3
@@ -337,19 +337,19 @@ jobs:
           file: ./coverage/lcov.info
       
       - name: Run E2E tests
-        run: npm run test:e2e
+        run: yarn run test:e2e
       
       - name: Run performance tests
-        run: npm run test:performance
+        run: yarn run test:performance
       
       - name: Run accessibility tests
-        run: npm run test:accessibility
+        run: yarn run test:accessibility
       
       - name: Security audit
         run: npm audit --audit-level=high
       
       - name: Bundle size analysis
-        run: npm run build && npx bundlesize
+        run: yarn run build && npx bundlesize
 
   quality-gates:
     runs-on: ubuntu-latest
@@ -382,7 +382,7 @@ jobs:
   "husky": {
     "hooks": {
       "pre-commit": "lint-staged",
-      "pre-push": "npm run test:unit && npm run type-check"
+      "pre-push": "yarn run test:unit && yarn run type-check"
     }
   },
   "lint-staged": {
@@ -467,7 +467,7 @@ module.exports = {
   ci: {
     collect: {
       url: ['http://localhost:3000'],
-      startServerCommand: 'npm run dev',
+      startServerCommand: 'yarn run dev',
       startServerReadyPattern: 'Local:',
       startServerReadyTimeout: 30000
     },

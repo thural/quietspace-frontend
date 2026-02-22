@@ -21,7 +21,7 @@ This directory contains comprehensive documentation for the QuietSpace Frontend 
 
 ### **Installation**
 ```bash
-npm install @quiet-space/ui-components
+yarn add @quiet-space/ui-components
 ```
 
 ### **Basic Usage**
@@ -356,10 +356,10 @@ git clone https://github.com/your-org/quiet-space-frontend
 npm install
 
 # Start development server
-npm run dev
+yarn run dev
 
 # Run tests
-npm test
+yarn test
 ```
 
 ### **Component Development Workflow**

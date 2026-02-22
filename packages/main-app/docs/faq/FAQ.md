@@ -47,14 +47,14 @@ npm install
 cp .env.example .env.local
 
 # Start development server
-npm run dev
+yarn run dev
 ```
 
-### **Q: What's the difference between `npm run dev` and `npm run build`?**
+### **Q: What's the difference between `yarn run dev` and `yarn run build`?**
 
 **A:** 
-- `npm run dev`: Starts development server with hot reload, source maps, and fast refresh
-- `npm run build`: Creates optimized production build for deployment
+- `yarn run dev`: Starts development server with hot reload, source maps, and fast refresh
+- `yarn run build`: Creates optimized production build for deployment
 
 ---
 
@@ -434,11 +434,11 @@ test('hook returns correct values', () => {
 
 **A:** Run the build command:
 ```bash
-npm run build
+yarn run build
 
 # The build output will be in the 'dist' directory
-# Use 'npm run preview' to test the production build locally
-npm run preview
+# Use 'yarn run preview' to test the production build locally
+yarn run preview
 ```
 
 ### **Q: What environment variables are needed for production?**
@@ -481,8 +481,8 @@ jobs:
           cache: 'npm'
       
       - run: npm ci
-      - run: npm run build
-      - run: npm test
+      - run: yarn run build
+      - run: yarn test
       
       - name: Deploy
         run: echo "Deploy to production"

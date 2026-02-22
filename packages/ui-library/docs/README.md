@@ -29,7 +29,7 @@ This directory contains comprehensive documentation for the QuietSpace UI Librar
 ## 📖 Additional Resources
 
 - **Main UI Library README**: [../README.md](../README.md)
-- **Component Documentation**: Available via Storybook (run `npm run storybook`)
+- **Component Documentation**: Available via Storybook (run `yarn run storybook`)
 - **API Reference**: Check individual component documentation in Storybook
 
 ## 🤝 Contributing

@@ -39,9 +39,9 @@ node validation/scripts/complete-black-box-validation.cjs
 You can run all validation scripts using the package.json scripts:
 
 ```bash
-npm run validate:auth
-npm run validate:cache
-npm run validate:all
+yarn run validate:auth
+yarn run validate:cache
+yarn run validate:all
 ```
 
 ## 📋 Validation Types

@@ -99,15 +99,15 @@ src/
 ### **Web Platform Setup**
 ```bash
 # Install web dependencies
-npm install react react-dom react-router-dom
-npm install -D @types/react @types/react-dom
+yarn add react react-dom react-router-dom
+yarn add -D @types/react @types/react-dom
 
 # Web-specific tools
-npm install vite @vitejs/plugin-react
-npm install -D @types/node
+yarn add vite @vitejs/plugin-react
+yarn add -D @types/node
 
 # Web development server
-npm run dev:web
+yarn run dev:web
 ```
 
 **Web Configuration (vite.config.ts):**
@@ -143,11 +143,11 @@ npx react-native init QuietSpaceMobile
 cd QuietSpaceMobile
 
 # Install shared code
-npm install ../shared
+yarn add ../shared
 
 # Mobile-specific dependencies
-npm install @react-navigation/native @react-navigation/stack
-npm install react-native-screens react-native-safe-area-context
+yarn add @react-navigation/native @react-navigation/stack
+yarn add react-native-screens react-native-safe-area-context
 ```
 
 **Mobile Configuration (metro.config.js):**
@@ -178,14 +178,14 @@ module.exports = (async () => {
 ### **Desktop Platform Setup**
 ```bash
 # Install Electron
-npm install electron electron-builder
-npm install -D @types/electron
+yarn add electron electron-builder
+yarn add -D @types/electron
 
 # Desktop-specific dependencies
-npm install electron-store electron-updater
+yarn add electron-store electron-updater
 
 # Desktop build
-npm run build:desktop
+yarn run build:desktop
 ```
 
 **Desktop Configuration (electron-builder.json):**
@@ -660,7 +660,7 @@ export const DesktopFeatures = {
     "dev:web": "vite --config vite.config.web.ts",
     "build:web": "tsc && vite build --config vite.config.web.ts",
     "preview:web": "vite preview --config vite.config.web.ts",
-    "deploy:web": "npm run build:web && netlify deploy --prod --dir=dist/web"
+    "deploy:web": "yarn run build:web && netlify deploy --prod --dir=dist/web"
   }
 }
 ```
@@ -669,10 +669,10 @@ export const DesktopFeatures = {
 ```toml
 [build]
   publish = "dist/web"
-  command = "npm run build:web"
+  command = "yarn run build:web"
 
 [context.production]
-  command = "npm run build:web"
+  command = "yarn run build:web"
 
 [[redirects]]
   from = "/*"
@@ -687,8 +687,8 @@ export const DesktopFeatures = {
     "dev:mobile": "npx react-native start",
     "build:android": "cd android && ./gradlew assembleRelease",
     "build:ios": "cd ios && xcodebuild -workspace QuietSpace.xcworkspace -scheme QuietSpace -configuration Release",
-    "deploy:android": "npm run build:android && fastlane deploy_android",
-    "deploy:ios": "npm run build:ios && fastlane deploy_ios"
+    "deploy:android": "yarn run build:android && fastlane deploy_android",
+    "deploy:ios": "yarn run build:ios && fastlane deploy_ios"
   }
 }
 ```
@@ -728,11 +728,11 @@ end
 {
   "scripts": {
     "dev:desktop": "electron .",
-    "build:desktop": "npm run build:web && electron-builder",
-    "build:desktop:mac": "npm run build:web && electron-builder --mac",
-    "build:desktop:win": "npm run build:web && electron-builder --win",
-    "build:desktop:linux": "npm run build:web && electron-builder --linux",
-    "deploy:desktop": "npm run build:desktop && electron-builder --publish always"
+    "build:desktop": "yarn run build:web && electron-builder",
+    "build:desktop:mac": "yarn run build:web && electron-builder --mac",
+    "build:desktop:win": "yarn run build:web && electron-builder --win",
+    "build:desktop:linux": "yarn run build:web && electron-builder --linux",
+    "deploy:desktop": "yarn run build:desktop && electron-builder --publish always"
   }
 }
 ```
