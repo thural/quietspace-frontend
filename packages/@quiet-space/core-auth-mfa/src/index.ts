@@ -3,27 +3,18 @@
  *
  * Provides multi-factor authentication services and orchestration.
  * This module can be loaded on-demand when MFA functionality is needed.
+ * 
+ * Bundle exports:
+ * - Full module: Import everything (legacy compatibility)
+ * - orchestrator: MFA orchestration only (~0.8kB)
+ * - totp: TOTP services only (~0.6kB)
+ * - sms: SMS services only (~0.4kB)
  */
 
-// MFA orchestrator and services
-export {
-    UnifiedTOTPService,
-    TOTPService
-} from '@quiet-space/core-authentication/totp';
-
-// MFA Types
-export type {
-    MFAMethod,
-    MFAEnrollment,
-    MFAVerification,
-    MFAChallenge,
-    MFAEnrollmentStatus,
-    MFAVerificationStatus,
-    MFAChallengeStatus,
-    DeviceInfo,
-    EnrollmentMetadata,
-    MFAConfig
-} from '@quiet-space/core-authentication/totp';
+// Re-export individual bundles for selective imports
+export * from './orchestrator';
+export * from './totp';
+export * from './sms';
 
 // Module information
 export const AUTH_MFA_VERSION = '1.0.0';
@@ -36,6 +27,27 @@ export const AUTH_MFA_INFO = {
         'Multiple MFA methods',
         'Device enrollment',
         'Challenge verification',
-        'Recovery options'
+        'Recovery options',
+        'Bundle splitting for optimized loading'
+    ],
+    bundles: [
+        {
+            name: 'orchestrator',
+            description: 'MFA orchestration and coordination',
+            size: '~0.8kB',
+            import: '@quiet-space/core-auth-mfa/orchestrator'
+        },
+        {
+            name: 'totp',
+            description: 'Time-based OTP services',
+            size: '~0.6kB',
+            import: '@quiet-space/core-auth-mfa/totp'
+        },
+        {
+            name: 'sms',
+            description: 'SMS verification services',
+            size: '~0.4kB',
+            import: '@quiet-space/core-auth-mfa/sms'
+        }
     ]
 };

@@ -1,7 +1,7 @@
 {
   "name": "@quiet-space/core-auth-mfa",
   "version": "1.0.0",
-  "description": "Core Authentication MFA Module - Multi-factor authentication interfaces and utilities",
+  "description": "Core Authentication MFA Module - Multi-factor authentication services and orchestration",
   "main": "dist/index.js",
   "module": "dist/index.es.js",
   "types": "dist/index.d.ts",
@@ -24,6 +24,21 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+    },
+    "./orchestrator": {
+      "types": "./dist/orchestrator.d.ts",
+      "import": "./dist/orchestrator.es.js",
+      "require": "./dist/orchestrator.cjs.js"
+    },
+    "./totp": {
+      "types": "./dist/totp.d.ts",
+      "import": "./dist/totp.es.js",
+      "require": "./dist/totp.cjs.js"
+    },
+    "./sms": {
+      "types": "./dist/sms.d.ts",
+      "import": "./dist/sms.es.js",
+      "require": "./dist/sms.cjs.js"
     }
   },
   "license": "UNLICENSED"

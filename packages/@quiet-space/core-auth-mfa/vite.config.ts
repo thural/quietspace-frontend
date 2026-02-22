@@ -11,10 +11,15 @@ export default defineConfig({
   ],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: {
+        'index': resolve(__dirname, 'src/index.ts'),
+        'orchestrator': resolve(__dirname, 'src/orchestrator/index.ts'),
+        'totp': resolve(__dirname, 'src/totp/index.ts'),
+        'sms': resolve(__dirname, 'src/sms/index.ts'),
+      },
       name: 'CoreAuthMFA',
       formats: ['es', 'cjs'],
-      fileName: (format) => `index.${format === 'es' ? 'es' : 'cjs'}.js`,
+      fileName: (format, entryName) => `${entryName}.${format === 'es' ? 'es' : 'cjs'}.js`,
     },
     rollupOptions: {
       external: ['@quiet-space/core-authentication'],
