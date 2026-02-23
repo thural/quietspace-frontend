@@ -229,12 +229,16 @@ The original `EnterpriseAuthExample.tsx` has been refactored to use these reusab
 ### Before (Monolithic)
 ```tsx
 // All functionality in one large component
-const EnterpriseAuthExample = () => {
+class EnterpriseAuthExample extends PureComponent {
   // 400+ lines of mixed concerns
   // Inline components
   // Hard to reuse
   // Difficult to maintain
-};
+  
+  render() {
+    return <div>{/* Monolithic implementation */}</div>;
+  }
+}
 ```
 
 ### After (Composable)
@@ -250,12 +254,20 @@ import {
   MigrationInfo
 } from '@shared/ui/components';
 
-const EnterpriseAuthExampleRefactored = () => {
+class EnterpriseAuthExampleRefactored extends PureComponent {
   // Clean separation of concerns
   // Reusable components
   // Easy to maintain
   // Consistent behavior
-};
+  
+  render() {
+    return (
+      <div>
+        {/* Composable implementation */}
+      </div>
+    );
+  }
+}
 ```
 
 ## 📦 Usage Examples
@@ -272,52 +284,98 @@ import {
   ErrorMessage
 } from '@shared/ui/components';
 
-const AuthenticationFlow = () => {
-  return (
-    <div>
-      {/* Status Display */}
-      <AuthStatus
-        isAuthenticated={isAuthenticated}
-        user={user}
-        variant="default"
-      />
-      
-      {/* Security Information */}
-      <SecurityStatus
-        requiresTwoFactor={requires2FA}
-        deviceTrusted={deviceTrusted}
-        sessionExpiry={sessionExpiry}
-        onTrustDevice={handleTrustDevice}
-      />
-      
-      {/* 2FA Verification */}
-      {requires2FA && (
-        <TwoFactorAuth
-          onVerify={handle2FAVerify}
-          isLoading={isLoading}
+interface IAuthenticationFlowProps {
+  isAuthenticated: boolean;
+  user: User;
+  requires2FA: boolean;
+  deviceTrusted: boolean;
+  sessionExpiry: Date;
+  isLoading: boolean;
+  onTrustDevice: () => void;
+  on2FAVerify: (code: string) => void;
+}
+
+class AuthenticationFlow extends PureComponent<IAuthenticationFlowProps> {
+  private handleTrustDevice = (): void => {
+    this.props.onTrustDevice();
+  };
+
+  private handle2FAVerify = (code: string): void => {
+    this.props.on2FAVerify(code);
+  };
+
+  render() {
+    const { 
+      isAuthenticated, 
+      user, 
+      requires2FA, 
+      deviceTrusted, 
+      sessionExpiry, 
+      isLoading 
+    } = this.props;
+
+    return (
+      <div>
+        {/* Status Display */}
+        <AuthStatus
+          isAuthenticated={isAuthenticated}
+          user={user}
+          variant="default"
         />
-      )}
-      
-      {/* User Actions */}
-      {isAuthenticated && (
-        <AuthenticatedActions
-          onRefreshToken={refreshToken}
-          onLogout={logout}
+        
+        {/* Security Information */}
+        <SecurityStatus
+          requiresTwoFactor={requires2FA}
+          deviceTrusted={deviceTrusted}
+          sessionExpiry={sessionExpiry}
+          onTrustDevice={this.handleTrustDevice}
         />
-      )}
-      
-      {/* Loading and Error States */}
-      {isLoading && <LoadingSpinner />}
-      {error && (
-        <ErrorMessage
-          error={error}
-          onRetry={retry}
-          onClear={clearError}
-        />
-      )}
-    </div>
-  );
-};
+        
+        {/* 2FA Verification */}
+        {requires2FA && (
+          <TwoFactorAuth
+            onVerify={this.handle2FAVerify}
+            isLoading={isLoading}
+          />
+        )}
+        
+        {/* User Actions */}
+        {isAuthenticated && (
+          <AuthenticatedActions
+            onRefreshToken={this.handleRefreshToken}
+            onLogout={this.handleLogout}
+          />
+        )}
+        
+        {/* Loading and Error States */}
+        {isLoading && <LoadingSpinner />}
+        {error && (
+          <ErrorMessage
+            error={error}
+            onRetry={this.handleRetry}
+            onClear={this.handleClearError}
+          />
+        )}
+      </div>
+    );
+  }
+
+  private handleRefreshToken = (): void => {
+    // Handle token refresh logic
+  };
+
+  private handleLogout = (): void => {
+    // Handle logout logic
+  };
+
+  private handleRetry = (): void => {
+    // Handle retry logic
+  };
+
+  private handleClearError = (): void => {
+    // Handle error clearing logic
+  };
+}
 ```
 
 ## 🎨 Customization

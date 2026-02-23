@@ -1,21 +1,21 @@
-# Class-Based React Guidelines
+# Class-Based Component Guidelines
 
 ## 🎯 Overview
 
-This comprehensive guide covers class-based React development patterns, best practices, and migration strategies for building enterprise-grade React applications.
-
-**📖 Related Documentation**: For detailed decoupling patterns and enterprise architecture, see the [Enterprise React Decoupling Guide](development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md).
+This comprehensive guide consolidates all class-based React component patterns, best practices, and implementation guidelines for building enterprise-grade React applications in the QuietSpace Frontend project.
 
 ---
 
 ## 📋 Table of Contents
 
 1. [Class-Based React Fundamentals](#class-based-react-fundamentals)
-2. [Best Practices](#best-practices)
-3. [Component Patterns](#component-patterns)
-4. [Migration Strategies](#migration-strategies)
-5. [Performance Optimization](#performance-optimization)
-6. [Testing Class Components](#testing-class-components)
+2. [16 Best Practices](#16-best-practices)
+3. [Component Architecture Patterns](#component-architecture-patterns)
+4. [Enterprise Integration](#enterprise-integration)
+5. [Migration Strategies](#migration-strategies)
+6. [Performance Optimization](#performance-optimization)
+7. [Testing Class Components](#testing-class-components)
+8. [Real-World Examples](#real-world-examples)
 
 ---
 
@@ -122,11 +122,9 @@ export default ComponentName;
 
 ---
 
-## 📚 Best Practices
+## 📚 16 Best Practices
 
-### **16 Best Practices for Class-Based Components**
-
-#### **1. Separate Logic from Rendering**
+### **1. Separate Logic from Rendering**
 ```typescript
 class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   // ✅ GOOD: Separate business logic
@@ -154,7 +152,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
 }
 ```
 
-#### **2. Bind Methods in Constructor**
+### **2. Bind Methods in Constructor**
 ```typescript
 class SearchComponent extends PureComponent<ISearchProps, ISearchState> {
   constructor(props: ISearchProps) {
@@ -175,7 +173,7 @@ class SearchComponent extends PureComponent<ISearchProps, ISearchState> {
 }
 ```
 
-#### **3. Destructure Props and State**
+### **3. Destructure Props and State**
 ```typescript
 class ProductCard extends PureComponent<IProductCardProps, IProductCardState> {
   render(): ReactNode {
@@ -206,7 +204,7 @@ class ProductCard extends PureComponent<IProductCardProps, IProductCardState> {
 }
 ```
 
-#### **4. Group Related Lifecycle Methods**
+### **4. Group Related Lifecycle Methods**
 ```typescript
 class DataComponent extends PureComponent<IDataProps, IDataState> {
   // ✅ GOOD: Group lifecycle methods by phase
@@ -244,7 +242,7 @@ class DataComponent extends PureComponent<IDataProps, IDataState> {
 }
 ```
 
-#### **5. Break Down into Smaller Components**
+### **5. Break Down into Smaller Components**
 ```typescript
 class ComplexForm extends PureComponent<IComplexFormProps, IComplexFormState> {
   render(): ReactNode {
@@ -272,7 +270,7 @@ class UserSection extends PureComponent<IUserSectionProps> {
 }
 ```
 
-#### **6. Use Default Props and PropTypes**
+### **6. Use Default Props and PropTypes**
 ```typescript
 interface IButtonProps {
   children: ReactNode;
@@ -288,15 +286,6 @@ class Button extends PureComponent<IButtonProps> {
     variant: 'primary',
     size: 'medium',
     disabled: false
-  };
-
-  // ✅ GOOD: PropTypes (if using prop-types)
-  static propTypes = {
-    children: PropTypes.node.isRequired,
-    variant: PropTypes.oneOf(['primary', 'secondary', 'danger']),
-    size: PropTypes.oneOf(['small', 'medium', 'large']),
-    disabled: PropTypes.bool,
-    onClick: PropTypes.func
   };
 
   render(): ReactNode {
@@ -315,7 +304,7 @@ class Button extends PureComponent<IButtonProps> {
 }
 ```
 
-#### **7. Handle State Updates Immutably**
+### **7. Handle State Updates Immutably**
 ```typescript
 class TodoList extends PureComponent<ITodoListProps, ITodoListState> {
   private addTodo = (text: string): void => {
@@ -340,7 +329,7 @@ class TodoList extends PureComponent<ITodoListProps, ITodoListState> {
 }
 ```
 
-#### **8. Implement Error Boundaries**
+### **8. Implement Error Boundaries**
 ```typescript
 class ErrorBoundary extends PureComponent<IErrorBoundaryProps, IErrorBoundaryState> {
   constructor(props: IErrorBoundaryProps) {
@@ -373,7 +362,7 @@ class ErrorBoundary extends PureComponent<IErrorBoundaryProps, IErrorBoundarySta
 }
 ```
 
-#### **9. Follow Consistent Naming and Formatting**
+### **9. Follow Consistent Naming and Formatting**
 ```typescript
 class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   // ✅ GOOD: Consistent naming
@@ -401,7 +390,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
 }
 ```
 
-#### **10. Avoid Inline Styles and Logic**
+### **10. Avoid Inline Styles and Logic**
 ```typescript
 class StyledComponent extends PureComponent<IStyledComponentProps> {
   // ✅ GOOD: Use CSS classes instead of inline styles
@@ -423,7 +412,7 @@ class StyledComponent extends PureComponent<IStyledComponentProps> {
 }
 ```
 
-#### **11. Use React.PureComponent by Default**
+### **11. Use React.PureComponent by Default**
 ```typescript
 // ✅ GOOD: Use PureComponent for performance
 class ProductCard extends PureComponent<IProductCardProps, IProductCardState> {
@@ -453,7 +442,7 @@ class ComplexComponent extends Component<IComplexComponentProps, IComplexCompone
 }
 ```
 
-#### **12. Organize by "The Class Anatomy"**
+### **12. Organize by "The Class Anatomy"**
 ```typescript
 class WellOrganizedComponent extends PureComponent<IProps, IState> {
   // 1. Static properties
@@ -496,7 +485,7 @@ class WellOrganizedComponent extends PureComponent<IProps, IState> {
 }
 ```
 
-#### **13. Avoid Anonymous Functions in Render**
+### **13. Avoid Anonymous Functions in Render**
 ```typescript
 class BadComponent extends PureComponent<IBadComponentProps> {
   render(): ReactNode {
@@ -534,7 +523,7 @@ class GoodComponent extends PureComponent<IGoodComponentProps> {
 }
 ```
 
-#### **14. Leverage Private Class Fields**
+### **14. Leverage Private Class Fields**
 ```typescript
 class ModernComponent extends PureComponent<IModernComponentProps, IModernComponentState> {
   // ✅ GOOD: Private class fields
@@ -566,7 +555,7 @@ class ModernComponent extends PureComponent<IModernComponentProps, IModernCompon
 }
 ```
 
-#### **15. Strict TypeScript Interfaces**
+### **15. Strict TypeScript Interfaces**
 ```typescript
 interface IUserProfileProps {
   user: User;
@@ -605,7 +594,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
 }
 ```
 
-#### **16. Debounced State Updates**
+### **16. Debounced State Updates**
 ```typescript
 class SearchComponent extends PureComponent<ISearchProps, ISearchState> {
   private debounceTimer: NodeJS.Timeout | null = null;
@@ -653,148 +642,174 @@ class SearchComponent extends PureComponent<ISearchProps, ISearchState> {
 
 ---
 
-## 🎨 Component Patterns
+## 🏗️ Component Architecture Patterns
 
-**📖 For comprehensive decoupling patterns and enterprise architecture, see the [Enterprise React Decoupling Guide](development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)**
+### **Standard Directory Pattern**
+```
+ComponentName/
+├── index.ts              # Clean barrel exports
+├── interfaces/
+│   ├── IComponentName.ts     # TypeScript interfaces
+│   └── index.ts              # Interface exports
+├── styles/
+│   ├── ComponentName.styles.ts  # Emotion CSS styles
+│   └── index.ts              # Style exports
+└── ComponentName.tsx       # Pure component logic
+```
 
-### **Container Component Pattern**
+### **Interface Separation**
 ```typescript
-interface IContainerProps {
-  children: ReactNode;
-  className?: string;
-  maxWidth?: string;
-  padding?: string;
+// interfaces/IComponentName.ts
+export interface IComponentNameProps {
+  // Props definition with comprehensive JSDoc
 }
 
-class Container extends PureComponent<IContainerProps> {
-  static defaultProps: Partial<IContainerProps> = {
-    maxWidth: '1200px',
-    padding: '1rem'
+export interface IComponentNameState {
+  // State definition with type safety
+}
+```
+
+### **Style Extraction**
+```typescript
+// styles/ComponentName.styles.ts
+import { css } from '@emotion/css';
+import { getSpacing, getColor, getRadius } from '../../../utils';
+import { ThemeTokens } from '@/core/theming';
+
+export const createComponentStyles = (props: IComponentNameProps & { theme: ThemeTokens }) => css`
+  // Enterprise-grade Emotion CSS with theme dependency injection
+  padding: ${getSpacing(props.theme, 'md')};
+  background-color: ${getColor(props.theme, 'background.primary')};
+  border-radius: ${getRadius(props.theme, 'md')};
+`;
+```
+
+### **Component Purity**
+```typescript
+// ComponentName.tsx
+import { createComponentStyles } from './styles';
+import { IComponentNameProps } from './interfaces';
+
+interface IComponentNamePropsWithTheme extends IComponentNameProps {
+  theme: ThemeTokens;
+}
+
+class ComponentName extends PureComponent<IComponentNamePropsWithTheme> {
+  override render() {
+    // Pure rendering logic with theme dependency injection
+    return <div css={createComponentStyles(this.props)}>...</div>;
+  }
+}
+```
+
+---
+
+## 🏢 Enterprise Integration
+
+### **Theme Integration**
+```typescript
+// Theme utility functions
+import { 
+  getSpacing, 
+  getColor, 
+  getTypography, 
+  getRadius, 
+  getShadow, 
+  getTransition 
+} from '../../../utils';
+
+// Component with theme integration
+class ThemedComponent extends PureComponent<IComponentProps> {
+  private getStyles = () => {
+    return css`
+      padding: ${getSpacing(this.props.theme, 'md')};
+      background-color: ${getColor(this.props.theme, 'background.primary')};
+      border-radius: ${getRadius(this.props.theme, 'md')};
+      transition: ${getTransition(this.props.theme, 'fast')};
+    `;
   };
 
   render(): ReactNode {
-    const { children, className, maxWidth, padding } = this.props;
-
-    const containerStyle: React.CSSProperties = {
-      maxWidth,
-      padding,
-      margin: '0 auto',
-      width: '100%'
-    };
-
     return (
-      <div className={className} style={containerStyle}>
-        {children}
+      <div className={this.getStyles()}>
+        {this.props.children}
       </div>
     );
   }
 }
 ```
 
-### **Form Component Pattern**
+### **Dependency Injection**
 ```typescript
-interface IFormProps {
-  onSubmit: (data: FormData) => void;
-  initialValues?: FormData;
-  validation?: ValidationSchema;
-}
-
-interface IFormState {
-  data: FormData;
-  errors: Record<string, string>;
-  isSubmitting: boolean;
-}
-
-class Form extends PureComponent<IFormProps, IFormState> {
-  constructor(props: IFormProps) {
+// Service injection through constructor
+class ServiceComponent extends PureComponent<IServiceComponentProps> {
+  constructor(
+    props: IServiceComponentProps,
+    @Inject(TYPES.AUTH_SERVICE) private authService: IAuthService
+  ) {
     super(props);
-    this.state = {
-      data: props.initialValues || {},
-      errors: {},
-      isSubmitting: false
-    };
   }
 
-  private handleChange = (field: string, value: string): void => {
-    this.setState(prevState => ({
-      data: { ...prevState.data, [field]: value },
-      errors: { ...prevState.errors, [field]: '' }
-    }));
-  };
-
-  private handleSubmit = async (event: React.FormEvent): Promise<void> => {
-    event.preventDefault();
-    
-    this.setState({ isSubmitting: true });
-
+  private handleAuth = async (): Promise<void> => {
     try {
-      await this.props.onSubmit(this.state.data);
+      await this.authService.authenticate(this.props.credentials);
     } catch (error) {
-      this.setState({ errors: { submit: error.message } });
-    } finally {
-      this.setState({ isSubmitting: false });
+      console.error('Authentication failed:', error);
     }
   };
 
   render(): ReactNode {
-    const { data, errors, isSubmitting } = this.state;
-
     return (
-      <form onSubmit={this.handleSubmit}>
-        <input
-          value={data.name || ''}
-          onChange={(e) => this.handleChange('name', e.target.value)}
-          placeholder="Name"
-        />
-        {errors.name && <span className="error">{errors.name}</span>}
-        
-        <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? 'Submitting...' : 'Submit'}
+      <div>
+        <button onClick={this.handleAuth}>
+          Authenticate
         </button>
-        
-        {errors.submit && <div className="error">{errors.submit}</div>}
-      </form>
+      </div>
     );
   }
 }
 ```
 
-### **List Component Pattern**
+### **Error Handling**
 ```typescript
-interface IListProps {
-  items: Item[];
-  renderItem: (item: Item, index: number) => ReactNode;
-  keyExtractor: (item: Item, index: number) => string;
-  emptyMessage?: string;
-  loading?: boolean;
-}
+class ErrorHandlingComponent extends PureComponent<IErrorHandlingProps> {
+  constructor(props: IErrorHandlingProps) {
+    super(props);
+    this.state = {
+      error: null,
+      hasError: false
+    };
+  }
 
-class List extends PureComponent<IListProps> {
-  static defaultProps: Partial<IListProps> = {
-    emptyMessage: 'No items found',
-    loading: false
+  static getDerivedStateFromError(error: Error): IErrorHandlingState {
+    return {
+      error,
+      hasError: true
+    };
+  }
+
+  componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    console.error('Component error:', error, errorInfo);
+    // Log to error service
+    this.errorService.logError(error, errorInfo);
+  }
+
+  private retry = (): void => {
+    this.setState({ error: null, hasError: false });
   };
 
   render(): ReactNode {
-    const { items, renderItem, keyExtractor, emptyMessage, loading } = this.props;
-
-    if (loading) {
-      return <div className="loading">Loading...</div>;
+    if (this.state.hasError) {
+      return (
+        <div className="error-fallback">
+          <h2>Something went wrong</h2>
+          <p>{this.state.error?.message}</p>
+          <button onClick={this.retry}>Retry</button>
+        </div>
+      );
     }
 
-    if (items.length === 0) {
-      return <div className="empty">{emptyMessage}</div>;
-    }
-
-    return (
-      <ul className="list">
-        {items.map((item, index) => (
-          <li key={keyExtractor(item, index)}>
-            {renderItem(item, index)}
-          </li>
-        ))}
-      </ul>
-    );
+    return this.props.children;
   }
 }
 ```
@@ -802,8 +817,6 @@ class List extends PureComponent<IListProps> {
 ---
 
 ## 🔄 Migration Strategies
-
-**📖 For detailed migration patterns and enterprise decoupling strategies, see the [Enterprise React Decoupling Guide](development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)**
 
 ### **From Functional to Class-Based**
 ```typescript
@@ -861,12 +874,6 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     this.setState({ isEditing: false });
   };
 
-  private handleChange = (field: string, value: string): void => {
-    this.setState(prevState => ({
-      formData: { ...prevState.formData, [field]: value }
-    }));
-  };
-
   render(): ReactNode {
     const { user } = this.props;
     const { isEditing, formData } = this.state;
@@ -876,7 +883,10 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
         {isEditing ? (
           <input
             value={formData.name || ''}
-            onChange={(e) => this.handleChange('name', e.target.value)}
+            onChange={(e) => this.setState(prevState => ({
+              ...prevState,
+              formData: { ...prevState.formData, name: e.target.value }
+            }))}
           />
         ) : (
           <span>{user.name}</span>
@@ -890,94 +900,9 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
 }
 ```
 
-### **From Hooks to Class Methods**
-```typescript
-// BEFORE: Custom Hook
-const useApi = (url: string) => {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const fetchData = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch(url);
-      const result = await response.json();
-      setData(result);
-    } catch (err) {
-      setError(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-  }, [url]);
-
-  return { data, loading, error, refetch: fetchData };
-};
-
-// AFTER: Class-Based Service
-class ApiService {
-  private url: string;
-
-  constructor(url: string) {
-    this.url = url;
-  }
-
-  async fetchData(): Promise<any> {
-    const response = await fetch(this.url);
-    return response.json();
-  }
-}
-
-// Component using the service
-class DataComponent extends PureComponent<IDataComponentProps, IDataComponentState> {
-  private apiService: ApiService;
-
-  constructor(props: IDataComponentProps) {
-    super(props);
-    this.apiService = new ApiService(props.url);
-    this.state = {
-      data: null,
-      loading: false,
-      error: null
-    };
-  }
-
-  componentDidMount(): void {
-    this.fetchData();
-  }
-
-  private fetchData = async (): Promise<void> => {
-    this.setState({ loading: true });
-    
-    try {
-      const data = await this.apiService.fetchData();
-      this.setState({ data, loading: false });
-    } catch (error) {
-      this.setState({ error: error as Error, loading: false });
-    }
-  };
-
-  render(): ReactNode {
-    const { data, loading, error } = this.state;
-
-    if (loading) return <div>Loading...</div>;
-    if (error) return <div>Error: {error.message}</div>;
-    if (!data) return <div>No data</div>;
-
-    return <div>{JSON.stringify(data)}</div>;
-  }
-}
-```
-
 ---
 
 ## ⚡ Performance Optimization
-
-**📖 For enterprise performance patterns and optimization strategies, see the [Enterprise React Decoupling Guide](development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)**
 
 ### **PureComponent Usage**
 ```typescript
@@ -1064,8 +989,6 @@ class LazyLoadingComponent extends PureComponent<ILazyLoadingProps, ILazyLoading
 
 ## 🧪 Testing Class Components
 
-**📖 For comprehensive testing strategies and quality assurance patterns, see the [Quality Assurance Guide](development-guides/QUALITY_ASSURANCE.md)**
-
 ### **Unit Testing**
 ```typescript
 describe('UserProfile', () => {
@@ -1142,30 +1065,259 @@ describe('UserProfile Snapshots', () => {
 
 ---
 
+## 🎯 Real-World Examples
+
+### **Button Component**
+```typescript
+interface IButtonProps {
+  children: ReactNode;
+  variant?: 'primary' | 'secondary' | 'danger';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  disabled?: boolean;
+  loading?: boolean;
+  onClick?: (event: React.MouseEvent) => void;
+  className?: string;
+  theme?: ThemeTokens;
+}
+
+interface IButtonState {
+  isPressed: boolean;
+}
+
+class Button extends PureComponent<IButtonProps, IButtonState> {
+  static defaultProps: Partial<IButtonProps> = {
+    variant: 'primary',
+    size: 'md',
+    disabled: false,
+    loading: false
+  };
+
+  constructor(props: IButtonProps) {
+    super(props);
+    this.state = { isPressed: false };
+    this.handleClick = this.handleClick.bind(this);
+    this.handleMouseDown = this.handleMouseDown.bind(this);
+    this.handleMouseUp = this.handleMouseUp.bind(this);
+  }
+
+  private handleClick = (event: React.MouseEvent): void => {
+    if (!this.props.disabled && !this.props.loading) {
+      this.props.onClick?.(event);
+    }
+  };
+
+  private handleMouseDown = (): void => {
+    this.setState({ isPressed: true });
+  };
+
+  private handleMouseUp = (): void => {
+    this.setState({ isPressed: false });
+  };
+
+  private getButtonStyles = (): string => {
+    const { variant, size, disabled, loading, theme } = this.props;
+    const { isPressed } = this.state;
+
+    return css`
+      padding: ${getSpacing(theme, getSizeSpacing(size))};
+      background-color: ${getButtonColor(variant, disabled, isPressed, theme)};
+      border-radius: ${getRadius(theme, 'md')};
+      border: none;
+      cursor: ${disabled || loading ? 'not-allowed' : 'pointer'};
+      opacity: ${disabled ? 0.6 : 1};
+      transition: all 0.2s ease;
+      
+      &:hover {
+        transform: ${!disabled && !loading ? 'translateY(-2px)' : 'none'};
+        box-shadow: ${!disabled && !loading ? `0 4px 12px ${getShadowColor(variant, theme)}` : 'none'};
+      }
+      
+      &:active {
+        transform: ${!disabled && !loading ? 'translateY(0)' : 'none'};
+      }
+      
+      ${getResponsiveStyles(theme)}
+    `;
+  };
+
+  render(): ReactNode {
+    const { children, disabled, loading, className } = this.props;
+
+    return (
+      <button
+        className={`${this.getButtonStyles()} ${className || ''}`}
+        disabled={disabled || loading}
+        onMouseDown={this.handleMouseDown}
+        onMouseUp={this.handleMouseUp}
+        onClick={this.handleClick}
+      >
+        {loading ? 'Loading...' : children}
+      </button>
+    );
+  }
+}
+
+// Helper functions
+const getSizeSpacing = (size: string): string => {
+  const sizeMap = {
+    xs: 'xs',
+    sm: 'sm',
+    md: 'md',
+    lg: 'lg',
+    xl: 'xl'
+  };
+  return sizeMap[size] || 'md';
+};
+
+const getButtonColor = (variant: string, disabled: boolean, pressed: boolean, theme: ThemeTokens): string => {
+  if (disabled) return getColor(theme, 'neutral.300');
+  if (pressed) return getColor(theme, `${variant}.600`);
+  return getColor(theme, `${variant}.500`);
+};
+
+const getShadowColor = (variant: string, theme: ThemeTokens): string => {
+  return getColor(theme, `${variant}.200`);
+};
+
+const getResponsiveStyles = (theme: ThemeTokens): string => {
+  return css`
+    @media (max-width: ${getBreakpoint(theme, 'sm')}) {
+      padding: ${getSpacing(theme, 'sm')};
+      font-size: ${getTypography(theme, 'sm')};
+    }
+    
+    @media (min-width: ${getBreakpoint(theme, 'lg')}) {
+      padding: ${getSpacing(theme, 'lg')};
+      font-size: ${getTypography(theme, 'lg')};
+    }
+  `;
+};
+```
+
+### **Form Component**
+```typescript
+interface IFormProps {
+  onSubmit: (data: FormData) => void;
+  initialValues?: FormData;
+  validation?: ValidationSchema;
+  children: ReactNode;
+  theme?: ThemeTokens;
+}
+
+interface IFormState {
+  data: FormData;
+  errors: Record<string, string>;
+  isSubmitting: boolean;
+}
+
+class Form extends PureComponent<IFormProps, IFormState> {
+  constructor(props: IFormProps) {
+    super(props);
+    this.state = {
+      data: props.initialValues || {},
+      errors: {},
+      isSubmitting: false
+    };
+    this.handleSubmit = this.handleSubmit.bind(this);
+    this.handleChange = this.handleChange.bind(this);
+  }
+
+  private handleChange = (field: string, value: string): void => {
+    this.setState(prevState => ({
+      data: { ...prevState.data, [field]: value },
+      errors: { ...prevState.errors, [field]: '' }
+    }));
+  };
+
+  private handleSubmit = async (event: React.FormEvent): Promise<void> => {
+    event.preventDefault();
+    
+    this.setState({ isSubmitting: true });
+
+    try {
+      await this.props.onSubmit(this.state.data);
+    } catch (error) {
+      this.setState({ errors: { submit: error.message } });
+    } finally {
+      this.setState({ isSubmitting: false });
+    }
+  };
+
+  private getFormStyles = (): string => {
+    const { theme } = this.props;
+
+    return css`
+      display: flex;
+      flex-direction: column;
+      gap: ${getSpacing(theme, 'md')};
+      padding: ${getSpacing(theme, 'lg')};
+      background-color: ${getColor(theme, 'background.primary')};
+      border-radius: ${getRadius(theme, 'lg')};
+      box-shadow: ${getShadow(theme, 'md')};
+      
+      ${getResponsiveStyles(theme)}
+    `;
+  };
+
+  render(): ReactNode {
+    const { data, errors, isSubmitting } = this.state;
+    const { children, theme } = this.props;
+
+    return (
+      <form className={this.getFormStyles()} onSubmit={this.handleSubmit}>
+        {React.Children.map(children, child => {
+          if (React.isValidElement(child)) {
+            return React.cloneElement(child, {
+              value: data[child.props.name] || '',
+              error: errors[child.props.name] || '',
+              onChange: (value: string) => this.handleChange(child.props.name, value),
+              theme
+            });
+          }
+          return child;
+        })}
+        
+        {errors.submit && (
+          <div className="error-message">
+            {errors.submit}
+          </div>
+        )}
+        
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Submitting...' : 'Submit'}
+        </button>
+      </form>
+    );
+  }
+}
+```
+
+---
+
 ## 📚 Additional Resources
 
-### **Documentation**
-- [React Documentation](https://react.dev)
-- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
-- [Jest Testing Framework](https://jestjs.io/)
+### **Related Documentation**
+- [Enterprise Architecture Patterns Guide](./ENTERPRISE_PATTERNS_GUIDE.md)
+- [Component Design Principles](./COMPONENT_DESIGN_PRINCIPLES.md)
+- [Best Practices Guide](./BEST_PRACTICES.md)
+- [Developer Onboarding](./DEVELOPER_ONBOARDING.md)
 
 ### **Tools and Utilities**
 - **React DevTools**: Component debugging
 - **React Testing Library**: Component testing
-- **Enzyme**: Component testing utilities
 - **Storybook**: Component development
+- **TypeScript**: Type safety and IntelliSense
 
-### **Best Practices**
-- Follow the 16 best practices outlined above
-- **For comprehensive enterprise patterns**: See [Enterprise React Decoupling Guide](development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)
-- Use TypeScript for type safety
-- Implement proper error handling
-- Write comprehensive tests
-- Optimize for performance
+### **Quick Reference**
+- **16 Best Practices**: Follow all listed practices
+- **Component Anatomy**: Use the standard structure
+- **Performance**: Always use PureComponent
+- **Testing**: Write comprehensive tests
+- **Documentation**: Include JSDoc for all public APIs
 
 ---
 
-**Last Updated**: February 14, 2026  
-**Version**: 1.1.0  
-**Best Practices**: 16/16 Implemented  
-**New Feature**: Enterprise React Decoupling Guide integration
+**Last Updated**: February 23, 2026  
+**Version**: 1.0.0  
+**Consolidated From**: Multiple scattered documents  
+**Coverage**: Complete class-based component guidelines

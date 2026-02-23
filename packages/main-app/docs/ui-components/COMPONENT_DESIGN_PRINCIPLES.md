@@ -383,13 +383,74 @@ class OptimizedComponent extends PureComponent<IProps> {
   // Prevents unnecessary re-renders
 }
 
-// Memoization for expensive computations
-const expensiveValue = useMemo(() => {
-  return computeExpensiveValue(data);
-}, [data]);
+// Memoization for expensive computations in class components
+class MemoizedComponent extends PureComponent<IMemoizedProps, IMemoizedState> {
+  private expensiveValue: any = null;
+  private lastData: any = null;
+
+  private computeExpensiveValue = (data: any): any => {
+    // Only recompute if data changed
+    if (this.lastData !== data) {
+      this.lastData = data;
+      this.expensiveValue = this.performExpensiveCalculation(data);
+    }
+    return this.expensiveValue;
+  };
+
+  private performExpensiveCalculation = (data: any): any => {
+    return data.reduce((sum: number, item: any) => sum + item.value, 0);
+  };
+
+  render() {
+    const result = this.computeExpensiveValue(this.props.data);
+    return <div>Total: {result}</div>;
+  }
+}
 
 // Lazy loading for large components
-const LazyComponent = React.lazy(() => import('./HeavyComponent'));
+class LazyLoadingComponent extends PureComponent<ILazyProps, ILazyState> {
+  constructor(props: ILazyProps) {
+    super(props);
+    this.state = {
+      Component: null,
+      isLoading: false
+    };
+  }
+
+  private loadComponent = async (): Promise<void> => {
+    this.setState({ isLoading: true });
+    
+    try {
+      const module = await import('./HeavyComponent');
+      this.setState({ 
+        Component: module.default,
+        isLoading: false 
+      });
+    } catch (error) {
+      this.setState({ isLoading: false });
+    }
+  };
+
+  render() {
+    const { Component, isLoading } = this.state;
+    const { trigger } = this.props;
+
+    if (trigger && !Component && !isLoading) {
+      this.loadComponent();
+      return <div>Loading component...</div>;
+    }
+
+    if (isLoading) {
+      return <div>Loading...</div>;
+    }
+
+    if (Component) {
+      return <Component />;
+    }
+
+    return <div>Click to load component</div>;
+  }
+}
 ```
 
 ### **Bundle Optimization**
@@ -400,35 +461,141 @@ export { ComponentName, IComponentNameProps } from './ComponentName';
 // Instead of export default with everything
 
 // Code splitting for large components
-const LazyComponent = React.lazy(() => import('./LargeComponent'));
+class CodeSplitComponent extends PureComponent<ICodeSplitProps, ICodeSplitState> {
+  constructor(props: ICodeSplitProps) {
+    super(props);
+    this.state = {
+      Component: null,
+      isLoading: false
+    };
+  }
+
+  private loadComponent = async (): Promise<void> => {
+    this.setState({ isLoading: true });
+    
+    try {
+      const module = await import('./LargeComponent');
+      this.setState({ 
+        Component: module.default,
+        isLoading: false 
+      });
+    } catch (error) {
+      this.setState({ isLoading: false });
+    }
+  };
+
+  render() {
+    const { Component, isLoading } = this.state;
+
+    if (isLoading) {
+      return <div>Loading...</div>;
+    }
+
+    if (Component) {
+      return <Component />;
+    }
+
+    return (
+      <button onClick={this.loadComponent}>
+        Load Component
+      </button>
+    );
+  }
+}
 
 // Dynamic imports for conditional features
-const ConditionalFeature = React.lazy(() => 
-  import('./FeatureComponent')
-);
+class ConditionalFeatureComponent extends PureComponent<IConditionalProps, IConditionalState> {
+  constructor(props: IConditionalProps) {
+    super(props);
+    this.state = {
+      FeatureComponent: null,
+      isLoading: false
+    };
+  }
+
+  private loadConditionalFeature = async (): Promise<void> => {
+    this.setState({ isLoading: true });
+    
+    try {
+      const module = await import('./FeatureComponent');
+      this.setState({ 
+        FeatureComponent: module.default,
+        isLoading: false 
+      });
+    } catch (error) {
+      this.setState({ isLoading: false });
+    }
+  };
+
+  render() {
+    const { FeatureComponent, isLoading } = this.state;
+    const { showFeature } = this.props;
+
+    if (!showFeature) {
+      return null;
+    }
+
+    if (isLoading) {
+      return <div>Loading feature...</div>;
+    }
+
+    if (FeatureComponent) {
+      return <FeatureComponent />;
+    }
+
+    return (
+      <button onClick={this.loadConditionalFeature}>
+        Load Feature
+      </button>
+    );
+  }
+}
 ```
 
 ### **Memory Management**
 Efficient memory usage patterns:
 ```typescript
-// Cleanup in useEffect
-useEffect(() => {
-  const subscription = subscribeToData();
-  
-  return () => {
-    subscription.unsubscribe();
-  };
-}, []);
-
-// Avoid memory leaks
-class ManagedComponent extends PureComponent {
+// Cleanup in class component lifecycle
+class ManagedComponent extends PureComponent<IManagedProps, IManagedState> {
+  private subscriptions: Array<{ unsubscribe: () => void }> = [];
   private timers: NodeJS.Timeout[] = [];
-  
-  componentWillUnmount() {
-    this.timers.forEach(timer => clearTimeout(timer));
+
+  componentDidMount() {
+    // Setup subscriptions
+    const dataSubscription = subscribeToData();
+    const userSubscription = subscribeToUser();
+    
+    this.subscriptions.push(dataSubscription, userSubscription);
+    
+    // Setup timers
+    const timer = setTimeout(() => {
+      this.performPeriodicTask();
+    }, 5000);
+    
+    this.timers.push(timer);
   }
+
+  componentWillUnmount() {
+    // Cleanup subscriptions
+    this.subscriptions.forEach(subscription => {
+      subscription.unsubscribe();
+    });
+    this.subscriptions = [];
+    
+    // Cleanup timers
+    this.timers.forEach(timer => {
+      clearTimeout(timer);
+    });
+    this.timers = [];
+  }
+
+  private performPeriodicTask = (): void => {
+    // Perform periodic task
+  };
 }
 ```
+
+### **Testing Requirements**
 
 ---
 
