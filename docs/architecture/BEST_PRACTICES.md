@@ -13,6 +13,200 @@ Comprehensive best practices for different use cases with the enhanced lazy load
 7. [Testing Best Practices](#testing-best-practices)
 8. [Production Best Practices](#production-best-practices)
 
+## Component Decoupling Best Practices
+
+### **Interface-Based Design Patterns**
+
+```typescript
+// Standard interface pattern for component contracts
+export interface IComponentProps {
+    className?: string;
+    children?: React.ReactNode;
+    ariaLabel?: string;
+    testId?: string;
+}
+
+// Extended interfaces for specific functionality
+export interface IReactionToggle extends IComponentProps {
+    userReaction: ReactionRequest;
+    handleLike: ConsumerFn;
+    handleDislike?: ConsumerFn;
+    isActive?: boolean;
+}
+```
+
+### **Component Implementation Pattern**
+
+```typescript
+// Class-based component with interface compliance
+class ReactionToggle extends React.Component<IReactionToggleProps> {
+    constructor(props: IReactionToggleProps) {
+        super(props);
+        this.state = { isActive: this.calculateActiveState() };
+    }
+
+    private calculateActiveState = (): boolean => {
+        return !!this.props.userReaction && 
+               this.props.userReaction.reactionType === ReactionType.LIKE;
+    };
+
+    render() {
+        const { isActive } = this.state;
+        const { handleLike, ariaLabel } = this.props;
+        
+        return isActive 
+            ? <PiArrowFatUpFill className="posticon" onClick={handleLike} aria-label={ariaLabel} />
+            : <PiArrowFatUp className="posticon" onClick={handleLike} aria-label={ariaLabel} />;
+    }
+}
+```
+
+### **SOLID Principles Compliance**
+
+#### **Single Responsibility Principle**
+- Each component has one clear purpose and focused responsibility
+- Components should only handle one specific functionality or concern
+- Avoid components that do multiple unrelated tasks
+
+#### **Open/Closed Principle**
+- Components should be open for extension through interfaces
+- Closed for modification without breaking existing contracts
+- Use composition over inheritance for flexibility
+
+#### **Liskov Substitution Principle**
+- Components can be replaced with interface-compliant alternatives
+- Interface-based design enables easy component swapping
+- Maintain backward compatibility through stable interfaces
+
+#### **Interface Segregation Principle**
+- Small, focused interfaces for specific use cases
+- Avoid large, monolithic interfaces that try to do everything
+- Create specific interfaces for different component types
+
+#### **Dependency Inversion Principle**
+- Depend on abstractions, not concrete implementations
+- High-level modules don't depend on low-level modules
+- Use dependency injection for loose coupling
+
+### **Architectural Quality Standards**
+
+#### **Loose Coupling**
+- Components can be modified independently without affecting others
+- Minimal dependencies between components
+- Clear separation between UI and business logic
+
+#### **High Cohesion**
+- Related functionality is grouped together in components
+- Single, well-defined responsibility for each component
+- Consistent internal structure and organization
+
+#### **Interface-Based Design**
+- Components depend on abstractions rather than concrete implementations
+- Clean separation between component contracts and implementations
+- Better testability through interface mocking
+- Improved maintainability with well-defined contracts
+
+#### **Enhanced Testability**
+- Interface-based design enables easy mocking and testing
+- Pure presentational components can be tested with mocked props
+- Business logic can be tested independently of UI
+
+#### **Improved Maintainability**
+- Clear contracts make components easier to understand and modify
+- Interface segregation prevents unnecessary dependencies
+- Consistent patterns across all components
+
+#### **Improved Reusability**
+- Interface-compliant components can be used in different contexts
+- Composition patterns enable flexible component assembly
+- Atomic design principles support component reuse
+
+### **Developer Experience Standards**
+
+#### **Type Safety**
+- Comprehensive TypeScript interfaces prevent runtime errors
+- Rich autocomplete and error checking through proper typing
+- Interface contracts ensure compile-time error detection
+
+#### **IntelliSense Support**
+- Well-defined interfaces provide rich autocomplete suggestions
+- Clear component props documentation enhances IDE support
+- Consistent patterns improve developer productivity
+
+#### **Clear Documentation**
+- Well-documented patterns with comprehensive examples
+- Interface contracts clearly defined with usage examples
+- Implementation guidelines with before/after comparisons
+
+#### **Consistent Patterns**
+- Predictable structure across all components
+- Standardized naming conventions and file organization
+- Common patterns that developers can easily recognize
+
+### **UI Library Integration Patterns**
+
+#### **Atomic Design**
+- Components follow atomic design principles (atoms, molecules, organisms)
+- Small, focused components that can be easily combined
+- Consistent styling and behavior patterns
+
+#### **Theme Integration**
+- Seamless integration with core theming system
+- Theme tokens and styling utilities properly integrated
+- Consistent visual design across components
+
+#### **Accessibility Compliance**
+- WCAG compliance with proper ARIA implementation
+- Keyboard navigation support for all interactive components
+- Semantic HTML structure for screen readers
+
+#### **Performance Optimization**
+- Memoization for expensive component operations
+- Lazy loading patterns for large component trees
+- Bundle size optimization through tree shaking
+
+### **Component Enhancement Strategy**
+
+#### **Accessibility First**
+- ARIA labels and semantic HTML structure
+- Keyboard navigation support for all interactive elements
+- Focus management and screen reader compatibility
+
+#### **Layout Flexibility**
+- Multiple layout options (horizontal, vertical, stacked)
+- Responsive design patterns for different screen sizes
+- Flexible positioning and arrangement capabilities
+
+#### **Performance Optimization**
+- Memoization and shouldComponentUpdate for render optimization
+- Lazy loading patterns for large components
+- Efficient state management and prop handling
+
+#### **Theme Integration**
+- Consistent styling patterns with theme tokens
+- CSS-in-JS integration with proper theme support
+- Dynamic theming capabilities where appropriate
+
+### **File Organization Patterns**
+
+```
+src/features/feed/
+├── presentation/
+│   ├── interfaces/
+│   │   └── componentInterfaces.ts      # All interface definitions
+│   ├── components/
+│   │   ├── fragments/               # Atomic components
+│   │   └── __tests__/              # Component tests
+│   └── containers/                  # Business logic containers
+```
+
+### **Interface Design Principles**
+
+- **Small Interfaces**: Focused on specific use cases
+- **Composition over Inheritance**: Favor composition patterns
+- **Optional Properties**: Flexible component configuration
+- **Type Safety**: Comprehensive TypeScript definitions
+
 ## General Best Practices
 
 ### 1. Module Organization
