@@ -39,6 +39,12 @@ export interface ISync {
      * @returns Promise resolving to resolved conflicts
      */
     resolveConflicts(conflicts: SyncConflict[]): Promise<SyncConflict[]>;
+
+    /**
+     * Gets sync metrics
+     * @returns Current sync metrics
+     */
+    getMetrics(): SyncMetrics;
 }
 
 /**
@@ -112,6 +118,24 @@ export interface SyncConflict {
 }
 
 /**
+ * Sync Metrics
+ */
+export interface SyncMetrics {
+    /** Total sync operations */
+    totalSyncs: number;
+    /** Average sync duration */
+    averageDuration: number;
+    /** Conflict rate percentage */
+    conflictRate: number;
+    /** Cache hit rate percentage */
+    cacheHitRate: number;
+    /** Last sync duration */
+    lastSyncDuration: number;
+    /** Last sync timestamp */
+    lastSyncTimestamp: number;
+}
+
+/**
  * Sync Configuration
  */
 export interface SyncConfig {
@@ -127,6 +151,8 @@ export interface SyncConfig {
     retryDelay?: number;
     /** Batch size */
     batchSize?: number;
+    /** Performance monitoring enabled */
+    enableMetrics?: boolean;
 }
 
 /**
@@ -147,6 +173,14 @@ class Sync implements ISync {
     private autoSyncTimer: NodeJS.Timeout | null = null;
     private pendingChanges = new Map<string, any>();
     private conflicts = new Map<string, SyncConflict>();
+    private metrics: SyncMetrics = {
+        totalSyncs: 0,
+        averageDuration: 0,
+        conflictRate: 0,
+        cacheHitRate: 0,
+        lastSyncDuration: 0,
+        lastSyncTimestamp: 0
+    };
 
     constructor(config?: SyncConfig) {
         this.config = {
@@ -156,6 +190,7 @@ class Sync implements ISync {
             retryAttempts: 3,
             retryDelay: 5000,
             batchSize: 100,
+            enableMetrics: true,
             ...config
         };
 
@@ -174,18 +209,54 @@ class Sync implements ISync {
         try {
             const result = await this.performSync(options);
 
+            // Calculate actual duration
+            const duration = Date.now() - _startTime;
+
             this.status.state = 'idle';
             this.status.lastSync = Date.now();
             this.status.pendingChanges = this.pendingChanges.size;
             this.status.conflicts = this.conflicts.size;
 
-            return result;
+            // Update metrics if enabled
+            if (this.config.enableMetrics) {
+                this.updateMetrics(duration, result.conflicts.length);
+            }
+
+            return {
+                ...result,
+                duration // Add calculated duration for performance monitoring
+            };
         } catch (error) {
             this.status.state = 'error';
             this.status.error = error instanceof Error ? error.message : 'Unknown error';
 
             throw error;
         }
+    }
+
+    /**
+     * Updates sync metrics
+     */
+    private updateMetrics(duration: number, conflicts: number): void {
+        this.metrics.totalSyncs++;
+        this.metrics.lastSyncDuration = duration;
+        this.metrics.lastSyncTimestamp = Date.now();
+
+        // Update running average
+        this.metrics.averageDuration =
+            (this.metrics.averageDuration * (this.metrics.totalSyncs - 1) + duration) /
+            this.metrics.totalSyncs;
+
+        // Update conflict rate
+        this.metrics.conflictRate = conflicts / this.metrics.totalSyncs;
+    }
+
+    /**
+     * Gets sync metrics
+     * @returns Current sync metrics
+     */
+    getMetrics(): SyncMetrics {
+        return { ...this.metrics };
     }
 
     getStatus(): SyncStatus {
@@ -342,7 +413,8 @@ export const DEFAULT_SYNC_CONFIG: SyncConfig = {
     conflictResolution: 'manual',
     retryAttempts: 3,
     retryDelay: 5000,
-    batchSize: 100
+    batchSize: 100,
+    enableMetrics: true
 };
 
 /**

@@ -36,6 +36,61 @@ export interface LazyLoadOptions {
 }
 
 /**
+ * Retry state for loading operations
+ */
+interface RetryState {
+    attempt: number;
+    lastError?: Error;
+}
+
+/**
+ * Loads with retry logic and timeout handling
+ */
+async function loadWithRetry<T>(
+    loader: () => Promise<T>,
+    options: { timeout: number; retryAttempts: number; priority: string }
+): Promise<T> {
+    const { timeout, retryAttempts, priority } = options;
+    const retryState: RetryState = { attempt: 1 };
+
+    while (retryState.attempt <= retryAttempts) {
+        try {
+            // Implement timeout with AbortController
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+            const result = await Promise.race([
+                loader(),
+                new Promise<never>((_, reject) => {
+                    controller.signal.addEventListener('abort', () => {
+                        reject(new Error(`Operation timed out after ${timeout}ms`));
+                    });
+                })
+            ]);
+
+            clearTimeout(timeoutId);
+            return result;
+
+        } catch (error) {
+            retryState.lastError = error instanceof Error ? error : new Error(String(error));
+
+            if (retryState.attempt === retryAttempts) {
+                throw retryState.lastError;
+            }
+
+            // Exponential backoff with priority consideration
+            const baseDelay = priority === 'high' ? 500 : priority === 'medium' ? 1000 : 2000;
+            const backoffDelay = baseDelay * Math.pow(2, retryState.attempt - 1);
+
+            await new Promise(resolve => setTimeout(resolve, Math.min(backoffDelay, 10000)));
+            retryState.attempt++;
+        }
+    }
+
+    throw retryState.lastError || new Error('Unknown error during retry');
+}
+
+/**
  * Module cache for lazy loaded providers
  */
 class ProviderCache {
@@ -46,7 +101,11 @@ class ProviderCache {
     /**
      * Gets cached provider or loads it
      */
-    async getOrLoad<T>(key: string, loader: () => Promise<T>): Promise<T> {
+    async getOrLoad<T>(
+        key: string,
+        loader: () => Promise<T>,
+        options: { timeout?: number; retryAttempts?: number; priority?: string } = {}
+    ): Promise<T> {
         // Return cached if available
         if (this.cache.has(key)) {
             return this.cache.get(key);
@@ -57,8 +116,9 @@ class ProviderCache {
             return this.loading.get(key);
         }
 
-        // Start loading
-        const loadingPromise = this.loadProvider(key, loader);
+        // Start loading with retry and timeout
+        const { timeout = 10000, retryAttempts = 3, priority = 'medium' } = options;
+        const loadingPromise = this.loadProvider(key, loader, { timeout, retryAttempts, priority });
         this.loading.set(key, loadingPromise);
 
         try {
@@ -70,8 +130,14 @@ class ProviderCache {
         }
     }
 
-    private async loadProvider<T>(key: string, loader: () => Promise<T>): Promise<T> {
-        return await loader();
+    private async loadProvider<T>(
+        key: string,
+        loader: () => Promise<T>,
+        options: { timeout: number; retryAttempts: number; priority: string }
+    ): Promise<T> {
+        // Log the key for debugging purposes
+        console.debug(`Loading provider: ${key} with priority: ${options.priority}`);
+        return await loadWithRetry(loader, options);
     }
 
     /**
@@ -143,10 +209,10 @@ export function createLazyOAuthProviders(options: LazyLoadOptions = {}) {
         };
 
         if (cache) {
-            return await providerCache.getOrLoad(cacheKey, loader);
+            return await providerCache.getOrLoad(cacheKey, loader, { timeout, retryAttempts, priority });
         }
 
-        return await loader();
+        return await loadWithRetry(loader, { timeout, retryAttempts, priority });
     };
 }
 
@@ -168,10 +234,10 @@ export function createLazySocialProviders(options: LazyLoadOptions = {}) {
         };
 
         if (cache) {
-            return await providerCache.getOrLoad(cacheKey, loader);
+            return await providerCache.getOrLoad(cacheKey, loader, { timeout, retryAttempts, priority });
         }
 
-        return await loader();
+        return await loadWithRetry(loader, { timeout, retryAttempts, priority });
     };
 }
 
@@ -193,10 +259,10 @@ export function createLazyEnterpriseProviders(options: LazyLoadOptions = {}) {
         };
 
         if (cache) {
-            return await providerCache.getOrLoad(cacheKey, loader);
+            return await providerCache.getOrLoad(cacheKey, loader, { timeout, retryAttempts, priority });
         }
 
-        return await loader();
+        return await loadWithRetry(loader, { timeout, retryAttempts, priority });
     };
 }
 
@@ -207,8 +273,8 @@ export function useLazyProviderLoader<T>(
     loader: () => Promise<T>,
     options: LazyLoadOptions = {}
 ): LazyLoadResult<T> & { load: () => Promise<void>; preload: () => Promise<void> } {
-    const { timeout = 10000, prefetchOnIdle = false, priority = 'medium' } = options;
-    
+    const { timeout = 10000, retryAttempts = 3, prefetchOnIdle = false, priority = 'medium' } = options;
+
     // This would normally be a React hook, but for now we'll return a mock implementation
     const result: LazyLoadResult<T> & { load: () => Promise<void>; preload: () => Promise<void> } = {
         loading: false,
@@ -219,9 +285,9 @@ export function useLazyProviderLoader<T>(
             result.loading = true;
             result.error = null;
             result.progress = 0;
-            
+
             try {
-                const data = await loader();
+                const data = await loadWithRetry(loader, { timeout, retryAttempts, priority });
                 result.data = data;
                 result.progress = 100;
             } catch (error) {
@@ -233,7 +299,7 @@ export function useLazyProviderLoader<T>(
         preload: async () => {
             if (prefetchOnIdle && 'requestIdleCallback' in window) {
                 requestIdleCallback(() => {
-                    loader().catch(() => {
+                    loadWithRetry(loader, { timeout, retryAttempts, priority }).catch(() => {
                         // Ignore prefetch errors
                     });
                 });
@@ -253,7 +319,7 @@ export function createViewportProviderLoader<T>(
     options: { rootMargin?: string; threshold?: number } = {}
 ): { observe: () => void; unobserve: () => void } {
     const { rootMargin = '100px', threshold = 0.1 } = options;
-    
+
     let observer: IntersectionObserver | null = null;
     let loaded = false;
 
@@ -300,13 +366,13 @@ export function createViewportProviderLoader<T>(
 export function prefetchProviderModules(): void {
     // Add OAuth providers to prefetch queue (high priority)
     providerCache.addToPrefetchQueue('oauth-providers', 'high');
-    
+
     // Add Social providers to prefetch queue (medium priority)
     providerCache.addToPrefetchQueue('social-providers', 'medium');
-    
+
     // Add Enterprise providers to prefetch queue (low priority)
     providerCache.addToPrefetchQueue('enterprise-providers', 'low');
-    
+
     // Process the prefetch queue
     providerCache.processPrefetchQueue();
 }
@@ -337,11 +403,11 @@ export const ProviderLoadingStrategies = {
         // Check if domain matches enterprise patterns
         const enterprisePatterns = [/\.com$/, /\.org$/, /\.edu$/, /\.gov$/];
         const isEnterprise = enterprisePatterns.some(pattern => pattern.test(domain));
-        
+
         if (isEnterprise) {
             return createLazyEnterpriseProviders({ priority: 'high' });
         }
-        
+
         return createLazyEnterpriseProviders({ priority: 'low' });
     }
 };
@@ -384,7 +450,7 @@ export const ProviderMemoryManager = {
         // Keep high-priority providers in cache
         // Clear low-priority providers if memory is constrained
         const stats = ProviderMemoryManager.getCacheStats();
-        
+
         if (stats.cached > 5) {
             // Clear some cache to free memory
             providerCache.clear('enterprise-providers');

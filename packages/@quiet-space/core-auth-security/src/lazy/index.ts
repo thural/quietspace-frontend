@@ -36,6 +36,63 @@ export interface LazyLoadOptions {
 }
 
 /**
+ * Retry state for security loading operations
+ */
+interface RetryState {
+    attempt: number;
+    lastError?: Error;
+}
+
+/**
+ * Loads with retry logic and timeout handling for security modules
+ */
+async function loadWithRetry<T>(
+    loader: () => Promise<T>,
+    options: { timeout: number; retryAttempts: number; securityPriority: string }
+): Promise<T> {
+    const { timeout, retryAttempts, securityPriority } = options;
+    const retryState: RetryState = { attempt: 1 };
+
+    while (retryState.attempt <= retryAttempts) {
+        try {
+            // Implement timeout with AbortController
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), timeout);
+
+            const result = await Promise.race([
+                loader(),
+                new Promise<never>((_, reject) => {
+                    controller.signal.addEventListener('abort', () => {
+                        reject(new Error(`Security module loading timed out after ${timeout}ms`));
+                    });
+                })
+            ]);
+
+            clearTimeout(timeoutId);
+            return result;
+
+        } catch (error) {
+            retryState.lastError = error instanceof Error ? error : new Error(String(error));
+
+            if (retryState.attempt === retryAttempts) {
+                throw retryState.lastError;
+            }
+
+            // Exponential backoff with security priority consideration
+            const baseDelay = securityPriority === 'critical' ? 200 :
+                securityPriority === 'high' ? 500 :
+                    securityPriority === 'medium' ? 1000 : 2000;
+            const backoffDelay = baseDelay * Math.pow(2, retryState.attempt - 1);
+
+            await new Promise(resolve => setTimeout(resolve, Math.min(backoffDelay, 10000)));
+            retryState.attempt++;
+        }
+    }
+
+    throw retryState.lastError || new Error('Unknown error during security module retry');
+}
+
+/**
  * Module cache for lazy loaded security modules
  */
 class SecurityCache {
@@ -46,7 +103,11 @@ class SecurityCache {
     /**
      * Gets cached security module or loads it
      */
-    async getOrLoad<T>(key: string, loader: () => Promise<T>): Promise<T> {
+    async getOrLoad<T>(
+        key: string,
+        loader: () => Promise<T>,
+        options: { timeout?: number; retryAttempts?: number; securityPriority?: string } = {}
+    ): Promise<T> {
         // Return cached if available
         if (this.cache.has(key)) {
             return this.cache.get(key);
@@ -57,8 +118,9 @@ class SecurityCache {
             return this.loading.get(key);
         }
 
-        // Start loading
-        const loadingPromise = this.loadSecurityModule(key, loader);
+        // Start loading with retry and timeout
+        const { timeout = 10000, retryAttempts = 3, securityPriority = 'medium' } = options;
+        const loadingPromise = this.loadSecurityModule(key, loader, { timeout, retryAttempts, securityPriority });
         this.loading.set(key, loadingPromise);
 
         try {
@@ -70,8 +132,14 @@ class SecurityCache {
         }
     }
 
-    private async loadSecurityModule<T>(key: string, loader: () => Promise<T>): Promise<T> {
-        return await loader();
+    private async loadSecurityModule<T>(
+        key: string,
+        loader: () => Promise<T>,
+        options: { timeout: number; retryAttempts: number; securityPriority: string }
+    ): Promise<T> {
+        // Log security module loading for debugging
+        console.debug(`Loading security module: ${key} with priority: ${options.securityPriority}`);
+        return await loadWithRetry(loader, options);
     }
 
     /**
@@ -120,10 +188,10 @@ export function createLazyRateLimiter(options: LazyLoadOptions = {}) {
         };
 
         if (cache) {
-            return await securityCache.getOrLoad(cacheKey, loader);
+            return await securityCache.getOrLoad(cacheKey, loader, { timeout, retryAttempts, securityPriority });
         }
 
-        return await loader();
+        return await loadWithRetry(loader, { timeout, retryAttempts, securityPriority });
     };
 }
 
@@ -145,10 +213,10 @@ export function createLazyEncryptionService(options: LazyLoadOptions = {}) {
         };
 
         if (cache) {
-            return await securityCache.getOrLoad(cacheKey, loader);
+            return await securityCache.getOrLoad(cacheKey, loader, { timeout, retryAttempts, securityPriority });
         }
 
-        return await loader();
+        return await loadWithRetry(loader, { timeout, retryAttempts, securityPriority });
     };
 }
 
@@ -170,10 +238,10 @@ export function createLazyAuditService(options: LazyLoadOptions = {}) {
         };
 
         if (cache) {
-            return await securityCache.getOrLoad(cacheKey, loader);
+            return await securityCache.getOrLoad(cacheKey, loader, { timeout, retryAttempts, securityPriority });
         }
 
-        return await loader();
+        return await loadWithRetry(loader, { timeout, retryAttempts, securityPriority });
     };
 }
 
@@ -184,8 +252,8 @@ export function useLazySecurityLoader<T>(
     loader: () => Promise<T>,
     options: LazyLoadOptions = {}
 ): LazyLoadResult<T> & { load: () => Promise<void>; preload: () => Promise<void> } {
-    const { timeout = 10000, prefetchOnIdle = false, securityPriority = 'medium' } = options;
-    
+    const { timeout = 10000, retryAttempts = 3, prefetchOnIdle = false, securityPriority = 'medium' } = options;
+
     // This would normally be a React hook, but for now we'll return a mock implementation
     const result: LazyLoadResult<T> & { load: () => Promise<void>; preload: () => Promise<void> } = {
         loading: false,
@@ -196,9 +264,9 @@ export function useLazySecurityLoader<T>(
             result.loading = true;
             result.error = null;
             result.progress = 0;
-            
+
             try {
-                const data = await loader();
+                const data = await loadWithRetry(loader, { timeout, retryAttempts, securityPriority });
                 result.data = data;
                 result.progress = 100;
             } catch (error) {
@@ -210,7 +278,7 @@ export function useLazySecurityLoader<T>(
         preload: async () => {
             if (prefetchOnIdle && 'requestIdleCallback' in window) {
                 requestIdleCallback(() => {
-                    loader().catch(() => {
+                    loadWithRetry(loader, { timeout, retryAttempts, securityPriority }).catch(() => {
                         // Ignore prefetch errors
                     });
                 });
@@ -230,7 +298,7 @@ export function createViewportSecurityLoader<T>(
     options: { rootMargin?: string; threshold?: number } = {}
 ): { observe: () => void; unobserve: () => void } {
     const { rootMargin = '150px', threshold = 0.1 } = options;
-    
+
     let observer: IntersectionObserver | null = null;
     let loaded = false;
 
@@ -280,10 +348,10 @@ export function prefetchSecurityModules(): void {
             try {
                 // Prefetch rate limiter first (critical)
                 await import('../rate-limiter');
-                
+
                 // Then prefetch encryption (high priority)
                 await import('../encryption');
-                
+
                 // Finally prefetch audit (medium priority)
                 await import('../audit');
             } catch (error) {
@@ -327,7 +395,7 @@ export const SecurityLoadingStrategies = {
      */
     loadOnSecurityEvent: (eventType: 'suspicious-login' | 'failed-attempt' | 'security-alert') => {
         const priority = eventType === 'suspicious-login' ? 'critical' : 'high';
-        
+
         return {
             rateLimiter: createLazyRateLimiter({ securityPriority: priority }),
             encryption: createLazyEncryptionService({ securityPriority: priority }),
@@ -372,7 +440,7 @@ export const SecurityMemoryManager = {
      */
     optimizeCache: () => {
         const stats = SecurityMemoryManager.getCacheStats();
-        
+
         // Always keep rate limiter in cache
         // Keep encryption if recently used
         // Clear audit if memory is constrained (non-critical)
@@ -409,11 +477,11 @@ export const SecurityMonitor = {
      */
     monitorLoadingPerformance: (loaderName: string, startTime: number) => {
         const loadTime = Date.now() - startTime;
-        
+
         if (loadTime > 5000) {
             console.warn(`Slow security module loading detected: ${loaderName} took ${loadTime}ms`);
         }
-        
+
         return {
             loadTime,
             performance: loadTime < 1000 ? 'excellent' : loadTime < 3000 ? 'good' : 'poor'
@@ -425,7 +493,7 @@ export const SecurityMonitor = {
      */
     trackUsage: (moduleName: string, operation: string) => {
         console.debug(`Security module usage: ${moduleName} - ${operation}`);
-        
+
         // This would normally send to analytics/monitoring service
         return {
             module: moduleName,

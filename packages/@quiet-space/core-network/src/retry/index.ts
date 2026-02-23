@@ -187,17 +187,16 @@ class RetryManager implements IRetryManager {
 
         while (attempt <= finalConfig.maxAttempts) {
             try {
+                // Check if circuit breaker allows request
+                if (!this.shouldAllowRequest()) {
+                    throw new Error(`Circuit breaker is ${this.circuitBreakerState} - request blocked`);
+                }
+
                 this.stats.totalRequests++;
                 const result = await fn();
 
                 // Success - reset failure count and circuit breaker
-                this.stats.successfulRequests++;
-                this.failureCount = 0;
-                this._lastSuccessTime = Date.now();
-
-                if (this.circuitBreakerState === CircuitBreakerState.OPEN) {
-                    this.circuitBreakerState = CircuitBreakerState.HALF_OPEN;
-                }
+                this.onSuccess();
 
                 return result;
             } catch (error) {
@@ -207,10 +206,7 @@ class RetryManager implements IRetryManager {
                 this._lastFailureTime = Date.now();
 
                 // Check circuit breaker
-                if (this.failureCount >= this.config.circuitBreaker.failureThreshold) {
-                    this.circuitBreakerState = CircuitBreakerState.OPEN;
-                    throw new Error(`Circuit breaker is open due to high failure rate`);
-                }
+                this.onFailure();
 
                 attempt++;
 
@@ -232,6 +228,54 @@ class RetryManager implements IRetryManager {
 
         // If we get here, all retries failed
         throw lastError || new Error('All retry attempts failed');
+    }
+
+    /**
+     * Checks if circuit breaker should allow requests
+     */
+    private shouldAllowRequest(): boolean {
+        const now = Date.now();
+        const timeSinceLastFailure = now - this._lastFailureTime;
+        const timeSinceLastSuccess = now - this._lastSuccessTime;
+
+        switch (this.circuitBreakerState) {
+            case CircuitBreakerState.CLOSED:
+                return true;
+
+            case CircuitBreakerState.OPEN:
+                // Check if timeout period has passed
+                if (timeSinceLastFailure > this.config.circuitBreaker.resetTimeout) {
+                    this.circuitBreakerState = CircuitBreakerState.HALF_OPEN;
+                    return true;
+                }
+                return false;
+
+            case CircuitBreakerState.HALF_OPEN:
+                // Allow one request to test the waters
+                return true;
+        }
+    }
+
+    /**
+     * Handles successful request
+     */
+    private onSuccess(): void {
+        this._lastSuccessTime = Date.now();
+        this.stats.successfulRequests++;
+        this.failureCount = 0;
+        this.circuitBreakerState = CircuitBreakerState.CLOSED;
+    }
+
+    /**
+     * Handles failed request
+     */
+    private onFailure(): void {
+        this._lastFailureTime = Date.now();
+        this.failureCount++;
+
+        if (this.failureCount >= this.config.circuitBreaker.failureThreshold) {
+            this.circuitBreakerState = CircuitBreakerState.OPEN;
+        }
     }
 
     getStats(): RetryStats {
