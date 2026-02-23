@@ -1,6 +1,6 @@
+/** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { getSpacing, getColor, getTypography, getRadius } from '../../../utils';
 
 /**
  * Creates styles for AuthContainer using theme tokens
@@ -13,8 +13,8 @@ export const createAuthContainerStyles = (theme: ThemeTokens): string => css`
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  padding: ${getSpacing(theme, 'xl')};
-  background: linear-gradient(135deg, ${getColor(theme, 'background.primary')} 0%, ${getColor(theme, 'background.secondary')} 100%);
+  padding: ${theme.spacing.xl};
+  background: linear-gradient(135deg, ${theme.colors.background.primary} 0%, ${theme.colors.background.secondary} 100%);
   position: relative;
   overflow: hidden;
   
@@ -25,14 +25,14 @@ export const createAuthContainerStyles = (theme: ThemeTokens): string => css`
     left: 0;
     right: 0;
     bottom: 0;
-    background: radial-gradient(circle at 20% 80%, ${getColor(theme, 'primary')} 0%, transparent 50%),
-                radial-gradient(circle at 80% 20%, ${getColor(theme, 'secondary')} 0%, transparent 50%);
+    background: radial-gradient(circle at 20% 80%, ${theme.colors.background.primary} 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, ${theme.colors.background.secondary} 0%, transparent 50%);
     opacity: 0.1;
     z-index: 0;
   }
-  
+
   @media (max-width: 720px) {
-    padding: ${getSpacing(theme, 'lg')};
+    padding: ${theme.spacing.lg};
   }
 `;
 
@@ -43,7 +43,7 @@ export const createAuthContainerStyles = (theme: ThemeTokens): string => css`
  */
 export const createGreetingSectionStyles = (theme: ThemeTokens): string => css`
   text-align: center;
-  margin-bottom: ${getSpacing(theme, 'xl')};
+  margin-bottom: ${theme.spacing.xl};
   z-index: 1;
   position: relative;
 `;
@@ -54,11 +54,11 @@ export const createGreetingSectionStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createBrandTitleStyles = (theme: ThemeTokens): string => css`
-  color: ${getColor(theme, 'text.primary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-weight: ${getTypography(theme, 'fontWeight.bold')};
+  color: ${theme.colors.semantic.success};
+  font-family: ${theme.typography.fontFamily.sans[0]};
+  font-weight: ${theme.typography.fontWeight.bold};
   font-size: 4rem;
-  margin-bottom: ${getSpacing(theme, 'md')};
+  margin-bottom: ${theme.spacing.md};
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   
   @media (max-width: 720px) {
@@ -72,11 +72,11 @@ export const createBrandTitleStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createPrimaryTextStyles = (theme: ThemeTokens): string => css`
-  color: ${getColor(theme, 'text.secondary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
+  color: ${theme.colors.semantic.info};
+  font-family: ${theme.typography.fontFamily.sans[0]};
   font-size: 1.5rem;
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  margin-bottom: ${getSpacing(theme, 'sm')};
+  font-weight: ${theme.typography.fontWeight.medium};
+  margin-bottom: ${theme.spacing.sm};
   
   @media (max-width: 720px) {
     font-size: 1.2rem;
@@ -89,11 +89,15 @@ export const createPrimaryTextStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createSecondaryTextStyles = (theme: ThemeTokens): string => css`
-  color: ${getColor(theme, 'text.tertiary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-size: ${getTypography(theme, 'fontSize.md')};
-  font-weight: ${getTypography(theme, 'fontWeight.regular')};
-  margin-bottom: ${getSpacing(theme, 'lg')};
+  color: ${theme.colors.semantic.warning};
+  font-family: ${theme.typography.fontFamily.sans[0]};
+  font-size: 1.5rem;
+  font-weight: ${theme.typography.fontWeight.medium};
+  margin-bottom: ${theme.spacing.lg};
+  
+  @media (max-width: 720px) {
+    font-size: 1.2rem;
+  }
 `;
 
 /**
@@ -102,19 +106,19 @@ export const createSecondaryTextStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createFormContainerStyles = (theme: ThemeTokens): string => css`
-  background-color: ${getColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, 'lg')};
-  padding: ${getSpacing(theme, 'xl')};
+  background-color: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.lg};
+  padding: ${theme.spacing.xl};
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(10px);
-  border: 1px solid ${getColor(theme, 'border.primary')};
+  border: 1px solid ${theme.colors.border.light};
   z-index: 1;
   position: relative;
   min-width: 400px;
   
   @media (max-width: 720px) {
     min-width: 320px;
-    padding: ${getSpacing(theme, 'lg')};
+    padding: ${theme.spacing.lg};
   }
 `;
 
@@ -124,11 +128,11 @@ export const createFormContainerStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createSecurityMonitorStyles = (theme: ThemeTokens): string => css`
-  background-color: ${getColor(theme, 'background.secondary')};
-  border: 1px solid ${getColor(theme, 'border.secondary')};
-  border-radius: ${getRadius(theme, 'md')};
-  padding: ${getSpacing(theme, 'md')};
-  margin-top: ${getSpacing(theme, 'lg')};
+  background-color: ${theme.colors.background.secondary};
+  border: 1px solid ${theme.colors.border.dark};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.md};
+  margin-top: ${theme.spacing.lg};
   z-index: 1;
   position: relative;
 `;
