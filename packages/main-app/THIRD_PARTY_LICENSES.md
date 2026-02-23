@@ -11,12 +11,6 @@ This document provides license information for all third-party packages used in 
 
 ---
 
-### @emotion/react v11.14.0
-**License:** MIT  
-**Repository:** https://github.com/emotion-js/emotion  
-**Copyright:** 2016 Emotion team and other contributors  
-
----
 
 ### axios v1.13.5
 **License:** MIT  
@@ -102,12 +96,6 @@ This document provides license information for all third-party packages used in 
 
 ---
 
-### styled-components v6.3.11
-**License:** MIT  
-**Repository:** https://github.com/styled-components/styled-components  
-**Copyright:** 2016-present Glen Maddern and Maximilian Stoiber  
-
----
 
 ### zod v4.3.6
 **License:** MIT  
@@ -132,8 +120,8 @@ This document provides license information for all third-party packages used in 
 
 ## License Summary
 
-### MIT License (14 packages)
-- @emotion/css, @emotion/react, axios, date-fns, react, react-dom, react-easy-emoji, react-error-boundary, react-icons, react-input-emoji, react-router-dom, styled-components, zod, zod-validation-error, zustand
+### MIT License (12 packages)
+- @emotion/css, axios, date-fns, react, react-dom, react-easy-emoji, react-error-boundary, react-icons, react-input-emoji, react-router-dom, zod, zod-validation-error, zustand
 
 ### Apache-2.0 License (2 packages)
 - reflect-metadata, stompjs

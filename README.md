@@ -106,9 +106,7 @@ src/features/[feature]/
 - **React Router DOM 6.4**: Client-side routing
 
 ### UI Components & Styling
-- **Mantine UI 7.17**: Component library with forms, modals, and progress
-- **React-JSS 10.9**: Dynamic styling with theming
-- **Styled Components 6.3**: CSS-in-JS styling
+- **Emotion CSS 11.13**: Modern CSS-in-JS with theme integration and performance optimization
 - **React Icons 5.0**: Icon set
 
 ### State Management

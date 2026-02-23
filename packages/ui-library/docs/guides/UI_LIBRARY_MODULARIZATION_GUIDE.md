@@ -626,19 +626,17 @@ module.exports = {
     interactionsDebugger: true
   }
 };
-```
 
 ```javascript
 // .storybook/preview.js
 import React from 'react';
-import { ThemeProvider } from '@emotion/react';
 import { theme } from '../src/styles/theme';
 
 export const decorators = [
   (Story) => (
-    <ThemeProvider theme={theme}>
-      <Story />
-    </ThemeProvider>
+    <div>
+      {Story()}
+    </div>
   )
 ];
 
@@ -930,7 +928,7 @@ module.exports = {
   testEnvironment: 'jsdom',
   setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
   moduleNameMapping: {
-    '\\.(css|less|scss|sass)$': 'identity-obj-proxy'
+    '\\.css$': 'identity-obj-proxy'
   },
   collectCoverageFrom: [
     'src/**/*.{ts,tsx}',
@@ -1005,7 +1003,7 @@ const migrationPlans: IMigrationPlan[] = [
   {
     componentPath: 'src/shared/ui/components/Button',
     atomicLevel: 'atom',
-    dependencies: ['styled-components', 'classnames'],
+    dependencies: ['classnames'],
     storiesNeeded: true,
     testsNeeded: true
   },

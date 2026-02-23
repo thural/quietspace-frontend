@@ -31,10 +31,9 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [
       react({
-        jsxImportSource: '@emotion/react',
+        jsxImportSource: '@emotion/css',
         babel: {
           plugins: [
-            'babel-plugin-styled-components',
             // Remove decorator plugin for manual registration
             ['@babel/plugin-transform-class-properties', { loose: true }]
           ]
@@ -80,9 +79,7 @@ export default defineConfig(({ mode }) => {
             ],
             // UI components
             'ui-components': [
-              'styled-components',
-              '@emotion/react',
-              '@emotion/styled'
+              '@emotion/css'
             ],
             // Feature modules
             'features-chat': [
@@ -120,9 +117,7 @@ export default defineConfig(({ mode }) => {
         'react',
         'react-dom',
         'react-router-dom',
-        'styled-components',
-        '@emotion/react',
-        '@emotion/styled'
+        '@emotion/css'
       ]
     },
     // Environment-specific configuration
