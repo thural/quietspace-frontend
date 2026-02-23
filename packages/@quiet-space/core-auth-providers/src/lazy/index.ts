@@ -362,6 +362,29 @@ export function createViewportProviderLoader<T>(
 
 /**
  * Error boundary for lazy loading operations
+ * 
+ * Provides comprehensive error handling, fallback mechanisms, and user-friendly error reporting
+ * for lazy loading operations in authentication providers.
+ * 
+ * @example
+ * ```typescript
+ * // Register error handler
+ * lazyLoadingErrorBoundary.registerErrorHandler('oauth-providers', (error) => {
+ *   console.error('OAuth loading failed:', error);
+ * });
+ * 
+ * // Register fallback loader
+ * lazyLoadingErrorBoundary.registerFallbackLoader('oauth-providers', () => 
+ *   import('../basic-oauth') // Fallback to basic OAuth
+ * );
+ * 
+ * // Execute with boundary protection
+ * const result = await lazyLoadingErrorBoundary.executeWithBoundary(
+ *   'oauth-providers',
+ *   createLazyOAuthProviders(),
+ *   { timeout: 15000, retryAttempts: 5, priority: 'high' }
+ * );
+ * ```
  */
 export class LazyLoadingErrorBoundary {
     private errorHandlers = new Map<string, (error: Error) => void>();
@@ -369,6 +392,16 @@ export class LazyLoadingErrorBoundary {
 
     /**
      * Registers error handler for specific loader
+     * @param loaderKey - Unique identifier for the loader
+     * @param handler - Error handling function
+     * 
+     * @example
+     * ```typescript
+     * lazyLoadingErrorBoundary.registerErrorHandler('oauth-providers', (error) => {
+     *   // Send to error monitoring service
+     *   errorReporting.captureException(error);
+     * });
+     * ```
      */
     registerErrorHandler(loaderKey: string, handler: (error: Error) => void): void {
         this.errorHandlers.set(loaderKey, handler);
@@ -376,6 +409,15 @@ export class LazyLoadingErrorBoundary {
 
     /**
      * Registers fallback loader for specific loader
+     * @param loaderKey - Unique identifier for the loader
+     * @param fallbackLoader - Fallback loader function
+     * 
+     * @example
+     * ```typescript
+     * lazyLoadingErrorBoundary.registerFallbackLoader('oauth-providers', () => 
+     *   import('../basic-oauth') // Fallback implementation
+     * );
+     * ```
      */
     registerFallbackLoader(loaderKey: string, fallbackLoader: () => Promise<any>): void {
         this.fallbackLoaders.set(loaderKey, fallbackLoader);
@@ -383,6 +425,29 @@ export class LazyLoadingErrorBoundary {
 
     /**
      * Executes loader with error boundary protection
+     * @param loaderKey - Unique identifier for the loader
+     * @param loader - Primary loader function
+     * @param context - Optional context for timeout, retry, and priority
+     * @returns Promise with loader result or enhanced error
+     * 
+     * @throws {LazyLoadingError} Enhanced error with context and suggestions
+     * 
+     * @example
+     * ```typescript
+     * try {
+     *   const result = await lazyLoadingErrorBoundary.executeWithBoundary(
+     *     'oauth-providers',
+     *     createLazyOAuthProviders(),
+     *     { timeout: 15000, retryAttempts: 5, priority: 'high' }
+     *   );
+     *   return result;
+     * } catch (error) {
+     *   if (error instanceof LazyLoadingError) {
+     *     console.log('Suggestions:', error.suggestions);
+     *     console.log('Context:', error.context);
+     *   }
+     * }
+     * ```
      */
     async executeWithBoundary<T>(
         loaderKey: string,
@@ -472,6 +537,23 @@ export class LazyLoadingErrorBoundary {
 
 /**
  * Enhanced lazy loading error with context
+ * 
+ * Provides detailed error information including suggestions, context, and metadata
+ * for better debugging and user experience.
+ * 
+ * @example
+ * ```typescript
+ * try {
+ *   await createLazyOAuthProviders();
+ * } catch (error) {
+ *   if (error instanceof LazyLoadingError) {
+ *     console.log('Error suggestions:', error.suggestions);
+ *     console.log('Error context:', error.context);
+ *     console.log('Loader key:', error.loaderKey);
+ *     console.log('Timestamp:', error.timestamp);
+ *   }
+ * }
+ * ```
  */
 export class LazyLoadingError extends Error {
     public readonly context: any;
@@ -480,6 +562,26 @@ export class LazyLoadingError extends Error {
     public readonly loaderKey: string;
     public readonly originalError: Error;
 
+    /**
+     * Creates enhanced lazy loading error
+     * @param message - Error message
+     * @param originalError - Original error that triggered this error
+     * @param context - Error context including loader key, suggestions, and timestamp
+     * 
+     * @example
+     * ```typescript
+     * throw new LazyLoadingError(
+     *   'Failed to load OAuth providers',
+     *   originalError,
+     *   {
+     *     loaderKey: 'oauth-providers',
+     *     context: { timeout: 10000, retryAttempts: 3 },
+     *     suggestions: ['Check network connection', 'Verify OAuth configuration'],
+     *     timestamp: Date.now()
+     *   }
+     * );
+     * ```
+     */
     constructor(message: string, originalError: Error, context: {
         loaderKey: string;
         context?: any;
@@ -494,13 +596,171 @@ export class LazyLoadingError extends Error {
         this.suggestions = context.suggestions;
         this.timestamp = context.timestamp;
     }
+
+    /**
+     * Gets user-friendly error suggestions
+     * @returns Array of actionable suggestions
+     * 
+     * @example
+     * ```typescript
+     * const error = new LazyLoadingError(...);
+     * console.log('Suggestions:', error.getSuggestions());
+     * ```
+     */
+    getSuggestions(): string[] {
+        return this.suggestions;
+    }
+
+    /**
+     * Gets error context information
+     * @returns Error context object
+     * 
+     * @example
+     * ```typescript
+     * const error = new LazyLoadingError(...);
+     * console.log('Context:', error.getContext());
+     * ```
+     */
+    getContext(): any {
+        return this.context;
+    }
+
+    /**
+     * Gets original error that caused this error
+     * @returns Original error object
+     */
+    getOriginalError(): Error {
+        return this.originalError;
+    }
 }
 
 /**
  * Global error boundary instance
+ * 
+ * Pre-configured instance for immediate use in lazy loading operations.
+ * Provides centralized error handling for all authentication provider loaders.
+ * 
+ * @example
+ * ```typescript
+ * // Basic usage
+ * const result = await lazyLoadingErrorBoundary.executeWithBoundary(
+ *   'oauth-providers',
+ *   createLazyOAuthProviders(),
+ *   { timeout: 10000, retryAttempts: 3, priority: 'high' }
+ * );
+ * 
+ * // With custom error handler
+ * lazyLoadingErrorBoundary.registerErrorHandler('oauth-providers', (error) => {
+ *   analytics.track('oauth_load_error', { error: error.message });
+ * });
+ * ```
  */
 export const lazyLoadingErrorBoundary = new LazyLoadingErrorBoundary();
 
+/**
+ * Bundle usage patterns and best practices guide
+ * 
+ * This documentation provides comprehensive guidance for using the lazy loading
+ * system effectively in production applications.
+ * 
+ * @example
+ * ```typescript
+ * // Recommended pattern for component initialization
+ * const initializeAuth = async () => {
+ *   try {
+ *     // Load critical auth modules first
+ *     const oauthProviders = await lazyLoadingErrorBoundary.executeWithBoundary(
+ *       'oauth-providers',
+ *       createLazyOAuthProviders(),
+ *       { timeout: 15000, retryAttempts: 5, priority: 'critical' }
+ *     );
+ *     
+ *     // Then load secondary modules
+ *     const socialProviders = await lazyLoadingErrorBoundary.executeWithBoundary(
+ *       'social-providers',
+ *       createLazySocialProviders(),
+ *       { timeout: 10000, retryAttempts: 3, priority: 'medium' }
+ *     );
+ *     
+ *     return { oauthProviders, socialProviders };
+ *   } catch (error) {
+ *     if (error instanceof LazyLoadingError) {
+ *       console.error('Auth initialization failed:', {
+ *         suggestions: error.getSuggestions(),
+ *         context: error.getContext(),
+ *         loaderKey: error.loaderKey
+ *       });
+ *     }
+ *     throw error;
+ *   }
+ * };
+ * ```
+ */
+export const BundleUsagePatterns = {
+    /**
+     * Recommended loading sequence for optimal performance
+     */
+    recommendedLoadingSequence: [
+        'oauth-providers',      // Critical - load first
+        'social-providers',    // High priority
+        'enterprise-providers' // Low priority - load last
+    ],
+
+    /**
+     * Timeout configurations by loader type
+     */
+    timeoutConfigurations: {
+        'oauth-providers': { timeout: 15000, retryAttempts: 5, priority: 'critical' },
+        'social-providers': { timeout: 10000, retryAttempts: 3, priority: 'high' },
+        'enterprise-providers': { timeout: 8000, retryAttempts: 2, priority: 'medium' }
+    },
+
+    /**
+     * Error handling strategies
+     */
+    errorHandlingStrategies: {
+        /**
+         * Register custom error handlers for specific scenarios
+         */
+        registerCustomHandlers: () => {
+            // Network error handler
+            lazyLoadingErrorBoundary.registerErrorHandler('oauth-providers', (error) => {
+                if (error.message.includes('network')) {
+                    // Implement retry with exponential backoff
+                    console.warn('Network error detected, implementing retry strategy');
+                }
+            });
+
+            // Timeout error handler
+            lazyLoadingErrorBoundary.registerErrorHandler('social-providers', (error) => {
+                if (error.message.includes('timeout')) {
+                    // Implement fallback to cached version
+                    console.warn('Timeout detected, falling back to cached version');
+                }
+            });
+        },
+
+        /**
+         * Setup fallback loaders for resilience
+         */
+        setupFallbackLoaders: () => {
+            // OAuth fallback - using existing OAuth providers as fallback
+            lazyLoadingErrorBoundary.registerFallbackLoader('oauth-providers', () =>
+                createLazyOAuthProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 })
+            );
+
+            // Social fallback - using existing social providers as fallback
+            lazyLoadingErrorBoundary.registerFallbackLoader('social-providers', () =>
+                createLazySocialProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 })
+            );
+
+            // Enterprise fallback - using existing enterprise providers as fallback
+            lazyLoadingErrorBoundary.registerFallbackLoader('enterprise-providers', () =>
+                createLazyEnterpriseProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 })
+            );
+        }
+    }
+};
 /**
  * Prefetches provider modules based on usage patterns
  */
