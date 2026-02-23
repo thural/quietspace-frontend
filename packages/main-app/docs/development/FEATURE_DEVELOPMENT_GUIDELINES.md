@@ -87,6 +87,145 @@ export const usePosts = (query: PostQuery = {}) => {
 
 ### **4. Pure UI Components**
 ```typescript
+// ✅ Good: Class-based data fetching with service layer
+class PostService {
+  private queryService: QueryService;
+
+  constructor(queryService: QueryService) {
+    this.queryService = queryService;
+  }
+
+  async getPosts(query: PostQuery = {}): Promise<Post[]> {
+    return await this.queryService.getPosts(query);
+  }
+
+  async createPost(postData: CreatePostData): Promise<Post> {
+    return await this.apiClient.post('/posts', postData);
+  }
+}
+
+// ✅ Good: Class component with service integration
+class PostListContainer extends PureComponent<IPostListProps, IPostListState> {
+  private postService: PostService;
+
+  constructor(props: IPostListProps, postService: PostService) {
+    super(props);
+    this.postService = postService;
+    this.state = {
+      posts: [],
+      isLoading: false,
+      error: null
+    };
+  }
+
+  componentDidMount() {
+    this.loadPosts();
+  }
+
+  private loadPosts = async (): Promise<void> => {
+    this.setState({ isLoading: true, error: null });
+    
+    try {
+      const posts = await this.postService.getPosts();
+      this.setState({ posts, isLoading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, isLoading: false });
+    }
+  };
+
+  render() {
+    const { posts, isLoading, error } = this.state;
+    
+    return (
+      <PostList
+        posts={posts}
+        loading={isLoading}
+        error={error}
+      />
+    );
+  }
+}
+
+// ✅ Good: Class-based post state management
+class PostStateService {
+  private state = new Map<string, any>();
+  private subscribers = new Set<PostStateSubscriber>();
+
+  subscribe(callback: PostStateSubscriber): () => {
+    this.subscribers.add(callback);
+    return () => this.subscribers.delete(callback);
+  };
+
+  updatePostState(postId: string, updates: Partial<PostState>): void {
+    this.state.set(postId, { ...this.state.get(postId), ...updates });
+    this.notifySubscribers(postId, this.state.get(postId));
+  }
+
+  getPostState(postId: string): PostState {
+    return this.state.get(postId) || {};
+  }
+
+  private notifySubscribers(postId: string, state: PostState): void {
+    this.subscribers.forEach(callback => callback(postId, state));
+  }
+}
+
+// ✅ Good: Class component with state service integration
+class PostEditor extends PureComponent<IPostEditorProps, IPostEditorState> {
+  private postStateService: PostStateService;
+
+  constructor(props: IPostEditorProps, postStateService: PostStateService) {
+    super(props);
+    this.postStateService = postStateService;
+    this.state = {
+      content: this.postStateService.getPostState(props.postId).content || '',
+      isEditing: false
+    };
+  }
+
+  componentDidMount() {
+    this.unsubscribe = this.postStateService.subscribe((postId, state) => {
+      if (postId === this.props.postId) {
+        this.setState({ content: state.content });
+      }
+    });
+  }
+
+  componentWillUnmount() {
+    this.unsubscribe?.();
+  }
+
+  private handleEdit = (): void => {
+    this.postStateService.updatePostState(this.props.postId, { isEditing: true });
+    this.setState({ isEditing: true });
+  };
+
+  private handleContentChange = (content: string): void => {
+    this.postStateService.updatePostState(this.props.postId, { content });
+    this.setState({ content });
+  };
+
+  render() {
+    const { content, isEditing } = this.state;
+    
+    return (
+      <div className="post-editor">
+        {isEditing ? (
+          <textarea
+            value={content}
+            onChange={(e) => this.handleContentChange(e.target.value)}
+          />
+        ) : (
+          <div>{content}</div>
+        )}
+        <button onClick={this.handleEdit}>
+          {isEditing ? 'Save' : 'Edit'}
+        </button>
+      </div>
+    );
+  }
+}
+
 // ✅ GOOD - UI logic only
 const PostCard: React.FC<{ post: Post }> = ({ post }) => {
   const [isLiked, setIsLiked] = useState(false);
@@ -159,7 +298,7 @@ export class PostRepository {
 
 ### **3. No Permission Checking**
 ```typescript
-// ❌ BAD - Don't check permissions in features
+// ❌ BAD - Don't check permissions in components
 const PostEditor: React.FC = () => {
   const { user } = useAuthStore(); // DON'T
   

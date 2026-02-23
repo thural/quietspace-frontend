@@ -255,46 +255,33 @@ const UserProfile: React.FC<UserProfileProps> = ({ userId, onUpdate }) => {
   );
 };
 
-export default UserProfile;
-```
-
-### **Hook Usage**
-```typescript
-// ✅ CORRECT: Proper hook usage
-const UserProfile: React.FC<UserProfileProps> = ({ userId }) => {
-  const [state, setState] = useState<UserState>({
-    user: null,
-    isLoading: false,
-    error: null
-  });
-  
-  const userService = useService(TYPES.USER_SERVICE);
-  
-  // Use useCallback for stable references
-  const loadUser = useCallback(async () => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
-    try {
-      const user = await userService.getUser(userId);
-      setState(prev => ({ ...prev, user, isLoading: false }));
-    } catch (error) {
-      setState(prev => ({ ...prev, error, isLoading: false }));
-    }
-  }, [userId, userService]);
-  
-  useEffect(() => {
-    loadUser();
-  }, [loadUser]);
-  
-  return <div>{/* Component JSX */}</div>;
-};
 ```
 
 ### **Performance Optimization**
 ```typescript
-// ✅ CORRECT: Use React.memo for optimization
-const UserProfile = React.memo<UserProfileProps>(({ userId }) => {
-  // Component implementation
-});
+// ✅ CORRECT: Use PureComponent for optimization
+class OptimizedUserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
+  // PureComponent automatically implements shouldComponentUpdate
+  // with a shallow comparison of props and state
+  
+  private calculateUserAge = (): number => {
+    const { birthDate } = this.props.user;
+    const today = new Date();
+    const birth = new Date(birthDate);
+    return today.getFullYear() - birth.getFullYear();
+  };
+
+  render() {
+    const age = this.calculateUserAge();
+    
+    return (
+      <div>
+        <h2>{this.props.user.name}</h2>
+        <p>Age: {age}</p>
+      </div>
+    );
+  }
+}
 
 // ✅ CORRECT: Use useMemo for expensive calculations
 const expensiveValue = useMemo(() => {

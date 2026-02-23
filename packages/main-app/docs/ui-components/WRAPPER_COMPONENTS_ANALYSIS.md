@@ -2,7 +2,18 @@
 
 ## 🎯 Overview
 
-This document provides a comprehensive analysis of wrapper components found in the QuietSpace Frontend UI component library. These components serve as the foundation for building complex UI patterns and ensuring consistency across the application.
+This document provides a comprehensive analysis of wrapper components found in the QuietSpace Frontend UI component library. These components serve as the foundation for building complex UI patterns and ensuring consistency across the application using **class-based React components exclusively**.
+
+### **Why Class-Based Wrapper Components?**
+Class-based wrapper components provide enterprise-grade stability and maintainability:
+
+- **Official Support**: React continues to fully support class components indefinitely
+- **Lifecycle Control**: Explicit methods for complex wrapper logic
+- **Error Handling**: componentDidCatch for robust error boundaries in wrappers
+- **Performance**: PureComponent + shouldComponentUpdate for optimization
+- **Debugging**: Long-lived instances easier to inspect in dev tools
+- **Hook-Free**: Avoid hook rule violations in complex wrapper logic
+- **Enterprise Patterns**: Proven approaches for large-scale applications
 
 ## 📋 Table of Contents
 
@@ -71,16 +82,108 @@ Based on analysis, wrapper components fall into these categories:
 - **ErrorFallback**: Error boundary and fallback component
 - **FullLoadingOverlay**: Full-screen loading overlay
 
-#### **📊 Data Display Wrapper Components**
-- **Table**: Data table with enterprise features
-- **SearchBar**: Search input with results display
-- **Card**: Card container with theme integration
+#### **Container/Presentational Examples**
+Wrapper components demonstrate the container/presentational pattern:
 
-#### **🔧 Utility Wrapper Components**
-- **Container**: Basic container with responsive design
-- **FlexContainer**: Flexbox container with comprehensive props
-- **GridContainer**: Grid layout container
-- **CenterContainer**: Centered content container
+```typescript
+// Container wrapper - handles logic and state
+class DataContainerWrapper extends PureComponent<IDataContainerProps, IDataContainerState> {
+  constructor(props: IDataContainerProps) {
+    super(props);
+    this.state = { data: null, loading: true };
+  }
+
+  componentDidMount() {
+    this.dataService.fetchData(this.props.endpoint)
+      .then(data => this.setState({ data, loading: false }))
+      .catch(error => this.setState({ error, loading: false }));
+  }
+
+  render() {
+    const { data, loading, error } = this.state;
+    const { children } = this.props;
+    
+    return children({ data, loading, error });
+  }
+}
+
+// Presentational wrapper - handles only rendering
+class PresentationalWrapper extends PureComponent<IPresentationalProps> {
+  render() {
+    const { children, variant, size, theme } = this.props;
+    
+    const wrapperStyles = this.getWrapperStyles(variant, size, theme);
+    
+    return (
+      <div className={wrapperStyles}>
+        {children}
+      </div>
+    );
+  }
+
+  private getWrapperStyles = (variant: string, size: string, theme: ThemeTokens): string => {
+    return css`
+      padding: ${getSpacing(theme, size)};
+      background-color: ${getColor(theme, `${variant}.background`)};
+      border-radius: ${getRadius(theme, 'md')};
+    `;
+  };
+}
+```
+
+### **Service-Based Wrapper Pattern**
+Wrappers that integrate with external services:
+
+```typescript
+// Service-based wrapper for authentication
+class AuthWrapper extends PureComponent<IAuthWrapperProps, IAuthWrapperState> {
+  private authService: AuthService;
+
+  constructor(props: IAuthWrapperProps) {
+    super(props);
+    this.authService = new AuthService();
+    this.state = { isAuthenticated: false, user: null };
+  }
+
+  componentDidMount() {
+    this.authService.checkAuthStatus()
+      .then(({ isAuthenticated, user }) => {
+        this.setState({ isAuthenticated, user });
+      })
+      .catch(error => this.setState({ error }));
+  }
+
+  private handleLogin = async (credentials: ICredentials): Promise<void> => {
+    try {
+      await this.authService.login(credentials);
+      const user = await this.authService.getCurrentUser();
+      this.setState({ isAuthenticated: true, user });
+    } catch (error) {
+      this.setState({ error });
+    }
+  };
+
+  private handleLogout = async (): Promise<void> => {
+    try {
+      await this.authService.logout();
+      this.setState({ isAuthenticated: false, user: null });
+    } catch (error) {
+      this.setState({ error });
+    }
+  };
+
+  render() {
+    const { children } = this.props;
+    const { isAuthenticated, user, error } = this.state;
+
+    if (isAuthenticated) {
+      return children({ user, onLogout: this.handleLogout });
+    }
+
+    return children({ onLogin: this.handleLogin, error });
+  }
+}
+```
 
 ---
 

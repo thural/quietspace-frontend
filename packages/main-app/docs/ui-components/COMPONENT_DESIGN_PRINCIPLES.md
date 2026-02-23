@@ -2,7 +2,18 @@
 
 ## 🎯 Overview
 
-This document outlines the fundamental design principles that guide the development of all UI components in the QuietSpace Frontend project. These principles ensure consistency, usability, and maintainability across the entire component library.
+This document outlines the fundamental design principles that guide the development of all UI components in the QuietSpace Frontend project. These principles ensure consistency, usability, and maintainability across the entire component library using **class-based React components exclusively**.
+
+### **Why Class-Based Design Principles?**
+Class-based components provide superior foundation for enterprise design systems:
+
+- **Official Support**: React fully supports class components (React 19+ and beyond)
+- **No Deprecation Risk**: Long-term support guaranteed by React team
+- **Predictable Architecture**: Explicit lifecycle methods create clear mental models
+- **Enhanced Debugging**: Class instances provide better debugging capabilities
+- **Hook-Free Development**: Eliminates hook rule violations and dependency complexity
+- **Enterprise Ready**: Proven patterns for large, complex applications
+- **Team Consistency**: Uniform approach across entire development team
 
 ## 📋 Table of Contents
 

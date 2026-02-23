@@ -78,29 +78,129 @@ await lazyLoadingErrorBoundary.executeWithBoundary(
 );
 ```
 
-### 3. Type Safety
+### 3. Class-Based Module Loading
 
 ```typescript
-// ✅ Good: Explicit type annotations
-type AuthModuleLoader = () => Promise<typeof import('@quiet-space/core-auth-providers')>;
-type SocialModuleLoader = () => Promise<typeof import('@quiet-space/core-auth-providers/social')>;
+// ✅ Good: Class-based module loader
+class ModuleLoader {
+  private cache = new Map<string, any>();
+  private maxCacheSize = 50;
 
-const createTypedLoader = <T>(loader: () => Promise<T>): () => Promise<T> => {
-    return async () => {
-        const startTime = Date.now();
-        try {
-            const result = await loader();
-            console.log(`Module loaded in ${Date.now() - startTime}ms`);
-            return result;
-        } catch (error) {
-            console.error(`Module loading failed:`, error);
-            throw error;
-        }
-    };
-};
+  async load<T>(moduleName: string): Promise<T> {
+    // Check cache first
+    if (this.cache.has(moduleName)) {
+      return this.cache.get(moduleName);
+    }
 
-// ❌ Avoid: Implicit any types
-const createLoader = (loader: any) => any; // Loses type safety
+    const startTime = Date.now();
+    try {
+      const module = await import(`@quiet-space/${moduleName}`);
+      this.cache.set(moduleName, module);
+      console.log(`Module ${moduleName} loaded in ${Date.now() - startTime}ms`);
+      return module;
+    } catch (error) {
+      console.error(`Failed to load module ${moduleName}:`, error);
+      throw error;
+    }
+  }
+
+  private manageCache(): void {
+    // Remove oldest entries if cache is full
+    if (this.cache.size >= this.maxCacheSize) {
+      const firstKey = this.cache.keys().next().value;
+      this.cache.delete(firstKey);
+    }
+  }
+}
+
+// Usage in class component
+class FeatureComponent extends PureComponent<IFeatureProps, IFeatureState> {
+  private moduleLoader: ModuleLoader;
+
+  constructor(props: IFeatureProps) {
+    super(props);
+    this.moduleLoader = new ModuleLoader();
+    this.state = { module: null, loading: false };
+  }
+
+  componentDidMount() {
+    this.loadFeatureModule();
+  }
+
+  private loadFeatureModule = async (): Promise<void> => {
+    this.setState({ loading: true });
+    
+    try {
+      const module = await this.moduleLoader.load(this.props.featureName);
+      this.setState({ module, loading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, loading: false });
+    }
+  };
+
+  render() {
+    const { module, loading, error } = this.state;
+    
+    if (loading) return <div>Loading feature...</div>;
+    if (error) return <div>Error loading feature</div>;
+    if (!module) return <div>Feature not available</div>;
+    
+    return <module.default {...this.props} />;
+  }
+}
+```
+
+### **Service-Based Module Management**
+```typescript
+// ✅ Good: Service class for module management
+class ModuleService {
+  private modules = new Map<string, any>();
+  private loadingPromises = new Map<string, Promise<any>>();
+
+  async getModule<T>(moduleName: string): Promise<T> {
+    // Return existing promise if already loading
+    if (this.loadingPromises.has(moduleName)) {
+      return this.loadingPromises.get(moduleName);
+    }
+
+    // Return cached module if available
+    if (this.modules.has(moduleName)) {
+      return this.modules.get(moduleName);
+    }
+
+    // Create and store loading promise
+    const loadingPromise = this.loadModule<T>(moduleName);
+    this.loadingPromises.set(moduleName, loadingPromise);
+
+    try {
+      const module = await loadingPromise;
+      this.modules.set(moduleName, module);
+      return module;
+    } finally {
+      this.loadingPromises.delete(moduleName);
+    }
+  }
+
+  private async loadModule<T>(moduleName: string): Promise<T> {
+    const startTime = Date.now();
+    
+    try {
+      switch (moduleName) {
+        case 'oauth':
+          return await import('@quiet-space/core-auth-providers/oauth');
+        case 'social':
+          return await import('@quiet-space/core-auth-providers/social');
+        default:
+          throw new Error(`Unknown module: ${moduleName}`);
+      }
+    } catch (error) {
+      console.error(`Module ${moduleName} failed to load:`, error);
+      throw error;
+    } finally {
+      console.log(`Module ${moduleName} loaded in ${Date.now() - startTime}ms`);
+    }
+  }
+}
 ```
 
 ## Performance Best Practices

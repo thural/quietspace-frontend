@@ -614,51 +614,14 @@ const useFeatureService = <T>(token: string): T => {
   return container.getByToken<T>(token);
 };
 
-// Custom Hook Pattern
-const useUser = (userId: string) => {
-  const userService = useFeatureService<IUserApplicationService>(USER_TYPES.USER_APPLICATION_SERVICE);
-  
-  const [state, setState] = useState<UserState>({
-    user: null,
-    isLoading: false,
-    error: null
-  });
-  
-  const loadUser = useCallback(async () => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
-    try {
-      const user = await userService.getUser(userId);
-      setState({ user, isLoading: false, error: null });
-    } catch (error) {
-      setState(prev => ({ ...prev, isLoading: false, error: error as Error }));
-    }
-  }, [userId, userService]);
-  
-  useEffect(() => {
-    if (userId) {
-      loadUser();
-    }
-  }, [userId, loadUser]);
-  
-  const updateUser = useCallback(async (updates: UserProfileData) => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
-    try {
-      const user = await userService.updateUserProfile(userId, updates);
-      setState({ user, isLoading: false, error: null });
-    } catch (error) {
-      setState(prev => ({ ...prev, isLoading: false, error: error as Error }));
-    }
-  }, [userId, userService]);
-  
-  return { ...state, loadUser, updateUser };
-};
-```
+// User Service Class
+class UserService {
+  private query: IQuery<User, { userId: string }>;
 
----
-
-## 🧪 Testing Strategies
+  constructor() {
+    this.query = createQuery(
+      (params) => this.apiClient.get(`/users/${params.userId}`),
+      { cache: true, cacheTTL: 10 * 60 * 1000 }
 
 ### **Unit Testing**
 ```typescript

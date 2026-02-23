@@ -480,121 +480,21 @@ class AnalyticsDashboard extends Component<IAnalyticsDashboardProps, IAnalyticsD
 ### Custom Hook Creation
 
 ```typescript
-// Custom hook for API data management
-import { useState, useCallback, useEffect } from 'react';
-import { useCustomQuery, useCustomMutation } from '@/core/query';
+//## 🚀 Class-Based API Resource Management
 
-export const useApiResource = <T>(
-  resourcePath: string,
-  options?: {
-    initialData?: T;
-    autoRefresh?: boolean;
-    refreshInterval?: number;
+### **Service Class Pattern**
+```typescript
+// ✅ Good: Class-based API service with caching
+class ApiService {
+  private queryCache = new Map<string, { data: any; timestamp: number }>();
+  private apiClient: IApiClient;
+
+  constructor(apiClient: IApiClient) {
+    this.apiClient = apiClient;
   }
-) => {
-  const [data, setData] = useState<T | null>(options?.initialData || null);
-  
-  const { refetch } = useCustomQuery(
-    [resourcePath],
-    () => apiService.get<T>(resourcePath),
-    {
-      enabled: !!resourcePath,
-      staleTime: options?.autoRefresh ? 60 * 1000 : 5 * 60 * 1000,
-      onSuccess: (data) => setData(data)
-    }
-  );
-  
-  // Auto-refresh functionality
-  useEffect(() => {
-    if (!options?.autoRefresh) return;
-    
-    const interval = setInterval(() => {
-      refetch();
-    }, options?.refreshInterval || 30000);
-    
-    return () => clearInterval(interval);
-  }, [refetch, options?.refreshInterval]);
-  
-  return { data, refetch };
-};
-```
 
-### Service Integration
-
-```typescript
-// Service with dependency injection and cache-only dependency
-import { injectable, inject } from 'inversify';
-import { TYPES } from '@/core/di/types';
-
-@injectable()
-export class MyService {
-  constructor(
-    // ✅ CORRECT: Cache layer dependency only
-    @inject(TYPES.CACHE_SERVICE) private cache: ICacheService
-  ) {}
-  
-  async getData(id: string): Promise<MyData> {
-    // Business logic: validation
-    if (!id) {
-      throw new Error('ID is required');
-    }
-    
-    // Business logic: data access through cache layer only
-    return this.cache.getData(id);
-  }
-}
-```
-
-## 🎨 Component Library Reference
-
-### Layout Components
-
-#### Container
-
-```typescript
-import { Container } from '@/shared/ui/components';
-
-// Basic usage
-<Container padding="md">
-  <p>Content here</p>
-</Container>
-
-// With centering
-<Container center>
-  <p>Centered content</p>
-</Container>
-
-// With responsive design
-<Container 
-  padding="sm" 
-  md={{ padding: 'lg' }}
-  lg={{ padding: 'xl' }}
->
-  <p>Responsive content</p>
-</Container>
-```
-
-#### Button
-
-```typescript
-import { Button } from '@/shared/ui/components';
-
-// With variants
-<Button variant="primary">Primary</Button>
-<Button variant="secondary">Secondary</Button>
-<Button variant="success">Success</Button>
-
-// With sizes
-<Button size="xs">Extra Small</Button>
-<Button size="lg">Large</Button>
-
-// With states
-<Button loading>Loading...</Button>
-<Button disabled>Disabled</Button>
-```
-
-#### Input
-
+  async get<T>(endpoint: string, options?: RequestOptions): Promise<T> {
+    const cacheKey = `${endpoint}:${JSON.stringify(options || {})}`;
 ```typescript
 import { Input } from '@/shared/ui/components';
 

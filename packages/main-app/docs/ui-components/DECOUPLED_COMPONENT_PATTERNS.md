@@ -2,7 +2,25 @@
 
 ## 🎯 Overview
 
-This document outlines the decoupled architecture patterns implemented across all UI components in the QuietSpace Frontend project. These patterns ensure maximum flexibility, maintainability, and testability.
+This document outlines the decoupled architecture patterns implemented across all UI components in the QuietSpace Frontend project. These patterns ensure maximum flexibility, maintainability, and testability using **class-based React components only**.
+
+### **Why Class-Only Architecture?**
+Class-based components provide superior stability and maintainability for enterprise applications:
+
+- **Official Support**: React fully supports class components (React 19+ and beyond)
+- **No Deprecation Plans**: React team has stated no plans to remove class components
+- **Predictable Mental Model**: Explicit lifecycle methods easier to reason about in complex components
+- **Better Debugging**: Class instances are long-lived objects, easier to inspect in dev tools
+- **Hook-Free Development**: Automatically avoid hook rule violations and dependency array issues
+- **Team Consistency**: When entire codebase prefers class-based patterns
+- **Enterprise Stability**: Proven patterns for large, complex applications
+
+### **Modern Class-Based Benefits**
+- **Error Boundaries**: componentDidCatch provides capabilities not available in hooks
+- **Performance Control**: shouldComponentUpdate offers fine-grained optimization
+- **Lifecycle Clarity**: Explicit methods (componentDidMount, componentDidUpdate, etc.)
+- **Instance Properties**: Clear state and method organization
+- **Legacy Integration**: Seamless compatibility with existing class-based systems
 
 ## 📋 Table of Contents
 
@@ -28,14 +46,118 @@ This document outlines the decoupled architecture patterns implemented across al
 ### **Scalability**
 - **Reusable Patterns**: Consistent structure across all components
 - **Extensible Design**: Easy to add new features
-- **Performance**: Optimized rendering and minimal re-renders
-- **Theme Integration**: Centralized styling system
+- **Component Composition**: Components can be combined easily
+- **Pattern Consistency**: Predictable behavior across components
 
 ### **Developer Experience**
 - **Clean Imports**: Barrel exports through index files
 - **Type Safety**: Full TypeScript IntelliSense support
 - **Documentation**: Comprehensive JSDoc coverage
 - **Consistent API**: Predictable component patterns
+
+### **Container/Presentational Pattern**
+Split components into container (logic) and presentational (UI) classes:
+
+```typescript
+// Container class - handles data fetching and state
+class UserContainer extends PureComponent<IUserContainerProps, IUserContainerState> {
+  constructor(props: IUserContainerProps) {
+    super(props);
+    this.state = { users: [], loading: true };
+  }
+
+  componentDidMount() {
+    this.userService.fetchUsers()
+      .then(users => this.setState({ users, loading: false }))
+      .catch(error => this.setState({ error }));
+  }
+
+  render() {
+    return <UserList users={this.state.users} loading={this.state.loading} />;
+  }
+}
+
+// Presentational class - handles only UI rendering
+class UserList extends PureComponent<IUserListProps> {
+  render() {
+    const { users, loading } = this.props;
+    if (loading) return <div>Loading...</div>;
+    return (
+      <ul>
+        {users.map(user => <li key={user.id}>{user.name}</li>)}
+      </ul>
+    );
+  }
+}
+```
+
+### **Service Layer Integration**
+Extract business logic into separate service classes:
+
+```typescript
+// Service class - handles domain logic
+class UserService {
+  async fetchUsers(): Promise<User[]> {
+    const response = await fetch('/api/users');
+    return response.json();
+  }
+
+  filterUsers(users: User[], query: string): User[] {
+    return users.filter(user => 
+      user.name.toLowerCase().includes(query.toLowerCase())
+    );
+  }
+}
+
+// Component class - uses service for logic
+class UserDashboard extends PureComponent<IUserDashboardProps, IUserDashboardState> {
+  private userService: UserService;
+
+  constructor(props: IUserDashboardProps) {
+    super(props);
+    this.userService = new UserService();
+    this.state = { users: [], query: '', loading: false };
+  }
+
+  componentDidMount() {
+    this.loadUsers();
+  }
+
+  private loadUsers = async (): Promise<void> => {
+    this.setState({ loading: true });
+    try {
+      const users = await this.userService.fetchUsers();
+      this.setState({ users, loading: false });
+    } catch (error) {
+      this.setState({ error, loading: false });
+    }
+  };
+
+  private handleSearch = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const query = event.target.value;
+    const filtered = this.userService.filterUsers(this.state.users, query);
+    this.setState({ query, users: filtered });
+  };
+
+  render() {
+    const { users, loading, error } = this.state;
+    
+    return (
+      <div>
+        <input 
+          type="text" 
+          onChange={this.handleSearch}
+          value={this.state.query}
+          placeholder="Search users..."
+        />
+        {loading && <div>Loading...</div>}
+        {error && <div>Error: {error.message}</div>}
+        <UserList users={users} loading={false} />
+      </div>
+    );
+  }
+}
+```
 
 ---
 

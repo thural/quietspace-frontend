@@ -22,12 +22,67 @@ This comprehensive guide consolidates all class-based React component patterns, 
 ## 🏗️ Class-Based React Fundamentals
 
 ### **Why Class-Based Components?**
-Class-based components offer several advantages for enterprise applications:
-- **Better State Management**: Explicit state management with lifecycle methods
-- **Cleaner Architecture**: Clear separation of concerns with method organization
-- **Enhanced Debugging**: Better stack traces and debugging capabilities
-- **Performance Optimization**: PureComponent for efficient re-rendering
-- **Type Safety**: Strong TypeScript integration with interfaces
+Class-based components offer several advantages for enterprise applications and remain fully supported by React:
+
+- **Official Support**: React continues to fully support class components (React 19+ and beyond)
+- **Backward Compatibility**: No plans to deprecate class components
+- **Stability**: Long-term support for existing class-based codebases
+- **Predictable Mental Model**: Explicit lifecycle methods easier to reason about in complex components
+- **Better Debugging**: Class instances are long-lived objects, easier to inspect in dev tools
+- **Familiarity**: Natural for developers from class-heavy languages/frameworks
+- **Hook-Free**: Automatically avoid hook rule footguns and dependency array issues
+
+### **When to Choose Class Components**
+Class components are ideal for:
+- **Enterprise Applications**: Large, complex components with clear lifecycle needs
+- **Team Consistency**: When entire codebase or team prefers class-based patterns
+- **Legacy Integration**: Maintaining consistency with existing class-based systems
+- **Precise Control**: When you need fine-grained lifecycle control (shouldComponentUpdate, componentDidCatch)
+- **Error Boundaries**: componentDidCatch has no direct hook equivalent
+- **Performance**: PureComponent + shouldComponentUpdate for predictable optimization
+
+### **Modern Class-Based Development**
+Build modern-feeling apps without hooks using established patterns:
+
+#### **Container/Presentational Split**
+Keep UI components "dumb" (presentational) → logic lives in "smart" container classes
+
+#### **Service Layer Extraction**
+Move business logic to plain JavaScript classes outside React components
+
+#### **Higher-Order Components (HOCs)**
+Cleanest way to share cross-cutting concerns without hooks
+
+#### **Render Props**
+Powerful pattern for sharing stateful behavior in class-based world
+
+#### **Classic State Management**
+Redux/MobX/Zustand with connect/observer HOCs still have excellent class support
+
+#### **Lifecycle Methods + Instance Properties**
+Use lifecycle methods deliberately and bind methods for clarity
+
+#### **PureComponent + shouldComponentUpdate**
+For fine-grained performance control, more predictable than React.memo + manual memoization:
+
+```typescript
+class OptimizedComponent extends PureComponent<IOptimizedComponentProps> {
+  // PureComponent automatically implements shouldComponentUpdate
+  // with a shallow comparison of props and state
+  
+  render(): ReactNode {
+    // This will only re-render if props or state change
+    return <div>{this.props.content}</div>;
+  }
+}
+```
+
+### **Avoiding Hook Footguns**
+By staying purely in class world, you automatically avoid:
+- Wrong dependency arrays
+- Stale closures
+- Hook rules violations
+- Complex useEffect dependency management
 
 ### **Basic Class Component Structure**
 ```typescript
@@ -642,7 +697,189 @@ class SearchComponent extends PureComponent<ISearchProps, ISearchState> {
 
 ---
 
-## 🏗️ Component Architecture Patterns
+## � Component Architecture Patterns
+
+### **Container/Presentational Pattern**
+Split components into two: a "container" class component that handles logic (data fetching, state updates, API calls), and a "presentational" class component that focuses solely on rendering UI based on props.
+
+```typescript
+// Container class (handles logic)
+class UserContainer extends PureComponent<IUserContainerProps, IUserContainerState> {
+  constructor(props: IUserContainerProps) {
+    super(props);
+    this.state = { users: [], loading: true };
+  }
+
+  componentDidMount() {
+    // Fetch data (decoupled logic)
+    fetch('/api/users')
+      .then(res => res.json())
+      .then(users => this.setState({ users, loading: false }))
+      .catch(error => console.error(error));
+  }
+
+  render() {
+    return <UserList users={this.state.users} loading={this.state.loading} />;
+  }
+}
+
+// Presentational class (handles only UI)
+class UserList extends PureComponent<IUserListProps> {
+  render() {
+    const { users, loading } = this.props;
+    if (loading) return <div>Loading...</div>;
+    return (
+      <ul>
+        {users.map(user => <li key={user.id}>{user.name}</li>)}
+      </ul>
+    );
+  }
+}
+```
+
+### **Service Layer Pattern**
+Move non-UI logic (API interactions, filtering, validations) into plain JavaScript classes outside React components.
+
+```typescript
+// Separate service class (no React imports)
+class UserService {
+  fetchUsers(): Promise<User[]> {
+    return fetch('/api/users').then(res => res.json());
+  }
+
+  filterUsers(users: User[], query: string): User[] {
+    return users.filter(user => user.name.includes(query));
+  }
+}
+
+// React class component using service
+class UserDashboard extends PureComponent<IUserDashboardProps, IUserDashboardState> {
+  private userService: UserService;
+
+  constructor(props: IUserDashboardProps) {
+    super(props);
+    this.state = { users: [], query: '' };
+    this.userService = new UserService();
+  }
+
+  componentDidMount() {
+    this.userService.fetchUsers()
+      .then(users => this.setState({ users }))
+      .catch(error => console.error(error));
+  }
+
+  private handleSearch = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const query = event.target.value;
+    const filtered = this.userService.filterUsers(this.state.users, query);
+    this.setState({ query, users: filtered });
+  };
+
+  render() {
+    return (
+      <div>
+        <input 
+          type="text" 
+          onChange={this.handleSearch} 
+          value={this.state.query} 
+        />
+        <ul>
+          {this.state.users.map(user => <li key={user.id}>{user.name}</li>)}
+        </ul>
+      </div>
+    );
+  }
+}
+```
+
+### **Higher-Order Components (HOCs)**
+HOCs are functions that take a class component and return an enhanced version with injected logic.
+
+```typescript
+// HOC function (wraps any class component)
+function withDataLoading<T extends IBaseProps>(
+  WrappedComponent: React.ComponentType<T>, 
+  apiUrl: string
+) {
+  return class extends PureComponent<T & IDataLoadingState> {
+    constructor(props: T & IDataLoadingState) {
+      super(props);
+      this.state = { data: null, loading: true };
+    }
+
+    componentDidMount() {
+      fetch(apiUrl)
+        .then(res => res.json())
+        .then(data => this.setState({ data, loading: false }))
+        .catch(error => console.error(error));
+    }
+
+    render() {
+      return (
+        <WrappedComponent 
+          {...this.props} 
+          data={this.state.data} 
+          loading={this.state.loading} 
+        />
+      );
+    }
+  };
+}
+
+// Your base class component
+class ProductList extends PureComponent<IProductListProps> {
+  render() {
+    const { data, loading } = this.props;
+    if (loading) return <div>Loading...</div>;
+    return <ul>{data.map(product => <li key={product.id}>{product.name}</li>)}</ul>;
+  }
+}
+
+// Enhanced version
+const EnhancedProductList = withDataLoading(ProductList, '/api/products');
+```
+
+### **Render Props Pattern**
+Create a class component that encapsulates logic and exposes it via a render prop function.
+
+```typescript
+// Logic-sharing class
+class DataFetcher extends PureComponent<IDataFetcherProps, IDataFetcherState> {
+  constructor(props: IDataFetcherProps) {
+    super(props);
+    this.state = { data: [], loading: true };
+  }
+
+  componentDidMount() {
+    fetch(this.props.url)
+      .then(res => res.json())
+      .then(data => this.setState({ data, loading: false }))
+      .catch(error => console.error(error));
+  }
+
+  render() {
+    // Call the render prop with logic/state
+    return this.props.render(this.state);
+  }
+}
+
+// Consumer class
+class ArticleList extends PureComponent<IArticleListProps> {
+  render() {
+    return (
+      <DataFetcher 
+        url="/api/articles" 
+        render={({ data, loading }: IDataFetcherState) => (
+          loading ? 
+            <div>Loading...</div> : 
+            <ul>
+              {data.map(article => <li key={article.id}>{article.title}</li>)}
+            </ul>
+        )} 
+      />
+    );
+  }
+}
+```
 
 ### **Standard Directory Pattern**
 ```
@@ -811,16 +1048,10 @@ class ErrorHandlingComponent extends PureComponent<IErrorHandlingProps> {
 
     return this.props.children;
   }
-}
 ```
 
----
-
-## 🔄 Migration Strategies
-
-### **From Functional to Class-Based**
 ```typescript
-// BEFORE: Functional Component
+// BEFORE: Functional Component (for comparison only)
 const UserProfile = ({ user, onUpdate }: IUserProfileProps) => {
   const [isEditing, setIsEditing] = useState(false);
   const [formData, setFormData] = useState({});
@@ -839,7 +1070,7 @@ const UserProfile = ({ user, onUpdate }: IUserProfileProps) => {
     <div>
       {isEditing ? (
         <input
-          value={formData.name}
+          value={formData.name || ''}
           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
         />
       ) : (
@@ -852,7 +1083,7 @@ const UserProfile = ({ user, onUpdate }: IUserProfileProps) => {
   );
 };
 
-// AFTER: Class-Based Component
+// AFTER: Class Component (recommended approach)
 class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   constructor(props: IUserProfileProps) {
     super(props);
@@ -863,9 +1094,9 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   }
 
   private handleEdit = (): void => {
-    this.setState({
+    this.setState({ 
       isEditing: true,
-      formData: this.props.user
+      formData: this.props.user 
     });
   };
 
@@ -874,19 +1105,22 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     this.setState({ isEditing: false });
   };
 
-  render(): ReactNode {
-    const { user } = this.props;
+  private handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    this.setState(prevState => ({
+      formData: { ...prevState.formData, name: event.target.value }
+    }));
+  };
+
+  render() {
     const { isEditing, formData } = this.state;
+    const { user } = this.props;
 
     return (
       <div>
         {isEditing ? (
           <input
             value={formData.name || ''}
-            onChange={(e) => this.setState(prevState => ({
-              ...prevState,
-              formData: { ...prevState.formData, name: e.target.value }
-            }))}
+            onChange={this.handleInputChange}
           />
         ) : (
           <span>{user.name}</span>
@@ -901,6 +1135,560 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
 ```
 
 ---
+
+## 🔄 Modern Class-Based Development with Core Libraries
+
+### **Core Query Integration with Class Components**
+
+Since you cannot use `useQuery` directly in class components, use these patterns with your existing `@quiet-space/core-data-service`:
+
+#### **Core Query Service Integration**
+```typescript
+// Using @quiet-space/core-data-service
+import { createQuery, IQuery } from '@quiet-space/core-data-service';
+import { userApi } from '@/shared/api';
+
+class UserListContainer extends PureComponent<IUserListProps, IUserListState> {
+  private userQuery: IQuery<User[], { page: number }>;
+
+  constructor(props: IUserListProps) {
+    super(props);
+    
+    // Create query using core service
+    this.userQuery = createQuery(
+      (params) => userApi.getUsers(params?.page || 1),
+      {
+        cache: true,
+        cacheTTL: 5 * 60 * 1000, // 5 minutes
+        retryAttempts: 3,
+        retryDelay: 1000
+      }
+    );
+    
+    this.state = { 
+      users: [], 
+      loading: true, 
+      error: null,
+      page: 1 
+    };
+  }
+
+  componentDidMount() {
+    this.loadUsers();
+  }
+
+  private loadUsers = async (): Promise<void> => {
+    this.setState({ loading: true, error: null });
+    
+    try {
+      const users = await this.userQuery.execute({ page: this.state.page });
+      this.setState({ users, loading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, loading: false });
+    }
+  };
+
+  private handlePageChange = (page: number): void => {
+    this.setState({ page }, () => {
+      this.loadUsers();
+    });
+  };
+
+  render() {
+    const { users, loading, error } = this.state;
+    
+    return (
+      <UserList
+        users={users}
+        loading={loading}
+        error={error}
+        onPageChange={this.handlePageChange}
+      />
+    );
+  }
+}
+```
+
+#### **Query Wrapper Component Pattern (Alternative: Class-Based Wrapper)**
+```typescript
+// components/query/QueryWrapper.tsx - Class-based wrapper without hooks
+import { IQuery } from '@quiet-space/core-data-service';
+
+interface IQueryWrapperProps<T, P> {
+  query: IQuery<T, P>;
+  params?: P;
+  children: (result: { data: T | null; loading: boolean; error: Error | null }) => ReactNode;
+}
+
+export class QueryWrapper<T, P> extends PureComponent<IQueryWrapperProps<T, P>, IQueryWrapperState> {
+  private isMounted = false;
+  private currentRequestId = 0;
+
+  constructor(props: IQueryWrapperProps<T, P>) {
+    super(props);
+    this.state = {
+      data: null,
+      loading: false,
+      error: null
+    };
+  }
+
+  componentDidMount() {
+    this.isMounted = true;
+    this.executeQuery();
+  }
+
+  componentDidUpdate(prevProps: IQueryWrapperProps<T, P>) {
+    if (prevProps.query !== this.props.query || prevProps.params !== this.props.params) {
+      this.executeQuery();
+    }
+  }
+
+  componentWillUnmount() {
+    this.isMounted = false;
+  }
+
+  private executeQuery = async (): Promise<void> => {
+    const requestId = ++this.currentRequestId;
+    
+    if (!this.isMounted) return;
+    
+    this.setState({ loading: true, error: null });
+    
+    try {
+      const result = await this.props.query.execute(this.props.params);
+      
+      // Only update if this is the latest request
+      if (requestId === this.currentRequestId && this.isMounted) {
+        this.setState({ data: result, loading: false });
+      }
+    } catch (err) {
+      if (requestId === this.currentRequestId && this.isMounted) {
+        this.setState({ error: err as Error, loading: false });
+      }
+    }
+  };
+
+  render() {
+    return this.props.children(this.state);
+  }
+}
+
+// Usage in Class Component
+class ProductListContainer extends PureComponent<IProductListProps, IProductListState> {
+  private productQuery: IQuery<Product[], { category: string }>;
+
+  constructor(props: IProductListProps) {
+    super(props);
+    
+    this.productQuery = createQuery(
+      (params) => productApi.getProducts(params?.category),
+      { cache: true, cacheTTL: 10 * 60 * 1000 }
+    );
+    
+    this.state = { products: [], loading: true };
+  }
+
+  render() {
+    return (
+      <QueryWrapper query={this.productQuery} params={{ category: this.props.category }}>
+        {({ data, loading, error }) => (
+          <ProductList
+            products={data || []}
+            loading={loading}
+            error={error}
+          />
+        )}
+      </QueryWrapper>
+    );
+  }
+}
+```
+
+#### **Direct Query Usage in Class Components (No Hooks)**
+```typescript
+// Direct usage without any wrapper components
+class UserListContainer extends PureComponent<IUserListProps, IUserListState> {
+  private userQuery: IQuery<User[], { page: number }>;
+  private isMounted = false;
+
+  constructor(props: IUserListProps) {
+    super(props);
+    
+    this.userQuery = createQuery(
+      (params) => userApi.getUsers(params?.page || 1),
+      {
+        cache: true,
+        cacheTTL: 5 * 60 * 1000,
+        retryAttempts: 3,
+        retryDelay: 1000
+      }
+    );
+    
+    this.state = { 
+      users: [], 
+      loading: true, 
+      error: null,
+      page: 1 
+    };
+  }
+
+  componentDidMount() {
+    this.isMounted = true;
+    this.loadUsers();
+  }
+
+  componentWillUnmount() {
+    this.isMounted = false;
+  }
+
+  private loadUsers = async (): Promise<void> => {
+    if (!this.isMounted) return;
+    
+    this.setState({ loading: true, error: null });
+    
+    try {
+      const users = await this.userQuery.execute({ page: this.state.page });
+      
+      if (this.isMounted) {
+        this.setState({ users, loading: false });
+      }
+    } catch (error) {
+      if (this.isMounted) {
+        this.setState({ error: error as Error, loading: false });
+      }
+    }
+  };
+
+  private handlePageChange = (page: number): void => {
+    this.setState({ page }, () => {
+      this.loadUsers();
+    });
+  };
+
+  private handleRefresh = (): void => {
+    // Invalidate cache and reload
+    this.userQuery.invalidateCache({ page: this.state.page });
+    this.loadUsers();
+  };
+
+  private handleClearCache = (): void => {
+    // Clear all cache for this query
+    this.userQuery.clearCache();
+    this.loadUsers();
+  };
+
+  render() {
+    const { users, loading, error } = this.state;
+    
+    return (
+      <UserList
+        users={users}
+        loading={loading}
+        error={error}
+        onPageChange={this.handlePageChange}
+        onRefresh={this.handleRefresh}
+        onClearCache={this.handleClearCache}
+      />
+    );
+  }
+}
+```
+
+#### **Advanced Query Management in Class Components**
+```typescript
+// Advanced usage with multiple queries and cache management
+class AdvancedDataManager extends PureComponent<IAdvancedDataProps, IAdvancedDataState> {
+  private userQuery: IQuery<User[], { page: number }>;
+  private productQuery: IQuery<Product[], { category: string }>;
+  private isMounted = false;
+
+  constructor(props: IAdvancedDataProps) {
+    super(props);
+    
+    this.userQuery = createQuery(
+      (params) => userApi.getUsers(params?.page || 1),
+      { cache: true, cacheTTL: 5 * 60 * 1000 }
+    );
+    
+    this.productQuery = createQuery(
+      (params) => productApi.getProducts(params?.category),
+      { cache: true, cacheTTL: 10 * 60 * 1000 }
+    );
+    
+    this.state = {
+      users: [],
+      products: [],
+      loading: false,
+      error: null,
+      cacheStats: { userQuery: {}, productQuery: {} }
+    };
+  }
+
+  componentDidMount() {
+    this.isMounted = true;
+    this.loadAllData();
+    this.updateCacheStats();
+  }
+
+  componentWillUnmount() {
+    this.isMounted = false;
+  }
+
+  private loadAllData = async (): Promise<void> => {
+    if (!this.isMounted) return;
+    
+    this.setState({ loading: true, error: null });
+    
+    try {
+      // Execute multiple queries in parallel
+      const [users, products] = await Promise.all([
+        this.userQuery.execute({ page: 1 }),
+        this.productQuery.execute({ category: 'all' })
+      ]);
+      
+      if (this.isMounted) {
+        this.setState({ 
+          users, 
+          products, 
+          loading: false 
+        });
+      }
+    } catch (error) {
+      if (this.isMounted) {
+        this.setState({ error: error as Error, loading: false });
+      }
+    }
+  };
+
+  private updateCacheStats = (): void => {
+    this.setState({
+      cacheStats: {
+        userQuery: this.userQuery.getCacheStats(),
+        productQuery: this.productQuery.getCacheStats()
+      }
+    });
+  };
+
+  private handleInvalidateUserCache = (): void => {
+    this.userQuery.invalidateCache();
+    this.loadAllData();
+  };
+
+  private handleInvalidateProductCache = (): void => {
+    this.productQuery.invalidateCache();
+    this.loadAllData();
+  };
+
+  private handleClearAllCache = (): void => {
+    this.userQuery.clearCache();
+    this.productQuery.clearCache();
+    this.updateCacheStats();
+    this.loadAllData();
+  };
+
+  render() {
+    const { users, products, loading, error, cacheStats } = this.state;
+    
+    return (
+      <div>
+        <CacheStats stats={cacheStats} />
+        <UserList users={users} loading={loading} error={error} />
+        <ProductList products={products} loading={loading} error={error} />
+        <CacheControls 
+          onInvalidateUsers={this.handleInvalidateUserCache}
+          onInvalidateProducts={this.handleInvalidateProductCache}
+          onClearAll={this.handleClearAllCache}
+        />
+      </div>
+    );
+  }
+}
+```
+
+### **Core Store Integration with Class Components**
+
+Using your existing Zustand stores from `@quiet-space` packages:
+
+```typescript
+// Using existing store pattern
+import { useFeedUIStore } from '@/features/feed/application/stores';
+
+class FeedContainer extends PureComponent<IFeedContainerProps, IFeedContainerState> {
+  private unsubscribe: (() => void) | null = null;
+  private store = useFeedUIStore.getState();
+
+  constructor(props: IFeedContainerProps) {
+    super(props);
+    this.state = { 
+      store: this.store,
+      posts: [],
+      loading: false 
+    };
+  }
+
+  componentDidMount() {
+    // Subscribe to store changes
+    this.unsubscribe = useFeedUIStore.subscribe(
+      (newState) => this.setState({ store: newState })
+    );
+    
+    // Load initial data
+    this.loadFeed();
+  }
+
+  componentWillUnmount() {
+    this.unsubscribe?.();
+  }
+
+  private loadFeed = async (): Promise<void> => {
+    this.setState({ loading: true });
+    
+    try {
+      // Use store methods for UI state
+      this.store.setIsLoading(true);
+      
+      // Load posts using core query service
+      const posts = await this.feedQuery.execute();
+      
+      this.setState({ posts, loading: false });
+      this.store.setIsLoading(false);
+    } catch (error) {
+      this.setState({ error: error as Error, loading: false });
+      this.store.setError(error.message);
+    }
+  };
+
+  private handleCreatePost = async (postData: ICreatePostData): Promise<void> => {
+    try {
+      this.store.setHasPendingOperations(true);
+      
+      // Optimistic update
+      const optimisticPost = { ...postData, id: 'temp-' + Date.now() };
+      this.store.addOptimisticUpdate({
+        id: optimisticPost.id,
+        type: 'create',
+        timestamp: new Date(),
+        data: optimisticPost
+      });
+      
+      // Create post
+      const createdPost = await this.postApi.createPost(postData);
+      
+      // Update store with real data
+      this.store.removeOptimisticUpdate(optimisticPost.id);
+      this.setState(prevState => ({
+        posts: [createdPost, ...prevState.posts]
+      }));
+      
+      this.store.setHasPendingOperations(false);
+    } catch (error) {
+      this.store.setError(error.message);
+      this.store.setHasPendingOperations(false);
+    }
+  };
+
+  render() {
+    const { store, posts, loading } = this.state;
+    
+    return (
+      <FeedComponent
+        posts={posts}
+        loading={loading}
+        isCreatePostFormOpen={store.isCreatePostFormOpen}
+        activeFilter={store.activeFilter}
+        searchQuery={store.searchQuery}
+        onCreatePost={this.handleCreatePost}
+        onToggleCreateForm={() => this.store.setIsCreatePostFormOpen(!store.isCreatePostFormOpen)}
+        onFilterChange={(filter) => this.store.setActiveFilter(filter)}
+        onSearchChange={(query) => this.store.setSearchQuery(query)}
+      />
+    );
+  }
+}
+```
+
+### **Core API Client Integration**
+
+Using your existing `@quiet-space/core-network` API client:
+
+```typescript
+// services/apiService.ts
+import { ApiClient } from '@quiet-space/core-network';
+
+class ApiService {
+  private client: ApiClient;
+
+  constructor() {
+    this.client = new ApiClient({
+      baseURL: '/api',
+      timeout: 10000,
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      retryConfig: {
+        maxAttempts: 3,
+        retryDelay: 1000,
+        exponentialBackoff: true
+      }
+    });
+  }
+
+  async get<T>(endpoint: string): Promise<T> {
+    return this.client.get(endpoint);
+  }
+
+  async post<T>(endpoint: string, data: any): Promise<T> {
+    return this.client.post(endpoint, data);
+  }
+
+  async put<T>(endpoint: string, data: any): Promise<T> {
+    return this.client.put(endpoint, data);
+  }
+
+  async delete<T>(endpoint: string): Promise<T> {
+    return this.client.delete(endpoint);
+  }
+}
+
+// Usage in Class Component
+class DataManager extends PureComponent<IDataManagerProps, IDataManagerState> {
+  private apiService: ApiService;
+
+  constructor(props: IDataManagerProps) {
+    super(props);
+    this.apiService = new ApiService();
+    this.state = { data: null, loading: false, error: null };
+  }
+
+  componentDidMount() {
+    this.loadData();
+  }
+
+  private loadData = async (): Promise<void> => {
+    this.setState({ loading: true, error: null });
+    
+    try {
+      const data = await this.apiService.get(this.props.endpoint);
+      this.setState({ data, loading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, loading: false });
+    }
+  };
+
+  render() {
+    const { data, loading, error } = this.state;
+    
+    return (
+      <div>
+        {loading && <div>Loading...</div>}
+        {error && <div>Error: {error.message}</div>}
+        {data && <DataDisplay data={data} />}
+      </div>
+    );
+  }
+}
+```
 
 ## ⚡ Performance Optimization
 

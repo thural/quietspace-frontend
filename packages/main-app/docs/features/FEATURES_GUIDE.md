@@ -982,152 +982,6 @@ interface IPrivacyManager {
   validateDataAccess(userId: string, targetUserId: string, dataType: string): Promise<boolean>;
   filterPrivateData(data: any, privacySettings: PrivacySettings): any;
   updatePrivacySettings(userId: string, settings: PrivacySettings): Promise<void>;
-}
-```
-
-### **Usage Examples**
-```typescript
-// Profile Hook
-const useProfile = (userId: string) => {
-  const profileService = useService<IProfileService>(TYPES.PROFILE_SERVICE);
-  
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-  
-  const loadProfile = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const userProfile = await profileService.getProfile(userId);
-      setProfile(userProfile);
-    } catch (err) {
-      setError(err as Error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [userId, profileService]);
-  
-  const updateProfile = useCallback(async (updates: UpdateProfileRequest) => {
-    try {
-      const updatedProfile = await profileService.updateProfile(userId, updates);
-      setProfile(updatedProfile);
-    } catch (err) {
-      setError(err as Error);
-      throw err;
-    }
-  }, [userId, profileService]);
-  
-  useEffect(() => {
-    loadProfile();
-  }, [loadProfile]);
-  
-  return { profile, isLoading, error, updateProfile };
-};
-
-// Profile Component
-const UserProfile: React.FC<{ userId: string }> = ({ userId }) => {
-  const { profile, isLoading, error, updateProfile } = useProfile(userId);
-  const [isEditing, setIsEditing] = useState(false);
-  
-  if (isLoading) return <LoadingSpinner />;
-  if (error) return <ErrorMessage error={error} />;
-  if (!profile) return <NotFound />;
-  
-  const handleUpdate = async (updates: UpdateProfileRequest) => {
-    await updateProfile(updates);
-    setIsEditing(false);
-  };
-  
-  return (
-    <div className="user-profile">
-      <div className="profile-header">
-        <Avatar src={profile.avatarUrl} size="large" />
-        <div className="profile-info">
-          <h1>{profile.displayName}</h1>
-          <p>@{profile.username}</p>
-          <p>{profile.bio}</p>
-        </div>
-        
-        {isEditing ? (
-          <ProfileEditForm
-            profile={profile}
-            onSave={handleUpdate}
-            onCancel={() => setIsEditing(false)}
-          />
-        ) : (
-          <button onClick={() => setIsEditing(true)}>Edit Profile</button>
-        )}
-      </div>
-      
-      <div className="profile-stats">
-        <StatItem label="Posts" value={profile.postCount} />
-        <StatItem label="Followers" value={profile.followerCount} />
-        <StatItem label="Following" value={profile.followingCount} />
-      </div>
-    </div>
-  );
-};
-```
-
-### **Privacy Features**
-```typescript
-// Privacy Hook
-const usePrivacy = (userId: string) => {
-  const profileService = useService<IProfileService>(TYPES.PROFILE_SERVICE);
-  
-  const [privacySettings, setPrivacySettings] = useState<PrivacySettings | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  
-  const loadPrivacySettings = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const settings = await profileService.getPrivacySettings(userId);
-      setPrivacySettings(settings);
-    } catch (error) {
-      console.error('Failed to load privacy settings:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [userId, profileService]);
-  
-  const updatePrivacySettings = useCallback(async (settings: PrivacySettings) => {
-    try {
-      await profileService.updatePrivacySettings(userId, settings);
-      setPrivacySettings(settings);
-    } catch (error) {
-      console.error('Failed to update privacy settings:', error);
-      throw error;
-    }
-  }, [userId, profileService]);
-  
-  useEffect(() => {
-    loadPrivacySettings();
-  }, [loadPrivacySettings]);
-  
-  return { privacySettings, isLoading, updatePrivacySettings };
-};
-
-// Privacy Settings Component
-const PrivacySettings: React.FC<{ userId: string }> = ({ userId }) => {
-  const { privacySettings, isLoading, updatePrivacySettings } = usePrivacy(userId);
-  
-  const handleSettingChange = async (setting: keyof PrivacySettings, value: any) => {
-    if (!privacySettings) return;
-    
-    const updatedSettings = { ...privacySettings, [setting]: value };
-    await updatePrivacySettings(updatedSettings);
-  };
-  
-  if (isLoading) return <LoadingSpinner />;
-  if (!privacySettings) return <ErrorMessage error="Failed to load privacy settings" />;
-  
-  return (
-    <div className="privacy-settings">
-      <h2>Privacy Settings</h2>
-      
-      <div className="setting-group">
-        <label>
-          <input
             type="checkbox"
             checked={privacySettings.profilePublic}
             onChange={(e) => handleSettingChange('profilePublic', e.target.checked)}
@@ -1338,67 +1192,178 @@ const useFeatureService = <T>(serviceType: string): T => {
   return container.getByToken<T>(serviceType);
 };
 
-// Concrete Feature Hook
-const useUser = (userId: string) => {
-  const userService = useFeatureService<IUserService>(TYPES.USER_SERVICE);
-  
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-  
-  const loadUser = useCallback(async () => {
-    setIsLoading(true);
+// User Service Class
+class UserService {
+  private query: IQuery<User, { userId: string }>;
+
+  constructor() {
+    this.query = createQuery(
+      (params) => this.apiClient.get(`/users/${params.userId}`),
+      { cache: true, cacheTTL: 10 * 60 * 1000 }
+    );
+  }
+
+  async getUser(userId: string): Promise<User> {
+    return await this.query.execute({ userId });
+  }
+
+  async updateUser(userId: string, updates: UserProfileData): Promise<User> {
+    const updatedUser = await this.apiClient.put(`/users/${userId}`, updates);
+    this.query.invalidateCache({ userId });
+    return updatedUser;
+  }
+}
+
+// User Container Component
+class UserContainer extends PureComponent<IUserContainerProps, IUserContainerState> {
+  private userService: UserService;
+  private isMounted = false;
+
+  constructor(props: IUserContainerProps) {
+    super(props);
+    this.userService = new UserService();
+    this.state = {
+      user: null,
+      isLoading: false,
+      error: null
+    };
+  }
+
+  componentDidMount() {
+    this.isMounted = true;
+    this.loadUser();
+  }
+
+  componentWillUnmount() {
+    this.isMounted = false;
+  }
+
+  private loadUser = async (): Promise<void> => {
+    if (!this.isMounted) return;
+    
+    this.setState({ isLoading: true, error: null });
+    
     try {
-      const userData = await userService.getUser(userId);
-      setUser(userData);
-    } catch (err) {
-      setError(err as Error);
-    } finally {
-      setIsLoading(false);
+      const user = await this.userService.getUser(this.props.userId);
+      
+      if (this.isMounted) {
+        this.setState({ user, isLoading: false });
+      }
+    } catch (error) {
+      if (this.isMounted) {
+        this.setState({ error: error as Error, isLoading: false });
+      }
     }
-  }, [userId, userService]);
-  
-  useEffect(() => {
-    if (userId) {
-      loadUser();
+  };
+
+  render() {
+    const { user, isLoading, error } = this.state;
+    
+    if (isLoading) return <LoadingSpinner />;
+    if (error) return <ErrorMessage error={error} />;
+    if (!user) return <NotFound />;
+    
+    return (
+      <UserProfileView
+        user={user}
+        onUpdate={this.handleUpdate}
+      />
+    );
+  }
+
+  private handleUpdate = async (updates: UserProfileData): Promise<void> => {
+    if (!this.isMounted) return;
+    
+    try {
+      const updatedUser = await this.userService.updateUser(this.props.userId, updates);
+      
+      if (this.isMounted) {
+        this.setState({ user: updatedUser });
+      }
+    } catch (error) {
+      if (this.isMounted) {
+        this.setState({ error: error as Error });
+      }
     }
-  }, [userId, loadUser]);
-  
-  return { user, isLoading, error, loadUser };
-};
+  };
+}
 ```
 
 ### **Component Pattern**
 ```typescript
-// Base Feature Component
-interface FeatureComponentProps {
+// Base Feature Component Class
+interface IFeatureComponentProps {
   className?: string;
   testId?: string;
 }
 
-const FeatureComponent: React.FC<FeatureComponentProps> = ({ 
-  className, 
-  testId, 
-  children 
-}) => {
-  return (
-    <div 
-      className={className} 
-      data-testid={testId}
-    >
-      {children}
-    </div>
-  );
-};
+class FeatureComponent extends PureComponent<IFeatureComponentProps> {
+  render() {
+    const { className, testId, children } = this.props;
+    
+    return (
+      <div 
+        className={className}
+        data-testid={testId}
+      >
+        {children}
+      </div>
+    );
+  }
+}
 
 // Concrete Feature Component
-const UserProfile: React.FC<{ userId: string }> = ({ userId }) => {
-  const { user, isLoading, error } = useUser(userId);
-  
-  if (isLoading) return <LoadingSpinner />;
-  if (error) return <ErrorMessage error={error} />;
-  if (!user) return <NotFound />;
-  
+class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
+  private userService: UserService;
+
+  constructor(props: IUserProfileProps) {
+    super(props);
+    this.userService = new UserService();
+    this.state = { isLoading: false };
+  }
+
+  componentDidMount() {
+    this.loadUser();
+  }
+
+  private loadUser = async (): Promise<void> => {
+    this.setState({ isLoading: true });
+    
+    try {
+      const user = await this.userService.getUser(this.props.userId);
+      this.setState({ user, isLoading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, isLoading: false });
+    }
+  };
+
+  render() {
+    const { user, isLoading, error } = this.state;
+    
+    if (isLoading) return <LoadingSpinner />;
+    if (error) return <ErrorMessage error={error} />;
+    if (!user) return <NotFound />;
+    
+    return (
+      <UserProfileView
+        user={user}
+        onUpdate={this.handleUpdate}
+      />
+    );
+  }
+
+  private handleUpdate = async (updates: UserProfileData): Promise<void> => {
+    try {
+      const updatedUser = await this.userService.updateUser(this.props.userId, updates);
+      this.setState({ user: updatedUser });
+    } catch (error) {
+      this.setState({ error: error as Error });
+    }
+  };
+}
+
+// UserProfileView
+const UserProfileView = ({ user, onUpdate }: { user: User, onUpdate: (updates: UserProfileData) => void }) => {
   return (
     <FeatureComponent className="user-profile" testId="user-profile">
       <Avatar src={user.avatarUrl} size="medium" />
