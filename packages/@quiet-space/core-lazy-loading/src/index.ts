@@ -7,19 +7,40 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
-// Dynamic import functions for authentication modules
-export const loadAuthBasic = () => import('@quiet-space/core-auth-basic');
-export const loadAuthMFA = () => import('@quiet-space/core-auth-mfa');
-export const loadAuthProviders = () => import('@quiet-space/core-auth-providers');
-export const loadAuthSecurity = () => import('@quiet-space/core-auth-security');
+// Type definitions for dynamic imports
+type ImportResult<T = any> = Promise<T>;
 
-// Dynamic import functions for other core modules
-export const loadTheming = () => import('@quiet-space/core-theming');
-export const loadNetwork = () => import('@quiet-space/core-network');
-export const loadWebSocket = () => import('@quiet-space/core-websocket');
-export const loadDataService = () => import('@quiet-space/core-data-service');
-export const loadError = () => import('@quiet-space/core-error');
-export const loadStateManagement = () => import('@quiet-space/core-state-management');
+// Dynamic import functions for authentication modules with explicit types
+export const loadAuthBasic = (): ImportResult<typeof import('@quiet-space/core-auth-basic')> =>
+    import('@quiet-space/core-auth-basic');
+
+export const loadAuthMFA = (): ImportResult<typeof import('@quiet-space/core-auth-mfa')> =>
+    import('@quiet-space/core-auth-mfa');
+
+export const loadAuthProviders = (): ImportResult<typeof import('@quiet-space/core-auth-providers')> =>
+    import('@quiet-space/core-auth-providers');
+
+export const loadAuthSecurity = (): ImportResult<typeof import('@quiet-space/core-auth-security')> =>
+    import('@quiet-space/core-auth-security');
+
+// Dynamic import functions for other core modules with explicit types
+export const loadTheming = (): ImportResult<typeof import('@quiet-space/core-theming')> =>
+    import('@quiet-space/core-theming');
+
+export const loadNetwork = (): ImportResult<typeof import('@quiet-space/core-network')> =>
+    import('@quiet-space/core-network');
+
+export const loadWebSocket = (): ImportResult<typeof import('@quiet-space/core-websocket')> =>
+    import('@quiet-space/core-websocket');
+
+export const loadDataService = (): ImportResult<typeof import('@quiet-space/core-data-service')> =>
+    import('@quiet-space/core-data-service');
+
+export const loadError = (): ImportResult<typeof import('@quiet-space/core-error')> =>
+    import('@quiet-space/core-error');
+
+export const loadStateManagement = (): ImportResult<typeof import('@quiet-space/core-state-management')> =>
+    import('@quiet-space/core-state-management');
 
 // Lazy loading orchestration class
 export class LazyLoadingOrchestrator {

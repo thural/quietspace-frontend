@@ -5,6 +5,8 @@
  * for on-demand loading of authentication providers.
  */
 
+import { IMonitoringAdapter, MonitoringAdapterFactory, MonitoredErrorBoundary } from '../monitoring/MonitoringAdapter';
+
 /**
  * Lazy loading result with loading state
  */
@@ -389,6 +391,11 @@ export function createViewportProviderLoader<T>(
 export class LazyLoadingErrorBoundary {
     private errorHandlers = new Map<string, (error: Error) => void>();
     private fallbackLoaders = new Map<string, () => Promise<any>>();
+    private monitoredBoundary: MonitoredErrorBoundary;
+
+    constructor(monitoring?: IMonitoringAdapter) {
+        this.monitoredBoundary = new MonitoredErrorBoundary(monitoring);
+    }
 
     /**
      * Registers error handler for specific loader
@@ -454,10 +461,26 @@ export class LazyLoadingErrorBoundary {
         loader: () => Promise<T>,
         context?: { timeout?: number; retryAttempts?: number; priority?: string }
     ): Promise<T> {
+        const startTime = Date.now();
+        let success = false;
+
         try {
-            return await loader();
+            const result = await loader();
+            success = true;
+
+            // Track successful loading performance
+            this.monitoredBoundary.trackLoadingPerformance(loaderKey, startTime, success);
+
+            return result;
         } catch (error) {
             const errorObj = error instanceof Error ? error : new Error(String(error));
+
+            // Track error with monitoring
+            this.monitoredBoundary.trackError(errorObj, {
+                loaderKey,
+                context,
+                timestamp: Date.now()
+            });
 
             // Log error for debugging
             console.error(`Lazy loading failed for ${loaderKey}:`, errorObj);
@@ -472,13 +495,31 @@ export class LazyLoadingErrorBoundary {
             const fallbackLoader = this.fallbackLoaders.get(loaderKey);
             if (fallbackLoader) {
                 console.info(`Attempting fallback loader for ${loaderKey}`);
+
+                // Track fallback usage
+                this.monitoredBoundary.trackFallbackUsage(loaderKey, true, false);
+
                 try {
-                    return await fallbackLoader();
+                    const fallbackResult = await fallbackLoader();
+
+                    // Track successful fallback
+                    this.monitoredBoundary.trackFallbackUsage(loaderKey, true, true);
+                    this.monitoredBoundary.trackErrorBoundaryUsage(loaderKey, errorObj.constructor.name, true);
+
+                    return fallbackResult;
                 } catch (fallbackError) {
                     console.error(`Fallback loader failed for ${loaderKey}:`, fallbackError);
+
+                    // Track failed fallback
+                    this.monitoredBoundary.trackFallbackUsage(loaderKey, true, false);
+                    this.monitoredBoundary.trackErrorBoundaryUsage(loaderKey, errorObj.constructor.name, false);
+
                     throw new Error(`Both primary and fallback loaders failed for ${loaderKey}: ${fallbackError instanceof Error ? fallbackError.message : String(fallbackError)}`);
                 }
             }
+
+            // Track error boundary usage without fallback
+            this.monitoredBoundary.trackErrorBoundaryUsage(loaderKey, errorObj.constructor.name, false);
 
             // Enhanced error with context and suggestions
             throw new LazyLoadingError(
@@ -491,6 +532,9 @@ export class LazyLoadingErrorBoundary {
                     timestamp: Date.now()
                 }
             );
+        } finally {
+            // Track final loading performance
+            this.monitoredBoundary.trackLoadingPerformance(loaderKey, startTime, success);
         }
     }
 
@@ -655,7 +699,9 @@ export class LazyLoadingError extends Error {
  * });
  * ```
  */
-export const lazyLoadingErrorBoundary = new LazyLoadingErrorBoundary();
+export const lazyLoadingErrorBoundary = new LazyLoadingErrorBoundary(
+    MonitoringAdapterFactory.getInstance()
+);
 
 /**
  * Bundle usage patterns and best practices guide
@@ -745,19 +791,22 @@ export const BundleUsagePatterns = {
          */
         setupFallbackLoaders: () => {
             // OAuth fallback - using existing OAuth providers as fallback
-            lazyLoadingErrorBoundary.registerFallbackLoader('oauth-providers', () =>
-                createLazyOAuthProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 })
-            );
+            lazyLoadingErrorBoundary.registerFallbackLoader('oauth-providers', async () => {
+                const loader = createLazyOAuthProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 });
+                return await loader();
+            });
 
             // Social fallback - using existing social providers as fallback
-            lazyLoadingErrorBoundary.registerFallbackLoader('social-providers', () =>
-                createLazySocialProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 })
-            );
+            lazyLoadingErrorBoundary.registerFallbackLoader('social-providers', async () => {
+                const loader = createLazySocialProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 });
+                return await loader();
+            });
 
             // Enterprise fallback - using existing enterprise providers as fallback
-            lazyLoadingErrorBoundary.registerFallbackLoader('enterprise-providers', () =>
-                createLazyEnterpriseProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 })
-            );
+            lazyLoadingErrorBoundary.registerFallbackLoader('enterprise-providers', async () => {
+                const loader = createLazyEnterpriseProviders({ priority: 'low', timeout: 5000, retryAttempts: 2 });
+                return await loader();
+            });
         }
     }
 };

@@ -36,8 +36,20 @@ export default defineConfig({
           '@quiet-space/core-dependency-injection': 'CoreDependencyInjection',
           '@quiet-space/core-error': 'CoreError',
           '@quiet-space/core-logging': 'CoreLogging'
-        }
-      }
-    }
+        },
+        // Optimize bundle size with tree shaking
+        compact: true,
+        minifyInternalExports: true,
+      },
+      // Enable treeshaking
+      treeshake: {
+        moduleSideEffects: false,
+        propertyReadSideEffects: false,
+        tryCatchDeoptimization: false,
+      },
+    },
+    // Optimize build for better performance
+    minify: 'terser',
+    target: 'es2020',
   },
 });
