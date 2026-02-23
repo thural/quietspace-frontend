@@ -7,6 +7,18 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+// Export prefetching system
+export * from './prefetching';
+
+// Export memory management system
+export * from './memory';
+
+// Export viewport loading system
+export * from './viewport';
+
+// Export idle time optimization system
+export * from './idle';
+
 // Type definitions for dynamic imports
 type ImportResult<T = any> = Promise<T>;
 

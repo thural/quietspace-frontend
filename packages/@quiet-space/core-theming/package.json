@@ -31,6 +31,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.esm.js",
       "require": "./dist/index.cjs.js"
+    },
+    "./essentials": {
+      "types": "./dist/essentials.d.ts",
+      "import": "./dist/essentials.esm.js",
+      "require": "./dist/essentials.cjs.js"
+    },
+    "./variants": {
+      "types": "./dist/variants.d.ts",
+      "import": "./dist/variants.esm.js",
+      "require": "./dist/variants.cjs.js"
     }
   },
   "repository": {
