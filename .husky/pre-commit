@@ -6,18 +6,18 @@ echo "🔍 Running Google Style Guide checks..."
 
 # Type checking
 echo "📋 Type checking..."
-yarn run type-check
+bun run type-check
 
 # Linting with auto-fix
 echo "🔧 ESLint auto-fix..."
-yarn run lint:fix
+bun run lint:fix
 
 # Formatting
 echo "✨ Formatting code..."
-yarn run format
+bun run format
 
 # Lint-staged for staged files
 echo "🚀 Running lint-staged..."
-yarn run pre-commit
+bun run pre-commit
 
 echo

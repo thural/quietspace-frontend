@@ -1,14 +1,15 @@
-FROM node:20-alpine as builder
+FROM oven/bun:latest as builder
 
 WORKDIR /app
 
 COPY package.json ./
+COPY bun.lock ./
 
-RUN npm install
+RUN bun install --frozen-lockfile
 
 COPY . .
 
-RUN npm run build
+RUN bun run build
 
 
 
