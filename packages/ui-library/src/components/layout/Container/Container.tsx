@@ -1,19 +1,19 @@
 
+import { cx } from '@emotion/css';
 import { defaultTheme } from '@quiet-space/core-theming';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { IContainerProps, IContainerState } from './interfaces';
-import type { ComposedTheme } from '@quiet-space/core-theming';
 import {
-  containerAlignmentStyles,
-  containerAppearanceStyles,
-  containerBaseStyles,
-  containerDimensionStyles,
-  containerMarginStyles,
-  containerOverflowStyles,
-  containerResponsiveStyles,
-  containerSizeStyles,
-  containerSpacingStyles,
-  containerVariantStyles
+  createContainerAlignmentStyles,
+  createContainerAppearanceStyles,
+  createContainerBaseStyles,
+  createContainerDimensionStyles,
+  createContainerMarginStyles,
+  createContainerOverflowStyles,
+  createContainerResponsiveStyles,
+  createContainerSizeStyles,
+  createContainerSpacingStyles,
+  createContainerVariantStyles
 } from './styles';
 
 /**
@@ -59,22 +59,25 @@ export class Container extends BaseClassComponent<IContainerProps, IContainerSta
 
     const theme = this.props.theme?.tokens || defaultTheme.tokens;
 
+    const containerClasses = cx(
+      createContainerBaseStyles(theme),
+      createContainerVariantStyles(theme, variant),
+      createContainerSizeStyles(theme, size),
+      createContainerSpacingStyles(theme, padding),
+      createContainerMarginStyles(theme, margin),
+      createContainerAlignmentStyles(verticalAlign, horizontalAlign),
+      createContainerResponsiveStyles(theme, variant),
+      createContainerDimensionStyles(fullHeight, maxWidth, minWidth),
+      createContainerAppearanceStyles(theme, backgroundColor, borderRadius, boxShadow),
+      createContainerOverflowStyles(overflow),
+      className,
+      containerClassName
+    );
+
     return (
       <div
         ref={ref}
-        css={[
-          containerBaseStyles(theme),
-          containerVariantStyles(theme, variant),
-          containerSizeStyles(theme, size),
-          containerSpacingStyles(theme, padding),
-          containerMarginStyles(theme, margin),
-          containerAlignmentStyles(verticalAlign, horizontalAlign),
-          containerResponsiveStyles(theme, variant),
-          containerDimensionStyles(fullHeight, maxWidth, minWidth),
-          containerAppearanceStyles(theme, backgroundColor, borderRadius, boxShadow),
-          containerOverflowStyles(overflow)
-        ]}
-        className={`${className || ''} ${containerClassName || ''}`}
+        className={containerClasses}
         id={id?.toString()}
         data-testid={testId}
         onClick={onClick}

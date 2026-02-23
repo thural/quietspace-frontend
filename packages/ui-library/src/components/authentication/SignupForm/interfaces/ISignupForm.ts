@@ -1,19 +1,5 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
-
-/**
- * Props for SignupForm component
- * 
- * @interface ISignupFormProps
- * @property {string} [title] - Form title
- * @property {string} [submitText] - Submit button text
- * @property {string} [loginText] - Login link text
- * @property {(formData: ISignupFormData) => Promise<void>} [onSubmit] - Custom submit handler
- * @property {() => void} [onLoginClick] - Login click handler
- * @property {boolean} [showLoginLink] - Whether to show login link
- */
-
-import { IBaseComponentProps, IBaseComponentState } from "@/shared/ui/interfaces/ISharedComponents";
+import { IBaseComponentProps } from "../../../base/BaseClassComponent";
+import { IBaseComponentState } from "../../../base/BaseClassComponent";
 import { ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 

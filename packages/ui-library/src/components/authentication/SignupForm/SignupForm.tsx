@@ -1,7 +1,8 @@
 import React from 'react';
 import { cx } from '@emotion/css';
 import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { Text, Title, Input, Button } from "../../interactive";
+import { Input, Button } from "../../interactive";
+import { Text, Title } from "../../typography";
 import {
     createSignupFormContainerStyles,
     createSignupFormTitleStyles,
@@ -11,7 +12,6 @@ import {
     createLoginTextStyles
 } from "./styles/SignupForm.styles";
 import { ISignupFormProps, ISignupFormData, ISignupFormState } from "./interfaces/ISignupForm";
-import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * SignupForm Component
@@ -197,132 +197,142 @@ export class SignupForm extends BaseClassComponent<ISignupFormProps, ISignupForm
             );
         }
 
-        margin - top: ${ getSpacing(theme, 'xs') };
-        `;
-
-    if (isError && error) {
         return (
-            <div className={createSignupFormContainerStyles(theme)}>
-                <div style={{ color: getColor(theme, 'danger'), textAlign: 'center' }}>
-                    {error}
+            <div className={cx(createSignupFormContainerStyles(theme), className)}>
+                <Title variant="h2" className={createSignupFormTitleStyles(theme)}>
+                    {title}
+                </Title>
+
+                <div className={createSignupFormStyles(theme)}>
+                    <div className={createFormInputsStyles(theme)}>
+                        <Input
+                            type="text"
+                            placeholder="Username"
+                            value={formData.username}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handleInputChange('username')(e.target.value)}
+                            error={!!fieldErrors.username}
+                            disabled={isLoading}
+                            testId="signup-username-input"
+                            theme={theme}
+                        />
+                        {fieldErrors.username && (
+                            <Text size="sm" color="danger" theme={theme}>
+                                {fieldErrors.username}
+                            </Text>
+                        )}
+
+                        <div style={{ display: 'flex', gap: theme.spacing.sm }}>
+                            <Input
+                                type="text"
+                                placeholder="First name"
+                                value={formData.firstname}
+                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handleInputChange('firstname')(e.target.value)}
+                                error={!!fieldErrors.firstname}
+                                disabled={isLoading}
+                                testId="signup-firstname-input"
+                                theme={theme}
+                                style={{ flex: 1 }}
+                            />
+                            <Input
+                                type="text"
+                                placeholder="Last name"
+                                value={formData.lastname}
+                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handleInputChange('lastname')(e.target.value)}
+                                error={!!fieldErrors.lastname}
+                                disabled={isLoading}
+                                testId="signup-lastname-input"
+                                theme={theme}
+                                style={{ flex: 1 }}
+                            />
+                        </div>
+                        {fieldErrors.firstname && (
+                            <Text size="sm" color="danger" theme={theme}>
+                                {fieldErrors.firstname}
+                            </Text>
+                        )}
+                        {fieldErrors.lastname && (
+                            <Text size="sm" color="danger" theme={theme}>
+                                {fieldErrors.lastname}
+                            </Text>
+                        )}
+
+                        <Input
+                            type="email"
+                            placeholder="Email address"
+                            value={formData.email}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handleInputChange('email')(e.target.value)}
+                            error={!!fieldErrors.email}
+                            disabled={isLoading}
+                            testId="signup-email-input"
+                            theme={theme}
+                        />
+                        {fieldErrors.email && (
+                            <Text size="sm" color="danger" theme={theme}>
+                                {fieldErrors.email}
+                            </Text>
+                        )}
+
+                        <Input
+                            type="password"
+                            placeholder="Password"
+                            value={formData.password}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handleInputChange('password')(e.target.value)}
+                            error={!!fieldErrors.password}
+                            disabled={isLoading}
+                            testId="signup-password-input"
+                            theme={theme}
+                        />
+                        {fieldErrors.password && (
+                            <Text size="sm" color="danger" theme={theme}>
+                                {fieldErrors.password}
+                            </Text>
+                        )}
+
+                        <Input
+                            type="password"
+                            placeholder="Confirm password"
+                            value={formData.confirmPassword}
+                            onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handleInputChange('confirmPassword')(e.target.value)}
+                            error={!!fieldErrors.confirmPassword}
+                            disabled={isLoading}
+                            testId="signup-confirm-password-input"
+                            theme={theme}
+                        />
+                        {fieldErrors.confirmPassword && (
+                            <Text size="sm" color="danger" theme={theme}>
+                                {fieldErrors.confirmPassword}
+                            </Text>
+                        )}
+                    </div>
+
+                    <Button
+                        onClick={this.handleSubmit}
+                        disabled={isLoading}
+                        testId="signup-submit-button"
+                        theme={theme}
+                    >
+                        {isLoading ? 'Creating Account...' : submitText}
+                    </Button>
                 </div>
+
+                {showLoginLink && (
+                    <div className={createLoginSectionStyles(theme)}>
+                        <Text size="md" className={createLoginTextStyles(theme)} theme={theme}>
+                            {loginText}
+                        </Text>
+                        <Button
+                            onClick={this.handleLoginClick}
+                            disabled={isLoading}
+                            variant="secondary"
+                            testId="login-link-button"
+                            theme={theme}
+                        >
+                            Sign In
+                        </Button>
+                    </div>
+                )}
             </div>
         );
     }
-
-    return (
-        <div className={createSignupFormContainerStyles(theme)}>
-            <h2 className={createSignupFormTitleStyles(theme)}>{title}</h2>
-
-            <div className={createSignupFormStyles(theme)}>
-                <div className={createFormInputsStyles(theme)}>
-                    <input
-                        type="text"
-                        placeholder="Username"
-                        value={formData.username}
-                        onChange={handleFieldChange('username')}
-                        className={inputStyles}
-                        disabled={isLoading}
-                        data-testid="signup-username-input"
-                    />
-                    {fieldErrors.username && (
-                        <div className={errorStyles}>{fieldErrors.username}</div>
-                    )}
-
-                    <div style={{ display: 'flex', gap: getSpacing(theme, 'sm') }}>
-                        <input
-                            type="text"
-                            placeholder="First name"
-                            value={formData.firstname}
-                            onChange={handleFieldChange('firstname')}
-                            className={inputStyles}
-                            disabled={isLoading}
-                            data-testid="signup-firstname-input"
-                            style={{ flex: 1 }}
-                        />
-                        <input
-                            type="text"
-                            placeholder="Last name"
-                            value={formData.lastname}
-                            onChange={handleFieldChange('lastname')}
-                            className={inputStyles}
-                            disabled={isLoading}
-                            data-testid="signup-lastname-input"
-                            style={{ flex: 1 }}
-                        />
-                    </div>
-                    {fieldErrors.firstname && (
-                        <div className={errorStyles}>{fieldErrors.firstname}</div>
-                    )}
-                    {fieldErrors.lastname && (
-                        <div className={errorStyles}>{fieldErrors.lastname}</div>
-                    )}
-
-                    <input
-                        type="email"
-                        placeholder="Email address"
-                        value={formData.email}
-                        onChange={handleFieldChange('email')}
-                        className={inputStyles}
-                        disabled={isLoading}
-                        data-testid="signup-email-input"
-                    />
-                    {fieldErrors.email && (
-                        <div className={errorStyles}>{fieldErrors.email}</div>
-                    )}
-
-                    <input
-                        type="password"
-                        placeholder="Password"
-                        value={formData.password}
-                        onChange={handleFieldChange('password')}
-                        className={inputStyles}
-                        disabled={isLoading}
-                        data-testid="signup-password-input"
-                    />
-                    {fieldErrors.password && (
-                        <div className={errorStyles}>{fieldErrors.password}</div>
-                    )}
-
-                    <input
-                        type="password"
-                        placeholder="Confirm password"
-                        value={formData.confirmPassword}
-                        onChange={handleFieldChange('confirmPassword')}
-                        className={inputStyles}
-                        disabled={isLoading}
-                        data-testid="signup-confirm-password-input"
-                    />
-                    {fieldErrors.confirmPassword && (
-                        <div className={errorStyles}>{fieldErrors.confirmPassword}</div>
-                    )}
-                </div>
-
-                <button
-                    onClick={handleSubmit}
-                    disabled={isLoading}
-                    className={buttonStyles}
-                    data-testid="signup-submit-button"
-                >
-                    {isLoading ? 'Creating Account...' : submitText}
-                </button>
-            </div>
-
-            {showLoginLink && (
-                <div className={createLoginSectionStyles(theme)}>
-                    <span className={createLoginTextStyles(theme)}>{loginText}</span>
-                    <button
-                        onClick={onLoginClick}
-                        disabled={isLoading}
-                        className={outlineButtonStyles}
-                        data-testid="login-link-button"
-                    >
-                        Sign In
-                    </button>
-                </div>
-            )}
-        </div>
-    );
-};
 
 export default SignupForm;

@@ -1,8 +1,15 @@
 
 import React from 'react';
-import { cx } from '@emotion/css';
+import { cx, css } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { createSearchBarContainerStyles } from './styles/SearchBar.styles';
+import {
+  createSearchBarContainerStyles,
+  createSearchInputStyles,
+  createSearchIconStyles,
+  createClearButtonStyles,
+  createMicrophoneButtonStyles,
+  createLoadingSpinnerStyles
+} from './styles/SearchBar.styles';
 import { ISearchBarProps, ISearchBarState } from './interfaces';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
@@ -105,22 +112,6 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
     onMicrophone?.();
   };
 
-  /**
-   * Get input padding based on visible elements
-   */
-  private getInputPadding = (): string => {
-    const { showIcon, showClear, showMicrophone } = this.props;
-    const { isListening } = this.state;
-
-    let padding = '1rem';
-    if (showIcon) padding = '2.5rem';
-    if (showClear || showMicrophone) padding = '3.5rem';
-    if (showClear && showMicrophone) padding = '4.5rem';
-    if (isListening) padding = '4.5rem'; // Extra space when listening
-
-    return padding;
-  };
-
   protected override onMount(): void {
     super.onMount();
     this.safeSetState({ mounted: true });
@@ -146,16 +137,33 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
     const showClearButton = showClear && internalValue.length > 0 && !loading;
     const showMicrophoneButton = showMicrophone && !loading;
 
+    const containerStyles = createSearchBarContainerStyles(theme, { variant, size });
+    const inputStyles = createSearchInputStyles(theme, size, {
+      showIcon,
+      showClear: showClearButton,
+      showMicrophone: showMicrophoneButton,
+      isListening
+    });
+    const iconStyles = createSearchIconStyles(theme, size);
+    const clearButtonStyles = createClearButtonStyles(theme, size);
+    const microphoneButtonStyles = createMicrophoneButtonStyles(theme, size);
+    const loadingSpinnerStyles = createLoadingSpinnerStyles(theme, size);
+
     return (
       <div
-        className={cx(createSearchBarContainerStyles(theme, { variant, size }), className)}
+        className={cx(containerStyles, className)}
         data-testid={testId}
       >
         {showIcon && (
-          <span className="search-icon">🔍</span>
+          <span
+            className={iconStyles}
+            aria-hidden="true"
+          >
+            🔍
+          </span>
         )}
 
-        <form onSubmit={this.handleSubmit}>
+        <form onSubmit={this.handleSubmit} className={css`width: 100%;`}>
           <input
             ref={this.inputRef}
             type="text"
@@ -165,21 +173,25 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
             onBlur={this.handleBlur}
             placeholder={placeholder}
             disabled={disabled}
-            className="search-input"
-            style={{ paddingLeft: this.getInputPadding() }}
+            className={inputStyles}
+            data-testid="search-input"
           />
         </form>
 
         {loading && (
-          <div className="loading-spinner" />
+          <div
+            className={loadingSpinnerStyles}
+            aria-label="Loading"
+          />
         )}
 
         {showMicrophoneButton && (
           <button
             type="button"
             onClick={this.handleMicrophone}
-            className={`microphone-button ${isListening ? 'listening' : ''}`}
+            className={cx(microphoneButtonStyles, isListening ? 'listening' : '')}
             aria-label={isListening ? 'Stop listening' : 'Start voice search'}
+            data-testid="microphone-button"
           >
             🎤
           </button>
@@ -189,8 +201,9 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
           <button
             type="button"
             onClick={this.handleClear}
-            className="clear-button"
+            className={clearButtonStyles}
             aria-label="Clear search"
+            data-testid="clear-button"
           >
             ✕
           </button>

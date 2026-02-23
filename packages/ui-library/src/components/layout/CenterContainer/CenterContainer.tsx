@@ -1,11 +1,11 @@
 
-import React, { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/css';
+import { cx } from '@emotion/css';
+import { PureComponent, ReactNode } from 'react';
 import { ICenterContainerProps } from './interfaces';
 import {
-    centerContainerBaseStyles,
-    centerContainerResponsiveStyles,
-    centerContainerVariantStyles
+    createCenterContainerBaseStyles,
+    createCenterContainerResponsiveStyles,
+    createCenterContainerVariantStyles
 } from './styles';
 
 /**
@@ -21,19 +21,6 @@ import {
 export class CenterContainer extends PureComponent<ICenterContainerProps> {
     static displayName = 'CenterContainer';
 
-    /**
-   * Get container styles based on props and theme tokens
-   */
-    private getContainerStyles = (theme: any) => {
-        const { variant = 'default' } = this.props;
-
-        return css`
-        ${centerContainerBaseStyles(theme)}
-        ${centerContainerResponsiveStyles(theme)}
-        ${centerContainerVariantStyles(variant, theme)}
-      `;
-    };
-
     override render(): ReactNode {
         const {
             children,
@@ -41,15 +28,26 @@ export class CenterContainer extends PureComponent<ICenterContainerProps> {
             className,
             testId,
             style,
-            variant
+            variant = 'default'
         } = this.props;
 
-        const containerStyles = this.getContainerStyles(theme);
+        // Handle optional theme with fallback
+        const themeTokens = theme || {
+            spacing: { xs: '0.25rem', sm: '0.5rem', md: '1rem', lg: '1.5rem', xl: '2rem' },
+            colors: { background: { primary: '#ffffff' }, text: { primary: '#000000' } },
+            breakpoints: { sm: '640px', md: '768px', lg: '1024px', xl: '1280px' }
+        } as any;
+
+        const containerClasses = cx(
+            createCenterContainerBaseStyles(themeTokens),
+            createCenterContainerResponsiveStyles(themeTokens),
+            createCenterContainerVariantStyles(themeTokens),
+            className
+        );
 
         return (
             <div
-                css={containerStyles}
-                className={className}
+                className={containerClasses}
                 data-testid={testId}
                 style={style}
             >

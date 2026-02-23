@@ -187,27 +187,3 @@ export const createCenterContainerStyles = (
   const allStyles = baseStyles + variantStyles + spacingStyles + dimensionStyles + responsiveStyles;
   return css(allStyles);
 };
-
-// Legacy exports for backward compatibility
-/**
- * @deprecated Use createCenterContainerBaseStyles instead
- */
-export const centerContainerBaseStyles = createCenterContainerBaseStyles;
-
-/**
- * @deprecated Use createCenterContainerResponsiveStyles instead
- */
-export const centerContainerResponsiveStyles = createCenterContainerResponsiveStyles;
-
-/**
- * @deprecated Use createCenterContainerVariantStyles instead
- */
-export const centerContainerVariantStyles = (variant?: string, theme?: ThemeTokens) => {
-  const variants = {
-    default: css(''),
-    fullscreen: css('width: 100vw; height: 100vh; position: fixed; top: 0; left: 0;'),
-    inline: css('display: inline-flex;'),
-  };
-
-  return variants[variant as keyof typeof variants] || variants.default;
-};

@@ -24,11 +24,11 @@ export class PhotoDisplay extends BaseClassComponent<IPhotoDisplayProps, IPhotoD
     };
   }
 
-  protected override componentDidMount(): void {
+  componentDidMount(): void {
     this.processPhotoData();
   }
 
-  protected override componentDidUpdate(prevProps: IPhotoDisplayProps): void {
+  componentDidUpdate(prevProps: IPhotoDisplayProps): void {
     if (prevProps.photoResponse !== this.props.photoResponse) {
       this.processPhotoData();
     }
@@ -96,33 +96,6 @@ export class PhotoDisplay extends BaseClassComponent<IPhotoDisplayProps, IPhotoD
       </div>
     );
   }
-}
-
-export default PhotoDisplay;
-      ]}
-className = { className }
-data - testid={ testId }
-id = { id?.toString() }
-onClick = { onClick }
-style = { style }
-  >
-{
-  hasPhoto?(
-        <div css = { photoDisplayImageContainerStyles(theme) } >
-      <img
-        src={photoData}
-        alt={photoResponse?.name || 'Photo'}
-        css={photoDisplayImageStyles(theme)}
-      />
-        </div>
-      ) : (
-  <div css={photoDisplayNoPhotoStyles(theme)}>
-    No photo available
-  </div>
-)}
-    </div >
-  );
-}
 }
 
 export default PhotoDisplay;

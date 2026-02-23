@@ -22,11 +22,6 @@ export const createContainerBaseStyles = (theme: ThemeTokens): string => css`
 `;
 
 /**
- * @deprecated Use createContainerBaseStyles instead
- */
-export const containerBaseStyles = createContainerBaseStyles;
-
-/**
  * Creates container variant styles using theme tokens
  * @param {ThemeTokens} theme - Theme tokens object
  * @param {string} variant - Container variant (centered, fluid, constrained, default)
@@ -60,11 +55,6 @@ export const createContainerVariantStyles = (theme: ThemeTokens, variant?: strin
 };
 
 /**
- * @deprecated Use createContainerVariantStyles instead
- */
-export const containerVariantStyles = createContainerVariantStyles;
-
-/**
  * Creates container size styles using theme tokens
  * @param {ThemeTokens} theme - Theme tokens object
  * @param {string} size - Container size (xs, sm, md, lg, xl)
@@ -95,11 +85,6 @@ export const createContainerSizeStyles = (theme: ThemeTokens, size?: string): st
 };
 
 /**
- * @deprecated Use createContainerSizeStyles instead
- */
-export const containerSizeStyles = createContainerSizeStyles;
-
-/**
  * Creates container spacing styles using theme tokens
  * @param {ThemeTokens} theme - Theme tokens object
  * @param {string | number} spacing - Spacing value (spacing token or custom value)
@@ -116,11 +101,6 @@ export const createContainerSpacingStyles = (theme: ThemeTokens, spacing?: strin
 };
 
 /**
- * @deprecated Use createContainerSpacingStyles instead
- */
-export const containerSpacingStyles = createContainerSpacingStyles;
-
-/**
  * Creates container margin styles using theme tokens
  * @param {ThemeTokens} theme - Theme tokens object
  * @param {string | number} margin - Margin value (spacing token or custom value)
@@ -135,11 +115,6 @@ export const createContainerMarginStyles = (theme: ThemeTokens, margin?: string 
 
   return css`margin: ${theme.spacing.md};`;
 };
-
-/**
- * @deprecated Use createContainerMarginStyles instead
- */
-export const containerMarginStyles = createContainerMarginStyles;
 
 /**
  * Creates container alignment styles
@@ -174,11 +149,6 @@ export const createContainerAlignmentStyles = (verticalAlign?: string, horizonta
 };
 
 /**
- * @deprecated Use createContainerAlignmentStyles instead
- */
-export const containerAlignmentStyles = createContainerAlignmentStyles;
-
-/**
  * Creates container responsive styles using theme tokens
  * @param {ThemeTokens} theme - Theme tokens object
  * @param {string} variant - Container variant for responsive behavior
@@ -194,11 +164,6 @@ export const createContainerResponsiveStyles = (theme: ThemeTokens, variant?: st
     }
   `;
 };
-
-/**
- * @deprecated Use createContainerResponsiveStyles instead
- */
-export const containerResponsiveStyles = createContainerResponsiveStyles;
 
 /**
  * Creates container dimension styles
@@ -224,11 +189,6 @@ export const createContainerDimensionStyles = (fullHeight?: boolean, maxWidth?: 
 
   return css`${styles.join(' ')}`;
 };
-
-/**
- * @deprecated Use createContainerDimensionStyles instead
- */
-export const containerDimensionStyles = createContainerDimensionStyles;
 
 /**
  * Creates container appearance styles using theme tokens
@@ -263,11 +223,6 @@ export const createContainerAppearanceStyles = (theme: ThemeTokens, backgroundCo
 };
 
 /**
- * @deprecated Use createContainerAppearanceStyles instead
- */
-export const containerAppearanceStyles = createContainerAppearanceStyles;
-
-/**
  * Creates container overflow styles
  * @param {string} overflow - Overflow value (visible, hidden, scroll, auto)
  * @returns {string} CSS string for styling
@@ -277,8 +232,3 @@ export const createContainerOverflowStyles = (overflow?: string): string => {
 
   return css`overflow: ${overflow};`;
 };
-
-/**
- * @deprecated Use createContainerOverflowStyles instead
- */
-export const containerOverflowStyles = createContainerOverflowStyles;

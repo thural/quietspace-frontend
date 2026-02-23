@@ -9,7 +9,7 @@
  */
 
 import { ReactNode } from 'react';
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
@@ -30,8 +30,12 @@ export interface IPhotoResponse {
 export interface IPhotoDisplayProps extends IBaseComponentProps {
   /** Photo response object containing image data */
   photoResponse?: IPhotoResponse | null;
-  /** Theme tokens object */
-  theme?: ThemeTokens;
+  /** Additional CSS classes */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Theme tokens object (required) */
+  theme: ThemeTokens;
 }
 
 /**

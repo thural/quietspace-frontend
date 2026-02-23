@@ -8,14 +8,14 @@
  */
 
 export {
-  containerBaseStyles,
-  containerVariantStyles,
-  containerSizeStyles,
-  containerSpacingStyles,
-  containerMarginStyles,
-  containerAlignmentStyles,
-  containerResponsiveStyles,
-  containerDimensionStyles,
-  containerAppearanceStyles,
-  containerOverflowStyles
+  createContainerBaseStyles,
+  createContainerVariantStyles,
+  createContainerSizeStyles,
+  createContainerSpacingStyles,
+  createContainerMarginStyles,
+  createContainerAlignmentStyles,
+  createContainerResponsiveStyles,
+  createContainerDimensionStyles,
+  createContainerAppearanceStyles,
+  createContainerOverflowStyles
 } from './Container.styles';

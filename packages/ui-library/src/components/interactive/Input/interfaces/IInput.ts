@@ -24,7 +24,7 @@ export type InputVariant = 'default' | 'outlined' | 'filled';
 /**
  * Input component props interface
  */
-export interface IInputProps extends Omit<IBaseComponentProps, 'onClick'> {
+export interface IInputProps extends IBaseComponentProps {
   /** Input type */
   type?: 'text' | 'password' | 'email' | 'number' | 'tel' | 'url' | 'search';
   /** Input value */
@@ -69,8 +69,6 @@ export interface IInputProps extends Omit<IBaseComponentProps, 'onClick'> {
   variant?: InputVariant;
   /** Whether input is loading */
   loading?: boolean;
-  /** Click handler */
-  onClick?: (event: React.MouseEvent<HTMLInputElement>) => void;
   /** Focus handler */
   onFocus?: (event: React.FocusEvent<HTMLInputElement>) => void;
   /** Blur handler */
