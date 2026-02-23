@@ -138,6 +138,43 @@ export const createSecurityMonitorStyles = (theme: ThemeTokens): string => css`
 `;
 
 /**
+ * Creates styles for mode switcher container
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createModeSwitcherStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  gap: ${theme.spacing.sm};
+  margin-bottom: ${theme.spacing.lg};
+`;
+
+/**
+ * Creates styles for background overlay
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for styling
+ */
+export const createBackgroundOverlayStyles = (theme: ThemeTokens): string => css`
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at 20% 80%, rgba(0, 123, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(108, 117, 125, 0.1) 0%, transparent 50%);
+  z-index: 0;
+`;
+
+/**
+ * Creates styles for transitioning form container
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isTransitioning - Whether form is transitioning
+ * @returns {string} CSS string for styling
+ */
+export const createTransitioningFormStyles = (theme: ThemeTokens, isTransitioning: boolean = false): string => css`
+  opacity: ${isTransitioning ? 0.7 : 1};
+  transition: opacity 0.3s ease;
+`;
+
+/**
  * Legacy export for backward compatibility
  */
 export const AuthContainerStyles = createAuthContainerStyles;

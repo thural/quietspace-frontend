@@ -1,157 +1,285 @@
 /**
  * UserDetails Component
- * 
+ *
  * Enterprise-grade class-based component for displaying user information
  * with comprehensive theme integration, responsive design, and animations.
- * 
+ *
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
 
-import React from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../../../../components/base/BaseClassComponent';
-import { IUserDetailsProps, IUserDetailsState } from './interfaces/IUserDetails';
+import * as React from 'react';
+import {cx} from '@emotion/css';
+import {BaseClassComponent} from '../../base/BaseClassComponent';
+import {IUserDetailsProps, IUserDetailsState} from './interfaces/IUserDetails';
+import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
 import {
-  userDetailsContainerStyles,
-  userNameStyles,
-  userEmailStyles,
-  userDetailsWrapperStyles,
-  userDetailsResponsiveStyles,
-  userDetailsScaleStyles,
-  userDetailsAnimationStyles
-} from './styles/UserDetails.styles';
-
+  createUserDetailsAnimationStyles,
+  createUserDetailsCompactStyles,
+  createUserDetailsContainerStyles,
+  createUserDetailsGridStyles,
+  createUserDetailsHeaderStyles,
+  createUserDetailsItemStyles,
+  createUserDetailsLabelStyles,
+  createUserDetailsMinimalStyles,
+  createUserDetailsNameStyles,
+  createUserDetailsResponsiveStyles,
+  createUserDetailsStatusStyles,
+  createUserDetailsValueStyles
+} from './styles';
 
 
 /**
  * UserDetails Component Class
- * 
+ *
  * Displays user information with configurable styling and responsive behavior.
  * Follows enterprise patterns with theme integration and accessibility support.
  */
-export class UserDetails extends BaseClassComponent<IUserDetailsProps, IUserDetailsState & IBaseComponentState> {
-  /**
-   * Get initial state for component
-   */
-  protected override getInitialState(): Partial<IUserDetailsState & IBaseComponentState> {
-    const { scale = 3 } = this.props;
+export class UserDetails extends BaseClassComponent<IUserDetailsProps, IUserDetailsState> {
+  static defaultProps: Partial<IUserDetailsProps> = {
+    mode: 'full'
+  };
 
-    // Determine the effective size based on the scale prop
-    const effectiveSize = (() => {
-      if (typeof scale !== "number") return 3; // Default size
-      return scale < 1 ? 1 : scale > 6 ? 6 : scale; // Limit scale between 1 and 6
-    })();
-
-    // Calculate the font size based on the determined scale
-    const calculatedFontSize = (() => {
-      const value = 3 / effectiveSize; // Base font size divided by scale
-      const normalizedSize = value < 0.8 ? 0.8 : value > 2 ? 2 : value; // Normalize font size
-      return `${normalizedSize}rem`;
-    })();
-
-    const headingMap = {
-      1: 'h1' as const,
-      2: 'h2' as const,
-      3: 'h3' as const,
-      4: 'h4' as const,
-      5: 'h5' as const,
-      6: 'h6' as const
-    };
-
-    const headingType = headingMap[effectiveSize as keyof typeof headingMap];
-
+  protected getInitialState(): Partial<IUserDetailsState> {
     return {
-      size: effectiveSize,
-      fontSize: calculatedFontSize,
-      heading: headingType
+      mounted: false
     };
   }
 
+  protected onMount(): void {
+    this.safeSetState({ mounted: true });
+  }
+
+  protected onUnmount(): void {
+    this.safeSetState({ mounted: false });
+  }
+
   /**
-   * Update state when props change
+   * Gets status color based on user status
+   *
+   * @param {string} status - User status
+   * @private
+   * @returns {string} Status color class
    */
-  protected override onUpdate(prevProps: IUserDetailsProps): void {
-    const { scale = 3 } = this.props;
-    const { scale: prevScale = 3 } = prevProps;
+  private getStatusColor = (status?: string): string => {
+    const { theme } = this.props;
 
-    if (scale !== prevScale) {
-      // Recalculate size and font size if scale changes
-      const effectiveSize = (() => {
-        if (typeof scale !== "number") return 3;
-        return scale < 1 ? 1 : scale > 6 ? 6 : scale;
-      })();
+    switch (status) {
+      case 'online':
+        return theme.colors.semantic.success;
+      case 'offline':
+        return theme.colors.semantic.info;
+      case 'away':
+        return theme.colors.semantic.warning;
+      case 'busy':
+        return theme.colors.semantic.error;
+      default:
+        return theme.colors.semantic.info;
+    }
+  };
 
-      const calculatedFontSize = (() => {
-        const value = 3 / effectiveSize;
-        const normalizedSize = value < 0.8 ? 0.8 : value > 2 ? 2 : value;
-        return `${normalizedSize}rem`;
-      })();
+  /**
+   * Formats date string for display
+   *
+   * @param {string} dateString - Date string to format
+   * @private
+   * @returns {string} Formatted date
+   */
+  private formatDate = (dateString?: string): string => {
+    if (!dateString) return '';
+    return new Date(dateString).toLocaleDateString();
+  };
 
-      const headingMap = {
-        1: 'h1' as const,
-        2: 'h2' as const,
-        3: 'h3' as const,
-        4: 'h4' as const,
-        5: 'h5' as const,
-        6: 'h6' as const
-      };
+  protected renderContent(): React.ReactNode {
+    const { mode = 'full', theme, testId } = this.props;
+    const { mounted } = this.state;
 
-      const headingType = headingMap[effectiveSize as keyof typeof headingMap];
+    if (!mounted) {
+      return null; // Prevent flash of unstyled content
+    }
 
-      this.safeSetState({
-        size: effectiveSize,
-        fontSize: calculatedFontSize,
-        heading: headingType
-      });
+    const commonProps = {
+      'data-testId': testId || 'user-details',
+      'data-mode': mode
+    };
+
+    switch (mode) {
+      case 'minimal':
+        return (
+          <div {...commonProps}>
+            {this.renderMinimalMode(theme)}
+          </div>
+        );
+      case 'compact':
+        return (
+          <div {...commonProps}>
+            {this.renderCompactMode(theme)}
+          </div>
+        );
+      case 'full':
+      default:
+        return (
+          <div {...commonProps}>
+            {this.renderFullMode(theme)}
+          </div>
+        );
     }
   }
 
   /**
-   * Render main content
+   * Renders minimal mode layout
+   *
+   * @param {ThemeTokens} theme - Theme tokens
+   * @private
+   * @returns {React.ReactNode} Minimal mode JSX
    */
-  protected override renderContent(): React.ReactNode {
-    const { user, isDisplayEmail = true, isDisplayName = true, children, className, testId } = this.props;
-
-    if (!user) {
-      return null;
-    }
+  private renderMinimalMode = (theme: ThemeTokens): React.ReactNode => {
+    const { user, className } = this.props;
 
     return (
-      <div
-        css={userDetailsContainerStyles(undefined)}
-        className={`user-details ${className || ''}`}
-        data-testid={testId || 'user-details'}
-        role="article"
-        aria-label={`User details for ${user.username || user.email}`}
-      >
-        {this.renderUserInfo()}
-        {children}
+      <div className={cx(
+        createUserDetailsContainerStyles(theme),
+        createUserDetailsMinimalStyles(theme),
+        className
+      )}>
+        <div className={createUserDetailsHeaderStyles(theme)}>
+          <div className={createUserDetailsNameStyles(theme)}>
+            {user.name}
+          </div>
+          {user.status && (
+            <span className={createUserDetailsStatusStyles(theme, user.status)}>
+              {user.status}
+            </span>
+          )}
+        </div>
       </div>
     );
-  }
+  };
 
   /**
-   * Render user information
+   * Renders compact mode layout
+   *
+   * @param {ThemeTokens} theme - Theme tokens
+   * @private
+   * @returns {React.ReactNode} Compact mode JSX
    */
-  private renderUserInfo(): React.ReactNode {
-    const { user, isDisplayEmail = true, isDisplayName = true } = this.props;
-    const { size } = this.state;
+  private renderCompactMode = (theme: ThemeTokens): React.ReactNode => {
+    const { user, className } = this.props;
 
     return (
-      <div css={userDetailsWrapperStyles(undefined)}>
-        {isDisplayName && user?.username && (
-          <h3 css={userNameStyles(undefined, size / 3)} className="username">
-            {user.username}
-          </h3>
-        )}
-        {isDisplayEmail && user?.email && (
-          <p css={userEmailStyles(undefined, size / 3)} className="email">
-            {user.email}
-          </p>
-        )}
+      <div className={cx(
+        createUserDetailsContainerStyles(theme),
+        createUserDetailsCompactStyles(theme),
+        className
+      )}>
+        <div className={createUserDetailsHeaderStyles(theme)}>
+          <div className={createUserDetailsNameStyles(theme)}>
+            {user.name}
+          </div>
+          {user.status && (
+            <span className={createUserDetailsStatusStyles(theme, user.status)}>
+              {user.status}
+            </span>
+          )}
+        </div>
+
+        <div className={createUserDetailsGridStyles(theme)}>
+          {user.email && (
+            <div className={createUserDetailsItemStyles(theme)}>
+              <div className={createUserDetailsValueStyles(theme)}>
+                {user.email}
+              </div>
+            </div>
+          )}
+          {user.role && (
+            <div className={createUserDetailsItemStyles(theme)}>
+              <div className={createUserDetailsValueStyles(theme)}>
+                {user.role}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     );
-  }
+  };
+
+  /**
+   * Renders full mode layout
+   *
+   * @param {ThemeTokens} theme - Theme tokens
+   * @private
+   * @returns {React.ReactNode} Full mode JSX
+   */
+  private renderFullMode = (theme: ThemeTokens): React.ReactNode => {
+    const { user, className } = this.props;
+
+    return (
+      <div className={cx(
+        createUserDetailsContainerStyles(theme),
+        createUserDetailsResponsiveStyles(theme),
+        createUserDetailsAnimationStyles(theme),
+        className
+      )}>
+        <div className={createUserDetailsHeaderStyles(theme)}>
+          <div className={createUserDetailsNameStyles(theme)}>
+            {user.name}
+          </div>
+          {user.status && (
+            <span className={createUserDetailsStatusStyles(theme, user.status)}>
+              {user.status}
+            </span>
+          )}
+        </div>
+
+        <div className={createUserDetailsGridStyles(theme)}>
+          {user.email && (
+            <div className={createUserDetailsItemStyles(theme)}>
+              <div className={createUserDetailsLabelStyles(theme)}>Email</div>
+              <div className={createUserDetailsValueStyles(theme)}>
+                {user.email}
+              </div>
+            </div>
+          )}
+
+          {user.role && (
+            <div className={createUserDetailsItemStyles(theme)}>
+              <div className={createUserDetailsLabelStyles(theme)}>Role</div>
+              <div className={createUserDetailsValueStyles(theme)}>
+                {user.role}
+              </div>
+            </div>
+          )}
+
+          {user.department && (
+            <div className={createUserDetailsItemStyles(theme)}>
+              <div className={createUserDetailsLabelStyles(theme)}>Department</div>
+              <div className={createUserDetailsValueStyles(theme)}>
+                {user.department}
+              </div>
+            </div>
+          )}
+
+          {user.location && (
+            <div className={createUserDetailsItemStyles(theme)}>
+              <div className={createUserDetailsLabelStyles(theme)}>Location</div>
+              <div className={createUserDetailsValueStyles(theme)}>
+                {user.location}
+              </div>
+            </div>
+          )}
+
+          {user.joinDate && (
+            <div className={createUserDetailsItemStyles(theme)}>
+              <div className={createUserDetailsLabelStyles(theme)}>Join Date</div>
+              <div className={createUserDetailsValueStyles(theme)}>
+                {this.formatDate(user.joinDate)}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
 }
 
 export default UserDetails;

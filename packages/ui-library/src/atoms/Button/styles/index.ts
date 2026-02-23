@@ -1,7 +1,7 @@
 /**
- * Button Styles Index
+ * Button Component Styles Index
  * 
- * Exports all Button component styles.
+ * Exports all button style utilities for clean architecture.
  */
 
-export { createButtonStyles } from './Button.styles';
+export * from './Button.styles';

@@ -1,15 +1,18 @@
 /**
  * UserCard Component Interface
- * 
+ *
  * Defines contract for UserCard component with enterprise-grade
  * user card functionality including avatar, details, and navigation.
- * 
+ *
+ * IMPORTANT: ThemeTokens is required for enterprise consistency - no optional theme.
+ *
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 
-import { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import {ReactNode} from 'react';
+import {IBaseComponentProps, IBaseComponentState} from '../../../base/BaseClassComponent';
+import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
 
 /**
  * User data interface for card display
@@ -43,6 +46,8 @@ export interface IUserCardProps extends IBaseComponentProps {
   isIgnoreNavigation?: boolean;
   /** Additional children to render */
   children?: ReactNode;
+  /** Theme tokens injection - REQUIRED for enterprise consistency */
+  theme: ThemeTokens;
 }
 
 /**

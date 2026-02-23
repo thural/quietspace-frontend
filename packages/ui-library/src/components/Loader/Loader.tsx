@@ -1,26 +1,5 @@
 
-import { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { css, keyframes } from '@emotion/css';
-import { ILoaderProps } from './interfaces';
-import { createLoaderContainerStyles, createSpinnerStyles } from './styles';
-
-/**
- * Unified Loader Component
- * 
- * Consolidates functionality from all three loader implementations:
- * - BaseClassComponent inheritance (enterprise features)
- * - Multiple variants (spinner, dots, bars, skeleton)
- * - Comprehensive theme integration
- * - Size and color customization
- * - Border width options
- * - Animation support
- * 
- * @author QuietSpace UI Library
- * @version 2.0.0
- */
-
+import { cx } from '@emotion/css';
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
 import { ILoaderProps } from './interfaces';
@@ -37,6 +16,17 @@ interface ILoaderState extends IBaseComponentState {
 
 /**
  * Unified Loader Component
+ * 
+ * Consolidates functionality from all three loader implementations:
+ * - BaseClassComponent inheritance (enterprise features)
+ * - Multiple variants (spinner, dots, bars, skeleton)
+ * - Comprehensive theme integration
+ * - Size and color customization
+ * - Border width options
+ * - Animation support
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
  */
 export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
     static displayName = 'Loader';
@@ -92,11 +82,11 @@ export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
 
         return (
             <div
-                className={[
+                className={cx(
                     createLoaderContainerStyles(),
                     createSpinnerStyles(theme, actualSize, color, actualBorderWidth),
-                    className || ''
-                ].join(' ')}
+                    className
+                )}
                 data-testid={testId || 'loader'}
                 role="status"
                 aria-label="Loading"

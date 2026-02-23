@@ -1,4 +1,5 @@
-import { IBaseComponentState } from "../../../base/BaseClassComponent";
+import { IBaseComponentProps, IBaseComponentState } from "../../../base/BaseClassComponent";
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Props for ActivationForm component
@@ -13,14 +14,9 @@ import { IBaseComponentState } from "../../../base/BaseClassComponent";
  * @property {(formData: IActivationFormData) => Promise<void>} [onSubmit] - Custom submit handler
  * @property {() => Promise<void>} [onResendCode] - Custom resend handler
  * @property {'number' | 'text'} [inputType] - Input type for PIN
+ * @property {ThemeTokens} [theme] - Theme tokens object
  */
-export interface IActivationFormProps {
-    className?: string;
-    children?: React.ReactNode;
-    testId?: string;
-    id?: string;
-    onClick?: (event: React.MouseEvent) => void;
-    style?: React.CSSProperties;
+export interface IActivationFormProps extends IBaseComponentProps {
     title?: string;
     submitText?: string;
     resendText?: string;
@@ -30,6 +26,7 @@ export interface IActivationFormProps {
     onSubmit?: (formData: IActivationFormData) => Promise<void>;
     onResendCode?: () => Promise<void>;
     inputType?: 'number' | 'text';
+    theme: ThemeTokens;
 }
 
 /**

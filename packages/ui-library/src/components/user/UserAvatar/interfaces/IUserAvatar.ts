@@ -1,37 +1,60 @@
 /**
- * UserAvatar Component Interface
- * 
- * Defines contract for UserAvatar component with enterprise-grade
- * avatar functionality including size variants, colors, and theme integration.
- * 
- * @author QuietSpace UI Library
- * @version 1.0.0
+ * UserAvatar Component Props Interface
+ *
+ * Comprehensive interface defining the contract for UserAvatar
+ * with enterprise-grade type safety and Java-style documentation.
+ *
+ * IMPORTANT: ThemeTokens is required for enterprise consistency - no optional theme.
  */
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+import type { User } from '../../domain/entities/User';
+import type { ReactNode } from 'react';
 
-import { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+export interface IUserAvatarProps {
+  /** User entity containing avatar data and display information */
+  user: User;
 
-/**
- * UserAvatar component props interface
- */
-export interface IUserAvatarProps extends IBaseComponentProps {
-  /** Avatar size variant */
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  /** Avatar background color */
-  color?: string;
-  /** Avatar border radius style */
-  radius?: 'none' | 'sm' | 'md' | 'lg' | 'full' | 'round';
-  /** Avatar image source URL */
-  src?: string;
-  /** Avatar fallback text/initials */
-  chars?: string;
-  /** Forwarded ref for component composition */
-  forwardedRef?: any;
+  /** Avatar size in pixels - defaults to 40px */
+  size?: number;
+
+  /** Click handler for avatar interactions */
+  onClick?: () => void;
+
+  /** Additional CSS classes for styling */
+  className?: string;
+
+  /** Visual variant for avatar display */
+  variant?: 'default' | 'circle' | 'square';
+
+  /** Enable responsive sizing for mobile devices */
+  responsive?: boolean;
+
+  /** Test ID for testing infrastructure */
+  testId?: string;
+
+  /** Theme tokens injection - REQUIRED for enterprise consistency */
+  theme: ThemeTokens;
+
+  /** Child elements for additional content */
+  children?: ReactNode;
 }
 
 /**
- * UserAvatar component state interface
+ * UserAvatar Component State Interface
+ *
+ * State management interface for UserAvatar component
+ * following enterprise patterns with proper type safety.
  */
-export interface IUserAvatarState extends IBaseComponentState {
-  // No additional state needed for this component
+export interface IUserAvatarState {
+  /** Component mount status for lifecycle management */
+  mounted: boolean;
+
+  /** Image loading status for fallback handling */
+  imageLoading: boolean;
+
+  /** Image load error status for fallback to initials */
+  imageError: boolean;
+
+  /** Internal error state for error boundary integration */
+  error?: Error | null;
 }

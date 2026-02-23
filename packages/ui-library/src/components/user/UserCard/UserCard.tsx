@@ -1,28 +1,26 @@
-
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { ReactNode } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
-import { IUserCardProps, IUserCardState, IUserCardData } from './interfaces';
+import {BaseClassComponent} from '../../base/BaseClassComponent';
+import {css, cx} from '@emotion/css';
+import {ReactNode} from 'react';
+import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
+import {IUserCardData, IUserCardProps, IUserCardState} from './interfaces';
 import {
-  userCardContainerStyles,
-  userCardHeaderStyles,
-  userCardContentStyles,
   userCardAvatarContainerStyles,
+  userCardChildrenStyles,
+  userCardContainerStyles,
   userCardDetailsContainerStyles,
   userCardDetailsStyles,
-  userCardNameStyles,
   userCardEmailStyles,
-  userCardRoleStyles,
-  userCardChildrenStyles,
+  userCardHeaderStyles,
   userCardLoadingOverlayStyles,
   userCardLoadingSpinnerStyles,
+  userCardNameStyles,
   userCardResponsiveStyles,
-  userCardKeyframes
+  userCardRoleStyles
 } from './styles';
 
 /**
  * UserCard Component
- * 
+ *
  * Enterprise-grade user card component with comprehensive theme integration,
  * data fetching, loading states, and responsive design.
  */
@@ -33,7 +31,7 @@ export class UserCard extends BaseClassComponent<IUserCardProps, IUserCardState>
     isIgnoreNavigation: false,
   };
 
-  protected override getInitialState(): Partial<IUserCardState> {
+  protected getInitialState(): Partial<IUserCardState> {
     return {
       isLoading: true,
       user: undefined,
@@ -111,7 +109,53 @@ export class UserCard extends BaseClassComponent<IUserCardProps, IUserCardState>
     }
   }
 
-  override render(): ReactNode {
+  /**
+   * Render avatar with proper styling
+   */
+  private renderAvatar = (user: IUserCardData, theme: ThemeTokens): ReactNode => {
+    return (
+      <div className={userCardAvatarContainerStyles(theme)}>
+        <div className={css`
+          width: 48px;
+          height: 48px;
+          border-radius: ${theme.radius.full};
+          overflow: hidden;
+          background: ${user.avatar ? 'transparent' : theme.colors.brand?.['500'] || '#007bff'};
+          color: ${user.avatar ? 'transparent' : theme.colors.text.inverse};
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 16px;
+          font-weight: ${theme.typography.fontWeights.medium};
+          text-transform: uppercase;
+          letter-spacing: 0.05em;
+          user-select: none;
+        `}>
+          {user.avatar ? (
+            <img
+              src={user.avatar}
+              alt={`${user.username} avatar`}
+              className={css`
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: inherit;
+              `}
+            />
+          ) : (
+            <span>{user.username.charAt(0).toUpperCase()}</span>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  // Duplicate render method removed - using renderContent instead
+
+  /**
+   * Render the main content of the UserCard component
+   */
+  protected override renderContent(): ReactNode {
     const {
       user,
       isDisplayEmail = true,
@@ -122,27 +166,27 @@ export class UserCard extends BaseClassComponent<IUserCardProps, IUserCardState>
       testId,
       id,
       onClick,
-      style
+      theme
     } = this.props;
-    const { isLoading, signedUser } = this.state;
-    const theme = useTheme();
+    const { isLoading } = this.state;
+
+    const containerStyles = cx(
+      userCardContainerStyles(theme, isLoading || !user),
+      userCardResponsiveStyles(theme),
+      className
+    );
 
     // Show loading overlay while fetching data
     if (isLoading || !user) {
       return (
         <div
-          css={[
-            userCardContainerStyles(theme, true),
-            userCardResponsiveStyles(theme)
-          ]}
-          className={className}
+          className={containerStyles}
           data-testid={testId}
           id={id?.toString()}
           onClick={onClick}
-          style={style}
         >
-          <div css={userCardLoadingOverlayStyles(theme)}>
-            <div css={userCardLoadingSpinnerStyles(theme)} />
+          <div className={userCardLoadingOverlayStyles(theme)}>
+            <div className={userCardLoadingSpinnerStyles(theme)} />
           </div>
         </div>
       );
@@ -150,79 +194,42 @@ export class UserCard extends BaseClassComponent<IUserCardProps, IUserCardState>
 
     return (
       <div
-        css={[
-          userCardContainerStyles(theme, false),
-          userCardResponsiveStyles(theme)
-        ]}
-        className={className}
+        className={containerStyles}
         data-testid={testId}
         id={id?.toString()}
         onClick={this.handleUserNavigation}
-        style={style}
       >
-        <div css={userCardHeaderStyles(theme)}>
-          <div css={userCardAvatarContainerStyles(theme)}>
-            <div style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '50%',
-              overflow: 'hidden',
-              backgroundColor: user?.avatar ? 'transparent' : theme.colors?.primary || '#000',
-              color: user?.avatar ? 'transparent' : '#fff',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: '16px',
-              fontWeight: '500',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-              userSelect: 'none'
-            }}>
-              {user?.avatar ? (
-                <img
-                  src={user.avatar}
-                  alt="User avatar"
-                  style={{
-                    width: '100%',
-                    height: '100%',
-                    objectFit: 'cover',
-                    borderRadius: 'inherit'
-                  }}
-                />
-              ) : (
-                <span>{user.username.charAt(0).toUpperCase()}</span>
-              )}
-            </div>
-          </div>
+        <div className={userCardHeaderStyles(theme)}>
+          {this.renderAvatar(user, theme)}
 
-          <div css={userCardDetailsContainerStyles(theme)}>
-            <div css={userCardDetailsStyles(theme)}>
+          <div className={userCardDetailsContainerStyles(theme)}>
+            <div className={userCardDetailsStyles(theme)}>
               {isDisplayName && (
-                <div css={userCardNameStyles(theme)}>
+                <div className={userCardNameStyles(theme)}>
                   {user.username}
                 </div>
               )}
 
               {isDisplayEmail && user.email && (
-                <div css={userCardEmailStyles(theme)}>
+                <div className={userCardEmailStyles(theme)}>
                   {user.email}
                 </div>
               )}
 
               {user.role && (
-                <div css={userCardRoleStyles(theme)}>
+                <div className={userCardRoleStyles(theme)}>
                   {user.role}
                 </div>
               )}
             </div>
           </div>
-
-          {children && (
-            <div css={userCardChildrenStyles(theme)}>
-              {children}
-            </div>
-          )}
         </div>
+
+        {children && (
+          <div className={userCardChildrenStyles(theme)}>
+            {children}
+          </div>
+        )}
       </div>
     );
   }

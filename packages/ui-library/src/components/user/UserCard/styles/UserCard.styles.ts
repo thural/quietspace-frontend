@@ -12,6 +12,23 @@ import { css } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
+ * Creates avatar container styles
+ */
+export const userCardAvatarContainerStyles = (theme: ThemeTokens): string => css`
+  flex-shrink: 0;
+`;
+
+/**
+ * Creates avatar image styles
+ */
+export const userCardAvatarImageStyles = (theme: ThemeTokens): string => css`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+`;
+
+/**
  * Base container styles for user card
  */
 export const userCardContainerStyles = (

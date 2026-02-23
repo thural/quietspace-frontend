@@ -1,5 +1,4 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
+import { IBaseComponentProps, IBaseComponentState } from "@/components/base/BaseClassComponent";
 
 /**
  * MFA Method types
@@ -18,7 +17,7 @@ export type MFAMethod = 'totp' | 'sms' | 'backup_codes' | 'biometric' | 'securit
  * @property {(data: any) => Promise<void>} [onEnrollmentComplete] - Enrollment completion handler
  * @property {(error: Error) => void} [onError] - Error handler
  */
-export interface IMFAEnrollmentProps extends ISharedComponentProps {
+export interface IMFAEnrollmentProps extends IBaseComponentProps {
     userId: string;
     availableMethods?: MFAMethod[];
     showBackupCodes?: boolean;

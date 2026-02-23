@@ -100,6 +100,59 @@ export const createResendSectionStyles = (theme: ThemeTokens): string => css`
 `;
 
 /**
+ * Creates styles for activation form button
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} isLoading - Whether button is loading
+ * @param {boolean} disabled - Whether button is disabled
+ * @returns {string} CSS string for button styling
+ */
+export const createActivationButtonStyles = (theme: ThemeTokens, isLoading: boolean = false, disabled: boolean = false): string => css`
+  padding: ${theme.spacing.md} ${theme.spacing.lg};
+  background-color: ${theme.colors.brand?.[500] || theme.colors.text.primary};
+  color: white;
+  border: none;
+  border-radius: ${theme.radius.md};
+  cursor: ${disabled ? 'not-allowed' : 'pointer'};
+  opacity: ${isLoading ? 0.7 : 1};
+  transition: opacity 0.3s ease;
+  
+  &:hover {
+    opacity: ${disabled ? 0.7 : 0.9};
+  }
+`;
+
+/**
+ * Creates styles for resend button
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} canResend - Whether button can be clicked
+ * @returns {string} CSS string for resend button styling
+ */
+export const createResendButtonStyles = (theme: ThemeTokens, canResend: boolean = true): string => css`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  background-color: transparent;
+  color: ${theme.colors.brand?.[500] || theme.colors.text.primary};
+  border: 1px solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
+  cursor: ${canResend ? 'pointer' : 'not-allowed'};
+  opacity: ${canResend ? 1 : 0.5};
+  transition: opacity 0.3s ease;
+  
+  &:hover {
+    opacity: ${canResend ? 0.8 : 0.5};
+  }
+`;
+
+/**
+ * Creates styles for button container
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for button container styling
+ */
+export const createButtonContainerStyles = (theme: ThemeTokens): string => css`
+  margin-top: ${theme.spacing.md};
+`;
+
+/**
  * Legacy export for backward compatibility
  */
 export const ActivationContainerStyles = createActivationContainerStyles;
+export const ActivationFormStyles = createActivationContainerStyles;

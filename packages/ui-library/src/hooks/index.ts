@@ -5,7 +5,7 @@
  */
 
 // Theme hooks
-export { useTheme, useThemeTokens, useThemeContext } from '../styles/theme-context';
+export { useTheme, useThemeTokens, useThemeContext } from '../contexts/ThemeContext';
 
 // Utility hooks
 export { default as withForwardedRef } from './withForwardedRef';

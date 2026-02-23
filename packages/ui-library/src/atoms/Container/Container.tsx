@@ -1,7 +1,18 @@
-
+import React, { PureComponent } from 'react';
+import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { createContainerInlineStyles } from './ContainerInline.styles';
 import { IContainerProps } from './interfaces';
+
+/**
+ * Container Component State
+ */
+interface IContainerState extends IBaseComponentState {
+  hasError?: boolean;
+  error?: Error | null;
+  errorInfo?: any;
+}
 
 /**
  * Container Component
@@ -9,56 +20,85 @@ import { IContainerProps } from './interfaces';
  * Enterprise-grade layout container that provides consistent spacing,
  * positioning, and layout utilities across application with comprehensive
  * variant support and responsive design.
+ * 
+ * Converted to class-based architecture following enterprise patterns
+ * with proper lifecycle management and error handling.
  */
-export const Container: React.FC<IContainerProps> = ({
-  children,
-  className = '',
-  id,
-  testId,
-  onClick,
-  variant = 'default',
-  size = 'md',
-  padding = 'md',
-  margin = 'none',
-  maxWidth,
-  minWidth,
-  fullHeight,
-  verticalAlign = 'center',
-  horizontalAlign = 'stretch',
-  overflow = 'visible',
-  backgroundColor,
-  borderRadius,
-  boxShadow,
-  containerClassName,
-  theme
-}) => {
-  const currentTheme = theme || ({} as ThemeTokens);
+export class Container extends BaseClassComponent<IContainerProps, IContainerState> {
+  static displayName = 'Container';
 
-  const containerStyles = createContainerInlineStyles(
-    currentTheme,
-    verticalAlign,
-    horizontalAlign,
-    padding,
-    size,
-    margin,
-    overflow,
-    borderRadius,
-    variant,
-    boxShadow,
-    backgroundColor
-  );
+  static defaultProps: Partial<IContainerProps> = {
+    className: '',
+    variant: 'default',
+    size: 'md',
+    padding: 'md',
+    margin: 'none',
+    verticalAlign: 'center',
+    horizontalAlign: 'stretch',
+    overflow: 'visible'
+  };
 
-  return (
-    <div
-      css={containerStyles}
-      className={`${className} ${containerClassName || ''}`}
-      id={id?.toString()}
-      data-testid={testId}
-      onClick={onClick}
-    >
-      {children}
-    </div>
-  );
-};
+  /**
+   * Get initial state for component
+   */
+  protected getInitialState(): Partial<IContainerState> {
+    return {};
+  }
+
+  /**
+   * Main render method using BaseClassComponent pattern
+   */
+  protected renderContent(): React.ReactNode {
+    const {
+      children,
+      className = '',
+      id,
+      testId,
+      onClick,
+      variant = 'default',
+      size = 'md',
+      padding = 'md',
+      margin = 'none',
+      maxWidth,
+      minWidth,
+      fullHeight,
+      verticalAlign = 'center',
+      horizontalAlign = 'stretch',
+      overflow = 'visible',
+      backgroundColor,
+      borderRadius,
+      boxShadow,
+      containerClassName,
+      theme
+    } = this.props;
+
+    const currentTheme = theme || ({} as ThemeTokens);
+
+    const containerStyles = createContainerInlineStyles(
+      currentTheme,
+      verticalAlign,
+      horizontalAlign,
+      padding,
+      size,
+      margin,
+      overflow,
+      borderRadius,
+      variant,
+      boxShadow,
+      backgroundColor
+    );
+
+    return (
+      <div
+        className={cx(containerStyles, className, containerClassName || '')}
+        id={id?.toString()}
+        data-testid={testId}
+        onClick={onClick}
+      >
+        {children}
+      </div>
+    );
+  }
+}
 
 export default Container;

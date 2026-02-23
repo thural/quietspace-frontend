@@ -1,17 +1,17 @@
 
+import { cx } from '@emotion/css';
 import React from 'react';
-import { cx, css } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
-import {
-  createSearchBarContainerStyles,
-  createSearchInputStyles,
-  createSearchIconStyles,
-  createClearButtonStyles,
-  createMicrophoneButtonStyles,
-  createLoadingSpinnerStyles
-} from './styles/SearchBar.styles';
 import { ISearchBarProps, ISearchBarState } from './interfaces';
-import type { ThemeTokens } from '@quiet-space/core-theming';
+import {
+  createClearButtonStyles,
+  createLoadingSpinnerStyles,
+  createMicrophoneButtonStyles,
+  createSearchBarContainerStyles,
+  createSearchFormStyles,
+  createSearchIconStyles,
+  createSearchInputStyles
+} from './styles/SearchBar.styles';
 
 /**
  * Enterprise SearchBar Component
@@ -163,7 +163,7 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
           </span>
         )}
 
-        <form onSubmit={this.handleSubmit} className={css`width: 100%;`}>
+        <form onSubmit={this.handleSubmit} className={createSearchFormStyles(theme)}>
           <input
             ref={this.inputRef}
             type="text"

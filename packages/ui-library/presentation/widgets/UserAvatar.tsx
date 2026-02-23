@@ -1,209 +1,242 @@
 /**
- * Global User Avatar Widget.
- * 
+ * Enterprise User Avatar Component.
+ *
  * Reusable avatar component used across multiple features.
  * Provides consistent avatar display with fallback to initials.
  * Enhanced with composable theme system and responsive design.
+ *
+ * Converted from functional component to class-based architecture
+ * following enterprise patterns with @emotion/css styling.
  */
 
-import React from 'react';
-import { User } from '../../domain/entities/User';
-import { useThemeTokens } from '../../../core/theme';
-import { useThemeResponsive } from '../../../platform_shell';
-import { createStyledComponent } from '../../../core/theme';
-
-interface UserAvatarProps {
-  user: User;
-  size?: number;
-  onClick?: () => void;
-  className?: string;
-  variant?: 'default' | 'circle' | 'square';
-  responsive?: boolean;
-}
-
-const AvatarContainer = createStyledComponent('div')<{ 
-  size?: number; 
-  variant?: 'default' | 'circle' | 'square';
-  responsive?: boolean;
-  onClick?: () => void;
-}>`
-  ${({ theme, size = 40, variant = 'circle', responsive = true, onClick }) => {
-    const baseStyles = `
-      width: ${size}px;
-      height: ${size}px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: ${onClick ? 'pointer' : 'default'};
-      transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
-      position: relative;
-      overflow: hidden;
-      
-      &:hover {
-        transform: scale(1.05);
-        box-shadow: ${theme.shadows.md};
-      }
-    `;
-    
-    const variantStyles = {
-      default: `
-        border-radius: ${theme.radius.md};
-        background: linear-gradient(135deg, ${theme.getColor('brand.500')}, ${theme.getColor('brand.600')});
-      `,
-      circle: `
-        border-radius: ${theme.radius.full};
-        background: linear-gradient(135deg, ${theme.getColor('brand.500')}, ${theme.getColor('brand.600')});
-      `,
-      square: `
-        border-radius: ${theme.radius.md};
-        background: linear-gradient(135deg, ${theme.getColor('brand.500')}, ${theme.getColor('brand.600')});
-      `,
-    };
-    
-    const responsiveStyles = responsive ? `
-      @media (max-width: ${theme.breakpoints.md}) {
-        width: ${Math.max(size * 0.8, 24)}px;
-        height: ${Math.max(size * 0.8, 24)}px;
-      }
-    ` : '';
-    
-    return `
-      ${baseStyles}
-      ${variantStyles[variant]}
-      ${responsiveStyles}
-    `;
-  }}
-`;
-
-const InitialsContainer = createStyledComponent('div')<{ 
-  size?: number; 
-  responsive?: boolean;
-}>`
-  ${({ theme, size = 40, responsive = true }) => `
-    width: ${size}px;
-    height: ${size}px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: ${theme.typography.fontWeight.semibold};
-    font-size: ${Math.max(size * 0.4, 12)}px;
-    line-height: 1;
-    
-    ${responsive && `
-      @media (max-width: ${theme.breakpoints.md}) {
-        width: ${Math.max(size * 0.8, 24)}px;
-        height: ${Math.max(size * 0.8, 24)}px;
-        font-size: ${Math.max(size * 0.32, 10)}px;
-      }
-    `}
-  `}
-`;
-
-const AvatarImage = createStyledComponent('img')<{ responsive?: boolean }>`
-  ${({ theme, responsive = true }) => `
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: inherit;
-    
-    ${responsive && `
-      @media (max-width: ${theme.breakpoints.md}) {
-        // Image will scale with container
-      }
-    `}
-  `}
-`;
+import {cx} from '@emotion/css';
+import {BaseClassComponent, IBaseComponentState} from '../../components/base/BaseClassComponent';
+import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
+import type {IUserAvatarProps, IUserAvatarState} from './interfaces/IUserAvatar';
+import {
+  createUserAvatarContainerStyles,
+  createUserAvatarFallbackStyles,
+  createUserAvatarImageStyles,
+  createUserAvatarInitialsStyles
+} from './styles/UserAvatar.styles';
+import React from "react";
 
 /**
- * Enhanced User Avatar Component
+ * Extended props interface for backward compatibility
  */
-export const UserAvatar: React.FC<UserAvatarProps> = ({ 
-  user, 
-  size = 40,
-  onClick,
-  className,
-  variant = 'circle',
-  responsive = true
-}) => {
-  const theme = useThemeTokens();
-  const { isMobile } = useThemeResponsive();
-  
-  // Adjust size for mobile if responsive
-  const adjustedSize = responsive && isMobile ? Math.max(size * 0.8, 24) : size;
-  
-  const handleAvatarClick = () => {
+interface IUserAvatarExtendedProps extends IUserAvatarProps {
+  /** Additional className for styling */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Theme object for styling - REQUIRED for enterprise consistency */
+  theme: ThemeTokens;
+}
+
+/**
+ * Extended state interface for UserAvatar component
+ */
+interface IUserAvatarExtendedState extends IUserAvatarState, IBaseComponentState {
+  /** Additional state properties if needed */
+}
+
+/**
+ * Enterprise User Avatar Component
+ *
+ * A reusable avatar component that follows the enterprise architecture patterns.
+ * Features proper decoupling, BaseClassComponent inheritance, and Emotion CSS styling.
+ * Converted from functional component to class-based architecture.
+ *
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Class-based enterprise refactor
+ */
+export class UserAvatar extends BaseClassComponent<IUserAvatarExtendedProps, IUserAvatarExtendedState> {
+  static displayName = 'UserAvatar';
+
+  static defaultProps: Partial<IUserAvatarExtendedProps> = {
+    size: 40,
+    variant: 'circle',
+    responsive: true
+  };
+
+  protected override getInitialState(): Partial<IUserAvatarExtendedState> {
+    return {
+      mounted: false,
+      imageLoading: false,
+      imageError: false,
+      error: null
+    };
+  }
+
+  protected override onMount(): void {
+    super.onMount();
+    this.safeSetState({ mounted: true });
+  }
+
+  /**
+   * Handle avatar click with proper error handling
+   */
+  private handleAvatarClick = (): void => {
+    const { onClick } = this.props;
+
     if (onClick) {
-      onClick();
+      try {
+        onClick();
+      } catch (error) {
+        console.error('Avatar click handler failed:', error);
+        this.safeSetState({ error: error as Error });
+      }
     }
   };
 
-  const getInitials = () => {
+  /**
+   * Handle keyboard events for accessibility
+   */
+  private handleKeyDown = (event: React.KeyboardEvent): void => {
+    const { onClick } = this.props;
+
+    if (onClick && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      try {
+        onClick();
+      } catch (error) {
+        console.error('Avatar keyboard handler failed:', error);
+        this.safeSetState({ error: error as Error });
+      }
+    }
+  };
+
+  /**
+   * Get user initials for fallback display
+   */
+  private getInitials = (): string => {
+    const { user } = this.props;
     const names = user.getDisplayName().split(' ');
     return names.map(name => name.charAt(0).toUpperCase()).join('');
   };
 
-  const getAvatarUrl = () => {
+  /**
+   * Get avatar URL from user entity
+   */
+  private getAvatarUrl = (): string | null => {
+    const { user } = this.props;
     if (user.hasAvatar()) {
       return user.avatar;
     }
     return null;
   };
 
-  return (
-    <AvatarContainer 
-      size={adjustedSize}
-      variant={variant}
-      responsive={responsive}
-      onClick={handleAvatarClick}
-      className={className}
-      title={`${user.getDisplayName()}'s avatar`}
-      role="button"
-      tabIndex={onClick ? 0 : -1}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleAvatarClick();
-        }
-      }}
-    >
-      {getAvatarUrl() ? (
-        <AvatarImage 
-          src={getAvatarUrl()} 
-          alt={`${user.getDisplayName()}'s avatar`}
-          responsive={responsive}
-          onError={(e) => {
-            // Fallback to initials if image fails to load
-            e.currentTarget.style.display = 'none';
-            const parent = e.currentTarget.parentElement;
-            if (parent && !parent.querySelector('[data-initials-fallback]')) {
-              const initialsElement = document.createElement('div');
-              initialsElement.setAttribute('data-initials-fallback', 'true');
-              initialsElement.textContent = getInitials();
-              initialsElement.style.cssText = `
-                width: 100%;
-                height: 100%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                color: white;
-                font-weight: ${theme.typography.fontWeight.semibold};
-                font-size: ${Math.max(adjustedSize * 0.4, 12)}px;
-                line-height: 1;
-                border-radius: inherit;
-                background: linear-gradient(135deg, ${theme.getColor('brand.500')}, ${theme.getColor('brand.600')});
-              `;
-              parent.appendChild(initialsElement);
-            }
-          }}
-        />
-      ) : (
-        <InitialsContainer size={adjustedSize} responsive={responsive}>
-          {getInitials()}
-        </InitialsContainer>
-      )}
-    </AvatarContainer>
-  );
-};
+  /**
+   * Handle image load error
+   */
+  private handleImageError = (): void => {
+    this.safeSetState({ imageError: true, imageLoading: false });
+  };
+
+  /**
+   * Handle image load success
+   */
+  private handleImageLoad = (): void => {
+    this.safeSetState({ imageLoading: false, imageError: false });
+  };
+
+  /**
+   * Render fallback initials when image fails to load
+   */
+  private renderFallback = (): React.ReactNode => {
+    const { theme, size = 40, responsive = true } = this.props;
+    const initials = this.getInitials();
+
+    return (
+      <div className={createUserAvatarFallbackStyles(theme, size, responsive)}>
+        {initials}
+      </div>
+    );
+  };
+
+  /**
+   * Render avatar image with error handling
+   */
+  private renderImage = (): React.ReactNode => {
+    const { theme, size = 40, responsive = true } = this.props;
+    const avatarUrl = this.getAvatarUrl();
+    const { imageError } = this.state;
+
+    if (!avatarUrl || imageError) {
+      return this.renderFallback();
+    }
+
+    return (
+      <img
+        src={avatarUrl}
+        alt={`${this.props.user.getDisplayName()}'s avatar`}
+        className={createUserAvatarImageStyles(theme, responsive)}
+        onLoad={this.handleImageLoad}
+        onError={this.handleImageError}
+      />
+    );
+  };
+
+  /**
+   * Render initials when no image is available
+   */
+  private renderInitials = (): React.ReactNode => {
+    const { theme, size = 40, responsive = true } = this.props;
+    const initials = this.getInitials();
+
+    return (
+      <div className={createUserAvatarInitialsStyles(theme, size, responsive)}>
+        {initials}
+      </div>
+    );
+  };
+
+  protected override renderContent(): React.ReactNode {
+    const {
+      user,
+      size = 40,
+      onClick,
+      className,
+      variant = 'circle',
+      responsive = true,
+      testId = 'user-avatar',
+      theme,
+      children
+    } = this.props;
+
+    const { imageError } = this.state;
+    const hasOnClick = !!onClick;
+    const hasAvatar = user.hasAvatar() && !imageError;
+
+    const containerStyles = createUserAvatarContainerStyles(
+      theme,
+      size,
+      variant,
+      responsive,
+      hasOnClick
+    );
+
+    return (
+      <div
+        className={cx(containerStyles, className)}
+        onClick={this.handleAvatarClick}
+        onKeyDown={this.handleKeyDown}
+        title={`${user.getDisplayName()}'s avatar`}
+        role={hasOnClick ? 'button' : 'img'}
+        tabIndex={hasOnClick ? 0 : -1}
+        data-testid={testId}
+        aria-label={`${user.getDisplayName()}'s avatar`}
+      >
+        {hasAvatar ? (
+          this.renderImage()
+        ) : (
+          this.renderInitials()
+        )}
+
+        {children}
+      </div>
+    );
+  }
+}
 
 export default UserAvatar;

@@ -2,6 +2,7 @@
 import { ThemeTokens } from '@quiet-space/core-theming';
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
+import { cx } from '@emotion/css';
 import { IAvatarProps } from '.';
 import { createAvatarContainerStyles, createAvatarImageStyles, createAvatarPlaceholderStyles } from '.';
 
@@ -98,7 +99,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
 
         return (
             <img
-                css={imageStyles}
+                className={imageStyles}
                 src={src}
                 alt={alt}
                 onError={() => this.safeSetState({ hasError: true })}
@@ -113,7 +114,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
         const placeholderStyles = createAvatarPlaceholderStyles(theme, color);
 
         return (
-            <div css={placeholderStyles}>
+            <div className={placeholderStyles}>
                 {children || '?'}
             </div>
         );
@@ -152,8 +153,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
 
         return (
             <div
-                css={containerStyles}
-                className={className}
+                className={cx(containerStyles, className)}
                 data-testid={testId}
                 {...props}
             >

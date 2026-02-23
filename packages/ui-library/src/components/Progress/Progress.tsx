@@ -1,10 +1,10 @@
 
+import { cx, keyframes } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
-import { ThemeTokens } from '@quiet-space/core-theming';
-import { css, keyframes } from '@emotion/css';
 import { IProgressProps } from './interfaces';
-import { createProgressContainerStyles, createProgressBarStyles } from './styles';
+import { createProgressBarStyles, createProgressContainerStyles } from './styles/index';
 
 /**
  * Unified Progress Component State
@@ -61,12 +61,12 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
     /**
      * Get size in pixels from theme or fallback
      */
-    private getSize = (theme: ThemeTokens, size?: string): string => {
+    private getSize = (theme: ThemeTokens, size?: string | number): string => {
         if (typeof size === 'number') return `${size}px`;
         if (typeof size === 'string') {
             return this.sizeMap[size] || this.sizeMap.md;
         }
-        return theme.spacing.sm;
+        return this.sizeMap.md;
     };
 
     /**
@@ -108,8 +108,7 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
 
         return (
             <div
-                css={containerStyles}
-                className={className}
+                className={cx(containerStyles, className)}
                 data-testid={testId}
                 role="progressbar"
                 aria-valuenow={value}
@@ -118,7 +117,7 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
                 aria-label={`Progress: ${percentage.toFixed(1)}%`}
                 {...props}
             >
-                <div css={barStyles} />
+                <div className={barStyles} />
             </div>
         );
     }

@@ -402,6 +402,15 @@ export const createMicrophoneButtonStyles = (
 };
 
 /**
+ * Creates search form styles with full width
+ */
+export const createSearchFormStyles = (theme: ThemeTokens): string => css`
+  width: 100%;
+  display: flex;
+  align-items: center;
+`;
+
+/**
  * Creates loading spinner styles with positioning
  */
 export const createLoadingSpinnerStyles = (

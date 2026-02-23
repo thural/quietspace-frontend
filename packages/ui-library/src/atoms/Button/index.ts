@@ -9,7 +9,7 @@
 export { default } from './Button';
 
 // Interface exports
-export type { ButtonProps } from './interfaces/Button';
+export type { ButtonProps } from './Button';
 
 // Style exports
-export { createButtonStyles } from './styles';
+export * from './styles';

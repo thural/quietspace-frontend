@@ -8,6 +8,7 @@ import {
     createAvatarPlaceholderStyles,
     getAvatarRadius
 } from './styles';
+import { cx } from '@emotion/css';
 
 /**
  * Avatar Component State
@@ -58,7 +59,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
 
         return (
             <img
-                css={imageStyles}
+                className={imageStyles}
                 src={src}
                 alt={alt}
             />
@@ -72,7 +73,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
         const placeholderStyles = createAvatarPlaceholderStyles(theme, color);
 
         return (
-            <div css={placeholderStyles}>
+            <div className={placeholderStyles}>
                 {children || '?'}
             </div>
         );
@@ -103,8 +104,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
 
         return (
             <div
-                css={containerStyles}
-                className={className}
+                className={cx(containerStyles, className)}
                 data-testid={testId}
                 {...props}
             >

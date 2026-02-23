@@ -1,26 +1,25 @@
-
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { useEffect, useRef, useCallback } from 'react';
-import { tokenRefreshProviderStyles } from './styles';
-import { ITokenRefreshProviderProps, ITokenRefreshProviderState } from './interfaces';
-import { createTokenRefreshManager, EnterpriseTokenRefreshManager } from '@/core/auth/services/TokenRefreshManager';
+import React from 'react';
+import {BaseClassComponent} from '../base/BaseClassComponent';
+import {tokenRefreshProviderStyles} from './styles';
+import {ITokenRefreshProviderProps, ITokenRefreshProviderState} from './interfaces';
+import {createTokenRefreshManager, EnterpriseTokenRefreshManager} from '@/core/auth/services/TokenRefreshManager';
 
 /**
  * Enterprise Token Refresh Provider Component
- * 
+ *
  * An enterprise-grade React component that uses EnterpriseTokenRefreshManager
  * to handle automatic token refresh for child components with advanced features.
- * 
+ *
  * This provides enterprise-grade token management with:
  * - Multi-tab synchronization
  * - Security monitoring and analytics
  * - Circuit breaker pattern for reliability
  * - Performance metrics and monitoring
  * - Intelligent retry logic with exponential backoff
- * 
+ *
  * @example
  * ```tsx
- * <TokenRefreshProvider 
+ * <TokenRefreshProvider
  *   enabled={true}
  *   refreshInterval={300000}
  *   onTokenRefresh={handleRefresh}
@@ -30,8 +29,8 @@ import { createTokenRefreshManager, EnterpriseTokenRefreshManager } from '@/core
  * ```
  */
 export class TokenRefreshProvider extends BaseClassComponent<ITokenRefreshProviderProps, ITokenRefreshProviderState> {
-  private managerRef = useRef<EnterpriseTokenRefreshManager | null>(null);
-  private metricsIntervalRef = useRef<number | null>(null);
+  private manager: EnterpriseTokenRefreshManager | null = null;
+  private metricsInterval: number | null = null;
 
   protected override getInitialState(): Partial<ITokenRefreshProviderState> {
     return {
@@ -58,10 +57,10 @@ export class TokenRefreshProvider extends BaseClassComponent<ITokenRefreshProvid
 
     try {
       // Create enterprise manager instance
-      this.managerRef.current = createTokenRefreshManager();
+      this.manager = createTokenRefreshManager();
 
       // Start automatic refresh with enterprise features
-      this.managerRef.current.startTokenAutoRefresh({
+      this.manager.startTokenAutoRefresh({
         refreshInterval,
         onSuccessFn: (data) => {
           onTokenRefresh?.(data);
@@ -78,10 +77,10 @@ export class TokenRefreshProvider extends BaseClassComponent<ITokenRefreshProvid
 
       // Start metrics monitoring if callback provided
       if (onMetricsUpdate) {
-        this.metricsIntervalRef.current = window.setInterval(() => {
-          if (this.managerRef.current) {
-            const metrics = this.managerRef.current.getMetrics();
-            const status = this.managerRef.current.getStatus();
+        this.metricsInterval = window.setInterval(() => {
+          if (this.manager) {
+            const metrics = this.manager.getMetrics();
+            const status = this.manager.getStatus();
             onMetricsUpdate({ ...metrics, ...status });
           }
         }, 30000); // Update metrics every 30 seconds
@@ -96,15 +95,15 @@ export class TokenRefreshProvider extends BaseClassComponent<ITokenRefreshProvid
    * Stop token refresh process
    */
   private stopTokenRefresh = (): void => {
-    if (this.managerRef.current && this.state.isActive) {
-      this.managerRef.current.stopTokenAutoRefresh();
+    if (this.manager && this.state.isActive) {
+      this.manager.stopTokenAutoRefresh();
       this.setState({ isActive: false });
     }
 
     // Clear metrics interval
-    if (this.metricsIntervalRef.current) {
-      window.clearInterval(this.metricsIntervalRef.current);
-      this.metricsIntervalRef.current = null;
+    if (this.metricsInterval) {
+      window.clearInterval(this.metricsInterval);
+      this.metricsInterval = null;
     }
   };
 
@@ -150,12 +149,12 @@ export class TokenRefreshProvider extends BaseClassComponent<ITokenRefreshProvid
       startTokenRefresh: this.startTokenRefresh,
       stopTokenRefresh: this.stopTokenRefresh,
       isActive: this.state.isActive,
-      getMetrics: () => this.managerRef.current?.getMetrics(),
-      getStatus: () => this.managerRef.current?.getStatus()
+      getMetrics: () => this.manager?.getMetrics(),
+      getStatus: () => this.manager?.getStatus()
     };
 
     return (
-      <div css={tokenRefreshProviderStyles}>
+      <div className={tokenRefreshProviderStyles}>
         {children}
       </div>
     );

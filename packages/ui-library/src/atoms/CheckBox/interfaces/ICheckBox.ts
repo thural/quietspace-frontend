@@ -1,7 +1,10 @@
 import { ChangeEvent } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
 /**
  * CheckBox component props interface
+ * 
+ * IMPORTANT: ThemeTokens is required for enterprise consistency - no optional theme.
  */
 export interface ICheckBoxProps {
   /** The value to be returned when checked */
@@ -16,8 +19,8 @@ export interface ICheckBoxProps {
   error?: boolean;
   /** Whether the checkbox is checked */
   checked?: boolean;
-  /** Theme object for styling */
-  theme?: any;
+  /** Theme tokens injection - REQUIRED for enterprise consistency */
+  theme: ThemeTokens;
   /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */

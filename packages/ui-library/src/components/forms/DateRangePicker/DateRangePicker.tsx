@@ -1,12 +1,26 @@
 /**
  * Date Range Picker Component
- * 
+ *
  * A reusable date range selection component with start and end date inputs.
  * Provides flexible date selection with validation and callback support.
+ * Refactored to use enterprise @emotion/css styling patterns.
  */
 
 import React from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import {BaseClassComponent, IBaseComponentProps, IBaseComponentState} from '../../base/BaseClassComponent';
+import {
+  createDateRangePickerContainerStyles,
+  createDateRangePickerErrorStyles,
+  createDateRangePickerInputsStyles,
+  createDateRangePickerInputStyles,
+  createDateRangePickerLabelStyles,
+  createDateRangePickerPresetButtonStyles,
+  createDateRangePickerPresetsStyles,
+  createDateRangePickerSummaryStyles,
+  createFlexContainerStyles,
+  createMarginLeftStyles
+} from './styles/DateRangePicker.styles';
+import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
 
 /**
  * Date Range interface
@@ -34,6 +48,8 @@ export interface IDateRangePickerProps extends IBaseComponentProps {
     startDate: Date;
     endDate: Date;
   }>;
+  /** Theme tokens injection - REQUIRED for enterprise consistency */
+  theme: ThemeTokens;
 }
 
 /**
@@ -47,18 +63,18 @@ export interface IDateRangePickerState extends IBaseComponentState {
 
 /**
  * Date Range Picker Component
- * 
+ *
  * Provides date range selection with:
  * - Start and end date inputs
  * - Date validation and error handling
  * - Preset date ranges for quick selection
  * - Flexible callback support for date changes
  * - Accessibility features and keyboard navigation
- * 
+ *
  * Built using enterprise BaseClassComponent pattern with lifecycle management.
  */
 export class DateRangePicker extends BaseClassComponent<IDateRangePickerProps, IDateRangePickerState> {
-  
+
   protected override getInitialState(): Partial<IDateRangePickerState> {
     const { initialDateRange } = this.props;
 
@@ -185,19 +201,19 @@ export class DateRangePicker extends BaseClassComponent<IDateRangePickerProps, I
    * Render preset buttons
    */
   private renderPresets(): React.ReactNode {
-    const { presets = [] } = this.props;
+    const { presets = [], theme } = this.props;
 
     if (!this.props.showPresets || presets.length === 0) {
       return null;
     }
 
     return (
-      <div className="flex flex-wrap gap-2 mb-4">
+      <div className={createDateRangePickerPresetsStyles(theme)}>
         {presets.map((preset, index) => (
           <button
             key={index}
             onClick={() => this.applyPreset(preset)}
-            className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+            className={createDateRangePickerPresetButtonStyles(theme)}
           >
             {preset.label}
           </button>
@@ -207,25 +223,26 @@ export class DateRangePicker extends BaseClassComponent<IDateRangePickerProps, I
   }
 
   protected override renderContent(): React.ReactNode {
-    const { 
+    const {
       disabled = false,
       className = '',
       startLabel = 'Start Date',
-      endLabel = 'End Date'
+      endLabel = 'End Date',
+      theme
     } = this.props;
 
     const { dateRange, isValid, errorMessage } = this.state;
 
     return (
-      <div className={`date-range-picker ${className}`}>
+      <div className={createDateRangePickerContainerStyles(theme, className)}>
         {/* Presets */}
         {this.renderPresets()}
 
         {/* Date Inputs */}
-        <div className="flex flex-col sm:flex-row gap-4">
+        <div className={createDateRangePickerInputsStyles(theme)}>
           {/* Start Date */}
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+          <div className={createFlexContainerStyles(theme)}>
+            <label className={createDateRangePickerLabelStyles(theme)}>
               {startLabel}
             </label>
             <input
@@ -233,16 +250,14 @@ export class DateRangePicker extends BaseClassComponent<IDateRangePickerProps, I
               value={this.formatDateForInput(dateRange.startDate)}
               onChange={this.handleStartDateChange}
               disabled={disabled}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                !isValid ? 'border-red-500' : 'border-gray-300'
-              } ${disabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+              className={createDateRangePickerInputStyles(theme, !isValid, disabled)}
               aria-label={startLabel}
             />
           </div>
 
           {/* End Date */}
-          <div className="flex-1">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+          <div className={createFlexContainerStyles(theme)}>
+            <label className={createDateRangePickerLabelStyles(theme)}>
               {endLabel}
             </label>
             <input
@@ -250,9 +265,7 @@ export class DateRangePicker extends BaseClassComponent<IDateRangePickerProps, I
               value={this.formatDateForInput(dateRange.endDate)}
               onChange={this.handleEndDateChange}
               disabled={disabled}
-              className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                !isValid ? 'border-red-500' : 'border-gray-300'
-              } ${disabled ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'}`}
+              className={createDateRangePickerInputStyles(theme, !isValid, disabled)}
               aria-label={endLabel}
             />
           </div>
@@ -260,16 +273,16 @@ export class DateRangePicker extends BaseClassComponent<IDateRangePickerProps, I
 
         {/* Error Message */}
         {errorMessage && (
-          <div className="mt-2 text-sm text-red-600" role="alert">
+          <div className={createDateRangePickerErrorStyles(theme)} role="alert">
             {errorMessage}
           </div>
         )}
 
         {/* Date Range Summary */}
         {isValid && (
-          <div className="mt-2 text-sm text-gray-600">
+          <div className={createDateRangePickerSummaryStyles(theme)}>
             Selected: {dateRange.startDate.toLocaleDateString()} - {dateRange.endDate.toLocaleDateString()}
-            <span className="ml-2">
+            <span className={createMarginLeftStyles(theme)}>
               ({Math.ceil((dateRange.endDate.getTime() - dateRange.startDate.getTime()) / (1000 * 60 * 60 * 24))} days)
             </span>
           </div>

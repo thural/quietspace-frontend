@@ -1,35 +1,40 @@
-import ErrorComponent from "@/shared/errors/ErrorComponent";
-import { useActivationForm } from "@features/auth/application/hooks/useActivationForm";
-import withErrorBoundary from "@shared/hooks/withErrorBoundary";
-import GradientButton from "@/shared/ui/buttons/GradientButton";
-import OutlineButton from "@/shared/ui/buttons/OutlineButton";
-import FormStyled from "@/shared/ui/components/utility/FormStyled";
-import { Text } from "@/shared/ui/components/typography/Text";
-import { Title } from "@/shared/ui/components/typography/Title";
-import { PinInput } from "@/shared/ui/components";
-import { ReactNode } from "react";
-import CountdownTimer from "@/shared/ui/components/utility/CountdownTimer";
-import { BaseClassComponent, IBaseComponentProps } from "../../base/BaseClassComponent";
-import { useTheme } from "../../../hooks/useTheme";
-import { css } from '@emotion/css';
+import { cx } from '@emotion/css';
+import React, { ReactNode } from 'react';
+import { BaseClassComponent } from "../../base/BaseClassComponent";
+import { PinInput } from "../../interactive";
+import ErrorComponent from "../../shared/errors/ErrorComponent";
+import withErrorBoundary from "../../shared/hoc/withErrorBoundary";
+import { Text, Title } from "../../typography";
+import CountdownTimer from "../../utility/CountdownTimer";
+import { IActivationFormData, IActivationFormProps, IActivationFormState } from "./interfaces/IActivationForm";
 import {
+    createActivationButtonStyles,
     createActivationContainerStyles,
-    createActivationTitleStyles,
-    createActivationTextStyles,
-    createEmailTextStyles,
     createActivationFormStyles,
+    createActivationTextStyles,
+    createActivationTitleStyles,
+    createButtonContainerStyles,
+    createEmailTextStyles,
+    createResendButtonStyles,
     createResendSectionStyles
 } from "./styles/ActivationForm.styles";
-import { IActivationFormProps, IActivationFormData, IActivationFormState } from "./interfaces/IActivationForm";
 
 /**
- * ActivationForm component for user account activation.
- * Uses global auth store for state management.
+ * ActivationForm Component
  * 
- * Converted to class-based component following enterprise patterns with proper state management
- * and lifecycle handling.
+ * Enterprise-grade activation form component with class-based architecture
+ * and comprehensive theme integration.
+ * 
+ * @example
+ * ```tsx
+ * <ActivationForm 
+ *   onSubmit={handleSubmit}
+ *   theme={theme}
+ * />
+ * ```
  */
 class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivationFormState> {
+    private inputRef = React.createRef<HTMLInputElement>();
 
     protected override getInitialState(): Partial<IActivationFormState> {
         return {
@@ -38,7 +43,7 @@ class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivatio
                 activationCode: ''
             },
             isLoading: false,
-            isValid: false,
+            isValid: true,
             canResend: true,
             remainingTime: 60000,
             mounted: false
@@ -47,85 +52,146 @@ class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivatio
 
     protected override onMount(): void {
         super.onMount();
-        this.initializeHookData();
+        this.safeSetState({ mounted: true });
     }
 
-    private initializeHookData(): void {
+    /**
+     * Handle input change
+     */
+    private handleInputChange = (field: keyof IActivationFormData, value: string): void => {
+        this.safeSetState(prev => ({
+            formData: {
+                ...prev.formData,
+                [field]: value
+            }
+        }));
+    };
+
+    /**
+     * Handle form submission
+     */
+    private handleSubmit = async (): Promise<void> => {
+        const { onSubmit } = this.props;
+        const { formData } = this.state;
+
+        if (!this.validateForm()) {
+            return;
+        }
+
+        this.safeSetState({ isLoading: true });
+
         try {
-            const hookData = useActivationForm();
-            this.safeSetState({
-                formData: hookData.formData,
-                isLoading: false,
-                isValid: true,
-                canResend: true,
-                remainingTime: 60000
-            });
+            await onSubmit?.(formData.email, formData.activationCode);
         } catch (error) {
-            console.error(error);
-            this.safeSetState({
-                isLoading: false,
-                isValid: false
+            console.error('Activation failed:', error);
+        } finally {
+            this.safeSetState({ isLoading: false });
+        }
+    };
+
+    /**
+     * Handle code resend
+     */
+    private handleResendCode = (): void => {
+        const { onResendCode } = this.props;
+        const { formData } = this.state;
+
+        this.safeSetState({ canResend: false, remainingTime: 60000 });
+        onResendCode?.(formData.email);
+
+        // Simulate countdown
+        const interval = setInterval(() => {
+            this.safeSetState(prev => {
+                const newTime = Math.max(0, prev.remainingTime - 1000);
+                return { remainingTime: newTime, canResend: newTime === 0 };
             });
-        }
-    }
+        }, 1000);
 
-    private getFormData() {
-        const { formData, isValid } = this.state;
-        if (!isValid) {
-            return {
-                formData: {
-                    email: '',
-                    activationCode: ''
-                },
-                handleResendCode: () => { },
-                handleSubmit: () => { },
-                handleChange: () => { }
-            };
-        }
+        setTimeout(() => clearInterval(interval), 60000);
+    };
 
-        // Mock handlers for now - in real implementation these would come from the hook
-        return {
-            formData,
-            handleResendCode: () => { },
-            handleSubmit: () => { },
-            handleChange: () => { }
-        };
-    }
+    /**
+     * Validate form data
+     */
+    private validateForm = (): boolean => {
+        const { formData } = this.state;
+        return formData.email.length > 0 && formData.activationCode.length === 6;
+    };
 
     protected override renderContent(): ReactNode {
-        const theme = useTheme();
-        const { isLoading, isValid } = this.state;
-
-        if (!isValid) {
-            const errorMessage = 'error on activation form: initialization failed';
-            return <ErrorComponent message={errorMessage} />;
-        }
+        const {
+            title = 'Account Activation',
+            submitText = 'Activate Account',
+            resendText = "haven't received a code?",
+            resendButtonText = 'Resend Code',
+            className,
+            theme
+        } = this.props;
 
         const {
             formData,
-            handleResendCode,
-            handleSubmit,
-            handleChange,
-        } = this.getFormData();
+            isLoading,
+            isValid,
+            canResend,
+            remainingTime
+        } = this.state;
+
+        if (!isValid) {
+            const errorMessage = 'Activation form initialization failed';
+            return <ErrorComponent message={errorMessage} />;
+        }
 
         return (
             <div className={createActivationContainerStyles(theme)}>
-                <Title variant="h2" className={createActivationTitleStyles(theme)}>Account Activation</Title>
-                <Text size="md" className={createActivationTextStyles(theme)}>{"enter code sent to your email: "}</Text>
-                <Text size="md" className={createEmailTextStyles(theme)}>{formData.email || 'your email'}</Text>
-                <FormStyled className={`activation-form ${createActivationFormStyles(theme)}`}>
+                <Title variant="h2" className={createActivationTitleStyles(theme)}>{title}</Title>
+                <Text size="md" className={createActivationTextStyles(theme)} theme={theme}>Enter the activation code sent to your email: </Text>
+                <Text size="md" className={createEmailTextStyles(theme)} theme={theme}>{formData.email || 'your email'}</Text>
+
+                <div className={cx(createActivationFormStyles(theme), 'activation-form')}>
                     <PinInput
+                        ref={this.inputRef}
                         length={6}
                         type="number"
                         value={formData.activationCode}
-                        onChange={handleChange}
+                        onChange={(value) => this.handleInputChange('activationCode', value)}
+                        disabled={isLoading}
+                        theme={theme}
                     />
-                    <CountdownTimer period={60000} timeUpMessage="code has expired, get a new code" />
-                    <GradientButton onClick={handleSubmit} />
-                </FormStyled>
+
+                    <CountdownTimer
+                        period={remainingTime}
+                        timeUpMessage="Code has expired, get a new code"
+                        theme={theme}
+                    />
+
+                    <div className={createButtonContainerStyles(theme)}>
+                        <button
+                            onClick={this.handleSubmit}
+                            disabled={isLoading || !this.validateForm()}
+                            className={cx(
+                                'btn btn-primary',
+                                isLoading ? 'loading' : ''
+                            )}
+                            style={createActivationButtonStyles(theme, isLoading, isLoading || !this.validateForm())}
+                        >
+                            {isLoading ? 'Activating...' : submitText}
+                        </button>
+                    </div>
+                </div>
+
                 <div className={createResendSectionStyles(theme)}>
-                    <Text size="md">haven't received a code?</Text>
-                    <OutlineButton onClick={handleResendCode} name="resend code" />
+                    <Text size="md" theme={theme}>{resendText}</Text>
+                    <button
+                        onClick={this.handleResendCode}
+                        disabled={!canResend}
+                        className={cx(
+                            'btn btn-secondary',
+                            !canResend ? 'disabled' : ''
+                        )}
+                        style={createResendButtonStyles(theme, canResend)}
+                    >
+                        {resendButtonText}
+                    </button>
                 </div>
             </div>
         );

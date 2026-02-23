@@ -1,7 +1,8 @@
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { ChangeEvent, ReactNode } from 'react';
-import { ICheckBoxProps, ICheckBoxState } from './interfaces';
-import { CheckBoxWrapper, CheckBoxInput } from './styles';
+import {BaseClassComponent, IBaseComponentState} from '../../components/base/BaseClassComponent';
+import {ChangeEvent, ReactNode} from 'react';
+import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
+import {ICheckBoxProps, ICheckBoxState} from './interfaces';
+import {CheckBoxInput, CheckBoxWrapper} from './styles';
 
 /**
  * Extended props interface for CheckBox component
@@ -11,8 +12,8 @@ interface ICheckBoxExtendedProps extends ICheckBoxProps {
   className?: string;
   /** Test ID for testing */
   testId?: string;
-  /** Theme object for styling */
-  theme?: any;
+  /** Theme object for styling - REQUIRED for enterprise consistency */
+  theme: ThemeTokens;
 }
 
 /**
@@ -24,10 +25,10 @@ interface ICheckBoxExtendedState extends ICheckBoxState, IBaseComponentState {
 
 /**
  * Enterprise CheckBox Component
- * 
+ *
  * A reusable checkbox component that follows the enterprise architecture patterns.
  * Features proper decoupling, BaseClassComponent inheritance, and Emotion CSS styling.
- * 
+ *
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
@@ -41,7 +42,7 @@ export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckB
     checked: false
   };
 
-  protected override getInitialState(): Partial<ICheckBoxExtendedState> {
+  protected getInitialState(): Partial<ICheckBoxExtendedState> {
     return {
       checked: false,
       isFocused: false
@@ -69,7 +70,7 @@ export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckB
     this.safeSetState({ isFocused: false });
   };
 
-  protected override renderContent(): ReactNode {
+  protected renderContent(): ReactNode {
     const {
       value,
       size = 'md',
@@ -84,9 +85,9 @@ export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckB
     const { checked, isFocused } = this.state;
 
     return (
-      <div css={CheckBoxWrapper(theme || {} as any)} className={className} data-testid={testId} {...props}>
+      <div className={CheckBoxWrapper(theme)} data-testid={testId} {...props}>
         <input
-          css={CheckBoxInput(theme || {} as any, size, error)}
+          className={CheckBoxInput(theme, size, error)}
           type="checkbox"
           checked={checked}
           disabled={disabled}

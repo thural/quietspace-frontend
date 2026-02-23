@@ -1,6 +1,42 @@
-import { PureComponent, ReactNode, MouseEvent } from 'react';
-import { ButtonProps } from './interfaces';
-import { createButtonStyles } from './styles';
+/**
+ * Button Component - Clean Architecture
+ * 
+ * Follows 2025-2026 best practices for clean, decoupled component design.
+ * Uses className composition with cx for optimal performance and maintainability.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ */
+
+import React, { forwardRef, ButtonHTMLAttributes } from 'react';
+import { cx } from '@emotion/css';
+import { useThemeTokens } from '../../hooks';
+import { button } from './Button.styles';
+import type { ComponentVariant, ComponentSize } from '../../utils/types';
+
+/**
+ * Button component props
+ */
+export interface ButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'size'> {
+  /** Button variant */
+  variant?: ComponentVariant;
+  /** Button size */
+  size?: ComponentSize;
+  /** Full width button */
+  fullWidth?: boolean;
+  /** Rounded button */
+  rounded?: boolean;
+  /** Outlined button */
+  outlined?: boolean;
+  /** Gradient button */
+  gradient?: boolean;
+  /** Loading state */
+  loading?: boolean;
+  /** Additional CSS class name */
+  className?: string;
+  /** Button content */
+  children: React.ReactNode;
+}
 
 /**
  * Button Component
@@ -8,66 +44,57 @@ import { createButtonStyles } from './styles';
  * A comprehensive button component with multiple variants, sizes,
  * and states for consistent user interactions.
  */
-class Button extends PureComponent<ButtonProps> {
-  /**
-   * Handle button click event
-   */
-  private handleClick = (event: MouseEvent): void => {
-    const { disabled = false, loading = false, onClick } = this.props;
-
-    if (!disabled && !loading && onClick) {
-      onClick(event);
-    }
-  };
-
-  override render(): ReactNode {
-    const {
-      children,
-      theme,
-      className,
-      testId,
-      disabled = false,
-      loading = false,
-      type = 'button',
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  (
+    {
       variant = 'primary',
       size = 'md',
       fullWidth = false,
       rounded = false,
       outlined = false,
       gradient = false,
-      onFocus,
-      onBlur,
-      onMouseEnter,
-      onMouseLeave,
+      loading = false,
+      className,
+      children,
+      disabled,
+      type = 'button',
       ...buttonProps
-    } = this.props;
+    },
+    ref
+  ) => {
+    const theme = useThemeTokens();
 
-    const buttonStyles = createButtonStyles(theme || {} as any, variant, size, {
+    const buttonClassName = button({
+      variant,
+      size,
       fullWidth,
       rounded,
       outlined,
       gradient,
-      disabled: disabled || loading
+      loading,
+      theme,
     });
 
     return (
       <button
-        css={buttonStyles as any}
-        className={className}
-        data-testid={testId}
-        disabled={disabled || loading}
+        ref={ref}
+        className={cx(buttonClassName, className)}
         type={type}
-        onClick={this.handleClick}
-        onFocus={onFocus}
-        onBlur={onBlur}
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
+        disabled={disabled || loading}
         {...buttonProps}
       >
-        {loading ? 'Loading...' : children}
+        {loading ? (
+          <span style={{ opacity: 0 }}>
+            {children}
+          </span>
+        ) : (
+          children
+        )}
       </button>
     );
   }
-}
+);
+
+Button.displayName = 'Button';
 
 export default Button;

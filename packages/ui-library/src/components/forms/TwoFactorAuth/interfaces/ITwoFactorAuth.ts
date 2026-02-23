@@ -1,4 +1,5 @@
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Two Factor Auth Props
@@ -12,6 +13,7 @@ export interface ITwoFactorAuthProps extends IBaseComponentProps {
   description?: string;
   variant?: 'default' | 'compact' | 'inline';
   className?: string;
+  theme: ThemeTokens;
 }
 
 /**

@@ -8,11 +8,16 @@
  */
 
 export {
-  userDetailsContainerStyles,
-  userNameStyles,
-  userEmailStyles,
-  userDetailsWrapperStyles,
-  userDetailsResponsiveStyles,
-  userDetailsScaleStyles,
-  userDetailsAnimationStyles
+  createUserDetailsContainerStyles,
+  createUserDetailsHeaderStyles,
+  createUserDetailsNameStyles,
+  createUserDetailsStatusStyles,
+  createUserDetailsGridStyles,
+  createUserDetailsItemStyles,
+  createUserDetailsLabelStyles,
+  createUserDetailsValueStyles,
+  createUserDetailsResponsiveStyles,
+  createUserDetailsAnimationStyles,
+  createUserDetailsCompactStyles,
+  createUserDetailsMinimalStyles
 } from './UserDetails.styles';

@@ -1,22 +1,24 @@
-import React from 'react';
 import { cx } from '@emotion/css';
+import React from 'react';
 import { BaseClassComponent } from "../../base/BaseClassComponent";
 import { Button } from "../../interactive";
-import { Title, Text } from "../../typography";
-import {
-    createAuthContainerStyles,
-    createGreetingSectionStyles,
-    createBrandTitleStyles,
-    createPrimaryTextStyles,
-    createSecondaryTextStyles,
-    createFormContainerStyles,
-    createSecurityMonitorStyles
-} from "./styles/AuthContainer.styles";
-import { IAuthContainerProps, IAuthContainerState } from "./interfaces/IAuthContainer";
-import type { ThemeTokens } from '@quiet-space/core-theming';
+import { Text, Title } from "../../typography";
 import ActivationForm from "../ActivationForm";
 import LoginForm from "../LoginForm";
 import SignupForm from "../SignupForm";
+import { IAuthContainerProps, IAuthContainerState } from "./interfaces/IAuthContainer";
+import {
+    createAuthContainerStyles,
+    createBackgroundOverlayStyles,
+    createBrandTitleStyles,
+    createFormContainerStyles,
+    createGreetingSectionStyles,
+    createModeSwitcherStyles,
+    createPrimaryTextStyles,
+    createSecondaryTextStyles,
+    createSecurityMonitorStyles,
+    createTransitioningFormStyles
+} from "./styles/AuthContainer.styles";
 
 /**
  * AuthContainer Component
@@ -76,11 +78,7 @@ export class AuthContainer extends BaseClassComponent<IAuthContainerProps, IAuth
         const { theme } = this.props;
 
         return (
-            <div style={{
-                display: 'flex',
-                gap: theme.spacing.sm,
-                marginBottom: theme.spacing.lg
-            }}>
+            <div className={cx(createModeSwitcherStyles(theme))}>
                 <Button
                     onClick={() => this.handleModeChange('login')}
                     variant={currentMode === 'login' ? 'primary' : 'secondary'}
@@ -151,15 +149,7 @@ export class AuthContainer extends BaseClassComponent<IAuthContainerProps, IAuth
         return (
             <div className={cx(createAuthContainerStyles(theme), className)}>
                 {showBackground && (
-                    <div style={{
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        background: 'radial-gradient(circle at 20% 80%, rgba(0, 123, 255, 0.1) 0%, transparent 50%), radial-gradient(circle at 80% 20%, rgba(108, 117, 125, 0.1) 0%, transparent 50%)',
-                        zIndex: 0
-                    }} />
+                    <div className={createBackgroundOverlayStyles(theme)} />
                 )}
 
                 <div className={createGreetingSectionStyles(theme)}>
@@ -177,11 +167,7 @@ export class AuthContainer extends BaseClassComponent<IAuthContainerProps, IAuth
                 </div>
 
                 <div
-                    className={createFormContainerStyles(theme)}
-                    style={{
-                        opacity: isTransitioning ? 0.7 : 1,
-                        transition: 'opacity 0.3s ease'
-                    }}
+                    className={cx(createFormContainerStyles(theme), createTransitioningFormStyles(theme, isTransitioning))}
                 >
                     {this.renderModeSwitcher()}
                     {children || this.renderForm()}
