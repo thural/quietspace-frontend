@@ -207,46 +207,111 @@ interface UserProfile {
 
 ### **Component Standards**
 ```typescript
-// ✅ CORRECT: Functional component with proper typing
-interface UserProfileProps {
+// ✅ CORRECT: Class-based component with proper typing
+interface IUserProfileProps {
   userId: string;
   onUpdate?: (user: UserProfile) => void;
 }
 
-const UserProfile: React.FC<UserProfileProps> = ({ userId, onUpdate }) => {
-  const { user, isLoading, error } = useUser(userId);
-  
-  if (isLoading) return <LoadingSpinner />;
-  if (error) return <ErrorMessage error={error} />;
-  if (!user) return <NotFound />;
-  
-  return (
-    <div className="user-profile">
-      <h1>{user.name}</h1>
-      <p>{user.email}</p>
-    </div>
-  );
-};
+interface IUserProfileState {
+  user: UserProfile | null;
+  isLoading: boolean;
+  error: Error | null;
+}
+
+class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
+  private userService: IUserService;
+
+  constructor(props: IUserProfileProps) {
+    super(props);
+    this.userService = ServiceContainer.getInstance().resolve<IUserService>('UserService');
+    this.state = { user: null, isLoading: false, error: null };
+  }
+
+  public componentDidMount(): void {
+    this.loadUser();
+  }
+
+  public componentDidUpdate(prevProps: IUserProfileProps): void {
+    if (prevProps.userId !== this.props.userId) {
+      this.loadUser();
+    }
+  }
+
+  private async loadUser(): Promise<void> {
+    try {
+      this.setState({ isLoading: true, error: null });
+      const user = await this.userService.getUserById(this.props.userId);
+      this.setState({ user, isLoading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, isLoading: false });
+    }
+  }
+
+  public render(): React.ReactNode {
+    const { user, isLoading, error } = this.state;
+    
+    if (isLoading) return <LoadingSpinner />;
+    if (error) return <ErrorMessage error={error} />;
+    if (!user) return <NotFound />;
+    
+    return (
+      <div className="user-profile">
+        <h1>{user.name}</h1>
+        <p>{user.email}</p>
+      </div>
+    );
+  }
+}
 
 export default UserProfile;
 ```
 
-### **Hook Standards**
+### **Service Standards**
 ```typescript
-// ✅ CORRECT: Custom hook with proper typing
-const useUser = (userId: string) => {
-  const userService = useService<IUserService>(TYPES.USER_SERVICE);
-  
-  const [state, setState] = useState<UserState>({
-    user: null,
-    isLoading: false,
-    error: null
-  });
-  
-  const loadUser = useCallback(async () => {
-    setState(prev => ({ ...prev, isLoading: true, error: null }));
-    
+// ✅ CORRECT: Class-based service with proper typing
+interface IUserService {
+  getUserById(id: string): Promise<User | null>;
+  updateUser(user: User): Promise<User>;
+  deleteUser(id: string): Promise<void>;
+}
+
+class UserService implements IUserService {
+  private repository: IUserRepository;
+
+  constructor(repository: IUserRepository) {
+    this.repository = repository;
+  }
+
+  public async getUserById(id: string): Promise<User | null> {
     try {
+      return await this.repository.findById(id);
+    } catch (error) {
+      console.error('Failed to get user:', error);
+      throw new Error(`User not found: ${id}`);
+    }
+  }
+
+  public async updateUser(user: User): Promise<User> {
+    try {
+      return await this.repository.update(user);
+    } catch (error) {
+      console.error('Failed to update user:', error);
+      throw new Error(`Update failed: ${user.id}`);
+    }
+  }
+
+  public async deleteUser(id: string): Promise<void> {
+    try {
+      await this.repository.delete(id);
+    } catch (error) {
+      console.error('Failed to delete user:', error);
+      throw new Error(`Delete failed: ${id}`);
+    }
+  }
+}
+
+export default UserService;
       const user = await userService.getUser(userId);
       setState({ user, isLoading: false, error: null });
     } catch (error) {
@@ -696,13 +761,48 @@ jobs:
 
 ### **Code Splitting**
 ```typescript
-// Lazy loading components
-const LazyUserProfile = React.lazy(() => import('./UserProfile'));
+// Lazy loading components with class-based pattern
+class LazyUserProfileLoader extends PureComponent<ILazyUserProfileLoaderProps, ILazyUserProfileLoaderState> {
+  constructor(props: ILazyUserProfileLoaderProps) {
+    super(props);
+    this.state = { Component: null, isLoading: true };
+  }
+
+  public componentDidMount(): void {
+    this.loadComponent();
+  }
+
+  private async loadComponent(): Promise<void> {
+    try {
+      const module = await import('./UserProfile');
+      this.setState({ Component: module.default, isLoading: false });
+    } catch (error) {
+      console.error('Failed to load component:', error);
+      this.setState({ isLoading: false });
+    }
+  }
+
+  public render(): React.ReactNode {
+    const { Component, isLoading } = this.state;
+    
+    if (isLoading) {
+      return <LoadingSpinner />;
+    }
+    
+    if (!Component) {
+      return <div>Failed to load component</div>;
+    }
+    
+    return <Component {...this.props} />;
+  }
+}
 
 // Usage with Suspense
-<Suspense fallback={<LoadingSpinner />}>
-  <LazyUserProfile userId={userId} />
-</Suspense>
+const App = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <LazyUserProfileLoader userId={userId} />
+  </Suspense>
+);
 
 // Route-based code splitting
 const routes = [
@@ -719,43 +819,109 @@ const routes = [
 
 ### **Memoization**
 ```typescript
-// React.memo for components
-const UserProfile = React.memo<UserProfileProps>(({ user }) => {
-  return <div>{user.name}</div>;
-});
+// PureComponent for components (recommended)
+class UserProfile extends PureComponent<IUserProfileProps> {
+  public render(): React.ReactNode {
+    return <div>{this.props.user.name}</div>;
+  }
+}
 
-// useMemo for expensive calculations
-const expensiveValue = useMemo(() => {
-  return data.reduce((sum, item) => sum + item.value, 0);
-}, [data]);
+// Computed properties for expensive calculations
+class DataProcessor extends PureComponent<IDataProcessorProps> {
+  private get processedData(): ProcessedItem[] {
+    return this.props.data.map(item => this.expensiveTransform(item));
+  }
 
-// useCallback for stable references
-const handleClick = useCallback((id: string) => {
-  onItemClick(id);
-}, [onItemClick]);
+  private expensiveTransform = (item: DataItem): ProcessedItem => {
+    // Complex transformation logic
+    return { /* transformed item */ };
+  };
+
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.processedData.map(item => (
+          <Item key={item.id} data={item} />
+        ))}
+      </div>
+    );
+  }
+}
+
+// Bound methods for stable function references
+class ClickableComponent extends PureComponent<IClickableComponentProps> {
+  constructor(props: IClickableComponentProps) {
+    super(props);
+    this.handleClick = this.handleClick.bind(this);
+  }
+
+  private handleClick = (id: string): void => {
+    this.props.onItemClick(id);
+  };
+
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.props.items.map(item => (
+          <button 
+            key={item.id} 
+            onClick={() => this.handleClick(item.id)}
+          >
+            {item.name}
+          </button>
+        ))}
+      </div>
+    );
+  }
+}
 ```
 
 ### **Performance Monitoring**
 ```typescript
-// Performance monitoring hook
-const usePerformanceMonitor = (componentName: string) => {
-  useEffect(() => {
-    const startTime = performance.now();
-    
-    return () => {
-      const endTime = performance.now();
-      const renderTime = endTime - startTime;
-      
-      if (renderTime > 16) { // More than one frame
-        console.warn(`${componentName} took ${renderTime.toFixed(2)}ms to render`);
-      }
-    };
-  });
-};
+// Performance monitoring with class-based pattern
+class PerformanceMonitor {
+  private startTime: number = 0;
+  private componentName: string;
 
-// Usage
-const UserProfile: React.FC<UserProfileProps> = ({ user }) => {
-  usePerformanceMonitor('UserProfile');
+  constructor(componentName: string) {
+    this.componentName = componentName;
+  }
+
+  public startMonitoring(): void {
+    this.startTime = performance.now();
+  }
+
+  public endMonitoring(): void {
+    const endTime = performance.now();
+    const renderTime = endTime - this.startTime;
+    
+    if (renderTime > 16) { // More than one frame
+      console.warn(`${this.componentName} took ${renderTime.toFixed(2)}ms to render`);
+    }
+  }
+}
+
+// Usage in class component
+class UserProfile extends PureComponent<IUserProfileProps> {
+  private performanceMonitor: PerformanceMonitor;
+
+  constructor(props: IUserProfileProps) {
+    super(props);
+    this.performanceMonitor = new PerformanceMonitor('UserProfile');
+  }
+
+  public componentDidMount(): void {
+    this.performanceMonitor.startMonitoring();
+  }
+
+  public componentDidUpdate(): void {
+    this.performanceMonitor.endMonitoring();
+  }
+
+  public render(): React.ReactNode {
+    return <div>{this.props.user.name}</div>;
+  }
+}
   
   return <div>{user.name}</div>;
 };

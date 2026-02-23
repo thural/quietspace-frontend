@@ -35,10 +35,17 @@ class ExpensiveComponent extends PureComponent<IExpensiveProps> {
 }
 ```
 
-### **React.memo**
+### **React.memo for Legacy Components**
 ```typescript
-// ✅ Good: Memoize functional components
-const ExpensiveComponent = React.memo<IExpensiveProps>(({ data }) => {
+// ✅ Good: Use PureComponent for class-based components (recommended)
+class ExpensiveComponent extends React.PureComponent<IExpensiveProps> {
+  public render(): React.ReactNode {
+    return <div>{this.props.data}</div>;
+  }
+}
+
+// ⚠️ Legacy: React.memo for remaining functional components (historical reference)
+const LegacyExpensiveComponent = React.memo<IExpensiveProps>(({ data }) => {
   return <div>{data}</div>;
 });
 ```
@@ -207,59 +214,75 @@ measurePerformance('Component Render', () => {
 ```
 
 ---
-
-## ⚠️ **Common Pitfalls**
-
 ### **Unnecessary Re-renders**
 ```typescript
-// ❌ Avoid: Creating new objects in render
-const BadComponent = ({ data }) => {
-  return <div>{data.map(item => <Item key={item.id} data={item} />)}</div>;
-};
+// ❌ Avoid: Creating new objects in render without optimization
+class BadComponent extends React.Component<IBadComponentProps> {
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.props.data.map(item => (
+          <Item key={item.id} data={item} />
+        ))}
+      </div>
+    );
+  }
+}
 
-// ✅ Good: Use stable keys and memoization
-const GoodComponent = React.memo(({ data }) => {
-  const items = useMemo(() => data.map(item => ({ key: item.id, data: item })), [data]);
-  
-  return (
-    <div>
-      {items.map(item => <Item key={item.key} data={item.data} />)}
-    </div>
-  );
-};
+// ✅ Good: Use PureComponent for automatic optimization
+class GoodComponent extends React.PureComponent<IGoodComponentProps> {
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.props.data.map(item => (
+          <Item key={item.id} data={item} />
+        ))}
+      </div>
+    );
+  }
+}
 ```
 
 ### **Inline Functions**
 ```typescript
-// ❌ Avoid: Inline functions in render
-const BadComponent = ({ items }) => {
-  return (
-    <div>
-      {items.map(item => (
-        <div key={item.id}>
-          {() => {
-            console.log('Rendering item:', item);
-            return <Item data={item} />;
-          }}
-        </div>
-      ))}
-    </div>
-  );
-};
+// ❌ Avoid: Creating new functions in render
+class BadComponent extends React.Component<IBadComponentProps> {
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.props.items.map(item => (
+          <div key={item.id}>
+            {(() => {
+              console.log('Rendering item:', item);
+              return <Item data={item} />;
+            })()}
+          </div>
+        ))}
+      </div>
+    );
+  }
+}
 
-// ✅ Good: Extract functions or use useCallback
-const GoodComponent = ({ items }) => {
-  const renderItem = useCallback((item: ItemType) => {
+// ✅ Good: Use bound methods or extract functions
+class GoodComponent extends React.Component<IGoodComponentProps> {
+  constructor(props: IGoodComponentProps) {
+    super(props);
+    this.renderItem = this.renderItem.bind(this);
+  }
+
+  private renderItem = (item: ItemType): React.ReactNode => {
     console.log('Rendering item:', item);
     return <Item key={item.id} data={item} />;
-  }, [items]);
-  
-  return (
-    <div>
-      {items.map(renderItem)}
-    </div>
-  );
-};
+  };
+
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.props.items.map(this.renderItem)}
+      </div>
+    );
+  }
+}
 ```
 
 ---
@@ -273,37 +296,46 @@ interface IOptimizedListProps {
   onItemClick?: (item: Item) => void;
 }
 
-class OptimizedList extends React.Component<IOptimizedListProps, IOptimizedListState> {
+interface IOptimizedListState {
+  selectedItem: Item | null;
+  expandedItems: Set<string>;
+}
+
+class OptimizedList extends React.PureComponent<IOptimizedListProps, IOptimizedListState> {
   constructor(props: IOptimizedListProps) {
     super(props);
     this.state = {
       selectedItem: null,
       expandedItems: new Set()
     };
+    this.handleItemClick = this.handleItemClick.bind(this);
+    this.toggleExpanded = this.toggleExpanded.bind(this);
   }
 
-  private handleItemClick = useCallback((item: Item) => {
+  private handleItemClick = (item: Item): void => {
     this.setState(prevState => ({
-      ...prevState,
       selectedItem: item
     }));
-  }, [this.props.onItemClick]);
+    if (this.props.onItemClick) {
+      this.props.onItemClick(item);
+    }
+  };
 
-  private toggleExpanded = useCallback((itemId: string) => {
+  private toggleExpanded = (itemId: string): void => {
     this.setState(prevState => {
-      expandedItems: new Set(prevState.expandedItems.has(itemId)
-        ? new Set([...prevState.expandedItems].filter(id => id !== itemId))
-        : new Set([...prevState.expandedItems, itemId])
-      })
+      const newExpandedItems = new Set(prevState.expandedItems);
+      if (newExpandedItems.has(itemId)) {
+        newExpandedItems.delete(itemId);
+      } else {
+        newExpandedItems.add(itemId);
+      }
+      return { expandedItems: newExpandedItems };
     });
-  }, []);
+  };
 
-  shouldComponentUpdate(nextProps: IOptimizedListProps): boolean {
-    return nextProps.items !== this.props.items;
-  }
-
-  render() {
-    const { items, selectedItem, expandedItems } = this.state;
+  public render(): React.ReactNode {
+    const { items } = this.props;
+    const { selectedItem, expandedItems } = this.state;
     
     return (
       <div className="optimized-list">

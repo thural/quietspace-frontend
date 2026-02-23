@@ -19,7 +19,7 @@ This index provides a comprehensive guide to all documentation in the QuietSpace
 
 #### **[Java-Like TypeScript Guidelines](code-quality/TYPESCRIPT_GUIDELINES.md)**
 - **Java-like TypeScript compiler configuration**
-- **Class-based component patterns** over functional components
+- **Class-based component patterns** for enterprise applications
 - **Explicit typing requirements** that mirror Java's static typing
 - **Interface-first design** and generic programming patterns
 - **Java-style error handling** and exception management

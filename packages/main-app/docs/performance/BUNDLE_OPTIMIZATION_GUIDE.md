@@ -40,21 +40,28 @@ export { default as Input } from './Input';
 export default { Button, Input, Avatar, ... };
 ```
 
-#### **Pure Functions**
+#### **Pure Components**
 ```typescript
-// ✅ Pure component - No side effects
-const Button = ({ onClick, children }) => (
-  <button onClick={onClick}>{children}</button>
-);
+// ✅ Pure class component - No side effects
+class Button extends PureComponent<IButtonProps> {
+  render(): React.ReactNode {
+    const { onClick, children } = this.props;
+    return <button onClick={onClick}>{children}</button>;
+  }
+}
 
 // ❌ Not pure - Has side effects
-const Button = ({ onClick, children }) => {
-  useEffect(() => {
+class Button extends Component<IButtonProps> {
+  componentDidMount(): void {
     // Side effect during module evaluation
-    console.log('Button loaded');
-  }, []);
-  return <button onClick={onClick}>{children}</button>;
-};
+    console.log('Button mounted');
+  }
+  
+  render(): React.ReactNode {
+    const { onClick, children } = this.props;
+    return <button onClick={onClick}>{children}</button>;
+  }
+}
 ```
 
 #### **No Side Effects in Modules**
@@ -414,22 +421,28 @@ const loadAdminPanel = async () => {
 
 ### **Component Optimization**
 ```typescript
-// ✅ Use React.memo for functional components
-const OptimizedComponent = React.memo(({ data }) => {
-  return <div>{data.value}</div>;
-});
-
-// ✅ Use PureComponent for class components
-class OptimizedClassComponent extends PureComponent {
-  render() {
+// ✅ Use PureComponent for class components (recommended)
+class OptimizedComponent extends PureComponent<IOptimizedComponentProps> {
+  render(): React.ReactNode {
     return <div>{this.props.data.value}</div>;
   }
 }
 
-// ✅ Proper dependency arrays
-useEffect(() => {
-  // Effect logic
-}, [dependency1, dependency2]); // Only re-run when dependencies change
+// ✅ Use Component with shouldComponentUpdate for custom optimization
+class CustomOptimizedComponent extends Component<ICustomOptimizedComponentProps> {
+  shouldComponentUpdate(nextProps: ICustomOptimizedComponentProps): boolean {
+    return nextProps.data !== this.props.data;
+  }
+  
+  render(): React.ReactNode {
+    return <div>{this.props.data.value}</div>;
+  }
+}
+
+// ⚠️ Legacy: React.memo for remaining functional components (historical reference)
+const LegacyOptimizedComponent = React.memo(({ data }) => {
+  return <div>{data.value}</div>;
+});
 ```
 
 ### **Asset Optimization**
@@ -588,9 +601,9 @@ const MonitoredButton = measureRenderTime('Button')(Button);
 4. Add route-based code splitting
 
 ### **Phase 3: Component Optimization**
-1. Add React.memo to functional components
-2. Convert components to PureComponent where appropriate
-3. Optimize hook dependencies
+1. Convert components to PureComponent where appropriate
+2. Implement shouldComponentUpdate for custom optimization
+3. Optimize event handlers with proper method binding
 4. Implement lazy loading for heavy components
 
 ### **Phase 4: Monitoring and Maintenance**

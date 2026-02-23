@@ -234,27 +234,70 @@ async function login(credentials: Credentials): Promise<Result<AuthSession>> {
 
 ### **Component Structure**
 ```typescript
-// ✅ CORRECT: Functional component with proper typing
-interface UserProfileProps {
+// ✅ CORRECT: Class-based component with proper typing
+interface IUserProfileProps {
   userId: string;
   onUpdate?: (user: UserProfile) => void;
 }
 
-const UserProfile: React.FC<UserProfileProps> = ({ userId, onUpdate }) => {
-  const { user, isLoading, error } = useUser(userId);
-  
-  if (isLoading) return <LoadingSpinner />;
-  if (error) return <ErrorMessage error={error} />;
-  if (!user) return <NotFound />;
-  
-  return (
-    <div>
-      <h1>{user.name}</h1>
-      <p>{user.email}</p>
-    </div>
-  );
-};
+interface IUserProfileState {
+  user: UserProfile | null;
+  isLoading: boolean;
+  error: Error | null;
+}
 
+class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
+  constructor(props: IUserProfileProps) {
+    super(props);
+    this.state = { user: null, isLoading: true, error: null };
+    this.loadUserData = this.loadUserData.bind(this);
+  }
+
+  public componentDidMount(): void {
+    this.loadUserData();
+  }
+
+  public componentDidUpdate(prevProps: IUserProfileProps): void {
+    if (prevProps.userId !== this.props.userId) {
+      this.loadUserData();
+    }
+  }
+
+  private async loadUserData(): Promise<void> {
+    try {
+      this.setState({ isLoading: true, error: null });
+      const userService = ServiceContainer.getInstance().resolve<UserService>('UserService');
+      const user = await userService.getUserById(this.props.userId);
+      this.setState({ user, isLoading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, isLoading: false });
+    }
+  }
+
+  private handleUpdate = (updatedUser: UserProfile): void => {
+    if (this.props.onUpdate) {
+      this.props.onUpdate(updatedUser);
+    }
+  };
+
+  public render(): React.ReactNode {
+    const { user, isLoading, error } = this.state;
+    
+    if (isLoading) return <LoadingSpinner />;
+    if (error) return <ErrorMessage error={error} />;
+    if (!user) return <NotFound />;
+    
+    return (
+      <div>
+        <h1>{user.name}</h1>
+        <p>{user.email}</p>
+        <button onClick={() => this.handleUpdate(user)}>
+          Update Profile
+        </button>
+      </div>
+    );
+  }
+}
 ```
 
 ### **Performance Optimization**
@@ -271,7 +314,7 @@ class OptimizedUserProfile extends PureComponent<IUserProfileProps, IUserProfile
     return today.getFullYear() - birth.getFullYear();
   };
 
-  render() {
+  public render(): React.ReactNode {
     const age = this.calculateUserAge();
     
     return (
@@ -283,15 +326,54 @@ class OptimizedUserProfile extends PureComponent<IUserProfileProps, IUserProfile
   }
 }
 
-// ✅ CORRECT: Use useMemo for expensive calculations
-const expensiveValue = useMemo(() => {
-  return data.reduce((sum, item) => sum + item.value, 0);
-}, [data]);
+// ✅ CORRECT: Use computed properties for expensive calculations
+class DataProcessor extends PureComponent<IDataProcessorProps, IDataProcessorState> {
+  private get processedData(): ProcessedItem[] {
+    return this.props.data.map(item => this.expensiveTransform(item));
+  }
 
-// ✅ CORRECT: Use useCallback for stable function references
-const handleClick = useCallback((id: string) => {
-  onItemClick(id);
-}, [onItemClick]);
+  private expensiveTransform = (item: DataItem): ProcessedItem => {
+    // Complex transformation logic
+    return { /* transformed item */ };
+  };
+
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.processedData.map(item => (
+          <Item key={item.id} data={item} />
+        ))}
+      </div>
+    );
+  }
+}
+
+// ✅ CORRECT: Use bound methods for stable function references
+class ClickableComponent extends PureComponent<IClickableComponentProps> {
+  constructor(props: IClickableComponentProps) {
+    super(props);
+    this.handleClick = this.handleClick.bind(this);
+  }
+
+  private handleClick = (id: string): void => {
+    this.props.onItemClick(id);
+  };
+
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.props.items.map(item => (
+          <button 
+            key={item.id} 
+            onClick={() => this.handleClick(item.id)}
+          >
+            {item.name}
+          </button>
+        ))}
+      </div>
+    );
+  }
+}
 ```
 
 ---
@@ -374,47 +456,230 @@ describe('User Integration', () => {
 
 ### **React Performance**
 ```typescript
-// ✅ CORRECT: Use React.memo for expensive components
-const ExpensiveComponent = React.memo<ExpensiveProps>(({ data }) => {
-  return <div>{/* Complex rendering */}</div>;
-});
+// ✅ CORRECT: Use PureComponent for expensive components
+class ExpensiveComponent extends PureComponent<IExpensiveComponentProps> {
+  public render(): React.ReactNode {
+    return <div>{/* Complex rendering */}</div>;
+  }
+}
 
-// ✅ CORRECT: Use useMemo for expensive calculations
-const processedData = useMemo(() => {
-  return data.map(item => expensiveTransform(item));
-}, [data]);
+// ✅ CORRECT: Use computed properties for expensive calculations
+class DataProcessor extends PureComponent<IDataProcessorProps> {
+  private get processedData(): ProcessedItem[] {
+    return this.props.data.map(item => this.expensiveTransform(item));
+  }
 
-// ✅ CORRECT: Use useCallback for stable references
-const handleClick = useCallback((id: string) => {
-  onItemClick(id);
-}, [onItemClick]);
+  private expensiveTransform = (item: DataItem): ProcessedItem => {
+    // Complex transformation logic
+    return { /* transformed item */ };
+  };
+
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.processedData.map(item => (
+          <Item key={item.id} data={item} />
+        ))}
+      </div>
+    );
+  }
+}
+
+// ✅ CORRECT: Use bound methods for stable function references
+class ClickableComponent extends PureComponent<IClickableComponentProps> {
+  constructor(props: IClickableComponentProps) {
+    super(props);
+    this.handleClick = this.handleClick.bind(this);
+  }
+
+  private handleClick = (id: string): void => {
+    this.props.onItemClick(id);
+  };
+
+  public render(): React.ReactNode {
+    return (
+      <div>
+        {this.props.items.map(item => (
+          <button 
+            key={item.id} 
+            onClick={() => this.handleClick(item.id)}
+          >
+            {item.name}
+          </button>
+        ))}
+      </div>
+    );
+  }
+}
 ```
 
 ### **Data Loading**
 ```typescript
-// ✅ CORRECT: Implement caching and pagination
-const useUsers = (page: number, pageSize: number) => {
-  return useCustomQuery(
-    ['users', page, pageSize],
-    () => userService.getUsers(page, pageSize),
-    {
-      staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 15 * 60 * 1000, // 15 minutes
-      keepPreviousData: true
+// ✅ CORRECT: Implement caching and pagination with class-based services
+class UserService {
+  private cache: Map<string, User[]> = new Map();
+  private cacheTimeout: Map<string, NodeJS.Timeout> = new Map();
+
+  async getUsers(page: number, pageSize: number): Promise<User[]> {
+    const cacheKey = `users_page_${page}_size_${pageSize}`;
+    
+    // Check cache first
+    const cached = this.cache.get(cacheKey);
+    if (cached) {
+      return cached;
     }
-  );
-};
+
+    try {
+      const users = await this.fetchUsersFromAPI(page, pageSize);
+      
+      // Cache with timeout (5 minutes)
+      this.cache.set(cacheKey, users);
+      const timeout = setTimeout(() => {
+        this.cache.delete(cacheKey);
+        this.cacheTimeout.delete(cacheKey);
+      }, 5 * 60 * 1000);
+      this.cacheTimeout.set(cacheKey, timeout);
+      
+      return users;
+    } catch (error) {
+      throw new Error(`Failed to load users: ${error.message}`);
+    }
+  }
+
+  private async fetchUsersFromAPI(page: number, pageSize: number): Promise<User[]> {
+    const response = await fetch(`/api/users?page=${page}&pageSize=${pageSize}`);
+    return response.json();
+  }
+}
+
+// ✅ CORRECT: Class component with data loading
+class UserList extends PureComponent<IUserListProps, IUserListState> {
+  private userService: UserService;
+
+  constructor(props: IUserListProps) {
+    super(props);
+    this.userService = new UserService();
+    this.state = {
+      users: [],
+      isLoading: false,
+      error: null,
+      page: 1
+    };
+  }
+
+  public componentDidMount(): void {
+    this.loadUsers();
+  }
+
+  public componentDidUpdate(prevProps: IUserListProps): void {
+    if (prevProps.pageSize !== this.props.pageSize) {
+      this.loadUsers();
+    }
+  }
+
+  private async loadUsers(): Promise<void> {
+    this.setState({ isLoading: true, error: null });
+    
+    try {
+      const users = await this.userService.getUsers(this.state.page, this.props.pageSize);
+      this.setState({ users, isLoading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, isLoading: false });
+    }
+  }
+
+  private handleLoadMore = (): void => {
+    this.setState(prevState => ({ page: prevState.page + 1 }), () => {
+      this.loadUsers();
+    });
+  };
+
+  public render(): React.ReactNode {
+    const { users, isLoading, error } = this.state;
+
+    if (error) return <ErrorMessage error={error} />;
+    if (isLoading && users.length === 0) return <LoadingSpinner />;
+
+    return (
+      <div>
+        {users.map(user => (
+          <UserCard key={user.id} user={user} />
+        ))}
+        {isLoading && <LoadingSpinner />}
+        <button onClick={this.handleLoadMore} disabled={isLoading}>
+          Load More
+        </button>
+      </div>
+    );
+  }
+}
 ```
 
 ### **Bundle Optimization**
 ```typescript
-// ✅ CORRECT: Lazy loading for large components
-const HeavyComponent = React.lazy(() => import('./HeavyComponent'));
+// ✅ CORRECT: Lazy loading for large components with class-based pattern
+class LazyComponentLoader extends PureComponent<ILazyComponentLoaderProps, ILazyComponentLoaderState> {
+  constructor(props: ILazyComponentLoaderProps) {
+    super(props);
+    this.state = { Component: null, isLoading: true };
+  }
 
-// Usage with Suspense
-<Suspense fallback={<LoadingSpinner />}>
-  <HeavyComponent />
-</Suspense>
+  public componentDidMount(): void {
+    this.loadComponent();
+  }
+
+  private async loadComponent(): Promise<void> {
+    try {
+      const module = await import('./HeavyComponent');
+      this.setState({ Component: module.default, isLoading: false });
+    } catch (error) {
+      console.error('Failed to load component:', error);
+      this.setState({ isLoading: false });
+    }
+  }
+
+  public render(): React.ReactNode {
+    const { Component, isLoading } = this.state;
+    
+    if (isLoading) {
+      return <LoadingSpinner />;
+    }
+    
+    if (!Component) {
+      return <div>Failed to load component</div>;
+    }
+    
+    return <Component {...this.props} />;
+  }
+}
+
+// Usage
+const App = () => (
+  <div>
+    <LazyComponentLoader />
+  </div>
+);
+
+// ✅ CORRECT: Route-based code splitting with class components
+const LazyAuthPage = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <LazyComponentLoader componentPath="./pages/AuthPage" />
+  </Suspense>
+);
+
+const LazyDashboardPage = () => (
+  <Suspense fallback={<LoadingSpinner />}>
+    <LazyComponentLoader componentPath="./pages/DashboardPage" />
+  </Suspense>
+);
+
+// Router configuration
+const AppRouter = () => (
+  <Router>
+    <Route path="/auth" element={<LazyAuthPage />} />
+    <Route path="/dashboard" element={<LazyDashboardPage />} />
+  </Router>
+);
 ```
 
 ---

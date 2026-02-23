@@ -529,24 +529,22 @@ public const processData = <T extends { id: string; value: any }>(data: T[]): IP
 
 ### **Performance Pitfalls**
 ```typescript
-// ❌ Avoid: Unnecessary re-renders in functional components
-public const ExpensiveComponent: React.FC<ExpensiveProps> = ({ data }) => {
-  // Re-renders on every render
-  return <div>{data.map(item => <Item key={item.id} data={item} />)}</div>;
-};
-
-// ✅ Better: Use PureComponent for class components
-public class ExpensiveComponent extends React.PureComponent<ExpensiveProps> {
+// ❌ Avoid: Unnecessary re-renders in components without proper optimization
+public class ExpensiveComponent extends React.Component<IExpensiveProps> {
   public render(): React.ReactNode {
-    return (
-      <div>
-        {this.props.data.map(item => (
-          <Item key={item.id} data={item} />
-        ))}
-      </div>
-    );
+    // Re-renders on every render - not optimized
+    return <div>{this.props.data.map(item => <Item key={item.id} data={item} />)}</div>;
   }
 }
+
+// ✅ Better: Use PureComponent for automatic optimization
+public class ExpensiveComponent extends React.PureComponent<IExpensiveProps> {
+  public render(): React.ReactNode {
+    // Only re-renders when props change
+    return <div>{this.props.data.map(item => <Item key={item.id} data={item} />)}</div>;
+  }
+}
+```
 
 // ✅ Alternative: Class component with shouldComponentUpdate
 public class OptimizedComponent extends React.Component<OptimizedProps, IOptimizedState> {
@@ -699,20 +697,9 @@ public function processUser(user: IUser): string {
 }
 ```
 
-### **From Functional Components to Class Components**
+### **From Class Components to Enhanced Class Components**
 ```typescript
-// ❌ Before: Functional components with hooks
-public const UserComponent: React.FC = () => {
-  const [user, setUser] = useState(null);
-  
-  useEffect(() => {
-    // Load user data
-  }, []);
-  
-  return <div>{user?.name}</div>;
-};
-
-// ✅ After: Class components with lifecycle methods
+// ❌ Before: Basic class component without optimization
 public class UserComponent extends React.Component<IUserProps, IUserState> {
   constructor(props: IUserProps) {
     super(props);
@@ -720,7 +707,6 @@ public class UserComponent extends React.Component<IUserProps, IUserState> {
   }
   
   public componentDidMount(): void {
-    // Load user data - similar to Java constructor initialization
     this.loadUser();
   }
   
@@ -734,9 +720,46 @@ public class UserComponent extends React.Component<IUserProps, IUserState> {
   private async loadUser(): Promise<void> {
     this.setState({ loading: true });
     try {
-      // Load user logic
-    } finally {
+      const userData = await this.userService.getUser(this.props.userId);
+      this.setState({ user: userData, loading: false });
+    } catch (error) {
       this.setState({ loading: false });
+    }
+  }
+}
+
+// ✅ After: Enhanced class component with proper optimization and error handling
+public class UserComponent extends React.PureComponent<IUserProps, IUserState> {
+  constructor(props: IUserProps) {
+    super(props);
+    this.state = { user: null, loading: false, error: null };
+  }
+  
+  public componentDidMount(): void {
+    this.loadUser();
+  }
+  
+  public componentDidUpdate(prevProps: IUserProps): void {
+    if (prevProps.userId !== this.props.userId) {
+      this.loadUser();
+    }
+  }
+  
+  public render(): React.ReactNode {
+    const { user, loading, error } = this.state;
+    
+    if (loading) return <div>Loading...</div>;
+    if (error) return <div>Error: {error.message}</div>;
+    return <div>{user?.name}</div>;
+  }
+  
+  private async loadUser(): Promise<void> {
+    this.setState({ loading: true, error: null });
+    try {
+      const userData = await this.userService.getUser(this.props.userId);
+      this.setState({ user: userData, loading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, loading: false });
     }
   }
 }

@@ -20,7 +20,7 @@ Comprehensive **Java-like coding style standards** for writing clean, maintainab
 ## ☕ **Java-Like General Principles**
 
 ### **Class-First Architecture**
-- Prefer classes over functional components for enterprise applications
+- Prefer class-based components for enterprise applications
 - Use explicit access modifiers (public, private, protected) like Java
 - Follow Java-style member organization (fields first, then methods)
 - Implement proper encapsulation with getters/setters

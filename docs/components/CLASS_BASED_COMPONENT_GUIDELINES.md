@@ -1051,40 +1051,8 @@ class ErrorHandlingComponent extends PureComponent<IErrorHandlingProps> {
 ```
 
 ```typescript
-// BEFORE: Functional Component (for comparison only)
-const UserProfile = ({ user, onUpdate }: IUserProfileProps) => {
-  const [isEditing, setIsEditing] = useState(false);
-  const [formData, setFormData] = useState({});
-
-  const handleEdit = () => {
-    setIsEditing(true);
-    setFormData(user);
-  };
-
-  const handleSave = () => {
-    onUpdate(formData);
-    setIsEditing(false);
-  };
-
-  return (
-    <div>
-      {isEditing ? (
-        <input
-          value={formData.name || ''}
-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-        />
-      ) : (
-        <span>{user.name}</span>
-      )}
-      <button onClick={isEditing ? handleSave : handleEdit}>
-        {isEditing ? 'Save' : 'Edit'}
-      </button>
-    </div>
-  );
-};
-
-// AFTER: Class Component (recommended approach)
-class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
+// BEFORE: Basic Class Component (for comparison only)
+class UserProfile extends React.Component<IUserProfileProps> {
   constructor(props: IUserProfileProps) {
     super(props);
     this.state = {
@@ -1127,6 +1095,116 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
         )}
         <button onClick={isEditing ? this.handleSave : this.handleEdit}>
           {isEditing ? 'Save' : 'Edit'}
+        </button>
+      </div>
+    );
+  }
+}
+
+// AFTER: Enhanced Class Component (recommended approach)
+class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileState> {
+  constructor(props: IUserProfileProps) {
+    super(props);
+    this.state = {
+      isEditing: false,
+      formData: {},
+      validationErrors: {},
+      isLoading: false
+    };
+  }
+
+  public componentDidMount(): void {
+    // Initialize form data when component mounts
+    if (this.props.user) {
+      this.setState({ formData: this.props.user });
+    }
+  }
+
+  public componentDidUpdate(prevProps: IUserProfileProps): void {
+    // Update form data if user prop changes
+    if (prevProps.user !== this.props.user) {
+      this.setState({ formData: this.props.user });
+    }
+  }
+
+  private handleEdit = (): void => {
+    this.setState({ 
+      isEditing: true,
+      validationErrors: {}
+    });
+  };
+
+  private handleSave = async (): Promise<void> => {
+    try {
+      this.setState({ isLoading: true });
+      
+      // Validate form data
+      const errors = this.validateFormData(this.state.formData);
+      if (Object.keys(errors).length > 0) {
+        this.setState({ validationErrors: errors });
+        return;
+      }
+
+      // Save changes
+      await this.props.onUpdate(this.state.formData);
+      this.setState({ isEditing: false, validationErrors: {} });
+    } catch (error) {
+      console.error('Failed to save user profile:', error);
+    } finally {
+      this.setState({ isLoading: false });
+    }
+  };
+
+  private handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const { name, value } = event.target;
+    this.setState(prevState => ({
+      formData: { ...prevState.formData, [name]: value },
+      validationErrors: { ...prevState.validationErrors, [name]: undefined }
+    }));
+  };
+
+  private validateFormData = (formData: Partial<User>): Record<string, string> => {
+    const errors: Record<string, string> = {};
+    
+    if (!formData.name || formData.name.trim().length < 2) {
+      errors.name = 'Name must be at least 2 characters long';
+    }
+    
+    return errors;
+  };
+
+  private renderError = (fieldName: string): React.ReactNode => {
+    const error = this.state.validationErrors[fieldName];
+    return error ? <span className="error">{error}</span> : null;
+  };
+
+  public render(): React.ReactNode {
+    const { isEditing, formData, isLoading } = this.state;
+    const { user } = this.props;
+
+    return (
+      <div className="user-profile">
+        {isEditing ? (
+          <div className="edit-form">
+            <input
+              name="name"
+              value={formData.name || ''}
+              onChange={this.handleInputChange}
+              disabled={isLoading}
+              className="form-input"
+            />
+            {this.renderError('name')}
+          </div>
+        ) : (
+          <span className="user-name">{user.name}</span>
+        )}
+        
+        <button 
+          onClick={isEditing ? this.handleSave : this.handleEdit}
+          disabled={isLoading}
+          className="btn btn-primary"
+        >
+          {isLoading ? 'Saving...' : (isEditing ? 'Save' : 'Edit')}
         </button>
       </div>
     );
