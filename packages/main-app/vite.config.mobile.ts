@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => {
       outDir: './dist/mobile',
       // Mobile-specific build optimizations
       target: 'es2020',
-      minify: 'terser',
+      minify: 'esbuild',
       sourcemap: isDevelopment,
       rollupOptions: {
         output: {

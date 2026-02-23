@@ -52,7 +52,7 @@ export default defineConfig(({ mode }) => {
       outDir: './dist/web',
       // Web-specific build optimizations
       target: 'es2020',
-      minify: 'terser',
+      minify: 'esbuild',
       sourcemap: isDevelopment,
       rollupOptions: {
         output: {
