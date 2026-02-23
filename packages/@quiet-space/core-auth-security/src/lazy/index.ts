@@ -469,6 +469,152 @@ export const SecurityMemoryManager = {
 };
 
 /**
+ * Error boundary for security lazy loading operations
+ */
+export class SecurityLoadingErrorBoundary {
+    private errorHandlers = new Map<string, (error: Error) => void>();
+    private fallbackLoaders = new Map<string, () => Promise<any>>();
+
+    /**
+     * Registers error handler for specific security loader
+     */
+    registerErrorHandler(loaderKey: string, handler: (error: Error) => void): void {
+        this.errorHandlers.set(loaderKey, handler);
+    }
+
+    /**
+     * Registers fallback loader for specific security loader
+     */
+    registerFallbackLoader(loaderKey: string, fallbackLoader: () => Promise<any>): void {
+        this.fallbackLoaders.set(loaderKey, fallbackLoader);
+    }
+
+    /**
+     * Executes security loader with error boundary protection
+     */
+    async executeWithBoundary<T>(
+        loaderKey: string,
+        loader: () => Promise<T>,
+        context?: { timeout?: number; retryAttempts?: number; securityPriority?: string }
+    ): Promise<T> {
+        try {
+            return await loader();
+        } catch (error) {
+            const errorObj = error instanceof Error ? error : new Error(String(error));
+
+            // Log error for debugging
+            console.error(`Security module loading failed for ${loaderKey}:`, errorObj);
+
+            // Call custom error handler if registered
+            const handler = this.errorHandlers.get(loaderKey);
+            if (handler) {
+                handler(errorObj);
+            }
+
+            // Try fallback loader if available
+            const fallbackLoader = this.fallbackLoaders.get(loaderKey);
+            if (fallbackLoader) {
+                console.info(`Attempting fallback security loader for ${loaderKey}`);
+                try {
+                    return await fallbackLoader();
+                } catch (fallbackError) {
+                    console.error(`Fallback security loader failed for ${loaderKey}:`, fallbackError);
+                    throw new Error(`Both primary and fallback security loaders failed for ${loaderKey}: ${fallbackError instanceof Error ? fallbackError.message : String(fallbackError)}`);
+                }
+            }
+
+            // Enhanced error with context and suggestions
+            throw new SecurityLoadingError(
+                `Failed to load security module ${loaderKey}`,
+                errorObj,
+                {
+                    loaderKey,
+                    context,
+                    suggestions: this.generateErrorSuggestions(loaderKey, errorObj),
+                    timestamp: Date.now()
+                }
+            );
+        }
+    }
+
+    /**
+     * Generates user-friendly error suggestions for security modules
+     */
+    private generateErrorSuggestions(loaderKey: string, error: Error): string[] {
+        const suggestions: string[] = [];
+
+        if (error.message.includes('timeout')) {
+            suggestions.push('Try increasing timeout for security modules');
+            suggestions.push('Check network connectivity');
+        }
+
+        if (error.message.includes('network') || error.message.includes('fetch')) {
+            suggestions.push('Verify network security settings');
+            suggestions.push('Check firewall and proxy configurations');
+        }
+
+        if (error.message.includes('404')) {
+            suggestions.push('Security module path may be incorrect');
+            suggestions.push('Verify security module deployment');
+        }
+
+        if (error.message.includes('CORS')) {
+            suggestions.push('Check security CORS configuration');
+            suggestions.push('Verify security headers');
+        }
+
+        // Security-specific suggestions
+        if (loaderKey.includes('rate-limiter')) {
+            suggestions.push('Check rate limiter configuration');
+            suggestions.push('Verify rate limit thresholds');
+        }
+
+        if (loaderKey.includes('encryption')) {
+            suggestions.push('Verify encryption keys');
+            suggestions.push('Check encryption algorithm support');
+        }
+
+        if (loaderKey.includes('audit')) {
+            suggestions.push('Check audit service configuration');
+            suggestions.push('Verify audit permissions');
+        }
+
+        return suggestions;
+    }
+}
+
+/**
+ * Enhanced security loading error with context
+ */
+export class SecurityLoadingError extends Error {
+    public readonly context: any;
+    public readonly suggestions: string[];
+    public readonly timestamp: number;
+    public readonly loaderKey: string;
+    public readonly originalError: Error;
+
+    constructor(message: string, originalError: Error, context: {
+        loaderKey: string;
+        context?: any;
+        suggestions: string[];
+        timestamp: number;
+    }) {
+        super(message);
+        this.name = 'SecurityLoadingError';
+        this.originalError = originalError;
+        this.loaderKey = context.loaderKey;
+        this.context = context.context;
+        this.suggestions = context.suggestions;
+        this.timestamp = context.timestamp;
+    }
+}
+
+/**
+ * Global security error boundary instance
+ */
+export const securityLoadingErrorBoundary = new SecurityLoadingErrorBoundary();
+
+/**
  * Security monitoring for lazy loading
  */
 export const SecurityMonitor = {
