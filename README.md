@@ -353,6 +353,33 @@ yarn run test:e2e
 
 ## Documentation
 
+### 📚 **Consolidated Documentation Structure**
+
+All documentation has been consolidated into a well-organized structure to eliminate redundancy and improve discoverability:
+
+#### **Code Quality & Development Standards**
+- **Code Quality Standards**: `docs/code-quality/CODE_QUALITY_STANDARDS.md` - Comprehensive guidelines for code quality, TypeScript, and best practices
+- **TypeScript Guidelines**: `docs/code-quality/TYPESCRIPT_GUIDELINES.md` - TypeScript configuration and usage patterns
+- **ESLint Configuration**: `docs/code-quality/ESLINT_CONFIGURATION.md` - ESLint rules and setup
+- **Prettier Configuration**: `docs/code-quality/PRETTIER_CONFIGURATION.md` - Code formatting and UI library styling standards
+- **JSDoc Documentation**: `docs/code-quality/JSDOC_DOCUMENTATION.md` - Documentation standards and examples
+
+#### **Coding Standards & Architecture**
+- **Coding Styles**: `docs/coding-standards/CODING_STYLES.md` - General coding style guidelines
+- **OOP Principles**: `docs/coding-standards/OOP_PRINCIPLES.md` - Object-oriented programming principles with SOLID implementation
+- **Naming Conventions**: `docs/coding-standards/NAMING_CONVENTIONS.md` - Naming standards and conventions
+- **Documentation Standards**: `docs/coding-standards/DOCUMENTATION_STANDARDS.md` - Documentation writing guidelines
+
+#### **React Best Practices**
+- **Component Architecture**: `docs/react-best-practices/COMPONENT_ARCHITECTURE.md` - React component design patterns
+- **Performance Optimization**: `docs/react-best-practices/PERFORMANCE_OPTIMIZATION.md` - React performance best practices
+- **Testing Strategies**: `docs/react-best-practices/TESTING_STRATEGIES.md` - Testing patterns and frameworks
+
+#### **Development Workflow**
+- **Code Review Process**: `docs/development-workflow/CODE_REVIEW_PROCESS.md` - Code review and quality gates
+- **Git Workflow**: `docs/development-workflow/GIT_WORKFLOW.md` - Git workflow and branching strategies
+- **CI/CD Pipeline**: `docs/development-workflow/CI_CD_PIPELINE.md` - Continuous integration and deployment
+
 ### Architecture Documentation
 - **Architecture Guide**: `docs/architecture/ARCHITECTURE_GUIDE.md`
 - **Development Guidelines**: `docs/architecture/DEV_GUIDELINES.md`
@@ -362,13 +389,6 @@ yarn run test:e2e
 - **Core Modules API**: `docs/api/`
 - **Component Library**: Component documentation in storybook
 - **Service APIs**: Service layer documentation
-
-### Core Modules Reference
-- **Authentication**: `docs/core-modules/authentication/`
-- **Caching**: `docs/core-modules/caching/`
-- **Network**: `docs/core-modules/network/`
-- **Theming**: `docs/core-modules/theming/`
-- **WebSocket**: `docs/core-modules/websocket/`
 
 ## Contributing
 
