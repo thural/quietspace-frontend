@@ -285,7 +285,7 @@ import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 // DO NOT USE - Fallback values eliminated
 const styles = (theme?: ThemeTokens) => css`
-  padding: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md}; // ❌ NO
+  padding: ${theme?.spacing?.md}; // ❌ NO
 `;
 
 // DO NOT USE - Style functions declared in components

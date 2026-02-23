@@ -33,9 +33,9 @@ export const getSpacingStyles = (theme: ThemeTokens) => css`
   margin: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'lg')};
 `;
 
-// ❌ Incorrect - Wrong function signature, fallback values
+// ❌ Incorrect - Wrong function signature
 const styles = (theme?: ThemeTokens) => css`
-  padding: ${getSpacing(theme, 'md') || '16px'}; // No fallbacks allowed
+  padding: ${getSpacing(theme, 'md')}; // No fallbacks allowed
 `;
 ```
 
@@ -56,11 +56,11 @@ export const getButtonStyles = (theme: ThemeTokens) => css`
   border-color: ${getColor(theme, 'border.medium')};
 `;
 
-// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+// ❌ Incorrect - Wrong signature, hard-coded values
 const styles = (theme?: ThemeTokens) => css`
-  background-color: ${getColor(theme, 'primary') || '#007bff'}; // No fallbacks
+  background-color: ${getColor(theme, 'primary')}; // No fallbacks
   color: '#212529'; // No hard-coded values
-  border-color: ${getColor(theme, 'border.medium') || '#ced4da'}; // No fallbacks
+  border-color: ${getColor(theme, 'border.medium')}; // No fallbacks
 `;
 ```
 
@@ -81,11 +81,11 @@ export const getTextStyles = (theme: ThemeTokens) => css`
   line-height: ${getTypography(theme, 'lineHeight.normal')};
 `;
 
-// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+// ❌ Incorrect - Wrong signature, hard-coded values
 const styles = (theme?: ThemeTokens) => css`
-  font-size: ${getTypography(theme, 'fontSize.md') || '1rem'}; // No fallbacks
+  font-size: ${getTypography(theme, 'fontSize.md')}; // No fallbacks
   font-weight: 700; // No hard-coded values
-  line-height: ${getTypography(theme, 'lineHeight.normal') || 1.5}; // No fallbacks
+  line-height: ${getTypography(theme, 'lineHeight.normal')}; // No fallbacks
 `;
 ```
 
@@ -105,9 +105,9 @@ export const getCardStyles = (theme: ThemeTokens) => css`
   border-top-left-radius: ${getRadius(theme, 'full')};
 `;
 
-// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+// ❌ Incorrect - Wrong signature, hard-coded values
 const styles = (theme?: ThemeTokens) => css`
-  border-radius: ${getRadius(theme, 'md') || '0.375rem'}; // No fallbacks
+  border-radius: ${getRadius(theme, 'md')}; // No fallbacks
   border-top-left-radius: '50px'; // No hard-coded values
 `;
 ```
@@ -128,9 +128,9 @@ export const getInputStyles = (theme: ThemeTokens) => css`
   border: ${getBorderWidth(theme, 'md')} solid ${getColor(theme, 'border.light')};
 `;
 
-// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+// ❌ Incorrect - Wrong signature, hard-coded values
 const styles = (theme?: ThemeTokens) => css`
-  border-width: ${getBorderWidth(theme, 'sm') || '2px'}; // No fallbacks
+  border-width: ${getBorderWidth(theme, 'sm')}; // No fallbacks
   border: '2px solid #dee2e6'; // No hard-coded values
 `;
 ```
@@ -151,9 +151,9 @@ export const getShadowStyles = (theme: ThemeTokens) => css`
   box-shadow: ${getShadow(theme, 'sm')} 0 0 0 2px ${getColor(theme, 'brand.500')};
 `;
 
-// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+// ❌ Incorrect - Wrong signature, hard-coded values
 const styles = (theme?: ThemeTokens) => css`
-  box-shadow: ${getShadow(theme, 'md') || '0 4px 6px -1px rgba(0, 0, 0, 0.07)'}; // No fallbacks
+  box-shadow: ${getShadow(theme, 'md')}; // No fallbacks
   box-shadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05) 0 0 0 2px #007bff'; // No hard-coded values
 `;
 ```
@@ -174,9 +174,9 @@ export const getAnimatedStyles = (theme: ThemeTokens) => css`
   transition: opacity ${getTransition(theme, 'duration.fast', 'ease')};
 `;
 
-// ❌ Incorrect - Wrong signature, fallbacks, hard-coded values
+// ❌ Incorrect - Wrong signature, hard-coded values
 const styles = (theme?: ThemeTokens) => css`
-  transition: ${getTransition(theme, 'all', 'normal', 'ease') || 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)'}; // No fallbacks
+  transition: ${getTransition(theme, 'all', 'normal', 'ease')}; // No fallbacks
   transition: 'opacity 150ms ease'; // No hard-coded values
 `;
 ```
@@ -277,7 +277,7 @@ import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 // DO NOT USE - Fallback values eliminated
 const styles = (theme?: ThemeTokens) => css`
-  padding: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md}; // ❌ NO
+  padding: ${theme?.spacing?.md}; // ❌ NO
 `;
 
 // DO NOT USE - Style functions declared in components
@@ -455,8 +455,8 @@ The following ESLint rules are configured to prevent hard-coded values:
 **Issue**: TypeScript errors with theme utilities
 **Solution**: Check that theme object matches EnhancedTheme interface
 
-**Issue**: Fallback values not working
-**Solution**: Verify utility function has proper fallback logic
+**Issue**: Theme values missing
+**Solution**: Verify all required theme properties are provided
 
 **Issue**: Responsive styles not working
 **Solution**: Use getBreakpoint utility instead of hard-coded values
