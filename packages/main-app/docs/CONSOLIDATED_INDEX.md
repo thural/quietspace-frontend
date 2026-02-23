@@ -5,8 +5,8 @@ Welcome to the comprehensive documentation for the QuietSpace Main App. This doc
 ## 📚 Documentation Structure
 
 ### 🏗️ Architecture
-- **[Component Decoupling Summary](architecture/component-decoupling-summary.md)** - Complete implementation summary of component decoupling with interface-based design
-- **[Component Decoupling Progress](architecture/component-decoupling-progress.md)** - Progress tracking and ongoing work for component decoupling
+- **[Component Decoupling Summary](../../../../docs/architecture/COMPONENT_DECOUPLING_SUMMARY.md)** - Complete implementation summary of component decoupling with interface-based design
+- **[Component Decoupling Progress](../../../../docs/components/COMPONENT_DECOUPLING_PROGRESS.md)** - Progress tracking and ongoing work for component decoupling
 - **[Architecture Guide](architecture/ARCHITECTURE_GUIDE.md)** - Overall system architecture and design patterns
 - **[Development Guidelines](architecture/DEV_GUIDELINES.md)** - Development standards and best practices
 - **[Enterprise Patterns Guide](architecture/ENTERPRISE_PATTERNS_GUIDE.md)** - Enterprise-grade architectural patterns
@@ -64,12 +64,12 @@ Welcome to the comprehensive documentation for the QuietSpace Main App. This doc
 
 ### 📚 Development Guides
 - **[Development Complete Guide](development-guides/DEVELOPMENT_COMPLETE_GUIDE.md)** - Complete development guide
-- **[Enterprise React Decoupling Guide](development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)** - Enterprise-grade React decoupling patterns
+- **[Enterprise React Decoupling Guide](../../../../docs/components/ENTERPRISE_REACT_DECOUPLING.md)** - Enterprise-grade React decoupling patterns
 - **[Multiplatform Development](development-guides/MULTIPLATFORM_DEVELOPMENT.md)** - Multiplatform development guide
 - **[Quality Assurance](development-guides/QUALITY_ASSURANCE.md)** - Quality assurance processes
 
 ### 🎯 UI Components
-- **[Decoupled Component Patterns](ui-components/DECOUPLED_COMPONENT_PATTERNS.md)** - Patterns for decoupled components
+- **[Decoupled Component Patterns](../../../../docs/components/DECOUPLED_COMPONENT_PATTERNS.md)** - Patterns for decoupled components
 - **[Enterprise Component Architecture](ui-components/ENTERPRISE_COMPONENT_ARCHITECTURE.md)** - Enterprise-grade component architecture
 - **[UI Component Class Conversion](ui-component-class-conversion.md)** - Class-based component conversion guide
 - **[Wrapper Components Analysis](ui-components/WRAPPER_COMPONENTS_ANALYSIS.md)** - Analysis of wrapper component patterns

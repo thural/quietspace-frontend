@@ -17,12 +17,12 @@ System architecture documentation and design patterns:
 - **[Architecture Guide](./architecture/ARCHITECTURE_GUIDE.md)** - Overall system architecture
 - **[Development Guidelines](./architecture/DEV_GUIDELINES.md)** - Development standards and practices
 - **[Enterprise Patterns](./architecture/ENTERPRISE_PATTERNS_GUIDE.md)** - Enterprise architecture patterns
-- **[Component Decoupling](./architecture/component-decoupling-*.md)** - Component decoupling strategies
+- **[Component Decoupling](../../../docs/components/COMPONENT_DECOUPLING_PROGRESS.md)** - Component decoupling strategies
 
 ### 🛠️ [Development Guides](./development-guides/)
 Development best practices and implementation guides:
 
-- **[Enterprise React Decoupling](./development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)** - React decoupling patterns
+- **[Enterprise React Decoupling](../../../../docs/components/ENTERPRISE_REACT_DECOUPLING.md)** - React decoupling patterns
 - **[Quality Assurance](./development-guides/QUALITY_ASSURANCE.md)** - Quality assurance practices
 - **[Multiplatform Development](./development-guides/MULTIPLATFORM_DEVELOPMENT.md)** - Cross-platform development
 - **[Development Complete Guide](./development-guides/DEVELOPMENT_COMPLETE_GUIDE.md)** - Complete development workflow
@@ -38,7 +38,7 @@ Development best practices and implementation guides:
 ### For Feature Development
 1. **Architecture Patterns** - Apply [Enterprise Patterns](./architecture/ENTERPRISE_PATTERNS_GUIDE.md)
 2. **Component Standards** - Follow [Class-Based React Guide](./guides/CLASS_BASED_REACT_GUIDE.md)
-3. **Decoupling** - Use [Component Decoupling](./architecture/component-decoupling-progress.md) strategies
+3. **Decoupling** - Use [Component Decoupling](../../../docs/components/COMPONENT_DECOUPLING_PROGRESS.md) strategies
 4. **Quality** - Implement [Quality Assurance](./development-guides/QUALITY_ASSURANCE.md) practices
 
 ## 🔗 Related Documentation

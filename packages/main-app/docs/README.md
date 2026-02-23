@@ -16,7 +16,7 @@ Welcome to the comprehensive documentation center for QuietSpace Frontend. This 
 ### 🛠️ **Development Resources**
 - **[Multiplatform Development](development-guides/MULTIPLATFORM_DEVELOPMENT.md)** - Web, mobile, and desktop development
 - **[Quality Assurance](development-guides/QUALITY_ASSURANCE.md)** - Testing, CI/CD, and quality standards
-- **[Enterprise React Decoupling Guide](development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)** - Class-based component architecture patterns
+- **[Enterprise React Decoupling](../../../../docs/components/ENTERPRISE_REACT_DECOUPLING.md)** - Class-based component architecture patterns
 
 ### 🏗️ **Core Architecture**
 - **[Architecture Guide](architecture/ARCHITECTURE_GUIDE.md)** - Complete system architecture and patterns
@@ -134,7 +134,7 @@ We've successfully consolidated all documentation to ensure no sub-directory con
 - **[DEVELOPMENT_COMPLETE_GUIDE.md](development-guides/DEVELOPMENT_COMPLETE_GUIDE.md)** - Complete development guide
 - **[MULTIPLATFORM_DEVELOPMENT.md](development-guides/MULTIPLATFORM_DEVELOPMENT.md)** - Multiplatform development
 - **[QUALITY_ASSURANCE.md](development-guides/QUALITY_ASSURANCE.md)** - Quality assurance and testing
-- **[ENTERPRISE_REACT_DECOUPLING_GUIDE.md](development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)** - Class-based component architecture patterns
+- **[Enterprise React Decoupling](../../../../docs/components/ENTERPRISE_REACT_DECOUPLING.md)** - Class-based component architecture patterns
 
 #### **🗑️ Removed Redundant Files**
 All scattered documentation files have been consolidated into comprehensive guides, eliminating redundancy and improving maintainability.

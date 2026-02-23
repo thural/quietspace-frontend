@@ -42,7 +42,7 @@ This guide provides a step-by-step plan to transform your existing `~/src/shared
 
 ### **QuietSpace Integration Requirements**
 - **Class-based components** following [Class-Based React Guidelines](../CLASS_BASED_REACT_GUIDE.md)
-- **Enterprise decoupling patterns** from [Enterprise React Decoupling Guide](../development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md)
+- **Enterprise decoupling patterns** from [Enterprise React Decoupling Guide](../../../docs/components/ENTERPRISE_REACT_DECOUPLING.md)
 - **Theme system integration** with existing [UI Library Styling Compliance](../ui-library/STYLING_COMPLIANCE_GUIDE.md)
 - **BlackBox module patterns** from [Architecture Guide](../architecture/ARCHITECTURE_GUIDE.md)
 
@@ -1077,7 +1077,7 @@ const createStyledComponent = (theme: any) => css`
 ```
 
 #### **Enterprise Decoupling Patterns**
-Components follow [Enterprise React Decoupling Guide](../development-guides/ENTERPRISE_REACT_DECOUPLING_GUIDE.md):
+Components follow [Enterprise React Decoupling Guide](../../../docs/components/ENTERPRISE_REACT_DECOUPLING.md):
 
 - **Container/Presentational** pattern
 - **HOCs** for cross-cutting concerns
