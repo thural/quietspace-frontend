@@ -1,0 +1,1198 @@
+# Best Practices Guide
+
+Comprehensive best practices for different use cases with the enhanced lazy loading system and error handling infrastructure.
+
+## Table of Contents
+
+1. [General Best Practices](#general-best-practices)
+2. [Performance Best Practices](#performance-best-practices)
+3. [Security Best Practices](#security-best-practices)
+4. [Error Handling Best Practices](#error-handling-best-practices)
+5. [Monitoring Best Practices](#monitoring-best-practices)
+6. [Use Case Specific Practices](#use-case-specific-practices)
+7. [Testing Best Practices](#testing-best-practices)
+8. [Production Best Practices](#production-best-practices)
+
+## General Best Practices
+
+### 1. Module Organization
+
+```typescript
+// ✅ Good: Organized by feature and priority
+const authModules = {
+    critical: [
+        { name: 'oauth-providers', loader: createLazyOAuthProviders },
+        { name: 'auth-security', loader: createLazyAuthSecurity }
+    ],
+    high: [
+        { name: 'social-providers', loader: createLazySocialProviders }
+    ],
+    medium: [
+        { name: 'enterprise-providers', loader: createLazyEnterpriseProviders }
+    ]
+};
+
+// ❌ Avoid: Flat organization without priority
+const allModules = [
+    createLazyOAuthProviders(),
+    createLazySocialProviders(),
+    createLazyEnterpriseProviders(),
+    createLazyAuthSecurity()
+];
+```
+
+### 2. Configuration Management
+
+```typescript
+// ✅ Good: Centralized configuration
+export const LazyLoadingConfig = {
+    timeouts: {
+        critical: 5000,
+        high: 10000,
+        medium: 15000,
+        low: 20000
+    },
+    retryAttempts: {
+        critical: 5,
+        high: 3,
+        medium: 2,
+        low: 1
+    },
+    priorities: {
+        oauth: 'critical',
+        social: 'high',
+        enterprise: 'medium',
+        security: 'critical'
+    }
+};
+
+// Usage
+await lazyLoadingErrorBoundary.executeWithBoundary(
+    'oauth-providers',
+    createLazyOAuthProviders(),
+    { 
+        timeout: LazyLoadingConfig.timeouts.critical,
+        retryAttempts: LazyLoadingConfig.retryAttempts.critical,
+        priority: LazyLoadingConfig.priorities.oauth
+    }
+);
+```
+
+### 3. Type Safety
+
+```typescript
+// ✅ Good: Explicit type annotations
+type AuthModuleLoader = () => Promise<typeof import('@quiet-space/core-auth-providers')>;
+type SocialModuleLoader = () => Promise<typeof import('@quiet-space/core-auth-providers/social')>;
+
+const createTypedLoader = <T>(loader: () => Promise<T>): () => Promise<T> => {
+    return async () => {
+        const startTime = Date.now();
+        try {
+            const result = await loader();
+            console.log(`Module loaded in ${Date.now() - startTime}ms`);
+            return result;
+        } catch (error) {
+            console.error(`Module loading failed:`, error);
+            throw error;
+        }
+    };
+};
+
+// ❌ Avoid: Implicit any types
+const createLoader = (loader: any) => any; // Loses type safety
+```
+
+## Performance Best Practices
+
+### 1. Bundle Size Optimization
+
+```typescript
+// ✅ Good: Tree-shaking friendly imports
+import { LazyLoadingErrorBoundary } from '@quiet-space/core-auth-providers/lazy';
+import { createLazyOAuthProviders } from '@quiet-space/core-auth-providers/oauth';
+
+// ✅ Good: Conditional imports
+const loadFeature = async (feature: string) => {
+    switch (feature) {
+        case 'oauth':
+            return await import('@quiet-space/core-auth-providers/oauth');
+        case 'social':
+            return await import('@quiet-space/core-auth-providers/social');
+        case 'enterprise':
+            return await import('@quiet-space/core-auth-providers/enterprise');
+        default:
+            throw new Error(`Unknown feature: ${feature}`);
+    }
+};
+
+// ❌ Avoid: Importing entire packages
+import * as AuthProviders from '@quiet-space/core-auth-providers';
+```
+
+### 2. Loading Strategy
+
+```typescript
+// ✅ Good: Priority-based loading with preloading
+class AuthLoadingManager {
+    private loadingQueue: Array<() => Promise<any>> = [];
+    private isLoaded = new Set<string>();
+
+    async loadCriticalModules() {
+        const criticalModules = ['oauth-providers', 'auth-security'];
+        
+        // Load critical modules first
+        await Promise.all(
+            criticalModules.map(module => 
+                this.loadModuleWithPriority(module, 'critical')
+            )
+        );
+    }
+
+    async loadSecondaryModules() {
+        // Load secondary modules after critical ones
+        const secondaryModules = ['social-providers', 'enterprise-providers'];
+        
+        // Use requestIdleCallback for non-critical modules
+        if ('requestIdleCallback' in window) {
+            requestIdleCallback(() => {
+                secondaryModules.forEach(module => 
+                    this.loadModuleWithPriority(module, 'medium')
+                );
+            });
+        }
+    }
+
+    private async loadModuleWithPriority(moduleName: string, priority: string) {
+        if (this.isLoaded.has(moduleName)) return;
+
+        try {
+            const loader = this.getLoaderForModule(moduleName);
+            await lazyLoadingErrorBoundary.executeWithBoundary(
+                moduleName,
+                loader,
+                { priority, timeout: this.getTimeoutForPriority(priority) }
+            );
+            this.isLoaded.add(moduleName);
+        } catch (error) {
+            console.error(`Failed to load ${moduleName}:`, error);
+        }
+    }
+}
+```
+
+### 3. Memory Management
+
+```typescript
+// ✅ Good: Memory-efficient caching
+class ModuleCache {
+    private cache = new Map<string, { module: any; timestamp: number }>();
+    private maxAge = 5 * 60 * 1000; // 5 minutes
+    private maxSize = 50; // Maximum 50 cached modules
+
+    get(key: string): any | null {
+        const cached = this.cache.get(key);
+        if (!cached) return null;
+
+        // Check if cache entry is still valid
+        if (Date.now() - cached.timestamp > this.maxAge) {
+            this.cache.delete(key);
+            return null;
+        }
+
+        // Move to end (LRU behavior)
+        this.cache.delete(key);
+        this.cache.set(key, cached);
+        return cached.module;
+    }
+
+    set(key: string, module: any): void {
+        // Remove oldest entries if cache is full
+        if (this.cache.size >= this.maxSize) {
+            const firstKey = this.cache.keys().next().value;
+            this.cache.delete(firstKey);
+        }
+
+        this.cache.set(key, {
+            module,
+            timestamp: Date.now()
+        });
+    }
+
+    clear(): void {
+        this.cache.clear();
+    }
+}
+```
+
+## Security Best Practices
+
+### 1. Secure Module Loading
+
+```typescript
+// ✅ Good: Secure loading with validation
+class SecureAuthLoader {
+    private trustedDomains = ['quiet-space.com', 'api.quiet-space.com'];
+    private maxModuleSize = 10 * 1024 * 1024; // 10MB
+
+    async loadSecureModule(moduleUrl: string, integrity: string): Promise<any> {
+        // Validate URL
+        const url = new URL(moduleUrl);
+        if (!this.trustedDomains.includes(url.hostname)) {
+            throw new Error(`Untrusted domain: ${url.hostname}`);
+        }
+
+        // Validate module size
+        const response = await fetch(moduleUrl, { method: 'HEAD' });
+        const size = parseInt(response.headers.get('content-length') || '0');
+        if (size > this.maxModuleSize) {
+            throw new Error(`Module too large: ${size} bytes`);
+        }
+
+        // Load with integrity check
+        const moduleResponse = await fetch(moduleUrl, {
+            integrity: integrity,
+            credentials: 'omit'
+        });
+
+        if (!moduleResponse.ok) {
+            throw new Error(`Failed to load secure module: ${moduleResponse.status}`);
+        }
+
+        return await moduleResponse.json();
+    }
+}
+```
+
+### 2. Authentication Security
+
+```typescript
+// ✅ Good: Secure authentication flow
+class SecureAuthentication {
+    private sessionTimeout = 30 * 60 * 1000; // 30 minutes
+    private maxRetryAttempts = 3;
+    private lockoutDuration = 15 * 60 * 1000; // 15 minutes
+
+    async authenticateWithRetry(credentials: AuthCredentials): Promise<AuthResult> {
+        let attempts = 0;
+        
+        while (attempts < this.maxRetryAttempts) {
+            try {
+                const result = await this.authenticate(credentials);
+                
+                // Reset failed attempts on success
+                this.resetFailedAttempts(credentials.identifier);
+                
+                return {
+                    success: true,
+                    token: result.token,
+                    expiresAt: Date.now() + this.sessionTimeout
+                };
+            } catch (error) {
+                attempts++;
+                
+                // Log failed attempt
+                this.logFailedAttempt(credentials.identifier, error);
+                
+                // Check if account should be locked
+                if (this.shouldLockAccount(credentials.identifier)) {
+                    throw new Error('Account temporarily locked due to multiple failed attempts');
+                }
+                
+                // Exponential backoff
+                const delay = Math.min(1000 * Math.pow(2, attempts), 30000);
+                await new Promise(resolve => setTimeout(resolve, delay));
+            }
+        }
+        
+        throw new Error('Authentication failed after maximum attempts');
+    }
+
+    private shouldLockAccount(identifier: string): boolean {
+        const failedAttempts = this.getFailedAttempts(identifier);
+        return failedAttempts >= 5; // Lock after 5 failed attempts
+    }
+}
+```
+
+### 3. Data Protection
+
+```typescript
+// ✅ Good: Secure data handling
+class SecureDataHandler {
+    private encryptionKey: string;
+    private sensitiveFields = ['password', 'token', 'secret'];
+
+    constructor(encryptionKey: string) {
+        this.encryptionKey = encryptionKey;
+    }
+
+    async secureStore(data: Record<string, any>): Promise<void> {
+        // Encrypt sensitive fields
+        const encryptedData = { ...data };
+        
+        for (const field of this.sensitiveFields) {
+            if (data[field]) {
+                encryptedData[field] = await this.encrypt(data[field]);
+            }
+        }
+
+        // Store with secure flags
+        await this.storage.setItem('auth_data', JSON.stringify(encryptedData), {
+            secure: true,
+            httpOnly: true,
+            sameSite: 'strict'
+        });
+    }
+
+    async secureRetrieve(): Promise<Record<string, any>> {
+        const encryptedData = await this.storage.getItem('auth_data');
+        if (!encryptedData) return {};
+
+        const data = JSON.parse(encryptedData);
+        
+        // Decrypt sensitive fields
+        for (const field of this.sensitiveFields) {
+            if (data[field]) {
+                data[field] = await this.decrypt(data[field]);
+            }
+        }
+
+        return data;
+    }
+
+    private async encrypt(data: string): Promise<string> {
+        // Implement encryption logic
+        return btoa(data); // Simplified for example
+    }
+
+    private async decrypt(encryptedData: string): Promise<string> {
+        // Implement decryption logic
+        return atob(encryptedData); // Simplified for example
+    }
+}
+```
+
+## Error Handling Best Practices
+
+### 1. Comprehensive Error Boundaries
+
+```typescript
+// ✅ Good: Comprehensive error boundary with multiple strategies
+class ComprehensiveErrorBoundary {
+    private strategies = new Map<string, ErrorStrategy>();
+
+    constructor() {
+        this.setupErrorStrategies();
+    }
+
+    private setupErrorStrategies() {
+        // Network errors
+        this.strategies.set('NetworkError', {
+            canHandle: (error: Error) => error.message.includes('network'),
+            handle: async (error: Error, context: any) => {
+                return {
+                    retry: true,
+                    delay: 2000,
+                    maxRetries: 3,
+                    fallback: () => this.loadOfflineMode()
+                };
+            }
+        });
+
+        // Timeout errors
+        this.strategies.set('TimeoutError', {
+            canHandle: (error: Error) => error.message.includes('timeout'),
+            handle: async (error: Error, context: any) => {
+                const newTimeout = Math.min(context.timeout * 2, 60000);
+                return {
+                    retry: true,
+                    newContext: { ...context, timeout: newTimeout },
+                    message: 'Increasing timeout and retrying'
+                };
+            }
+        });
+
+        // Authentication errors
+        this.strategies.set('AuthenticationError', {
+            canHandle: (error: Error) => 
+                error.message.includes('401') || error.message.includes('unauthorized'),
+            handle: async (error: Error, context: any) => {
+                return {
+                    retry: false,
+                    action: 'redirect_to_login',
+                    clearSession: true,
+                    message: 'Please log in again'
+                };
+            }
+        });
+    }
+
+    async handleError(error: Error, context: any): Promise<any> {
+        for (const [errorType, strategy] of this.strategies) {
+            if (strategy.canHandle(error)) {
+                return await strategy.handle(error, context);
+            }
+        }
+
+        // Default error handling
+        return {
+            retry: false,
+            message: 'An unexpected error occurred',
+            action: 'contact_support'
+        };
+    }
+}
+```
+
+### 2. User-Friendly Error Messages
+
+```typescript
+// ✅ Good: Contextual error messages with actionable suggestions
+class UserFriendlyErrorHandler {
+    private errorMessages = {
+        'oauth-providers': {
+            timeout: {
+                title: 'OAuth Providers Loading Timeout',
+                message: 'The OAuth providers are taking longer than expected to load.',
+                suggestions: [
+                    'Check your internet connection',
+                    'Try refreshing the page',
+                    'Use basic authentication as alternative'
+                ],
+                actions: [
+                    { label: 'Retry', action: 'retry' },
+                    { label: 'Use Basic Auth', action: 'fallback' }
+                ]
+            },
+            network: {
+                title: 'Network Connection Error',
+                message: 'Unable to connect to the authentication servers.',
+                suggestions: [
+                    'Check your internet connection',
+                    'Verify firewall settings',
+                    'Try again in a few moments'
+                ],
+                actions: [
+                    { label: 'Test Connection', action: 'test_network' },
+                    { label: 'Offline Mode', action: 'offline_mode' }
+                ]
+            }
+        }
+    };
+
+    getErrorContext(loaderKey: string, error: Error): ErrorContext {
+        const errorType = this.classifyError(error);
+        const messages = this.errorMessages[loaderKey]?.[errorType];
+        
+        return {
+            title: messages?.title || 'Loading Error',
+            message: messages?.message || error.message,
+            suggestions: messages?.suggestions || ['Try again'],
+            actions: messages?.actions || [{ label: 'Retry', action: 'retry' }],
+            timestamp: Date.now(),
+            recoverable: this.isRecoverable(error)
+        };
+    }
+
+    private classifyError(error: Error): string {
+        if (error.message.includes('timeout')) return 'timeout';
+        if (error.message.includes('network')) return 'network';
+        if (error.message.includes('401')) return 'authentication';
+        return 'unknown';
+    }
+
+    private isRecoverable(error: Error): boolean {
+        const recoverableErrors = ['timeout', 'network', 'temporary'];
+        return recoverableErrors.some(type => error.message.includes(type));
+    }
+}
+```
+
+## Monitoring Best Practices
+
+### 1. Comprehensive Performance Tracking
+
+```typescript
+// ✅ Good: Detailed performance monitoring
+class PerformanceMonitor {
+    private metrics = new Map<string, PerformanceMetric[]>();
+    private alertThresholds = {
+        loadTime: 5000, // 5 seconds
+        errorRate: 0.05, // 5%
+        memoryUsage: 100 * 1024 * 1024 // 100MB
+    };
+
+    trackLoadOperation(operation: string, startTime: number, success: boolean, moduleSize?: number) {
+        const duration = Date.now() - startTime;
+        const metric: PerformanceMetric = {
+            operation,
+            duration,
+            success,
+            timestamp: Date.now(),
+            moduleSize,
+            userAgent: navigator.userAgent,
+            memoryUsage: performance.memory?.usedJSHeapSize
+        };
+
+        // Store metric
+        if (!this.metrics.has(operation)) {
+            this.metrics.set(operation, []);
+        }
+        this.metrics.get(operation)!.push(metric);
+
+        // Check thresholds and alert
+        this.checkThresholds(operation, metric);
+
+        // Send to monitoring service
+        this.sendToMonitoring(metric);
+    }
+
+    private checkThresholds(operation: string, metric: PerformanceMetric) {
+        // Load time threshold
+        if (metric.duration > this.alertThresholds.loadTime) {
+            this.sendAlert({
+                type: 'performance',
+                severity: 'warning',
+                message: `Slow loading detected for ${operation}`,
+                details: {
+                    operation,
+                    duration: metric.duration,
+                    threshold: this.alertThresholds.loadTime
+                }
+            });
+        }
+
+        // Error rate threshold
+        const operationMetrics = this.metrics.get(operation) || [];
+        const recentMetrics = operationMetrics.slice(-10); // Last 10 operations
+        const errorRate = recentMetrics.filter(m => !m.success).length / recentMetrics.length;
+        
+        if (errorRate > this.alertThresholds.errorRate) {
+            this.sendAlert({
+                type: 'error_rate',
+                severity: 'critical',
+                message: `High error rate for ${operation}`,
+                details: {
+                    operation,
+                    errorRate: Math.round(errorRate * 100),
+                    threshold: Math.round(this.alertThresholds.errorRate * 100)
+                }
+            });
+        }
+    }
+}
+```
+
+### 2. Error Correlation and Analysis
+
+```typescript
+// ✅ Good: Error correlation and pattern detection
+class ErrorAnalyzer {
+    private errorPatterns = new Map<string, ErrorPattern>();
+    private correlationWindow = 5 * 60 * 1000; // 5 minutes
+
+    constructor() {
+        this.setupErrorPatterns();
+    }
+
+    private setupErrorPatterns() {
+        // Network timeout pattern
+        this.errorPatterns.set('network_timeout', {
+            symptoms: ['timeout', 'network', 'fetch failed'],
+            causes: ['slow network', 'server overload', 'firewall'],
+            solutions: [
+                'increase timeout',
+                'check network connectivity',
+                'try different network'
+            ],
+            severity: 'medium'
+        });
+
+        // Authentication failure pattern
+        this.errorPatterns.set('auth_failure', {
+            symptoms: ['401', 'unauthorized', 'invalid credentials'],
+            causes: ['expired token', 'wrong password', 'account locked'],
+            solutions: [
+                're-authenticate',
+                'reset password',
+                'contact support'
+            ],
+            severity: 'high'
+        });
+    }
+
+    analyzeError(error: Error, context: any): ErrorAnalysis {
+        const errorString = error.message.toLowerCase();
+        
+        // Find matching patterns
+        for (const [patternId, pattern] of this.errorPatterns) {
+            const matchCount = pattern.symptoms.filter(symptom => 
+                errorString.includes(symptom.toLowerCase())
+            ).length;
+
+            if (matchCount >= 2) { // At least 2 symptoms match
+                return {
+                    patternId,
+                    confidence: matchCount / pattern.symptoms.length,
+                    severity: pattern.severity,
+                    causes: pattern.causes,
+                    solutions: pattern.solutions,
+                    relatedErrors: this.findRelatedErrors(patternId)
+                };
+            }
+        }
+
+        // Default analysis
+        return {
+            patternId: 'unknown',
+            confidence: 0,
+            severity: 'medium',
+            causes: ['unknown'],
+            solutions: ['contact support'],
+            relatedErrors: []
+        };
+    }
+
+    private findRelatedErrors(patternId: string): string[] {
+        // Find related errors based on historical data
+        const relatedMap = {
+            'network_timeout': ['dns_resolution', 'ssl_handshake'],
+            'auth_failure': ['token_expired', 'session_invalid']
+        };
+        
+        return relatedMap[patternId] || [];
+    }
+}
+```
+
+## Use Case Specific Practices
+
+### 1. E-commerce Authentication
+
+```typescript
+// ✅ Good: E-commerce specific authentication
+class EcommerceAuthManager {
+    private cartTimeout = 30 * 60 * 1000; // 30 minutes
+    private checkoutTimeout = 15 * 60 * 1000; // 15 minutes
+
+    async authenticateForCheckout(credentials: AuthCredentials): Promise<CheckoutAuthResult> {
+        try {
+            // Standard authentication with shorter timeout for checkout
+            const result = await this.authenticate(credentials, {
+                timeout: this.checkoutTimeout,
+                requiredFields: ['email', 'password', 'billing_address']
+            });
+
+            // Add cart preservation
+            if (result.success && this.hasItemsInCart()) {
+                await this.preserveCart(result.token);
+            }
+
+            return {
+                ...result,
+                checkoutReady: true,
+                cartPreserved: this.hasItemsInCart()
+            };
+        } catch (error) {
+            // Special handling for checkout failures
+            return {
+                success: false,
+                error: error.message,
+                checkoutReady: false,
+                suggestions: [
+                    'Try guest checkout',
+                    'Save cart and try again',
+                    'Contact customer support'
+                ]
+            };
+        }
+    }
+
+    async preserveCart(token: string): Promise<void> {
+        const cart = await this.getCartItems();
+        await this.storage.setItem('preserved_cart', JSON.stringify({
+            items: cart,
+            token,
+            timestamp: Date.now()
+        }));
+    }
+}
+```
+
+### 2. Enterprise SSO Integration
+
+```typescript
+// ✅ Good: Enterprise SSO with multiple providers
+class EnterpriseSSOManager {
+    private ssoProviders = ['saml', 'oidc', 'ldap', 'azure-ad'];
+    private fallbackProvider = 'local-auth';
+
+    async authenticateWithSSO(provider: string, credentials: SSOCredentials): Promise<SSOResult> {
+        try {
+            // Validate SSO provider
+            if (!this.ssoProviders.includes(provider)) {
+                throw new Error(`Unsupported SSO provider: ${provider}`);
+            }
+
+            // Load specific SSO provider
+            const ssoLoader = this.getSSOLoader(provider);
+            const result = await lazyLoadingErrorBoundary.executeWithBoundary(
+                `sso-${provider}`,
+                () => ssoLoader.authenticate(credentials),
+                { 
+                    timeout: 15000, 
+                    retryAttempts: 2, 
+                    priority: 'critical' 
+                }
+            );
+
+            // Sync with user directory
+            await this.syncWithUserDirectory(result.user, provider);
+
+            return {
+                success: true,
+                user: result.user,
+                token: result.token,
+                provider,
+                permissions: result.permissions,
+                groups: result.groups
+            };
+        } catch (error) {
+            // Try fallback provider
+            if (provider !== this.fallbackProvider) {
+                console.warn(`SSO provider ${provider} failed, trying fallback`);
+                return await this.authenticateWithSSO(this.fallbackProvider, credentials);
+            }
+
+            throw error;
+        }
+    }
+
+    private async syncWithUserDirectory(user: User, provider: string): Promise<void> {
+        // Sync user groups and permissions
+        const directoryService = this.getDirectoryService(provider);
+        await directoryService.syncUser(user);
+        
+        // Cache user permissions
+        await this.cacheUserPermissions(user.id, provider);
+    }
+}
+```
+
+### 3. Mobile Application Authentication
+
+```typescript
+// ✅ Good: Mobile-specific authentication considerations
+class MobileAuthManager {
+    private isOnline = navigator.onLine;
+    private offlineQueue: AuthOperation[] = [];
+
+    constructor() {
+        this.setupNetworkListeners();
+        this.setupOfflineHandling();
+    }
+
+    async authenticateMobile(credentials: AuthCredentials): Promise<MobileAuthResult> {
+        try {
+            // Check network status first
+            if (!this.isOnline) {
+                return await this.handleOfflineAuth(credentials);
+            }
+
+            // Mobile-specific timeout (shorter for mobile)
+            const result = await this.authenticate(credentials, {
+                timeout: 10000, // 10 seconds for mobile
+                retryAttempts: 2,
+                batteryOptimization: true
+            });
+
+            // Store for offline use
+            await this.storeOfflineCredentials(credentials, result.token);
+
+            return {
+                success: true,
+                token: result.token,
+                offlineAvailable: true,
+                batteryLevel: await this.getBatteryLevel()
+            };
+        } catch (error) {
+            // Mobile-specific error handling
+            return {
+                success: false,
+                error: error.message,
+                canRetry: this.canRetryOnMobile(error),
+                offlineMode: !this.isOnline
+            };
+        }
+    }
+
+    private setupNetworkListeners(): void {
+        window.addEventListener('online', () => {
+            this.isOnline = true;
+            this.processOfflineQueue();
+        });
+
+        window.addEventListener('offline', () => {
+            this.isOnline = false;
+        });
+    }
+
+    private async handleOfflineAuth(credentials: AuthCredentials): Promise<MobileAuthResult> {
+        // Check cached credentials
+        const cached = await this.getCachedCredentials(credentials.identifier);
+        if (cached && this.validateCachedCredentials(cached)) {
+            return {
+                success: true,
+                token: cached.token,
+                offlineMode: true,
+                cached: true
+            };
+        }
+
+        return {
+            success: false,
+            error: 'No internet connection and no cached credentials',
+            offlineMode: true,
+            canRetry: false
+        };
+    }
+
+    private canRetryOnMobile(error: Error): boolean {
+        // Don't retry on mobile-specific errors
+        const noRetryErrors = ['battery_low', 'data_saver_on', 'offline_mode'];
+        return !noRetryErrors.some(err => error.message.includes(err));
+    }
+}
+```
+
+## Testing Best Practices
+
+### 1. Error Boundary Testing
+
+```typescript
+// ✅ Good: Comprehensive error boundary testing
+describe('LazyLoadingErrorBoundary', () => {
+    let errorBoundary: LazyLoadingErrorBoundary;
+    let mockMonitoring: jest.Mocked<MonitoringAdapter>;
+
+    beforeEach(() => {
+        mockMonitoring = createMockMonitoringAdapter();
+        errorBoundary = new LazyLoadingErrorBoundary(mockMonitoring);
+    });
+
+    describe('executeWithBoundary', () => {
+        it('should handle successful loading', async () => {
+            const mockLoader = jest.fn().mockResolvedValue({ success: true });
+            
+            const result = await errorBoundary.executeWithBoundary(
+                'test-loader',
+                mockLoader,
+                { timeout: 5000, retryAttempts: 3 }
+            );
+
+            expect(result).toEqual({ success: true });
+            expect(mockMonitoring.trackPerformance).toHaveBeenCalledWith(
+                'test-loader',
+                expect.any(Number),
+                true
+            );
+        });
+
+        it('should handle loading failures with fallback', async () => {
+            const mockLoader = jest.fn().mockRejectedValue(new Error('Network error'));
+            const mockFallback = jest.fn().mockResolvedValue({ fallback: true });
+            
+            errorBoundary.registerFallbackLoader('test-loader', mockFallback);
+
+            const result = await errorBoundary.executeWithBoundary(
+                'test-loader',
+                mockLoader,
+                { timeout: 5000, retryAttempts: 3 }
+            );
+
+            expect(result).toEqual({ fallback: true });
+            expect(mockMonitoring.trackFallbackUsage).toHaveBeenCalledWith(
+                'test-loader',
+                true,
+                true
+            );
+        });
+
+        it('should handle timeout errors', async () => {
+            const mockLoader = jest.fn().mockImplementation(() => 
+                new Promise(resolve => setTimeout(resolve, 10000))
+            );
+            
+            await expect(
+                errorBoundary.executeWithBoundary(
+                    'test-loader',
+                    mockLoader,
+                    { timeout: 1000, retryAttempts: 1 }
+                )
+            ).rejects.toThrow(LazyLoadingError);
+
+            expect(mockMonitoring.trackError).toHaveBeenCalled();
+        });
+    });
+
+    describe('error handling strategies', () => {
+        it('should provide contextual suggestions for network errors', async () => {
+            const networkError = new Error('Network connection failed');
+            
+            await expect(
+                errorBoundary.executeWithBoundary('test-loader', () => Promise.reject(networkError))
+            ).rejects.toThrow(LazyLoadingError);
+
+            // Verify error contains suggestions
+            const thrownError = await errorBoundary.executeWithBoundary(
+                'test-loader', 
+                () => Promise.reject(networkError)
+            ).catch(e => e);
+
+            expect(thrownError.suggestions).toContain('Check network connection');
+            expect(thrownError.suggestions).toContain('Try again');
+        });
+    });
+});
+```
+
+### 2. Performance Testing
+
+```typescript
+// ✅ Good: Performance testing with metrics
+describe('Performance Monitoring', () => {
+    let performanceMonitor: PerformanceMonitor;
+
+    beforeEach(() => {
+        performanceMonitor = new PerformanceMonitor();
+    });
+
+    describe('load performance', () => {
+        it('should track loading times accurately', async () => {
+            const startTime = Date.now();
+            
+            // Simulate slow loading
+            await new Promise(resolve => setTimeout(resolve, 1000));
+            
+            performanceMonitor.trackLoadOperation('test-module', startTime, true);
+            
+            const metrics = performanceMonitor.getMetrics('test-module');
+            expect(metrics[0].duration).toBeGreaterThan(950);
+            expect(metrics[0].duration).toBeLessThan(1050);
+        });
+
+        it('should detect performance regressions', () => {
+            // Add baseline metrics
+            performanceMonitor.trackLoadOperation('test-module', Date.now() - 500, true);
+            
+            // Add slower metric
+            performanceMonitor.trackLoadOperation('test-module', Date.now() - 2000, true);
+            
+            const regression = performanceMonitor.detectRegression('test-module');
+            expect(regression.detected).toBe(true);
+            expect(regression.factor).toBeGreaterThan(2); // 4x slower
+        });
+    });
+
+    describe('memory usage', () => {
+        it('should monitor memory usage', () => {
+            const initialMemory = performance.memory?.usedJSHeapSize || 0;
+            
+            // Simulate memory usage
+            const largeArray = new Array(1000000).fill(0);
+            
+            const finalMemory = performance.memory?.usedJSHeapSize || 0;
+            const memoryIncrease = finalMemory - initialMemory;
+            
+            expect(memoryIncrease).toBeGreaterThan(0);
+            
+            // Cleanup
+            largeArray.length = 0;
+        });
+    });
+});
+```
+
+## Production Best Practices
+
+### 1. Environment-Specific Configuration
+
+```typescript
+// ✅ Good: Environment-aware configuration
+export const ProductionConfig = {
+    monitoring: {
+        enabled: process.env.NODE_ENV === 'production',
+        sampleRate: process.env.NODE_ENV === 'production' ? 0.1 : 1.0,
+        endpoint: process.env.MONITORING_ENDPOINT || 'https://monitoring.quiet-space.com',
+        apiKey: process.env.MONITORING_API_KEY
+    },
+    performance: {
+        timeoutMultiplier: process.env.NODE_ENV === 'production' ? 1.5 : 1.0,
+        retryAttempts: process.env.NODE_ENV === 'production' ? 2 : 3,
+        enablePreloading: process.env.NODE_ENV === 'production'
+    },
+    security: {
+        enableIntegrityChecks: process.env.NODE_ENV === 'production',
+        trustedDomains: process.env.TRUSTED_DOMAINS?.split(',') || ['quiet-space.com'],
+        enableCSP: process.env.NODE_ENV === 'production'
+    }
+};
+
+// Usage
+const config = ProductionConfig;
+const errorBoundary = new LazyLoadingErrorBoundary(
+    config.monitoring.enabled ? 
+        new ProductionMonitoringAdapter(config.monitoring) : 
+        new NullMonitoringAdapter()
+);
+```
+
+### 2. Graceful Degradation
+
+```typescript
+// ✅ Good: Graceful degradation strategies
+class GracefulDegradationManager {
+    private degradationLevels = ['full', 'reduced', 'minimal', 'offline'];
+    private currentLevel = 'full';
+
+    async checkSystemHealth(): Promise<void> {
+        const health = await this.measureSystemHealth();
+        
+        if (health.network === 'poor') {
+            await this.degradeToLevel('reduced');
+        } else if (health.network === 'offline') {
+            await this.degradeToLevel('minimal');
+        } else if (health.network === 'good') {
+            await this.restoreToLevel('full');
+        }
+    }
+
+    private async degradeToLevel(level: string): Promise<void> {
+        if (this.degradationLevels.indexOf(level) <= this.degradationLevels.indexOf(this.currentLevel)) {
+            return; // Don't degrade to lower level
+        }
+
+        this.currentLevel = level;
+        
+        switch (level) {
+            case 'reduced':
+                await this.enableReducedFunctionality();
+                break;
+            case 'minimal':
+                await this.enableMinimalFunctionality();
+                break;
+            case 'offline':
+                await this.enableOfflineMode();
+                break;
+        }
+
+        // Notify users of degradation
+        this.notifyDegradation(level);
+    }
+
+    private async enableReducedFunctionality(): Promise<void> {
+        // Disable non-essential features
+        await this.disableFeature('advanced-analytics');
+        await this.disableFeature('real-time-notifications');
+        await this.disableFeature('auto-refresh');
+        
+        // Increase timeouts for slower loading
+        this.adjustTimeouts(2.0);
+    }
+
+    private async enableMinimalFunctionality(): Promise<void> {
+        // Keep only essential features
+        await this.disableFeature('analytics');
+        await this.disableFeature('recommendations');
+        await this.disableFeature('social-sharing');
+        
+        // Use cached data when available
+        await this.enableOfflineMode();
+    }
+}
+```
+
+### 3. Error Reporting and Alerting
+
+```typescript
+// ✅ Good: Production error reporting
+class ProductionErrorReporter {
+    private errorThresholds = {
+        critical: 1, // Immediate alert
+        high: 5, // Alert after 5 errors
+        medium: 20, // Alert after 20 errors
+        low: 50 // Alert after 50 errors
+    };
+    private alertCooldown = 5 * 60 * 1000; // 5 minutes
+    private lastAlerts = new Map<string, number>();
+
+    async reportError(error: Error, context: any): Promise<void> {
+        const errorData = {
+            message: error.message,
+            stack: error.stack,
+            context,
+            timestamp: Date.now(),
+            userAgent: navigator.userAgent,
+            url: window.location.href,
+            userId: context.userId || 'anonymous'
+        };
+
+        // Send to error tracking service
+        await this.sendToErrorService(errorData);
+
+        // Check if alert should be sent
+        const errorType = this.classifyError(error);
+        if (this.shouldSendAlert(errorType)) {
+            await this.sendAlert(errorType, errorData);
+        }
+    }
+
+    private shouldSendAlert(errorType: string): boolean {
+        const lastAlert = this.lastAlerts.get(errorType) || 0;
+        const timeSinceLastAlert = Date.now() - lastAlert;
+        
+        // Respect cooldown period
+        if (timeSinceLastAlert < this.alertCooldown) {
+            return false;
+        }
+
+        const errorCount = this.getErrorCount(errorType);
+        const threshold = this.errorThresholds[errorType] || this.errorThresholds.low;
+        
+        return errorCount >= threshold;
+    }
+
+    private async sendAlert(errorType: string, errorData: any): Promise<void> {
+        const alert = {
+            type: 'error',
+            severity: errorType,
+            message: `${errorType} error threshold exceeded`,
+            details: errorData,
+            timestamp: Date.now()
+        };
+
+        // Send to alerting system
+        await this.sendToAlertingService(alert);
+        
+        // Update last alert time
+        this.lastAlerts.set(errorType, Date.now());
+    }
+}
+```
+
+---
+
+## Summary
+
+These best practices provide comprehensive guidance for:
+
+- **Performance Optimization**: Bundle size reduction, loading strategies, memory management
+- **Security**: Secure module loading, authentication flows, data protection
+- **Error Handling**: Comprehensive boundaries, user-friendly messages, recovery strategies
+- **Monitoring**: Performance tracking, error analysis, alerting systems
+- **Use Cases**: E-commerce, enterprise SSO, mobile applications
+- **Testing**: Error boundary testing, performance validation, memory monitoring
+- **Production**: Environment configuration, graceful degradation, error reporting
+
+Following these practices will ensure your implementation is robust, secure, performant, and maintainable in production environments.
