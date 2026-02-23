@@ -9,21 +9,21 @@ This guide provides comprehensive patterns for implementing direct theme access 
 ## 🎯 **Direct Access Pattern**
 
 ### **Core Principle**
-Replace utility function calls with direct property access using optional chaining and centralized defaults.
+Replace utility function calls with direct property access using required theme values.
 
 ### **Pattern Implementation**
 ```typescript
-// ✅ UNIVERSAL PATTERN: Direct access with optional chaining
-import { THEME_DEFAULTS, OptionalTheme } from '@quiet-space/core-theming';
+// ✅ UNIVERSAL PATTERN: Direct access with required theme
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export const createComponentStyles = (theme?: OptionalTheme): string => {
+export const createComponentStyles = (theme: ThemeTokens): string => {
   return css`
-    padding: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md};
-    margin: ${theme?.spacing?.sm || THEME_DEFAULTS.spacing.sm};
-    color: ${theme?.colors?.text?.primary || THEME_DEFAULTS.colors.text.primary};
-    background-color: ${theme?.colors?.background?.primary || THEME_DEFAULTS.colors.background.primary};
-    border-radius: ${theme?.radius?.md || THEME_DEFAULTS.radius.md};
-    font-size: ${theme?.typography?.fontSize?.base || THEME_DEFAULTS.typography.fontSize.base};
+    padding: ${theme.spacing.md};
+    margin: ${theme.spacing.sm};
+    color: ${theme.colors.text.primary};
+    background-color: ${theme.colors.background.primary};
+    border-radius: ${theme.radius.md};
+    font-size: ${theme.typography.fontSize.base};
   `;
 };
 ```
@@ -31,17 +31,16 @@ export const createComponentStyles = (theme?: OptionalTheme): string => {
 ### **Helper Functions for Enhanced DX**
 ```typescript
 // ✅ UNIVERSAL: Type-safe helper functions
-export const createThemeHelpers = (theme: OptionalTheme) => {
-  const spacing = (key: keyof typeof THEME_DEFAULTS.spacing) => 
-    theme?.spacing?.[key] || THEME_DEFAULTS.spacing[key];
+export const createThemeHelpers = (theme: ThemeTokens) => {
+  const spacing = (key: keyof ThemeTokens['spacing']) => theme.spacing[key];
     
   const color = (path: string) => {
     const parts = path.split('.');
-    let value: any = theme?.colors;
+    let value: any = theme.colors;
     for (const part of parts) {
       value = value?.[part];
     }
-    return value || THEME_DEFAULTS.colors[path];
+    return value;
   };
   
   return { spacing, color };
@@ -107,70 +106,63 @@ interface ThemeTokens {
 
 ### **2. Default Values Management**
 ```typescript
-// ✅ UNIVERSAL: Centralized theme defaults
-export const THEME_DEFAULTS: ThemeTokens = {
+// ✅ UNIVERSAL: Required theme values (no defaults)
+// Theme is required - no fallback values allowed
+interface ThemeTokens {
   spacing: {
-    xs: '0.25rem',
-    sm: '0.5rem',
-    md: '1rem',
-    lg: '1.5rem',
-    xl: '2rem',
-    '2xl': '3rem',
-  },
+    xs: string;
+    sm: string;
+    md: string;
+    lg: string;
+    xl: string;
+    '2xl': string;
+  };
   colors: {
     primary: {
-      50: '#3b82f6',
-      100: '#2563eb',
-      500: '#1d4ed8',
-      600: '#1e40af',
-      700: '#c53030',
-      900: '#7c3aed',
-    },
+      50: string;
+      100: string;
+      500: string;
+      600: string;
+      700: string;
+      900: string;
+    };
     text: {
-      primary: '#111827',
-      secondary: '#6b7280',
-      inverse: '#ffffff',
-      muted: '#9ca3af',
-    },
+      primary: string;
+      secondary: string;
+      inverse: string;
+      muted: string;
+    };
     background: {
-      primary: '#ffffff',
-      secondary: '#f8fafc',
-      tertiary: '#f1f5f9',
-    },
-  },
+      primary: string;
+      secondary: string;
+      tertiary: string;
+    };
+  };
   typography: {
     fontSize: {
-      xs: '0.75rem',
-      sm: '0.875rem',
-      base: '1rem',
-      lg: '1.125rem',
-      xl: '1.25rem',
-      '2xl': '1.5rem',
-    },
+      xs: string;
+      sm: string;
+      base: string;
+      lg: string;
+      xl: string;
+      '2xl': string;
+    };
     fontWeights: {
-      light: 300,
-      normal: 400,
-      medium: 500,
-      bold: 700,
-    },
-  },
-  // ... other default values
+      light: number;
+      normal: number;
+      medium: number;
+      bold: number;
+    };
+  };
+  // ... other theme categories
 };
 ```
 
 ### **3. Type Safety Patterns**
 ```typescript
-// ✅ UNIVERSAL: Type-safe optional theme prop
-interface OptionalTheme {
-  spacing?: Partial<ThemeTokens['spacing']>;
-  colors?: Partial<ThemeTokens['colors']>;
-  typography?: Partial<ThemeTokens['typography']>;
-  // ... other optional theme parts
-}
-
-// ✅ UNIVERSAL: Component with theme support
+// ✅ UNIVERSAL: Required theme prop (no optionals)
 interface ComponentProps {
-  theme?: OptionalTheme;
+  theme: ThemeTokens;
   children: React.ReactNode;
   // ... other component props
 }
@@ -195,11 +187,11 @@ export const Component: React.FC<ComponentProps> = ({ theme, children }) => {
 // ❌ INEFFICIENT: Function call overhead
 const getSpacing = (theme: Theme, key: string) => {
   // Function call + string parsing + error handling
-  return theme?.spacing?.[key] || THEME_DEFAULTS.spacing[key];
+  return theme.spacing[key];
 };
 
 // ✅ EFFICIENT: Direct property access
-const padding = theme?.spacing?.md || THEME_DEFAULTS.spacing.md;
+const padding = theme.spacing.md;
 // Zero function call overhead
 ```
 
@@ -251,22 +243,22 @@ export const createStyles = (theme: Theme) => {
 ### **2. To Direct Access**
 ```typescript
 // ✅ AFTER: Direct access approach
-import { THEME_DEFAULTS, OptionalTheme } from './theme-defaults';
+import type { ThemeTokens } from './theme-types';
 
-export const createStyles = (theme: OptionalTheme): string => {
+export const createStyles = (theme: ThemeTokens): string => {
   return css`
-    padding: ${theme?.spacing?.md || THEME_DEFAULTS.spacing.md};
-    color: ${theme?.colors?.text?.primary || THEME_DEFAULTS.colors.text.primary};
-    border-radius: ${theme?.radius?.md || THEME_DEFAULTS.radius.md};
+    padding: ${theme.spacing.md};
+    color: ${theme.colors.text.primary};
+    border-radius: ${theme.radius.md};
   `;
 };
 ```
 
 ### **3. Migration Checklist**
 - [ ] Replace all utility function imports with direct access
-- [ ] Update component props to use OptionalTheme
+- [ ] Update component props to use required ThemeTokens
 - [ ] Replace function calls with direct property access
-- [ ] Add centralized defaults for all theme properties
+- [ ] Remove all fallback value usage
 - [ ] Update TypeScript configuration for strict type checking
 - [ ] Test theme switching functionality
 - [ ] Validate bundle size reduction
@@ -357,10 +349,15 @@ describe('Component Styles', () => {
     expect(styles).toContain('color: #333');
   });
 
-  it('should use fallback values when theme is undefined', () => {
-    const styles = createComponentStyles(undefined);
-    expect(styles).toContain(THEME_DEFAULTS.spacing.md);
-    expect(styles).toContain(THEME_DEFAULTS.colors.text.primary);
+  it('should use required theme values', () => {
+    const theme = {
+      spacing: { md: '1rem' },
+      colors: { text: { primary: '#111827' } }
+    };
+    
+    const styles = createComponentStyles(theme);
+    expect(styles).toContain('padding: 1rem');
+    expect(styles).toContain('color: #111827');
   });
 });
 ```
@@ -409,14 +406,14 @@ describe('Theme Switching', () => {
 
 ### **Setup Requirements**
 - [ ] Define comprehensive ThemeTokens interface
-- [ ] Create THEME_DEFAULTS with all fallback values
-- [ ] Implement OptionalTheme type for partial themes
+- [ ] Ensure all theme properties are required (no defaults)
+- [ ] Implement ThemeTokens type for complete themes
 - [ ] Create direct access style functions
 - [ ] Set up TypeScript configuration for strict checking
 
 ### **Migration Requirements**
 - [ ] Replace all utility function imports
-- [ ] Update component props to accept OptionalTheme
+- [ ] Update component props to accept required ThemeTokens
 - [ ] Replace function calls with direct property access
 - [ ] Remove deprecated utility functions
 - [ ] Update all style exports
@@ -426,7 +423,7 @@ describe('Theme Switching', () => {
 - [ ] Validate theme switching functionality
 - [ ] Check bundle size reduction
 - [ ] Ensure type safety compliance
-- [ ] Test fallback value handling
+- [ ] Test required theme value handling
 - [ ] Validate responsive design patterns
 
 ---
@@ -446,13 +443,13 @@ describe('Theme Switching', () => {
 - Use type-only imports where possible
 
 ### **Developer Experience**
-- Provide clear fallback values for all theme properties
+- Require theme values for all style properties
 - Create helper functions for common access patterns
 - Document all patterns with comprehensive examples
 - Ensure IDE autocomplete support
 
 ### **Maintainability**
-- Centralize all default values in one location
+- Require all theme properties to be provided
 - Use consistent naming conventions across all components
 - Implement comprehensive testing for all patterns
 - Provide clear migration path from utility functions
