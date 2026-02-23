@@ -1,63 +1,102 @@
-import {
-    UserDetailsSectionContainer,
-    UserDetailsSectionHeader,
-    UserDetailsSectionTitle,
-    UserDetailsSectionContent
-} from "../styles/UserDetailsSectionStyles";
+import { cx } from '@emotion/css';
+import { createContainerStyles, createHeaderStyles, createTitleStyles, createContentStyles } from "../styles/UserDetailsSectionStyles";
 import { UserProfileResponse, UserResponse } from "@/features/profile/data/models/user";
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
 import { isUserProfile } from "@/shared/utils/typeUtils";
+import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
+import { ReactNode } from "react";
 
 /**
- * UserDetailsSectionProps interface.
- * 
- * This interface defines the props for the UserDetailsSection component.
- * 
- * @property {UserResponse | UserProfileResponse} user - The user profile data, which can be of either type.
+ * Default theme tokens for fallback
  */
-export interface UserDetailsSectionProps extends GenericWrapper {
+const defaultTheme = {
+    spacing: { md: '1rem', sm: '0.5rem' },
+    typography: { fontSize: { xl: '1.5rem' } },
+    colors: { text: { primary: '#000' } }
+};
+
+/**
+ * Props for UserDetailsSection component
+ */
+interface IUserDetailsSectionProps extends IBaseComponentProps {
     user: UserResponse | UserProfileResponse;
+    theme?: any; // Optional theme prop
+}
+
+/**
+ * State for UserDetailsSection component
+ */
+interface IUserDetailsSectionState {
+    bio: string;
 }
 
 /**
  * UserDetailsSection component.
  * 
- * This component displays the user details including their username and bio.
+ * This component displays user details including their username and bio.
  * It also renders the user's avatar. The bio is derived based on the type of user data provided.
  * 
- * @param {UserDetailsSectionProps} props - The component props.
- * @returns {JSX.Element} - The rendered UserDetailsSection component.
+ * Converted to class-based component following enterprise patterns with proper state management
+ * and lifecycle handling. Uses @emotion/css for styling with theme integration.
  */
-const UserDetailsSection: React.FC<UserDetailsSectionProps> = ({ user }) => {
-    // Determine the bio based on the user type
-    const bio = isUserProfile(user) ? user.settings.bio : (user as UserResponse).bio;
+class UserDetailsSection extends BaseClassComponent<IUserDetailsSectionProps, IUserDetailsSectionState> {
 
-    return (
-        <UserDetailsSectionContainer>
-            <UserDetailsSectionHeader>
-                <UserDetailsSectionTitle>{user.username}</UserDetailsSectionTitle>
-            </UserDetailsSectionHeader>
-            <UserDetailsSectionContent>
-                <div style={{
-                    whiteSpace: "pre-wrap",
-                    lineHeight: "1.25rem",
-                    display: '-webkit-box',
-                    WebkitLineClamp: 4,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden'
-                }}>
-                    {bio || ''}
+    protected override getInitialState(): Partial<IUserDetailsSectionState> {
+        const { user } = this.props;
+        return {
+            bio: isUserProfile(user) ? user.settings.bio : (user as UserResponse).bio
+        };
+    }
+
+    protected override onUpdate(prevProps: IUserDetailsSectionProps, _prevState: IUserDetailsSectionState): void {
+        const { user } = this.props;
+        const { user: prevUser } = prevProps;
+
+        // Update bio if user data changes
+        if (user !== prevUser) {
+            const newBio = isUserProfile(user) ? user.settings.bio : (user as UserResponse).bio;
+            if (newBio !== this.state.bio) {
+                this.safeSetState({ bio: newBio });
+            }
+        }
+    }
+
+    protected override renderContent(): ReactNode {
+        const { user, className, theme = defaultTheme } = this.props;
+        const { bio } = this.state;
+
+        // Create styles using theme
+        const containerStyles = createContainerStyles(theme);
+        const headerStyles = createHeaderStyles(theme);
+        const titleStyles = createTitleStyles(theme);
+        const contentStyles = createContentStyles(theme);
+
+        return (
+            <div className={cx(containerStyles, className)}>
+                <div className={headerStyles}>
+                    <h2 className={titleStyles}>{user.username}</h2>
                 </div>
-            </UserDetailsSectionContent>
-            <div style={{
-                width: '6rem',
-                height: '6rem',
-                borderRadius: '50%',
-                background: '#ccc',
-                flexShrink: 0
-            }} />
-        </UserDetailsSectionContainer>
-    );
-};
+                <div className={contentStyles}>
+                    <div style={{
+                        whiteSpace: "pre-wrap",
+                        lineHeight: "1.25rem",
+                        display: '-webkit-box',
+                        WebkitLineClamp: 4,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden'
+                    }}>
+                        {bio || ''}
+                    </div>
+                </div>
+                <div style={{
+                    width: '6rem',
+                    height: '6rem',
+                    borderRadius: '50%',
+                    background: '#ccc',
+                    flexShrink: 0
+                }} />
+            </div>
+        );
+    }
+}
 
 export default UserDetailsSection;
