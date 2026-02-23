@@ -9,44 +9,82 @@ Welcome to the comprehensive documentation center for QuietSpace Frontend. This 
 ## 🚀 Quick Navigation
 
 ### 📖 **Getting Started**
-- **[Usage Guide](USAGE_GUIDE.md)** - Practical examples and implementation patterns
-- **[Complete Development Guide](DEVELOPMENT_COMPLETE_GUIDE.md)** - Setup, standards, and best practices
-- **[Architecture Guide](ARCHITECTURE_GUIDE.md)** - Comprehensive system architecture and design principles
+- **[Usage Guide](usage/USAGE_GUIDE.md)** - Practical examples and implementation patterns
+- **[Complete Development Guide](development/DEVELOPMENT_COMPLETE_GUIDE.md)** - Setup, standards, and best practices
+- **[Architecture Guide](architecture/ARCHITECTURE_GUIDE.md)** - Comprehensive system architecture and design principles
 
 ### 🛠️ **Development Resources**
-- **[Multiplatform Development](MULTIPLATFORM_DEVELOPMENT.md)** - Web, mobile, and desktop development
-- **[Quality Assurance](QUALITY_ASSURANCE.md)** - Testing, CI/CD, and quality standards
-- **[Enterprise React Decoupling](ENTERPRISE_REACT_DECOUPLING.md)** - Class-based component architecture patterns
+- **[Multiplatform Development](development/MULTIPLATFORM_DEVELOPMENT.md)** - Web, mobile, and desktop development
+- **[Quality Assurance](development/QUALITY_ASSURANCE.md)** - Testing, CI/CD, and quality standards
+- **[Enterprise React Decoupling](components/ENTERPRISE_REACT_DECOUPLING.md)** - Class-based component architecture patterns
 
 ### 🏗️ **Core Architecture**
-- **[Architecture Guide](ARCHITECTURE_GUIDE.md)** - Complete system architecture and patterns
-- **[Enterprise Patterns](ENTERPRISE_PATTERNS.md)** - Advanced architectural patterns
-- **[Development Guidelines](DEVELOPMENT_GUIDELINES.md)** - Coding standards and best practices
+- **[Architecture Guide](architecture/ARCHITECTURE_GUIDE.md)** - Complete system architecture and patterns
+- **[Enterprise Patterns](architecture/ENTERPRISE_PATTERNS.md)** - Advanced architectural patterns
+- **[Best Practices](architecture/BEST_PRACTICES.md)** - Development guidelines and best practices
 
 ### 🎨 **UI Components**
-- **[Component Design Principles](COMPONENT_DESIGN_PRINCIPLES.md)** - UI component design patterns
-- **[Decoupled Component Patterns](DECOUPLED_COMPONENT_PATTERNS.md)** - Component architecture patterns
-- **[Wrapper Components Analysis](WRAPPER_COMPONENTS_ANALYSIS.md)** - Wrapper component strategies
-- **[Class-Based Component Guidelines](CLASS_BASED_COMPONENT_GUIDELINES.md)** - Enterprise React patterns
+- **[Component Design Principles](components/COMPONENT_DESIGN_PRINCIPLES.md)** - UI component design patterns
+- **[Decoupled Component Patterns](components/DECOUPLED_COMPONENT_PATTERNS.md)** - Component architecture patterns
+- **[Wrapper Components Analysis](components/WRAPPER_COMPONENTS_ANALYSIS.md)** - Wrapper component strategies
+- **[Class-Based Component Guidelines](components/CLASS_BASED_COMPONENT_GUIDELINES.md)** - Enterprise React patterns
 
 ### 🔧 **Service Layer**
-- **[Class-Based Service Guide](CLASS_BASED_SERVICE_GUIDE.md)** - Service layer patterns
-- **[Development Utilities](DEVELOPMENT_UTILITIES.md)** - Development tools and utilities
-- **[Development Workflow Guide](DEVELOPMENT_WORKFLOW_GUIDE.md)** - Development workflow and processes
+- **[Class-Based Service Guide](components/CLASS_BASED_SERVICE_GUIDE.md)** - Service layer patterns
+- **[Development Utilities](development/DEVELOPMENT_UTILITIES.md)** - Development tools and utilities
+- **[Development Workflow Guide](development/DEVELOPMENT_WORKFLOW_GUIDE.md)** - Development workflow and processes
 
 ### 📚 **API & Reference**
-- **[API Reference](API_REFERENCE.md)** - Complete API reference for all modules
-- **[API Documentation](API_DOCUMENTATION_CONSOLIDATED.md)** - Consolidated API documentation
-- **[Error Handling](ERROR_HANDLING.md)** - Error handling patterns and strategies
+- **[API Documentation](api/API_DOCUMENTATION.md)** - Consolidated API documentation
+- **[Error Handling](api/ERROR_HANDLING.md)** - Error handling patterns and strategies
 
-### 📖 **Guides & Best Practices**
-- **[Best Practices](BEST_PRACTICES.md)** - Development best practices
-- **[Migration Guide](MIGRATION_GUIDE.md)** - Migration strategies and guidelines
-- **[Troubleshooting](TROUBLESHOOTING.md)** - Common issues and solutions
+### 📖 **Guides & Resources**
+- **[Developer Onboarding](guides/DEVELOPER_ONBOARDING.md)** - New developer setup and guide
+- **[Documentation Structure Analysis](guides/DOCUMENTATION_STRUCTURE_ANALYSIS.md)** - Documentation organization analysis
+- **[Yarn Migration Notice](guides/YARN_MIGRATION_NOTICE.md)** - Package manager migration information
 
-### 👥 **Developer Resources**
-- **[Developer Onboarding](DEVELOPER_ONBOARDING.md)** - New developer setup and guide
-- **[Yarn Migration Notice](YARN_MIGRATION_NOTICE.md)** - Package manager migration information
+### 🔧 **Usage & Implementation**
+- **[Migration Guide](usage/MIGRATION_GUIDE.md)** - Migration strategies and guidelines
+- **[Troubleshooting](usage/TROUBLESHOOTING.md)** - Common issues and solutions
+- **[Usage Guide](usage/USAGE_GUIDE.md)** - Practical usage examples and implementation patterns
+
+---
+
+## 📁 **Documentation Structure**
+
+```
+docs/
+├── 📋 README.md                           # Main documentation hub
+├── 🏗️ architecture/                        # System architecture & patterns
+│   ├── ARCHITECTURE_GUIDE.md              # Complete system architecture
+│   ├── BEST_PRACTICES.md                  # Development best practices
+│   └── ENTERPRISE_PATTERNS.md            # Enterprise patterns
+├── 🛠️ development/                         # Development guidelines & workflows
+│   ├── DEVELOPMENT_COMPLETE_GUIDE.md        # Complete development workflow
+│   ├── DEVELOPMENT_GUIDELINES.md           # Development standards
+│   ├── DEVELOPMENT_UTILITIES.md            # Development tools
+│   ├── DEVELOPMENT_WORKFLOW_GUIDE.md       # Development workflow
+│   ├── MULTIPLATFORM_DEVELOPMENT.md        # Multiplatform guide
+│   └── QUALITY_ASSURANCE.md              # Quality standards
+├── 🎨 components/                         # UI components & design patterns
+│   ├── CLASS_BASED_COMPONENT_GUIDELINES.md # Component guidelines
+│   ├── CLASS_BASED_SERVICE_GUIDE.md       # Service layer patterns
+│   ├── COMPONENT_DESIGN_PRINCIPLES.md     # UI component design
+│   ├── DECOUPLED_COMPONENT_PATTERNS.md   # Component patterns
+│   ├── ENTERPRISE_REACT_DECOUPLING.md    # React decoupling
+│   └── WRAPPER_COMPONENTS_ANALYSIS.md      # Wrapper component strategies
+├── 📚 api/                                # API documentation & reference
+│   ├── API_DOCUMENTATION.md                # Consolidated API reference
+│   └── ERROR_HANDLING.md                  # Error handling patterns
+├── 📖 usage/                              # Usage guides & implementation
+│   ├── MIGRATION_GUIDE.md                 # Migration strategies
+│   ├── TROUBLESHOOTING.md                # Troubleshooting
+│   └── USAGE_GUIDE.md                    # Usage examples
+└── 📋 guides/                             # Additional guides & resources
+    ├── DEVELOPER_ONBOARDING.md            # New developer setup
+    ├── DOCUMENTATION_STRUCTURE_ANALYSIS.md # Documentation organization
+    └── YARN_MIGRATION_NOTICE.md            # Package manager migration
+```
 
 ---
 
@@ -82,24 +120,24 @@ QuietSpace implements a **BlackBox Module Pattern** with a **Four-Tier Directory
 
 ### **For New Developers**
 
-1. **Start with [Usage Guide](USAGE_GUIDE.md)** - Learn the basics
-2. **Read [Development Guide](DEVELOPMENT_GUIDELINES.md)** - Setup your environment
-3. **Review [Architecture Guide](ARCHITECTURE_GUIDE.md)** - Understand the system
-4. **Study [Class-Based Component Guidelines](CLASS_BASED_COMPONENT_GUIDELINES.md)** - Learn enterprise patterns
+1. **Start with [Usage Guide](usage/USAGE_GUIDE.md)** - Learn the basics
+2. **Read [Development Guide](development/DEVELOPMENT_GUIDELINES.md)** - Setup your environment
+3. **Review [Architecture Guide](architecture/ARCHITECTURE_GUIDE.md)** - Understand the system
+4. **Study [Class-Based Component Guidelines](components/CLASS_BASED_COMPONENT_GUIDELINES.md)** - Learn enterprise patterns
 
 ### **For Architects**
 
-1. **Review [Architecture Guide](ARCHITECTURE_GUIDE.md)** - Comprehensive architecture
-2. **Study [Enterprise Patterns](ENTERPRISE_PATTERNS.md)** - Advanced patterns
-3. **Analyze [Component Design Principles](COMPONENT_DESIGN_PRINCIPLES.md)** - UI component architecture
-4. **Check [API Documentation](API_DOCUMENTATION_CONSOLIDATED.md)** - Integration points
+1. **Review [Architecture Guide](architecture/ARCHITECTURE_GUIDE.md)** - Comprehensive architecture
+2. **Study [Enterprise Patterns](architecture/ENTERPRISE_PATTERNS.md)** - Advanced patterns
+3. **Analyze [Component Design Principles](components/COMPONENT_DESIGN_PRINCIPLES.md)** - UI component architecture
+4. **Check [API Documentation](api/API_DOCUMENTATION.md)** - Integration points
 
 ### **For Feature Developers**
 
-1. **Follow [Development Guidelines](DEVELOPMENT_GUIDELINES.md)** - Best practices
-2. **Use [Class-Based Service Guide](CLASS_BASED_SERVICE_GUIDE.md)** - Service layer patterns
-3. **Apply [Enterprise React Decoupling](ENTERPRISE_REACT_DECOUPLING.md)** - Component patterns
-4. **Reference [API Documentation](API_REFERENCE.md)** - Available services
+1. **Follow [Development Guidelines](development/DEVELOPMENT_GUIDELINES.md)** - Best practices
+2. **Use [Class-Based Service Guide](components/CLASS_BASED_SERVICE_GUIDE.md)** - Service layer patterns
+3. **Apply [Enterprise React Decoupling](components/ENTERPRISE_REACT_DECOUPLING.md)** - Component patterns
+4. **Reference [API Documentation](api/API_DOCUMENTATION.md)** - Available services
 
 ---
 
@@ -245,7 +283,7 @@ The documentation is continuously updated to reflect the current state of the pr
 ---
 
 *Last Updated: February 23, 2026*  
-*Documentation Version: 3.0*  
+*Documentation Version: 3.1*  
 *Architecture Compliance: 90%*  
 *Documentation Coverage: 95%*  
-*New Feature: Consolidated documentation structure*
+*New Feature: Categorized documentation structure*
