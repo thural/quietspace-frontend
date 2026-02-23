@@ -93,7 +93,7 @@ export interface InteractiveProps extends BaseComponentProps {
 }
 
 // Button specific props
-export interface ButtonProps extends InteractiveProps {
+export interface ButtonProps extends Omit<InteractiveProps, 'theme'> {
     type?: 'button' | 'submit' | 'reset';
     href?: string;
     target?: '_blank' | '_self' | '_parent' | '_top';
@@ -102,10 +102,12 @@ export interface ButtonProps extends InteractiveProps {
     rounded?: boolean;
     outlined?: boolean;
     gradient?: boolean;
+    /** Theme object (required) */
+    theme: ThemeTokens;
 }
 
 // Input component props
-export interface InputProps extends InteractiveProps {
+export interface InputProps extends Omit<InteractiveProps, 'theme'> {
     type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search';
     placeholder?: string;
     value?: string;
@@ -125,6 +127,8 @@ export interface InputProps extends InteractiveProps {
     startAdornment?: React.ReactNode;
     endAdornment?: React.ReactNode;
     onChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+    /** Theme object (required) */
+    theme: ThemeTokens;
 }
 
 // Component variant types

@@ -2,13 +2,14 @@
  * SearchBar Component Interfaces
  */
 
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../../shared/base/BaseClassComponent';
 import { ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Search bar component props interface
  */
-export interface ISearchBarProps extends IBaseComponentProps {
+export interface ISearchBarProps extends Omit<IBaseComponentProps, 'theme'> {
   /** Search input placeholder */
   placeholder?: string;
   /** Current search value */
@@ -30,11 +31,13 @@ export interface ISearchBarProps extends IBaseComponentProps {
   /** Search variant */
   variant?: 'default' | 'secondary' | 'minimal';
   /** Search size */
-  size?: 'small' | 'medium' | 'large';
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   /** Disabled state */
   disabled?: boolean;
   /** Loading state */
   loading?: boolean;
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }
 
 /**
@@ -44,4 +47,5 @@ export interface ISearchBarState extends IBaseComponentState {
   isFocused: boolean;
   internalValue: string;
   isListening: boolean;
+  mounted: boolean;
 }

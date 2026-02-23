@@ -1,8 +1,7 @@
 import React from 'react';
-import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { getSpacing, getColor, getTypography, getRadius } from '../../../utils';
-import { ISignupFormProps, ISignupFormData, ISignupFormState } from './interfaces/ISignupForm';
+import { cx } from '@emotion/css';
+import { BaseClassComponent } from "../../base/BaseClassComponent";
+import { Text, Title, Input, Button } from "../../interactive";
 import {
     createSignupFormContainerStyles,
     createSignupFormTitleStyles,
@@ -11,62 +10,98 @@ import {
     createLoginSectionStyles,
     createLoginTextStyles
 } from "./styles/SignupForm.styles";
+import { ISignupFormProps, ISignupFormData, ISignupFormState } from "./interfaces/ISignupForm";
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * SignupForm component for user registration.
+ * SignupForm Component
  * 
- * Converted to functional component following enterprise patterns with proper
- * interface/style separation and theme integration.
+ * Enterprise-grade signup form component with class-based architecture,
+ * theme integration, and SOLID principles.
+ * 
+ * @example
+ * ```tsx
+ * <SignupForm 
+ *   onSubmit={handleSubmit}
+ *   onLoginClick={handleLogin}
+ *   theme={theme}
+ * />
+ * ```
  */
-const SignupForm: React.FC<ISignupFormProps> = (props) => {
-    const {
-        title = 'Create Account',
-        submitText = 'Sign Up',
-        loginText = "Already have an account?",
-        showLoginLink = true,
-        onLoginClick,
-        onSubmit,
-        layout = 'default'
-    } = props;
+export class SignupForm extends BaseClassComponent<ISignupFormProps, ISignupFormState> {
+    private inputRefs: {
+        username: React.RefObject<HTMLInputElement>;
+        firstname: React.RefObject<HTMLInputElement>;
+        lastname: React.RefObject<HTMLInputElement>;
+        email: React.RefObject<HTMLInputElement>;
+        password: React.RefObject<HTMLInputElement>;
+        confirmPassword: React.RefObject<HTMLInputElement>;
+    };
 
-    const [formData, setFormData] = React.useState<ISignupFormData>({
-        username: '',
-        firstname: '',
-        lastname: '',
-        email: '',
-        password: '',
-        confirmPassword: ''
-    });
-    const [isLoading, setIsLoading] = React.useState(false);
-    const [isError, setIsError] = React.useState(false);
-    const [error, setError] = React.useState<string | null>(null);
-    const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
+    constructor(props: ISignupFormProps) {
+        super(props);
+        this.inputRefs = {
+            username: React.createRef(),
+            firstname: React.createRef(),
+            lastname: React.createRef(),
+            email: React.createRef(),
+            password: React.createRef(),
+            confirmPassword: React.createRef()
+        };
+    }
 
-    const validateForm = (): boolean => {
+    protected override getInitialState(): Partial<ISignupFormState> {
+        return {
+            mounted: false,
+            formData: {
+                username: '',
+                firstname: '',
+                lastname: '',
+                email: '',
+                password: '',
+                confirmPassword: ''
+            },
+            isLoading: false,
+            isError: false,
+            error: null,
+            fieldErrors: {}
+        };
+    }
+
+    protected override onMount(): void {
+        super.onMount();
+        this.safeSetState({ mounted: true });
+    }
+
+    /**
+     * Handle input change
+     */
+    private handleInputChange = (field: keyof ISignupFormData) => (value: string): void => {
+        this.safeSetState(prev => ({
+            formData: {
+                ...prev.formData,
+                [field]: value
+            }
+        }));
+    };
+
+    /**
+     * Validate form data
+     */
+    private validateForm = (): boolean => {
+        const { formData } = this.state;
         const errors: Record<string, string> = {};
 
         // Username validation
-        if (!formData.username) {
+        if (!formData.username.trim()) {
             errors.username = 'Username is required';
-        } else if (formData.username.length < 3) {
-            errors.username = 'Username must be at least 3 characters';
-        }
-
-        // First name validation
-        if (!formData.firstname) {
-            errors.firstname = 'First name is required';
-        }
-
-        // Last name validation
-        if (!formData.lastname) {
-            errors.lastname = 'Last name is required';
         }
 
         // Email validation
-        if (!formData.email) {
+        if (!formData.email.trim()) {
             errors.email = 'Email is required';
-        } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-            errors.email = 'Invalid email format';
+        } else if (!this.isValidEmail(formData.email)) {
+            errors.email = 'Please enter a valid email';
         }
 
         // Password validation
@@ -83,154 +118,87 @@ const SignupForm: React.FC<ISignupFormProps> = (props) => {
             errors.confirmPassword = 'Passwords do not match';
         }
 
-        setFieldErrors(errors);
+        this.safeSetState({ fieldErrors: errors });
         return Object.keys(errors).length === 0;
     };
 
-    const handleInputChange = (field: keyof ISignupFormData, value: string): void => {
-        const newFormData = { ...formData, [field]: value };
-        setFormData(newFormData);
-        setIsError(false);
-        setError(null);
+    /**
+     * Validate email format
+     */
+    private isValidEmail = (email: string): boolean => {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
     };
 
-    const handleSubmit = async (): Promise<void> => {
-        if (!validateForm()) {
+    /**
+     * Handle form submission
+     */
+    private handleSubmit = async (): Promise<void> => {
+        const { onSubmit } = this.props;
+        const { formData, isLoading } = this.state;
+
+        if (isLoading) {
             return;
         }
 
-        setIsLoading(true);
-        setIsError(false);
-        setError(null);
+        if (!this.validateForm()) {
+            return;
+        }
+
+        this.safeSetState({ isLoading: true, isError: false, error: null });
 
         try {
-            if (onSubmit) {
-                await onSubmit(formData);
-            }
+            await onSubmit?.(formData);
+            this.safeSetState({ isLoading: false });
         } catch (error) {
-            setIsError(true);
-            setError(error instanceof Error ? error.message : 'Signup failed');
-        } finally {
-            setIsLoading(false);
+            this.safeSetState({
+                isLoading: false,
+                isError: true,
+                error: error instanceof Error ? error.message : 'An error occurred'
+            });
         }
     };
 
-    const handleFieldChange = (field: keyof ISignupFormData) => (e: React.ChangeEvent<HTMLInputElement>): void => {
-        handleInputChange(field, e.target.value);
+    /**
+     * Handle login click
+     */
+    private handleLoginClick = (): void => {
+        const { onLoginClick } = this.props;
+        onLoginClick?.();
     };
 
-    // Create theme object for styles
-    const theme: ThemeTokens = {
-        colors: {
-            primary: '#007bff',
-            secondary: '#6c757d',
-            success: '#28a745',
-            warning: '#ffc107',
-            danger: '#dc3545',
-            info: '#17a2b8',
-            light: '#f8f9fa',
-            dark: '#343a40',
-            background: {
-                primary: '#ffffff',
-                secondary: '#f8f9fa'
-            },
-            text: {
-                primary: '#212529',
-                secondary: '#6c757d'
-            }
-        },
-        spacing: {
-            xs: '0.25rem',
-            sm: '0.5rem',
-            md: '1rem',
-            lg: '1.5rem',
-            xl: '2rem'
-        },
-        typography: {
-            fontFamily: {
-                primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-            },
-            fontSize: {
-                h2: '1.5rem',
-                md: '1rem'
-            },
-            fontWeight: {
-                bold: '600',
-                medium: '500'
-            }
-        },
-        radius: {
-            lg: '0.5rem'
-        }
-    } as ThemeTokens;
+    protected override renderContent(): React.ReactNode {
+        const {
+            title = 'Create Account',
+            submitText = 'Sign Up',
+            loginText = "Already have an account?",
+            showLoginLink = true,
+            onLoginClick,
+            onSubmit,
+            className,
+            theme
+        } = this.props;
 
-    const inputStyles = css`
-        width: 100%;
-        padding: ${getSpacing(theme, 'md')};
-        border: 1px solid ${getColor(theme, 'secondary')};
-        border-radius: ${getRadius(theme, 'lg')};
-        font-size: ${getTypography(theme, 'fontSize.md')};
-        margin-bottom: ${getSpacing(theme, 'md')};
+        const {
+            formData,
+            isLoading,
+            isError,
+            error,
+            fieldErrors
+        } = this.state;
 
-        &:focus {
-            outline: none;
-            border-color: ${getColor(theme, 'primary')};
-            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+        if (isError && error) {
+            return (
+                <div className={cx(createSignupFormContainerStyles(theme), className)}>
+                    <Title variant="h2" className={createSignupFormTitleStyles(theme)}>
+                        {error}
+                    </Title>
+                </div>
+            );
         }
 
-        &::placeholder {
-            color: ${getColor(theme, 'secondary')};
-        }
-    `;
-
-    const buttonStyles = css`
-        width: 100%;
-        padding: ${getSpacing(theme, 'md')};
-        background-color: ${getColor(theme, 'primary')};
-        color: white;
-        border: none;
-        border-radius: ${getRadius(theme, 'lg')};
-        font-size: ${getTypography(theme, 'fontSize.md')};
-        font-weight: ${getTypography(theme, 'fontWeight.medium')};
-        cursor: pointer;
-        transition: background-color 0.2s ease;
-
-        &:hover:not(:disabled) {
-            background-color: #0056b3;
-        }
-
-        &:disabled {
-            background-color: ${getColor(theme, 'secondary')};
-            cursor: not-allowed;
-        }
-    `;
-
-    const outlineButtonStyles = css`
-        background-color: transparent;
-        color: ${getColor(theme, 'primary')};
-        border: 1px solid ${getColor(theme, 'primary')};
-        padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
-        border-radius: ${getRadius(theme, 'lg')};
-        font-size: ${getTypography(theme, 'fontSize.md')};
-        cursor: pointer;
-        transition: all 0.2s ease;
-
-        &:hover:not(:disabled) {
-            background-color: ${getColor(theme, 'primary')};
-            color: white;
-        }
-
-        &:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-    `;
-
-    const errorStyles = css`
-        color: ${getColor(theme, 'danger')};
-        font-size: '0.875rem';
-        margin-top: ${getSpacing(theme, 'xs')};
-    `;
+        margin - top: ${ getSpacing(theme, 'xs') };
+        `;
 
     if (isError && error) {
         return (

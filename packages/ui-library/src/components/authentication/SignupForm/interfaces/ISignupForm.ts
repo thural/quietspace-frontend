@@ -11,28 +11,35 @@ import { IBaseComponentState } from "../../base/BaseClassComponent";
  * @property {(formData: ISignupFormData) => Promise<void>} [onSubmit] - Custom submit handler
  * @property {() => void} [onLoginClick] - Login click handler
  * @property {boolean} [showLoginLink] - Whether to show login link
- * @property {'default' | 'compact' | 'centered'} [layout] - Form layout variant
  */
-export interface ISignupFormProps extends ISharedComponentProps {
+
+import { IBaseComponentProps, IBaseComponentState } from "@/shared/ui/interfaces/ISharedComponents";
+import { ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Signup form component props interface
+ */
+export interface ISignupFormProps extends Omit<IBaseComponentProps, 'theme'> {
+    /** Form title */
     title?: string;
+    /** Submit button text */
     submitText?: string;
+    /** Login link text */
     loginText?: string;
-    onSubmit?: (formData: ISignupFormData) => Promise<void>;
-    onLoginClick?: () => void;
+    /** Whether to show login link */
     showLoginLink?: boolean;
+    /** Login click handler */
+    onLoginClick?: () => void;
+    /** Form submit handler */
+    onSubmit?: (data: ISignupFormData) => Promise<void>;
+    /** Theme object (required) */
+    theme: ThemeTokens;
     layout?: 'default' | 'compact' | 'centered';
 }
 
 /**
  * Form data interface for signup
- * 
- * @interface ISignupFormData
- * @property {string} username - User username
- * @property {string} firstname - User first name
- * @property {string} lastname - User last name
- * @property {string} email - User email
- * @property {string} password - User password
- * @property {string} confirmPassword - Password confirmation
  */
 export interface ISignupFormData {
     username: string;
@@ -44,17 +51,10 @@ export interface ISignupFormData {
 }
 
 /**
- * Signup form state interface
- * 
- * @interface ISignupFormState
- * @property {ISignupFormData} formData - Form data
- * @property {boolean} isLoading - Form submission in progress
- * @property {boolean} isError - Form error state
- * @property {Error | null} error - Error object
- * @property {boolean} isValid - Form validity
- * @property {Record<string, string>} fieldErrors - Field-specific errors
+ * Signup form component state interface
  */
 export interface ISignupFormState extends IBaseComponentState {
+    mounted: boolean;
     formData: ISignupFormData;
     isLoading: boolean;
     isError: boolean;

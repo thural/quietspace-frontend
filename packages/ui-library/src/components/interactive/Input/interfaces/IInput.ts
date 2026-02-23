@@ -9,6 +9,7 @@
  */
 
 import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Input size variants
@@ -82,6 +83,8 @@ export interface IInputProps extends Omit<IBaseComponentProps, 'onClick'> {
   onMouseLeave?: (event: React.MouseEvent<HTMLInputElement>) => void;
   /** Additional input props */
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }
 
 /**

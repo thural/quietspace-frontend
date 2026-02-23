@@ -1,3 +1,5 @@
+import type { ThemeTokens } from '@quiet-space/core-theming';
+
 /**
  * Props for LoginForm component
  */
@@ -15,6 +17,8 @@ export interface ILoginFormProps {
     onSignupClick?: () => void;
     showSignupLink?: boolean;
     layout?: 'default' | 'compact' | 'centered';
+    /** Theme tokens injection - REQUIRED for enterprise consistency */
+    theme: ThemeTokens;
 }
 
 /**

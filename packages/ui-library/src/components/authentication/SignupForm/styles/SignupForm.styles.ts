@@ -1,6 +1,6 @@
+/** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { getSpacing, getColor, getTypography, getRadius } from '../../../utils';
 
 /**
  * Creates styles for SignupForm container using theme tokens
@@ -12,11 +12,11 @@ export const createSignupFormContainerStyles = (theme: ThemeTokens): string => c
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${getSpacing(theme, 'xl')};
+  padding: ${theme.spacing.xl};
   min-width: 450px;
-  gap: ${getSpacing(theme, 'lg')};
-  border-radius: ${getRadius(theme, 'lg')};
-  background-color: ${getColor(theme, 'background.primary')};
+  gap: ${theme.spacing.lg};
+  border-radius: ${theme.radius.lg};
+  background-color: ${theme.colors.background.primary};
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   
@@ -26,22 +26,22 @@ export const createSignupFormContainerStyles = (theme: ThemeTokens): string => c
 
   @media (max-width: 720px) {
     min-width: 320px;
-    padding: ${getSpacing(theme, 'lg')};
+    padding: ${theme.spacing.lg};
   }
 `;
 
 /**
- * Creates styles for the signup form title
+ * Creates styles for signup form title
  * @param {ThemeTokens} theme - Theme tokens object
  * @returns {string} CSS string for styling
  */
 export const createSignupFormTitleStyles = (theme: ThemeTokens): string => css`
-  margin-bottom: ${getSpacing(theme, 'lg')};
+  margin-bottom: ${theme.spacing.lg};
   text-align: center;
-  color: ${getColor(theme, 'text.primary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-weight: ${getTypography(theme, 'fontWeight.bold')};
-  font-size: ${getTypography(theme, 'fontSize.h2')};
+  color: ${theme.colors.text.primary};
+  font-family: ${theme.typography.fontFamily.sans[0]};
+  font-weight: ${theme.typography.fontWeight.bold};
+  font-size: ${theme.typography.fontSize['4xl']};
 `;
 
 /**
@@ -53,9 +53,9 @@ export const createSignupFormStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
   width: 100%;
-  margin-bottom: ${getSpacing(theme, 'lg')};
+  margin-bottom: ${theme.spacing.lg};
 `;
 
 /**
@@ -66,9 +66,9 @@ export const createSignupFormStyles = (theme: ThemeTokens): string => css`
 export const createFormInputsStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
   width: 100%;
-  margin-bottom: ${getSpacing(theme, 'md')};
+  margin-bottom: ${theme.spacing.md};
 `;
 
 /**
@@ -80,8 +80,8 @@ export const createLoginSectionStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: ${getSpacing(theme, 'sm')};
-  margin-top: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.sm};
+  margin-top: ${theme.spacing.md};
   text-align: center;
 `;
 
@@ -91,10 +91,10 @@ export const createLoginSectionStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createLoginTextStyles = (theme: ThemeTokens): string => css`
-  color: ${getColor(theme, 'text.secondary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-size: ${getTypography(theme, 'fontSize.md')};
-  margin-bottom: ${getSpacing(theme, 'xs')};
+  color: ${theme.colors.text.secondary};
+  font-family: ${theme.typography.fontFamily.sans[0]};
+  font-size: ${theme.typography.fontSize.base};
+  margin-bottom: ${theme.spacing.xs};
 `;
 
 /**

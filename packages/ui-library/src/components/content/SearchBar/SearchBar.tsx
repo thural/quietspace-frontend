@@ -1,7 +1,10 @@
 
+import React from 'react';
+import { cx } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { searchBarContainerStyles } from './styles';
+import { createSearchBarContainerStyles } from './styles/SearchBar.styles';
 import { ISearchBarProps, ISearchBarState } from './interfaces';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Enterprise SearchBar Component
@@ -31,7 +34,7 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
     showIcon: true,
     showMicrophone: false,
     variant: 'default',
-    size: 'medium',
+    size: 'md',
     disabled: false,
     loading: false,
   };
@@ -40,7 +43,8 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
     return {
       isFocused: false,
       internalValue: this.props.value || '',
-      isListening: false
+      isListening: false,
+      mounted: false
     };
   }
 
@@ -64,7 +68,7 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
   private handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const { onChange } = this.props;
     const value = e.target.value;
-    
+
     this.safeSetState({ internalValue: value });
     onChange?.(value);
   };
@@ -76,7 +80,7 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
     e.preventDefault();
     const { onSearch } = this.props;
     const { internalValue } = this.state;
-    
+
     onSearch?.(internalValue);
   };
 
@@ -85,7 +89,7 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
    */
   private handleClear = (): void => {
     const { onClear, onChange } = this.props;
-    
+
     this.safeSetState({ internalValue: '' });
     onChange?.('');
     onClear?.();
@@ -96,7 +100,7 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
    */
   private handleMicrophone = (): void => {
     const { onMicrophone } = this.props;
-    
+
     this.safeSetState(prev => ({ isListening: !prev.isListening }));
     onMicrophone?.();
   };
@@ -105,36 +109,37 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
    * Get input padding based on visible elements
    */
   private getInputPadding = (): string => {
-    const { showIcon, showClear, showMicrophone, variant } = this.props;
+    const { showIcon, showClear, showMicrophone } = this.props;
     const { isListening } = this.state;
-    
-    if (variant === 'minimal') {
-      return '2rem';
-    }
-    
+
     let padding = '1rem';
     if (showIcon) padding = '2.5rem';
     if (showClear || showMicrophone) padding = '3.5rem';
     if (showClear && showMicrophone) padding = '4.5rem';
-    
+    if (isListening) padding = '4.5rem'; // Extra space when listening
+
     return padding;
   };
 
+  protected override onMount(): void {
+    super.onMount();
+    this.safeSetState({ mounted: true });
+  }
+
   protected override renderContent(): React.ReactNode {
     const {
-      placeholder,
-      disabled,
-      loading,
-      showClear,
-      showIcon,
-      showMicrophone,
+      placeholder = 'Search...',
+      value = '',
+      showClear = true,
+      showIcon = true,
+      showMicrophone = false,
       variant = 'default',
-      size = 'medium',
+      size = 'md',
+      disabled = false,
+      loading = false,
       className,
       testId,
-      id,
-      onClick,
-      style
+      theme
     } = this.props;
     const { internalValue, isFocused, isListening } = this.state;
 
@@ -142,19 +147,15 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
     const showMicrophoneButton = showMicrophone && !loading;
 
     return (
-      <div 
-        css={searchBarContainerStyles}
-        className={`search-bar ${variant} ${size} ${className || ''}`}
+      <div
+        className={cx(createSearchBarContainerStyles(theme, { variant, size }), className)}
         data-testid={testId}
-        id={id?.toString()}
-        onClick={onClick}
-        style={style}
       >
         {showIcon && (
           <span className="search-icon">🔍</span>
         )}
-        
-        <form onSubmit={this.handleSubmit} style={{ width: '100%' }}>
+
+        <form onSubmit={this.handleSubmit}>
           <input
             ref={this.inputRef}
             type="text"

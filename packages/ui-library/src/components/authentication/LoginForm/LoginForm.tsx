@@ -1,10 +1,10 @@
 import React from 'react';
+import { cx } from '@emotion/css';
 import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { useTheme } from "../../../hooks/useTheme";
 import { Text, Title } from "../../typography";
 import { Input, Button } from "../../interactive";
-import ErrorComponent from "../../errors/ErrorComponent";
-import withErrorBoundary from "../../hooks/withErrorBoundary";
+import ErrorComponent from "../../shared/errors/ErrorComponent";
+import withErrorBoundary from "../../shared/hoc/withErrorBoundary";
 import {
     createLoginFormContainerStyles,
     createLoginFormTitleStyles,
@@ -110,14 +110,15 @@ class LoginForm extends BaseClassComponent<ILoginFormProps, ILoginFormState> {
     };
 
     protected override renderContent(): React.ReactNode {
-        const theme = useTheme();
         const {
             title = 'Welcome Back',
             submitText = 'Sign In',
             signupText = "Don't have an account?",
             showSignupLink = true,
             onSignupClick,
-            layout = 'default'
+            layout = 'default',
+            className,
+            theme
         } = this.props;
 
         const {
@@ -133,7 +134,7 @@ class LoginForm extends BaseClassComponent<ILoginFormProps, ILoginFormState> {
         }
 
         return (
-            <div className={createLoginFormContainerStyles(theme)}>
+            <div className={cx(createLoginFormContainerStyles(theme), className)}>
                 <Title variant="h2" className={createLoginFormTitleStyles(theme)}>
                     {title}
                 </Title>
@@ -141,33 +142,33 @@ class LoginForm extends BaseClassComponent<ILoginFormProps, ILoginFormState> {
                 <div className={createLoginFormStyles(theme)}>
                     <div className={createFormInputsStyles(theme)}>
                         <Input
-                            ref={this.emailInputRef}
                             type="email"
                             placeholder="Email address"
                             value={formData.email}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handleEmailChange(e.target.value)}
-                            error={fieldErrors.email}
+                            error={!!fieldErrors.email}
                             disabled={isAuthenticating}
                             testId="login-email-input"
+                            theme={theme}
                         />
 
                         <Input
-                            ref={this.passwordInputRef}
                             type="password"
                             placeholder="Password"
                             value={formData.password}
                             onChange={(e: React.ChangeEvent<HTMLInputElement>) => this.handlePasswordChange(e.target.value)}
-                            error={fieldErrors.password}
+                            error={!!fieldErrors.password}
                             disabled={isAuthenticating}
                             testId="login-password-input"
+                            theme={theme}
                         />
                     </div>
 
                     <Button
                         onClick={this.handleSubmit}
                         disabled={isAuthenticating}
-                        variant="primary"
                         testId="login-submit-button"
+                        theme={theme}
                     >
                         {isAuthenticating ? 'Signing In...' : submitText}
                     </Button>
@@ -181,8 +182,9 @@ class LoginForm extends BaseClassComponent<ILoginFormProps, ILoginFormState> {
                         <Button
                             onClick={onSignupClick}
                             disabled={isAuthenticating}
-                            variant="outline"
+                            outlined={true}
                             testId="signup-link-button"
+                            theme={theme}
                         >
                             Sign Up
                         </Button>
