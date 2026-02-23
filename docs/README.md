@@ -40,7 +40,6 @@ Welcome to the comprehensive documentation center for QuietSpace Frontend. This 
 
 ### 📖 **Guides & Resources**
 - **[Developer Onboarding](guides/DEVELOPER_ONBOARDING.md)** - New developer setup and guide
-- **[Documentation Structure Analysis](guides/DOCUMENTATION_STRUCTURE_ANALYSIS.md)** - Documentation organization analysis
 - **[Yarn Migration Notice](guides/YARN_MIGRATION_NOTICE.md)** - Package manager migration information
 
 ### 🔧 **Usage & Implementation**
