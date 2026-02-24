@@ -1,214 +1,482 @@
-import useUserQueries from "@/core/network/api/queries/userQueries";
-import ErrorComponent from "@/shared/errors/ErrorComponent";
-import { LoadingSpinner } from "@/shared/ui/components";
-import { useUnifiedChat } from "@features/chat/application/hooks/useUnifiedChat";
-import { PresenceIndicator } from "@features/chat/components/ChatPresenceComponents";
-import AnalyticsDashboard from "@features/chat/presentation/components/analytics/AnalyticsDashboard";
-import { AnalyticsProvider } from "@features/chat/presentation/components/analytics/AnalyticsProvider";
-import MetricsDisplay from "@features/chat/presentation/components/analytics/MetricsDisplay";
-import {
-    errorClassifier,
-    errorReporter
-} from "@features/chat/presentation/components/errors";
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
-import withErrorBoundary from "@shared/hooks/withErrorBoundary";
-import React, { useState } from "react";
-import { FiBarChart2, FiX } from "react-icons/fi";
-import { Container } from "../styles/chatContainerStyles";
-import ChatSidebar from "./sidebar/ChatSidebar";
+/**
+ * ChatContainer Component - Enterprise Business Logic Container
+ * 
+ * Business logic container for chat functionality that orchestrates
+ * the pure UI ChatSidebar component with chat services.
+ * Follows enterprise patterns with proper service injection and state management.
+ * 
+ * Key characteristics:
+ * - Contains all chat business logic
+ * - Manages service integration and state
+ * - Injects data and handlers into pure UI component
+ * - Handles chat flow and error management
+ * 
+ * @author QuietSpace Frontend Team
+ * @version 1.0.0
+ * @since 2026-02-24
+ */
+
+import { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+
+import type {
+  IChatContainerProps,
+  IChatContainerState,
+  IChatItem
+} from './interfaces/IChatContainer';
+import { createChatContainerStyles } from './styles/ChatContainer.styles';
+
+import { PureChatSidebar } from '@quiet-space/ui-library';
+import ErrorComponent from '@/shared/errors/ErrorComponent';
+import { LoadingSpinner } from '@/shared/ui/components';
 
 /**
- * ChatContainer component that wraps chat-related components and manages chat data fetching.
- * Now uses modern useUnifiedChat with real-time features and performance monitoring.
- *
- * @param {GenericWrapper} props - The props for the ChatContainer component.
- * @returns {JSX.Element} - The rendered chat container component.
+ * ChatContainer class component with enterprise patterns
+ * 
+ * This component contains ALL business logic for chats:
+ * - Service integration and chat calls
+ * - State management for chat flow
+ * - Error handling and validation
+ * - Mock chat for development
  */
-const ChatContainer: React.FC<GenericWrapper> = ({ children }) => {
-    const [selectedChatId, setSelectedChatId] = useState<string | undefined>();
-    const [showAnalytics, setShowAnalytics] = useState(false);
-    const [showMetrics, setShowMetrics] = useState(false);
+class ChatContainer extends PureComponent<IChatContainerProps, IChatContainerState> {
 
-    const { getSignedUserElseThrow } = useUserQueries();
+  /**
+   * Default props for the component
+   */
+  static defaultProps: Partial<IChatContainerProps> = {
+    showSearch: true,
+    showStatus: true,
+    className: '',
+    testId: 'chat-container'
+  };
+
+  /**
+   * Constructor with proper initialization
+   * @param {IChatContainerProps} props - Component props
+   */
+  constructor(props: IChatContainerProps) {
+    super(props);
+
+    this.state = {
+      chats: [],
+      selectedChatId: props.selectedChatId || null,
+      isLoading: false,
+      isError: false,
+      error: null,
+      searchQuery: '',
+      showAnalytics: false,
+      showMetrics: false
+    };
+
+    // Explicit method binding for enterprise patterns
+    this.handleChatSelect = this.handleChatSelect.bind(this);
+    this.handleSearchChange = this.handleSearchChange.bind(this);
+    this.handleSearchSubmit = this.handleSearchSubmit.bind(this);
+    this.handleRetry = this.handleRetry.bind(this);
+    this.toggleAnalytics = this.toggleAnalytics.bind(this);
+    this.toggleMetrics = this.toggleMetrics.bind(this);
+  }
+
+  /**
+   * Component did mount lifecycle
+   */
+  public override componentDidMount(): void {
+    // Validate props
+    this.validateProps();
+    
+    // Load chat data
+    this.loadChatData();
+  }
+
+  /**
+   * Component did update lifecycle
+   */
+  public override componentDidUpdate(prevProps: IChatContainerProps): void {
+    // Handle prop changes
+    if (prevProps.selectedChatId !== this.props.selectedChatId) {
+      this.setState({ selectedChatId: this.props.selectedChatId || null });
+    }
+  }
+
+  /**
+   * Validates component props
+   * @throws {Error} When required props are missing
+   */
+  private validateProps(): void {
+    const { theme } = this.props;
+
+    if (!theme) {
+      throw new Error('ChatContainer: theme prop is required for enterprise consistency');
+    }
+  }
+
+  /**
+   * Loads chat data from service or mock
+   */
+  private loadChatData = async (): Promise<void> => {
+    const { chatService, onChatsLoad, onChatSelect } = this.props;
+
+    this.setState({ isLoading: true, isError: false, error: null });
 
     try {
-        const user = getSignedUserElseThrow();
+      // Load chat data
+      let chatsData: IChatItem[];
+      
+      if (chatService) {
+        chatsData = await chatService.getChats();
+      } else {
+        // Mock chat for development
+        chatsData = await this.mockChats();
+      }
 
-        // Use modern useUnifiedChat with all features enabled
-        const chat = useUnifiedChat(user.id, undefined, {
-            enableRealTime: true,
-            enableOptimisticUpdates: true,
-            cacheStrategy: 'moderate'
-        });
+      // Update state
+      this.setState({
+        chats: chatsData,
+        isLoading: false
+      });
 
-        const { chats, isLoading, isError, error, getMetrics, getPerformanceSummary } = chat;
+      // Callbacks
+      if (onChatsLoad) {
+        onChatsLoad(chatsData);
+      }
 
-        // Handle errors with modern error recovery
-        const handleRetry = async () => {
-            await chat.retryFailedQueries?.();
-        };
-
-        // Enhanced error handling with classification and reporting
-        const handleError = async (error: Error, errorInfo?: any) => {
-            const classification = errorClassifier.classifyError(error, {
-                component: 'ChatContainer',
-                action: 'load-chats',
-                userRole: 'user',
-                environment: process.env.NODE_ENV || 'development',
-                timestamp: new Date(),
-                userAgent: navigator.userAgent,
-                url: window.location.href,
-                userId: user.id
-            });
-
-            // Report error
-            await errorReporter.reportError(error, classification, {
-                component: 'ChatContainer',
-                action: 'load-chats',
-                userRole: 'user',
-                environment: process.env.NODE_ENV || 'development',
-                timestamp: new Date(),
-                userAgent: navigator.userAgent,
-                url: window.location.href,
-                userId: user.id
-            });
-
-            console.error('ChatContainer Error:', { error, classification });
-        };
-
-        // Get performance summary for monitoring
-        const performanceSummary = getPerformanceSummary?.();
-
-        if (isLoading) return <LoadingSpinner size="md" />;
-        if (error) {
-            const errors = chat.getErrorSummary?.();
-            return (
-                <ErrorComponent
-                    message={`could not fetch chat data: ${error?.message || 'Unknown error'}`}
-                    action={
-                        <button
-                            onClick={handleRetry}
-                            className="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                        >
-                            Retry
-                        </button>
-                    }
-                />
-            );
+      // Auto-select first chat if none selected
+      if (chatsData.length > 0 && !this.state.selectedChatId) {
+        const firstChat = chatsData[0];
+        if (firstChat) {
+          this.setState({ selectedChatId: firstChat.id });
+          
+          if (onChatSelect) {
+            onChatSelect(firstChat.id);
+          }
         }
+      }
 
-        if (!chats?.content) return <ErrorComponent message='No chat data available!' />;
-
-        return (
-            <AnalyticsProvider userId={user.id} chatId={selectedChatId} autoRefresh={true}>
-                <Container>
-                    {/* Analytics Toggle Buttons */}
-                    <div className="fixed top-4 right-4 z-50 flex flex-col space-y-2">
-                        <button
-                            onClick={() => setShowAnalytics(!showAnalytics)}
-                            className="p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors"
-                            title="Toggle Analytics Dashboard"
-                        >
-                            {showAnalytics ? <FiX /> : <FiBarChart2 />}
-                        </button>
-
-                        <button
-                            onClick={() => setShowMetrics(!showMetrics)}
-                            className="p-2 bg-green-600 text-white rounded-full shadow-lg hover:bg-green-700 transition-colors text-xs"
-                            title="Toggle Metrics Display"
-                        >
-                            {showMetrics ? '✕' : '📊'}
-                        </button>
-                    </div>
-
-                    {/* Analytics Dashboard Overlay */}
-                    {showAnalytics && (
-                        <div className="fixed inset-0 bg-black bg-opacity-50 z-40 flex items-center justify-center p-4">
-                            <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
-                                <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-                                    <h4 className="text-lg font-semibold">Chat Analytics Dashboard</h4>
-                                    <button
-                                        onClick={() => setShowAnalytics(false)}
-                                        className="p-2 hover:bg-gray-100 rounded-full"
-                                    >
-                                        <FiX className="text-xl" />
-                                    </button>
-                                </div>
-                                <div className="p-4">
-                                    <AnalyticsDashboard userId={user.id} chatId={selectedChatId} />
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Metrics Display Bar */}
-                    {showMetrics && (
-                        <div className="fixed bottom-4 left-4 right-4 z-40">
-                            <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-4">
-                                <div className="flex items-center justify-between mb-2">
-                                    <h5 className="text-md font-medium">Real-time Metrics</h5>
-                                    <button
-                                        onClick={() => setShowMetrics(false)}
-                                        className="p-1 hover:bg-gray-100 rounded"
-                                    >
-                                        <FiX />
-                                    </button>
-                                </div>
-                                <MetricsDisplay compact={true} />
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Performance Indicator */}
-                    {performanceSummary && (
-                        <div className={`px-4 py-2 border-b text-sm ${performanceSummary.overall === 'excellent' ? 'bg-green-50 text-green-700' :
-                            performanceSummary.overall === 'good' ? 'bg-blue-50 text-blue-700' :
-                                performanceSummary.overall === 'fair' ? 'bg-yellow-50 text-yellow-700' :
-                                    'bg-red-50 text-red-700'
-                            }`}>
-                            <div className="flex items-center justify-between">
-                                <span>Performance: {performanceSummary.overall.toUpperCase()}</span>
-                                <div className="flex items-center space-x-2">
-                                    <PresenceIndicator userId={user.id} showStatus={true} showTyping={false} />
-                                    {getMetrics && (
-                                        <button
-                                            onClick={() => console.log('Metrics:', getMetrics())}
-                                            className="text-xs px-2 py-1 bg-white rounded hover:bg-gray-100"
-                                        >
-                                            Metrics
-                                        </button>
-                                    )}
-                                </div>
-                            </div>
-                            {performanceSummary.issues.length > 0 && (
-                                <div className="text-xs mt-1">
-                                    Issues: {performanceSummary.issues.join(', ')}
-                                </div>
-                            )}
-                        </div>
-                    )}
-
-                    {/* Chat Sidebar with real-time updates */}
-                    <ChatSidebar
-                        chats={chats.content}
-                        className="chat-sidebar"
-                        selectedChatId={selectedChatId}
-                        onChatSelect={setSelectedChatId}
-                        chat={chat}
-                    />
-
-                    {/* Main content area */}
-                    <div className="flex-1">
-                        {children}
-                    </div>
-                </Container>
-            </AnalyticsProvider>
-        );
-    } catch (error: unknown) {
-        console.error(error);
-        const errorMessage = `Authentication error: ${(error as Error).message}`;
-        return <ErrorComponent message={errorMessage} />;
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Failed to load chats';
+      this.setState({
+        isLoading: false,
+        isError: true,
+        error: errorMessage
+      });
     }
+  };
+
+  /**
+   * Handles chat selection
+   * @param {string} chatId - Chat ID
+   */
+  private handleChatSelect = (chatId: string): void => {
+    const { onChatSelect } = this.props;
+
+    // Update selected chat state
+    this.setState({ selectedChatId: chatId });
+
+    // Notify parent
+    if (onChatSelect) {
+      onChatSelect(chatId);
+    }
+  };
+
+  /**
+   * Handles search input changes
+   * @param {string} query - Search query
+   */
+  private handleSearchChange = (query: string): void => {
+    this.setState({ searchQuery: query });
+
+    // Notify parent
+    if (this.props.onSearchChange) {
+      this.props.onSearchChange(query);
+    }
+  };
+
+  /**
+   * Handles search form submission
+   * @param {string} query - Search query
+   */
+  private handleSearchSubmit = (query: string): void => {
+    // Notify parent
+    if (this.props.onSearchSubmit) {
+      this.props.onSearchSubmit(query);
+    }
+  };
+
+  /**
+   * Handles retry for errors
+   */
+  private handleRetry = (): void => {
+    this.loadChatData();
+  };
+
+  /**
+   * Toggles analytics panel
+   */
+  private toggleAnalytics = (): void => {
+    this.setState((prevState) => ({
+      showAnalytics: !prevState.showAnalytics,
+      showMetrics: false // Close metrics when opening analytics
+    }));
+  };
+
+  /**
+   * Toggles metrics panel
+   */
+  private toggleMetrics = (): void => {
+    this.setState((prevState) => ({
+      showMetrics: !prevState.showMetrics,
+      showAnalytics: false // Close analytics when opening metrics
+    }));
+  };
+
+  /**
+   * Mock chats for development
+   * @returns {Promise<IChatItem[]>} Mock chat data
+   */
+  private mockChats = async (): Promise<IChatItem[]> => {
+    // Simulate API delay
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    return [
+      {
+        id: 'chat-1',
+        name: 'Alice Johnson',
+        avatar: 'https://i.pravatar.cc/150?u=a042581f4e29026704d',
+        lastMessage: 'Hey! How are you doing today?',
+        timestamp: '2:30 PM',
+        status: 'online' as any,
+        unreadCount: 2
+      },
+      {
+        id: 'chat-2',
+        name: 'Bob Smith',
+        avatar: 'https://i.pravatar.cc/150?u=b02a581f4e29026704d',
+        lastMessage: 'Can we schedule a meeting tomorrow?',
+        timestamp: '1:45 PM',
+        status: 'away' as any,
+        unreadCount: 0
+      },
+      {
+        id: 'chat-3',
+        name: 'Carol Davis',
+        avatar: 'https://i.pravatar.cc/150?u=c02a581f4e29026704d',
+        lastMessage: 'Thanks for the update!',
+        timestamp: '12:30 PM',
+        status: 'offline' as any,
+        unreadCount: 0
+      },
+      {
+        id: 'chat-4',
+        name: 'Development Team',
+        avatar: 'https://i.pravatar.cc/150?u=d02a581f4e29026704d',
+        lastMessage: 'The new feature is ready for review',
+        timestamp: '11:15 AM',
+        status: 'busy' as any,
+        unreadCount: 5
+      }
+    ];
+  };
+
+  /**
+   * Renders loading state
+   * @returns {ReactNode} Loading component
+   */
+  private renderLoading(): ReactNode {
+    const { theme } = this.props;
+
+    return (
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '400px',
+        background: theme.colors.background.primary
+      }}>
+        <LoadingSpinner size="lg" />
+      </div>
+    );
+  }
+
+  /**
+   * Renders error state
+   * @returns {ReactNode} Error component
+   */
+  private renderError(): ReactNode {
+    const { theme, onRetry } = this.props;
+
+    return (
+      <div style={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '400px',
+        padding: theme.spacing.xl
+      }}>
+        <ErrorComponent
+          message="Failed to load chats"
+          onRetry={onRetry}
+        />
+      </div>
+    );
+  }
+
+  /**
+   * Renders analytics panel
+   * @returns {ReactNode} Analytics component
+   */
+  private renderAnalytics(): ReactNode {
+    const { theme } = this.props;
+
+    if (!this.state.showAnalytics) return null;
+
+    return (
+      <div style={{
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        width: '400px',
+        height: '100%',
+        background: theme.colors.background.primary,
+        borderLeft: `1px solid ${theme.colors.border.light}`,
+        zIndex: 1000
+      }}>
+        <div style={{
+          padding: theme.spacing.md,
+          borderBottom: `1px solid ${theme.colors.border.light}`,
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center'
+        }}>
+          <span>Analytics</span>
+          <button onClick={this.toggleAnalytics}>×</button>
+        </div>
+        <div style={{ padding: theme.spacing.md }}>
+          <div>Chat analytics would be displayed here</div>
+        </div>
+      </div>
+    );
+  }
+
+  /**
+   * Renders metrics panel
+   * @returns {ReactNode} Metrics component
+   */
+  private renderMetrics(): ReactNode {
+    const { theme } = this.props;
+
+    if (!this.state.showMetrics) return null;
+
+    return (
+      <div style={{
+        position: 'absolute',
+        bottom: 0,
+        right: 0,
+        width: '300px',
+        background: theme.colors.background.primary,
+        border: `1px solid ${theme.colors.border.light}`,
+        borderRadius: theme.radius.md,
+        padding: theme.spacing.md,
+        margin: theme.spacing.md,
+        zIndex: 999
+      }}>
+        <div style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: theme.spacing.sm
+        }}>
+          <span>Metrics</span>
+          <button onClick={this.toggleMetrics}>×</button>
+        </div>
+        <div>
+          <div>Total chats: {this.state.chats.length}</div>
+          <div>Selected: {this.state.selectedChatId || 'None'}</div>
+        </div>
+      </div>
+    );
+  }
+
+  /**
+   * Renders component content
+   * @returns {ReactNode} Rendered component
+   */
+  public override render(): ReactNode {
+    const { theme, className, testId, showSearch, showStatus, title, children } = this.props;
+    const { chats, selectedChatId, isLoading, isError, searchQuery } = this.state;
+
+    const containerStyles = createChatContainerStyles({ theme });
+
+    if (isLoading) {
+      return this.renderLoading();
+    }
+
+    if (isError) {
+      return this.renderError();
+    }
+
+    return (
+      <div className={cx(containerStyles, className)} data-testid={testId}>
+        <PureChatSidebar
+          theme={theme}
+          chats={chats}
+          activeChatId={selectedChatId}
+          showSearch={showSearch}
+          showStatus={showStatus}
+          title={title}
+          isLoading={isLoading}
+          searchQuery={searchQuery}
+          onChatSelect={this.handleChatSelect}
+          onSearchChange={this.handleSearchChange}
+          onSearchSubmit={this.handleSearchSubmit}
+        />
+        
+        <div style={{ flex: 1, position: 'relative' }}>
+          {children}
+          
+          {/* Control buttons */}
+          <div style={{
+            position: 'absolute',
+            top: theme.spacing.md,
+            right: theme.spacing.md,
+            display: 'flex',
+            gap: theme.spacing.sm,
+            zIndex: 100
+          }}>
+            <button
+              onClick={this.toggleAnalytics}
+              style={{
+                padding: theme.spacing.sm,
+                background: theme.colors.brand['500'],
+                color: theme.colors.text.inverse,
+                border: 'none',
+                borderRadius: theme.radius.md,
+                cursor: 'pointer'
+              }}
+            >
+              Analytics
+            </button>
+            <button
+              onClick={this.toggleMetrics}
+              style={{
+                padding: theme.spacing.sm,
+                background: theme.colors.brand['600'],
+                color: theme.colors.text.inverse,
+                border: 'none',
+                borderRadius: theme.radius.md,
+                cursor: 'pointer'
+              }}
+            >
+              Metrics
+            </button>
+          </div>
+        </div>
+
+        {this.renderAnalytics()}
+        {this.renderMetrics()}
+      </div>
+    );
+  }
 }
 
-export default withErrorBoundary(ChatContainer);
+export default ChatContainer;

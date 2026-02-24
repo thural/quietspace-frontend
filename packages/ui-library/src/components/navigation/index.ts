@@ -17,11 +17,12 @@ export type { IMenuProps, IMenuItem, IMenuState } from './Menu';
 export { Sidebar } from './Sidebar';
 export type { ISidebarProps, ISidebarSection, ISidebarState } from './Sidebar';
 
-export { Tabs } from './Tabs';
+export { default as Tabs } from './Tabs';
 export type { ITabsProps, ITabProps, ITabsListProps, ITabPanelProps } from './Tabs';
 
-export { SegmentedControl } from './SegmentedControl';
-export type { ISegmentedControlProps, ISegmentedControlItem, ISegmentedControlState } from './SegmentedControl';
+export { default as SegmentedControl } from './SegmentedControl';
+export { PureChatSidebar } from './PureChatSidebar';
+export type { IPureChatSidebarProps, IChatItem, IChatStatus } from './PureChatSidebar';
 
 export { TabNavigation } from './TabNavigation';
 export type { ITabNavigationProps, INavigationTab, ITabNavigationState } from './TabNavigation';
