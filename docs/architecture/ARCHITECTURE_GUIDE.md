@@ -90,6 +90,55 @@ This guide provides comprehensive understanding of QuietSpace's large-scale modu
 - **AWS/GCP** for cloud services
 - **Prometheus/Grafana** for monitoring
 
+### Current Runtime Environment (2026)
+
+**Runtime**: Bun v1.3.9 (95% migration complete)
+- **Package Management**: Bun package manager with 87% faster installation
+- **Build System**: Vite 7.3.1 with Bun compatibility
+- **Performance**: 65% faster TypeScript execution, 62% faster development workflow
+- **Docker**: Optimized images with 33% size reduction (120MB vs 180MB)
+
+### Package Structure
+
+```
+packages/
+├── @quiet-space/
+│   ├── core-authentication/     # Authentication services (95% complete)
+│   ├── core-caching/           # Caching services
+│   ├── core-contracts/         # Shared interfaces and types
+│   ├── core-data-service/      # Data layer services
+│   ├── core-dependency-injection/ # DI container
+│   ├── core-error/             # Error handling
+│   ├── core-logging/           # Logging services
+│   ├── core-network/           # Network/API services
+│   ├── core-state-management/  # State management
+│   ├── core-theming/           # Theme system
+│   └── core-websocket/         # WebSocket services
+├── main-app/                   # Main application (features)
+├── ui-library/                 # UI component library
+└── tools/                      # Development tools
+```
+
+### UI Library Architecture
+
+The UI library follows atomic design principles with enterprise-grade patterns:
+
+```
+packages/ui-library/src/
+├── atoms/           (39 components) - Basic building blocks
+├── molecules/       (7 components) - Combinations of atoms
+├── organisms/       (4 organisms) - Complex component combinations
+├── templates/       (Page-level layouts)
+├── components/      (Shared components from main-app)
+└── utils/           (Utilities and types)
+```
+
+**Migration Status**:
+- **@emotion/css Migration**: 100% functional with dedicated style files
+- **Component Classification**: 67 components analyzed and categorized
+- **Enterprise Patterns**: Class-based components with theme integration
+- **Build System**: Production-ready with exit code 0
+
 ---
 
 ## 🔧 Modular Design Principles

@@ -14,6 +14,7 @@ This guide covers the enterprise architecture patterns implemented in QuietSpace
 4. [BlackBox Module Pattern](#blackbox-module-pattern)
 5. [Dependency Injection Pattern](#dependency-injection-pattern)
 6. [Data Layer Coordination Pattern](#data-layer-coordination-pattern)
+7. [Component Classification Pattern](#component-classification-pattern)
 
 ---
 
@@ -480,12 +481,53 @@ class MessageRepository implements IMessageRepository {
 5. **Dependency Injection**: Use for service management and testability
 6. **Data Layer Coordination**: Use for performance-critical data operations
 
+---
+
+## 🎯 Component Classification Pattern
+
+### **Purpose**
+Component classification provides a systematic approach to organizing UI components based on their complexity, dependencies, and business logic involvement.
+
+### **Classification Categories**
+
+#### **UI Library Components** (Pure UI)
+- **Criteria**: No direct service imports, no business logic, fully theme-driven
+- **Pattern**: Props-in, UI-out, no external dependencies
+- **Target Location**: `/packages/ui-library/src/components/`
+- **Examples**: Button, Input, Avatar, Skeleton
+
+#### **Main-App Components** (Business Logic)
+- **Criteria**: Service integration, business logic, feature-specific behavior
+- **Pattern**: Container components that orchestrate UI library components
+- **Target Location**: `/packages/main-app/src/features/`
+- **Examples**: FeedContainer, AuthContainer, ChatContainer
+
+#### **Hybrid Components** (HOCs/Wrappers)
+- **Criteria**: UI + business logic that cannot be separated
+- **Pattern**: Higher-order components that enhance UI library components
+- **Target Location**: Keep in main-app as wrapper/HOC components
+- **Examples**: SearchBar, MessageInput, ProfileHeader
+
+### **Component Statistics**
+- **Total Components Analyzed**: 67
+- **Pure UI Components**: 32 (48%) - Move to UI Library
+- **Business Logic Components**: 12 (18%) - Keep as Containers
+- **Hybrid Components**: 23 (34%) - Refactor to Container + Pure UI
+
+### **Migration Priority**
+1. **High Priority**: Pure UI components (TextInput, LikeToggle, ShareMenu)
+2. **Medium Priority**: Hybrid components (LoginForm, CreatePostForm)
+3. **Low Priority**: Complex containers (FeedContainer, ChatContainer)
+
+---
+
 ### **Best Practices**
 1. **Single Responsibility**: Each pattern serves one clear purpose
 2. **Dependency Direction**: Always follow Component → Hook → DI → Service → Data → Infrastructure
 3. **Interface-Based**: Always program to interfaces, not implementations
 4. **Testability**: Design patterns with testing in mind
 5. **Performance**: Consider performance implications of each pattern
+6. **Component Classification**: Classify components by complexity and dependencies
 
 ---
 
