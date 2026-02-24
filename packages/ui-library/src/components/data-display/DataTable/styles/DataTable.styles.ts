@@ -283,7 +283,8 @@ export const createExportButtonStyles = () => css`
  * Create table styles
  */
 export const createTableStyles = (
-    size: 'small' | 'middle' | 'large' = 'middle'
+    size: 'small' | 'middle' | 'large' = 'middle',
+    tableLayout: 'auto' | 'fixed' = 'auto'
 ) => {
     const paddingStyles = {
         small: '0.5rem 0.75rem',
@@ -294,6 +295,7 @@ export const createTableStyles = (
     return css`
         width: 100%;
         border-collapse: collapse;
+        table-layout: ${tableLayout};
         
         thead {
             background-color: #f9fafb;
@@ -461,6 +463,101 @@ export const createLoadingOverlayStyles = () => css`
         100% { transform: rotate(360deg); }
     }
 `;
+
+/**
+ * Creates scroll container styles
+ * @param {number | string} scrollX - Horizontal scroll width
+ * @param {number | string} scrollY - Vertical scroll height
+ * @returns {string} CSS string for scroll container styling
+ */
+export const createScrollStyles = (
+    scrollX?: number | string,
+    scrollY?: number | string
+): string => css`
+    overflow-x: ${scrollX ? 'auto' : 'hidden'};
+    overflow-y: ${scrollY ? 'auto' : 'hidden'};
+    
+    ${scrollX && css`
+        max-width: ${typeof scrollX === 'number' ? `${scrollX}px` : scrollX};
+    `}
+    
+    ${scrollY && css`
+        max-height: ${typeof scrollY === 'number' ? `${scrollY}px` : scrollY};
+    `}
+`;
+
+/**
+ * Creates table body styles
+ * @returns {string} CSS string for table body styling
+ */
+export const createTableBodyStyles = (): string => css`
+    /* Table body styles are handled in createTableStyles */
+`;
+
+/**
+ * Creates selection column styles
+ * @returns {string} CSS string for selection column styling
+ */
+export const createSelectionColumnStyles = (): string => css`
+    width: 40px;
+    text-align: center;
+    
+    .selection-checkbox {
+        margin: 0;
+        cursor: pointer;
+    }
+`;
+
+/**
+ * Creates table header styles
+ * @param {DataTableSize} size - Table size
+ * @returns {string} CSS string for table header styling
+ */
+export const createTableHeaderStyles = (
+    size: DataTableSize = 'middle'
+): string => {
+    const paddingStyles = {
+        small: '0.5rem 0.75rem',
+        middle: '0.75rem 1rem',
+        large: '1rem 1.25rem'
+    };
+
+    return css`
+        background-color: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+        
+        th {
+            padding: ${paddingStyles[size]};
+            font-weight: 600;
+            color: #374151;
+            text-align: left;
+            border-right: 1px solid #e5e7eb;
+            
+            &:last-child {
+                border-right: none;
+            }
+            
+            &.sortable {
+                cursor: pointer;
+                user-select: none;
+                
+                &:hover {
+                    background-color: #f3f4f6;
+                }
+            }
+            
+            &.sorted-asc::after {
+                content: ' ↑';
+                color: #3b82f6;
+            }
+            
+            &.sorted-desc::after {
+                content: ' ↓';
+                color: #3b82f6;
+            }
+        }
+    `;
+};
 
 /**
  * Create empty state styles

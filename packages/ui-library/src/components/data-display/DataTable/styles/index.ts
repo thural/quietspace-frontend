@@ -4,7 +4,7 @@
  * Exports all DataTable component styles.
  */
 
-export { 
+export {
     createDataTableContainerStyles,
     createTableToolbarStyles,
     createSearchInputStyles,
@@ -13,5 +13,9 @@ export {
     createTableStyles,
     createPaginationStyles,
     createLoadingOverlayStyles,
-    createEmptyStateStyles
+    createEmptyStateStyles,
+    createScrollStyles,
+    createTableBodyStyles,
+    createSelectionColumnStyles,
+    createTableHeaderStyles
 } from './DataTable.styles';

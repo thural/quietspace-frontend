@@ -6,11 +6,17 @@
  * responsive design.
  */
 
-import React from 'react';
-import { css } from '@emotion/css';
+import React, { PureComponent } from 'react';
+import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { IChartProps, IChartState, IChartSeries } from './interfaces';
+import {
+  IChartProps,
+  IChartDataPoint,
+  IChartSeries,
+  IChartAxis,
+  IChartLegend,
+  IChartState
+} from './interfaces';
 import {
   createChartContainerStyles,
   createChartCanvasStyles,
@@ -22,61 +28,91 @@ import {
 /**
  * Enterprise Chart Component
  * 
- * Provides comprehensive data visualization with:
- * - Multiple chart types (line, bar, area, scatter, pie, donut)
+ * Pure presentational component that renders data visualization with:
+ * - Multiple chart types (line, bar, area, scatter, pie, doughnut)
  * - Responsive design and animations
  * - Interactive tooltips and legends
  * - Theme support and customization
- * - Accessibility features
  * 
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * Built using enterprise PureComponent pattern with prop-driven behavior.
  */
-export class Chart extends BaseClassComponent<IChartProps, IChartState> {
+export class Chart extends PureComponent<IChartProps, IChartState> {
   private canvasRef = React.createRef<HTMLCanvasElement>();
   private containerRef = React.createRef<HTMLDivElement>();
 
-  protected override getInitialState(): Partial<IChartState> {
-    return {
+  constructor(props: IChartProps) {
+    super(props);
+
+    this.state = {
+      mounted: false,
       dimensions: {
-        width: 800,
-        height: 400
+        width: props.width || 800,
+        height: props.height || 400
       },
-      loading: false,
-      selectedPoints: []
+      selectedPoints: [],
+      loading: false
     };
   }
 
-  protected override onMount(): void {
-    super.onMount();
-    this.setupCanvas();
-    this.drawChart();
-  }
-
-  protected override onUpdate(prevProps: IChartProps): void {
-    if (prevProps.data !== this.props.data || prevProps.type !== this.props.type) {
-      this.drawChart();
-    }
-  }
-
   /**
-   * Setup canvas and dimensions
+   * Main render method
    */
-  private setupCanvas = (): void => {
-    const container = this.containerRef.current;
-    const canvas = this.canvasRef.current;
+  render(): React.ReactNode {
+    const {
+      data,
+      type = 'line',
+      width = 800,
+      height = 400,
+      title,
+      showLegend = true,
+      legendPosition = 'bottom',
+      showTooltip = true,
+      tooltipFormatter,
+      interactive = false,
+      theme,
+      testId,
+      series,
+      xAxis,
+      yAxis,
+      legend,
+      onPointClick,
+      onSelectionChange,
+      onHoverChange
+    } = this.props;
 
-    if (container && canvas) {
-      const rect = container.getBoundingClientRect();
-      const dimensions = {
-        width: rect.width,
-        height: rect.height
-      };
+    return (
+      <div className={createChartContainerStyles(width, height)} data-testid={testId}>
+        <canvas
+          ref={this.canvasRef}
+          className={createChartCanvasStyles()}
+        />
 
-      this.safeSetState({ dimensions });
-      canvas.width = dimensions.width;
-      canvas.height = dimensions.height;
-    }
-  };
+        {title && (
+          <div className="chart-title">{title}</div>
+        )}
+
+        {showLegend && legend && (
+          <div className={createLegendStyles(legend.position)}>
+            {legend.items?.map((item, index) => (
+              <div key={index} className="legend-item">
+                <div
+                  className="legend-color"
+                  style={{ backgroundColor: item.color }}
+                />
+                <span className="legend-label">{item.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {showTooltip && tooltipFormatter && (
+          <div className="chart-tooltip">
+            {/* Tooltip content will be rendered by container */}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   /**
    * Draw chart based on type and data
@@ -88,7 +124,7 @@ export class Chart extends BaseClassComponent<IChartProps, IChartState> {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const { data, type = 'line' } = this.props;
+    const { series = [], type = 'line' } = this.props;
     const { dimensions } = this.state;
 
     // Clear canvas
@@ -97,25 +133,25 @@ export class Chart extends BaseClassComponent<IChartProps, IChartState> {
     // Draw based on chart type
     switch (type) {
       case 'line':
-        this.drawLineChart(ctx, data);
+        this.drawLineChart(ctx, series);
         break;
       case 'bar':
-        this.drawBarChart(ctx, data);
+        this.drawBarChart(ctx, series);
         break;
       case 'area':
-        this.drawAreaChart(ctx, data);
+        this.drawAreaChart(ctx, series);
         break;
       case 'scatter':
-        this.drawScatterChart(ctx, data);
+        this.drawScatterChart(ctx, series);
         break;
       case 'pie':
-        this.drawPieChart(ctx, data);
+        this.drawPieChart(ctx, series);
         break;
-      case 'donut':
-        this.drawDonutChart(ctx, data);
+      case 'doughnut':
+        this.drawDonutChart(ctx, series);
         break;
       default:
-        this.drawLineChart(ctx, data);
+        this.drawLineChart(ctx, series);
     }
   };
 
@@ -337,7 +373,7 @@ export class Chart extends BaseClassComponent<IChartProps, IChartState> {
    */
   private renderLoading = (): React.ReactNode => {
     return (
-      <div css={createLoadingOverlayStyles()}>
+      <div className={createLoadingOverlayStyles()}>
         <div className="spinner" />
       </div>
     );
@@ -346,11 +382,11 @@ export class Chart extends BaseClassComponent<IChartProps, IChartState> {
   /**
    * Render error state
    */
-  protected override renderError = (): React.ReactNode => {
+  private renderError = (): React.ReactNode => {
     const { error } = this.state;
 
     return (
-      <div css={createChartErrorStyles()}>
+      <div className={createChartErrorStyles()}>
         <div className="error-content">
           <div className="error-icon">📊</div>
           <div className="error-title">Chart Error</div>
@@ -364,62 +400,29 @@ export class Chart extends BaseClassComponent<IChartProps, IChartState> {
    * Render legend
    */
   private renderLegend = (): React.ReactNode => {
-    const { legend, data, theme } = this.props;
+    const { legend, series = [], theme } = this.props;
 
-    if (!legend?.show || !data.length) return null;
+    if (!legend?.show || !series.length) return null;
 
-    // Create a CSS class for legend color with theme fallback
-    const legendColorStyles = css`
-      background-color: ${theme?.colors?.brand?.[500] || '#3b82f6'};
-    `;
+    // Create a style object for legend color with theme fallback
+    const legendColorStyles = {
+      backgroundColor: theme?.colors?.brand?.[500] || '#3b82f6'
+    };
 
     return (
-      <div css={createLegendStyles(legend.position, legend.orientation)}>
-        {data.map((series) => (
-          <div key={series.name} className="legend-item">
+      <div className={createLegendStyles(legend.position, legend.orientation)}>
+        {series.map((seriesItem) => (
+          <div key={seriesItem.name} className="legend-item">
             <div
               className="legend-color"
-              css={legendColorStyles}
+              style={legendColorStyles}
             />
-            <span className="legend-label">{series.name}</span>
+            <span className="legend-label">{seriesItem.name}</span>
           </div>
         ))}
       </div>
     );
   };
-
-  protected override renderContent(): React.ReactNode {
-    const {
-      width = '100%',
-      height = '400px',
-      responsive = false,
-      className = '',
-      testId
-    } = this.props;
-    const { loading, error } = this.state;
-
-    const containerStyles = createChartContainerStyles(width, height, responsive, className);
-
-    return (
-      <div
-        ref={this.containerRef}
-        css={containerStyles}
-        onMouseMove={this.handleMouseMove}
-        onClick={this.handleClick}
-        data-testid={testId}
-      >
-        <canvas
-          ref={this.canvasRef}
-          css={createChartCanvasStyles()}
-        />
-
-        {this.renderLegend()}
-
-        {loading && this.renderLoading()}
-        {error && !loading && this.renderError()}
-      </div>
-    );
-  }
 }
 
 export default Chart;

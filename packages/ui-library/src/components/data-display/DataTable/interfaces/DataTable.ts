@@ -1,10 +1,11 @@
+import { BaseComponentProps } from '../../../types';
+import { IBaseComponentState } from '../../../base/BaseClassComponent';
+
 /**
  * DataTable Component Interfaces
  * 
  * Type definitions for the DataTable component with data management features.
  */
-
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
  * Data filter configuration interface
@@ -34,6 +35,8 @@ export interface IDataTableExport {
   onExport?: (format: string, data: any[]) => void;
   /** Show export button */
   showButton?: boolean;
+  /** Data for export */
+  data?: any[];
 }
 
 /**
@@ -50,6 +53,8 @@ export interface IDataTableSearch {
   showButton?: boolean;
   /** Search debounce time in ms */
   debounceTime?: number;
+  /** Current search value (for controlled mode) */
+  value?: string;
 }
 
 /**
@@ -101,11 +106,16 @@ export interface IDataTablePagination {
  */
 export interface IDataTableSelection {
   /** Selection type */
-  type: 'checkbox' | 'radio';
+  type?: 'checkbox' | 'radio';
   /** Selected row keys */
-  selectedRowKeys: (string | number)[];
+  selectedRowKeys?: (string | number)[];
   /** Selection change handler */
   onChange?: (selectedRowKeys: (string | number)[], selectedRows: any[]) => void;
+  /** Get checkbox properties for a specific row */
+  getCheckboxProps?: (record: any) => {
+    disabled?: boolean;
+    [key: string]: any;
+  };
 }
 
 /**
@@ -113,15 +123,25 @@ export interface IDataTableSelection {
  */
 export interface IDataTableSort {
   /** Sort field */
-  field: string;
+  field?: string;
   /** Sort direction */
-  direction: 'asc' | 'desc';
+  direction?: 'asc' | 'desc';
+}
+
+/**
+ * DataTable scroll configuration interface
+ */
+export interface IDataTableScroll {
+  /** Horizontal scroll width */
+  x?: number | string;
+  /** Vertical scroll height */
+  y?: number | string;
 }
 
 /**
  * DataTable Props
  */
-export interface IDataTableProps<T = any> extends IBaseComponentProps {
+export interface IDataTableProps<T = any> extends BaseComponentProps {
   /** Data source */
   dataSource: T[];
   /** Columns configuration */
@@ -136,22 +156,42 @@ export interface IDataTableProps<T = any> extends IBaseComponentProps {
   filters?: IDataTableFilter[];
   /** Export configuration */
   export?: IDataTableExport;
-  /** Pagination configuration */
-  pagination?: IDataTablePagination | false;
   /** Selection configuration */
   selection?: IDataTableSelection;
   /** Sort configuration */
   sort?: IDataTableSort;
+  /** Pagination configuration */
+  pagination?: IDataTablePagination | false;
+  /** Scroll configuration */
+  scroll?: IDataTableScroll;
   /** Bordered */
   bordered?: boolean;
   /** Size */
   size?: 'small' | 'middle' | 'large';
   /** Show header */
   showHeader?: boolean;
-  /** Show footer */
-  showFooter?: boolean;
+  /** Table layout */
+  tableLayout?: 'auto' | 'fixed';
   /** Custom CSS class */
   className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Theme object for token access */
+  theme?: any;
+  /** Search handler */
+  onSearch?: (query: string) => void;
+  /** Filter change handler */
+  onFilterChange?: (key: string, value: any) => void;
+  /** Sort change handler */
+  onSortChange?: (field: string) => void;
+  /** Page change handler */
+  onPageChange?: (page: number, pageSize: number) => void;
+  /** Selection change handler */
+  onSelectionChange?: (selectedRowKeys: (string | number)[], selectedRows: T[]) => void;
+  /** Export handler */
+  onExport?: (format: string, data: T[]) => void;
+  /** Active filters */
+  activeFilters?: Record<string, any>;
 }
 
 /**
@@ -175,3 +215,5 @@ export interface IDataTableState extends IBaseComponentState {
   /** Error state */
   error?: Error;
 }
+
+export default IDataTableProps;

@@ -1,10 +1,10 @@
 /**
  * Chart Component Interfaces
  * 
- * Type definitions for the Chart component with various chart types and data structures.
+ * Type definitions for Chart component with various chart types and data structures.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
 
 /**
  * Chart data point interface
@@ -33,7 +33,7 @@ export interface IChartSeries {
   /** Series color */
   color?: string;
   /** Chart type for this series */
-  type?: 'line' | 'bar' | 'area' | 'scatter';
+  type?: 'line' | 'bar' | 'area' | 'scatter' | 'pie' | 'doughnut';
   /** Series styling */
   style?: {
     strokeWidth?: number;
@@ -48,7 +48,9 @@ export interface IChartSeries {
  */
 export interface IChartAxis {
   /** Axis type */
-  type?: 'linear' | 'time' | 'category' | 'log';
+  type?: 'category' | 'value' | 'time' | 'log';
+  /** Axis data */
+  data?: any[];
   /** Axis position */
   position?: 'left' | 'right' | 'top' | 'bottom';
   /** Axis label */
@@ -73,6 +75,11 @@ export interface IChartLegend {
   position?: 'top' | 'bottom' | 'left' | 'right';
   /** Legend orientation */
   orientation?: 'horizontal' | 'vertical';
+  /** Legend items */
+  items?: Array<{
+    label: string;
+    color: string;
+  }>;
 }
 
 /**
@@ -102,17 +109,40 @@ export interface IChartAnimation {
 /**
  * Chart Props
  */
-export interface IChartProps extends IBaseComponentProps {
-  /** Chart data series */
-  data: IChartSeries[];
+export interface IChartProps<T = any> extends IBaseComponentProps {
+  /** Data source */
+  data: T[];
   /** Chart type */
-  type?: 'line' | 'bar' | 'area' | 'scatter' | 'pie' | 'donut';
-  /** Chart width */
-  width?: number | string;
-  /** Chart height */
-  height?: number | string;
-  /** Responsive sizing */
-  responsive?: boolean;
+  type?: 'line' | 'bar' | 'area' | 'scatter' | 'pie' | 'doughnut';
+  /** Chart dimensions */
+  width?: number;
+  height?: number;
+  /** Theme object for token access */
+  theme?: any;
+  /** Test ID for testing */
+  testId?: string;
+  /** Chart title */
+  title?: string;
+  /** Show legend */
+  showLegend?: boolean;
+  /** Legend position */
+  legendPosition?: 'top' | 'bottom' | 'left' | 'right';
+  /** Show tooltip */
+  showTooltip?: boolean;
+  /** Tooltip formatter */
+  tooltipFormatter?: (point: IChartDataPoint) => string;
+  /** Animation duration */
+  animationDuration?: number;
+  /** Interactive features */
+  interactive?: boolean;
+  /** Selection change handler */
+  onSelectionChange?: (selectedPoints: IChartDataPoint[]) => void;
+  /** Point click handler */
+  onPointClick?: (point: IChartDataPoint) => void;
+  /** Hover change handler */
+  onHoverChange?: (hoveredPoint: IChartDataPoint | null) => void;
+  /** Series data */
+  series?: IChartSeries[];
   /** X-axis configuration */
   xAxis?: IChartAxis;
   /** Y-axis configuration */
@@ -123,8 +153,6 @@ export interface IChartProps extends IBaseComponentProps {
   tooltip?: IChartTooltip;
   /** Animation configuration */
   animation?: IChartAnimation;
-  /** Chart theme */
-  theme?: 'light' | 'dark' | 'auto';
   /** Show data labels */
   showDataLabels?: boolean;
   /** Custom CSS class */
