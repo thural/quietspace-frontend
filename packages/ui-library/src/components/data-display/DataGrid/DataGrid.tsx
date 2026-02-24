@@ -1,10 +1,9 @@
 
-import React from 'react';
-import { css } from '@emotion/css';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
 import {
   IDataGridProps,
-  IDataGridState,
+  IDataGridColumn,
   IDataGridSort,
   IDataGridPagination
 } from './interfaces';
@@ -21,60 +20,43 @@ import {
   createEmptyStateStyles,
   createExpandedRowStyles
 } from './styles';
+import { getSpacing, getColor, getBorderWidth, getRadius } from '../../../utils/utils';
 
 /**
  * Enterprise DataGrid Component
  * 
- * Provides advanced data grid functionality with:
+ * Pure component implementation for advanced data grid functionality with:
+ * - PureComponent inheritance for performance optimization
  * - Column resizing and sorting
  * - Row selection and expansion
- * - Pagination and filtering
  * - Cell editing capabilities
  * - Virtual scrolling support
  * - Responsive design
+ * - Theme integration
+ * - CSS className composition
  * 
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * @author QuietSpace UI Library
+ * @version 3.0.0
  */
-export class DataGrid<T = any> extends BaseClassComponent<IDataGridProps<T>, IDataGridState> {
+export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
+  static displayName = 'DataGrid';
   private tableRef = React.createRef<HTMLTableElement>();
   private containerRef = React.createRef<HTMLDivElement>();
 
-  protected override getInitialState(): Partial<IDataGridState> {
-    return {
-      currentPage: 1,
-      pageSize: 10,
-      selectedRowKeys: [],
-      expandedRowKeys: [],
-      filters: [],
-      columnWidths: {},
-      loading: false
-    };
-  }
-
-  protected override onMount(): void {
-    super.onMount();
-    this.initializeColumnWidths();
-  }
-
-  protected override onUpdate(prevProps: IDataGridProps<T>): void {
-    if (prevProps.dataSource !== this.props.dataSource) {
-      this.safeSetState({ loading: false });
-    }
-  }
+  /**
+   * Cell editing state
+   */
+  private editingCell: { rowKey: string | number; field: string; value: any } | null = null;
 
   /**
-   * Initialize column widths
+   * Column resizing state
    */
-  private initializeColumnWidths = (): void => {
-    const { columns } = this.props;
-    const columnWidths: Record<string, number> = {};
+  private resizingColumn: { key: string; startX: number; startWidth: number } | null = null;
 
-    columns.forEach((column) => {
-      columnWidths[column.key] = column.width || 150;
-    });
-
-    this.safeSetState({ columnWidths });
-  };
+  /**
+   * Column reordering state
+   */
+  private draggingColumn: { key: string; startIndex: number } | null = null;
 
   /**
    * Get row key
@@ -90,303 +72,700 @@ export class DataGrid<T = any> extends BaseClassComponent<IDataGridProps<T>, IDa
   };
 
   /**
-   * Handle page change
+   * Render page numbers with ellipsis for large page counts
    */
-  private handlePageChange = (page: number, pageSize: number): void => {
-    const { pagination } = this.props;
+  private renderPageNumbers = (pagination: IDataGridPagination): ReactNode => {
+    const totalPages = Math.ceil(pagination.total / pagination.pageSize);
+    const current = pagination.current;
+    const maxVisiblePages = 5; // Show max 5 page numbers
 
-    this.safeSetState({
-      currentPage: page,
-      pageSize
-    });
-
-    if (pagination && pagination.onChange) {
-      pagination.onChange(page, pageSize);
-    }
-  };
-
-  /**
-   * Handle sort change
-   */
-  private handleSortChange = (field: string): void => {
-    const { sort } = this.state;
-    let newSort: IDataGridSort;
-
-    if (sort?.field === field) {
-      newSort = {
-        field,
-        direction: sort.direction === 'asc' ? 'desc' : 'asc'
-      };
-    } else {
-      newSort = {
-        field,
-        direction: 'asc'
-      };
+    if (totalPages <= maxVisiblePages) {
+      // Show all pages if total is small
+      return Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
+        <button
+          key={pageNum}
+          className={`pagination-button ${pageNum === current ? 'active' : ''}`}
+          onClick={() => pagination.onChange?.(pageNum, pagination.pageSize)}
+        >
+          {pageNum}
+        </button>
+      ));
     }
 
-    this.safeSetState({ sort: newSort });
-  };
+    // Show ellipsis for large page counts
+    const pages: ReactNode[] = [];
 
-  /**
-   * Handle selection change
-   */
-  private handleSelectionChange = (selectedRowKeys: (string | number)[]): void => {
-    const { selection } = this.props;
+    // Always show first page
+    pages.push(
+      <button
+        key={1}
+        className={`pagination-button ${1 === current ? 'active' : ''}`}
+        onClick={() => pagination.onChange?.(1, pagination.pageSize)}
+      >
+        1
+      </button>
+    );
 
-    this.safeSetState({ selectedRowKeys });
+    // Calculate middle pages
+    let startPage = Math.max(2, current - 1);
+    let endPage = Math.min(totalPages - 1, current + 1);
 
-    if (selection?.onChange) {
-      const selectedRows = this.props.dataSource.filter((record, index) =>
-        selectedRowKeys.includes(this.getRowKey(record, index))
+    // Adjust if we're at the edges
+    if (current <= 3) {
+      startPage = 2;
+      endPage = Math.min(4, totalPages - 1);
+    } else if (current >= totalPages - 2) {
+      startPage = Math.max(totalPages - 3, 2);
+      endPage = totalPages - 1;
+    }
+
+    // Add ellipsis if needed
+    if (startPage > 2) {
+      pages.push(<span key="ellipsis-start">...</span>);
+    }
+
+    // Add middle pages
+    for (let i = startPage; i <= endPage; i++) {
+      pages.push(
+        <button
+          key={i}
+          className={`pagination-button ${i === current ? 'active' : ''}`}
+          onClick={() => pagination.onChange?.(i, pagination.pageSize)}
+        >
+          {i}
+        </button>
       );
-      selection.onChange(selectedRowKeys, selectedRows);
     }
+
+    // Add ellipsis if needed
+    if (endPage < totalPages - 1) {
+      pages.push(<span key="ellipsis-end">...</span>);
+    }
+
+    // Always show last page
+    if (totalPages > 1) {
+      pages.push(
+        <button
+          key={totalPages}
+          className={`pagination-button ${totalPages === current ? 'active' : ''}`}
+          onClick={() => pagination.onChange?.(totalPages, pagination.pageSize)}
+        >
+          {totalPages}
+        </button>
+      );
+    }
+
+    return pages;
   };
 
   /**
-   * Handle row expansion
+   * Start cell editing
    */
-  private handleRowExpansion = (expandedRowKeys: (string | number)[]): void => {
-    const { expandable } = this.props;
-
-    this.safeSetState({ expandedRowKeys });
-
-    if (expandable?.onExpandedRowsChange) {
-      expandable.onExpandedRowsChange(expandedRowKeys);
-    }
+  private startCellEdit = (rowKey: string | number, field: string, value: any): void => {
+    this.editingCell = { rowKey, field, value };
+    this.forceUpdate();
   };
 
   /**
-   * Render table header
+   * Finish cell editing
    */
-  private renderTableHeader = (): React.ReactNode => {
-    const { columns, selection, size = 'middle' } = this.props;
-    const { sort } = this.state;
+  private finishCellEdit = (newValue: any): void => {
+    if (this.editingCell && this.props.onCellEdit) {
+      this.props.onCellEdit(this.editingCell.rowKey, this.editingCell.field, newValue);
+    }
+    this.editingCell = null;
+    this.forceUpdate();
+  };
 
-    return (
-      <thead css={createTableHeaderStyles(size)}>
-        <tr>
-          {selection && (
-            <th css={createSelectionColumnStyles()}>
-              <input
-                type={selection.type}
-                className="selection-checkbox"
-                checked={this.state.selectedRowKeys.length === this.props.dataSource.length}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    const allKeys = this.props.dataSource.map((record, index) =>
-                      this.getRowKey(record, index)
-                    );
-                    this.handleSelectionChange(allKeys);
-                  } else {
-                    this.handleSelectionChange([]);
-                  }
-                }}
-              />
-            </th>
-          )}
-          {columns.map((column) => (
-            <th
-              key={column.key}
-              className={column.sortable ? 'sortable' : ''}
-              css={css`
-                  ${column.sortable && sort?.field === column.key ?
-                  (sort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc') :
-                  ''
+  /**
+   * Cancel cell editing
+   */
+  private cancelCellEdit = (): void => {
+    this.editingCell = null;
+    this.forceUpdate();
+  };
+
+  /**
+   * Render cell editor based on editor type
+   */
+  private renderCellEditor = (editor: any, value: any, rowKey: string | number, field: string): ReactNode => {
+    const { type, options, validate } = editor;
+
+    switch (type) {
+      case 'text':
+        return (
+          <input
+            type="text"
+            defaultValue={value}
+            autoFocus
+            onBlur={(e) => {
+              const newValue = e.target.value;
+              if (!validate || validate(newValue) === true) {
+                this.finishCellEdit(newValue);
+              } else {
+                this.cancelCellEdit();
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                const newValue = (e.target as HTMLInputElement).value;
+                if (!validate || validate(newValue) === true) {
+                  this.finishCellEdit(newValue);
                 }
-              `}
-              onClick={() => column.sortable && this.handleSortChange(column.key)}
-            >
-              {column.title}
-              {column.resizable && (
-                <div css={createResizeHandleStyles()} />
-              )}
-            </th>
-          ))}
-        </tr>
-      </thead>
-    );
-  };
+              } else if (e.key === 'Escape') {
+                this.cancelCellEdit();
+              }
+            }}
+            style={{
+              width: '100%',
+              padding: '4px',
+              border: `1px solid ${getColor(this.props.theme!, 'border.primary')}`,
+              borderRadius: '4px'
+            }}
+          />
+        );
 
-  /**
-   * Render table body
-   */
-  private renderTableBody = (): React.ReactNode => {
-    const { dataSource, columns, selection, expandable, size = 'middle' } = this.props;
-    const { selectedRowKeys, expandedRowKeys } = this.state;
+      case 'number':
+        return (
+          <input
+            type="number"
+            defaultValue={value}
+            autoFocus
+            onBlur={(e) => {
+              const newValue = Number(e.target.value);
+              if (!validate || validate(newValue) === true) {
+                this.finishCellEdit(newValue);
+              } else {
+                this.cancelCellEdit();
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                const newValue = Number((e.target as HTMLInputElement).value);
+                if (!validate || validate(newValue) === true) {
+                  this.finishCellEdit(newValue);
+                }
+              } else if (e.key === 'Escape') {
+                this.cancelCellEdit();
+              }
+            }}
+            style={{
+              width: '100%',
+              padding: '4px',
+              border: `1px solid ${getColor(this.props.theme!, 'border.primary')}`,
+              borderRadius: '4px'
+            }}
+          />
+        );
 
-    if (dataSource.length === 0) {
-      return (
-        <tbody>
-          <tr>
-            <td colSpan={columns.length + (selection ? 1 : 0)}>
-              <div css={createEmptyStateStyles()}>
-                <div className="empty-icon">📊</div>
-                <div className="empty-title">No Data</div>
-                <div className="empty-description">
-                  There are no records to display
-                </div>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      );
+      case 'select':
+        return (
+          <select
+            defaultValue={value}
+            autoFocus
+            onChange={(e) => {
+              const newValue = e.target.value;
+              if (!validate || validate(newValue) === true) {
+                this.finishCellEdit(newValue);
+              }
+            }}
+            onBlur={(e) => {
+              const newValue = e.target.value;
+              if (!validate || validate(newValue) === true) {
+                this.finishCellEdit(newValue);
+              } else {
+                this.cancelCellEdit();
+              }
+            }}
+            style={{
+              width: '100%',
+              padding: '4px',
+              border: `1px solid ${getColor(this.props.theme!, 'border.primary')}`,
+              borderRadius: '4px'
+            }}
+          >
+            {options?.map((option: any) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        );
+
+      case 'checkbox':
+        return (
+          <input
+            type="checkbox"
+            defaultChecked={value}
+            autoFocus
+            onChange={(e) => {
+              this.finishCellEdit(e.target.checked);
+            }}
+            style={{
+              margin: '0',
+              cursor: 'pointer'
+            }}
+          />
+        );
+
+      default:
+        return (
+          <input
+            type="text"
+            defaultValue={value}
+            autoFocus
+            onBlur={(e) => this.finishCellEdit(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                this.finishCellEdit((e.target as HTMLInputElement).value);
+              } else if (e.key === 'Escape') {
+                this.cancelCellEdit();
+              }
+            }}
+            style={{
+              width: '100%',
+              padding: '4px',
+              border: `1px solid ${getColor(this.props.theme!, 'border.primary')}`,
+              borderRadius: '4px'
+            }}
+          />
+        );
     }
-
-    return (
-      <tbody css={createTableBodyStyles()}>
-        {dataSource.map((record, index) => {
-          const rowKey = this.getRowKey(record, index);
-          const isSelected = selectedRowKeys.includes(rowKey);
-          const isExpanded = expandedRowKeys.includes(rowKey);
-
-          return (
-            <React.Fragment key={rowKey}>
-              <tr className={isSelected ? 'selected' : ''}>
-                {selection && (
-                  <td css={createSelectionColumnStyles()}>
-                    <input
-                      type={selection.type}
-                      className="selection-checkbox"
-                      checked={isSelected}
-                      onChange={(e) => {
-                        const newSelection = e.target.checked
-                          ? [...selectedRowKeys, rowKey]
-                          : selectedRowKeys.filter(key => key !== rowKey);
-                        this.handleSelectionChange(newSelection);
-                      }}
-                    />
-                  </td>
-                )}
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    css={createCellStyles(column.align, !!column.editor)}
-                  >
-                    {column.render
-                      ? column.render((record as any)[column.key], record, index)
-                      : (record as any)[column.key]
-                    }
-                  </td>
-                ))}
-              </tr>
-              {expandable && isExpanded && (
-                <tr>
-                  <td
-                    colSpan={columns.length + (selection ? 1 : 0)}
-                    css={createExpandedRowStyles()}
-                  >
-                    <div className="expanded-content">
-                      {expandable.expandedRowRender?.(record, index, 0, true)}
-                    </div>
-                  </td>
-                </tr>
-              )}
-            </React.Fragment>
-          );
-        })}
-      </tbody>
-    );
   };
 
   /**
-   * Render pagination
+   * Start column resizing
    */
-  private renderPagination = (): React.ReactNode => {
-    const { pagination, dataSource } = this.props;
-    const { currentPage, pageSize } = this.state;
+  private startColumnResize = (columnKey: string, e: React.MouseEvent): void => {
+    this.resizingColumn = {
+      key: columnKey,
+      startX: e.clientX,
+      startWidth: this.props.columnWidths?.[columnKey] || 200
+    };
 
-    if (!pagination) return null;
+    const handleMouseMove = (moveEvent: MouseEvent) => {
+      if (!this.resizingColumn) return;
 
-    const totalPages = Math.ceil(dataSource.length / pageSize);
-    const startIndex = (currentPage - 1) * pageSize + 1;
-    const endIndex = Math.min(currentPage * pageSize, dataSource.length);
+      const deltaX = moveEvent.clientX - this.resizingColumn.startX;
+      const newWidth = Math.max(50, this.resizingColumn.startWidth + deltaX);
 
-    return (
-      <div css={createPaginationStyles(pagination.current ? 'middle' : 'middle')}>
-        <div className="pagination-info">
-          Showing {startIndex}-{endIndex} of {dataSource.length} records
-        </div>
-        <div className="pagination-controls">
-          <button
-            className="pagination-button"
-            disabled={currentPage === 1}
-            onClick={() => this.handlePageChange(currentPage - 1, pageSize)}
-          >
-            Previous
-          </button>
+      if (this.props.onColumnResize) {
+        this.props.onColumnResize(this.resizingColumn.key, newWidth);
+      }
+    };
 
-          {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-            const pageNum = i + 1;
-            return (
-              <button
-                key={pageNum}
-                className={`pagination-button ${pageNum === currentPage ? 'active' : ''}`}
-                onClick={() => this.handlePageChange(pageNum, pageSize)}
-              >
-                {pageNum}
-              </button>
-            );
-          })}
+    const handleMouseUp = () => {
+      this.resizingColumn = null;
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+    };
 
-          <button
-            className="pagination-button"
-            disabled={currentPage === totalPages}
-            onClick={() => this.handlePageChange(currentPage + 1, pageSize)}
-          >
-            Next
-          </button>
-        </div>
-      </div>
-    );
+    document.addEventListener('mousemove', handleMouseMove);
+    document.addEventListener('mouseup', handleMouseUp);
   };
 
   /**
-   * Render loading overlay
+   * Start column reordering
    */
-  private renderLoading = (): React.ReactNode => {
-    const { loading } = this.props;
-
-    if (!loading) return null;
-
-    return (
-      <div css={createLoadingOverlayStyles()}>
-        <div className="spinner" />
-      </div>
-    );
+  private startColumnReorder = (columnKey: string, startIndex: number): void => {
+    this.draggingColumn = { key: columnKey, startIndex };
   };
 
-  protected override renderContent(): React.ReactNode {
+  /**
+   * Handle column visibility toggle
+   */
+  private handleColumnVisibilityToggle = (columnKey: string): void => {
+    if (this.props.onColumnVisibilityToggle) {
+      this.props.onColumnVisibilityToggle(columnKey);
+    }
+  };
+
+  /**
+   * Handle filter change
+   */
+  private handleFilterChange = (filters: Record<string, any>): void => {
+    if (this.props.onFilterChange) {
+      this.props.onFilterChange(filters);
+    }
+  };
+
+  /**
+   * Main render method
+   */
+  render(): ReactNode {
     const {
-      size = 'middle',
+      dataSource = [],
+      columns = [],
+      rowKey,
+      loading = false,
+      pagination,
+      selection,
+      sort,
+      expandable,
+      scroll,
       bordered = false,
+      size = 'middle',
       tableLayout = 'auto',
       virtual = false,
-      className = '',
-      testId
+      className,
+      testId,
+      columnWidths,
+      onColumnResize,
+      onColumnReorder,
+      onColumnVisibilityToggle,
+      onSortChange,
+      onFilterChange,
+      onCellEdit,
+      filters,
+      rowSelection,
+      theme
     } = this.props;
 
-    const containerStyles = createDataGridContainerStyles(size, bordered, className);
-    const tableStyles = createTableStyles(tableLayout, virtual);
+    // Merge rowSelection with selection for backward compatibility
+    const mergedSelection = rowSelection || selection;
+
+    if (!theme) {
+      throw new Error('DataGrid requires a theme prop');
+    }
+
+    const containerStyles = createDataGridContainerStyles(theme, size, bordered, className);
+    const tableStyles = createTableStyles(theme, tableLayout, virtual);
+    const headerStyles = createTableHeaderStyles(theme, size);
+    const bodyStyles = createTableBodyStyles(theme);
 
     return (
-      <div
-        ref={this.containerRef}
-        css={containerStyles}
-        data-testid={testId}
-      >
-        <div style={{ overflowX: 'auto' }}>
-          <table
-            ref={this.tableRef}
-            css={tableStyles}
-          >
-            {this.renderTableHeader()}
-            {this.renderTableBody()}
+      <div className={cx(containerStyles)} data-testid={testId} ref={this.containerRef}>
+        <div style={scroll ? { overflow: 'auto', maxWidth: scroll.x, maxHeight: scroll.y } : {}}>
+          <table className={tableStyles} ref={this.tableRef}>
+            <thead className={headerStyles}>
+              <tr>
+                {mergedSelection && (
+                  <th className={createSelectionColumnStyles(theme)}>
+                    <input
+                      type={mergedSelection.type}
+                      className="selection-checkbox"
+                      checked={mergedSelection.selectedRowKeys?.length === dataSource.length}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          const allKeys = dataSource.map((record, index) =>
+                            this.getRowKey(record, index)
+                          );
+                          mergedSelection.onChange?.(allKeys, dataSource);
+                        } else {
+                          mergedSelection.onChange?.([], []);
+                        }
+                      }}
+                    />
+                  </th>
+                )}
+                {columns.map((column) => (
+                  <th
+                    key={column.key}
+                    className={cx(
+                      column.resizable && createResizeHandleStyles(theme),
+                      column.align === 'center' && 'text-center',
+                      column.align === 'right' && 'text-right',
+                      column.fixed && `fixed-column fixed-${column.fixed}`,
+                      column.filterable && 'filterable-column'
+                    )}
+                    style={{
+                      width: columnWidths?.[column.key] || column.width,
+                      minWidth: column.minWidth,
+                      maxWidth: column.maxWidth,
+                      position: column.fixed ? 'sticky' : undefined,
+                      left: column.fixed === 'left' ? 0 : undefined,
+                      right: column.fixed === 'right' ? 0 : undefined,
+                      zIndex: column.fixed ? 10 : undefined,
+                      backgroundColor: column.fixed ? getColor(theme, 'background.primary') : undefined
+                    }}
+                    onClick={() => {
+                      if (column.sortable && onSortChange) {
+                        onSortChange(column.key);
+                      }
+                    }}
+                  >
+                    <div className="column-header-content">
+                      <div
+                        className="column-title"
+                        draggable={!!onColumnReorder}
+                        onDragStart={() => {
+                          if (onColumnReorder) {
+                            const index = columns.findIndex(col => col.key === column.key);
+                            this.startColumnReorder(column.key, index);
+                          }
+                        }}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          if (onColumnReorder && this.draggingColumn) {
+                            const targetIndex = columns.findIndex(col => col.key === column.key);
+                            onColumnReorder(this.draggingColumn.startIndex, targetIndex);
+                            this.draggingColumn = null;
+                          }
+                        }}
+                      >
+                        {column.title}
+                      </div>
+                      <div className="column-controls">
+                        {column.sortable && sort?.field === column.key && (
+                          <span className="sort-indicator">
+                            {sort.direction === 'asc' ? '↑' : '↓'}
+                          </span>
+                        )}
+                        {column.filterable && (
+                          <span
+                            className="filter-indicator"
+                            title="Filter available"
+                            onClick={() => this.handleColumnVisibilityToggle(column.key)}
+                          >
+                            🔍
+                          </span>
+                        )}
+                        {column.fixed && (
+                          <span className="fixed-indicator" title="Fixed column">
+                            📌
+                          </span>
+                        )}
+                        {onColumnVisibilityToggle && (
+                          <span
+                            className="visibility-toggle"
+                            title="Toggle column visibility"
+                            onClick={() => this.handleColumnVisibilityToggle(column.key)}
+                          >
+                            👁️
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className={bodyStyles}>
+              {dataSource.map((record, index) => {
+                const key = this.getRowKey(record, index);
+                const isExpanded = expandable?.expandedRowKeys?.includes(key) ?? false;
+                const isSelected = mergedSelection?.selectedRowKeys?.includes(key);
+
+                return (
+                  <React.Fragment key={key}>
+                    <tr
+                      className={cx(
+                        isSelected && 'selected-row',
+                        isExpanded && 'expanded-row'
+                      )}
+                      onClick={() => {
+                        if (expandable) {
+                          const currentExpanded = [...expandable.expandedRowKeys];
+                          const index = currentExpanded.indexOf(key);
+                          if (index > -1) {
+                            currentExpanded.splice(index, 1);
+                          } else {
+                            currentExpanded.push(key);
+                          }
+                          expandable.onExpandedRowsChange?.(currentExpanded);
+                        }
+                      }}
+                    >
+                      {mergedSelection && (
+                        <td className={createSelectionColumnStyles(theme)}>
+                          <input
+                            type={mergedSelection.type}
+                            className="selection-checkbox"
+                            checked={isSelected}
+                            disabled={mergedSelection.getCheckboxProps?.(record)?.disabled}
+                            onChange={(e) => {
+                              if (mergedSelection.type === 'radio') {
+                                mergedSelection.onChange?.([key], [record]);
+                              } else {
+                                const currentKeys = [...mergedSelection.selectedRowKeys];
+                                if (e.target.checked) {
+                                  currentKeys.push(key);
+                                } else {
+                                  const index = currentKeys.indexOf(key);
+                                  if (index > -1) {
+                                    currentKeys.splice(index, 1);
+                                  }
+                                }
+                                mergedSelection.onChange?.(currentKeys, dataSource.filter((r, i) =>
+                                  currentKeys.includes(this.getRowKey(r, i))
+                                ));
+                              }
+                            }}
+                          />
+                        </td>
+                      )}
+                      {columns.map((column) => {
+                        const value = (record as any)[column.key];
+                        const isEditing = this.editingCell?.rowKey === key && this.editingCell?.field === column.key;
+
+                        return (
+                          <td
+                            key={column.key}
+                            className={cx(
+                              column.resizable && createResizeHandleStyles(theme),
+                              column.align === 'center' && createCellStyles(theme, 'center'),
+                              column.align === 'right' && createCellStyles(theme, 'right'),
+                              column.fixed && `fixed-column fixed-${column.fixed}`,
+                              column.editor && 'editable-cell',
+                              isEditing && 'editing-cell'
+                            )}
+                            style={{
+                              width: columnWidths?.[column.key] || column.width,
+                              minWidth: column.minWidth,
+                              maxWidth: column.maxWidth,
+                              position: column.fixed ? 'sticky' : undefined,
+                              left: column.fixed === 'left' ? 0 : undefined,
+                              right: column.fixed === 'right' ? 0 : undefined,
+                              zIndex: column.fixed ? 10 : undefined,
+                              backgroundColor: column.fixed
+                                ? getColor(theme, 'background.primary')
+                                : isEditing
+                                  ? getColor(theme, 'background.tertiary')
+                                  : undefined,
+                              cursor: column.resizable ? 'col-resize' : undefined
+                            }}
+                            onClick={() => {
+                              if (column.editor && onCellEdit) {
+                                this.startCellEdit(key, column.key, value);
+                              }
+                            }}
+                            onMouseDown={(e) => {
+                              if (column.resizable && onColumnResize) {
+                                this.startColumnResize(column.key, e);
+                              }
+                            }}
+                          >
+                            {isEditing && column.editor ? (
+                              this.renderCellEditor(column.editor, value, key, column.key)
+                            ) : column.render ? (
+                              column.render(value, record, index)
+                            ) : (
+                              value
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                    {expandable && isExpanded && (
+                      <tr>
+                        <td colSpan={columns.length + (selection ? 1 : 0)}>
+                          <div className={createExpandedRowStyles(theme)}>
+                            {expandable.expandedRowRender?.(record, index, 0, isExpanded)}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
+            </tbody>
           </table>
         </div>
+        {loading && (
+          <div className={createLoadingOverlayStyles(theme)}>
+            <div className="loading-spinner">Loading...</div>
+          </div>
+        )}
+        {filters && Object.keys(filters).length > 0 && (
+          <div className="filter-controls" style={{ padding: '8px', borderBottom: '1px solid #e9ecef' }}>
+            <strong>Filters:</strong>
+            {Object.entries(filters).map(([key, value]) => (
+              <span key={key} style={{ margin: '0 8px', padding: '4px 8px', backgroundColor: '#f0f0f0', borderRadius: '4px' }}>
+                {key}: {String(value)}
+                <button
+                  onClick={() => {
+                    const newFilters = { ...filters };
+                    delete newFilters[key];
+                    this.handleFilterChange(newFilters);
+                  }}
+                  style={{ marginLeft: '4px', border: 'none', background: 'none', cursor: 'pointer' }}
+                >
+                  ✕
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
+        {dataSource.length === 0 && (
+          <div className={createEmptyStateStyles(theme)}>
+            No data available
+          </div>
+        )}
+        {pagination && (
+          <div className={createPaginationStyles(theme, size)}>
+            <div className="pagination-info">
+              Showing {((pagination.current - 1) * pagination.pageSize) + 1} to {Math.min(pagination.current * pagination.pageSize, pagination.total)} of {pagination.total} items
+            </div>
+            <div className="pagination-controls">
+              {/* Page Size Selector */}
+              {pagination.showSizeChanger && pagination.pageSizeOptions && (
+                <select
+                  className="page-size-selector"
+                  value={pagination.pageSize}
+                  onChange={(e) => {
+                    const newPageSize = Number(e.target.value);
+                    pagination.onChange?.(1, newPageSize);
+                  }}
+                >
+                  {pagination.pageSizeOptions.map(size => (
+                    <option key={size} value={size}>
+                      {size} / page
+                    </option>
+                  ))}
+                </select>
+              )}
 
-        {this.renderPagination()}
-        {this.renderLoading()}
+              {/* Navigation Buttons */}
+              <button
+                className="pagination-button"
+                disabled={pagination.current <= 1}
+                onClick={() => pagination.onChange?.(pagination.current - 1, pagination.pageSize)}
+              >
+                Previous
+              </button>
+
+              {/* Page Numbers */}
+              {this.renderPageNumbers(pagination)}
+
+              <button
+                className="pagination-button"
+                disabled={pagination.current >= Math.ceil(pagination.total / pagination.pageSize)}
+                onClick={() => pagination.onChange?.(pagination.current + 1, pagination.pageSize)}
+              >
+                Next
+              </button>
+
+              {/* Quick Jumper */}
+              {pagination.showQuickJumper && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: getSpacing(theme, 'xs') }}>
+                  <span>Go to</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.ceil(pagination.total / pagination.pageSize)}
+                    defaultValue={pagination.current}
+                    style={{
+                      width: '50px',
+                      padding: getSpacing(theme, 'xs'),
+                      border: `${getBorderWidth(theme, 'thin')} solid ${getColor(theme, 'border.primary')}`,
+                      borderRadius: getRadius(theme, 'sm')
+                    }}
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        const target = e.target as HTMLInputElement;
+                        const page = Math.max(1, Math.min(
+                          Number(target.value),
+                          Math.ceil(pagination.total / pagination.pageSize)
+                        ));
+                        pagination.onChange?.(page, pagination.pageSize);
+                      }
+                    }}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
   }

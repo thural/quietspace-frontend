@@ -1,8 +1,7 @@
 
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { getSpacing, getColor, getTypography, getRadius, getBorderWidth } from '../../../utils';
-import { getShadowValue, getTransitionValue } from '../../../utils';
+import { getSpacing, getColor, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../../../utils/utils';
 
 /**
  * Creates data grid container styles using theme tokens
@@ -315,7 +314,7 @@ export const createFilterDropdownStyles = (theme: ThemeTokens): string => css`
     background-color: ${getColor(theme, 'background.primary')};
     border: ${getBorderWidth(theme, 'thin')} solid ${getColor(theme, 'border.primary')};
     border-radius: ${getRadius(theme, 'md')};
-    box-shadow: ${getShadowValue(theme, 'md')};
+    box-shadow: ${getShadow(theme, 'md')};
     padding: ${getSpacing(theme, 'sm')};
     min-width: 200px;
     

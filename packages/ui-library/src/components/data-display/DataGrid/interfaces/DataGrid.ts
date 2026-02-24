@@ -4,7 +4,7 @@
  * Type definitions for the DataGrid component with advanced grid features.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { BaseComponentProps } from '../../../types';
 
 /**
  * Column resize configuration interface
@@ -135,7 +135,7 @@ export interface IDataGridScroll {
 /**
  * Data grid Props
  */
-export interface IDataGridProps<T = any> extends IBaseComponentProps {
+export interface IDataGridProps<T = any> extends BaseComponentProps {
   /** Data source */
   dataSource: T[];
   /** Columns configuration */
@@ -149,7 +149,7 @@ export interface IDataGridProps<T = any> extends IBaseComponentProps {
   /** Selection configuration */
   selection?: IDataGridSelection;
   /** Filters */
-  filters?: IDataGridFilter[];
+  filters?: Record<string, any>;
   /** Sort configuration */
   sort?: IDataGridSort;
   /** Scroll configuration */
@@ -172,34 +172,24 @@ export interface IDataGridProps<T = any> extends IBaseComponentProps {
   tableLayout?: 'auto' | 'fixed';
   /** Custom CSS class */
   className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Theme object for token access (required for enterprise consistency) */
+  theme?: import('@quiet-space/core-theming').ThemeTokens;
+  /** Column widths */
+  columnWidths?: Record<string, number>;
+  /** Column resize handler */
+  onColumnResize?: (columnKey: string, width: number) => void;
+  /** Column reorder handler */
+  onColumnReorder?: (fromIndex: number, toIndex: number) => void;
+  /** Column visibility toggle handler */
+  onColumnVisibilityToggle?: (columnKey: string) => void;
+  /** Sort change handler */
+  onSortChange?: (field: string) => void;
+  /** Filter change handler */
+  onFilterChange?: (filters: Record<string, any>) => void;
+  /** Cell edit handler */
+  onCellEdit?: (rowKey: string | number, field: string, newValue: any) => void;
 }
 
-/**
- * Data grid State
- */
-export interface IDataGridState extends IBaseComponentState {
-  /** Current page */
-  currentPage: number;
-  /** Page size */
-  pageSize: number;
-  /** Selected row keys */
-  selectedRowKeys: (string | number)[];
-  /** Expanded row keys */
-  expandedRowKeys: (string | number)[];
-  /** Filters */
-  filters: IDataGridFilter[];
-  /** Sort configuration */
-  sort?: IDataGridSort;
-  /** Column widths */
-  columnWidths: Record<string, number>;
-  /** Editing cell */
-  editingCell?: {
-    rowKey: string | number;
-    field: string;
-    value: any;
-  };
-  /** Loading state */
-  loading: boolean;
-  /** Error state */
-  error?: Error;
-}
+export default IDataGridProps;

@@ -4,7 +4,7 @@
  * Exports all DataGrid component interfaces.
  */
 
-export type { 
+export type {
     IDataGridColumnResize,
     IDataGridCellEditor,
     IDataGridColumn,
@@ -13,6 +13,5 @@ export type {
     IDataGridFilter,
     IDataGridSort,
     IDataGridScroll,
-    IDataGridProps,
-    IDataGridState
+    IDataGridProps
 } from './DataGrid';
