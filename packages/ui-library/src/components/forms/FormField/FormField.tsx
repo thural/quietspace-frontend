@@ -1,7 +1,15 @@
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
 import { IFormFieldProps, IFormFieldState, IFormFieldValidationRule } from './interfaces';
-import { FormFieldContainer, LabelStyles, InputStyles, ErrorStyles, HelpTextStyles } from './styles';
+import {
+  createFormFieldContainerStyles,
+  createFormFieldLabelStyles,
+  createFormFieldInputStyles,
+  createFormFieldErrorStyles,
+  createFormFieldHelpTextStyles
+} from './styles';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
 /**
  * Extended props interface for FormField component
@@ -39,7 +47,7 @@ export class FormField extends BaseClassComponent<IFormFieldExtendedProps, IForm
 
   protected override getInitialState(): Partial<IFormFieldExtendedState> {
     const { value, defaultValue, error, touched } = this.props;
-    
+
     return {
       value: value !== undefined ? value : defaultValue || '',
       errorMessage: error || '',
@@ -166,21 +174,30 @@ export class FormField extends BaseClassComponent<IFormFieldExtendedProps, IForm
       return render(this.props, this.handleChange, this.handleBlur);
     }
 
+    const containerStyles = cx(
+      createFormFieldContainerStyles(theme, layout),
+      className
+    );
+
+    const labelStyles = createFormFieldLabelStyles(theme, required);
+    const inputStyles = createFormFieldInputStyles(theme, size, hasError);
+    const errorStyles = createFormFieldErrorStyles(theme);
+    const helpTextStyles = createFormFieldHelpTextStyles(theme);
+
     return (
       <div
-        css={FormFieldContainer(theme, layout)}
-        className={className}
+        className={containerStyles}
         data-testid={testId}
       >
         {label && (
-          <label css={LabelStyles(theme, required)} htmlFor={name}>
+          <label className={labelStyles} htmlFor={name}>
             {label}
           </label>
         )}
 
         {type === 'select' ? (
           <select
-            css={InputStyles(theme, size, hasError)}
+            className={inputStyles}
             id={name}
             name={name}
             value={value}
@@ -199,7 +216,7 @@ export class FormField extends BaseClassComponent<IFormFieldExtendedProps, IForm
           </select>
         ) : type === 'textarea' ? (
           <textarea
-            css={InputStyles(theme, size, hasError)}
+            className={inputStyles}
             id={name}
             name={name}
             value={value}
@@ -213,7 +230,7 @@ export class FormField extends BaseClassComponent<IFormFieldExtendedProps, IForm
           />
         ) : (
           <input
-            css={InputStyles(theme, size, hasError)}
+            className={inputStyles}
             id={name}
             name={name}
             type={type}
@@ -229,13 +246,13 @@ export class FormField extends BaseClassComponent<IFormFieldExtendedProps, IForm
         )}
 
         {hasError && (
-          <div css={ErrorStyles(theme)} data-testid={`${testId}-error`}>
+          <div className={errorStyles} data-testid={`${testId}-error`}>
             {errorMessage}
           </div>
         )}
 
         {helpText && (
-          <div css={HelpTextStyles(theme)} data-testid={`${testId}-help`}>
+          <div className={helpTextStyles} data-testid={`${testId}-help`}>
             {helpText}
           </div>
         )}

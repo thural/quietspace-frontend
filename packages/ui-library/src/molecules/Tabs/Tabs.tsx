@@ -1,6 +1,8 @@
 
 import { Children, ReactNode, isValidElement } from 'react';
+import { cx } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 import { ITabsProps, ITabProps, ITabsListProps, ITabPanelProps, ITabsState } from './interfaces';
 import {
   tabsContainerStyles,
@@ -25,7 +27,7 @@ class Tab extends BaseClassComponent<ITabProps, IBaseComponentState> {
 
     return (
       <button
-        css={tabButtonStyles(theme, false, undefined)}
+        className={tabButtonStyles(theme, false, undefined)}
         disabled={disabled}
       >
         {leftSection}
@@ -50,7 +52,7 @@ class TabsListInternal extends BaseClassComponent<ITabsListProps, IBaseComponent
     const { children, justify, grow, theme } = this.props;
 
     return (
-      <div css={tabsListStyles(theme, justify, grow)}>
+      <div className={tabsListStyles(theme, justify, grow)}>
         {children}
       </div>
     );
@@ -71,7 +73,7 @@ class TabPanelInternal extends BaseClassComponent<ITabPanelProps, IBaseComponent
     const { value, children, theme } = this.props;
 
     return (
-      <div css={tabPanelStyles(theme, false)} style={{ display: 'none' }}>
+      <div className={tabPanelStyles(theme, false)} style={{ display: 'none' }}>
         {children}
       </div>
     );
@@ -148,7 +150,7 @@ export class Tabs extends BaseClassComponent<ITabsProps, ITabsState> {
               tabs.push(
                 <button
                   key={tabProps.value}
-                  css={tabButtonStyles(theme, tabProps.value === activeValue, color)}
+                  className={tabButtonStyles(theme, tabProps.value === activeValue, color)}
                   onClick={() => this.handleTabClick(tabProps.value)}
                   disabled={tabProps.disabled}
                 >
@@ -163,7 +165,7 @@ export class Tabs extends BaseClassComponent<ITabsProps, ITabsState> {
           const panelProps = child.props as ITabPanelProps;
           const isActive = panelProps.value === activeValue;
           panels.push(
-            <div key={panelProps.value} css={tabPanelStyles(theme, panelProps.value === activeValue)}>
+            <div key={panelProps.value} className={tabPanelStyles(theme, panelProps.value === activeValue)}>
               {panelProps.children}
             </div>
           );
@@ -190,15 +192,11 @@ export class Tabs extends BaseClassComponent<ITabsProps, ITabsState> {
 
     return (
       <div
-        css={[
-          tabsContainerStyles(),
-          tabsResponsiveStyles(theme)
-        ]}
-        className={className}
+        className={cx(tabsContainerStyles(), tabsResponsiveStyles(theme), className)}
         data-testid={testId}
         {...props}
       >
-        <div css={tabsListStyles(theme, justify, grow)}>
+        <div className={tabsListStyles(theme, justify, grow)}>
           {tabs}
         </div>
         {panels}

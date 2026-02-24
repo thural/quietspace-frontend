@@ -1,6 +1,6 @@
 
 import React, { ReactNode } from 'react';
-import { css } from '@emotion/css';
+import { cx, css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { TextAreaStyledProps } from './interfaces';
@@ -80,7 +80,7 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
     } = this.props;
 
     return (
-      <div css={createTextAreaContainerStyles(theme || {} as any, error)} className={className}>
+      <div className={cx(createTextAreaContainerStyles(theme || {} as any, error), className)}>
         <textarea
           className="textarea-field"
           name={name}
@@ -91,10 +91,10 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
           minLength={minLength}
           hidden={hidden}
           disabled={disabled}
-          css={css`
+          className={cx(css`
             border-color: ${error ? (theme as ThemeTokens)?.colors?.semantic?.error : undefined};
             box-shadow: ${error ? `0 0 0 3px ${(theme as ThemeTokens)?.colors?.semantic?.error}20` : undefined};
-          `}
+          `, "textarea-field")}
           rows={rows}
           data-testid={testId}
           {...rest}

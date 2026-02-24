@@ -1,8 +1,9 @@
-import {BaseClassComponent, IBaseComponentState} from '../../components/base/BaseClassComponent';
-import {ChangeEvent, ReactNode} from 'react';
-import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
-import {ICheckBoxProps, ICheckBoxState} from './interfaces';
-import {CheckBoxInput, CheckBoxWrapper} from './styles';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { ChangeEvent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+import { ICheckBoxProps, ICheckBoxState } from './interfaces';
+import { CheckBoxInput, CheckBoxWrapper } from './styles';
 
 /**
  * Extended props interface for CheckBox component
@@ -85,7 +86,7 @@ export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckB
     const { checked, isFocused } = this.state;
 
     return (
-      <div className={CheckBoxWrapper(theme)} data-testid={testId} {...props}>
+      <div className={cx(CheckBoxWrapper(theme), className)} data-testid={testId} {...props}>
         <input
           className={CheckBoxInput(theme, size, error)}
           type="checkbox"

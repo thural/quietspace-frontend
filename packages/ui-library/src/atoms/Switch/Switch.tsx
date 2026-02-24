@@ -1,6 +1,8 @@
 
 import { ReactNode, ChangeEvent } from 'react';
+import { cx } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 import { ISwitchProps } from './interfaces';
 import { createSwitchContainerStyles } from './styles';
 
@@ -63,7 +65,7 @@ export class Switch extends BaseClassComponent<ISwitchProps, ISwitchState> {
         const containerStyles = createSwitchContainerStyles(theme, size);
 
         return (
-            <div css={containerStyles} className={className} data-testid={testId} {...props}>
+            <div className={cx(createSwitchContainerStyles(theme, size), className)} data-testid={testId} {...props}>
                 {label && labelPosition === 'left' && (
                     <label className="switch-label">{label}</label>
                 )}

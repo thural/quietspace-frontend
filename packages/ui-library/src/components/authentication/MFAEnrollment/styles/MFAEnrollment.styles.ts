@@ -1,6 +1,6 @@
+/** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { getSpacing, getColor, getTypography, getRadius } from '../../../utils';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
 /**
  * Creates styles for MFAEnrollment container using theme tokens
@@ -12,21 +12,21 @@ export const createMFAEnrollmentContainerStyles = (theme: ThemeTokens): string =
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${getSpacing(theme, 'xl')};
+  padding: ${theme.spacing.xl};
   min-width: 500px;
-  gap: ${getSpacing(theme, 'lg')};
-  border-radius: ${getRadius(theme, 'lg')};
-  background-color: ${getColor(theme, 'background.primary')};
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+  gap: ${theme.spacing.lg};
+  border-radius: ${theme.radius.lg};
+  background-color: ${theme.colors.background.primary};
+  box-shadow: ${theme.shadows.md};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   &:hover {
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    box-shadow: ${theme.shadows.lg};
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: ${theme.breakpoints.sm}) {
     min-width: 320px;
-    padding: ${getSpacing(theme, 'lg')};
+    padding: ${theme.spacing.lg};
   }
 `;
 
@@ -36,12 +36,12 @@ export const createMFAEnrollmentContainerStyles = (theme: ThemeTokens): string =
  * @returns {string} CSS string for styling
  */
 export const createMFAEnrollmentTitleStyles = (theme: ThemeTokens): string => css`
-  margin-bottom: ${getSpacing(theme, 'lg')};
+  margin-bottom: ${theme.spacing.lg};
   text-align: center;
-  color: ${getColor(theme, 'text.primary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-weight: ${getTypography(theme, 'fontWeight.bold')};
-  font-size: ${getTypography(theme, 'fontSize.h2')};
+  color: ${theme.colors.text.primary};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-weight: ${theme.typography.fontWeight.bold};
+  font-size: ${theme.typography.fontSize['2xl']};
 `;
 
 /**
@@ -50,12 +50,12 @@ export const createMFAEnrollmentTitleStyles = (theme: ThemeTokens): string => cs
  * @returns {string} CSS string for styling
  */
 export const createMFAEnrollmentDescriptionStyles = (theme: ThemeTokens): string => css`
-  margin-bottom: ${getSpacing(theme, 'lg')};
+  margin-bottom: ${theme.spacing.lg};
   text-align: center;
-  color: ${getColor(theme, 'text.secondary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-size: ${getTypography(theme, 'fontSize.md')};
-  line-height: 1.5;
+  color: ${theme.colors.text.secondary};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-size: ${theme.typography.fontSize.base};
+  line-height: ${theme.typography.lineHeight.normal};
 `;
 
 /**
@@ -66,8 +66,8 @@ export const createMFAEnrollmentDescriptionStyles = (theme: ThemeTokens): string
 export const createMethodSelectionStyles = (theme: ThemeTokens): string => css`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: ${getSpacing(theme, 'md')};
-  margin-bottom: ${getSpacing(theme, 'lg')};
+  gap: ${theme.spacing.md};
+  margin-bottom: ${theme.spacing.lg};
   width: 100%;
 `;
 
@@ -80,18 +80,18 @@ export const createMethodOptionStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: ${getSpacing(theme, 'lg')};
-  border: 2px solid ${getColor(theme, 'border.primary')};
-  border-radius: ${getRadius(theme, 'md')};
-  background-color: ${getColor(theme, 'background.primary')};
+  padding: ${theme.spacing.lg};
+  border: 2px solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  background-color: ${theme.colors.background.primary};
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
   
   &:hover {
-    border-color: ${getColor(theme, 'primary')};
-    background-color: ${getColor(theme, 'background.secondary')};
+    border-color: ${theme.colors.brand?.['500'] || '#3b82f6'};
+    background-color: ${theme.colors.background.secondary};
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: ${theme.shadows.md};
   }
   
   &:active {
@@ -105,9 +105,9 @@ export const createMethodOptionStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createSelectedMethodStyles = (theme: ThemeTokens): string => css`
-  border-color: ${getColor(theme, 'primary')};
-  background-color: ${getColor(theme, 'primary')};
-  color: ${getColor(theme, 'text.inverse')};
+  border-color: ${theme.colors.brand?.['500'] || '#3b82f6'};
+  background-color: ${theme.colors.brand?.['50'] || '#eff6ff'};
+  color: ${theme.colors.text.primary};
 `;
 
 /**
@@ -116,9 +116,9 @@ export const createSelectedMethodStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createMethodIconStyles = (theme: ThemeTokens): string => css`
-  font-size: 2rem;
-  margin-bottom: ${getSpacing(theme, 'sm')};
-  color: ${getColor(theme, 'text.primary')};
+  font-size: ${theme.typography.fontSize.xl};
+  margin-bottom: ${theme.spacing.sm};
+  color: ${theme.colors.text.primary};
 `;
 
 /**
@@ -127,10 +127,10 @@ export const createMethodIconStyles = (theme: ThemeTokens): string => css`
  * @returns {string} CSS string for styling
  */
 export const createMethodNameStyles = (theme: ThemeTokens): string => css`
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-size: ${getTypography(theme, 'fontSize.md')};
-  font-weight: ${getTypography(theme, 'fontWeight.medium')};
-  color: ${getColor(theme, 'text.primary')};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.primary};
   text-align: center;
 `;
 
@@ -142,9 +142,9 @@ export const createMethodNameStyles = (theme: ThemeTokens): string => css`
 export const createEnrollmentFormStyles = (theme: ThemeTokens): string => css`
   display: flex;
   flex-direction: column;
-  gap: ${getSpacing(theme, 'md')};
+  gap: ${theme.spacing.md};
   width: 100%;
-  margin-top: ${getSpacing(theme, 'lg')};
+  margin-top: ${theme.spacing.lg};
 `;
 
 /**
@@ -157,10 +157,10 @@ export const createLoadingStyles = (theme: ThemeTokens): string => css`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${getSpacing(theme, 'xl')};
-  color: ${getColor(theme, 'text.secondary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-size: ${getTypography(theme, 'fontSize.md')};
+  padding: ${theme.spacing.xl};
+  color: ${theme.colors.text.secondary};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-size: ${theme.typography.fontSize.base};
 `;
 
 /**
@@ -173,11 +173,122 @@ export const createErrorStyles = (theme: ThemeTokens): string => css`
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: ${getSpacing(theme, 'xl')};
-  color: ${getColor(theme, 'error.primary')};
-  font-family: ${getTypography(theme, 'fontFamily.primary')};
-  font-size: ${getTypography(theme, 'fontSize.md')};
+  padding: ${theme.spacing.xl};
+  color: ${theme.colors.semantic.error};
+  font-family: ${theme.typography.fontFamily.sans.join(', ')};
+  font-size: ${theme.typography.fontSize.base};
   text-align: center;
+`;
+
+/**
+ * Input field styles
+ */
+export const createInputStyles = (theme: ThemeTokens): string => css`
+  width: 100%;
+  padding: ${theme.spacing.md};
+  border: 2px solid ${theme.colors.border.light};
+  border-radius: ${theme.radius.md};
+  font-size: ${theme.typography.fontSize.base};
+  background-color: ${theme.colors.background.primary};
+  color: ${theme.colors.text.primary};
+  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.brand?.['500'] || '#3b82f6'};
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  }
+
+  &:disabled {
+    background-color: ${theme.colors.background.tertiary};
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+`;
+
+/**
+ * Button styles
+ */
+export const createButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' = 'primary'): string => {
+  const baseStyles = css`
+    width: 100%;
+    padding: ${theme.spacing.md} ${theme.spacing.lg};
+    border: none;
+    border-radius: ${theme.radius.md};
+    font-size: ${theme.typography.fontSize.base};
+    font-weight: ${theme.typography.fontWeight.medium};
+    cursor: pointer;
+    transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+    text-align: center;
+
+    &:disabled {
+      background-color: ${theme.colors.background.tertiary};
+      color: ${theme.colors.text.tertiary};
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+  `;
+
+  const variantStyles = {
+    primary: css`
+      background-color: ${theme.colors.brand?.['500'] || '#3b82f6'};
+      color: ${theme.colors.text.inverse};
+
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.brand?.['600'] || '#2563eb'};
+      }
+    `,
+    secondary: css`
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
+      border: 1px solid ${theme.colors.border.light};
+
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.background.tertiary};
+      }
+    `
+  };
+
+  return css([baseStyles, variantStyles[variant]]);
+};
+
+/**
+ * Complete state styles
+ */
+export const createCompleteStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${theme.spacing.md};
+  padding: ${theme.spacing.xl};
+  text-align: center;
+`;
+
+/**
+ * Success icon styles
+ */
+export const createSuccessIconStyles = (theme: ThemeTokens): string => css`
+  font-size: 3rem;
+  color: ${theme.colors.semantic.success};
+`;
+
+/**
+ * Success title styles
+ */
+export const createSuccessTitleStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize['2xl']};
+  font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text.primary};
+  margin: 0;
+`;
+
+/**
+ * Success message styles
+ */
+export const createSuccessMessageStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.base};
+  color: ${theme.colors.text.secondary};
+  margin: 0;
 `;
 
 /**

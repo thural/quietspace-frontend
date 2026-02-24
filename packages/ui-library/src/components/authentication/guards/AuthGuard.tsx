@@ -1,27 +1,50 @@
-import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import React, { PureComponent, ReactNode } from 'react';
+import { Navigate } from 'react-router-dom';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+
+import { IAuthGuardProps, IAuthGuardState } from './interfaces/IAuthGuard';
+import { createAuthGuardStyles } from './styles/AuthGuard.styles';
+
 // TODO: Update import path - React hooks moved to main-app
 // TODO: Replace with: import { useFeatureAuth } from '@quiet-space/main-app/src/core/hooks/authentication';
 import { useFeatureAuth } from '@/core/hooks/useAuthentication';
 import LoadingFallback from '@/app/LoadingFallback';
 import ErrorFallback from '@/shared/ui/components/feedback/ErrorFallback';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { IAuthGuardProps, IAuthGuardState } from './interfaces/AuthGuard';
 
 /**
- * AuthGuard Service - Handles authentication state management and validation
+ * Auth Guard Service - Handles authentication state management and validation
+ * 
+ * Enterprise service class that encapsulates authentication logic
+ * following SOLID principles with proper separation of concerns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ * @since 2024-01-01
  */
 class AuthGuardService {
-  private featureAuth: any;
+  private readonly featureAuth: any;
 
+  /**
+   * Creates a new AuthGuardService instance.
+   * 
+   * @param {any} featureAuth - The authentication feature service
+   * @throws {Error} When featureAuth is null or undefined
+   */
   constructor(featureAuth: any) {
+    if (!featureAuth) {
+      throw new Error('FeatureAuth service is required');
+    }
     this.featureAuth = featureAuth;
   }
 
   /**
-   * Initialize authentication state
+   * Initialize authentication state with enterprise error handling.
+   * 
+   * @returns {Promise<IAuthGuardState>} The initialized authentication state
+   * @throws {Error} When initialization fails
    */
-  async initializeAuthState(): Promise<IAuthGuardState> {
+  public async initializeAuthState(): Promise<IAuthGuardState> {
     try {
       const isAuthenticated = this.featureAuth.isAuthenticated;
 
@@ -34,7 +57,10 @@ class AuthGuardService {
         isMounted: true,
         hasError: false,
         error: null,
-        redirect: null
+        redirect: null,
+        userRoles: [],
+        userPermissions: [],
+        isAuthorized: isAuthenticated
       };
     } catch (error) {
       console.error('AuthGuard initialization error:', error);
@@ -47,17 +73,22 @@ class AuthGuardService {
         isMounted: true,
         hasError: true,
         error: error as Error,
-        redirect: null
+        redirect: null,
+        userRoles: [],
+        userPermissions: [],
+        isAuthorized: false
       };
     }
   }
 
   /**
-   * Check authentication status
+   * Check authentication status with validation.
+   * 
+   * @returns {Promise<boolean>} True if authenticated, false otherwise
    */
-  async checkAuthentication(): Promise<boolean> {
+  public async checkAuthentication(): Promise<boolean> {
     try {
-      return this.featureAuth.isAuthenticated;
+      return Boolean(this.featureAuth.isAuthenticated);
     } catch (error) {
       console.error('Authentication check failed:', error);
       return false;
@@ -65,19 +96,32 @@ class AuthGuardService {
   }
 
   /**
-   * Handle authentication errors
+   * Handle authentication errors with proper logging.
+   * 
+   * @param {Error} error - The error to handle
+   * @returns {void}
    */
-  handleError(error: Error): void {
+  public handleError(error: Error): void {
     console.error('AuthGuard error:', error);
+    // Additional error reporting could be added here
   }
 
   /**
-   * Determine if redirect is needed
+   * Determine if redirect is needed based on authentication state.
+   * 
+   * @param {IAuthGuardState} state - Current authentication state
+   * @param {boolean} requireAuth - Whether authentication is required
+   * @param {string} [redirectTo] - Custom redirect path
+   * @returns {{ shouldRedirect: boolean; to?: string }} Redirect decision
    */
-  shouldRedirect(state: IAuthGuardState, requireAuth: boolean): { shouldRedirect: boolean; to?: string } {
+  public shouldRedirect(
+    state: IAuthGuardState,
+    requireAuth: boolean,
+    redirectTo?: string
+  ): { shouldRedirect: boolean; to?: string } {
     // Authentication required but not authenticated
     if (requireAuth && !state.isAuthenticated) {
-      return { shouldRedirect: true, to: '/signin' };
+      return { shouldRedirect: true, to: redirectTo || '/signin' };
     }
 
     // Authentication not required but authenticated (for login/register pages)
@@ -87,99 +131,267 @@ class AuthGuardService {
 
     return { shouldRedirect: false };
   }
+
+  /**
+   * Check if user has required permissions.
+   * 
+   * @param {string[]} requiredPermissions - Required permissions
+   * @param {string[]} userPermissions - User's permissions
+   * @returns {boolean} True if user has all required permissions
+   */
+  public hasPermissions(requiredPermissions: string[], userPermissions: string[]): boolean {
+    if (!requiredPermissions || requiredPermissions.length === 0) {
+      return true;
+    }
+    return requiredPermissions.every(permission => userPermissions.includes(permission));
+  }
+
+  /**
+   * Check if user has required roles.
+   * 
+   * @param {string[]} requiredRoles - Required roles
+   * @param {string[]} userRoles - User's roles
+   * @returns {boolean} True if user has all required roles
+   */
+  public hasRoles(requiredRoles: string[], userRoles: string[]): boolean {
+    if (!requiredRoles || requiredRoles.length === 0) {
+      return true;
+    }
+    return requiredRoles.every(role => userRoles.includes(role));
+  }
 }
 
 /**
- * AuthGuard Component - Class-based implementation
+ * AuthGuard Component - Enterprise class-based implementation
  * 
  * Enterprise-grade authentication guard component that provides layered authentication
- * checking with proper fallbacks and enterprise-standard error handling.
+ * checking with proper fallbacks, theme integration, and enterprise-standard error handling.
+ * 
+ * Features:
+ * - Authentication state management with reactive updates
+ * - Role and permission-based authorization
+ * - Theme integration with @emotion/css
+ * - Enterprise error boundaries and recovery
+ * - Accessibility-first design with ARIA support
+ * - Performance optimization with PureComponent
  * 
  * Redirects:
  * - Unauthenticated users (requireAuth=true) → /signin
  * - Authenticated users on auth pages (requireAuth=false) → /feed
  * 
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ * @since 2024-01-01
  */
-class AuthGuard extends BaseClassComponent<IAuthGuardProps, IAuthGuardState> {
-  private authGuardService: AuthGuardService;
-  private featureAuth: any;
-  private location: any;
+class AuthGuard extends PureComponent<IAuthGuardProps, IAuthGuardState> {
+  static displayName = 'AuthGuard';
 
+  static defaultProps: Partial<IAuthGuardProps> = {
+    requireAuth: true,
+    strictMode: false,
+    redirectPath: '/signin'
+  };
+
+  private readonly authGuardService: AuthGuardService;
+  private readonly featureAuth: any;
+  private readonly location: Location;
+
+  /**
+   * Creates a new AuthGuard instance.
+   * 
+   * @param {IAuthGuardProps} props - Component props
+   * @throws {Error} When required dependencies are missing
+   */
   constructor(props: IAuthGuardProps) {
     super(props);
 
-    this.featureAuth = useFeatureAuth();
+    // Initialize dependencies with proper error handling
+    try {
+      this.featureAuth = useFeatureAuth();
+      if (!this.featureAuth) {
+        throw new Error('FeatureAuth service is required');
+      }
+    } catch (error) {
+      console.error('Failed to initialize FeatureAuth:', error);
+      throw error;
+    }
+
     this.authGuardService = new AuthGuardService(this.featureAuth);
-    this.location = useLocation();
+
+    // Get location safely - fallback to window.location if needed
+    try {
+      this.location = window.location;
+    } catch {
+      this.location = {
+        pathname: window.location?.pathname || '/',
+        search: window.location?.search || '',
+        hash: window.location?.hash || '',
+        state: null,
+        href: window.location?.href || '',
+        origin: window.location?.origin || '',
+        host: window.location?.host || '',
+        hostname: window.location?.hostname || '',
+        port: window.location?.port || '',
+        protocol: window.location?.protocol || '',
+        assign: window.location?.assign || (() => { }),
+        replace: window.location?.replace || (() => { }),
+        reload: window.location?.reload || (() => { }),
+        ancestorOrigins: {}
+      } as unknown as Location;
+    }
 
     this.state = {
       isAuthenticated: false,
       isLoading: true,
       isError: false,
       isInitialized: false,
-      location: null,
+      location: this.location,
       isMounted: false,
       hasError: false,
       error: null,
-      redirect: null
+      redirect: null,
+      userRoles: [],
+      userPermissions: [],
+      isAuthorized: false
     };
   }
 
-  override componentDidMount(): void {
+  /**
+   * Component lifecycle: Initialize authentication state
+   */
+  public componentDidMount(): void {
     this.setState({ isMounted: true });
     this.initializeAuthentication();
   }
 
-  override componentDidUpdate(prevProps: IAuthGuardProps): void {
-    if (prevProps.requireAuth !== this.props.requireAuth) {
-      this.checkRedirectConditions();
+  /**
+   * Component lifecycle: Handle prop updates
+   */
+  public componentDidUpdate(prevProps: IAuthGuardProps): void {
+    const { requireAuth, requiredRoles, requiredPermissions } = this.props;
+    const {
+      requireAuth: prevRequireAuth,
+      requiredRoles: prevRequiredRoles,
+      requiredPermissions: prevRequiredPermissions
+    } = prevProps;
+
+    // Check if authentication requirements changed
+    if (
+      requireAuth !== prevRequireAuth ||
+      JSON.stringify(requiredRoles) !== JSON.stringify(prevRequiredRoles) ||
+      JSON.stringify(requiredPermissions) !== JSON.stringify(prevRequiredPermissions)
+    ) {
+      this.checkAuthorizationConditions();
     }
   }
 
-  override componentWillUnmount(): void {
+  /**
+   * Component lifecycle: Cleanup on unmount
+   */
+  public componentWillUnmount(): void {
     this.setState({ isMounted: false });
   }
 
   /**
-   * Initialize authentication state
+   * Initialize authentication state with enterprise error handling.
+   * 
+   * @private
+   * @returns {Promise<void>}
    */
   private initializeAuthentication = async (): Promise<void> => {
+    if (!this.state.isMounted) return;
+
     try {
-      this.setState({ isLoading: true, hasError: false, error: null });
+      this.setState({
+        isLoading: true,
+        hasError: false,
+        error: null
+      });
 
       const authState = await this.authGuardService.initializeAuthState();
 
-      this.setState({
-        ...authState,
-        isLoading: false
-      });
+      if (this.state.isMounted) {
+        this.setState({
+          ...authState,
+          isLoading: false
+        });
+      }
 
     } catch (error) {
       this.authGuardService.handleError(error as Error);
-      this.setState({
-        isAuthenticated: false,
-        isLoading: false,
-        hasError: true,
-        error: error as Error,
-        isInitialized: true,
-        location: window.location as any
-      });
+
+      if (this.state.isMounted) {
+        this.setState({
+          isAuthenticated: false,
+          isLoading: false,
+          hasError: true,
+          error: error as Error,
+          isInitialized: true,
+          location: this.location,
+          userRoles: [],
+          userPermissions: [],
+          isAuthorized: false
+        });
+      }
     }
   };
 
   /**
-   * Check redirect conditions
+   * Check authorization conditions including roles and permissions.
+   * 
+   * @private
+   * @returns {void}
    */
-  private checkRedirectConditions = (): void => {
-    const { requireAuth, redirectTo = '/signin' } = this.props;
-    const redirectDecision = this.authGuardService.shouldRedirect(this.state, requireAuth || false);
+  private checkAuthorizationConditions = (): void => {
+    const { requireAuth, requiredRoles = [], requiredPermissions = [] } = this.props;
+    const { isAuthenticated, userRoles = [], userPermissions = [] } = this.state;
+
+    // Check authentication first
+    if (requireAuth && !isAuthenticated) {
+      this.handleRedirect();
+      return;
+    }
+
+    // Check roles if authenticated
+    if (isAuthenticated && requiredRoles.length > 0) {
+      const hasRequiredRoles = this.authGuardService.hasRoles(requiredRoles, userRoles);
+      if (!hasRequiredRoles) {
+        this.handleUnauthorized('Insufficient roles');
+        return;
+      }
+    }
+
+    // Check permissions if authenticated
+    if (isAuthenticated && requiredPermissions.length > 0) {
+      const hasRequiredPermissions = this.authGuardService.hasPermissions(requiredPermissions, userPermissions);
+      if (!hasRequiredPermissions) {
+        this.handleUnauthorized('Insufficient permissions');
+        return;
+      }
+    }
+
+    // Update authorization status
+    this.setState({ isAuthorized: true });
+  };
+
+  /**
+   * Handle redirect to authentication page.
+   * 
+   * @private
+   * @returns {void}
+   */
+  private handleRedirect = (): void => {
+    const { redirectTo } = this.props;
+    const redirectDecision = this.authGuardService.shouldRedirect(
+      this.state,
+      true,
+      redirectTo
+    );
 
     if (redirectDecision.shouldRedirect && redirectDecision.to) {
-      // Handle redirect through state update
       this.setState({
         redirect: {
-          to: redirectTo,
+          to: redirectDecision.to,
           state: { from: this.state.location || this.location }
         }
       });
@@ -187,40 +399,138 @@ class AuthGuard extends BaseClassComponent<IAuthGuardProps, IAuthGuardState> {
   };
 
   /**
-   * Render loading state
+   * Handle unauthorized access.
+   * 
+   * @private
+   * @param {string} reason - Reason for unauthorized access
+   * @returns {void}
    */
-  private renderLoadingState = (): React.ReactNode => {
-    return this.props.fallback || <LoadingFallback />;
-  };
+  private handleUnauthorized = (reason: string): void => {
+    const { onUnauthorized, fallback } = this.props;
 
-  /**
-   * Render error state
-   */
-  private renderErrorState = (): React.ReactNode => {
-    return this.props.fallback || <ErrorFallback error="Authentication service unavailable" />;
-  };
+    console.warn(`AuthGuard: ${reason}`);
 
-  /**
-   * Render redirect
-   */
-  private renderRedirect = (): React.ReactNode => {
-    const { redirect } = this.state;
-    if (redirect) {
-      return <Navigate to={redirect.to} state={redirect.state} replace />;
+    // Call unauthorized callback if provided
+    if (onUnauthorized) {
+      try {
+        onUnauthorized();
+      } catch (error) {
+        console.error('AuthGuard: Error in onUnauthorized callback:', error);
+      }
     }
+
+    // Update state to show unauthorized
+    this.setState({
+      isAuthorized: false,
+      hasError: true,
+      error: new Error(reason)
+    });
+  };
+
+  /**
+   * Render loading state with theme integration.
+   * 
+   * @private
+   * @returns {ReactNode} Loading component
+   */
+  private renderLoadingState = (): ReactNode => {
+    const { fallback, theme } = this.props;
+
+    if (fallback) {
+      return fallback;
+    }
+
+    return (
+      <div
+        className={cx(createAuthGuardStyles(theme).container)}
+        role="status"
+        aria-label="Loading authentication"
+      >
+        <LoadingFallback />
+      </div>
+    );
+  };
+
+  /**
+   * Render error state with theme integration.
+   * 
+   * @private
+   * @returns {ReactNode} Error component
+   */
+  private renderErrorState = (): ReactNode => {
+    const { fallback, theme, error: errorProp } = this.props;
+    const { error } = this.state;
+
+    const errorMessage = errorProp || error?.message || 'Authentication service unavailable';
+
+    if (fallback) {
+      return fallback;
+    }
+
+    return (
+      <div
+        className={cx(createAuthGuardStyles(theme).container)}
+        role="alert"
+        aria-live="polite"
+      >
+        <ErrorFallback error={errorMessage} />
+      </div>
+    );
+  };
+
+  /**
+   * Render redirect component.
+   * 
+   * @private
+   * @returns {ReactNode} Navigate component or null
+   */
+  private renderRedirect = (): ReactNode => {
+    const { redirect } = this.state;
+
+    if (redirect) {
+      return (
+        <Navigate
+          to={redirect.to}
+          state={redirect.state}
+          replace
+        />
+      );
+    }
+
     return null;
   };
 
   /**
-   * Main render method
+   * Main render method with enterprise theme integration and accessibility.
+   * 
+   * @returns {ReactNode} Rendered component
    */
-  override render(): React.ReactNode {
-    const { children, requireAuth = true } = this.props;
+  public render(): ReactNode {
+    const {
+      children,
+      requireAuth = true,
+      className,
+      testId = 'auth-guard',
+      theme,
+      ...rest
+    } = this.props;
+
+    // Validate theme requirement
+    if (!theme) {
+      throw new Error('AuthGuard component requires a theme prop');
+    }
+
+    const styles = createAuthGuardStyles(theme);
 
     // Check for redirect first
-    const redirectDecision = this.authGuardService.shouldRedirect(this.state, requireAuth);
+    const redirectDecision = this.authGuardService.shouldRedirect(
+      this.state,
+      requireAuth,
+      this.props.redirectPath
+    );
+
     if (redirectDecision.shouldRedirect) {
-      const to = this.props.redirectTo || redirectDecision.to || '/signin';
+      const to = this.props.redirectPath || redirectDecision.to || '/signin';
       return (
         <Navigate
           to={to}
@@ -240,8 +550,42 @@ class AuthGuard extends BaseClassComponent<IAuthGuardProps, IAuthGuardState> {
       return this.renderErrorState();
     }
 
-    // All checks passed - render children
-    return <>{children}</>;
+    // Authorization check for authenticated users
+    if (this.state.isAuthenticated) {
+      const { requiredRoles = [], requiredPermissions = [] } = this.props;
+      const { userRoles = [], userPermissions = [] } = this.state;
+
+      // Check roles
+      if (requiredRoles.length > 0) {
+        const hasRequiredRoles = this.authGuardService.hasRoles(requiredRoles, userRoles);
+        if (!hasRequiredRoles) {
+          return this.renderErrorState();
+        }
+      }
+
+      // Check permissions
+      if (requiredPermissions.length > 0) {
+        const hasRequiredPermissions = this.authGuardService.hasPermissions(requiredPermissions, userPermissions);
+        if (!hasRequiredPermissions) {
+          return this.renderErrorState();
+        }
+      }
+    }
+
+    // All checks passed - render children with theme wrapper
+    return (
+      <div
+        className={cx(styles.container, className)}
+        data-testid={testId}
+        data-authenticated={this.state.isAuthenticated}
+        data-authorized={this.state.isAuthorized}
+        role="region"
+        aria-label="Protected content"
+        {...rest}
+      >
+        {children}
+      </div>
+    );
   }
 }
 

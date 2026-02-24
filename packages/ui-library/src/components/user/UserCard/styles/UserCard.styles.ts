@@ -12,16 +12,29 @@ import { css } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Creates avatar container styles
+ * Creates avatar container with proper styling
  */
-export const userCardAvatarContainerStyles = (theme: ThemeTokens): string => css`
-  flex-shrink: 0;
+export const createUserCardAvatarStyles = (theme: ThemeTokens): string => css`
+  width: 48px;
+  height: 48px;
+  border-radius: ${theme.radius.full};
+  overflow: hidden;
+  background: ${theme.colors.brand?.['500']};
+  color: ${theme.colors.text.inverse};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: ${theme.typography.fontWeight.medium};
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  user-select: none;
 `;
 
 /**
  * Creates avatar image styles
  */
-export const userCardAvatarImageStyles = (theme: ThemeTokens): string => css`
+export const createUserCardAvatarImageStyles = (theme: ThemeTokens): string => css`
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -72,14 +85,6 @@ export const userCardContentStyles = (
   padding: ${theme.spacing.lg};
 `;
 
-/**
- * User card avatar container styles
- */
-export const userCardAvatarContainerStyles = (
-  theme: ThemeTokens
-) => css`
-  flex-shrink: 0;
-`;
 
 /**
  * User card details container styles

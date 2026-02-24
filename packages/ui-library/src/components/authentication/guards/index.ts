@@ -1,25 +1,40 @@
 /**
- * Auth Guards Export
+ * Authentication Guards Index
  * 
- * Clean barrel export for authentication guard components following
- * decoupled architecture patterns.
+ * Enterprise authentication guard components with comprehensive
+ * authentication and authorization support.
+ * 
+ * Exports:
+ * - AuthGuard: Route-level authentication guard with enterprise features
+ * - withAuth: Higher-order component for component-level authentication
+ * - PermissionGate: Permission-based component renderer
+ * - useAuth: Hook for authentication status and permissions
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
+ * @since 2024-01-01
  */
 
-// Guard Components
+// Main component exports
 export { default as AuthGuard } from './AuthGuard';
-export type { IAuthGuardProps, IAuthGuardState } from './interfaces/IAuthGuard';
-
-export { default as ProtectedRoute } from './ProtectedRoute';
-export type { IProtectedRouteProps, IProtectedRouteState } from './interfaces/IProtectedRoute';
-
-export { default as EnterpriseRoutesPattern } from './EnterpriseRoutesPattern';
-export type { IEnterpriseRoutesPatternProps, IEnterpriseRoutesPatternState } from './interfaces/IEnterpriseRoutesPattern';
-
 export { default as withAuth } from './withAuth';
-export type { IWithAuthProps, IWithAuthState } from './interfaces/IWithAuth';
+export { useAuth, PermissionGate } from './withAuth';
 
-// Re-export common interfaces
-export type { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+// Interface exports
+export type { IAuthGuardProps, IAuthGuardState } from './interfaces/IAuthGuard';
+export type { IWithAuthProps, IUseAuthReturn } from './withAuth';
+
+// Style exports
+export {
+    createAuthGuardStyles,
+    createAuthGuardLoadingStyles,
+    createAuthGuardErrorStyles,
+    createAuthGuardUnauthorizedStyles,
+    createAuthGuardButtonStyles
+} from './styles/AuthGuard.styles';
+
+export {
+    createWithAuthStyles,
+    createWithAuthLoadingStyles,
+    createWithAuthErrorStyles
+} from './styles/withAuth.styles';

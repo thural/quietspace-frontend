@@ -1,44 +1,80 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
-import { ReactNode } from "react";
+import { ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
 /**
- * Props for AuthGuard component
- * 
- * @interface IAuthGuardProps
- * @property {ReactNode} children - Child components to render
- * @property {string[]} [requiredRoles] - Required roles for access
- * @property {string[]} [requiredPermissions] - Required permissions for access
- * @property {ReactNode} [fallback] - Fallback component when unauthorized
- * @property {() => void} [onUnauthorized] - Unauthorized callback
- * @property {boolean} [strictMode] - Whether to enforce strict auth checking
- * @property {string} [redirectPath] - Path to redirect when unauthorized
+ * Base component props interface with theme integration
  */
-export interface IAuthGuardProps extends ISharedComponentProps {
-    children: ReactNode;
-    requiredRoles?: string[];
-    requiredPermissions?: string[];
-    fallback?: ReactNode;
-    onUnauthorized?: () => void;
-    strictMode?: boolean;
-    redirectPath?: string;
+export interface BaseComponentProps {
+    /** Theme object for styling - REQUIRED for enterprise components */
+    theme: ThemeTokens;
+    /** Additional CSS class name */
+    className?: string;
+    /** Test ID for testing */
+    testId?: string;
+    /** ID attribute */
+    id?: string;
+    /** Click handler */
+    onClick?: (event: React.MouseEvent) => void;
+    /** Inline styles */
+    style?: React.CSSProperties;
 }
 
 /**
- * Auth guard state interface
+ * Auth Guard Props Interface
  * 
- * @interface IAuthGuardState
- * @property {boolean} isAuthenticated - Authentication status
- * @property {string[]} userRoles - User roles
- * @property {string[]} userPermissions - User permissions
- * @property {boolean} isLoading - Loading state
- * @property {Error | null} error - Error state
- * @property {boolean} isAuthorized - Authorization status
+ * Enterprise authentication guard component props with comprehensive
+ * authentication and authorization support.
  */
-export interface IAuthGuardState extends IBaseComponentState {
+export interface IAuthGuardProps extends BaseComponentProps {
+    /** Child components to render when authenticated and authorized */
+    children: ReactNode;
+    /** Whether authentication is required - defaults to true */
+    requireAuth?: boolean;
+    /** Required roles for access */
+    requiredRoles?: string[];
+    /** Required permissions for access */
+    requiredPermissions?: string[];
+    /** Fallback component when unauthorized */
+    fallback?: ReactNode;
+    /** Unauthorized callback function */
+    onUnauthorized?: () => void;
+    /** Whether to enforce strict auth checking */
+    strictMode?: boolean;
+    /** Path to redirect when unauthorized - defaults to '/signin' */
+    redirectPath?: string;
+    /** Custom error message to display */
+    error?: string;
+}
+
+/**
+ * Auth Guard State Interface
+ * 
+ * Enterprise authentication state with comprehensive tracking
+ * for authentication, authorization, loading, and error states.
+ */
+export interface IAuthGuardState {
+    /** Authentication status */
     isAuthenticated: boolean;
+    /** User roles from authentication service */
     userRoles: string[];
+    /** User permissions from authentication service */
     userPermissions: string[];
+    /** Loading state during authentication checks */
     isLoading: boolean;
+    /** Error state for authentication failures */
+    isError: boolean;
+    /** Authorization status based on roles and permissions */
     isAuthorized: boolean;
+    /** Initialization state flag */
+    isInitialized: boolean;
+    /** Current location for redirect purposes */
+    location: Location | null;
+    /** Component mounted state for safe updates */
+    isMounted: boolean;
+    /** Error state for general failures */
+    hasError: boolean;
+    /** Error object when authentication fails */
+    error: Error | null;
+    /** Redirect state for navigation */
+    redirect: { to: string; state: any } | null;
 }

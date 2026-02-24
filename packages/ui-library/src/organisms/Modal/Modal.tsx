@@ -1,18 +1,18 @@
-
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { cx } from '@emotion/css';
 import { ReactNode, createRef } from 'react';
-import { IModalProps, IModalState, IModalAction } from './interfaces/IModal';
+import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { IModalProps, IModalState } from './interfaces/IModal';
 import {
   createModalOverlayStyles,
   createModalContainerStyles,
   modalHeaderStyles,
-  createModalContentStyles,
+  modalContentStyles,
   modalFooterStyles,
   modalActionStyles
 } from './styles/Modal.styles';
 
-/**
- * Extended props interface for Modal component
+/*createM
+ *createMExtended props interface for Modal component
  */
 interface IModalExtendedProps extends IModalProps {
   /** Additional className for styling */
@@ -142,7 +142,7 @@ export class Modal extends BaseClassComponent<IModalExtendedProps, IModalExtende
     if (!title && !showCloseButton) return null;
 
     return (
-      <div css={modalHeaderStyles(theme)}>
+      <div className={modalHeaderStyles(theme)}>
         {title && <h2 className="modal-title">{title}</h2>}
         {showCloseButton && (
           <button
@@ -161,7 +161,7 @@ export class Modal extends BaseClassComponent<IModalExtendedProps, IModalExtende
     const { children, theme } = this.props;
 
     return (
-      <div css={modalContentStyles(theme)}>
+      <div className={modalContentStyles(theme)}>
         {children}
       </div>
     );
@@ -173,13 +173,13 @@ export class Modal extends BaseClassComponent<IModalExtendedProps, IModalExtende
     if (!footer && (!actions || actions.length === 0)) return null;
 
     return (
-      <div css={modalFooterStyles(theme)}>
+      <div className={modalFooterStyles(theme)}>
         {actions && actions.length > 0 && (
           <div className="modal-actions">
             {actions.map((action) => (
               <button
                 key={action.key}
-                css={modalActionStyles(theme, action.variant, action.disabled)}
+                className={modalActionStyles(theme, action.variant, action.disabled)}
                 onClick={action.onClick}
                 disabled={action.disabled}
               >
@@ -218,15 +218,13 @@ export class Modal extends BaseClassComponent<IModalExtendedProps, IModalExtende
 
     return (
       <div
-        css={modalOverlayStyles(theme, isVisible, backdropBlur)}
-        className={className}
+        className={cx(createModalOverlayStyles(theme, isVisible, backdropBlur), className)}
         data-testid={testId}
         {...rest}
       >
         <div
           ref={this.modalRef}
-          css={modalContainerStyles(theme, size, centered, isVisible)}
-          className="modal-container"
+          className={cx(createModalContainerStyles(theme, size, centered, isVisible), "modal-container")}
           tabIndex={-1}
           role="dialog"
           aria-modal="true"

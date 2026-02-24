@@ -1,14 +1,16 @@
 
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { ReactNode } from 'react';
-import { IAuthLayoutProps, IAuthLayoutState } from './interfaces/IAuthLayout';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+
+import type { IAuthLayoutProps, IAuthLayoutState } from './interfaces/IAuthLayout';
 import {
-  authLayoutContainerStyles,
-  authContainerStyles,
-  authHeaderStyles,
-  authContentStyles,
-  authFooterStyles,
-  authBackgroundStyles
+  createAuthLayoutContainerStyles,
+  createAuthContainerStyles,
+  createAuthHeaderStyles,
+  createAuthContentStyles,
+  createAuthFooterStyles,
+  createAuthBackgroundStyles
 } from './styles/AuthLayout.styles';
 
 /**
@@ -23,13 +25,13 @@ interface IAuthLayoutExtendedState extends IAuthLayoutState {
  * 
  * A comprehensive authentication page layout template that provides
  * consistent structure for login, signup, and password reset pages.
- * Built using enterprise BaseClassComponent pattern with proper
- * lifecycle management.
+ * Built using enterprise class-based patterns with proper
+ * lifecycle management and @emotion/css styling.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
-export class AuthLayout extends BaseClassComponent<IAuthLayoutProps, IAuthLayoutExtendedState> {
+export class AuthLayout extends PureComponent<IAuthLayoutProps, IAuthLayoutExtendedState> {
   static displayName = 'AuthLayout';
 
   static defaultProps: Partial<IAuthLayoutProps> = {
@@ -39,19 +41,29 @@ export class AuthLayout extends BaseClassComponent<IAuthLayoutProps, IAuthLayout
     maxWidth: '400px'
   };
 
-  protected override getInitialState(): Partial<IAuthLayoutExtendedState> {
-    return {
-      isLoading: false
+  constructor(props: IAuthLayoutProps) {
+    super(props);
+    this.state = {
+      isLoading: false,
+      mounted: false
     };
   }
 
+  public componentDidMount(): void {
+    this.setState({ mounted: true });
+  }
+
+  public componentWillUnmount(): void {
+    this.setState({ mounted: false });
+  }
+
   private renderHeader = (): ReactNode => {
-    const { logo, title, subtitle, showBranding, variant, theme } = this.props;
+    const { logo, title, subtitle, showBranding, theme } = this.props;
 
     if (!showBranding && !title && !subtitle) return null;
 
     return (
-      <div css={authHeaderStyles(theme, showBranding)}>
+      <div className={createAuthHeaderStyles(theme, showBranding)}>
         {logo && (
           <div className="auth-logo">
             {logo}
@@ -75,7 +87,7 @@ export class AuthLayout extends BaseClassComponent<IAuthLayoutProps, IAuthLayout
     const { children, theme } = this.props;
 
     return (
-      <div css={authContentStyles(theme)}>
+      <div className={createAuthContentStyles(theme)}>
         {children}
       </div>
     );
@@ -87,7 +99,7 @@ export class AuthLayout extends BaseClassComponent<IAuthLayoutProps, IAuthLayout
     if (!showFooter || !footer) return null;
 
     return (
-      <div css={authFooterStyles(theme)}>
+      <div className={createAuthFooterStyles(theme)}>
         {footer}
       </div>
     );
@@ -99,7 +111,7 @@ export class AuthLayout extends BaseClassComponent<IAuthLayoutProps, IAuthLayout
     if (!background && variant !== 'centered') return null;
 
     return (
-      <div css={authBackgroundStyles(theme)}>
+      <div className={createAuthBackgroundStyles(theme)}>
         {background}
       </div>
     );
@@ -117,14 +129,13 @@ export class AuthLayout extends BaseClassComponent<IAuthLayoutProps, IAuthLayout
 
     return (
       <div
-        css={authLayoutContainerStyles(theme, variant)}
-        className={className}
+        className={cx(createAuthLayoutContainerStyles(theme, variant), className)}
         data-testid={testId}
         {...rest}
       >
         {this.renderAuthBackground()}
 
-        <div css={authContainerStyles(theme, variant, maxWidth)} className="auth-container">
+        <div className={cx(createAuthContainerStyles(theme, variant, maxWidth), "auth-container")}>
           {this.renderHeader()}
           {this.renderAuthContent()}
           {this.renderAuthFooter()}
@@ -137,7 +148,7 @@ export class AuthLayout extends BaseClassComponent<IAuthLayoutProps, IAuthLayout
    * Public API methods
    */
   public setLoading = (loading: boolean): void => {
-    this.safeSetState({ isLoading: loading });
+    this.setState({ isLoading: loading });
   };
 
   public getLoadingState = (): boolean => {

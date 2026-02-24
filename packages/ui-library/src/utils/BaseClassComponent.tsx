@@ -64,7 +64,7 @@ export abstract class BaseClassComponent<
 > extends PureComponent<P, S> {
   protected isDestroyed: boolean = false;
   protected subscriptions: Array<() => void> = [];
-  protected timers: Array<number | NodeJS.Timeout> = [];
+  protected timers: Array<number | ReturnType<typeof setTimeout>> = [];
 
   constructor(props: P) {
     super(props);
@@ -147,7 +147,7 @@ export abstract class BaseClassComponent<
   /**
    * Add timer to cleanup list
    */
-  protected addTimer(timer: number | NodeJS.Timeout): void {
+  protected addTimer(timer: number | ReturnType<typeof setTimeout>): void {
     this.timers.push(timer);
   }
 

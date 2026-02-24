@@ -1,4 +1,5 @@
 
+import { cx } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ReactNode, createRef } from 'react';
 import { IHeaderProps, IHeaderState, IHeaderNavItem, IHeaderUserMenu } from './interfaces/IHeader';
@@ -134,7 +135,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     const { title, logo, theme } = this.props;
 
     return (
-      <div css={logoSectionStyles(theme)}>
+      <div className={logoSectionStyles(theme)}>
         {logo || (
           <div className="logo">
             {title || 'QuietSpace'}
@@ -151,19 +152,19 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     if (!navigation || navigation.length === 0) return null;
 
     return (
-      <nav css={navigationStyles(theme)}>
+      <nav className={navigationStyles(theme)}>
         {navigation.map((item) => (
           <a
             key={item.key}
             href={item.href}
-            css={navItemStyles(theme, item.key === activeNavItem, item.disabled)}
+            className={navItemStyles(theme, item.key === activeNavItem, item.disabled)}
             onClick={() => this.handleNavItemClick(item)}
             role="menuitem"
           >
             {item.icon}
             {item.label}
             {item.badge && item.badge > 0 && (
-              <span css={badgeStyles(theme)}>
+              <span className={badgeStyles(theme)}>
                 {item.badge > 99 ? '99+' : item.badge}
               </span>
             )}
@@ -180,10 +181,8 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     if (!search?.enabled) return null;
 
     return (
-      <div css={searchContainerStyles(theme, isSearchOpen)}>
+      <div className={cx(searchContainerStyles(theme, isSearchOpen), "search-container")}>
         <button
-          css={searchContainerStyles(theme, isSearchOpen)}
-          className="search-toggle"
           onClick={this.handleSearchToggle}
           aria-label="Toggle search"
         >
@@ -209,7 +208,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     if (!userMenu) return null;
 
     return (
-      <div css={userMenuStyles(theme)}>
+      <div className={userMenuStyles(theme)}>
         <div
           onClick={this.handleUserMenuToggle}
           role="button"
@@ -237,7 +236,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
               <a
                 key={item.key}
                 href={item.href}
-                css={navItemStyles(theme, false, item.disabled)}
+                className={navItemStyles(theme, false, item.disabled)}
                 onClick={() => this.handleNavItemClick(item)}
               >
                 {item.icon}
@@ -257,7 +256,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     return (
       <>
         <button
-          css={mobileMenuStyles(theme)}
+          className={mobileMenuStyles(theme)}
           onClick={this.handleMobileMenuToggle}
           aria-label="Toggle mobile menu"
         >
@@ -289,15 +288,14 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
 
     return (
       <header
-        css={headerContainerStyles(theme, variant, sticky, shadow, height)}
-        className={className}
+        className={cx(headerContainerStyles(theme, variant, sticky, shadow, height), className || '')}
         data-testid={testId}
         {...rest}
       >
         {this.renderLogo()}
         {this.renderNavigation()}
 
-        <div css={actionsSectionStyles(theme)}>
+        <div className={actionsSectionStyles(theme)}>
           {this.renderSearch()}
           {this.renderUserMenu()}
           {this.renderMobileMenu()}

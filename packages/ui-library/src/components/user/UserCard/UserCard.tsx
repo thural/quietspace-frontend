@@ -1,10 +1,11 @@
-import {BaseClassComponent} from '../../base/BaseClassComponent';
-import {css, cx} from '@emotion/css';
-import {ReactNode} from 'react';
-import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
-import {IUserCardData, IUserCardProps, IUserCardState} from './interfaces';
+import { BaseClassComponent } from '../../base/BaseClassComponent';
+import { css, cx } from '@emotion/css';
+import { ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+import { IUserCardData, IUserCardProps, IUserCardState } from './interfaces';
 import {
-  userCardAvatarContainerStyles,
+  createUserCardAvatarStyles,
+  userCardAvatarImageStyles,
   userCardChildrenStyles,
   userCardContainerStyles,
   userCardDetailsContainerStyles,
@@ -114,33 +115,12 @@ export class UserCard extends BaseClassComponent<IUserCardProps, IUserCardState>
    */
   private renderAvatar = (user: IUserCardData, theme: ThemeTokens): ReactNode => {
     return (
-      <div className={userCardAvatarContainerStyles(theme)}>
-        <div className={css`
-          width: 48px;
-          height: 48px;
-          border-radius: ${theme.radius.full};
-          overflow: hidden;
-          background: ${user.avatar ? 'transparent' : theme.colors.brand?.['500'] || '#007bff'};
-          color: ${user.avatar ? 'transparent' : theme.colors.text.inverse};
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 16px;
-          font-weight: ${theme.typography.fontWeights.medium};
-          text-transform: uppercase;
-          letter-spacing: 0.05em;
-          user-select: none;
-        `}>
+      <div className={createUserCardAvatarStyles(theme)}>
+        <div className={createUserCardAvatarImageStyles(theme)}>
           {user.avatar ? (
             <img
               src={user.avatar}
               alt={`${user.username} avatar`}
-              className={css`
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                border-radius: inherit;
-              `}
             />
           ) : (
             <span>{user.username.charAt(0).toUpperCase()}</span>

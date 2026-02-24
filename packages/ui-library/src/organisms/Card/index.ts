@@ -13,8 +13,8 @@ export type { ICardProps, ICardState } from './interfaces';
 
 // Style exports
 export {
-  cardContainerStyles,
-  cardImageStyles,
-  cardContentStyles,
+  createCardContainerStyles,
+  createCardImageStyles,
+  createCardContentStyles,
   cardFooterStyles
 } from './styles';

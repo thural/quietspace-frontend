@@ -1,8 +1,7 @@
 
-import React, { ReactNode } from 'react';
-import { css } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
-import { getSpacing } from '../../../utils';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 import { ISwitchStyledProps } from './interfaces';
 import { createSwitchStyledContainerStyles } from './styles';
 
@@ -11,7 +10,7 @@ function isBooleanOnChange(fn: any): fn is (checked: boolean) => void {
   return typeof fn === 'function' && fn.length === 1;
 }
 
-interface ISwitchStyledState extends IBaseComponentState {
+interface ISwitchStyledState {
   isFocused: boolean;
 }
 
@@ -21,7 +20,7 @@ interface ISwitchStyledState extends IBaseComponentState {
  * An enterprise switch component with theme integration and accessibility.
  * Provides multiple sizes, label positions, and comprehensive event handling.
  */
-class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledState> {
+class SwitchStyled extends PureComponent<ISwitchStyledProps, ISwitchStyledState> {
   static defaultProps: Partial<ISwitchStyledProps> = {
     checked: false,
     disabled: false,
@@ -29,12 +28,40 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
     labelPosition: 'right'
   };
 
-  protected override getInitialState(): Partial<ISwitchStyledState> {
-    return {
+  constructor(props: ISwitchStyledProps) {
+    super(props);
+    this.state = {
       isFocused: false
     };
   }
 
+  /**
+   * Component lifecycle: Mount
+   */
+  public componentDidMount(): void {
+    this.setState({ isFocused: true });
+  }
+
+  /**
+   * Component lifecycle: Update
+   */
+  public componentDidUpdate(prevProps: ISwitchStyledProps): void {
+    const { checked } = this.props;
+    if (prevProps.checked !== checked) {
+      this.setState({ isFocused: true });
+    }
+  }
+
+  /**
+   * Component lifecycle: Unmount
+   */
+  public componentWillUnmount(): void {
+    this.setState({ isFocused: false });
+  }
+
+  /**
+   * Handles change events
+   */
   private handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const { disabled, onChange, onValueChange, value } = this.props;
     const isChecked = event.target.checked;
@@ -58,16 +85,18 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
     }
   };
 
+  /**
+   * Handles focus events
+   */
   private handleFocus = (): void => {
-    this.safeSetState({ isFocused: true });
+    this.setState({ isFocused: true });
   };
 
-  private handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-    this.handleChange(event);
-  };
-
+  /**
+   * Handles blur events
+   */
   private handleBlur = (): void => {
-    this.safeSetState({ isFocused: false });
+    this.setState({ isFocused: false });
   };
 
   /**
@@ -78,6 +107,12 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
     if (!disabled && onChange) {
       if (isBooleanOnChange(onChange)) {
         onChange(true);
+      } else {
+        // Create a synthetic event for the event handler signature
+        const syntheticEvent = {
+          target: { checked: true }
+        } as React.ChangeEvent<HTMLInputElement>;
+        onChange(syntheticEvent);
       }
     }
   }
@@ -90,6 +125,12 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
     if (!disabled && onChange) {
       if (isBooleanOnChange(onChange)) {
         onChange(false);
+      } else {
+        // Create a synthetic event for the event handler signature
+        const syntheticEvent = {
+          target: { checked: false }
+        } as React.ChangeEvent<HTMLInputElement>;
+        onChange(syntheticEvent);
       }
     }
   }
@@ -102,6 +143,12 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
     if (!disabled && onChange) {
       if (isBooleanOnChange(onChange)) {
         onChange(!checked);
+      } else {
+        // Create a synthetic event for the event handler signature
+        const syntheticEvent = {
+          target: { checked: !checked }
+        } as React.ChangeEvent<HTMLInputElement>;
+        onChange(syntheticEvent);
       }
     }
   }
@@ -113,14 +160,19 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
     return this.props.checked || false;
   }
 
-  protected override renderContent(): ReactNode {
+  /**
+   * Renders the switch component
+   */
+  public render(): ReactNode {
     const {
       checked = false,
       disabled = false,
       size = 'md',
       label,
       labelPosition = 'right',
-      className = '',
+      className,
+      testId,
+      theme,
       value,
       name,
       required,
@@ -128,25 +180,26 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
       ariaLabel,
       ariaDescribedBy,
       onChange,
-      onValueChange,
-      testId,
-      ...props
+      onValueChange
     } = this.props;
 
-    const { theme } = this.props;
+    const { isFocused } = this.state;
 
+    // Size configuration
     const switchSize = {
-      sm: { width: getSpacing(theme || {}, 32), height: getSpacing(theme || {}, 16) },
-      md: { width: getSpacing(theme || {}, 48), height: getSpacing(theme || {}, 24) },
-      lg: { width: getSpacing(theme || {}, 64), height: getSpacing(theme || {}, 32) }
+      sm: { width: 32, height: 16 },
+      md: { width: 48, height: 24 },
+      lg: { width: 64, height: 32 }
     };
 
     const currentSize = switchSize[size] || switchSize.md;
 
     return (
       <div
-        css={createSwitchStyledContainerStyles(theme, size, disabled)}
-        className={className}
+        className={cx(
+          createSwitchStyledContainerStyles(theme, size, disabled),
+          className
+        )}
         data-testid={testId || 'switch-styled'}
       >
         {label && labelPosition === 'left' && (
@@ -168,19 +221,19 @@ class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitchStyledS
             aria-label={ariaLabel}
             aria-describedby={ariaDescribedBy}
             aria-checked={checked}
-            onChange={this.handleInputChange as React.ChangeEventHandler<HTMLInputElement>}
+            onChange={this.handleInputChange}
             onFocus={this.handleFocus}
             onBlur={this.handleBlur}
-            {...props}
-          />
-          <span
-            className="switch-slider"
-            css={css`
-              width: ${currentSize.width};
-              height: ${currentSize.height};
-            `}
           />
         </label>
+
+        <span
+          className="switch-slider"
+          style={{
+            width: currentSize.width,
+            height: currentSize.height
+          }}
+        />
 
         {label && labelPosition === 'right' && (
           <label className="switch-label">

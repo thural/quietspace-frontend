@@ -9,6 +9,8 @@ import path from 'path';
 import removeConsole from 'vite-plugin-remove-console';
 import { getViteAliases } from './config/paths';
 
+/**
+ * @jsxImportSource @emotion/css */
 export default defineConfig(({ mode }) => {
   const isDevelopment = mode === 'development';
 
@@ -23,6 +25,7 @@ export default defineConfig(({ mode }) => {
       'process.env.VITE_ENABLE_WEBSOCKET': process.env.VITE_ENABLE_WEBSOCKET || 'true',
       'process.env.VITE_ENABLE_PUSH_NOTIFICATIONS': process.env.VITE_ENABLE_PUSH_NOTIFICATIONS || 'true',
       'process.env.VITE_CACHE_STRATEGY': process.env.VITE_CACHE_STRATEGY || 'hybrid',
+      'process.env.VITE_ENABLE_OFFLINE_MODE': process.env.VITE_ENABLE_OFFLINE_MODE || 'true'
     },
     resolve: {
       alias: getViteAliases()
@@ -31,11 +34,8 @@ export default defineConfig(({ mode }) => {
       react({
         jsxImportSource: '@emotion/css',
         babel: {
-          plugins: [
-            // Remove decorator plugin for manual registration
-            // ['@babel/plugin-proposal-decorators', { legacy: true }],
-            ['@babel/plugin-transform-class-properties', { loose: true }]
-          ]
+          plugins: ['@emotion/babel-plugin'],
+          presets: ['@emotion/babel-preset']
         }
       }),
       // Remove console logs in production for smaller bundles

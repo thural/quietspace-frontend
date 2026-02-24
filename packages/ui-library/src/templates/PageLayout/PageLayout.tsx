@@ -1,4 +1,5 @@
 
+import { cx } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ReactNode } from 'react';
 import { IPageLayoutProps, IPageLayoutState } from './interfaces/IPageLayout';
@@ -90,12 +91,12 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
   };
 
   private renderHeader = (): ReactNode => {
-    const { header, showHeader, variant, theme } = this.props;
+    const { header, showHeader, variant, theme, className } = this.props;
 
     if (!showHeader || !header) return null;
 
     return (
-      <header css={createHeaderContainerStyles(theme, variant)}>
+      <header className={cx(createHeaderContainerStyles(theme, variant), className)}>
         {header}
       </header>
     );
@@ -109,8 +110,7 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
 
     return (
       <aside
-        css={sidebarContainerStyles(theme, sidebarPosition, sidebarWidth, isSidebarCollapsed)}
-        className="page-sidebar"
+        className={cx(sidebarContainerStyles(theme, sidebarPosition, sidebarWidth, isSidebarCollapsed), "page-sidebar")}
       >
         {sidebar}
       </aside>
@@ -122,7 +122,7 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
 
     if (variant === 'centered') {
       return (
-        <main css={contentAreaStyles(theme, contentPadding)} className="main-content">
+        <main className={cx(contentAreaStyles(theme, contentPadding), "main-content")}>
           {children}
         </main>
       );
@@ -130,8 +130,8 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
 
     if (variant === 'sidebar' && showSidebar) {
       return (
-        <div css={mainContentContainerStyles(theme, variant, showSidebar)} className="main-content-wrapper">
-          <main css={contentAreaStyles(theme, contentPadding)} className="main-content">
+        <div className={cx(mainContentContainerStyles(theme, variant, showSidebar), "main-content-wrapper")}>
+          <main className={cx(contentAreaStyles(theme, contentPadding), "main-content")}>
             {children}
           </main>
         </div>
@@ -139,7 +139,7 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
     }
 
     return (
-      <main css={contentAreaStyles(theme, contentPadding)} className="main-content">
+      <main className={cx(contentAreaStyles(theme, contentPadding), "main-content")}>
         {children}
       </main>
     );
@@ -151,7 +151,7 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
     if (!showFooter || !footer) return null;
 
     return (
-      <footer css={footerContainerStyles(theme, variant)}>
+      <footer className={footerContainerStyles(theme, variant)}>
         {footer}
       </footer>
     );
@@ -165,9 +165,8 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
 
     return (
       <div
-        css={mobileOverlayStyles(this.props.theme, isMobileSidebarOpen)}
+        className={cx(mobileOverlayStyles(this.props.theme, isMobileSidebarOpen), "mobile-overlay")}
         onClick={this.handleMobileSidebarClose}
-        className="mobile-overlay"
       />
     );
   };
@@ -186,15 +185,14 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
 
     return (
       <div
-        css={createPageLayoutContainerStyles(theme, variant, fullscreen)}
-        className={`${className || ''} ${isMobileSidebarOpen ? 'mobile-sidebar-open' : ''}`}
+        className={cx(createPageLayoutContainerStyles(theme, variant, fullscreen), className || '', isMobileSidebarOpen ? 'mobile-sidebar-open' : '')}
         data-testid={testId}
         {...rest}
       >
         {this.renderHeader()}
 
         {variant === 'sidebar' ? (
-          <div css={mainContentContainerStyles(theme, variant, true)} className="content-wrapper">
+          <div className={cx(mainContentContainerStyles(theme, variant, true), "content-wrapper")}>
             {this.renderSidebar()}
             {this.renderMainContent()}
           </div>

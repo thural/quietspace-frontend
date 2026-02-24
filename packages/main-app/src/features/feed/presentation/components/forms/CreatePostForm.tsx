@@ -1,22 +1,12 @@
-import CloseButtonStyled from "@/shared/ui/components/utility/CloseButtonStyled";
-import Conditional from "@/shared/ui/components/utility/Conditional";
-import FormStyled from "@/shared/ui/components/utility/FormStyled";
-import ModalStyled from "@/shared/ui/components/feedback/ModalStyled";
-import Typography from "@/shared/ui/components/utility/Typography";
-import { UserProfileAvatar } from "@/shared/ui/components";
-import useCreatePostForm from "@features/feed/application/hooks/useCreatePostForm";
-import { useCreatePost } from "@features/feed/application/hooks/useCreatePost";
-import { ConsumerFn } from "@/shared/types/genericTypes";
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
-import { FileInput, Image } from "@/shared/ui/components";
+import React, { ReactNode } from 'react';
+import { ICreatePostForm } from '../../interfaces/componentInterfaces';
+import { CloseButtonStyled, Conditional, FormStyled, ModalStyled, Typography, GenericWrapper } from "@quiet-space/ui-library";
+import { UserProfileAvatar, FileInput, Image } from "@quiet-space/ui-library";
 import { PiChartBarHorizontalFill } from "react-icons/pi";
-import { FileInput, Image } from "@/shared/ui/components";
-import ComboMenu from "../fragments/ComboMenu";
-import FormControls from "../fragments/FormControls";
-import TextInput from "../fragments/TextInput";
-import TitleInput from "../fragments/TitleInput";
-import PollForm from "./PollForm";
-import { ICreatePostForm } from "../../interfaces/componentInterfaces";
+import { ComboMenu, FormControls, TextInput, TitleInput } from "../fragments";
+import { PollForm } from './PollForm';
+import { useCreatePostForm, useCreatePost } from "@features/feed/application/hooks";
+import { ConsumerFn, GenericWrapper } from "@shared/types/genericTypes";
 
 /**
  * Props for the CreatePostForm component.

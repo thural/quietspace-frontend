@@ -1,9 +1,9 @@
+/** @jsxImportSource @emotion/css */
+import React, { ReactNode } from 'react';
 import { IToggleFormSection } from '../../interfaces/componentInterfaces';
-import { Container } from "@shared/ui/components";
-import { FlexStyled } from "@shared/ui/components/layout";
-import { Input } from "@shared/ui/components";
-import { UserAvatarPhoto } from "@shared/ui/components/user";
-import { Button } from "@shared/ui/components";
+import { Container, FlexContainer, Input, Button } from '@quiet-space/ui-library';
+import { UserAvatarPhoto } from '@quiet-space/ui-library';
+import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
 
 /**
  * Props for ToggleFormSection component.
@@ -11,92 +11,117 @@ import { Button } from "@shared/ui/components";
  * @interface ToggleFormSectionProps
  * @extends IToggleFormSection
  */
-interface ToggleFormSectionProps extends IToggleFormSection {
+interface ToggleFormSectionProps extends IToggleFormSection, IBaseComponentProps {
     // Additional props can be added here if needed
+}
+
+/**
+ * State for ToggleFormSection component
+ */
+interface ToggleFormSectionState {
+    // No additional state needed as all data comes from props
 }
 
 /**
  * ToggleFormSection component.
  * 
  * This component provides a UI section for creating a new post with toggle functionality.
- * It displays the user's avatar, an input field for starting a topic, and a button to submit
- * the post. The component implements the IToggleFormSection interface for consistent behavior
- * across the application. It supports multiple layout options and customizable styling.
+ * It displays user's avatar, an input field for starting a topic, and a button to submit
+ * post. The component implements IToggleFormSection interface for consistent behavior
+ * across application. It supports multiple layout options and customizable styling.
  * 
- * @param {ToggleFormSectionProps} props - The component props.
- * @returns {JSX.Element} - The rendered ToggleFormSection component.
+ * Converted to class-based component following enterprise patterns with proper lifecycle handling.
+ * 
+ * @author QuietSpace Team
+ * @version 1.0.0
+ * @since 2023-01-01
  */
-const ToggleFormSection: React.FC<ToggleFormSectionProps> = ({
-    user,
-    handleClick,
-    placeholder = "start a topic...",
-    buttonText = "Post",
-    disabled = false,
-    layout = 'horizontal',
-    className
-}) => {
-    const handleInputClick = () => {
+class ToggleFormSection extends BaseClassComponent<ToggleFormSectionProps, ToggleFormSectionState> {
+
+    protected override getInitialState(): Partial<ToggleFormSectionState> {
+        return {};
+    }
+
+    private handleInputClick = (): void => {
+        const { disabled, handleClick } = this.props;
         if (!disabled) {
             handleClick();
         }
     };
 
-    const handleButtonClick = () => {
+    private handleButtonClick = (): void => {
+        const { disabled, handleClick } = this.props;
         if (!disabled) {
             handleClick();
         }
     };
 
-    // Determine layout styles based on layout prop
-    const layoutStyles = layout === 'vertical' ? {
-        flexDirection: 'column' as const,
-        alignItems: 'stretch' as const,
-        gap: '0.75rem'
-    } : layout === 'stacked' ? {
-        flexDirection: 'column' as const,
-        alignItems: 'center' as const,
-        gap: '1rem'
-    } : {
-        justifyContent: 'space-between' as const,
-        gap: '1rem'
+    private getLayoutStyles = () => {
+        const { layout = 'horizontal' } = this.props;
+
+        return layout === 'vertical' ? {
+            flexDirection: 'column' as const,
+            alignItems: 'stretch' as const,
+            gap: '0.75rem'
+        } : layout === 'stacked' ? {
+            flexDirection: 'column' as const,
+            alignItems: 'center' as const,
+            gap: '1rem'
+        } : {
+            justifyContent: 'space-between' as const,
+            gap: '1rem'
+        };
     };
 
-    return (
-        <Container
-            className={className}
-            style={{
-                margin: "1rem 0",
-                opacity: disabled ? 0.6 : 1,
-                pointerEvents: disabled ? 'none' : 'auto'
-            }}
-        >
-            <FlexStyled
-                justify={layout === 'horizontal' ? "space-between" : undefined}
-                align={layout === 'vertical' ? "stretch" : layout === 'stacked' ? "center" : undefined}
-                gap={layoutStyles.gap}
-                style={layoutStyles}
+    protected override renderContent(): ReactNode {
+        const {
+            user,
+            placeholder = "start a topic...",
+            buttonText = "Post",
+            disabled = false,
+            layout = 'horizontal',
+            className
+        } = this.props;
+
+        const layoutStyles = this.getLayoutStyles();
+
+        return (
+            <Container
+                className={className}
+                style={{
+                    margin: "1rem 0",
+                    opacity: disabled ? 0.6 : 1,
+                    pointerEvents: disabled ? 'none' : 'auto'
+                }}
             >
-                <UserAvatarPhoto userId={String(user.id)} />
-                <Input
-                    variant="light"
-                    style={{
-                        width: "100%",
-                        cursor: disabled ? 'not-allowed' : 'pointer'
-                    }}
-                    placeholder={placeholder}
-                    onClick={handleInputClick}
-                    disabled={disabled}
-                />
-                <Button
-                    variant="light"
-                    onClick={handleButtonClick}
-                    disabled={disabled}
+                <FlexStyled
+                    justify={layout === 'horizontal' ? "space-between" : undefined}
+                    align={layout === 'vertical' ? "stretch" : layout === 'stacked' ? "center" : undefined}
+                    gap={layoutStyles.gap}
+                    style={layoutStyles}
                 >
-                    {buttonText}
-                </Button>
-            </FlexStyled>
-        </Container>
-    );
-};
+                    <UserAvatarPhoto userId={String(user.id)} />
+                    <Input
+                        variant="light"
+                        style={{
+                            width: "100%",
+                            cursor: disabled ? 'not-allowed' : 'pointer'
+                        }}
+                        placeholder={placeholder}
+                        onClick={this.handleInputClick}
+                        disabled={disabled}
+                    />
+                    <Button
+                        variant="light"
+                        onClick={this.handleButtonClick}
+                        disabled={disabled}
+                    >
+                        {buttonText}
+                    </Button>
+                </FlexStyled>
+            </Container>
+        );
+    }
+}
 
 export default ToggleFormSection;

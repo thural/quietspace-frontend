@@ -1,4 +1,5 @@
 import { IBaseComponentProps, IBaseComponentState } from "@/components/base/BaseClassComponent";
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
 /**
  * MFA Method types
@@ -19,6 +20,7 @@ export type MFAMethod = 'totp' | 'sms' | 'backup_codes' | 'biometric' | 'securit
  */
 export interface IMFAEnrollmentProps extends IBaseComponentProps {
     userId: string;
+    theme: ThemeTokens;
     availableMethods?: MFAMethod[];
     showBackupCodes?: boolean;
     requireVerification?: boolean;

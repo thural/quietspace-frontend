@@ -1,7 +1,6 @@
 import { cx } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 import React from 'react';
-import { getColor, getRadius, getSpacing, getTypography } from '../../../utils';
 import { BaseClassComponent, IBaseComponentState } from '../../base/BaseClassComponent';
 import { IMFAEnrollmentData, IMFAEnrollmentProps, MFAMethod } from './interfaces/IMFAEnrollment';
 import {
@@ -15,7 +14,13 @@ import {
     createMethodNameStyles,
     createMethodOptionStyles,
     createMethodSelectionStyles,
-    createSelectedMethodStyles
+    createSelectedMethodStyles,
+    createInputStyles,
+    createButtonStyles,
+    createCompleteStyles,
+    createSuccessIconStyles,
+    createSuccessTitleStyles,
+    createSuccessMessageStyles
 } from "./styles/MFAEnrollment.styles";
 
 /**
@@ -100,143 +105,6 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
             icon: '🔐'
         }
     ];
-
-    /**
-     * Create theme object for styles
-     */
-    private createTheme = (): ThemeTokens => {
-        return {
-            colors: {
-                brand: {
-                    50: '#eff6ff',
-                    100: '#dbeafe',
-                    200: '#bfdbfe',
-                    300: '#93c5fd',
-                    400: '#60a5fa',
-                    500: '#3b82f6',
-                    600: '#2563eb',
-                    700: '#1d4ed8',
-                    800: '#1e40af',
-                    900: '#172554',
-                    950: '#172554'
-                },
-                semantic: {
-                    success: '#28a745',
-                    warning: '#ffc107',
-                    error: '#dc3545',
-                    info: '#17a2b8',
-                    error20: '#fee2e2',
-                    error60: '#fca5a5',
-                    error80: '#b91c1c'
-                },
-                neutral: {
-                    50: '#f8fafc',
-                    100: '#f1f5f9',
-                    200: '#e2e8f0',
-                    300: '#cbd5e1',
-                    400: '#94a3b8',
-                    500: '#64748b',
-                    600: '#475569',
-                    700: '#374151',
-                    800: '#1f2937',
-                    900: '#111827',
-                    950: '#111827'
-                },
-                background: {
-                    primary: '#ffffff',
-                    secondary: '#f8f9fa',
-                    tertiary: '#f1f3f4'
-                },
-                text: {
-                    primary: '#212529',
-                    secondary: '#6c757d',
-                    tertiary: '#868e96',
-                    inverse: '#ffffff'
-                },
-                border: {
-                    light: '#e5e7eb',
-                    medium: '#d1d5db',
-                    dark: '#4b5563'
-                }
-            },
-            spacing: {
-                xs: '0.25rem',
-                sm: '0.5rem',
-                md: '1rem',
-                lg: '1.5rem',
-                xl: '2rem'
-            },
-            typography: {
-                fontFamily: {
-                    primary: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'
-                },
-                fontSize: {
-                    h2: '1.5rem',
-                    md: '1rem'
-                },
-                fontWeight: {
-                    bold: '600',
-                    medium: '500',
-                    regular: '400'
-                },
-                lineHeight: {
-                    tight: '1.25',
-                    normal: '1.5',
-                    relaxed: '1.75'
-                },
-                letterSpacing: {
-                    tight: '-0.025em',
-                    normal: '0',
-                    wide: '0.025em'
-                }
-            },
-            radius: {
-                none: '0',
-                sm: '0.125rem',
-                md: '0.375rem',
-                lg: '0.5rem',
-                xl: '0.75rem',
-                full: '9999px'
-            },
-            shadows: {
-                sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-                md: '0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-                lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.04)',
-                xl: '0 20px 25px -5px rgba(0, 0, 0, 0.15), 0 10px 15px -4px rgba(0, 0, 0, 0.06)'
-            },
-            breakpoints: {
-                xs: '0px',
-                sm: '640px',
-                md: '768px',
-                lg: '1024px',
-                xl: '1280px'
-            },
-            border: {
-                light: '#dee2e6',
-                medium: '#ced4da',
-                dark: '#495057'
-            },
-            size: {
-                xs: '0.75rem',
-                sm: '0.875rem',
-                md: '1rem',
-                lg: '1.125rem',
-                xl: '1.25rem'
-            },
-            animation: {
-                duration: {
-                    fast: '150ms',
-                    normal: '200ms',
-                    slow: '300ms'
-                },
-                easing: {
-                    ease: 'ease-in-out',
-                    easeIn: 'ease-in',
-                    easeOut: 'ease-out'
-                }
-            }
-        } as unknown as ThemeTokens;
-    };
 
     /**
      * Handle method selection
@@ -371,42 +239,6 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
 
         if (!selectedMethod || !enrollmentData) return null;
 
-        const inputStyles = `
-            width: 100%;
-            padding: ${getSpacing(theme, 'md')};
-            border: 1px solid ${getColor(theme, 'border.primary')};
-            border-radius: ${getRadius(theme, 'md')};
-            font-size: ${getTypography(theme, 'fontSize.md')};
-
-            &:focus {
-                outline: none;
-                border-color: ${getColor(theme, 'primary')};
-                box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-            }
-        `;
-
-        const buttonStyles = `
-            width: 100%;
-            padding: ${getSpacing(theme, 'md')};
-            background-color: ${getColor(theme, 'primary')};
-            color: white;
-            border: none;
-            border-radius: ${getRadius(theme, 'md')};
-            font-size: ${getTypography(theme, 'fontSize.md')};
-            font-weight: ${getTypography(theme, 'fontWeight.medium')};
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-
-            &:hover:not(:disabled) {
-                background-color: #0056b3;
-            }
-
-            &:disabled {
-                background-color: ${getColor(theme, 'secondary')};
-                cursor: not-allowed;
-            }
-        `;
-
         switch (selectedMethod) {
             case 'totp':
                 return (
@@ -430,13 +262,13 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                             placeholder="Enter 6-digit code"
                             value={enrollmentData.totpCode}
                             onChange={(e) => this.handleEnrollmentDataChange('totpCode', e.target.value)}
-                            className={inputStyles}
+                            className={createInputStyles(theme)}
                             maxLength={6}
                         />
                         <button
                             onClick={this.handleEnrollmentSubmit}
                             disabled={isLoading || !enrollmentData.totpCode}
-                            className={buttonStyles}
+                            className={createButtonStyles(theme)}
                         >
                             {isLoading ? 'Setting up...' : 'Setup TOTP'}
                         </button>
@@ -447,13 +279,13 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                 return (
                     <div className={createEnrollmentFormStyles(theme)}>
                         <h3>Setup SMS Verification</h3>
-                        <div style={{ display: 'flex', gap: getSpacing(theme, 'sm') }}>
+                        <div style={{ display: 'flex', gap: theme.spacing.sm }}>
                             <input
                                 type="text"
                                 placeholder="Country code"
                                 value={enrollmentData.countryCode}
                                 onChange={(e) => this.handleEnrollmentDataChange('countryCode', e.target.value)}
-                                className={inputStyles}
+                                className={createInputStyles(theme)}
                                 style={{ flex: 0.3 }}
                             />
                             <input
@@ -461,14 +293,14 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                                 placeholder="Phone number"
                                 value={enrollmentData.phoneNumber}
                                 onChange={(e) => this.handleEnrollmentDataChange('phoneNumber', e.target.value)}
-                                className={inputStyles}
+                                className={createInputStyles(theme)}
                                 style={{ flex: 1 }}
                             />
                         </div>
                         <button
                             onClick={this.handleEnrollmentSubmit}
                             disabled={isLoading || !enrollmentData.phoneNumber}
-                            className={buttonStyles}
+                            className={createButtonStyles(theme)}
                         >
                             {isLoading ? 'Sending code...' : 'Send SMS Code'}
                         </button>
@@ -483,7 +315,7 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                         <button
                             onClick={this.handleEnrollmentSubmit}
                             disabled={isLoading}
-                            className={buttonStyles}
+                            className={createButtonStyles(theme)}
                         >
                             {isLoading ? 'Generating...' : 'Generate Codes'}
                         </button>
@@ -498,7 +330,7 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                         <button
                             onClick={this.handleEnrollmentSubmit}
                             disabled={isLoading}
-                            className={buttonStyles}
+                            className={createButtonStyles(theme)}
                         >
                             {isLoading ? 'Setting up...' : 'Setup'}
                         </button>
@@ -515,42 +347,6 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
 
         if (!selectedMethod || !enrollmentData) return null;
 
-        const inputStyles = `
-            width: 100%;
-            padding: ${getSpacing(theme, 'md')};
-            border: 1px solid ${getColor(theme, 'border.primary')};
-            border-radius: ${getRadius(theme, 'md')};
-            font-size: ${getTypography(theme, 'fontSize.md')};
-
-            &:focus {
-                outline: none;
-                border-color: ${getColor(theme, 'primary')};
-                box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
-            }
-        `;
-
-        const buttonStyles = `
-            width: 100%;
-            padding: ${getSpacing(theme, 'md')};
-            background-color: ${getColor(theme, 'primary')};
-            color: white;
-            border: none;
-            border-radius: ${getRadius(theme, 'md')};
-            font-size: ${getTypography(theme, 'fontSize.md')};
-            font-weight: ${getTypography(theme, 'fontWeight.medium')};
-            cursor: pointer;
-            transition: background-color 0.2s ease;
-
-            &:hover:not(:disabled) {
-                background-color: #0056b3;
-            }
-
-            &:disabled {
-                background-color: ${getColor(theme, 'secondary')};
-                cursor: not-allowed;
-            }
-        `;
-
         if (selectedMethod === 'backup_codes' && enrollmentData.backupCodes.length > 0) {
             return (
                 <div className={createEnrollmentFormStyles(theme)}>
@@ -559,10 +355,10 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                     <div style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(2, 1fr)',
-                        gap: getSpacing(theme, 'sm'),
-                        backgroundColor: getColor(theme, 'background.secondary'),
-                        padding: getSpacing(theme, 'md'),
-                        borderRadius: getRadius(theme, 'md'),
+                        gap: theme.spacing.sm,
+                        backgroundColor: theme.colors.background.secondary,
+                        padding: theme.spacing.md,
+                        borderRadius: theme.radius.md,
                         fontFamily: 'monospace',
                         fontSize: '0.9rem'
                     }}>
@@ -573,7 +369,7 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                     <button
                         onClick={this.handleVerificationSubmit}
                         disabled={isLoading}
-                        className={buttonStyles}
+                        className={createButtonStyles(theme)}
                     >
                         {isLoading ? 'Saving...' : 'I Have Saved These Codes'}
                     </button>
@@ -593,13 +389,13 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                         selectedMethod === 'sms' ? 'smsCode' : 'totpCode',
                         e.target.value
                     )}
-                    className={inputStyles}
+                    className={createInputStyles(theme)}
                     maxLength={6}
                 />
                 <button
                     onClick={this.handleVerificationSubmit}
                     disabled={isLoading}
-                    className={buttonStyles}
+                    className={createButtonStyles(theme)}
                 >
                     {isLoading ? 'Verifying...' : 'Verify'}
                 </button>
@@ -614,10 +410,10 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
         const { selectedMethod } = this.state;
 
         return (
-            <div style={{ textAlign: 'center', padding: getSpacing(theme, 'xl') }}>
-                <div style={{ fontSize: '3rem', marginBottom: getSpacing(theme, 'md') }}>✅</div>
-                <h3>MFA Enrollment Complete!</h3>
-                <p>Your account is now protected with {selectedMethod}.</p>
+            <div className={createCompleteStyles(theme)}>
+                <div className={createSuccessIconStyles(theme)}>✅</div>
+                <h3 className={createSuccessTitleStyles(theme)}>MFA Enrollment Complete!</h3>
+                <p className={createSuccessMessageStyles(theme)}>Your account is now protected with {selectedMethod}.</p>
             </div>
         );
     };
@@ -627,7 +423,7 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
      */
     protected renderContent(): React.ReactNode {
         const { currentStep, error, isLoading } = this.state;
-        const theme = this.createTheme();
+        const theme = this.props.theme;
 
         if (error) {
             return (
@@ -635,14 +431,7 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
                     <div className={createErrorStyles(theme)}>
                         <h3>Error</h3>
                         <p>{error}</p>
-                        <button onClick={() => this.safeSetState({ error: null })} style={{
-                            padding: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
-                            backgroundColor: getColor(theme, 'primary'),
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: getRadius(theme, 'md'),
-                            cursor: 'pointer'
-                        }}>
+                        <button onClick={() => this.safeSetState({ error: null })} className={createButtonStyles(theme, 'secondary')}>
                             Try Again
                         </button>
                     </div>
@@ -654,7 +443,7 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
             return (
                 <div className={createMFAEnrollmentContainerStyles(theme)}>
                     <div className={createLoadingStyles(theme)}>
-                        <div style={{ fontSize: '2rem', marginBottom: getSpacing(theme, 'md') }}>⏳</div>
+                        <div style={{ fontSize: '2rem', marginBottom: theme.spacing.md }}>⏳</div>
                         <p>Loading...</p>
                     </div>
                 </div>

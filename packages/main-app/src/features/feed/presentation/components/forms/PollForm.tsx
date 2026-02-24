@@ -1,9 +1,6 @@
-import { PostRequest } from "@/features/feed/data/models/post";
-import Clickable from "@/shared/Clickable";
-import { Container, Input } from "@shared/ui/components";
-import { PollForm as PollFormStyled, PollFormBody, PollOptionInput, AddOptionButton } from "../../styles/pollIFormStyles";
-import { PollView } from "@features/feed/application/hooks/useCreatePostForm";
+import React, { ReactNode } from 'react';
 import { IPollForm } from "../../interfaces/componentInterfaces";
+import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
 
 /**
  * Props for PollForm component.
@@ -11,8 +8,15 @@ import { IPollForm } from "../../interfaces/componentInterfaces";
  * @interface PollFormProps
  * @extends IPollForm
  */
-interface PollFormProps extends IPollForm {
+interface PollFormProps extends IPollForm, IBaseComponentProps {
     // Additional props can be added here if needed
+}
+
+/**
+ * State for PollForm component
+ */
+interface PollFormState {
+    // No additional state needed as all data comes from props
 }
 
 /**
@@ -23,60 +27,76 @@ interface PollFormProps extends IPollForm {
  * up to four options and provides a button to remove the poll entirely. The form is conditionally
  * rendered based on poll view state with proper validation.
  * 
- * @param {PollFormProps} props - The component props.
- * @returns {JSX.Element} - The rendered PollForm component.
+ * Converted to class-based component following enterprise patterns with proper lifecycle handling.
+ * 
+ * @author QuietSpace Team
+ * @version 1.0.0
+ * @since 2023-01-01
  */
-const PollForm: React.FC<PollFormProps> = ({
-    postData,
-    handleChange,
-    togglePoll,
-    pollView,
-    className,
-    maxOptions = 4,
-    showValidation = true
-}) => {
-    const handleOptionChange = (field: string, value: string) => {
+class PollForm extends BaseClassComponent<PollFormProps, PollFormState> {
+
+    protected override getInitialState(): Partial<PollFormState> {
+        return {};
+    }
+
+    private getOptionError = (optionNumber: number): boolean => {
+        const { showValidation, postData } = this.props;
+        // Only show validation if explicitly enabled
+        if (showValidation !== true) return false;
+        // Require option3 to be filled if option4 is filled
+        const option3 = postData?.option3;
+        return optionNumber === 4 && option3 !== undefined && option3.trim().length === 0;
+    };
+
+    private handleOptionChange = (field: string, value: string): void => {
+        const { handleChange } = this.props;
         handleChange(field, value);
     };
 
-    const getOptionError = (optionNumber: number) => {
-        if (!showValidation) return false;
-        // Require option3 to be filled if option4 is filled
-        return optionNumber === 4 && postData.option3 && !postData.option3.trim();
-    };
+    protected override renderContent(): ReactNode {
+        const {
+            postData,
+            togglePoll,
+            pollView,
+            className
+        } = this.props;
 
-    return (
-        <PollFormStyled isVisible={pollView.enabled} className={className}>
-            <PollFormBody>
-                <PollOptionInput
-                    name="option1"
-                    placeholder="yes"
-                    value={postData?.option1 ?? ""}
-                    onChange={(value) => handleOptionChange('option1', value)}
-                />
-                <PollOptionInput
-                    name="option2"
-                    placeholder="no"
-                    value={postData?.option2 ?? ""}
-                    onChange={(value) => handleOptionChange('option2', value)}
-                />
-                <PollOptionInput
-                    name="option3"
-                    placeholder="add another option"
-                    value={postData?.option3 ?? ""}
-                    onChange={(value) => handleOptionChange('option3', value)}
-                />
-                <PollOptionInput
-                    name="option4"
-                    placeholder="add another option"
-                    value={postData?.option4 ?? ""}
-                    onChange={(value) => handleOptionChange('option4', value)}
-                    hasError={getOptionError(4)}
-                />
-            </PollFormBody>
-            <Clickable className="close-poll" onClick={togglePoll}>remove poll</Clickable>
-        </PollFormStyled>
-    );
-};
+        return (
+            <div className={`legacy-poll-form-style ${className || ''}`} style={{ display: pollView.enabled ? 'block' : 'none' }}>
+                <div className="legacy-poll-form-body-style">
+                    <input
+                        className="legacy-poll-option-input-style"
+                        name="option1"
+                        placeholder="yes"
+                        value={postData?.option1 ?? ""}
+                        onChange={(e) => this.handleOptionChange('option1', e.target.value)}
+                    />
+                    <input
+                        className="legacy-poll-option-input-style"
+                        name="option2"
+                        placeholder="no"
+                        value={postData?.option2 ?? ""}
+                        onChange={(e) => this.handleOptionChange('option2', e.target.value)}
+                    />
+                    <input
+                        className="legacy-poll-option-input-style"
+                        name="option3"
+                        placeholder="add another option"
+                        value={postData?.option3 ?? ""}
+                        onChange={(e) => this.handleOptionChange('option3', e.target.value)}
+                    />
+                    <input
+                        className={`legacy-poll-option-input-style ${this.getOptionError(4) ? 'error' : ''}`}
+                        name="option4"
+                        placeholder="add another option"
+                        value={postData?.option4 ?? ""}
+                        onChange={(e) => this.handleOptionChange('option4', e.target.value)}
+                    />
+                </div>
+                <button className="close-poll" onClick={togglePoll}>remove poll</button>
+            </div>
+        );
+    }
+}
 
 export default PollForm;

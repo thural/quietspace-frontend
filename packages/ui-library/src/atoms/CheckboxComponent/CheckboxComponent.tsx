@@ -1,5 +1,7 @@
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import React, { ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 import { ICheckboxProps, ICheckboxState } from './interfaces';
 import { CheckboxWrapper, CheckboxInput, CheckboxLabel } from './styles';
 
@@ -79,13 +81,12 @@ export class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheck
 
     return (
       <div
-        css={CheckboxWrapper(theme || {} as any)}
-        className={className}
+        className={cx(CheckboxWrapper(theme), className)}
         data-testid={testId || 'checkbox-component'}
         {...props}
       >
         <input
-          css={CheckboxInput(theme || {} as any, variant)}
+          className={CheckboxInput(theme, variant)}
           type="checkbox"
           checked={checked}
           disabled={disabled}
@@ -100,7 +101,7 @@ export class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheck
           aria-describedby={ariaDescribedBy}
         />
         {label && (
-          <label css={CheckboxLabel(theme || {} as any)}>
+          <label className={CheckboxLabel(theme)}>
             {label}
           </label>
         )}

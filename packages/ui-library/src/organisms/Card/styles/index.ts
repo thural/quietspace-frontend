@@ -1,7 +1,7 @@
 /**
  * Card Component Styles Index
  * 
- * Exports all style definitions for the Card component.
+ * Exports all style definitions for Card component.
  */
 
 export {
@@ -9,4 +9,4 @@ export {
     createCardImageStyles,
     createCardContentStyles,
     cardFooterStyles
-} from './Card.styles';
+} from './CardStyles';

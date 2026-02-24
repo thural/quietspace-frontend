@@ -1,4 +1,5 @@
 
+import { cx } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ReactNode, createRef } from 'react';
 import { IFormProps, IFormState, IFormField, IFormAction } from './interfaces/IForm';
@@ -220,9 +221,9 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
     const isReadonly = readonly || field.readonly;
 
     return (
-      <div key={field.key} css={formContainerStyles({ theme: this.props.theme, layout, size })}>
+      <div key={field.key} className={formContainerStyles({ theme: this.props.theme, layout, size })}>
         {showLabels && field.label && (
-          <label css={formFieldLabelStyles({ theme: this.props.theme, size, required: field.required })}>
+          <label className={formFieldLabelStyles({ theme: this.props.theme, size, required: field.required })}>
             {field.label}
           </label>
         )}
@@ -230,7 +231,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
         <div className="field-input">
           {field.type === 'textarea' && (
             <textarea
-              css={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
+              className={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
               name={field.name}
               value={value || ''}
               placeholder={field.placeholder}
@@ -244,7 +245,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
 
           {field.type === 'select' && (
             <select
-              css={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
+              className={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
               name={field.name}
               value={value || ''}
               disabled={isDisabled}
@@ -265,7 +266,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
 
           {field.type === 'checkbox' && (
             <input
-              css={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
+              className={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
               type="checkbox"
               name={field.name}
               checked={Boolean(value)}
@@ -281,7 +282,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
               {field.options?.map(option => (
                 <label key={option.value} className="radio-option">
                   <input
-                    css={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
+                    className={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
                     type="radio"
                     name={field.name}
                     value={option.value}
@@ -297,7 +298,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
 
           {field.type === 'file' && (
             <input
-              css={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
+              className={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
               type="file"
               name={field.name}
               disabled={isDisabled}
@@ -309,7 +310,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
 
           {(field.type === 'text' || field.type === 'email' || field.type === 'password' || field.type === 'number') && (
             <input
-              css={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
+              className={formFieldInputStyles({ theme: this.props.theme, size, hasError, disabled: isDisabled })}
               type={field.type}
               name={field.name}
               value={value || ''}
@@ -324,13 +325,13 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
         </div>
 
         {showErrors && hasError && (
-          <div css={formFieldErrorStyles(this.props.theme)}>
+          <div className={formFieldErrorStyles(this.props.theme)}>
             {error}
           </div>
         )}
 
         {showHelpText && field.helpText && (
-          <div css={formFieldHelpTextStyles(this.props.theme)}>
+          <div className={formFieldHelpTextStyles(this.props.theme)}>
             {field.helpText}
           </div>
         )}
@@ -345,11 +346,11 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
     if (actions.length === 0) return null;
 
     return (
-      <div css={formActionsContainerStyles(this.props.theme)}>
+      <div className={formActionsContainerStyles(this.props.theme)}>
         {actions.map(action => (
           <button
             key={action.key}
-            css={formActionStyles(this.props.theme)}
+            className={formActionStyles(this.props.theme)}
             type={action.type || 'button'}
             disabled={disabled || action.disabled || loading || action.loading}
             onClick={() => {
@@ -390,8 +391,7 @@ export class Form extends BaseClassComponent<IFormExtendedProps, IFormExtendedSt
     return (
       <form
         ref={this.formRef}
-        css={formContainerStyles(theme)}
-        className={`${formClassName || ''} ${className || ''}`}
+        className={cx(formContainerStyles(theme), formClassName || '', className || '')}
         data-testid={testId}
         onSubmit={this.handleSubmit}
         noValidate

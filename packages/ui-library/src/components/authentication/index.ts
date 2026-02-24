@@ -9,25 +9,25 @@
  */
 
 // Form Components
-export { default as LoginForm } from './LoginForm';
-export type { ILoginFormProps, ILoginFormState, ILoginFormData } from './LoginForm/interfaces/ILoginForm';
+export { default as LoginForm } from '../forms/LoginForm';
+export type { ILoginFormProps, ILoginFormState, ILoginFormFormData, ILoginFormValidationErrors } from '../forms/LoginForm/interfaces/ILoginForm';
 
-export { default as SignupForm } from './SignupForm';
-export type { ISignupFormProps, ISignupFormState, ISignupFormData } from './SignupForm/interfaces/ISignupForm';
+export { default as SignupForm } from '../forms/SignupForm';
+export type { ISignupFormProps, ISignupFormState, ISignupFormFormData, ISignupFormValidationErrors } from '../forms/SignupForm/interfaces/ISignupForm';
 
 export { default as ActivationForm } from './ActivationForm';
 export type { IActivationFormProps, IActivationFormState, IActivationFormData } from './ActivationForm/interfaces/IActivationForm';
 
 // Container Components
-export { default as AuthContainer } from './AuthContainer';
-export type { IAuthContainerProps, IAuthContainerState } from './AuthContainer/interfaces/IAuthContainer';
+export { AuthLayout } from '../../templates/AuthLayout';
+export type { IAuthLayoutProps, IAuthLayoutState } from '../../templates/AuthLayout/interfaces/IAuthLayout';
 
 // MFA Components
 export { default as MFAEnrollment } from './MFAEnrollment';
 export type { IMFAEnrollmentProps, IMFAEnrollmentState, IMFAEnrollmentData, MFAMethod } from './MFAEnrollment/interfaces/IMFAEnrollment';
 
 export { default as MFAVerification } from './MFAVerification';
-export type { IMFAVerificationProps, IMFAVerificationState, IMFAVerificationData, MFAMethod as IVerificationMFAMethod, IMFAMethod } from './MFAVerification/interfaces/IMFAVerification';
+export type { IMFAVerificationProps, IMFAVerificationState, IMFAVerificationData, IMFAMethod as IVerificationMFAMethod } from './MFAVerification/interfaces/IMFAVerification';
 
 // Guard Components
 export { default as AuthGuard } from './guards/AuthGuard';
@@ -43,4 +43,4 @@ export { default as withAuth } from './guards/withAuth';
 export type { IWithAuthProps, IWithAuthState } from './guards/interfaces/IWithAuth';
 
 // Re-export common interfaces
-export type { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+export type { ISharedComponentProps } from "../../interfaces/ISharedComponents";

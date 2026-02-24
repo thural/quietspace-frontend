@@ -1,8 +1,16 @@
-import type { EnhancedTheme } from '../src/utils/theme-utils';
 import { PureComponent, ReactNode } from 'react';
-/** @jsxImportSource @emotion/react */
-import { css, SerializedStyles } from '@emotion/react';
+import { css } from '@emotion/css';
 import { ComponentSize } from '../src/utils/themeTokenHelpers';
+import { useThemeTokens } from '../src/contexts/ThemeContext';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import {
+  getSpacing,
+  getTypography,
+  getRadius,
+  getShadowValue,
+  getTransitionValue,
+  getBreakpointValue
+} from '../src/components/utils';
 
 interface ICustomButtonProps {
   label?: ReactNode;
@@ -11,49 +19,50 @@ interface ICustomButtonProps {
   fullWidth?: boolean;
   disabled?: boolean;
   className?: string;
+  testId?: string;
 }
 
 // Enterprise emotion CSS for custom button styling with theme tokens
 const getCustomButtonStyles = (
-  theme?: EnhancedTheme,
+  theme: ThemeTokens,
   variant?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'light' | 'dark',
   size?: ComponentSize,
   fullWidth?: boolean,
   disabled?: boolean
-): SerializedStyles => {
+): string => {
   const sizeMap: Record<string, string> = {
-    xs: `${theme?.spacing?.xs || '4px'} ${theme?.spacing?.sm || '8px'}`,
-    sm: `${theme?.spacing?.sm || '8px'} ${theme?.spacing?.md || '16px'}`,
-    md: `${theme?.spacing?.md || '16px'} ${theme?.spacing?.lg || '24px'}`,
-    lg: `${theme?.spacing?.lg || '24px'} ${theme?.spacing?.xl || '32px'}`,
-    xl: `${theme?.spacing?.xl || '32px'} ${theme?.spacing?.xl || '32px'}`
+    xs: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
+    sm: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
+    md: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`,
+    lg: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'xl')}`,
+    xl: `${getSpacing(theme, 'xl')} ${getSpacing(theme, 'xl')}`
   };
 
   const fontSizeMap: Record<string, string> = {
-    xs: theme?.typography?.fontSize?.xs || '12px',
-    sm: theme?.typography?.fontSize?.sm || '14px',
-    md: theme?.typography?.fontSize?.base || '16px',
-    lg: theme?.typography?.fontSize?.lg || '18px',
-    xl: theme?.typography?.fontSize?.xl || '20px'
+    xs: getTypography(theme, 'fontSize', 'xs'),
+    sm: getTypography(theme, 'fontSize', 'sm'),
+    md: getTypography(theme, 'fontSize', 'base'),
+    lg: getTypography(theme, 'fontSize', 'lg'),
+    xl: getTypography(theme, 'fontSize', 'xl')
   };
 
   const responsiveSizeMap: Record<string, string> = {
-    xs: `${theme?.spacing?.xs || '4px'} ${theme?.spacing?.xs || '4px'}`,
-    sm: `${theme?.spacing?.xs || '4px'} ${theme?.spacing?.sm || '8px'}`,
-    md: `${theme?.spacing?.sm || '8px'} ${theme?.spacing?.md || '16px'}`,
-    lg: `${theme?.spacing?.md || '16px'} ${theme?.spacing?.lg || '24px'}`,
-    xl: `${theme?.spacing?.lg || '24px'} ${theme?.spacing?.lg || '24px'}`
+    xs: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'xs')}`,
+    sm: `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}`,
+    md: `${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')}`,
+    lg: `${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')}`,
+    xl: `${getSpacing(theme, 'lg')} ${getSpacing(theme, 'lg')}`
   };
 
-  return css`
+  const baseStyles = `
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border: none;
     cursor: pointer;
-    transition: all ${theme?.animation?.duration?.fast || '0.2s'} ${theme?.animation?.easing?.ease || 'ease'};
-    font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
-    font-weight: ${theme?.typography?.fontWeight?.medium || '500'};
+    transition: ${getTransitionValue(theme)};
+    font-family: ${theme.typography.fontFamily.sans.join(', ')};
+    font-weight: ${theme.typography.fontWeight.medium};
     text-decoration: none;
     outline: none;
     
@@ -64,175 +73,169 @@ const getCustomButtonStyles = (
     font-size: ${fontSizeMap[size || 'md']};
     
     /* Border radius using theme radius tokens */
-    border-radius: ${theme?.radius?.md || '6px'};
+    border-radius: ${getRadius(theme, 'md')};
     
     /* Full width modifier */
-    ${fullWidth && css`
-      width: 100%;
-    `}
-    
-    /* Primary variant using theme color tokens */
-    ${variant === 'primary' && css`
-      background-color: ${theme?.colors?.brand?.[500] || '#007bff'};
-      color: ${theme?.colors?.text?.inverse || '#ffffff'};
-      
-      &:hover:not(:disabled) {
-        background-color: ${theme?.colors?.brand?.[600] || '#0056b3'};
-        transform: translateY(-1px);
-        box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.brand?.[300] || '#80bdff'};
-        outline-offset: 2px;
-      }
-    `}
-    
-    /* Secondary variant using theme color tokens */
-    ${variant === 'secondary' && css`
-      background-color: ${theme?.colors?.background?.secondary || '#f8f9fa'};
-      color: ${theme?.colors?.text?.primary || '#212529'};
-      border: 1px solid ${theme?.colors?.border?.medium || '#6c757d'};
-      
-      &:hover:not(:disabled) {
-        background-color: ${theme?.colors?.background?.tertiary || '#e9ecef'};
-        border-color: ${theme?.colors?.border?.dark || '#495057'};
-        transform: translateY(-1px);
-        box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.brand?.[300] || '#80bdff'};
-        outline-offset: 2px;
-      }
-    `}
-    
-    /* Success variant using theme semantic tokens */
-    ${variant === 'success' && css`
-      background-color: ${theme?.colors?.semantic?.success || '#28a745'};
-      color: ${theme?.colors?.text?.inverse || '#ffffff'};
-      
-      &:hover:not(:disabled) {
-        background-color: ${theme?.colors?.semantic?.success || '#218838'};
-        transform: translateY(-1px);
-        box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.semantic?.success || '#7dd87d'};
-        outline-offset: 2px;
-      }
-    `}
-    
-    /* Warning variant using theme semantic tokens */
-    ${variant === 'warning' && css`
-      background-color: ${theme?.colors?.semantic?.warning || '#ffc107'};
-      color: ${theme?.colors?.text?.primary || '#212529'};
-      
-      &:hover:not(:disabled) {
-        background-color: ${theme?.colors?.semantic?.warning || '#e0a800'};
-        transform: translateY(-1px);
-        box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.semantic?.warning || '#ffda6a'};
-        outline-offset: 2px;
-      }
-    `}
-    
-    /* Danger variant using theme semantic tokens */
-    ${variant === 'danger' && css`
-      background-color: ${theme?.colors?.semantic?.error || '#dc3545'};
-      color: ${theme?.colors?.text?.inverse || '#ffffff'};
-      
-      &:hover:not(:disabled) {
-        background-color: ${theme?.colors?.semantic?.error || '#c82333'};
-        transform: translateY(-1px);
-        box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.semantic?.error || '#f1b0b7'};
-        outline-offset: 2px;
-      }
-    `}
-    
-    /* Info variant using theme semantic tokens */
-    ${variant === 'info' && css`
-      background-color: ${theme?.colors?.semantic?.info || '#17a2b8'};
-      color: ${theme?.colors?.text?.inverse || '#ffffff'};
-      
-      &:hover:not(:disabled) {
-        background-color: ${theme?.colors?.semantic?.info || '#138496'};
-        transform: translateY(-1px);
-        box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.semantic?.info || '#7dd3d3'};
-        outline-offset: 2px;
-      }
-    `}
-    
-    /* Light variant using theme color tokens */
-    ${variant === 'light' && css`
-      background-color: ${theme?.colors?.background?.secondary || '#f8f9fa'};
-      color: ${theme?.colors?.text?.primary || '#212529'};
-      border: 1px solid ${theme?.colors?.border?.light || '#dee2e6'};
-      
-      &:hover:not(:disabled) {
-        background-color: ${theme?.colors?.background?.tertiary || '#e9ecef'};
-        border-color: ${theme?.colors?.border?.medium || '#6c757d'};
-        transform: translateY(-1px);
-        box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.brand?.[300] || '#80bdff'};
-        outline-offset: 2px;
-      }
-    `}
-    
-    /* Dark variant using theme neutral tokens */
-    ${variant === 'dark' && css`
-      background-color: ${theme?.colors?.neutral?.[800] || '#343a40'};
-      color: ${theme?.colors?.text?.inverse || '#ffffff'};
-      
-      &:hover:not(:disabled) {
-        background-color: ${theme?.colors?.neutral?.[900] || '#212529'};
-        transform: translateY(-1px);
-        box-shadow: ${theme?.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.brand?.[300] || '#80bdff'};
-        outline-offset: 2px;
-      }
-    `}
+    ${fullWidth ? 'width: 100%;' : ''}
     
     /* Active state */
     &:active {
       transform: translateY(0);
-      box-shadow: ${theme?.shadows?.sm || '0 2px 4px rgba(0, 0, 0, 0.1)'};
+      box-shadow: ${getShadowValue(theme, 'sm')};
     }
     
     /* Disabled state using theme tokens */
-    &:disabled {
-      background-color: ${theme?.colors?.border?.medium || '#6c757d'};
-      color: ${theme?.colors?.text?.tertiary || '#6c757d'};
+    ${disabled ? `
+      background-color: ${theme.colors.border.medium};
+      color: ${theme.colors.text.tertiary};
       cursor: not-allowed;
       transform: none;
       box-shadow: none;
       opacity: 0.6;
-    }
+    ` : ''}
     
     /* Responsive design using theme breakpoints */
-    @media (max-width: ${theme?.breakpoints?.sm || '768px'}) {
+    @media (max-width: ${getBreakpointValue(theme, 'sm')}) {
       padding: ${responsiveSizeMap[size || 'md']};
-      font-size: ${theme?.typography?.fontSize?.sm || '14px'};
+      font-size: ${getTypography(theme, 'fontSize', 'sm')};
     }
   `;
+
+  const variantStyles: Record<string, string> = {
+    primary: `
+      background-color: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.brand[600]};
+        transform: translateY(-1px);
+        box-shadow: ${getShadowValue(theme, 'md')};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme.colors.brand[300]};
+        outline-offset: 2px;
+      }
+    `,
+
+    secondary: `
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
+      border: 1px solid ${theme.colors.border.medium};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.background.tertiary};
+        border-color: ${theme.colors.border.dark};
+        transform: translateY(-1px);
+        box-shadow: ${getShadowValue(theme, 'md')};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme.colors.brand[300]};
+        outline-offset: 2px;
+      }
+    `,
+
+    success: `
+      background-color: ${theme.colors.semantic.success};
+      color: ${theme.colors.text.inverse};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.semantic.success};
+        transform: translateY(-1px);
+        box-shadow: ${getShadowValue(theme, 'md')};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme.colors.semantic.success};
+        outline-offset: 2px;
+      }
+    `,
+
+    warning: `
+      background-color: ${theme.colors.semantic.warning};
+      color: ${theme.colors.text.primary};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.semantic.warning};
+        transform: translateY(-1px);
+        box-shadow: ${getShadowValue(theme, 'md')};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme.colors.semantic.warning};
+        outline-offset: 2px;
+      }
+    `,
+
+    danger: `
+      background-color: ${theme.colors.semantic.error};
+      color: ${theme.colors.text.inverse};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.semantic.error};
+        transform: translateY(-1px);
+        box-shadow: ${getShadowValue(theme, 'md')};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme.colors.semantic.error};
+        outline-offset: 2px;
+      }
+    `,
+
+    info: `
+      background-color: ${theme.colors.semantic.info};
+      color: ${theme.colors.text.inverse};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.semantic.info};
+        transform: translateY(-1px);
+        box-shadow: ${getShadowValue(theme, 'md')};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme.colors.semantic.info};
+        outline-offset: 2px;
+      }
+    `,
+
+    light: `
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
+      border: 1px solid ${theme.colors.border.light};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.background.tertiary};
+        border-color: ${theme.colors.border.medium};
+        transform: translateY(-1px);
+        box-shadow: ${getShadowValue(theme, 'md')};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme.colors.brand[300]};
+        outline-offset: 2px;
+      }
+    `,
+
+    dark: `
+      background-color: ${theme.colors.neutral[800]};
+      color: ${theme.colors.text.inverse};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.neutral[900]};
+        transform: translateY(-1px);
+        box-shadow: ${getShadowValue(theme, 'md')};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme.colors.brand[300]};
+        outline-offset: 2px;
+      }
+    `
+  };
+
+  return css`${baseStyles} ${variant && variantStyles[variant] ? variantStyles[variant] : variantStyles.primary}`;
 };
 
 class CustomButton extends PureComponent<ICustomButtonProps> {
@@ -243,6 +246,102 @@ class CustomButton extends PureComponent<ICustomButtonProps> {
     disabled: false
   };
 
+  private getTheme(): ThemeTokens {
+    try {
+      return useThemeTokens();
+    } catch (error) {
+      // Fallback to default light theme if hook is not available
+      return {
+        colors: {
+          primary: '#3b82f6',
+          secondary: '#64748b',
+          success: '#10b981',
+          warning: '#f59e0b',
+          error: '#ef4444',
+          info: '#06b6d4',
+          background: {
+            primary: '#ffffff',
+            secondary: '#f8fafc',
+            tertiary: '#f1f5f9',
+          },
+          text: {
+            primary: '#1e293b',
+            secondary: '#475569',
+            tertiary: '#64748b',
+            inverse: '#ffffff',
+          },
+          border: {
+            light: '#e2e8f0',
+            medium: '#cbd5e1',
+            dark: '#94a3b8',
+          },
+          brand: {
+            '50': '#eff6ff',
+            '100': '#dbeafe',
+            '200': '#bfdbfe',
+            '300': '#93c5fd',
+            '400': '#60a5fa',
+            '500': '#3b82f6',
+            '600': '#2563eb',
+            '700': '#1d4ed8',
+            '800': '#1e40af',
+            '900': '#1e3a8a',
+          },
+          semantic: {
+            success: '#10b981',
+            warning: '#f59e0b',
+            error: '#ef4444',
+            info: '#06b6d4',
+          },
+          neutral: {
+            '800': '#343a40',
+            '900': '#212529',
+          }
+        },
+        spacing: {
+          xs: '0.25rem',
+          sm: '0.5rem',
+          md: '1rem',
+          lg: '1.5rem',
+          xl: '2rem',
+        },
+        typography: {
+          fontSize: {
+            xs: '0.75rem',
+            sm: '0.875rem',
+            base: '1rem',
+            lg: '1.125rem',
+            xl: '1.25rem',
+          },
+          fontWeight: {
+            medium: '500',
+          },
+          fontFamily: {
+            sans: ['system-ui', 'sans-serif'],
+          },
+        },
+        radius: {
+          md: '0.375rem',
+        },
+        shadows: {
+          sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
+          md: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+        },
+        animation: {
+          duration: {
+            fast: '150ms',
+          },
+          easing: {
+            ease: 'cubic-bezier(0.4, 0, 0.2, 1)',
+          },
+        },
+        breakpoints: {
+          sm: '640px',
+        },
+      } as ThemeTokens;
+    }
+  }
+
   override render(): ReactNode {
     const {
       label,
@@ -251,14 +350,18 @@ class CustomButton extends PureComponent<ICustomButtonProps> {
       fullWidth,
       disabled,
       className,
+      testId,
       ...props
     } = this.props;
 
+    const theme = this.getTheme();
+    const buttonStyles = getCustomButtonStyles(theme, variant, size, fullWidth, disabled);
+
     return (
       <button
-        css={getCustomButtonStyles(undefined, variant, size, fullWidth, disabled)}
+        className={`${buttonStyles} ${className || ''}`}
         disabled={disabled}
-        className={className}
+        data-testid={testId}
         {...(props as any)}
       >
         {label}

@@ -1,6 +1,8 @@
 
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 import { ICardProps, ICardState } from './interfaces/ICard';
 import {
   createCardContainerStyles,
@@ -81,7 +83,7 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!image) return null;
 
     return (
-      <div css={createCardImageStyles(theme)}>
+      <div className={createCardImageStyles(theme)}>
         <img src={image} alt="Card image" />
       </div>
     );
@@ -93,7 +95,7 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!title && !subtitle && !children) return null;
 
     return (
-      <div css={createCardContentStyles(theme, padding)}>
+      <div className={createCardContentStyles(theme, padding)}>
         {title && <h3 className="card-title">{title}</h3>}
         {subtitle && <p className="card-subtitle">{subtitle}</p>}
         {children && <div className="card-description">{children}</div>}
@@ -107,7 +109,7 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!footer) return null;
 
     return (
-      <div css={cardFooterStyles(theme)}>
+      <div className={cardFooterStyles(theme)}>
         {footer}
       </div>
     );
@@ -128,8 +130,7 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
 
     return (
       <div
-        css={createCardContainerStyles(theme, variant, interactive, shadow, isHovered, isFocused)}
-        className={className}
+        className={cx(createCardContainerStyles(theme, variant, interactive, shadow, isHovered, isFocused), className)}
         data-testid={testId}
         onMouseEnter={this.handleMouseEnter}
         onMouseLeave={this.handleMouseLeave}

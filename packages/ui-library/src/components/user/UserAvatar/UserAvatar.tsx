@@ -1,13 +1,12 @@
 
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { ReactNode } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
+import { cx } from '@emotion/css';
+import { PureComponent, ReactNode } from 'react';
 import { IUserAvatarProps, IUserAvatarState } from './interfaces';
 import {
   userAvatarContainerStyles,
   userAvatarImageStyles,
-  userAvatarTextStyles,
-  userAvatarResponsiveStyles
+  userAvatarResponsiveStyles,
+  userAvatarTextStyles
 } from './styles';
 
 /**
@@ -16,60 +15,81 @@ import {
  * Enterprise-grade avatar component with comprehensive theme integration,
  * size variants, colors, and responsive design.
  */
-export class UserAvatar extends BaseClassComponent<IUserAvatarProps, IUserAvatarState> {
+export class UserAvatar extends PureComponent<IUserAvatarProps, IUserAvatarState> {
   static defaultProps: Partial<IUserAvatarProps> = {
-    size: 'md',
-    color: 'black',
-    radius: 'round',
-    chars: 'U',
+    size: 40,
+    variant: 'default',
+    responsive: false
   };
 
-  protected override getInitialState(): Partial<IUserAvatarState> {
-    return {};
+  constructor(props: IUserAvatarProps) {
+    super(props);
+    this.state = {
+      mounted: false,
+      imageLoading: false,
+      imageError: false
+    };
   }
 
-  protected override renderContent(): ReactNode {
+  public componentDidMount(): void {
+    this.setState({ mounted: true });
+  }
+
+  public componentWillUnmount(): void {
+    this.setState({ mounted: false });
+  }
+
+  /**
+   * Convert numeric size to size variant string
+   */
+  private getSizeVariant = (size: number): 'xs' | 'sm' | 'md' | 'lg' | 'xl' => {
+    if (size <= 24) return 'xs';
+    if (size <= 32) return 'sm';
+    if (size <= 40) return 'md';
+    if (size <= 48) return 'lg';
+    return 'xl';
+  };
+
+  public render(): ReactNode {
     const {
-      forwardedRef,
-      size = 'md',
-      color = 'black',
-      radius = 'round',
-      src = '',
-      chars = 'U',
-      className,
-      testId,
-      id,
+      user,
+      size = 40,
       onClick,
-      style
+      className,
+      variant = 'default',
+      responsive = false,
+      testId,
+      theme,
+      children
     } = this.props;
 
-    const theme = useTheme();
-    const hasImage = !!src;
+    const { imageError } = this.state;
+    const hasImage = !!(user.avatar && !imageError);
+    const sizeVariant = this.getSizeVariant(size);
 
     return (
       <div
-        ref={forwardedRef}
-        css={[
-          userAvatarContainerStyles(theme, size, color, radius, hasImage),
-          userAvatarResponsiveStyles(theme)
-        ]}
-        className={className}
+        className={cx(
+          userAvatarContainerStyles(theme, sizeVariant, 'black', 'round', hasImage),
+          responsive && userAvatarResponsiveStyles(theme),
+          className
+        )}
         data-testid={testId}
-        id={id?.toString()}
         onClick={onClick}
-        style={style}
       >
         {hasImage ? (
           <img
-            src={src}
-            alt="User avatar"
-            css={userAvatarImageStyles(theme, size)}
+            src={user.avatar}
+            alt={`${user.name} avatar`}
+            className={userAvatarImageStyles(theme, sizeVariant)}
+            onError={() => this.setState({ imageError: true })}
           />
         ) : (
-          <span css={userAvatarTextStyles(theme, size)}>
-            {chars}
+          <span className={userAvatarTextStyles(theme, sizeVariant)}>
+            {user.name?.charAt(0).toUpperCase() || 'U'}
           </span>
         )}
+        {children}
       </div>
     );
   }

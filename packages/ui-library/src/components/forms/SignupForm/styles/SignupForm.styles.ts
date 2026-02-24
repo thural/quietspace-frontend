@@ -93,8 +93,8 @@ export const createFormInputStyles = (theme: ThemeTokens): string => css`
 
   &:focus {
     outline: none;
-    border-color: ${theme.colors.brand?.['500']};
-    box-shadow: 0 0 0 2px ${theme.colors.brand?.['100']};
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[100]};
   }
 
   &:hover {
@@ -114,7 +114,7 @@ export const createFormInputStyles = (theme: ThemeTokens): string => css`
  */
 export const createSubmitButtonStyles = (theme: ThemeTokens): string => css`
   padding: ${theme.spacing.md} ${theme.spacing.xl};
-  background: ${theme.colors.brand?.['500']};
+  background: ${theme.colors.brand[500]};
   color: ${theme.colors.text.inverse};
   border: none;
   border-radius: ${theme.radius.md};
@@ -126,7 +126,7 @@ export const createSubmitButtonStyles = (theme: ThemeTokens): string => css`
   margin-bottom: ${theme.spacing.md};
 
   &:hover {
-    background: ${theme.colors.brand?.['600']};
+    background: ${theme.colors.brand[600]};
     transform: translateY(-1px);
     box-shadow: ${theme.shadows.sm};
   }
@@ -165,8 +165,8 @@ export const createSecondaryTextStyles = (theme: ThemeTokens): string => css`
  */
 export const createSecondaryButtonStyles = (theme: ThemeTokens): string => css`
   background: transparent;
-  color: ${theme.colors.brand?.['500']};
-  border: 1px solid ${theme.colors.brand?.['500']};
+  color: ${theme.colors.brand[500]};
+  border: 1px solid ${theme.colors.brand[500]};
   border-radius: ${theme.radius.md};
   padding: ${theme.spacing.sm} ${theme.spacing.md};
   font-size: ${theme.typography.fontSize.sm};
@@ -174,13 +174,13 @@ export const createSecondaryButtonStyles = (theme: ThemeTokens): string => css`
   transition: all ${theme.animation.duration.fast} ease;
 
   &:hover {
-    background: ${theme.colors.brand?.['50']};
-    color: ${theme.colors.brand?.['600']};
+    background: ${theme.colors.brand[50]};
+    color: ${theme.colors.brand[600]};
   }
 
   &:focus {
     outline: none;
-    box-shadow: 0 0 0 2px ${theme.colors.brand?.['100']};
+    box-shadow: 0 0 0 2px ${theme.colors.brand[100]};
   }
 `;
 
@@ -212,7 +212,7 @@ export const createLoadingStyles = (theme: ThemeTokens): string => css`
   justify-content: center;
   align-items: center;
   padding: ${theme.spacing.xl};
-  color: ${theme.colors.brand?.['500']};
+  color: ${theme.colors.brand[500]};
 `;
 
 /**
