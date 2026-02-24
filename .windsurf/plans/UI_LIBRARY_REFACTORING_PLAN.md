@@ -59,151 +59,70 @@ Complete refactoring of remaining UI components to achieve **enterprise-grade co
 - **Ensure direct theme usage** without optional chaining or fallbacks
 
 ### **Enterprise Implementation Pattern**
-Based on established **DECOUPLED_COMPONENT_PATTERNS.md**, **CLASS_BASED_COMPONENT_GUIDELINES.md**, **CODING_STYLES.md**, and successful **@emotion/css migration**:
+Based on established **DECOUPLED_COMPONENT_PATTERNS.md**, **CLASS_BASED_COMPONENT_GUIDELINES.md**, **CODING_STYLES.md**, **COMPONENT_DESIGN_PRINCIPLES.md**, and successful **@emotion/css migration**:
 
+#### **🏗️ Class-First Architecture (from CLASS_BASED_COMPONENT_GUIDELINES.md)**
 ```typescript
-// 1. Interface Definition (interfaces/IComponentName.ts)
-/**
- * ComponentName Props Interface
- * 
- * Comprehensive interface defining the contract for ComponentName
- * with enterprise-grade type safety and Java-style documentation.
- * 
- * IMPORTANT: ThemeTokens is required for enterprise consistency - no optional theme.
- */
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
-
-export interface IComponentNameProps extends BaseComponentProps {
-  /** Primary functionality prop */
-  primaryProp?: string;
-  
-  /** Optional configuration prop */
-  config?: ComponentConfig;
-  
-  /** Event handler prop */
-  onAction?: (event: Event) => void;
-  
-  /** Child elements */
-  children?: ReactNode;
-  
-  /** Styling variants */
-  variant?: 'primary' | 'secondary' | 'danger';
-  
-  /** Size variations */
-  size?: 'sm' | 'md' | 'lg';
-  
-  /** Theme tokens injection - REQUIRED for enterprise consistency */
-  theme: ThemeTokens;
-  
-  /** Test ID for testing infrastructure */
-  testId?: string;
-  
-  /** Additional CSS classes */
-  className?: string;
-}
-
-// 2. Style Architecture (styles/ComponentName.styles.ts)
-/** @jsxImportSource @emotion/css */
-import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
-
-/**
- * ComponentName Styles
- *
- * Enterprise-grade @emotion/css styles for ComponentName
- * with theme dependency injection and responsive design.
- * 
- * IMPORTANT: No fallback values - theme tokens are required for enterprise consistency.
- * IMPORTANT: Direct theme access - no utility functions for zero overhead.
- * IMPORTANT: Use ThemeTokens interface from core-theming package.
- */
-export const createComponentStyles = (theme: ThemeTokens): string => css`
-  /* Base styles with DIRECT theme access - zero overhead */
-  display: flex;
-  align-items: center;
-  padding: ${theme.spacing.md};
-  background: ${theme.colors.background.primary};
-  border-radius: ${theme.radius.md};
-
-  /* Variant-specific styles */
-  ${props.variant === 'primary' ? css`
-    background: ${theme.colors.brand?.['500']};
-    color: ${theme.colors.text.inverse};
-  ` : props.variant === 'secondary' ? css`
-    background: ${theme.colors.background.secondary};
-    color: ${theme.colors.text.primary};
-  ` : css`
-    background: ${theme.colors.background.primary};
-    color: ${theme.colors.text.primary};
-  `}
-
-  /* Responsive design with DIRECT theme breakpoints */
-  @media (max-width: ${theme.breakpoints.sm}) {
-    padding: ${theme.spacing.sm};
-  }
-
-  /* Interactive states with theme integration */
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px ${theme.colors.shadow.medium};
-  }
-
-  &:focus {
-    outline: 2px solid ${theme.colors.brand?.['500']};
-    outline-offset: 2px;
-  }
-
-  /* Disabled state */
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-`;
-
-// 3. Class-Based Component Implementation (ComponentName.tsx)
+// ✅ ENTERPRISE PATTERN: Class component with proper lifecycle
 import React, { PureComponent } from 'react';
-import { cx } from '@emotion/css';
-import { createComponentStyles } from './styles/ComponentName.styles';
-import type { IComponentNameProps } from './interfaces/IComponentName';
 import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
-class ComponentName extends PureComponent<IComponentNameProps> {
+class ComponentName extends PureComponent<IComponentNameProps, IComponentNameState> {
+  // 1. Static properties
   static defaultProps: Partial<IComponentNameProps> = {
     variant: 'primary',
     size: 'md',
     disabled: false
   };
 
+  // 2. Private properties with explicit types
+  private readonly service: ServiceType;
+  private readonly ref = React.createRef<HTMLDivElement>();
+
+  // 3. Constructor with Java-style binding
   constructor(props: IComponentNameProps) {
     super(props);
-    // Java-style constructor with explicit binding
-    this.handleAction = this.handleAction.bind(this);
+    this.state = {
+      isLoading: false,
+      error: null,
+      data: null
+    };
+    
+    // Explicit method binding for enterprise patterns
+    this.handleClick = this.handleClick.bind(this);
+    this.handleChange = this.handleChange.bind(this);
   }
 
-  componentDidMount(): void {
-    // Enterprise lifecycle management
+  // 4. Enterprise lifecycle methods
+  public componentDidMount(): void {
     this.initializeComponent();
   }
 
-  componentDidUpdate(prevProps: IComponentNameProps): void {
-    // Enterprise update management - re-render when theme changes
+  public componentDidUpdate(prevProps: IComponentNameProps): void {
     if (prevProps.theme !== this.props.theme) {
-      // Re-render when theme changes
-      this.forceUpdate();
+      this.forceUpdate(); // Re-render when theme changes
     }
   }
 
-  componentWillUnmount(): void {
-    // Enterprise cleanup
+  public componentWillUnmount(): void {
     this.cleanupComponent();
   }
 
-  /**
-   * Initializes component with error handling.
-   * 
-   * @private
-   * @throws {Error} When initialization fails
-   */
+  // 5. Event handlers with proper typing
+  private handleClick = (event: React.MouseEvent): void => {
+    const { onAction } = this.props;
+    
+    if (onAction) {
+      try {
+        onAction(event);
+      } catch (error) {
+        console.error('Action handler failed:', error);
+        this.setState({ error: error as Error });
+      }
+    }
+  };
+
+  // 6. Private methods with explicit access modifiers
   private initializeComponent = (): void => {
     try {
       // Component initialization logic
@@ -213,34 +132,12 @@ class ComponentName extends PureComponent<IComponentNameProps> {
     }
   };
 
-  /**
-   * Cleans up component resources.
-   * 
-   * @private
-   */
   private cleanupComponent = (): void => {
     // Component cleanup logic
   };
 
-  /**
-   * Handles component actions with proper error handling.
-   * 
-   * @param {Event} event - The action event
-   * @private
-   */
-  private handleAction = (event: Event): void => {
-    const { onAction } = this.props;
-    
-    if (onAction) {
-      try {
-        onAction(event);
-      } catch (error) {
-        console.error('Action handler failed:', error);
-      }
-    }
-  };
-
-  render(): ReactNode {
+  // 7. Render method with proper destructuring
+  public render(): ReactNode {
     const { children, className, theme, variant, size, disabled, testId, ...props } = this.props;
     const { error } = this.state || {};
     
@@ -260,8 +157,6 @@ class ComponentName extends PureComponent<IComponentNameProps> {
     );
   }
 }
-
-export default ComponentName;
 ```
 
 ### **Directory Structure Pattern**
@@ -400,196 +295,248 @@ class UserDetails extends PureComponent<IUserDetailsProps> {
 - ✅ **Interface Segregation**: Small, focused interfaces
 - ✅ **Dependency Inversion**: Depend on abstractions, not concretions
 
-### **Enterprise Style Patterns (2025-2026 Standards)**
-
-#### **Direct Theme Access Pattern**
+#### **🎨 Style Architecture (from DECOUPLED_COMPONENT_PATTERNS.md & CODING_STYLES.md)**
 ```typescript
-// ✅ UNIVERSAL PATTERN: Direct access with required theme
-import type { ThemeTokens } from '@quiet-space/core-theming';
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
-export const createComponentStyles = (theme: ThemeTokens): string => {
-  return css`
-    padding: ${theme.spacing.md};
-    margin: ${theme.spacing.sm};
-    color: ${theme.colors.text.primary};
-    background-color: ${theme.colors.background.primary};
-    border-radius: ${theme.radius.md};
-    font-size: ${theme.typography.fontSize.base};
-  `;
-};
-```
-
-#### **Composable Style Functions Pattern**
-```typescript
-// ✅ COMPOSABLE: Base + Variants + Sizes pattern
-export const base = css`
-  display: inline-flex;
+/**
+ * ComponentName Styles
+ *
+ * Enterprise-grade @emotion/css styles with theme dependency injection
+ * Java-style documentation and explicit typing.
+ */
+export const createComponentStyles = (theme: ThemeTokens): string => css`
+  /* Base styles with DIRECT theme access - zero overhead */
+  display: flex;
   align-items: center;
-  justify-content: center;
-  border: none;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.13s ease;
-`;
+  padding: ${theme.spacing.md};
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
 
-export const variants = {
-  primary: ({ theme }: { theme: ThemeTokens }) => css`
-    background: ${theme.colors.brand?.['500'] || '#007bff'};
-    color: white;
-
-    &:hover {
-      background: ${theme.colors.brand?.['600'] || '#0056b3'};
-    }
-  `,
-  secondary: ({ theme }: { theme: ThemeTokens }) => css`
-    background: transparent;
-    border: 1px solid ${theme.colors.border.light};
+  /* Variant-specific styles */
+  ${props.variant === 'primary' ? css`
+    background: ${theme.colors.brand?.['500']};
+    color: ${theme.colors.text.inverse};
+  ` : props.variant === 'secondary' ? css`
+    background: ${theme.colors.background.secondary};
     color: ${theme.colors.text.primary};
-  `,
-};
+  ` : css`
+    background: ${theme.colors.background.primary};
+    color: ${theme.colors.text.primary};
+  `}
 
-export const sizes = {
-  sm: css`
+  /* Responsive design with DIRECT theme breakpoints */
+  @media (max-width: ${theme.breakpoints.sm}) {
     padding: ${theme.spacing.sm};
-    font-size: ${theme.typography.fontSize.sm};
-  `,
-  md: css`
-    padding: ${theme.spacing.md};
-    font-size: ${theme.typography.fontSize.base};
-  `,
-};
+  }
 
-export const button = ({
-  variant = 'primary',
-  size = 'md',
-  theme,
-}: {
-  variant?: keyof typeof variants;
-  size?: keyof typeof sizes;
-  theme: ThemeTokens;
-}): SerializedStyles => css`
-  ${base};
-  ${variants[variant]({ theme })};
-  ${sizes[size]};
+  /* Interactive states with theme integration */
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px ${theme.colors.shadow.medium};
+  }
+
+  &:focus {
+    outline: 2px solid ${theme.colors.brand?.['500']};
+    outline-offset: 2px;
+  }
+
+  /* Disabled state */
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 `;
 ```
 
-#### **Component Usage Pattern**
+#### **🧪 Testing Patterns (from DECOUPLED_COMPONENT_PATTERNS.md)**
 ```typescript
-// ✅ COMPONENT USAGE: className + cx composition
-import { cx } from '@emotion/css';
-import { button } from './Button.styles';
-import { useTheme } from '../../theme/ThemeProvider';
+// ✅ Good: Structured testing approach for class components
+import { render, screen } from '@testing-library/react';
+import { getComponentState, getComponentProps } from '../testing/ClassComponentTestUtils';
 
-export function Button({
-  variant = 'primary',
-  size = 'md',
-  className,
-  children,
-  ...props
-}: ButtonProps) {
-  const theme = useTheme();
+describe('ComponentName', () => {
+  // Test component rendering
+  it('should render with default props', () => {
+    const { container } = render(<ComponentName />);
+    expect(container).toBeInTheDocument();
+  });
 
-  return (
-    <button
-      className={cx(
-        button({ variant, size, theme }),
-        // can add one-off overrides or className from parent
-        className
-      )}
-      {...props}
-    >
-      {children}
-    </button>
-  );
+  // Test prop handling
+  it('should handle props correctly', () => {
+    const props = getComponentProps('ComponentName');
+    const { container } = render(<ComponentName {...props} />);
+    expect(getComponentProps(container)).toEqual(props);
+  });
+
+  // Test state management
+  it('should manage state correctly', () => {
+    const { container } = render(<ComponentName {...props} />);
+    expect(getComponentState(container)).toEqual(expectedState);
+  });
+
+  // Test event handling
+  it('should handle events correctly', () => {
+    const mockHandler = jest.fn();
+    const { container } = render(<ComponentName onAction={mockHandler} />);
+    
+    // Trigger event
+    fireEvent.click(container.getByRole('button'));
+    
+    expect(mockHandler).toHaveBeenCalledWith(expectedEventData);
+  });
+
+  // Test accessibility
+  it('should be accessible', async () => {
+    const { container } = render(<ComponentName />);
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
+  });
+});
+```
+
+#### **📝 Java-Style Documentation Standards (from CODING_STYLES.md)**
+```typescript
+// ✅ Good: Java-style JSDoc for all public APIs
+/**
+ * Service for managing user data and authentication.
+ * 
+ * This service provides methods for user CRUD operations,
+ * authentication, and profile management.
+ * 
+ * @author QuietSpace Team
+ * @version 1.0
+ * @since 2023-01-01
+ */
+export class UserService {
+  private readonly repository: IUserRepository;
+  
+  /**
+   * Creates a new UserService instance.
+   * 
+   * @param {IUserRepository} repository - The user repository for data access
+   * @throws {Error} When repository is null or undefined
+   */
+  constructor(repository: IUserRepository) {
+    if (!repository) {
+      throw new Error('Repository is required');
+    }
+    this.repository = repository;
+  }
+  
+  /**
+   * Retrieves a user by their unique identifier.
+   * 
+   * @param {string} id - The unique identifier of user
+   * @returns {Promise<User | null>} The user object if found, null otherwise
+   * @throws {ValidationError} When id is empty or invalid
+   * @example
+   * ```typescript
+   * const user = await userService.getUserById('123');
+   * if (user) {
+   *   console.log(`User: ${user.name}`);
+   * }
+   * ```
+   */
+  public async getUserById(id: string): Promise<User | null> {
+    if (!id || id.trim() === '') {
+      throw new ValidationError('User ID cannot be empty');
+    }
+    
+    return this.repository.findById(id);
+  }
 }
 ```
 
-#### **Folder and Naming Patterns**
-```
-src/
-  components/
-    Button/
-      Button.tsx           ← logic + markup
-      Button.styles.ts     ← all emotion css exports
-      index.ts
-    Card/
-      Card.tsx
-      Card.styles.ts
-      index.ts
-    SearchInput/
-      SearchInput.tsx
-      SearchInput.styles.ts
-      index.ts
+#### **🏗️ Java-Style Import/Export Standards (from CODING_STYLES.md)**
+```typescript
+// ✅ Good: Named imports with explicit types like Java imports
+import { UserService } from '../services/UserService';
+import type { IUserProfile } from '../types/UserProfile';
+import { IAuthService, ICacheService } from '../interfaces';
+
+// ✅ Good: Interface imports with type-only imports
+import type { IUserRepository } from '../interfaces/IUserRepository';
+import type { IComponentProps } from '../types/IComponentProps';
+
+// ✅ Good: Organized import groups like Java packages
+// External libraries
+import React from 'react';
+import { Router } from 'express';
+
+// Internal modules
+import { UserService } from '../services/UserService';
+import { LoggerService } from '../services/LoggerService';
+
+// Types
+import type { IUser } from '../types/User';
+import type { IComponentProps } from '../types/Component';
+
+// ✅ Good: Barrel exports for clean APIs like Java packages
+// index.ts - Main export file
+export * from './services/UserService';
+export * from './services/LoggerService';
+export * from './types/User';
+export * from './constants/AppConstants';
 ```
 
 ### **Theme Token Integration Requirements**
 
-#### **Required Theme Structure**
+#### **🎯 Component Design Principles (from COMPONENT_DESIGN_PRINCIPLES.md)**
 ```typescript
-interface ThemeTokens {
-  spacing: {
-    xs: string; sm: string; md: string; lg: string; xl: string;
-  };
-  colors: {
-    primary: string; secondary: string; success: string; danger: string;
-    text: { primary: string; secondary: string; inverse: string; };
-    background: { primary: string; secondary: string; tertiary: string; };
-    border: { light: string; medium: string; dark: string; };
-    brand: { 50: string; 100: string; 500: string; 600: string; 700: string; };
-  };
-  typography: {
-    fontSize: { xs: string; sm: string; base: string; lg: string; xl: string; };
-    fontWeights: { light: number; normal: number; medium: number; bold: number; };
-    fontFamily: { sans: string; serif: string; mono: string; };
-  };
-  radius: {
-    none: string; sm: string; md: string; lg: string; xl: string; full: string;
-  };
-  breakpoints: {
-    xs: string; sm: string; md: string; lg: string; xl: string;
-  };
-  shadows: {
-    sm: string; md: string; lg: string; xl: string;
-  };
-  transitions: {
-    fast: string; normal: string; slow: string;
-  };
+// ✅ Enterprise design principles for UI components
+interface IComponentDesignProps {
+  /** Primary functionality prop */
+  primaryProp?: string;
+  
+  /** Optional configuration prop */
+  config?: ComponentConfig;
+  
+  /** Event handler prop */
+  onAction?: (event: Event) => void;
+  
+  /** Child elements */
+  children?: ReactNode;
+  
+  /** Styling variants */
+  variant?: 'primary' | 'secondary' | 'danger';
+  
+  /** Size variations */
+  size?: 'sm' | 'md' | 'lg';
+  
+  /** Theme tokens injection - REQUIRED for enterprise consistency */
+  theme: ThemeTokens;
+  
+  /** Test ID for testing infrastructure */
+  testId?: string;
+  
+  /** Additional CSS classes */
+  className?: string;
 }
-```
 
-#### **Theme Usage Guidelines**
-- ✅ **Required Theme**: All components must receive theme prop (no optional theme)
-- ✅ **Direct Access**: Use `theme.colors.primary` instead of utility functions
-- ✅ **No Fallbacks**: Never use `theme.colors.primary || '#000'` - theme must be complete
-- ✅ **Type Safety**: ThemeTokens interface required for all style functions
-- ✅ **Consistent Naming**: Use theme tokens consistently across all components
+// ✅ Accessibility-first component design
+class AccessibleComponent extends PureComponent<IAccessibleProps> {
+  render(): ReactNode {
+    const { children, className, testId, ...props } = this.props;
+    
+    return (
+      <div
+        className={cx(styles, className)}
+        data-testid={testId}
+        role="application"
+        aria-label={this.props.ariaLabel}
+        aria-describedby={this.props.ariaDescribedBy}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  }
+}
 
-### **Quality Requirements**
-- ✅ Proper TypeScript typing throughout with **strict mode**
-- ✅ Consistent barrel exports in index.ts files
-- ✅ Zero breaking changes to public APIs
-- ✅ Build passes without errors (Exit code 0) - **Already achieved**
-- ✅ Bundle size optimized with tree shaking - **40-50% reduction achieved**
-- ✅ **Accessibility compliance** (WCAG 2.1 AA)
-- ✅ **Responsive design** with mobile-first approach
-- ✅ **Performance optimization** with shouldComponentUpdate
-- ✅ **@emotion/css migration** 100% complete
-- ✅ **DI Pattern Migration** Phase 1 complete
-
----
-
-## ⚡ **Enterprise Implementation Strategy**
-
-### **Per-Component Process**
-1. **Architecture Analysis**: Analyze current component against SOLID principles
-2. **Interface Extraction**: Move interfaces to `interfaces/` with comprehensive JSDoc
-3. **Style Application**: Apply **@emotion/css** function patterns with **no fallbacks**
-4. **Component Refactoring**: Convert to **class-based** architecture with proper lifecycle
-5. **Service Integration**: Extract business logic to dedicated service classes (DI patterns available)
-6. **HOC Enhancement**: Add Higher-Order Components for reusable behaviors
-7. **Testing**: Comprehensive unit and integration tests
+### **📊 Updated Success Metrics Dashboard**
 8. **Documentation**: Complete JSDoc coverage with examples
 9. **Consolidation**: Apply component consolidation patterns where applicable
 10. **Theme Validation**: Ensure all style properties use theme tokens without fallbacks
