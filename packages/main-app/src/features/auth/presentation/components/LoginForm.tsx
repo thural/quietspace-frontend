@@ -1,221 +1,46 @@
 /**
- * Login Form Component - Enterprise Class-Based Implementation
+ * LoginForm Component - Enterprise Class-Based Implementation
  * 
  * LoginForm component for user authentication with enterprise patterns,
  * proper state management, lifecycle handling, and @emotion/css styling.
  * Uses direct service integration instead of hooks for better testability.
  * 
+ * Refactored to follow 2025-2026 style standards with:
+ * - Composable style functions (base + variants + sizes)
+ * - Direct theme access pattern (zero utility function overhead)
+ * - Proper directory structure with interfaces/styles separation
+ * - Java-style documentation and explicit typing
+ * 
  * @author QuietSpace Frontend Team
- * @version 2.0.0
+ * @version 3.0.0
  * @since 2025-01-01
  */
 
 import React, { PureComponent, ReactNode } from 'react';
 import { cx } from '@emotion/css';
-import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { Input } from '@/shared/ui/components';
-import { Container } from '@/shared/ui/components/layout/Container';
-import { LoadingSpinner } from '@/shared/ui/components';
+
+import type {
+    ILoginFormProps,
+    ILoginFormState,
+    IAuthCredentials,
+    IAuthService
+} from './interfaces/ILoginForm';
+import {
+    createLoginFormStyles,
+    title,
+    formField,
+    buttonContainer,
+    primaryButton,
+    secondaryButton,
+    secondaryText,
+    errorMessage,
+    validationError
+} from './styles/LoginForm.styles';
+
+import { Input, Container, LoadingSpinner } from '@quiet-space/ui-library';
 import ErrorComponent from '@/shared/errors/ErrorComponent';
-import { IBaseComponentProps } from '@/shared/components/base/BaseClassComponent';
 
-/**
- * Authentication credentials interface
- */
-interface IAuthCredentials {
-    email: string;
-    password: string;
-}
 
-/**
- * Authentication service interface
- */
-interface IAuthService {
-    authenticate(credentials: IAuthCredentials): Promise<void>;
-    isAuthenticated(): boolean;
-    getCurrentUser(): any;
-}
-
-/**
- * Props for LoginForm component
- */
-interface ILoginFormProps extends IBaseComponentProps {
-    /** Theme tokens for styling - REQUIRED for enterprise consistency */
-    theme: ThemeTokens;
-    /** Authentication service instance */
-    authService?: IAuthService;
-    /** Additional CSS classes */
-    className?: string;
-    /** Test ID for testing infrastructure */
-    testId?: string;
-    /** On successful login callback */
-    onLoginSuccess?: (user: any) => void;
-    /** On login error callback */
-    onLoginError?: (error: Error) => void;
-    /** Show signup link */
-    showSignupLink?: boolean;
-    /** On signup click callback */
-    onSignupClick?: () => void;
-}
-
-/**
- * State for LoginForm component
- */
-interface ILoginFormState {
-    /** Form data */
-    formData: IAuthCredentials;
-    /** Authentication in progress */
-    isAuthenticating: boolean;
-    /** Authentication error state */
-    isError: boolean;
-    /** Error message */
-    error: string | null;
-    /** Field validation errors */
-    fieldErrors: {
-        email?: string;
-        password?: string;
-    };
-}
-
-/**
- * Creates form container styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for form container styling
- */
-const createFormContainerStyles = (theme: ThemeTokens): string => css`
-  background: ${theme.colors.background.primary};
-  border-radius: ${theme.radius.lg};
-  padding: ${theme.spacing.xl};
-  box-shadow: 0 8px 32px ${theme.colors.shadow.medium};
-  border: 1px solid ${theme.colors.border};
-  min-width: 320px;
-  max-width: 400px;
-`;
-
-/**
- * Creates form title styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for title styling
- */
-const createTitleStyles = (theme: ThemeTokens): string => css`
-  font-size: ${theme.typography.fontSize['2xl']};
-  font-weight: ${theme.typography.fontWeight.bold};
-  color: ${theme.colors.text.primary};
-  margin-bottom: ${theme.spacing.xl};
-  text-align: center;
-  text-transform: capitalize;
-`;
-
-/**
- * Creates form field styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for form field styling
- */
-const createFormFieldStyles = (theme: ThemeTokens): string => css`
-  margin-bottom: ${theme.spacing.lg};
-`;
-
-/**
- * Creates button container styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for button container styling
- */
-const createButtonContainerStyles = (theme: ThemeTokens): string => css`
-  display: flex;
-  flex-direction: column;
-  gap: ${theme.spacing.md};
-  margin-top: ${theme.spacing.xl};
-`;
-
-/**
- * Creates primary button styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @param {boolean} isLoading - Whether button is loading
- * @returns {string} CSS string for button styling
- */
-const createPrimaryButtonStyles = (theme: ThemeTokens, isLoading: boolean = false): string => css`
-  background: ${isLoading ? theme.colors.text.muted : theme.colors.brand?.['500']};
-  color: ${theme.colors.text.inverse};
-  border: none;
-  border-radius: ${theme.radius.md};
-  padding: ${theme.spacing.md} ${theme.spacing.xl};
-  font-size: ${theme.typography.fontSize.md};
-  font-weight: ${theme.typography.fontWeight.medium};
-  cursor: ${isLoading ? 'not-allowed' : 'pointer'};
-  transition: all 0.2s ease-in-out;
-  width: 100%;
-
-  &:hover:not(:disabled) {
-    background: ${theme.colors.brand?.['600']};
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px ${theme.colors.shadow.medium};
-  }
-
-  &:focus {
-    outline: 2px solid ${theme.colors.brand?.['500']};
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.7;
-  }
-`;
-
-/**
- * Creates secondary button styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for button styling
- */
-const createSecondaryButtonStyles = (theme: ThemeTokens): string => css`
-  background: transparent;
-  color: ${theme.colors.brand?.['500']};
-  border: 1px solid ${theme.colors.brand?.['500']};
-  border-radius: ${theme.radius.md};
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
-  font-size: ${theme.typography.fontSize.sm};
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-
-  &:hover {
-    background: ${theme.colors.brand?.['50']};
-    transform: translateY(-1px);
-  }
-
-  &:focus {
-    outline: 2px solid ${theme.colors.brand?.['500']};
-    outline-offset: 2px;
-  }
-`;
-
-/**
- * Creates text styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for text styling
- */
-const createTextStyles = (theme: ThemeTokens): string => css`
-  font-size: ${theme.typography.fontSize.sm};
-  color: ${theme.colors.text.secondary};
-  text-align: center;
-  margin-top: ${theme.spacing.md};
-`;
-
-/**
- * Creates error message styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for error styling
- */
-const createErrorStyles = (theme: ThemeTokens): string => css`
-  color: ${theme.colors.error?.['500']};
-  font-size: ${theme.typography.fontSize.sm};
-  text-align: center;
-  margin-top: ${theme.spacing.md};
-  padding: ${theme.spacing.sm};
-  background: ${theme.colors.error?.['50']};
-  border: 1px solid ${theme.colors.error?.['200']};
-  border-radius: ${theme.radius.sm};
-`;
 
 /**
  * LoginForm class component with enterprise patterns
@@ -243,7 +68,9 @@ class LoginForm extends PureComponent<ILoginFormProps, ILoginFormState> {
             isAuthenticating: false,
             isError: false,
             error: null,
-            fieldErrors: {}
+            fieldErrors: {},
+            isSubmitted: false,
+            isMounted: false
         };
 
         // Explicit method binding for enterprise patterns
@@ -404,11 +231,14 @@ class LoginForm extends PureComponent<ILoginFormProps, ILoginFormState> {
      */
     private renderError(): ReactNode | null {
         const { error, isError } = this.state;
+        const { theme } = this.props;
 
         if (!isError || !error) return null;
 
+        const errorStyles = errorMessage({ theme });
+
         return (
-            <div className={createErrorStyles(this.props.theme)}>
+            <div className={errorStyles}>
                 {error}
             </div>
         );
@@ -422,16 +252,18 @@ class LoginForm extends PureComponent<ILoginFormProps, ILoginFormState> {
         const { theme } = this.props;
         const { formData, isAuthenticating, fieldErrors } = this.state;
 
-        const formContainerStyles = createFormContainerStyles(theme);
-        const titleStyles = createTitleStyles(theme);
-        const formFieldStyles = createFormFieldStyles(theme);
-        const buttonContainerStyles = createButtonContainerStyles(theme);
-        const primaryButtonStyles = createPrimaryButtonStyles(theme, isAuthenticating);
-        const secondaryButtonStyles = createSecondaryButtonStyles(theme);
-        const textStyles = createTextStyles(theme);
+        const containerStyles = createLoginFormStyles({ variant: 'default', size: 'md', theme });
+        const titleStyles = title({ theme });
+        const formFieldStyles = formField({ theme });
+        const buttonContainerStyles = buttonContainer({ theme });
+        const primaryButtonStyles = primaryButton({ theme, isLoading: isAuthenticating });
+        const secondaryButtonStyles = secondaryButton({ theme });
+        const textStyles = secondaryText({ theme });
+        const errorStyles = errorMessage({ theme });
+        const validationErrorStyles = validationError({ theme });
 
         return (
-            <div className={formContainerStyles}>
+            <div className={cx(containerStyles)}>
                 <h2 className={titleStyles}>Login</h2>
 
                 <form onSubmit={this.handleSubmit}>
@@ -447,7 +279,7 @@ class LoginForm extends PureComponent<ILoginFormProps, ILoginFormState> {
                             aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                         />
                         {fieldErrors.email && (
-                            <div id="email-error" className={createErrorStyles(theme)}>
+                            <div id="email-error" className={validationErrorStyles}>
                                 {fieldErrors.email}
                             </div>
                         )}
@@ -466,7 +298,7 @@ class LoginForm extends PureComponent<ILoginFormProps, ILoginFormState> {
                             aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                         />
                         {fieldErrors.password && (
-                            <div id="password-error" className={createErrorStyles(theme)}>
+                            <div id="password-error" className={validationErrorStyles}>
                                 {fieldErrors.password}
                             </div>
                         )}

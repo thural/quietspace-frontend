@@ -5,225 +5,44 @@
  * proper state management, lifecycle handling, and @emotion/css styling.
  * Uses direct service integration instead of hooks for better testability.
  * 
+ * Refactored to follow 2025-2026 style standards with:
+ * - Composable style functions (base + variants + sizes)
+ * - Direct theme access pattern (zero utility function overhead)
+ * - Proper directory structure with interfaces/styles separation
+ * - Java-style documentation and explicit typing
+ * 
  * @author QuietSpace Frontend Team
- * @version 2.0.0
- * @since 2025-01-01
+ * @version 3.0.0
+ * @since 2026-02-24
  */
 
 import React, { PureComponent, ReactNode } from 'react';
 import { cx } from '@emotion/css';
-import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
+
+import type {
+    ISignupFormProps,
+    ISignupFormState,
+    IRegistrationData,
+    IAuthService
+} from './interfaces/ISignupForm';
+import {
+    createSignupFormStyles,
+    title,
+    formField,
+    buttonContainer,
+    primaryButton,
+    secondaryButton,
+    secondaryText,
+    errorMessage,
+    validationError,
+    createButtonStyles,
+    createTextStyles
+} from './styles/SignupForm.styles';
+
 import { Input } from '@/shared/ui/components';
 import { Container } from '@/shared/ui/components/layout/Container';
 import { FullLoadingOverlay } from '@/shared/ui/components/feedback/FullLoadingOverlay';
 import ErrorComponent from '@/shared/errors/ErrorComponent';
-import { IBaseComponentProps } from '@/shared/components/base/BaseClassComponent';
-
-/**
- * Registration data interface
- */
-interface IRegistrationData {
-    username: string;
-    firstname: string;
-    lastname: string;
-    email: string;
-    password: string;
-    confirmPassword: string;
-}
-
-/**
- * Authentication service interface
- */
-interface IAuthService {
-    register(userData: IRegistrationData): Promise<void>;
-    isAuthenticated(): boolean;
-    getCurrentUser(): any;
-}
-
-/**
- * Props for SignupForm component
- */
-interface ISignupFormProps extends IBaseComponentProps {
-    /** Theme tokens for styling - REQUIRED for enterprise consistency */
-    theme: ThemeTokens;
-    /** Authentication service instance */
-    authService?: IAuthService;
-    /** Additional CSS classes */
-    className?: string;
-    /** Test ID for testing infrastructure */
-    testId?: string;
-    /** On successful registration callback */
-    onSignupSuccess?: (user: any) => void;
-    /** On registration error callback */
-    onSignupError?: (error: Error) => void;
-    /** Show login link */
-    showLoginLink?: boolean;
-    /** On login click callback */
-    onLoginClick?: () => void;
-}
-
-/**
- * State for SignupForm component
- */
-interface ISignupFormState {
-    /** Registration in progress */
-    isLoading: boolean;
-    /** Registration error state */
-    isError: boolean;
-    /** Error message */
-    error: string | null;
-    /** Form data */
-    formData: IRegistrationData;
-    /** Field validation errors */
-    fieldErrors: {
-        username?: string;
-        firstname?: string;
-        lastname?: string;
-        email?: string;
-        password?: string;
-        confirmPassword?: string;
-    };
-}
-
-/**
- * Creates form container styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for form container styling
- */
-const createFormContainerStyles = (theme: ThemeTokens): string => css`
-  background: ${theme.colors.background.primary};
-  border-radius: ${theme.radius.lg};
-  padding: ${theme.spacing.xl};
-  box-shadow: 0 8px 32px ${theme.colors.shadow.medium};
-  border: 1px solid ${theme.colors.border};
-  min-width: 380px;
-  max-width: 450px;
-`;
-
-/**
- * Creates form title styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for title styling
- */
-const createTitleStyles = (theme: ThemeTokens): string => css`
-  font-size: ${theme.typography.fontSize['2xl']};
-  font-weight: ${theme.typography.fontWeight.bold};
-  color: ${theme.colors.text.primary};
-  margin-bottom: ${theme.spacing.xl};
-  text-align: center;
-  text-transform: capitalize;
-`;
-
-/**
- * Creates form field styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for form field styling
- */
-const createFormFieldStyles = (theme: ThemeTokens): string => css`
-  margin-bottom: ${theme.spacing.md};
-`;
-
-/**
- * Creates button container styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for button container styling
- */
-const createButtonContainerStyles = (theme: ThemeTokens): string => css`
-  display: flex;
-  flex-direction: column;
-  gap: ${theme.spacing.md};
-  margin-top: ${theme.spacing.xl};
-`;
-
-/**
- * Creates primary button styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @param {boolean} isLoading - Whether button is loading
- * @returns {string} CSS string for button styling
- */
-const createPrimaryButtonStyles = (theme: ThemeTokens, isLoading: boolean = false): string => css`
-  background: ${isLoading ? theme.colors.text.muted : theme.colors.brand?.['500']};
-  color: ${theme.colors.text.inverse};
-  border: none;
-  border-radius: ${theme.radius.md};
-  padding: ${theme.spacing.md} ${theme.spacing.xl};
-  font-size: ${theme.typography.fontSize.md};
-  font-weight: ${theme.typography.fontWeight.medium};
-  cursor: ${isLoading ? 'not-allowed' : 'pointer'};
-  transition: all 0.2s ease-in-out;
-  width: 100%;
-
-  &:hover:not(:disabled) {
-    background: ${theme.colors.brand?.['600']};
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px ${theme.colors.shadow.medium};
-  }
-
-  &:focus {
-    outline: 2px solid ${theme.colors.brand?.['500']};
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.7;
-  }
-`;
-
-/**
- * Creates secondary button styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for button styling
- */
-const createSecondaryButtonStyles = (theme: ThemeTokens): string => css`
-  background: transparent;
-  color: ${theme.colors.brand?.['500']};
-  border: 1px solid ${theme.colors.brand?.['500']};
-  border-radius: ${theme.radius.md};
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
-  font-size: ${theme.typography.fontSize.sm};
-  cursor: pointer;
-  transition: all 0.2s ease-in-out;
-
-  &:hover {
-    background: ${theme.colors.brand?.['50']};
-    transform: translateY(-1px);
-  }
-
-  &:focus {
-    outline: 2px solid ${theme.colors.brand?.['500']};
-    outline-offset: 2px;
-  }
-`;
-
-/**
- * Creates text styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for text styling
- */
-const createTextStyles = (theme: ThemeTokens): string => css`
-  font-size: ${theme.typography.fontSize.sm};
-  color: ${theme.colors.text.secondary};
-  text-align: center;
-  margin-top: ${theme.spacing.md};
-`;
-
-/**
- * Creates error message styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} CSS string for error styling
- */
-const createErrorStyles = (theme: ThemeTokens): string => css`
-  color: ${theme.colors.error?.['500']};
-  font-size: ${theme.typography.fontSize.sm};
-  text-align: center;
-  margin-top: ${theme.spacing.md};
-  padding: ${theme.spacing.sm};
-  background: ${theme.colors.error?.['50']};
-  border: 1px solid ${theme.colors.error?.['200']};
-  border-radius: ${theme.radius.sm};
-`;
 
 /**
  * SignupForm class component with enterprise patterns
@@ -231,7 +50,7 @@ const createErrorStyles = (theme: ThemeTokens): string => css`
 class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
 
     /**
-     * Default props for the component
+     * Static properties for enterprise patterns
      */
     static defaultProps: Partial<ISignupFormProps> = {
         showLoginLink: true,
@@ -240,25 +59,33 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
     };
 
     /**
+     * Private properties with explicit types
+     */
+    private readonly containerRef = React.createRef<HTMLDivElement>();
+
+    /**
      * Constructor with proper initialization
      * @param {ISignupFormProps} props - Component props
      */
     constructor(props: ISignupFormProps) {
         super(props);
 
+        // Initialize state with explicit typing
         this.state = {
-            isLoading: false,
+            formData: {
+                username: props.initialData?.username || '',
+                firstname: props.initialData?.firstname || '',
+                lastname: props.initialData?.lastname || '',
+                email: props.initialData?.email || '',
+                password: props.initialData?.password || '',
+                confirmPassword: props.initialData?.confirmPassword || ''
+            },
+            isLoading: props.isLoading || false,
             isError: false,
             error: null,
-            formData: {
-                username: '',
-                firstname: '',
-                lastname: '',
-                email: '',
-                password: '',
-                confirmPassword: ''
-            },
-            fieldErrors: {}
+            fieldErrors: {},
+            isSubmitted: false,
+            isMounted: false
         };
 
         // Explicit method binding for enterprise patterns
@@ -272,8 +99,37 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
      * Component did mount lifecycle
      */
     public componentDidMount(): void {
+        this.setState({ isMounted: true });
         // Validate props
         this.validateProps();
+    }
+
+    /**
+     * Component will unmount lifecycle
+     */
+    public componentWillUnmount(): void {
+        this.setState({ isMounted: false });
+    }
+
+    /**
+     * Component did update lifecycle
+     */
+    public componentDidUpdate(prevProps: ISignupFormProps): void {
+        // Handle prop changes
+        if (prevProps.isLoading !== this.props.isLoading) {
+            this.setState({ isLoading: this.props.isLoading || false });
+        }
+
+        if (prevProps.error !== this.props.error) {
+            this.setState({
+                error: this.props.error || null,
+                isError: !!this.props.error
+            });
+        }
+
+        if (prevProps.validationErrors !== this.props.validationErrors) {
+            this.setState({ fieldErrors: this.props.validationErrors || {} });
+        }
     }
 
     /**
@@ -368,6 +224,11 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
             isError: false,
             error: null
         });
+
+        // Notify parent of change
+        if (this.props.onChange) {
+            this.props.onChange(newFormData);
+        }
     };
 
     /**
@@ -377,8 +238,11 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
     private handleSubmit = async (event: React.FormEvent): Promise<void> => {
         event.preventDefault();
 
-        const { authService, onSignupSuccess, onSignupError } = this.props;
+        const { authService, onSignupSuccess, onSignupError, onSubmit } = this.props;
         const { formData } = this.state;
+
+        // Mark as submitted
+        this.setState({ isSubmitted: true });
 
         // Validate form
         if (!this.validateForm()) {
@@ -388,12 +252,17 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
         try {
             this.setState({ isLoading: true, isError: false, error: null });
 
-            // Register using service or mock
-            if (authService) {
-                await authService.register(formData);
+            // Call custom submit handler if provided
+            if (onSubmit) {
+                await onSubmit(formData);
             } else {
-                // Mock registration for development
-                await this.mockRegistration(formData);
+                // Register using service or mock
+                if (authService) {
+                    await authService.register(formData);
+                } else {
+                    // Mock registration for development
+                    await this.mockRegistration(formData);
+                }
             }
 
             // Success callback
@@ -461,8 +330,10 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
 
         if (!isError || !error) return null;
 
+        const errorStyles = createTextStyles({ variant: 'error', theme: this.props.theme });
+
         return (
-            <div className={createErrorStyles(this.props.theme)}>
+            <div className={errorStyles}>
                 {error}
             </div>
         );
@@ -476,17 +347,18 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
         const { theme } = this.props;
         const { formData, isLoading, fieldErrors } = this.state;
 
-        const formContainerStyles = createFormContainerStyles(theme);
-        const titleStyles = createTitleStyles(theme);
-        const formFieldStyles = createFormFieldStyles(theme);
-        const buttonContainerStyles = createButtonContainerStyles(theme);
-        const primaryButtonStyles = createPrimaryButtonStyles(theme, isLoading);
-        const secondaryButtonStyles = createSecondaryButtonStyles(theme);
-        const textStyles = createTextStyles(theme);
+        const containerStyles = createSignupFormStyles({ variant: 'default', size: 'md', theme });
+        const titleStyles = title({ theme });
+        const formFieldStyles = formField({ theme });
+        const buttonContainerStyles = buttonContainer({ theme });
+        const primaryButtonStyles = primaryButton({ theme, isLoading });
+        const secondaryButtonStyles = secondaryButton({ theme });
+        const textStyles = secondaryText({ theme });
+        const validationErrorStyles = validationError({ theme });
 
         return (
-            <div className={formContainerStyles}>
-                <h2 className={titleStyles}>Signup</h2>
+            <div className={cx(containerStyles)}>
+                <h2 className={titleStyles}>Sign Up</h2>
 
                 <form onSubmit={this.handleSubmit}>
                     <div className={formFieldStyles}>
@@ -501,7 +373,7 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
                             aria-describedby={fieldErrors.username ? 'username-error' : undefined}
                         />
                         {fieldErrors.username && (
-                            <div id="username-error" className={createErrorStyles(theme)}>
+                            <div id="username-error" className={validationErrorStyles}>
                                 {fieldErrors.username}
                             </div>
                         )}
@@ -519,7 +391,7 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
                             aria-describedby={fieldErrors.firstname ? 'firstname-error' : undefined}
                         />
                         {fieldErrors.firstname && (
-                            <div id="firstname-error" className={createErrorStyles(theme)}>
+                            <div id="firstname-error" className={validationErrorStyles}>
                                 {fieldErrors.firstname}
                             </div>
                         )}
@@ -537,7 +409,7 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
                             aria-describedby={fieldErrors.lastname ? 'lastname-error' : undefined}
                         />
                         {fieldErrors.lastname && (
-                            <div id="lastname-error" className={createErrorStyles(theme)}>
+                            <div id="lastname-error" className={validationErrorStyles}>
                                 {fieldErrors.lastname}
                             </div>
                         )}
@@ -545,7 +417,8 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
 
                     <div className={formFieldStyles}>
                         <Input
-                            placeholder="Email"
+                            type="email"
+                            placeholder="Email address"
                             name="email"
                             value={formData.email}
                             onChange={this.handleInputChange}
@@ -555,7 +428,7 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
                             aria-describedby={fieldErrors.email ? 'email-error' : undefined}
                         />
                         {fieldErrors.email && (
-                            <div id="email-error" className={createErrorStyles(theme)}>
+                            <div id="email-error" className={validationErrorStyles}>
                                 {fieldErrors.email}
                             </div>
                         )}
@@ -574,7 +447,7 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
                             aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                         />
                         {fieldErrors.password && (
-                            <div id="password-error" className={createErrorStyles(theme)}>
+                            <div id="password-error" className={validationErrorStyles}>
                                 {fieldErrors.password}
                             </div>
                         )}
@@ -590,10 +463,10 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
                             disabled={isLoading}
                             aria-label="Confirm password"
                             aria-invalid={!!fieldErrors.confirmPassword}
-                            aria-describedby={fieldErrors.confirmPassword ? 'confirmPassword-error' : undefined}
+                            aria-describedby={fieldErrors.confirmPassword ? 'confirm-password-error' : undefined}
                         />
                         {fieldErrors.confirmPassword && (
-                            <div id="confirmPassword-error" className={createErrorStyles(theme)}>
+                            <div id="confirm-password-error" className={validationErrorStyles}>
                                 {fieldErrors.confirmPassword}
                             </div>
                         )}
@@ -622,10 +495,12 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
                             type="button"
                             aria-label="Go to login"
                         >
-                            Login
+                            Sign In
                         </button>
                     </div>
                 )}
+
+                {this.props.children}
             </div>
         );
     }
@@ -648,7 +523,11 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
         }
 
         return (
-            <div className={cx(className)} data-testid={testId}>
+            <div
+                className={cx(className)}
+                data-testid={testId}
+                ref={this.containerRef}
+            >
                 {this.renderForm()}
             </div>
         );
