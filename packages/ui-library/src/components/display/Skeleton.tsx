@@ -1,18 +1,20 @@
 /**
  * Enterprise Skeleton Component
  * 
- * A skeleton loading component that replaces the original Skeleton component
+ * A skeleton loading component that replaces original Skeleton component
  * with enhanced theme integration and enterprise patterns.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
 
-import React, { PureComponent, ReactNode } from 'react';
+import React, { ReactNode } from 'react';
+import { css } from '@emotion/css';
 import { BaseClassComponent } from '../base/BaseClassComponent';
-import { ISkeletonProps } from './Skeleton/interfaces/ISkeleton';
+import { ISkeletonProps } from './Skeleton/interfaces';
 import { IBaseComponentState } from '../base/BaseClassComponent';
-import { createSkeletonContainerStyles } from './Skeleton/styles/Skeleton.styles';
+import { getSpacing, getTypography, getRadius, getSkeletonStyles } from '../../utils/utils';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Skeleton Component State
@@ -48,6 +50,47 @@ export class Skeleton extends BaseClassComponent<ISkeletonProps, ISkeletonState>
   }
 
   /**
+   * Convert dimension value to CSS string
+   */
+  private convertDimension(theme: ThemeTokens, value?: string | number): string | undefined {
+    if (!value) return undefined;
+
+    if (typeof value === 'number') {
+      return `${value}px`;
+    }
+
+    // Handle theme spacing tokens
+    if (typeof value === 'string' && theme.spacing[value as keyof typeof theme.spacing]) {
+      return theme.spacing[value as keyof typeof theme.spacing];
+    }
+
+    return value;
+  }
+
+  /**
+   * Get default dimensions based on variant
+   */
+  private getDefaultDimensions(theme: ThemeTokens, variant?: string): { width: string; height: string } {
+    switch (variant) {
+      case 'text':
+        return {
+          width: '100%',
+          height: getTypography(theme, 'fontSize.base')
+        };
+      case 'circular':
+        return {
+          width: getSpacing(theme, 'md'),
+          height: getSpacing(theme, 'md')
+        };
+      default:
+        return {
+          width: getSpacing(theme, 'lg'),
+          height: getSpacing(theme, 'sm')
+        };
+    }
+  }
+
+  /**
    * Render main component
    */
   protected override renderContent(): ReactNode {
@@ -71,108 +114,72 @@ export class Skeleton extends BaseClassComponent<ISkeletonProps, ISkeletonState>
       throw new Error('Skeleton component requires a theme prop');
     }
 
+    const widthValue = this.convertDimension(theme, width);
+    const heightValue = this.convertDimension(theme, height);
+    const defaultDimensions = this.getDefaultDimensions(theme, variant);
+
+    // Size-based dimensions using theme tokens
+    let sizeStyles = '';
+    if (size) {
+      const sizeMap: Record<string, { width: string; height: string }> = {
+        xs: { width: getSpacing(theme, 'xs'), height: getSpacing(theme, 'xs') },
+        sm: { width: getSpacing(theme, 'sm'), height: getSpacing(theme, 'sm') },
+        md: { width: getSpacing(theme, 'md'), height: getSpacing(theme, 'md') },
+        lg: { width: getSpacing(theme, 'lg'), height: getSpacing(theme, 'lg') },
+        xl: { width: getSpacing(theme, 'xl'), height: getSpacing(theme, 'xl') }
+      };
+      const dimensions = sizeMap[size];
+      if (dimensions) {
+        sizeStyles = css`
+          width: ${dimensions.width};
+          height: ${dimensions.height};
+        `;
+      }
+    }
+
+    // Text variant styles
+    let textStyles = '';
+    if (variant === 'text') {
+      textStyles = css`
+        height: ${getTypography(theme, 'fontSize.base')};
+        width: 60%;
+        margin-bottom: ${getSpacing(theme, 'sm')};
+      `;
+    }
+
+    // Border radius styles
+    const getRadiusValue = (): string => {
+      if (variant === 'circular') return getRadius(theme, 'round');
+      if (variant === 'text') return getRadius(theme, 'sm');
+      return getRadius(theme, radius || 'md');
+    };
+
+    const skeletonStyles = css`
+      width: ${widthValue || defaultDimensions.width};
+      height: ${heightValue || defaultDimensions.height};
+      border-radius: ${getRadiusValue()};
+      
+      ${sizeStyles}
+      ${textStyles}
+      
+      /* Use getSkeletonStyles utility for consistent skeleton appearance */
+      ${getSkeletonStyles(theme)}
+      
+      /* Subtle animation on hover */
+      &:hover {
+        opacity: 0.8;
+      }
+    `;
+
     return (
       <div
-        className={[
-          createSkeletonContainerStyles(
-            theme,
-            width,
-            height,
-            variant,
-            size,
-            radius
-          ),
-          className || ''
-        ].join(' ')}
+        className={[skeletonStyles, className || ''].join(' ')}
         data-testid={testId || 'skeleton'}
         role="presentation"
         aria-hidden="true"
       />
     );
   }
-}
-
-const {
-  width,
-  height,
-  radius,
-  variant,
-  size,
-  visible,
-  className,
-  testId,
-  theme,
-  ...props
-} = this.props;
-
-if (!visible) return null;
-
-const widthValue = this.convertDimension(theme, width);
-const heightValue = this.convertDimension(theme, height);
-const defaultDimensions = this.getDefaultDimensions(theme, variant);
-
-// Size-based dimensions using theme tokens
-let sizeStyles = '';
-if (size) {
-  const sizeMap = {
-    xs: { width: getSpacing(theme, 'xs'), height: getSpacing(theme, 'xs') },
-    sm: { width: getSpacing(theme, 'sm'), height: getSpacing(theme, 'sm') },
-    md: { width: getSpacing(theme, 'md'), height: getSpacing(theme, 'md') },
-    lg: { width: getSpacing(theme, 'lg'), height: getSpacing(theme, 'lg') },
-    xl: { width: getSpacing(theme, 'xl'), height: getSpacing(theme, 'xl') }
-  };
-  const dimensions = sizeMap[size];
-  if (dimensions) {
-    sizeStyles = `
-                    width: ${dimensions.width};
-                    height: ${dimensions.height};
-                `;
-  }
-}
-
-// Text variant styles
-let textStyles = '';
-if (variant === 'text') {
-  textStyles = `
-                height: ${getTypography(theme, 'fontSize.base')};
-                width: 60%;
-                margin-bottom: ${getSpacing(theme, 'sm')};
-            `;
-}
-
-// Border radius styles
-const getRadiusValue = () => {
-  if (variant === 'circular') return getRadius(theme, 'round');
-  if (variant === 'text') return getRadius(theme, 'sm');
-  return getRadius(theme, radius || 'md');
-};
-
-const skeletonStyles = css`
-            width: ${widthValue || defaultDimensions.width};
-            height: ${heightValue || defaultDimensions.height};
-            border-radius: ${getRadiusValue()};
-            
-            ${sizeStyles}
-            ${textStyles}
-            
-            /* Use getSkeletonStyles utility for consistent skeleton appearance */
-            ${getSkeletonStyles(theme || {} as any)}
-            
-            /* Subtle animation on hover */
-            &:hover {
-                opacity: 0.8;
-            }
-        `;
-
-return (
-  <div
-    css={skeletonStyles}
-    className={className}
-    data-testid={testId}
-    {...props}
-  />
-);
-}
 }
 
 // Set display name for debugging

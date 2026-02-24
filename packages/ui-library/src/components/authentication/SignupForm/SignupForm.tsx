@@ -334,5 +334,6 @@ export class SignupForm extends BaseClassComponent<ISignupFormProps, ISignupForm
             </div>
         );
     }
+}
 
 export default SignupForm;
