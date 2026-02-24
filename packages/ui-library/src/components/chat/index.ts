@@ -30,4 +30,4 @@ export { default as ChatPanel } from './ChatPanel';
 export { default as ChatHeadline } from './ChatHeadline';
 
 // Re-export common interfaces
-export type { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+export type { ISharedComponentProps } from "@/interfaces/ISharedComponents";

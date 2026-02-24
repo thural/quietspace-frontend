@@ -1,13 +1,12 @@
 /**
  * FeedContainer Component Interfaces
  * 
- * Defines TypeScript interfaces for the FeedContainer component
+ * Defines TypeScript interfaces for FeedContainer component
  * following enterprise architecture patterns with comprehensive type safety.
  */
 
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
 
-export interface IFeedContainerProps extends ISharedComponentProps {
+export interface IFeedContainerProps {
     feedData: any;
     handleCreatePost?: () => void;
     handleRefresh?: () => void;
@@ -18,6 +17,26 @@ export interface IFeedContainerProps extends ISharedComponentProps {
     enableInfiniteScroll?: boolean;
     onLoadMore?: () => void;
     showHeader?: boolean;
+    className?: string;
+    testId?: string;
+    // Container props
+    isLoading?: boolean;
+    hasError?: boolean;
+    error?: Error | null;
+    isMounted?: boolean;
+    scrollPosition?: number;
+    isRefreshing?: boolean;
+    showCreateFormOverlay?: boolean;
+    onInitializeFeed?: () => Promise<void>;
+    onHandleLoadMore?: () => Promise<void>;
+    onHandleRefresh?: () => Promise<void>;
+    onHandleCloseForm?: () => void;
+    onHandleScroll?: (e: React.UIEvent<HTMLDivElement>) => void;
+    onValidateFeedData?: (feedData: any) => boolean;
+    onGetPosts?: () => any[];
+    onGetLoadingState?: () => boolean;
+    onGetErrorState?: () => string | null;
+    onGetLayoutClasses?: () => string;
 }
 
 export interface IFeedContainerState {

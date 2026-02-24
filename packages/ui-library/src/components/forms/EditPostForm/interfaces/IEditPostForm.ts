@@ -1,4 +1,4 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 
 /**
  * Props for EditPostForm component.

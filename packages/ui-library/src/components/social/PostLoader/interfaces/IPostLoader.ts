@@ -1,5 +1,5 @@
 import { ResId } from "@/shared/api/models/commonNative";
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 
 /**
  * Props for the PostLoader component.

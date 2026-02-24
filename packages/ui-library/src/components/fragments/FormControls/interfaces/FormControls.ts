@@ -5,7 +5,7 @@
  * following enterprise architecture patterns with comprehensive type safety.
  */
 
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 
 export interface IFormControlsProps extends ISharedComponentProps {
     isLoading?: boolean;

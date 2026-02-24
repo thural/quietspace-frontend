@@ -6,7 +6,7 @@
  */
 
 import { ConsumerFn } from "@/shared/types/genericTypes";
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 
 export interface IPostMenuProps extends ISharedComponentProps {
     postId: string | number;

@@ -1,4 +1,4 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 import { IBaseComponentState } from "../../base/BaseClassComponent";
 import { ReactNode } from "react";
 

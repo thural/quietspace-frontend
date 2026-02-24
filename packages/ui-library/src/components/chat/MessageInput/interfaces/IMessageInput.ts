@@ -1,5 +1,5 @@
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
+import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
+import { IBaseComponentState } from "../../../base/BaseClassComponent";
 
 /**
  * Message attachment interface
@@ -80,7 +80,6 @@ export interface IMessageInputProps extends ISharedComponentProps {
  * @property {number} characterCount - Current character count
  * @property {boolean} showEmojiPicker - Emoji picker visibility
  * @property {Error | null} error - Error state
- * @property {boolean} isMounted - Component mount state
  */
 export interface IMessageInputState extends IBaseComponentState {
     message: string;
@@ -89,5 +88,4 @@ export interface IMessageInputState extends IBaseComponentState {
     isUploading: boolean;
     characterCount: number;
     showEmojiPicker: boolean;
-    isMounted: boolean;
 }

@@ -19,7 +19,7 @@ export class MessageInputContainer extends PureComponent<IMessageInputProps, IMe
      * Get initial state for component
      */
     state: IMessageInputState = {
-        isMounted: false,
+        mounted: false,
         message: '',
         attachments: [],
         isSending: false,
@@ -32,7 +32,7 @@ export class MessageInputContainer extends PureComponent<IMessageInputProps, IMe
      * Component did mount
      */
     componentDidMount(): void {
-        this.setState({ isMounted: true });
+        this.setState({ mounted: true });
         this.initializeChatId();
     }
 
@@ -49,7 +49,7 @@ export class MessageInputContainer extends PureComponent<IMessageInputProps, IMe
      * Component will unmount
      */
     componentWillUnmount(): void {
-        this.setState({ isMounted: false });
+        this.setState({ mounted: false });
     }
 
     /**

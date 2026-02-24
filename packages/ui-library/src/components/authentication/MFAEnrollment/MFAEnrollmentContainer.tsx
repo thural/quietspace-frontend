@@ -1,6 +1,6 @@
 import React, { PureComponent, ReactNode } from 'react';
 import { IMFAEnrollmentData, IMFAEnrollmentProps, MFAMethod } from './interfaces/IMFAEnrollment';
-import MFAEnrollment from './MFAEnrollment';
+import MFAEnrollment from '../MFAEnrollment';
 
 /**
  * MFA Enrollment Container State

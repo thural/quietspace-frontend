@@ -1,5 +1,5 @@
 import { PostResponse } from "@/features/post/data/models/post";
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 import { ReactNode } from "react";
 
 /**

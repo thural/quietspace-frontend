@@ -1,15 +1,16 @@
 /**
  * CreatePostForm Component Interfaces
  * 
- * Defines TypeScript interfaces for the CreatePostForm component
+ * Defines TypeScript interfaces for CreatePostForm component
  * following enterprise architecture patterns with comprehensive type safety.
  */
 
-import { ConsumerFn } from "@/shared/types/genericTypes";
-import { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export interface ICreatePostFormProps extends ISharedComponentProps {
+// Define ConsumerFn locally
+type ConsumerFn = () => void;
+
+export interface ICreatePostFormProps {
     toggleForm: ConsumerFn;
     userId?: string;
     title?: string;
@@ -18,6 +19,28 @@ export interface ICreatePostFormProps extends ISharedComponentProps {
     disabled?: boolean;
     loading?: boolean;
     theme: ThemeTokens;
+    testId?: string;
+    // Container props
+    formData?: {
+        title: string;
+        text: string;
+        viewAccess: string;
+        imageUrl?: string;
+        pollOptions?: string[];
+    };
+    isSubmitting?: boolean;
+    hasError?: boolean;
+    error?: Error | null;
+    showPollOptions?: boolean;
+    onInputChange?: (field: string, value: string) => void;
+    onSubmit?: () => void;
+    onFileChange?: (file: File | null) => Promise<void>;
+    onViewSelect?: (option: string) => void;
+    onTogglePoll?: () => void;
+    onPollOptionChange?: (index: number, value: string) => void;
+    onAddPollOption?: () => void;
+    onRemovePollOption?: (index: number) => void;
+    onClearError?: () => void;
 }
 
 export interface ICreatePostFormState {

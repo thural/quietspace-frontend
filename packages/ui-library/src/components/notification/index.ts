@@ -58,4 +58,4 @@ export type {
 } from './RealTimeNotificationManager/interfaces/IRRealTimeNotificationManager';
 
 // Re-export common interfaces
-export type { ISharedComponentProps } from "@/shared/ui/interfaces/ISharedComponents";
+export type { ISharedComponentProps } from "@/interfaces/ISharedComponents";

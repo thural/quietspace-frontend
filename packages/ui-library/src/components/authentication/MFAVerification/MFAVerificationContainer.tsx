@@ -255,7 +255,15 @@ export class MFAVerificationContainer extends PureComponent<IMFAVerificationProp
      * Main render method
      */
     render(): ReactNode {
-        const { testId, className, theme, allowMethodSelection = true, requiredMethods = ['totp', 'sms'] } = this.props;
+        const {
+            testId,
+            className,
+            theme,
+            userId,
+            onVerificationComplete,
+            allowMethodSelection = true,
+            requiredMethods = ['totp', 'sms']
+        } = this.props;
         const {
             selectedMethod,
             currentStep,
@@ -277,6 +285,8 @@ export class MFAVerificationContainer extends PureComponent<IMFAVerificationProp
                 testId={testId}
                 className={className}
                 theme={theme}
+                userId={userId}
+                onVerificationComplete={onVerificationComplete}
                 selectedMethod={selectedMethod}
                 currentStep={currentStep}
                 verificationData={verificationData}

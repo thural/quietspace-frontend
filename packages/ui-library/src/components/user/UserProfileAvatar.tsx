@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { css } from '@emotion/css';
+import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface IUserProfileAvatarProps {
@@ -77,21 +77,21 @@ export class UserProfileAvatar extends React.Component<IUserProfileAvatarProps> 
     `;
 
     return (
-      <div className={className} css={containerStyles} onClick={onClick}>
+      <div className={cx(containerStyles, className)} onClick={onClick}>
         {src ? (
           <img
             src={src}
             alt={name}
-            css={avatarStyles}
+            className={css(avatarStyles)}
             style={{ width: dimensions, height: dimensions }}
           />
         ) : (
-          <div css={avatarStyles}>
+          <div className={css(avatarStyles)}>
             {name.charAt(0).toUpperCase()}
           </div>
         )}
         {status && (
-          <div css={statusStyles} />
+          <div className={css(statusStyles)} />
         )}
       </div>
     );
