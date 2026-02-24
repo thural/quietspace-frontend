@@ -5,7 +5,51 @@
  * Includes Authentication components and existing form components.
  */
 
-// Authentication Components - NEW ENTERPRISE COMPONENTS
+// Pure Form Components - NEW ENTERPRISE DECOUPLED COMPONENTS
+export { default as PureLoginForm } from './PureLoginForm';
+export { default as PureSignupForm } from './PureSignupForm';
+
+// Export types for pure form components
+export type {
+    IPureLoginFormProps,
+    IPureLoginFormState,
+    IFormData as ILoginFormData,
+    IValidationErrors as ILoginValidationErrors
+} from './PureLoginForm/interfaces';
+
+export type {
+    IPureSignupFormProps,
+    IPureSignupFormState,
+    IFormData as ISignupFormData,
+    IValidationErrors as ISignupValidationErrors
+} from './PureSignupForm/interfaces';
+
+// Export styles for pure form components
+export {
+    createLoginFormStyles,
+    title as createLoginFormTitleStyles,
+    formField as createLoginFormFieldStyles,
+    buttonContainer as createLoginButtonContainerStyles,
+    primaryButton as createLoginPrimaryButtonStyles,
+    secondaryButton as createLoginSecondaryButtonStyles,
+    secondaryText as createLoginSecondaryTextStyles,
+    errorMessage as createLoginErrorMessageStyles,
+    validationError as createLoginValidationErrorStyles
+} from './PureLoginForm/styles';
+
+export {
+    createSignupFormStyles,
+    title as createSignupFormTitleStyles,
+    formField as createSignupFormFieldStyles,
+    buttonContainer as createSignupButtonContainerStyles,
+    primaryButton as createSignupPrimaryButtonStyles,
+    secondaryButton as createSignupSecondaryButtonStyles,
+    secondaryText as createSignupSecondaryTextStyles,
+    errorMessage as createSignupErrorMessageStyles,
+    validationError as createSignupValidationErrorStyles
+} from './PureSignupForm/styles';
+
+// Authentication Components - LEGACY (TO BE REPLACED)
 export { default as LoginForm } from './LoginForm';
 export { default as SignupForm } from './SignupForm';
 export { default as AuthContainer } from './AuthContainer';
