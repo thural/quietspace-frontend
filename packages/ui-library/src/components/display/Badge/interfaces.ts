@@ -9,7 +9,7 @@
  */
 
 import { ReactNode } from 'react';
-import { BaseComponentProps } from '../types';
+import { BaseComponentProps } from '../../types';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
@@ -25,7 +25,7 @@ export type BadgeSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /**
  * Badge component props interface
  */
-export interface IBadgeProps extends BaseComponentProps {
+export interface IBadgeProps extends Omit<BaseComponentProps, 'theme'> {
     /** Badge content */
     children: ReactNode;
     /** Badge variant for different styles */
@@ -38,8 +38,8 @@ export interface IBadgeProps extends BaseComponentProps {
     leftSection?: ReactNode;
     /** Right section content */
     rightSection?: ReactNode;
-    /** Theme object for token access */
-    theme?: ThemeTokens;
+    /** Theme object (required for enterprise consistency) */
+    theme: ThemeTokens;
 }
 
 /**

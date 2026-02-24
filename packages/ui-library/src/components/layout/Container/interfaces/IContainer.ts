@@ -47,8 +47,8 @@ export interface IContainerProps extends IBaseComponentProps, Omit<LayoutProps, 
   boxShadow?: string;
   /** Custom CSS class */
   containerClassName?: string;
-  /** Theme prop - expects ComposedTheme */
-  theme?: ComposedTheme;
+  /** Theme prop - expects ComposedTheme (required for enterprise consistency) */
+  theme: ComposedTheme;
 }
 
 /**

@@ -4,10 +4,12 @@
  * A reusable date range selection component with start and end date inputs.
  * Provides flexible date selection with validation and callback support.
  * Refactored to use enterprise @emotion/css styling patterns.
+ * Uses prop injection pattern with className composition.
  */
 
 import React from 'react';
-import {BaseClassComponent, IBaseComponentProps, IBaseComponentState} from '../../base/BaseClassComponent';
+import { css, cx } from '@emotion/css';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import {
   createDateRangePickerContainerStyles,
   createDateRangePickerErrorStyles,
@@ -20,7 +22,7 @@ import {
   createFlexContainerStyles,
   createMarginLeftStyles
 } from './styles/DateRangePicker.styles';
-import type {ThemeTokens} from '@quiet-space/core-theming/src/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
 /**
  * Date Range interface

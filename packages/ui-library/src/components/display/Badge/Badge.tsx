@@ -3,12 +3,14 @@
  * 
  * A flexible badge component with variants, sizes, and theme integration.
  * Uses proper theme prop pattern and separated concerns.
+ * Follows enterprise class-based architecture with prop injection.
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 2.1.0
  */
 
 import { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
 import { IBadgeProps } from './interfaces';
 import { createBadgeStyles, getBadgeColor } from './styles';
 
@@ -46,7 +48,7 @@ class Badge extends PureComponent<IBadgeProps> {
 
         return (
             <span
-                className={`${badgeStyles} ${className || ''}`}
+                className={cx(badgeStyles, className)}
                 data-testid={testId}
             >
                 {leftSection}

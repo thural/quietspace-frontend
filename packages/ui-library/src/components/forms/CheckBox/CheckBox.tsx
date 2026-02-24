@@ -2,32 +2,39 @@
  * CheckBox Component
  * 
  * A reusable checkbox component that follows enterprise architecture patterns.
- * Features proper decoupling, BaseClassComponent inheritance, and Emotion CSS styling.
+ * Features proper decoupling, BaseClassComponent inheritance, and @emotion/css styling.
+ * Uses prop injection pattern with className composition.
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 2.1.0
  */
 
+/** @jsxImportSource @emotion/css */
+import { css } from '@emotion/css';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { ChangeEvent, ReactNode } from 'react';
 import { ICheckBoxProps, ICheckBoxState } from './interfaces';
 import { createCheckBoxWrapperStyles, createCheckBoxInputStyles, createCheckBoxLabelStyles } from './styles';
+import { cx } from '@emotion/css';
 
 /**
  * Extended props interface for CheckBox component
+ * Following enterprise prop injection pattern with required theme
  */
 interface ICheckBoxExtendedProps extends ICheckBoxProps {
   /** Additional className for styling */
   className?: string;
   /** Test ID for testing */
   testId?: string;
+  /** Theme object (required for enterprise consistency) */
+  theme: import('@quiet-space/core-theming').ThemeTokens;
 }
 
 /**
  * Enterprise CheckBox Component
  */
-export class CheckBox extends BaseClassComponent<ICheckBoxProps, ICheckBoxState> {
-  static defaultProps: Partial<ICheckBoxProps> = {
+export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckBoxState> {
+  static defaultProps: Partial<ICheckBoxExtendedProps> = {
     size: 'md',
     disabled: false,
     error: false,
@@ -70,7 +77,8 @@ export class CheckBox extends BaseClassComponent<ICheckBoxProps, ICheckBoxState>
       error = false,
       theme,
       className,
-      testId = 'checkbox'
+      testId = 'checkbox',
+      label
     } = this.props;
 
     const { checked, isFocused } = this.state;
@@ -80,9 +88,9 @@ export class CheckBox extends BaseClassComponent<ICheckBoxProps, ICheckBoxState>
     const labelStyles = createCheckBoxLabelStyles(theme, { size });
 
     return (
-      <div css={wrapperStyles} className={className} data-testid={testId}>
+      <div className={cx(wrapperStyles, className)} data-testid={testId}>
         <input
-          css={inputStyles}
+          className={inputStyles}
           type="checkbox"
           checked={checked}
           disabled={disabled}
@@ -94,7 +102,7 @@ export class CheckBox extends BaseClassComponent<ICheckBoxProps, ICheckBoxState>
           aria-disabled={disabled}
         />
         {label && (
-          <span css={labelStyles}>
+          <span className={labelStyles}>
             {label}
           </span>
         )}

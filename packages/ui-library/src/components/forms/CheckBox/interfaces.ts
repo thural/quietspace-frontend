@@ -3,12 +3,13 @@
  * 
  * Defines interfaces for the CheckBox component with proper
  * theme prop pattern and comprehensive type definitions.
+ * Following enterprise prop injection pattern with required theme.
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 2.1.0
  */
 
-import { ReactNode } from 'react';
+import { ChangeEvent, ReactNode } from 'react';
 import { BaseComponentProps } from '../../types';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
@@ -19,12 +20,13 @@ export type CheckBoxSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 /**
  * CheckBox component props interface
+ * Following enterprise prop injection pattern with required theme
  */
-export interface ICheckBoxProps extends BaseComponentProps {
+export interface ICheckBoxProps extends Omit<BaseComponentProps, 'theme'> {
     /** Whether the checkbox is checked */
     checked?: boolean;
     /** Change handler */
-    onChange?: (checked: boolean) => void;
+    onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
     /** Checkbox label */
     label?: string;
     /** Checkbox size */
@@ -33,8 +35,10 @@ export interface ICheckBoxProps extends BaseComponentProps {
     disabled?: boolean;
     /** Error state */
     error?: boolean;
-    /** Theme object for token access */
-    theme?: ThemeTokens;
+    /** Checkbox value */
+    value?: string;
+    /** Theme object (required for enterprise consistency) */
+    theme: ThemeTokens;
 }
 
 /**

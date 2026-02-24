@@ -57,7 +57,11 @@ export class Container extends BaseClassComponent<IContainerProps, IContainerSta
       containerClassName
     } = this.props;
 
-    const theme = this.props.theme?.tokens || defaultTheme.tokens;
+    if (!this.props.theme) {
+      throw new Error('Container component requires a theme prop');
+    }
+
+    const theme = this.props.theme.tokens || defaultTheme.tokens;
 
     const containerClasses = cx(
       createContainerBaseStyles(theme),
