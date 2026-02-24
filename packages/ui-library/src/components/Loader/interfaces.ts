@@ -56,23 +56,14 @@ export interface ILoaderProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     ref?: RefObject<HTMLDivElement>;
     /** Unique identifier */
     id?: string;
-    /** Theme object for token access */
-    theme?: ThemeTokens;
+    /** Theme object for token access (required for enterprise consistency) */
+    theme: ThemeTokens;
     /** Custom size value */
     customSize?: string;
     /** Custom color value */
     customColor?: string;
     /** Show/hide loader */
     visible?: boolean;
-}
-
-/**
- * Loader component state interface
- */
-export interface ILoaderState {
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
 }
 
 export default ILoaderProps;

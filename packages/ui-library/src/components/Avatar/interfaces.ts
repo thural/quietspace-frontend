@@ -45,7 +45,7 @@ export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     ref?: RefObject<HTMLDivElement>;
     /** Unique identifier */
     id?: string;
-    /** Theme object for token access (required) */
+    /** Theme object for token access (required for enterprise consistency) */
     theme: ThemeTokens;
     /** Enable hover effects */
     hover?: boolean;
@@ -53,15 +53,10 @@ export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     clickable?: boolean;
     /** Custom click handler */
     onClick?: (event: React.MouseEvent) => void;
-}
-
-/**
- * Avatar component state interface
- */
-export interface IAvatarState {
+    /** Error handler for image loading failures */
+    onError?: (event: React.SyntheticEvent<HTMLImageElement>) => void;
+    /** Error state for image loading */
     hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
 }
 
 export default IAvatarProps;

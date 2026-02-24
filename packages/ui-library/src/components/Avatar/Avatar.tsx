@@ -1,47 +1,28 @@
 
 import { ThemeTokens } from '@quiet-space/core-theming';
-import { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
+import { PureComponent, ReactNode } from 'react';
 import { cx } from '@emotion/css';
 import { IAvatarProps } from '.';
 import { createAvatarContainerStyles, createAvatarImageStyles, createAvatarPlaceholderStyles } from '.';
 
 /**
- * Unified Avatar Component State
- */
-interface IAvatarState extends IBaseComponentState {
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
-}
-
-/**
  * Unified Avatar Component
  * 
- * Consolidates functionality from both BaseClassComponent and PureComponent
- * implementations to provide a single, comprehensive Avatar component.
- * 
- * Features:
- * - Enterprise BaseClassComponent inheritance
+ * Pure component implementation for user avatars with:
+ * - PureComponent inheritance for performance optimization
  * - Comprehensive theme integration
  * - Multiple size and variant options
  * - Image and placeholder support
  * - Initials generation
  * - Hover effects and transitions
  * - Accessibility support
+ * - Error handling via props
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 3.0.0
  */
-export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
+export class Avatar extends PureComponent<IAvatarProps> {
     static displayName = 'Avatar';
-
-    /**
-     * Get initial state for component
-     */
-    protected override getInitialState(): Partial<IAvatarState> {
-        return {};
-    }
 
     /**
      * Size mapping using theme tokens
@@ -95,14 +76,14 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
      * Render image component with error handling
      */
     private renderImage = (src: string, alt: string, radius: string, theme: ThemeTokens): ReactNode => {
-        const imageStyles = createAvatarImageStyles(radius, theme);
+        const imageStyles = createAvatarImageStyles(theme, radius as string);
 
         return (
             <img
                 className={imageStyles}
                 src={src}
                 alt={alt}
-                onError={() => this.safeSetState({ hasError: true })}
+                onError={this.props.onError}
             />
         );
     };
@@ -121,9 +102,9 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
     };
 
     /**
-     * Main render method using BaseClassComponent pattern
+     * Main render method
      */
-    protected override renderContent(): ReactNode {
+    render(): ReactNode {
         const {
             src,
             alt,
@@ -135,8 +116,13 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
             className,
             testId,
             theme,
+            hasError = false,
             ...props
         } = this.props;
+
+        if (!theme) {
+            throw new Error('Avatar component requires a theme prop');
+        }
 
         const themeTyped = theme as ThemeTokens;
         const finalSize = this.getSize(themeTyped, size);
@@ -157,7 +143,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
                 data-testid={testId}
                 {...props}
             >
-                {src && !this.state.hasError ?
+                {src && !hasError ?
                     this.renderImage(src, alt || '', finalRadius, themeTyped) :
                     this.renderPlaceholder(themeTyped, color, placeholderContent)
                 }

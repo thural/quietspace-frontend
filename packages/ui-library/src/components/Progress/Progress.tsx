@@ -1,33 +1,15 @@
 
 import { cx, keyframes } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
-import { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
+import { PureComponent, ReactNode } from 'react';
 import { IProgressProps } from './interfaces';
 import { createProgressBarStyles, createProgressContainerStyles } from './styles/index';
 
 /**
- * Unified Progress Component State
- */
-interface IProgressState extends IBaseComponentState {
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
-}
-
-/**
- * Progress animation keyframes
- */
-const progressKeyframes = keyframes`
-    0% { background-position: 0 0; }
-    100% { background-position: 40px 0; }
-`;
-
-/**
  * Unified Progress Component
  * 
- * Consolidates functionality from both Progress implementations:
- * - BaseClassComponent inheritance (enterprise features)
+ * Pure component implementation for progress indicators with:
+ * - PureComponent inheritance for performance optimization
  * - Multiple variants (default, striped, animated)
  * - Comprehensive theme integration
  * - Size customization
@@ -35,17 +17,18 @@ const progressKeyframes = keyframes`
  * - Accessibility support
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 3.0.0
  */
-export class Progress extends BaseClassComponent<IProgressProps, IProgressState> {
+export class Progress extends PureComponent<IProgressProps> {
     static displayName = 'Progress';
 
     /**
-     * Get initial state for component
+     * Progress animation keyframes
      */
-    protected override getInitialState(): Partial<IProgressState> {
-        return {};
-    }
+    private readonly progressKeyframes = keyframes`
+        0% { background-position: 0 0; }
+        100% { background-position: 40px 0; }
+    `;
 
     /**
      * Size mapping using theme tokens
@@ -78,9 +61,9 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
     };
 
     /**
-     * Main render method using BaseClassComponent pattern
+     * Main render method
      */
-    protected override renderContent(): ReactNode {
+    render(): ReactNode {
         const {
             value = 0,
             max = 100,
@@ -92,6 +75,10 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
             theme,
             ...props
         } = this.props;
+
+        if (!theme) {
+            throw new Error('Progress component requires a theme prop');
+        }
 
         const themeTyped = theme as ThemeTokens;
         const finalSize = this.getSize(themeTyped, size);

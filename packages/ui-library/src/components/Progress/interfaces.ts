@@ -43,17 +43,8 @@ export interface IProgressProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     ref?: RefObject<HTMLDivElement>;
     /** Unique identifier */
     id?: string;
-    /** Theme object for token access */
-    theme?: ThemeTokens;
-}
-
-/**
- * Progress component state interface
- */
-export interface IProgressState {
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
+    /** Theme object for token access (required for enterprise consistency) */
+    theme: ThemeTokens;
 }
 
 export default IProgressProps;

@@ -30,6 +30,10 @@ export interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   fit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
   /** Ref for DOM access */
   ref?: RefObject<HTMLImageElement>;
-  /** Theme object for token access */
-  theme?: ThemeTokens;
+  /** Theme object for token access (required for enterprise consistency) */
+  theme: ThemeTokens;
+  /** Error handler for image loading failures */
+  onError?: (event: React.SyntheticEvent<HTMLImageElement>) => void;
+  /** Load handler for successful image loading */
+  onLoad?: (event: React.SyntheticEvent<HTMLImageElement>) => void;
 }

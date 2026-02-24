@@ -1,24 +1,15 @@
 
 import { ThemeTokens } from '@quiet-space/core-theming';
-import { ReactNode } from 'react';
-import { createClickHandler, createFocusHandlers, createHoverHandlers } from '../../utils/EventHandlers';
-import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
+import { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
 import { IButtonProps } from '.';
 import { createButtonStyles } from '.';
 
 /**
- * Unified Button Component State
- */
-interface IButtonState extends IBaseComponentState {
-    isPressed?: boolean;
-    hasFocus?: boolean;
-}
-
-/**
  * Unified Button Component
  * 
- * Consolidates functionality from all button implementations:
- * - BaseClassComponent inheritance (enterprise features)
+ * Pure component implementation for buttons with:
+ * - PureComponent inheritance for performance optimization
  * - Multiple variants (primary, secondary, success, warning, danger, info, light, dark)
  * - Size options (xs, sm, md, lg, xl)
  * - Style options (outlined, gradient, rounded)
@@ -26,61 +17,40 @@ interface IButtonState extends IBaseComponentState {
  * - Loading states
  * - Event handling with disabled state
  * - Comprehensive theme integration
+ * - CSS pseudo-classes for hover/focus/active states
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 3.0.0
  */
-export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
+export class Button extends PureComponent<IButtonProps> {
     static displayName = 'Button';
 
     /**
-     * Get initial state for component
+     * Size mapping using theme tokens
      */
-    protected override getInitialState(): Partial<IButtonState> {
-        return {
-            isPressed: false,
-            hasFocus: false
-        };
-    }
-
-    /**
-     * Handle button press start
-     */
-    private handleMouseDown = (): void => {
-        this.safeSetState({ isPressed: true });
+    private readonly sizeMap: Record<string, string> = {
+        xs: '24px',
+        sm: '32px',
+        md: '40px',
+        lg: '48px',
+        xl: '56px'
     };
 
     /**
-     * Handle button press end
+     * Get size in pixels from theme or fallback
      */
-    private handleMouseUp = (): void => {
-        this.safeSetState({ isPressed: false });
-    };
-
-    /**
-     * Handle focus
-     */
-    private handleFocus = (event: React.FocusEvent): void => {
-        this.safeSetState({ hasFocus: true });
-        if (this.props.onFocus) {
-            this.props.onFocus(event);
+    private getSize = (size?: string | number): string => {
+        if (typeof size === 'number') return `${size}px`;
+        if (typeof size === 'string') {
+            return this.sizeMap[size] || this.sizeMap.md;
         }
+        return this.sizeMap.md;
     };
 
     /**
-     * Handle blur
+     * Main render method
      */
-    private handleBlur = (event: React.FocusEvent): void => {
-        this.safeSetState({ hasFocus: false });
-        if (this.props.onBlur) {
-            this.props.onBlur(event);
-        }
-    };
-
-    /**
-     * Main render method using BaseClassComponent pattern
-     */
-    protected override renderContent(): ReactNode {
+    render(): ReactNode {
         const {
             children,
             theme,
@@ -101,52 +71,35 @@ export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
             ...buttonProps
         } = this.props;
 
+        if (!theme) {
+            throw new Error('Button component requires a theme prop');
+        }
+
         const themeTyped = theme as ThemeTokens;
-
-        // Create event handlers
-        const clickHandler = createClickHandler({
-            disabled: disabled || loading,
-            onClick: onClick
-        });
-
-        const focusHandlers = createFocusHandlers({
-            onFocus: this.handleFocus,
-            onBlur: this.handleBlur
-        });
-
-        const hoverHandlers = createHoverHandlers({
-            onMouseEnter,
-            onMouseLeave,
-            disabled: disabled || loading
-        });
+        const finalSize = this.getSize(size);
 
         const buttonStyles = createButtonStyles(
             themeTyped,
             variant,
-            size,
+            finalSize,
             {
                 fullWidth,
                 rounded,
                 outlined,
                 gradient,
-                disabled: disabled || loading,
-                isPressed: this.state.isPressed,
-                hasFocus: this.state.hasFocus
+                disabled: disabled || loading
             }
         );
 
         return (
             <button
-                css={buttonStyles}
-                className={className}
+                className={cx(buttonStyles, className)}
                 data-testid={testId}
-                disabled={disabled || loading}
                 type={type}
-                onClick={clickHandler}
-                onMouseDown={this.handleMouseDown}
-                onMouseUp={this.handleMouseUp}
-                {...focusHandlers}
-                {...hoverHandlers}
+                disabled={disabled || loading}
+                onClick={onClick}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
                 {...buttonProps}
             >
                 {loading ? 'Loading...' : children}

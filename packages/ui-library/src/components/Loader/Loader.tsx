@@ -1,24 +1,14 @@
 
 import { cx } from '@emotion/css';
-import { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
+import { PureComponent, ReactNode } from 'react';
 import { ILoaderProps } from './interfaces';
 import { createLoaderContainerStyles, createSpinnerStyles } from './styles';
 
 /**
- * Unified Loader Component State
- */
-interface ILoaderState extends IBaseComponentState {
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
-}
-
-/**
  * Unified Loader Component
  * 
- * Consolidates functionality from all three loader implementations:
- * - BaseClassComponent inheritance (enterprise features)
+ * Pure component implementation for loading indicators with:
+ * - PureComponent inheritance for performance optimization
  * - Multiple variants (spinner, dots, bars, skeleton)
  * - Comprehensive theme integration
  * - Size and color customization
@@ -26,22 +16,15 @@ interface ILoaderState extends IBaseComponentState {
  * - Animation support
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 3.0.0
  */
-export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
+export class Loader extends PureComponent<ILoaderProps> {
     static displayName = 'Loader';
-
-    /**
-     * Get initial state for component
-     */
-    protected getInitialState(): Partial<ILoaderState> {
-        return {};
-    }
 
     /**
      * Render main component
      */
-    protected renderContent(): ReactNode {
+    override render(): ReactNode {
         const {
             visible = true,
             variant = 'spinner',

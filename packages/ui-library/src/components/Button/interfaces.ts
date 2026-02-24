@@ -56,8 +56,8 @@ export interface IButtonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     ref?: RefObject<HTMLButtonElement>;
     /** Unique identifier */
     id?: string;
-    /** Theme object for token access */
-    theme?: ThemeTokens;
+    /** Theme object for token access (required for enterprise consistency) */
+    theme: ThemeTokens;
     /** Click handler */
     onClick?: (event: React.MouseEvent) => void;
     /** Focus handler */
@@ -68,14 +68,6 @@ export interface IButtonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     onMouseEnter?: (event: MouseEvent) => void;
     /** Mouse leave handler */
     onMouseLeave?: (event: MouseEvent) => void;
-}
-
-/**
- * Button component state interface
- */
-export interface IButtonState {
-    isPressed?: boolean;
-    hasFocus?: boolean;
 }
 
 export default IButtonProps;
