@@ -1,71 +1,120 @@
 /**
  * Forms Components Index
  * 
- * Exports all form components from the shared UI library.
- * Includes Form, FormField, and future form-related components.
+ * Exports all form components from shared UI library.
+ * Includes Authentication components and existing form components.
  */
 
+// Authentication Components - NEW ENTERPRISE COMPONENTS
+export { default as LoginForm } from './LoginForm';
+export { default as SignupForm } from './SignupForm';
+export { default as AuthContainer } from './AuthContainer';
+
+// Export types for authentication components
+export type {
+    ILoginFormProps,
+    ILoginFormState,
+    ILoginFormFormData,
+    ILoginFormValidationErrors
+} from './LoginForm/interfaces';
+
+export type {
+    ISignupFormProps,
+    ISignupFormState,
+    ISignupFormFormData,
+    ISignupFormValidationErrors
+} from './SignupForm/interfaces';
+
+export type {
+    IAuthContainerProps,
+    IAuthContainerState,
+    AuthFormType
+} from './AuthContainer/interfaces';
+
+// Export styles for advanced customization
+export {
+    createLoginFormContainerStyles,
+    createLoginFormTitleStyles,
+    createFormContentStyles as createLoginFormContentStyles,
+    createFormInputStyles as createLoginFormInputStyles,
+    createSubmitButtonStyles as createLoginSubmitButtonStyles,
+    createSecondaryTextStyles as createLoginSecondaryTextStyles,
+    createSecondaryButtonStyles as createLoginSecondaryButtonStyles,
+    createErrorStyles as createLoginErrorStyles,
+    createLoadingStyles as createLoginLoadingStyles,
+    createValidationErrorStyles as createLoginValidationErrorStyles
+} from './LoginForm/styles';
+
+export {
+    createSignupFormContainerStyles,
+    createSignupFormTitleStyles,
+    createFormContentStyles as createSignupFormContentStyles,
+    createFormInputStyles as createSignupFormInputStyles,
+    createSubmitButtonStyles as createSignupSubmitButtonStyles,
+    createSecondaryTextStyles as createSignupSecondaryTextStyles,
+    createSecondaryButtonStyles as createSignupSecondaryButtonStyles,
+    createErrorStyles as createSignupErrorStyles,
+    createLoadingStyles as createSignupLoadingStyles,
+    createValidationErrorStyles as createSignupValidationErrorStyles
+} from './SignupForm/styles';
+
+export {
+    createAuthContainerStyles,
+    createGreetingSectionStyles,
+    createBrandTitleStyles,
+    createPrimaryTextStyles,
+    createSecondaryTextStyles as createAuthSecondaryTextStyles,
+    createFormContainerStyles as createAuthFormContainerStyles,
+    createSecurityMonitorStyles,
+    createSecurityMonitorTitleStyles
+} from './AuthContainer/styles';
+
+// Legacy Form Components
 export { Form } from './Form';
 export type { IFormConfig, IFormField, IFormValidationRule } from './Form';
 
 export { FormField } from './FormField';
 export type { IFormFieldProps, IFormFieldState, IFormFieldValidationRule as IFormFieldValidationRuleType } from './FormField';
 
-// PassInput component with new decoupled structure
-export { default as PassInput } from './PassInput';
-export type { IPassInputProps } from './PassInput';
+export type { IPassInputProps } from './PassInput/interfaces';
 
-// EmojiInput component with new decoupled structure
 export { default as EmojiInput } from './EmojiInput';
-export type { IEmojiInputProps } from './EmojiInput';
+export type { IEmojiInputProps } from './EmojiInput/interfaces';
 
-// InputStyled component with new decoupled structure
 export { default as InputStyled } from './InputStyled';
-export type { IInputStyledProps } from './InputStyled';
+export type { IInputStyledProps } from './InputStyled/interfaces';
 
-// TextAreaStyled component with new decoupled structure
 export { default as TextAreaStyled } from './TextAreaStyled';
-export type { TextAreaStyledProps } from './TextAreaStyled';
+export type { TextAreaStyledProps } from './TextAreaStyled/interfaces';
 
-// SwitchStyled component with new decoupled structure
 export { default as SwitchStyled } from './SwitchStyled';
-export type { ISwitchStyledProps } from './SwitchStyled';
+export type { ISwitchStyledProps } from './SwitchStyled/interfaces';
 
-// CheckBox component with new decoupled structure
 export { CheckBox } from './CheckBox';
 export type { ICheckBoxProps, ICheckBoxState } from './CheckBox/interfaces';
 
-// CheckboxComponent component (legacy, will be deprecated)
-export { default as CheckboxComponent } from './CheckboxComponent';
+export { CheckboxComponent } from './CheckboxComponent';
 
-// HiddenFileInput component with new decoupled structure
 export { HiddenFileInput } from './HiddenFileInput';
-export type { IHiddenFileInputProps, IHiddenFileInputState } from './HiddenFileInput';
+export type { IHiddenFileInputProps, IHiddenFileInputState } from './HiddenFileInput/interfaces';
 
-// SearchInput component with new decoupled structure
 export { SearchInput } from './SearchInput';
-export type { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './SearchInput';
+export type { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './SearchInput/interfaces';
 
-// StyledButton component with new decoupled structure
 export { StyledButton } from './StyledButton';
-export type { IStyledButtonProps, IStyledButtonState } from './StyledButton';
+export type { IStyledButtonProps, IStyledButtonState } from './StyledButton/interfaces';
 
-// TextInputStyled component with new decoupled structure
 export { TextInputStyled } from './TextInputStyled';
-export type { ITextInputStyledProps, ITextInputStyledState } from './TextInputStyled';
+export type { ITextInputStyledProps, ITextInputStyledState } from './TextInputStyled/interfaces';
 
-// DateRangePicker component with new decoupled structure
 export { DateRangePicker } from './DateRangePicker';
-export type { IDateRange, IDateRangePickerProps, IDateRangePickerState } from './DateRangePicker';
+export type { IDateRange, IDateRangePickerProps, IDateRangePickerState } from './DateRangePicker/interfaces';
 
-// TwoFactorAuth component with new decoupled structure
 export { TwoFactorAuth } from './TwoFactorAuth';
-export type { ITwoFactorAuthProps, ITwoFactorAuthState } from './TwoFactorAuth';
+export type { ITwoFactorAuthProps, ITwoFactorAuthState } from './TwoFactorAuth/interfaces';
 
-// FileUploader component with new decoupled structure
 export { FileUploader } from './FileUploader';
-export type { IFileUploaderProps, IFileUploaderState } from './FileUploader';
+export type { IFileUploaderProps, IFileUploaderState } from './FileUploader/interfaces';
 
-// EnterpriseInput component with new decoupled structure
 export { EnterpriseInput } from './EnterpriseInput';
-export type { InputVariant, InputSize, InputState, IEnterpriseInputProps, IEnterpriseInputState } from './EnterpriseInput';
+export type { InputVariant, InputSize, InputState, IEnterpriseInputProps, IEnterpriseInputState } from './EnterpriseInput/interfaces';
