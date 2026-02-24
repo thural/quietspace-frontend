@@ -8,8 +8,9 @@
 // Pure Form Components - NEW ENTERPRISE DECOUPLED COMPONENTS
 import { PureLoginForm } from './PureLoginForm';
 import { PureSignupForm } from './PureSignupForm';
+import { PureCommentForm } from './PureCommentForm';
 
-export { PureLoginForm, PureSignupForm };
+export { PureLoginForm, PureSignupForm, PureCommentForm };
 
 // Export types for pure form components
 export type {
@@ -25,6 +26,13 @@ export type {
     IFormData as ISignupFormData,
     IValidationErrors as ISignupValidationErrors
 } from './PureSignupForm/interfaces';
+
+export type {
+    IPureCommentFormProps,
+    IPureCommentFormState,
+    IFormData as ICommentFormData,
+    IValidationErrors as ICommentValidationErrors
+} from './PureCommentForm/interfaces';
 
 // Export styles for pure form components
 export {
@@ -51,14 +59,23 @@ export {
     validationError as createSignupValidationErrorStyles
 } from './PureSignupForm/styles';
 
+export {
+    createCommentFormStyles,
+    title as createCommentFormTitleStyles,
+    formField as createCommentFormFieldStyles,
+    buttonContainer as createCommentButtonContainerStyles,
+    primaryButton as createCommentPrimaryButtonStyles,
+    secondaryButton as createCommentSecondaryButtonStyles,
+    errorMessage as createCommentErrorMessageStyles,
+    validationError as createCommentValidationErrorStyles
+} from './PureCommentForm/styles';
+
 // Authentication Components - LEGACY (TO BE REPLACED)
 export { default as LoginForm } from './LoginForm';
 export { default as SignupForm } from './SignupForm';
 
 // Export types for authentication components
 export type {
-    ILoginFormProps,
-    ILoginFormState,
     ISignupFormProps,
     ISignupFormState,
     ISignupFormFormData,
