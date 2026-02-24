@@ -2,52 +2,471 @@
 
 ## 🎯 Overview
 
-This guide provides step-by-step instructions for migrating to the new Authentication feature module, including upgrading from legacy authentication systems and integrating new features.
+This guide provides step-by-step instructions for migrating to the new decoupled authentication architecture, including upgrading from legacy LoginForm/SignupForm components to the new container-based approach.
 
 ## 📋 Migration Checklist
 
 ### Pre-Migration Preparation
 - [ ] Backup current authentication configuration
-- [ ] Review current authentication flows
+- [ ] Review current LoginForm/SignupForm usage
 - [ ] Identify custom authentication components
-- [ ] Document existing security requirements
+- [ ] Document existing authentication flows
 - [ ] Test current authentication functionality
 
 ### Migration Steps
-- [ ] Update import statements
-- [ ] Migrate authentication components
-- [ ] Update authentication logic
-- [ ] Configure MFA settings
-- [ ] Set up security monitoring
-- [ ] Update routing and guards
+- [ ] Update import statements to use container components
+- [ ] Replace LoginForm with LoginContainer
+- [ ] Replace SignupForm with SignupContainer
+- [ ] Update authentication callbacks
 - [ ] Test authentication flows
 - [ ] Update documentation
 
 ### Post-Migration Validation
 - [ ] Verify all authentication flows work
-- [ ] Test MFA functionality
-- [ ] Validate security monitoring
+- [ ] Test form validation
+- [ ] Validate error handling
 - [ ] Check performance metrics
 - [ ] Update team documentation
 
-## 🔄 Migration from Legacy Authentication
+## 🔄 Migration from Legacy Components
 
 ### Step 1: Update Import Statements
 
-#### Before (Legacy)
+#### Before (Legacy LoginForm)
 ```typescript
-// Old import paths
-import LoginForm from '@/components/auth/LoginForm';
-import { useAuth } from '@/hooks/useAuth';
-import { AuthGuard } from '@/components/guards/AuthGuard';
+// Old import path
+import { LoginForm } from '@/features/auth/presentation/components/LoginForm';
 ```
 
-#### After (New Module)
+#### After (Decoupled LoginContainer)
 ```typescript
-// New import paths
-import { LoginForm } from '@/features/auth';
-import { useAuth } from '@/features/auth';
-import { AuthGuard } from '@/features/auth';
+// New import path
+import { LoginContainer } from '@/features/auth/presentation/components/LoginContainer';
+```
+
+#### Before (Legacy SignupForm)
+```typescript
+// Old import path
+import { SignupForm } from '@/features/auth/presentation/components/SignupForm';
+```
+
+#### After (Decoupled SignupContainer)
+```typescript
+// New import path
+import { SignupContainer } from '@/features/auth/presentation/components/SignupContainer';
+```
+
+### Step 2: Migrate LoginForm Usage
+
+#### Before (Legacy LoginForm)
+```typescript
+import { LoginForm } from '@/features/auth/presentation/components/LoginForm';
+import { useTheme } from '@/core/providers/theme';
+
+function LoginPage() {
+  const theme = useTheme();
+  const authService = useAuthService();
+  
+  return (
+    <LoginForm
+      theme={theme}
+      authService={authService}
+      onLoginSuccess={(user) => {
+        console.log('User logged in:', user);
+        navigate('/dashboard');
+      }}
+      onLoginError={(error) => {
+        console.error('Login failed:', error);
+      }}
+    />
+  );
+}
+```
+
+#### After (LoginContainer)
+```typescript
+import { LoginContainer } from '@/features/auth/presentation/components/LoginContainer';
+import { useTheme } from '@/core/providers/theme';
+
+function LoginPage() {
+  const theme = useTheme();
+  const authService = useAuthService();
+  
+  return (
+    <LoginContainer
+      theme={theme}
+      authService={authService}
+      onLoginSuccess={(user) => {
+        console.log('User logged in:', user);
+        navigate('/dashboard');
+      }}
+      onLoginError={(error) => {
+        console.error('Login failed:', error);
+      }}
+    />
+  );
+}
+```
+
+**Note**: The API remains the same, only the import path and component name change.
+
+### Step 3: Migrate SignupForm Usage
+
+#### Before (Legacy SignupForm)
+```typescript
+import { SignupForm } from '@/features/auth/presentation/components/SignupForm';
+import { useTheme } from '@/core/providers/theme';
+
+function SignupPage() {
+  const theme = useTheme();
+  const authService = useAuthService();
+  
+  return (
+    <SignupForm
+      theme={theme}
+      authService={authService}
+      onSignupSuccess={(user) => {
+        console.log('User registered:', user);
+        navigate('/welcome');
+      }}
+      onSignupError={(error) => {
+        console.error('Registration failed:', error);
+      }}
+    />
+  );
+}
+```
+
+#### After (SignupContainer)
+```typescript
+import { SignupContainer } from '@/features/auth/presentation/components/SignupContainer';
+import { useTheme } from '@/core/providers/theme';
+
+function SignupPage() {
+  const theme = useTheme();
+  const authService = useAuthService();
+  
+  return (
+    <SignupContainer
+      theme={theme}
+      authService={authService}
+      onSignupSuccess={(user) => {
+        console.log('User registered:', user);
+        navigate('/welcome');
+      }}
+      onSignupError={(error) => {
+        console.error('Registration failed:', error);
+      }}
+    />
+  );
+}
+```
+
+### Step 4: Update AuthContainer Usage
+
+The AuthContainer has been updated to use the new container components automatically. No changes needed if you're using AuthContainer:
+
+```typescript
+import { AuthContainer } from '@/features/auth/presentation/components/AuthContainer';
+
+// This now uses LoginContainer and SignupContainer internally
+<AuthContainer />
+```
+
+## 🚀 Advanced Migration Scenarios
+
+### Custom Business Logic
+
+If you have custom business logic in your forms, you can now use the pure components directly:
+
+#### Before (Custom LoginForm with Business Logic)
+```typescript
+import { LoginForm } from '@/features/auth/presentation/components/LoginForm';
+
+function CustomLoginPage() {
+  const theme = useTheme();
+  
+  const handleLogin = async (formData) => {
+    // Custom validation
+    if (!isValidEmail(formData.email)) {
+      throw new Error('Invalid email domain');
+    }
+    
+    // Custom service call
+    const result = await customAuthService.login(formData);
+    
+    // Custom success handling
+    await trackLoginEvent(result.user);
+    return result;
+  };
+  
+  return (
+    <LoginForm
+      theme={theme}
+      authService={customAuthService}
+      onLoginSuccess={handleLogin}
+    />
+  );
+}
+```
+
+#### After (PureLoginForm with Custom Business Logic)
+```typescript
+import { PureLoginForm } from '@quiet-space/ui-library';
+
+function CustomLoginPage() {
+  const theme = useTheme();
+  
+  const handleLogin = async (formData) => {
+    // Custom validation
+    if (!isValidEmail(formData.email)) {
+      throw new Error('Invalid email domain');
+    }
+    
+    // Custom service call
+    const result = await customAuthService.login(formData);
+    
+    // Custom success handling
+    await trackLoginEvent(result.user);
+    return result;
+  };
+  
+  return (
+    <PureLoginForm
+      theme={theme}
+      onLoginSubmit={handleLogin}
+      onValidationError={(errors) => {
+        // Custom error handling
+        logValidationErrors(errors);
+      }}
+    />
+  );
+}
+```
+
+### Pre-filled Forms
+
+Both container components support pre-filled data:
+
+```typescript
+function LoginWithPrefill() {
+  const theme = useTheme();
+  
+  return (
+    <LoginContainer
+      theme={theme}
+      initialData={{ email: 'user@example.com' }}
+      onChange={(formData) => {
+        // Track form changes
+        console.log('Form data changed:', formData);
+      }}
+      onLoginSuccess={(user) => {
+        // Custom success handling
+        navigate('/dashboard');
+      }}
+    />
+  );
+}
+
+function SignupWithPrefill() {
+  const theme = useTheme();
+  
+  return (
+    <SignupContainer
+      theme={theme}
+      initialData={{ 
+        email: 'user@example.com',
+        firstname: 'John',
+        lastname: 'Doe'
+      }}
+      onChange={(formData) => {
+        // Track form changes
+        console.log('Form data changed:', formData);
+      }}
+      onSignupSuccess={(user) => {
+        // Custom success handling
+        navigate('/welcome');
+      }}
+    />
+  );
+}
+```
+
+### Custom Styling
+
+You can still use custom styling with the new components:
+
+```typescript
+import { LoginContainer } from '@/features/auth/presentation/components/LoginContainer';
+import { css } from '@emotion/css';
+
+function StyledLoginPage() {
+  const theme = useTheme();
+  
+  const customWrapperStyles = css`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, ${theme.colors.brand['500']}, ${theme.colors.brand['600']});
+  `;
+  
+  return (
+    <div className={customWrapperStyles}>
+      <LoginContainer
+        theme={theme}
+        onLoginSuccess={(user) => {
+          navigate('/dashboard');
+        }}
+      />
+    </div>
+  );
+}
+```
+
+## 🔧 Troubleshooting
+
+### Common Issues
+
+#### Issue: Import errors after migration
+**Solution**: Update import paths to use the new container components
+```typescript
+// Wrong
+import { LoginForm } from '@/features/auth/presentation/components/LoginForm';
+
+// Correct
+import { LoginContainer } from '@/features/auth/presentation/components/LoginContainer';
+```
+
+#### Issue: Props not working as expected
+**Solution**: The container components have the same API as the legacy components
+```typescript
+// This should work exactly the same
+<LoginContainer
+  theme={theme}
+  authService={authService}
+  onLoginSuccess={handleSuccess}
+  onLoginError={handleError}
+/>
+```
+
+#### Issue: Custom styling not applying
+**Solution**: Use wrapper elements or style exports
+```typescript
+// Option 1: Wrapper element
+<div className={customStyles}>
+  <LoginContainer theme={theme} />
+</div>
+
+// Option 2: Use pure component directly
+<PureLoginForm
+  theme={theme}
+  onLoginSubmit={handleSubmit}
+  className={customStyles}
+/>
+```
+
+#### Issue: Form validation not working
+**Solution**: Validation is now handled in the pure components
+```typescript
+// Validation errors are passed via props
+<PureLoginForm
+  theme={theme}
+  onLoginSubmit={handleSubmit}
+  validationErrors={validationErrors}
+  onValidationError={handleValidationError}
+/>
+```
+
+### Performance Considerations
+
+The new architecture uses `PureComponent` for better performance:
+
+- **Shallow Comparison**: Props are compared shallowly
+- **Reduced Re-renders**: Only re-renders when props actually change
+- **Memory Efficiency**: Better memory usage patterns
+
+If you experience performance issues:
+
+1. **Check prop objects**: Avoid creating new objects on every render
+2. **Use useCallback**: Memoize callback functions
+3. **Use useMemo**: Memoize computed values
+
+```typescript
+// Good - memoized callbacks
+const handleLoginSuccess = useCallback((user) => {
+  navigate('/dashboard');
+}, [navigate]);
+
+const handleLoginError = useCallback((error) => {
+  showNotification('Login failed: ' + error.message);
+}, []);
+
+// Bad - new functions on every render
+<LoginContainer
+  onLoginSuccess={(user) => navigate('/dashboard')}
+  onLoginError={(error) => showNotification('Login failed: ' + error.message)}
+/>
+```
+
+## 📚 Additional Resources
+
+### Documentation
+- [Authentication Decoupling Guide](./DECOUPLING_GUIDE.md)
+- [Component API Reference](./API_REFERENCE.md)
+- [Usage Examples](./USAGE_EXAMPLES.md)
+
+### Architecture
+- [Decoupled Architecture Overview](./DECOUPLED_ARCHITECTURE.md)
+- [Enterprise Patterns Guide](../../docs/ENTERPRISE_PATTERNS.md)
+- [Theme Integration Guide](../../../docs/THEME_SYSTEM_GUIDE.md)
+
+### Support
+- Check existing issues in the authentication module
+- Review the component examples in the examples directory
+- Contact the frontend team for migration assistance
+
+## ✅ Migration Validation
+
+After completing the migration, validate the following:
+
+### Functional Testing
+- [ ] Login form submits successfully
+- [ ] Signup form submits successfully
+- [ ] Form validation works correctly
+- [ ] Error messages display properly
+- [ ] Loading states work correctly
+- [ ] Navigation after success works
+
+### Integration Testing
+- [ ] Authentication service integration works
+- [ ] Theme integration works
+- [ ] Routing works correctly
+- [ ] Error handling works end-to-end
+
+### Performance Testing
+- [ ] Forms load quickly
+- [ ] No memory leaks
+- [ ] Smooth animations
+- [ ] Responsive design works
+
+### Accessibility Testing
+- [ ] Screen readers work
+- [ ] Keyboard navigation works
+- [ ] ARIA labels are correct
+- [ ] Focus management works
+
+## 🎉 Conclusion
+
+The migration to the decoupled authentication architecture provides:
+
+- **Better Separation**: UI and business logic are properly separated
+- **Improved Reusability**: Components can be used in different contexts
+- **Enhanced Testability**: Pure components are easier to test
+- **Better Performance**: PureComponent optimization
+- **Cleaner Architecture**: Enterprise-grade patterns
+
+If you encounter any issues during migration, refer to the troubleshooting section or contact the frontend team for assistance.
 ```
 
 ### Step 2: Migrate Authentication Components
