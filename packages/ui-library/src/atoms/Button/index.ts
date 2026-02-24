@@ -1,15 +1,18 @@
 /**
- * Button Component Index
+ * Button Component Export
  * 
- * Clean public API exports for the Button component.
- * Exports component, interfaces, and styles separately.
+ * Clean barrel export for Button component following
+ * decoupled architecture patterns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
  */
 
 // Component export
 export { default } from './Button';
 
 // Interface exports
-export type { ButtonProps } from './Button';
+export type { ButtonProps } from './interfaces';
 
 // Style exports
 export * from './styles';

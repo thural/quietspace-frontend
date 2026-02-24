@@ -8,6 +8,6 @@
  * @version 1.0.0
  */
 
-export { default } from './TextComponent';
+export { default } from './Text';
 export type { ITextProps } from './interfaces';
 export * from './styles';
