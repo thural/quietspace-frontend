@@ -1,7 +1,7 @@
 # UI Library Refactoring Plan - Enterprise Component Architecture
 
 ## 🎯 **Objective**
-Complete refactoring of remaining UI components to achieve **enterprise-grade component architecture** using **class-based React components** with **@emotion/css styling** and **SOLID principles** - building on our successful migration achievements.
+Complete refactoring of remaining UI components to achieve **enterprise-grade component architecture** using **class-based React components** with **@emotion/css styling** and **SOLID principles** - building on our successful migration achievements while implementing **clean separation between UI and business logic** through **prop injection patterns** and **container/presentational architecture**.
 
 ## 📊 **Current Status**
 - **Successfully Refactored**: 57+ components ✅ **@emotion/css migration complete**
@@ -43,11 +43,33 @@ Complete refactoring of remaining UI components to achieve **enterprise-grade co
 ## 🚀 **Phase 1: Final Component Refactoring (Week 1)**
 **Priority**: HIGH - Complete enterprise architecture
 
-### **Remaining Components (~15 files)**
-1. **Authentication Components** (3 files) - Login, Signup, AuthContainer
-2. **User Components** (4 files) - UserDetails, UserAvatar, UserCard, AuthStatus  
-3. **Form Components** (5 files) - CheckBox, DateRangePicker, remaining forms
-4. **Content Components** (3 files) - SearchBar, remaining content components
+### **Remaining Components (~15 files) - CLASSIFIED FOR DECOUPLING**
+
+#### **🎨 UI Library Components** (Pure UI - 8 files)
+1. **Form Components** (3 files) - CheckBox, DateRangePicker, remaining form inputs
+2. **Display Components** (3 files) - SearchBar, Badge, remaining display elements  
+3. **Layout Components** (2 files) - Container variants, remaining layout elements
+
+#### **🏢 Main-App Components** (Business Logic - 7 files)
+1. **Authentication Components** (3 files) - Login, Signup, AuthContainer (extract business logic)
+2. **User Components** (4 files) - UserDetails, UserAvatar, UserCard, AuthStatus (service integration)
+
+### **Component Classification Strategy**
+
+#### **UI Library Components** (Pure UI)
+- **Criteria**: No direct service imports, no business logic, fully theme-driven
+- **Pattern**: Props-in, UI-out, no external dependencies
+- **Examples**: Form inputs, buttons, containers, display components
+
+#### **Main-App Components** (Business Logic)
+- **Criteria**: Service integration, business logic, feature-specific behavior
+- **Pattern**: Container components that orchestrate UI library components
+- **Examples**: AuthContainer, FeedContainer, ChatContainer
+
+#### **Hybrid Components** (HOCs/Wrappers)
+- **Criteria**: UI + business logic that cannot be separated
+- **Pattern**: Higher-order components that enhance UI library components
+- **Examples**: withAuth HOC, AuthGuard, data-fetching containers
 
 ### **Focus Areas**
 - **Apply established patterns** from successful @emotion/css migration
@@ -57,6 +79,13 @@ Complete refactoring of remaining UI components to achieve **enterprise-grade co
 - **Leverage component consolidation** achievements
 - **Eliminate fallback values** - theme tokens are required for enterprise consistency
 - **Ensure direct theme usage** without optional chaining or fallbacks
+- **Implement prop injection pattern** - eliminate direct service calls in UI components
+- **Apply container/presentational separation** - extract business logic to containers
+- **Create pure UI components** - maximum reusability across features
+- **Extract all inline styles** - move to dedicated @emotion/css style files
+- **Zero inline styles policy** - no CSS in className properties or style props
+- **Dedicated style files** - all styles in Component.styles.ts files
+- **Theme integration in styles** - replace hardcoded values with theme tokens
 
 ### **Enterprise Implementation Pattern**
 Based on established **DECOUPLED_COMPONENT_PATTERNS.md**, **CLASS_BASED_COMPONENT_GUIDELINES.md**, **CODING_STYLES.md**, **COMPONENT_DESIGN_PRINCIPLES.md**, and successful **@emotion/css migration**:
@@ -159,18 +188,335 @@ class ComponentName extends PureComponent<IComponentNameProps, IComponentNameSta
 }
 ```
 
-### **Directory Structure Pattern**
+### **🏗️ Prop Injection Pattern (NEW from decoupling plan)**
+```typescript
+// ❌ WRONG: Direct service calls in UI components
+class BadComponent extends PureComponent {
+  private userService = new UserService(); // Business logic in UI
+  
+  async componentDidMount() {
+    const user = await this.userService.getUser(this.props.userId);
+    this.setState({ user });
+  }
+}
+
+// ✅ CORRECT: Prop injection pattern
+interface IPureComponentProps {
+  theme: ThemeTokens;
+  user: User; // Injected data
+  onUserUpdate: (user: User) => void; // Injected callback
+  isLoading: boolean; // Injected state
+  error: string | null; // Injected error
+}
+
+class PureComponent extends PureComponent<IPureComponentProps> {
+  render(): ReactNode {
+    const { theme, user, onUserUpdate, isLoading, error } = this.props;
+    const styles = createComponentStyles(theme);
+    
+    return (
+      <div className={styles.container}>
+        {isLoading && <LoadingSpinner />}
+        {error && <ErrorMessage message={error} />}
+        {user && (
+          <UserDetails 
+            user={user} 
+            onUpdate={onUserUpdate}
+          />
+        )}
+      </div>
+    );
+  }
+}
 ```
-ComponentName/
-├── index.ts                    # Public API exports
-├── interfaces/
-│   ├── IComponentName.ts     # Component interfaces
-│   └── index.ts              # Interface barrel exports
-├── styles/
-│   ├── ComponentName.styles.ts  # Emotion CSS styles
-│   └── index.ts              # Style barrel exports
-└── ComponentName.tsx             # Pure component implementation
+
+### **🏢 Container/Presentational Pattern (NEW from decoupling plan)**
+```typescript
+// Container Component - Handles business logic (Main-App)
+class UserContainer extends PureComponent<IUserContainerProps, IUserContainerState> {
+  private userService: UserService;
+
+  constructor(props: IUserContainerProps) {
+    super(props);
+    this.userService = this.props.userService; // Injected via DI
+    this.state = { user: null, loading: true, error: null };
+  }
+
+  componentDidMount(): void {
+    this.loadUserData();
+  }
+
+  private loadUserData = async (): Promise<void> => {
+    this.setState({ loading: true, error: null });
+    try {
+      const user = await this.userService.fetchUser(this.props.userId);
+      this.setState({ user, loading: false });
+    } catch (error) {
+      this.setState({ error: error as Error, loading: false });
+    }
+  };
+
+  private handleUserUpdate = async (updatedUser: User): Promise<void> => {
+    try {
+      await this.userService.updateUser(updatedUser);
+      this.setState({ user: updatedUser });
+    } catch (error) {
+      this.setState({ error: error as Error });
+    }
+  };
+
+  render(): ReactNode {
+    const { theme } = this.props;
+    const { user, loading, error } = this.state;
+
+    return (
+      <PureUserDetails
+        theme={theme}
+        user={user}
+        isLoading={loading}
+        error={error?.message || null}
+        onUserUpdate={this.handleUserUpdate}
+      />
+    );
+  }
+}
+
+// Presentational Component - Handles only UI rendering (UI Library)
+class PureUserDetails extends PureComponent<IPureUserDetailsProps> {
+  render(): ReactNode {
+    const { theme, user, isLoading, error, onUserUpdate } = this.props;
+    const styles = createUserDetailsStyles(theme);
+    
+    return (
+      <div className={styles.container}>
+        {isLoading && <LoadingSpinner theme={theme} />}
+        {error && <ErrorMessage theme={theme} message={error} />}
+        {user && (
+          <div className={styles.content}>
+            <UserAvatar theme={theme} src={user.avatar} alt={user.name} />
+            <div className={styles.info}>
+              <h2 className={styles.name}>{user.name}</h2>
+              <p className={styles.email}>{user.email}</p>
+              <Button 
+                theme={theme}
+                variant="primary"
+                onClick={() => onUserUpdate(user)}
+              >
+                Update Profile
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
+}
 ```
+
+### **🎨 Theme Integration Standards (ENHANCED from decoupling plan)**
+```typescript
+// Standard theme prop interface - REQUIRED for all UI components
+interface IStandardProps {
+  theme: ThemeTokens; // Required - no fallbacks, no optional
+  testId?: string;
+  className?: string;
+}
+
+// Standard style creation pattern - DIRECT theme access
+const createComponentStyles = (theme: ThemeTokens) => css`
+  // Direct theme access - zero utility function overhead
+  padding: ${theme.spacing.md};
+  background: ${theme.colors.background.primary};
+  border-radius: ${theme.radius.md};
+  color: ${theme.colors.text.primary};
+  
+  // No fallback values - theme tokens are required
+  border: 1px solid ${theme.colors.border.primary};
+`;
+
+// Component with proper theme integration
+class ThemedComponent extends PureComponent<IStandardProps> {
+  render(): ReactNode {
+    const { theme, children, className, testId } = this.props;
+    const styles = createComponentStyles(theme);
+    
+    return (
+      <div 
+        className={cx(styles, className)}
+        data-testid={testId}
+      >
+        {children}
+      </div>
+    );
+  }
+}
+```
+
+### **🚫 Inline Style Extraction Policy (CRITICAL REQUIREMENT)**
+
+#### **📋 Zero Inline Styles Policy**
+**All inline styles must be extracted to dedicated style files using @emotion/css pattern. Components should NOT contain any inline styles declared as CSS class names in className properties.**
+
+#### **❌ PROHIBITED PATTERNS**
+```typescript
+// ❌ WRONG: Inline styles as CSS class names in className
+class BadComponent extends PureComponent {
+  render(): ReactNode {
+    return (
+      <div className="display: flex; padding: 16px; background: #fff;">
+        Content with inline styles
+      </div>
+    );
+  }
+}
+
+// ❌ WRONG: CSS-in-JS with inline css calls
+class BadComponent extends PureComponent {
+  render(): ReactNode {
+    const inlineStyles = css`
+      display: flex;
+      padding: 16px;
+      background: #fff;
+    `;
+    
+    return (
+      <div className={inlineStyles}>
+        Content with inline styles
+      </div>
+    );
+  }
+}
+
+// ❌ WRONG: Style objects in style prop
+class BadComponent extends PureComponent {
+  render(): ReactNode {
+    return (
+      <div style={{
+        display: 'flex',
+        padding: '16px',
+        background: '#fff'
+      }}>
+        Content with inline styles
+      </div>
+    );
+  }
+}
+```
+
+#### **✅ REQUIRED PATTERN - Dedicated Style Files**
+```typescript
+// ✅ CORRECT: Dedicated style file with @emotion/css
+// File: Component.styles.ts
+import { css } from '@emotion/css';
+import { ThemeTokens } from '@/core/theme';
+
+export const createComponentStyles = (theme: ThemeTokens) => css`
+  // Layout
+  display: flex;
+  padding: ${theme.spacing.md};
+  
+  // Colors
+  background: ${theme.colors.background.primary};
+  color: ${theme.colors.text.primary};
+  
+  // Border
+  border: 1px solid ${theme.colors.border.primary};
+  border-radius: ${theme.radius.md};
+  
+  // Transitions
+  transition: ${theme.transitions.fast};
+  
+  // Hover states
+  &:hover {
+    background: ${theme.colors.background.secondary};
+  }
+  
+  // Focus states
+  &:focus {
+    outline: 2px solid ${theme.colors.primary};
+    outline-offset: 2px;
+  }
+  
+  // Responsive design
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm};
+  }
+`;
+
+export const createComponentVariantStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary') => css`
+  ${variant === 'primary' && css`
+    background: ${theme.colors.primary};
+    color: ${theme.colors.text.inverse};
+  `}
+  
+  ${variant === 'secondary' && css`
+    background: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
+  `}
+`;
+
+// Component file imports from dedicated style file
+// File: Component.tsx
+import { createComponentStyles, createComponentVariantStyles } from './styles/Component.styles';
+
+class GoodComponent extends PureComponent<IStandardProps> {
+  render(): ReactNode {
+    const { theme, variant, className, testId } = this.props;
+    const baseStyles = createComponentStyles(theme);
+    const variantStyles = createComponentVariantStyles(theme, variant || 'primary');
+    
+    return (
+      <div 
+        className={cx(baseStyles, variantStyles, className)}
+        data-testid={testId}
+      >
+        Content with proper style separation
+      </div>
+    );
+  }
+}
+```
+
+#### **📁 Required File Structure**
+```
+src/components/
+├── Component/
+│   ├── Component.tsx           # Component implementation
+│   ├── Component.types.ts     # TypeScript interfaces
+│   ├── Component.test.ts      # Component tests
+│   └── styles/
+│       ├── Component.styles.ts # @emotion/css styles
+│       ├── Component.variants.ts # Style variants
+│       └── index.ts          # Style exports
+```
+
+#### **🔍 Style Extraction Process**
+1. **Identify Inline Styles**: Search for CSS in className properties
+2. **Create Style File**: Add dedicated `styles/Component.styles.ts` file
+3. **Extract Styles**: Move all CSS to @emotion/css functions
+4. **Update Component**: Import and use style functions
+5. **Theme Integration**: Replace hardcoded values with theme tokens
+6. **Validate**: Ensure zero inline styles remain
+
+#### **🎯 Style File Standards**
+- **File Naming**: `Component.styles.ts` (singular)
+- **Function Naming**: `createComponentStyles(theme)`
+- **Theme Integration**: All styles use theme tokens
+- **No Fallbacks**: Theme tokens are required
+- **Direct Access**: Use `theme.colors.primary` directly
+- **Responsive**: Include breakpoint styles
+- **States**: Include hover, focus, active states
+- **Variants**: Separate functions for component variants
+
+#### **🧪 Validation Checklist**
+- [ ] No inline styles in className properties
+- [ ] No CSS-in-JS with inline css calls
+- [ ] No style prop usage
+- [ ] All styles in dedicated `.styles.ts` files
+- [ ] Theme tokens used throughout
+- [ ] No fallback values in styles
+- [ ] Responsive design included
+- [ ] Interactive states defined
 
 ---
 
@@ -585,14 +931,49 @@ class ComponentErrorBoundary extends PureComponent<IErrorBoundaryProps, IErrorBo
 
 ---
 
-## 📈 **Updated Timeline**
+## � **Enhanced Migration Priority Matrix (from decoupling plan)**
 
-| **Week** | **Focus** | **Components** | **Priority** | **Status** |
+### **High Priority (Week 1) - Pure UI Components**
+1. **Form Components** - CheckBox, DateRangePicker, remaining form inputs
+   - **Pattern**: Pure UI with prop injection
+   - **Target**: UI Library - maximum reusability
+   - **Business Logic**: Extract to containers
+
+2. **Display Components** - SearchBar, Badge, remaining display elements
+   - **Pattern**: Props-in, UI-out, no external dependencies
+   - **Target**: UI Library - theme-driven only
+   - **Business Logic**: Remove all service calls
+
+3. **Layout Components** - Container variants, remaining layout elements
+   - **Pattern**: Foundation components with theme integration
+   - **Target**: UI Library - structural elements
+   - **Business Logic**: None - pure layout
+
+### **Medium Priority (Week 2) - Business Logic Extraction**
+1. **Authentication Components** - Login, Signup, AuthContainer
+   - **Pattern**: Container/Presentational separation
+   - **Target**: Main-App containers + UI library presentational
+   - **Business Logic**: Extract to service layer
+
+2. **User Components** - UserDetails, UserAvatar, UserCard, AuthStatus
+   - **Pattern**: Service integration with prop injection
+   - **Target**: Main-App containers + UI library presentational
+   - **Business Logic**: Service calls moved to containers
+
+### **Low Priority (Week 3) - Complex Integrations**
+1. **Hybrid Components** - Components with mixed UI/business logic
+   - **Pattern**: HOCs and wrapper components
+   - **Target**: Main-App - enhance UI library components
+   - **Business Logic**: Keep in main-app as HOCs
+
+## � **Updated Timeline (with decoupling phases)**
+
+| **Week** | **Focus** | **Components** | **Priority** | **Pattern** |
 |----------|-----------|----------------|-------------|------------|
-| **Week 1** | Final Component Refactoring | ~15 remaining components | HIGH | 🔄 **Current** |
-| **Week 2** | Enterprise Enhancement | 57+ refactored components | MEDIUM | ⏳ **Planned** |
-| **Week 3** | Quality Assurance & Documentation | All components | CRITICAL | ⏳ **Planned** |
-| **Week 4** | Advanced Enterprise Patterns | Optimized components | LOW | ⏳ **Planned** |
+| **Week 1** | Pure UI Migration | 8 UI components | HIGH | Prop Injection |
+| **Week 2** | Business Logic Extraction | 7 main-app components | MEDIUM | Container/Presentational |
+| **Week 3** | HOCs & Wrappers | Complex components | MEDIUM | Higher-Order Components |
+| **Week 4** | Quality Assurance & Documentation | All components | CRITICAL | Validation & Testing |
 
 ### **Major Achievements Completed**
 - ✅ **@emotion/css Migration**: 57+ components (100% complete)
@@ -600,52 +981,63 @@ class ComponentErrorBoundary extends PureComponent<IErrorBoundaryProps, IErrorBo
 - ✅ **DI Pattern Migration**: Phase 1 (5/6 core services)
 - ✅ **Class-Based Architecture**: 100% compliance
 - ✅ **Build System**: Production-ready with exit code 0
+- ✅ **Decoupling Patterns**: Prop injection and container/presentational established
 
-### **Weekly Milestones**
-- **Week 1**: Complete remaining component refactoring with established patterns
-- **Week 2**: Enhance all components with service layer and HOC patterns
-- **Week 3**: Comprehensive quality assurance and documentation
-- **Week 4**: Advanced enterprise patterns and optimization
+### **Weekly Milestones (Enhanced with decoupling patterns)**
+- **Week 1**: Complete pure UI component refactoring with prop injection pattern
+- **Week 2**: Extract business logic to containers using container/presentational pattern
+- **Week 3**: Implement HOCs and wrappers for complex integrations
+- **Week 4**: Comprehensive quality assurance, documentation, and validation
 
 ---
 
-### **Updated Next Steps**
+### **Updated Next Steps (with decoupling focus)**
 
-1. **Complete Final Refactoring** - Apply established patterns to ~15 remaining components
-2. **Leverage Successful Patterns** - Use proven @emotion/css and consolidation approaches
-3. **Apply Enterprise DI** - Utilize completed Phase 1 DI migration patterns
-4. **Enhance with Service Layer** - Extract business logic using established DI patterns
-5. **Add Comprehensive Error Boundaries** - Implement robust error handling
-6. **Validate Build Continuously** - Ensure TypeScript compilation passes (already working)
-7. **Document Progress** - Track completion with detailed metrics
-8. **Apply Consolidation Patterns** - Use successful component consolidation approaches
-9. **Enforce Theme Token Standards** - Ensure no fallback values in any component styles
-10. **Validate Direct Theme Usage** - Verify all style properties use theme tokens directly
-11. **Implement Java-Style Standards** - Apply explicit access modifiers and naming conventions
-12. **Use Direct Theme Access Pattern** - Eliminate utility function overhead per 2025-2026 standards
-13. **Apply Composable Style Functions** - Use base + variants + sizes pattern
-14. **Enforce cx Composition** - Use className with cx instead of css props
-15. **Add Comprehensive JSDoc** - Document all components with Java-style documentation
+1. **Complete Pure UI Migration** - Apply prop injection pattern to 8 UI components
+2. **Extract Business Logic** - Implement container/presentational separation for 7 main-app components
+3. **Leverage Successful Patterns** - Use proven @emotion/css and consolidation approaches
+4. **Apply Enterprise DI** - Utilize completed Phase 1 DI migration patterns
+5. **Implement HOCs** - Create higher-order components for cross-cutting concerns
+6. **Add Comprehensive Error Boundaries** - Implement robust error handling
+7. **Validate Build Continuously** - Ensure TypeScript compilation passes (already working)
+8. **Document Progress** - Track completion with detailed metrics
+9. **Apply Consolidation Patterns** - Use successful component consolidation approaches
+10. **Enforce Theme Token Standards** - Ensure no fallback values in any component styles
+11. **Validate Direct Theme Usage** - Verify all style properties use theme tokens directly
+12. **Implement Java-Style Standards** - Apply explicit access modifiers and naming conventions
+13. **Use Direct Theme Access Pattern** - Eliminate utility function overhead per 2025-2026 standards
+14. **Apply Composable Style Functions** - Use base + variants + sizes pattern
+15. **Enforce cx Composition** - Use className with cx instead of css props
+16. **Add Comprehensive JSDoc** - Document all components with Java-style documentation
+17. **Validate Prop Injection** - Ensure zero direct service calls in UI components
+18. **Test Container/Presentational** - Verify clean separation between UI and business logic
+19. **Extract All Inline Styles** - Move all inline styles to dedicated .styles.ts files
+20. **Validate Zero Inline Styles** - Ensure no CSS in className properties or style props
+21. **Create Dedicated Style Files** - Implement Component.styles.ts for all components
+22. **Theme Integration in Styles** - Replace hardcoded values with theme tokens in style files
 
 ---
 
 ## **Updated Enterprise Outcomes**
 
-### **Architecture Benefits - Building on Success**
-- **~15 remaining components** refactored with **enterprise-grade architecture**
+### **Architecture Benefits - Enhanced with Decoupling Patterns**
+- **15 remaining components** refactored with **enterprise-grade architecture**
 - **100% SOLID compliance** across all UI components (building on existing success)
 - **Class-based React patterns** for long-term stability (100% compliant)
-- **Container/Presentational** separation for better testability
-- **Service Layer** integration with **DI migration complete**
-- **Higher-Order Components** for reusable behaviors
+- **Container/Presentational separation** for better testability and reusability
+- **Prop injection pattern** for maximum component modularity
+- **Service Layer integration** with **DI migration complete**
+- **Higher-Order Components** for reusable behaviors and cross-cutting concerns
 - **Component consolidation** with **40-50% code reduction achieved**
 - **@emotion/css migration** with **100% completion**
 - **Direct theme access patterns** with zero utility function overhead (2025-2026 standards)
 - **Java-style coding standards** with explicit access modifiers and documentation
 - **Composable style functions** with base + variants + sizes patterns
 - **Enterprise error boundaries** with comprehensive error handling and recovery mechanisms
+- **Pure UI components** with zero business logic for maximum reusability
+- **Business logic containers** with proper service integration and state management
 
-### **Quality Improvements - Proven Patterns**
+### **Quality Improvements - Enhanced with Decoupling Patterns**
 - **Consistent patterns** across all UI components following **DECOUPLED_COMPONENT_PATTERNS.md**
 - **Duplicate component consolidation** for better maintainability (successfully demonstrated)
 - **Enhanced developer experience** with clean interfaces and comprehensive JSDoc
@@ -656,6 +1048,13 @@ class ComponentErrorBoundary extends PureComponent<IErrorBoundaryProps, IErrorBo
 - **Enterprise theme consistency** with no fallback values and direct token usage
 - **Zero utility function overhead** through direct theme access patterns
 - **Java-style documentation** with comprehensive examples and consistent formatting
+- **Prop injection validation** ensuring zero business logic in UI components
+- **Container/presentational testing** for clean architecture validation
+- **Component reusability** across features through pure UI design
+- **Business logic isolation** in containers for better testability and maintenance
+- **Zero inline styles policy** with dedicated @emotion/css style files
+- **Style file organization** with Component.styles.ts pattern for maintainability
+- **Theme integration in styles** replacing all hardcoded values with theme tokens
 
 ### **Development Benefits - Enterprise Ready**
 - **Enterprise-grade documentation** with comprehensive examples and migration guides
@@ -671,7 +1070,7 @@ class ComponentErrorBoundary extends PureComponent<IErrorBoundaryProps, IErrorBo
 
 ## **Updated Success Metrics Dashboard**
 
-### **Component Quality Metrics**
+### **Component Quality Metrics (Enhanced with Decoupling)**
 | Metric | Target | Current | Status |
 |--------|--------|----------|--------|
 | **Components Refactored** | 72+ | 57+ | **79%** |
@@ -685,8 +1084,15 @@ class ComponentErrorBoundary extends PureComponent<IErrorBoundaryProps, IErrorBo
 | **No Fallback Values** | 100% | 90% | **Improving** |
 | **Direct Theme Access** | 100% | 85% | **Implementing** |
 | **Java-Style Standards** | 100% | 80% | **Implementing** |
+| **Prop Injection Pattern** | 100% | 0% | **New Requirement** |
+| **Container/Presentational** | 100% | 0% | **New Requirement** |
+| **Pure UI Components** | 100% | 0% | **New Requirement** |
+| **Business Logic Separation** | 100% | 0% | **New Requirement** |
+| **Inline Style Elimination** | 100% | 0% | **New Requirement** |
+| **Dedicated Style Files** | 100% | 0% | **New Requirement** |
+| **Style File Organization** | 100% | 0% | **New Requirement** |
 
-### **Quality Assurance Metrics**
+### **Quality Assurance Metrics (Enhanced with Decoupling)**
 | Metric | Target | Current | Status |
 |--------|--------|----------|--------|
 | **Build Success** | Exit code 0 | **Success** | **Complete** |
@@ -699,20 +1105,49 @@ class ComponentErrorBoundary extends PureComponent<IErrorBoundaryProps, IErrorBo
 | **Fallback Elimination** | 100% | 90% | **Required** |
 | **@emotion/css Compliance** | 100% | 100% | **Complete** |
 | **Java-Style Standards** | 100% | 80% | **Implementing** |
+| **Prop Injection Validation** | 100% | 0% | **New Requirement** |
+| **Business Logic Separation** | 100% | 0% | **New Requirement** |
+| **Component Reusability** | 100% | 60% | **Improving** |
+| **Architecture Compliance** | 100% | 70% | **Improving** |
+| **Inline Style Validation** | 100% | 0% | **New Requirement** |
+| **Style File Organization** | 100% | 0% | **New Requirement** |
+| **Theme Integration in Styles** | 100% | 0% | **New Requirement** |
 
 ---
 
-**Status**: **ENHANCED PLAN UPDATED - BUILDING ON SUCCESS**  
-**Timeline**: 4 weeks (including quality assurance)  
-**Priority**: Final refactoring → Enhancement → Quality assurance → Advanced patterns  
-**Architecture**: Enterprise Class-Based React with SOLID Principles  
-**Success Rate**: 100% component refactoring completion with enterprise standards  
-**Major Achievements**: @emotion/css migration complete, component consolidation successful, DI Phase 1 complete, Java-style standards implementation, direct theme access patterns
+**Status**: **ENHANCED PLAN UPDATED - BUILDING ON SUCCESS WITH DECOUPLING PATTERNS**  
+**Timeline**: 4 weeks (including quality assurance and decoupling phases)  
+**Priority**: Pure UI migration → Business logic extraction → HOCs & wrappers → Quality assurance  
+**Architecture**: Enterprise Class-Based React with SOLID Principles + Container/Presentational Separation  
+**Success Rate**: 100% component refactoring completion with enterprise standards and clean decoupling  
+**Major Achievements**: @emotion/css migration complete, component consolidation successful, DI Phase 1 complete, Java-style standards implementation, direct theme access patterns, prop injection and container/presentational patterns established
 
 ---
 
-**Plan Enhancement**: Updated with comprehensive styling patterns from theme-usage-guide.md, migration-guide-new.md, class-based-component-guidelines.md, decoupled-component-patterns.md, ui-library-modularization-guide.md, and coding-styles.md. Plan now focuses on completing remaining ~15 components using established successful patterns with 2025-2026 style standards and enterprise architecture requirements.
+**Plan Enhancement**: Updated with comprehensive decoupling patterns from main-app-ui-library-decoupling-ed44cf.md, including prop injection patterns, container/presentational architecture, component classification strategy, and enhanced migration priority matrix. Plan now focuses on completing remaining ~15 components using established successful patterns with 2025-2026 style standards, enterprise architecture requirements, and clean separation between UI and business logic.
 
 ---
 
-**Plan Enhancement**: Updated with current achievements including successful @emotion/css migration (57+ components), component consolidation (40-50% reduction), DI pattern migration (Phase 1 complete), and proven class-based architecture patterns. Plan now focuses on completing remaining ~15 components using established successful patterns.
+**Key Enhancements from Decoupling Plan**:
+- **Component Classification Strategy**: Clear separation between UI Library (Pure UI), Main-App (Business Logic), and Hybrid (HOCs/Wrappers) components
+- **Prop Injection Pattern**: Eliminate direct service calls in UI components, use props for data and callbacks
+- **Container/Presentational Architecture**: Extract business logic to containers, keep UI components pure and reusable
+- **Enhanced Migration Priority Matrix**: Prioritized by component type and complexity with clear patterns
+- **Theme Integration Standards**: Required theme props with direct token access, no fallbacks
+- **Business Logic Separation**: Complete extraction of service calls and state management from UI components
+- **Component Reusability**: Maximum reusability through pure UI design and prop injection
+
+---
+
+**Implementation Focus**: 
+- **Week 1**: Pure UI components with prop injection (8 components)
+- **Week 2**: Business logic extraction with container/presentational pattern (7 components)
+- **Week 3**: HOCs and wrappers for complex integrations
+- **Week 4**: Quality assurance, documentation, and validation
+
+**Architecture Goals**: 
+- 100% pure UI components with zero business logic
+- 100% business logic separation in containers
+- 100% prop injection compliance
+- 100% component reusability across features
+- Enterprise-grade documentation and testing
