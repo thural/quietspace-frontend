@@ -1,10 +1,8 @@
 
-import React from 'react';
-import { css } from '@emotion/css';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
 import {
   ITableProps,
-  ITableState,
   ITableColumn,
   ITableSelection,
   ITableSort,
@@ -25,51 +23,20 @@ import {
 /**
  * Enterprise Table Component
  * 
- * Provides comprehensive table functionality with:
+ * Pure component implementation for table functionality with:
+ * - PureComponent inheritance for performance optimization
  * - Sorting and pagination
  * - Row selection and expansion
  * - Column resizing and fixed positioning
  * - Responsive design and scrolling
  * - Loading and empty states
+ * - Theme integration
  * 
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * @author QuietSpace UI Library
+ * @version 3.0.0
  */
-export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableState> {
-  protected override getInitialState(): Partial<ITableState> {
-    return {
-      currentPage: 1,
-      pageSize: 10,
-      selectedRowKeys: [],
-      expandedRowKeys: [],
-      columnWidths: {},
-      loading: false
-    };
-  }
-
-  protected override onMount(): void {
-    super.onMount();
-    this.initializeColumnWidths();
-  }
-
-  protected override onUpdate(prevProps: ITableProps<T>): void {
-    if (prevProps.dataSource !== this.props.dataSource) {
-      this.safeSetState({ loading: false });
-    }
-  }
-
-  /**
-   * Initialize column widths
-   */
-  private initializeColumnWidths = (): void => {
-    const { columns } = this.props;
-    const columnWidths: Record<string, number> = {};
-
-    columns.forEach((column) => {
-      columnWidths[column.key] = typeof column.width === 'number' ? column.width : 150;
-    });
-
-    this.safeSetState({ columnWidths });
-  };
+export class Table<T = any> extends PureComponent<ITableProps<T>> {
+  static displayName = 'Table';
 
   /**
    * Get row key
@@ -85,74 +52,25 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
   };
 
   /**
-   * Handle sort change
+   * Main render method
    */
-  private handleSortChange = (field: string): void => {
-    const { sort } = this.state;
-    let newSort: ITableSort;
-
-    if (sort?.field === field) {
-      newSort = {
-        field,
-        direction: sort.direction === 'asc' ? 'desc' : 'asc'
-      };
-    } else {
-      newSort = {
-        field,
-        direction: 'asc'
-      };
-    }
-
-    this.safeSetState({ sort: newSort });
-  };
-
-  /**
-   * Handle selection change
-   */
-  private handleSelectionChange = (selectedRowKeys: (string | number)[]): void => {
-    const { selection } = this.props;
-
-    this.safeSetState({ selectedRowKeys });
-
-    if (selection?.onChange) {
-      const selectedRows = this.props.dataSource.filter((record, index) =>
-        selectedRowKeys.includes(this.getRowKey(record, index))
-      );
-      selection.onChange(selectedRowKeys, selectedRows);
-    }
-  };
-
-  /**
-   * Handle page change
-   */
-  private handlePageChange = (page: number, pageSize: number): void => {
-    const { pagination } = this.props;
-
-    this.safeSetState({
-      currentPage: page,
-      pageSize
-    });
-
-    if (pagination && pagination.onChange) {
-      pagination.onChange(page, pageSize);
-    }
-  };
-
-  protected override renderContent(): React.ReactNode {
+  render(): ReactNode {
     const {
-      dataSource,
-      columns,
+      dataSource = [],
+      columns = [],
       rowKey,
       loading = false,
       pagination,
       selection,
-      size = 'middle',
+      sort,
+      expandable,
+      scroll,
       bordered = false,
+      size = 'middle',
       showHeader = true,
       tableLayout = 'auto',
-      scroll,
-      emptyText,
-      className = '',
+      emptyText = 'No data',
+      className,
       testId
     } = this.props;
 
@@ -161,26 +79,26 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
     const scrollStyles = createScrollStyles(scroll?.x, scroll?.y);
 
     return (
-      <div css={containerStyles} data-testid={testId}>
-        <div css={scrollStyles}>
-          <table css={tableStyles}>
+      <div className={cx(containerStyles)} data-testid={testId}>
+        <div className={scrollStyles}>
+          <table className={tableStyles}>
             {showHeader && (
               <thead>
                 <tr>
                   {selection && (
-                    <th css={createSelectionColumnStyles()}>
+                    <th className={createSelectionColumnStyles()}>
                       <input
                         type={selection.type}
                         className="selection-checkbox"
-                        checked={this.state.selectedRowKeys.length === dataSource.length}
+                        checked={selection.selectedRowKeys.length === dataSource.length}
                         onChange={(e) => {
                           if (e.target.checked) {
                             const allKeys = dataSource.map((record, index) =>
                               this.getRowKey(record, index)
                             );
-                            this.handleSelectionChange(allKeys);
+                            selection.onChange?.(allKeys, dataSource);
                           } else {
-                            this.handleSelectionChange([]);
+                            selection.onChange?.([], []);
                           }
                         }}
                       />
@@ -189,110 +107,194 @@ export class Table<T = any> extends BaseClassComponent<ITableProps<T>, ITableSta
                   {columns.map((column) => (
                     <th
                       key={column.key}
-                      className={column.sortable ? 'sortable' : ''}
-                      css={css`
-                        ${column.sortable && this.state.sort?.field === column.key ?
-                          (this.state.sort.direction === 'asc' ? 'sorted-asc' : 'sorted-desc') :
-                          ''
+                      style={{ width: column.width }}
+                      className={cx(
+                        column.resizable && createResizeHandleStyles(),
+                        column.align === 'center' && 'text-center',
+                        column.align === 'right' && 'text-right',
+                        column.fixed === 'left' && 'fixed-left',
+                        column.fixed === 'right' && 'fixed-right'
+                      )}
+                      onClick={() => {
+                        if (column.sortable && sort) {
+                          const newSort = {
+                            field: column.dataIndex as string,
+                            direction:
+                              sort?.field === column.dataIndex && sort.direction === 'asc'
+                                ? 'desc'
+                                : 'asc'
+                          };
+                          // Sort change would be handled by container
                         }
-                      `}
-                      onClick={() => column.sortable && this.handleSortChange(column.key)}
+                      }}
                     >
-                      {column.title}
-                      {column.resizable && <div css={createResizeHandleStyles()} />}
+                      <div className="column-header-content">
+                        {column.title}
+                        {column.sortable && sort?.field === column.dataIndex && (
+                          <span className="sort-indicator">
+                            {sort.direction === 'asc' ? '↑' : '↓'}
+                          </span>
+                        )}
+                      </div>
                     </th>
                   ))}
                 </tr>
               </thead>
             )}
             <tbody>
-              {dataSource.length === 0 ? (
-                <tr>
-                  <td colSpan={columns.length + (selection ? 1 : 0)}>
-                    <div css={createEmptyStateStyles()}>
-                      <div className="empty-icon">📊</div>
-                      <div className="empty-title">No Data</div>
-                      <div className="empty-description">
-                        {emptyText || 'There are no records to display'}
-                      </div>
-                    </div>
-                  </td>
-                </tr>
-              ) : (
-                dataSource.map((record, index) => {
-                  const rowKey = this.getRowKey(record, index);
-                  const isSelected = this.state.selectedRowKeys.includes(rowKey);
+              {dataSource.map((record, index) => {
+                const key = this.getRowKey(record, index);
+                const isExpanded = expandable?.expandedRowKeys?.includes(key) ?? false;
+                const isSelected = selection?.selectedRowKeys.includes(key);
 
-                  return (
-                    <tr key={rowKey} className={isSelected ? 'selected' : ''}>
+                return (
+                  <React.Fragment key={key}>
+                    <tr
+                      className={cx(
+                        isSelected && 'selected-row',
+                        isExpanded && 'expanded-row'
+                      )}
+                      onClick={() => {
+                        if (expandable) {
+                          const currentExpanded = [...expandable.expandedRowKeys];
+                          const index = currentExpanded.indexOf(key);
+                          if (index > -1) {
+                            currentExpanded.splice(index, 1);
+                          } else {
+                            currentExpanded.push(key);
+                          }
+                          expandable.onExpandedRowsChange?.(currentExpanded);
+                        }
+                      }}
+                    >
                       {selection && (
-                        <td css={createSelectionColumnStyles()}>
+                        <td className={createSelectionColumnStyles()}>
                           <input
                             type={selection.type}
                             className="selection-checkbox"
                             checked={isSelected}
+                            disabled={selection.getCheckboxProps?.(record)?.disabled}
                             onChange={(e) => {
-                              const newSelection = e.target.checked
-                                ? [...this.state.selectedRowKeys, rowKey]
-                                : this.state.selectedRowKeys.filter(key => key !== rowKey);
-                              this.handleSelectionChange(newSelection);
+                              if (selection.type === 'radio') {
+                                // Radio selection: replace all selections
+                                selection.onChange?.([key], [record]);
+                              } else {
+                                // Checkbox selection: toggle current selection
+                                const currentKeys = [...selection.selectedRowKeys];
+                                if (e.target.checked) {
+                                  currentKeys.push(key);
+                                } else {
+                                  const index = currentKeys.indexOf(key);
+                                  if (index > -1) {
+                                    currentKeys.splice(index, 1);
+                                  }
+                                }
+                                selection.onChange?.(currentKeys, dataSource.filter((r, i) =>
+                                  currentKeys.includes(this.getRowKey(r, i))
+                                ));
+                              }
                             }}
                           />
                         </td>
                       )}
-                      {columns.map((column) => (
-                        <td key={column.key}>
-                          {column.render
-                            ? column.render((record as any)[column.dataIndex], record, index)
-                            : (record as any)[column.dataIndex]
-                          }
-                        </td>
-                      ))}
+                      {columns.map((column) => {
+                        const value = (record as any)[column.dataIndex];
+                        return (
+                          <td
+                            key={column.key}
+                            style={{ width: column.width }}
+                            className={cx(
+                              column.resizable && createResizeHandleStyles(),
+                              column.align === 'center' && 'text-center',
+                              column.align === 'right' && 'text-right',
+                              column.fixed === 'left' && 'fixed-left',
+                              column.fixed === 'right' && 'fixed-right'
+                            )}
+                          >
+                            {column.render ? (
+                              column.render(value, record, index)
+                            ) : (
+                              value
+                            )}
+                          </td>
+                        );
+                      })}
                     </tr>
-                  );
-                })
-              )}
+                    {expandable && isExpanded && (
+                      <tr>
+                        <td colSpan={columns.length + (selection ? 1 : 0)}>
+                          <div className={createExpandedRowStyles()}>
+                            {expandable.expandedRowRender?.(record, index, 0, isExpanded)}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                );
+              })}
             </tbody>
           </table>
         </div>
-
-        {pagination && (
-          <div css={createPaginationStyles()}>
-            <div className="pagination-info">
-              {pagination.showTotal !== false && (
-                <span>
-                  Showing {1}-{Math.min(pagination.pageSize, dataSource.length)} of {dataSource.length} records
-                </span>
-              )}
-            </div>
-            <div className="pagination-controls">
-              <button
-                disabled={this.state.currentPage === 1}
-                onClick={() => this.handlePageChange(this.state.currentPage - 1, this.state.pageSize)}
-              >
-                Previous
-              </button>
-
-              <button
-                className="active"
-                onClick={() => this.handlePageChange(this.state.currentPage, this.state.pageSize)}
-              >
-                {this.state.currentPage}
-              </button>
-
-              <button
-                disabled={this.state.currentPage === Math.ceil(dataSource.length / this.state.pageSize)}
-                onClick={() => this.handlePageChange(this.state.currentPage + 1, this.state.pageSize)}
-              >
-                Next
-              </button>
-            </div>
+        {loading && (
+          <div className={createLoadingOverlayStyles()}>
+            <div className="loading-spinner">Loading...</div>
           </div>
         )}
+        {dataSource.length === 0 && (
+          <div className={createEmptyStateStyles()}>
+            {emptyText}
+          </div>
+        )}
+        {pagination && (
+          <div className={createPaginationStyles()}>
+            <div className="pagination-controls">
+              {pagination.showTotal && (
+                <span className="pagination-total">
+                  Total {pagination.total} items
+                </span>
+              )}
 
-        {loading && (
-          <div css={createLoadingOverlayStyles()}>
-            <div className="spinner" />
+              <div className="pagination-info">
+                Page {pagination.current} of {Math.ceil(pagination.total / pagination.pageSize)}
+              </div>
+
+              {pagination.showQuickJumper && (
+                <div className="pagination-jumper">
+                  <span>Go to</span>
+                  <input
+                    type="number"
+                    min={1}
+                    max={Math.ceil(pagination.total / pagination.pageSize)}
+                    defaultValue={pagination.current}
+                    onChange={(e) => {
+                      const page = parseInt(e.target.value);
+                      if (page > 0 && page <= Math.ceil(pagination.total / pagination.pageSize)) {
+                        pagination.onChange?.(page, pagination.pageSize);
+                      }
+                    }}
+                  />
+                </div>
+              )}
+
+              {pagination.showSizeChanger && pagination.pageSizeOptions && (
+                <div className="pagination-size-changer">
+                  <span>Items per page</span>
+                  <select
+                    value={pagination.pageSize}
+                    onChange={(e) => {
+                      const newPageSize = parseInt(e.target.value);
+                      pagination.onChange?.(1, newPageSize);
+                    }}
+                  >
+                    {pagination.pageSizeOptions.map(size => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

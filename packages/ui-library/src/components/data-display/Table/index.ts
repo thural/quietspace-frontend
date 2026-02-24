@@ -5,7 +5,7 @@
  */
 
 export { default as Table } from './Table';
-export type { 
+export type {
     ITableColumn,
     ITablePagination,
     ITableSelection,

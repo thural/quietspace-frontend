@@ -4,7 +4,7 @@
  * Type definitions for the Table component with enterprise data display features.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { BaseComponentProps } from '../../../types';
 
 /**
  * Table column definition interface
@@ -99,9 +99,32 @@ export interface ITableScroll {
 }
 
 /**
+ * Table State Interface
+ * Represents the internal state of a table component
+ */
+export interface ITableState {
+  /** Current page number */
+  currentPage: number;
+  /** Page size */
+  pageSize: number;
+  /** Selected row keys */
+  selectedRowKeys: (string | number)[];
+  /** Expanded row keys */
+  expandedRowKeys: (string | number)[];
+  /** Column widths */
+  columnWidths: Record<string, number>;
+  /** Loading state */
+  loading: boolean;
+  /** Sort configuration */
+  sort?: ITableSort;
+  /** Filters */
+  filters?: Record<string, any>;
+}
+
+/**
  * Table Props
  */
-export interface ITableProps<T = any> extends IBaseComponentProps {
+export interface ITableProps<T = any> extends BaseComponentProps {
   /** Data source */
   dataSource: T[];
   /** Columns configuration */
@@ -132,26 +155,8 @@ export interface ITableProps<T = any> extends IBaseComponentProps {
   emptyText?: string;
   /** Custom CSS class */
   className?: string;
+  /** Test ID for testing */
+  testId?: string;
 }
 
-/**
- * Table State
- */
-export interface ITableState extends IBaseComponentState {
-  /** Current page */
-  currentPage: number;
-  /** Page size */
-  pageSize: number;
-  /** Selected row keys */
-  selectedRowKeys: (string | number)[];
-  /** Expanded row keys */
-  expandedRowKeys: (string | number)[];
-  /** Sort configuration */
-  sort?: ITableSort;
-  /** Column widths */
-  columnWidths: Record<string, number>;
-  /** Loading state */
-  loading: boolean;
-  /** Error state */
-  error?: Error;
-}
+export default ITableProps;
