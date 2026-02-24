@@ -6,9 +6,9 @@ import { AuthContainer as StyledAuthContainer } from "../styles/AuthStyles";
 import withErrorBoundary from "@/shared/hooks/withErrorBoundary";
 import { ReactNode } from "react";
 import ActivationForm from "./ActivationForm";
-import LoginForm from "./LoginForm";
+import LoginContainer from "./LoginContainer";
 import { SecurityMonitor } from "./SecurityMonitor";
-import SignupForm from "./SignupForm";
+import SignupContainer from "./SignupContainer";
 
 /**
  * Props for AuthContainer component
@@ -86,9 +86,9 @@ class AuthContainer extends BaseClassComponent<IAuthContainerProps, IAuthContain
 
         switch (currentPath) {
             case "signup":
-                return <SignupForm />;
+                return <SignupContainer />;
             case "login":
-                return <LoginForm />;
+                return <LoginContainer />;
             case "activation":
                 return <ActivationForm />;
             default:
