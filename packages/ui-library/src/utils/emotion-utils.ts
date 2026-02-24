@@ -221,7 +221,19 @@ export const createInputStyles = (
     const baseInputStyles = getInputFieldStyles(theme, size);
 
     return css`
-        ${Object.entries(baseInputStyles).map(([property, value]) => `${property}: ${value}`).join('; ')};
+        padding: ${baseInputStyles.padding};
+        font-size: ${baseInputStyles.fontSize};
+        border-radius: ${baseInputStyles.borderRadius};
+        border: ${baseInputStyles.border};
+        background-color: ${baseInputStyles.backgroundColor};
+        color: ${baseInputStyles.color};
+        transition: ${baseInputStyles.transition};
+        
+        &:focus {
+            outline: ${baseInputStyles['&:focus']?.outline || 'none'};
+            border-color: ${baseInputStyles['&:focus']?.borderColor || getColor(theme, 'brand.500')};
+            box-shadow: ${baseInputStyles['&:focus']?.boxShadow || `0 0 0 2px ${getColor(theme, 'brand.500')}20`};
+        }
         
         ${options?.error && css`
             border-color: ${getColor(theme, 'semantic.error')};
@@ -232,14 +244,14 @@ export const createInputStyles = (
         `}
         
         ${options?.disabled && css`
-            background-color: ${getColor(theme, 'background.tertiary')};
-            color: ${getColor(theme, 'text.secondary')};
+            opacity: 0.6;
             cursor: not-allowed;
+            background-color: ${getColor(theme, 'background.muted')};
         `}
         
         ${options?.multiline && css`
+            min-height: 120px;
             resize: vertical;
-            min-height: 100px;
         `}
     `;
 };
@@ -259,7 +271,7 @@ export const createContainerStyles = (
     const baseContainerStyles = getContainerStyles(theme, variant);
 
     return css`
-        ${Object.entries(baseContainerStyles).map(([property, value]) => `${property}: ${value}`).join('; ')};
+        ${Object.entries(baseContainerStyles).map(([property, value]: [string, string]) => `${property}: ${value}`).join('; ')};
         
         ${options?.centered && css`
             display: flex;

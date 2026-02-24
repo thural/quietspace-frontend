@@ -1,7 +1,7 @@
 
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { PureComponent, ReactNode, ForwardedRef } from 'react';
-import InputEmoji from "react-input-emoji";
+// import InputEmoji from "react-input-emoji"; // Temporarily commented out - package not available
 import { IEmojiInputProps } from './interfaces';
 import { createEmojiInputWrapperStyles } from './styles';
 
@@ -99,7 +99,7 @@ export class EmojiInput extends BaseClassComponent<IEmojiInputProps, IEmojiInput
         data-testid={testId}
         {...rest}
       >
-        <InputEmoji
+        {/* <InputEmoji
           value={value}
           onChange={this.handleChange}
           onEnter={this.handleEnter}
@@ -109,6 +109,14 @@ export class EmojiInput extends BaseClassComponent<IEmojiInputProps, IEmojiInput
           ref={forwardedRef}
           shouldReturn={true}
           shouldConvertEmojiToImage={false}
+        /> */}
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => this.handleChange(e.target.value)}
+          placeholder={placeholder}
+          disabled={disabled}
+          style={{ fontSize: `${fontSize}px` }}
         />
       </div>
     );
