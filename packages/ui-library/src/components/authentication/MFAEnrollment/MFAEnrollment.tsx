@@ -1,11 +1,12 @@
 import { cx } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
-import React from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../../base/BaseClassComponent';
+import { PureComponent, ReactNode } from 'react';
 import { IMFAEnrollmentData, IMFAEnrollmentProps, MFAMethod } from './interfaces/IMFAEnrollment';
 import {
+    createButtonStyles,
+    createCompleteStyles,
     createEnrollmentFormStyles,
     createErrorStyles,
+    createInputStyles,
     createLoadingStyles,
     createMFAEnrollmentContainerStyles,
     createMFAEnrollmentDescriptionStyles,
@@ -15,60 +16,34 @@ import {
     createMethodOptionStyles,
     createMethodSelectionStyles,
     createSelectedMethodStyles,
-    createInputStyles,
-    createButtonStyles,
-    createCompleteStyles,
     createSuccessIconStyles,
-    createSuccessTitleStyles,
-    createSuccessMessageStyles
+    createSuccessMessageStyles,
+    createSuccessTitleStyles
 } from "./styles/MFAEnrollment.styles";
 
 /**
- * MFA Enrollment Component State
+ * Extended props for MFAEnrollment presentational component
  */
-interface IMFAEnrollmentComponentState extends IBaseComponentState {
+interface IMFAEnrollmentPresentationalProps extends IMFAEnrollmentProps {
     selectedMethod?: MFAMethod | null;
     currentStep?: 'selection' | 'setup' | 'verification' | 'complete';
     enrollmentData?: IMFAEnrollmentData;
     isLoading?: boolean;
     error?: string | null;
+    onMethodSelect?: (method: MFAMethod) => void;
+    onEnrollmentDataChange?: (field: keyof IMFAEnrollmentData, value: any) => void;
+    onEnrollmentSubmit?: () => Promise<void>;
+    onVerificationSubmit?: () => Promise<void>;
 }
 
 /**
- * MFAEnrollment component for multi-factor authentication setup.
+ * MFAEnrollment presentational component for multi-factor authentication setup.
  * 
- * Converted to class-based architecture following enterprise patterns with proper
- * interface/style separation and theme integration.
+ * Pure component that handles only UI rendering without business logic.
+ * All state and business logic is managed by MFAEnrollmentContainer.
  */
-export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAEnrollmentComponentState> {
+export class MFAEnrollment extends PureComponent<IMFAEnrollmentPresentationalProps> {
     static displayName = 'MFAEnrollment';
-
-    static defaultProps: Partial<IMFAEnrollmentProps> = {
-        availableMethods: ['totp', 'sms', 'backup_codes'],
-        showBackupCodes: true,
-        requireVerification: true
-    };
-
-    /**
-     * Get initial state for component
-     */
-    protected getInitialState(): Partial<IMFAEnrollmentComponentState> {
-        return {
-            selectedMethod: null,
-            currentStep: 'selection',
-            enrollmentData: {
-                totpCode: '',
-                smsCode: '',
-                phoneNumber: '',
-                countryCode: '+1',
-                backupCodes: [],
-                biometricData: null,
-                securityKeyData: null
-            },
-            isLoading: false,
-            error: null
-        };
-    }
 
     /**
      * MFA methods configuration
@@ -107,104 +82,14 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
     ];
 
     /**
-     * Handle method selection
+     * Render method selection step
      */
-    private handleMethodSelect = (method: MFAMethod): void => {
-        this.safeSetState({ selectedMethod: method, currentStep: 'setup' });
-        if (this.props.onMethodSelect) {
-            this.props.onMethodSelect(method);
+    private renderMethodSelection = (): ReactNode => {
+        const { theme, availableMethods = ['totp', 'sms', 'backup_codes'], showBackupCodes = true, onMethodSelect } = this.props;
+
+        if (!theme) {
+            throw new Error('MFAEnrollment requires a theme prop');
         }
-    };
-
-    /**
-     * Handle enrollment data change
-     */
-    private handleEnrollmentDataChange = (field: keyof IMFAEnrollmentData, value: any): void => {
-        this.safeSetState(prev => ({
-            enrollmentData: {
-                ...prev.enrollmentData!,
-                [field]: value
-            }
-        }));
-    };
-
-    /**
-     * Handle enrollment submission
-     */
-    private handleEnrollmentSubmit = async (): Promise<void> => {
-        const { onEnrollmentComplete, onError } = this.props;
-        const { selectedMethod, enrollmentData } = this.state;
-
-        this.safeSetState({ isLoading: true, error: null });
-
-        try {
-            // Simulate API call
-            await new Promise(resolve => setTimeout(resolve, 2000));
-
-            if (selectedMethod === 'backup_codes' && enrollmentData) {
-                // Generate backup codes
-                const codes = Array.from({ length: 10 }, () =>
-                    Math.random().toString(36).substring(2, 10).toUpperCase()
-                );
-                this.safeSetState(prev => ({
-                    enrollmentData: {
-                        ...prev.enrollmentData!,
-                        backupCodes: codes
-                    }
-                }));
-            }
-
-            this.safeSetState({ currentStep: 'verification' });
-        } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : 'Enrollment failed';
-            this.safeSetState({ error: errorMessage });
-            if (onError) {
-                onError(err instanceof Error ? err : new Error(errorMessage));
-            }
-        } finally {
-            this.safeSetState({ isLoading: false });
-        }
-    };
-
-    /**
-     * Handle verification submission
-     */
-    private handleVerificationSubmit = async (): Promise<void> => {
-        const { onEnrollmentComplete, onError } = this.props;
-        const { selectedMethod, enrollmentData } = this.state;
-
-        this.safeSetState({ isLoading: true, error: null });
-
-        try {
-            // Simulate verification
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-            if (onEnrollmentComplete) {
-                await onEnrollmentComplete({
-                    method: selectedMethod!,
-                    userId: this.props.userId,
-                    enrollmentData: enrollmentData!
-                });
-            }
-
-            this.safeSetState({ currentStep: 'complete' });
-        } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : 'Verification failed';
-            this.safeSetState({ error: errorMessage });
-            if (onError) {
-                onError(err instanceof Error ? err : new Error(errorMessage));
-            }
-        } finally {
-            this.safeSetState({ isLoading: false });
-        }
-    };
-
-    /**
-     * Render method selection
-     */
-    private renderMethodSelection = (theme: ThemeTokens): React.ReactNode => {
-        const { availableMethods = ['totp', 'sms', 'backup_codes'], showBackupCodes = true } = this.props;
-        const { selectedMethod } = this.state;
 
         const filteredMethods = this.mfaMethods.filter(method =>
             availableMethods.includes(method.id) &&
@@ -212,263 +97,218 @@ export class MFAEnrollment extends BaseClassComponent<IMFAEnrollmentProps, IMFAE
         );
 
         return (
-            <div className={createMethodSelectionStyles(theme)}>
-                {filteredMethods.map(method => (
-                    <div
-                        key={method.id}
-                        className={cx(
-                            createMethodOptionStyles(theme),
-                            selectedMethod === method.id ? createSelectedMethodStyles(theme) : ''
-                        )}
-                        onClick={() => this.handleMethodSelect(method.id)}
-                        style={{ cursor: 'pointer' }}
-                    >
-                        <div className={createMethodIconStyles(theme)}>{method.icon}</div>
-                        <div className={createMethodNameStyles(theme)}>{method.name}</div>
-                    </div>
-                ))}
+            <div className={cx(createMethodSelectionStyles(theme))}>
+                <h2 className={cx(createMFAEnrollmentTitleStyles(theme))}>
+                    Choose Authentication Method
+                </h2>
+                <p className={cx(createMFAEnrollmentDescriptionStyles(theme))}>
+                    Select how you want to verify your identity
+                </p>
+                <div className={cx(createMethodOptionStyles(theme))}>
+                    {filteredMethods.map(method => (
+                        <button
+                            key={method.id}
+                            className={cx(createSelectedMethodStyles(theme))}
+                            onClick={() => onMethodSelect?.(method.id)}
+                            type="button"
+                        >
+                            <span className={cx(createMethodIconStyles(theme))}>{method.icon}</span>
+                            <div>
+                                <div className={cx(createMethodNameStyles(theme))}>{method.name}</div>
+                                <div className={cx(createMFAEnrollmentDescriptionStyles(theme))}>
+                                    {method.description}
+                                </div>
+                            </div>
+                        </button>
+                    ))}
+                </div>
             </div>
         );
     };
 
     /**
-     * Render setup form
+     * Render setup form step
      */
-    private renderSetupForm = (theme: ThemeTokens): React.ReactNode => {
-        const { selectedMethod, enrollmentData, isLoading } = this.state;
+    private renderSetupForm = (): ReactNode => {
+        const { theme, selectedMethod, enrollmentData, onEnrollmentDataChange, onEnrollmentSubmit } = this.props;
 
-        if (!selectedMethod || !enrollmentData) return null;
-
-        switch (selectedMethod) {
-            case 'totp':
-                return (
-                    <div className={createEnrollmentFormStyles(theme)}>
-                        <h3>Setup Authenticator App</h3>
-                        <p>Scan this QR code with your authenticator app:</p>
-                        <div style={{
-                            width: '200px',
-                            height: '200px',
-                            backgroundColor: '#f0f0f0',
-                            margin: '20px auto',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            border: '2px dashed #ccc'
-                        }}>
-                            QR Code Placeholder
-                        </div>
-                        <input
-                            type="text"
-                            placeholder="Enter 6-digit code"
-                            value={enrollmentData.totpCode}
-                            onChange={(e) => this.handleEnrollmentDataChange('totpCode', e.target.value)}
-                            className={createInputStyles(theme)}
-                            maxLength={6}
-                        />
-                        <button
-                            onClick={this.handleEnrollmentSubmit}
-                            disabled={isLoading || !enrollmentData.totpCode}
-                            className={createButtonStyles(theme)}
-                        >
-                            {isLoading ? 'Setting up...' : 'Setup TOTP'}
-                        </button>
-                    </div>
-                );
-
-            case 'sms':
-                return (
-                    <div className={createEnrollmentFormStyles(theme)}>
-                        <h3>Setup SMS Verification</h3>
-                        <div style={{ display: 'flex', gap: theme.spacing.sm }}>
-                            <input
-                                type="text"
-                                placeholder="Country code"
-                                value={enrollmentData.countryCode}
-                                onChange={(e) => this.handleEnrollmentDataChange('countryCode', e.target.value)}
-                                className={createInputStyles(theme)}
-                                style={{ flex: 0.3 }}
-                            />
-                            <input
-                                type="tel"
-                                placeholder="Phone number"
-                                value={enrollmentData.phoneNumber}
-                                onChange={(e) => this.handleEnrollmentDataChange('phoneNumber', e.target.value)}
-                                className={createInputStyles(theme)}
-                                style={{ flex: 1 }}
-                            />
-                        </div>
-                        <button
-                            onClick={this.handleEnrollmentSubmit}
-                            disabled={isLoading || !enrollmentData.phoneNumber}
-                            className={createButtonStyles(theme)}
-                        >
-                            {isLoading ? 'Sending code...' : 'Send SMS Code'}
-                        </button>
-                    </div>
-                );
-
-            case 'backup_codes':
-                return (
-                    <div className={createEnrollmentFormStyles(theme)}>
-                        <h3>Generate Backup Codes</h3>
-                        <p>Generate 10 one-time backup codes for account recovery.</p>
-                        <button
-                            onClick={this.handleEnrollmentSubmit}
-                            disabled={isLoading}
-                            className={createButtonStyles(theme)}
-                        >
-                            {isLoading ? 'Generating...' : 'Generate Codes'}
-                        </button>
-                    </div>
-                );
-
-            default:
-                return (
-                    <div className={createEnrollmentFormStyles(theme)}>
-                        <h3>Setup {selectedMethod}</h3>
-                        <p>This MFA method setup will be implemented soon.</p>
-                        <button
-                            onClick={this.handleEnrollmentSubmit}
-                            disabled={isLoading}
-                            className={createButtonStyles(theme)}
-                        >
-                            {isLoading ? 'Setting up...' : 'Setup'}
-                        </button>
-                    </div>
-                );
-        }
-    };
-
-    /**
-     * Render verification
-     */
-    private renderVerification = (theme: ThemeTokens): React.ReactNode => {
-        const { selectedMethod, enrollmentData, isLoading } = this.state;
-
-        if (!selectedMethod || !enrollmentData) return null;
-
-        if (selectedMethod === 'backup_codes' && enrollmentData.backupCodes.length > 0) {
-            return (
-                <div className={createEnrollmentFormStyles(theme)}>
-                    <h3>Save Your Backup Codes</h3>
-                    <p>Save these codes in a secure location. Each code can only be used once.</p>
-                    <div style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'repeat(2, 1fr)',
-                        gap: theme.spacing.sm,
-                        backgroundColor: theme.colors.background.secondary,
-                        padding: theme.spacing.md,
-                        borderRadius: theme.radius.md,
-                        fontFamily: 'monospace',
-                        fontSize: '0.9rem'
-                    }}>
-                        {enrollmentData.backupCodes.map((code, index) => (
-                            <div key={index}>{code}</div>
-                        ))}
-                    </div>
-                    <button
-                        onClick={this.handleVerificationSubmit}
-                        disabled={isLoading}
-                        className={createButtonStyles(theme)}
-                    >
-                        {isLoading ? 'Saving...' : 'I Have Saved These Codes'}
-                    </button>
-                </div>
-            );
+        if (!theme || !selectedMethod || !enrollmentData) {
+            return null;
         }
 
         return (
-            <div className={createEnrollmentFormStyles(theme)}>
-                <h3>Verify {selectedMethod}</h3>
-                <p>Enter verification code to complete setup:</p>
-                <input
-                    type="text"
-                    placeholder="Enter verification code"
-                    value={selectedMethod === 'sms' ? enrollmentData.smsCode : enrollmentData.totpCode}
-                    onChange={(e) => this.handleEnrollmentDataChange(
-                        selectedMethod === 'sms' ? 'smsCode' : 'totpCode',
-                        e.target.value
-                    )}
-                    className={createInputStyles(theme)}
-                    maxLength={6}
-                />
+            <div className={cx(createEnrollmentFormStyles(theme))}>
+                <h2 className={cx(createMFAEnrollmentTitleStyles(theme))}>
+                    Setup {this.mfaMethods.find(m => m.id === selectedMethod)?.name}
+                </h2>
+
+                {selectedMethod === 'sms' && (
+                    <div className={cx(createInputStyles(theme))}>
+                        <label>Phone Number</label>
+                        <input
+                            type="tel"
+                            value={enrollmentData.phoneNumber}
+                            onChange={(e) => onEnrollmentDataChange?.('phoneNumber', e.target.value)}
+                            placeholder="+1 (555) 123-4567"
+                        />
+                    </div>
+                )}
+
+                {selectedMethod === 'totp' && (
+                    <div className={cx(createInputStyles(theme))}>
+                        <label>Enter TOTP Code</label>
+                        <input
+                            type="text"
+                            value={enrollmentData.totpCode}
+                            onChange={(e) => onEnrollmentDataChange?.('totpCode', e.target.value)}
+                            placeholder="000000"
+                            maxLength={6}
+                        />
+                    </div>
+                )}
+
                 <button
-                    onClick={this.handleVerificationSubmit}
-                    disabled={isLoading}
-                    className={createButtonStyles(theme)}
+                    className={cx(createButtonStyles(theme))}
+                    onClick={onEnrollmentSubmit}
+                    type="button"
                 >
-                    {isLoading ? 'Verifying...' : 'Verify'}
+                    Continue
                 </button>
             </div>
         );
     };
 
     /**
-     * Render complete state
+     * Render verification step
      */
-    private renderComplete = (theme: ThemeTokens): React.ReactNode => {
-        const { selectedMethod } = this.state;
+    private renderVerification = (): ReactNode => {
+        const { theme, selectedMethod, enrollmentData, onEnrollmentDataChange, onVerificationSubmit } = this.props;
+
+        if (!theme || !selectedMethod || !enrollmentData) {
+            return null;
+        }
 
         return (
-            <div className={createCompleteStyles(theme)}>
-                <div className={createSuccessIconStyles(theme)}>✅</div>
-                <h3 className={createSuccessTitleStyles(theme)}>MFA Enrollment Complete!</h3>
-                <p className={createSuccessMessageStyles(theme)}>Your account is now protected with {selectedMethod}.</p>
+            <div className={cx(createEnrollmentFormStyles(theme))}>
+                <h2 className={cx(createMFAEnrollmentTitleStyles(theme))}>
+                    Verify {this.mfaMethods.find(m => m.id === selectedMethod)?.name}
+                </h2>
+
+                {selectedMethod === 'sms' && (
+                    <div className={cx(createInputStyles(theme))}>
+                        <label>Enter SMS Code</label>
+                        <input
+                            type="text"
+                            value={enrollmentData.smsCode}
+                            onChange={(e) => onEnrollmentDataChange?.('smsCode', e.target.value)}
+                            placeholder="Enter 6-digit code"
+                            maxLength={6}
+                        />
+                    </div>
+                )}
+
+                {selectedMethod === 'backup_codes' && (
+                    <div className={cx(createCompleteStyles(theme))}>
+                        <div className={cx(createSuccessIconStyles(theme))}>✓</div>
+                        <h3 className={cx(createSuccessTitleStyles(theme))}>Backup Codes Generated</h3>
+                        <p className={cx(createSuccessMessageStyles(theme))}>
+                            Save these codes in a secure location:
+                        </p>
+                        <div className={cx(createInputStyles(theme))}>
+                            {enrollmentData.backupCodes.map((code, index) => (
+                                <div key={index}>{code}</div>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
+                <button
+                    className={cx(createButtonStyles(theme))}
+                    onClick={onVerificationSubmit}
+                    type="button"
+                >
+                    Verify
+                </button>
             </div>
         );
     };
 
     /**
-     * Main render method using BaseClassComponent pattern
+     * Render completion step
      */
-    protected renderContent(): React.ReactNode {
-        const { currentStep, error, isLoading } = this.state;
-        const theme = this.props.theme;
+    private renderComplete = (): ReactNode => {
+        const { theme } = this.props;
 
-        if (error) {
-            return (
-                <div className={createMFAEnrollmentContainerStyles(theme)}>
-                    <div className={createErrorStyles(theme)}>
-                        <h3>Error</h3>
-                        <p>{error}</p>
-                        <button onClick={() => this.safeSetState({ error: null })} className={createButtonStyles(theme, 'secondary')}>
-                            Try Again
-                        </button>
-                    </div>
-                </div>
-            );
-        }
-
-        if (isLoading) {
-            return (
-                <div className={createMFAEnrollmentContainerStyles(theme)}>
-                    <div className={createLoadingStyles(theme)}>
-                        <div style={{ fontSize: '2rem', marginBottom: theme.spacing.md }}>⏳</div>
-                        <p>Loading...</p>
-                    </div>
-                </div>
-            );
+        if (!theme) {
+            return null;
         }
 
         return (
-            <div className={createMFAEnrollmentContainerStyles(theme)}>
-                <h2 className={createMFAEnrollmentTitleStyles(theme)}>
-                    {currentStep === 'selection' && 'Choose MFA Method'}
-                    {currentStep === 'setup' && 'Setup MFA'}
-                    {currentStep === 'verification' && 'Verify MFA'}
-                    {currentStep === 'complete' && 'MFA Complete'}
-                </h2>
+            <div className={cx(createCompleteStyles(theme))}>
+                <div className={cx(createSuccessIconStyles(theme))}>✓</div>
+                <h2 className={cx(createSuccessTitleStyles(theme))}>Setup Complete</h2>
+                <p className={cx(createSuccessMessageStyles(theme))}>
+                    Your MFA method has been successfully configured.
+                </p>
+            </div>
+        );
+    };
 
-                {currentStep === 'selection' && (
-                    <p className={createMFAEnrollmentDescriptionStyles(theme)}>
-                        Select a multi-factor authentication method to secure your account.
-                    </p>
+    /**
+     * Render loading state
+     */
+    private renderLoading = (): ReactNode => {
+        const { theme } = this.props;
+
+        if (!theme) {
+            return null;
+        }
+
+        return (
+            <div className={cx(createLoadingStyles(theme))}>
+                <div>Loading...</div>
+            </div>
+        );
+    };
+
+    /**
+     * Render error state
+     */
+    private renderError = (): ReactNode => {
+        const { theme, error } = this.props;
+
+        if (!theme || !error) {
+            return null;
+        }
+
+        return (
+            <div className={cx(createErrorStyles(theme))}>
+                <div>Error: {error}</div>
+            </div>
+        );
+    };
+
+    /**
+     * Main render method
+     */
+    render(): ReactNode {
+        const { theme, currentStep = 'selection', isLoading, error } = this.props;
+
+        if (!theme) {
+            throw new Error('MFAEnrollment requires a theme prop');
+        }
+
+        return (
+            <div className={cx(createMFAEnrollmentContainerStyles(theme))}>
+                {error && this.renderError()}
+                {isLoading ? this.renderLoading() : (
+                    <>
+                        {currentStep === 'selection' && this.renderMethodSelection()}
+                        {currentStep === 'setup' && this.renderSetupForm()}
+                        {currentStep === 'verification' && this.renderVerification()}
+                        {currentStep === 'complete' && this.renderComplete()}
+                    </>
                 )}
-
-                {currentStep === 'selection' && this.renderMethodSelection(theme)}
-                {currentStep === 'setup' && this.renderSetupForm(theme)}
-                {currentStep === 'verification' && this.renderVerification(theme)}
-                {currentStep === 'complete' && this.renderComplete(theme)}
             </div>
         );
     }

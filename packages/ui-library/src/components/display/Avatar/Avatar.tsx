@@ -1,5 +1,5 @@
-import { ReactNode } from 'react';
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { IAvatarProps } from './interfaces';
 import {
@@ -10,34 +10,17 @@ import {
 } from './styles';
 
 /**
- * Avatar Component State
- */
-interface IAvatarState {
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: React.ErrorInfo;
-    isMounted?: boolean;
-}
-
-/**
  * Avatar Component
  * 
  * A versatile avatar component that supports images, placeholders with initials,
- * and custom fallback content. Built using enterprise class-based pattern with
- * theme integration and responsive design.
+ * and custom fallback content. Built using enterprise PureComponent pattern
+ * with theme integration and responsive design.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
-export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
+export class Avatar extends PureComponent<IAvatarProps> {
     static displayName = 'Avatar';
-
-    /**
-     * Get initial state for component
-     */
-    protected override getInitialState(): Partial<IAvatarState> {
-        return {};
-    }
 
     /**
      * Get initials from text
@@ -59,7 +42,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
 
         return (
             <img
-                css={imageStyles}
+                className={imageStyles}
                 src={src}
                 alt={alt}
             />
@@ -73,7 +56,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
         const placeholderStyles = createAvatarPlaceholderStyles(theme, color);
 
         return (
-            <div css={placeholderStyles}>
+            <div className={placeholderStyles}>
                 {children || '?'}
             </div>
         );
@@ -82,7 +65,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
     /**
      * Main render method
      */
-    protected override renderContent(): ReactNode {
+    render(): ReactNode {
         const {
             src,
             alt,
@@ -97,15 +80,18 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
             ...props
         } = this.props;
 
+        if (!theme) {
+            throw new Error('Avatar requires a theme prop');
+        }
+
         const finalRadius = getAvatarRadius(theme, variant, radius);
         const placeholderContent = children || this.getInitials(alt);
 
-        const containerStyles = createAvatarContainerStyles(theme, size, variant, radius, color);
+        const containerStyles = createAvatarContainerStyles(theme, size as any, variant, radius, color);
 
         return (
             <div
-                css={containerStyles}
-                className={className}
+                className={cx(containerStyles, className)}
                 data-testid={testId}
                 {...props}
             >

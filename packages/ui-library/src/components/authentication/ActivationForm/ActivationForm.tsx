@@ -1,12 +1,10 @@
 import { cx } from '@emotion/css';
-import React, { ReactNode } from 'react';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
+import React, { PureComponent, ReactNode } from 'react';
 import { PinInput } from "../../interactive";
 import ErrorComponent from "../../shared/errors/ErrorComponent";
-import withErrorBoundary from "../../shared/hoc/withErrorBoundary";
 import { Text, Title } from "../../typography";
 import CountdownTimer from "../../utility/CountdownTimer";
-import { IActivationFormData, IActivationFormProps, IActivationFormState } from "./interfaces/IActivationForm";
+import { IActivationFormData, IActivationFormProps } from "./interfaces/IActivationForm";
 import {
     createActivationButtonStyles,
     createActivationContainerStyles,
@@ -20,121 +18,58 @@ import {
 } from "./styles/ActivationForm.styles";
 
 /**
- * ActivationForm Component
- * 
- * Enterprise-grade activation form component with class-based architecture
- * and comprehensive theme integration.
- * 
- * @example
- * ```tsx
- * <ActivationForm 
- *   onSubmit={handleSubmit}
- *   theme={theme}
- * />
- * ```
+ * Extended props for ActivationForm presentational component
  */
-class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivationFormState> {
-    private inputRef = React.createRef<HTMLInputElement>();
+interface IActivationFormPresentationalProps extends IActivationFormProps {
+    formData?: IActivationFormData;
+    isLoading?: boolean;
+    isValid?: boolean;
+    canResend?: boolean;
+    remainingTime?: number;
+    error?: Error | null;
+    onInputChange?: (field: keyof IActivationFormData, value: string) => void;
+    onSubmit?: () => Promise<void>;
+    onResendCode?: () => Promise<void>;
+    onClearError?: () => void;
+    resendButtonText?: string;
+}
 
-    protected override getInitialState(): Partial<IActivationFormState> {
-        return {
-            formData: {
-                email: '',
-                activationCode: ''
-            },
-            isLoading: false,
-            isValid: true,
-            canResend: true,
-            remainingTime: 60000,
-            mounted: false
-        };
-    }
-
-    protected override onMount(): void {
-        super.onMount();
-        this.safeSetState({ mounted: true });
-    }
-
-    /**
-     * Handle input change
-     */
-    private handleInputChange = (field: keyof IActivationFormData, value: string): void => {
-        this.safeSetState(prev => ({
-            formData: {
-                ...prev.formData,
-                [field]: value
-            }
-        }));
-    };
+/**
+ * ActivationForm presentational component for account activation.
+ * 
+ * Pure component that handles only UI rendering without business logic.
+ * All state and business logic is managed by ActivationFormContainer.
+ */
+export class ActivationForm extends PureComponent<IActivationFormPresentationalProps> {
+    static displayName = 'ActivationForm';
 
     /**
-     * Handle form submission
+     * Main render method
      */
-    private handleSubmit = async (): Promise<void> => {
-        const { onSubmit } = this.props;
-        const { formData } = this.state;
-
-        if (!this.validateForm()) {
-            return;
-        }
-
-        this.safeSetState({ isLoading: true });
-
-        try {
-            await onSubmit?.(formData.email, formData.activationCode);
-        } catch (error) {
-            console.error('Activation failed:', error);
-        } finally {
-            this.safeSetState({ isLoading: false });
-        }
-    };
-
-    /**
-     * Handle code resend
-     */
-    private handleResendCode = (): void => {
-        const { onResendCode } = this.props;
-        const { formData } = this.state;
-
-        this.safeSetState({ canResend: false, remainingTime: 60000 });
-        onResendCode?.(formData.email);
-
-        // Simulate countdown
-        const interval = setInterval(() => {
-            this.safeSetState(prev => {
-                const newTime = Math.max(0, prev.remainingTime - 1000);
-                return { remainingTime: newTime, canResend: newTime === 0 };
-            });
-        }, 1000);
-
-        setTimeout(() => clearInterval(interval), 60000);
-    };
-
-    /**
-     * Validate form data
-     */
-    private validateForm = (): boolean => {
-        const { formData } = this.state;
-        return formData.email.length > 0 && formData.activationCode.length === 6;
-    };
-
-    protected override renderContent(): ReactNode {
+    render(): ReactNode {
         const {
             title = 'Account Activation',
             submitText = 'Activate Account',
             resendText = "haven't received a code?",
             resendButtonText = 'Resend Code',
+            codeLength = 6,
+            inputType = 'number',
             className,
-            theme
-        } = this.props;
-
-        const {
+            theme,
             formData,
             isLoading,
             isValid,
             canResend,
-            remainingTime
-        } = this.state;
+            remainingTime,
+            error,
+            onInputChange,
+            onSubmit,
+            onResendCode
+        } = this.props;
+
+        if (!theme) {
+            throw new Error('ActivationForm requires a theme prop');
+        }
 
         if (!isValid) {
             const errorMessage = 'Activation form initialization failed';
@@ -142,53 +77,59 @@ class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivatio
         }
 
         return (
-            <div className={createActivationContainerStyles(theme)}>
-                <Title variant="h2" className={createActivationTitleStyles(theme)}>{title}</Title>
-                <Text size="md" className={createActivationTextStyles(theme)} theme={theme}>Enter the activation code sent to your email: </Text>
-                <Text size="md" className={createEmailTextStyles(theme)} theme={theme}>{formData.email || 'your email'}</Text>
+            <div className={cx(createActivationContainerStyles(theme), className)}>
+                {error && (
+                    <div className={cx(createButtonContainerStyles(theme))}>
+                        <p>❌ {error.message}</p>
+                    </div>
+                )}
+
+                <Title variant="h2" className={cx(createActivationTitleStyles(theme))}>{title}</Title>
+                <Text size="md" className={cx(createActivationTextStyles(theme))}>
+                    Enter activation code sent to your email:
+                </Text>
+                <Text size="md" className={cx(createEmailTextStyles(theme))}>
+                    {formData?.email || 'your email'}
+                </Text>
 
                 <div className={cx(createActivationFormStyles(theme), 'activation-form')}>
                     <PinInput
-                        ref={this.inputRef}
-                        length={6}
-                        type="number"
-                        value={formData.activationCode}
-                        onChange={(value) => this.handleInputChange('activationCode', value)}
+                        length={codeLength}
+                        type={inputType}
+                        value={formData?.activationCode || ''}
+                        onChange={(value) => onInputChange?.('activationCode', value)}
                         disabled={isLoading}
                         theme={theme}
                     />
 
                     <CountdownTimer
-                        period={remainingTime}
+                        period={remainingTime || 60000}
                         timeUpMessage="Code has expired, get a new code"
-                        theme={theme}
                     />
 
-                    <div className={createButtonContainerStyles(theme)}>
+                    <div className={cx(createButtonContainerStyles(theme))}>
                         <button
-                            onClick={this.handleSubmit}
-                            disabled={isLoading || !this.validateForm()}
+                            onClick={onSubmit}
+                            disabled={isLoading || !formData?.activationCode || formData.activationCode.length !== codeLength}
                             className={cx(
                                 'btn btn-primary',
                                 isLoading ? 'loading' : ''
                             )}
-                            style={createActivationButtonStyles(theme, isLoading, isLoading || !this.validateForm())}
                         >
                             {isLoading ? 'Activating...' : submitText}
                         </button>
                     </div>
                 </div>
 
-                <div className={createResendSectionStyles(theme)}>
-                    <Text size="md" theme={theme}>{resendText}</Text>
+                <div className={cx(createResendSectionStyles(theme))}>
+                    <Text size="md">{resendText}</Text>
                     <button
-                        onClick={this.handleResendCode}
+                        onClick={onResendCode}
                         disabled={!canResend}
                         className={cx(
                             'btn btn-secondary',
                             !canResend ? 'disabled' : ''
                         )}
-                        style={createResendButtonStyles(theme, canResend)}
                     >
                         {resendButtonText}
                     </button>
@@ -198,4 +139,4 @@ class ActivationForm extends BaseClassComponent<IActivationFormProps, IActivatio
     }
 }
 
-export default withErrorBoundary(ActivationForm);
+export default ActivationForm;

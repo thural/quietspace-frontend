@@ -1,5 +1,6 @@
 
-import { BaseClassComponent } from '../../../../../shared/components/base/BaseClassComponent';
+import React, { PureComponent } from 'react';
+import { cx } from '@emotion/css';
 import { ILoaderProps } from './interfaces';
 import {
     createLoaderContainerStyles,
@@ -10,39 +11,22 @@ import {
 } from './styles';
 
 /**
- * Loader Component State
- */
-interface ILoaderState {
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
-    isMounted?: boolean;
-}
-
-/**
  * Loader Component
  * 
  * A versatile loading spinner component that supports different sizes,
- * colors, and border widths. Built using enterprise class-based
+ * colors, and border widths. Built using enterprise PureComponent
  * pattern with theme integration and responsive design.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
-export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
+export class Loader extends PureComponent<ILoaderProps> {
     static displayName = 'Loader';
-
-    /**
-     * Get initial state for component
-     */
-    protected override getInitialState(): Partial<ILoaderState> {
-        return {};
-    }
 
     /**
      * Main render method
      */
-    protected override renderContent(): React.ReactNode {
+    render(): React.ReactNode {
         const {
             size,
             color,
@@ -54,6 +38,10 @@ export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
             ...props
         } = this.props;
 
+        if (!theme) {
+            throw new Error('Loader requires a theme prop');
+        }
+
         // Use variant prop first, then size prop, then default
         const finalSize = getSize(theme, variant);
         const finalColor = getSpinnerColor(theme, color);
@@ -61,13 +49,16 @@ export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
 
         return (
             <div
-                css={createLoaderContainerStyles()}
-                className={className}
+                className={cx(createLoaderContainerStyles(theme), className)}
                 data-testid={testId}
                 {...props}
             >
                 <div
-                    css={createSpinnerStyles(theme, finalSize, finalColor, finalBorderWidth)}
+                    className={createSpinnerStyles(theme, {
+                        size: finalSize,
+                        color: finalColor,
+                        borderWidth: finalBorderWidth
+                    })}
                 />
             </div>
         );

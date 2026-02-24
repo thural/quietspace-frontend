@@ -100,3 +100,76 @@ export const createSpinnerStyles = (
     }
   `;
 };
+
+// Size mapping utility
+export const sizeMap = {
+  xs: '16px',
+  sm: '20px',
+  md: '30px',
+  lg: '40px',
+  xl: '48px'
+};
+
+// Variant size mapping for backward compatibility
+export const variantSizeMap = {
+  xs: 'xs',
+  sm: 'sm',
+  md: 'md',
+  lg: 'lg',
+  xl: 'xl'
+};
+
+// Border width mapping
+export const borderWidthMap = {
+  thin: '1px',
+  normal: '2px',
+  thick: '3px'
+};
+
+/**
+ * Gets size value from theme or fallback to sizeMap
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string | number} size - Size value
+ * @returns {string} Size value
+ */
+export const getSize = (theme: ThemeTokens, size: string | number): 'xs' | 'sm' | 'md' | 'lg' | 'xl' => {
+  if (typeof size === 'number') {
+    // Convert number to appropriate size
+    if (size <= 16) return 'xs';
+    if (size <= 20) return 'sm';
+    if (size <= 30) return 'md';
+    if (size <= 40) return 'lg';
+    return 'xl';
+  }
+
+  const sizeStr = size.toString().toLowerCase();
+  if (['xs', 'sm', 'md', 'lg', 'xl'].includes(sizeStr)) {
+    return sizeStr as 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  }
+
+  return 'md'; // default
+};
+
+/**
+ * Gets spinner color from theme or fallback
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} color - Color value
+ * @returns {string} Color value
+ */
+export const getSpinnerColor = (theme: ThemeTokens, color?: string): string => {
+  if (color) return color;
+  return theme.colors.brand?.[500] || '#3b82f6';
+};
+
+/**
+ * Gets border width from theme or fallback
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} borderWidth - Border width value
+ * @returns {string} Border width value
+ */
+export const getBorderWidthUtil = (theme: ThemeTokens, borderWidth?: string): string => {
+  if (borderWidth) {
+    return borderWidthMap[borderWidth as keyof typeof borderWidthMap] || borderWidth;
+  }
+  return theme.border.sm || '2px';
+};

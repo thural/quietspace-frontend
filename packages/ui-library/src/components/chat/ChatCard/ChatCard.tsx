@@ -1,146 +1,104 @@
-import React, { PureComponent } from 'react';
-import { useParams } from "react-router-dom";
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
-import { Container } from "@/shared/ui/components/layout/Container";
-import { FlexContainer } from "@/shared/ui/components/layout/FlexContainer";
-import Typography from "@shared/Typography";
-import UserAvatarPhoto from "@/shared/UserAvatarPhoto";
-import { IChatCardProps, IChatCardState } from './interfaces/IChatCard';
+import React, { PureComponent, ReactNode } from 'react';
+import { IChatCardData } from './interfaces/IChatCard';
 
 /**
- * ChatCard Component - Class-based implementation
- * 
- * Displays a chat card with user avatar, name, and recent message.
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * Extended props for ChatCard presentational component
  */
-class ChatCard extends BaseClassComponent<IChatCardProps, IChatCardState> {
-    private chatIdFromParams: string | undefined;
+interface IChatCardPresentationalProps {
+    chat: IChatCardData;
+    isHovered?: boolean;
+    isOnline?: boolean;
+    isTyping?: boolean;
+    error?: Error | null;
+    isSelected?: boolean;
+    showUnreadCount?: boolean;
+    showTimestamp?: boolean;
+    avatarSize?: 'sm' | 'md' | 'lg';
+    showOnlineStatus?: boolean;
+    compact?: boolean;
+    onMouseEnter?: () => void;
+    onMouseLeave?: () => void;
+    onClick?: () => void;
+    onClearError?: () => void;
+    className?: string;
+    testId?: string;
+}
 
-    constructor(props: IChatCardProps) {
-        super(props);
-        this.chatIdFromParams = undefined;
-    }
-
-    componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.updateOnlineStatus();
-    }
-
-    componentDidUpdate(prevProps: IChatCardProps): void {
-        if (prevProps.chat.contactId !== this.props.chat.contactId) {
-            this.updateOnlineStatus();
-        }
-    }
-
-    componentWillUnmount(): void {
-        this.setState({ isMounted: false });
-    }
-
-    /**
-     * Update online status based on chat data
-     */
-    private updateOnlineStatus = (): void => {
-        const isOnline = this.props.chat.isActive || false;
-        this.setState({ isOnline });
-    };
-
-    /**
-     * Handle mouse enter event
-     */
-    private handleMouseEnter = (): void => {
-        this.setState({ isHovered: true });
-    };
-
-    /**
-     * Handle mouse leave event
-     */
-    private handleMouseLeave = (): void => {
-        this.setState({ isHovered: false });
-    };
-
-    /**
-     * Handle chat card click
-     */
-    private handleClick = (): void => {
-        const { onClick, onChatSelect, chat } = this.props;
-
-        if (onClick) {
-            onClick();
-        }
-
-        if (onChatSelect) {
-            onChatSelect(chat.id);
-        }
-    };
+/**
+ * ChatCard presentational component for chat display.
+ * 
+ * Pure component that handles only UI rendering without business logic.
+ * All state and business logic is managed by ChatCardContainer.
+ */
+export class ChatCard extends PureComponent<IChatCardPresentationalProps> {
+    static displayName = 'ChatCard';
 
     /**
      * Get chat card styling classes
      */
     private getChatCardClasses = (): string => {
-        const baseClass = 'chat-card';
-        const isSelected = this.getIsSelected();
-        const isCompact = this.props.compact || false;
+        const { isSelected, compact, isHovered, className } = this.props;
 
-        return [
-            baseClass,
+        const baseClasses = [
+            'chat-card',
             isSelected ? 'selected' : '',
-            isCompact ? 'compact' : '',
-            this.state.isHovered ? 'hovered' : '',
-            this.props.className || ''
+            compact ? 'compact' : '',
+            isHovered ? 'hovered' : '',
+            className || ''
         ].filter(Boolean).join(' ');
-    };
 
-    /**
-     * Determine if chat is currently selected
-     */
-    private getIsSelected = (): boolean => {
-        const { isSelected, chat } = this.props;
-
-        // Get chatId from URL params if available
-        this.chatIdFromParams = this.chatIdFromParams || useParams().chatId;
-        const isCurrentlySelected = this.chatIdFromParams === chat.id;
-
-        return isSelected || isCurrentlySelected;
+        return baseClasses;
     };
 
     /**
      * Render loading state
      */
-    private renderLoadingState = (): React.ReactNode => {
+    private renderLoadingState = (): ReactNode => {
         return (
-            <Container className="chat-card loading">
+            <div className="chat-card loading">
                 <div className="skeleton-avatar" />
-                <FlexContainer className="chat-details">
+                <div className="chat-details">
                     <div className="skeleton-text" />
                     <div className="skeleton-text small" />
-                </FlexContainer>
-            </Container>
+                </div>
+            </div>
         );
     };
 
     /**
      * Render error state
      */
-    private renderErrorState = (): React.ReactNode => {
-        const { error } = this.state;
+    private renderErrorState = (): ReactNode => {
+        const { error, onClearError } = this.props;
+
+        if (!error) {
+            return null;
+        }
+
         return (
-            <Container className="chat-card error">
-                <Typography size="sm" color="error">
-                    Error loading chat: {error?.message}
-                </Typography>
-            </Container>
+            <div className="chat-card error">
+                <span style={{ color: 'red', fontSize: '14px' }}>
+                    Error loading chat: {error.message}
+                </span>
+                {onClearError && (
+                    <button onClick={onClearError} style={{ marginLeft: '10px' }}>
+                        Dismiss
+                    </button>
+                )}
+            </div>
         );
     };
 
     /**
      * Render online status indicator
      */
-    private renderOnlineStatus = (): React.ReactNode => {
-        if (!this.props.showOnlineStatus) {
+    private renderOnlineStatus = (): ReactNode => {
+        const { showOnlineStatus, isOnline, isTyping } = this.props;
+
+        if (!showOnlineStatus) {
             return null;
         }
 
-        const { isOnline, isTyping } = this.state;
         const statusClass = isOnline ? 'online' : 'offline';
         const typingClass = isTyping ? 'typing' : '';
 
@@ -155,7 +113,7 @@ class ChatCard extends BaseClassComponent<IChatCardProps, IChatCardState> {
     /**
      * Render unread count badge
      */
-    private renderUnreadCount = (): React.ReactNode => {
+    private renderUnreadCount = (): ReactNode => {
         const { chat, showUnreadCount } = this.props;
 
         if (!showUnreadCount || !chat.unreadCount || chat.unreadCount <= 0) {
@@ -172,7 +130,7 @@ class ChatCard extends BaseClassComponent<IChatCardProps, IChatCardState> {
     /**
      * Render timestamp
      */
-    private renderTimestamp = (): React.ReactNode => {
+    private renderTimestamp = (): ReactNode => {
         const { chat, showTimestamp } = this.props;
 
         if (!showTimestamp || !chat.timestamp) {
@@ -185,84 +143,124 @@ class ChatCard extends BaseClassComponent<IChatCardProps, IChatCardState> {
         });
 
         return (
-            <Typography size="xs" className="timestamp">
+            <span style={{ fontSize: '12px', color: '#666' }}>
                 {formattedTime}
-            </Typography>
+            </span>
         );
     };
 
     /**
      * Main render method
      */
-    render(): React.ReactNode {
-        const { chat, avatarSize = 'sm', testId } = this.props;
-        const { hasError, error } = this.state;
+    render(): ReactNode {
+        const {
+            chat,
+            avatarSize = 'sm',
+            testId,
+            error,
+            onMouseEnter,
+            onMouseLeave,
+            onClick
+        } = this.props;
 
         // Handle error state
-        if (hasError && error) {
+        if (error) {
             return this.renderErrorState();
         }
 
-        // Handle loading state (if needed)
+        // Handle loading state
         if (!chat) {
             return this.renderLoadingState();
         }
 
-        const isSelected = this.getIsSelected();
+        const { isSelected } = this.props;
         const chatCardClasses = this.getChatCardClasses();
 
         return (
-            <Container
+            <div
                 id={chat.contactId}
                 className={chatCardClasses}
-                onClick={this.handleClick}
-                onMouseEnter={this.handleMouseEnter}
-                onMouseLeave={this.handleMouseLeave}
+                onClick={onClick}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
                 data-testid={testId}
                 data-chat-id={chat.id}
                 data-selected={isSelected}
+                style={{
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '8px',
+                    padding: '16px',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease-in-out',
+                    backgroundColor: isSelected ? '#f0f9ff' : 'white'
+                }}
             >
                 {/* User Avatar */}
-                <UserAvatarPhoto
-                    userId={chat.contactId}
-                    size={avatarSize}
-                    avatar={chat.avatar}
-                    showOnlineStatus={this.props.showOnlineStatus}
-                    isOnline={this.state.isOnline}
-                />
+                <div
+                    style={{
+                        width: avatarSize === 'sm' ? '40px' : avatarSize === 'md' ? '48px' : '56px',
+                        height: avatarSize === 'sm' ? '40px' : avatarSize === 'md' ? '48px' : '56px',
+                        borderRadius: '50%',
+                        backgroundColor: '#e5e7eb',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '18px',
+                        marginRight: '12px'
+                    }}
+                >
+                    {chat.avatar ? (
+                        <img
+                            src={chat.avatar}
+                            alt={chat.username}
+                            style={{ width: '100%', height: '100%', borderRadius: '50%' }}
+                        />
+                    ) : (
+                        <span>{chat.username.charAt(0).toUpperCase()}</span>
+                    )}
+                </div>
 
                 {/* Chat Details */}
-                <FlexContainer className="chat-details" direction="column" alignItems="flex-start">
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
                     {/* Username */}
-                    <Typography
-                        size="sm"
-                        weight={isSelected ? 'semibold' : 'normal'}
-                        className="username"
-                        lineClamp={1}
+                    <div
+                        style={{
+                            fontSize: '14px',
+                            fontWeight: isSelected ? '600' : '400',
+                            color: '#1f2937',
+                            marginBottom: '4px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap'
+                        }}
                     >
                         {chat.username}
-                    </Typography>
+                    </div>
 
                     {/* Recent Message */}
-                    <Typography
-                        size="xs"
-                        color="secondary"
-                        className="recent-text"
-                        lineClamp={1}
+                    <div
+                        style={{
+                            fontSize: '12px',
+                            color: '#6b7280',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            marginBottom: '4px'
+                        }}
                     >
                         {chat.recentText}
-                    </Typography>
+                    </div>
 
                     {/* Timestamp */}
                     {this.renderTimestamp()}
-                </FlexContainer>
+                </div>
 
                 {/* Status and Badges */}
-                <div className="card-badges">
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
                     {this.renderOnlineStatus()}
                     {this.renderUnreadCount()}
                 </div>
-            </Container>
+            </div>
         );
     }
 }

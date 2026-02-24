@@ -5,7 +5,7 @@
  */
 
 export {
-    spinKeyframes,
+    createSpinKeyframes,
     createLoaderContainerStyles,
     createSpinnerStyles,
     sizeMap,
