@@ -8,11 +8,9 @@
  * @version 1.0.0
  */
 
-import React, { PureComponent, ReactNode } from 'react';
-import { BaseClassComponent } from '../base/BaseClassComponent';
-import type { ThemeTokens } from '@quiet-space/core-theming';
+import { ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../base/BaseClassComponent';
 import { ITextProps } from './Text/interfaces/IText';
-import { IBaseComponentState } from '../base/BaseClassComponent';
 import { textStyles } from './Text/styles/Text.styles';
 
 /**

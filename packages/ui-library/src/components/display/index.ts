@@ -14,3 +14,6 @@ export { default as LoadingOverlay } from './LoadingOverlay';
 export { default as Loader } from './Loader';
 export { PurePostLoader } from './PurePostLoader';
 export { PureCommentPanel } from './PureCommentPanel';
+export { PureFeedContainer } from './PureFeedContainer';
+export { PureUserCard } from './PureUserCard';
+export { PureUserList } from './PureUserList';
