@@ -4,7 +4,7 @@
  * Type definitions for the Metrics Dashboard component with sections and metrics.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
 
 // Import reusable components from shared UI
 import { IMetricCardProps } from "../../MetricCard/interfaces";
@@ -49,6 +49,7 @@ export interface IMetricsDashboardProps extends IBaseComponentProps {
  * Metrics Dashboard State
  */
 export interface IMetricsDashboardState extends IBaseComponentState {
+  mounted: boolean; // Explicitly required by IBaseComponentState
   isRefreshing: boolean;
   lastRefreshTime?: Date;
 }

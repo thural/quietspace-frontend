@@ -9,13 +9,13 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
  * @returns {string} CSS color value
  */
 export const createChangeColor = (theme: ThemeTokens, type: 'increase' | 'decrease' | 'neutral'): string => {
-    const colors = {
-        increase: '#10b981',
-        decrease: '#ef4444',
-        neutral: theme.colors.text.secondary
-    };
+  const colors = {
+    increase: '#10b981',
+    decrease: '#ef4444',
+    neutral: theme.colors.text.secondary
+  };
 
-    return colors[type];
+  return colors[type];
 };
 
 /**
@@ -24,13 +24,13 @@ export const createChangeColor = (theme: ThemeTokens, type: 'increase' | 'decrea
  * @returns {string} Icon emoji
  */
 export const getTrendIcon = (trend: 'up' | 'down' | 'stable'): string => {
-    const icons = {
-        up: '📈',
-        down: '📉',
-        stable: '➡️'
-    };
+  const icons = {
+    up: '📈',
+    down: '📉',
+    stable: '➡️'
+  };
 
-    return icons[trend];
+  return icons[trend];
 };
 
 /**
@@ -45,39 +45,39 @@ export const getTrendIcon = (trend: 'up' | 'down' | 'stable'): string => {
  * @returns {string} CSS string for card styling
  */
 export const createCardStyles = (
-    theme: ThemeTokens,
-    options: {
-        variant?: 'default' | 'compact' | 'detailed';
-        size?: 'sm' | 'md' | 'lg';
-        color?: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'gray';
-        interactive?: boolean;
-        hovered?: boolean;
-    } = {}
+  theme: ThemeTokens,
+  options: {
+    variant?: 'default' | 'compact' | 'detailed';
+    size?: 'sm' | 'md' | 'lg';
+    color?: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'gray';
+    interactive?: boolean;
+    hovered?: boolean;
+  } = {}
 ): string => {
-    const {
-        variant = 'default',
-        size = 'md',
-        color = 'blue',
-        interactive = false,
-        hovered = false
-    } = options;
+  const {
+    variant = 'default',
+    size = 'md',
+    color = 'blue',
+    interactive = false,
+    hovered = false
+  } = options;
 
-    const sizeStyles = {
-        sm: theme.spacing.md,
-        md: theme.spacing.lg,
-        lg: theme.spacing.xl
-    };
+  const sizeStyles = {
+    sm: theme.spacing.md,
+    md: theme.spacing.lg,
+    lg: theme.spacing.xl
+  };
 
-    const colorStyles = {
-        blue: theme.colors.brand?.[500] || '#3b82f6',
-        green: '#10b981',
-        red: '#ef4444',
-        yellow: '#f59e0b',
-        purple: '#8b5cf6',
-        gray: theme.colors.border.medium
-    };
+  const colorStyles = {
+    blue: theme.colors.brand?.[500] || '#3b82f6',
+    green: '#10b981',
+    red: '#ef4444',
+    yellow: '#f59e0b',
+    purple: '#8b5cf6',
+    gray: theme.colors.border.medium
+  };
 
-    return css`
+  return css`
     background-color: ${theme.colors.background.primary};
     border-radius: ${theme.radius.lg};
     box-shadow: ${theme.shadows.sm};
@@ -109,25 +109,25 @@ export const createCardStyles = (
  * @returns {string} CSS string for value styling
  */
 export const createValueStyles = (
-    theme: ThemeTokens,
-    size: 'sm' | 'md' | 'lg'
+  theme: ThemeTokens,
+  size: 'sm' | 'md' | 'lg'
 ): string => {
-    const sizeStyles = {
-        sm: css`
+  const sizeStyles = {
+    sm: css`
       font-size: ${theme.typography.fontSize.lg};
       font-weight: ${theme.typography.fontWeight.bold};
     `,
-        md: css`
+    md: css`
       font-size: ${theme.typography.fontSize['2xl']};
       font-weight: ${theme.typography.fontWeight.bold};
     `,
-        lg: css`
+    lg: css`
       font-size: ${theme.typography.fontSize['3xl']};
       font-weight: ${theme.typography.fontWeight.bold};
     `
-    };
+  };
 
-    return sizeStyles[size];
+  return sizeStyles[size];
 };
 
 /**
@@ -137,25 +137,25 @@ export const createValueStyles = (
  * @returns {string} CSS string for label styling
  */
 export const createLabelStyles = (
-    theme: ThemeTokens,
-    size: 'sm' | 'md' | 'lg'
+  theme: ThemeTokens,
+  size: 'sm' | 'md' | 'lg'
 ): string => {
-    const sizeStyles = {
-        sm: css`
+  const sizeStyles = {
+    sm: css`
       font-size: ${theme.typography.fontSize.xs};
       font-weight: ${theme.typography.fontWeight.medium};
     `,
-        md: css`
+    md: css`
       font-size: ${theme.typography.fontSize.sm};
       font-weight: ${theme.typography.fontWeight.medium};
     `,
-        lg: css`
+    lg: css`
       font-size: ${theme.typography.fontSize.base};
       font-weight: ${theme.typography.fontWeight.medium};
     `
-    };
+  };
 
-    return sizeStyles[size];
+  return sizeStyles[size];
 };
 
 /**
@@ -186,4 +186,173 @@ export const createErrorStyles = (theme: ThemeTokens): string => css`
     font-size: ${theme.typography.fontSize.xs};
     margin-top: ${theme.spacing.xs};
   }
+`;
+
+/**
+ * Creates container styles for layout sections
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {object} options - Container configuration
+ * @param {'default' | 'compact' | 'detailed'} options.variant - Container variant
+ * @returns {string} CSS string for container styling
+ */
+export const createContainerStyles = (
+  theme: ThemeTokens,
+  options: {
+    variant?: 'default' | 'compact' | 'detailed';
+  } = {}
+): string => {
+  const { variant = 'default' } = options;
+
+  const variantStyles = {
+    default: css`
+      display: flex;
+      flex-direction: column;
+      gap: ${theme.spacing.sm};
+    `,
+    compact: css`
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    `,
+    detailed: css`
+      display: flex;
+      flex-direction: column;
+      gap: ${theme.spacing.md};
+    `
+  };
+
+  return variantStyles[variant];
+};
+
+/**
+ * Creates header styles for metric card headers
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for header styling
+ */
+export const createHeaderStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+`;
+
+/**
+ * Creates icon container styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {object} options - Icon configuration
+ * @param {'header' | 'inline'} options.placement - Icon placement
+ * @param {'sm' | 'md' | 'lg'} options.size - Icon size
+ * @returns {string} CSS string for icon styling
+ */
+export const createIconStyles = (
+  theme: ThemeTokens,
+  options: {
+    placement?: 'header' | 'inline';
+    size?: 'sm' | 'md' | 'lg';
+  } = {}
+): string => {
+  const { placement = 'header', size = 'md' } = options;
+
+  const sizeStyles = {
+    sm: css`font-size: ${theme.typography.fontSize.sm};`,
+    md: css`font-size: ${theme.typography.fontSize.lg};`,
+    lg: css`font-size: ${theme.typography.fontSize['2xl']};`
+  };
+
+  const placementStyles = {
+    header: css`
+      ${sizeStyles[size]}
+    `,
+    inline: css`
+      ${sizeStyles[size]}
+      margin-right: ${theme.spacing.xs};
+    `
+  };
+
+  return placementStyles[placement];
+};
+
+/**
+ * Creates content group styles for metric content sections
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {object} options - Content configuration
+ * @param {'horizontal' | 'vertical'} options.direction - Content direction
+ * @param {boolean} options.centered - Whether content should be centered
+ * @returns {string} CSS string for content styling
+ */
+export const createContentGroupStyles = (
+  theme: ThemeTokens,
+  options: {
+    direction?: 'horizontal' | 'vertical';
+    centered?: boolean;
+  } = {}
+): string => {
+  const { direction = 'vertical', centered = false } = options;
+
+  return css`
+    display: flex;
+    ${direction === 'horizontal' ? css`
+      align-items: center;
+      gap: ${theme.spacing.sm};
+    ` : css`
+      flex-direction: column;
+      gap: ${theme.spacing.xs};
+    `}
+    ${centered && css`
+      align-items: center;
+    `}
+  `;
+};
+
+/**
+ * Creates description styles for metric descriptions
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for description styling
+ */
+export const createDescriptionStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.xs};
+  color: ${theme.colors.text.tertiary || '#6b7280'};
+  margin-top: ${theme.spacing.xs};
+`;
+
+/**
+ * Creates change indicator styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for change styling
+ */
+export const createChangeIndicatorStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.xs};
+`;
+
+/**
+ * Creates compact label styles for compact variant
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for compact label styling
+ */
+export const createCompactLabelStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.xs};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.secondary || '#6b7280'};
+`;
+
+/**
+ * Creates compact value styles for compact variant
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for compact value styling
+ */
+export const createCompactValueStyles = (theme: ThemeTokens): string => css`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.bold};
+`;
+
+/**
+ * Creates detailed header styles for detailed variant
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for detailed header styling
+ */
+export const createDetailedHeaderStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 `;

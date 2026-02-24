@@ -7,16 +7,18 @@
 
 import React from 'react';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
+import { cx, css } from '@emotion/css';
+import { useThemeTokens } from '../../../contexts';
 import { IMetricsDashboardProps, IMetricsDashboardState, IDashboardMetric, IDashboardSection } from './interfaces';
 import { MetricCard } from '../MetricCard';
-import { 
-    createDashboardStyles,
-    createSectionStyles,
-    createSectionHeaderStyles,
-    createGridStyles,
-    createLoadingContainerStyles,
-    createErrorContainerStyles,
-    createRefreshButtonStyles
+import {
+  createDashboardStyles,
+  createSectionStyles,
+  createSectionHeaderStyles,
+  createGridStyles,
+  createLoadingContainerStyles,
+  createErrorContainerStyles,
+  createRefreshButtonStyles
 } from './styles';
 
 /**
@@ -89,7 +91,7 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
     }
 
     setTimeout(() => {
-      this.safeSetState({ 
+      this.safeSetState({
         isRefreshing: false,
         lastRefreshTime: new Date()
       });
@@ -115,8 +117,9 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
    * Render loading state
    */
   private renderLoading = (): React.ReactNode => {
+    const theme = useThemeTokens();
     return (
-      <div css={createLoadingContainerStyles()}>
+      <div className={createLoadingContainerStyles(theme)}>
         <div className="spinner"></div>
         <span>Loading dashboard...</span>
       </div>
@@ -126,11 +129,12 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
   /**
    * Render error state
    */
-  protected override renderError = (): React.ReactNode => {
+  protected renderError = (): React.ReactNode => {
     const { error } = this.props;
+    const theme = useThemeTokens();
 
     return (
-      <div css={createErrorContainerStyles()}>
+      <div className={createErrorContainerStyles(theme)}>
         <div className="error-icon">⚠️</div>
         <div className="error-title">Dashboard Error</div>
         {error && <div className="error-message">{error}</div>}
@@ -144,12 +148,13 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
   private renderRefreshButton = (): React.ReactNode => {
     const { onRefresh } = this.props;
     const { isRefreshing } = this.state;
+    const theme = useThemeTokens();
 
     if (!onRefresh) return null;
 
     return (
       <button
-        css={createRefreshButtonStyles()}
+        className={createRefreshButtonStyles(theme)}
         onClick={this.handleRefresh}
         disabled={isRefreshing}
       >
@@ -167,19 +172,20 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
   private renderSection = (section: IDashboardSection): React.ReactNode => {
     const { size = 'md', showSectionHeaders = true } = this.props;
     const columns = section.columns || 3;
+    const theme = useThemeTokens();
 
     return (
-      <div key={section.id} css={createSectionStyles(showSectionHeaders, columns)}>
+      <div key={section.id} className={createSectionStyles(theme, { showSectionHeaders, columns })}>
         {showSectionHeaders && (
-          <div css={createSectionHeaderStyles()}>
+          <div className={createSectionHeaderStyles(theme)}>
             <div>
               <h3>{section.title}</h3>
               {section.description && <p>{section.description}</p>}
             </div>
           </div>
         )}
-        
-        <div css={createGridStyles(columns, size)}>
+
+        <div className={createGridStyles(theme, { columns, size })}>
           {section.metrics.map((metric) => (
             <MetricCard
               key={metric.id}
@@ -205,23 +211,24 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
   };
 
   protected override renderContent(): React.ReactNode {
-    const { 
-      sections, 
-      loading = false, 
-      error, 
-      variant = 'default', 
-      size = 'md', 
+    const {
+      sections,
+      loading = false,
+      error,
+      variant = 'default',
+      size = 'md',
       gridColumns = 3,
       className = ''
     } = this.props;
     const { isRefreshing } = this.state;
+    const theme = useThemeTokens();
 
-    const dashboardStyles = createDashboardStyles(variant, size, gridColumns, className);
+    const dashboardStyles = createDashboardStyles(theme, { variant, size, gridColumns });
 
     return (
-      <div css={dashboardStyles}>
+      <div className={dashboardStyles}>
         {/* Header with refresh button */}
-        <div css={createSectionHeaderStyles()}>
+        <div className={createSectionHeaderStyles(theme)}>
           <div>
             <h2>Metrics Dashboard</h2>
             {this.state.lastRefreshTime && (
@@ -259,7 +266,7 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
             zIndex: 1000,
             pointerEvents: 'none'
           }}>
-            <div css={createLoadingContainerStyles()}>
+            <div className={createLoadingContainerStyles(theme)}>
               <div className="spinner"></div>
               <span>Refreshing...</span>
             </div>

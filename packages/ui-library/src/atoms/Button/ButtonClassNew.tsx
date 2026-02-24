@@ -1,10 +1,7 @@
-import React, { PureComponent, ButtonHTMLAttributes } from 'react';
-import { cx } from '@emotion/css';
-import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { css, cx } from '@emotion/css';
+import React, { PureComponent } from 'react';
+import { IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { button } from './Button.styles';
-import type { ComponentVariant, ComponentSize } from '../../utils/types';
 import type { ButtonProps } from './interfaces';
 
 /**
@@ -30,12 +27,12 @@ export class Button extends PureComponent<ButtonProps, IButtonState> {
 
   static defaultProps: Partial<ButtonProps> = {
     variant: 'primary',
-    size = 'md',
+    size: 'md',
     fullWidth: false,
-    rounded = false,
-    outlined = false,
-    gradient = false,
-    loading = false,
+    rounded: false,
+    outlined: false,
+    gradient: false,
+    loading: false,
     className: '',
     type: 'button'
   };

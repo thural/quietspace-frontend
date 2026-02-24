@@ -70,6 +70,21 @@ export {
     validationError as createCommentValidationErrorStyles
 } from './PureCommentForm/styles';
 
+// New Migrated Components
+import { default as TextInput } from './TextInput';
+import { default as TitleInput } from './TitleInput';
+import { default as ReplyInput } from './ReplyInput';
+import { default as FormControls } from './FormControls';
+
+// Export types for new migrated components
+export type { ITextInputProps } from './TextInput';
+export type { ITitleInputProps } from './TitleInput';
+export type { IReplyInputProps } from './ReplyInput';
+export type { IFormControlsProps } from './FormControls';
+
+// Export new migrated components
+export { TextInput, TitleInput, ReplyInput, FormControls };
+
 // Authentication Components - LEGACY (TO BE REPLACED)
 export { default as LoginForm } from './LoginForm';
 export { default as SignupForm } from './SignupForm';

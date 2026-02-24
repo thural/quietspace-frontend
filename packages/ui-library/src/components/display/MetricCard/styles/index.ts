@@ -4,12 +4,21 @@
  * Exports all Metric Card component styles.
  */
 
-export { 
-    getChangeColor,
+export {
+    createChangeColor,
     getTrendIcon,
-    getCardStyles,
-    getValueStyles,
-    getLabelStyles,
+    createCardStyles,
+    createValueStyles,
+    createLabelStyles,
     createLoadingStyles,
-    createErrorStyles
+    createErrorStyles,
+    createContainerStyles,
+    createHeaderStyles,
+    createIconStyles,
+    createContentGroupStyles,
+    createDescriptionStyles,
+    createChangeIndicatorStyles,
+    createCompactLabelStyles,
+    createCompactValueStyles,
+    createDetailedHeaderStyles
 } from './MetricCard.styles';

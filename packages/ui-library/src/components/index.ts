@@ -4,80 +4,22 @@
  * Simplified exports for UI library components without legacy dependencies.
  */
 
-// Import from UI library (new modular approach)
-import {
-    // Layout atoms
-    BoxStyled,
-    CenterContainer,
-    FlexContainer,
+// Import newly created components
+import TextInput from './forms/TextInput';
+import TitleInput from './forms/TitleInput';
+import LikeToggle from './social/LikeToggle';
+import DislikeToggle from './social/DislikeToggle';
+import CommentToggle from './social/CommentToggle';
+import FormControls from './forms/FormControls';
 
-    // Display atoms
-    Avatar,
-    Image,
-    Loader,
-    Skeleton,
-    LoadingOverlay,
-
-    // Form atoms
-    Switch,
-    PinInput,
-    Progress,
-    FileInput,
-    CheckBox,
-    CheckboxComponent,
-    SwitchStyled,
-
-    // Organisms
-    Header,
-    Card,
-    Modal,
-    Form,
-
-    // Templates
-    PageLayout,
-    AuthLayout,
-
-    // Types
-    ComponentSize,
-    ComponentVariant
-} from '@quiet-space/ui-library';
-
-// Re-export UI library components
+// Export new components
 export {
-    // Layout atoms
-    BoxStyled,
-    CenterContainer,
-    FlexContainer,
-
-    // Display atoms
-    Avatar,
-    Image,
-    Loader,
-    Skeleton,
-    LoadingOverlay,
-
-    // Form atoms
-    Switch,
-    PinInput,
-    Progress,
-    FileInput,
-    CheckBox,
-    CheckboxComponent,
-    SwitchStyled,
-
-    // Organisms
-    Header,
-    Card,
-    Modal,
-    Form,
-
-    // Templates
-    PageLayout,
-    AuthLayout,
-
-    // Types
-    ComponentSize,
-    ComponentVariant
+    TextInput,
+    TitleInput,
+    LikeToggle,
+    DislikeToggle,
+    CommentToggle,
+    FormControls
 };
 
 // Legacy exports for components not yet migrated

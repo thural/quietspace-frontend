@@ -4,7 +4,8 @@
  * Type definitions for the Metric Card component with various variants and sizes.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from "../../../../../components/base/BaseClassComponent";
+import { IBaseComponentProps, IBaseComponentState } from "../../../base/BaseClassComponent";
+import type { ThemeTokens } from "@quiet-space/core-theming";
 
 /**
  * Metric Change interface
@@ -32,6 +33,8 @@ export interface IMetricCardProps extends IBaseComponentProps {
   color?: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'gray';
   onClick?: () => void;
   className?: string;
+  /** Theme tokens injection - REQUIRED for enterprise consistency */
+  theme: ThemeTokens;
 }
 
 /**

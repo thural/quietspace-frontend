@@ -9,13 +9,22 @@ import React from 'react';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { IMetricCardProps, IMetricCardState } from './interfaces';
 import {
-  getChangeColor,
+  createChangeColor,
   getTrendIcon,
-  getCardStyles,
-  getValueStyles,
-  getLabelStyles,
+  createCardStyles,
+  createValueStyles,
+  createLabelStyles,
   createLoadingStyles,
-  createErrorStyles
+  createErrorStyles,
+  createContainerStyles,
+  createHeaderStyles,
+  createIconStyles,
+  createContentGroupStyles,
+  createDescriptionStyles,
+  createChangeIndicatorStyles,
+  createCompactLabelStyles,
+  createCompactValueStyles,
+  createDetailedHeaderStyles
 } from './styles';
 
 /**
@@ -67,7 +76,7 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
    */
   private renderLoading = (): React.ReactNode => {
     return (
-      <div css={createLoadingStyles()}>
+      <div className={createLoadingStyles(this.props.theme)}>
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
       </div>
     );
@@ -76,11 +85,11 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
   /**
    * Render error state
    */
-  protected override renderError = (): React.ReactNode => {
+  protected renderError = (): React.ReactNode => {
     const { error } = this.props;
 
     return (
-      <div css={createErrorStyles()}>
+      <div className={createErrorStyles(this.props.theme)}>
         <div>Error</div>
         {error && <div className="error-message">{error}</div>}
       </div>
@@ -99,7 +108,7 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
 
     if (change) {
       return (
-        <div className={`flex items-center space-x-1 ${getChangeColor(change.type)}`}>
+        <div className={createChangeIndicatorStyles(this.props.theme)}>
           {trend && <span className="text-xs">{getTrendIcon(trend)}</span>}
           <span className="text-sm font-medium">{change.value}</span>
         </div>
@@ -108,7 +117,7 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
 
     if (trend) {
       return (
-        <div className="text-gray-500">
+        <div className={createChangeIndicatorStyles(this.props.theme)}>
           <span className="text-sm">{getTrendIcon(trend)}</span>
         </div>
       );
@@ -124,17 +133,17 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
     const { label, value, icon, description } = this.props;
 
     return (
-      <div className="space-y-2">
+      <div className={createContainerStyles(this.props.theme, { variant: 'default' })}>
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div className={`text-gray-600 ${getLabelStyles(this.props.size || 'md')}`}>
+        <div className={createHeaderStyles(this.props.theme)}>
+          <div className={createLabelStyles(this.props.theme, this.props.size || 'md')}>
             {label}
           </div>
-          {icon && <span className="text-lg">{icon}</span>}
+          {icon && <span className={createIconStyles(this.props.theme, { placement: 'header', size: 'md' })}>{icon}</span>}
         </div>
 
         {/* Value */}
-        <div className={getValueStyles(this.props.size || 'md')}>
+        <div className={createValueStyles(this.props.theme, this.props.size || 'md')}>
           {value}
         </div>
 
@@ -143,7 +152,7 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
 
         {/* Description */}
         {description && (
-          <div className="text-xs text-gray-500 mt-2">
+          <div className={createDescriptionStyles(this.props.theme)}>
             {description}
           </div>
         )}
@@ -158,20 +167,20 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
     const { label, value, change, icon } = this.props;
 
     return (
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          {icon && <span className="text-lg">{icon}</span>}
+      <div className={createContainerStyles(this.props.theme, { variant: 'compact' })}>
+        <div className={createContentGroupStyles(this.props.theme, { direction: 'horizontal' })}>
+          {icon && <span className={createIconStyles(this.props.theme, { placement: 'inline', size: 'md' })}>{icon}</span>}
           <div>
-            <div className={`text-gray-600 text-xs font-medium`}>
+            <div className={createCompactLabelStyles(this.props.theme)}>
               {label}
             </div>
-            <div className="text-lg font-bold">
+            <div className={createCompactValueStyles(this.props.theme)}>
               {value}
             </div>
           </div>
         </div>
         {change && (
-          <div className={`text-sm font-medium ${getChangeColor(change.type)}`}>
+          <div className={`text-sm font-medium ${createChangeColor(this.props.theme, change.type)}`}>
             {change.value}
           </div>
         )}
@@ -186,17 +195,17 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
     const { label, value, icon, description } = this.props;
 
     return (
-      <div className="space-y-3">
+      <div className={createContainerStyles(this.props.theme, { variant: 'detailed' })}>
         {/* Header with icon */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            {icon && <span className="text-2xl">{icon}</span>}
+        <div className={createDetailedHeaderStyles(this.props.theme)}>
+          <div className={createContentGroupStyles(this.props.theme, { direction: 'horizontal' })}>
+            {icon && <span className={createIconStyles(this.props.theme, { placement: 'inline', size: 'lg' })}>{icon}</span>}
             <div>
-              <div className={`text-gray-600 ${getLabelStyles(this.props.size || 'md')}`}>
+              <div className={createLabelStyles(this.props.theme, this.props.size || 'md')}>
                 {label}
               </div>
               {description && (
-                <div className="text-xs text-gray-500 mt-1">
+                <div className={createDescriptionStyles(this.props.theme)}>
                   {description}
                 </div>
               )}
@@ -205,7 +214,7 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
         </div>
 
         {/* Value */}
-        <div className={`${getValueStyles(this.props.size || 'md')} text-gray-900`}>
+        <div className={`${createValueStyles(this.props.theme, this.props.size || 'md')} text-gray-900`}>
           {value}
         </div>
 
@@ -221,14 +230,16 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
 
     const cardContent = (
       <div
-        className={getCardStyles(
-          variant,
-          this.props.size || 'md',
-          this.props.color || 'blue',
-          onClick,
-          isHovered,
-          this.props.className || ''
-        )}
+        className={createCardStyles(
+          this.props.theme,
+          {
+            variant,
+            size: this.props.size || 'md',
+            color: this.props.color || 'blue',
+            interactive: !!onClick,
+            hovered: isHovered
+          }
+        ) + (this.props.className || '')}
         onMouseEnter={this.handleMouseEnter}
         onMouseLeave={this.handleMouseLeave}
         onClick={this.handleClick}
