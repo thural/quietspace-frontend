@@ -33,8 +33,9 @@ export interface IChatSidebarData {
  * @property {ReactNode} [header] - Custom header component
  * @property {ReactNode} [footer] - Custom footer component
  * @property {any} [chat] - Chat instance from useUnifiedChat
+ * @property {string} [testId] - Test ID for testing
  */
-export interface IChatSidebarProps extends ISharedComponentProps {
+export interface IChatSidebarProps {
     chats: IChatSidebarData[];
     selectedChatId?: string;
     onChatSelect?: (chatId: string) => void;
@@ -47,6 +48,18 @@ export interface IChatSidebarProps extends ISharedComponentProps {
     header?: ReactNode;
     footer?: ReactNode;
     chat?: any;
+    testId?: string;
+    // Container props
+    searchQuery?: string;
+    isLoading?: boolean;
+    isCollapsed?: boolean;
+    filteredChats?: IChatSidebarData[];
+    showCreateChat?: boolean;
+    onToggleCollapse?: () => void;
+    onCreateChat?: () => void;
+    onCloseCreateChat?: () => void;
+    onClearLoading?: () => void;
+    onClearError?: () => void;
 }
 
 /**
@@ -59,11 +72,16 @@ export interface IChatSidebarProps extends ISharedComponentProps {
  * @property {boolean} isCollapsed - Collapsed state
  * @property {IChatSidebarData[]} filteredChats - Filtered chat list
  * @property {boolean} showCreateChat] - Create chat dialog visibility
+ * @property {IChatSidebarData[]} chats - All chats
+ * @property {string} selectedChatId - Currently selected chat ID
  */
-export interface IChatSidebarState extends IBaseComponentState {
+export interface IChatSidebarState {
     searchQuery: string;
     isLoading: boolean;
     isCollapsed: boolean;
     filteredChats: IChatSidebarData[];
     showCreateChat: boolean;
+    chats?: IChatSidebarData[];
+    selectedChatId?: string;
+    error?: Error | null;
 }

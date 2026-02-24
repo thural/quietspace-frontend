@@ -1,14 +1,13 @@
 /**
  * EditPostForm Component Interfaces
  * 
- * Defines TypeScript interfaces for the EditPostForm component
+ * Defines TypeScript interfaces for EditPostForm component
  * following enterprise architecture patterns with comprehensive type safety.
  */
 
-import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
-export interface IEditPostFormProps extends ISharedComponentProps {
+export interface IEditPostFormProps {
     post: any;
     user: any;
     formData?: any;
@@ -21,6 +20,16 @@ export interface IEditPostFormProps extends ISharedComponentProps {
     placeholder?: string;
     showTitle?: boolean;
     theme: ThemeTokens;
+    testId?: string;
+    // Container props
+    postData?: IEditPostFormState['postData'];
+    isLoading?: boolean;
+    hasError?: boolean;
+    error?: Error | null;
+    isMounted?: boolean;
+    onModalClick?: (e: React.MouseEvent) => void;
+    onClearError?: () => void;
+    onValidatePost?: () => boolean;
 }
 
 export interface IEditPostFormState {

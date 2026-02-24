@@ -1,128 +1,242 @@
-import React from 'react';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { ChatHeadline as ChatHeadlineStyles } from "../../styles/chatHeadlineStyles";
-import { FlexContainer, Title } from "@/shared/ui/components";
-import { IChatHeadlineProps, IChatHeadlineState, ConsumerFn } from './interfaces/IChatHeadline';
+import React, { PureComponent, ReactNode } from 'react';
 
 /**
- * ChatHeadline Component - Class-based implementation
- * 
- * Displays the chat header with the recipient's avatar, name, and menu.
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * Extended props for ChatHeadline presentational component
  */
-class ChatHeadline extends BaseClassComponent<IChatHeadlineProps, IChatHeadlineState> {
-    constructor(props: IChatHeadlineProps) {
-        super(props);
-    }
+interface IChatHeadlinePresentationalProps {
+    userId: string;
+    recipientName: string;
+    isOnline?: boolean;
+    isMenuOpen?: boolean;
+    isLoading?: boolean;
+    showMenu?: boolean;
+    showAvatar?: boolean;
+    showOnlineStatus?: boolean;
+    subtitle?: string;
+    onAvatarClick?: () => void;
+    onTitleClick?: () => void;
+    onMenuToggle?: () => void;
+    onDeleteChat?: () => void;
+    onClearLoading?: () => void;
+    testId?: string;
+    error?: Error | null;
+}
 
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.loadUserStatus();
-    }
-
-    override componentDidUpdate(prevProps: IChatHeadlineProps): void {
-        if (prevProps.userId !== this.props.userId) {
-            this.loadUserStatus();
-        }
-    }
-
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
-    }
-
-    /**
-     * Load user online status
-     */
-    private loadUserStatus = (): void => {
-        // In a real implementation, this would fetch user status from a service
-        // For now, we'll simulate with a default value
-        this.setState({
-            isOnline: true,
-            isLoading: false
-        });
-    };
-
-    /**
-     * Handle avatar click
-     */
-    private handleAvatarClick = (): void => {
-        const { onAvatarClick } = this.props;
-        if (onAvatarClick) {
-            onAvatarClick();
-        }
-    };
-
-    /**
-     * Handle title click
-     */
-    private handleTitleClick = (): void => {
-        const { onTitleClick } = this.props;
-        if (onTitleClick) {
-            onTitleClick();
-        }
-    };
-
-    /**
-     * Handle menu toggle
-     */
-    private handleMenuToggle = (): void => {
-        this.setState(prevState => ({
-            isMenuOpen: !prevState.isMenuOpen
-        }));
-    };
-
-    /**
-     * Handle chat deletion
-     */
-    private handleDeleteChat = (): void => {
-        const { handleDeleteChat } = this.props;
-        if (handleDeleteChat) {
-            handleDeleteChat();
-        }
-        this.setState({ isMenuOpen: false });
-    };
+/**
+ * ChatHeadline presentational component for chat header.
+ * 
+ * Pure component that handles only UI rendering without business logic.
+ * All state and business logic is managed by ChatHeadlineContainer.
+ */
+export class ChatHeadline extends PureComponent<IChatHeadlinePresentationalProps> {
+    static displayName = 'ChatHeadline';
 
     /**
      * Render loading state
      */
-    private renderLoadingState = (): React.ReactNode => {
-        return (
-            <ChatHeadlineStyles className="loading">
-                <div className="skeleton-avatar" />
-                <div className="skeleton-title" />
-                <div className="skeleton-menu" />
-            </ChatHeadlineStyles>
-        );
-    };
+    private renderLoadingState = (): ReactNode => (
+        <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '2rem'
+        }}>
+            <div style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: '#e5e7eb',
+                animation: 'spin 1s linear infinite'
+            }}></div>
+            <span style={{ marginLeft: '10px' }}>Loading...</span>
+        </div>
+    );
 
     /**
      * Render error state
      */
-    private renderErrorState = (): React.ReactNode => {
-        const { error } = this.state;
+    private renderErrorState = (): ReactNode => {
+        const { error } = this.props;
+
+        if (!error) return null;
+
         return (
-            <ChatHeadlineStyles className="error">
-                <Title variant="h5" color="error">
-                    Error loading chat header: {error?.message}
-                </Title>
-            </ChatHeadlineStyles>
+            <div style={{
+                padding: '1rem',
+                backgroundColor: '#fef2f2',
+                border: '1px solid #fecaca',
+                borderRadius: '4px',
+                color: '#dc2626',
+                marginBottom: '1rem'
+            }}>
+                <p>Error: {error.message}</p>
+            </div>
         );
     };
 
     /**
      * Render online status indicator
      */
-    private renderOnlineStatus = (): React.ReactNode => {
-        const { showOnlineStatus } = this.props;
-        const { isOnline } = this.state;
+    private renderOnlineStatus = (): ReactNode => {
+        const { showOnlineStatus, isOnline } = this.props;
 
-        if (!showOnlineStatus) {
-            return null;
-        }
+        if (!showOnlineStatus) return null;
 
         return (
-            <div className={`online-status ${isOnline ? 'online' : 'offline'}`}>
-                <span className="status-dot" />
+            <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                marginLeft: '8px'
+            }}>
+                <div style={{
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '50%',
+                    backgroundColor: isOnline ? '#10b981' : '#ef4444',
+                    animation: 'pulse 2s infinite'
+                }}></div>
+                <span style={{
+                    marginLeft: '4px',
+                    fontSize: '12px',
+                    color: isOnline ? '#10b981' : '#6b7280'
+                }}>
+                    {isOnline ? 'Online' : 'Offline'}
+                </span>
+            </div>
+        );
+    };
+
+    /**
+     * Render user avatar
+     */
+    private renderAvatar = (): ReactNode => {
+        const { userId, recipientName, showAvatar, onAvatarClick } = this.props;
+
+        if (!showAvatar) return null;
+
+        return (
+            <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                marginRight: '12px'
+            }} onClick={onAvatarClick}>
+                <div style={{
+                    width: '40px',
+                    height: '40px',
+                    borderRadius: '50%',
+                    backgroundColor: '#3b82f6',
+                    color: 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '16px',
+                    fontWeight: 'bold',
+                    cursor: 'pointer'
+                }}>
+                    {recipientName.charAt(0)?.toUpperCase() || 'U'}
+                </div>
+                {this.renderOnlineStatus()}
+            </div>
+        );
+    };
+
+    /**
+     * Render chat information
+     */
+    private renderChatInfo = (): ReactNode => {
+        const { recipientName, subtitle, showAvatar, onTitleClick } = this.props;
+
+        return (
+            <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                flex: 1
+            }}>
+                <div style={{ marginBottom: '8px' }}>
+                    <h3
+                        style={{
+                            margin: 0,
+                            cursor: 'pointer',
+                            color: '#111827',
+                            fontSize: '18px',
+                            fontWeight: 'bold'
+                        }}
+                        onClick={onTitleClick}
+                    >
+                        {recipientName}
+                    </h3>
+                    {subtitle && (
+                        <p style={{
+                            margin: '4px 0 0 0',
+                            color: '#6b7280',
+                            fontSize: '14px'
+                        }}>
+                            {subtitle}
+                        </p>
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+    /**
+     * Render menu button
+     */
+    private renderMenuButton = (): ReactNode => {
+        const { isMenuOpen, onMenuToggle } = this.props;
+
+        return (
+            <button
+                style={{
+                    background: 'none',
+                    border: 'none',
+                    fontSize: '20px',
+                    cursor: 'pointer',
+                    color: '#6b7280',
+                    padding: '4px 8px'
+                }}
+                onClick={onMenuToggle}
+                aria-label="Chat menu"
+            >
+                ⋮
+            </button>
+        );
+    };
+
+    /**
+     * Render menu dropdown
+     */
+    private renderMenuDropdown = (): ReactNode => {
+        const { isMenuOpen, onDeleteChat } = this.props;
+
+        if (!isMenuOpen) return null;
+
+        return (
+            <div style={{
+                position: 'absolute',
+                top: '100%',
+                right: '10px',
+                backgroundColor: 'white',
+                border: '1px solid #e5e7eb',
+                borderRadius: '4px',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                zIndex: 1000
+            }}>
+                <button
+                    style={{
+                        background: 'none',
+                        border: 'none',
+                        width: '100%',
+                        padding: '8px',
+                        textAlign: 'left',
+                        cursor: 'pointer',
+                        color: '#dc2626'
+                    }}
+                    onClick={onDeleteChat}
+                >
+                    Delete Chat
+                </button>
             </div>
         );
     };
@@ -130,85 +244,50 @@ class ChatHeadline extends BaseClassComponent<IChatHeadlineProps, IChatHeadlineS
     /**
      * Main render method
      */
-    override render(): React.ReactNode {
+    render(): ReactNode {
         const {
-            userId,
-            recipientName,
+            isLoading,
             showMenu = true,
             showAvatar = true,
+            showOnlineStatus = true,
             subtitle,
-            testId
+            testId,
+            error
         } = this.props;
-        const { hasError, error, isLoading } = this.state;
 
-        // Handle error state
-        if (hasError && error) {
-            return this.renderErrorState();
-        }
-
-        // Handle loading state
-        if (isLoading) {
-            return this.renderLoadingState();
-        }
+        if (isLoading) return this.renderLoadingState();
+        if (error) return this.renderErrorState();
 
         return (
-            <ChatHeadlineStyles
-                className="chat-headline"
+            <div
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '16px',
+                    backgroundColor: '#f9fafb',
+                    borderRadius: '8px',
+                    border: '1px solid #e5e7eb'
+                }}
                 data-testid={testId}
             >
-                {/* User Avatar */}
-                {showAvatar && (
-                    <div className="avatar-container" onClick={this.handleAvatarClick}>
-                        <img
-                            src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${userId}`}
-                            alt={`${recipientName} avatar`}
-                            className="user-avatar"
-                        />
-                        {this.renderOnlineStatus()}
+                {/* Left side - Avatar and Info */}
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                    {this.renderAvatar()}
+                    <div style={{ marginLeft: '12px' }}>
+                        {this.renderChatInfo()}
                     </div>
-                )}
+                </div>
 
-                {/* Chat Information */}
-                <FlexContainer
-                    className="chat-info"
-                    direction="column"
-                    alignItems="flex-start"
-                    flex={1}
-                >
-                    <Title
-                        variant="h5"
-                        className="recipient-name"
-                        onClick={this.handleTitleClick}
-                    >
-                        {recipientName}
-                    </Title>
+                {/* Right side - Menu and Status */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    {this.renderMenuButton()}
+                    {this.renderOnlineStatus()}
+                </div>
 
-                    {subtitle && (
-                        <p className="subtitle">{subtitle}</p>
-                    )}
-                </FlexContainer>
-
-                {/* Chat Menu */}
-                {showMenu && (
-                    <div className="menu-container">
-                        <button
-                            className="menu-button"
-                            onClick={this.handleMenuToggle}
-                            aria-label="Chat menu"
-                        >
-                            ⋮
-                        </button>
-
-                        {this.state.isMenuOpen && (
-                            <div className="menu-dropdown">
-                                <button onClick={this.handleDeleteChat}>
-                                    Delete Chat
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                )}
-            </ChatHeadlineStyles>
+                {/* Menu Dropdown */}
+                {this.renderMenuDropdown()}
+            </div>
         );
     }
 }

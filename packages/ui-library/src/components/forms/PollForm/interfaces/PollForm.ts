@@ -7,13 +7,21 @@
 
 import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 
-export interface IPollFormProps extends ISharedComponentProps {
+export interface IPollFormProps {
     postData: any;
     handleChange: (field: string, value: string) => void;
     togglePoll: () => void;
     pollView: any;
     maxOptions?: number;
     showValidation?: boolean;
+    testId?: string;
+    // Container props
+    validationErrors?: Record<number, boolean>;
+    hasError?: boolean;
+    error?: Error | null;
+    onOptionChange?: (field: string, value: string) => void;
+    onTogglePoll?: () => void;
+    onClearError?: () => void;
 }
 
 export interface IPollFormState {

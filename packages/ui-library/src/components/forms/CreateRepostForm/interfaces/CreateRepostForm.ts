@@ -7,7 +7,7 @@
 
 import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
 
-export interface ICreateRepostFormProps extends ISharedComponentProps {
+export interface ICreateRepostFormProps {
     originalPost: any;
     user: any;
     repostText?: string;
@@ -18,6 +18,18 @@ export interface ICreateRepostFormProps extends ISharedComponentProps {
     isDisabled?: boolean;
     minHeight?: string;
     placeholder?: string;
+    testId?: string;
+    // Container props
+    repostData?: {
+        text: string;
+        originalPostId: string;
+    };
+    isLoading?: boolean;
+    hasError?: boolean;
+    error?: Error | null;
+    isValid?: boolean;
+    onClearError?: () => void;
+    onClearLoading?: () => void;
 }
 
 export interface ICreateRepostFormState {

@@ -1,264 +1,279 @@
-import React from 'react';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { IFeedContainerProps, IFeedContainerState } from './interfaces/FeedContainer';
+import React, { PureComponent, ReactNode } from 'react';
+import { IFeedContainerProps } from './interfaces/FeedContainer';
 
 /**
- * FeedContainer Service - Handles feed data management and operations
+ * Extended props for FeedContainer presentational component
  */
-class FeedContainerService {
-    private feedData: any;
-
-    constructor(feedData: any) {
-        this.feedData = feedData;
-    }
-
-    /**
-     * Initialize feed data
-     */
-    async initializeFeed(): Promise<void> {
-        // Validate feed data structure
-        if (!this.validateFeedData(this.feedData)) {
-            throw new Error('Invalid feed data structure');
-        }
-    }
-
-    /**
-     * Handle feed refresh
-     */
-    async handleRefresh(): Promise<void> {
-        // Simulate refresh operation
-        await new Promise(resolve => setTimeout(resolve, 1000));
-    }
-
-    /**
-     * Handle load more posts
-     */
-    async handleLoadMore(): Promise<void> {
-        // Simulate load more operation
-        await new Promise(resolve => setTimeout(resolve, 500));
-    }
-
-    /**
-     * Handle feed errors
-     */
-    handleError(error: Error): void {
-        console.error('FeedContainer error:', error);
-    }
-
-    /**
-     * Validate feed data structure
-     */
-    validateFeedData(feedData: any): boolean {
-        if (!feedData) return false;
-
-        // Check for required properties
-        const hasPosts = Array.isArray(feedData.posts);
-        const hasLoading = typeof feedData.loading === 'boolean';
-        const hasError = feedData.error === null || typeof feedData.error === 'string';
-
-        return hasPosts && hasLoading && hasError;
-    }
-
-    /**
-     * Get feed posts
-     */
-    getPosts(): any[] {
-        return this.feedData?.posts || [];
-    }
-
-    /**
-     * Get loading state
-     */
-    getLoadingState(): boolean {
-        return this.feedData?.loading || false;
-    }
-
-    /**
-     * Get error state
-     */
-    getErrorState(): string | null {
-        return this.feedData?.error || null;
-    }
-
-    /**
-     * Check if should load more based on scroll position
-     */
-    shouldLoadMore(scrollTop: number, scrollHeight: number, clientHeight: number): boolean {
-        // Load more when user is near the bottom (within 200px)
-        return scrollHeight - scrollTop - clientHeight < 200;
-    }
+interface IFeedContainerPresentationalProps {
+    feedData: any;
+    handleCreatePost?: () => void;
+    handleRefresh?: () => void;
+    showCreateForm?: boolean;
+    layout?: 'default' | 'mobile' | 'wide';
+    title?: string;
+    onCloseForm?: () => void;
+    enableInfiniteScroll?: boolean;
+    onLoadMore?: () => void;
+    showHeader?: boolean;
+    className?: string;
+    testId?: string;
+    // Container props
+    isLoading?: boolean;
+    hasError?: boolean;
+    error?: Error | null;
+    isMounted?: boolean;
+    scrollPosition?: number;
+    isRefreshing?: boolean;
+    showCreateFormOverlay?: boolean;
+    onInitializeFeed?: () => Promise<void>;
+    onHandleLoadMore?: () => Promise<void>;
+    onHandleRefresh?: () => Promise<void>;
+    onHandleCloseForm?: () => void;
+    onHandleScroll?: (e: React.UIEvent<HTMLDivElement>) => void;
+    onValidateFeedData?: (feedData: any) => boolean;
+    onGetPosts?: () => any[];
+    onGetLoadingState?: () => boolean;
+    onGetErrorState?: () => string | null;
+    onGetLayoutClasses?: () => string;
 }
 
 /**
- * FeedContainer Component - Class-based implementation
+ * FeedContainer presentational component for feed display.
  * 
- * This component serves as the main container for displaying the user's feed. 
- * It fetches feed data, handles loading and error states, and manages the overlay 
- * for creating new posts. The component is designed to display a list of posts 
- * with infinite scrolling capabilities. It implements the IFeedContainer interface for
- * consistent behavior across the application.
- * 
- * Converted to shared UI component following enterprise patterns with class-based architecture.
- * 
- * Extends BaseClassComponent for consistent architecture and error handling.
- * 
- * @param {IFeedContainerProps} props - The component props.
- * @returns {JSX.Element} - The rendered FeedContainer component, which may display 
- *                          an error message, loading indicator, or the user's feed.
+ * Pure component that handles only UI rendering without business logic.
+ * All state and business logic is managed by FeedContainerContainer.
  */
-class FeedContainer extends BaseClassComponent<IFeedContainerProps, IFeedContainerState> {
-    private feedContainerService: FeedContainerService;
-    private containerRef: React.RefObject<HTMLDivElement>;
-
-    constructor(props: IFeedContainerProps) {
-        super(props);
-
-        this.feedContainerService = new FeedContainerService(props.feedData);
-        this.containerRef = React.createRef<HTMLDivElement>();
-
-        this.state = {
-            isLoading: false,
-            hasError: false,
-            error: null,
-            isMounted: false,
-            scrollPosition: 0,
-            isRefreshing: false,
-            showCreateFormOverlay: this.props.showCreateForm || false
-        };
-    }
-
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.initializeFeed();
-        this.setupClickOutsideListener();
-    }
-
-    override componentDidUpdate(prevProps: IFeedContainerProps): void {
-        if (prevProps.feedData !== this.props.feedData) {
-            this.feedContainerService = new FeedContainerService(this.props.feedData);
-            this.initializeFeed();
-        }
-
-        if (prevProps.showCreateForm !== this.props.showCreateForm) {
-            this.setState({ showCreateFormOverlay: this.props.showCreateForm || false });
-            this.setupClickOutsideListener();
-        }
-    }
-
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
-        this.removeClickOutsideListener();
-    }
+export class FeedContainer extends PureComponent<IFeedContainerPresentationalProps> {
+    static displayName = 'FeedContainer';
 
     /**
-     * Initialize feed
+     * Render loading state
      */
-    private initializeFeed = async (): Promise<void> => {
-        try {
-            this.setState({ isLoading: true, hasError: false, error: null });
-
-            await this.feedContainerService.initializeFeed();
-
-            this.setState({ isLoading: false });
-
-        } catch (error) {
-            this.feedContainerService.handleError(error as Error);
-            this.setState({
-                isLoading: false,
-                hasError: true,
-                error: error as Error
-            });
-        }
-    };
-
-    /**
-     * Setup click outside listener
-     */
-    private setupClickOutsideListener = (): void => {
-        this.removeClickOutsideListener();
-
-        if (this.state.showCreateFormOverlay) {
-            document.addEventListener('mousedown', this.handleClickOutside);
-        }
-    };
-
-    /**
-     * Remove click outside listener
-     */
-    private removeClickOutsideListener = (): void => {
-        document.removeEventListener('mousedown', this.handleClickOutside);
-    };
-
-    /**
-     * Handle click outside form overlay
-     */
-    private handleClickOutside = (e: MouseEvent): void => {
-        if (this.state.showCreateFormOverlay &&
-            this.containerRef.current &&
-            !this.containerRef.current.contains(e.target as Node)) {
-            this.handleCloseForm();
-        }
-    };
-
-    /**
-     * Handle form close action
-     */
-    private handleCloseForm = (): void => {
-        this.setState({ showCreateFormOverlay: false });
-        if (this.props.onCloseForm) {
-            this.props.onCloseForm();
-        }
-    };
-
-    /**
-     * Handle load more action
-     */
-    private handleLoadMore = async (): Promise<void> => {
-        if (this.state.isLoading || !this.props.onLoadMore) return;
-
-        this.setState({ isLoading: true });
-
-        try {
-            await this.feedContainerService.handleLoadMore();
-            if (this.props.onLoadMore) {
-                this.props.onLoadMore();
-            }
-        } catch (error) {
-            this.feedContainerService.handleError(error as Error);
-        } finally {
-            this.setState({ isLoading: false });
-        }
-    };
-
-    /**
-     * Handle scroll events for infinite scroll
-     */
-    private handleScroll = (e: React.UIEvent<HTMLDivElement>): void => {
-        if (!this.props.enableInfiniteScroll || this.state.isLoading || !this.props.onLoadMore) return;
-
-        const element = e.currentTarget;
-        const { scrollTop, scrollHeight, clientHeight } = element;
-
-        if (this.feedContainerService.shouldLoadMore(scrollTop, scrollHeight, clientHeight)) {
-            this.handleLoadMore();
-        }
-
-        this.setState({ scrollPosition: scrollTop });
-    };
+    private renderLoadingState = (): ReactNode => (
+        <div style={{ 
+            display: 'flex', 
+            justifyContent: 'center', 
+            alignItems: 'center', 
+            padding: '2rem' 
+        }}>
+            <div style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: '#e5e7eb',
+                animation: 'spin 1s linear infinite'
+            }}></div>
+            <span style={{ marginLeft: '10px' }}>Loading feed...</span>
+        </div>
+    );
 
     /**
      * Render error state
      */
-    private renderError = (): React.ReactNode => {
-        const error = this.feedContainerService.getErrorState();
+    private renderErrorState = (): ReactNode => {
+        const { error } = this.props;
+        
+        if (!error) return null;
 
         return (
-            <div className="feed-error">
-                <h2>Error loading feed</h2>
-                <p>{error || 'Failed to load feed. Please try again later.'}</p>
-                {this.props.handleRefresh && (
-                    <button onClick={this.props.handleRefresh} className="retry-btn">
-                        Try Again
+            <div style={{ 
+                padding: '1rem', 
+                backgroundColor: '#fef2f2', 
+                border: '1px solid #fecaca', 
+                borderRadius: '4px', 
+                color: '#dc2626',
+                marginBottom: '1rem'
+            }}>
+                <p>Error: {error.message}</p>
+            </div>
+        );
+    };
+
+    /**
+     * Render refresh indicator
+     */
+    private renderRefreshIndicator = (): ReactNode => {
+        const { isRefreshing } = this.props;
+        
+        if (!isRefreshing) return null;
+
+        return (
+            <div style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                padding: '4px 8px',
+                backgroundColor: 'white',
+                border: '1px solid #e5e7eb',
+                borderRadius: '4px',
+                fontSize: '12px',
+                color: '#6b7280',
+                boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+            }}>
+                <div style={{
+                    width: '16px',
+                    height: '16px',
+                    borderRadius: '50%',
+                    backgroundColor: '#3b82f6',
+                    animation: 'spin 1s linear infinite'
+                }}></div>
+                <span>Refreshing...</span>
+            </div>
+        );
+    };
+
+    /**
+     * Render feed header
+     */
+    private renderFeedHeader = (): ReactNode => {
+        const { 
+            showHeader = true, 
+            title = 'Feed', 
+            handleRefresh,
+            handleCreatePost,
+            isRefreshing 
+        } = this.props;
+
+        if (!showHeader) return null;
+
+        return (
+            <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                padding: '16px 20px',
+                borderBottom: '1px solid #e5e7eb',
+                backgroundColor: 'white'
+            }}>
+                <h2 style={{
+                    fontSize: '20px',
+                    fontWeight: '600',
+                    color: '#111827',
+                    margin: 0
+                }}>
+                    {title}
+                </h2>
+                
+                <div style={{ display: 'flex', gap: '8px' }}>
+                    {handleCreatePost && (
+                        <button
+                            onClick={handleCreatePost}
+                            style={{
+                                padding: '8px 16px',
+                                backgroundColor: '#3b82f6',
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '6px',
+                                fontSize: '14px',
+                                fontWeight: '500',
+                                cursor: 'pointer',
+                                transition: 'background-color 0.2s ease'
+                            }}
+                            onMouseEnter={(e) => {
+                                e.currentTarget.style.backgroundColor = '#2563eb';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.currentTarget.style.backgroundColor = '#3b82f6';
+                            }}
+                        >
+                            Create Post
+                        </button>
+                    )}
+                    
+                    {handleRefresh && (
+                        <button
+                            onClick={handleRefresh}
+                            disabled={isRefreshing}
+                            style={{
+                                padding: '8px 16px',
+                                backgroundColor: isRefreshing ? '#d1d5db' : '#f3f4f6',
+                                color: isRefreshing ? '#9ca3af' : '#374151',
+                                border: '1px solid #d1d5db',
+                                borderRadius: '6px',
+                                fontSize: '14px',
+                                cursor: isRefreshing ? 'not-allowed' : 'pointer',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6px'
+                            }}
+                        >
+                            <span>↻</span>
+                            Refresh
+                        </button>
+                    )}
+                </div>
+            </div>
+        );
+    };
+
+    /**
+     * Render empty state
+     */
+    private renderEmptyState = (): ReactNode => {
+        const { feedData } = this.props;
+        const posts = feedData?.posts || [];
+
+        if (posts.length > 0) return null;
+
+        return (
+            <div style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                padding: '4rem 2rem',
+                textAlign: 'center'
+            }}>
+                <div style={{
+                    width: '64px',
+                    height: '64px',
+                    borderRadius: '50%',
+                    backgroundColor: '#f3f4f6',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '24px',
+                    color: '#9ca3af',
+                    marginBottom: '16px'
+                }}>
+                    📭
+                </div>
+                
+                <h3 style={{
+                    fontSize: '18px',
+                    fontWeight: '600',
+                    color: '#374151',
+                    marginBottom: '8px'
+                }}>
+                    No posts yet
+                </h3>
+                
+                <p style={{
+                    fontSize: '14px',
+                    color: '#6b7280',
+                    marginBottom: '16px'
+                }}>
+                    Be the first to share something with your community!
+                </p>
+                
+                {this.props.handleCreatePost && (
+                    <button
+                        onClick={this.props.handleCreatePost}
+                        style={{
+                            padding: '10px 20px',
+                            backgroundColor: '#3b82f6',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '6px',
+                            fontSize: '14px',
+                            fontWeight: '500',
+                            cursor: 'pointer'
+                        }}
+                    >
+                        Create First Post
                     </button>
                 )}
             </div>
@@ -266,165 +281,224 @@ class FeedContainer extends BaseClassComponent<IFeedContainerProps, IFeedContain
     };
 
     /**
-     * Render loading state
+     * Render posts list
      */
-    private renderLoading = (): React.ReactNode => (
-        <div className="feed-loading">
-            <div className="loading-spinner"></div>
-            <p>Loading feed...</p>
-        </div>
-    );
+    private renderPostsList = (): ReactNode => {
+        const { feedData } = this.props;
+        const posts = feedData?.posts || [];
 
-    /**
-     * Render empty state
-     */
-    private renderEmpty = (): React.ReactNode => (
-        <div className="feed-empty">
-            <h2>No posts yet</h2>
-            <p>Be the first to share something with the community!</p>
-            {this.props.handleCreatePost && (
-                <button onClick={this.props.handleCreatePost} className="create-post-btn">
-                    Create Post
-                </button>
-            )}
-        </div>
-    );
-
-    /**
-     * Render feed header
-     */
-    private renderHeader = (): React.ReactNode => {
-        if (!this.props.showHeader) return null;
+        if (posts.length === 0) return this.renderEmptyState();
 
         return (
-            <div className="feed-header">
-                <h2>{this.props.title}</h2>
-                <div className="header-actions">
-                    {this.props.handleCreatePost && (
-                        <button onClick={this.props.handleCreatePost} className="create-post-header-btn">
-                            Create Post
-                        </button>
-                    )}
-                    {this.props.handleRefresh && (
-                        <button onClick={this.props.handleRefresh} className="refresh-btn">
-                            Refresh Feed
-                        </button>
-                    )}
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Render create post form overlay
-     */
-    private renderCreateFormOverlay = (): React.ReactNode => {
-        if (!this.state.showCreateFormOverlay) return null;
-
-        return (
-            <div className="form-overlay">
-                <div className="form-container" ref={this.containerRef}>
-                    <div className="form-header">
-                        <h3>Create Post</h3>
-                        <button onClick={this.handleCloseForm} className="close-btn">
-                            ×
-                        </button>
-                    </div>
-                    <div className="form-content">
-                        <p>Post form would go here</p>
-                        {/* CreatePostForm component would be rendered here */}
-                    </div>
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Render feed posts
-     */
-    private renderPosts = (): React.ReactNode => {
-        const posts = this.feedContainerService.getPosts();
-
-        return (
-            <div className="feed-posts">
-                <h3>Feed Posts ({posts.length})</h3>
+            <div style={{ padding: '0 20px' }}>
                 {posts.map((post: any, index: number) => (
-                    <div key={post.id || index} className="post-item">
-                        <h4>{post.title || 'Untitled Post'}</h4>
-                        <p>{post.text || post.content || 'No content'}</p>
-                        {post.createdAt && (
-                            <div className="post-timestamp">
-                                {new Date(post.createdAt).toLocaleString()}
+                    <div
+                        key={post.id || index}
+                        style={{
+                            backgroundColor: 'white',
+                            border: '1px solid #e5e7eb',
+                            borderRadius: '8px',
+                            padding: '16px',
+                            marginBottom: '16px',
+                            boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                        }}
+                    >
+                        <div style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            marginBottom: '12px'
+                        }}>
+                            <div style={{
+                                width: '40px',
+                                height: '40px',
+                                borderRadius: '50%',
+                                backgroundColor: '#3b82f6',
+                                color: 'white',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                fontSize: '16px',
+                                fontWeight: 'bold',
+                                marginRight: '12px'
+                            }}>
+                                {post.author?.name?.charAt(0)?.toUpperCase() || 'U'}
                             </div>
+                            
+                            <div style={{ flex: 1 }}>
+                                <div style={{
+                                    fontSize: '14px',
+                                    fontWeight: '600',
+                                    color: '#111827'
+                                }}>
+                                    {post.author?.name || 'Unknown User'}
+                                </div>
+                                
+                                <div style={{
+                                    fontSize: '12px',
+                                    color: '#6b7280'
+                                }}>
+                                    {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : 'Recently'}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style={{
+                            fontSize: '14px',
+                            lineHeight: '1.5',
+                            color: '#374151',
+                            marginBottom: '12px'
+                        }}>
+                            {post.content || post.text || 'No content'}
+                        </div>
+                        
+                        {post.image && (
+                            <img
+                                src={post.image}
+                                alt="Post image"
+                                style={{
+                                    width: '100%',
+                                    borderRadius: '6px',
+                                    maxHeight: '300px',
+                                    objectFit: 'cover',
+                                    marginBottom: '12px'
+                                }}
+                            />
                         )}
+                        
+                        <div style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            paddingTop: '12px',
+                            borderTop: '1px solid #f3f4f6'
+                        }}>
+                            <div style={{ display: 'flex', gap: '16px' }}>
+                                <button style={{
+                                    background: 'none',
+                                    border: 'none',
+                                    color: '#6b7280',
+                                    fontSize: '12px',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '4px'
+                                }}>
+                                    👍 {post.likes || 0}
+                                </button>
+                                
+                                <button style={{
+                                    background: 'none',
+                                    border: 'none',
+                                    color: '#6b7280',
+                                    fontSize: '12px',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '4px'
+                                }}>
+                                    💬 {post.comments || 0}
+                                </button>
+                                
+                                <button style={{
+                                    background: 'none',
+                                    border: 'none',
+                                    color: '#6b7280',
+                                    fontSize: '12px',
+                                    cursor: 'pointer',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '4px'
+                                }}>
+                                    🔄 Share
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 ))}
-                {this.state.isLoading && (
-                    <div className="loading-more">
-                        <div className="loading-spinner"></div>
-                        <p>Loading more posts...</p>
-                    </div>
-                )}
             </div>
         );
     };
 
     /**
-     * Get layout-specific classes
+     * Render load more button
      */
-    private getLayoutClasses = (): string => {
-        const baseClass = 'feed-container';
-        const layoutClass = `layout-${this.props.layout || 'default'}`;
-        return `${baseClass} ${layoutClass}`;
+    private renderLoadMore = (): ReactNode => {
+        const { onLoadMore, feedData } = this.props;
+        const posts = feedData?.posts || [];
+        const hasMore = feedData?.hasMore !== false && posts.length > 0;
+
+        if (!hasMore || !onLoadMore) return null;
+
+        return (
+            <div style={{ padding: '20px', textAlign: 'center' }}>
+                <button
+                    onClick={onLoadMore}
+                    style={{
+                        padding: '10px 24px',
+                        backgroundColor: '#f3f4f6',
+                        color: '#374151',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '6px',
+                        fontSize: '14px',
+                        fontWeight: '500',
+                        cursor: 'pointer',
+                        transition: 'background-color 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = '#e5e7eb';
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = '#f3f4f6';
+                    }}
+                >
+                    Load More Posts
+                </button>
+            </div>
+        );
     };
 
     /**
      * Main render method
      */
-    override render(): React.ReactNode {
-        const { className, testId } = this.props;
-        const loading = this.feedContainerService.getLoadingState();
-        const error = this.feedContainerService.getErrorState();
-        const posts = this.feedContainerService.getPosts();
+    render(): ReactNode {
+        const { 
+            isLoading,
+            hasError,
+            error,
+            layout = 'default',
+            className,
+            testId,
+            onHandleScroll,
+            enableInfiniteScroll = false
+        } = this.props;
 
-        if (error) {
-            return (
-                <div
-                    className={`${this.getLayoutClasses()} ${className || ''}`}
-                    data-testid={testId}
-                >
-                    {this.renderError()}
-                </div>
-            );
-        }
+        if (isLoading) return this.renderLoadingState();
+        if (hasError && error) return this.renderErrorState();
+
+        const layoutStyles = {
+            default: { maxWidth: '800px', margin: '0 auto' },
+            mobile: { maxWidth: '100%' },
+            wide: { maxWidth: '1200px', margin: '0 auto' }
+        };
 
         return (
-            <div
-                className={`${this.getLayoutClasses()} ${className || ''}`}
+            <div 
+                className={className}
+                style={{
+                    ...layoutStyles[layout],
+                    backgroundColor: '#f9fafb',
+                    borderRadius: '12px',
+                    overflow: 'hidden',
+                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+                    position: 'relative'
+                }}
                 data-testid={testId}
-                onScroll={this.handleScroll}
+                onScroll={enableInfiniteScroll ? onHandleScroll : undefined}
             >
-                {/* Header */}
-                {this.renderHeader()}
-
-                {/* Create Post Form Overlay */}
-                {this.renderCreateFormOverlay()}
-
-                {/* Feed Content */}
-                {loading && posts.length === 0 ? (
-                    this.renderLoading()
-                ) : posts.length === 0 ? (
-                    this.renderEmpty()
-                ) : (
-                    this.renderPosts()
-                )}
-
-                {/* Global Loading Overlay */}
-                {loading && posts.length > 0 && (
-                    <div className="global-loading-overlay">
-                        <div className="loading-spinner"></div>
-                    </div>
-                )}
+                {this.renderFeedHeader()}
+                {this.renderRefreshIndicator()}
+                {this.renderPostsList()}
+                {this.renderLoadMore()}
             </div>
         );
     }

@@ -1,155 +1,206 @@
-import React from 'react';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { IPollFormProps, IPollFormState } from './interfaces/PollForm';
+import React, { PureComponent, ReactNode } from 'react';
+import { IPollFormProps } from './interfaces/PollForm';
 
 /**
- * PollForm Service - Handles poll form validation and operations
+ * Extended props for PollForm presentational component
  */
-class PollFormService {
-    /**
-     * Validate specific option
-     */
-    validateOption(optionNumber: number, postData: any): boolean {
-        // Require option3 to be filled if option4 is filled
-        return optionNumber === 4 && postData.option3 && !postData.option3.trim();
-    }
-
-    /**
-     * Get validation errors for all options
-     */
-    getValidationErrors(postData: any, maxOptions: number): Record<number, boolean> {
-        const errors: Record<number, boolean> = {};
-
-        for (let i = 1; i <= maxOptions; i++) {
-            errors[i] = this.validateOption(i, postData);
-        }
-
-        return errors;
-    }
-
-    /**
-     * Handle option changes
-     */
-    handleOptionChange(field: string, value: string, handleChange: (field: string, value: string) => void): void {
-        handleChange(field, value);
-    }
-
-    /**
-     * Handle form errors
-     */
-    handleError(error: Error): void {
-        console.error('PollForm error:', error);
-    }
+interface IPollFormPresentationalProps {
+    postData: any;
+    pollView: any;
+    validationErrors?: Record<number, boolean>;
+    hasError?: boolean;
+    error?: Error | null;
+    maxOptions?: number;
+    showValidation?: boolean;
+    onOptionChange?: (field: string, value: string) => void;
+    onTogglePoll?: () => void;
+    onClearError?: () => void;
+    testId?: string;
 }
 
 /**
- * PollForm Component - Class-based implementation
+ * PollForm presentational component for poll creation.
  * 
- * This component renders a form for creating a poll with multiple options.
- * The form allows users to add up to four options and provides a button to remove the poll entirely.
- * The form is conditionally rendered based on poll view state with proper validation.
- * 
- * Converted to class-based component following enterprise patterns with proper state management
- * and lifecycle handling.
- * 
- * Extends BaseClassComponent for consistent architecture and error handling.
- * 
- * @param {IPollFormProps} props - The component props.
- * @returns {JSX.Element} - The rendered PollForm component.
+ * Pure component that handles only UI rendering without business logic.
+ * All state and business logic is managed by PollFormContainer.
  */
-class PollForm extends BaseClassComponent<IPollFormProps, IPollFormState> {
-    private pollFormService: PollFormService;
-
-    constructor(props: IPollFormProps) {
-        super(props);
-
-        this.pollFormService = new PollFormService();
-
-        this.state = {
-            isMounted: false,
-            hasError: false,
-            error: null,
-            validationErrors: {}
-        };
-    }
-
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.updateValidationErrors();
-    }
-
-    override componentDidUpdate(prevProps: IPollFormProps): void {
-        if (prevProps.postData !== this.props.postData ||
-            prevProps.showValidation !== this.props.showValidation) {
-            this.updateValidationErrors();
-        }
-    }
-
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
-    }
+export class PollForm extends PureComponent<IPollFormPresentationalProps> {
+    static displayName = 'PollForm';
 
     /**
-     * Update validation errors
+     * Render error state
      */
-    private updateValidationErrors = (): void => {
-        const { postData, maxOptions = 4 } = this.props;
-        const validationErrors = this.pollFormService.getValidationErrors(postData, maxOptions);
+    private renderErrorState = (): ReactNode => {
+        const { error, onClearError } = this.props;
+        
+        if (!error) return null;
 
-        this.setState({ validationErrors });
-    };
-
-    /**
-     * Handle option changes
-     */
-    private handleOptionChange = (field: string, value: string): void => {
-        this.pollFormService.handleOptionChange(field, value, this.props.handleChange);
-    };
-
-    /**
-     * Get validation error for specific option
-     */
-    private getOptionError = (optionNumber: number): boolean => {
-        const { showValidation = true } = this.props;
-        if (!showValidation) return false;
-
-        return this.state.validationErrors[optionNumber] || false;
+        return (
+            <div style={{ 
+                padding: '1rem', 
+                backgroundColor: '#fef2f2', 
+                border: '1px solid #fecaca', 
+                borderRadius: '4px', 
+                color: '#dc2626',
+                marginBottom: '1rem'
+            }}>
+                <p>Error: {error.message}</p>
+                <button
+                    onClick={onClearError}
+                    style={{
+                        marginTop: '0.5rem',
+                        padding: '4px 8px',
+                        backgroundColor: '#ef4444',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '4px',
+                        cursor: 'pointer'
+                    }}
+                >
+                    Clear Error
+                </button>
+            </div>
+        );
     };
 
     /**
      * Render poll option input
      */
-    private renderPollOption = (optionNumber: number, placeholder: string): React.ReactNode => {
+    private renderPollOption = (optionNumber: number): ReactNode => {
+        const { 
+            postData, 
+            validationErrors = {}, 
+            showValidation = false,
+            onOptionChange 
+        } = this.props;
+
         const fieldName = `option${optionNumber}`;
-        const value = this.props.postData?.[fieldName] ?? "";
-        const hasError = this.getOptionError(optionNumber);
+        const hasError = showValidation && validationErrors[optionNumber];
+        const value = postData?.[fieldName] || '';
 
         return (
-            <div key={fieldName} className={`poll-option-input ${hasError ? 'has-error' : ''}`}>
+            <div key={fieldName} style={{ marginBottom: '12px' }}>
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    marginBottom: '4px'
+                }}>
+                    <span style={{
+                        fontSize: '14px',
+                        fontWeight: '500',
+                        color: '#374151',
+                        marginRight: '8px'
+                    }}>
+                        Option {optionNumber}
+                    </span>
+                    
+                    {hasError && (
+                        <span style={{
+                            fontSize: '12px',
+                            color: '#ef4444',
+                            fontStyle: 'italic'
+                        }}>
+                            This field is required when Option 4 is filled
+                        </span>
+                    )}
+                </div>
+                
                 <input
                     type="text"
-                    name={fieldName}
-                    placeholder={placeholder}
                     value={value}
-                    onChange={(e) => this.handleOptionChange(fieldName, e.target.value)}
-                    className="poll-input"
+                    onChange={(e) => onOptionChange?.(fieldName, e.target.value)}
+                    placeholder={`Enter option ${optionNumber}`}
+                    style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        border: hasError ? '1px solid #ef4444' : '1px solid #d1d5db',
+                        borderRadius: '6px',
+                        fontSize: '14px',
+                        outline: 'none',
+                        backgroundColor: 'white',
+                        color: '#111827'
+                    }}
+                    onFocus={(e) => {
+                        e.currentTarget.style.borderColor = hasError ? '#ef4444' : '#3b82f6';
+                        e.currentTarget.style.boxShadow = hasError 
+                            ? '0 0 0 3px rgba(239, 68, 68, 0.1)' 
+                            : '0 0 0 3px rgba(59, 130, 246, 0.1)';
+                    }}
+                    onBlur={(e) => {
+                        e.currentTarget.style.borderColor = hasError ? '#ef4444' : '#d1d5db';
+                        e.currentTarget.style.boxShadow = 'none';
+                    }}
                 />
-                {hasError && (
-                    <span className="error-message">This field is required when option 4 is filled</span>
+            </div>
+        );
+    };
+
+    /**
+     * Render poll options section
+     */
+    private renderPollOptions = (): ReactNode => {
+        const { maxOptions = 4 } = this.props;
+
+        return (
+            <div style={{ marginBottom: '16px' }}>
+                <h3 style={{
+                    fontSize: '16px',
+                    fontWeight: '600',
+                    color: '#111827',
+                    marginBottom: '12px'
+                }}>
+                    Poll Options
+                </h3>
+                
+                {Array.from({ length: maxOptions }, (_, index) => 
+                    this.renderPollOption(index + 1)
                 )}
             </div>
         );
     };
 
     /**
-     * Render error state
+     * Render form actions
      */
-    protected override renderError = (): React.ReactNode => {
-        if (!this.state.hasError) return null;
+    private renderFormActions = (): ReactNode => {
+        const { onTogglePoll } = this.props;
 
         return (
-            <div className="poll-form-error">
-                <p>Error: {this.state.error?.message}</p>
+            <div style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginTop: '20px',
+                paddingTop: '16px',
+                borderTop: '1px solid #e5e7eb'
+            }}>
+                <div style={{ fontSize: '14px', color: '#6b7280' }}>
+                    Add up to {this.props.maxOptions || 4} options for your poll
+                </div>
+                
+                <button
+                    type="button"
+                    onClick={onTogglePoll}
+                    style={{
+                        padding: '8px 16px',
+                        backgroundColor: '#ef4444',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '6px',
+                        fontSize: '14px',
+                        fontWeight: '500',
+                        cursor: 'pointer',
+                        transition: 'background-color 0.2s ease'
+                    }}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = '#dc2626';
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = '#ef4444';
+                    }}
+                >
+                    Remove Poll
+                </button>
             </div>
         );
     };
@@ -157,29 +208,64 @@ class PollForm extends BaseClassComponent<IPollFormProps, IPollFormState> {
     /**
      * Main render method
      */
-    override render(): React.ReactNode {
-        const { pollView, maxOptions = 4, testId } = this.props;
+    render(): ReactNode {
+        const { 
+            hasError,
+            error,
+            pollView,
+            testId
+        } = this.props;
 
-        if (!pollView?.enabled) {
-            return null;
-        }
+        if (hasError && error) return this.renderErrorState();
+
+        // Don't render if poll view is not active
+        if (!pollView) return null;
 
         return (
-            <div className="poll-form" data-testid={testId}>
-                {this.renderError()}
-
-                <div className="poll-form-body">
-                    {this.renderPollOption(1, "yes")}
-                    {this.renderPollOption(2, "no")}
-                    {this.renderPollOption(3, "add another option")}
-                    {maxOptions >= 4 && this.renderPollOption(4, "add another option")}
+            <div 
+                style={{
+                    backgroundColor: 'white',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '12px',
+                    padding: '20px',
+                    marginBottom: '16px',
+                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
+                }}
+                data-testid={testId}
+            >
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    marginBottom: '16px'
+                }}>
+                    <div style={{
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        backgroundColor: '#3b82f6',
+                        color: 'white',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        marginRight: '12px'
+                    }}>
+                        📊
+                    </div>
+                    
+                    <h2 style={{
+                        fontSize: '18px',
+                        fontWeight: '600',
+                        color: '#111827',
+                        margin: 0
+                    }}>
+                        Create Poll
+                    </h2>
                 </div>
 
-                <div className="poll-form-actions">
-                    <button className="remove-poll" onClick={this.props.togglePoll}>
-                        remove poll
-                    </button>
-                </div>
+                {this.renderPollOptions()}
+                {this.renderFormActions()}
             </div>
         );
     }

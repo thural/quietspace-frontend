@@ -1,9 +1,11 @@
-import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
-
 /**
- * Consumer function type
+ * Chat Headline Component Interfaces
+ * 
+ * Defines TypeScript interfaces for ChatHeadline component
+ * following enterprise architecture patterns with comprehensive type safety.
  */
+
+
 export type ConsumerFn = () => void;
 
 /**
@@ -19,8 +21,9 @@ export type ConsumerFn = () => void;
  * @property {string} [subtitle] - Optional subtitle to display
  * @property {() => void} [onAvatarClick] - Function to handle avatar click
  * @property {() => void} [onTitleClick] - Function to handle title click
+ * @property {string} [testId] - Test ID for testing
  */
-export interface IChatHeadlineProps extends ISharedComponentProps {
+export interface IChatHeadlineProps {
     userId: string;
     recipientName: string;
     handleDeleteChat?: ConsumerFn;
@@ -30,6 +33,12 @@ export interface IChatHeadlineProps extends ISharedComponentProps {
     subtitle?: string;
     onAvatarClick?: () => void;
     onTitleClick?: () => void;
+    testId?: string;
+    // Container props
+    isOnline?: boolean;
+    isMenuOpen?: boolean;
+    isLoading?: boolean;
+    onClearLoading?: () => void;
 }
 
 /**
@@ -40,7 +49,7 @@ export interface IChatHeadlineProps extends ISharedComponentProps {
  * @property {boolean} isMenuOpen - Whether the chat menu is open
  * @property {boolean} isLoading - Loading state
  */
-export interface IChatHeadlineState extends IBaseComponentState {
+export interface IChatHeadlineState {
     isOnline: boolean;
     isMenuOpen: boolean;
     isLoading: boolean;

@@ -1,303 +1,293 @@
-import React from 'react';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { IChatSidebarProps, IChatSidebarState, IChatData } from './interfaces/IChatSidebar';
-import { Container } from "@/shared/ui/components";
-import Typography from "@/shared/Typography";
-import ChatCard from "./ChatCard";
-import ChatQuery from "./ChatQuery";
+import React, { PureComponent, ReactNode } from 'react';
+import { IChatSidebarProps, IChatSidebarData } from './interfaces/IChatSidebar';
 
 /**
- * ChatSidebar Component - Class-based implementation
- * 
- * Displays a list of chats with search, typing indicators, and presence indicators.
- * Manages chat selection, filtering, and real-time updates.
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * Extended props for ChatSidebar presentational component
  */
-class ChatSidebar extends BaseClassComponent<IChatSidebarProps, IChatSidebarState> {
-    private chatService: ChatService;
-    private searchTimeout: NodeJS.Timeout | null = null;
+interface IChatSidebarPresentationalProps {
+    chats: IChatSidebarData[];
+    searchQuery?: string;
+    isLoading?: boolean;
+    isCollapsed?: boolean;
+    filteredChats?: IChatSidebarData[];
+    showCreateChat?: boolean;
+    selectedChatId?: string;
+    showSearch?: boolean;
+    showTypingIndicators?: boolean;
+    showOnlineStatus?: boolean;
+    compact?: boolean;
+    searchPlaceholder?: string;
+    header?: ReactNode;
+    footer?: ReactNode;
+    onSearch?: (query: string) => void;
+    onChatSelect?: (chatId: string) => void;
+    onToggleCollapse?: () => void;
+    onCreateChat?: () => void;
+    onCloseCreateChat?: () => void;
+    onClearLoading?: () => void;
+    onClearError?: () => void;
+    testId?: string;
+    error?: Error | null;
+}
 
-    constructor(props: IChatSidebarProps) {
-        super(props);
-        this.chatService = new ChatService();
-    }
-
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.loadChats();
-        this.setupPresenceIndicators();
-    }
-
-    override componentDidUpdate(prevProps: IChatSidebarProps): void {
-        if (prevProps.chats !== this.props.chats) {
-            this.updateChats();
-        }
-
-        if (prevProps.selectedChatId !== this.props.selectedChatId) {
-            this.updateSelectedChat();
-        }
-    }
-
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
-        this.clearSearchTimeout();
-    }
-
-    /**
-     * Load chats data
-     */
-    private loadChats = async (): Promise<void> => {
-        try {
-            this.setState({ isLoading: true });
-
-            // Use props chats or fetch from service
-            const chats = this.props.chats || await this.chatService.getChats();
-
-            this.setState({
-                chats,
-                filteredChats: chats,
-                isLoading: false
-            });
-        } catch (error) {
-            this.setState({
-                error: error as Error,
-                isLoading: false
-            });
-        }
-    };
+/**
+ * ChatSidebar presentational component for chat list.
+ * 
+ * Pure component that handles only UI rendering without business logic.
+ * All state and business logic is managed by ChatSidebarContainer.
+ */
+export class ChatSidebar extends PureComponent<IChatSidebarPresentationalProps> {
+    static displayName = 'ChatSidebar';
 
     /**
-     * Update chats when props change
+     * Render loading state
      */
-    private updateChats = (): void => {
-        const { chats } = this.props;
-        const { searchQuery } = this.state;
-
-        this.setState({ chats });
-
-        if (searchQuery) {
-            this.filterChats(searchQuery);
-        } else {
-            this.setState({ filteredChats: chats });
-        }
-    };
+    private renderLoadingState = (): ReactNode => (
+        <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '2rem'
+        }}>
+            <div style={{
+                width: '40px',
+                height: '40px',
+                borderRadius: '50%',
+                backgroundColor: '#e5e7eb',
+                animation: 'spin 1s linear infinite'
+            }}></div>
+            <span style={{ marginLeft: '10px' }}>Loading chats...</span>
+        </div>
+    );
 
     /**
-     * Update selected chat
+     * Render error state
      */
-    private updateSelectedChat = (): void => {
-        const { selectedChatId } = this.props;
-        this.setState({ selectedChatId });
-    };
+    private renderErrorState = (): ReactNode => {
+        const { error } = this.props;
 
-    /**
-     * Setup presence indicators
-     */
-    private setupPresenceIndicators = (): void => {
-        if (this.props.showOnlineStatus || this.props.showTypingStatus) {
-            // Initialize presence tracking
-            this.chatService.initializePresenceTracking();
-        }
-    };
-
-    /**
-     * Clear search timeout
-     */
-    private clearSearchTimeout = (): void => {
-        if (this.searchTimeout) {
-            clearTimeout(this.searchTimeout);
-            this.searchTimeout = null;
-        }
-    };
-
-    /**
-     * Handle search input change
-     */
-    private handleSearchChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-        const query = event.target.value;
-
-        this.setState({ searchQuery: query });
-
-        // Debounce search
-        this.clearSearchTimeout();
-        this.searchTimeout = setTimeout(() => {
-            this.filterChats(query);
-        }, 300);
-    };
-
-    /**
-     * Filter chats based on search query
-     */
-    private filterChats = (query: string): void => {
-        const { chats } = this.state;
-
-        if (!query.trim()) {
-            this.setState({ filteredChats: chats });
-            return;
-        }
-
-        const filtered = chats.filter(chat =>
-            chat.name.toLowerCase().includes(query.toLowerCase()) ||
-            chat.username.toLowerCase().includes(query.toLowerCase()) ||
-            chat.recentText.toLowerCase().includes(query.toLowerCase())
-        );
-
-        this.setState({ filteredChats: filtered });
-    };
-
-    /**
-     * Handle chat selection
-     */
-    private handleChatSelect = (chatId: string): void => {
-        const { onChatSelect } = this.props;
-
-        this.setState({ selectedChatId: chatId });
-
-        if (onChatSelect) {
-            onChatSelect(chatId);
-        }
-    };
-
-    /**
-     * Handle create chat
-     */
-    private handleCreateChat = (): void => {
-        this.setState({ showCreateChatDialog: true });
-    };
-
-    /**
-     * Handle close create chat dialog
-     */
-    private handleCloseCreateChat = (): void => {
-        this.setState({ showCreateChatDialog: false });
-    };
-
-    /**
-     * Handle chat created
-     */
-    private handleChatCreated = (newChat: IChatData): void => {
-        const { chats } = this.state;
-        const updatedChats = [newChat, ...chats];
-
-        this.setState({
-            chats: updatedChats,
-            filteredChats: updatedChats,
-            showCreateChatDialog: false
-        });
-
-        if (this.props.onChatCreate) {
-            this.props.onChatCreate(newChat);
-        }
-    };
-
-    /**
-     * Get participant IDs for typing indicators
-     */
-    private getParticipantIds = (chat: IChatData): string[] => {
-        return chat.members?.map(member => member.id) || [];
-    };
-
-    /**
-     * Render search input
-     */
-    private renderSearchInput = (): React.ReactNode => {
-        const { showSearch = true, searchPlaceholder = 'Search chats...' } = this.props;
-        const { searchQuery } = this.state;
-
-        if (!showSearch) {
-            return null;
-        }
+        if (!error) return null;
 
         return (
-            <div className="search-input-container">
-                <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={this.handleSearchChange}
-                    placeholder={searchPlaceholder}
-                    className="search-input"
-                    data-testid="chat-search-input"
-                />
-                {searchQuery && (
-                    <button
-                        className="clear-search-button"
-                        onClick={() => this.setState({ searchQuery: '', filteredChats: this.state.chats })}
-                        aria-label="Clear search"
-                    >
-                        ×
-                    </button>
-                )}
+            <div style={{
+                padding: '1rem',
+                backgroundColor: '#fef2f2',
+                border: '1px solid #fecaca',
+                borderRadius: '4px',
+                color: '#dc2626',
+                marginBottom: '1rem'
+            }}>
+                <p>Error: {error.message}</p>
             </div>
         );
     };
 
     /**
-     * Render create chat button
+     * Render search input
      */
-    private renderCreateChatButton = (): React.ReactNode => {
-        const { showCreateChat = true } = this.props;
+    private renderSearchInput = (): ReactNode => {
+        const { showSearch = true, searchQuery = '', searchPlaceholder, onSearch } = this.props;
 
-        if (!showCreateChat) {
-            return null;
-        }
+        if (!showSearch) return null;
 
         return (
-            <button
-                className="create-chat-button"
-                onClick={this.handleCreateChat}
-                aria-label="Create new chat"
-            >
-                ➕ New Chat
-            </button>
+            <div style={{ padding: '12px', borderBottom: '1px solid #e5e7eb' }}>
+                <input
+                    type="text"
+                    placeholder={searchPlaceholder || 'Search chats...'}
+                    value={searchQuery}
+                    onChange={(e) => onSearch?.(e.target.value)}
+                    style={{
+                        width: '100%',
+                        padding: '8px 12px',
+                        border: '1px solid #d1d5db',
+                        borderRadius: '6px',
+                        fontSize: '14px',
+                        outline: 'none'
+                    }}
+                    onFocus={(e) => {
+                        e.currentTarget.style.borderColor = '#3b82f6';
+                        e.currentTarget.style.boxShadow = '0 0 0 3px rgba(59, 130, 246, 0.1)';
+                    }}
+                    onBlur={(e) => {
+                        e.currentTarget.style.borderColor = '#d1d5db';
+                        e.currentTarget.style.boxShadow = 'none';
+                    }}
+                />
+            </div>
+        );
+    };
+
+    /**
+     * Render online status indicator
+     */
+    private renderOnlineStatus = (chat: IChatSidebarData): ReactNode => {
+        const { showOnlineStatus } = this.props;
+
+        if (!showOnlineStatus) return null;
+
+        return (
+            <div style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                marginLeft: '8px'
+            }}>
+                <div style={{
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '50%',
+                    backgroundColor: chat.isActive ? '#10b981' : '#ef4444',
+                    animation: chat.isActive ? 'pulse 2s infinite' : 'none'
+                }}></div>
+            </div>
         );
     };
 
     /**
      * Render typing indicator
      */
-    private renderTypingIndicator = (chat: IChatData): React.ReactNode => {
-        const { showTypingStatus = true } = this.props;
+    private renderTypingIndicator = (chat: IChatSidebarData): ReactNode => {
+        const { showTypingIndicators } = this.props;
 
-        if (!showTypingStatus) {
-            return null;
-        }
+        if (!showTypingIndicators) return null;
 
         return (
-            <div className="typing-indicator">
-                <span className="typing-text">...</span>
+            <div style={{
+                fontSize: '12px',
+                color: '#6b7280',
+                fontStyle: 'italic',
+                marginTop: '4px'
+            }}>
+                Someone is typing...
             </div>
         );
     };
 
     /**
-     * Render presence indicators
+     * Render chat item
      */
-    private renderPresenceIndicators = (chat: IChatData): React.ReactNode => {
-        const { showOnlineStatus = true } = this.props;
-
-        if (!showOnlineStatus || !chat.members || chat.members.length <= 2) {
-            return null;
-        }
+    private renderChatItem = (chat: IChatSidebarData): ReactNode => {
+        const { selectedChatId, onChatSelect, compact } = this.props;
+        const isSelected = chat.id === selectedChatId;
 
         return (
-            <div className="presence-indicators">
-                <div className="member-avatars">
-                    {chat.members.slice(0, 3).map((member, index) => (
-                        <div
-                            key={member.id}
-                            className="member-avatar"
-                            style={{
-                                backgroundImage: `url(${member.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.id}`})`,
-                                zIndex: 3 - index
-                            }}
-                        />
-                    ))}
-                    {chat.members.length > 3 && (
-                        <div className="more-members">
-                            +{chat.members.length - 3}
-                        </div>
-                    )}
+            <div
+                key={chat.id}
+                onClick={() => onChatSelect?.(chat.id)}
+                onMouseEnter={(e) => {
+                    if (!isSelected) {
+                        e.currentTarget.style.backgroundColor = '#f9fafb';
+                    }
+                }}
+                onMouseLeave={(e) => {
+                    if (!isSelected) {
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                    } else {
+                        e.currentTarget.style.backgroundColor = '#eff6ff';
+                    }
+                }}
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    padding: compact ? '8px 12px' : '12px',
+                    borderBottom: '1px solid #f3f4f6',
+                    cursor: 'pointer',
+                    backgroundColor: isSelected ? '#eff6ff' : 'transparent',
+                    transition: 'background-color 0.2s ease'
+                }}
+            >
+                {/* Avatar */}
+                <div style={{
+                    width: compact ? '32px' : '40px',
+                    height: compact ? '32px' : '40px',
+                    borderRadius: '50%',
+                    backgroundColor: '#3b82f6',
+                    color: 'white',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: compact ? '12px' : '16px',
+                    fontWeight: 'bold',
+                    marginRight: '12px',
+                    flexShrink: 0
+                }}>
+                    {chat.name.charAt(0)?.toUpperCase() || 'C'}
                 </div>
+
+                {/* Chat Info */}
+                <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: '4px'
+                    }}>
+                        <span style={{
+                            fontWeight: '500',
+                            color: '#111827',
+                            fontSize: compact ? '14px' : '16px',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                        }}>
+                            {chat.name}
+                        </span>
+                        {this.renderOnlineStatus(chat)}
+                    </div>
+
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '8px'
+                    }}>
+                        <span style={{
+                            color: '#6b7280',
+                            fontSize: compact ? '12px' : '14px',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            flex: 1
+                        }}>
+                            {chat.recentText}
+                        </span>
+
+                        {chat.timestamp && (
+                            <span style={{
+                                color: '#9ca3af',
+                                fontSize: '12px',
+                                whiteSpace: 'nowrap'
+                            }}>
+                                {new Date(chat.timestamp).toLocaleTimeString([], {
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                })}
+                            </span>
+                        )}
+                    </div>
+
+                    {this.renderTypingIndicator(chat)}
+                </div>
+
+                {/* Unread Count */}
+                {chat.unreadCount && chat.unreadCount > 0 && (
+                    <div style={{
+                        backgroundColor: '#ef4444',
+                        color: 'white',
+                        borderRadius: '50%',
+                        width: '20px',
+                        height: '20px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        marginLeft: '8px',
+                        flexShrink: 0
+                    }}>
+                        {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
+                    </div>
+                )}
             </div>
         );
     };
@@ -305,217 +295,116 @@ class ChatSidebar extends BaseClassComponent<IChatSidebarProps, IChatSidebarStat
     /**
      * Render chat list
      */
-    private renderChatList = (): React.ReactNode => {
-        const { filteredChats, selectedChatId } = this.state;
-        const { compact = false } = this.props;
+    private renderChatList = (): ReactNode => {
+        const { filteredChats = [] } = this.props;
 
         if (filteredChats.length === 0) {
             return (
-                <div className="empty-state">
-                    <Typography ta="center" className="empty-message">
-                        {this.state.searchQuery ? 'No chats found' : 'No chats yet'}
-                    </Typography>
+                <div style={{
+                    padding: '2rem',
+                    textAlign: 'center',
+                    color: '#6b7280'
+                }}>
+                    No chats found
                 </div>
             );
         }
 
         return (
-            <div className={`chat-list ${compact ? 'compact' : ''}`}>
-                {filteredChats.map((chat) => (
-                    <div key={chat.id} className="chat-item-container">
-                        <ChatCard
-                            chat={chat}
-                            isSelected={selectedChatId === chat.id}
-                            onClick={() => this.handleChatSelect(chat.id)}
-                            compact={compact}
-                        />
-
-                        {/* Typing indicator */}
-                        {this.renderTypingIndicator(chat)}
-
-                        {/* Presence indicators for group chats */}
-                        {this.renderPresenceIndicators(chat)}
-                    </div>
-                ))}
+            <div style={{
+                overflowY: 'auto',
+                flex: 1,
+                backgroundColor: 'white'
+            }}>
+                {filteredChats.map(chat => this.renderChatItem(chat))}
             </div>
         );
     };
 
     /**
-     * Render create chat dialog
+     * Render header
      */
-    private renderCreateChatDialog = (): React.ReactNode => {
-        const { showCreateChatDialog } = this.state;
+    private renderHeader = (): ReactNode => {
+        const { header, isCollapsed, onToggleCollapse } = this.props;
 
-        if (!showCreateChatDialog) {
-            return null;
-        }
+        if (header) return header;
 
         return (
-            <div className="create-chat-dialog-overlay">
-                <div className="create-chat-dialog">
-                    <div className="dialog-header">
-                        <h3>Create New Chat</h3>
-                        <button
-                            className="close-button"
-                            onClick={this.handleCloseCreateChat}
-                            aria-label="Close dialog"
-                        >
-                            ×
-                        </button>
-                    </div>
-                    <div className="dialog-content">
-                        <input
-                            type="text"
-                            placeholder="Chat name"
-                            className="chat-name-input"
-                        />
-                        <textarea
-                            placeholder="Chat description (optional)"
-                            className="chat-description-input"
-                        />
-                    </div>
-                    <div className="dialog-actions">
-                        <button
-                            className="cancel-button"
-                            onClick={this.handleCloseCreateChat}
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            className="create-button"
-                            onClick={() => this.handleChatCreated({
-                                id: `chat-${Date.now()}`,
-                                name: 'New Chat',
-                                username: 'New Chat',
-                                recentText: 'Start a conversation...',
-                                contactId: 'system',
-                                timestamp: new Date(),
-                                unreadCount: 0,
-                                isActive: false,
-                                members: []
-                            })}
-                        >
-                            Create
-                        </button>
-                    </div>
-                </div>
+            <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                padding: '16px',
+                borderBottom: '1px solid #e5e7eb',
+                backgroundColor: '#f9fafb'
+            }}>
+                <h2 style={{
+                    margin: 0,
+                    fontSize: '18px',
+                    fontWeight: 'bold',
+                    color: '#111827'
+                }}>
+                    Chats
+                </h2>
+                <button
+                    onClick={onToggleCollapse}
+                    style={{
+                        background: 'none',
+                        border: 'none',
+                        fontSize: '20px',
+                        cursor: 'pointer',
+                        color: '#6b7280',
+                        padding: '4px'
+                    }}
+                >
+                    {isCollapsed ? '→' : '←'}
+                </button>
             </div>
-        );
-    };
-
-    /**
-     * Render loading state
-     */
-    private renderLoadingState = (): React.ReactNode => {
-        return (
-            <Container className="chat-sidebar loading">
-                <div className="skeleton-search" />
-                <div className="skeleton-list">
-                    {[1, 2, 3, 4, 5].map(i => (
-                        <div key={i} className="skeleton-chat-card">
-                            <div className="skeleton-avatar" />
-                            <div className="skeleton-content">
-                                <div className="skeleton-title" />
-                                <div className="skeleton-message" />
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </Container>
-        );
-    };
-
-    /**
-     * Render error state
-     */
-    private renderErrorState = (): React.ReactNode => {
-        const { error } = this.state;
-        return (
-            <Container className="chat-sidebar error">
-                <div className="error-content">
-                    <Typography ta="center" color="error">
-                        Error loading chats: {error?.message}
-                    </Typography>
-                    <button
-                        className="retry-button"
-                        onClick={() => this.loadChats()}
-                    >
-                        Retry
-                    </button>
-                </div>
-            </Container>
         );
     };
 
     /**
      * Main render method
      */
-    override render(): React.ReactNode {
-        const { testId, className = '', customHeader, customFooter } = this.props;
-        const { hasError, error, isLoading } = this.state;
+    render(): ReactNode {
+        const {
+            isLoading,
+            error,
+            header,
+            footer,
+            testId
+        } = this.props;
 
-        // Handle error state
-        if (hasError && error) {
-            return this.renderErrorState();
-        }
-
-        // Handle loading state
-        if (isLoading) {
-            return this.renderLoadingState();
-        }
+        if (isLoading) return this.renderLoadingState();
+        if (error) return this.renderErrorState();
 
         return (
-            <Container
-                className={`chat-sidebar ${className}`}
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    height: '100%',
+                    backgroundColor: 'white',
+                    border: '1px solid #e5e7eb',
+                    borderRadius: '8px',
+                    overflow: 'hidden'
+                }}
                 data-testid={testId}
             >
-                {/* Custom Header */}
-                {customHeader}
-
-                {/* Default Header */}
-                {!customHeader && (
-                    <div className="sidebar-header">
-                        <Typography variant="h4" className="sidebar-title">
-                            Chats
-                        </Typography>
-                        {this.renderCreateChatButton()}
+                {this.renderHeader()}
+                {this.renderSearchInput()}
+                {this.renderChatList()}
+                {footer && (
+                    <div style={{
+                        borderTop: '1px solid #e5e7eb',
+                        padding: '12px',
+                        backgroundColor: '#f9fafb'
+                    }}>
+                        {footer}
                     </div>
                 )}
-
-                {/* Search Input */}
-                {this.renderSearchInput()}
-
-                {/* Chat Query Component */}
-                <ChatQuery chat={this.props.chat} />
-
-                {/* Chat List */}
-                <div className="chat-list-container">
-                    {this.renderChatList()}
-                </div>
-
-                {/* Custom Footer */}
-                {customFooter}
-
-                {/* Create Chat Dialog */}
-                {this.renderCreateChatDialog()}
-            </Container>
+            </div>
         );
-    }
-}
-
-/**
- * Chat service class for handling chat operations
- */
-class ChatService {
-    async getChats(): Promise<IChatData[]> {
-        // In a real implementation, this would call an API
-        console.log('Fetching chats');
-        return [];
-    }
-
-    initializePresenceTracking(): void {
-        console.log('Initializing presence tracking');
     }
 }
 

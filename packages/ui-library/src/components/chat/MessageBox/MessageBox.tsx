@@ -1,292 +1,252 @@
-import React from 'react';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { IMessageBoxProps, IMessageBoxState, IMessageData, IUserData } from './interfaces/IMessageBox';
+import React, { PureComponent, ReactNode } from 'react';
+import { IMessageBoxProps, IMessageData, IUserData } from './interfaces/IMessageBox';
 
 /**
- * MessageBox Component - Class-based implementation
- * 
- * Displays a message and provides options for deletion and interaction.
- * Manages hover states, user data, and message status.
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * Extended props for MessageBox presentational component
  */
-class MessageBox extends BaseClassComponent<IMessageBoxProps, IMessageBoxState> {
-    private messageService: MessageService;
-    private hoverTimeout: NodeJS.Timeout | null = null;
+interface IMessageBoxPresentationalProps {
+    message: IMessageData;
+    currentUser?: IUserData;
+    isHovering?: boolean;
+    isDeleting?: boolean;
+    isMarkingRead?: boolean;
+    userData?: IUserData | null;
+    isOwnMessage?: boolean;
+    messageStatus?: 'sent' | 'delivered' | 'read';
+    showDelete?: boolean;
+    showTimestamp?: boolean;
+    showAvatar?: boolean;
+    showStatus?: boolean;
+    onDelete?: (messageId: string) => void;
+    onMarkAsRead?: (messageId: string) => void;
+    onClick?: (messageId: string) => void;
+    onMouseEnter?: () => void;
+    onMouseLeave?: () => void;
+    onClearLoading?: () => void;
+    onClearError?: () => void;
+    className?: string;
+    style?: React.CSSProperties;
+    testId?: string;
+    error?: Error | null;
+}
 
-    constructor(props: IMessageBoxProps) {
-        super(props);
-        this.messageService = new MessageService();
-    }
-
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.loadUserData();
-        this.updateMessageStatus();
-    }
-
-    override componentDidUpdate(prevProps: IMessageBoxProps): void {
-        if (prevProps.message.id !== this.props.message.id) {
-            this.loadUserData();
-            this.updateMessageStatus();
-        }
-
-        if (prevProps.currentUser !== this.props.currentUser) {
-            this.updateOwnershipStatus();
-        }
-    }
-
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
-        this.clearHoverTimeout();
-    }
-
-    /**
-     * Load user data for the message
-     */
-    private loadUserData = async (): Promise<void> => {
-        const { message, currentUser } = this.props;
-
-        try {
-            this.setState({ isLoading: true });
-
-            // In a real implementation, this would fetch user data from a service
-            // For now, we'll simulate with the current user or a default
-            const userData = message.senderId === currentUser?.id
-                ? currentUser
-                : {
-                    id: message.senderId,
-                    username: 'Unknown User',
-                    avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${message.senderId}`,
-                    isOnline: false
-                };
-
-            this.setState({
-                userData,
-                isLoading: false,
-                isOwnMessage: message.senderId === currentUser?.id
-            });
-        } catch (error) {
-            this.setState({
-                error: error as Error,
-                isLoading: false
-            });
-        }
-    };
-
-    /**
-     * Update message status based on seen status
-     */
-    private updateMessageStatus = (): void => {
-        const { message } = this.props;
-
-        let status: 'sent' | 'delivered' | 'read' = 'sent';
-
-        if (message.isSeen) {
-            status = 'read';
-        } else if (message.metadata?.delivered) {
-            status = 'delivered';
-        }
-
-        this.setState({ messageStatus: status });
-    };
-
-    /**
-     * Update ownership status
-     */
-    private updateOwnershipStatus = (): void => {
-        const { message, currentUser } = this.props;
-        const isOwnMessage = message.senderId === currentUser?.id;
-
-        this.setState({ isOwnMessage });
-    };
-
-    /**
-     * Handle mouse enter
-     */
-    private handleMouseEnter = (): void => {
-        this.clearHoverTimeout();
-        this.setState({ isHovering: true });
-    };
-
-    /**
-     * Handle mouse leave
-     */
-    private handleMouseLeave = (): void => {
-        // Add a small delay before clearing hover state
-        this.hoverTimeout = setTimeout(() => {
-            this.setState({ isHovering: false });
-        }, 100);
-    };
-
-    /**
-     * Clear hover timeout
-     */
-    private clearHoverTimeout = (): void => {
-        if (this.hoverTimeout) {
-            clearTimeout(this.hoverTimeout);
-            this.hoverTimeout = null;
-        }
-    };
-
-    /**
-     * Handle message deletion
-     */
-    private handleDeleteMessage = async (): Promise<void> => {
-        const { message, onDelete } = this.props;
-
-        if (this.state.isDeleting) {
-            return;
-        }
-
-        try {
-            this.setState({ isDeleting: true });
-
-            if (onDelete) {
-                await onDelete(message.id);
-            } else {
-                // Use default delete handler from service
-                await this.messageService.deleteMessage(message.id);
-            }
-
-            this.setState({ isDeleting: false });
-        } catch (error) {
-            this.setState({
-                error: error as Error,
-                isDeleting: false
-            });
-        }
-    };
-
-    /**
-     * Handle message click
-     */
-    private handleMessageClick = (): void => {
-        const { message, onClick, onMarkAsRead } = this.props;
-
-        if (onClick) {
-            onClick(message.id);
-        }
-
-        // Mark as read if not already read
-        if (!message.isSeen && onMarkAsRead) {
-            this.handleMarkAsRead();
-        }
-    };
-
-    /**
-     * Handle mark as read
-     */
-    private handleMarkAsRead = async (): Promise<void> => {
-        const { message, onMarkAsRead } = this.props;
-
-        if (this.state.isMarkingRead || message.isSeen) {
-            return;
-        }
-
-        try {
-            this.setState({ isMarkingRead: true });
-
-            if (onMarkAsRead) {
-                await onMarkAsRead(message.id);
-            } else {
-                await this.messageService.markAsRead(message.id);
-            }
-
-            this.setState({
-                isMarkingRead: false,
-                messageStatus: 'read'
-            });
-        } catch (error) {
-            this.setState({
-                error: error as Error,
-                isMarkingRead: false
-            });
-        }
-    };
-
-    /**
-     * Get message card props
-     */
-    private getMessageCardProps = (): any => {
-        const { message, showTimestamp = true, showAvatar = true, showStatus = true } = this.props;
-        const { userData, isOwnMessage, messageStatus, isHovering } = this.state;
-
-        return {
-            message: message.text,
-            sender: userData || {
-                name: 'Unknown User',
-                avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${message.senderId}`
-            },
-            timestamp: showTimestamp ? new Date(message.createDate || Date.now()).toLocaleString() : undefined,
-            isOwn: isOwnMessage,
-            status: messageStatus,
-            showDelete: isOwnMessage && isHovering && this.props.showDelete !== false,
-            showAvatar,
-            showStatus,
-            onDelete: this.handleDeleteMessage,
-            onClick: this.handleClick,
-            attachments: message.attachments,
-            type: message.type
-        };
-    };
-
-    /**
-     * Handle card click
-     */
-    private handleClick = (): void => {
-        console.log(`Message clicked: ${this.props.message.id}`);
-        this.handleMessageClick();
-    };
+/**
+ * MessageBox presentational component for message display.
+ * 
+ * Pure component that handles only UI rendering without business logic.
+ * All state and business logic is managed by MessageBoxContainer.
+ */
+export class MessageBox extends PureComponent<IMessageBoxPresentationalProps> {
+    static displayName = 'MessageBox';
 
     /**
      * Render loading state
      */
-    private renderLoadingState = (): React.ReactNode => {
-        return (
-            <div className="message-box loading">
-                <div className="skeleton-avatar" />
-                <div className="skeleton-content">
-                    <div className="skeleton-text" />
-                    <div className="skeleton-text small" />
-                </div>
-            </div>
-        );
-    };
+    private renderLoadingState = (): ReactNode => (
+        <div style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '1rem'
+        }}>
+            <div style={{
+                width: '20px',
+                height: '20px',
+                borderRadius: '50%',
+                backgroundColor: '#e5e7eb',
+                animation: 'spin 1s linear infinite'
+            }}></div>
+        </div>
+    );
 
     /**
      * Render error state
      */
-    private renderErrorState = (): React.ReactNode => {
-        const { error } = this.state;
+    private renderErrorState = (): ReactNode => {
+        const { error } = this.props;
+
+        if (!error) return null;
+
         return (
-            <div className="message-box error">
-                <div className="error-message">
-                    Error loading message: {error?.message}
-                </div>
+            <div style={{
+                padding: '0.5rem',
+                backgroundColor: '#fef2f2',
+                border: '1px solid #fecaca',
+                borderRadius: '4px',
+                color: '#dc2626',
+                marginBottom: '0.5rem'
+            }}>
+                <p style={{ margin: 0, fontSize: '12px' }}>Error: {error.message}</p>
             </div>
         );
     };
 
     /**
-     * Render message status indicator
+     * Render message avatar
      */
-    private renderStatusIndicator = (): React.ReactNode => {
-        const { showStatus } = this.props;
-        const { messageStatus, isOwnMessage } = this.state;
+    private renderAvatar = (): ReactNode => {
+        const { showAvatar = true, userData, isOwnMessage } = this.props;
 
-        if (!showStatus || !isOwnMessage) {
-            return null;
-        }
-
-        const statusIcons = {
-            sent: '✓',
-            delivered: '✓✓',
-            read: '✓✓'
-        };
+        if (!showAvatar || !userData) return null;
 
         return (
-            <div className={`status-indicator ${messageStatus}`}>
-                <span className="status-icon">{statusIcons[messageStatus]}</span>
+            <div style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '50%',
+                backgroundColor: isOwnMessage ? '#3b82f6' : '#10b981',
+                color: 'white',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: '12px',
+                fontWeight: 'bold',
+                marginRight: '8px',
+                flexShrink: 0,
+                position: 'relative'
+            }}>
+                {userData.avatar ? (
+                    <img
+                        src={userData.avatar}
+                        alt={userData.username}
+                        style={{
+                            width: '100%',
+                            height: '100%',
+                            borderRadius: '50%',
+                            objectFit: 'cover'
+                        }}
+                    />
+                ) : (
+                    <span>{userData.username.charAt(0)?.toUpperCase() || 'U'}</span>
+                )}
+
+                {/* Online status indicator */}
+                {userData.isOnline && (
+                    <div style={{
+                        position: 'absolute',
+                        bottom: '0',
+                        right: '0',
+                        width: '8px',
+                        height: '8px',
+                        borderRadius: '50%',
+                        backgroundColor: '#10b981',
+                        border: '2px solid white'
+                    }}></div>
+                )}
+            </div>
+        );
+    };
+
+    /**
+     * Render message content
+     */
+    private renderMessageContent = (): ReactNode => {
+        const { message, isOwnMessage } = this.props;
+
+        if (message.type === 'image') {
+            return (
+                <div style={{
+                    backgroundColor: isOwnMessage ? '#3b82f6' : '#f3f4f6',
+                    color: isOwnMessage ? 'white' : '#111827',
+                    padding: '8px',
+                    borderRadius: '8px',
+                    maxWidth: '200px'
+                }}>
+                    <img
+                        src={message.attachments?.[0]?.url}
+                        alt="Image attachment"
+                        style={{
+                            width: '100%',
+                            borderRadius: '4px',
+                            maxHeight: '150px',
+                            objectFit: 'cover'
+                        }}
+                    />
+                </div>
+            );
+        }
+
+        if (message.type === 'file') {
+            return (
+                <div style={{
+                    backgroundColor: isOwnMessage ? '#3b82f6' : '#f3f4f6',
+                    color: isOwnMessage ? 'white' : '#111827',
+                    padding: '8px',
+                    borderRadius: '8px',
+                    maxWidth: '200px'
+                }}>
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '8px'
+                    }}>
+                        <div style={{
+                            width: '24px',
+                            height: '24px',
+                            backgroundColor: '#6b7280',
+                            borderRadius: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            color: 'white',
+                            fontSize: '12px'
+                        }}>
+                            📎
+                        </div>
+                        <div>
+                            <div style={{ fontSize: '14px', fontWeight: '500' }}>
+                                {message.attachments?.[0]?.name}
+                            </div>
+                            {message.attachments?.[0]?.size && (
+                                <div style={{ fontSize: '12px', color: '#6b7280' }}>
+                                    ({(message.attachments[0].size / 1024).toFixed(1)} KB)
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        return (
+            <div style={{
+                backgroundColor: isOwnMessage ? '#3b82f6' : '#f3f4f6',
+                color: isOwnMessage ? 'white' : '#111827',
+                padding: '8px 12px',
+                borderRadius: '8px',
+                maxWidth: '300px',
+                wordWrap: 'break-word'
+            }}>
+                {message.text}
+            </div>
+        );
+    };
+
+    /**
+     * Render message status
+     */
+    private renderMessageStatus = (): ReactNode => {
+        const { showStatus = true, messageStatus = 'sent', isDeleting, isMarkingRead } = this.props;
+
+        if (!showStatus || isDeleting || isMarkingRead) return null;
+
+        const statusConfig = {
+            sent: { icon: '✓', color: '#6b7280' },
+            delivered: { icon: '✓✓', color: '#6b7280' },
+            read: { icon: '✓✓', color: '#10b981' }
+        };
+
+        const config = statusConfig[messageStatus] || statusConfig.sent;
+
+        return (
+            <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                marginLeft: '4px',
+                fontSize: '12px',
+                color: config.color
+            }}>
+                {config.icon}
             </div>
         );
     };
@@ -294,121 +254,159 @@ class MessageBox extends BaseClassComponent<IMessageBoxProps, IMessageBoxState> 
     /**
      * Render timestamp
      */
-    private renderTimestamp = (): React.ReactNode => {
-        const { message, showTimestamp = true } = this.props;
+    private renderTimestamp = (): ReactNode => {
+        const { showTimestamp = true, message } = this.props;
 
-        if (!showTimestamp || !message.createDate) {
-            return null;
-        }
+        if (!showTimestamp) return null;
 
-        const formattedTime = new Date(message.createDate).toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
+        const date = typeof message.createDate === 'string'
+            ? new Date(message.createDate)
+            : message.createDate;
 
         return (
-            <div className="timestamp">
-                {formattedTime}
+            <div style={{
+                fontSize: '11px',
+                color: '#9ca3af',
+                marginTop: '4px',
+                textAlign: 'right'
+            }}>
+                {date.toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })}
             </div>
         );
     };
 
     /**
-     * Render delete button
+     * Render action buttons
      */
-    private renderDeleteButton = (): React.ReactNode => {
-        const { showDelete = true } = this.props;
-        const { isHovering, isOwnMessage, isDeleting } = this.state;
+    private renderActionButtons = (): ReactNode => {
+        const {
+            message,
+            showDelete = true,
+            isOwnMessage = false,
+            isHovering = false,
+            isDeleting,
+            isMarkingRead,
+            onDelete,
+            onMarkAsRead
+        } = this.props;
 
-        if (!showDelete || !isOwnMessage || !isHovering || isDeleting) {
-            return null;
-        }
+        if (!showDelete || !isOwnMessage || !isHovering || isDeleting || isMarkingRead) return null;
 
         return (
-            <button
-                className="delete-button"
-                onClick={this.handleDeleteMessage}
-                disabled={isDeleting}
-                aria-label="Delete message"
-            >
-                🗑️
-            </button>
+            <div style={{
+                display: 'flex',
+                gap: '8px',
+                marginTop: '8px'
+            }}>
+                {!message.isSeen && onMarkAsRead && (
+                    <button
+                        onClick={() => onMarkAsRead(message.id)}
+                        disabled={isMarkingRead}
+                        style={{
+                            background: 'none',
+                            border: '1px solid #d1d5db',
+                            borderRadius: '4px',
+                            padding: '4px 8px',
+                            fontSize: '12px',
+                            cursor: isMarkingRead ? 'not-allowed' : 'pointer',
+                            color: '#6b7280'
+                        }}
+                        onMouseEnter={(e) => {
+                            if (!isMarkingRead) {
+                                e.currentTarget.style.backgroundColor = '#f3f4f6';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = 'transparent';
+                        }}
+                    >
+                        {isMarkingRead ? 'Marking...' : 'Mark as read'}
+                    </button>
+                )}
+
+                {onDelete && (
+                    <button
+                        onClick={() => onDelete(message.id)}
+                        disabled={isDeleting}
+                        style={{
+                            background: 'none',
+                            border: '1px solid #ef4444',
+                            borderRadius: '4px',
+                            padding: '4px 8px',
+                            fontSize: '12px',
+                            cursor: isDeleting ? 'not-allowed' : 'pointer',
+                            color: '#ef4444'
+                        }}
+                        onMouseEnter={(e) => {
+                            if (!isDeleting) {
+                                e.currentTarget.style.backgroundColor = '#fef2f2';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            e.currentTarget.style.backgroundColor = 'transparent';
+                        }}
+                    >
+                        {isDeleting ? 'Deleting...' : 'Delete'}
+                    </button>
+                )}
+            </div>
         );
     };
 
     /**
      * Main render method
      */
-    override render(): React.ReactNode {
-        const { className = '', style, testId } = this.props;
-        const { hasError, error, isLoading, isOwnMessage } = this.state;
+    render(): ReactNode {
+        const {
+            message,
+            isOwnMessage,
+            isDeleting,
+            isMarkingRead,
+            error,
+            className,
+            style,
+            testId,
+            onMouseEnter,
+            onMouseLeave,
+            onClick
+        } = this.props;
 
-        // Handle error state
-        if (hasError && error) {
-            return this.renderErrorState();
-        }
-
-        // Handle loading state
-        if (isLoading) {
-            return this.renderLoadingState();
-        }
-
-        const messageCardProps = this.getMessageCardProps();
-        const boxClasses = [
-            'message-box',
-            isOwnMessage ? 'own-message' : 'other-message',
-            this.state.isHovering ? 'hovering' : '',
-            className
-        ].filter(Boolean).join(' ');
+        if (isDeleting || isMarkingRead) return this.renderLoadingState();
+        if (error) return this.renderErrorState();
 
         return (
             <div
-                className={boxClasses}
-                onMouseEnter={this.handleMouseEnter}
-                onMouseLeave={this.handleMouseLeave}
-                style={style}
+                className={className}
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: isOwnMessage ? 'flex-end' : 'flex-start',
+                    marginBottom: '12px',
+                    padding: '0 16px',
+                    ...style
+                }}
                 data-testid={testId}
-                data-message-id={this.props.message.id}
-                data-own-message={isOwnMessage}
-                data-status={this.state.messageStatus}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
+                onClick={() => onClick?.(message.id)}
             >
-                {/* Message Content */}
-                <div className="message-content">
-                    {/* This would render the actual MessageCard component */}
-                    <div className="message-card-placeholder">
-                        <div className="message-header">
-                            {this.props.showAvatar && this.state.userData && (
-                                <div className="avatar">
-                                    <img
-                                        src={this.state.userData.avatar}
-                                        alt={this.state.userData.username}
-                                        className="user-avatar"
-                                    />
-                                </div>
-                            )}
-                            <div className="message-info">
-                                <div className="sender-name">
-                                    {this.state.userData?.username || 'Unknown User'}
-                                </div>
-                                {this.renderTimestamp()}
-                            </div>
-                            <div className="message-actions">
-                                {this.renderStatusIndicator()}
-                                {this.renderDeleteButton()}
-                            </div>
+                <div style={{
+                    display: 'flex',
+                    alignItems: 'flex-end',
+                    maxWidth: '70%',
+                    gap: '8px'
+                }}>
+                    {this.renderAvatar()}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                        {this.renderMessageContent()}
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            {this.renderMessageStatus()}
+                            {this.renderTimestamp()}
                         </div>
-                        <div className="message-body">
-                            {this.props.message.text}
-                        </div>
-                        {this.props.message.attachments && (
-                            <div className="message-attachments">
-                                {this.props.message.attachments.map((attachment, index) => (
-                                    <div key={index} className="attachment">
-                                        📎 {attachment.name}
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                        {this.renderActionButtons()}
                     </div>
                 </div>
             </div>
@@ -416,29 +414,4 @@ class MessageBox extends BaseClassComponent<IMessageBoxProps, IMessageBoxState> 
     }
 }
 
-/**
- * Message service class for handling message operations
- */
-class MessageService {
-    async deleteMessage(messageId: string): Promise<void> {
-        // In a real implementation, this would call an API
-        console.log('Deleting message:', messageId);
-    }
-
-    async markAsRead(messageId: string): Promise<void> {
-        // In a real implementation, this would call an API
-        console.log('Marking message as read:', messageId);
-    }
-}
-
-/**
- * Memoized version of the MessageBox component for performance optimization.
- */
-const MemoizedMessageBox = React.memo(MessageBox, (prevProps, nextProps) =>
-    prevProps.message.id === nextProps.message.id &&
-    prevProps.message.text === nextProps.message.text &&
-    prevProps.message.isSeen === nextProps.message.isSeen
-);
-
-export { MessageBox, MemoizedMessageBox };
 export default MessageBox;

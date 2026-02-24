@@ -1,5 +1,5 @@
 import { ISharedComponentProps } from "@/interfaces/ISharedComponents";
-import { IBaseComponentState } from "../../base/BaseClassComponent";
+import { IBaseComponentState } from "../../../base/BaseClassComponent";
 
 /**
  * Notification data interface
@@ -83,6 +83,7 @@ export interface INotificationCenterProps extends ISharedComponentProps {
  * @property {NotificationTypeFilter} typeFilter - Current type filter
  * @property {boolean} showDropdown - Dropdown visibility
  * @property {boolean} isLoading - Loading state
+ * @property {boolean} hasError - Error state
  * @property {Error | null} error - Error state
  * @property {INotificationData[]} filteredNotifications - Filtered notifications
  */
@@ -93,5 +94,7 @@ export interface INotificationCenterState extends IBaseComponentState {
     typeFilter: NotificationTypeFilter;
     showDropdown: boolean;
     isLoading: boolean;
+    hasError: boolean;
+    error: Error | null;
     filteredNotifications: INotificationData[];
 }

@@ -45,8 +45,9 @@ export interface IUserData {
  * @property {(messageId: string) => void} [onClick] - Message click handler
  * @property {string} [className] - Additional CSS classes
  * @property {React.CSSProperties} [style] - Custom styles
+ * @property {string} [testId] - Test ID for testing
  */
-export interface IMessageBoxProps extends ISharedComponentProps {
+export interface IMessageBoxProps {
     message: IMessageData;
     currentUser?: IUserData;
     showDelete?: boolean;
@@ -58,6 +59,18 @@ export interface IMessageBoxProps extends ISharedComponentProps {
     onClick?: (messageId: string) => void;
     className?: string;
     style?: React.CSSProperties;
+    testId?: string;
+    // Container props
+    isHovering?: boolean;
+    isDeleting?: boolean;
+    isMarkingRead?: boolean;
+    userData?: IUserData | null;
+    isOwnMessage?: boolean;
+    messageStatus?: 'sent' | 'delivered' | 'read';
+    onMouseEnter?: () => void;
+    onMouseLeave?: () => void;
+    onClearLoading?: () => void;
+    onClearError?: () => void;
 }
 
 /**
