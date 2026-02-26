@@ -11,16 +11,21 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseComponentProps } from '../types';
 
 // Props interfaces
-interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
+interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id' | 'theme'> {
     src?: string;
     alt?: string;
     width?: string | number;
     height?: string | number;
     radius?: string;
     fit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
-    theme?: ThemeTokens;
+    /** Theme object (required) */
+    theme: ThemeTokens;
     ref?: RefObject<HTMLImageElement>;
     id?: string;
+    /** Error callback for image loading failures */
+    onError?: (error: Error) => void;
+    /** Load callback for successful image loading */
+    onLoad?: () => void;
 }
 
 /**
@@ -66,14 +71,32 @@ class Image extends PureComponent<IImageProps> {
             theme,
             className,
             testId,
+            onError,
+            onLoad,
             ...props
         } = this.props;
 
-        const imageTheme = theme || {} as ThemeTokens;
+        // Theme validation
+        if (!theme) {
+            throw new Error('Image component requires a theme prop');
+        }
+
         const imageStyles = [
-            createImageStyles(imageTheme, radius),
-            createImageFitStyles(imageTheme, fit)
+            createImageStyles(theme, radius),
+            createImageFitStyles(theme, fit)
         ].join(' ');
+
+        const handleError = (event: React.SyntheticEvent<HTMLImageElement>) => {
+            if (onError) {
+                onError(new Error(`Failed to load image: ${src}`));
+            }
+        };
+
+        const handleLoad = () => {
+            if (onLoad) {
+                onLoad();
+            }
+        };
 
         return (
             <img
@@ -82,6 +105,8 @@ class Image extends PureComponent<IImageProps> {
                 alt={alt}
                 width={width}
                 height={height}
+                onError={handleError}
+                onLoad={handleLoad}
                 data-testid={testId}
                 {...props}
             />

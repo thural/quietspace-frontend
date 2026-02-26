@@ -15,6 +15,8 @@ interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     id?: string;
     /** Theme object (required) */
     theme: ThemeTokens;
+    /** Error callback for image loading failures */
+    onError?: (error: Error) => void;
 }
 
 class Avatar extends PureComponent<IAvatarProps> {
@@ -58,7 +60,7 @@ class Avatar extends PureComponent<IAvatarProps> {
         return words.slice(0, 2).map(word => word?.charAt(0).toUpperCase() || '').join('');
     };
 
-    private renderImage = (src: string, alt: string, radius: string, theme: ThemeTokens): ReactNode => {
+    private renderImage = (src: string, alt: string, radius: string, theme: ThemeTokens, onError?: (error: Error) => void): ReactNode => {
         const imageStyles = css`
             width: 100%;
             height: 100%;
@@ -67,11 +69,18 @@ class Avatar extends PureComponent<IAvatarProps> {
             transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
         `;
 
+        const handleImageError = () => {
+            if (onError) {
+                onError(new Error(`Failed to load image: ${src}`));
+            }
+        };
+
         return (
             <img
-                css={imageStyles}
+                className={imageStyles}
                 src={src}
                 alt={alt}
+                onError={handleImageError}
             />
         );
     };
@@ -92,7 +101,7 @@ class Avatar extends PureComponent<IAvatarProps> {
         `;
 
         return (
-            <div css={placeholderStyles}>
+            <div className={placeholderStyles}>
                 {children || '?'}
             </div>
         );
@@ -110,8 +119,14 @@ class Avatar extends PureComponent<IAvatarProps> {
             className,
             testId,
             theme,
+            onError,
             ...props
         } = this.props;
+
+        // Theme validation
+        if (!theme) {
+            throw new Error('Avatar component requires a theme prop');
+        }
 
         const themeTyped = theme as ThemeTokens;
         const finalSize = this.getSize(themeTyped, size);
@@ -142,13 +157,12 @@ class Avatar extends PureComponent<IAvatarProps> {
 
         return (
             <div
-                css={avatarContainerStyles}
-                className={className}
+                className={`${avatarContainerStyles} ${className || ''}`}
                 data-testid={testId}
                 {...props}
             >
                 {src ?
-                    this.renderImage(src, alt || '', finalRadius, themeTyped) :
+                    this.renderImage(src, alt || '', finalRadius, themeTyped, onError) :
                     this.renderPlaceholder(themeTyped, color, placeholderContent)
                 }
             </div>
