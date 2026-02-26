@@ -1,4 +1,18 @@
 /**
+ * User interface for avatar component
+ */
+export interface User {
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  avatar?: string;
+  avatarBackgroundColor?: string;
+  avatarTextColor?: string;
+  isOnline?: boolean;
+  isAway?: boolean;
+}
+
+/**
  * UserAvatar Component Props Interface
  *
  * Comprehensive interface defining the contract for UserAvatar
@@ -7,7 +21,6 @@
  * IMPORTANT: ThemeTokens is required for enterprise consistency - no optional theme.
  */
 import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
-import type { User } from '../../domain/entities/User';
 import type { ReactNode } from 'react';
 
 export interface IUserAvatarProps {
