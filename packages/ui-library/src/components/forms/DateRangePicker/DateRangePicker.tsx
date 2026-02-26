@@ -1,15 +1,16 @@
 /**
- * Date Range Picker Component
- *
- * A reusable date range selection component with start and end date inputs.
- * Provides flexible date selection with validation and callback support.
- * Refactored to use enterprise @emotion/css styling patterns.
- * Uses prop injection pattern with className composition.
+ * Date Range Picker Component - Pure UI Component
+ * 
+ * Pure date range picker component that renders UI without internal state management.
+ * All business logic is handled by DateRangePickerContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
  */
 
-import React from 'react';
-import { css, cx } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import React, { PureComponent, ChangeEvent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
   createDateRangePickerContainerStyles,
   createDateRangePickerErrorStyles,
@@ -22,7 +23,6 @@ import {
   createFlexContainerStyles,
   createMarginLeftStyles
 } from './styles/DateRangePicker.styles';
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 
 /**
  * Date Range interface
@@ -33,15 +33,16 @@ export interface IDateRange {
 }
 
 /**
- * Date Range Picker Props
+ * Date Range Picker component props interface
  */
-export interface IDateRangePickerProps extends IBaseComponentProps {
+export interface IDateRangePickerProps {
   initialDateRange?: IDateRange;
   minDate?: Date;
   maxDate?: Date;
   onDateRangeChange?: (dateRange: IDateRange) => void;
   disabled?: boolean;
   className?: string;
+  testId?: string;
   startLabel?: string;
   endLabel?: string;
   showPresets?: boolean;
@@ -50,145 +51,77 @@ export interface IDateRangePickerProps extends IBaseComponentProps {
     startDate: Date;
     endDate: Date;
   }>;
-  /** Theme tokens injection - REQUIRED for enterprise consistency */
-  theme: ThemeTokens;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
+  
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Current date range from container */
+  dateRange?: IDateRange;
+  /** Validation state from container */
+  isValid?: boolean;
+  /** Error message from container */
+  errorMessage?: string | null;
+  /** Start date change handler from container */
+  onStartDateChange?: (date: Date) => void;
+  /** End date change handler from container */
+  onEndDateChange?: (date: Date) => void;
+  /** Preset click handler from container */
+  onPresetClick?: (preset: { label: string; startDate: Date; endDate: Date }) => void;
 }
 
 /**
- * Date Range Picker State
+ * Pure DateRangePicker Component
+ * 
+ * Renders date range picker UI without internal state management.
+ * All business logic is handled by DateRangePickerContainer.
  */
-export interface IDateRangePickerState extends IBaseComponentState {
-  dateRange: IDateRange;
-  isValid: boolean;
-  errorMessage: string | null;
-}
+class DateRangePicker extends PureComponent<IDateRangePickerProps> {
 
-/**
- * Date Range Picker Component
- *
- * Provides date range selection with:
- * - Start and end date inputs
- * - Date validation and error handling
- * - Preset date ranges for quick selection
- * - Flexible callback support for date changes
- * - Accessibility features and keyboard navigation
- *
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
- */
-export class DateRangePicker extends BaseClassComponent<IDateRangePickerProps, IDateRangePickerState> {
-
-  protected override getInitialState(): Partial<IDateRangePickerState> {
-    const { initialDateRange } = this.props;
-
-    return {
-      dateRange: initialDateRange || {
-        startDate: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // 30 days ago
-        endDate: new Date()
-      },
-      isValid: true,
-      errorMessage: null
-    };
-  }
-
-  /**
-   * Validate date range
-   */
-  private validateDateRange = (startDate: Date, endDate: Date): { isValid: boolean; errorMessage: string | null } => {
-    const { minDate, maxDate } = this.props;
-
-    // Check if start date is after end date
-    if (startDate > endDate) {
-      return {
-        isValid: false,
-        errorMessage: 'Start date must be before or equal to end date'
-      };
-    }
-
-    // Check minimum date constraint
-    if (minDate && startDate < minDate) {
-      return {
-        isValid: false,
-        errorMessage: `Start date must be after ${minDate.toLocaleDateString()}`
-      };
-    }
-
-    // Check maximum date constraint
-    if (maxDate && endDate > maxDate) {
-      return {
-        isValid: false,
-        errorMessage: `End date must be before ${maxDate.toLocaleDateString()}`
-      };
-    }
-
-    return { isValid: true, errorMessage: null };
+  static defaultProps: Partial<IDateRangePickerProps> = {
+    startLabel: 'Start Date',
+    endLabel: 'End Date',
+    showPresets: false,
+    presets: [],
+    disabled: false,
+    mounted: false,
+    isValid: true,
+    errorMessage: null,
   };
 
   /**
    * Handle start date change
    */
-  private handleStartDateChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const newStartDate = new Date(e.target.value);
-    const newDateRange = {
-      ...this.state.dateRange,
-      startDate: newStartDate
-    };
-
-    const validation = this.validateDateRange(newStartDate, newDateRange.endDate);
-
-    this.safeSetState({
-      dateRange: newDateRange,
-      isValid: validation.isValid,
-      errorMessage: validation.errorMessage
-    });
-
-    if (validation.isValid && this.props.onDateRangeChange) {
-      this.props.onDateRangeChange(newDateRange);
+  private handleStartDateChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const { onStartDateChange } = this.props;
+    
+    if (onStartDateChange) {
+      const date = new Date(event.target.value);
+      onStartDateChange(date);
     }
   };
 
   /**
    * Handle end date change
    */
-  private handleEndDateChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const newEndDate = new Date(e.target.value);
-    const newDateRange = {
-      ...this.state.dateRange,
-      endDate: newEndDate
-    };
-
-    const validation = this.validateDateRange(this.state.dateRange.startDate, newEndDate);
-
-    this.safeSetState({
-      dateRange: newDateRange,
-      isValid: validation.isValid,
-      errorMessage: validation.errorMessage
-    });
-
-    if (validation.isValid && this.props.onDateRangeChange) {
-      this.props.onDateRangeChange(newDateRange);
+  private handleEndDateChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    const { onEndDateChange } = this.props;
+    
+    if (onEndDateChange) {
+      const date = new Date(event.target.value);
+      onEndDateChange(date);
     }
   };
 
   /**
-   * Apply preset date range
+   * Handle preset click
    */
-  private applyPreset = (preset: { label: string; startDate: Date; endDate: Date }): void => {
-    const validation = this.validateDateRange(preset.startDate, preset.endDate);
-
-    this.safeSetState({
-      dateRange: {
-        startDate: preset.startDate,
-        endDate: preset.endDate
-      },
-      isValid: validation.isValid,
-      errorMessage: validation.errorMessage
-    });
-
-    if (validation.isValid && this.props.onDateRangeChange) {
-      this.props.onDateRangeChange({
-        startDate: preset.startDate,
-        endDate: preset.endDate
-      });
+  private handlePresetClick = (preset: { label: string; startDate: Date; endDate: Date }): void => {
+    const { onPresetClick } = this.props;
+    
+    if (onPresetClick) {
+      onPresetClick(preset);
     }
   };
 
@@ -200,95 +133,182 @@ export class DateRangePicker extends BaseClassComponent<IDateRangePickerProps, I
   };
 
   /**
-   * Render preset buttons
+   * Render date inputs
    */
-  private renderPresets(): React.ReactNode {
-    const { presets = [], theme } = this.props;
+  private renderDateInputs = (): ReactNode => {
+    const { theme, startLabel, endLabel, disabled, minDate, maxDate, dateRange, testId } = this.props;
 
-    if (!this.props.showPresets || presets.length === 0) {
-      return null;
+    if (!theme) {
+      throw new Error('DateRangePicker component requires a theme prop');
     }
 
     return (
-      <div className={createDateRangePickerPresetsStyles(theme)}>
-        {presets.map((preset, index) => (
-          <button
-            key={index}
-            onClick={() => this.applyPreset(preset)}
-            className={createDateRangePickerPresetButtonStyles(theme)}
-          >
-            {preset.label}
-          </button>
-        ))}
-      </div>
-    );
-  }
-
-  protected override renderContent(): React.ReactNode {
-    const {
-      disabled = false,
-      className = '',
-      startLabel = 'Start Date',
-      endLabel = 'End Date',
-      theme
-    } = this.props;
-
-    const { dateRange, isValid, errorMessage } = this.state;
-
-    return (
-      <div className={createDateRangePickerContainerStyles(theme, className)}>
-        {/* Presets */}
-        {this.renderPresets()}
-
-        {/* Date Inputs */}
-        <div className={createDateRangePickerInputsStyles(theme)}>
-          {/* Start Date */}
-          <div className={createFlexContainerStyles(theme)}>
-            <label className={createDateRangePickerLabelStyles(theme)}>
-              {startLabel}
-            </label>
-            <input
-              type="date"
-              value={this.formatDateForInput(dateRange.startDate)}
-              onChange={this.handleStartDateChange}
-              disabled={disabled}
-              className={createDateRangePickerInputStyles(theme, !isValid, disabled)}
-              aria-label={startLabel}
-            />
-          </div>
-
-          {/* End Date */}
-          <div className={createFlexContainerStyles(theme)}>
+      <div className={createDateRangePickerInputsStyles(theme)}>
+        <div className={createDateRangePickerInputStyles(theme)}>
+          <label className={createDateRangePickerLabelStyles(theme)}>
+            {startLabel}
+          </label>
+          <input
+            type="date"
+            value={dateRange ? this.formatDateForInput(dateRange.startDate) : ''}
+            min={minDate ? this.formatDateForInput(minDate) : undefined}
+            max={maxDate ? this.formatDateForInput(maxDate) : undefined}
+            disabled={disabled}
+            onChange={this.handleStartDateChange}
+            data-testid={`${testId}-start-date`}
+            aria-label={startLabel}
+          />
+        </div>
+        
+        <div className={createMarginLeftStyles(theme)}>
+          <div className={createDateRangePickerInputStyles(theme)}>
             <label className={createDateRangePickerLabelStyles(theme)}>
               {endLabel}
             </label>
             <input
               type="date"
-              value={this.formatDateForInput(dateRange.endDate)}
-              onChange={this.handleEndDateChange}
+              value={dateRange ? this.formatDateForInput(dateRange.endDate) : ''}
+              min={minDate ? this.formatDateForInput(minDate) : undefined}
+              max={maxDate ? this.formatDateForInput(maxDate) : undefined}
               disabled={disabled}
-              className={createDateRangePickerInputStyles(theme, !isValid, disabled)}
+              onChange={this.handleEndDateChange}
+              data-testid={`${testId}-end-date`}
               aria-label={endLabel}
             />
           </div>
         </div>
+      </div>
+    );
+  };
 
-        {/* Error Message */}
-        {errorMessage && (
-          <div className={createDateRangePickerErrorStyles(theme)} role="alert">
-            {errorMessage}
-          </div>
-        )}
+  /**
+   * Render preset buttons
+   */
+  private renderPresets = (): ReactNode => {
+    const { theme, presets, disabled, testId } = this.props;
 
-        {/* Date Range Summary */}
-        {isValid && (
-          <div className={createDateRangePickerSummaryStyles(theme)}>
-            Selected: {dateRange.startDate.toLocaleDateString()} - {dateRange.endDate.toLocaleDateString()}
-            <span className={createMarginLeftStyles(theme)}>
-              ({Math.ceil((dateRange.endDate.getTime() - dateRange.startDate.getTime()) / (1000 * 60 * 60 * 24))} days)
-            </span>
-          </div>
+    if (!theme) {
+      throw new Error('DateRangePicker component requires a theme prop');
+    }
+
+    if (!presets || presets.length === 0) {
+      return null;
+    }
+
+    return (
+      <div className={createDateRangePickerPresetsStyles(theme)}>
+        <div className={createFlexContainerStyles(theme)}>
+          {presets.map((preset, index) => (
+            <button
+              key={index}
+              className={createDateRangePickerPresetButtonStyles(theme)}
+              onClick={() => this.handlePresetClick(preset)}
+              disabled={disabled}
+              data-testid={`${testId}-preset-${index}`}
+              type="button"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render date range summary
+   */
+  private renderSummary = (): ReactNode => {
+    const { theme, dateRange } = this.props;
+
+    if (!theme) {
+      throw new Error('DateRangePicker component requires a theme prop');
+    }
+
+    if (!dateRange) {
+      return null;
+    }
+
+    return (
+      <div className={createDateRangePickerSummaryStyles(theme)}>
+        <span className="summary-text">
+          {dateRange.startDate.toLocaleDateString()} - {dateRange.endDate.toLocaleDateString()}
+        </span>
+        <span className="summary-days">
+          ({Math.ceil((dateRange.endDate.getTime() - dateRange.startDate.getTime()) / (1000 * 60 * 60 * 24))} days)
+        </span>
+      </div>
+    );
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
+    const {
+      initialDateRange,
+      minDate,
+      maxDate,
+      onDateRangeChange,
+      disabled = false,
+      className,
+      testId,
+      startLabel = 'Start Date',
+      endLabel = 'End Date',
+      showPresets = false,
+      presets = [],
+      theme,
+      mounted,
+      dateRange,
+      isValid = true,
+      errorMessage,
+      onStartDateChange,
+      onEndDateChange,
+      onPresetClick,
+      ...restProps
+    } = this.props;
+
+    if (!mounted) {
+      return (
+        <div className={cx('date-range-picker-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
+
+    if (!theme) {
+      throw new Error('DateRangePicker component requires a theme prop');
+    }
+
+    return (
+      <div
+        className={cx(
+          'date-range-picker',
+          {
+            'date-range-picker--disabled': disabled,
+            'date-range-picker--invalid': !isValid
+          },
+          className
         )}
+        data-testid={testId}
+        {...restProps}
+      >
+        <div className={createDateRangePickerContainerStyles(theme)}>
+          {this.renderDateInputs()}
+          
+          {showPresets && this.renderPresets()}
+          
+          {dateRange && this.renderSummary()}
+          
+          {/* Error Display */}
+          {!isValid && errorMessage && (
+            <div className={createDateRangePickerErrorStyles(theme)}>
+              <div className="error-message">
+                {errorMessage}
+              </div>
+            </div>
+          )}
+        </div>
       </div>
     );
   }

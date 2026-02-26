@@ -173,8 +173,10 @@ export type { IStyledButtonProps, IStyledButtonState } from './StyledButton/inte
 export { TextInputStyled } from './TextInputStyled';
 export type { ITextInputStyledProps, ITextInputStyledState } from './TextInputStyled/interfaces';
 
-export { DateRangePicker } from './DateRangePicker';
-export type { IDateRange, IDateRangePickerProps, IDateRangePickerState } from './DateRangePicker/interfaces';
+export { default as DateRangePicker } from './DateRangePicker/DateRangePicker';
+export { default as DateRangePickerContainer } from './DateRangePicker/DateRangePickerContainer';
+export type { IDateRangePickerProps, IDateRange } from './DateRangePicker/DateRangePicker';
+export type { IDateRangePickerContainerProps, IDateRangePickerContainerState } from './DateRangePicker/DateRangePickerContainer';
 
 export { default as TwoFactorAuth } from './TwoFactorAuth';
 export type { ITwoFactorAuthProps, ITwoFactorAuthState } from './TwoFactorAuth/interfaces';
