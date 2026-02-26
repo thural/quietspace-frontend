@@ -15,7 +15,9 @@ export { DataGrid } from './DataGrid';
 export type { IDataGridProps, IDataGridColumnResize, IDataGridCellEditor } from './DataGrid';
 
 export { Chart } from './Chart';
+export { default as ChartContainer } from './Chart/ChartContainer';
 export type { IChartProps, IChartDataPoint, IChartSeries } from './Chart';
+export type { IChartContainerProps, IChartContainerState } from './Chart/ChartContainer';
 
 // Re-export styles for convenience
 export { TableStyles } from './Table.styles';

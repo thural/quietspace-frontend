@@ -1,526 +1,451 @@
-import React, { Component } from 'react';
-import { Chart } from './Chart';
-import {
-  IChartProps,
-  IChartDataPoint,
-  IChartSeries,
-  IChartAxis,
-  IChartLegend
-} from './interfaces';
+/**
+ * Chart Container Component
+ * 
+ * Enterprise container component that manages chart state and business logic.
+ * Handles chart rendering, animations, interactions, and data processing while
+ * keeping the Chart component pure and focused on rendering.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
+ */
+
+import React, { PureComponent, ReactNode, createRef, RefObject } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import Chart, { IChartProps, IChartDataPoint, IChartSeries } from './Chart';
+
+/**
+ * Chart Container Props Interface
+ */
+export interface IChartContainerProps extends Omit<IChartProps, 'mounted' | 'dimensions' | 'selectedPoints' | 'loading' | 'error' | 'onCanvasRef' | 'onContainerRef'> {
+  /** Theme object for token access (required for enterprise consistency) */
+  theme: ThemeTokens;
+}
+
+/**
+ * Chart Container State Interface
+ */
+export interface IChartContainerState {
+  mounted: boolean;
+  dimensions: { width: number; height: number };
+  selectedPoints: IChartDataPoint[];
+  loading: boolean;
+  error: Error | null;
+}
 
 /**
  * Chart Container Component
  * 
- * Manages business logic for Chart component including:
- * - Data processing and transformation
- * - Chart rendering and animation
- * - Interactive features (tooltips, legends, selection)
- * - Responsive design and theme integration
- * - Multiple chart type support
+ * Enterprise container component that manages all chart business logic
+ * including rendering, animations, interactions, and data processing.
  */
-export interface IChartContainerProps<T = any> {
-  /** Data source */
-  data: T[];
-  /** Chart type */
-  type?: 'line' | 'bar' | 'area' | 'scatter' | 'pie' | 'doughnut';
-  /** Chart dimensions */
-  width?: number;
-  height?: number;
-  /** Theme object for token access */
-  theme?: any;
-  /** Test ID for testing */
-  testId?: string;
-  /** Chart title */
-  title?: string;
-  /** Show legend */
-  showLegend?: boolean;
-  /** Legend position */
-  legendPosition?: 'top' | 'bottom' | 'left' | 'right';
-  /** Show tooltip */
-  showTooltip?: boolean;
-  /** Tooltip formatter */
-  tooltipFormatter?: (point: IChartDataPoint) => string;
-  /** Animation duration */
-  animationDuration?: number;
-  /** Interactive features */
-  interactive?: boolean;
-  /** Selection change handler */
-  onSelectionChange?: (selectedPoints: IChartDataPoint[]) => void;
-  /** Point click handler */
-  onPointClick?: (point: IChartDataPoint) => void;
-}
+export class ChartContainer extends PureComponent<IChartContainerProps, IChartContainerState> {
 
-export interface IChartContainerState {
-  /** Current chart type */
-  chartType?: 'line' | 'bar' | 'area' | 'scatter' | 'pie' | 'doughnut';
-  /** Selected data points */
-  selectedPoints: IChartDataPoint[];
-  /** Hovered data point */
-  hoveredPoint?: IChartDataPoint;
-  /** Loading state */
-  loading: boolean;
-  /** Error state */
-  error?: Error;
-}
+  private canvasRef: RefObject<HTMLCanvasElement | null>;
+  private containerRef: RefObject<HTMLDivElement | null>;
+  private animationFrame: number | null = null;
 
-export class ChartContainer<T = any> extends Component<IChartContainerProps<T>, IChartContainerState> {
-  private animationFrame?: number;
+  static defaultProps: Partial<IChartContainerProps> = {
+    type: 'line',
+    width: 800,
+    height: 400,
+    showLegend: true,
+    legendPosition: 'bottom',
+    showTooltip: true,
+    interactive: false,
+    className: '',
+    testId: 'chart',
+  };
 
-  constructor(props: IChartContainerProps<T>) {
+  constructor(props: IChartContainerProps) {
     super(props);
+
+    this.canvasRef = createRef<HTMLCanvasElement>();
+    this.containerRef = createRef<HTMLDivElement>();
+
     this.state = {
-      loading: false,
+      mounted: false,
+      dimensions: {
+        width: props.width || 800,
+        height: props.height || 400
+      },
       selectedPoints: [],
-      error: undefined
+      loading: false,
+      error: null
     };
   }
 
-  componentDidMount(): void {
-    this.initializeChart();
+  /**
+   * Component did mount lifecycle
+   */
+  override componentDidMount(): void {
+    this.setState({ mounted: true });
+    this.setupChart();
+    this.startAnimation();
   }
 
-  componentDidUpdate(prevProps: IChartContainerProps<T>): void {
-    if (prevProps.data !== this.props.data) {
-      this.setState({ loading: false, error: undefined });
-      this.initializeChart();
+  /**
+   * Component did update lifecycle
+   * @param {IChartContainerProps} prevProps - Previous props
+   */
+  override componentDidUpdate(prevProps: IChartContainerProps): void {
+    const { width, height, series } = this.props;
+    const { width: prevWidth, height: prevHeight, series: prevSeries } = prevProps;
+
+    if (width !== prevWidth || height !== prevHeight) {
+      this.updateDimensions();
+    }
+
+    if (series !== prevSeries) {
+      this.redrawChart();
     }
   }
 
   /**
-   * Initialize chart
+   * Component will unmount lifecycle
    */
-  private initializeChart = (): void => {
-    this.setState({ loading: true });
+  override componentWillUnmount(): void {
+    this.cleanup();
+  }
 
-    // Simulate async data loading
-    setTimeout(() => {
-      this.setState({ loading: false });
-    }, 500);
+  /**
+   * Setup chart
+   */
+  private setupChart = (): void => {
+    if (!this.containerRef.current) return;
+
+    // Observe container for resize
+    if (window.ResizeObserver) {
+      const resizeObserver = new ResizeObserver(this.handleResize);
+      resizeObserver.observe(this.containerRef.current);
+    }
   };
 
   /**
-   * Process data for different chart types
+   * Handle container resize
    */
-  private processData = (): {
-    series: IChartSeries[];
-    xAxis?: IChartAxis;
-    yAxis?: IChartAxis;
-    legend?: IChartLegend;
-  } => {
-    const { data, type } = this.props;
+  private handleResize = (): void => {
+    this.updateDimensions();
+  };
 
+  /**
+   * Update chart dimensions
+   */
+  private updateDimensions = (): void => {
+    if (!this.containerRef.current) return;
+
+    const { width: propWidth, height: propHeight } = this.props;
+    const container = this.containerRef.current;
+
+    const width = propWidth || container.clientWidth || 800;
+    const height = propHeight || container.clientHeight || 400;
+
+    this.setState({ dimensions: { width, height } });
+  };
+
+  /**
+   * Start animation loop
+   */
+  private startAnimation = (): void => {
+    const animate = (): void => {
+      this.drawChart();
+      this.animationFrame = requestAnimationFrame(animate);
+    };
+    animate();
+  };
+
+  /**
+   * Cleanup resources
+   */
+  private cleanup = (): void => {
+    if (this.animationFrame) {
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = null;
+    }
+  };
+
+  /**
+   * Redraw chart
+   */
+  private redrawChart = (): void => {
+    this.drawChart();
+  };
+
+  /**
+   * Draw chart based on type and data
+   */
+  private drawChart = (): void => {
+    const canvas = this.canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const { series = [], type = 'line' } = this.props;
+    const { dimensions } = this.state;
+
+    // Clear canvas
+    ctx.clearRect(0, 0, dimensions.width, dimensions.height);
+
+    // Draw based on chart type
     switch (type) {
       case 'line':
-        return this.processLineData(data);
+        this.drawLineChart(ctx, series);
+        break;
       case 'bar':
-        return this.processBarData(data);
+        this.drawBarChart(ctx, series);
+        break;
       case 'area':
-        return this.processAreaData(data);
+        this.drawAreaChart(ctx, series);
+        break;
       case 'scatter':
-        return this.processScatterData(data);
+        this.drawScatterChart(ctx, series);
+        break;
       case 'pie':
-        return this.processPieData(data);
+        this.drawPieChart(ctx, series);
+        break;
       case 'doughnut':
-        return this.processDoughnutData(data);
+        this.drawDonutChart(ctx, series);
+        break;
       default:
-        return this.processLineData(data);
+        this.drawLineChart(ctx, series);
     }
   };
 
   /**
-   * Process line chart data
+   * Draw line chart
    */
-  private processLineData = (data: T[]): { series: IChartSeries[]; xAxis?: IChartAxis; yAxis?: IChartAxis; legend?: IChartLegend } => {
-    if (data.length === 0) return { series: [], xAxis: undefined, yAxis: undefined, legend: undefined };
+  private drawLineChart = (ctx: CanvasRenderingContext2D, data: IChartSeries[]): void => {
+    const { dimensions } = this.state;
+    const chartPadding = 40;
+    const chartWidth = dimensions.width - chartPadding * 2;
+    const chartHeight = dimensions.height - chartPadding * 2;
 
-    // Group data by x-axis values
-    const groupedData: Record<string, T[]> = {};
-    const xValues: Set<string | number> = new Set();
+    data.forEach((series) => {
+      if (series.data.length === 0) return;
 
-    data.forEach(item => {
-      const xValue = (item as any).x;
-      if (!groupedData[xValue]) {
-        groupedData[xValue] = [];
-      }
-      groupedData[xValue].push(item);
-      xValues.add(xValue);
+      ctx.strokeStyle = series.color || '#3b82f6';
+      ctx.lineWidth = series.style?.strokeWidth || 2;
+      ctx.globalAlpha = series.style?.strokeOpacity || 1;
+
+      ctx.beginPath();
+      series.data.forEach((point, index) => {
+        const x = chartPadding + (index / (series.data.length - 1)) * chartWidth;
+        const y = chartPadding + chartHeight - (point.y / 100) * chartHeight; // Normalize to 0-100
+
+        if (index === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.stroke();
+
+      // Draw data points
+      ctx.fillStyle = series.color || '#3b82f6';
+      series.data.forEach((point, index) => {
+        const x = chartPadding + (index / (series.data.length - 1)) * chartWidth;
+        const y = chartPadding + chartHeight - (point.y / 100) * chartHeight;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4, 0, 2 * Math.PI);
+        ctx.fill();
+      });
     });
 
-    // Create series
-    const series: IChartSeries[] = Object.keys(groupedData).map((xValue, index) => ({
-      name: `Series ${index + 1}`,
-      data: groupedData[xValue].map(item => ({
-        x: (item as any).x || xValue,
-        y: (item as any).y,
-        label: (item as any).label || `Point ${xValue}`,
-        color: (item as any).color,
-        ...item
-      })),
-      color: this.getSeriesColor(index),
-      type: 'line'
-    }));
-
-    return {
-      series,
-      xAxis: {
-        type: 'category',
-        data: Object.keys(groupedData).map(key => key as string)
-      },
-      yAxis: {
-        type: 'value',
-        min: Math.min(...data.map(item => (item as any).y)),
-        max: Math.max(...data.map(item => (item as any).y))
-      },
-      legend: {
-        position: 'bottom',
-        items: series.map(s => ({
-          label: s.name,
-          color: s.color || '#000000'
-        }))
-      }
-    };
+    ctx.globalAlpha = 1;
   };
 
   /**
-   * Process bar chart data
+   * Draw bar chart
    */
-  private processBarData = (data: T[]): { series: IChartSeries[]; xAxis?: IChartAxis; yAxis?: IChartAxis; legend?: IChartLegend } => {
-    if (data.length === 0) return { series: [], xAxis: undefined, yAxis: undefined, legend: undefined };
+  private drawBarChart = (ctx: CanvasRenderingContext2D, data: IChartSeries[]): void => {
+    const { dimensions } = this.state;
+    const chartPadding = 40;
+    const chartWidth = dimensions.width - chartPadding * 2;
+    const chartHeight = dimensions.height - chartPadding * 2;
 
-    // Group data by category
-    const groupedData: Record<string, T[]> = {};
-    data.forEach(item => {
-      const category = (item as any).category;
-      if (!groupedData[category]) {
-        groupedData[category] = [];
-      }
-      groupedData[category].push(item);
+    const barWidth = chartWidth / (data.length * 2); // Spacing between bars
+    const barSpacing = barWidth / 2;
+
+    data.forEach((series, seriesIndex) => {
+      if (series.data.length === 0) return;
+
+      ctx.fillStyle = series.color || '#3b82f6';
+      ctx.globalAlpha = series.style?.fillOpacity || 1;
+
+      series.data.forEach((point, index) => {
+        const barHeight = (point.y / 100) * chartHeight;
+        const x = chartPadding + (index * (barWidth + barSpacing)) + (seriesIndex * barWidth);
+        const y = chartPadding + chartHeight - barHeight;
+
+        ctx.fillRect(x, y, barWidth, barHeight);
+      });
     });
 
-    // Create series
-    const series: IChartSeries[] = Object.keys(groupedData).map((category, index) => ({
-      name: category,
-      data: groupedData[category].map(item => ({
-        x: (item as any).category || category,
-        y: (item as any).value,
-        label: (item as any).label || `Item ${category}`,
-        color: (item as any).color,
-        ...item
-      })),
-      color: this.getSeriesColor(index),
-      type: 'bar'
-    }));
-
-    return {
-      series,
-      xAxis: {
-        type: 'category',
-        data: Object.keys(groupedData).map(key => key as string)
-      },
-      yAxis: {
-        type: 'value',
-        min: Math.min(...data.map(item => (item as any).value)),
-        max: Math.max(...data.map(item => (item as any).value))
-      },
-      legend: {
-        position: 'bottom',
-        items: series.map(s => ({
-          label: s.name,
-          color: s.color || '#000000'
-        }))
-      }
-    };
+    ctx.globalAlpha = 1;
   };
 
   /**
-   * Process area chart data
+   * Draw area chart
    */
-  private processAreaData = (data: T[]): { series: IChartSeries[]; xAxis?: IChartAxis; yAxis?: IChartAxis; legend?: IChartLegend } => {
-    if (data.length === 0) return { series: [], xAxis: undefined, yAxis: undefined, legend: undefined };
+  private drawAreaChart = (ctx: CanvasRenderingContext2D, data: IChartSeries[]): void => {
+    const { dimensions } = this.state;
+    const chartPadding = 40;
+    const chartWidth = dimensions.width - chartPadding * 2;
+    const chartHeight = dimensions.height - chartPadding * 2;
 
-    // Similar to line chart but with area fill
-    const lineData = this.processLineData(data);
-    return {
-      ...lineData,
-      series: lineData.series.map(s => ({ ...s, type: 'area' }))
-    };
-  };
+    data.forEach((series) => {
+      if (series.data.length === 0) return;
 
-  /**
-   * Process scatter chart data
-   */
-  private processScatterData = (data: T[]): { series: IChartSeries[]; xAxis?: IChartAxis; yAxis?: IChartAxis; legend?: IChartLegend } => {
-    if (data.length === 0) return { series: [], xAxis: undefined, yAxis: undefined, legend: undefined };
+      ctx.fillStyle = series.color || '#3b82f6';
+      ctx.globalAlpha = series.style?.fillOpacity || 0.3;
 
-    const series: IChartSeries[] = [{
-      name: 'Data Points',
-      data: data.map(item => ({
-        x: (item as any).x,
-        y: (item as any).y,
-        label: (item as any).label
-      })),
-      color: this.getSeriesColor(0),
-      type: 'scatter'
-    }];
+      ctx.beginPath();
+      ctx.moveTo(chartPadding, chartPadding + chartHeight);
 
-    return {
-      series,
-      xAxis: {
-        type: 'value',
-        min: Math.min(...data.map(item => (item as any).x)),
-        max: Math.max(...data.map(item => (item as any).x))
-      },
-      yAxis: {
-        type: 'value',
-        min: Math.min(...data.map(item => (item as any).y)),
-        max: Math.max(...data.map(item => (item as any).y))
-      }
-    };
-  };
+      series.data.forEach((point, index) => {
+        const x = chartPadding + (index / (series.data.length - 1)) * chartWidth;
+        const y = chartPadding + chartHeight - (point.y / 100) * chartHeight;
+        ctx.lineTo(x, y);
+      });
 
-  /**
-   * Process pie chart data
-   */
-  private processPieData = (data: T[]): { series: IChartSeries[]; xAxis?: IChartAxis; yAxis?: IChartAxis; legend?: IChartLegend } => {
-    if (data.length === 0) return { series: [], xAxis: undefined, yAxis: undefined, legend: undefined };
+      ctx.lineTo(chartPadding + chartWidth, chartPadding + chartHeight);
+      ctx.closePath();
+      ctx.fill();
 
-    // Group data by category
-    const groupedData: Record<string, number> = {};
-    data.forEach(item => {
-      const category = (item as any).category;
-      if (!groupedData[category]) {
-        groupedData[category] = 0;
-      }
-      groupedData[category] += (item as any).value;
+      // Draw line on top
+      ctx.strokeStyle = series.color || '#3b82f6';
+      ctx.lineWidth = series.style?.strokeWidth || 2;
+      ctx.globalAlpha = series.style?.strokeOpacity || 1;
+
+      ctx.beginPath();
+      series.data.forEach((point, index) => {
+        const x = chartPadding + (index / (series.data.length - 1)) * chartWidth;
+        const y = chartPadding + chartHeight - (point.y / 100) * chartHeight;
+
+        if (index === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      });
+      ctx.stroke();
     });
 
-    const total = Object.values(groupedData).reduce((sum, val) => sum + val, 0);
+    ctx.globalAlpha = 1;
+  };
 
-    // Create series
-    const series: IChartSeries[] = Object.keys(groupedData).map((category, index) => {
-      const value = groupedData[category];
-      const percentage = (value / total) * 100;
+  /**
+   * Draw scatter chart
+   */
+  private drawScatterChart = (ctx: CanvasRenderingContext2D, data: IChartSeries[]): void => {
+    const { dimensions } = this.state;
+    const chartPadding = 40;
+    const chartWidth = dimensions.width - chartPadding * 2;
+    const chartHeight = dimensions.height - chartPadding * 2;
 
-      return {
-        name: category,
-        data: [{ x: category, y: value }],
-        color: this.getSeriesColor(index),
-        type: 'pie'
-      };
+    data.forEach((series) => {
+      if (series.data.length === 0) return;
+
+      ctx.fillStyle = series.color || '#3b82f6';
+      ctx.globalAlpha = series.style?.fillOpacity || 1;
+
+      series.data.forEach((point) => {
+        const x = chartPadding + (point.x / 100) * chartWidth;
+        const y = chartPadding + chartHeight - (point.y / 100) * chartHeight;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 6, 0, 2 * Math.PI);
+        ctx.fill();
+      });
     });
 
-    return {
-      series,
-      legend: {
-        position: 'right',
-        items: series.map(s => {
-          const value = groupedData[s.name];
-          const percentage = (value / total) * 100;
-          return {
-            label: `${s.name} (${percentage.toFixed(1)}%)`,
-            color: s.color || '#000000'
-          };
-        })
-      }
-    };
+    ctx.globalAlpha = 1;
   };
 
   /**
-   * Process doughnut chart data
+   * Draw pie chart
    */
-  private processDoughnutData = (data: T[]): { series: IChartSeries[]; xAxis?: IChartAxis; yAxis?: IChartAxis; legend?: IChartLegend } => {
-    if (data.length === 0) return { series: [], xAxis: undefined, yAxis: undefined, legend: undefined };
+  private drawPieChart = (ctx: CanvasRenderingContext2D, data: IChartSeries[]): void => {
+    const { dimensions } = this.state;
+    const centerX = dimensions.width / 2;
+    const centerY = dimensions.height / 2;
+    const radius = Math.min(dimensions.width, dimensions.height) / 2 - 40;
 
-    // Similar to pie chart but with hollow center
-    const pieData = this.processPieData(data);
-    return {
-      ...pieData,
-      series: pieData.series.map(s => ({ ...s, type: 'doughnut' }))
-    };
+    if (data.length === 0 || data[0].data.length === 0) return;
+
+    const series = data[0];
+    const total = series.data.reduce((sum, point) => sum + point.y, 0);
+    let currentAngle = -Math.PI / 2;
+
+    series.data.forEach((point, index) => {
+      const sliceAngle = (point.y / total) * 2 * Math.PI;
+
+      ctx.fillStyle = point.color || series.color || `hsl(${index * 360 / series.data.length}, 70%, 50%)`;
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.arc(centerX, centerY, radius, currentAngle, currentAngle + sliceAngle);
+      ctx.closePath();
+      ctx.fill();
+
+      currentAngle += sliceAngle;
+    });
   };
 
   /**
-   * Get series color
+   * Draw donut chart
    */
-  private getSeriesColor = (index: number): string => {
-    const colors = ['#3B82F4', '#10B981', '#F7464A', '#FF6B6B', '#4CAF50', '#FF9800', '#E91E63', '#9C27B0'];
-    return colors[index % colors.length];
+  private drawDonutChart = (ctx: CanvasRenderingContext2D, data: IChartSeries[]): void => {
+    const { dimensions } = this.state;
+    const centerX = dimensions.width / 2;
+    const centerY = dimensions.height / 2;
+    const outerRadius = Math.min(dimensions.width, dimensions.height) / 2 - 40;
+    const innerRadius = outerRadius * 0.6;
+
+    if (data.length === 0 || data[0].data.length === 0) return;
+
+    const series = data[0];
+    const total = series.data.reduce((sum, point) => sum + point.y, 0);
+    let currentAngle = -Math.PI / 2;
+
+    series.data.forEach((point, index) => {
+      const sliceAngle = (point.y / total) * 2 * Math.PI;
+
+      ctx.fillStyle = point.color || series.color || `hsl(${index * 360 / series.data.length}, 70%, 50%)`;
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, outerRadius, currentAngle, currentAngle + sliceAngle);
+      ctx.arc(centerX, centerY, innerRadius, currentAngle + sliceAngle, currentAngle, true);
+      ctx.closePath();
+      ctx.fill();
+
+      currentAngle += sliceAngle;
+    });
   };
 
   /**
-   * Handle point selection
+   * Render Chart container
    */
-  private handlePointSelection = (selectedPoints: IChartDataPoint[]): void => {
-    const { interactive, onSelectionChange } = this.props;
+  override render(): ReactNode {
+    const { theme, testId, width, height, ...chartProps } = this.props;
+    const { mounted, dimensions, selectedPoints, loading, error } = this.state;
 
-    if (!interactive) return;
-
-    // Update selected points in state
-    this.setState({ selectedPoints });
-
-    // Call the external handler if provided
-    if (onSelectionChange) {
-      onSelectionChange(selectedPoints);
+    if (!theme) {
+      throw new Error('ChartContainer component requires a theme prop');
     }
-  };
-
-  /**
-   * Handle point click
-   */
-  private handlePointClick = (point: IChartDataPoint): void => {
-    const { onPointClick } = this.props;
-    onPointClick?.(point);
-  };
-
-  /**
-   * Handle mouse move for tooltips
-   */
-  private handleMouseMove = (event: React.MouseEvent<HTMLDivElement>): void => {
-    const { showTooltip, tooltipFormatter } = this.props;
-
-    if (!showTooltip) return;
-
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-
-    // Find data point at mouse position
-    const dataPoint = this.findDataPoint(x, y);
-
-    if (dataPoint && tooltipFormatter) {
-      // Show tooltip
-      this.setState({ hoveredPoint: dataPoint });
-    }
-  };
-
-  /**
-   * Find data point at position
-   */
-  private findDataPoint = (x: number, y: number): IChartDataPoint | null => {
-    const { data, width, height } = this.props;
-
-    // Simple proximity search (can be enhanced with proper spatial indexing)
-    const threshold = 20; // pixels
-
-    for (const item of data) {
-      const itemX = (item as any).x;
-      const itemY = (item as any).y;
-      const distance = Math.sqrt(Math.pow(x - itemX, 2) + Math.pow(y - itemY, 2));
-
-      if (distance < threshold) {
-        return {
-          x: itemX,
-          y: itemY,
-          label: (item as any).label,
-          color: (item as any).color,
-          ...item
-        };
-      }
-    }
-
-    return null;
-  };
-
-  /**
-   * Render loading state
-   */
-  private renderLoading = (): React.ReactNode => {
-    const { width, height } = this.props;
 
     return (
-      <div style={{ width, height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ fontSize: '16px', color: '#666' }}>Loading Chart...</div>
-      </div>
-    );
-  };
-
-  /**
-   * Render error state
-   */
-  private renderError = (): React.ReactNode => {
-    const { width, height } = this.props;
-
-    return (
-      <div style={{ width, height, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <div style={{ fontSize: '16px', color: '#D32F2F' }}>Error loading chart</div>
-        <button
-          onClick={() => this.setState({ error: undefined })}
-          style={{ marginTop: '10px', padding: '8px 16px', fontSize: '14px', backgroundColor: '#4CAF50', color: 'white', border: 'none', borderRadius: '4px' }}
-        >
-          Retry
-        </button>
-      </div>
-    );
-  };
-
-  render(): React.ReactNode {
-    const {
-      data,
-      type = 'line',
-      width = 800,
-      height = 400,
-      title,
-      showLegend = true,
-      legendPosition = 'bottom',
-      showTooltip = true,
-      tooltipFormatter,
-      interactive = false,
-      theme,
-      testId
-    } = this.props;
-
-    const { loading, error, selectedPoints, hoveredPoint } = this.state;
-
-    if (loading) {
-      return this.renderLoading();
-    }
-
-    if (error) {
-      return this.renderError();
-    }
-
-    const processedData = this.processData();
-    const { series, xAxis, yAxis, legend } = processedData;
-
-    return (
-      <div data-testid={testId} style={{ width, height }}>
-        <Chart
-          data={data}
-          type={type}
-          width={width}
-          height={height}
-          series={series}
-          xAxis={xAxis}
-          yAxis={yAxis}
-          legend={legend}
-          showTooltip={showTooltip}
-          tooltipFormatter={tooltipFormatter}
-          interactive={interactive}
-          onPointClick={this.handlePointClick}
-          onSelectionChange={this.handlePointSelection}
-          theme={theme}
-        />
-        {hoveredPoint && showTooltip && tooltipFormatter && (
-          <div
-            style={{
-              position: 'fixed',
-              left: typeof hoveredPoint.x === 'number' ? hoveredPoint.x :
-                typeof hoveredPoint.x === 'string' ? parseFloat(hoveredPoint.x) :
-                  hoveredPoint.x.getTime(),
-              top: hoveredPoint.y - 40,
-              backgroundColor: 'rgba(0, 0, 0, 0.8)',
-              color: 'white',
-              padding: '8px 12px',
-              borderRadius: '4px',
-              fontSize: '12px',
-              pointerEvents: 'none',
-              zIndex: 1000
-            }}
-          >
-            {tooltipFormatter(hoveredPoint)}
-          </div>
-        )}
-      </div>
+      <Chart
+        {...chartProps}
+        theme={theme}
+        testId={testId}
+        mounted={mounted}
+        dimensions={dimensions}
+        selectedPoints={selectedPoints}
+        loading={loading}
+        error={error}
+        onCanvasRef={(ref) => { this.canvasRef.current = ref; }}
+        onContainerRef={(ref) => { this.containerRef.current = ref; }}
+      />
     );
   }
 }
