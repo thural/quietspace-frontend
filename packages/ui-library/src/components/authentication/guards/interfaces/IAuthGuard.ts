@@ -44,6 +44,20 @@ export interface IAuthGuardProps extends BaseComponentProps {
     redirectPath?: string;
     /** Custom error message to display */
     error?: string;
+    /** Authentication status - passed from container */
+    isAuthenticated?: boolean;
+    /** Authorization status - passed from container */
+    isAuthorized?: boolean;
+    /** Current user object - passed from container */
+    user?: any;
+    /** User permissions - passed from container */
+    permissions?: string[];
+    /** User roles - passed from container */
+    roles?: string[];
+    /** Loading state - passed from container */
+    isLoading?: boolean;
+    /** Error state - passed from container */
+    isError?: boolean;
 }
 
 /**

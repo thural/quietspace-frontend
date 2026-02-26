@@ -1,14 +1,24 @@
+import { ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+
 /**
  * ProtectedRoute Component Interfaces
  * 
- * Defines TypeScript interfaces for the ProtectedRoute component
+ * Defines TypeScript interfaces for ProtectedRoute component
  * following enterprise architecture patterns with comprehensive type safety.
  */
 
 export interface IProtectedRouteProps {
-  children: React.ReactNode;
+  children: ReactNode;
   requiredPermissions?: string[];
   fallback?: string;
+  theme: ThemeTokens;
+  isAuthenticated?: boolean;
+  hasPermission?: boolean;
+  authData?: any;
+  isLoading?: boolean;
+  hasError?: boolean;
+  error?: Error | null;
 }
 
 export interface IProtectedRouteState {
