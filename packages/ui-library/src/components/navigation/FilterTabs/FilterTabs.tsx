@@ -1,7 +1,16 @@
+/**
+ * FilterTabs Component - Pure UI Component
+ * 
+ * Pure filter tabs component that renders UI without internal state management.
+ * All business logic is handled by FilterTabsContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
 
-import { PureComponent, ReactNode } from 'react';
-import { useTheme } from '@quiet-space/core-theming';
-import { IFilterTabsProps, IFilterTab, IFilterTabsState } from './interfaces';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
   filterTabsContainerStyles,
   filterTabButtonStyles,
@@ -10,63 +19,87 @@ import {
 } from './styles';
 
 /**
- * FilterTabs Component
- * 
- * Enterprise-grade filter tabs component with comprehensive theme integration,
- * animations, accessibility features, and responsive design.
+ * Individual filter tab interface
  */
-export class FilterTabs extends PureComponent<IFilterTabsProps, IFilterTabsState> {
+export interface IFilterTab {
+  /** Unique identifier for the tab */
+  id: string;
+  /** Display label for the tab */
+  label: string;
+  /** Optional icon for the tab */
+  icon?: string;
+  /** Optional badge count for notifications */
+  badge?: number;
+  /** Whether the tab is disabled */
+  disabled?: boolean;
+}
+
+/**
+ * FilterTabs component props interface
+ */
+export interface IFilterTabsProps {
+  /** Array of filter tabs */
+  tabs: IFilterTab[];
+  /** Currently active tab ID (controlled mode) */
+  activeTabId?: string;
+  /** Whether the entire component is disabled */
+  disabled?: boolean;
+  /** Additional CSS class for the container */
+  className?: string;
+  /** Visual variant for tabs */
+  variant?: 'default' | 'pills' | 'underline';
+  /** Size variant for tabs */
+  size?: 'sm' | 'md' | 'lg';
+  /** Whether tabs should take full width */
+  fullWidth?: boolean;
+  /** Whether to show badges on tabs */
+  showBadge?: boolean;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
+  /** Test ID for testing */
+  testId?: string;
+  
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Internal active tab ID from container */
+  internalActiveTabId?: string;
+  /** Animation state from container */
+  isAnimating?: boolean;
+  /** Change handler from container */
+  onTabChange?: (tabId: string) => void;
+  /** Keyboard navigation handler from container */
+  onKeyDown?: (e: React.KeyboardEvent, tabId: string) => void;
+}
+
+/**
+ * Pure FilterTabs Component
+ * 
+ * Renders filter tabs UI without internal state management.
+ * All business logic is handled by FilterTabsContainer.
+ */
+class FilterTabs extends PureComponent<IFilterTabsProps> {
+
   static defaultProps: Partial<IFilterTabsProps> = {
     variant: 'default',
     size: 'md',
     fullWidth: false,
     showBadge: true,
     disabled: false,
+    mounted: false,
+    isAnimating: false,
   };
-
-  constructor(props: IFilterTabsProps) {
-    super(props);
-
-    const { activeTabId, defaultTabId, tabs } = props;
-
-    // Determine initial active tab
-    const initialTabId = activeTabId || defaultTabId || (tabs.length > 0 ? tabs[0].id : '');
-
-    this.state = {
-      activeTabId: initialTabId,
-      isAnimating: false
-    };
-  }
 
   /**
    * Handle tab click
    */
   private handleTabClick = (tabId: string): void => {
-    const { onTabChange, disabled } = this.props;
-
+    const { disabled, onTabChange } = this.props;
+    
     if (disabled) {
       return;
     }
-
-    const tab = this.props.tabs.find(t => t.id === tabId);
-    if (tab?.disabled) {
-      return;
-    }
-
-    if (tabId === this.state.activeTabId) {
-      return; // Already active
-    }
-
-    // Trigger animation
-    this.setState({ isAnimating: true });
-
-    // Change active tab
-    this.setState({
-      activeTabId: tabId,
-      isAnimating: false
-    });
-
-    // Call callback
+    
     if (onTabChange) {
       onTabChange(tabId);
     }
@@ -76,122 +109,136 @@ export class FilterTabs extends PureComponent<IFilterTabsProps, IFilterTabsState
    * Handle keyboard navigation
    */
   private handleKeyDown = (e: React.KeyboardEvent, tabId: string): void => {
-    const { tabs } = this.props;
-    const currentIndex = tabs.findIndex(tab => tab.id === tabId);
-
-    switch (e.key) {
-      case 'ArrowLeft':
-      case 'ArrowUp':
-        e.preventDefault();
-        const prevIndex = currentIndex > 0 ? currentIndex - 1 : tabs.length - 1;
-        const prevTab = tabs[prevIndex];
-        if (prevTab && !prevTab.disabled) {
-          this.handleTabClick(prevTab.id);
-        }
-        break;
-
-      case 'ArrowRight':
-      case 'ArrowDown':
-        e.preventDefault();
-        const nextIndex = currentIndex < tabs.length - 1 ? currentIndex + 1 : 0;
-        const nextTab = tabs[nextIndex];
-        if (nextTab && !nextTab.disabled) {
-          this.handleTabClick(nextTab.id);
-        }
-        break;
-
-      case 'Enter':
-      case ' ':
-        e.preventDefault();
-        this.handleTabClick(tabId);
-        break;
+    const { onKeyDown } = this.props;
+    
+    if (onKeyDown) {
+      onKeyDown(e, tabId);
     }
   };
 
   /**
-   * Render badge for tab notifications
+   * Get tab variant styles
    */
-  private renderBadge = (badge: number): ReactNode => {
-    if (!badge || badge <= 0) {
-      return null;
-    }
-
-    const theme = useTheme();
-
-    return (
-      <span css={filterTabBadgeStyles(theme)}>
-        {badge > 99 ? '99+' : badge}
-      </span>
-    );
+  private getTabVariantStyles = (variant: string): string => {
+    const variants = {
+      default: 'filter-tabs--default',
+      pills: 'filter-tabs--pills',
+      underline: 'filter-tabs--underline'
+    };
+    
+    return variants[variant as keyof typeof variants] || variants.default;
   };
 
   /**
-   * Render individual filter tab
+   * Get tab size styles
    */
-  private renderTab = (tab: IFilterTab, isActive: boolean): ReactNode => {
-    const {
-      variant = 'default',
-      size = 'md',
-      fullWidth = false,
-      showBadge = true
-    } = this.props;
-    const theme = useTheme();
-
-    return (
-      <button
-        key={tab.id}
-        css={filterTabButtonStyles(
-          theme,
-          isActive,
-          variant,
-          size,
-          tab.disabled || false,
-          fullWidth
-        )}
-        onClick={() => this.handleTabClick(tab.id)}
-        onKeyDown={(e) => this.handleKeyDown(e, tab.id)}
-        disabled={tab.disabled}
-        role="tab"
-        aria-selected={isActive}
-        aria-disabled={tab.disabled}
-        tabIndex={isActive ? 0 : -1}
-      >
-        <div>
-          {tab.icon && <span>{tab.icon}</span>}
-          <span>{tab.label}</span>
-          {showBadge && tab.badge && tab.badge > 0 && this.renderBadge(tab.badge)}
-        </div>
-      </button>
-    );
+  private getTabSizeStyles = (size: string): string => {
+    const sizes = {
+      sm: 'filter-tabs--sm',
+      md: 'filter-tabs--md',
+      lg: 'filter-tabs--lg'
+    };
+    
+    return sizes[size as keyof typeof sizes] || sizes.md;
   };
 
+  /**
+   * Render component
+   */
   override render(): ReactNode {
     const {
       tabs,
-      disabled = false,
-      className = '',
+      activeTabId,
+      disabled,
+      className,
       variant = 'default',
-      fullWidth = false
+      size = 'md',
+      fullWidth,
+      showBadge,
+      theme,
+      testId,
+      mounted,
+      internalActiveTabId,
+      isAnimating,
+      onTabChange,
+      onKeyDown,
+      ...restProps
     } = this.props;
-    const { activeTabId } = this.state;
 
-    if (tabs.length === 0) {
-      return null;
+    if (!theme) {
+      throw new Error('FilterTabs component requires a theme prop');
     }
 
-    const theme = useTheme();
+    if (!mounted) {
+      return (
+        <div className={cx('filter-tabs-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
+
+    const currentActiveTabId = activeTabId || internalActiveTabId;
 
     return (
       <div
-        css={[
-          filterTabsContainerStyles(theme, variant, fullWidth),
-          filterTabsResponsiveStyles(theme)
-        ]}
-        className={className}
+        className={cx(
+          'filter-tabs',
+          this.getTabVariantStyles(variant),
+          this.getTabSizeStyles(size),
+          {
+            'filter-tabs--full-width': fullWidth,
+            'filter-tabs--disabled': disabled,
+            'filter-tabs--animating': isAnimating
+          },
+          className
+        )}
+        data-testid={testId}
         role="tablist"
-        aria-disabled={disabled}
+        {...restProps}
       >
-        {tabs.map((tab) => this.renderTab(tab, tab.id === activeTabId))}
+        {tabs.map((tab) => {
+          const isActive = tab.id === currentActiveTabId;
+          const isTabDisabled = disabled || tab.disabled;
+
+          return (
+            <button
+              key={tab.id}
+              className={cx(
+                'filter-tab',
+                {
+                  'filter-tab--active': isActive,
+                  'filter-tab--disabled': isTabDisabled
+                }
+              )}
+              disabled={isTabDisabled}
+              onClick={() => this.handleTabClick(tab.id)}
+              onKeyDown={(e) => this.handleKeyDown(e, tab.id)}
+              role="tab"
+              aria-selected={isActive}
+              aria-disabled={isTabDisabled}
+              data-tab-id={tab.id}
+            >
+              {/* Icon */}
+              {tab.icon && (
+                <span className="filter-tab__icon">
+                  {tab.icon}
+                </span>
+              )}
+
+              {/* Label */}
+              <span className="filter-tab__label">
+                {tab.label}
+              </span>
+
+              {/* Badge */}
+              {showBadge && tab.badge && tab.badge > 0 && (
+                <span className="filter-tab__badge">
+                  {tab.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
     );
   }

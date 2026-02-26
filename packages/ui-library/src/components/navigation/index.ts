@@ -37,5 +37,13 @@ export type { IPureChatSidebarProps, IChatItem, IChatStatus } from './PureChatSi
 export { TabNavigation } from './TabNavigation';
 export type { ITabNavigationProps, INavigationTab, ITabNavigationState } from './TabNavigation';
 
-export { FilterTabs } from './FilterTabs';
-export type { IFilterTabsProps, IFilterTab, IFilterTabsState } from './FilterTabs';
+export { default as FilterTabs } from './FilterTabs/FilterTabs';
+export { default as FilterTabsContainer } from './FilterTabs/FilterTabsContainer';
+export type {
+    IFilterTabsProps,
+    IFilterTab
+} from './FilterTabs/interfaces/IFilterTabs';
+export type {
+    IFilterTabsContainerProps,
+    IFilterTabsContainerState
+} from './FilterTabs/FilterTabsContainer';
