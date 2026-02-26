@@ -1,7 +1,16 @@
-import React from 'react';
-import { css } from '@emotion/css';
-import { BaseClassComponent } from '../../../base/BaseClassComponent';
-import { ISystemStatusIndicatorProps, ISystemStatusIndicatorState, ISystemStatusItem } from './interfaces';
+/**
+ * System Status Indicator Component - Pure UI Component
+ * 
+ * Pure system status indicator component that renders UI without internal state management.
+ * All business logic is handled by SystemStatusIndicatorContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
   getStatusColor,
   getStatusText,
@@ -15,79 +24,70 @@ import {
 } from './styles';
 
 /**
- * System Status Indicator Component
- * 
- * Provides system status display with:
- * - Multiple visualization variants (dots, cards, list)
- * - Color-coded status indicators
- * - Real-time refresh capabilities
- * - Detailed status information
- * - Click interactions and accessibility
- * - Responsive design and animations
- * 
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * System Status type
  */
-export class SystemStatusIndicator extends BaseClassComponent<ISystemStatusIndicatorProps, ISystemStatusIndicatorState> {
-  private refreshTimer: number | null = null;
+export type SystemStatusType = 'healthy' | 'degraded' | 'down' | 'unknown';
 
-  protected override getInitialState(): Partial<ISystemStatusIndicatorState> {
-    return {
-      lastRefresh: new Date(),
-      isRefreshing: false
-    };
-  }
+/**
+ * System Status Item interface
+ */
+export interface ISystemStatusItem {
+  id: string;
+  label: string;
+  status: SystemStatusType;
+  lastChecked?: Date;
+  details?: string;
+}
 
-  protected override onMount(): void {
-    super.onMount();
-    this.startRefreshTimer();
-  }
+/**
+ * System Status Indicator component props interface
+ */
+export interface ISystemStatusIndicatorProps {
+  items: ISystemStatusItem[];
+  variant?: 'dots' | 'cards' | 'list';
+  size?: 'sm' | 'md' | 'lg';
+  showLabels?: boolean;
+  showDetails?: boolean;
+  showLastChecked?: boolean;
+  compact?: boolean;
+  orientation?: 'horizontal' | 'vertical';
+  className?: string;
+  testId?: string;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
+  onItemClick?: (item: ISystemStatusItem) => void;
+  refreshInterval?: number;
+  onRefresh?: () => void;
 
-  protected override onUnmount(): void {
-    super.onUnmount();
-    this.stopRefreshTimer();
-  }
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Refresh state from container */
+  isRefreshing?: boolean;
+  /** Last refresh time from container */
+  lastRefresh?: Date | null;
+  /** Refresh handler from container */
+  handleRefresh?: () => void;
+}
 
-  /**
-   * Start refresh timer
-   */
-  private startRefreshTimer = (): void => {
-    const { refreshInterval } = this.props;
+/**
+ * Pure SystemStatusIndicator Component
+ * 
+ * Renders system status indicator UI without internal state management.
+ * All business logic is handled by SystemStatusIndicatorContainer.
+ */
+class SystemStatusIndicator extends PureComponent<ISystemStatusIndicatorProps> {
 
-    if (refreshInterval && refreshInterval > 0) {
-      this.refreshTimer = window.setInterval(() => {
-        this.handleRefresh();
-      }, refreshInterval);
-    }
-  };
-
-  /**
-   * Stop refresh timer
-   */
-  private stopRefreshTimer = (): void => {
-    if (this.refreshTimer) {
-      clearInterval(this.refreshTimer);
-      this.refreshTimer = null;
-    }
-  };
-
-  /**
-   * Handle refresh
-   */
-  private handleRefresh = (): void => {
-    const { onRefresh } = this.props;
-
-    this.safeSetState({ isRefreshing: true });
-
-    if (onRefresh) {
-      onRefresh();
-    }
-
-    setTimeout(() => {
-      this.safeSetState({
-        isRefreshing: false,
-        lastRefresh: new Date()
-      });
-    }, 1000);
+  static defaultProps: Partial<ISystemStatusIndicatorProps> = {
+    variant: 'dots',
+    size: 'md',
+    showLabels: true,
+    showDetails: false,
+    showLastChecked: true,
+    compact: false,
+    orientation: 'horizontal',
+    mounted: false,
+    isRefreshing: false,
   };
 
   /**
@@ -102,153 +102,136 @@ export class SystemStatusIndicator extends BaseClassComponent<ISystemStatusIndic
   };
 
   /**
-   * Format date
+   * Handle refresh
    */
-  private formatDate = (date: Date): string => {
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const seconds = Math.floor(diff / 1000);
+  private handleRefresh = (): void => {
+    const { handleRefresh } = this.props;
 
-    if (seconds < 60) return 'Just now';
-    if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
-    if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
-    return `${Math.floor(seconds / 86400)}d ago`;
+    if (handleRefresh) {
+      handleRefresh();
+    }
   };
 
   /**
-   * Render dots variant
+   * Render status dot
    */
-  private renderDots = (): React.ReactNode => {
-    const { items, size = 'md', showLabels = true, theme } = this.props;
+  private renderStatusDot = (item: ISystemStatusItem): ReactNode => {
+    const { theme, size = 'md', showLabels } = this.props;
+
+    if (!theme) {
+      throw new Error('SystemStatusIndicator component requires a theme prop');
+    }
 
     return (
-      <div className={createContainerStyles(theme, 'dots', 'horizontal', size)}>
-        {items.map((item) => (
-          <div
-            key={item.id}
-            className={css`
-              display: flex;
-              align-items: center;
-              gap: ${theme.spacing.sm};
-              cursor: pointer;
-              
-              &:hover {
-                opacity: 0.8;
-              }
-            `}
-            onClick={() => this.handleItemClick(item)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                this.handleItemClick(item);
-              }
-            }}
-          >
-            <div css={createStatusDotStyles(item.status, size)} />
-            {showLabels && (
-              <span css={createLabelStyles(size, showLabels)}>
-                {item.label}
-              </span>
+      <div
+        className={createStatusDotStyles(theme, item.status, { size })}
+        onClick={() => this.handleItemClick(item)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.handleItemClick(item);
+          }
+        }}
+        aria-label={`${item.label}: ${item.status}`}
+      >
+        <div className="status-dot" />
+        {showLabels && (
+          <div className={createLabelStyles(theme, { size })}>
+            {item.label}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * Render status card
+   */
+  private renderStatusCard = (item: ISystemStatusItem): ReactNode => {
+    const { theme, size = 'md', showDetails, showLastChecked } = this.props;
+
+    if (!theme) {
+      throw new Error('SystemStatusIndicator component requires a theme prop');
+    }
+
+    return (
+      <div
+        className={createStatusCardStyles(theme, item.status, { size })}
+        onClick={() => this.handleItemClick(item)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.handleItemClick(item);
+          }
+        }}
+        aria-label={`${item.label}: ${item.status}`}
+      >
+        <div className="card-header">
+          <div className="status-dot" />
+          <div className="card-title">{item.label}</div>
+        </div>
+        <div className="card-status">
+          {getStatusText(item.status)}
+        </div>
+        {showDetails && item.details && (
+          <div className={createDetailsStyles(theme)}>
+            {item.details}
+          </div>
+        )}
+        {showLastChecked && item.lastChecked && (
+          <div className={createLastCheckedStyles(theme)}>
+            Last checked: {item.lastChecked.toLocaleTimeString()}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * Render status list item
+   */
+  private renderStatusListItem = (item: ISystemStatusItem): ReactNode => {
+    const { theme, size = 'md', showDetails, showLastChecked } = this.props;
+
+    if (!theme) {
+      throw new Error('SystemStatusIndicator component requires a theme prop');
+    }
+
+    return (
+      <div
+        className={createStatusListStyles(theme, { size })}
+        onClick={() => this.handleItemClick(item)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.handleItemClick(item);
+          }
+        }}
+        aria-label={`${item.label}: ${item.status}`}
+      >
+        <div className="list-item">
+          <div className="status-dot" />
+          <div className="list-content">
+            <div className="list-title">{item.label}</div>
+            <div className="list-status">{getStatusText(item.status)}</div>
+            {showDetails && item.details && (
+              <div className={createDetailsStyles(theme)}>
+                {item.details}
+              </div>
+            )}
+            {showLastChecked && item.lastChecked && (
+              <div className={createLastCheckedStyles(theme)}>
+                Last checked: {item.lastChecked.toLocaleTimeString()}
+              </div>
             )}
           </div>
-        ))}
-      </div>
-    );
-  };
-
-  /**
-   * Render cards variant
-   */
-  private renderCards = (): React.ReactNode => {
-    const { items, size = 'md', showLabels = true, showDetails = true, showLastChecked = true } = this.props;
-
-    return (
-      <div css={createContainerStyles('cards', 'horizontal', size)}>
-        {items.map((item) => (
-          <div
-            key={item.id}
-            css={createStatusCardStyles(item.status, size)}
-            onClick={() => this.handleItemClick(item)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                this.handleItemClick(item);
-              }
-            }}
-          >
-            <div className="status-dot" />
-            <div>
-              {showLabels && (
-                <div className="status-label">{item.label}</div>
-              )}
-              <div className="status-text">{getStatusText(item.status)}</div>
-              {showDetails && item.details && (
-                <div css={createDetailsStyles(size, showDetails)}>
-                  {item.details}
-                </div>
-              )}
-              {showLastChecked && item.lastChecked && (
-                <div css={createLastCheckedStyles(size, showLastChecked)}>
-                  Last checked: {this.formatDate(item.lastChecked)}
-                </div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  };
-
-  /**
-   * Render list variant
-   */
-  private renderList = (): React.ReactNode => {
-    const { items, size = 'md', showDetails = true, showLastChecked = true } = this.props;
-
-    return (
-      <div css={css`
-          display: flex;
-          flex-direction: column;
-          gap: 0.5rem;
-        `}>
-        {items.map((item) => (
-          <div
-            key={item.id}
-            css={createStatusListStyles(size)}
-            onClick={() => this.handleItemClick(item)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                this.handleItemClick(item);
-              }
-            }}
-          >
-            <div className="status-left">
-              <div className="status-indicator">
-                <div
-                  className="status-dot"
-                  style={{ backgroundColor: getStatusColor(item.status) }}
-                />
-                <span className="status-label">{item.label}</span>
-              </div>
-              {showDetails && item.details && (
-                <div className="status-details">{item.details}</div>
-              )}
-            </div>
-            <div className="status-right">
-              <span>{getStatusText(item.status)}</span>
-              {showLastChecked && item.lastChecked && (
-                <span>{this.formatDate(item.lastChecked)}</span>
-              )}
-            </div>
-          </div>
-        ))}
+        </div>
       </div>
     );
   };
@@ -256,123 +239,152 @@ export class SystemStatusIndicator extends BaseClassComponent<ISystemStatusIndic
   /**
    * Render refresh button
    */
-  private renderRefreshButton = (): React.ReactNode => {
-    const { onRefresh } = this.props;
-    const { isRefreshing } = this.state;
+  private renderRefreshButton = (): ReactNode => {
+    const { theme, isRefreshing, refreshInterval } = this.props;
 
-    if (!onRefresh) return null;
+    if (!refreshInterval) {
+      return null;
+    }
+
+    if (!theme) {
+      throw new Error('SystemStatusIndicator component requires a theme prop');
+    }
 
     return (
       <button
-        css={css`
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.5rem 1rem;
-            background-color: #f3f4f6;
-            border: 1px solid #d1d5db;
-            border-radius: 0.375rem;
-            color: #374151;
-            font-size: 0.875rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            
-            &:hover {
-                background-color: #e5e7eb;
-                border-color: #9ca3af;
-            }
-            
-            &:disabled {
-                opacity: 0.5;
-                cursor: not-allowed;
-            }
-        `}
+        className="refresh-button"
         onClick={this.handleRefresh}
         disabled={isRefreshing}
+        aria-label="Refresh status"
       >
-        <span css={css`
-            transition: transform 0.5s;
-            
-            ${isRefreshing && css`
-                animation: spin 1s linear infinite;
-            `}
-            
-            @keyframes spin {
-                0% { transform: rotate(0deg); }
-                100% { transform: rotate(360deg); }
-            }
-        `}>
-          🔄
-        </span>
-        {isRefreshing ? 'Refreshing...' : 'Refresh'}
+        {isRefreshing ? '🔄' : '🔄'}
       </button>
     );
   };
 
-  protected override renderContent(): React.ReactNode {
-    const {
-      variant = 'dots',
-      orientation = 'horizontal',
-      size = 'md',
-      compact = false,
-      className = '',
-      testId
-    } = this.props;
-    const { isRefreshing } = this.state;
+  /**
+   * Render last refresh info
+   */
+  private renderLastRefreshInfo = (): ReactNode => {
+    const { theme, lastRefresh, refreshInterval } = this.props;
 
-    const containerStyles = createContainerStyles(variant, orientation, size, compact, className);
+    if (!refreshInterval || !lastRefresh) {
+      return null;
+    }
+
+    if (!theme) {
+      throw new Error('SystemStatusIndicator component requires a theme prop');
+    }
 
     return (
-      <div css={containerStyles} data-testid={testId}>
-        {/* Status indicators */}
-        {variant === 'dots' && this.renderDots()}
-        {variant === 'cards' && this.renderCards()}
-        {variant === 'list' && this.renderList()}
+      <div className="last-refresh-info">
+        <span className="refresh-label">Last refresh:</span>
+        <span className="refresh-time">{lastRefresh.toLocaleTimeString()}</span>
+      </div>
+    );
+  };
 
-        {/* Refresh button */}
-        {this.renderRefreshButton()}
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
+    const {
+      items,
+      variant = 'dots',
+      size = 'md',
+      showLabels = true,
+      showDetails = false,
+      showLastChecked = true,
+      compact = false,
+      orientation = 'horizontal',
+      className,
+      testId,
+      theme,
+      onItemClick,
+      refreshInterval,
+      onRefresh,
+      mounted,
+      isRefreshing,
+      lastRefresh,
+      handleRefresh,
+      ...restProps
+    } = this.props;
 
-        {/* Refreshing overlay */}
-        {isRefreshing && (
-          <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            pointerEvents: 'none'
-          }}>
-            <div css={css`
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                padding: 1rem;
-                background-color: white;
-                border-radius: 0.5rem;
-                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            `}>
-              <div css={css`
-                  width: 1.5rem;
-                  height: 1.5rem;
-                  border: 2px solid #e5e7eb;
-                  border-top: 2px solid #3b82f6;
-                  border-radius: 50%;
-                  animation: spin 1s linear infinite;
-                  
-                  @keyframes spin {
-                    0% { transform: rotate(0deg); }
-                    100% { transform: rotate(360deg); }
-                  }
-              `} />
-              <span>Refreshing status...</span>
-            </div>
-          </div>
+    if (!mounted) {
+      return (
+        <div className={cx('system-status-indicator-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
+
+    if (!theme) {
+      throw new Error('SystemStatusIndicator component requires a theme prop');
+    }
+
+    return (
+      <div
+        className={cx(
+          'system-status-indicator',
+          `system-status-indicator--${variant}`,
+          `system-status-indicator--${size}`,
+          `system-status-indicator--${orientation}`,
+          {
+            'system-status-indicator--compact': compact,
+            'system-status-indicator--refreshing': isRefreshing
+          },
+          className
         )}
+        data-testid={testId}
+        {...restProps}
+      >
+        <div className={createContainerStyles(theme, { variant, orientation, compact })}>
+          {variant === 'dots' && (
+            <div className="status-dots">
+              {items.map((item) => (
+                <div key={item.id}>
+                  {this.renderStatusDot(item)}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {variant === 'cards' && (
+            <div className="status-cards">
+              {items.map((item) => (
+                <div key={item.id}>
+                  {this.renderStatusCard(item)}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {variant === 'list' && (
+            <div className="status-list">
+              {items.map((item) => (
+                <div key={item.id}>
+                  {this.renderStatusListItem(item)}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Refresh Controls */}
+          {(refreshInterval || onRefresh) && (
+            <div className="refresh-controls">
+              {this.renderRefreshButton()}
+              {this.renderLastRefreshInfo()}
+            </div>
+          )}
+
+          {/* Empty State */}
+          {items.length === 0 && (
+            <div className="empty-state">
+              <div className="empty-icon">📊</div>
+              <div className="empty-message">No status items to display</div>
+            </div>
+          )}
+        </div>
       </div>
     );
   }
