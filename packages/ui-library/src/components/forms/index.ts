@@ -181,4 +181,6 @@ export { FileUploader } from './FileUploader';
 export type { IFileUploaderProps, IFileUploaderState } from './FileUploader/interfaces';
 
 export { EnterpriseInput } from './EnterpriseInput';
-export type { InputVariant, InputSize, InputState, IEnterpriseInputProps, IEnterpriseInputState } from './EnterpriseInput/interfaces';
+export { default as EnterpriseInputContainer } from './EnterpriseInput/EnterpriseInputContainer';
+export type { InputVariant, InputSize, InputState, IEnterpriseInputProps } from './EnterpriseInput';
+export type { IEnterpriseInputContainerProps, IEnterpriseInputContainerState } from './EnterpriseInput/EnterpriseInputContainer';

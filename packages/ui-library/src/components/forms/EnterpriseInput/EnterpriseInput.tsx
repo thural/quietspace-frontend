@@ -1,28 +1,17 @@
 /**
- * Enterprise Input Component
+ * EnterpriseInput Component - Pure UI Component
  * 
- * A comprehensive input component that consolidates all input patterns:
- * - Base input functionality with theme integration
- * - Multiple variants (default, outlined, filled)
- * - Flexible sizing and styling options
- * - Validation states and error handling
- * - Accessibility features
- * - Enterprise BaseClassComponent pattern
+ * A pure enterprise input component that renders input fields without
+ * internal state management. All business logic is handled by EnterpriseInputContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
  */
 
-import React from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
-import { createInputCustomStyles, createPlaceholderStyles } from './EnterpriseInput.styles';
-
-/**
- * Input variants
- */
-export type InputVariant = 'default' | 'outlined' | 'filled';
-
-/**
- * Input sizes
- */
-export type InputSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+import React, { PureComponent, ReactNode, createRef, RefObject } from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { BaseComponentProps } from '../../types';
 
 /**
  * Input states
@@ -32,524 +21,343 @@ export type InputState = 'default' | 'error' | 'success' | 'warning';
 /**
  * Enterprise Input Props
  */
-export interface IEnterpriseInputProps extends IBaseComponentProps {
-  // Basic input props
-  name?: string;
-  value?: string | number;
-  defaultValue?: string | number;
-  placeholder?: string;
-  type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search' | 'file';
-  disabled?: boolean;
-  required?: boolean;
-  readOnly?: boolean;
-  autoFocus?: boolean;
-  maxLength?: number;
-  minLength?: number;
-  pattern?: string;
+export interface IEnterpriseInputProps extends BaseComponentProps {
+    /** Input name */
+    name?: string;
+    /** Input value */
+    value?: string | number;
+    /** Placeholder text */
+    placeholder?: string;
+    /** Input type */
+    type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search' | 'file';
+    /** Disabled state */
+    disabled?: boolean;
+    /** Required field */
+    required?: boolean;
+    /** Read only */
+    readOnly?: boolean;
+    /** Auto focus */
+    autoFocus?: boolean;
+    /** Max length */
+    maxLength?: number;
+    /** Min length */
+    minLength?: number;
+    /** Pattern */
+    pattern?: string;
+    /** Left icon */
+    leftIcon?: ReactNode;
+    /** Right icon */
+    rightIcon?: ReactNode;
+    /** Helper text */
+    helperText?: string;
+    /** Label text */
+    label?: string;
+    /** Hide label */
+    hideLabel?: boolean;
+    /** Show error */
+    showError?: boolean;
+    /** Error message */
+    errorMessage?: string;
+    /** Input ref */
+    inputRef?: RefObject<HTMLInputElement | null>;
+    /** Use theme */
+    useTheme?: boolean;
+    /** Background color */
+    backgroundColor?: string;
+    /** Border color */
+    borderColor?: string;
+    /** Text color */
+    textColor?: string;
+    /** Placeholder color */
+    placeholderColor?: string;
+    /** Input size */
+    size?: 'sm' | 'md' | 'lg';
+    /** Input variant */
+    variant?: 'default' | 'outlined' | 'filled';
+    /** Input state */
+    state?: InputState;
+    /** Change handler */
+    onChange?: (value: string | number | React.ChangeEvent<HTMLInputElement>) => void;
+    /** Value change handler */
+    onValueChange?: (value: string | number) => void;
+    /** Focus handler */
+    onFocus?: (event: React.FocusEvent<HTMLInputElement>) => void;
+    /** Blur handler */
+    onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
+    /** Validation function */
+    validator?: (value: string | number) => string | null;
 
-  // Styling props
-  variant?: InputVariant;
-  size?: InputSize;
-  state?: InputState;
-  className?: string;
-
-  // Custom styling
-  backgroundColor?: string;
-  borderColor?: string;
-  textColor?: string;
-  placeholderColor?: string;
-
-  // Event handlers
-  onChange?: ((value: string | number) => void) | React.ChangeEventHandler<HTMLInputElement>;
-  onValueChange?: (value: string | number) => void; // Alternative: always use simple value function
-  onFocus?: (event: React.FocusEvent<HTMLInputElement>) => void;
-  onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
-  onKeyPress?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
-  onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
-  onKeyUp?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
-
-  // Validation
-  validator?: (value: string | number) => string | null;
-  showError?: boolean;
-  errorMessage?: string;
-
-  // Advanced features
-  leftIcon?: React.ReactNode;
-  rightIcon?: React.ReactNode;
-  helperText?: string;
-  label?: string;
-  hideLabel?: boolean;
-
-  // Theme control
-  useTheme?: boolean;
-  theme?: any; // ThemeTokens type but using any for compatibility
-
-  // Ref forwarding
-  inputRef?: React.RefObject<HTMLInputElement>;
+    // Container-managed props
+    /** Internal value from container */
+    internalValue?: string | number;
+    /** Validation error from container */
+    validationError?: string | null;
+    /** Is valid from container */
+    isValid?: boolean;
+    /** Is focused from container */
+    isFocused?: boolean;
+    /** Is hovered from container */
+    isHovered?: boolean;
+    /** Change handler from container */
+    onContainerChange?: (event: React.ChangeEvent<HTMLInputElement>) => void;
+    /** Focus handler from container */
+    onContainerFocus?: (event: React.FocusEvent<HTMLInputElement>) => void;
+    /** Blur handler from container */
+    onContainerBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
+    /** Mouse enter handler from container */
+    onContainerMouseEnter?: () => void;
+    /** Mouse leave handler from container */
+    onContainerMouseLeave?: () => void;
 }
 
 /**
- * Enterprise Input State
+ * Creates styles for EnterpriseInput component using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {IEnterpriseInputProps} props - Component props
+ * @returns {string} CSS string for styling
  */
-export interface IEnterpriseInputState extends IBaseComponentState {
-  isFocused: boolean;
-  isHovered: boolean;
-  internalValue: string | number;
-  validationError: string | null;
-  isValid: boolean;
-}
+const createEnterpriseInputStyles = (theme: ThemeTokens, props: IEnterpriseInputProps): { [key: string]: string } => {
+    const { size = 'md', variant = 'default', state = 'default', disabled = false } = props;
 
-/**
- * Enterprise Input Component
- * 
- * Provides comprehensive input functionality with:
- * - Multiple variants (default, outlined, filled)
- * - Flexible sizing options (xs, sm, md, lg, xl)
- * - Validation states and error handling
- * - Icon support and helper text
- * - Accessibility features
- * - Enterprise BaseClassComponent pattern
- */
-export class EnterpriseInput extends BaseClassComponent<IEnterpriseInputProps, IEnterpriseInputState> {
-
-  private inputRef = React.createRef<HTMLInputElement>();
-
-  protected override getInitialState(): Partial<IEnterpriseInputState> {
     return {
-      isFocused: false,
-      isHovered: false,
-      internalValue: this.props.value || this.props.defaultValue || '',
-      validationError: null,
-      isValid: true
+        container: css`
+            position: relative;
+            width: 100%;
+        `,
+
+        label: css`
+            display: block;
+            font-size: ${theme.typography.fontSize.sm};
+            font-weight: ${theme.typography.fontWeight.medium};
+            margin-bottom: ${theme.spacing.xs};
+            color: ${state === 'error' ? theme.colors.semantic.error : theme.colors.text.primary};
+            opacity: ${disabled ? 0.6 : 1};
+        `,
+
+        inputContainer: css`
+            position: relative;
+            width: 100%;
+        `,
+
+        icon: css`
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: ${theme.colors.text.tertiary};
+            pointer-events: none;
+        `,
+
+        leftIcon: css`
+            left: ${theme.spacing.sm};
+        `,
+
+        rightIcon: css`
+            right: ${theme.spacing.sm};
+        `,
+
+        input: css`
+            width: 100%;
+            padding: ${size === 'sm' ? theme.spacing.xs + ' ' + theme.spacing.sm :
+                size === 'lg' ? theme.spacing.md + ' ' + theme.spacing.lg :
+                    theme.spacing.sm + ' ' + theme.spacing.md};
+            padding-left: ${props.leftIcon ? '2.5rem' : theme.spacing.sm};
+            padding-right: ${props.rightIcon ? '2.5rem' : theme.spacing.sm};
+            border: 1px solid ${state === 'error' ? theme.colors.semantic.error :
+                state === 'success' ? theme.colors.semantic.success :
+                    state === 'warning' ? theme.colors.semantic.warning :
+                        theme.colors.border.medium};
+            border-radius: ${theme.radius.md};
+            background-color: ${variant === 'filled' ? theme.colors.background.tertiary : theme.colors.background.primary};
+            color: ${theme.colors.text.primary};
+            font-size: ${theme.typography.fontSize.base};
+            transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+            
+            &:focus {
+                outline: none;
+                border-color: ${state === 'error' ? theme.colors.semantic.error : theme.colors.brand[500]};
+                box-shadow: 0 0 0 2px ${state === 'error' ? theme.colors.semantic.error + '20' : theme.colors.brand[500] + '20'};
+            }
+            
+            &:disabled {
+                background-color: ${theme.colors.background.tertiary};
+                cursor: not-allowed;
+                opacity: 0.6;
+            }
+            
+            &::placeholder {
+                color: ${theme.colors.text.tertiary};
+            }
+        `,
+
+        helperText: css`
+            font-size: ${theme.typography.fontSize.sm};
+            margin-top: ${theme.spacing.xs};
+            color: ${state === 'error' ? theme.colors.semantic.error : theme.colors.text.secondary};
+        `,
+
+        errorText: css`
+            color: ${theme.colors.semantic.error};
+            font-size: ${theme.typography.fontSize.sm};
+            margin-top: ${theme.spacing.xs};
+        `
     };
-  }
+};
 
-  /**
-   * Size mapping for consistent styling
-   */
-  private readonly sizeMap = {
-    xs: 'px-2 py-1 text-xs',
-    sm: 'px-3 py-1.5 text-sm',
-    md: 'px-4 py-2 text-base',
-    lg: 'px-5 py-2.5 text-lg',
-    xl: 'px-6 py-3 text-xl'
-  } as const;
+/**
+ * Pure EnterpriseInput Component
+ * 
+ * Renders enterprise input fields without internal state management.
+ * All business logic is handled by EnterpriseInputContainer.
+ */
+class EnterpriseInput extends PureComponent<IEnterpriseInputProps> {
 
-  /**
-   * Get input size classes
-   */
-  private getSizeClasses(): string {
-    const { size = 'md' } = this.props;
-    return this.sizeMap[size] || this.sizeMap.md;
-  }
+    private inputRef: RefObject<HTMLInputElement>;
 
-  /**
-   * Get variant-specific classes
-   */
-  private getVariantClasses(): string {
-    const { variant = 'default', useTheme = true } = this.props;
-
-    if (!useTheme) {
-      return 'border border-gray-300 bg-white';
-    }
-
-    const variants = {
-      default: 'border border-gray-300 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-200',
-      outlined: 'border-2 border-gray-300 bg-transparent focus:border-blue-500 focus:ring-2 focus:ring-blue-200',
-      filled: 'border-0 bg-gray-100 focus:bg-white focus:ring-2 focus:ring-blue-200'
+    static defaultProps: Partial<IEnterpriseInputProps> = {
+        type: 'text',
+        disabled: false,
+        required: false,
+        readOnly: false,
+        autoFocus: false,
+        hideLabel: false,
+        showError: true,
+        useTheme: true,
+        size: 'md',
+        variant: 'default',
+        state: 'default',
+        className: '',
+        testId: 'enterprise-input',
+        internalValue: '',
+        validationError: null,
+        isValid: true,
+        isFocused: false,
+        isHovered: false,
     };
 
-    return variants[variant] || variants.default;
-  }
+    constructor(props: IEnterpriseInputProps) {
+        super(props);
+        this.inputRef = createRef<HTMLInputElement>();
+    }
 
-  /**
-   * Get state-specific classes
-   */
-  private getStateClasses(): string {
-    const { state = 'default' } = this.props;
-
-    const states = {
-      default: '',
-      error: 'border-red-500 focus:border-red-500 focus:ring-red-200',
-      success: 'border-green-500 focus:border-green-500 focus:ring-green-200',
-      warning: 'border-yellow-500 focus:border-yellow-500 focus:ring-yellow-200'
+    /**
+     * Get container classes
+     */
+    private getContainerClasses = (): string => {
+        const { className } = this.props;
+        return `${className || ''}`;
     };
 
-    return states[state] || states.default;
-  }
+    /**
+     * Render component content
+     */
+    override render(): ReactNode {
+        const {
+            name,
+            placeholder,
+            type = 'text',
+            disabled,
+            required,
+            readOnly,
+            autoFocus,
+            maxLength,
+            minLength,
+            pattern,
+            leftIcon,
+            rightIcon,
+            helperText,
+            label,
+            hideLabel = false,
+            showError = true,
+            errorMessage,
+            inputRef,
+            size = 'md',
+            variant = 'default',
+            state = 'default',
+            className,
+            testId,
+            internalValue = '',
+            validationError,
+            isValid = true,
+            onContainerChange,
+            onContainerFocus,
+            onContainerBlur,
+            onContainerMouseEnter,
+            onContainerMouseLeave,
+        } = this.props;
 
-  /**
-   * Get disabled classes
-   */
-  private getDisabledClasses(): string {
-    const { disabled } = this.props;
-    return disabled ? 'opacity-60 cursor-not-allowed bg-gray-50' : '';
-  }
+        const styles = createEnterpriseInputStyles(this.props.theme || {} as ThemeTokens, this.props);
+        const displayError = validationError || errorMessage;
+        const hasError = !isValid && (showError || displayError);
 
-  /**
-   * Validate input value
-   */
-  private validateValue = (value: string | number): string | null => {
-    const { validator, required, minLength, maxLength, pattern } = this.props;
+        return (
+            <div className={styles.container}>
+                {/* Label */}
+                {label && !hideLabel && (
+                    <label
+                        className={styles.label}
+                        htmlFor={name}
+                    >
+                        {label}
+                        {required && <span style={{ color: 'inherit', marginLeft: '4px' }}>*</span>}
+                    </label>
+                )}
 
-    // Required validation
-    if (required && (!value || value.toString().trim() === '')) {
-      return 'This field is required';
-    }
+                {/* Input Container */}
+                <div className={styles.inputContainer}>
+                    {/* Left Icon */}
+                    {leftIcon && (
+                        <div className={`${styles.icon} ${styles.leftIcon}`}>
+                            {leftIcon}
+                        </div>
+                    )}
 
-    // Min length validation
-    if (minLength && value.toString().length < minLength) {
-      return `Minimum length is ${minLength} characters`;
-    }
+                    {/* Input */}
+                    <input
+                        ref={inputRef || this.inputRef}
+                        name={name}
+                        type={type}
+                        value={internalValue}
+                        placeholder={placeholder}
+                        disabled={disabled}
+                        required={required}
+                        readOnly={readOnly}
+                        autoFocus={autoFocus}
+                        maxLength={maxLength}
+                        minLength={minLength}
+                        pattern={pattern}
+                        className={styles.input}
+                        onChange={onContainerChange}
+                        onFocus={onContainerFocus}
+                        onBlur={onContainerBlur}
+                        onMouseEnter={onContainerMouseEnter}
+                        onMouseLeave={onContainerMouseLeave}
+                        data-testid={testId}
+                    />
 
-    // Max length validation
-    if (maxLength && value.toString().length > maxLength) {
-      return `Maximum length is ${maxLength} characters`;
-    }
+                    {/* Right Icon */}
+                    {rightIcon && (
+                        <div className={`${styles.icon} ${styles.rightIcon}`}>
+                            {rightIcon}
+                        </div>
+                    )}
+                </div>
 
-    // Pattern validation
-    if (pattern && !new RegExp(pattern).test(value.toString())) {
-      return 'Invalid format';
-    }
+                {/* Helper Text */}
+                {helperText && !hasError && (
+                    <div className={styles.helperText}>
+                        {helperText}
+                    </div>
+                )}
 
-    // Custom validator
-    if (validator) {
-      return validator(value);
-    }
-
-    return null;
-  };
-
-  /**
-   * Handle input change
-   */
-  private handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-    const { onChange, onValueChange, type } = this.props;
-
-    // For file inputs, pass the event directly to access files
-    if (type === 'file') {
-      // Update internal state for consistency
-      this.safeSetState({ internalValue: event.target.value });
-
-      // Call external onChange handlers with the event for file inputs
-      if (onChange) {
-        if (typeof onChange === 'function' && onChange.length === 1) {
-          // For file inputs, still pass the event to access files
-          (onChange as React.ChangeEventHandler<HTMLInputElement>)(event);
-        } else {
-          (onChange as React.ChangeEventHandler<HTMLInputElement>)(event);
-        }
-      }
-
-      // Call onValueChange if provided (pass filename as string)
-      if (onValueChange && event.target.files && event.target.files.length > 0 && event.target.files[0]) {
-        onValueChange(event.target.files[0].name);
-      }
-      return;
-    }
-
-    let value: string | number = event.target.value;
-
-    // Convert to number if type is number
-    if (type === 'number' && value !== '') {
-      const numValue = parseFloat(value);
-      value = isNaN(numValue) ? value : numValue;
-    }
-
-    // Update internal state
-    this.safeSetState({ internalValue: value });
-
-    // Validate if validator is provided
-    if (this.props.validator) {
-      const error = this.validateValue(value);
-      this.safeSetState({
-        validationError: error,
-        isValid: !error
-      });
-    }
-
-    // Call external onChange handlers
-    if (onChange) {
-      // Check if onChange is a React event handler or simple value function
-      if (typeof onChange === 'function' && onChange.length === 1) {
-        // Simple value function: (value: string | number) => void
-        (onChange as (value: string | number) => void)(value);
-      } else {
-        // React event handler: React.ChangeEventHandler<HTMLInputElement>
-        (onChange as React.ChangeEventHandler<HTMLInputElement>)(event);
-      }
-    }
-
-    // Always call onValueChange if provided (simple value function)
-    if (onValueChange) {
-      onValueChange(value);
-    }
-  };
-
-  /**
-   * Handle input change for the native input element
-   * This method ensures type compatibility with the HTML input onChange
-   */
-  private handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
-    // Call the main handleChange method
-    this.handleChange(event);
-  };
-
-  /**
-   * Handle focus
-   */
-  private handleFocus = (event: React.FocusEvent<HTMLInputElement>): void => {
-    const { onFocus } = this.props;
-    this.safeSetState({ isFocused: true });
-
-    if (onFocus) {
-      onFocus(event);
-    }
-  };
-
-  /**
-   * Handle blur
-   */
-  private handleBlur = (event: React.FocusEvent<HTMLInputElement>): void => {
-    const { onBlur } = this.props;
-    this.safeSetState({ isFocused: false });
-
-    if (onBlur) {
-      onBlur(event);
-    }
-  };
-
-  /**
-   * Handle mouse enter
-   */
-  private handleMouseEnter = (): void => {
-    this.safeSetState({ isHovered: true });
-  };
-
-  /**
-   * Handle mouse leave
-   */
-  private handleMouseLeave = (): void => {
-    this.safeSetState({ isHovered: false });
-  };
-
-  /**
-   * Get container classes
-   */
-  private getContainerClasses(): string {
-    const { className = '' } = this.props;
-    const { isFocused } = this.state;
-
-    const baseClasses = 'relative flex items-center';
-    const focusClasses = isFocused ? 'ring-2 ring-blue-200' : '';
-
-    return `${baseClasses} ${focusClasses} ${className}`;
-  }
-
-  /**
-   * Get input classes
-   */
-  private getInputClasses(): string {
-    const { leftIcon, rightIcon } = this.props;
-    const { isFocused } = this.state;
-
-    const sizeClasses = this.getSizeClasses();
-    const variantClasses = this.getVariantClasses();
-    const stateClasses = this.getStateClasses();
-    const disabledClasses = this.getDisabledClasses();
-
-    const iconPadding = leftIcon ? 'pl-10' : '';
-    const rightIconPadding = rightIcon ? 'pr-10' : '';
-
-    const transitionClasses = 'transition-all duration-200 ease-in-out';
-    const focusClasses = isFocused ? 'outline-none' : '';
-
-    return [
-      'w-full',
-      'border',
-      'rounded-md',
-      sizeClasses,
-      variantClasses,
-      stateClasses,
-      disabledClasses,
-      iconPadding,
-      rightIconPadding,
-      transitionClasses,
-      focusClasses
-    ].filter(Boolean).join(' ');
-  }
-
-  /**
-   * Public method to focus the input
-   */
-  public focus(): void {
-    if (this.inputRef.current) {
-      this.inputRef.current.focus();
-    }
-  }
-
-  /**
-   * Public method to blur the input
-   */
-  public blur(): void {
-    if (this.inputRef.current) {
-      this.inputRef.current.blur();
-    }
-  }
-
-  /**
-   * Public method to get current value
-   */
-  public getValue(): string | number {
-    return this.state.internalValue;
-  }
-
-  /**
-   * Public method to set value
-   */
-  public setValue(value: string | number): void {
-    this.safeSetState({ internalValue: value });
-  }
-
-  /**
-   * Public method to validate
-   */
-  public validate(): boolean {
-    const error = this.validateValue(this.state.internalValue);
-    this.safeSetState({ validationError: error, isValid: !error });
-    return !error;
-  }
-
-  protected override renderContent(): React.ReactNode {
-    const {
-      name,
-      placeholder,
-      type = 'text',
-      disabled,
-      required,
-      readOnly,
-      autoFocus,
-      maxLength,
-      minLength,
-      pattern,
-      leftIcon,
-      rightIcon,
-      helperText,
-      label,
-      hideLabel = false,
-      showError = true,
-      errorMessage,
-      inputRef,
-      useTheme = true,
-      theme,
-      testId,
-      backgroundColor,
-      borderColor,
-      textColor,
-      placeholderColor,
-      size,
-      variant,
-      state,
-      onChange,
-      onValueChange,
-      validator,
-      ...rest
-    } = this.props;
-
-    const { internalValue, validationError, isValid } = this.state;
-    const displayError = validationError || errorMessage;
-    const hasError = !isValid && (showError || displayError);
-
-    // Custom styles using CSS classes
-    const customInputStyles = createInputCustomStyles(theme, backgroundColor, borderColor, textColor);
-
-    // Handle placeholder color with CSS classes
-    const placeholderClasses = createPlaceholderStyles(theme, placeholderColor && !useTheme ? placeholderColor : undefined);
-
-    return (
-      <div className={this.getContainerClasses()}>
-        {/* Label */}
-        {label && !hideLabel && (
-          <label
-            className={`
-              block text-sm font-medium mb-2
-              ${hasError ? 'text-red-600' : 'text-gray-700'}
-              ${disabled ? 'opacity-60' : ''}
-            `}
-            htmlFor={name}
-          >
-            {label}
-            {required && <span className="text-red-500 ml-1">*</span>}
-          </label>
-        )}
-
-        {/* Input Container */}
-        <div className="relative w-full">
-          {/* Left Icon */}
-          {leftIcon && (
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-              {leftIcon}
+                {/* Error Text */}
+                {hasError && displayError && (
+                    <div className={styles.errorText}>
+                        {displayError}
+                    </div>
+                )}
             </div>
-          )}
-
-          {/* Input */}
-          <input
-            ref={inputRef || this.inputRef}
-            name={name}
-            type={type}
-            value={internalValue}
-            placeholder={placeholder}
-            disabled={disabled}
-            required={required}
-            readOnly={readOnly}
-            autoFocus={autoFocus}
-            maxLength={maxLength}
-            minLength={minLength}
-            pattern={pattern}
-            className={`${this.getInputClasses()} ${customInputStyles}`}
-            css={placeholderClasses}
-            onChange={this.handleInputChange}
-            onFocus={this.handleFocus}
-            onBlur={this.handleBlur}
-            onMouseEnter={this.handleMouseEnter}
-            onMouseLeave={this.handleMouseLeave}
-            data-testid={testId || 'enterprise-input'}
-            aria-invalid={hasError ? "true" : "false"}
-            aria-describedby={hasError ? `${name}-error` : helperText ? `${name}-helper` : undefined}
-            {...rest}
-          />
-
-          {/* Right Icon */}
-          {rightIcon && (
-            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-              {rightIcon}
-            </div>
-          )}
-        </div>
-
-        {/* Error Message */}
-        {hasError && displayError && (
-          <p
-            id={`${name}-error`}
-            className="mt-1 text-sm text-red-600"
-            role="alert"
-          >
-            {displayError}
-          </p>
-        )}
-
-        {/* Helper Text */}
-        {helperText && !hasError && (
-          <p
-            id={`${name}-helper`}
-            className="mt-1 text-sm text-gray-500"
-          >
-            {helperText}
-          </p>
-        )}
-      </div>
-    );
-  }
+        );
+    }
 }
 
 export default EnterpriseInput;

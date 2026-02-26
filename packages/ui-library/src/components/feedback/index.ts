@@ -12,9 +12,11 @@
 export { default as ModalStyled } from './ModalStyled';
 export type { IModalStyledProps } from './ModalStyled';
 
-// Toast Component
+// Toast Components - Container Separation Pattern
 export { default as Toast } from './Toast';
+export { default as ToastContainer } from './ToastContainer';
 export type { IToastProps, IToastItem } from './Toast';
+export type { IToastContainerProps, IToastContainerState } from './ToastContainer';
 
 // ErrorFallback Component
 export { default as ErrorFallback } from './ErrorFallback';

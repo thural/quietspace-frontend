@@ -1,15 +1,14 @@
 /**
- * Toast Component - Enterprise Feedback
+ * Toast Component - Pure UI Component
  * 
- * A comprehensive toast notification component with multiple types,
- * positioning options, and enterprise-grade features. Follows enterprise
- * patterns with class-based architecture and theme integration.
+ * A pure toast notification component that renders toast items without
+ * internal state management. All business logic is handled by ToastContainer.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Pure Component Pattern
  */
 
-import React, { PureComponent, createRef, RefObject } from 'react';
+import React, { PureComponent, ReactNode, createRef, RefObject } from 'react';
 
 /**
  * Toast item interface
@@ -49,210 +48,73 @@ export interface IToastProps {
   position?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center';
   /** Maximum number of toasts to show */
   maxCount?: number;
-  /** Component size */
-  size?: 'small' | 'medium' | 'large';
-  /** Component CSS class */
-  className?: string;
-  /** Component style */
-  style?: React.CSSProperties;
-  /** Auto-dismiss toasts */
-  autoDismiss?: boolean;
-  /** Default duration */
-  defaultDuration?: number;
+  /** Toast size */
+  size?: 'sm' | 'md' | 'lg';
   /** Show icons */
   showIcons?: boolean;
-  /** Enable sounds */
-  enableSounds?: boolean;
+  /** Auto dismiss toasts */
+  autoDismiss?: boolean;
+  /** Default duration for auto dismiss */
+  defaultDuration?: number;
   /** Pause on hover */
   pauseOnHover?: boolean;
-  /** Click handler */
-  onClick?: (item: IToastItem) => void;
-  /** Toast add handler */
-  onAdd?: (item: IToastItem) => void;
-  /** Toast remove handler */
-  onRemove?: (key: string) => void;
-  /** Toast clear handler */
-  onClear?: () => void;
+  /** Enable sounds */
+  enableSounds?: boolean;
+  /** Additional CSS class name */
+  className?: string;
+  /** Style object */
+  style?: React.CSSProperties;
+  /** Test ID for testing */
+  testId?: string;
+  
+  // Container-managed props
+  /** Paused items set */
+  pausedItems?: Set<string>;
+  /** Add toast handler */
+  onAddToast?: (item: IToastItem) => void;
+  /** Remove toast handler */
+  onRemoveToast?: (key: string) => void;
+  /** Clear all toasts handler */
+  onClearToasts?: () => void;
+  /** Toast click handler */
+  onToastClick?: (item: IToastItem) => void;
+  /** Toast close handler */
+  onToastClose?: (item: IToastItem, event: React.MouseEvent) => void;
+  /** Mouse enter handler */
+  onMouseEnter?: (item: IToastItem) => void;
+  /** Mouse leave handler */
+  onMouseLeave?: (item: IToastItem) => void;
 }
 
 /**
- * Toast state interface
- */
-interface IToastState {
-  items: IToastItem[];
-  pausedItems: Set<string>;
-}
-
-/**
- * Toast Component
+ * Pure Toast Component
  * 
- * Enterprise-grade toast notification component with multiple positioning
- * options, auto-dismiss functionality, and comprehensive accessibility features.
+ * Renders toast notifications without internal state management.
+ * All business logic is handled by ToastContainer.
  */
-export class Toast extends PureComponent<IToastProps, IToastState> {
+class Toast extends PureComponent<IToastProps> {
+  
   static defaultProps: Partial<IToastProps> = {
+    items: [],
     position: 'top-right',
     maxCount: 5,
-    size: 'medium',
+    size: 'md',
+    showIcons: true,
     autoDismiss: true,
     defaultDuration: 5000,
-    showIcons: true,
-    enableSounds: false,
     pauseOnHover: true,
+    enableSounds: false,
+    className: '',
+    testId: 'toast',
+    pausedItems: new Set(),
   };
 
   private containerRef: RefObject<HTMLDivElement | null>;
-  private timeouts: Map<string, NodeJS.Timeout> = new Map();
 
   constructor(props: IToastProps) {
     super(props);
-    
-    this.state = {
-      items: props.items || [],
-      pausedItems: new Set(),
-    };
-
     this.containerRef = createRef();
   }
-
-  /**
-   * Add toast item
-   */
-  private addToast = (item: IToastItem) => {
-    const { maxCount, onAdd } = this.props;
-    
-    this.setState(prevState => {
-      const newItems = [...prevState.items];
-      
-      // Remove oldest item if max count exceeded
-      const maxCountValue = maxCount || 5;
-      if (newItems.length >= maxCountValue) {
-        newItems.shift();
-      }
-      
-      newItems.push(item);
-      
-      return { items: newItems };
-    }, () => {
-      if (onAdd) {
-        onAdd(item);
-      }
-      
-      // Auto-dismiss if enabled
-      if (this.props.autoDismiss) {
-        this.scheduleDismiss(item);
-      }
-    });
-  };
-
-  /**
-   * Remove toast item
-   */
-  private removeToast = (key: string) => {
-    const { onRemove } = this.props;
-    
-    this.setState(prevState => ({
-      items: prevState.items.filter(item => item.key !== key)
-    }), () => {
-      // Clear timeout
-      if (this.timeouts.has(key)) {
-        clearTimeout(this.timeouts.get(key));
-        this.timeouts.delete(key);
-      }
-      
-      if (onRemove) {
-        onRemove(key);
-      }
-    });
-  };
-
-  /**
-   * Clear all toasts
-   */
-  private clearToasts = () => {
-    const { onClear } = this.props;
-    
-    // Clear all timeouts
-    this.timeouts.forEach(timeout => clearTimeout(timeout));
-    this.timeouts.clear();
-    
-    this.setState({ items: [] }, () => {
-      if (onClear) {
-        onClear();
-      }
-    });
-  };
-
-  /**
-   * Schedule toast dismissal
-   */
-  private scheduleDismiss = (item: IToastItem) => {
-    const duration = item.duration || this.props.defaultDuration || 5000;
-    
-    const timeout = setTimeout(() => {
-      this.removeToast(item.key);
-    }, duration);
-    
-    this.timeouts.set(item.key, timeout);
-  };
-
-  /**
-   * Handle toast click
-   */
-  private handleToastClick = (item: IToastItem) => {
-    const { onClick } = this.props;
-    
-    if (onClick) {
-      onClick(item);
-    }
-  };
-
-  /**
-   * Handle toast close
-   */
-  private handleToastClose = (item: IToastItem, event: React.MouseEvent) => {
-    event.stopPropagation();
-    this.removeToast(item.key);
-    
-    if (item.onClose) {
-      item.onClose(item);
-    }
-  };
-
-  /**
-   * Handle mouse enter
-   */
-  private handleMouseEnter = (item: IToastItem) => {
-    if (this.props.pauseOnHover) {
-      this.setState(prevState => ({
-        pausedItems: new Set([...prevState.pausedItems, item.key])
-      }));
-      
-      // Pause timeout
-      if (this.timeouts.has(item.key)) {
-        clearTimeout(this.timeouts.get(item.key));
-        this.timeouts.delete(item.key);
-      }
-    }
-  };
-
-  /**
-   * Handle mouse leave
-   */
-  private handleMouseLeave = (item: IToastItem) => {
-    if (this.props.pauseOnHover) {
-      this.setState(prevState => {
-        const newPausedItems = new Set(prevState.pausedItems);
-        newPausedItems.delete(item.key);
-        return { pausedItems: newPausedItems };
-      }, () => {
-        // Resume timeout if not paused
-        if (!this.state.pausedItems.has(item.key) && this.props.autoDismiss) {
-          this.scheduleDismiss(item);
-        }
-      });
-    }
-  };
 
   /**
    * Get toast icon
@@ -272,9 +134,8 @@ export class Toast extends PureComponent<IToastProps, IToastState> {
    * Render toast item
    */
   private renderToast = (item: IToastItem) => {
-    const { size, showIcons } = this.props;
-    const { pausedItems } = this.state;
-    const isPaused = pausedItems.has(item.key);
+    const { size, showIcons, pausedItems, onToastClick, onToastClose, onMouseEnter, onMouseLeave } = this.props;
+    const isPaused = pausedItems?.has(item.key) || false;
 
     // Custom render function
     if (item.render) {
@@ -290,9 +151,9 @@ export class Toast extends PureComponent<IToastProps, IToastState> {
       <div
         key={item.key}
         className={`toast toast-${item.type} toast-${size} ${isPaused ? 'toast-paused' : ''}`}
-        onClick={() => this.handleToastClick(item)}
-        onMouseEnter={() => this.handleMouseEnter(item)}
-        onMouseLeave={() => this.handleMouseLeave(item)}
+        onClick={() => onToastClick?.(item)}
+        onMouseEnter={() => onMouseEnter?.(item)}
+        onMouseLeave={() => onMouseLeave?.(item)}
       >
         <div className="toast-content">
           {showIcons && (
@@ -311,7 +172,7 @@ export class Toast extends PureComponent<IToastProps, IToastState> {
           {item.closable && (
             <button
               className="toast-close"
-              onClick={(e) => this.handleToastClose(item, e)}
+              onClick={(e) => onToastClose?.(item, e)}
               aria-label="Close notification"
             >
               ×
@@ -329,81 +190,15 @@ export class Toast extends PureComponent<IToastProps, IToastState> {
   };
 
   /**
-   * Public API methods
+   * Render component
    */
-  success = (message: string, options?: Partial<IToastItem>) => {
-    this.addToast({
-      key: Date.now().toString(),
-      type: 'success',
-      message,
-      ...options,
-    });
-  };
-
-  error = (message: string, options?: Partial<IToastItem>) => {
-    this.addToast({
-      key: Date.now().toString(),
-      type: 'error',
-      message,
-      duration: 8000, // Longer duration for errors
-      ...options,
-    });
-  };
-
-  warning = (message: string, options?: Partial<IToastItem>) => {
-    this.addToast({
-      key: Date.now().toString(),
-      type: 'warning',
-      message,
-      ...options,
-    });
-  };
-
-  info = (message: string, options?: Partial<IToastItem>) => {
-    this.addToast({
-      key: Date.now().toString(),
-      type: 'info',
-      message,
-      ...options,
-    });
-  };
-
-  clear = () => {
-    this.clearToasts();
-  };
-
-  override componentDidMount() {
-    // Schedule dismiss for existing items
-    if (this.props.autoDismiss) {
-      this.state.items.forEach(item => {
-        this.scheduleDismiss(item);
-      });
-    }
-  }
-
-  override componentDidUpdate(prevProps: IToastProps) {
-    // Handle new items
-    const maxCount = this.props.maxCount || 5;
-    const newItems = this.props.items?.filter(item => 
-      !prevProps.items?.some(prevItem => prevItem.key === item.key)
-    ) || [];
-
-    newItems.forEach(item => {
-      this.addToast(item);
-    });
-  }
-
-  override componentWillUnmount() {
-    // Clear all timeouts
-    this.timeouts.forEach(timeout => clearTimeout(timeout));
-    this.timeouts.clear();
-  }
-
-  render() {
+  override render(): ReactNode {
     const {
       position,
       className,
       style,
+      testId,
+      items,
     } = this.props;
 
     const positionClasses: Record<string, string> = {
@@ -418,12 +213,13 @@ export class Toast extends PureComponent<IToastProps, IToastState> {
     return (
       <div
         ref={this.containerRef}
-        className={`toast-container ${positionClasses[position]} ${className || ''}`}
+        className={`toast-container ${positionClasses[position || 'top-right']} ${className || ''}`}
         style={style}
+        data-testid={testId}
         aria-live="polite"
         aria-atomic="true"
       >
-        {this.state.items.map(item => this.renderToast(item))}
+        {items?.map(item => this.renderToast(item))}
       </div>
     );
   }
