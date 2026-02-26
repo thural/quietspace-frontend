@@ -17,8 +17,18 @@ export type { IMenuProps, IMenuItem, IMenuState } from './Menu';
 export { Sidebar } from './Sidebar';
 export type { ISidebarProps, ISidebarSection, ISidebarState } from './Sidebar';
 
-export { default as Tabs } from './Tabs';
-export type { ITabsProps, ITabProps, ITabsListProps, ITabPanelProps } from './Tabs';
+export { default as Tabs, Tab, TabsList, TabPanel } from './Tabs/Tabs';
+export { default as TabsContainer } from './Tabs/TabsContainer';
+export type {
+    ITabsProps,
+    ITabProps,
+    ITabPanelProps,
+    ITabsListProps
+} from './Tabs/interfaces/ITabs';
+export type {
+    ITabsContainerProps,
+    ITabsContainerState
+} from './Tabs/TabsContainer';
 
 export { default as SegmentedControl } from './SegmentedControl';
 export { PureChatSidebar } from './PureChatSidebar';

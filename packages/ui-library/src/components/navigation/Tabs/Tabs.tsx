@@ -1,7 +1,16 @@
+/**
+ * Tabs Component - Pure UI Components
+ * 
+ * Pure tab components that render UI without internal state management.
+ * All business logic is handled by TabsContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
 
-import { Children, ReactNode, isValidElement } from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../../base/BaseClassComponent';
-import { ITabsProps, ITabProps, ITabsListProps, ITabPanelProps, ITabsState } from './interfaces';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
   tabsContainerStyles,
   tabsListStyles,
@@ -11,15 +20,113 @@ import {
 } from './styles';
 
 /**
- * Individual Tab component
+ * Individual tab item props interface
  */
-class Tab extends BaseClassComponent<ITabProps, IBaseComponentState> {
-  protected override getInitialState(): Partial<IBaseComponentState> {
-    return {};
-  }
+export interface ITabProps {
+  /** Unique identifier for the tab */
+  value: string;
+  /** Tab label content */
+  label?: ReactNode;
+  /** Left section content (icon, etc.) */
+  leftSection?: ReactNode;
+  /** Right section content (badge, etc.) */
+  rightSection?: ReactNode;
+  /** Whether the tab is disabled */
+  disabled?: boolean;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
+  /** Whether this tab is active */
+  active?: boolean;
+  /** Click handler */
+  onClick?: (value: string) => void;
+}
 
-  protected override renderContent(): ReactNode {
-    const { value, label, leftSection, rightSection, disabled, theme } = this.props;
+/**
+ * Tabs list container props interface
+ */
+export interface ITabsListProps {
+  /** Tab items to render */
+  children: ReactNode;
+  /** Horizontal alignment of tabs */
+  justify?: 'center' | 'start' | 'end';
+  /** Whether tabs should grow to fill available space */
+  grow?: boolean;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
+}
+
+/**
+ * Tab panel content props interface
+ */
+export interface ITabPanelProps {
+  /** Value that corresponds to an active tab */
+  value: string;
+  /** Panel content to display when tab is active */
+  children: ReactNode;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
+  /** Whether this panel is active */
+  active?: boolean;
+}
+
+/**
+ * Main tabs component props interface
+ */
+export interface ITabsProps {
+  /** Current active tab value (controlled mode) */
+  value?: string;
+  /** Theme color for active tabs and indicators */
+  color?: string;
+  /** Horizontal alignment of tabs */
+  justify?: 'center' | 'start' | 'end';
+  /** Whether tabs should grow to fill available space */
+  grow?: boolean;
+  /** Tab items and panels */
+  children: ReactNode;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
+  /** Test ID for testing */
+  testId?: string;
+  /** Additional CSS classes */
+  className?: string;
+
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Internal active tab value from container */
+  internalValue?: string;
+  /** Change handler from container */
+  onValueChange?: (value: string) => void;
+}
+
+/**
+ * Pure Tab Component
+ * 
+ * Renders individual tab UI without internal state management.
+ */
+class Tab extends PureComponent<ITabProps> {
+
+  static defaultProps: Partial<ITabProps> = {
+    disabled: false,
+    active: false,
+  };
+
+  /**
+   * Handle tab click
+   */
+  private handleClick = (): void => {
+    const { value, disabled, active, onClick } = this.props;
+
+    if (!disabled && !active && onClick) {
+      onClick(value);
+    }
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
+    const { label, leftSection, rightSection, disabled, active, theme } = this.props;
 
     if (!theme) {
       throw new Error('Tab component requires a theme prop');
@@ -27,8 +134,12 @@ class Tab extends BaseClassComponent<ITabProps, IBaseComponentState> {
 
     return (
       <button
-        className={tabButtonStyles(theme, false, undefined)}
+        className={tabButtonStyles(theme, active, disabled)}
         disabled={disabled}
+        onClick={this.handleClick}
+        role="tab"
+        aria-selected={active}
+        aria-disabled={disabled}
       >
         {leftSection}
         {label}
@@ -39,14 +150,21 @@ class Tab extends BaseClassComponent<ITabProps, IBaseComponentState> {
 }
 
 /**
- * TabsList component
+ * Pure TabsList Component
+ * 
+ * Renders tabs list container without internal state management.
  */
-class TabsListInternal extends BaseClassComponent<ITabsListProps, IBaseComponentState> {
-  protected override getInitialState(): Partial<IBaseComponentState> {
-    return {};
-  }
+class TabsList extends PureComponent<ITabsListProps> {
 
-  protected override renderContent(): ReactNode {
+  static defaultProps: Partial<ITabsListProps> = {
+    justify: 'start',
+    grow: false,
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
     const { children, justify, grow, theme } = this.props;
 
     if (!theme) {
@@ -54,7 +172,10 @@ class TabsListInternal extends BaseClassComponent<ITabsListProps, IBaseComponent
     }
 
     return (
-      <div css={tabsListStyles(theme, justify, grow)}>
+      <div
+        role="tablist"
+        className={tabsListStyles(theme, justify, grow)}
+      >
         {children}
       </div>
     );
@@ -62,150 +183,170 @@ class TabsListInternal extends BaseClassComponent<ITabsListProps, IBaseComponent
 }
 
 /**
- * TabPanel component
- */
-class TabPanelInternal extends PureComponent<ITabPanelProps> {
-  override render(): ReactNode {
-    const { value, children } = this.props;
-    const theme = useTheme();
-
-    return (
-      <div css={tabPanelStyles(theme, false)}>
-        {children}
-      </div>
-    );
-  }
-}
-
-/**
- * Tabs Component
+ * Pure TabPanel Component
  * 
- * Enterprise-grade tabs component with comprehensive theme integration,
- * animations, accessibility features, and responsive design.
+ * Renders tab panel content without internal state management.
  */
-export class Tabs extends PureComponent<ITabsProps, ITabsState> {
-  static defaultProps: Partial<ITabsProps> = {
-    defaultValue: '',
-    justify: 'start',
-    grow: false,
+class TabPanel extends PureComponent<ITabPanelProps> {
+
+  static defaultProps: Partial<ITabPanelProps> = {
+    active: false,
   };
 
-  constructor(props: ITabsProps) {
-    super(props);
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
+    const { children, active, theme } = this.props;
 
-    const { defaultValue = '' } = props;
-    this.state = {
-      internalValue: defaultValue
-    };
+    if (!theme) {
+      throw new Error('TabPanel component requires a theme prop');
+    }
+
+    if (!active) {
+      return null;
+    }
+
+    return (
+      <div
+        role="tabpanel"
+        className={tabPanelStyles(theme, active)}
+        tabIndex={0}
+      >
+        {children}
+      </div>
+    );
   }
+}
+
+/**
+ * Pure Tabs Component
+ * 
+ * Renders tabs UI without internal state management.
+ * All business logic is handled by TabsContainer.
+ */
+class Tabs extends PureComponent<ITabsProps> {
+
+  static defaultProps: Partial<ITabsProps> = {
+    justify: 'start',
+    grow: false,
+    mounted: false,
+  };
 
   /**
-   * Handle tab click
+   * Extract tab items from children
    */
-  private handleTabClick = (tabValue: string): void => {
-    const { value: controlledValue, onValueChange } = this.props;
-    const { internalValue } = this.state;
-    const isControlled = controlledValue !== undefined;
+  private getTabItems = (): ReactNode[] => {
+    const { children } = this.props;
 
-    if (isControlled && onValueChange) {
-      onValueChange(tabValue);
-    } else if (!isControlled) {
-      this.setState({ internalValue: tabValue });
+    return React.Children.toArray(children).filter((child) => {
+      return React.isValidElement(child) && (child.type as any).name === 'Tab';
+    });
+  };
+
+  /**
+   * Extract tab panels from children
+   */
+  private getTabPanels = (): ReactNode[] => {
+    const { children } = this.props;
+
+    return React.Children.toArray(children).filter((child) => {
+      return React.isValidElement(child) && (child.type as any).name === 'TabPanel';
+    });
+  };
+
+  /**
+   * Handle tab value change
+   */
+  private handleValueChange = (value: string): void => {
+    const { onValueChange } = this.props;
+
+    if (onValueChange) {
+      onValueChange(value);
     }
   };
 
   /**
-   * Get active value
+   * Render component
    */
-  private getActiveValue = (): string => {
-    const { value: controlledValue } = this.props;
-    const { internalValue } = this.state;
-    const isControlled = controlledValue !== undefined;
-    return isControlled ? controlledValue : internalValue;
-  };
-
-  /**
-   * Process children to extract tabs and panels
-   */
-  private processChildren = (): { tabs: ReactNode[]; panels: ReactNode[] } => {
-    const { children, color } = this.props;
-    const activeValue = this.getActiveValue();
-    const tabs: ReactNode[] = [];
-    const panels: ReactNode[] = [];
-    const theme = useTheme();
-
-    Children.forEach(children, (child) => {
-      if (isValidElement(child)) {
-        if (child.type === TabsListInternal) {
-          Children.forEach(child.props.children, (listChild) => {
-            if (isValidElement(listChild) && listChild.type === Tab) {
-              const isActive = listChild.props.value === activeValue;
-              tabs.push(
-                <button
-                  key={listChild.props.value}
-                  css={tabButtonStyles(theme, listChild.props.value === activeValue, color)}
-                  onClick={() => this.handleTabClick(listChild.props.value)}
-                  disabled={listChild.props.disabled}
-                >
-                  {listChild.props.leftSection}
-                  {listChild.props.label}
-                  {listChild.props.rightSection}
-                </button>
-              );
-            }
-          });
-        } else if (child.type === TabPanelInternal) {
-          const isActive = child.props.value === activeValue;
-          panels.push(
-            <div key={child.props.value} css={tabPanelStyles(theme, child.props.value === activeValue)}>
-              {child.props.children}
-            </div>
-          );
-        }
-      }
-    });
-
-    return { tabs, panels };
-  };
-
   override render(): ReactNode {
     const {
+      value,
       color,
       justify,
       grow,
-      className,
+      children,
+      theme,
       testId,
-      id,
-      onClick,
-      children
+      className,
+      mounted,
+      internalValue,
+      onValueChange,
+      ...restProps
     } = this.props;
 
-    const theme = useTheme();
-    const { tabs, panels } = this.processChildren();
+    if (!theme) {
+      throw new Error('Tabs component requires a theme prop');
+    }
+
+    if (!mounted) {
+      return (
+        <div className={cx('tabs-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
+
+    const activeValue = value || internalValue;
+    const tabItems = this.getTabItems();
+    const tabPanels = this.getTabPanels();
 
     return (
       <div
-        css={[
-          tabsContainerStyles(),
-          tabsResponsiveStyles(theme)
-        ]}
-        className={className}
+        className={cx(
+          'tabs-container',
+          className
+        )}
         data-testid={testId}
-        id={id?.toString()}
-        onClick={onClick}
+        {...restProps}
       >
-        <div css={tabsListStyles(theme, justify, grow)}>
-          {tabs}
+        {/* Tabs List */}
+        <TabsList
+          theme={theme}
+          justify={justify}
+          grow={grow}
+        >
+          {tabItems.map((child, index) => {
+            if (!React.isValidElement(child)) return null;
+
+            const childProps = child.props as any;
+            return React.cloneElement(child, {
+              key: childProps.value || index,
+              active: childProps.value === activeValue,
+              onClick: this.handleValueChange,
+              theme: theme
+            } as Partial<ITabProps>);
+          })}
+        </TabsList>
+
+        {/* Tab Panels */}
+        <div className="tabs-panels">
+          {tabPanels.map((child, index) => {
+            if (!React.isValidElement(child)) return null;
+
+            const childProps = child.props as any;
+            return React.cloneElement(child, {
+              key: childProps.value || index,
+              active: childProps.value === activeValue,
+              theme: theme
+            } as Partial<ITabPanelProps>);
+          })}
         </div>
-        {panels}
       </div>
     );
   }
-
-  // Static sub-components
-  static List = TabsListInternal;
-  static Tab = Tab;
-  static Panel = TabPanelInternal;
 }
 
+// Export components
+export { Tab, TabsList, TabPanel };
 export default Tabs;
