@@ -1,16 +1,25 @@
-import React, { Suspense } from 'react';
+import React, { Suspense, PureComponent, ReactNode } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import AuthGuard from './AuthGuard';
 import ProtectedRoute from './ProtectedRoute';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { IEnterpriseRoutesProps, IEnterpriseRoutesState, IRouteLayer, IEnterpriseRoutesService } from './interfaces/EnterpriseRoutesPattern';
+import { IEnterpriseRoutesProps, IRouteLayer, IEnterpriseRoutesService } from './interfaces/EnterpriseRoutesPattern';
 
 /**
  * EnterpriseRoutes Service - Handles route layer management and validation
+ * 
+ * Enterprise service class that encapsulates route management logic
+ * following SOLID principles with proper separation of concerns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ * @since 2024-01-01
  */
-class EnterpriseRoutesService {
+class EnterpriseRoutesService implements IEnterpriseRoutesService {
   /**
    * Get all route layers with their configurations
+   * 
+   * @returns {IRouteLayer[]} Array of route layer configurations
    */
   getRouteLayers(): IRouteLayer[] {
     return [
@@ -50,6 +59,9 @@ class EnterpriseRoutesService {
 
   /**
    * Validate route access for a given layer
+   * 
+   * @param {IRouteLayer} layer - Route layer to validate
+   * @returns {boolean} True if route access is valid
    */
   validateRouteAccess(layer: IRouteLayer): boolean {
     // For now, all routes are considered valid
@@ -58,14 +70,20 @@ class EnterpriseRoutesService {
   }
 
   /**
-   * Handle route errors
+   * Handle route errors with enterprise logging
+   * 
+   * @param {Error} error - The error to handle
+   * @returns {void}
    */
   handleError(error: Error): void {
     console.error('EnterpriseRoutes error:', error);
+    // Additional error reporting could be added here
   }
 
   /**
    * Get fallback component for Suspense
+   * 
+   * @returns {React.ReactNode} Fallback component
    */
   getFallbackComponent(): React.ReactNode {
     return <div>Loading...</div>;
@@ -73,8 +91,11 @@ class EnterpriseRoutesService {
 
   /**
    * Render public routes
+   * 
+   * @param {ThemeTokens} theme - Theme tokens for styling
+   * @returns {React.ReactNode} Rendered public routes
    */
-  renderPublicRoutes(): React.ReactNode {
+  renderPublicRoutes(theme: ThemeTokens): React.ReactNode {
     return (
       <>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
@@ -86,13 +107,16 @@ class EnterpriseRoutesService {
 
   /**
    * Render auth routes (unauthenticated only)
+   * 
+   * @param {ThemeTokens} theme - Theme tokens for styling
+   * @returns {React.ReactNode} Rendered auth routes
    */
-  renderAuthRoutes(): React.ReactNode {
+  renderAuthRoutes(theme: ThemeTokens): React.ReactNode {
     return (
       <Route
         path="/auth"
         element={
-          <AuthGuard requireAuth={false}>
+          <AuthGuard requireAuth={false} theme={theme}>
             <Routes>
               <Route path="login" element={<div>Login Page</div>} />
               <Route path="register" element={<div>Register Page</div>} />
@@ -107,13 +131,16 @@ class EnterpriseRoutesService {
 
   /**
    * Render protected routes (authentication required)
+   * 
+   * @param {ThemeTokens} theme - Theme tokens for styling
+   * @returns {React.ReactNode} Rendered protected routes
    */
-  renderProtectedRoutes(): React.ReactNode {
+  renderProtectedRoutes(theme: ThemeTokens): React.ReactNode {
     return (
       <Route
         path="/app"
         element={
-          <AuthGuard requireAuth={true}>
+          <AuthGuard requireAuth={true} theme={theme}>
             <Routes>
               <Route path="dashboard" element={<div>Dashboard</div>} />
               <Route path="profile" element={<div>Profile</div>} />
@@ -128,13 +155,16 @@ class EnterpriseRoutesService {
 
   /**
    * Render role-based routes
+   * 
+   * @param {ThemeTokens} theme - Theme tokens for styling
+   * @returns {React.ReactNode} Rendered role-based routes
    */
-  renderRoleBasedRoutes(): React.ReactNode {
+  renderRoleBasedRoutes(theme: ThemeTokens): React.ReactNode {
     return (
       <Route
         path="/admin"
         element={
-          <ProtectedRoute requiredPermissions={['system:admin']}>
+          <ProtectedRoute requiredPermissions={['system:admin']} theme={theme}>
             <Routes>
               <Route path="panel" element={<div>Admin Panel</div>} />
               <Route path="users" element={<div>User Management</div>} />
@@ -149,8 +179,11 @@ class EnterpriseRoutesService {
 
   /**
    * Render error routes
+   * 
+   * @param {ThemeTokens} theme - Theme tokens for styling
+   * @returns {React.ReactNode} Rendered error routes
    */
-  renderErrorRoutes(): React.ReactNode {
+  renderErrorRoutes(theme: ThemeTokens): React.ReactNode {
     return (
       <>
         <Route path="/unauthorized" element={<div>Unauthorized Access</div>} />
@@ -162,9 +195,10 @@ class EnterpriseRoutesService {
 }
 
 /**
- * EnterpriseRoutes Component - Class-based implementation
+ * EnterpriseRoutes Component - Pure Presentational Implementation
  * 
- * Enterprise-grade route configuration with layered authentication
+ * Pure presentational component that renders enterprise route configuration.
+ * This component only handles UI rendering based on props passed from container.
  * 
  * Architecture Pattern:
  * 
@@ -192,73 +226,96 @@ class EnterpriseRoutesService {
  *    - Handle 404, unauthorized, etc.
  *    - Provide user-friendly error pages
  * 
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * @author QuietSpace UI Library
+ * @version 2.0.0
+ * @since 2024-01-01
+ * 
+ * @param {IEnterpriseRoutesProps} props - Component props
+ * @param {ThemeTokens} props.theme - Theme tokens for styling
+ * @param {boolean} props.hasError - Error state from container
+ * @param {Error | null} props.error - Error object from container
+ * @param {Function} props.onInitialize - Initialize handler from container
+ * @returns {JSX.Element} - Enterprise routes component
  */
-class EnterpriseRoutes extends BaseClassComponent<IEnterpriseRoutesProps, IEnterpriseRoutesState> {
-  private enterpriseRoutesService: EnterpriseRoutesService;
+class EnterpriseRoutes extends PureComponent<IEnterpriseRoutesProps & {
+  theme: ThemeTokens;
+  hasError: boolean;
+  error: Error | null;
+  onInitialize: () => void;
+}> {
+  static displayName = 'EnterpriseRoutes';
 
-  constructor(props: IEnterpriseRoutesProps) {
+  private readonly enterpriseRoutesService: EnterpriseRoutesService;
+
+  /**
+   * Creates a new EnterpriseRoutes instance.
+   * 
+   * @param {IEnterpriseRoutesProps & { theme: ThemeTokens; hasError: boolean; error: Error | null; onInitialize: Function }} props - Component props
+   */
+  constructor(props: IEnterpriseRoutesProps & {
+    theme: ThemeTokens;
+    hasError: boolean;
+    error: Error | null;
+    onInitialize: () => void;
+  }) {
     super(props);
-
     this.enterpriseRoutesService = new EnterpriseRoutesService();
-
-    this.state = {
-      isMounted: false,
-      hasError: false,
-      error: null
-    };
-  }
-
-  override componentDidMount(): void {
-    this.setState({ isMounted: true });
-    this.initializeRoutes();
-  }
-
-  override componentWillUnmount(): void {
-    this.setState({ isMounted: false });
   }
 
   /**
-   * Initialize routes and validate configuration
+   * Component did mount - initialize routes
    */
-  private initializeRoutes = (): void => {
-    try {
-      const routeLayers = this.enterpriseRoutesService.getRouteLayers();
-
-      // Validate all route layers
-      for (const layer of routeLayers) {
-        if (!this.enterpriseRoutesService.validateRouteAccess(layer)) {
-          throw new Error(`Invalid route layer configuration: ${layer.id}`);
-        }
-      }
-
-      this.setState({ hasError: false, error: null });
-
-    } catch (error) {
-      this.enterpriseRoutesService.handleError(error as Error);
-      this.setState({ hasError: true, error: error as Error });
-    }
-  };
+  componentDidMount(): void {
+    this.props.onInitialize();
+  }
 
   /**
    * Render error state
+   * 
+   * @returns {React.ReactNode} Error state component
    */
-  private renderErrorState = (): React.ReactNode => {
+  private renderErrorState = (): ReactNode => {
+    const { theme, error } = this.props;
+
     return (
-      <div>
+      <div style={{
+        padding: theme.spacing?.lg || '24px',
+        textAlign: 'center',
+        color: theme.colors?.text?.primary || '#333'
+      }}>
         <h2>Route Configuration Error</h2>
-        <p>There was an error loading the application routes.</p>
+        <p>There was an error loading application routes.</p>
         <p>Please refresh the page or contact support.</p>
+        {error && (
+          <details style={{ marginTop: theme.spacing?.md || '16px' }}>
+            <summary>Error Details</summary>
+            <pre style={{
+              textAlign: 'left',
+              fontSize: '12px',
+              color: theme.colors?.text?.secondary || '#666'
+            }}>
+              {error.message}
+            </pre>
+          </details>
+        )}
       </div>
     );
   };
 
   /**
-   * Main render method
+   * Main render method - pure presentational rendering
+   * 
+   * @returns {ReactNode} Rendered component
    */
-  override render(): React.ReactNode {
+  override render(): ReactNode {
+    const { theme, hasError, error } = this.props;
+
+    if (!theme) {
+      throw new Error('EnterpriseRoutes component requires a theme prop');
+    }
+
     // Error state
-    if (this.state.hasError) {
+    if (hasError) {
       return this.renderErrorState();
     }
 
@@ -266,19 +323,19 @@ class EnterpriseRoutes extends BaseClassComponent<IEnterpriseRoutesProps, IEnter
       <Suspense fallback={this.enterpriseRoutesService.getFallbackComponent()}>
         <Routes>
           {/* === LAYER 1: PUBLIC ROUTES === */}
-          {this.enterpriseRoutesService.renderPublicRoutes()}
+          {this.enterpriseRoutesService.renderPublicRoutes(theme)}
 
           {/* === LAYER 2: AUTH ROUTES (Unauthenticated Only) === */}
-          {this.enterpriseRoutesService.renderAuthRoutes()}
+          {this.enterpriseRoutesService.renderAuthRoutes(theme)}
 
           {/* === LAYER 3: PROTECTED ROUTES (Authentication Required) === */}
-          {this.enterpriseRoutesService.renderProtectedRoutes()}
+          {this.enterpriseRoutesService.renderProtectedRoutes(theme)}
 
           {/* === LAYER 4: ROLE-BASED ROUTES === */}
-          {this.enterpriseRoutesService.renderRoleBasedRoutes()}
+          {this.enterpriseRoutesService.renderRoleBasedRoutes(theme)}
 
           {/* === LAYER 5: ERROR ROUTES === */}
-          {this.enterpriseRoutesService.renderErrorRoutes()}
+          {this.enterpriseRoutesService.renderErrorRoutes(theme)}
         </Routes>
       </Suspense>
     );
