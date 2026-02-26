@@ -74,16 +74,20 @@ export {
 import { default as TextInput } from './TextInput';
 import { default as TitleInput } from './TitleInput';
 import { default as ReplyInput } from './ReplyInput';
-import { default as FormControls } from './FormControls';
 
 // Export types for new migrated components
 export type { ITextInputProps } from './TextInput';
 export type { ITitleInputProps } from './TitleInput';
 export type { IReplyInputProps } from './ReplyInput';
-export type { IFormControlsProps } from './FormControls';
 
 // Export new migrated components
-export { TextInput, TitleInput, ReplyInput, FormControls };
+export { TextInput, TitleInput, ReplyInput };
+
+// FormControls Components - Container Separation Pattern
+export { default as FormControls } from './FormControls/FormControls';
+export { default as FormControlsContainer } from './FormControls/FormControlsContainer';
+export type { IFormControlsProps } from './FormControls/FormControls';
+export type { IFormControlsContainerProps, IFormControlsContainerState } from './FormControls/FormControlsContainer';
 
 // Authentication Components - LEGACY (TO BE REPLACED)
 export { default as LoginForm } from './LoginForm';
@@ -124,9 +128,19 @@ export {
     createValidationErrorStyles as createSignupValidationErrorStylesLegacy
 } from './SignupForm/styles';
 
-// Legacy Form Components
+// Form Components - Container Separation Pattern
 export { Form } from './Form';
-export type { IFormConfig, IFormField, IFormValidationRule } from './Form';
+export { FormContainer } from './FormContainer';
+export type {
+    IFormValidationRule,
+    IFormField,
+    IFormConfig,
+    IFormProps
+} from './Form';
+export type {
+    IFormContainerProps,
+    IFormContainerState
+} from './FormContainer';
 
 export { FormField } from './FormField';
 export type { IFormFieldProps, IFormFieldState, IFormFieldValidationRule as IFormFieldValidationRuleType } from './FormField';

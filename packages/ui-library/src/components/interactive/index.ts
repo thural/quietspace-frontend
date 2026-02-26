@@ -12,9 +12,11 @@ export type { ButtonProps } from './Button/interfaces/Button';
 export { default as Input } from './Input';
 export type { InputProps } from './Input/interfaces/Input';
 
-// PinInput component with new decoupled structure
+// PinInput component with container separation pattern
 export { default as PinInput } from './PinInput';
-export type { IPinInputProps } from './PinInput/interfaces/PinInput';
+export { default as PinInputContainer } from './PinInputContainer';
+export type { IPinInputProps } from './PinInput';
+export type { IPinInputContainerProps, IPinInputContainerState } from './PinInputContainer';
 
 // Progress component with new decoupled structure
 export { default as Progress } from './Progress';

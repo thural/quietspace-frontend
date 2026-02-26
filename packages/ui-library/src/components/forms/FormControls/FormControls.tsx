@@ -1,7 +1,16 @@
-/** @jsxImportSource @emotion/css */
+/**
+ * FormControls Component - Pure UI Component
+ * 
+ * A pure form controls component that renders form action buttons without
+ * internal state management. All business logic is handled by FormControlsContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import React, { PureComponent, ReactNode } from 'react';
 
 /**
  * Props for FormControls component
@@ -9,41 +18,37 @@ import React, { PureComponent, ReactNode } from 'react';
 export interface IFormControlsProps {
     /** Theme tokens object - required for enterprise consistency */
     theme: ThemeTokens;
-    
-    /** Submit handler callback */
-    handleSubmit?: () => void;
-    
+
     /** Disabled state */
     disabled?: boolean;
-    
+
     /** Loading state */
     isLoading?: boolean;
-    
+
     /** Submit button text */
     submitText?: string;
-    
+
     /** Loading text */
     loadingText?: string;
-    
+
     /** Additional CSS class name */
     className?: string;
-    
+
     /** Test ID for testing */
     testId?: string;
-    
+
     /** Button variant */
     variant?: 'default' | 'primary' | 'secondary';
-    
+
     /** Child components */
     children?: ReactNode;
-}
 
-/**
- * State for FormControls component
- */
-interface IFormControlsState {
-    isInternalLoading: boolean;
-    error: Error | null;
+    // Container-managed props
+    /** Error state from container */
+    error?: Error | null;
+
+    /** Submit handler from container */
+    onSubmit?: () => void;
 }
 
 /**
@@ -64,17 +69,17 @@ const createFormControlsStyles = (theme: ThemeTokens, props: IFormControlsProps)
             padding: ${theme.spacing.md} 0;
             margin-top: ${theme.spacing.lg};
         `,
-        
+
         button: css`
             padding: ${theme.spacing.sm} ${theme.spacing.lg};
-            background: ${variant === 'primary' ? theme.colors.brand[500] : 
-                       variant === 'secondary' ? theme.colors.neutral[500] : 
-                       theme.colors.background.primary};
+            background: ${variant === 'primary' ? theme.colors.brand[500] :
+                variant === 'secondary' ? theme.colors.neutral[500] :
+                    theme.colors.background.primary};
             color: ${variant === 'primary' || variant === 'secondary' ? 'white' : theme.colors.text.primary};
             border: none;
             border-radius: ${theme.radius.md};
             font-family: ${theme.typography.fontFamily.sans[0]};
-            font-size: ${theme.typography.fontSize.md};
+            font-size: ${theme.typography.fontSize.base};
             font-weight: ${theme.typography.fontWeight.medium};
             cursor: pointer;
             transition: all 0.2s ease-in-out;
@@ -82,17 +87,17 @@ const createFormControlsStyles = (theme: ThemeTokens, props: IFormControlsProps)
             pointer-events: ${disabled ? 'none' : 'auto'};
             
             &:hover:not(:disabled) {
-                background: ${variant === 'primary' ? theme.colors.brand[600] : 
-                           variant === 'secondary' ? theme.colors.neutral[600] : 
-                           theme.colors.background.secondary};
+                background: ${variant === 'primary' ? theme.colors.brand[600] :
+                variant === 'secondary' ? theme.colors.neutral[600] :
+                    theme.colors.background.secondary};
                 transform: translateY(-1px);
-                box-shadow: 0 4px 8px ${theme.colors.shadow.medium};
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
             }
             
             &:focus {
-                outline: 2px solid ${variant === 'primary' ? theme.colors.brand[500] : 
-                          variant === 'secondary' ? theme.colors.neutral[500] : 
-                          theme.colors.brand[500]};
+                outline: 2px solid ${variant === 'primary' ? theme.colors.brand[500] :
+                variant === 'secondary' ? theme.colors.neutral[500] :
+                    theme.colors.brand[500]};
                 outline-offset: 2px;
             }
             
@@ -101,32 +106,27 @@ const createFormControlsStyles = (theme: ThemeTokens, props: IFormControlsProps)
                 opacity: 0.6;
             }
         `,
-        
+
         errorMessage: css`
             color: ${theme.colors.semantic.error};
             font-size: ${theme.typography.fontSize.sm};
             margin-top: ${theme.spacing.sm};
             padding: ${theme.spacing.sm};
-            background: ${theme.colors.error[50]};
-            border: 1px solid ${theme.colors.error[200]};
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
             border-radius: ${theme.radius.sm};
         `
     };
 };
 
 /**
- * FormControls Component - Enterprise Class-Based Implementation
+ * Pure FormControls Component
  * 
- * FormControls component for form action buttons with enterprise patterns,
- * proper state management, lifecycle handling, and theme integration.
- * Uses direct theme access pattern for maximum performance.
- * 
- * @author QuietSpace Frontend Team
- * @version 1.0.0
- * @since 2026-02-24
+ * Renders form action buttons without internal state management.
+ * All business logic is handled by FormControlsContainer.
  */
-class FormControls extends PureComponent<IFormControlsProps, IFormControlsState> {
-    
+class FormControls extends PureComponent<IFormControlsProps> {
+
     /**
      * Default props for component
      */
@@ -141,96 +141,16 @@ class FormControls extends PureComponent<IFormControlsProps, IFormControlsState>
     };
 
     /**
-     * Constructor with proper initialization
-     * @param {IFormControlsProps} props - Component props
-     */
-    constructor(props: IFormControlsProps) {
-        super(props);
-
-        this.state = {
-            isInternalLoading: false,
-            error: null
-        };
-
-        // Explicit method binding for enterprise patterns
-        this.handleSubmit = this.handleSubmit.bind(this);
-    }
-
-    /**
-     * Validates component props
-     * @throws {Error} When required props are missing
-     */
-    private validateProps(): void {
-        const { theme } = this.props;
-
-        if (!theme) {
-            throw new Error('FormControls: theme prop is required for enterprise consistency');
-        }
-    }
-
-    /**
-     * Component did mount lifecycle
-     */
-    public componentDidMount(): void {
-        this.validateProps();
-    }
-
-    /**
-     * Component did update lifecycle
-     * @param {IFormControlsProps} prevProps - Previous props
-     */
-    public componentDidUpdate(prevProps: IFormControlsProps): void {
-        const { isLoading } = this.props;
-        const { isLoading: prevIsLoading } = prevProps;
-
-        // Handle loading state changes for smooth transitions
-        if (isLoading !== prevIsLoading) {
-            if (isLoading && !prevIsLoading) {
-                // Start loading
-                this.setState({ isInternalLoading: true });
-            } else if (!isLoading && prevIsLoading) {
-                // End loading with slight delay for smooth transition
-                setTimeout(() => {
-                    this.setState({ isInternalLoading: false });
-                }, 200);
-            }
-        }
-    }
-
-    /**
-     * Handles form submission with error handling
-     */
-    private handleSubmit = async (): Promise<void> => {
-        const { handleSubmit, disabled } = this.props;
-
-        if (disabled || this.state.isInternalLoading) {
-            return;
-        }
-
-        try {
-            this.setState({ error: null, isInternalLoading: true });
-            
-            if (handleSubmit) {
-                await handleSubmit();
-            }
-        } catch (error) {
-            this.setState({ error });
-        } finally {
-            this.setState({ isInternalLoading: false });
-        }
-    };
-
-    /**
      * Renders error message if present
      * @returns {ReactNode | null} Error message component
      */
     private renderError(): ReactNode | null {
-        const { error } = this.state;
-        
+        const { error } = this.props;
+
         if (!error) return null;
-        
+
         const styles = createFormControlsStyles(this.props.theme, this.props);
-        
+
         return (
             <div className={styles.errorMessage}>
                 {error.message}
@@ -242,22 +162,21 @@ class FormControls extends PureComponent<IFormControlsProps, IFormControlsState>
      * Renders component content
      * @returns {ReactNode} Rendered component
      */
-    public render(): ReactNode {
-        const { 
-            children, 
-            className, 
-            testId, 
-            isLoading, 
+    override render(): ReactNode {
+        const {
+            children,
+            className,
+            testId,
+            isLoading,
             disabled,
             submitText,
             loadingText,
-            variant
+            variant,
+            onSubmit
         } = this.props;
-        const { isInternalLoading, error } = this.state;
+
         const styles = createFormControlsStyles(this.props.theme, this.props);
-        
-        const isCurrentlyLoading = isLoading || isInternalLoading;
-        
+
         return (
             <div
                 className={css(styles.container, className)}
@@ -268,18 +187,18 @@ class FormControls extends PureComponent<IFormControlsProps, IFormControlsState>
                         {children}
                     </div>
                 )}
-                
+
                 <button
                     className={styles.button}
-                    disabled={disabled || isCurrentlyLoading}
-                    onClick={this.handleSubmit}
+                    disabled={disabled || isLoading}
+                    onClick={onSubmit}
                     type="submit"
-                    aria-busy={isCurrentlyLoading}
-                    aria-label={isCurrentlyLoading ? loadingText : submitText}
+                    aria-busy={isLoading}
+                    aria-label={isLoading ? loadingText : submitText}
                 >
-                    {isCurrentlyLoading ? loadingText : submitText}
+                    {isLoading ? loadingText : submitText}
                 </button>
-                
+
                 {this.renderError()}
             </div>
         );

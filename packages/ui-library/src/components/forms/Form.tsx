@@ -1,15 +1,15 @@
 /**
- * Form Component - Enterprise Form Management
+ * Form Component - Pure UI Component
  * 
- * A comprehensive form component with validation, error handling, and
- * enterprise-grade features. Follows enterprise patterns with class-based
- * architecture and theme integration.
+ * A pure form component that renders form fields and layout without
+ * internal state management. All business logic is handled by FormContainer.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Pure Component Pattern
  */
 
-import React, { PureComponent, createRef, RefObject } from 'react';
+import React, { PureComponent, ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Form validation rule interface
@@ -96,25 +96,41 @@ export interface IFormConfig {
 }
 
 /**
- * Form state interface
+ * Form props interface for pure component
  */
-interface IFormState {
+export interface IFormProps extends Omit<IFormConfig, 'onSubmit' | 'onReset'> {
+  /** Theme object for token access (required for enterprise consistency) */
+  theme: ThemeTokens;
+  /** Current form values - managed by container */
   values: Record<string, any>;
+  /** Current form errors - managed by container */
   errors: Record<string, string>;
+  /** Current form touched state - managed by container */
   touched: Record<string, boolean>;
+  /** Current form dirty state - managed by container */
   dirty: Record<string, boolean>;
+  /** Form is submitting - managed by container */
   isSubmitting: boolean;
+  /** Form is valid - managed by container */
   isValid: boolean;
+  /** Field change handler - managed by container */
+  onFieldChange: (fieldName: string, value: any) => void;
+  /** Field blur handler - managed by container */
+  onFieldBlur: (fieldName: string) => void;
+  /** Submit handler - managed by container */
+  onSubmit: (values: Record<string, any>) => void;
+  /** Reset handler - managed by container */
+  onReset: (values: Record<string, any>) => void;
 }
 
 /**
- * Form Component
+ * Pure Form Component
  * 
- * Enterprise-grade form component with validation, error handling,
- * and comprehensive field management.
+ * Renders form fields and layout without internal state management.
+ * All business logic is handled by FormContainer.
  */
-export class Form extends PureComponent<IFormConfig, IFormState> {
-  static defaultProps: Partial<IFormConfig> = {
+export class Form extends PureComponent<IFormProps> {
+  static defaultProps: Partial<IFormProps> = {
     layout: 'vertical',
     size: 'medium',
     submitText: 'Submit',
@@ -124,292 +140,34 @@ export class Form extends PureComponent<IFormConfig, IFormState> {
     validationMode: 'onChange',
   };
 
-  private formRef: RefObject<HTMLFormElement | null>;
-
-  constructor(props: IFormConfig) {
-    super(props);
-
-    // Initialize form state
-    const initialValues = props.initialValues || {};
-    const values: Record<string, any> = {};
-    const errors: Record<string, string> = {};
-    const touched: Record<string, boolean> = {};
-    const dirty: Record<string, boolean> = {};
-
-    props.fields.forEach(field => {
-      values[field.name] = initialValues[field.name] || field.defaultValue || '';
-      errors[field.name] = '';
-      touched[field.name] = false;
-      dirty[field.name] = false;
-    });
-
-    this.state = {
-      values,
-      errors,
-      touched,
-      dirty,
-      isSubmitting: false,
-      isValid: this.validateForm(values),
-    };
-
-    this.formRef = createRef();
-  }
-
   /**
-   * Validate single field
+   * Render field based on type
    */
-  private validateField = (field: IFormField, value: any): string => {
-    if (!field.rules || field.rules.length === 0) {
-      return '';
-    }
+  private renderField = (field: IFormField): ReactNode => {
+    const { values, errors, touched, dirty, onFieldChange, onFieldBlur } = this.props;
+    const fieldValue = values[field.name] || field.defaultValue || '';
+    const fieldError = errors[field.name] || field.error || '';
+    const fieldTouched = touched[field.name] || field.touched || false;
+    const fieldDirty = dirty[field.name] || field.dirty || false;
 
-    for (const rule of field.rules) {
-      if (rule.required && (!value || value === '')) {
-        return rule.message;
-      }
-
-      if (value !== '' && value !== null && value !== undefined) {
-        const result = rule.validate(value);
-        if (result !== true) {
-          return typeof result === 'string' ? result : rule.message;
-        }
-      }
-    }
-
-    return '';
-  };
-
-  /**
-   * Validate entire form
-   */
-  private validateForm = (values: Record<string, any>): boolean => {
-    const errors: Record<string, string> = {};
-    let isValid = true;
-
-    this.props.fields.forEach(field => {
-      const error = this.validateField(field, values[field.name]);
-      errors[field.name] = error;
-      if (error) {
-        isValid = false;
-      }
-    });
-
-    this.setState({ errors });
-    return isValid;
-  };
-
-  /**
-   * Handle field value change
-   */
-  private handleFieldChange = (fieldName: string, value: any) => {
-    const { fields, validationMode } = this.props;
-    const field = fields.find(f => f.name === fieldName);
-
-    if (!field) return;
-
-    const newValues = { ...this.state.values, [fieldName]: value };
-    const newDirty = { ...this.state.dirty, [fieldName]: true };
-    const newErrors = { ...this.state.errors };
-
-    // Validate field if validation mode is onChange
-    if (validationMode === 'onChange') {
-      newErrors[fieldName] = this.validateField(field, value);
-    }
-
-    this.setState({
-      values: newValues,
-      dirty: newDirty,
-      errors: newErrors,
-      isValid: this.validateForm(newValues),
-    });
-  };
-
-  /**
-   * Handle field blur
-   */
-  private handleFieldBlur = (fieldName: string) => {
-    const { fields, validationMode } = this.props;
-    const field = fields.find(f => f.name === fieldName);
-
-    if (!field) return;
-
-    const newTouched = { ...this.state.touched, [fieldName]: true };
-    const newErrors = { ...this.state.errors };
-
-    // Validate field if validation mode is onBlur or onSubmit
-    if (validationMode === 'onBlur' || validationMode === 'onSubmit') {
-      newErrors[fieldName] = this.validateField(field, this.state.values[fieldName]);
-    }
-
-    this.setState({
-      touched: newTouched,
-      errors: newErrors,
-      isValid: this.validateForm(this.state.values),
-    });
-  };
-
-  /**
-   * Handle form submit
-   */
-  private handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-
-    const { validationMode, onSubmit } = this.props;
-    const { values } = this.state;
-
-    // Validate all fields if validation mode is onSubmit
-    if (validationMode === 'onSubmit') {
-      const isValid = this.validateForm(values);
-      if (!isValid) {
-        return;
-      }
-    }
-
-    this.setState({ isSubmitting: true });
-
-    try {
-      if (onSubmit) {
-        await onSubmit(values);
-      }
-    } catch (error) {
-      console.error('Form submission error:', error);
-    } finally {
-      this.setState({ isSubmitting: false });
-    }
-  };
-
-  /**
-   * Handle form reset
-   */
-  private handleReset = () => {
-    const { initialValues, fields, onReset } = this.props;
-
-    const resetValues: Record<string, any> = {};
-    const resetErrors: Record<string, string> = {};
-    const resetTouched: Record<string, boolean> = {};
-    const resetDirty: Record<string, boolean> = {};
-
-    fields.forEach(field => {
-      resetValues[field.name] = initialValues?.[field.name] || field.defaultValue || '';
-      resetErrors[field.name] = '';
-      resetTouched[field.name] = false;
-      resetDirty[field.name] = false;
-    });
-
-    this.setState({
-      values: resetValues,
-      errors: resetErrors,
-      touched: resetTouched,
-      dirty: resetDirty,
-      isValid: true,
-    });
-
-    if (onReset) {
-      onReset(resetValues);
-    }
-  };
-
-  /**
-   * Get field error message
-   */
-  private getFieldError = (fieldName: string): string => {
-    const { validationMode } = this.props;
-    const { errors, touched } = this.state;
-
-    if (validationMode === 'onSubmit') {
-      return errors[fieldName] || '';
-    }
-
-    return touched[fieldName] ? errors[fieldName] || '' : '';
-  };
-
-  /**
-   * Check if field has error
-   */
-  private hasFieldError = (fieldName: string): boolean => {
-    return !!this.getFieldError(fieldName);
-  };
-
-  /**
-   * Render form field
-   */
-  private renderField = (field: IFormField) => {
-    const { size, layout } = this.props;
-    const { values, errors, touched } = this.state;
-    const error = this.getFieldError(field.name);
-    const hasError = this.hasFieldError(field.name);
-
-    // Custom render function
+    // Use custom render if provided
     if (field.render) {
-      return (
-        <div key={field.name} className={`form-field form-field-${layout}`}>
-          {field.render(
-            field,
-            (value: any) => this.handleFieldChange(field.name, value),
-            () => this.handleFieldBlur(field.name)
-          )}
-          {error && <div className="form-field-error">{error}</div>}
-        </div>
-      );
+      return field.render(field, (value) => onFieldChange(field.name, value), () => onFieldBlur(field.name));
     }
 
-    // Default field rendering
-    return (
-      <div key={field.name} className={`form-field form-field-${layout}`}>
-        {field.label && (
-          <label className={`form-label form-label-${size}`}>
-            {field.label}
-            {field.required && <span className="form-required">*</span>}
-          </label>
-        )}
-
-        <div className="form-input-wrapper">
-          {this.renderInput(field)}
-        </div>
-
-        {field.helpText && (
-          <div className="form-help-text">{field.helpText}</div>
-        )}
-
-        {error && (
-          <div className="form-field-error">{error}</div>
-        )}
-      </div>
-    );
-  };
-
-  /**
-   * Render input element
-   */
-  private renderInput = (field: IFormField) => {
-    const { size } = this.props;
-    const { values } = this.state;
-    const value = values[field.name];
-    const error = this.hasFieldError(field.name);
-
-    const inputProps = {
-      value,
-      disabled: field.disabled,
-      readOnly: field.readonly,
-      placeholder: field.placeholder,
-      className: `form-input form-input-${size} ${error ? 'form-input-error' : ''}`,
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
-        this.handleFieldChange(field.name, e.target.value);
-      },
-      onBlur: () => this.handleFieldBlur(field.name),
-    };
-
+    // Render based on field type
     switch (field.type) {
       case 'select':
         return (
           <select
-            {...inputProps}
-            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
-              this.handleFieldChange(field.name, e.target.value);
-            }}
+            value={fieldValue}
+            onChange={(e) => onFieldChange(field.name, e.target.value)}
+            onBlur={() => onFieldBlur(field.name)}
+            disabled={field.disabled}
+            required={field.required}
           >
-            <option value="">{field.placeholder || 'Select...'}</option>
-            {field.options?.map(option => (
+            <option value="">{field.placeholder || `Select ${field.label}`}</option>
+            {field.options?.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
@@ -420,11 +178,14 @@ export class Form extends PureComponent<IFormConfig, IFormState> {
       case 'textarea':
         return (
           <textarea
-            {...inputProps}
+            value={fieldValue}
+            onChange={(e) => onFieldChange(field.name, e.target.value)}
+            onBlur={() => onFieldBlur(field.name)}
+            placeholder={field.placeholder}
+            disabled={field.disabled}
+            readOnly={field.readonly}
+            required={field.required}
             rows={4}
-            onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => {
-              this.handleFieldChange(field.name, e.target.value);
-            }}
           />
         );
 
@@ -432,28 +193,28 @@ export class Form extends PureComponent<IFormConfig, IFormState> {
         return (
           <input
             type="checkbox"
-            checked={value}
-            {...inputProps}
-            onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-              this.handleFieldChange(field.name, e.target.checked);
-            }}
+            checked={fieldValue}
+            onChange={(e) => onFieldChange(field.name, e.target.checked)}
+            onBlur={() => onFieldBlur(field.name)}
+            disabled={field.disabled}
+            required={field.required}
           />
         );
 
       case 'radio':
         return (
-          <div className="form-radio-group">
-            {field.options?.map(option => (
-              <label key={option.value} className="form-radio-label">
+          <div>
+            {field.options?.map((option) => (
+              <label key={option.value}>
                 <input
                   type="radio"
                   name={field.name}
                   value={option.value}
-                  checked={value === option.value}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    this.handleFieldChange(field.name, e.target.value);
-                  }}
-                  className="form-radio"
+                  checked={fieldValue === option.value}
+                  onChange={(e) => onFieldChange(field.name, e.target.value)}
+                  onBlur={() => onFieldBlur(field.name)}
+                  disabled={field.disabled}
+                  required={field.required}
                 />
                 {option.label}
               </label>
@@ -461,71 +222,121 @@ export class Form extends PureComponent<IFormConfig, IFormState> {
           </div>
         );
 
-      case 'date':
-        return (
-          <input
-            type="date"
-            {...inputProps}
-          />
-        );
-
       default:
         return (
           <input
             type={field.type}
-            {...inputProps}
+            value={fieldValue}
+            onChange={(e) => onFieldChange(field.name, e.target.value)}
+            onBlur={() => onFieldBlur(field.name)}
+            placeholder={field.placeholder}
+            disabled={field.disabled}
+            readOnly={field.readonly}
+            required={field.required}
+            maxLength={field.maxLength}
+            minLength={field.minLength}
           />
         );
     }
   };
 
-  override render() {
+  /**
+   * Handle form submission
+   */
+  private handleSubmit = (e: React.FormEvent): void => {
+    e.preventDefault();
+    const { values, onSubmit } = this.props;
+    onSubmit(values);
+  };
+
+  /**
+   * Handle form reset
+   */
+  private handleReset = (): void => {
+    const { onReset, initialValues } = this.props;
+    onReset(initialValues || {});
+  };
+
+  /**
+   * Render form content
+   */
+  override render(): ReactNode {
     const {
       fields,
-      layout,
-      size,
-      submitText,
-      resetText,
-      showReset,
-      showSubmit,
+      layout = 'vertical',
+      size = 'medium',
+      submitText = 'Submit',
+      resetText = 'Reset',
+      showReset = false,
+      showSubmit = true,
       className,
-      onSubmit,
-      onReset,
+      theme,
+      isSubmitting,
+      isValid
     } = this.props;
 
-    const { isSubmitting, isValid } = this.state;
+    if (!theme) {
+      throw new Error('Form component requires a theme prop');
+    }
 
     return (
-      <div className={`form form-${layout} form-${size} ${className || ''}`}>
-        <form ref={this.formRef} onSubmit={this.handleSubmit} className="form-content">
-          {fields.map(field => this.renderField(field))}
+      <form
+        className={`form form--${layout} form--${size} ${className || ''}`}
+        onSubmit={this.handleSubmit}
+        noValidate
+      >
+        {fields.map((field) => (
+          <div key={field.name} className="form-field">
+            {field.label && (
+              <label className="form-label">
+                {field.label}
+                {field.required && ' *'}
+              </label>
+            )}
 
-          {(showSubmit || showReset) && (
-            <div className={`form-actions form-actions-${layout}`}>
-              {showReset && (
-                <button
-                  type="button"
-                  onClick={this.handleReset}
-                  disabled={isSubmitting}
-                  className="form-button form-button-reset"
-                >
-                  {resetText}
-                </button>
-              )}
-
-              {showSubmit && (
-                <button
-                  type="submit"
-                  disabled={isSubmitting || !isValid}
-                  className="form-button form-button-submit"
-                >
-                  {isSubmitting ? 'Submitting...' : submitText}
-                </button>
-              )}
+            <div className="form-input">
+              {this.renderField(field)}
             </div>
-          )}
-        </form>
-      </div>
+
+            {field.helpText && (
+              <div className="form-help-text">
+                {field.helpText}
+              </div>
+            )}
+
+            {this.props.errors[field.name] && (
+              <div className="form-error">
+                {this.props.errors[field.name]}
+              </div>
+            )}
+          </div>
+        ))}
+
+        {(showSubmit || showReset) && (
+          <div className="form-actions">
+            {showReset && (
+              <button
+                type="button"
+                onClick={this.handleReset}
+                disabled={isSubmitting}
+                className="form-button form-button--reset"
+              >
+                {resetText}
+              </button>
+            )}
+
+            {showSubmit && (
+              <button
+                type="submit"
+                disabled={isSubmitting || !isValid}
+                className="form-button form-button--submit"
+              >
+                {isSubmitting ? 'Submitting...' : submitText}
+              </button>
+            )}
+          </div>
+        )}
+      </form>
     );
   }
 }
