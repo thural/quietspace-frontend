@@ -1,111 +1,212 @@
 /**
- * CheckBox Component
+ * CheckBox Component - Pure UI Component
  * 
- * A reusable checkbox component that follows enterprise architecture patterns.
- * Features proper decoupling, BaseClassComponent inheritance, and @emotion/css styling.
- * Uses prop injection pattern with className composition.
+ * Pure checkbox component that renders UI without internal state management.
+ * All business logic is handled by CheckBoxContainer.
  * 
  * @author QuietSpace UI Library
- * @version 2.1.0
+ * @version 2.0.0 - Pure Component Pattern
  */
 
-/** @jsxImportSource @emotion/css */
-import { css } from '@emotion/css';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { ChangeEvent, ReactNode } from 'react';
-import { ICheckBoxProps, ICheckBoxState } from './interfaces';
-import { createCheckBoxWrapperStyles, createCheckBoxInputStyles, createCheckBoxLabelStyles } from './styles';
+import React, { PureComponent, ChangeEvent, ReactNode } from 'react';
 import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { createCheckBoxWrapperStyles, createCheckBoxInputStyles, createCheckBoxLabelStyles } from './styles';
 
 /**
- * Extended props interface for CheckBox component
- * Following enterprise prop injection pattern with required theme
+ * CheckBox size type
  */
-interface ICheckBoxExtendedProps extends ICheckBoxProps {
+export type CheckBoxSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+/**
+ * CheckBox component props interface
+ */
+export interface ICheckBoxProps {
+  /** Whether the checkbox is checked */
+  checked?: boolean;
+  /** Change handler */
+  onChange?: (event: ChangeEvent<HTMLInputElement>) => void;
+  /** Checkbox label */
+  label?: string;
+  /** Checkbox size */
+  size?: CheckBoxSize;
+  /** Disabled state */
+  disabled?: boolean;
+  /** Error state */
+  error?: boolean;
+  /** Checkbox value */
+  value?: string;
   /** Additional className for styling */
   className?: string;
   /** Test ID for testing */
   testId?: string;
-  /** Theme object (required for enterprise consistency) */
-  theme: import('@quiet-space/core-theming').ThemeTokens;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
+  
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Focus state from container */
+  isFocused?: boolean;
+  /** Focus handler from container */
+  onFocus?: () => void;
+  /** Blur handler from container */
+  onBlur?: () => void;
 }
 
 /**
- * Enterprise CheckBox Component
+ * Pure CheckBox Component
+ * 
+ * Renders checkbox UI without internal state management.
+ * All business logic is handled by CheckBoxContainer.
  */
-export class CheckBox extends BaseClassComponent<ICheckBoxExtendedProps, ICheckBoxState> {
-  static defaultProps: Partial<ICheckBoxExtendedProps> = {
+class CheckBox extends PureComponent<ICheckBoxProps> {
+
+  static defaultProps: Partial<ICheckBoxProps> = {
+    checked: false,
     size: 'md',
     disabled: false,
     error: false,
-    checked: false
+    mounted: false,
+    isFocused: false,
   };
 
-  protected override getInitialState(): Partial<ICheckBoxState> {
-    return {
-      checked: false,
-      isFocused: false
-    };
-  }
-
+  /**
+   * Handle change
+   */
   private handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const { onChange } = this.props;
-    const checked = event.target.checked;
-
-    // Update internal state
-    this.setState({ checked });
-
-    // Call external onChange handler
+    
     if (onChange) {
       onChange(event);
     }
   };
 
+  /**
+   * Handle focus
+   */
   private handleFocus = (): void => {
-    this.setState({ isFocused: true });
+    const { onFocus } = this.props;
+    
+    if (onFocus) {
+      onFocus();
+    }
   };
 
+  /**
+   * Handle blur
+   */
   private handleBlur = (): void => {
-    this.setState({ isFocused: false });
+    const { onBlur } = this.props;
+    
+    if (onBlur) {
+      onBlur();
+    }
   };
 
-  protected override renderContent(): ReactNode {
+  /**
+   * Render checkbox input
+   */
+  private renderInput = (): ReactNode => {
+    const { theme, checked, disabled, error, size = 'md', value, testId } = this.props;
+
+    if (!theme) {
+      throw new Error('CheckBox component requires a theme prop');
+    }
+
+    return (
+      <input
+        type="checkbox"
+        className={createCheckBoxInputStyles(theme, { checked, disabled, error, size })}
+        checked={checked}
+        disabled={disabled}
+        value={value}
+        onChange={this.handleChange}
+        onFocus={this.handleFocus}
+        onBlur={this.handleBlur}
+        data-testid={testId}
+        aria-checked={checked}
+        aria-disabled={disabled}
+        aria-invalid={error}
+      />
+    );
+  };
+
+  /**
+   * Render checkbox label
+   */
+  private renderLabel = (): ReactNode => {
+    const { theme, label, size = 'md', disabled } = this.props;
+
+    if (!theme) {
+      throw new Error('CheckBox component requires a theme prop');
+    }
+
+    if (!label) {
+      return null;
+    }
+
+    return (
+      <label className={createCheckBoxLabelStyles(theme, { size, disabled })}>
+        {label}
+      </label>
+    );
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
     const {
-      value,
+      checked = false,
+      onChange,
+      label,
       size = 'md',
       disabled = false,
       error = false,
-      theme,
+      value,
       className,
-      testId = 'checkbox',
-      label
+      testId,
+      theme,
+      mounted,
+      isFocused,
+      onFocus,
+      onBlur,
+      ...restProps
     } = this.props;
 
-    const { checked, isFocused } = this.state;
+    if (!mounted) {
+      return (
+        <div className={cx('checkbox-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
 
-    const wrapperStyles = createCheckBoxWrapperStyles(theme, { size, disabled, error });
-    const inputStyles = createCheckBoxInputStyles(theme, { checked, size, error, focused: isFocused });
-    const labelStyles = createCheckBoxLabelStyles(theme, { size });
+    if (!theme) {
+      throw new Error('CheckBox component requires a theme prop');
+    }
 
     return (
-      <div className={cx(wrapperStyles, className)} data-testid={testId}>
-        <input
-          className={inputStyles}
-          type="checkbox"
-          checked={checked}
-          disabled={disabled}
-          onChange={this.handleChange}
-          onFocus={this.handleFocus}
-          onBlur={this.handleBlur}
-          value={value}
-          aria-checked={checked}
-          aria-disabled={disabled}
-        />
-        {label && (
-          <span className={labelStyles}>
-            {label}
-          </span>
+      <div
+        className={cx(
+          'checkbox',
+          `checkbox--${size}`,
+          {
+            'checkbox--checked': checked,
+            'checkbox--disabled': disabled,
+            'checkbox--error': error,
+            'checkbox--focused': isFocused
+          },
+          className
         )}
+        data-testid={testId}
+        {...restProps}
+      >
+        <div className={createCheckBoxWrapperStyles(theme, { checked, disabled, error, size, focused: isFocused })}>
+          {this.renderInput()}
+          {this.renderLabel()}
+        </div>
       </div>
     );
   }

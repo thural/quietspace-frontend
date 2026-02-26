@@ -154,8 +154,10 @@ export type { ITextAreaStyledProps } from './TextAreaStyled/interfaces';
 export { default as SwitchStyled } from './SwitchStyled';
 export type { ISwitchStyledProps } from './SwitchStyled/interfaces';
 
-export { CheckBox } from './CheckBox';
-export type { ICheckBoxProps, ICheckBoxState } from './CheckBox/interfaces';
+export { default as CheckBox } from './CheckBox/CheckBox';
+export { default as CheckBoxContainer } from './CheckBox/CheckBoxContainer';
+export type { ICheckBoxProps, CheckBoxSize } from './CheckBox/CheckBox';
+export type { ICheckBoxContainerProps, ICheckBoxContainerState } from './CheckBox/CheckBoxContainer';
 
 export { CheckboxComponent } from './CheckboxComponent';
 
