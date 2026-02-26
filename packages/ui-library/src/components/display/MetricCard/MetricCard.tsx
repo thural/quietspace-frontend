@@ -1,13 +1,16 @@
 /**
- * Metric Card Component
+ * Metric Card Component - Pure UI Component
  * 
- * A reusable metric display component with labels, values, and change indicators.
- * Provides flexible metric visualization with various styling options.
+ * Pure metric display component that renders UI without internal state management.
+ * All business logic is handled by MetricCardContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
  */
 
-import React from 'react';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { IMetricCardProps, IMetricCardState } from './interfaces';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
   createChangeColor,
   getTrendIcon,
@@ -28,55 +31,107 @@ import {
 } from './styles';
 
 /**
- * Metric Card Component
- * 
- * Provides metric display with:
- * - Flexible value and change indicators
- * - Multiple variants (default, compact, detailed)
- * - Color-coded change indicators
- * - Loading and error states
- * - Click interactions and hover effects
- * - Responsive design and accessibility
- * 
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * Metric Change interface
  */
-export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCardState> {
+export interface IMetricChange {
+  value: string;
+  type: 'increase' | 'decrease' | 'neutral';
+  trend?: 'up' | 'down' | 'stable';
+}
 
-  protected override getInitialState(): Partial<IMetricCardState> {
-    return {
-      isHovered: false
-    };
-  }
+/**
+ * Metric Card component props interface
+ */
+export interface IMetricCardProps {
+  label: string;
+  value: string | number;
+  change?: IMetricChange;
+  icon?: string;
+  description?: string;
+  trend?: 'up' | 'down' | 'stable';
+  loading?: boolean;
+  error?: string;
+  variant?: 'default' | 'compact' | 'detailed';
+  size?: 'sm' | 'md' | 'lg';
+  color?: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'gray';
+  onClick?: () => void;
+  className?: string;
+  testId?: string;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 
-  /**
-   * Handle mouse enter
-   */
-  private handleMouseEnter = (): void => {
-    this.safeSetState({ isHovered: true });
-  };
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Hover state from container */
+  isHovered?: boolean;
+  /** Mouse enter handler from container */
+  onMouseEnter?: () => void;
+  /** Mouse leave handler from container */
+  onMouseLeave?: () => void;
+}
 
-  /**
-   * Handle mouse leave
-   */
-  private handleMouseLeave = (): void => {
-    this.safeSetState({ isHovered: false });
+/**
+ * Pure MetricCard Component
+ * 
+ * Renders metric display UI without internal state management.
+ * All business logic is handled by MetricCardContainer.
+ */
+class MetricCard extends PureComponent<IMetricCardProps> {
+
+  static defaultProps: Partial<IMetricCardProps> = {
+    variant: 'default',
+    size: 'md',
+    loading: false,
+    mounted: false,
+    isHovered: false,
   };
 
   /**
    * Handle click
    */
   private handleClick = (): void => {
-    if (this.props.onClick) {
-      this.props.onClick();
+    const { onClick } = this.props;
+
+    if (onClick) {
+      onClick();
+    }
+  };
+
+  /**
+   * Handle mouse enter
+   */
+  private handleMouseEnter = (): void => {
+    const { onMouseEnter } = this.props;
+
+    if (onMouseEnter) {
+      onMouseEnter();
+    }
+  };
+
+  /**
+   * Handle mouse leave
+   */
+  private handleMouseLeave = (): void => {
+    const { onMouseLeave } = this.props;
+
+    if (onMouseLeave) {
+      onMouseLeave();
     }
   };
 
   /**
    * Render loading state
    */
-  private renderLoading = (): React.ReactNode => {
+  private renderLoading = (): ReactNode => {
+    const { theme } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricCard component requires a theme prop');
+    }
+
     return (
-      <div className={createLoadingStyles(this.props.theme)}>
+      <div className={createLoadingStyles(theme)}>
         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500"></div>
       </div>
     );
@@ -85,11 +140,15 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
   /**
    * Render error state
    */
-  protected renderError = (): React.ReactNode => {
-    const { error } = this.props;
+  private renderError = (): ReactNode => {
+    const { theme, error } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricCard component requires a theme prop');
+    }
 
     return (
-      <div className={createErrorStyles(this.props.theme)}>
+      <div className={createErrorStyles(theme)}>
         <div>Error</div>
         {error && <div className="error-message">{error}</div>}
       </div>
@@ -99,60 +158,63 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
   /**
    * Render change indicator
    */
-  private renderChange = (): React.ReactNode => {
-    const { change, trend } = this.props;
+  private renderChangeIndicator = (): ReactNode => {
+    const { theme, change, trend } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricCard component requires a theme prop');
+    }
 
     if (!change && !trend) {
       return null;
     }
 
-    if (change) {
-      return (
-        <div className={createChangeIndicatorStyles(this.props.theme)}>
-          {trend && <span className="text-xs">{getTrendIcon(trend)}</span>}
-          <span className="text-sm font-medium">{change.value}</span>
-        </div>
-      );
-    }
+    const changeColor = change ? createChangeColor(theme, change.type) : undefined;
+    const trendIcon = trend ? getTrendIcon(trend) : undefined;
 
-    if (trend) {
-      return (
-        <div className={createChangeIndicatorStyles(this.props.theme)}>
-          <span className="text-sm">{getTrendIcon(trend)}</span>
-        </div>
-      );
-    }
-
-    return null;
+    return (
+      <div className={createChangeIndicatorStyles(theme)}>
+        {trend && <span className="text-xs">{trendIcon}</span>}
+        {change && (
+          <span
+            className="text-sm font-medium"
+            style={{ color: changeColor }}
+          >
+            {change.value}
+          </span>
+        )}
+      </div>
+    );
   };
 
   /**
    * Render default variant
    */
-  private renderDefault = (): React.ReactNode => {
-    const { label, value, icon, description } = this.props;
+  private renderDefault = (): ReactNode => {
+    const { theme, label, value, icon, description, size = 'md', color = 'blue', isHovered } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricCard component requires a theme prop');
+    }
 
     return (
-      <div className={createContainerStyles(this.props.theme, { variant: 'default' })}>
-        {/* Header */}
-        <div className={createHeaderStyles(this.props.theme)}>
-          <div className={createLabelStyles(this.props.theme, this.props.size || 'md')}>
+      <div className={createCardStyles(theme, { variant: 'default', size, color, interactive: !!this.props.onClick, hovered: isHovered })}>
+        <div className={createHeaderStyles(theme)}>
+          {icon && (
+            <div className={createIconStyles(theme, { placement: 'header', size: 'md' })}>
+              {icon}
+            </div>
+          )}
+          <div className={createLabelStyles(theme, size)}>
             {label}
           </div>
-          {icon && <span className={createIconStyles(this.props.theme, { placement: 'header', size: 'md' })}>{icon}</span>}
         </div>
-
-        {/* Value */}
-        <div className={createValueStyles(this.props.theme, this.props.size || 'md')}>
+        <div className={createValueStyles(theme, size)}>
           {value}
         </div>
-
-        {/* Change */}
-        {this.renderChange()}
-
-        {/* Description */}
+        {this.renderChangeIndicator()}
         {description && (
-          <div className={createDescriptionStyles(this.props.theme)}>
+          <div className={createDescriptionStyles(theme)}>
             {description}
           </div>
         )}
@@ -163,27 +225,24 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
   /**
    * Render compact variant
    */
-  private renderCompact = (): React.ReactNode => {
-    const { label, value, change, icon } = this.props;
+  private renderCompact = (): ReactNode => {
+    const { theme, label, value, change, size = 'md', color = 'blue', isHovered } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricCard component requires a theme prop');
+    }
 
     return (
-      <div className={createContainerStyles(this.props.theme, { variant: 'compact' })}>
-        <div className={createContentGroupStyles(this.props.theme, { direction: 'horizontal' })}>
-          {icon && <span className={createIconStyles(this.props.theme, { placement: 'inline', size: 'md' })}>{icon}</span>}
-          <div>
-            <div className={createCompactLabelStyles(this.props.theme)}>
-              {label}
-            </div>
-            <div className={createCompactValueStyles(this.props.theme)}>
-              {value}
-            </div>
+      <div className={createCardStyles(theme, { variant: 'compact', size, color, interactive: !!this.props.onClick, hovered: isHovered })}>
+        <div className={createContentGroupStyles(theme)}>
+          <div className={createCompactLabelStyles(theme)}>
+            {label}
+          </div>
+          <div className={createCompactValueStyles(theme)}>
+            {value}
           </div>
         </div>
-        {change && (
-          <div className={`text-sm font-medium ${createChangeColor(this.props.theme, change.type)}`}>
-            {change.value}
-          </div>
-        )}
+        {change && this.renderChangeIndicator()}
       </div>
     );
   };
@@ -191,80 +250,109 @@ export class MetricCard extends BaseClassComponent<IMetricCardProps, IMetricCard
   /**
    * Render detailed variant
    */
-  private renderDetailed = (): React.ReactNode => {
-    const { label, value, icon, description } = this.props;
+  private renderDetailed = (): ReactNode => {
+    const { theme, label, value, icon, description, change, size = 'md', color = 'blue', isHovered } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricCard component requires a theme prop');
+    }
 
     return (
-      <div className={createContainerStyles(this.props.theme, { variant: 'detailed' })}>
-        {/* Header with icon */}
-        <div className={createDetailedHeaderStyles(this.props.theme)}>
-          <div className={createContentGroupStyles(this.props.theme, { direction: 'horizontal' })}>
-            {icon && <span className={createIconStyles(this.props.theme, { placement: 'inline', size: 'lg' })}>{icon}</span>}
-            <div>
-              <div className={createLabelStyles(this.props.theme, this.props.size || 'md')}>
-                {label}
-              </div>
-              {description && (
-                <div className={createDescriptionStyles(this.props.theme)}>
-                  {description}
-                </div>
-              )}
+      <div className={createCardStyles(theme, { variant: 'detailed', size, color, interactive: !!this.props.onClick, hovered: isHovered })}>
+        <div className={createDetailedHeaderStyles(theme)}>
+          {icon && (
+            <div className={createIconStyles(theme, { placement: 'header', size: 'md' })}>
+              {icon}
             </div>
+          )}
+          <div className={createLabelStyles(theme, size)}>
+            {label}
           </div>
         </div>
-
-        {/* Value */}
-        <div className={`${createValueStyles(this.props.theme, this.props.size || 'md')} text-gray-900`}>
+        <div className={createValueStyles(theme, size)}>
           {value}
         </div>
-
-        {/* Change with trend */}
-        {this.renderChange()}
+        {change && this.renderChangeIndicator()}
+        {description && (
+          <div className={createDescriptionStyles(theme)}>
+            {description}
+          </div>
+        )}
       </div>
     );
   };
 
-  protected override renderContent(): React.ReactNode {
-    const { loading = false, error, variant = 'default', onClick } = this.props;
-    const { isHovered } = this.state;
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
+    const {
+      label,
+      value,
+      change,
+      icon,
+      description,
+      trend,
+      loading,
+      error,
+      variant = 'default',
+      size = 'md',
+      color = 'blue',
+      onClick,
+      className,
+      testId,
+      theme,
+      mounted,
+      isHovered,
+      onMouseEnter,
+      onMouseLeave,
+      ...restProps
+    } = this.props;
 
-    const cardContent = (
+    if (!mounted) {
+      return (
+        <div className={cx('metric-card-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
+
+    if (!theme) {
+      throw new Error('MetricCard component requires a theme prop');
+    }
+
+    if (loading) {
+      return this.renderLoading();
+    }
+
+    if (error) {
+      return this.renderError();
+    }
+
+    return (
       <div
-        className={createCardStyles(
-          this.props.theme,
+        className={cx(
+          'metric-card',
+          `metric-card--${variant}`,
+          `metric-card--${size}`,
+          `metric-card--${color}`,
           {
-            variant,
-            size: this.props.size || 'md',
-            color: this.props.color || 'blue',
-            interactive: !!onClick,
-            hovered: isHovered
-          }
-        ) + (this.props.className || '')}
+            'metric-card--hovered': isHovered,
+            'metric-card--clickable': !!onClick
+          },
+          className
+        )}
+        data-testid={testId}
+        onClick={this.handleClick}
         onMouseEnter={this.handleMouseEnter}
         onMouseLeave={this.handleMouseLeave}
-        onClick={this.handleClick}
-        role={onClick ? 'button' : undefined}
-        tabIndex={onClick ? 0 : undefined}
-        onKeyDown={onClick ? (e) => e.key === 'Enter' && onClick() : undefined}
+        {...restProps}
       >
-        {/* Loading State */}
-        {loading && this.renderLoading()}
-
-        {/* Error State */}
-        {error && !loading && this.renderError()}
-
-        {/* Normal State */}
-        {!loading && !error && (
-          <>
-            {variant === 'default' && this.renderDefault()}
-            {variant === 'compact' && this.renderCompact()}
-            {variant === 'detailed' && this.renderDetailed()}
-          </>
-        )}
+        {variant === 'compact' && this.renderCompact()}
+        {variant === 'detailed' && this.renderDetailed()}
+        {variant === 'default' && this.renderDefault()}
       </div>
     );
-
-    return cardContent;
   }
 }
 

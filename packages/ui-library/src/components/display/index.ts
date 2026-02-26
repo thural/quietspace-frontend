@@ -7,9 +7,16 @@
 
 // Core Display Components
 export { default as Avatar } from './Avatar';
+export { default as MetricCard } from './MetricCard/MetricCard';
+export { default as MetricCardContainer } from './MetricCard/MetricCardContainer';
+export type { IMetricCardProps, IMetricChange } from './MetricCard/MetricCard';
+export type { IMetricCardContainerProps, IMetricCardContainerState } from './MetricCard/MetricCardContainer';
 export { default as Badge } from './Badge';
 export { default as Image } from './Image';
-export { default as Skeleton } from './Skeleton';
+export { default as Skeleton } from './Skeleton/Skeleton';
+export { default as SkeletonContainer } from './Skeleton/SkeletonContainer';
+export type { ISkeletonProps } from './Skeleton/Skeleton';
+export type { ISkeletonContainerProps, ISkeletonContainerState } from './Skeleton/SkeletonContainer';
 export { default as LoadingOverlay } from './LoadingOverlay';
 export { default as Loader } from './Loader';
 export { PurePostLoader } from './PurePostLoader';
