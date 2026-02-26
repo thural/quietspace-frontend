@@ -10,51 +10,56 @@
 
 // Main Notification Components
 export { default as NotificationCenter } from './NotificationCenter';
-export type { 
-    INotificationCenterProps, 
-    INotificationCenterState, 
-    INotificationData, 
-    NotificationFilter, 
-    NotificationTypeFilter 
+export type {
+    INotificationCenterProps,
+    INotificationCenterState,
+    INotificationData,
+    NotificationFilter,
+    NotificationTypeFilter
 } from './NotificationCenter/interfaces/INotificationCenter';
 
 export { default as NotificationContainer } from './NotificationContainer';
-export type { 
-    INotificationContainerProps, 
-    INotificationContainerState, 
-    INotificationTab 
+export type {
+    INotificationContainerProps,
+    INotificationContainerState,
+    INotificationTab
 } from './NotificationContainer/interfaces/INotificationContainer';
 
 export { default as NotificationList } from './NotificationList';
-export type { 
-    INotificationListProps, 
-    INotificationListState, 
-    INotificationData as IListNotificationData 
+export type {
+    INotificationListProps,
+    INotificationListState,
+    INotificationData as IListNotificationData
 } from './NotificationList/interfaces/INotificationList';
 
 export { default as NotificationCard } from './NotificationCard';
-export type { 
-    INotificationCardProps, 
-    INotificationCardState, 
-    INotificationData as ICardNotificationData 
+export { default as NotificationCardContainer } from './NotificationCard/NotificationCardContainer';
+export type {
+    INotificationCardProps,
+    INotificationCardState,
+    INotificationData as ICardNotificationData
 } from './NotificationCard/interfaces/INotificationCard';
+export type {
+    INotificationCardContainerProps,
+    INotificationCardContainerState
+} from './NotificationCard/NotificationCardContainer';
 
 // Enterprise Components
 export { default as EnterpriseNotificationCenter } from './EnterpriseNotificationCenter';
-export type { 
-    IEnterpriseNotificationCenterProps, 
-    IEnterpriseNotificationCenterState, 
-    INotificationData as IEnterpriseNotificationData, 
-    IEnterpriseNotificationSettings 
+export type {
+    IEnterpriseNotificationCenterProps,
+    IEnterpriseNotificationCenterState,
+    INotificationData as IEnterpriseNotificationData,
+    IEnterpriseNotificationSettings
 } from './EnterpriseNotificationCenter/interfaces/IEnterpriseNotificationCenter';
 
 export { default as RealTimeNotificationManager } from './RealTimeNotificationManager';
-export type { 
-    IRealTimeNotificationManagerProps, 
-    IRealTimeNotificationManagerState, 
-    INotificationData as IRealTimeNotificationData, 
-    INotificationEvent, 
-    ConnectionStatus 
+export type {
+    IRealTimeNotificationManagerProps,
+    IRealTimeNotificationManagerState,
+    INotificationData as IRealTimeNotificationData,
+    INotificationEvent,
+    ConnectionStatus
 } from './RealTimeNotificationManager/interfaces/IRRealTimeNotificationManager';
 
 // Re-export common interfaces

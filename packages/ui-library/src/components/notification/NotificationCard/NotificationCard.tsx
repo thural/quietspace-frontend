@@ -1,285 +1,399 @@
-import React from 'react';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { NotificationCard as NotificationCardStyled } from "../styles/notificationCardStyles";
-import { Text } from "@/shared/ui/components";
-import { INotificationCardProps, INotificationCardState } from './interfaces/INotificationCard';
+/**
+ * NotificationCard Component - Pure UI Component
+ * 
+ * Pure notification card component that renders UI without internal state management.
+ * All business logic is handled by NotificationCardContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import React, { PureComponent, ReactNode, createRef, RefObject } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * NotificationCard Component - Class-based implementation
- * 
- * Displays a notification card with information about the notification's actor and message.
- * Manages the notification's "seen" state, updating it when the notification is interacted with.
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * Notification data interface
  */
-class NotificationCard extends BaseClassComponent<INotificationCardProps, INotificationCardState> {
-    private wasSeenRef: React.RefObject<HTMLDivElement> | null = null;
+export interface INotificationData {
+  id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'error' | 'comment' | 'follow' | 'post' | 'chat';
+  read: boolean;
+  timestamp: Date;
+  userId?: string;
+  senderId?: string;
+  senderName?: string;
+  avatar?: string;
+  actionUrl?: string;
+  metadata?: Record<string, any>;
+  priority?: 'low' | 'medium' | 'high' | 'urgent';
+}
 
-    constructor(props: INotificationCardProps) {
-        super(props);
-        this.wasSeenRef = React.createRef<HTMLDivElement>();
+/**
+ * NotificationCard component props interface
+ */
+export interface INotificationCardProps {
+  /** Notification data to display */
+  notification: INotificationData;
+  /** Whether to show avatar */
+  showAvatar?: boolean;
+  /** Whether to show timestamp */
+  showTimestamp?: boolean;
+  /** Whether to show unread indicator */
+  showUnreadIndicator?: boolean;
+  /** Whether to show compact version */
+  compact?: boolean;
+  /** Click handler */
+  onClick?: (notification: INotificationData) => void;
+  /** Mark as read handler */
+  onMarkAsRead?: (id: string) => Promise<void>;
+  /** Delete handler */
+  onDelete?: (id: string) => Promise<void>;
+  /** Whether to show action buttons */
+  showActions?: boolean;
+  /** Theme object for token access */
+  theme?: ThemeTokens;
+  /** Test ID for testing */
+  testId?: string;
+  /** Additional CSS classes */
+  className?: string;
+
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Component hover state from container */
+  isHovered?: boolean;
+  /** Component animation state from container */
+  isAnimating?: boolean;
+  /** Was seen state from container */
+  wasSeen?: boolean;
+  /** Loading state from container */
+  isLoading?: boolean;
+  /** Error state from container */
+  error?: Error | null;
+  /** Notification ref callback */
+  onNotificationRef?: (ref: HTMLDivElement | null) => void;
+}
+
+/**
+ * Pure NotificationCard Component
+ * 
+ * Renders notification card UI without internal state management.
+ * All business logic is handled by NotificationCardContainer.
+ */
+class NotificationCard extends PureComponent<INotificationCardProps> {
+
+  static defaultProps: Partial<INotificationCardProps> = {
+    showAvatar: true,
+    showTimestamp: true,
+    showUnreadIndicator: true,
+    compact: false,
+    showActions: false,
+    mounted: false,
+    isHovered: false,
+    isAnimating: false,
+    wasSeen: false,
+    isLoading: false,
+    testId: 'notification-card',
+    className: '',
+  };
+
+  /**
+   * Format timestamp for display
+   */
+  private formatTimestamp = (timestamp: Date): string => {
+    const now = new Date();
+    const diff = now.getTime() - timestamp.getTime();
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return `${minutes}m ago`;
+    if (hours < 24) return `${hours}h ago`;
+    if (days < 7) return `${days}d ago`;
+
+    return timestamp.toLocaleDateString();
+  };
+
+  /**
+   * Get notification type icon
+   */
+  private getNotificationIcon = (type: INotificationData['type']): string => {
+    const icons = {
+      info: 'ℹ️',
+      success: '✅',
+      warning: '⚠️',
+      error: '❌',
+      comment: '💬',
+      follow: '👤',
+      post: '📝',
+      chat: '💭'
+    };
+
+    return icons[type] || '📢';
+  };
+
+  /**
+   * Get notification type color
+   */
+  private getNotificationColor = (type: INotificationData['type']): string => {
+    const colors = {
+      info: '#3b82f6',
+      success: '#10b981',
+      warning: '#f59e0b',
+      error: '#ef4444',
+      comment: '#6b7280',
+      follow: '#8b5cf6',
+      post: '#06b6d4',
+      chat: '#ec4899'
+    };
+
+    return colors[type] || '#6b7280';
+  };
+
+  /**
+   * Handle card click
+   */
+  private handleCardClick = (): void => {
+    const { notification, onClick, onMarkAsRead } = this.props;
+
+    if (onClick) {
+      onClick(notification);
     }
 
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.initializeSeenState();
+    // Auto-mark as read if unread
+    if (!notification.read && onMarkAsRead) {
+      onMarkAsRead(notification.id);
+    }
+  };
+
+  /**
+   * Handle mark as read action
+   */
+  private handleMarkAsRead = async (e: React.MouseEvent): Promise<void> => {
+    e.stopPropagation();
+
+    const { notification, onMarkAsRead } = this.props;
+
+    if (onMarkAsRead && !notification.read) {
+      await onMarkAsRead(notification.id);
+    }
+  };
+
+  /**
+   * Handle delete action
+   */
+  private handleDelete = async (e: React.MouseEvent): Promise<void> => {
+    e.stopPropagation();
+
+    const { notification, onDelete } = this.props;
+
+    if (onDelete) {
+      await onDelete(notification.id);
+    }
+  };
+
+  /**
+   * Set notification ref
+   */
+  private setNotificationRef = (ref: HTMLDivElement | null): void => {
+    const { onNotificationRef } = this.props;
+
+    if (onNotificationRef) {
+      onNotificationRef(ref);
+    }
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
+    const {
+      notification,
+      showAvatar = true,
+      showTimestamp = true,
+      showUnreadIndicator = true,
+      compact = false,
+      showActions = false,
+      theme,
+      testId,
+      className,
+      onClick,
+      onMarkAsRead,
+      onDelete,
+      mounted = false,
+      isHovered = false,
+      isAnimating = false,
+      wasSeen = false,
+      isLoading = false,
+      error = null,
+      onNotificationRef,
+      ...restProps
+    } = this.props;
+
+    if (!theme) {
+      throw new Error('NotificationCard component requires a theme prop');
     }
 
-    override componentDidUpdate(prevProps: INotificationCardProps): void {
-        if (prevProps.notification.id !== this.props.notification.id) {
-            this.initializeSeenState();
-        }
+    if (!mounted) {
+      return (
+        <div className={cx('notification-card-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
     }
 
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
+    if (isLoading) {
+      return (
+        <div className={cx('notification-card-loading', className)} data-testid={testId}>
+          <div className="loading-spinner">⏳</div>
+        </div>
+      );
     }
 
-    /**
-     * Initialize the seen state for the notification
-     */
-    private initializeSeenState = (): void => {
-        const { notification } = this.props;
-        const wasSeen = this.checkIfWasSeen();
+    if (error || !notification) {
+      return (
+        <div className={cx('notification-card-error', className)} data-testid={testId}>
+          <div className="error-message">
+            {error ? error.message : 'Notification data is missing'}
+          </div>
+        </div>
+      );
+    }
 
-        this.setState({
-            wasSeen,
-            isLoading: false
-        });
-    };
+    const isUnread = !notification.read && !wasSeen;
+    const notificationColor = this.getNotificationColor(notification.type);
+    const notificationIcon = this.getNotificationIcon(notification.type);
 
-    /**
-     * Check if notification was seen using intersection observer
-     */
-    private checkIfWasSeen = (): boolean => {
-        // In a real implementation, this would use intersection observer
-        // For now, we'll simulate based on notification state
-        return this.props.notification.read || false;
-    };
+    return (
+      <div
+        ref={this.setNotificationRef}
+        className={cx(
+          'notification-card',
+          {
+            'notification-card--unread': isUnread,
+            'notification-card--compact': compact,
+            'notification-card--hovered': isHovered,
+            'notification-card--animating': isAnimating
+          },
+          className
+        )}
+        data-testid={testId}
+        onClick={this.handleCardClick}
+        style={{
+          borderLeftColor: notificationColor,
+          cursor: onClick ? 'pointer' : 'default'
+        }}
+        {...restProps}
+      >
+        {/* Unread Indicator */}
+        {showUnreadIndicator && isUnread && (
+          <div className="notification-card__unread-indicator" />
+        )}
 
-    /**
-     * Handle marking the notification as seen
-     */
-    private handleSeenNotification = (): void => {
-        const { notification, onMarkAsRead } = this.props;
-        const { wasSeen } = this.state;
+        {/* Avatar Section */}
+        {showAvatar && (
+          <div className="notification-card__avatar">
+            {notification.avatar ? (
+              <img
+                src={notification.avatar}
+                alt={notification.senderName || 'User'}
+                className="notification-card__avatar-image"
+              />
+            ) : (
+              <div className="notification-card__avatar-placeholder">
+                {notification.senderName?.charAt(0) || '?'}
+              </div>
+            )}
+          </div>
+        )}
 
-        if (notification.read || wasSeen) {
-            return;
-        }
+        {/* Content Section */}
+        <div className="notification-card__content">
+          {/* Header */}
+          <div className="notification-card__header">
+            <div className="notification-card__title">
+              <div className="notification-card__title-text" style={{ fontWeight: 'medium' }}>
+                {notification.title}
+              </div>
+            </div>
 
-        if (onMarkAsRead) {
-            onMarkAsRead(notification.id);
-        }
+            {/* Notification Type Icon */}
+            <div className="notification-card__type-icon" style={{ color: notificationColor }}>
+              {notificationIcon}
+            </div>
+          </div>
 
-        this.setState({ wasSeen: true });
-    };
+          {/* Message */}
+          <div className="notification-card__message">
+            <div className="notification-card__message-text" style={{ color: '#6b7280' }}>
+              {notification.message}
+            </div>
+          </div>
 
-    /**
-     * Handle notification card click
-     */
-    private handleCardClick = (): void => {
-        const { onClick, notification } = this.props;
-
-        // Mark as seen when clicked
-        this.handleSeenNotification();
-
-        // Call custom onClick handler
-        if (onClick) {
-            onClick(notification);
-        }
-    };
-
-    /**
-     * Handle user interaction
-     */
-    private handleUserInteraction = (): void => {
-        this.handleSeenNotification();
-    };
-
-    /**
-     * Render loading state
-     */
-    private renderLoadingState = (): React.ReactNode => {
-        return (
-            <NotificationCardStyled className="notification-card loading">
-                <div className="skeleton-avatar" />
-                <div className="skeleton-content">
-                    <div className="skeleton-text" />
-                    <div className="skeleton-text small" />
+          {/* Footer */}
+          <div className="notification-card__footer">
+            {/* Sender Name */}
+            {notification.senderName && (
+              <div className="notification-card__sender">
+                <div className="notification-card__sender-text" style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
+                  {notification.senderName}
                 </div>
-            </NotificationCardStyled>
-        );
-    };
+              </div>
+            )}
 
-    /**
-     * Render error state
-     */
-    private renderErrorState = (): React.ReactNode => {
-        const { error } = this.state;
-        return (
-            <NotificationCardStyled className="notification-card error">
-                <Text size="1rem" color="error">
-                    Error loading notification: {error?.message}
-                </Text>
-            </NotificationCardStyled>
-        );
-    };
-
-    /**
-     * Render notification avatar
-     */
-    private renderAvatar = (): React.ReactNode => {
-        const { notification, showAvatar = true } = this.props;
-
-        if (!showAvatar) {
-            return null;
-        }
-
-        return (
-            <div className="notification-avatar">
-                <img
-                    src={notification.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${notification.senderId}`}
-                    alt={notification.senderName}
-                    className="avatar-image"
-                />
-                {this.renderStatusIndicator()}
-            </div>
-        );
-    };
-
-    /**
-     * Render status indicator
-     */
-    private renderStatusIndicator = (): React.ReactNode => {
-        const { notification } = this.props;
-        const { wasSeen } = this.state;
-
-        if (notification.read || wasSeen) {
-            return null;
-        }
-
-        return <div className="unread-indicator" />;
-    };
-
-    /**
-     * Render notification content
-     */
-    private renderContent = (): React.ReactNode => {
-        const { notification, children } = this.props;
-        const { wasSeen } = this.state;
-
-        return (
-            <div className="notification-content">
-                <div className="notification-header">
-                    <Text size="0.875rem" weight="semibold" className="sender-name">
-                        {notification.senderName}
-                    </Text>
-                    {this.renderTimestamp()}
+            {/* Timestamp */}
+            {showTimestamp && (
+              <div className="notification-card__timestamp">
+                <div className="notification-card__timestamp-text" style={{ fontSize: '0.75rem', color: '#9ca3af' }}>
+                  {this.formatTimestamp(notification.timestamp)}
                 </div>
+              </div>
+            )}
+          </div>
+        </div>
 
-                <Text size="1rem" className="message">
-                    {notification.message}
-                </Text>
+        {/* Action Buttons */}
+        {showActions && (
+          <div className="notification-card__actions">
+            {/* Mark as Read Button */}
+            {!notification.read && onMarkAsRead && (
+              <button
+                type="button"
+                className="notification-card__action-button"
+                onClick={this.handleMarkAsRead}
+                aria-label="Mark as read"
+              >
+                ✓
+              </button>
+            )}
 
-                {children && (
-                    <div className="notification-children">
-                        {children}
-                    </div>
-                )}
-            </div>
-        );
-    };
+            {/* Delete Button */}
+            {onDelete && (
+              <button
+                type="button"
+                className="notification-card__action-button notification-card__action-button--danger"
+                onClick={this.handleDelete}
+                aria-label="Delete notification"
+              >
+                🗑️
+              </button>
+            )}
+          </div>
+        )}
 
-    /**
-     * Render timestamp
-     */
-    private renderTimestamp = (): React.ReactNode => {
-        const { notification, showTimestamp = true } = this.props;
-
-        if (!showTimestamp || !notification.timestamp) {
-            return null;
-        }
-
-        const formattedTime = new Date(notification.timestamp).toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-
-        return (
-            <Text size="0.75rem" color="secondary" className="timestamp">
-                {formattedTime}
-            </Text>
-        );
-    };
-
-    /**
-     * Render notification actions
-     */
-    private renderActions = (): React.ReactNode => {
-        const { showActions = false, onDelete } = this.props;
-
-        if (!showActions) {
-            return null;
-        }
-
-        return (
-            <div className="notification-actions">
-                <button
-                    className="action-button delete"
-                    onClick={(e) => {
-                        e.stopPropagation();
-                        if (onDelete) {
-                            onDelete(this.props.notification.id);
-                        }
-                    }}
-                    aria-label="Delete notification"
-                >
-                    ×
-                </button>
-            </div>
-        );
-    };
-
-    /**
-     * Main render method
-     */
-    override render(): React.ReactNode {
-        const { notification, testId, className = '' } = this.props;
-        const { hasError, error, isLoading } = this.state;
-
-        // Handle error state
-        if (hasError && error) {
-            return this.renderErrorState();
-        }
-
-        // Handle loading state
-        if (isLoading) {
-            return this.renderLoadingState();
-        }
-
-        const cardClasses = [
-            'notification-card',
-            notification.read ? 'read' : 'unread',
-            this.state.wasSeen ? 'was-seen' : '',
-            className
-        ].filter(Boolean).join(' ');
-
-        return (
-            <NotificationCardStyled
-                ref={this.wasSeenRef}
-                className={cardClasses}
-                onClick={this.handleCardClick}
-                onMouseEnter={this.handleUserInteraction}
-                data-testid={testId}
-                data-notification-id={notification.id}
-                data-read={notification.read}
-            >
-                {this.renderAvatar()}
-                {this.renderContent()}
-                {this.renderActions()}
-            </NotificationCardStyled>
-        );
-    }
+        {/* Priority Indicator */}
+        {notification.priority && notification.priority !== 'low' && (
+          <div className={`notification-card__priority notification-card__priority--${notification.priority}`}>
+            {notification.priority.toUpperCase()}
+          </div>
+        )}
+      </div>
+    );
+  }
 }
 
 export default NotificationCard;
