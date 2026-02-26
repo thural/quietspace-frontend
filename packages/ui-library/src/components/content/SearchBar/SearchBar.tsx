@@ -1,8 +1,16 @@
+/**
+ * SearchBar Component - Pure UI Component
+ * 
+ * Pure search bar component that renders UI without internal state management.
+ * All business logic is handled by SearchBarContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
 
+import React, { PureComponent, ReactNode, createRef, RefObject } from 'react';
 import { cx } from '@emotion/css';
-import React from 'react';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { ISearchBarProps, ISearchBarState } from './interfaces';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
   createClearButtonStyles,
   createLoadingSpinnerStyles,
@@ -14,25 +22,68 @@ import {
 } from './styles/SearchBar.styles';
 
 /**
- * Enterprise SearchBar Component
- * 
- * A reusable search bar component extracted from search feature implementations.
- * Follows enterprise patterns with class-based architecture and theme integration.
- * 
- * @example
- * ```tsx
- * <SearchBar 
- *   placeholder="Search..."
- *   value={searchValue}
- *   onChange={setSearchValue}
- *   onSearch={handleSearch}
- *   showClear={true}
- *   variant="default"
- * />
- * ```
+ * SearchBar component props interface
  */
-export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarState> {
-  private inputRef = React.createRef<HTMLInputElement>();
+export interface ISearchBarProps {
+  /** Search input placeholder */
+  placeholder?: string;
+  /** Current search value */
+  value?: string;
+  /** Search input change handler */
+  onChange?: (value: string) => void;
+  /** Search submit handler */
+  onSearch?: (value: string) => void;
+  /** Clear search handler */
+  onClear?: () => void;
+  /** Whether to show clear button */
+  showClear?: boolean;
+  /** Whether to show search icon */
+  showIcon?: boolean;
+  /** Whether to show microphone button */
+  showMicrophone?: boolean;
+  /** Microphone click handler */
+  onMicrophone?: () => void;
+  /** Search variant */
+  variant?: 'default' | 'secondary' | 'minimal';
+  /** Search size */
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  /** Disabled state */
+  disabled?: boolean;
+  /** Loading state */
+  loading?: boolean;
+  /** Theme object (required) */
+  theme?: ThemeTokens;
+  /** Test ID for testing */
+  testId?: string;
+  /** Additional CSS classes */
+  className?: string;
+  /** Focus handler */
+  onFocus?: () => void;
+  /** Blur handler */
+  onBlur?: () => void;
+  /** Input ref callback */
+  inputRef?: RefObject<HTMLInputElement>;
+  
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Component focused state from container */
+  isFocused?: boolean;
+  /** Internal value state from container */
+  internalValue?: string;
+  /** Voice recognition listening state from container */
+  isListening?: boolean;
+  /** Input ref from container */
+  onInputRef?: (ref: HTMLInputElement | null) => void;
+}
+
+/**
+ * Pure SearchBar Component
+ * 
+ * Renders search bar UI without internal state management.
+ * All business logic is handled by SearchBarContainer.
+ */
+class SearchBar extends PureComponent<ISearchBarProps> {
 
   static defaultProps: Partial<ISearchBarProps> = {
     placeholder: 'Search...',
@@ -44,80 +95,97 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
     size: 'md',
     disabled: false,
     loading: false,
-  };
-
-  protected override getInitialState(): Partial<ISearchBarState> {
-    return {
-      isFocused: false,
-      internalValue: this.props.value || '',
-      isListening: false,
-      mounted: false
-    };
-  }
-
-  /**
-   * Handle input focus
-   */
-  private handleFocus = (): void => {
-    this.safeSetState({ isFocused: true });
+    mounted: false,
+    isFocused: false,
+    internalValue: '',
+    isListening: false,
+    testId: 'search-bar',
+    className: '',
   };
 
   /**
-   * Handle input blur
+   * Handle form submission
    */
-  private handleBlur = (): void => {
-    this.safeSetState({ isFocused: false });
+  private handleSubmit = (e: React.FormEvent): void => {
+    e.preventDefault();
+    const { onSearch, internalValue, value } = this.props;
+    const searchValue = internalValue || value || '';
+    
+    if (onSearch && searchValue.trim()) {
+      onSearch(searchValue.trim());
+    }
   };
 
   /**
    * Handle input change
    */
-  private handleChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const { onChange } = this.props;
-    const value = e.target.value;
-
-    this.safeSetState({ internalValue: value });
-    onChange?.(value);
+  private handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    const { onChange, disabled } = this.props;
+    
+    if (!disabled && onChange) {
+      onChange(e.target.value);
+    }
   };
 
   /**
-   * Handle search submit
+   * Handle input focus
    */
-  private handleSubmit = (e: React.FormEvent): void => {
-    e.preventDefault();
-    const { onSearch } = this.props;
-    const { internalValue } = this.state;
-
-    onSearch?.(internalValue);
+  private handleInputFocus = (): void => {
+    const { onFocus, disabled } = this.props;
+    
+    if (!disabled && onFocus) {
+      onFocus();
+    }
   };
 
   /**
-   * Handle clear search
+   * Handle input blur
    */
-  private handleClear = (): void => {
-    const { onClear, onChange } = this.props;
-
-    this.safeSetState({ internalValue: '' });
-    onChange?.('');
-    onClear?.();
+  private handleInputBlur = (): void => {
+    const { onBlur, disabled } = this.props;
+    
+    if (!disabled && onBlur) {
+      onBlur();
+    }
   };
 
   /**
-   * Handle microphone toggle
+   * Handle clear button click
    */
-  private handleMicrophone = (): void => {
-    const { onMicrophone } = this.props;
-
-    this.safeSetState(prev => ({ isListening: !prev.isListening }));
-    onMicrophone?.();
+  private handleClearClick = (): void => {
+    const { onClear, disabled } = this.props;
+    
+    if (!disabled && onClear) {
+      onClear();
+    }
   };
 
-  protected override onMount(): void {
-    super.onMount();
-    this.safeSetState({ mounted: true });
-  }
+  /**
+   * Handle microphone button click
+   */
+  private handleMicrophoneClick = (): void => {
+    const { onMicrophone, disabled } = this.props;
+    
+    if (!disabled && onMicrophone) {
+      onMicrophone();
+    }
+  };
 
-  protected override renderContent(): React.ReactNode {
+  /**
+   * Set input ref
+   */
+  private setInputRef = (ref: HTMLInputElement | null): void => {
+    const { onInputRef } = this.props;
+    
+    if (onInputRef) {
+      onInputRef(ref);
+    }
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
     const {
       placeholder = 'Search...',
       value = '',
@@ -128,87 +196,109 @@ export class SearchBar extends BaseClassComponent<ISearchBarProps, ISearchBarSta
       size = 'md',
       disabled = false,
       loading = false,
-      className,
+      theme,
       testId,
-      theme
+      className,
+      onClear,
+      onMicrophone,
+      mounted = false,
+      isFocused = false,
+      internalValue = '',
+      isListening = false,
+      onInputRef,
+      ...restProps
     } = this.props;
-    const { internalValue, isFocused, isListening } = this.state;
 
-    const showClearButton = showClear && internalValue.length > 0 && !loading;
-    const showMicrophoneButton = showMicrophone && !loading;
+    if (!theme) {
+      throw new Error('SearchBar component requires a theme prop');
+    }
 
-    const containerStyles = createSearchBarContainerStyles(theme, { variant, size });
-    const inputStyles = createSearchInputStyles(theme, size, {
-      showIcon,
-      showClear: showClearButton,
-      showMicrophone: showMicrophoneButton,
-      isListening
-    });
-    const iconStyles = createSearchIconStyles(theme, size);
-    const clearButtonStyles = createClearButtonStyles(theme, size);
-    const microphoneButtonStyles = createMicrophoneButtonStyles(theme, size);
-    const loadingSpinnerStyles = createLoadingSpinnerStyles(theme, size);
+    if (!mounted) {
+      return (
+        <div className={cx('search-bar-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
+
+    const displayValue = internalValue || value;
+    const hasValue = displayValue.trim().length > 0;
+    const showClearButton = showClear && hasValue && !disabled && !loading;
+    const showLoadingSpinner = loading && !disabled;
 
     return (
       <div
-        className={cx(containerStyles, className)}
+        className={cx(
+          'search-bar',
+          className
+        )}
         data-testid={testId}
+        {...restProps}
       >
-        {showIcon && (
-          <span
-            className={iconStyles}
-            aria-hidden="true"
-          >
-            🔍
-          </span>
-        )}
+        <form
+          className={createSearchFormStyles(theme, variant, size)}
+          onSubmit={this.handleSubmit}
+        >
+          <div className={createSearchBarContainerStyles(theme, variant, size, isFocused)}>
+            {/* Search Icon */}
+            {showIcon && (
+              <div className={createSearchIconStyles(theme, variant, size)}>
+                🔍
+              </div>
+            )}
 
-        <form onSubmit={this.handleSubmit} className={createSearchFormStyles(theme)}>
-          <input
-            ref={this.inputRef}
-            type="text"
-            value={internalValue}
-            onChange={this.handleChange}
-            onFocus={this.handleFocus}
-            onBlur={this.handleBlur}
-            placeholder={placeholder}
-            disabled={disabled}
-            className={inputStyles}
-            data-testid="search-input"
-          />
+            {/* Search Input */}
+            <input
+              ref={this.setInputRef}
+              type="text"
+              className={createSearchInputStyles(theme, variant, size, disabled)}
+              placeholder={placeholder}
+              value={displayValue}
+              onChange={this.handleInputChange}
+              onFocus={this.handleInputFocus}
+              onBlur={this.handleInputBlur}
+              disabled={disabled}
+              autoComplete="off"
+              aria-label="Search input"
+            />
+
+            {/* Clear Button */}
+            {showClearButton && (
+              <button
+                type="button"
+                className={createClearButtonStyles(theme, variant, size)}
+                onClick={this.handleClearClick}
+                disabled={disabled}
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            )}
+
+            {/* Loading Spinner */}
+            {showLoadingSpinner && (
+              <div className={createLoadingSpinnerStyles(theme, variant, size)}>
+                <div className="spinner">⏳</div>
+              </div>
+            )}
+
+            {/* Microphone Button */}
+            {showMicrophone && (
+              <button
+                type="button"
+                className={createMicrophoneButtonStyles(theme, variant, size, isListening)}
+                onClick={this.handleMicrophoneClick}
+                disabled={disabled}
+                aria-label={isListening ? 'Stop voice recognition' : 'Start voice recognition'}
+              >
+                {isListening ? '🔴' : '🎤'}
+              </button>
+            )}
+          </div>
         </form>
-
-        {loading && (
-          <div
-            className={loadingSpinnerStyles}
-            aria-label="Loading"
-          />
-        )}
-
-        {showMicrophoneButton && (
-          <button
-            type="button"
-            onClick={this.handleMicrophone}
-            className={cx(microphoneButtonStyles, isListening ? 'listening' : '')}
-            aria-label={isListening ? 'Stop listening' : 'Start voice search'}
-            data-testid="microphone-button"
-          >
-            🎤
-          </button>
-        )}
-
-        {showClearButton && (
-          <button
-            type="button"
-            onClick={this.handleClear}
-            className={clearButtonStyles}
-            aria-label="Clear search"
-            data-testid="clear-button"
-          >
-            ✕
-          </button>
-        )}
       </div>
     );
   }
 }
+
+export default SearchBar;

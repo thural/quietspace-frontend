@@ -6,10 +6,12 @@
  */
 
 // Content components
-export { default as SearchBar } from './SearchBar';
+export { default as SearchBar } from './SearchBar/SearchBar';
+export { default as SearchBarContainer } from './SearchBar/SearchBarContainer';
 
 // Component types
-export type { ISearchBarProps } from './SearchBar';
+export type { ISearchBarProps } from './SearchBar/SearchBar';
+export type { ISearchBarContainerProps, ISearchBarContainerState } from './SearchBar/SearchBarContainer';
 
 // Styles
 export * from './SearchBar.styles';
