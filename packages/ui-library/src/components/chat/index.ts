@@ -23,7 +23,10 @@ export { default as MessageList } from './MessageList';
 export type { IMessageListProps, IMessageListState, IMessageData, IInfiniteScrollProps } from './MessageList/interfaces/IMessageList';
 
 export { default as MessageInput } from './MessageInput';
-export type { IMessageInputProps, IMessageInputState, IMessageAttachment } from './MessageInput/interfaces/IMessageInput';
+export { default as MessageInputContainer } from './MessageInput/MessageInputContainer';
+export type { IMessageInputProps } from './MessageInput';
+export type { IMessageInputContainerProps, IMessageInputContainerState } from './MessageInput/MessageInputContainer';
+export type { IMessageAttachment } from './MessageInput/interfaces/IMessageInput';
 
 export { default as MessageBox } from './MessageBox';
 export { default as ChatPanel } from './ChatPanel';
