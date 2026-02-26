@@ -164,8 +164,10 @@ export { CheckboxComponent } from './CheckboxComponent';
 export { HiddenFileInput } from './HiddenFileInput';
 export type { IHiddenFileInputProps, IHiddenFileInputState } from './HiddenFileInput/interfaces';
 
-export { SearchInput } from './SearchInput';
-export type { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './SearchInput/interfaces';
+export { default as SearchInput } from './SearchInput/SearchInput';
+export { default as SearchInputContainer } from './SearchInput/SearchInputContainer';
+export type { ISearchInputProps, ISearchSuggestion } from './SearchInput/SearchInput';
+export type { ISearchInputContainerProps, ISearchInputContainerState } from './SearchInput/SearchInputContainer';
 
 export { StyledButton } from './StyledButton';
 export type { IStyledButtonProps, IStyledButtonState } from './StyledButton/interfaces';
