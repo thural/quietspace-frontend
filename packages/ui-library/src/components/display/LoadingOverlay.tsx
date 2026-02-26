@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react';
 import { css, keyframes } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
-import { getColor, getSpacing, getRadius, getShadow, getBorderWidth, getTypography } from '../utils';
+import { getColor, getSpacing, getRadius, getShadow, getBorderWidth, getTypography } from '../../utils';
 
 // Emotion CSS utility functions
 const spinKeyframes = keyframes`

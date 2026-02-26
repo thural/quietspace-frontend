@@ -3,14 +3,15 @@ import { css, keyframes } from '@emotion/css';
 import { BaseComponentProps } from '../types';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
-interface IProgressProps extends BaseComponentProps {
+interface IProgressProps extends Omit<BaseComponentProps, 'theme'> {
   value?: number;
   max?: number;
   size?: 'sm' | 'md' | 'lg';
   color?: string;
   striped?: boolean;
   animated?: boolean;
-  theme?: ThemeTokens;
+  /** Theme object (required) */
+  theme: ThemeTokens;
 }
 
 const progressStripes = keyframes`
@@ -43,6 +44,11 @@ class Progress extends PureComponent<IProgressProps> {
       testId,
       theme
     } = this.props;
+
+    // Theme validation
+    if (!theme) {
+      throw new Error('Progress component requires a theme prop');
+    }
 
     const percentage = this.calculatePercentage(value, max);
     const themeTyped = theme;

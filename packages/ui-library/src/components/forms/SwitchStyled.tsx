@@ -2,7 +2,7 @@
 import React, { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
-import { getSpacing, getColor, getTypography, getRadius, getTransition } from '../utils';
+import { getSpacing, getColor, getTypography, getRadius, getTransition } from '../../utils';
 
 // Enterprise Emotion CSS for enhanced switch styling
 const switchStyledContainerStyles = (theme?: any, size?: 'md' | 'sm' | 'lg', disabled?: boolean) => css`

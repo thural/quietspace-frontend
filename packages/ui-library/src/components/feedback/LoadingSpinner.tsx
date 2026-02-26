@@ -1,9 +1,9 @@
 
-import { PureComponent, ReactNode } from 'react';
+import React, { PureComponent, ReactNode } from 'react';
 import { css, keyframes } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { ComponentSize } from '../../utils/themeTokenHelpers';
-import { getSpacing, getColor, getBorderWidth, getTransition } from '../utils';
+import { ComponentSize } from '../../utils/types';
+import { getSpacing, getColor, getBorderWidth, getTransition } from '../../utils';
 
 // Emotion CSS utility functions
 const spinKeyframes = keyframes`

@@ -2,7 +2,7 @@
 import { GenericWrapper } from '../types';
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import { getSpacing, getColor, getRadius, getBorderWidth } from '../utils';
+import { getSpacing, getColor, getRadius, getBorderWidth } from '../../utils';
 
 const modalContainerStyles = (theme?: any) => css`
   gap: ${getSpacing(theme, 'md')};

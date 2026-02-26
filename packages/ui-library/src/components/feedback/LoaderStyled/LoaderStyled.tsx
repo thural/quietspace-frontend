@@ -3,7 +3,7 @@ import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { loaderWrapperStyles } from './styles';
 import { ILoaderStyledProps, ILoaderStyledState } from './interfaces';
 import Loader from '../display/Loader';
-import { getSpacing } from '../utils';
+import { getSpacing } from '../../utils';
 
 /**
  * Enterprise LoaderStyled Component

@@ -1,6 +1,6 @@
 import { Skeleton } from "@/shared/ui/components"
 import { Container } from '@/shared/ui/components/layout/Container'
-import { getSpacing, getRadius } from '../utils';
+import { getSpacing, getRadius } from '../../utils';
 import { css } from '@emotion/css';
 
 const postSkeletonContainerStyles = css`

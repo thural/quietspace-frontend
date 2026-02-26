@@ -1,7 +1,7 @@
 import { ChangeEvent, PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { getBorderWidth, getColor, getRadius, getSpacing, getTypography } from '../utils';
+import { getBorderWidth, getColor, getRadius, getSpacing, getTypography } from '../../utils';
 
 interface IFileInputProps extends BaseComponentProps {
   value?: File | null;

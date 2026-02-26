@@ -1,7 +1,7 @@
 import { Skeleton } from "@/shared/ui/components";
 import { Container } from '@/shared/ui/components/layout/Container';
 import { PureComponent, ReactNode } from 'react';
-import { getSkeletonStyles, getComponentSize, getSpacing, getRadius } from '../utils';
+import { getSkeletonStyles, getComponentSize, getSpacing, getRadius } from '../../utils';
 
 interface IPostMessageSkeletonProps {
     style?: React.CSSProperties;

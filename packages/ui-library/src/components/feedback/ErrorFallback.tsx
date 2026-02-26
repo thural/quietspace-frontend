@@ -2,7 +2,7 @@
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { getColor, getSpacing, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../utils';
+import { getColor, getSpacing, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../../utils';
 
 // Emotion CSS utility functions
 const createErrorFallbackContainerStyles = (theme: any) => css`
