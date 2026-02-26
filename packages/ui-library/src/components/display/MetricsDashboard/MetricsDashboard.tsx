@@ -1,16 +1,17 @@
 /**
- * Metrics Dashboard Component
+ * Metrics Dashboard Component - Pure UI Component
  * 
- * A comprehensive metrics display component with grid layout and
- * flexible configuration for analytics and monitoring dashboards.
+ * Pure metrics dashboard component that renders UI without internal state management.
+ * All business logic is handled by MetricsDashboardContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
  */
 
-import React from 'react';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { cx, css } from '@emotion/css';
-import { useThemeTokens } from '../../../contexts';
-import { IMetricsDashboardProps, IMetricsDashboardState, IDashboardMetric, IDashboardSection } from './interfaces';
-import { MetricCard } from '../MetricCard';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { MetricCard } from '../index';
 import {
   createDashboardStyles,
   createSectionStyles,
@@ -22,80 +23,85 @@ import {
 } from './styles';
 
 /**
- * Metrics Dashboard Component
- * 
- * Provides comprehensive metrics display with:
- * - Multiple dashboard sections with configurable layouts
- * - Flexible metric cards with various sizes and colors
- * - Real-time refresh capabilities
- * - Expandable/collapsible sections
- * - Loading and error states
- * - Responsive grid layouts
- * - Click interactions and hover effects
- * 
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * Dashboard Metric interface
  */
-export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps, IMetricsDashboardState> {
-  private refreshTimer: number | null = null;
-
-  protected override getInitialState(): Partial<IMetricsDashboardState> {
-    return {
-      isRefreshing: false,
-      lastRefreshTime: new Date()
-    };
-  }
-
-  protected override onMount(): void {
-    super.onMount();
-    this.startRefreshTimer();
-  }
-
-  protected override onUnmount(): void {
-    super.onUnmount();
-    this.stopRefreshTimer();
-  }
-
-  /**
-   * Start refresh timer
-   */
-  private startRefreshTimer = (): void => {
-    const { refreshInterval } = this.props;
-
-    if (refreshInterval && refreshInterval > 0) {
-      this.refreshTimer = window.setInterval(() => {
-        this.handleRefresh();
-      }, refreshInterval);
-    }
+export interface IDashboardMetric {
+  id: string;
+  label: string;
+  value: string | number;
+  change?: {
+    value: string;
+    type: 'increase' | 'decrease' | 'neutral';
+    trend?: 'up' | 'down' | 'stable';
   };
+  icon?: string;
+  description?: string;
+  trend?: 'up' | 'down' | 'stable';
+  loading?: boolean;
+  error?: string;
+  variant?: 'default' | 'compact' | 'detailed';
+  size?: 'sm' | 'md' | 'lg';
+  color?: 'blue' | 'green' | 'red' | 'yellow' | 'purple' | 'gray';
+  onClick?: (metric: IDashboardMetric) => void;
+}
 
-  /**
-   * Stop refresh timer
-   */
-  private stopRefreshTimer = (): void => {
-    if (this.refreshTimer) {
-      clearInterval(this.refreshTimer);
-      this.refreshTimer = null;
-    }
-  };
+/**
+ * Dashboard Section interface
+ */
+export interface IDashboardSection {
+  id: string;
+  title: string;
+  description?: string;
+  metrics: IDashboardMetric[];
+  columns?: number;
+}
 
-  /**
-   * Handle refresh
-   */
-  private handleRefresh = (): void => {
-    const { onRefresh } = this.props;
+/**
+ * Metrics Dashboard component props interface
+ */
+export interface IMetricsDashboardProps {
+  sections: IDashboardSection[];
+  loading?: boolean;
+  error?: string;
+  variant?: 'default' | 'compact' | 'detailed';
+  size?: 'sm' | 'md' | 'lg';
+  gridColumns?: number;
+  showSectionHeaders?: boolean;
+  refreshInterval?: number;
+  onRefresh?: () => void;
+  onMetricClick?: (metric: IDashboardMetric) => void;
+  className?: string;
+  testId?: string;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 
-    this.safeSetState({ isRefreshing: true });
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Refresh state from container */
+  isRefreshing?: boolean;
+  /** Last refresh time from container */
+  lastRefreshTime?: Date;
+  /** Refresh handler from container */
+  handleRefresh?: () => void;
+}
 
-    if (onRefresh) {
-      onRefresh();
-    }
+/**
+ * Pure MetricsDashboard Component
+ * 
+ * Renders metrics dashboard UI without internal state management.
+ * All business logic is handled by MetricsDashboardContainer.
+ */
+class MetricsDashboard extends PureComponent<IMetricsDashboardProps> {
 
-    setTimeout(() => {
-      this.safeSetState({
-        isRefreshing: false,
-        lastRefreshTime: new Date()
-      });
-    }, 1000);
+  static defaultProps: Partial<IMetricsDashboardProps> = {
+    variant: 'default',
+    size: 'md',
+    gridColumns: 3,
+    showSectionHeaders: true,
+    loading: false,
+    mounted: false,
+    isRefreshing: false,
   };
 
   /**
@@ -107,21 +113,35 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
     if (onMetricClick) {
       onMetricClick(metric);
     }
+  };
 
-    if (metric.onClick) {
-      metric.onClick(metric);
+  /**
+   * Handle refresh
+   */
+  private handleRefresh = (): void => {
+    const { handleRefresh } = this.props;
+
+    if (handleRefresh) {
+      handleRefresh();
     }
   };
 
   /**
    * Render loading state
    */
-  private renderLoading = (): React.ReactNode => {
-    const theme = useThemeTokens();
+  private renderLoading = (): ReactNode => {
+    const { theme } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricsDashboard component requires a theme prop');
+    }
+
     return (
       <div className={createLoadingContainerStyles(theme)}>
-        <div className="spinner"></div>
-        <span>Loading dashboard...</span>
+        <div className="loading-spinner">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+        </div>
+        <div className="loading-text">Loading dashboard...</div>
       </div>
     );
   };
@@ -129,15 +149,25 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
   /**
    * Render error state
    */
-  protected renderError = (): React.ReactNode => {
-    const { error } = this.props;
-    const theme = useThemeTokens();
+  private renderError = (): ReactNode => {
+    const { theme, error } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricsDashboard component requires a theme prop');
+    }
 
     return (
       <div className={createErrorContainerStyles(theme)}>
         <div className="error-icon">⚠️</div>
-        <div className="error-title">Dashboard Error</div>
-        {error && <div className="error-message">{error}</div>}
+        <div className="error-message">
+          {error || 'Failed to load dashboard data'}
+        </div>
+        <button
+          className={createRefreshButtonStyles(theme)}
+          onClick={this.handleRefresh}
+        >
+          Retry
+        </button>
       </div>
     );
   };
@@ -145,12 +175,12 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
   /**
    * Render refresh button
    */
-  private renderRefreshButton = (): React.ReactNode => {
-    const { onRefresh } = this.props;
-    const { isRefreshing } = this.state;
-    const theme = useThemeTokens();
+  private renderRefreshButton = (): ReactNode => {
+    const { theme, isRefreshing } = this.props;
 
-    if (!onRefresh) return null;
+    if (!theme) {
+      throw new Error('MetricsDashboard component requires a theme prop');
+    }
 
     return (
       <button
@@ -158,118 +188,179 @@ export class MetricsDashboard extends BaseClassComponent<IMetricsDashboardProps,
         onClick={this.handleRefresh}
         disabled={isRefreshing}
       >
-        <span className={`refresh-icon ${isRefreshing ? 'spinning' : ''}`}>
-          🔄
-        </span>
-        {isRefreshing ? 'Refreshing...' : 'Refresh'}
+        {isRefreshing ? '🔄 Refreshing...' : '🔄 Refresh'}
       </button>
+    );
+  };
+
+  /**
+   * Render section header
+   */
+  private renderSectionHeader = (section: IDashboardSection): ReactNode => {
+    const { theme, showSectionHeaders } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricsDashboard component requires a theme prop');
+    }
+
+    if (!showSectionHeaders) {
+      return null;
+    }
+
+    return (
+      <div className={createSectionHeaderStyles(theme)}>
+        <div className="section-title">{section.title}</div>
+        {section.description && (
+          <div className="section-description">{section.description}</div>
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * Render metric card
+   */
+  private renderMetricCard = (metric: IDashboardMetric): ReactNode => {
+    const { theme } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricsDashboard component requires a theme prop');
+    }
+
+    return (
+      <MetricCard
+        key={metric.id}
+        theme={theme}
+        label={metric.label}
+        value={metric.value}
+        change={metric.change}
+        icon={metric.icon}
+        description={metric.description}
+        trend={metric.trend}
+        loading={metric.loading}
+        error={metric.error}
+        variant={metric.variant}
+        size={metric.size}
+        color={metric.color}
+        onClick={() => this.handleMetricClick(metric)}
+      />
     );
   };
 
   /**
    * Render dashboard section
    */
-  private renderSection = (section: IDashboardSection): React.ReactNode => {
-    const { size = 'md', showSectionHeaders = true } = this.props;
-    const columns = section.columns || 3;
-    const theme = useThemeTokens();
+  private renderSection = (section: IDashboardSection): ReactNode => {
+    const { theme, gridColumns = 3, size = 'md' } = this.props;
+
+    if (!theme) {
+      throw new Error('MetricsDashboard component requires a theme prop');
+    }
 
     return (
-      <div key={section.id} className={createSectionStyles(theme, { showSectionHeaders, columns })}>
-        {showSectionHeaders && (
-          <div className={createSectionHeaderStyles(theme)}>
-            <div>
-              <h3>{section.title}</h3>
-              {section.description && <p>{section.description}</p>}
-            </div>
-          </div>
-        )}
-
-        <div className={createGridStyles(theme, { columns, size })}>
-          {section.metrics.map((metric) => (
-            <MetricCard
-              key={metric.id}
-              label={metric.label}
-              value={metric.value}
-              change={metric.change}
-              icon={metric.icon}
-              description={metric.description}
-              trend={metric.trend}
-              loading={metric.loading}
-              error={metric.error}
-              variant={metric.variant}
-              size={metric.size || size}
-              color={metric.color}
-              onClick={() => this.handleMetricClick(metric)}
-              className={metric.className}
-              testId={metric.testId}
-            />
-          ))}
+      <div key={section.id} className={createSectionStyles(theme, { showSectionHeaders: true })}>
+        {this.renderSectionHeader(section)}
+        <div className={createGridStyles(theme, { columns: gridColumns, size })}>
+          {section.metrics.map((metric) => this.renderMetricCard(metric))}
         </div>
       </div>
     );
   };
 
-  protected override renderContent(): React.ReactNode {
+  /**
+   * Render last refresh info
+   */
+  private renderLastRefreshInfo = (): ReactNode => {
+    const { lastRefreshTime } = this.props;
+
+    if (!lastRefreshTime) {
+      return null;
+    }
+
+    return (
+      <div className="last-refresh-info">
+        <span className="refresh-label">Last updated:</span>
+        <span className="refresh-time">
+          {lastRefreshTime.toLocaleTimeString()}
+        </span>
+      </div>
+    );
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
     const {
       sections,
-      loading = false,
+      loading,
       error,
       variant = 'default',
       size = 'md',
       gridColumns = 3,
-      className = ''
+      showSectionHeaders = true,
+      onRefresh,
+      onMetricClick,
+      className,
+      testId,
+      theme,
+      mounted,
+      isRefreshing,
+      lastRefreshTime,
+      handleRefresh,
+      ...restProps
     } = this.props;
-    const { isRefreshing } = this.state;
-    const theme = useThemeTokens();
 
-    const dashboardStyles = createDashboardStyles(theme, { variant, size, gridColumns });
+    if (!mounted) {
+      return (
+        <div className={cx('metrics-dashboard-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
+
+    if (!theme) {
+      throw new Error('MetricsDashboard component requires a theme prop');
+    }
+
+    if (loading) {
+      return this.renderLoading();
+    }
+
+    if (error) {
+      return this.renderError();
+    }
 
     return (
-      <div className={dashboardStyles}>
-        {/* Header with refresh button */}
-        <div className={createSectionHeaderStyles(theme)}>
-          <div>
-            <h2>Metrics Dashboard</h2>
-            {this.state.lastRefreshTime && (
-              <p>Last updated: {this.state.lastRefreshTime.toLocaleTimeString()}</p>
-            )}
+      <div
+        className={cx(
+          'metrics-dashboard',
+          `metrics-dashboard--${variant}`,
+          `metrics-dashboard--${size}`,
+          className
+        )}
+        data-testid={testId}
+        {...restProps}
+      >
+        {/* Dashboard Header */}
+        <div className="dashboard-header">
+          <h2 className="dashboard-title">Metrics Dashboard</h2>
+          <div className="dashboard-controls">
+            {onRefresh && this.renderRefreshButton()}
+            {this.renderLastRefreshInfo()}
           </div>
-          {this.renderRefreshButton()}
         </div>
 
-        {/* Loading State */}
-        {loading && this.renderLoading()}
+        {/* Dashboard Content */}
+        <div className={createDashboardStyles(theme)}>
+          {sections.map((section) => this.renderSection(section))}
+        </div>
 
-        {/* Error State */}
-        {error && !loading && this.renderError()}
-
-        {/* Normal State */}
-        {!loading && !error && (
-          <>
-            {sections.map((section) => this.renderSection(section))}
-          </>
-        )}
-
-        {/* Refreshing overlay */}
-        {isRefreshing && (
-          <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(255, 255, 255, 0.8)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            pointerEvents: 'none'
-          }}>
-            <div className={createLoadingContainerStyles(theme)}>
-              <div className="spinner"></div>
-              <span>Refreshing...</span>
-            </div>
+        {/* Empty State */}
+        {sections.length === 0 && (
+          <div className="empty-state">
+            <div className="empty-icon">📊</div>
+            <div className="empty-message">No metrics to display</div>
           </div>
         )}
       </div>

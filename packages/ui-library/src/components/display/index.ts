@@ -7,6 +7,10 @@
 
 // Core Display Components
 export { default as Avatar } from './Avatar';
+export { default as MetricsDashboard } from './MetricsDashboard/MetricsDashboard';
+export { default as MetricsDashboardContainer } from './MetricsDashboard/MetricsDashboardContainer';
+export type { IMetricsDashboardProps, IDashboardMetric, IDashboardSection } from './MetricsDashboard/MetricsDashboard';
+export type { IMetricsDashboardContainerProps, IMetricsDashboardContainerState } from './MetricsDashboard/MetricsDashboardContainer';
 export { default as MetricCard } from './MetricCard/MetricCard';
 export { default as MetricCardContainer } from './MetricCard/MetricCardContainer';
 export type { IMetricCardProps, IMetricChange } from './MetricCard/MetricCard';
