@@ -1,79 +1,288 @@
-import { PostResponse } from "@/features/post/data/models/post";
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
-import { ReactNode } from "react";
+/**
+ * PostCard Component - Pure UI Component
+ * 
+ * Pure post card component that renders post content without internal state management.
+ * All business logic is handled by PostCardContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Props for the PostCard component.
- * 
- * @interface IPostCardProps
- * @property {PostResponse} post - The post data object containing details of the post.
- * @property {boolean} [isBaseCard] - Flag to indicate if the card is a base card.
- * @property {boolean} [isMenuHidden] - Flag to control visibility of the post menu.
- * @property {React.ReactNode} [children] - Child components to render inside the card.
+ * Post interface for component
  */
-export interface IPostCardProps extends IBaseComponentProps {
-    post: PostResponse;
-    isBaseCard?: boolean;
-    isMenuHidden?: boolean;
-    children?: React.ReactNode;
+export interface Post {
+  id: string;
+  content: string;
+  authorName?: string;
+  createdAt?: string;
+  isRepost?: boolean;
+  originalPost?: Post;
+  likes?: number;
+  comments?: number;
+  shares?: number;
+  isLiked?: boolean;
+  isBookmarked?: boolean;
 }
 
 /**
- * State for the PostCard component.
+ * PostCard component props interface
  */
-interface IPostCardState extends IBaseComponentState {
-    // No additional state needed
+export interface IPostCardProps {
+  /** Post data object containing details of the post */
+  post: Post;
+  /** Flag to indicate if the card is a base card */
+  isBaseCard?: boolean;
+  /** Flag to control visibility of the post menu */
+  isMenuHidden?: boolean;
+  /** Child components to render inside the card */
+  children?: ReactNode;
+  /** Theme tokens object - required for enterprise consistency */
+  theme?: ThemeTokens;
+  /** Test ID for testing */
+  testId?: string;
+  /** Additional CSS classes */
+  className?: string;
+  /** Click handler for the card */
+  onClick?: () => void;
+  /** Like handler */
+  onLike?: () => void;
+  /** Comment handler */
+  onComment?: () => void;
+  /** Share handler */
+  onShare?: () => void;
+  /** Bookmark handler */
+  onBookmark?: () => void;
+  /** Menu handler */
+  onMenu?: () => void;
+  
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Loading state from container */
+  isLoading?: boolean;
+  /** Error state from container */
+  error?: Error | null;
 }
 
 /**
- * PostCard component.
+ * Pure PostCard Component
  * 
- * This component renders a card for displaying a post, including its content, header,
- * interactions, and various forms for editing, commenting, reposting, and sharing.
- * It handles error states when retrieving post data and manages the visibility of overlays
- * for different forms.
- * 
- * Converted to class-based component following enterprise patterns.
+ * Renders post card UI without internal state management.
+ * All business logic is handled by PostCardContainer.
  */
-class PostCard extends BaseClassComponent<IPostCardProps, IPostCardState> {
+class PostCard extends PureComponent<IPostCardProps> {
 
-    protected override getInitialState(): Partial<IPostCardState> {
-        return {};
+  static defaultProps: Partial<IPostCardProps> = {
+    isBaseCard: false,
+    isMenuHidden: false,
+    mounted: false,
+    isLoading: false,
+    testId: 'post-card',
+    className: '',
+  };
+
+  /**
+   * Format timestamp for display
+   */
+  private formatTimestamp = (dateString?: string): string => {
+    if (!dateString) return 'No date';
+    
+    try {
+      const date = new Date(dateString);
+      return date.toLocaleString();
+    } catch {
+      return 'Invalid date';
+    }
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
+    const {
+      post,
+      isBaseCard = false,
+      isMenuHidden = false,
+      children,
+      theme,
+      testId,
+      className,
+      onClick,
+      onLike,
+      onComment,
+      onShare,
+      onBookmark,
+      onMenu,
+      mounted = false,
+      isLoading = false,
+      error = null,
+      ...restProps
+    } = this.props;
+
+    if (!theme) {
+      throw new Error('PostCard component requires a theme prop');
     }
 
-    protected override renderContent(): ReactNode {
-        const { post, isBaseCard = false, isMenuHidden = false, children } = this.props;
+    if (!mounted) {
+      return (
+        <div className={cx('post-card-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">Loading post...</div>
+        </div>
+      );
+    }
 
-        // TODO: Implement proper error handling when ErrorComponent is available
-        if (!post) {
-            return <div>Error: Post data is missing</div>;
-        }
+    if (isLoading) {
+      return (
+        <div className={cx('post-card-loading', className)} data-testid={testId}>
+          <div className="loading-spinner">⏳</div>
+        </div>
+      );
+    }
 
-        // TODO: Implement post data processing when isRepost utility is available
-        const postData = post; // Temporary fix
+    if (error || !post) {
+      return (
+        <div className={cx('post-card-error', className)} data-testid={testId}>
+          <div className="error-message">
+            {error ? error.message : 'Post data is missing'}
+          </div>
+        </div>
+      );
+    }
 
-        return (
-            <div className="post-card">
-                <div className="post-header">
-                    <h3>{post.content || 'Untitled Post'}</h3>
-                    <p className="post-author">Author: {post.authorName || 'Unknown'}</p>
-                </div>
-                <div className="post-content">
-                    <p>{post.content || 'No content'}</p>
-                </div>
-                <div className="post-meta">
-                    <span className="post-timestamp">
-                        {post.createdAt ? new Date(post.createdAt).toLocaleString() : 'No date'}
-                    </span>
-                </div>
-                {children && (
-                    <div className="post-children">
-                        {children}
-                    </div>
-                )}
+    const postData = post.isRepost && post.originalPost ? post.originalPost : post;
+    const isRepost = post.isRepost && !!post.originalPost;
+
+    return (
+      <div
+        className={cx(
+          'post-card',
+          {
+            'post-card--base': isBaseCard,
+            'post-card--repost': isRepost
+          },
+          className
+        )}
+        data-testid={testId}
+        onClick={onClick}
+        {...restProps}
+      >
+        {/* Repost indicator */}
+        {isRepost && (
+          <div className="post-repost-indicator">
+            <span className="repost-icon">🔄</span>
+            <span className="repost-text">Reposted by {post.authorName}</span>
+          </div>
+        )}
+
+        {/* Post Header */}
+        <div className="post-header">
+          <div className="post-author-info">
+            <div className="author-name">
+              {postData.authorName || 'Unknown Author'}
             </div>
-        );
-    }
+            <div className="post-timestamp">
+              {this.formatTimestamp(postData.createdAt)}
+            </div>
+          </div>
+          
+          {!isMenuHidden && (
+            <div className="post-menu">
+              <button
+                type="button"
+                className="menu-button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onMenu?.();
+                }}
+                aria-label="Post options"
+              >
+                ⋯
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Post Content */}
+        <div className="post-content">
+          <div className="post-text">
+            {postData.content || 'No content'}
+          </div>
+        </div>
+
+        {/* Post Actions */}
+        <div className="post-actions">
+          <button
+            type="button"
+            className={cx('action-button', 'like-button', {
+              'liked': post.isLiked
+            })}
+            onClick={(e) => {
+              e.stopPropagation();
+              onLike?.();
+            }}
+            aria-label={post.isLiked ? 'Unlike post' : 'Like post'}
+          >
+            <span className="action-icon">❤️</span>
+            <span className="action-count">{post.likes || 0}</span>
+          </button>
+
+          <button
+            type="button"
+            className="action-button comment-button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onComment?.();
+            }}
+            aria-label="Comment on post"
+          >
+            <span className="action-icon">💬</span>
+            <span className="action-count">{post.comments || 0}</span>
+          </button>
+
+          <button
+            type="button"
+            className="action-button share-button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onShare?.();
+            }}
+            aria-label="Share post"
+          >
+            <span className="action-icon">🔄</span>
+            <span className="action-count">{post.shares || 0}</span>
+          </button>
+
+          <button
+            type="button"
+            className={cx('action-button', 'bookmark-button', {
+              'bookmarked': post.isBookmarked
+            })}
+            onClick={(e) => {
+              e.stopPropagation();
+              onBookmark?.();
+            }}
+            aria-label={post.isBookmarked ? 'Remove bookmark' : 'Bookmark post'}
+          >
+            <span className="action-icon">
+              {post.isBookmarked ? '🔖' : '📕'}
+            </span>
+          </button>
+        </div>
+
+        {/* Children */}
+        {children && (
+          <div className="post-children">
+            {children}
+          </div>
+        )}
+      </div>
+    );
+  }
 }
 
 export default PostCard;
