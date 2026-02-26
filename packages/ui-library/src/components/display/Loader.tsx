@@ -1,9 +1,9 @@
 
-import { PureComponent, ReactNode } from 'react';
-import { css, keyframes } from '@emotion/css';
+import React, { PureComponent, ReactNode } from 'react';
+import { css, cx, keyframes } from '@emotion/css';
 import { BaseComponentProps } from '../types';
-import { ComponentSize } from '../../utils/themeTokenHelpers';
-import { getSpacing, getColor, getBorderWidth, getTransition } from '../utils';
+import { ComponentSize } from '../../utils/types';
+import { getSpacing, getColor, getBorderWidth, getTransition } from '../../utils';
 
 // Emotion CSS utility functions
 const spinKeyframes = keyframes`
@@ -33,14 +33,15 @@ const createSpinnerStyles = (
 `;
 
 // Props interfaces
-interface ILoaderProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
+interface ILoaderProps extends Omit<BaseComponentProps, 'theme'> {
     size?: string | number;
     color?: string;
     variant?: ComponentSize;
     borderWidth?: string;
     ref?: React.RefObject<HTMLDivElement>;
     id?: string;
-    theme?: any;
+    /** Theme object (required) */
+    theme: any;
 }
 
 // Main Loader component
@@ -103,20 +104,28 @@ class Loader extends PureComponent<ILoaderProps> {
     override render(): ReactNode {
         const { size, color, variant, borderWidth, className, testId, theme, ...props } = this.props;
 
+        // Theme validation
+        if (!theme) {
+            throw new Error('Loader component requires a theme prop');
+        }
+
         // Use variant prop first, then size prop, then default
         const finalSize = variant ? this.getSize(theme, variant) : this.getSize(theme, size);
         const finalColor = this.getSpinnerColor(theme, color);
         const finalBorderWidth = this.getBorderWidth(theme, borderWidth || 'normal');
 
+        // Create CSS classes using Emotion's css function
+        const containerStyles = createLoaderContainerStyles();
+        const spinnerStyles = createSpinnerStyles(theme, finalSize, finalColor, finalBorderWidth);
+
         return (
             <div
-                css={createLoaderContainerStyles()}
-                className={className}
+                className={cx(containerStyles, className)}
                 data-testid={testId}
                 {...props}
             >
                 <div
-                    css={createSpinnerStyles(theme || {} as any, finalSize, finalColor, finalBorderWidth)}
+                    className={spinnerStyles}
                 />
             </div>
         );
