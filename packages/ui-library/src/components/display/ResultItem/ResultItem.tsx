@@ -1,7 +1,16 @@
-import React from 'react';
-import { css } from '@emotion/css';
-import { BaseClassComponent } from '../../base/BaseClassComponent';
-import { IResultItemProps, IResultItemState } from './interfaces';
+/**
+ * Result Item Component - Pure UI Component
+ * 
+ * Pure search result item component that renders UI without internal state management.
+ * All business logic is handled by ResultItemContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
   getTypeIcon,
   createResultItemStyles,
@@ -14,54 +23,80 @@ import {
 } from './styles';
 
 /**
- * Result Item Component
- * 
- * Provides result display with:
- * - Multiple result types (user, post, content, page, file)
- * - Flexible variants (default, compact, detailed, card)
- * - Author information and avatars
- * - Metadata and timestamps
- * - Thumbnail support with fallback
- * - Click interactions and hover effects
- * - Tag and category display
- * 
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * Result Item Type
  */
-export class ResultItem extends BaseClassComponent<IResultItemProps, IResultItemState> {
+export type ResultItemType = 'user' | 'post' | 'content' | 'page' | 'file' | 'generic';
 
-  protected override getInitialState(): Partial<IResultItemState> {
-    return {
-      isHovered: false,
-      isFocused: false
-    };
-  }
-
-  /**
-   * Handle mouse enter
-   */
-  private handleMouseEnter = (): void => {
-    this.safeSetState({ isHovered: true });
+/**
+ * Result Item Props
+ */
+export interface IResultItemProps {
+  id: string;
+  type: ResultItemType;
+  title: string;
+  description?: string;
+  content?: string;
+  author?: {
+    name: string;
+    username?: string;
+    avatar?: string;
   };
-
-  /**
-   * Handle mouse leave
-   */
-  private handleMouseLeave = (): void => {
-    this.safeSetState({ isHovered: false });
+  metadata?: {
+    createdAt?: Date;
+    updatedAt?: Date;
+    category?: string;
+    tags?: string[];
+    size?: string;
+    views?: number;
+    likes?: number;
+    comments?: number;
+    [key: string]: any;
   };
+  thumbnail?: string;
+  url?: string;
+  onClick?: (item: IResultItemProps) => void;
+  variant?: 'default' | 'compact' | 'detailed' | 'card';
+  showThumbnail?: boolean;
+  showAuthor?: boolean;
+  showMetadata?: boolean;
+  className?: string;
+  testId?: string;
+  /** Theme tokens object */
+  theme?: ThemeTokens;
 
-  /**
-   * Handle focus
-   */
-  private handleFocus = (): void => {
-    this.safeSetState({ isFocused: true });
-  };
+  // Container-managed props
+  /** Component mounted state from container */
+  mounted?: boolean;
+  /** Hover state from container */
+  isHovered?: boolean;
+  /** Focus state from container */
+  isFocused?: boolean;
+  /** Mouse enter handler from container */
+  onMouseEnter?: () => void;
+  /** Mouse leave handler from container */
+  onMouseLeave?: () => void;
+  /** Focus handler from container */
+  onFocus?: () => void;
+  /** Blur handler from container */
+  onBlur?: () => void;
+}
 
-  /**
-   * Handle blur
-   */
-  private handleBlur = (): void => {
-    this.safeSetState({ isFocused: false });
+/**
+ * Pure ResultItem Component
+ * 
+ * Renders search result item UI without internal state management.
+ * All business logic is handled by ResultItemContainer.
+ */
+class ResultItem extends PureComponent<IResultItemProps> {
+
+  static defaultProps: Partial<IResultItemProps> = {
+    variant: 'default',
+    showThumbnail: true,
+    showAuthor: true,
+    showMetadata: true,
+    mounted: false,
+    isHovered: false,
+    isFocused: false,
   };
 
   /**
@@ -76,93 +111,114 @@ export class ResultItem extends BaseClassComponent<IResultItemProps, IResultItem
   };
 
   /**
-   * Handle key press
+   * Handle mouse enter
    */
-  private handleKeyPress = (event: React.KeyboardEvent): void => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      this.handleClick();
+  private handleMouseEnter = (): void => {
+    const { onMouseEnter } = this.props;
+
+    if (onMouseEnter) {
+      onMouseEnter();
     }
   };
 
   /**
-   * Format date
+   * Handle mouse leave
    */
-  private formatDate = (date: Date): string => {
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  private handleMouseLeave = (): void => {
+    const { onMouseLeave } = this.props;
 
-    if (days === 0) return 'Today';
-    if (days === 1) return 'Yesterday';
-    if (days < 7) return `${days} days ago`;
-    if (days < 30) return `${Math.floor(days / 7)} weeks ago`;
-    if (days < 365) return `${Math.floor(days / 30)} months ago`;
-    return `${Math.floor(days / 365)} years ago`;
+    if (onMouseLeave) {
+      onMouseLeave();
+    }
+  };
+
+  /**
+   * Handle focus
+   */
+  private handleFocus = (): void => {
+    const { onFocus } = this.props;
+
+    if (onFocus) {
+      onFocus();
+    }
+  };
+
+  /**
+   * Handle blur
+   */
+  private handleBlur = (): void => {
+    const { onBlur } = this.props;
+
+    if (onBlur) {
+      onBlur();
+    }
   };
 
   /**
    * Render thumbnail
    */
-  private renderThumbnail = (): React.ReactNode => {
-    const { thumbnail, type, variant = 'default', showThumbnail = true } = this.props;
+  private renderThumbnail = (): ReactNode => {
+    const { theme, thumbnail, type, showThumbnail, variant = 'default' } = this.props;
 
-    if (!showThumbnail) return null;
+    if (!theme) {
+      throw new Error('ResultItem component requires a theme prop');
+    }
 
-    const thumbnailStyles = createThumbnailStyles(variant, showThumbnail);
-    const typeIcon = getTypeIcon(type);
-
-    if (thumbnail) {
-      return (
-        <img
-          className={thumbnailStyles}
-          src={thumbnail}
-          alt={`${this.props.title} thumbnail`}
-          onError={(e) => {
-            // Fallback to type icon on image error
-            const target = e.target as HTMLImageElement;
-            target.style.display = 'none';
-            if (target.nextElementSibling) {
-              (target.nextElementSibling as HTMLElement).style.display = 'flex';
-            }
-          }}
-        />
-      );
+    if (!showThumbnail) {
+      return null;
     }
 
     return (
-      <div className={thumbnailStyles}>
-        {typeIcon}
+      <div className={createThumbnailStyles(theme, { variant, showThumbnail })}>
+        {thumbnail ? (
+          <img
+            src={thumbnail}
+            alt={`${type} thumbnail`}
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+          />
+        ) : (
+          <div className="thumbnail-placeholder">
+            <span className="type-icon">{getTypeIcon(type)}</span>
+          </div>
+        )}
       </div>
     );
   };
 
   /**
-   * Render author
+   * Render author information
    */
-  private renderAuthor = (): React.ReactNode => {
-    const { author, variant = 'default', showAuthor = true } = this.props;
+  private renderAuthor = (): ReactNode => {
+    const { theme, author, showAuthor, variant = 'default' } = this.props;
 
-    if (!showAuthor || !author) return null;
+    if (!theme) {
+      throw new Error('ResultItem component requires a theme prop');
+    }
 
-    const authorStyles = createAuthorStyles(variant);
+    if (!showAuthor || !author) {
+      return null;
+    }
 
     return (
-      <div css={authorStyles}>
+      <div className={createAuthorStyles(theme, variant)}>
         {author.avatar && (
           <img
-            className="author-avatar"
             src={author.avatar}
             alt={author.name}
+            className="author-avatar"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
           />
         )}
-        <span className="author-name">{author.name}</span>
-        {author.username && (
-          <>
-            <span className="metadata-separator">@</span>
-            <span className="author-username">{author.username}</span>
-          </>
-        )}
+        <div className="author-info">
+          <div className="author-name">{author.name}</div>
+          {author.username && (
+            <div className="author-username">@{author.username}</div>
+          )}
+        </div>
       </div>
     );
   };
@@ -170,172 +226,235 @@ export class ResultItem extends BaseClassComponent<IResultItemProps, IResultItem
   /**
    * Render metadata
    */
-  private renderMetadata = (): React.ReactNode => {
-    const { metadata, variant = 'default', showMetadata = true } = this.props;
+  private renderMetadata = (): ReactNode => {
+    const { theme, metadata, showMetadata, variant = 'default' } = this.props;
 
-    if (!showMetadata || !metadata) return null;
-
-    const metadataStyles = createMetadataStyles(variant);
-    const items: string[] = [];
-
-    // Add date
-    if (metadata.createdAt) {
-      items.push(this.formatDate(metadata.createdAt));
+    if (!theme) {
+      throw new Error('ResultItem component requires a theme prop');
     }
 
-    // Add category
-    if (metadata.category) {
-      items.push(metadata.category);
+    if (!showMetadata || !metadata) {
+      return null;
     }
-
-    // Add stats
-    if (metadata.views !== undefined) {
-      items.push(`${metadata.views} views`);
-    }
-
-    if (metadata.likes !== undefined) {
-      items.push(`${metadata.likes} likes`);
-    }
-
-    if (metadata.comments !== undefined) {
-      items.push(`${metadata.comments} comments`);
-    }
-
-    // Add size for files
-    if (metadata.size) {
-      items.push(metadata.size);
-    }
-
-    if (items.length === 0) return null;
 
     return (
-      <div css={metadataStyles}>
-        {items.map((item, index) => (
-          <React.Fragment key={index}>
-            <span className="metadata-item">{item}</span>
-            {index < items.length - 1 && (
-              <span className="metadata-separator">•</span>
-            )}
-          </React.Fragment>
-        ))}
-      </div>
-    );
-  };
-
-  /**
-   * Render tags
-   */
-  private renderTags = (): React.ReactNode => {
-    const { metadata, variant = 'default' } = this.props;
-
-    if (!metadata?.tags || metadata.tags.length === 0) return null;
-
-    const isCompact = variant === 'compact';
-    const maxTags = isCompact ? 2 : 5;
-    const tags = metadata.tags.slice(0, maxTags);
-    const remaining = metadata.tags.length - maxTags;
-
-    return (
-      <div css={css`
-          display: flex;
-          flex-wrap: wrap;
-          gap: 0.25rem;
-          margin-top: 0.5rem;
-        `}>
-        {tags.map((tag, index) => (
-          <span
-            key={index}
-            css={css`
-                display: inline-block;
-                padding: 0.125rem 0.375rem;
-                background-color: #f3f4f6;
-                color: #374151;
-                font-size: ${variant === 'compact' ? '0.625rem' : '0.75rem'};
-                border-radius: 0.25rem;
-                font-weight: 500;
-              `}
-          >
-            {tag}
+      <div className={createMetadataStyles(theme, variant)}>
+        {metadata.createdAt && (
+          <span className="metadata-date">
+            {metadata.createdAt.toLocaleDateString()}
           </span>
-        ))}
-        {remaining > 0 && (
-          <span
-            css={css`
-                display: inline-block;
-                padding: 0.125rem 0.375rem;
-                background-color: #e5e7eb;
-                color: #6b7280;
-                font-size: ${variant === 'compact' ? '0.625rem' : '0.75rem'};
-                border-radius: 0.25rem;
-                font-weight: 500;
-              `}
-          >
-            +{remaining}
-          </span>
+        )}
+        {metadata.category && (
+          <span className="metadata-category">{metadata.category}</span>
+        )}
+        {metadata.tags && metadata.tags.length > 0 && (
+          <div className="metadata-tags">
+            {metadata.tags.map((tag, index) => (
+              <span key={index} className="tag">{tag}</span>
+            ))}
+          </div>
+        )}
+        {metadata.views !== undefined && (
+          <span className="metadata-views">{metadata.views} views</span>
+        )}
+        {metadata.likes !== undefined && (
+          <span className="metadata-likes">{metadata.likes} likes</span>
+        )}
+        {metadata.comments !== undefined && (
+          <span className="metadata-comments">{metadata.comments} comments</span>
+        )}
+        {metadata.size && (
+          <span className="metadata-size">{metadata.size}</span>
         )}
       </div>
     );
   };
 
-  protected override renderContent(): React.ReactNode {
+  /**
+   * Render default variant
+   */
+  private renderDefault = (): ReactNode => {
+    const { theme, title, description, content, type, variant = 'default' } = this.props;
+
+    if (!theme) {
+      throw new Error('ResultItem component requires a theme prop');
+    }
+
+    return (
+      <div className={createContentStyles(theme, { variant })}>
+        <div className="content-header">
+          <span className="type-icon">{getTypeIcon(type)}</span>
+          <h3 className={createTitleStyles(theme, variant)}>{title}</h3>
+        </div>
+        {description && (
+          <p className={createDescriptionStyles(theme, variant)}>{description}</p>
+        )}
+        {content && (
+          <div className="content-body">{content}</div>
+        )}
+        {this.renderAuthor()}
+        {this.renderMetadata()}
+      </div>
+    );
+  };
+
+  /**
+   * Render compact variant
+   */
+  private renderCompact = (): ReactNode => {
+    const { theme, title, description, type, variant = 'compact' } = this.props;
+
+    if (!theme) {
+      throw new Error('ResultItem component requires a theme prop');
+    }
+
+    return (
+      <div className={createContentStyles(theme, { variant })}>
+        <div className="compact-header">
+          <span className="type-icon">{getTypeIcon(type)}</span>
+          <h3 className={createTitleStyles(theme, variant)}>{title}</h3>
+        </div>
+        {description && (
+          <p className={createDescriptionStyles(theme, variant)}>{description}</p>
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * Render detailed variant
+   */
+  private renderDetailed = (): ReactNode => {
+    const { theme, title, description, content, type, url, variant = 'detailed' } = this.props;
+
+    if (!theme) {
+      throw new Error('ResultItem component requires a theme prop');
+    }
+
+    return (
+      <div className={createContentStyles(theme, { variant })}>
+        <div className="detailed-header">
+          <div className="header-left">
+            <span className="type-icon">{getTypeIcon(type)}</span>
+            <h3 className={createTitleStyles(theme, variant)}>{title}</h3>
+          </div>
+          {url && (
+            <a href={url} className="result-url" target="_blank" rel="noopener noreferrer">
+              🔗
+            </a>
+          )}
+        </div>
+        {description && (
+          <p className={createDescriptionStyles(theme, variant)}>{description}</p>
+        )}
+        {content && (
+          <div className="content-body">{content}</div>
+        )}
+        {this.renderAuthor()}
+        {this.renderMetadata()}
+      </div>
+    );
+  };
+
+  /**
+   * Render card variant
+   */
+  private renderCard = (): ReactNode => {
+    const { theme, title, description, type, variant = 'card' } = this.props;
+
+    if (!theme) {
+      throw new Error('ResultItem component requires a theme prop');
+    }
+
+    return (
+      <div className={createContentStyles(theme, { variant })}>
+        <div className="card-header">
+          <span className="type-icon">{getTypeIcon(type)}</span>
+          <h3 className={createTitleStyles(theme, variant)}>{title}</h3>
+        </div>
+        {description && (
+          <p className={createDescriptionStyles(theme, variant)}>{description}</p>
+        )}
+        {this.renderAuthor()}
+        {this.renderMetadata()}
+      </div>
+    );
+  };
+
+  /**
+   * Render component
+   */
+  override render(): ReactNode {
     const {
+      id,
+      type,
       title,
       description,
       content,
+      author,
+      metadata,
+      thumbnail,
+      url,
+      onClick,
       variant = 'default',
       showThumbnail = true,
-      className = '',
-      testId
+      showAuthor = true,
+      showMetadata = true,
+      className,
+      testId,
+      theme,
+      mounted,
+      isHovered,
+      isFocused,
+      onMouseEnter,
+      onMouseLeave,
+      onFocus,
+      onBlur,
+      ...restProps
     } = this.props;
-    const { isHovered } = this.state;
 
-    const containerStyles = createResultItemStyles(variant, isHovered, className);
-    const contentStyles = createContentStyles(variant, showThumbnail);
-    const titleStyles = createTitleStyles(variant);
-    const descriptionStyles = createDescriptionStyles(variant);
+    if (!mounted) {
+      return (
+        <div className={cx('result-item-loading', className)} data-testid={testId}>
+          <div className="loading-placeholder">...</div>
+        </div>
+      );
+    }
+
+    if (!theme) {
+      throw new Error('ResultItem component requires a theme prop');
+    }
 
     return (
       <div
-        css={containerStyles}
-        className={className}
+        className={cx(
+          'result-item',
+          `result-item--${variant}`,
+          `result-item--${type}`,
+          {
+            'result-item--hovered': isHovered,
+            'result-item--focused': isFocused,
+            'result-item--clickable': !!onClick
+          },
+          className
+        )}
+        data-testid={testId}
+        onClick={this.handleClick}
         onMouseEnter={this.handleMouseEnter}
         onMouseLeave={this.handleMouseLeave}
         onFocus={this.handleFocus}
         onBlur={this.handleBlur}
-        onClick={this.handleClick}
-        onKeyPress={this.handleKeyPress}
         role="button"
-        tabIndex={0}
-        data-testid={testId}
+        tabIndex={onClick ? 0 : -1}
+        aria-label={`${type}: ${title}`}
+        {...restProps}
       >
-        {this.renderThumbnail()}
-
-        <div css={contentStyles}>
-          <h3 css={titleStyles}>{title}</h3>
-
-          {description && (
-            <p css={descriptionStyles}>{description}</p>
-          )}
-
-          {content && variant === 'detailed' && (
-            <div css={css`
-                font-size: 0.875rem;
-                color: #4b5563;
-                line-height: 1.6;
-                margin-top: 0.5rem;
-                
-                display: -webkit-box;
-                -webkit-line-clamp: 3;
-                -webkit-box-orient: vertical;
-                overflow: hidden;
-              `}>
-              {content}
-            </div>
-          )}
-
-          {this.renderAuthor()}
-          {this.renderMetadata()}
-          {this.renderTags()}
+        <div className={createResultItemStyles(theme, { variant, hovered: isHovered })}>
+          {this.renderThumbnail()}
+          {variant === 'default' && this.renderDefault()}
+          {variant === 'compact' && this.renderCompact()}
+          {variant === 'detailed' && this.renderDetailed()}
+          {variant === 'card' && this.renderCard()}
         </div>
       </div>
     );

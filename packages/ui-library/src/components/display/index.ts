@@ -7,6 +7,10 @@
 
 // Core Display Components
 export { default as Avatar } from './Avatar';
+export { default as ResultItem } from './ResultItem/ResultItem';
+export { default as ResultItemContainer } from './ResultItem/ResultItemContainer';
+export type { IResultItemProps, ResultItemType } from './ResultItem/ResultItem';
+export type { IResultItemContainerProps, IResultItemContainerState } from './ResultItem/ResultItemContainer';
 export { default as MetricsDashboard } from './MetricsDashboard/MetricsDashboard';
 export { default as MetricsDashboardContainer } from './MetricsDashboard/MetricsDashboardContainer';
 export type { IMetricsDashboardProps, IDashboardMetric, IDashboardSection } from './MetricsDashboard/MetricsDashboard';
