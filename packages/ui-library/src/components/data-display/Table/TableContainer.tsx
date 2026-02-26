@@ -403,7 +403,11 @@ export class TableContainer<T = any> extends PureComponent<ITableContainerProps<
           onChange: this.handleRowSelection,
           getCheckboxProps: this.props.getCheckboxProps
         }}
-        sort={sort}
+        sort={{
+          field: sort?.field || '',
+          direction: sort?.direction || 'asc',
+          onSortChange: this.handleSortChange
+        }}
         expandable={{
           expandedRowKeys,
           onExpandedRowsChange: this.handleRowExpansion

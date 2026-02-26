@@ -44,21 +44,6 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
   private containerRef = React.createRef<HTMLDivElement>();
 
   /**
-   * Cell editing state
-   */
-  private editingCell: { rowKey: string | number; field: string; value: any } | null = null;
-
-  /**
-   * Column resizing state
-   */
-  private resizingColumn: { key: string; startX: number; startWidth: number } | null = null;
-
-  /**
-   * Column reordering state
-   */
-  private draggingColumn: { key: string; startIndex: number } | null = null;
-
-  /**
    * Get row key
    */
   private getRowKey = (record: T, index: number): string | number => {
@@ -159,30 +144,41 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
   };
 
   /**
-   * Start cell editing
+   * Handle cell editing
    */
-  private startCellEdit = (rowKey: string | number, field: string, value: any): void => {
-    this.editingCell = { rowKey, field, value };
-    this.forceUpdate();
-  };
-
-  /**
-   * Finish cell editing
-   */
-  private finishCellEdit = (newValue: any): void => {
-    if (this.editingCell && this.props.onCellEdit) {
-      this.props.onCellEdit(this.editingCell.rowKey, this.editingCell.field, newValue);
+  private handleCellEdit = (rowKey: string | number, field: string, value: any) => {
+    const { onCellEdit } = this.props;
+    if (onCellEdit) {
+      onCellEdit(rowKey, field, value);
     }
-    this.editingCell = null;
-    this.forceUpdate();
   };
 
   /**
-   * Cancel cell editing
+   * Handle cell edit start
    */
-  private cancelCellEdit = (): void => {
-    this.editingCell = null;
-    this.forceUpdate();
+  private handleCellEditStart = (rowKey: string | number, field: string, value: any) => {
+    this.handleCellEdit(rowKey, field, value);
+  };
+
+  /**
+   * Handle cell editing completion
+   */
+  private handleCellEditComplete = (value: any): void => {
+    const { onCellEdit, editingCell } = this.props;
+    if (onCellEdit && editingCell) {
+      onCellEdit(editingCell.rowKey, editingCell.field, value);
+    }
+  };
+
+  /**
+   * Handle cell editing cancellation
+   */
+  private handleCellEditCancel = (): void => {
+    // Container will handle setting editingCell to null
+    const { onCellEdit, editingCell } = this.props;
+    if (onCellEdit && editingCell) {
+      onCellEdit(editingCell.rowKey, editingCell.field, editingCell.value);
+    }
   };
 
   /**
@@ -201,19 +197,19 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
             onBlur={(e) => {
               const newValue = e.target.value;
               if (!validate || validate(newValue) === true) {
-                this.finishCellEdit(newValue);
+                this.handleCellEditComplete(newValue);
               } else {
-                this.cancelCellEdit();
+                this.handleCellEditCancel();
               }
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 const newValue = (e.target as HTMLInputElement).value;
                 if (!validate || validate(newValue) === true) {
-                  this.finishCellEdit(newValue);
+                  this.handleCellEditComplete(newValue);
                 }
               } else if (e.key === 'Escape') {
-                this.cancelCellEdit();
+                this.handleCellEditCancel();
               }
             }}
             style={{
@@ -234,19 +230,19 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
             onBlur={(e) => {
               const newValue = Number(e.target.value);
               if (!validate || validate(newValue) === true) {
-                this.finishCellEdit(newValue);
+                this.handleCellEditComplete(newValue);
               } else {
-                this.cancelCellEdit();
+                this.handleCellEditCancel();
               }
             }}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
                 const newValue = Number((e.target as HTMLInputElement).value);
                 if (!validate || validate(newValue) === true) {
-                  this.finishCellEdit(newValue);
+                  this.handleCellEditComplete(newValue);
                 }
               } else if (e.key === 'Escape') {
-                this.cancelCellEdit();
+                this.handleCellEditCancel();
               }
             }}
             style={{
@@ -266,15 +262,15 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
             onChange={(e) => {
               const newValue = e.target.value;
               if (!validate || validate(newValue) === true) {
-                this.finishCellEdit(newValue);
+                this.handleCellEditComplete(newValue);
               }
             }}
             onBlur={(e) => {
               const newValue = e.target.value;
               if (!validate || validate(newValue) === true) {
-                this.finishCellEdit(newValue);
+                this.handleCellEditComplete(newValue);
               } else {
-                this.cancelCellEdit();
+                this.handleCellEditCancel();
               }
             }}
             style={{
@@ -299,7 +295,7 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
             defaultChecked={value}
             autoFocus
             onChange={(e) => {
-              this.finishCellEdit(e.target.checked);
+              this.handleCellEditComplete(e.target.checked);
             }}
             style={{
               margin: '0',
@@ -314,12 +310,12 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
             type="text"
             defaultValue={value}
             autoFocus
-            onBlur={(e) => this.finishCellEdit(e.target.value)}
+            onBlur={(e) => this.handleCellEditComplete(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') {
-                this.finishCellEdit((e.target as HTMLInputElement).value);
+                this.handleCellEditComplete((e.target as HTMLInputElement).value);
               } else if (e.key === 'Escape') {
-                this.cancelCellEdit();
+                this.handleCellEditCancel();
               }
             }}
             style={{
@@ -337,38 +333,37 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
    * Start column resizing
    */
   private startColumnResize = (columnKey: string, e: React.MouseEvent): void => {
-    this.resizingColumn = {
-      key: columnKey,
-      startX: e.clientX,
-      startWidth: this.props.columnWidths?.[columnKey] || 200
-    };
+    const { onColumnResize, columnWidths } = this.props;
 
-    const handleMouseMove = (moveEvent: MouseEvent) => {
-      if (!this.resizingColumn) return;
+    // Container will handle setting resizingColumn state
+    if (onColumnResize) {
+      const startX = e.clientX;
+      const startWidth = columnWidths?.[columnKey] || 200;
 
-      const deltaX = moveEvent.clientX - this.resizingColumn.startX;
-      const newWidth = Math.max(50, this.resizingColumn.startWidth + deltaX);
+      const handleMouseMove = (moveEvent: MouseEvent) => {
+        const deltaX = moveEvent.clientX - startX;
+        const newWidth = Math.max(50, startWidth + deltaX);
+        onColumnResize(columnKey, newWidth);
+      };
 
-      if (this.props.onColumnResize) {
-        this.props.onColumnResize(this.resizingColumn.key, newWidth);
-      }
-    };
+      const handleMouseUp = () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+      };
 
-    const handleMouseUp = () => {
-      this.resizingColumn = null;
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+    }
   };
 
   /**
    * Start column reordering
    */
   private startColumnReorder = (columnKey: string, startIndex: number): void => {
-    this.draggingColumn = { key: columnKey, startIndex };
+    // Container will handle setting draggingColumn state
+    if (this.props.onColumnReorder) {
+      this.props.onColumnReorder(startIndex, startIndex); // Placeholder - container handles logic
+    }
   };
 
   /**
@@ -496,10 +491,10 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
                         }}
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={(e) => {
-                          if (onColumnReorder && this.draggingColumn) {
+                          if (onColumnReorder && this.props.draggingColumn) {
                             const targetIndex = columns.findIndex(col => col.key === column.key);
-                            onColumnReorder(this.draggingColumn.startIndex, targetIndex);
-                            this.draggingColumn = null;
+                            onColumnReorder(this.props.draggingColumn.startIndex, targetIndex);
+                            // Container will handle setting draggingColumn to null
                           }
                         }}
                       >
@@ -596,7 +591,7 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
                       )}
                       {columns.map((column) => {
                         const value = (record as any)[column.key];
-                        const isEditing = this.editingCell?.rowKey === key && this.editingCell?.field === column.key;
+                        const isEditing = this.props.editingCell?.rowKey === key && this.props.editingCell?.field === column.key;
 
                         return (
                           <td
@@ -626,7 +621,7 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
                             }}
                             onClick={() => {
                               if (column.editor && onCellEdit) {
-                                this.startCellEdit(key, column.key, value);
+                                this.handleCellEditStart(key, column.key, value);
                               }
                             }}
                             onMouseDown={(e) => {

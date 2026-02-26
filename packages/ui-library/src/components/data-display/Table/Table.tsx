@@ -117,14 +117,8 @@ export class Table<T = any> extends PureComponent<ITableProps<T>> {
                       )}
                       onClick={() => {
                         if (column.sortable && sort) {
-                          const newSort = {
-                            field: column.dataIndex as string,
-                            direction:
-                              sort?.field === column.dataIndex && sort.direction === 'asc'
-                                ? 'desc'
-                                : 'asc'
-                          };
-                          // Sort change would be handled by container
+                          // Notify parent of sort change - business logic handled by container
+                          sort.onSortChange?.(column.dataIndex as string);
                         }
                       }}
                     >

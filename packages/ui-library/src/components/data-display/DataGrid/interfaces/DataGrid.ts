@@ -190,6 +190,12 @@ export interface IDataGridProps<T = any> extends BaseComponentProps {
   onFilterChange?: (filters: Record<string, any>) => void;
   /** Cell edit handler */
   onCellEdit?: (rowKey: string | number, field: string, newValue: any) => void;
+  /** Currently editing cell - managed by container */
+  editingCell?: { rowKey: string | number; field: string; value: any } | null;
+  /** Currently resizing column - managed by container */
+  resizingColumn?: { key: string; startX: number; startWidth: number } | null;
+  /** Currently dragging column - managed by container */
+  draggingColumn?: { key: string; startIndex: number } | null;
 }
 
 export default IDataGridProps;

@@ -74,6 +74,8 @@ export interface ITableSort {
   field: string;
   /** Sort direction */
   direction: 'asc' | 'desc';
+  /** Sort change handler - business logic handled by container */
+  onSortChange?: (field: string) => void;
 }
 
 /**
