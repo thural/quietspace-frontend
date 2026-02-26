@@ -34,8 +34,16 @@ export { default as SegmentedControl } from './SegmentedControl';
 export { PureChatSidebar } from './PureChatSidebar';
 export type { IPureChatSidebarProps, IChatItem, IChatStatus } from './PureChatSidebar';
 
-export { TabNavigation } from './TabNavigation';
-export type { ITabNavigationProps, INavigationTab, ITabNavigationState } from './TabNavigation';
+export { default as TabNavigation } from './TabNavigation/TabNavigation';
+export { default as TabNavigationContainer } from './TabNavigation/TabNavigationContainer';
+export type {
+    ITabNavigationProps,
+    INavigationTab
+} from './TabNavigation/interfaces/ITabNavigation';
+export type {
+    ITabNavigationContainerProps,
+    ITabNavigationContainerState
+} from './TabNavigation/TabNavigationContainer';
 
 export { default as FilterTabs } from './FilterTabs/FilterTabs';
 export { default as FilterTabsContainer } from './FilterTabs/FilterTabsContainer';
