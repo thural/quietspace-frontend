@@ -9,10 +9,9 @@
  * @version 1.0.0
  */
 
-import React, { PureComponent, ReactNode, createRef, RefObject } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseComponentProps } from '../../types';
-import EnterpriseInput, { IEnterpriseInputProps, InputState } from './EnterpriseInput';
+import React, { createRef, PureComponent, ReactNode, RefObject } from 'react';
+import EnterpriseInput, { IEnterpriseInputProps } from './EnterpriseInput';
 
 /**
  * EnterpriseInput Container Props Interface
@@ -42,7 +41,7 @@ export interface IEnterpriseInputContainerState {
  * including state management, validation, and user interactions.
  */
 export class EnterpriseInputContainer extends PureComponent<IEnterpriseInputContainerProps, IEnterpriseInputContainerState> {
-  
+
   private inputRef: RefObject<HTMLInputElement | null>;
 
   static defaultProps: Partial<IEnterpriseInputContainerProps> = {
@@ -63,9 +62,9 @@ export class EnterpriseInputContainer extends PureComponent<IEnterpriseInputCont
 
   constructor(props: IEnterpriseInputContainerProps) {
     super(props);
-    
+
     this.inputRef = createRef<HTMLInputElement>();
-    
+
     this.state = {
       internalValue: props.value || '',
       validationError: null,
@@ -193,7 +192,7 @@ export class EnterpriseInputContainer extends PureComponent<IEnterpriseInputCont
    */
   private handleFocus = (event: React.FocusEvent<HTMLInputElement>): void => {
     const { onFocus } = this.props;
-    
+
     this.setState({ isFocused: true });
 
     if (onFocus) {
@@ -206,7 +205,7 @@ export class EnterpriseInputContainer extends PureComponent<IEnterpriseInputCont
    */
   private handleBlur = (event: React.FocusEvent<HTMLInputElement>): void => {
     const { onBlur } = this.props;
-    
+
     this.setState({ isFocused: false });
 
     if (onBlur) {

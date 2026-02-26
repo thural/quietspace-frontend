@@ -228,7 +228,7 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
       ctx.globalAlpha = series.style?.strokeOpacity || 1;
 
       ctx.beginPath();
-      series.data.forEach((point, index) => {
+      series.data.forEach((point: IChartDataPoint, index: number) => {
         const x = chartPadding + (index / (series.data.length - 1)) * chartWidth;
         const y = chartPadding + chartHeight - (point.y / 100) * chartHeight; // Normalize to 0-100
 
@@ -242,7 +242,7 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
 
       // Draw data points
       ctx.fillStyle = series.color || '#3b82f6';
-      series.data.forEach((point, index) => {
+      series.data.forEach((point: IChartDataPoint, index: number) => {
         const x = chartPadding + (index / (series.data.length - 1)) * chartWidth;
         const y = chartPadding + chartHeight - (point.y / 100) * chartHeight;
 
@@ -267,13 +267,13 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
     const barWidth = chartWidth / (data.length * 2); // Spacing between bars
     const barSpacing = barWidth / 2;
 
-    data.forEach((series, seriesIndex) => {
+    data.forEach((series: IChartSeries, seriesIndex: number) => {
       if (series.data.length === 0) return;
 
       ctx.fillStyle = series.color || '#3b82f6';
       ctx.globalAlpha = series.style?.fillOpacity || 1;
 
-      series.data.forEach((point, index) => {
+      series.data.forEach((point: IChartDataPoint, index: number) => {
         const barHeight = (point.y / 100) * chartHeight;
         const x = chartPadding + (index * (barWidth + barSpacing)) + (seriesIndex * barWidth);
         const y = chartPadding + chartHeight - barHeight;
@@ -303,7 +303,7 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
       ctx.beginPath();
       ctx.moveTo(chartPadding, chartPadding + chartHeight);
 
-      series.data.forEach((point, index) => {
+      series.data.forEach((point: IChartDataPoint, index: number) => {
         const x = chartPadding + (index / (series.data.length - 1)) * chartWidth;
         const y = chartPadding + chartHeight - (point.y / 100) * chartHeight;
         ctx.lineTo(x, y);
@@ -319,7 +319,7 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
       ctx.globalAlpha = series.style?.strokeOpacity || 1;
 
       ctx.beginPath();
-      series.data.forEach((point, index) => {
+      series.data.forEach((point: IChartDataPoint, index: number) => {
         const x = chartPadding + (index / (series.data.length - 1)) * chartWidth;
         const y = chartPadding + chartHeight - (point.y / 100) * chartHeight;
 
@@ -350,7 +350,7 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
       ctx.fillStyle = series.color || '#3b82f6';
       ctx.globalAlpha = series.style?.fillOpacity || 1;
 
-      series.data.forEach((point) => {
+      series.data.forEach((point: IChartDataPoint) => {
         const x = chartPadding + (point.x / 100) * chartWidth;
         const y = chartPadding + chartHeight - (point.y / 100) * chartHeight;
 
@@ -375,10 +375,10 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
     if (data.length === 0 || data[0].data.length === 0) return;
 
     const series = data[0];
-    const total = series.data.reduce((sum, point) => sum + point.y, 0);
+    const total = series.data.reduce((sum: number, point: IChartDataPoint) => sum + point.y, 0);
     let currentAngle = -Math.PI / 2;
 
-    series.data.forEach((point, index) => {
+    series.data.forEach((point: IChartDataPoint, index: number) => {
       const sliceAngle = (point.y / total) * 2 * Math.PI;
 
       ctx.fillStyle = point.color || series.color || `hsl(${index * 360 / series.data.length}, 70%, 50%)`;
@@ -405,10 +405,10 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
     if (data.length === 0 || data[0].data.length === 0) return;
 
     const series = data[0];
-    const total = series.data.reduce((sum, point) => sum + point.y, 0);
+    const total = series.data.reduce((sum: number, point: IChartDataPoint) => sum + point.y, 0);
     let currentAngle = -Math.PI / 2;
 
-    series.data.forEach((point, index) => {
+    series.data.forEach((point: IChartDataPoint, index: number) => {
       const sliceAngle = (point.y / total) * 2 * Math.PI;
 
       ctx.fillStyle = point.color || series.color || `hsl(${index * 360 / series.data.length}, 70%, 50%)`;
@@ -443,8 +443,8 @@ export class ChartContainer extends PureComponent<IChartContainerProps, IChartCo
         selectedPoints={selectedPoints}
         loading={loading}
         error={error}
-        onCanvasRef={(ref) => { this.canvasRef.current = ref; }}
-        onContainerRef={(ref) => { this.containerRef.current = ref; }}
+        onCanvasRef={(ref: HTMLCanvasElement | null) => { this.canvasRef.current = ref; }}
+        onContainerRef={(ref: HTMLDivElement | null) => { this.containerRef.current = ref; }}
       />
     );
   }
