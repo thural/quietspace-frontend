@@ -30,11 +30,11 @@ class Text extends PureComponent<ITextProps> {
    */
   override render(): ReactNode {
     const { children, theme, className, testId, ...typographyProps } = this.props;
+    const textClassName = `${textStyles(theme, typographyProps)} ${className || ''}`.trim();
 
     return (
       <p
-        css={textStyles(theme, typographyProps)}
-        className={className}
+        className={textClassName}
         data-testid={testId}
       >
         {children}
