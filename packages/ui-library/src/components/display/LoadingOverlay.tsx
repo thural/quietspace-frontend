@@ -1,176 +1,239 @@
+/**
+ * Loading Overlay Component - Pure UI Component
+ * 
+ * Pure loading overlay component that renders UI without internal state management.
+ * All business logic is handled by LoadingOverlayContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
 
-import type { ReactNode } from 'react';
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
 import { css, keyframes } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
-import { getColor, getSpacing, getRadius, getShadow, getBorderWidth, getTypography } from '../../utils';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-// Emotion CSS utility functions
-const spinKeyframes = keyframes`
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-`;
-
-const createOverlayContainerStyles = (theme: any, visible: boolean, blur?: number, overlayColor?: string) => css`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: ${overlayColor || getColor(theme, 'overlay') || 'rgba(0, 0, 0, 0.5)'};
-  backdrop-filter: ${blur ? `blur(${blur}px)` : 'none'};
-  display: ${visible ? 'flex' : 'none'};
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-`;
-
-const createLoadingContentStyles = (theme: any, radius?: string, backgroundColor?: string) => css`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: ${getSpacing(theme, 'md')};
-  padding: ${getSpacing(theme, 'lg')};
-  background-color: ${backgroundColor || getColor(theme, 'background.primary')};
-  border-radius: ${getRadius(theme, radius || 'md')};
-  box-shadow: ${getShadow(theme, 'lg')};
-`;
-
-const createSpinnerStyles = (theme: any, size?: string, color?: string) => css`
-  width: ${getSpacing(theme, size || 'xl')};
-  height: ${getSpacing(theme, size || 'xl')};
-  border: ${getBorderWidth(theme, 'sm')} solid ${getColor(theme, 'background.secondary')};
-  border-top: ${getBorderWidth(theme, 'sm')} solid ${color || getColor(theme, 'brand.500')};
-  border-radius: ${getRadius(theme, 'full')};
-  animation: ${spinKeyframes} 1s linear infinite;
-`;
-
-// Props interfaces
-interface ILoadingOverlayProps extends IBaseComponentProps {
+/**
+ * Loading overlay component props interface
+ */
+export interface ILoadingOverlayProps {
+  /** Is overlay visible */
   visible?: boolean;
-  size?: string;
+  /** Loading spinner size */
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  /** Loading spinner color */
   color?: string;
+  /** Loading message */
   message?: string;
-
-  // Enhanced props for FullLoadingOverlay compatibility
-  radius?: 'sm' | 'md' | 'lg' | 'xl' | string;
+  /** Content radius */
+  radius?: 'sm' | 'md' | 'lg' | 'xl';
+  /** Background blur amount */
   blur?: number;
-
-  // Custom styling
+  /** Content background color */
   backgroundColor?: string;
+  /** Overlay background color */
   overlayColor?: string;
-
-  // Content
+  /** Custom content */
   children?: ReactNode;
-
-  // Accessibility
+  /** Accessibility label */
   ariaLabel?: string;
-}
-
-interface ILoadingOverlayState extends IBaseComponentState {
-  isVisible: boolean;
+  /** Theme tokens object - required for enterprise consistency */
+  theme: ThemeTokens;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Click handler */
+  onClick?: () => void;
+  /** Prevent click through */
+  preventClick?: boolean;
 }
 
 /**
- * Enterprise LoadingOverlay Component
+ * Loading Overlay Pure Component
  * 
- * Consolidated loading overlay component that handles both LoadingOverlay and FullLoadingOverlay use cases.
- * Features enhanced theme integration, accessibility, and enterprise patterns.
+ * Renders a loading overlay without internal state management.
+ * All business logic is handled by container component.
  */
-class LoadingOverlay extends BaseClassComponent<ILoadingOverlayProps, ILoadingOverlayState> {
+export class LoadingOverlay extends PureComponent<ILoadingOverlayProps> {
+  static displayName = 'LoadingOverlay';
+
   static defaultProps: Partial<ILoadingOverlayProps> = {
     visible: false,
-    size: 'xl',
+    size: 'md',
     radius: 'md',
-    blur: 0
+    blur: 0,
+    preventClick: true
   };
 
-  protected override getInitialState(): Partial<ILoadingOverlayState> {
-    return {
-      isVisible: this.props.visible || false
-    };
-  }
+  /**
+   * Spin animation keyframes
+   */
+  private spinKeyframes = keyframes`
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  `;
 
   /**
-   * Show the loading overlay
+   * Handle overlay click
    */
-  public show(): void {
-    this.safeSetState({ isVisible: true });
-  }
+  private handleOverlayClick = (): void => {
+    const { onClick, preventClick = true } = this.props;
+    if (onClick && !preventClick) {
+      onClick();
+    }
+  };
 
   /**
-   * Hide the loading overlay
+   * Get spinner size in pixels
    */
-  public hide(): void {
-    this.safeSetState({ isVisible: false });
-  }
+  private getSpinnerSize = (): string => {
+    const { theme, size = 'md' } = this.props;
+    
+    switch (size) {
+      case 'xs': return theme.spacing.sm;
+      case 'sm': return theme.spacing.md;
+      case 'md': return theme.spacing.lg;
+      case 'lg': return theme.spacing.xl;
+      case 'xl': return theme.spacing.xxl;
+      default: return theme.spacing.lg;
+    }
+  };
 
   /**
-   * Toggle the loading overlay visibility
+   * Get content radius
    */
-  public toggle(): void {
-    this.safeSetState(prev => ({ isVisible: !prev.isVisible }));
-  }
+  private getContentRadius = (): string => {
+    const { theme, radius = 'md' } = this.props;
+    
+    switch (radius) {
+      case 'xs': return theme.radius.sm;
+      case 'sm': return theme.radius.sm;
+      case 'md': return theme.radius.md;
+      case 'lg': return theme.radius.lg;
+      case 'xl': return theme.radius.xl;
+      default: return theme.radius.md;
+    }
+  };
 
   /**
-   * Check if overlay is visible
+   * Get spinner color
    */
-  public isShowing(): boolean {
-    const { visible = false } = this.props;
-    const { isVisible } = this.state;
-    return visible && isVisible;
-  }
+  private getSpinnerColor = (): string => {
+    const { theme, color } = this.props;
+    return color || theme.colors.brand[500];
+  };
 
-  protected override renderContent(): ReactNode {
+  /**
+   * Render spinner
+   */
+  private renderSpinner = (): ReactNode => {
+    const { theme } = this.props;
+    const spinnerSize = this.getSpinnerSize();
+    const spinnerColor = this.getSpinnerColor();
+
+    const spinnerStyles = css`
+      width: ${spinnerSize};
+      height: ${spinnerSize};
+      border: 2px solid ${theme.colors.border.light};
+      border-top: 2px solid ${spinnerColor};
+      border-radius: 50%;
+      animation: ${this.spinKeyframes} 1s linear infinite;
+    `;
+
+    return <div className={spinnerStyles} />;
+  };
+
+  /**
+   * Render loading content
+   */
+  private renderContent = (): ReactNode => {
     const {
-      visible = false,
-      size = '40px',
-      color,
-      message,
-      radius = 'md',
-      blur = 0,
-      backgroundColor,
-      overlayColor,
       children,
-      ariaLabel = 'Loading...',
-      testId,
-      className = ''
+      message,
+      theme,
+      backgroundColor,
+      radius = 'md'
     } = this.props;
 
-    const { isVisible } = this.state;
-    const shouldShow = visible && isVisible;
+    const contentStyles = css`
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: ${theme.spacing.md};
+      padding: ${theme.spacing.lg};
+      background: ${backgroundColor || theme.colors.background.primary};
+      border-radius: ${this.getContentRadius()};
+      box-shadow: ${theme.shadows.lg};
+    `;
 
-    if (!shouldShow) {
+    const messageStyles = css`
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.secondary};
+      text-align: center;
+      margin-top: ${theme.spacing.sm};
+    `;
+
+    return (
+      <div className={contentStyles}>
+        {children || this.renderSpinner()}
+        {message && <div className={messageStyles}>{message}</div>}
+      </div>
+    );
+  };
+
+  /**
+   * Main render method
+   */
+  override render(): ReactNode {
+    const {
+      visible = false,
+      theme,
+      className,
+      testId,
+      blur = 0,
+      overlayColor,
+      preventClick = true,
+      ariaLabel = 'Loading...'
+    } = this.props;
+
+    if (!theme) {
+      throw new Error('LoadingOverlay component requires a theme prop');
+    }
+
+    if (!visible) {
       return null;
     }
 
+    const overlayStyles = css`
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: ${overlayColor || 'rgba(0, 0, 0, 0.5)'};
+      backdrop-filter: ${blur > 0 ? `blur(${blur}px)` : 'none'};
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      ${preventClick ? css`
+        cursor: not-allowed;
+      ` : css`
+        cursor: pointer;
+      `}
+    `;
+
     return (
       <div
-        css={createOverlayContainerStyles((this.props as any).theme || {} as any, shouldShow, blur, overlayColor)}
-        className={className}
+        className={cx(overlayStyles, className)}
         data-testid={testId || 'loading-overlay'}
         role="dialog"
         aria-modal={true}
         aria-label={ariaLabel}
+        onClick={this.handleOverlayClick}
       >
-        <div
-          css={createLoadingContentStyles((this.props as any).theme || {} as any, radius, backgroundColor)}
-        >
-          {children || (
-            <>
-              <div css={createSpinnerStyles((this.props as any).theme || {} as any, size, color)} />
-              {message && (
-                <div style={{
-                  marginTop: getSpacing((this.props as any).theme, 'xs'),
-                  fontSize: getTypography((this.props as any).theme, 'fontSize.sm'),
-                  color: getColor((this.props as any).theme, 'text.primary'),
-                  textAlign: 'center'
-                }}>
-                  {message}
-                </div>
-              )}
-            </>
-          )}
-        </div>
+        {this.renderContent()}
       </div>
     );
   }

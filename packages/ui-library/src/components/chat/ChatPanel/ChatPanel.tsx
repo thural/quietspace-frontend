@@ -1,413 +1,580 @@
-import ChatHeadline from "./ChatHeadline";
-import MessageInput from "./MessageInput";
-import MessagesList from "./MessageList";
-import Placeholder from "./Placeholder";
-import { ChatBoard } from "../../styles/ChatPanelStyles";
-import ErrorComponent from "@/shared/errors/ErrorComponent";
-import { Text } from "../../../../shared/ui/components";
-import { useUnifiedChat } from "@features/chat/application/hooks/useUnifiedChat";
-import { MessageInputWithTyping, ChatPresenceBar, PresenceIndicator, TypingIndicator } from "@features/chat/components/ChatPresenceComponents";
-import withErrorBoundary from "@shared/hooks/withErrorBoundary";
-import styles from "../../styles/chatPanelStyles";
-import { validateIsNotUndefined } from "@/shared/utils/validations";
-import { PiChatsCircle } from "react-icons/pi";
-import { useParams } from "react-router-dom";
-import useUserQueries from "@/core/network/api/queries/userQueries";
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
-import { ReactNode } from "react";
-
 /**
- * Props for the ChatPanel component.
- */
-export interface IChatPanelProps extends IBaseComponentProps {
-    // No additional props needed - uses URL params
-}
-
-/**
- * State for the ChatPanel component.
- */
-interface IChatPanelState extends IBaseComponentState {
-    showAnalytics: boolean;
-    chatId: string;
-    user: any;
-    validatedChatId: string;
-    chat: any;
-    isLoading: boolean;
-    isError: boolean;
-    error: any;
-    messages: any;
-    participants: any;
-    onlineUsers: any[];
-    typingUsers: any[];
-    recipient: any;
-    recipientId: string;
-    recipientName: string;
-    performanceSummary: any;
-}
-
-/**
- * ChatPanel component that handles displaying and sending messages in a chat.
+ * Chat Panel Component - Pure UI Component
  * 
- * Now uses modern useUnifiedChat with real-time features, presence management, and performance monitoring.
+ * Pure chat panel component that renders UI without internal state management.
+ * All business logic is handled by ChatPanelContainer.
  * 
- * Converted to class-based component following enterprise patterns.
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
  */
-class ChatPanel extends BaseClassComponent<IChatPanelProps, IChatPanelState> {
 
-    private userQueries: any;
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-    protected override getInitialState(): Partial<IChatPanelState> {
-        return {
-            showAnalytics: false,
-            chatId: '',
-            user: null,
-            validatedChatId: '',
-            chat: null,
-            isLoading: true,
-            isError: false,
-            error: null,
-            messages: null,
-            participants: null,
-            onlineUsers: [],
-            typingUsers: [],
-            recipient: null,
-            recipientId: '',
-            recipientName: '',
-            performanceSummary: null
-        };
-    }
-
-    protected override onMount(): void {
-        super.onMount();
-        this.initializeChat();
-    }
-
-    protected override onUpdate(): void {
-        this.updateChatState();
-    }
-
-    /**
-     * Initialize chat data
-     */
-    private initializeChat = (): void => {
-        try {
-            const { chatId } = useParams();
-            const { chatId: validatedChatId } = validateIsNotUndefined({ chatId });
-
-            this.userQueries = useUserQueries();
-            const user = this.userQueries.getSignedUserElseThrow();
-
-            // Use modern useUnifiedChat with all features enabled
-            const chat = useUnifiedChat(user.id, validatedChatId, {
-                enableRealTime: true,
-                enableOptimisticUpdates: true,
-                cacheStrategy: 'moderate'
-            });
-
-            this.safeSetState({
-                chatId: chatId || '',
-                validatedChatId,
-                user,
-                chat
-            });
-
-            this.updateChatState();
-        } catch (error: unknown) {
-            console.error(error);
-            const errorMessage = `Error loading chat: ${(error as Error).message}`;
-            this.safeSetState({
-                isError: true,
-                error: errorMessage
-            });
-        }
-    };
-
-    /**
-     * Update chat state from hook
-     */
-    private updateChatState = (): void => {
-        if (!this.state.chat) return;
-
-        const {
-            messages,
-            participants,
-            isLoading,
-            isError,
-            error,
-            getMetrics,
-            getPerformanceSummary,
-            getUserPresence,
-            getTypingUsers,
-            getOnlineUsers
-        } = this.state.chat;
-
-        const { validatedChatId, user } = this.state;
-
-        // Get participant information
-        const participantIds = participants?.map((p: any) => p.id) || [];
-        const onlineUsers = getOnlineUsers?.(validatedChatId, participantIds) || [];
-        const typingUsers = getTypingUsers?.(validatedChatId) || [];
-
-        // Get recipient information (first other participant)
-        const recipient = participants?.find((p: any) => p.id !== user.id);
-        const recipientId = recipient?.id || '';
-        const recipientName = recipient?.username || 'Unknown';
-
-        // Get performance summary
-        const performanceSummary = getPerformanceSummary?.();
-
-        this.safeSetState({
-            messages,
-            participants,
-            isLoading,
-            isError,
-            error,
-            onlineUsers,
-            typingUsers,
-            recipient,
-            recipientId,
-            recipientName,
-            performanceSummary
-        });
-    };
-
-    /**
-     * Handle errors with modern error recovery
-     */
-    private handleRetry = async (): Promise<void> => {
-        await this.state.chat?.retryFailedQueries?.();
-    };
-
-    /**
-     * Handle message sending with analytics
-     */
-    private handleSendMessage = async (messageText: string): Promise<void> => {
-        try {
-            const { validatedChatId, chat, recipientId } = this.state;
-
-            await chat.sendMessage({
-                chatId: validatedChatId,
-                messageData: {
-                    content: messageText,
-                    type: 'text',
-                    timestamp: Date.now()
-                }
-            });
-
-            // Track analytics event
-            chat.recordAnalyticsEvent?.({
-                type: 'message_sent',
-                userId: this.state.user.id,
-                chatId: validatedChatId,
-                timestamp: Date.now(),
-                metadata: {
-                    messageLength: messageText.length,
-                    recipientId
-                }
-            });
-        } catch (error) {
-            console.error('Failed to send message:', error);
-        }
-    };
-
-    /**
-     * Handle chat deletion with analytics
-     */
-    private handleDeleteChat = async (): Promise<void> => {
-        try {
-            const { validatedChatId, chat } = this.state;
-            await chat.deleteChat(validatedChatId);
-            chat.recordAnalyticsEvent?.({
-                type: 'chat_deleted',
-                userId: this.state.user.id,
-                chatId: validatedChatId,
-                timestamp: Date.now()
-            });
-        } catch (error) {
-            console.error('Failed to delete chat:', error);
-        }
-    };
-
-    /**
-     * Toggle analytics visibility
-     */
-    private toggleAnalytics = (): void => {
-        this.safeSetState(prev => ({ showAnalytics: !prev.showAnalytics }));
-    };
-
-    /**
-     * Render error state
-     */
-    private renderError = (): ReactNode => {
-        const { chat, error } = this.state;
-        const errors = chat?.getErrorSummary?.();
-
-        return (
-            <ErrorComponent
-                message={`Error loading chat: ${error?.message || 'Unknown error'}`}
-                action={
-                    <button
-                        onClick={this.handleRetry}
-                        className="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                    >
-                        Retry
-                    </button>
-                }
-            >
-                {errors?.map((err: any, index: number) => (
-                    <div key={index} className="text-sm text-gray-600 mt-1">
-                        {err.type}: {err.error}
-                    </div>
-                ))}
-            </ErrorComponent>
-        );
-    };
-
-    /**
-     * Render messages or placeholder
-     */
-    private renderMessages = (): ReactNode => {
-        const { messages, user, recipientName } = this.state;
-
-        if (!messages?.pages?.length) {
-            return <Placeholder Icon={PiChatsCircle} message="there's no messages, start a chat" type="h4" />;
-        }
-
-        // Flatten all message pages
-        const allMessages = messages.pages.flatMap((page: any) => page.data || []);
-        const messageCount = allMessages.length;
-
-        if (messageCount === 0) {
-            return (
-                <Text className="system-message" textAlign="center">
-                    send your first message to <strong>{recipientName}</strong>
-                </Text>
-            );
-        }
-
-        return (
-            <MessagesList
-                hasNextPage={messages.hasNextPage}
-                isFetchingNextPage={messages.isFetchingNextPage}
-                signedUserId={user.id}
-                fetchNextPage={messages.fetchNextPage}
-                messages={allMessages}
-            />
-        );
-    };
-
-    protected override renderContent(): ReactNode {
-        const { isLoading, isError, showAnalytics, recipientName, onlineUsers, typingUsers, recipientId, performanceSummary, messages, participants, validatedChatId } = this.state;
-
-        if (isError) {
-            return this.renderError();
-        }
-
-        if (isLoading) return <Text className="system-message" textAlign="center">loading messages ...</Text>;
-
-        // Flatten all message pages for analytics
-        const allMessages = messages?.pages?.flatMap((page: any) => page.data || []) || [];
-        const messageCount = allMessages.length;
-        const participantIds = participants?.map((p: any) => p.id) || [];
-
-        return (
-            <ChatBoard>
-                {/* Chat Header with presence */}
-                <div className="border-b border-gray-200 px-4 py-3 bg-white">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                            <div>
-                                <h3 className="text-lg font-semibold text-gray-900">{recipientName}</h3>
-                                <div className="flex items-center space-x-2 text-sm text-gray-500">
-                                    <span>{onlineUsers.length} online</span>
-                                    {typingUsers.length > 0 && (
-                                        <span className="text-blue-600">{typingUsers.length} typing</span>
-                                    )}
-                                </div>
-                            </div>
-                            {recipientId && (
-                                <PresenceIndicator
-                                    userId={recipientId}
-                                    showStatus={true}
-                                    showTyping={true}
-                                />
-                            )}
-                        </div>
-
-                        {/* Performance and Analytics */}
-                        <div className="flex items-center space-x-2">
-                            {performanceSummary && (
-                                <div className={`text-xs px-2 py-1 rounded ${performanceSummary.overall === 'excellent' ? 'bg-green-100 text-green-700' :
-                                    performanceSummary.overall === 'good' ? 'bg-blue-100 text-blue-700' :
-                                        'bg-yellow-100 text-yellow-700'
-                                    }`}>
-                                    {performanceSummary.overall}
-                                </div>
-                            )}
-                            <button
-                                onClick={this.toggleAnalytics}
-                                className="text-xs px-2 py-1 bg-gray-100 rounded hover:bg-gray-200"
-                            >
-                                {showAnalytics ? 'Hide' : 'Show'} Analytics
-                            </button>
-                            <button
-                                onClick={this.handleDeleteChat}
-                                className="text-xs px-2 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200"
-                            >
-                                Delete Chat
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Analytics Panel */}
-                {showAnalytics && this.state.chat?.getMetrics && (
-                    <div className="border-b border-gray-200 px-4 py-3 bg-gray-50">
-                        <h4 className="text-sm font-medium text-gray-900 mb-2">Chat Analytics</h4>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-                            <div className="bg-white p-2 rounded">
-                                <div className="font-medium">Messages</div>
-                                <div className="text-gray-600">{messageCount}</div>
-                            </div>
-                            <div className="bg-white p-2 rounded">
-                                <div className="font-medium">Participants</div>
-                                <div className="text-gray-600">{participants?.length || 0}</div>
-                            </div>
-                            <div className="bg-white p-2 rounded">
-                                <div className="font-medium">Online</div>
-                                <div className="text-gray-600">{onlineUsers.length}</div>
-                            </div>
-                            <div className="bg-white p-2 rounded">
-                                <div className="font-medium">Typing</div>
-                                <div className="text-gray-600">{typingUsers.length}</div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Messages */}
-                {this.renderMessages()}
-
-                {/* Typing Indicator */}
-                <TypingIndicator
-                    chatId={validatedChatId}
-                    participantIds={participantIds}
-                />
-
-                {/* Presence Bar */}
-                <ChatPresenceBar
-                    chatId={validatedChatId}
-                    participantIds={participantIds}
-                />
-
-                {/* Message Input with Typing */}
-                <MessageInputWithTyping
-                    chatId={validatedChatId}
-                    onSendMessage={this.handleSendMessage}
-                />
-            </ChatBoard>
-        );
-    }
+/**
+ * Message interface
+ */
+export interface IChatMessage {
+  /** Message ID */
+  id: string;
+  /** Message content */
+  content: string;
+  /** Sender ID */
+  senderId: string;
+  /** Sender name */
+  senderName: string;
+  /** Sender avatar */
+  senderAvatar?: string;
+  /** Timestamp */
+  timestamp: string;
+  /** Is from current user */
+  isOwn: boolean;
+  /** Message type */
+  type: 'text' | 'image' | 'file';
+  /** Message status */
+  status: 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
 }
 
-export default withErrorBoundary(ChatPanel);
+/**
+ * Chat interface
+ */
+export interface IChat {
+  /** Chat ID */
+  id: string;
+  /** Chat name */
+  name: string;
+  /** Chat type */
+  type: 'direct' | 'group';
+  /** Participants */
+  participants: IChatUser[];
+  /** Last message */
+  lastMessage?: IChatMessage;
+  /** Created at */
+  createdAt: string;
+  /** Updated at */
+  updatedAt: string;
+}
+
+/**
+ * User interface
+ */
+export interface IChatUser {
+  /** User ID */
+  id: string;
+  /** User name */
+  name: string;
+  /** User avatar */
+  avatar?: string;
+  /** User status */
+  status: 'online' | 'offline' | 'away' | 'busy';
+  /** Is typing */
+  isTyping?: boolean;
+}
+
+/**
+ * Performance summary interface
+ */
+export interface IPerformanceSummary {
+  /** Total messages */
+  totalMessages: number;
+  /** Active users */
+  activeUsers: number;
+  /** Average response time */
+  averageResponseTime: number;
+  /** Error rate */
+  errorRate: number;
+}
+
+/**
+ * Chat Panel component props interface
+ */
+export interface IChatPanelProps {
+  /** Current chat */
+  chat: IChat;
+  /** Array of messages */
+  messages: IChatMessage[];
+  /** Current user */
+  currentUser: IChatUser;
+  /** Online users */
+  onlineUsers: IChatUser[];
+  /** Typing users */
+  typingUsers: IChatUser[];
+  /** Performance summary */
+  performanceSummary?: IPerformanceSummary;
+  /** Theme tokens object - required for enterprise consistency */
+  theme: ThemeTokens;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Is loading */
+  isLoading?: boolean;
+  /** Show analytics */
+  showAnalytics?: boolean;
+  /** Recipient */
+  recipient?: IChatUser;
+  /** Message send handler */
+  onMessageSend?: (content: string) => Promise<void>;
+  /** User select handler */
+  onUserSelect?: (userId: string) => void;
+  /** Toggle analytics handler */
+  onToggleAnalytics?: () => void;
+  /** Panel variant */
+  variant?: 'default' | 'compact' | 'fullscreen';
+}
+
+/**
+ * Chat Panel Pure Component
+ * 
+ * Renders a chat panel without internal state management.
+ * All business logic is handled by container component.
+ */
+export class ChatPanel extends PureComponent<IChatPanelProps> {
+  static displayName = 'ChatPanel';
+
+  static defaultProps: Partial<IChatPanelProps> = {
+    isLoading: false,
+    showAnalytics: false,
+    variant: 'default'
+  };
+
+  /**
+   * Handle message send
+   */
+  private handleMessageSend = async (content: string): Promise<void> => {
+    const { onMessageSend } = this.props;
+    if (onMessageSend && content.trim()) {
+      await onMessageSend(content);
+    }
+  };
+
+  /**
+   * Handle user select
+   */
+  private handleUserSelect = (userId: string): void => {
+    const { onUserSelect } = this.props;
+    if (onUserSelect) {
+      onUserSelect(userId);
+    }
+  };
+
+  /**
+   * Handle toggle analytics
+   */
+  private handleToggleAnalytics = (): void => {
+    const { onToggleAnalytics } = this.props;
+    if (onToggleAnalytics) {
+      onToggleAnalytics();
+    }
+  };
+
+  /**
+   * Format timestamp
+   */
+  private formatTimestamp = (timestamp: string): string => {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+
+    if (minutes < 1) return 'just now';
+    if (minutes < 60) return `${minutes}m ago`;
+    if (hours < 24) return `${hours}h ago`;
+    return `${days}d ago`;
+  };
+
+  /**
+   * Render chat headline
+   */
+  private renderHeadline = (): ReactNode => {
+    const { chat, recipient, theme, showAnalytics = false } = this.props;
+    
+    const headlineStyles = css`
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: ${theme.spacing.md};
+      border-bottom: 1px solid ${theme.colors.border.light};
+      background: ${theme.colors.background.primary};
+    `;
+
+    const chatInfoStyles = css`
+      display: flex;
+      align-items: center;
+      gap: ${theme.spacing.sm};
+    `;
+
+    const chatNameStyles = css`
+      font-size: ${theme.typography.fontSize.lg};
+      font-weight: ${theme.typography.fontWeight.semibold};
+      color: ${theme.colors.text.primary};
+      margin: 0;
+    `;
+
+    const recipientInfoStyles = css`
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.secondary};
+    `;
+
+    const buttonStyles = css`
+      background: none;
+      border: none;
+      color: ${theme.colors.text.secondary};
+      cursor: pointer;
+      padding: ${theme.spacing.sm};
+      border-radius: ${theme.radius.sm};
+      transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+      
+      &:hover {
+        color: ${theme.colors.brand[600]};
+        background: ${theme.colors.background.tertiary};
+      }
+    `;
+
+    return (
+      <div className={headlineStyles}>
+        <div className={chatInfoStyles}>
+          <h3 className={chatNameStyles}>
+            {recipient ? recipient.name : chat.name}
+          </h3>
+          {recipient && (
+            <div className={recipientInfoStyles}>
+              {recipient.status}
+            </div>
+          )}
+        </div>
+        
+        <button className={buttonStyles} onClick={this.handleToggleAnalytics}>
+          📊 {showAnalytics ? 'Hide' : 'Show'} Analytics
+        </button>
+      </div>
+    );
+  };
+
+  /**
+   * Render messages list
+   */
+  private renderMessagesList = (): ReactNode => {
+    const { messages, currentUser, theme } = this.props;
+    
+    const messagesListStyles = css`
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: ${theme.spacing.md};
+      overflow-y: auto;
+      background: ${theme.colors.background.primary};
+    `;
+
+    const messageStyles = css`
+      display: flex;
+      margin-bottom: ${theme.spacing.md};
+      align-items: flex-start;
+      ${css`
+        flex-direction: column;
+        align-items: flex-end;
+      `}
+    `;
+
+    const messageBubbleStyles = css`
+      max-width: 70%;
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
+      border-radius: ${theme.radius.lg};
+      background: ${theme.colors.background.tertiary};
+      color: ${theme.colors.text.primary};
+      word-wrap: break-word;
+    `;
+
+    const ownMessageStyles = css`
+      background: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
+    `;
+
+    const messageContentStyles = css`
+      margin-bottom: ${theme.spacing.xs};
+    `;
+
+    const messageMetaStyles = css`
+      font-size: ${theme.typography.fontSize.xs};
+      color: ${theme.colors.text.tertiary};
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: ${theme.spacing.sm};
+    `;
+
+    return (
+      <div className={messagesListStyles}>
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className={cx(messageStyles, message.isOwn && ownMessageStyles)}
+          >
+            <div className={cx(messageBubbleStyles, message.isOwn && ownMessageStyles)}>
+              <div className={messageContentStyles}>
+                {message.content}
+              </div>
+              <div className={messageMetaStyles}>
+                <span>{message.senderName}</span>
+                <span>{this.formatTimestamp(message.timestamp)}</span>
+                <span>{message.status}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  /**
+   * Render message input
+   */
+  private renderMessageInput = (): ReactNode => {
+    const { typingUsers, theme } = this.props;
+    
+    const inputAreaStyles = css`
+      padding: ${theme.spacing.md};
+      border-top: 1px solid ${theme.colors.border.light};
+      background: ${theme.colors.background.secondary};
+    `;
+
+    const inputWrapperStyles = css`
+      display: flex;
+      gap: ${theme.spacing.sm};
+      align-items: center;
+    `;
+
+    const inputStyles = css`
+      flex: 1;
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
+      border: 1px solid ${theme.colors.border.medium};
+      border-radius: ${theme.radius.md};
+      background: ${theme.colors.background.primary};
+      color: ${theme.colors.text.primary};
+      font-size: ${theme.typography.fontSize.base};
+      
+      &:focus {
+        outline: none;
+        border-color: ${theme.colors.brand[500]};
+        box-shadow: 0 0 0 2px ${theme.colors.brand[200]};
+      }
+    `;
+
+    const sendButtonStyles = css`
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
+      background: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
+      border: none;
+      border-radius: ${theme.radius.md};
+      cursor: pointer;
+      font-weight: ${theme.typography.fontWeight.medium};
+      transition: background ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+      
+      &:hover {
+        background: ${theme.colors.brand[600]};
+      }
+      
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    `;
+
+    const typingIndicatorStyles = css`
+      font-size: ${theme.typography.fontSize.xs};
+      color: ${theme.colors.text.tertiary};
+      margin-top: ${theme.spacing.xs};
+    `;
+
+    return (
+      <div className={inputAreaStyles}>
+        <div className={inputWrapperStyles}>
+          <input
+            type="text"
+            className={inputStyles}
+            placeholder="Type a message..."
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && e.currentTarget.value.trim()) {
+                this.handleMessageSend(e.currentTarget.value);
+                e.currentTarget.value = '';
+              }
+            }}
+          />
+          <button
+            className={sendButtonStyles}
+            onClick={() => {
+              const input = document.querySelector(`.${inputStyles}`) as HTMLInputElement;
+              if (input && input.value.trim()) {
+                this.handleMessageSend(input.value);
+                input.value = '';
+              }
+            }}
+          >
+            Send
+          </button>
+        </div>
+        
+        {typingUsers.length > 0 && (
+          <div className={typingIndicatorStyles}>
+            {typingUsers.map(user => user.name).join(', ')} {typingUsers.length === 1 ? 'is' : 'are'} typing...
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * Render analytics panel
+   */
+  private renderAnalyticsPanel = (): ReactNode => {
+    const { performanceSummary, theme, showAnalytics = false } = this.props;
+    
+    if (!showAnalytics || !performanceSummary) return null;
+
+    const analyticsStyles = css`
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 300px;
+      height: 100%;
+      background: ${theme.colors.background.primary};
+      border-left: 1px solid ${theme.colors.border.light};
+      padding: ${theme.spacing.md};
+      overflow-y: auto;
+      z-index: 1000;
+    `;
+
+    const analyticsHeaderStyles = css`
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: ${theme.spacing.md};
+    `;
+
+    const titleStyles = css`
+      font-size: ${theme.typography.fontSize.lg};
+      font-weight: ${theme.typography.fontWeight.semibold};
+      color: ${theme.colors.text.primary};
+      margin: 0;
+    `;
+
+    const metricStyles = css`
+      margin-bottom: ${theme.spacing.md};
+      padding: ${theme.spacing.sm};
+      background: ${theme.colors.background.secondary};
+      border-radius: ${theme.radius.md};
+    `;
+
+    const metricLabelStyles = css`
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.secondary};
+      margin-bottom: ${theme.spacing.xs};
+    `;
+
+    const metricValueStyles = css`
+      font-size: ${theme.typography.fontSize.xl};
+      font-weight: ${theme.typography.fontWeight.semibold};
+      color: ${theme.colors.text.primary};
+    `;
+
+    return (
+      <div className={analyticsStyles}>
+        <div className={analyticsHeaderStyles}>
+          <h3 className={titleStyles}>Chat Analytics</h3>
+          <button onClick={this.handleToggleAnalytics}>✕</button>
+        </div>
+        
+        <div className={metricStyles}>
+          <div className={metricLabelStyles}>Total Messages</div>
+          <div className={metricValueStyles}>{performanceSummary.totalMessages}</div>
+        </div>
+        
+        <div className={metricStyles}>
+          <div className={metricLabelStyles}>Active Users</div>
+          <div className={metricValueStyles}>{performanceSummary.activeUsers}</div>
+        </div>
+        
+        <div className={metricStyles}>
+          <div className={metricLabelStyles}>Avg Response Time</div>
+          <div className={metricValueStyles}>{performanceSummary.averageResponseTime}ms</div>
+        </div>
+        
+        <div className={metricStyles}>
+          <div className={metricLabelStyles}>Error Rate</div>
+          <div className={metricValueStyles}>{(performanceSummary.errorRate * 100).toFixed(1)}%</div>
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Main render method
+   */
+  override render(): ReactNode {
+    const {
+      chat,
+      theme,
+      className,
+      testId,
+      variant = 'default',
+      isLoading = false,
+      showAnalytics = false
+    } = this.props;
+
+    if (!theme) {
+      throw new Error('ChatPanel component requires a theme prop');
+    }
+
+    const panelStyles = css`
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: ${theme.colors.background.primary};
+      position: relative;
+      ${variant === 'fullscreen' ? css`
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9999;
+      ` : ''}
+    `;
+
+    const loadingStyles = css`
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100%;
+      background: ${theme.colors.background.primary};
+    `;
+
+    const loadingTextStyles = css`
+      font-size: ${theme.typography.fontSize.lg};
+      color: ${theme.colors.text.secondary};
+      margin-top: ${theme.spacing.md};
+    `;
+
+    if (isLoading) {
+      return (
+        <div className={loadingStyles}>
+          <div>🔄</div>
+          <div className={loadingTextStyles}>Loading chat...</div>
+        </div>
+      );
+    }
+
+    return (
+      <div className={cx(panelStyles, className)} data-testid={testId}>
+        {this.renderHeadline()}
+        {this.renderMessagesList()}
+        {this.renderMessageInput()}
+        {this.renderAnalyticsPanel()}
+      </div>
+    );
+  }
+}

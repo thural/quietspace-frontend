@@ -1,54 +1,97 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
-import { ReactNode } from 'react';
-import { IInputBoxStyledProps, IInputBoxStyledState } from './interfaces';
-import { InputBoxWrapper } from './styles';
+/**
+ * Input Box Styled Component - Pure UI Component
+ * 
+ * Pure input box styled component that renders UI without internal state management.
+ * All business logic is handled by InputBoxStyledContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { createInputBoxWrapperStyles } from './styles';
 
 /**
- * Extended props interface for InputBoxStyled component
+ * Input Box Styled component props interface
  */
-interface IInputBoxStyledExtendedProps extends IInputBoxStyledProps, IBaseComponentProps {
-  /** Additional className for styling */
+export interface IInputBoxStyledProps {
+  /** Child elements */
+  children: ReactNode;
+  /** Theme tokens object - required for enterprise consistency */
+  theme: ThemeTokens;
+  /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */
   testId?: string;
+  /** Box variant */
+  variant?: 'default' | 'outlined' | 'elevated';
+  /** Box size */
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  /** Disabled state */
+  disabled?: boolean;
+  /** Click handler */
+  onClick?: () => void;
 }
 
 /**
- * Extended state interface for InputBoxStyled component
- */
-interface IInputBoxStyledExtendedState extends IInputBoxStyledState, IBaseComponentState {
-  /** Additional state properties if needed */
-}
-
-/**
- * Enterprise InputBoxStyled Component
+ * Input Box Styled Pure Component
  * 
- * A flexible container component for form inputs that follows enterprise architecture patterns.
- * Features proper decoupling, BaseClassComponent inheritance, and Emotion CSS styling.
+ * Renders a styled container for form inputs without internal state management.
+ * All business logic is handled by the container component.
  */
-export class InputBoxStyled extends BaseClassComponent<IInputBoxStyledExtendedProps, IInputBoxStyledExtendedState> {
-  protected override getInitialState(): Partial<IInputBoxStyledExtendedState> {
-    return {};
-  }
+export class InputBoxStyled extends PureComponent<IInputBoxStyledProps> {
+  static displayName = 'InputBoxStyled';
 
-  protected override renderContent(): ReactNode {
+  static defaultProps: Partial<IInputBoxStyledProps> = {
+    variant: 'default',
+    size: 'md',
+    disabled: false,
+    testId: 'input-box-styled'
+  };
+
+  /**
+   * Handle click event
+   */
+  private handleClick = (): void => {
+    const { onClick, disabled } = this.props;
+    if (!disabled && onClick) {
+      onClick();
+    }
+  };
+
+  /**
+   * Main render method
+   */
+  override render(): ReactNode {
     const {
       children,
       theme,
       className,
-      testId = 'input-box-styled'
+      testId = 'input-box-styled',
+      variant = 'default',
+      size = 'md',
+      disabled = false,
+      onClick
     } = this.props;
+
+    if (!theme) {
+      throw new Error('InputBoxStyled component requires a theme prop');
+    }
+
+    const styles = createInputBoxWrapperStyles(theme);
 
     return (
       <div
-        css={InputBoxWrapper(theme || {} as any)}
-        className={className}
+        className={cx(styles, className)}
         data-testid={testId}
+        onClick={onClick ? this.handleClick : undefined}
+        role={onClick ? 'button' : undefined}
+        tabIndex={onClick && !disabled ? 0 : undefined}
       >
         {children}
       </div>
     );
   }
 }
-
-export default InputBoxStyled;

@@ -1,536 +1,619 @@
-import useUserQueries from "@/core/network/api/queries/userQueries";
-import DefaultContainer from "@/shared/DefaultContainer";
-import ErrorComponent from "@/shared/errors/ErrorComponent";
-import { useUnifiedChat } from "@features/chat/application/hooks/useUnifiedChat";
-import { ChatPresenceBar, PresenceIndicator } from "@features/chat/components/ChatPresenceComponents";
-import { AnalyticsProvider, useAnalytics } from "@features/chat/presentation/components/analytics/AnalyticsProvider";
-import AnalyticsDashboard from "@features/chat/presentation/components/analytics/AnalyticsDashboard";
-import MetricsDisplay from "@features/chat/presentation/components/analytics/MetricsDisplay";
-import {
-    ErrorBoundaryEnhanced,
-    errorClassifier,
-    errorReporter,
-    type ErrorContext
-} from "@features/chat/presentation/components/errors";
-import withErrorBoundary from "@shared/hooks/withErrorBoundary";
-import { Container, Contacts, Messages } from "../styles/chatContainerStyles";
-import { GenericWrapper } from "@shared-types/sharedComponentTypes";
-import { LoadingSpinner } from "@/shared/ui/components";
-import ChatSidebar from "./sidebar/ChatSidebar";
-import React from 'react';
-import { FiBarChart2, FiX, FiRefreshCw } from "react-icons/fi";
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { IChatContainerProps, IChatContainerState, IChatData, IChatMetrics, IPerformanceSummary } from './interfaces/IChatContainer';
-
 /**
- * ChatContainer Service - Handles chat operations and data management
- */
-class ChatContainerService {
-    private userQueries: any;
-    private errorClassifier: any;
-    private errorReporter: any;
-
-    constructor(userQueries: any, errorClassifier: any, errorReporter: any) {
-        this.userQueries = userQueries;
-        this.errorClassifier = errorClassifier;
-        this.errorReporter = errorReporter;
-    }
-
-    /**
-     * Get current user data
-     */
-    async getCurrentUser(): Promise<any> {
-        try {
-            return this.userQueries.getSignedUserElseThrow();
-        } catch (error) {
-            throw new Error(`Authentication error: ${(error as Error).message}`);
-        }
-    }
-
-    /**
-     * Classify and report error
-     */
-    async handleChatError(error: Error, context: {
-        component: string;
-        action: string;
-        userId: string;
-        environment?: string;
-        userAgent?: string;
-        url?: string;
-    }): Promise<void> {
-        const classification = this.errorClassifier.classifyError(error, {
-            ...context,
-            environment: context.environment || process.env.NODE_ENV || 'development',
-            timestamp: new Date(),
-            userAgent: context.userAgent || navigator.userAgent,
-            url: context.url || window.location.href
-        });
-
-        await this.errorReporter.reportError(error, classification, context);
-    }
-
-    /**
-     * Get performance metrics summary
-     */
-    getPerformanceSummary(chat: any): IPerformanceSummary | null {
-        try {
-            return chat.getPerformanceSummary?.() || null;
-        } catch (error) {
-            console.error('Error getting performance summary:', error);
-            return null;
-        }
-    }
-
-    /**
-     * Get error summary from chat
-     */
-    getErrorSummary(chat: any): any {
-        try {
-            return chat.getErrorSummary?.() || null;
-        } catch (error) {
-            console.error('Error getting error summary:', error);
-            return null;
-        }
-    }
-}
-
-/**
- * ChatContainer Component - Class-based implementation
+ * Chat Container Component - Pure UI Component
  * 
- * Main chat container with analytics and real-time features. Manages chat data fetching,
- * performance monitoring, error handling, and provides analytics dashboard capabilities.
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * Pure chat container component that renders UI without internal state management.
+ * All business logic is handled by ChatContainerContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
  */
-class ChatContainer extends BaseClassComponent<IChatContainerProps, IChatContainerState> {
-    private chatService: ChatContainerService;
-    private userQueries: any;
-    private chat: any;
 
-    constructor(props: IChatContainerProps) {
-        super(props);
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
-        this.userQueries = useUserQueries();
-        this.chatService = new ChatContainerService(
-            this.userQueries,
-            errorClassifier,
-            errorReporter
-        );
-
-        this.state = {
-            isMounted: false,
-            isLoading: true,
-            hasError: false,
-            error: undefined,
-            chats: [],
-            selectedChatId: null,
-            showAnalytics: false,
-            showMetrics: false,
-            performanceSummary: null,
-            metrics: {
-                totalMessages: 0,
-                activeUsers: 0,
-                responseTime: 0,
-                errorRate: 0,
-                performance: 'good'
-            }
-        };
-    }
-
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.initializeChatContainer();
-    }
-
-    override componentDidUpdate(prevProps: IChatContainerProps): void {
-        if (prevProps.userId !== this.props.userId) {
-            this.initializeChatContainer();
-        }
-
-        if (prevProps.showAnalytics !== this.props.showAnalytics) {
-            this.setState({ showAnalytics: !!this.props.showAnalytics });
-        }
-
-        if (prevProps.showMetrics !== this.props.showMetrics) {
-            this.setState({ showMetrics: !!this.props.showMetrics });
-        }
-    }
-
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
-    }
-
-    /**
-     * Initialize chat container with user data and chat functionality
-     */
-    private initializeChatContainer = async (): Promise<void> => {
-        try {
-            this.setState({ isLoading: true, hasError: false, error: undefined });
-
-            const user = await this.chatService.getCurrentUser();
-
-            // Initialize unified chat with modern features
-            this.chat = useUnifiedChat(user.id, undefined, {
-                enableRealTime: this.props.enableRealTime !== false,
-                enableOptimisticUpdates: this.props.enableOptimisticUpdates !== false,
-                cacheStrategy: this.props.cacheStrategy || 'moderate'
-            });
-
-            const { chats, isLoading, isError, error, getMetrics } = this.chat;
-
-            // Update state with chat data
-            this.setState({
-                isLoading: isLoading || false,
-                hasError: isError || false,
-                error: error || undefined,
-                chats: chats?.content || [],
-                performanceSummary: this.chatService.getPerformanceSummary(this.chat)
-            });
-
-            // Set initial analytics and metrics visibility from props
-            if (this.props.showAnalytics !== undefined) {
-                this.setState({ showAnalytics: this.props.showAnalytics });
-            }
-            if (this.props.showMetrics !== undefined) {
-                this.setState({ showMetrics: this.props.showMetrics });
-            }
-
-        } catch (error) {
-            await this.handleError(error as Error);
-        }
-    };
-
-    /**
-     * Handle errors with classification and reporting
-     */
-    private handleError = async (error: Error): Promise<void> => {
-        try {
-            const user = await this.chatService.getCurrentUser();
-
-            await this.chatService.handleChatError(error, {
-                component: 'ChatContainer',
-                action: 'initialize-chat-container',
-                userId: user.id
-            });
-
-            this.setState({
-                hasError: true,
-                error,
-                isLoading: false
-            });
-
-            if (this.props.onError) {
-                this.props.onError(error);
-            }
-
-        } catch (reportingError) {
-            console.error('Error in error handling:', reportingError);
-            this.setState({
-                hasError: true,
-                error,
-                isLoading: false
-            });
-        }
-    };
-
-    /**
-     * Handle retry operation
-     */
-    private handleRetry = async (): Promise<void> => {
-        try {
-            if (this.props.onRetry) {
-                await this.props.onRetry();
-            } else if (this.chat?.retryFailedQueries) {
-                await this.chat.retryFailedQueries();
-            } else {
-                await this.initializeChatContainer();
-            }
-        } catch (error) {
-            await this.handleError(error as Error);
-        }
-    };
-
-    /**
-     * Handle chat selection
-     */
-    private handleChatSelect = (chatId: string): void => {
-        this.setState({ selectedChatId: chatId });
-
-        if (this.props.onChatSelect) {
-            this.props.onChatSelect(chatId);
-        }
-    };
-
-    /**
-     * Toggle analytics dashboard
-     */
-    private toggleAnalytics = (): void => {
-        const newShowAnalytics = !this.state.showAnalytics;
-        this.setState({ showAnalytics: newShowAnalytics });
-
-        if (this.props.onAnalyticsToggle) {
-            this.props.onAnalyticsToggle(newShowAnalytics);
-        }
-    };
-
-    /**
-     * Toggle metrics display
-     */
-    private toggleMetrics = (): void => {
-        const newShowMetrics = !this.state.showMetrics;
-        this.setState({ showMetrics: newShowMetrics });
-
-        if (this.props.onMetricsToggle) {
-            this.props.onMetricsToggle(newShowMetrics);
-        }
-    };
-
-    /**
-     * Get metrics data for display
-     */
-    private getMetricsData = (): IChatMetrics => {
-        if (this.chat?.getMetrics) {
-            try {
-                return this.chat.getMetrics();
-            } catch (error) {
-                console.error('Error getting metrics:', error);
-            }
-        }
-        return this.state.metrics;
-    };
-
-    /**
-     * Handle metrics click for debugging
-     */
-    private handleMetricsClick = (): void => {
-        const metrics = this.getMetricsData();
-        console.log('ChatContainer Metrics:', metrics);
-    };
-
-    /**
-     * Render loading state
-     */
-    private renderLoadingState = (): React.ReactNode => {
-        return <LoadingSpinner size="md" />;
-    };
-
-    /**
-     * Render error state
-     */
-    private renderErrorState = (): React.ReactNode => {
-        const { error } = this.state;
-        const errors = this.chatService.getErrorSummary(this.chat);
-
-        return (
-            <ErrorComponent
-                message={`Could not fetch chat data: ${error?.message || 'Unknown error'}`}
-                action={
-                    <button
-                        onClick={this.handleRetry}
-                        className="mt-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-                    >
-                        Retry
-                    </button>
-                }
-            />
-        );
-    };
-
-    /**
-     * Render empty state
-     */
-    private renderEmptyState = (): React.ReactNode => {
-        return <ErrorComponent message="No chat data available!" />;
-    };
-
-    /**
-     * Render analytics toggle buttons
-     */
-    private renderAnalyticsButtons = (): React.ReactNode => {
-        if (!this.props.showAnalyticsToggle && !this.props.showMetricsToggle) {
-            return null;
-        }
-
-        return (
-            <div className="fixed top-4 right-4 z-50 flex flex-col space-y-2">
-                {this.props.showAnalyticsToggle !== false && (
-                    <button
-                        onClick={this.toggleAnalytics}
-                        className="p-3 bg-blue-600 text-white rounded-full shadow-lg hover:bg-blue-700 transition-colors"
-                        title="Toggle Analytics Dashboard"
-                    >
-                        {this.state.showAnalytics ? <FiX /> : <FiBarChart2 />}
-                    </button>
-                )}
-
-                {this.props.showMetricsToggle !== false && (
-                    <button
-                        onClick={this.toggleMetrics}
-                        className="p-2 bg-green-600 text-white rounded-full shadow-lg hover:bg-green-700 transition-colors text-xs"
-                        title="Toggle Metrics Display"
-                    >
-                        {this.state.showMetrics ? '✕' : '📊'}
-                    </button>
-                )}
-            </div>
-        );
-    };
-
-    /**
-     * Render analytics dashboard overlay
-     */
-    private renderAnalyticsDashboard = (user: any): React.ReactNode => {
-        if (!this.state.showAnalytics) {
-            return null;
-        }
-
-        return (
-            <div className="fixed inset-0 bg-black bg-opacity-50 z-40 flex items-center justify-center p-4">
-                <div className="bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto">
-                    <div className="sticky top-0 bg-white border-b border-gray-200 p-4 flex items-center justify-between">
-                        <h4 className="text-lg font-semibold">Chat Analytics Dashboard</h4>
-                        <button
-                            onClick={this.toggleAnalytics}
-                            className="p-2 hover:bg-gray-100 rounded-full"
-                        >
-                            <FiX className="text-xl" />
-                        </button>
-                    </div>
-                    <div className="p-4">
-                        <AnalyticsDashboard userId={user.id} chatId={this.state.selectedChatId || undefined} />
-                    </div>
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Render metrics display bar
-     */
-    private renderMetricsDisplay = (): React.ReactNode => {
-        if (!this.state.showMetrics) {
-            return null;
-        }
-
-        return (
-            <div className="fixed bottom-4 left-4 right-4 z-40">
-                <div className="bg-white rounded-lg shadow-lg border border-gray-200 p-4">
-                    <div className="flex items-center justify-between mb-2">
-                        <h5 className="text-md font-medium">Real-time Metrics</h5>
-                        <button
-                            onClick={this.toggleMetrics}
-                            className="p-1 hover:bg-gray-100 rounded"
-                        >
-                            <FiX />
-                        </button>
-                    </div>
-                    <MetricsDisplay compact={true} />
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Render performance indicator
-     */
-    private renderPerformanceIndicator = (user: any): React.ReactNode => {
-        if (!this.props.showPerformanceIndicator || !this.state.performanceSummary) {
-            return null;
-        }
-
-        const { performanceSummary } = this.state;
-        const metrics = this.getMetricsData();
-
-        return (
-            <div className={`px-4 py-2 border-b text-sm ${performanceSummary.overall === 'excellent' ? 'bg-green-50 text-green-700' :
-                    performanceSummary.overall === 'good' ? 'bg-blue-50 text-blue-700' :
-                        performanceSummary.overall === 'fair' ? 'bg-yellow-50 text-yellow-700' :
-                            'bg-red-50 text-red-700'
-                }`}>
-                <div className="flex items-center justify-between">
-                    <span>Performance: {performanceSummary.overall.toUpperCase()}</span>
-                    <div className="flex items-center space-x-2">
-                        <PresenceIndicator userId={user.id} showStatus={true} showTyping={false} />
-                        {this.chat?.getMetrics && (
-                            <button
-                                onClick={this.handleMetricsClick}
-                                className="text-xs px-2 py-1 bg-white rounded hover:bg-gray-100"
-                            >
-                                Metrics
-                            </button>
-                        )}
-                    </div>
-                </div>
-                {performanceSummary.issues.length > 0 && (
-                    <div className="text-xs mt-1">
-                        Issues: {performanceSummary.issues.join(', ')}
-                    </div>
-                )}
-            </div>
-        );
-    };
-
-    /**
-     * Main render method
-     */
-    override render(): React.ReactNode {
-        const { children, className = '', style, testId } = this.props;
-        const { hasError, error, isLoading, chats } = this.state;
-
-        // Handle error state
-        if (hasError && error) {
-            return this.renderErrorState();
-        }
-
-        // Handle loading state
-        if (isLoading) {
-            return this.renderLoadingState();
-        }
-
-        // Handle empty state
-        if (!chats || chats.length === 0) {
-            return this.renderEmptyState();
-        }
-
-        try {
-            const user = this.chatService.getCurrentUser();
-
-            return (
-                <AnalyticsProvider userId={user.id} chatId={this.state.selectedChatId || undefined} autoRefresh={true}>
-                    <Container className={className} style={style} data-testid={testId}>
-                        {/* Analytics Toggle Buttons */}
-                        {this.renderAnalyticsButtons()}
-
-                        {/* Analytics Dashboard Overlay */}
-                        {this.renderAnalyticsDashboard(user)}
-
-                        {/* Metrics Display Bar */}
-                        {this.renderMetricsDisplay()}
-
-                        {/* Performance Indicator */}
-                        {this.renderPerformanceIndicator(user)}
-
-                        {/* Chat Sidebar with real-time updates */}
-                        <ChatSidebar
-                            chats={chats}
-                            className="chat-sidebar"
-                            selectedChatId={this.state.selectedChatId || undefined}
-                            onChatSelect={this.handleChatSelect}
-                            chat={this.chat}
-                        />
-
-                        {/* Main content area */}
-                        <div className="flex-1">
-                            {children}
-                        </div>
-                    </Container>
-                </AnalyticsProvider>
-            );
-        } catch (error: unknown) {
-            console.error(error);
-            const errorMessage = `Authentication error: ${(error as Error).message}`;
-            return <ErrorComponent message={errorMessage} />;
-        }
-    }
+/**
+ * Message interface
+ */
+export interface IChatMessage {
+  /** Message ID */
+  id: string;
+  /** Message content */
+  content: string;
+  /** Sender ID */
+  senderId: string;
+  /** Sender name */
+  senderName: string;
+  /** Sender avatar */
+  senderAvatar?: string;
+  /** Timestamp */
+  timestamp: string;
+  /** Is from current user */
+  isOwn: boolean;
+  /** Message type */
+  type: 'text' | 'image' | 'file';
+  /** Message status */
+  status: 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
 }
 
-export default withErrorBoundary(ChatContainer);
+/**
+ * User interface
+ */
+export interface IChatUser {
+  /** User ID */
+  id: string;
+  /** User name */
+  name: string;
+  /** User avatar */
+  avatar?: string;
+  /** User status */
+  status: 'online' | 'offline' | 'away' | 'busy';
+  /** Is typing */
+  isTyping?: boolean;
+}
+
+/**
+ * Chat metrics interface
+ */
+export interface IChatMetrics {
+  /** Total messages */
+  totalMessages: number;
+  /** Active users */
+  activeUsers: number;
+  /** Average response time */
+  averageResponseTime: number;
+  /** Error rate */
+  errorRate: number;
+}
+
+/**
+ * Chat Container component props interface
+ */
+export interface IChatContainerProps {
+  /** Array of messages */
+  messages: IChatMessage[];
+  /** Array of users */
+  users: IChatUser[];
+  /** Current user ID */
+  currentUserId: string;
+  /** Theme tokens object - required for enterprise consistency */
+  theme: ThemeTokens;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Is loading */
+  isLoading?: boolean;
+  /** Show sidebar */
+  showSidebar?: boolean;
+  /** Show analytics */
+  showAnalytics?: boolean;
+  /** Chat metrics */
+  metrics?: IChatMetrics;
+  /** Message send handler */
+  onMessageSend?: (content: string) => Promise<void>;
+  /** User select handler */
+  onUserSelect?: (userId: string) => void;
+  /** Message click handler */
+  onMessageClick?: (message: IChatMessage) => void;
+  /** Toggle sidebar handler */
+  onToggleSidebar?: () => void;
+  /** Toggle analytics handler */
+  onToggleAnalytics?: () => void;
+  /** Refresh handler */
+  onRefresh?: () => void;
+  /** Container variant */
+  variant?: 'default' | 'compact' | 'fullscreen';
+}
+
+/**
+ * Chat Container Pure Component
+ * 
+ * Renders a chat container without internal state management.
+ * All business logic is handled by container component.
+ */
+export class ChatContainer extends PureComponent<IChatContainerProps> {
+  static displayName = 'ChatContainer';
+
+  static defaultProps: Partial<IChatContainerProps> = {
+    isLoading: false,
+    showSidebar: true,
+    showAnalytics: false,
+    variant: 'default'
+  };
+
+  /**
+   * Handle message send
+   */
+  private handleMessageSend = async (content: string): Promise<void> => {
+    const { onMessageSend } = this.props;
+    if (onMessageSend && content.trim()) {
+      await onMessageSend(content);
+    }
+  };
+
+  /**
+   * Handle user select
+   */
+  private handleUserSelect = (userId: string): void => {
+    const { onUserSelect } = this.props;
+    if (onUserSelect) {
+      onUserSelect(userId);
+    }
+  };
+
+  /**
+   * Handle message click
+   */
+  private handleMessageClick = (message: IChatMessage): void => {
+    const { onMessageClick } = this.props;
+    if (onMessageClick) {
+      onMessageClick(message);
+    }
+  };
+
+  /**
+   * Handle toggle sidebar
+   */
+  private handleToggleSidebar = (): void => {
+    const { onToggleSidebar } = this.props;
+    if (onToggleSidebar) {
+      onToggleSidebar();
+    }
+  };
+
+  /**
+   * Handle toggle analytics
+   */
+  private handleToggleAnalytics = (): void => {
+    const { onToggleAnalytics } = this.props;
+    if (onToggleAnalytics) {
+      onToggleAnalytics();
+    }
+  };
+
+  /**
+   * Handle refresh
+   */
+  private handleRefresh = (): void => {
+    const { onRefresh } = this.props;
+    if (onRefresh) {
+      onRefresh();
+    }
+  };
+
+  /**
+   * Format timestamp
+   */
+  private formatTimestamp = (timestamp: string): string => {
+    const date = new Date(timestamp);
+    return date.toLocaleTimeString();
+  };
+
+  /**
+   * Render header
+   */
+  private renderHeader = (): ReactNode => {
+    const { theme, showSidebar = true, showAnalytics = false } = this.props;
+    
+    const headerStyles = css`
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: ${theme.spacing.md};
+      border-bottom: 1px solid ${theme.colors.border.light};
+      background: ${theme.colors.background.primary};
+    `;
+
+    const headerLeftStyles = css`
+      display: flex;
+      align-items: center;
+      gap: ${theme.spacing.sm};
+    `;
+
+    const headerRightStyles = css`
+      display: flex;
+      align-items: center;
+      gap: ${theme.spacing.sm};
+    `;
+
+    const titleStyles = css`
+      font-size: ${theme.typography.fontSize.lg};
+      font-weight: ${theme.typography.fontWeight.semibold};
+      color: ${theme.colors.text.primary};
+      margin: 0;
+    `;
+
+    const buttonStyles = css`
+      background: none;
+      border: none;
+      color: ${theme.colors.text.secondary};
+      cursor: pointer;
+      padding: ${theme.spacing.sm};
+      border-radius: ${theme.radius.sm};
+      transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+      
+      &:hover {
+        color: ${theme.colors.brand[600]};
+        background: ${theme.colors.background.tertiary};
+      }
+    `;
+
+    const iconStyles = css`
+      font-size: ${theme.typography.fontSize.lg};
+    `;
+
+    return (
+      <div className={headerStyles}>
+        <div className={headerLeftStyles}>
+          <button className={buttonStyles} onClick={this.handleToggleSidebar}>
+            {showSidebar ? '☰' : '☰'}
+          </button>
+          <h2 className={titleStyles}>Chat</h2>
+        </div>
+        
+        <div className={headerRightStyles}>
+          <button className={buttonStyles} onClick={this.handleToggleAnalytics}>
+            📊
+          </button>
+          <button className={buttonStyles} onClick={this.handleRefresh}>
+            🔄
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render sidebar
+   */
+  private renderSidebar = (): ReactNode => {
+    const { users, theme, showSidebar = true } = this.props;
+    
+    if (!showSidebar) return null;
+
+    const sidebarStyles = css`
+      width: 280px;
+      height: 100%;
+      border-right: 1px solid ${theme.colors.border.light};
+      background: ${theme.colors.background.secondary};
+      overflow-y: auto;
+    `;
+
+    const userListStyles = css`
+      padding: ${theme.spacing.md};
+    `;
+
+    const userItemStyles = css`
+      display: flex;
+      align-items: center;
+      gap: ${theme.spacing.sm};
+      padding: ${theme.spacing.sm};
+      border-radius: ${theme.radius.md};
+      cursor: pointer;
+      transition: background ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+      
+      &:hover {
+        background: ${theme.colors.background.tertiary};
+      }
+    `;
+
+    const avatarStyles = css`
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid ${theme.colors.border.light};
+    `;
+
+    const userInfoStyles = css`
+      flex: 1;
+      min-width: 0;
+    `;
+
+    const userNameStyles = css`
+      font-weight: ${theme.typography.fontWeight.medium};
+      color: ${theme.colors.text.primary};
+      margin: 0;
+    `;
+
+    const statusStyles = css`
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-left: ${theme.spacing.xs};
+    `;
+
+    const getStatusColor = (status: string) => {
+      switch (status) {
+        case 'online': return theme.colors.success[500];
+        case 'offline': return theme.colors.text.tertiary;
+        case 'away': return theme.colors.warning[500];
+        case 'busy': return theme.colors.danger[500];
+        default: return theme.colors.text.tertiary;
+      }
+    };
+
+    return (
+      <div className={sidebarStyles}>
+        <div className={userListStyles}>
+          {users.map((user) => (
+            <div
+              key={user.id}
+              className={userItemStyles}
+              onClick={() => this.handleUserSelect(user.id)}
+            >
+              {user.avatar ? (
+                <img
+                  className={avatarStyles}
+                  src={user.avatar}
+                  alt={user.name}
+                />
+              ) : (
+                <div className={avatarStyles} style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  background: theme.colors.brand[500],
+                  color: theme.colors.text.inverse,
+                  fontSize: theme.typography.fontSize.sm
+                }}>
+                  {user.name.charAt(0).toUpperCase()}
+                </div>
+              )}
+              
+              <div className={userInfoStyles}>
+                <h4 className={userNameStyles}>{user.name}</h4>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <span style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.text.tertiary }}>
+                    {user.isTyping ? 'typing...' : user.status}
+                  </span>
+                  <div
+                    className={statusStyles}
+                    style={{ background: getStatusColor(user.status) }}
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render messages area
+   */
+  private renderMessagesArea = (): ReactNode => {
+    const { messages, theme, currentUserId } = this.props;
+    
+    const messagesStyles = css`
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: ${theme.spacing.md};
+      overflow-y: auto;
+      background: ${theme.colors.background.primary};
+    `;
+
+    const messageStyles = css`
+      display: flex;
+      margin-bottom: ${theme.spacing.md};
+      align-items: flex-start;
+      ${css`
+        flex-direction: column;
+        align-items: flex-end;
+      `}
+    `;
+
+    const messageBubbleStyles = css`
+      max-width: 70%;
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
+      border-radius: ${theme.radius.lg};
+      background: ${theme.colors.background.tertiary};
+      color: ${theme.colors.text.primary};
+      word-wrap: break-word;
+    `;
+
+    const ownMessageStyles = css`
+      background: ${theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
+    `;
+
+    const messageContentStyles = css`
+      margin-bottom: ${theme.spacing.xs};
+    `;
+
+    const messageMetaStyles = css`
+      font-size: ${theme.typography.fontSize.xs};
+      color: ${theme.colors.text.tertiary};
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: ${theme.spacing.sm};
+    `;
+
+    return (
+      <div className={messagesStyles}>
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className={cx(messageStyles, message.isOwn && ownMessageStyles)}
+            onClick={() => this.handleMessageClick(message)}
+          >
+            <div className={cx(messageBubbleStyles, message.isOwn && ownMessageStyles)}>
+              <div className={messageContentStyles}>
+                {message.content}
+              </div>
+              <div className={messageMetaStyles}>
+                <span>{message.senderName}</span>
+                <span>{this.formatTimestamp(message.timestamp)}</span>
+                <span>{message.status}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  /**
+   * Render analytics panel
+   */
+  private renderAnalyticsPanel = (): ReactNode => {
+    const { metrics, theme, showAnalytics = false } = this.props;
+    
+    if (!showAnalytics || !metrics) return null;
+
+    const analyticsStyles = css`
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 300px;
+      height: 100%;
+      background: ${theme.colors.background.primary};
+      border-left: 1px solid ${theme.colors.border.light};
+      padding: ${theme.spacing.md};
+      overflow-y: auto;
+      z-index: 1000;
+    `;
+
+    const analyticsHeaderStyles = css`
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: ${theme.spacing.md};
+    `;
+
+    const titleStyles = css`
+      font-size: ${theme.typography.fontSize.lg};
+      font-weight: ${theme.typography.fontWeight.semibold};
+      color: ${theme.colors.text.primary};
+      margin: 0;
+    `;
+
+    const metricStyles = css`
+      margin-bottom: ${theme.spacing.md};
+      padding: ${theme.spacing.sm};
+      background: ${theme.colors.background.secondary};
+      border-radius: ${theme.radius.md};
+    `;
+
+    const metricLabelStyles = css`
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.secondary};
+      margin-bottom: ${theme.spacing.xs};
+    `;
+
+    const metricValueStyles = css`
+      font-size: ${theme.typography.fontSize.xl};
+      font-weight: ${theme.typography.fontWeight.semibold};
+      color: ${theme.colors.text.primary};
+    `;
+
+    return (
+      <div className={analyticsStyles}>
+        <div className={analyticsHeaderStyles}>
+          <h3 className={titleStyles}>Analytics</h3>
+          <button onClick={this.handleToggleAnalytics}>✕</button>
+        </div>
+        
+        <div className={metricStyles}>
+          <div className={metricLabelStyles}>Total Messages</div>
+          <div className={metricValueStyles}>{metrics.totalMessages}</div>
+        </div>
+        
+        <div className={metricStyles}>
+          <div className={metricLabelStyles}>Active Users</div>
+          <div className={metricValueStyles}>{metrics.activeUsers}</div>
+        </div>
+        
+        <div className={metricStyles}>
+          <div className={metricLabelStyles}>Avg Response Time</div>
+          <div className={metricValueStyles}>{metrics.averageResponseTime}ms</div>
+        </div>
+        
+        <div className={metricStyles}>
+          <div className={metricLabelStyles}>Error Rate</div>
+          <div className={metricValueStyles}>{(metrics.errorRate * 100).toFixed(1)}%</div>
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Main render method
+   */
+  override render(): ReactNode {
+    const {
+      theme,
+      className,
+      testId,
+      variant = 'default',
+      isLoading = false,
+      showSidebar = true,
+      showAnalytics = false
+    } = this.props;
+
+    if (!theme) {
+      throw new Error('ChatContainer component requires a theme prop');
+    }
+
+    const containerStyles = css`
+      display: flex;
+      height: 100vh;
+      background: ${theme.colors.background.primary};
+      ${variant === 'fullscreen' ? css`
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 9999;
+      ` : ''}
+    `;
+
+    const mainContentStyles = css`
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    `;
+
+    const loadingStyles = css`
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: ${theme.colors.background.primary};
+    `;
+
+    const loadingTextStyles = css`
+      font-size: ${theme.typography.fontSize.lg};
+      color: ${theme.colors.text.secondary};
+      margin-top: ${theme.spacing.md};
+    `;
+
+    if (isLoading) {
+      return (
+        <div className={loadingStyles}>
+          <div>🔄</div>
+          <div className={loadingTextStyles}>Loading chat...</div>
+        </div>
+      );
+    }
+
+    return (
+      <div className={cx(containerStyles, className)} data-testid={testId}>
+        {this.renderHeader()}
+        
+        <div className={mainContentStyles}>
+          {this.renderSidebar()}
+          {this.renderMessagesArea()}
+        </div>
+        
+        {this.renderAnalyticsPanel()}
+      </div>
+    );
+  }
+}

@@ -1,83 +1,100 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
-import { ChangeEvent, ReactNode } from 'react';
-import { ITextInputStyledProps, ITextInputStyledState } from './interfaces';
+/**
+ * TextInput Styled Component - Pure UI Component
+ * 
+ * Pure text input styled component that renders UI without internal state management.
+ * All business logic is handled by TextInputStyledContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import React, { PureComponent, ChangeEvent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { createTextInputStyles } from './styles';
 
 /**
- * Extended props interface for TextInputStyled component
+ * TextInput Styled component props interface
  */
-interface ITextInputStyledExtendedProps extends ITextInputStyledProps, IBaseComponentProps {
-  /** Additional className for styling */
+export interface ITextInputStyledProps {
+  /** Current input value */
+  value?: string;
+  /** Change handler */
+  onChange?: (value: string) => void;
+  /** Placeholder text */
+  placeholder?: string;
+  /** Disabled state */
+  disabled?: boolean;
+  /** Maximum character count */
+  maxLength?: number;
+  /** Minimum character count */
+  minLength?: number;
+  /** Hidden state */
+  hidden?: boolean;
+  /** Styled state */
+  isStyled?: boolean;
+  /** Theme tokens object - required for enterprise consistency */
+  theme: ThemeTokens;
+  /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */
   testId?: string;
 }
 
 /**
- * Extended state interface for TextInputStyled component
- */
-interface ITextInputStyledExtendedState extends ITextInputStyledState, IBaseComponentState {
-  /** Additional state properties if needed */
-}
-
-/**
- * Enterprise TextInputStyled Component
+ * TextInput Styled Pure Component
  * 
- * Uses Emotion CSS with theme system patterns and class component
- * best practices. Follows enterprise architecture patterns with
- * proper decoupling and theme integration.
+ * Renders a styled text input without internal state management.
+ * All business logic is handled by the container component.
  */
-export class TextInputStyled extends BaseClassComponent<ITextInputStyledExtendedProps, ITextInputStyledExtendedState> {
-  static defaultProps: Partial<ITextInputStyledExtendedProps> = {
-    maxLength: "999",
-    minLength: "0",
-    hidden: false,
-    isStyled: true
-  };
+export class TextInputStyled extends PureComponent<ITextInputStyledProps> {
+  static displayName = 'TextInputStyled';
 
-  protected override getInitialState(): Partial<ITextInputStyledExtendedState> {
-    return {};
-  }
-
+  /**
+   * Handle input change event
+   */
   private handleChange = (event: ChangeEvent<HTMLInputElement>): void => {
-    const { handleChange } = this.props;
-    if (handleChange) {
-      handleChange(event.target.value);
+    const { onChange } = this.props;
+    if (onChange) {
+      onChange(event.target.value);
     }
   };
 
-  protected override renderContent(): ReactNode {
+  /**
+   * Main render method
+   */
+  override render(): ReactNode {
     const {
-      name = "",
-      value,
-      placeholder,
-      maxLength = "999",
-      minLength = "0",
+      value = '',
+      placeholder = '',
+      disabled = false,
+      maxLength = 999,
+      minLength = 0,
       hidden = false,
       isStyled = true,
-      className,
-      testId = 'text-input-styled',
       theme,
-      ...rest
+      className,
+      testId
     } = this.props;
+
+    if (!theme) {
+      throw new Error('TextInputStyled component requires a theme prop');
+    }
+
+    const styles = createTextInputStyles(theme);
 
     return (
       <input
-        css={isStyled ? createTextInputStyles(theme || {} as any) : undefined}
-        type='text'
-        name={name}
-        placeholder={placeholder ? placeholder : name}
+        type="text"
         value={value}
-        onChange={this.handleChange}
-        hidden={hidden}
-        maxLength={parseInt(maxLength)}
-        minLength={parseInt(minLength)}
-        className={className}
+        placeholder={placeholder}
+        disabled={disabled}
+        maxLength={maxLength}
+        minLength={minLength}
+        className={cx(styles, className)}
         data-testid={testId}
-        {...rest}
+        onChange={this.handleChange}
       />
     );
   }
 }
-
-export default TextInputStyled;
