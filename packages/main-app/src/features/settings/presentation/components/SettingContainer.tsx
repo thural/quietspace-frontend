@@ -7,7 +7,8 @@ import { Tabs } from "@/shared/ui/components";
 import { Text } from "@/shared/ui/components";
 import { PiArrowBendDoubleUpLeft, PiArrowsClockwise, PiLock, PiTag, PiUserCircle, PiXCircle } from "react-icons/pi";
 import { useNavigate } from "react-router-dom";
-import TextInput from "@/features/feed/presentation/components/fragments/TextInput";
+import { Input } from '@quiet-space/ui-library';
+import { useTheme } from '@shared/hooks';
 import { Container } from "@/shared/ui/components/layout/Container";
 import ErrorComponent from "@/shared/errors/ErrorComponent";
 import SwitchStyled from "@/shared/SwitchStyled";
@@ -25,6 +26,7 @@ import SettingsPanel from "./SettingsPanel";
  */
 function SettingsContainer() {
     const navigate = useNavigate(); // Hook for navigation
+    const theme = useTheme(); // Hook for theme access
 
     /**
      * Redirects to the selected settings tab.
@@ -77,11 +79,14 @@ function SettingsContainer() {
                             <ProfilePhotoModifier /> {/* Component for modifying the profile photo */}
                             <Container>
                                 <Typography type="h4">Bio</Typography>
-                                <TextInput
+                                <Input
                                     name="bio"
                                     placeholder={PRIVACY_DESCRIPTION}
                                     handleChange={handleChange}
                                     value={settings.bio}
+                                    multiline
+                                    rows={4}
+                                    theme={theme}
                                 /> {/* Input for bio */}
                             </Container>
                         </SettingsPanel>

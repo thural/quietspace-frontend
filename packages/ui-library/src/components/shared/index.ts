@@ -12,8 +12,8 @@ export type { EmojiTextProps } from './EmojiText';
 export * from './errors';
 
 // Base Components
-export { BaseClassComponent } from './base/BaseClassComponent';
-export type { IBaseComponentProps, IBaseComponentState } from './base/BaseClassComponent';
+export { BaseClassComponent } from '../base/BaseClassComponent';
+export type { IBaseComponentProps, IBaseComponentState } from '../base/BaseClassComponent';
 
 // Higher-Order Components (HOCs)
 export * from './hoc';

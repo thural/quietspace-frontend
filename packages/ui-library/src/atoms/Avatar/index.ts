@@ -9,7 +9,10 @@
 export { Avatar } from './Avatar';
 
 // Interface exports
-export type { IAvatarProps } from './interfaces';
+export type {
+    IAvatarProps,
+    ComponentSize
+} from './interfaces';
 
 // Style exports
 export {

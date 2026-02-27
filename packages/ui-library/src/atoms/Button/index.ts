@@ -15,8 +15,9 @@ export { default } from './Button';
 export type {
     IButtonProps,
     IButtonState,
-    IButtonStyleOptions,
-    IButtonThemeTokens
+    IButtonStyleConfig,
+    ButtonVariant,
+    ButtonType
 } from './interfaces';
 
 // Style exports

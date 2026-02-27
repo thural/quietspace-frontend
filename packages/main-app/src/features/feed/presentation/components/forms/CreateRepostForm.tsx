@@ -4,7 +4,7 @@ import { ModalStyled } from "@shared/ui/components/feedback";
 import { UserAvatarPhoto } from "@shared/ui/components/user";
 import useCreateRepostForm from "@features/feed/application/hooks/useCreateRepostForm";
 import FormControls from "../fragments/FormControls";
-import TextInput from "../fragments/TextInput";
+import { Input } from '@quiet-space/ui-library';
 import { PostCard } from "@shared/ui/components/social";
 
 /**

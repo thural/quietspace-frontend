@@ -6,8 +6,8 @@
 
 // Styled components utilities
 export { createStyledComponent } from './styledFactory';
-export { BaseClassComponent } from './BaseClassComponent';
-export type { IBaseComponentProps, IBaseComponentState } from './BaseClassComponent';
+export { BaseClassComponent } from '../components/base/BaseClassComponent';
+export type { IBaseComponentProps, IBaseComponentState } from '../components/base/BaseClassComponent';
 
 // Animation utilities
 export { fadeIn, slideUp, slideDown, pulse } from './animations';

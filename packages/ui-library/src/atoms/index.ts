@@ -30,3 +30,4 @@ export * from './CheckBox';
 export * from './CheckboxComponent';
 export * from './SwitchStyled';
 export * from './EnterpriseInput';
+export { Input, type IInputProps, type IInputState, type InputVariant } from './Input';

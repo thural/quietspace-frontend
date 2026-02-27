@@ -1,6 +1,6 @@
 import { IEditPostForm } from '../../interfaces/componentInterfaces';
 import FormControls from "../fragments/FormControls";
-import TextInput from "../fragments/TextInput";
+import { Input } from '@quiet-space/ui-library';
 import TitleInput from "../fragments/TitleInput";
 import { CloseButtonStyled } from "@shared/ui/components/utility";
 import ErrorComponent from "@/shared/errors/ErrorComponent";
