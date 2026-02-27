@@ -43,96 +43,22 @@ export class Avatar extends PureComponent<IAvatarProps, IAvatarState> {
     }
 
     /**
-     * Gets a fallback theme if none is provided
+     * Validates theme prop presence
+     * @throws {Error} If theme is not provided
+     */
+    private validateTheme = (): void => {
+        if (!this.props.theme) {
+            throw new Error('Avatar component requires a theme prop');
+        }
+    };
+
+    /**
+     * Gets the theme for styling
      * @returns {ThemeTokens} Theme tokens object
      */
     private getTheme = (): ThemeTokens => {
-        if (this.props.theme) {
-            return this.props.theme;
-        }
-
-        // Fallback theme for development/testing
-        return {
-            colors: {
-                brand: {
-                    50: '#eff6ff',
-                    300: '#93c5fd',
-                    500: '#3b82f6',
-                    600: '#2563eb',
-                    700: '#1d4ed8'
-                },
-                text: {
-                    primary: '#1e293b',
-                    inverse: '#ffffff'
-                },
-                background: {
-                    secondary: '#f8fafc',
-                    tertiary: '#f1f5f9'
-                },
-                border: {
-                    light: '#e2e8f0',
-                    medium: '#cbd5e1',
-                    dark: '#94a3b8'
-                },
-                semantic: {
-                    success: '#10b981',
-                    warning: '#f59e0b',
-                    error: '#ef4444',
-                    info: '#06b6d4'
-                },
-                neutral: {
-                    800: '#343a40',
-                    900: '#212529'
-                }
-            },
-            spacing: {
-                xs: '0.25rem',
-                sm: '0.5rem',
-                md: '1rem',
-                lg: '1.5rem',
-                xl: '2rem',
-                xxl: '3rem'
-            },
-            typography: {
-                fontSize: {
-                    xs: '0.75rem',
-                    sm: '0.875rem',
-                    base: '1rem',
-                    lg: '1.125rem',
-                    xl: '1.25rem'
-                },
-                fontWeight: {
-                    medium: '500'
-                },
-                fontFamily: {
-                    sans: ['system-ui', 'sans-serif']
-                }
-            },
-            radius: {
-                sm: '0.25rem',
-                md: '0.375rem',
-                lg: '0.5rem',
-                round: '50%'
-            },
-            shadows: {
-                sm: '0 1px 2px 0 rgb(0 0 0 / 0.05)',
-                md: '0 4px 6px -1px rgb(0 0 0 / 0.1)'
-            },
-            animation: {
-                duration: {
-                    fast: '150ms'
-                },
-                easing: {
-                    ease: 'cubic-bezier(0.4, 0, 0.2, 1)'
-                }
-            },
-            breakpoints: {
-                sm: '640px',
-                md: '768px',
-                lg: '1024px',
-                xl: '1280px'
-            }
-        } as ThemeTokens;
+        this.validateTheme();
+        return this.props.theme!;
     };
 
     /**
