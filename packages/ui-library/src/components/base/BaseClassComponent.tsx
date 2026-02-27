@@ -1,4 +1,14 @@
-import React, { Component, ReactNode } from 'react';
+/**
+ * Base Class Component - Enhanced for Pure Component Compatibility
+ * 
+ * Enhanced base component that supports both traditional class-based components
+ * and pure presentational components with enterprise patterns.
+ * 
+ * @author QuietSpace UI Library
+ * @version 3.0.0 - Pure Component Compatible
+ */
+
+import React, { Component, PureComponent, ReactNode } from 'react';
 
 /**
  * Base component props interface
@@ -20,10 +30,20 @@ export interface IBaseComponentState {
 }
 
 /**
+ * Pure component props interface
+ */
+export interface IPureComponentProps extends IBaseComponentProps {
+  theme?: any;
+}
+
+/**
  * Base Class Component
  * 
  * A base component class that provides common functionality
  * for all UI library components following enterprise patterns.
+ * 
+ * Enhanced to support pure component patterns while maintaining
+ * backward compatibility with existing class-based components.
  */
 export abstract class BaseClassComponent<P extends IBaseComponentProps = IBaseComponentProps, S extends IBaseComponentState = IBaseComponentState> extends Component<P, S> {
   constructor(props: P) {
@@ -78,7 +98,7 @@ export abstract class BaseClassComponent<P extends IBaseComponentProps = IBaseCo
   }
 
   /**
-   * Render the component content
+   * Render component content
    * Must be implemented by subclasses
    */
   protected abstract renderContent(): ReactNode;
@@ -87,3 +107,102 @@ export abstract class BaseClassComponent<P extends IBaseComponentProps = IBaseCo
     return this.renderContent();
   }
 }
+
+/**
+ * Pure Component Base
+ * 
+ * Base class for pure presentational components that don't need
+ * internal state management. Extends PureComponent for
+ * performance optimization.
+ */
+export abstract class PureComponentBase<P extends IPureComponentProps = IPureComponentProps> extends PureComponent<P> {
+  static displayName = 'PureComponentBase';
+
+  /**
+   * Render component content
+   * Must be implemented by subclasses
+   */
+  protected abstract renderContent(): ReactNode;
+
+  render(): ReactNode {
+    return this.renderContent();
+  }
+}
+
+/**
+ * Component Factory
+ * 
+ * Utility function to create components with appropriate base class
+ * based on whether they need state management.
+ */
+export function createComponent<P extends IBaseComponentProps>(
+  hasState: boolean,
+  renderContent: (props: P) => ReactNode
+) {
+  if (hasState) {
+    return class extends BaseClassComponent<P> {
+      protected renderContent(): ReactNode {
+        return renderContent(this.props);
+      }
+    };
+  } else {
+    return class extends PureComponentBase<P> {
+      protected renderContent(): ReactNode {
+        return renderContent(this.props);
+      }
+    };
+  }
+}
+
+/**
+ * Theme-aware pure component helper
+ * 
+ * Helper function to create theme-aware pure components
+ * with proper TypeScript typing and enterprise patterns.
+ */
+export function createPureComponent<P extends IPureComponentProps>(
+  displayName: string,
+  renderContent: (props: P) => ReactNode
+) {
+  const component = class extends PureComponentBase<P> {
+    static displayName = displayName;
+
+    protected renderContent(): ReactNode {
+      return renderContent(this.props);
+    }
+  };
+
+  return component;
+}
+
+/**
+ * Component type utilities
+ */
+export type ComponentType<P = {}> = 
+  | React.ComponentType<P>
+  | React.ComponentClass<P>
+  | React.ExoticComponent<P>;
+
+/**
+ * HOC for pure components
+ * 
+ * Higher-order component wrapper for pure components
+ * that need additional props injection.
+ */
+export function withPureComponent<P extends IPureComponentProps>(
+  WrappedComponent: React.ComponentType<P>
+) {
+  const WithPureComponent = (props: P) => {
+    return <WrappedComponent {...props} />;
+  };
+
+  WithPureComponent.displayName = `withPureComponent(${WrappedComponent.displayName || WrappedComponent.name})`;
+
+  return WithPureComponent;
+}
+
+/**
+ * Legacy compatibility exports
+ */
+export { Component as ReactComponent };
+export { PureComponent as ReactPureComponent };

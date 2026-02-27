@@ -1,9 +1,9 @@
 import { useCallback } from 'react';
 import { LoginBody, SignupBody } from '@shared/types/auth.dto';
-import { useService } from '@core/modules/dependency-injection';
-import { TYPES } from '@core/modules/dependency-injection/types';
-import { EnterpriseAuthAdapter } from '@core/modules/authentication/adapters/EnterpriseAuthAdapter';
-import { useAuthStore } from '@core/modules/state-management/zustand';
+import { useService } from '@quiet-space/core-dependency-injection';
+import { TYPES } from '@quiet-space/core-dependency-injection';
+import { EnterpriseAuthAdapter } from '@quiet-space/core-authentication';
+import { useAuthStore } from '@quiet-space/core-state-management';
 
 /**
  * Enterprise authentication hook using the enterprise auth service

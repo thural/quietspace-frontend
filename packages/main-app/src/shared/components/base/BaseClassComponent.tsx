@@ -1,5 +1,5 @@
 import { PureComponent, ReactNode, ErrorInfo } from 'react';
-import { Container } from "../../core/modules/dependency-injection/index";
+import { Container } from "@quiet-space/core-dependency-injection";
 
 /**
  * Base interface for all class component props

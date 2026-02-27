@@ -1,162 +1,174 @@
-import React from 'react';
-import {BaseClassComponent} from '../base/BaseClassComponent';
-import {tokenRefreshProviderStyles} from './styles';
-import {ITokenRefreshProviderProps, ITokenRefreshProviderState} from './interfaces';
-import {createTokenRefreshManager, EnterpriseTokenRefreshManager} from '@/core/auth/services/TokenRefreshManager';
+/**
+ * Token Refresh Provider Component - Pure UI Component
+ * 
+ * Pure token refresh provider component that renders UI without internal state management.
+ * All business logic is handled by TokenRefreshProviderContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import React, { PureComponent, ReactNode } from 'react';
+import { cx } from '@emotion/css';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Enterprise Token Refresh Provider Component
- *
- * An enterprise-grade React component that uses EnterpriseTokenRefreshManager
- * to handle automatic token refresh for child components with advanced features.
- *
- * This provides enterprise-grade token management with:
- * - Multi-tab synchronization
- * - Security monitoring and analytics
- * - Circuit breaker pattern for reliability
- * - Performance metrics and monitoring
- * - Intelligent retry logic with exponential backoff
- *
- * @example
- * ```tsx
- * <TokenRefreshProvider
- *   enabled={true}
- *   refreshInterval={300000}
- *   onTokenRefresh={handleRefresh}
- * >
- *   <App />
- * </TokenRefreshProvider>
- * ```
+ * Token refresh metrics interface
  */
-export class TokenRefreshProvider extends BaseClassComponent<ITokenRefreshProviderProps, ITokenRefreshProviderState> {
-  private manager: EnterpriseTokenRefreshManager | null = null;
-  private metricsInterval: number | null = null;
+export interface ITokenRefreshMetrics {
+  /** Total refresh attempts */
+  totalAttempts: number;
+  /** Successful refreshes */
+  successfulRefreshes: number;
+  /** Failed refreshes */
+  failedRefreshes: number;
+  /** Average refresh time */
+  averageRefreshTime: number;
+  /** Last refresh timestamp */
+  lastRefreshTime: number;
+  /** Circuit breaker status */
+  circuitBreakerStatus: 'closed' | 'open' | 'half-open';
+  /** Security events count */
+  securityEvents: number;
+}
 
-  protected override getInitialState(): Partial<ITokenRefreshProviderState> {
-    return {
-      isActive: false,
-      manager: null
-    };
-  }
+/**
+ * Token refresh status interface
+ */
+export interface ITokenRefreshStatus {
+  /** Is refresh active */
+  isActive: boolean;
+  /** Is currently refreshing */
+  isRefreshing: boolean;
+  /** Last error if any */
+  lastError: Error | null;
+  /** Next refresh timestamp */
+  nextRefreshTime: number;
+}
+
+/**
+ * Token refresh provider component props interface
+ */
+export interface ITokenRefreshProviderProps {
+  /** Children components */
+  children: ReactNode;
+  /** Is token refresh enabled */
+  enabled?: boolean;
+  /** Refresh interval in milliseconds */
+  refreshInterval?: number;
+  /** Token refresh handler */
+  onTokenRefresh?: (data: any) => void;
+  /** Refresh error handler */
+  onRefreshError?: (error: Error) => void;
+  /** Enable multi-tab synchronization */
+  enableMultiTabSync?: boolean;
+  /** Enable security monitoring */
+  enableSecurityMonitoring?: boolean;
+  /** Metrics update handler */
+  onMetricsUpdate?: (metrics: ITokenRefreshMetrics & ITokenRefreshStatus) => void;
+  /** Theme tokens object - required for enterprise consistency */
+  theme: ThemeTokens;
+  /** Additional CSS class name */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Show debug information */
+  showDebug?: boolean;
+}
+
+/**
+ * Token Refresh Provider Pure Component
+ * 
+ * Renders a token refresh provider without internal state management.
+ * All business logic is handled by container component.
+ */
+export class TokenRefreshProvider extends PureComponent<ITokenRefreshProviderProps> {
+  static displayName = 'TokenRefreshProvider';
+
+  static defaultProps: Partial<ITokenRefreshProviderProps> = {
+    enabled: true,
+    refreshInterval: 540000, // 9 minutes default
+    enableMultiTabSync: true,
+    enableSecurityMonitoring: true,
+    showDebug: false
+  };
 
   /**
-   * Start token refresh process
+   * Handle provider click (for debug purposes)
    */
-  private startTokenRefresh = (): void => {
-    const {
-      enabled = true,
-      refreshInterval = 540000, // 9 minutes default
-      onTokenRefresh,
-      onRefreshError,
-      enableMultiTabSync = true,
-      enableSecurityMonitoring = true,
-      onMetricsUpdate
-    } = this.props;
-
-    if (!enabled || this.state.isActive) return;
-
-    try {
-      // Create enterprise manager instance
-      this.manager = createTokenRefreshManager();
-
-      // Start automatic refresh with enterprise features
-      this.manager.startTokenAutoRefresh({
-        refreshInterval,
-        onSuccessFn: (data) => {
-          onTokenRefresh?.(data);
-        },
-        onErrorFn: (error) => {
-          onRefreshError?.(error instanceof Error ? error : new Error(String(error)));
-          // Enterprise manager handles circuit breaker automatically
-        },
-        enableMultiTabSync,
-        enableSecurityMonitoring
-      });
-
-      this.setState({ isActive: true });
-
-      // Start metrics monitoring if callback provided
-      if (onMetricsUpdate) {
-        this.metricsInterval = window.setInterval(() => {
-          if (this.manager) {
-            const metrics = this.manager.getMetrics();
-            const status = this.manager.getStatus();
-            onMetricsUpdate({ ...metrics, ...status });
-          }
-        }, 30000); // Update metrics every 30 seconds
-      }
-
-    } catch (error) {
-      onRefreshError?.(error instanceof Error ? error : new Error(String(error)));
+  private handleProviderClick = (): void => {
+    const { showDebug = false } = this.props;
+    if (showDebug) {
+      console.log('TokenRefreshProvider clicked - debug mode enabled');
     }
   };
 
   /**
-   * Stop token refresh process
+   * Render debug information
    */
-  private stopTokenRefresh = (): void => {
-    if (this.manager && this.state.isActive) {
-      this.manager.stopTokenAutoRefresh();
-      this.setState({ isActive: false });
-    }
+  private renderDebugInfo = (): ReactNode => {
+    const { theme, showDebug = false } = this.props;
+    
+    if (!showDebug) return null;
 
-    // Clear metrics interval
-    if (this.metricsInterval) {
-      window.clearInterval(this.metricsInterval);
-      this.metricsInterval = null;
-    }
-  };
-
-  /**
-   * Handle component mount
-   */
-  protected override componentDidMount(): void {
-    const { enabled = true } = this.props;
-
-    if (enabled) {
-      this.startTokenRefresh();
-    }
-  }
-
-  /**
-   * Handle component updates
-   */
-  protected override componentDidUpdate(prevProps: ITokenRefreshProviderProps): void {
-    const { enabled = true } = this.props;
-    const { enabled: prevEnabled = true } = prevProps;
-
-    if (enabled !== prevEnabled) {
-      if (enabled) {
-        this.startTokenRefresh();
-      } else {
-        this.stopTokenRefresh();
-      }
-    }
-  }
-
-  /**
-   * Handle component unmount
-   */
-  protected override componentWillUnmount(): void {
-    this.stopTokenRefresh();
-  }
-
-  protected override renderContent(): React.ReactNode {
-    const { children } = this.props;
-
-    // Provide context for manual control if needed
-    const contextValue = {
-      startTokenRefresh: this.startTokenRefresh,
-      stopTokenRefresh: this.stopTokenRefresh,
-      isActive: this.state.isActive,
-      getMetrics: () => this.manager?.getMetrics(),
-      getStatus: () => this.manager?.getStatus()
-    };
+    const debugStyles = css`
+      position: fixed;
+      top: 10px;
+      right: 10px;
+      background: ${theme.colors.background.primary};
+      border: 1px solid ${theme.colors.border.medium};
+      border-radius: ${theme.radius.md};
+      padding: ${theme.spacing.sm};
+      font-size: ${theme.typography.fontSize.xs};
+      color: ${theme.colors.text.primary};
+      z-index: 9999;
+      box-shadow: ${theme.shadows.md};
+    `;
 
     return (
-      <div className={tokenRefreshProviderStyles}>
+      <div className={debugStyles}>
+        <div>TokenRefreshProvider Debug</div>
+        <div>Enabled: {String(this.props.enabled)}</div>
+        <div>Interval: {this.props.refreshInterval}ms</div>
+        <div>Multi-tab: {String(this.props.enableMultiTabSync)}</div>
+        <div>Security: {String(this.props.enableSecurityMonitoring)}</div>
+      </div>
+    );
+  };
+
+  /**
+   * Main render method
+   */
+  override render(): ReactNode {
+    const {
+      children,
+      theme,
+      className,
+      testId,
+      showDebug = false
+    } = this.props;
+
+    if (!theme) {
+      throw new Error('TokenRefreshProvider component requires a theme prop');
+    }
+
+    const providerStyles = css`
+      position: relative;
+      display: contents;
+    `;
+
+    return (
+      <div 
+        className={cx(providerStyles, className)} 
+        data-testid={testId || 'token-refresh-provider'}
+        onClick={this.handleProviderClick}
+      >
         {children}
+        {this.renderDebugInfo()}
       </div>
     );
   }
 }
+
+export default TokenRefreshProvider;

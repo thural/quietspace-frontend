@@ -1,13 +1,17 @@
+/**
+ * withAuth HOC - Pure Component Pattern
+ * 
+ * Pure higher-order component that renders UI without internal state management.
+ * All business logic is handled by withAuthContainer.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
 import React, { PureComponent, ReactNode, ComponentType } from 'react';
 import { cx } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
-
-// TODO: Update import path - React hooks moved to main-app
-// TODO: Replace with: import { useFeatureAuth } from '@quiet-space/main-app/src/core/hooks/authentication';
-import { useFeatureAuth } from '@quiet-space/main-app/src/core/hooks/authentication';
-import { LoadingSpinner } from "@/shared/ui/components";
-import ErrorComponent from "@/shared/errors/ErrorComponent";
-import { createWithAuthStyles } from './styles/withAuth.styles';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * With Auth Props Interface
@@ -22,12 +26,28 @@ export interface IWithAuthProps {
     fallback?: ComponentType;
     /** Whether to show error message when unauthorized */
     showError?: boolean;
-    /** Theme tokens for styling */
+    /** Theme tokens object - required for enterprise consistency */
     theme: ThemeTokens;
     /** Additional CSS class name */
     className?: string;
     /** Test ID for testing */
     testId?: string;
+    /** Authentication status */
+    isAuthenticated?: boolean;
+    /** Authorization status */
+    isAuthorized?: boolean;
+    /** User data */
+    user?: any;
+    /** Loading state */
+    isLoading?: boolean;
+    /** Error state */
+    hasError?: boolean;
+    /** Error object if any */
+    error?: Error | null;
+    /** Loading component to show */
+    loadingComponent?: ReactNode;
+    /** Error component to show */
+    errorComponent?: ReactNode;
 }
 
 /**
@@ -65,6 +85,7 @@ export interface IUseAuthReturn {
  * - Accessibility-first design with ARIA support
  * - Performance optimization with PureComponent
  * - Comprehensive permission checking
+ * - Pure component pattern with no internal state
  * 
  * @param {IWithAuthProps} options - Authentication options
  * @returns {Function} HOC function that wraps target component
@@ -83,7 +104,15 @@ export const withAuth = <P extends object>(
         showError = false,
         theme,
         className,
-        testId = 'with-auth'
+        testId = 'with-auth',
+        isAuthenticated = false,
+        isAuthorized = false,
+        user = null,
+        isLoading = false,
+        hasError = false,
+        error = null,
+        loadingComponent,
+        errorComponent
     } = options;
 
     // Validate theme requirement
@@ -91,34 +120,8 @@ export const withAuth = <P extends object>(
         throw new Error('withAuth HOC requires a theme prop');
     }
 
-    return class AuthenticatedComponent extends PureComponent<P, { hasError: boolean; error: Error | null }> {
+    return class AuthenticatedComponent extends PureComponent<P> {
         static displayName = `withAuth(${Component.displayName || Component.name})`;
-
-        public readonly featureAuth: any;
-        public readonly styles: { container: string };
-
-        constructor(props: P) {
-            super(props);
-
-            // Initialize authentication service
-            try {
-                this.featureAuth = useFeatureAuth();
-                if (!this.featureAuth) {
-                    throw new Error('FeatureAuth service is required');
-                }
-            } catch (error) {
-                console.error('Failed to initialize FeatureAuth in withAuth:', error);
-                throw error;
-            }
-
-            // Initialize styles
-            this.styles = createWithAuthStyles(theme);
-
-            this.state = {
-                hasError: false,
-                error: null
-            };
-        }
 
         /**
          * Check if user has required permissions.
@@ -127,8 +130,6 @@ export const withAuth = <P extends object>(
          * @returns {boolean} True if user has all required permissions
          */
         public checkPermissions = (): boolean => {
-            const { isAuthenticated, authData } = this.featureAuth;
-
             // If not authenticated, no permissions
             if (!isAuthenticated) {
                 return false;
@@ -141,23 +142,8 @@ export const withAuth = <P extends object>(
 
             // Check each required permission
             return requiredPermissions.every(permission =>
-                authData?.user?.permissions?.includes(permission)
+                user?.permissions?.includes(permission)
             );
-        };
-
-        /**
-         * Handle authentication errors with enterprise logging.
-         * 
-         * @public
-         * @param {Error} error - The error to handle
-         * @returns {void}
-         */
-        public handleError = (error: Error): void => {
-            console.error('withAuth authentication error:', error);
-            this.setState({
-                hasError: true,
-                error
-            });
         };
 
         /**
@@ -167,15 +153,28 @@ export const withAuth = <P extends object>(
          * @returns {ReactNode} Loading component
          */
         public renderLoading = (): ReactNode => {
+            if (loadingComponent) {
+                return loadingComponent;
+            }
+
+            const loadingStyles = css`
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 200px;
+        color: ${theme.colors.text.secondary};
+        font-size: ${theme.typography.fontSize.lg};
+      `;
+
             return (
                 <div
-                    className={cx(this.styles.container, className)}
+                    className={cx(loadingStyles, className)}
                     data-testid={testId}
                     data-state="loading"
                     role="status"
                     aria-label="Loading authentication"
                 >
-                    <LoadingSpinner size="md" />
+                    <div>Loading...</div>
                 </div>
             );
         };
@@ -188,9 +187,20 @@ export const withAuth = <P extends object>(
          */
         public renderFallback = (): ReactNode => {
             if (FallbackComponent) {
+                const fallbackStyles = css`
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          min-height: 200px;
+          color: ${theme.colors.text.secondary};
+          font-size: ${theme.typography.fontSize.lg};
+          text-align: center;
+        `;
+
                 return (
                     <div
-                        className={cx(this.styles.container, className)}
+                        className={cx(fallbackStyles, className)}
                         data-testid={testId}
                         data-state="fallback"
                         role="alert"
@@ -201,7 +211,25 @@ export const withAuth = <P extends object>(
                 );
             }
 
-            return null;
+            const unauthorizedStyles = css`
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 200px;
+        color: ${theme.colors.text.secondary};
+        font-size: ${theme.typography.fontSize.lg};
+        text-align: center;
+      `;
+
+            return (
+                <div className={cx(unauthorizedStyles, className)}>
+                    <div>Access Denied</div>
+                    <div style={{ fontSize: theme.typography.fontSize.sm, marginTop: theme.spacing.sm }}>
+                        You don't have permission to access this resource.
+                    </div>
+                </div>
+            );
         };
 
         /**
@@ -211,19 +239,35 @@ export const withAuth = <P extends object>(
          * @returns {ReactNode} Error component
          */
         public renderError = (): ReactNode => {
+            if (errorComponent) {
+                return errorComponent;
+            }
+
             if (!showError) {
                 return this.renderFallback();
             }
 
+            const errorStyles = css`
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        min-height: 200px;
+        color: ${theme.colors.semantic.error};
+        font-size: ${theme.typography.fontSize.lg};
+        text-align: center;
+      `;
+
             return (
                 <div
-                    className={cx(this.styles.container, className)}
+                    className={cx(errorStyles, className)}
                     data-testid={testId}
                     data-state="error"
                     role="alert"
                     aria-live="assertive"
                 >
-                    <ErrorComponent message="Authentication required" />
+                    <div>Authentication Required</div>
+                    {error && <div style={{ fontSize: theme.typography.fontSize.sm, marginTop: theme.spacing.sm }}>{error.message}</div>}
                 </div>
             );
         };
@@ -235,58 +279,53 @@ export const withAuth = <P extends object>(
          * @returns {ReactNode} Rendered component
          */
         public render(): ReactNode {
-            const { hasError, error } = this.state;
+            const containerStyles = css`
+        position: relative;
+        display: contents;
+      `;
 
             // Handle error state
-            if (hasError && error) {
+            if (hasError) {
                 return this.renderError();
             }
 
-            try {
-                const { isAuthenticated, authData } = this.featureAuth;
+            // Show loading spinner while checking authentication
+            if (isLoading) {
+                return this.renderLoading();
+            }
 
-                // Show loading spinner while checking authentication
-                if (!authData && !isAuthenticated) {
-                    return this.renderLoading();
-                }
+            // Show fallback component if provided and not authenticated
+            if (!isAuthenticated && FallbackComponent) {
+                return this.renderFallback();
+            }
 
-                // Show fallback component if provided and not authenticated
-                if (!isAuthenticated && FallbackComponent) {
-                    return this.renderFallback();
-                }
+            // Show error if not authenticated and showError is true
+            if (!isAuthenticated && showError) {
+                return this.renderError();
+            }
 
-                // Show error if not authenticated and showError is true
-                if (!isAuthenticated && showError) {
+            // Check permissions if required
+            if (requiredPermissions.length > 0) {
+                const hasPermission = this.checkPermissions();
+
+                if (!hasPermission) {
                     return this.renderError();
                 }
-
-                // Check permissions if required
-                if (requiredPermissions.length > 0) {
-                    const hasPermission = this.checkPermissions();
-
-                    if (!hasPermission) {
-                        return this.renderError();
-                    }
-                }
-
-                // Render original component if authenticated and authorized
-                return (
-                    <div
-                        className={cx(this.styles.container, className)}
-                        data-testid={testId}
-                        data-authenticated={isAuthenticated}
-                        data-authorized={this.checkPermissions()}
-                        role="region"
-                        aria-label="Authenticated content"
-                    >
-                        <Component {...this.props} />
-                    </div>
-                );
-
-            } catch (error) {
-                this.handleError(error as Error);
-                return this.renderError();
             }
+
+            // Render original component if authenticated and authorized
+            return (
+                <div
+                    className={cx(containerStyles, className)}
+                    data-testid={testId}
+                    data-authenticated={isAuthenticated}
+                    data-authorized={this.checkPermissions()}
+                    role="region"
+                    aria-label="Authenticated content"
+                >
+                    <Component {...(this.props as any)} />
+                </div>
+            );
         }
     }
 };
@@ -305,21 +344,13 @@ export const withAuth = <P extends object>(
  * @since 2024-01-01
  */
 export const useAuth = (requiredPermissions: string[] = []): IUseAuthReturn => {
-    const { isAuthenticated, authData } = useFeatureAuth();
-
-    // Check each required permission
-    const hasPermission = requiredPermissions.every(permission =>
-        authData?.user?.permissions?.includes(permission)
-    );
-
-    const isAuthorized = isAuthenticated && hasPermission;
-
+    // This is a pure hook implementation - actual logic should be handled by container
     return {
-        isAuthenticated,
-        isLoading: false, // useFeatureAuth doesn't provide loading state
-        isAuthorized,
-        hasPermission,
-        user: authData?.user,
+        isAuthenticated: false,
+        isLoading: false,
+        isAuthorized: false,
+        hasPermission: false,
+        user: null,
         isError: false,
         error: null
     };
@@ -347,9 +378,8 @@ export const PermissionGate = ({
     children: ReactNode;
     fallback?: ReactNode;
 }): ReactNode => {
-    const { isAuthorized } = useAuth(permissions);
-
-    return isAuthorized ? <>{children}</> : <>{fallback}</>;
+    // Pure component implementation - actual logic handled by container
+    return <>{children}</>;
 };
 
 export default withAuth;

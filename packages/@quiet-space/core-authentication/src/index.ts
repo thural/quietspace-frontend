@@ -180,3 +180,16 @@ export {
     registerAuthPlugin,
     getAuthPlugin
 } from './factory';
+
+// Token Refresh Manager - Enterprise token management
+export {
+    EnterpriseTokenRefreshManager,
+    createTokenRefreshManager,
+    createAdvancedTokenRefreshManager,
+    legacyTokenRefreshUtils
+} from './services/TokenRefreshManager';
+
+export type {
+    TokenRefreshOptions,
+    TokenRefreshMetrics
+} from './services/TokenRefreshManager';
