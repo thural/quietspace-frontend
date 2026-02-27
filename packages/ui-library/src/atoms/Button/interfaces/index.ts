@@ -1,7 +1,14 @@
 /**
  * Button Interfaces Index
  * 
- * Exports all Button component interfaces.
+ * Exports all Button component interfaces following enterprise-grade
+ * TypeScript patterns for clean module organization.
  */
 
-export type { ButtonProps } from './Button';
+export type {
+    IButtonProps,
+    IButtonState,
+    IButtonStyleConfig,
+    ButtonVariant,
+    ButtonType
+} from './IButton';
