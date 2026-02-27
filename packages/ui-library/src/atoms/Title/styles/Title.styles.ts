@@ -16,16 +16,17 @@ import { ThemeTokens } from '@quiet-space/core-theming';
  */
 export interface ITitleStylesConfig {
   variant?: string;
-  size?: string;
+  size?: string | number;
   weight?: string;
   color?: string;
-  lineHeight?: string;
-  letterSpacing?: string;
+  lineHeight?: string | number;
+  letterSpacing?: string | number;
   textAlign?: string;
   textTransform?: string;
   textDecoration?: string;
   fontFamily?: string;
-  truncate?: boolean;
+  /** Text truncation */
+  truncate?: 'end' | 'start' | boolean;
   lineClamp?: number;
 }
 
@@ -120,11 +121,11 @@ export const createVariantStyles = (theme: ThemeTokens, variant?: string) => {
 /**
  * Creates size-specific styles
  */
-export const createSizeStyles = (size?: string) => {
+export const createSizeStyles = (size?: string | number) => {
   if (!size) return '';
 
   return css`
-    font-size: ${size};
+    font-size: ${typeof size === 'number' ? `${size}px` : size};
   `;
 };
 
@@ -199,14 +200,25 @@ export const createDecorationStyles = (decoration?: string) => {
 /**
  * Creates truncate styles
  */
-export const createTruncateStyles = (truncate?: boolean) => {
+export const createTruncateStyles = (truncate?: 'end' | 'start' | boolean) => {
   if (!truncate) return '';
 
-  return css`
+  const baseStyles = css`
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   `;
+
+  if (truncate === 'start') {
+    return css`
+      ${baseStyles}
+      direction: rtl;
+      text-align: left;
+    `;
+  }
+
+  // Default to 'end' truncation or boolean true
+  return baseStyles;
 };
 
 /**
@@ -226,15 +238,15 @@ export const createLineClampStyles = (lineClamp?: number) => {
 /**
  * Creates spacing styles
  */
-export const createSpacingStyles = (lineHeight?: string, letterSpacing?: string) => {
+export const createSpacingStyles = (lineHeight?: string | number, letterSpacing?: string | number) => {
   let styles = '';
 
   if (lineHeight) {
-    styles += `line-height: ${lineHeight};`;
+    styles += `line-height: ${typeof lineHeight === 'number' ? `${lineHeight}` : lineHeight};`;
   }
 
   if (letterSpacing) {
-    styles += `letter-spacing: ${letterSpacing};`;
+    styles += `letter-spacing: ${typeof letterSpacing === 'number' ? `${letterSpacing}px` : letterSpacing};`;
   }
 
   return css`${styles}`;

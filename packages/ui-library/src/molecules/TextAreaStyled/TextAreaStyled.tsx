@@ -31,7 +31,11 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
     hidden: false,
     disabled: false,
     error: false,
-    rows: 4
+    rows: 4,
+    variant: 'default',
+    size: 'md',
+    minHeight: 120,
+    autoResize: false
   };
 
   protected override getInitialState(): Partial<ITextAreaStyledExtendedState> {
@@ -50,12 +54,14 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
 
     if (!error) return null;
 
+    const helperTextStyle = css`
+      font-size: ${theme?.spacing?.xs};
+      margin-top: ${theme?.spacing?.xs};
+      color: ${(theme as ThemeTokens)?.colors?.semantic?.error};
+    `;
+
     return (
-      <div css={css`
-        font-size: ${theme?.spacing?.xs || '0.75rem'};
-        margin-top: ${theme?.spacing?.xs || '0.25rem'};
-        color: ${(theme as ThemeTokens)?.colors?.semantic?.error || '#dc3545'};
-      `}>
+      <div className={helperTextStyle}>
         This field has an error
       </div>
     );
@@ -72,6 +78,10 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
       disabled = false,
       error = false,
       rows = 4,
+      variant = 'default',
+      size = 'md',
+      minHeight = 120,
+      autoResize = false,
       className,
       testId = 'text-area-styled',
       theme,
@@ -79,10 +89,14 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
       ...rest
     } = this.props;
 
+    const textareaErrorStyle = css`
+      border-color: ${error ? (theme as ThemeTokens)?.colors?.semantic?.error : undefined};
+      box-shadow: ${error ? `0 0 0 3px ${(theme as ThemeTokens)?.colors?.semantic?.error}20` : undefined};
+    `;
+
     return (
-      <div className={cx(createTextAreaContainerStyles(theme || {} as any, error), className)}>
+      <div className={cx(createTextAreaContainerStyles(theme || {} as any, variant, size, error, disabled, minHeight, autoResize), className)}>
         <textarea
-          className="textarea-field"
           name={name}
           value={value}
           onChange={this.handleChange}
@@ -91,10 +105,7 @@ export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITex
           minLength={minLength}
           hidden={hidden}
           disabled={disabled}
-          className={cx(css`
-            border-color: ${error ? (theme as ThemeTokens)?.colors?.semantic?.error : undefined};
-            box-shadow: ${error ? `0 0 0 3px ${(theme as ThemeTokens)?.colors?.semantic?.error}20` : undefined};
-          `, "textarea-field")}
+          className={cx(textareaErrorStyle, "textarea-field")}
           rows={rows}
           data-testid={testId}
           {...rest}

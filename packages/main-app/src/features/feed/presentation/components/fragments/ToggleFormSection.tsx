@@ -1,8 +1,7 @@
 /** @jsxImportSource @emotion/css */
 import React, { ReactNode } from 'react';
 import { IToggleFormSection } from '../../interfaces/componentInterfaces';
-import { Container, FlexContainer, Input, Button } from '@quiet-space/ui-library';
-import { UserAvatarPhoto } from '@quiet-space/ui-library';
+import { Container, FlexContainer, Input, Button, Image } from '@quiet-space/ui-library';
 import { BaseClassComponent, IBaseComponentProps } from "@/shared/components/base/BaseClassComponent";
 
 /**
@@ -94,13 +93,18 @@ class ToggleFormSection extends BaseClassComponent<ToggleFormSectionProps, Toggl
                     pointerEvents: disabled ? 'none' : 'auto'
                 }}
             >
-                <FlexStyled
+                <FlexContainer
                     justify={layout === 'horizontal' ? "space-between" : undefined}
                     align={layout === 'vertical' ? "stretch" : layout === 'stacked' ? "center" : undefined}
                     gap={layoutStyles.gap}
                     style={layoutStyles}
                 >
-                    <UserAvatarPhoto userId={String(user.id)} />
+                    <Image
+                        src={`/api/users/${user.id}/avatar`}
+                        alt={`${user.name || 'User'} avatar`}
+                        size="sm"
+                        variant="circle"
+                    />
                     <Input
                         variant="light"
                         style={{
@@ -118,7 +122,7 @@ class ToggleFormSection extends BaseClassComponent<ToggleFormSectionProps, Toggl
                     >
                         {buttonText}
                     </Button>
-                </FlexStyled>
+                </FlexContainer>
             </Container>
         );
     }

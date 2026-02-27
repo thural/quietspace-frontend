@@ -15,7 +15,7 @@
  */
 
 import React, { Component, ReactNode, ErrorInfo } from 'react';
-import { Container, Button, Text, Avatar, Skeleton } from '@/shared/ui/components';
+import { Container, Button, Text, Avatar, Skeleton } from '@quiet-space/ui-library';
 import { useTheme } from '@/core/theme';
 import type {
   NotificationResponse,

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { ITruncatedContent } from '../../interfaces/componentInterfaces';
-import Text from "@/shared/ui/components/typography/Text";
-import { Button } from "@shared/ui/components";
+import Text from '@quiet-space/ui-library';
+import Button from '@quiet-space/ui-library';
 
 /**
  * Props for TruncatedContent component.

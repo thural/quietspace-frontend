@@ -2,12 +2,10 @@ import ErrorComponent from "@/shared/errors/ErrorComponent";
 import Overlay from "@/shared/Overlay";
 import { useCurrentProfile } from "@features/feed/application/hooks/useUserProfile";
 import withErrorBoundary from "@shared/hooks/withErrorBoundary";
-import { Button } from "../../shared/ui/components";
+import { Container, Loader, Button } from '@quiet-space/ui-library';
 import DefaultContainer from "@/shared/DefaultContainer";
 import { PiSignOut } from "react-icons/pi";
 import { Link } from "react-router-dom";
-import { Container } from "@/shared/ui/components/layout/Container";
-import LoaderStyled from "@/shared/LoaderStyled";
 // import UserConnections from "./components/connections/UserConnections";
 import FollowsSection from "./components/follow-section/FollowSection";
 import ProfileControls from "./components/profile-controls/ProfileControls";
@@ -119,7 +117,7 @@ class UserProfileContainer extends BaseClassComponent<IUserProfileContainerProps
         }
 
         if (isLoading) {
-            return <LoaderStyled />;
+            return <Loader />;
         }
 
         const {
@@ -138,7 +136,7 @@ class UserProfileContainer extends BaseClassComponent<IUserProfileContainerProps
 
         // Show a loader while data is being fetched
         if (signedUser === undefined || userPosts.isLoading || followers.isLoading || followings.isLoading) {
-            return <LoaderStyled />;
+            return <Loader />;
         }
 
         return (

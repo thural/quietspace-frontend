@@ -27,4 +27,8 @@ export interface TextAreaStyledProps extends BaseComponentProps {
   disabled?: boolean;
   error?: boolean;
   rows?: number;
+  variant?: 'default' | 'filled' | 'outlined' | 'underlined';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  minHeight?: number;
+  autoResize?: boolean;
 }

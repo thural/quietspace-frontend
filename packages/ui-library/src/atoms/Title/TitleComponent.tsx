@@ -1,6 +1,6 @@
 import React, { PureComponent, ReactNode } from 'react';
 import { ITitleProps } from './interfaces';
-import { createTitleStyles } from './styles';
+import { createTitleStyles } from './styles/Title.styles';
 
 /**
  * Title Component State

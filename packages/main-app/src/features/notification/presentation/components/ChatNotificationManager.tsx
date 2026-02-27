@@ -11,9 +11,9 @@
  * - Theme integration
  */
 
-import { useTheme } from '@/core/theme';
-import { Button, Container, Text } from '@/shared/ui/components';
-import React, { createContext, useCallback, useContext, useState } from 'react';
+import { Button, Container, Text } from '@quiet-space/ui-library';
+import React, { ReactNode, createContext, useContext } from 'react';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
 
 /**
  * Chat notification interface
@@ -59,9 +59,16 @@ const ChatNotificationContext = createContext<IChatNotificationContextType | nul
 /**
  * Chat Notification Manager Props
  */
-interface IChatNotificationManagerProps {
+interface IChatNotificationManagerProps extends IBaseComponentProps {
     children: React.ReactNode;
     userId: string;
+}
+
+/**
+ * Chat Notification Manager State
+ */
+interface IChatNotificationManagerState extends IBaseComponentState {
+    notifications: IChatNotification[];
 }
 
 /**
@@ -70,25 +77,31 @@ interface IChatNotificationManagerProps {
  * Manages chat-specific notifications that were previously mixed
  * within the chat feature, now properly separated.
  */
-export const ChatNotificationManager: React.FC<IChatNotificationManagerProps> = ({
-    children,
-    userId
-}) => {
-    const theme = useTheme();
+export class ChatNotificationManager extends BaseClassComponent<IChatNotificationManagerProps, IChatNotificationManagerState> {
+    static displayName = 'ChatNotificationManager';
 
-    // State management
-    const [notifications, setNotifications] = useState<IChatNotification[]>([]);
+    static defaultProps: Partial<IChatNotificationManagerProps> = {
+        userId: ''
+    };
 
-    // Generate unique notification ID
-    const generateNotificationId = useCallback((): string => {
+    protected override getInitialState(): Partial<IChatNotificationManagerState> {
+        return {
+            notifications: []
+        };
+    }
+
+    /**
+     * Generate unique notification ID
+     */
+    private generateNotificationId = (): string => {
         return `chat-notification-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-    }, []);
+    };
 
-    // Add notification
-    const addNotification = useCallback((
-        notification: Omit<IChatNotification, 'id' | 'timestamp'>
-    ): void => {
-        const id = generateNotificationId();
+    /**
+     * Add notification
+     */
+    private addNotification = (notification: Omit<IChatNotification, 'id' | 'timestamp'>): void => {
+        const id = this.generateNotificationId();
         const timestamp = new Date();
 
         const newNotification: IChatNotification = {
@@ -98,51 +111,78 @@ export const ChatNotificationManager: React.FC<IChatNotificationManagerProps> = 
             read: false
         };
 
-        setNotifications(prev => [newNotification, ...prev]);
-    }, []);
-
-    // Mark as read
-    const markAsRead = useCallback((id: string): void => {
-        setNotifications(prev => prev.map(n =>
-            n.id === id ? { ...n, read: true } : n
-        ));
-    }, []);
-
-    // Mark all as read
-    const markAllAsRead = useCallback((): void => {
-        setNotifications(prev => prev.map(n => ({ ...n, read: true })));
-    }, []);
-
-    // Clear notifications
-    const clearNotifications = useCallback((): void => {
-        setNotifications([]);
-    }, []);
-
-    // Get notifications by chat
-    const getNotificationsByChat = useCallback((chatId: string): IChatNotification[] => {
-        return notifications.filter(n => n.chatId === chatId);
-    }, [notifications]);
-
-    // Calculate unread count
-    const unreadCount = notifications.filter(n => !n.read).length;
-
-    // Context value
-    const contextValue: IChatNotificationContextType = {
-        notifications,
-        unreadCount,
-        addNotification,
-        markAsRead,
-        markAllAsRead,
-        clearNotifications,
-        getNotificationsByChat
+        this.safeSetState(prev => ({
+            notifications: [newNotification, ...prev.notifications]
+        }));
     };
 
-    return (
-        <ChatNotificationContext.Provider value={contextValue}>
-            {children}
-        </ChatNotificationContext.Provider>
-    );
-};
+    /**
+     * Mark as read
+     */
+    private markAsRead = (id: string): void => {
+        this.safeSetState(prev => ({
+            notifications: prev.notifications.map(n =>
+                n.id === id ? { ...n, read: true } : n
+            )
+        }));
+    };
+
+    /**
+     * Mark all as read
+     */
+    private markAllAsRead = (): void => {
+        this.safeSetState(prev => ({
+            notifications: prev.notifications.map(n => ({ ...n, read: true }))
+        }));
+    };
+
+    /**
+     * Clear notifications
+     */
+    private clearNotifications = (): void => {
+        this.safeSetState({ notifications: [] });
+    };
+
+    /**
+     * Get notifications by chat
+     */
+    private getNotificationsByChat = (chatId: string): IChatNotification[] => {
+        return this.state.notifications.filter(n => n.chatId === chatId);
+    };
+
+    /**
+     * Calculate unread count
+     */
+    private getUnreadCount = (): number => {
+        return this.state.notifications.filter(n => !n.read).length;
+    };
+
+    /**
+     * Get context value
+     */
+    private getContextValue = (): IChatNotificationContextType => {
+        return {
+            notifications: this.state.notifications,
+            unreadCount: this.getUnreadCount(),
+            addNotification: this.addNotification,
+            markAsRead: this.markAsRead,
+            markAllAsRead: this.markAllAsRead,
+            clearNotifications: this.clearNotifications,
+            getNotificationsByChat: this.getNotificationsByChat
+        };
+    };
+
+    protected override renderContent(): ReactNode {
+        const { children } = this.props;
+        const contextValue = this.getContextValue();
+
+        return (
+            <ChatNotificationContext.Provider value={contextValue}>
+                {children}
+            </ChatNotificationContext.Provider>
+        );
+    }
+}
 
 /**
  * Hook to use chat notification context
@@ -156,62 +196,112 @@ export const useChatNotifications = (): IChatNotificationContextType => {
 };
 
 /**
- * Chat Notification Bell Component
+ * Chat Notification Bell Props
  */
-export const ChatNotificationBell: React.FC<{
+interface IChatNotificationBellProps extends IBaseComponentProps {
     className?: string;
     onClick?: () => void;
-}> = ({ className, onClick }) => {
-    const { unreadCount } = useChatNotifications();
-    const theme = useTheme();
+}
 
-    return (
-        <Container
-            className={`chat-notification-bell ${className || ''}`}
-            onClick={onClick}
-            style={{
-                position: 'relative',
-                cursor: 'pointer',
-                padding: theme.spacing.sm
-            }}
-        >
-            <Text variant="h6">💬</Text>
-            {unreadCount > 0 && (
-                <Container
-                    style={{
-                        position: 'absolute',
-                        top: 0,
-                        right: 0,
-                        backgroundColor: theme.colors.brand[500],
-                        color: theme.colors.text.inverse,
-                        borderRadius: theme.radius.full,
-                        minWidth: '16px',
-                        height: '16px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        fontSize: theme.typography.fontSize.xs,
-                        fontWeight: theme.typography.fontWeight.bold
-                    }}
-                >
-                    {unreadCount > 99 ? '99+' : unreadCount}
-                </Container>
-            )}
-        </Container>
-    );
-};
+/**
+ * Chat Notification Bell Component State
+ */
+interface IChatNotificationBellState extends IBaseComponentState {
+    unreadCount: number;
+}
+
+/**
+ * Chat Notification Bell Component
+ */
+export class ChatNotificationBell extends BaseClassComponent<IChatNotificationBellProps, IChatNotificationBellState> {
+    static displayName = 'ChatNotificationBell';
+
+    static defaultProps: Partial<IChatNotificationBellProps> = {};
+
+    protected override getInitialState(): Partial<IChatNotificationBellState> {
+        return {
+            unreadCount: 0
+        };
+    }
+
+    /**
+     * Handle click event
+     */
+    private handleClick = (): void => {
+        this.props.onClick?.();
+    };
+
+    protected override renderContent(): ReactNode {
+        const { className } = this.props;
+        const { unreadCount } = this.state;
+
+        return (
+            <Container
+                className={`chat-notification-bell ${className || ''}`}
+                onClick={this.handleClick}
+                style={{
+                    position: 'relative',
+                    cursor: 'pointer',
+                    padding: '8px'
+                }}
+            >
+                <Text variant="h6">💬</Text>
+                {unreadCount > 0 && (
+                    <Container
+                        style={{
+                            position: 'absolute',
+                            top: 0,
+                            right: 0,
+                            backgroundColor: '#3b82f6',
+                            color: 'white',
+                            borderRadius: '50%',
+                            minWidth: '16px',
+                            height: '16px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '10px',
+                            fontWeight: 'bold'
+                        }}
+                    >
+                        {unreadCount > 99 ? '99+' : unreadCount}
+                    </Container>
+                )}
+            </Container>
+        );
+    }
+}
+
+/**
+ * Chat Notification Item Props
+ */
+interface IChatNotificationItemProps extends IBaseComponentProps {
+    notification: IChatNotification;
+    onRead?: (id: string) => void;
+    onRemove?: (id: string) => void;
+}
+
+/**
+ * Chat Notification Item Component State
+ */
+interface IChatNotificationItemState extends IBaseComponentState { }
 
 /**
  * Chat Notification Item Component
  */
-export const ChatNotificationItem: React.FC<{
-    notification: IChatNotification;
-    onRead?: (id: string) => void;
-    onRemove?: (id: string) => void;
-}> = ({ notification, onRead, onRemove }) => {
-    const theme = useTheme();
+export class ChatNotificationItem extends BaseClassComponent<IChatNotificationItemProps, IChatNotificationItemState> {
+    static displayName = 'ChatNotificationItem';
 
-    const getNotificationIcon = (type: string): string => {
+    static defaultProps: Partial<IChatNotificationItemProps> = {};
+
+    protected override getInitialState(): Partial<IChatNotificationItemState> {
+        return {};
+    }
+
+    /**
+     * Get notification icon
+     */
+    private getNotificationIcon = (type: string): string => {
         switch (type) {
             case 'new_message': return '💬';
             case 'mention': return '@';
@@ -223,118 +313,170 @@ export const ChatNotificationItem: React.FC<{
         }
     };
 
-    return (
-        <Container
-            style={{
-                padding: theme.spacing.md,
-                borderBottom: `1px solid ${theme.colors.border.medium}`,
-                backgroundColor: notification.read
-                    ? theme.colors.background.primary
-                    : theme.colors.background.secondary,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease'
-            }}
-        >
-            <Container style={{ display: 'flex', alignItems: 'flex-start', gap: theme.spacing.md }}>
-                {/* Notification icon */}
-                <Container style={{ fontSize: '24px' }}>
-                    {getNotificationIcon(notification.type)}
-                </Container>
+    /**
+     * Handle read click
+     */
+    private handleReadClick = (): void => {
+        this.props.onRead?.(this.props.notification.id);
+    };
 
-                {/* Notification content */}
-                <Container style={{ flex: 1 }}>
-                    <Container style={{ marginBottom: theme.spacing.xs }}>
-                        <Text
-                            variant="h6"
-                            style={{
-                                fontWeight: notification.read ? 'normal' : 'bold'
-                            }}
-                        >
-                            {notification.title}
-                        </Text>
+    /**
+     * Handle remove click
+     */
+    private handleRemoveClick = (): void => {
+        this.props.onRemove?.(this.props.notification.id);
+    };
+
+    protected override renderContent(): ReactNode {
+        const { notification } = this.props;
+
+        return (
+            <Container
+                style={{
+                    padding: '16px',
+                    borderBottom: '1px solid #e5e7eb',
+                    backgroundColor: notification.read
+                        ? '#ffffff'
+                        : '#f9fafb',
+                    cursor: 'pointer',
+                    transition: 'all 0.2s ease'
+                }}
+            >
+                <Container style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+                    {/* Notification icon */}
+                    <Container style={{ fontSize: '24px' }}>
+                        {this.getNotificationIcon(notification.type)}
                     </Container>
 
-                    <Text variant="body2" color="textSecondary">
-                        {notification.message}
-                    </Text>
-
-                    {notification.metadata?.preview && (
-                        <Container style={{ marginTop: theme.spacing.xs }}>
-                            <Text variant="body2" color="textSecondary" style={{ fontStyle: 'italic' }}>
-                                "{notification.metadata.preview}"
+                    {/* Notification content */}
+                    <Container style={{ flex: 1 }}>
+                        <Container style={{ marginBottom: '4px' }}>
+                            <Text
+                                variant="h6"
+                                style={{
+                                    fontWeight: notification.read ? 'normal' : 'bold'
+                                }}
+                            >
+                                {notification.title}
                             </Text>
                         </Container>
-                    )}
 
-                    <Container style={{ marginTop: theme.spacing.xs }}>
-                        <Text variant="caption" color="textSecondary">
-                            {notification.timestamp.toLocaleString()}
+                        <Text variant="body2" color="textSecondary">
+                            {notification.message}
                         </Text>
-                    </Container>
-                </Container>
 
-                {/* Actions */}
-                <Container style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing.xs }}>
-                    {!notification.read && (
+                        {notification.metadata?.preview && (
+                            <Container style={{ marginTop: '4px' }}>
+                                <Text variant="body2" color="textSecondary" style={{ fontStyle: 'italic' }}>
+                                    "{notification.metadata.preview}"
+                                </Text>
+                            </Container>
+                        )}
+
+                        <Container style={{ marginTop: '4px' }}>
+                            <Text variant="caption" color="textSecondary">
+                                {notification.timestamp.toLocaleString()}
+                            </Text>
+                        </Container>
+                    </Container>
+
+                    {/* Actions */}
+                    <Container style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                        {!notification.read && (
+                            <Button
+                                variant="secondary"
+                                size="xs"
+                                onClick={this.handleReadClick}
+                            >
+                                ✓
+                            </Button>
+                        )}
+
                         <Button
                             variant="secondary"
                             size="xs"
-                            onClick={() => onRead?.(notification.id)}
+                            onClick={this.handleRemoveClick}
                         >
-                            ✓
+                            ×
                         </Button>
-                    )}
-
-                    <Button
-                        variant="secondary"
-                        size="xs"
-                        onClick={() => onRemove?.(notification.id)}
-                    >
-                        ×
-                    </Button>
+                    </Container>
                 </Container>
             </Container>
-        </Container>
-    );
-};
+        );
+    }
+}
+
+/**
+ * Chat Notification List Props
+ */
+interface IChatNotificationListProps extends IBaseComponentProps {
+    maxItems?: number;
+    onNotificationClick?: (notification: IChatNotification) => void;
+}
+
+/**
+ * Chat Notification List Component State
+ */
+interface IChatNotificationListState extends IBaseComponentState {
+    notifications: IChatNotification[];
+}
 
 /**
  * Chat Notification List Component
  */
-export const ChatNotificationList: React.FC<{
-    maxItems?: number;
-    onNotificationClick?: (notification: IChatNotification) => void;
-}> = ({ maxItems = 10, onNotificationClick }) => {
-    const { notifications, markAsRead } = useChatNotifications();
-    const theme = useTheme();
+export class ChatNotificationList extends BaseClassComponent<IChatNotificationListProps, IChatNotificationListState> {
+    static displayName = 'ChatNotificationList';
 
-    const displayNotifications = notifications.slice(0, maxItems);
+    static defaultProps: Partial<IChatNotificationListProps> = {
+        maxItems: 10
+    };
 
-    if (displayNotifications.length === 0) {
+    protected override getInitialState(): Partial<IChatNotificationListState> {
+        return {
+            notifications: []
+        };
+    }
+
+    /**
+     * Handle mark as read
+     */
+    private handleMarkAsRead = (id: string): void => {
+        // In a real implementation, this would mark the notification as read
+        console.log('Mark as read:', id);
+    };
+
+    protected override renderContent(): ReactNode {
+        const { maxItems = 10 } = this.props;
+        const { notifications } = this.state;
+
+        const displayNotifications = notifications.slice(0, maxItems);
+
+        if (displayNotifications.length === 0) {
+            return (
+                <Container style={{ padding: '24px' }}>
+                    <Text variant="body1" color="textSecondary" textAlign="center">
+                        No chat notifications
+                    </Text>
+                </Container>
+            );
+        }
+
         return (
-            <Container style={{ padding: theme.spacing.lg }}>
-                <Text variant="body1" color="textSecondary" textAlign="center">
-                    No chat notifications
-                </Text>
+            <Container>
+                {displayNotifications.map(notification => (
+                    <ChatNotificationItem
+                        key={notification.id}
+                        notification={notification}
+                        onRead={this.handleMarkAsRead}
+                        onRemove={() => {
+                            // In a real implementation, this would remove the notification
+                            console.log('Remove notification:', notification.id);
+                        }}
+                    />
+                ))}
             </Container>
         );
     }
-
-    return (
-        <Container>
-            {displayNotifications.map(notification => (
-                <ChatNotificationItem
-                    key={notification.id}
-                    notification={notification}
-                    onRead={markAsRead}
-                    onRemove={() => {
-                        // In a real implementation, this would remove the notification
-                        console.log('Remove notification:', notification.id);
-                    }}
-                />
-            ))}
-        </Container>
-    );
-};
+}
 
 export default ChatNotificationManager;

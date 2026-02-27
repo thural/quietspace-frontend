@@ -1,8 +1,6 @@
+import { css, cx } from '@emotion/css';
 import React, { PureComponent } from 'react';
-import { cx } from '@emotion/css';
-import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ITextProps } from './interfaces';
 
 /**
@@ -26,7 +24,7 @@ export class Text extends PureComponent<ITextProps, ITextState> {
   static displayName = 'Text';
 
   static defaultProps: Partial<ITextProps> = {
-    variant: 'body',
+    variant: 'body1',
     as: 'p',
     className: '',
     testId: 'text-component'
@@ -95,18 +93,26 @@ export class Text extends PureComponent<ITextProps, ITextState> {
    */
   private getVariantStyles = (): string => {
     const { theme, variant } = this.props;
+
+    if (!theme) {
+      return css`font-size: 16px; line-height: 1.5; font-weight: 400;`;
+    }
+
     const variants = {
-      h1: css`font-size: ${theme.typography.fontSize['2xl']}; line-height: ${theme.typography.lineHeight.tight}; font-weight: ${theme.typography.fontWeight.bold};`,
-      h2: css`font-size: ${theme.typography.fontSize.xl}; line-height: ${theme.typography.lineHeight.tight}; font-weight: ${theme.typography.fontWeight.semibold};`,
-      h3: css`font-size: ${theme.typography.fontSize.lg}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.semibold};`,
-      h4: css`font-size: ${theme.typography.fontSize.base}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.medium};`,
-      h5: css`font-size: ${theme.typography.fontSize.sm}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.medium};`,
-      h6: css`font-size: ${theme.typography.fontSize.sm}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.bold};`,
-      body: css`font-size: ${theme.typography.fontSize.base}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.normal};`,
-      small: css`font-size: ${theme.typography.fontSize.sm}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.normal};`,
-      xs: css`font-size: ${theme.typography.fontSize.xs}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.normal};`
+      h1: css`font-size: ${theme.typography?.fontSize?.['2xl'] || '2rem'}; line-height: ${theme.typography?.lineHeight?.tight || '1.25'}; font-weight: ${theme.typography?.fontWeight?.bold || '700'};`,
+      h2: css`font-size: ${theme.typography?.fontSize?.xl || '1.5rem'}; line-height: ${theme.typography?.lineHeight?.tight || '1.25'}; font-weight: ${theme.typography?.fontWeight?.semibold || '600'};`,
+      h3: css`font-size: ${theme.typography?.fontSize?.lg || '1.125rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.semibold || '600'};`,
+      h4: css`font-size: ${theme.typography?.fontSize?.base || '1rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.medium || '500'};`,
+      h5: css`font-size: ${theme.typography?.fontSize?.sm || '0.875rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.medium || '500'};`,
+      h6: css`font-size: ${theme.typography?.fontSize?.sm || '0.875rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.bold || '700'};`,
+      body1: css`font-size: ${theme.typography?.fontSize?.base || '1rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.normal || '400'};`,
+      body2: css`font-size: ${theme.typography?.fontSize?.sm || '0.875rem'}; line-height: ${theme.typography?.lineHeight?.relaxed || '1.625'}; font-weight: ${theme.typography?.fontWeight?.normal || '400'};`,
+      caption: css`font-size: ${theme.typography?.fontSize?.xs || '0.75rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.normal || '400'};`,
+      overline: css`font-size: ${theme.typography?.fontSize?.xs || '0.75rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.medium || '500'}; text-transform: uppercase; letter-spacing: 0.1em;`,
+      small: css`font-size: ${theme.typography?.fontSize?.sm || '0.875rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.normal || '400'};`,
+      xs: css`font-size: ${theme.typography?.fontSize?.xs || '0.75rem'}; line-height: ${theme.typography?.lineHeight?.normal || '1.5'}; font-weight: ${theme.typography?.fontWeight?.normal || '400'};`
     };
-    return variants[variant as keyof typeof variants] || variants.body;
+    return variants[variant as keyof typeof variants] || variants.body1;
   };
 
   /**
@@ -115,11 +121,11 @@ export class Text extends PureComponent<ITextProps, ITextState> {
    */
   private getColorStyles = (): string => {
     const { theme, color } = this.props;
-    if (!color) return '';
+    if (!color || !theme) return '';
 
     if (color.includes('.')) {
       const [category, shade] = color.split('.');
-      const colorValue = (theme.colors as any)[category]?.[shade];
+      const colorValue = (theme.colors as any)?.[category]?.[shade];
       return colorValue ? css`color: ${colorValue};` : '';
     }
     return css`color: ${color};`;
@@ -133,13 +139,21 @@ export class Text extends PureComponent<ITextProps, ITextState> {
     const { theme } = this.props;
     const { isHovered, isFocused } = this.state;
 
+    if (!theme) {
+      return css`
+        &:hover {
+          opacity: ${isHovered ? 0.8 : 1};
+        }
+      `;
+    }
+
     return css`
       &:hover {
         opacity: ${isHovered ? 0.8 : 1};
       }
       
       &:focus {
-        outline: 2px solid ${theme?.colors?.brand?.['500'] || theme.colors.text.primary};
+        outline: 2px solid ${theme?.colors?.brand?.['500'] || theme?.colors?.text?.primary || '#000'};
         outline-offset: 2px;
       }
     `;
@@ -151,6 +165,14 @@ export class Text extends PureComponent<ITextProps, ITextState> {
    */
   private getResponsiveStyles = (): string => {
     const { theme } = this.props;
+
+    if (!theme?.breakpoints?.sm) {
+      return css`
+        @media (max-width: 640px) {
+          font-size: 0.9em;
+        }
+      `;
+    }
 
     return css`
       @media (max-width: ${theme.breakpoints.sm}) {
@@ -165,7 +187,7 @@ export class Text extends PureComponent<ITextProps, ITextState> {
   public render(): React.ReactNode {
     const {
       children,
-      variant = 'body',
+      variant = 'body1',
       size,
       weight,
       color,
@@ -187,8 +209,8 @@ export class Text extends PureComponent<ITextProps, ITextState> {
     const textStyles = css`
       margin: 0;
       box-sizing: border-box;
-      color: ${theme.colors.text.primary};
-      font-family: ${theme.typography.fontFamily.sans.join(', ')};
+      color: ${theme?.colors?.text?.primary || '#000'};
+      font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
       ${this.getVariantStyles()}
       ${size ? css`font-size: ${size};` : ''}
       ${weight ? css`font-weight: ${weight};` : ''}
