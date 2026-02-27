@@ -5,10 +5,10 @@
  * functionality including theme integration and responsive design.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 
-import { ReactNode, RefObject } from 'react';
+import { RefObject } from 'react';
 
 /**
  * Base component props interface
@@ -42,4 +42,8 @@ export interface IImageProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   ref?: RefObject<HTMLImageElement>;
   /** Unique identifier */
   id?: string;
+  /** Image load event handler */
+  onLoad?: (event: React.SyntheticEvent<HTMLImageElement>) => void;
+  /** Image error event handler */
+  onError?: (event: React.SyntheticEvent<HTMLImageElement>) => void;
 }

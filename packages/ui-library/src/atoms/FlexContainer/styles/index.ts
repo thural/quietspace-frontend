@@ -4,10 +4,11 @@
  * Clean barrel export for FlexContainer component styles.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 export {
+  createFlexContainerStyles,
   flexContainerBaseStyles,
   flexDirectionStyles,
   flexWrapStyles,
@@ -21,3 +22,5 @@ export {
   flexItemStyles,
   flexInlineStyles
 } from './FlexContainer.styles';
+
+export type { IFlexContainerStylesConfig } from './FlexContainer.styles';

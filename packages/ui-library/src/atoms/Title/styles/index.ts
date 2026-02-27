@@ -19,3 +19,5 @@ export {
     createFontFamilyStyles,
     titleStyles
 } from './Title.styles';
+
+export type { ITitleStylesConfig } from './Title.styles';

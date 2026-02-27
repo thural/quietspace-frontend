@@ -1,102 +1,117 @@
-import React from 'react';
-import { css } from '@emotion/css';
+import React, { PureComponent, ReactNode } from 'react';
 import { ITextProps } from './interfaces';
-import type { ThemeTokens } from '@quiet-space/core-theming';
+import { createTextStyles } from './styles';
+
+/**
+ * Text Component State
+ */
+interface ITextState {
+  hasError?: boolean;
+  error?: Error | null;
+}
 
 /**
  * Text Component
  * 
  * A specialized text component for consistent typography
  * with theme integration and responsive design.
+ * 
+ * Converted to enterprise class-based architecture with
+ * decoupled styling for better maintainability.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
  */
-export const Text: React.FC<ITextProps> = ({
-  children,
-  variant = 'body',
-  size,
-  weight,
-  color,
-  lineHeight,
-  letterSpacing,
-  textAlign,
-  textTransform,
-  textDecoration,
-  truncate,
-  lineClamp,
-  as = 'p',
-  className,
-  testId,
-  id,
-  onClick,
-  theme
-}) => {
-  if (!theme) {
-    throw new Error('Text component requires a theme prop');
+export class Text extends PureComponent<ITextProps, ITextState> {
+  static defaultProps: Partial<ITextProps> = {
+    variant: 'body1',
+    as: 'p',
+    className: '',
+    testId: 'text'
+  };
+
+  constructor(props: ITextProps) {
+    super(props);
+    this.state = {
+      hasError: false,
+      error: null
+    };
   }
 
-  const getVariantStyles = () => {
-    const variants = {
-      h1: css`font-size: ${theme.typography.fontSize['2xl']}; line-height: ${theme.typography.lineHeight.tight}; font-weight: ${theme.typography.fontWeight.bold};`,
-      h2: css`font-size: ${theme.typography.fontSize.xl}; line-height: ${theme.typography.lineHeight.tight}; font-weight: ${theme.typography.fontWeight.semibold};`,
-      h3: css`font-size: ${theme.typography.fontSize.lg}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.semibold};`,
-      h4: css`font-size: ${theme.typography.fontSize.base}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.medium};`,
-      h5: css`font-size: ${theme.typography.fontSize.sm}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.medium};`,
-      h6: css`font-size: ${theme.typography.fontSize.sm}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.bold};`,
-      body: css`font-size: ${theme.typography.fontSize.base}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.normal};`,
-      small: css`font-size: ${theme.typography.fontSize.sm}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.normal};`,
-      xs: css`font-size: ${theme.typography.fontSize.xs}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.normal};`
-    };
-    return variants[variant as keyof typeof variants] || variants.body;
+  /**
+   * Handles click events with error handling
+   * @param {React.MouseEvent} event - Click event
+   */
+  private handleClick = (event: React.MouseEvent): void => {
+    try {
+      this.props.onClick?.(event);
+    } catch (error) {
+      this.setState({ hasError: true, error: error as Error });
+      console.error('Text component click error:', error);
+    }
   };
 
-  const getColorStyles = () => {
-    if (!color) return '';
-    if (color.includes('.')) {
-      const [category, shade] = color.split('.');
-      const colorValue = (theme.colors as any)[category]?.[shade];
-      return colorValue ? css`color: ${colorValue};` : '';
-    }
-    return css`color: ${color};`;
-  };
+  /**
+   * Main render method
+   * @returns {ReactNode} Rendered text element
+   */
+  render(): ReactNode {
+    const {
+      children,
+      variant = 'body1',
+      size,
+      weight,
+      color,
+      lineHeight,
+      letterSpacing,
+      textAlign,
+      textTransform,
+      textDecoration,
+      truncate,
+      lineClamp,
+      as = 'p',
+      className = '',
+      testId = 'text',
+      id,
+      onClick,
+      theme,
+      ...rest
+    } = this.props;
 
-  const textStyles = css`
-    margin: 0;
-    box-sizing: border-box;
-    color: ${theme.colors.text.primary};
-    font-family: ${theme.typography.fontFamily.sans.join(', ')};
-    ${getVariantStyles()}
-    ${size ? css`font-size: ${size};` : ''}
-    ${weight ? css`font-weight: ${weight};` : ''}
-    ${getColorStyles()}
-    ${textAlign ? css`text-align: ${textAlign};` : ''}
-    ${textTransform ? css`text-transform: ${textTransform};` : ''}
-    ${textDecoration ? css`text-decoration: ${textDecoration};` : ''}
-    ${truncate ? css`overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` : ''}
-    ${lineClamp ? css`display: -webkit-box; -webkit-line-clamp: ${lineClamp}; -webkit-box-orient: vertical; overflow: hidden;` : ''}
-    ${lineHeight ? css`line-height: ${lineHeight};` : ''}
-    ${letterSpacing ? css`letter-spacing: ${letterSpacing};` : ''}
-    
-    @media (max-width: ${theme.breakpoints.sm}) {
-      font-size: 0.9em;
-    }
-    
-    &:focus {
-      outline: 2px solid ${theme.colors.brand?.[500] || theme.colors.text.primary};
-      outline-offset: 2px;
-    }
-  `;
+    // Generate styles using decoupled style function
+    const textStyles = theme ? createTextStyles(theme, {
+      variant,
+      size,
+      weight,
+      color,
+      lineHeight,
+      letterSpacing,
+      textAlign,
+      textTransform,
+      textDecoration,
+      truncate,
+      lineClamp
+    }) : '';
 
-  const Component = as;
+    // Combine class names
+    const combinedClassName = [
+      textStyles,
+      className
+    ].filter(Boolean).join(' ');
 
-  return (
-    <Component
-      className={`${textStyles} ${className || ''}`}
-      data-testid={testId}
-      id={id}
-      onClick={onClick}
-    >
-      {children}
-    </Component>
-  );
-};
+    // Render using React.createElement for dynamic component
+    return React.createElement(
+      as,
+      {
+        className: combinedClassName,
+        'data-testid': testId,
+        id: id,
+        onClick: this.handleClick,
+        ...rest
+      },
+      children
+    );
+  }
+}
 
 export default Text;

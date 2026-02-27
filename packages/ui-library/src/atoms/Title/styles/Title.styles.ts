@@ -1,33 +1,86 @@
 /**
  * Title Component Styles
  * 
- * Basic styles for the Title component using @emotion/css
+ * Enterprise-grade styles for the Title component using @emotion/css
+ * with comprehensive theme integration and configuration options.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
  */
 
 import { css } from '@emotion/css';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
- * Creates base styles for title component
+ * Title style configuration interface
  */
-export const createTitleStyles = (theme: ThemeTokens) => css`
-  margin: 0;
-  box-sizing: border-box;
-  font-weight: bold;
-  color: ${theme.colors.text.primary};
-  font-family: ${theme.typography.fontFamily.sans.join(', ')};
-  
-  /* Responsive design */
-  @media (max-width: ${theme.breakpoints.sm}) {
-    font-size: 0.9em;
-  }
-  
-  /* Accessibility improvements */
-  &:focus {
-    outline: 2px solid ${theme.colors.brand?.[500] || theme.colors.text.primary};
-    outline-offset: 2px;
-  }
-`;
+export interface ITitleStylesConfig {
+  variant?: string;
+  size?: string;
+  weight?: string;
+  color?: string;
+  lineHeight?: string;
+  letterSpacing?: string;
+  textAlign?: string;
+  textTransform?: string;
+  textDecoration?: string;
+  fontFamily?: string;
+  truncate?: boolean;
+  lineClamp?: number;
+}
+
+/**
+ * Creates comprehensive title styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ITitleStylesConfig} config - Style configuration
+ * @returns {string} CSS string for title styling
+ */
+export const createTitleStyles = (theme: ThemeTokens, config: ITitleStylesConfig = {}): string => {
+  const {
+    variant,
+    size,
+    weight,
+    color,
+    lineHeight,
+    letterSpacing,
+    textAlign,
+    textTransform,
+    textDecoration,
+    fontFamily,
+    truncate,
+    lineClamp
+  } = config;
+
+  return css`
+        margin: 0;
+        box-sizing: border-box;
+        font-weight: bold;
+        color: ${theme.colors.text.primary};
+        font-family: ${theme.typography.fontFamily.sans.join(', ')};
+        ${createVariantStyles(theme, variant)}
+        ${createSizeStyles(size)}
+        ${createWeightStyles(weight)}
+        ${createColorStyles(theme, color)}
+        ${createAlignStyles(textAlign)}
+        ${createTransformStyles(textTransform)}
+        ${createDecorationStyles(textDecoration)}
+        ${createTruncateStyles(truncate)}
+        ${createLineClampStyles(lineClamp)}
+        ${createSpacingStyles(lineHeight, letterSpacing)}
+        ${createFontFamilyStyles(fontFamily)}
+        
+        /* Responsive design */
+        @media (max-width: ${theme.breakpoints.sm}) {
+            font-size: 0.9em;
+        }
+        
+        /* Accessibility improvements */
+        &:focus {
+            outline: 2px solid ${theme.colors.brand?.[500] || theme.colors.text.primary};
+            outline-offset: 2px;
+        }
+    `;
+};
 
 /**
  * Creates variant-specific styles for title

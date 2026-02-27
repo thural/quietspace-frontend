@@ -1,13 +1,22 @@
-import React from 'react';
-import { css } from '@emotion/css';
+import React, { PureComponent, ReactNode } from 'react';
 import { ITitleProps } from './interfaces';
-import type { ThemeTokens } from '@quiet-space/core-theming';
+import { createTitleStyles } from './styles';
+
+/**
+ * Title Component State
+ */
+interface ITitleState {
+  hasError?: boolean;
+  error?: Error | null;
+}
 
 /**
  * Title Component
  * 
  * A specialized heading component for titles and headings
  * with consistent styling and theme integration.
+ * 
+ * Converted to class-based architecture with decoupled styling.
  * 
  * @example
  * ```tsx
@@ -20,95 +29,101 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
  *   Your title content here
  * </Title>
  * ```
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
  */
-export const Title: React.FC<ITitleProps> = ({
-  children,
-  variant,
-  size,
-  weight,
-  color,
-  lineHeight,
-  letterSpacing,
-  textAlign,
-  textTransform,
-  textDecoration,
-  fontFamily,
-  truncate,
-  lineClamp,
-  as = 'h1',
-  className,
-  testId,
-  id,
-  onClick,
-  theme
-}) => {
-  if (!theme) {
-    throw new Error('Title component requires a theme prop');
+export class Title extends PureComponent<ITitleProps, ITitleState> {
+  static defaultProps: Partial<ITitleProps> = {
+    as: 'h1',
+    className: '',
+    testId: 'title'
+  };
+
+  constructor(props: ITitleProps) {
+    super(props);
+    this.state = {
+      hasError: false,
+      error: null
+    };
   }
 
-  const getVariantStyles = () => {
-    const variants = {
-      h1: css`font-size: ${theme.typography.fontSize['2xl']}; line-height: ${theme.typography.lineHeight.tight};`,
-      h2: css`font-size: ${theme.typography.fontSize.xl}; line-height: ${theme.typography.lineHeight.tight};`,
-      h3: css`font-size: ${theme.typography.fontSize.lg}; line-height: ${theme.typography.lineHeight.normal};`,
-      h4: css`font-size: ${theme.typography.fontSize.base}; line-height: ${theme.typography.lineHeight.normal};`,
-      h5: css`font-size: ${theme.typography.fontSize.sm}; line-height: ${theme.typography.lineHeight.normal};`,
-      h6: css`font-size: ${theme.typography.fontSize.sm}; line-height: ${theme.typography.lineHeight.normal}; font-weight: ${theme.typography.fontWeight.medium};`
-    };
-    return variants[variant as keyof typeof variants] || variants.h1;
+  /**
+   * Handles click events with error handling
+   * @param {React.MouseEvent} event - Click event
+   */
+  private handleClick = (event: React.MouseEvent): void => {
+    try {
+      this.props.onClick?.(event);
+    } catch (error) {
+      this.setState({ hasError: true, error: error as Error });
+      console.error('Title component click error:', error);
+    }
   };
 
-  const getColorStyles = () => {
-    if (!color) return '';
-    if (color.includes('.')) {
-      const [category, shade] = color.split('.');
-      const colorValue = (theme.colors as any)[category]?.[shade];
-      return colorValue ? css`color: ${colorValue};` : '';
-    }
-    return css`color: ${color};`;
-  };
+  /**
+   * Main render method
+   * @returns {ReactNode} Rendered title element
+   */
+  render(): ReactNode {
+    const {
+      children,
+      variant,
+      size,
+      weight,
+      color,
+      lineHeight,
+      letterSpacing,
+      textAlign,
+      textTransform,
+      textDecoration,
+      fontFamily,
+      truncate,
+      lineClamp,
+      as = 'h1',
+      className = '',
+      testId = 'title',
+      id,
+      onClick,
+      theme,
+      ...rest
+    } = this.props;
 
-  const titleStyles = css`
-    margin: 0;
-    box-sizing: border-box;
-    font-weight: bold;
-    color: ${theme.colors.text.primary};
-    font-family: ${theme.typography.fontFamily.sans.join(', ')};
-    ${getVariantStyles()}
-    ${size ? css`font-size: ${size};` : ''}
-    ${weight ? css`font-weight: ${weight};` : ''}
-    ${getColorStyles()}
-    ${textAlign ? css`text-align: ${textAlign};` : ''}
-    ${textTransform ? css`text-transform: ${textTransform};` : ''}
-    ${textDecoration ? css`text-decoration: ${textDecoration};` : ''}
-    ${truncate ? css`overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` : ''}
-    ${lineClamp ? css`display: -webkit-box; -webkit-line-clamp: ${lineClamp}; -webkit-box-orient: vertical; overflow: hidden;` : ''}
-    ${lineHeight ? css`line-height: ${lineHeight};` : ''}
-    ${letterSpacing ? css`letter-spacing: ${letterSpacing};` : ''}
-    ${fontFamily ? css`font-family: ${fontFamily};` : ''}
-    
-    @media (max-width: ${theme.breakpoints.sm}) {
-      font-size: 0.9em;
-    }
-    
-    &:focus {
-      outline: 2px solid ${theme.colors.brand?.[500] || theme.colors.text.primary};
-      outline-offset: 2px;
-    }
-  `;
+    // Generate styles using decoupled style function
+    const titleStyles = theme ? createTitleStyles(theme, {
+      variant,
+      size,
+      weight,
+      color,
+      lineHeight,
+      letterSpacing,
+      textAlign,
+      textTransform,
+      textDecoration,
+      fontFamily,
+      truncate,
+      lineClamp
+    }) : '';
 
-  const Component = as;
+    // Combine class names
+    const combinedClassName = [
+      titleStyles,
+      className
+    ].filter(Boolean).join(' ');
 
-  return (
-    <Component
-      className={`${titleStyles} ${className || ''}`}
-      data-testid={testId}
-      id={id}
-      onClick={onClick}
-    >
-      {children}
-    </Component>
-  );
-};
+    // Render using React.createElement for dynamic component
+    return React.createElement(
+      as,
+      {
+        className: combinedClassName,
+        'data-testid': testId,
+        id: id,
+        onClick: this.handleClick,
+        ...rest
+      },
+      children
+    );
+  }
+}
 
 export default Title;

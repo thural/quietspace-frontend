@@ -5,12 +5,76 @@
  * theme integration. Includes typography variants and text utilities.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
-
 
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * Text style configuration interface
+ */
+export interface ITextStylesConfig {
+  variant?: string;
+  size?: string | number;
+  weight?: string;
+  color?: string;
+  lineHeight?: string | number;
+  letterSpacing?: string | number;
+  textAlign?: string;
+  textTransform?: string;
+  textDecoration?: string;
+  truncate?: boolean | string;
+  lineClamp?: number;
+}
+
+/**
+ * Creates comprehensive text styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ITextStylesConfig} config - Style configuration
+ * @returns {string} CSS string for text styling
+ */
+export const createTextStyles = (theme: ThemeTokens, config: ITextStylesConfig): string => {
+  const {
+    variant = 'body1',
+    size,
+    weight,
+    color,
+    lineHeight,
+    letterSpacing,
+    textAlign,
+    textTransform,
+    textDecoration,
+    truncate,
+    lineClamp
+  } = config;
+
+  return css`
+        margin: 0;
+        box-sizing: border-box;
+        color: ${theme.colors.text.primary};
+        font-family: ${theme.typography.fontFamily.sans.join(', ')};
+        ${textVariantStyles(theme, variant)}
+        ${textSizeStyles(size)}
+        ${textWeightStyles(weight)}
+        ${textColorStyles(theme, color)}
+        ${textAlignStyles(textAlign)}
+        ${textTransformStyles(textTransform)}
+        ${textDecorationStyles(textDecoration)}
+        ${textTruncateStyles(truncate as any)}
+        ${textLineClampStyles(lineClamp)}
+        ${textSpacingStyles(lineHeight, letterSpacing)}
+        
+        @media (max-width: ${theme.breakpoints.sm}) {
+            font-size: 0.9em;
+        }
+        
+        &:focus {
+            outline: 2px solid ${theme.colors.brand?.[500] || theme.colors.text.primary};
+            outline-offset: 2px;
+        }
+    `;
+};
 
 /**
  * Creates text base styles using theme tokens

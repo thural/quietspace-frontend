@@ -7,11 +7,72 @@
  * theme integration. Includes direction, alignment, spacing, and responsive design.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+
+/**
+ * FlexContainer style configuration interface
+ */
+export interface IFlexContainerStylesConfig {
+  direction?: string;
+  wrap?: string;
+  justify?: string;
+  align?: string;
+  gap?: string | number;
+  padding?: string | number;
+  margin?: string | number;
+  inline?: boolean;
+  flexGrow?: number;
+  flexShrink?: number;
+  flexBasis?: string | number;
+  alignSelf?: string;
+  order?: number;
+  minHeight?: string | number;
+  maxHeight?: string | number;
+}
+
+/**
+ * Creates comprehensive flex container styles
+ * @param {IFlexContainerStylesConfig} config - Style configuration
+ * @returns {string} CSS string for flex container styling
+ */
+export const createFlexContainerStyles = (config: IFlexContainerStylesConfig): string => {
+  const {
+    direction = 'row',
+    wrap = 'nowrap',
+    justify = 'flex-start',
+    align = 'stretch',
+    gap,
+    padding,
+    margin,
+    inline = false,
+    flexGrow,
+    flexShrink,
+    flexBasis,
+    alignSelf,
+    order,
+    minHeight,
+    maxHeight
+  } = config;
+
+  return css`
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+        ${flexInlineStyles(inline)}
+        ${flexDirectionStyles(direction)}
+        ${flexWrapStyles(wrap)}
+        ${flexJustifyStyles(justify)}
+        ${flexAlignStyles(align)}
+        ${gap ? css`gap: ${typeof gap === 'number' ? `${gap}px` : gap};` : ''}
+        ${padding ? css`padding: ${typeof padding === 'number' ? `${padding}px` : padding};` : ''}
+        ${margin ? css`margin: ${typeof margin === 'number' ? `${margin}px` : margin};` : ''}
+        ${flexItemStyles(flexGrow, flexShrink, flexBasis, alignSelf, order)}
+        ${flexDimensionStyles(minHeight, maxHeight)}
+    `;
+};
 
 /**
  * FlexContainer base styles
