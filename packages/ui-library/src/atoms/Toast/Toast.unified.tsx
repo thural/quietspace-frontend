@@ -18,6 +18,7 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
+import ToastItem from '../toast/ToastItem';
 
 /**
  * Toast type options
@@ -739,48 +740,21 @@ class ToastComponent extends PureComponent<IToastProps, IToastState> {
       );
     }
 
-    // Default rendering
+    // Default rendering using ToastItem atom
     return (
-      <div
+      <ToastItem
         key={item.key}
-        className={this.getToastItemStyles(item.type)}
+        type={item.type}
+        title={item.title}
+        message={item.message}
+        duration={item.duration}
+        closable={item.closable}
+        showProgress={item.showProgress}
+        icon={showIcons ? (item.icon || this.getToastIcon(item.type)) : undefined}
         onClick={() => this.handleToastClick(item)}
-        onMouseEnter={() => this.handleMouseEnter(item)}
-        onMouseLeave={() => this.handleMouseLeave(item)}
-      >
-        <div className={this.getContentStyles()}>
-          {showIcons && (
-            <div className={this.getIconStyles()}>
-              {item.icon || this.getToastIcon(item.type)}
-            </div>
-          )}
-
-          <div>
-            {item.title && (
-              <div className={this.getTitleStyles()}>{item.title}</div>
-            )}
-            <div className={this.getMessageStyles()}>{item.message}</div>
-          </div>
-
-          {item.closable && (
-            <button
-              className={this.getCloseButtonStyles()}
-              onClick={(e) => this.handleToastClose(item, e)}
-              aria-label="Close notification"
-            >
-              ×
-            </button>
-          )}
-        </div>
-
-        {item.showProgress && (
-          <div className={this.getProgressStyles()}>
-            <div
-              className={this.getProgressFillStyles(item.duration || this.props.defaultDuration || 5000)}
-            />
-          </div>
-        )}
-      </div>
+        onClose={() => this.removeToast(item.key)}
+        theme={this.props.theme}
+      />
     );
   };
 

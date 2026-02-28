@@ -1126,11 +1126,11 @@ class FormComponent extends PureComponent<IFormProps, IFormState> {
     return (
       <div className={this.getActionsContainerStyles()}>
         {allActions.map((action) => (
-          <button
+          <Button
             key={action.key}
-            className={this.getButtonStyles(action.type || 'button')}
-            type={action.type || 'button'}
+            variant={action.type === 'submit' ? 'primary' : 'secondary'}
             disabled={action.disabled || disabled || loading || isLoading}
+            loading={loading || isLoading}
             onClick={() => {
               if (action.type === 'reset') {
                 this.handleReset();
@@ -1138,11 +1138,10 @@ class FormComponent extends PureComponent<IFormProps, IFormState> {
                 action.onClick();
               }
             }}
+            theme={this.props.theme}
           >
-            {action.loading && <span style={{ marginRight: '8px' }}>⟳</span>}
-            {action.icon}
             {action.label}
-          </button>
+          </Button>
         ))}
       </div>
     );

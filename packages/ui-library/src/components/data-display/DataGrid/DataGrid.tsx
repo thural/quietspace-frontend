@@ -21,6 +21,8 @@ import {
   createExpandedRowStyles
 } from './styles';
 import { getSpacing, getColor, getBorderWidth, getRadius } from '../../../utils/utils';
+import { Table, TableHeader, TableBody, TableRow, TableCell } from '../../../molecules/table';
+import Button from '../../../atoms/Button/Button.unified';
 
 /**
  * Enterprise DataGrid Component
@@ -67,42 +69,34 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
     if (totalPages <= maxVisiblePages) {
       // Show all pages if total is small
       return Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => (
-        <button
+        <Button
           key={pageNum}
-          className={`pagination-button ${pageNum === current ? 'active' : ''}`}
+          variant={pageNum === current ? 'primary' : 'secondary'}
+          size="sm"
           onClick={() => pagination.onChange?.(pageNum, pagination.pageSize)}
+          theme={this.props.theme}
         >
           {pageNum}
-        </button>
+        </Button>
       ));
     }
 
-    // Show ellipsis for large page counts
     const pages: ReactNode[] = [];
+    const startPage = Math.max(1, current - 2);
+    const endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
 
     // Always show first page
     pages.push(
-      <button
+      <Button
         key={1}
-        className={`pagination-button ${1 === current ? 'active' : ''}`}
+        variant={1 === current ? 'primary' : 'secondary'}
+        size="sm"
         onClick={() => pagination.onChange?.(1, pagination.pageSize)}
+        theme={this.props.theme}
       >
         1
-      </button>
+      </Button>
     );
-
-    // Calculate middle pages
-    let startPage = Math.max(2, current - 1);
-    let endPage = Math.min(totalPages - 1, current + 1);
-
-    // Adjust if we're at the edges
-    if (current <= 3) {
-      startPage = 2;
-      endPage = Math.min(4, totalPages - 1);
-    } else if (current >= totalPages - 2) {
-      startPage = Math.max(totalPages - 3, 2);
-      endPage = totalPages - 1;
-    }
 
     // Add ellipsis if needed
     if (startPage > 2) {
@@ -112,13 +106,15 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
     // Add middle pages
     for (let i = startPage; i <= endPage; i++) {
       pages.push(
-        <button
+        <Button
           key={i}
-          className={`pagination-button ${i === current ? 'active' : ''}`}
+          variant={i === current ? 'primary' : 'secondary'}
+          size="sm"
           onClick={() => pagination.onChange?.(i, pagination.pageSize)}
+          theme={this.props.theme}
         >
           {i}
-        </button>
+        </Button>
       );
     }
 
@@ -130,17 +126,19 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
     // Always show last page
     if (totalPages > 1) {
       pages.push(
-        <button
+        <Button
           key={totalPages}
-          className={`pagination-button ${totalPages === current ? 'active' : ''}`}
+          variant={totalPages === current ? 'primary' : 'secondary'}
+          size="sm"
           onClick={() => pagination.onChange?.(totalPages, pagination.pageSize)}
+          theme={this.props.theme}
         >
           {totalPages}
-        </button>
+        </Button>
       );
     }
 
-    return pages;
+    return <div style={{ display: 'flex', gap: '4px' }}>{pages}</div>;
   };
 
   /**
@@ -711,24 +709,28 @@ export class DataGrid<T = any> extends PureComponent<IDataGridProps<T>> {
               )}
 
               {/* Navigation Buttons */}
-              <button
-                className="pagination-button"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={pagination.current <= 1}
                 onClick={() => pagination.onChange?.(pagination.current - 1, pagination.pageSize)}
+                theme={theme}
               >
                 Previous
-              </button>
+              </Button>
 
               {/* Page Numbers */}
               {this.renderPageNumbers(pagination)}
 
-              <button
-                className="pagination-button"
+              <Button
+                variant="secondary"
+                size="sm"
                 disabled={pagination.current >= Math.ceil(pagination.total / pagination.pageSize)}
                 onClick={() => pagination.onChange?.(pagination.current + 1, pagination.pageSize)}
+                theme={theme}
               >
                 Next
-              </button>
+              </Button>
 
               {/* Quick Jumper */}
               {pagination.showQuickJumper && (
