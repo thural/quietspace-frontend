@@ -1,5 +1,6 @@
+import * as React from 'react';
+import { PureComponent } from 'react';
 import { css, cx } from '@emotion/css';
-import React, { PureComponent } from 'react';
 import { IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ITextProps } from './interfaces';
 
