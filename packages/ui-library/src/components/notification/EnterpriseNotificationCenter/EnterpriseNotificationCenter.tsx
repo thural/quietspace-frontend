@@ -26,27 +26,13 @@ import { NotificationType as NativeNotificationType } from '../../data/models/no
 import { IEnterpriseNotificationCenterProps, IEnterpriseNotificationCenterState, INotificationData } from './interfaces/IEnterpriseNotificationCenter';
 import {
   createEnterpriseNotificationCenterContainerStyles,
-  createNotificationHeaderStyles,
-  createNotificationHeaderTitleStyles,
-  createNotificationBadgeStyles,
-  createNotificationListStyles,
-  createNotificationItemStyles,
-  createNotificationContentStyles,
-  createNotificationTitleStyles,
-  createNotificationMessageStyles,
-  createNotificationMetadataStyles,
-  createNotificationTimestampStyles,
-  createNotificationAvatarStyles,
-  createNotificationAvatarPlaceholderStyles,
-  createNotificationActionsStyles,
-  createNotificationActionStyles,
-  createEmptyStateStyles,
-  createEmptyStateIconStyles,
-  createEmptyStateTextStyles,
-  createLoadingStateStyles,
-  createLoadingSpinnerStyles,
   createEnterpriseNotificationCenterResponsiveStyles
 } from './styles/EnterpriseNotificationCenter.styles';
+
+// Import new atomic components
+import NotificationHeader from '../../molecules/notification/NotificationHeader/NotificationHeader';
+import NotificationList from '../../molecules/notification/NotificationList/NotificationList';
+import type { INotificationItemData } from '../../atoms/notification/NotificationItem/interfaces/INotificationItem';
 
 /**
  * EnterpriseNotificationCenter Component
@@ -308,6 +294,18 @@ export class EnterpriseNotificationCenter extends BaseClassComponent<IEnterprise
     const displayNotifications = notifications.slice(0, maxNotifications);
     const unreadCount = notifications.filter(n => !n.read).length;
 
+    // Convert notification data to the format expected by atomic components
+    const notificationItems: INotificationItemData[] = displayNotifications.map(notification => ({
+      id: notification.id,
+      title: notification.title,
+      message: notification.message,
+      type: notification.type as 'info' | 'success' | 'warning' | 'error',
+      read: notification.read,
+      timestamp: notification.timestamp,
+      senderName: notification.senderName,
+      avatar: notification.avatar
+    }));
+
     return (
       <div
         className={[
@@ -317,51 +315,63 @@ export class EnterpriseNotificationCenter extends BaseClassComponent<IEnterprise
         ].join(' ')}
         data-testid={testId || 'enterprise-notification-center'}
       >
-        {/* Header */}
-        <div className={createNotificationHeaderStyles(theme)}>
-          <h2 className={createNotificationHeaderTitleStyles(theme)}>
-            Notifications
-          </h2>
-          {showBadge && (
-            <span className={createNotificationBadgeStyles(theme, unreadCount > 0)}>
-              {unreadCount}
-            </span>
-          )}
-          <button
-            className={createNotificationActionStyles(theme, false)}
-            onClick={this.refreshNotifications}
-            disabled={refreshing}
-            aria-label="Refresh notifications"
-          >
-            {refreshing ? '⟳' : '↻'}
-          </button>
-        </div>
+        {/* Header - Using NotificationHeader molecule */}
+        <NotificationHeader
+          theme={theme}
+          title="Notifications"
+          showBadge={showBadge}
+          unreadCount={unreadCount}
+          onRefresh={this.refreshNotifications}
+          refreshing={refreshing}
+        />
 
-        {/* Content */}
-        {isLoading ? (
-          this.renderLoadingState(theme)
-        ) : error ? (
-          <div className={createEmptyStateStyles(theme)}>
-            <p>Error loading notifications: {error.message}</p>
-            <button
-              className={createNotificationActionStyles(theme, true)}
-              onClick={this.loadNotifications}
-            >
-              Retry
-            </button>
-          </div>
-        ) : displayNotifications.length === 0 ? (
-          this.renderEmptyState(theme)
-        ) : (
-          <div className={createNotificationListStyles(theme)}>
-            {displayNotifications.map(notification =>
-              this.renderNotificationItem(theme, notification)
-            )}
-          </div>
-        )}
+        {/* Content - Using NotificationList molecule */}
+        <NotificationList
+          theme={theme}
+          notifications={notificationItems}
+          loading={isLoading}
+          error={error}
+          maxHeight="400px"
+          onNotificationClick={this.handleNotificationClick}
+          onMarkAsRead={this.handleMarkAsRead}
+          onDismiss={this.handleDismiss}
+        />
       </div>
     );
   }
+
+  /**
+   * Handle notification click
+   */
+  private handleNotificationClick = (notification: INotificationItemData): void => {
+    // Convert back to original format and handle
+    const originalNotification = this.state.notifications.find(n => n.id === notification.id);
+    if (originalNotification) {
+      this.handleNotificationClick(originalNotification);
+    }
+  };
+
+  /**
+   * Handle mark as read
+   */
+  private handleMarkAsRead = (notification: INotificationItemData): void => {
+    // Convert back to original format and handle
+    const originalNotification = this.state.notifications.find(n => n.id === notification.id);
+    if (originalNotification && !originalNotification.read) {
+      this.handleMarkAsRead(originalNotification);
+    }
+  };
+
+  /**
+   * Handle dismiss
+   */
+  private handleDismiss = (notification: INotificationItemData): void => {
+    // Convert back to original format and handle
+    const originalNotification = this.state.notifications.find(n => n.id === notification.id);
+    if (originalNotification) {
+      this.handleDismiss(originalNotification);
+    }
+  };
 }
 
 export default EnterpriseNotificationCenter;
