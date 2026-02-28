@@ -147,32 +147,17 @@ export class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
       return null;
     }
 
-    const size = this.getSizePixels(theme || {});
-    const color = this.getColor(theme || {});
+    const size = this.getSizePixels(theme);
+    const color = this.getColor(theme);
 
-    return React.createElement(
-      'div',
-      {
-        css: createLoadingSpinnerContainerStyles(theme || {} as any),
-        className,
-        'data-testid': testId || 'loading-spinner',
-        theme
-      },
-      React.createElement(
-        'div',
-        {
-          css: createSpinnerElementStyles(theme || {} as any, size, color),
-          role: 'status',
-          'aria-label': 'Loading'
-        },
-        React.createElement(
-          'span',
-          {
-            style: { position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: '0' }
-          },
-          'Loading...'
-        )
-      )
+    return (
+      <div className={`${createLoadingSpinnerContainerStyles(theme)} ${className}`} data-testid={testId || 'loading-spinner'}>
+        <div className={createSpinnerElementStyles(theme, size, color)} role="status" aria-label="Loading">
+          <span style={{ position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: '0' }}>
+            Loading...
+          </span>
+        </div>
+      </div>
     );
   }
 }

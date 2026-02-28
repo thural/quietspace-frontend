@@ -2,6 +2,9 @@ import React, { PureComponent, ReactNode } from 'react';
 import { ITitleProps } from './interfaces';
 import { createTitleStyles } from './styles/Title.styles';
 
+// Import JSX namespace for dynamic components
+const jsx = React.createElement;
+
 /**
  * Title Component State
  */
@@ -111,14 +114,14 @@ export class Title extends PureComponent<ITitleProps, ITitleState> {
       className
     ].filter(Boolean).join(' ');
 
-    // Render using React.createElement for dynamic component
-    return React.createElement(
+    // Render using JSX with dynamic component
+    return jsx(
       as,
       {
         className: combinedClassName,
         'data-testid': testId,
         id: id,
-        onClick: this.handleClick,
+        onClick: onClick,
         ...rest
       },
       children

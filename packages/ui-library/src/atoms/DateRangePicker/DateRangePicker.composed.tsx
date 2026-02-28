@@ -19,6 +19,18 @@ import type { BaseComponentProps } from '../../utils/types';
 import { Input } from '../Input';
 import Button from '../Button';
 import CalendarGrid from '../../molecules/calendar/CalendarGrid';
+import {
+  createComposedDateRangePickerContainerStyles,
+  createComposedDateRangePickerHeaderStyles,
+  createComposedDateRangePickerPresetsStyles,
+  createComposedDateRangePickerDateInputsStyles,
+  createComposedDateRangePickerDateInputGroupStyles,
+  createComposedDateRangePickerDateInputLabelStyles,
+  createComposedDateRangePickerCalendarStyles,
+  createComposedDateRangePickerActionsStyles,
+  createComposedDateRangePickerApplyButtonStyles,
+  createComposedDateRangePickerCancelButtonStyles
+} from './DateRangePicker.composed.styles';
 
 /**
  * Date Range interface
@@ -260,22 +272,21 @@ class ComposedDateRangePickerComponent extends PureComponent<IComposedDateRangeP
       return null;
     }
 
-    return React.createElement('div', {
-      style: {
-        display: 'flex',
-        gap: theme.spacing?.sm || '8px',
-        marginBottom: theme.spacing?.md || '16px',
-        flexWrap: 'wrap'
-      }
-    }, presets.map(preset =>
-      React.createElement(Button, {
-        key: preset.label,
-        variant: 'secondary',
-        size: this.props.size,
-        onClick: () => this.handlePresetClick(preset),
-        theme
-      }, preset.label)
-    ));
+    return (
+      <div className={createComposedDateRangePickerPresetsStyles(theme)}>
+        {presets.map(preset =>
+          <Button
+            key={preset.label}
+            variant="secondary"
+            size={this.props.size}
+            onClick={() => this.handlePresetClick(preset)}
+            theme={theme}
+          >
+            {preset.label}
+          </Button>
+        )}
+      </div>
+    );
   };
 
   /**
@@ -285,78 +296,59 @@ class ComposedDateRangePickerComponent extends PureComponent<IComposedDateRangeP
     const { startLabel, endLabel, disabled, theme } = this.props;
     const { dateRange } = this.state;
 
-    return React.createElement('div', {
-      style: {
-        display: 'flex',
-        gap: theme.spacing?.md || '16px',
-        alignItems: 'center',
-        marginBottom: theme.spacing?.md || '16px'
-      }
-    }, [
-      // Start Date Input
-      React.createElement('div', {
-        key: 'start-input',
-        style: { flex: 1 }
-      }, [
-        React.createElement('label', {
-          key: 'start-label',
-          style: {
-            display: 'block',
-            marginBottom: theme.spacing?.xs || '4px',
-            fontSize: '12px',
-            fontWeight: '500',
-            color: theme.colors?.text?.secondary || '#666'
-          }
-        }, startLabel),
-        React.createElement(Input, {
-          key: 'start-input-field',
-          type: 'date',
-          value: this.formatDate(dateRange.startDate),
-          onChange: (event: ChangeEvent<HTMLInputElement>) => {
-            const newDate = new Date(event.target.value);
-            if (!isNaN(newDate.getTime())) {
-              this.handleStartDateChange(newDate);
-            }
-          },
-          onFocus: this.toggleStartCalendar,
-          disabled,
-          size: this.props.size,
-          theme
-        })
-      ]),
+    return (
+      <div className={createComposedDateRangePickerDateInputsStyles(theme)}>
+        {/* Start Date Input */}
+        <div key="start-input" className={createComposedDateRangePickerDateInputGroupStyles(theme)}>
+          <label
+            key="start-label"
+            className={createComposedDateRangePickerDateInputLabelStyles(theme)}
+          >
+            {startLabel}
+          </label>
+          <Input
+            key="start-input-field"
+            type="text"
+            value={this.formatDate(dateRange.startDate)}
+            onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+              const newDate = new Date((event.target as HTMLInputElement).value);
+              if (!isNaN(newDate.getTime())) {
+                this.handleStartDateChange(newDate);
+              }
+            }}
+            onFocus={this.toggleStartCalendar}
+            disabled={disabled}
+            size={this.props.size}
+            theme={theme}
+          />
+        </div>
 
-      // End Date Input
-      React.createElement('div', {
-        key: 'end-input',
-        style: { flex: 1 }
-      }, [
-        React.createElement('label', {
-          key: 'end-label',
-          style: {
-            display: 'block',
-            marginBottom: theme.spacing?.xs || '4px',
-            fontSize: '12px',
-            fontWeight: '500',
-            color: theme.colors?.text?.secondary || '#666'
-          }
-        }, endLabel),
-        React.createElement(Input, {
-          key: 'end-input-field',
-          type: 'date',
-          value: this.formatDate(dateRange.endDate),
-          onChange: (event: ChangeEvent<HTMLInputElement>) => {
-            const newDate = new Date(event.target.value);
-            if (!isNaN(newDate.getTime())) {
-              this.handleEndDateChange(newDate);
-            }
-          },
-          onFocus: this.toggleEndCalendar,
-          disabled,
-          size: this.props.size,
-          theme
-        })
-      ])
-    ]);
+        {/* End Date Input */}
+        <div key="end-input" className={createComposedDateRangePickerDateInputGroupStyles(theme)}>
+          <label
+            key="end-label"
+            className={createComposedDateRangePickerDateInputLabelStyles(theme)}
+          >
+            {endLabel}
+          </label>
+          <Input
+            key="end-input-field"
+            type="text"
+            value={this.formatDate(dateRange.endDate)}
+            onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+              const newDate = new Date((event.target as HTMLInputElement).value);
+              if (!isNaN(newDate.getTime())) {
+                this.handleEndDateChange(newDate);
+              }
+            }}
+            onFocus={this.toggleEndCalendar}
+            disabled={disabled}
+            size={this.props.size}
+            theme={theme}
+          />
+        </div>
+      </div>
+    );
   };
 
   /**
@@ -374,84 +366,40 @@ class ComposedDateRangePickerComponent extends PureComponent<IComposedDateRangeP
       return null;
     }
 
-    return React.createElement('div', {
-      key: `${type}-calendar`,
-      style: {
-        position: 'absolute',
-        top: '100%',
-        left: type === 'start' ? 0 : '50%',
-        transform: type === 'end' ? 'translateX(-50%)' : 'none',
-        zIndex: 1000,
-        backgroundColor: theme.colors?.background?.primary || '#fff',
-        border: `1px solid ${theme.colors?.border?.light || '#e0e0e0'}`,
-        borderRadius: theme.radius?.md || '8px',
-        boxShadow: theme.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)',
-        padding: theme.spacing?.sm || '8px',
-        marginTop: theme.spacing?.xs || '4px'
-      }
-    }, [
-      // Calendar Grid
-      React.createElement(CalendarGrid, {
-        key: 'calendar-grid',
-        currentMonth,
-        selectedDates: [selectedDate],
-        selectionType: 'single',
-        minDate,
-        maxDate,
-        onDayClick: (date: Date, event: React.MouseEvent<HTMLDivElement>) => {
-          if (type === 'start') {
-            this.handleStartDateChange(date);
-            this.setState({ showStartCalendar: false });
-          } else {
-            this.handleEndDateChange(date);
-            this.setState({ showEndCalendar: false });
-          }
-        },
-        onMonthChange: (month: Date) => {
-          if (type === 'start') {
-            this.setState({ startMonth: month });
-          } else {
-            this.setState({ endMonth: month });
-          }
-        },
-        theme
-      })
-    ]);
+    return (
+      <div
+        key={`${type}-calendar`}
+        className={createComposedDateRangePickerCalendarStyles(theme)}
+      >
+        <CalendarGrid
+          key="calendar-grid"
+          currentMonth={currentMonth}
+          selectedDates={[selectedDate]}
+          selectionType="single"
+          minDate={minDate}
+          maxDate={maxDate}
+          onDayClick={(date: Date, event: React.MouseEvent<HTMLDivElement>) => {
+            if (type === 'start') {
+              this.handleStartDateChange(date);
+              this.setState({ showStartCalendar: false });
+            } else {
+              this.handleEndDateChange(date);
+              this.setState({ showEndCalendar: false });
+            }
+          }}
+          onMonthChange={(month: Date) => {
+            if (type === 'start') {
+              this.setState({ startMonth: month });
+            } else {
+              this.setState({ endMonth: month });
+            }
+          }}
+          theme={theme}
+        />
+      </div>
+    );
   };
 
-  /**
-   * Get container styles
-   */
-  private getContainerStyles = (): React.CSSProperties => {
-    const { theme, variant = 'default' } = this.props;
-
-    const baseStyles: React.CSSProperties = {
-      position: 'relative',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: theme.spacing?.md || '16px'
-    };
-
-    if (variant === 'outlined') {
-      return {
-        ...baseStyles,
-        border: `1px solid ${theme.colors?.border?.light || '#e0e0e0'}`,
-        borderRadius: theme.radius?.md || '8px',
-        padding: theme.spacing?.md || '16px'
-      };
-    }
-
-    if (variant === 'filled') {
-      return {
-        ...baseStyles,
-        backgroundColor: theme.colors?.background?.secondary || '#f5f5f5',
-        borderRadius: theme.radius?.md || '8px',
-        padding: theme.spacing?.md || '16px'
-      };
-    }
-
-    return baseStyles;
-  };
 
   /**
    * Render component
@@ -461,32 +409,31 @@ class ComposedDateRangePickerComponent extends PureComponent<IComposedDateRangeP
       className = '',
       testId = 'composed-date-range-picker',
       forwardedRef,
-      theme
+      theme,
+      variant = 'default',
+      size = 'md',
+      disabled = false
     } = this.props;
 
-    return React.createElement('div', {
-      ref: forwardedRef,
-      className: cx('composed-date-range-picker', className),
-      style: this.getContainerStyles(),
-      'data-testid': testId
-    }, [
-      // Preset buttons
-      this.renderPresets(),
+    return (
+      <div
+        ref={forwardedRef}
+        className={cx('composed-date-range-picker', className, createComposedDateRangePickerContainerStyles(theme, size, disabled))}
+        data-testid={testId}
+      >
+        {/* Preset buttons */}
+        {this.renderPresets()}
 
-      // Date inputs
-      this.renderDateInputs(),
+        {/* Date inputs */}
+        {this.renderDateInputs()}
 
-      // Calendars (rendered as overlays)
-      React.createElement('div', {
-        key: 'calendars',
-        style: {
-          position: 'relative'
-        }
-      }, [
-        this.renderCalendar('start'),
-        this.renderCalendar('end')
-      ])
-    ]);
+        {/* Calendars (rendered as overlays) */}
+        <div key="calendars" style={{ position: 'relative' }}>
+          {this.renderCalendar('start')}
+          {this.renderCalendar('end')}
+        </div>
+      </div>
+    );
   }
 }
 

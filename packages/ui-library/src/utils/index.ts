@@ -35,5 +35,6 @@ export {
     getRadius,
     getBorderWidth,
     getTransition,
-    getShadow
+    getShadow,
+    mapComponentSizeToFontSize
 } from './utils';

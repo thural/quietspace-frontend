@@ -93,16 +93,15 @@ export interface InteractiveProps extends BaseComponentProps {
 }
 
 // Button specific props
-export interface ButtonProps extends Omit<InteractiveProps, 'theme'> {
+export interface ButtonProps extends InteractiveProps {
     type?: 'button' | 'submit' | 'reset';
     href?: string;
     target?: '_blank' | '_self' | '_parent' | '_top';
-    rel?: string;
+    size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
     fullWidth?: boolean;
     rounded?: boolean;
     outlined?: boolean;
     gradient?: boolean;
-    /** Theme object (required) */
     theme: ThemeTokens;
 }
 

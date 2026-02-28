@@ -7,7 +7,7 @@
 
 import * as React from 'react';
 import { createContext, useContext, useCallback, useMemo, PureComponent, ReactNode } from 'react';
-import { Container } from '../../../../core/modules/dependency-injection/container/Container';
+import { Container } from '@quiet-space/core-dependency-injection/src/container/Container';
 
 // Define local types to avoid import issues
 type ServiceIdentifier<T = any> = string | symbol | (new (...args: any[]) => T);
@@ -80,10 +80,10 @@ class DIProvider extends PureComponent<IDIProviderProps> {
       scope: undefined
     }), [diContainer]);
 
-    return React.createElement(
-      ReactDIContext.Provider,
-      { value: contextValue },
-      children
+    return (
+      <ReactDIContext.Provider value={contextValue}>
+        {children}
+      </ReactDIContext.Provider>
     );
   }
 }

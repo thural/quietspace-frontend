@@ -22,6 +22,46 @@ class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheckboxStat
     };
   }
 
+  protected renderContent(): ReactNode {
+    const {
+      checked = false,
+      disabled = false,
+      variant = 'default',
+      label,
+      className,
+      theme,
+      value,
+      name,
+      required,
+      autoFocus,
+      ariaLabel,
+      ariaDescribedBy,
+      testId
+    } = this.props;
+
+    return (
+      <div className={`${CheckboxWrapper(theme)} ${className || ''}`}>
+        <input
+          className={CheckboxInput(theme, variant)}
+          type="checkbox"
+          checked={checked}
+          disabled={disabled}
+          onChange={this.handleChange}
+          onFocus={this.handleFocus}
+          onBlur={this.handleBlur}
+          value={value}
+          name={name}
+          required={required}
+          autoFocus={autoFocus}
+          aria-label={ariaLabel || label}
+          aria-describedby={ariaDescribedBy}
+          data-testid={testId || 'checkbox-component'}
+        />
+        {label && <label className={CheckboxLabel(theme)}>{label}</label>}
+      </div>
+    );
+  }
+
   private handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const { onChange, onValueChange, value } = this.props;
     const checked = event.target.checked;
@@ -44,53 +84,6 @@ class CheckboxComponent extends BaseClassComponent<ICheckboxProps, ICheckboxStat
   private handleBlur = (): void => {
     this.setState({ isFocused: false });
   };
-
-  override render(): ReactNode {
-    const {
-      checked = false,
-      disabled = false,
-      variant = 'default',
-      label,
-      className,
-      theme,
-      value,
-      name,
-      required,
-      autoFocus,
-      ariaLabel,
-      ariaDescribedBy,
-      testId
-    } = this.props;
-
-    return (
-      React.createElement('div', {
-        css: CheckboxWrapper(theme || {} as any),
-        className,
-        children: [
-          React.createElement('input', {
-            css: CheckboxInput(theme || {} as any, variant),
-            type: 'checkbox',
-            checked,
-            disabled,
-            onChange: this.handleChange,
-            onFocus: this.handleFocus,
-            onBlur: this.handleBlur,
-            value,
-            name,
-            required,
-            autoFocus,
-            'aria-label': ariaLabel || label,
-            'aria-describedby': ariaDescribedBy,
-            'data-testid': testId || 'checkbox-component'
-          }),
-          label && React.createElement('label', {
-            css: CheckboxLabel(theme || {} as any),
-            children: label
-          })
-        ]
-      })
-    );
-  }
 }
 
 export default CheckboxComponent;

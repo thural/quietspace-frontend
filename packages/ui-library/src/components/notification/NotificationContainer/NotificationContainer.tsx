@@ -224,6 +224,7 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
                     <Text variant="body1">Please try again later.</Text>
                     <Button
                         variant="secondary"
+                        theme={this.props.theme}
                         onClick={this.loadNotifications}
                         disabled={this.state.isLoading}
                     >
@@ -237,7 +238,7 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
     /**
      * Render control panel
      */
-    private renderControlPanel = (): ReactNode => {
+    private renderControlPanel = (theme: any): ReactNode => {
         const { tabs, showSegmentedControl = true } = this.props;
         const { activeTab, isRefreshing } = this.state;
 
@@ -260,6 +261,7 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
                     <Button
                         variant="secondary"
                         size="sm"
+                        theme={this.props.theme}
                         onClick={this.handleRefresh}
                         disabled={isRefreshing}
                         aria-label="Refresh notifications"
@@ -271,6 +273,7 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
                         <Button
                             variant="secondary"
                             size="sm"
+                            theme={this.props.theme}
                             onClick={this.handleMarkAllAsRead}
                             disabled={isRefreshing}
                             aria-label="Mark all as read"
@@ -333,9 +336,11 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
             return this.renderErrorState();
         }
 
-        return React.createElement(Container, {
-            className: `notification-container ${className}`,
-        });
+        return (
+            <Container className={`notification-container ${className}`}>
+                {children}
+            </Container>
+        );
     }
 }
 

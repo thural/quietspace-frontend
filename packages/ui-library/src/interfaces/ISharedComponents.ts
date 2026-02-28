@@ -1,19 +1,21 @@
-import { IBaseComponentProps } from "../../components/base/BaseClassComponent";
+import { IBaseComponentProps } from "../components/base/BaseClassComponent";
 
 /**
  * Base interface for all shared UI components
  * 
  * @interface ISharedComponentProps
  * @property {string} [className] - CSS class name for styling
- * @property {string} [id] - Unique identifier for the component
+ * @property {string} [id] - Unique identifier for component
  * @property {React.CSSProperties} [style] - Inline styles
  * @property {string} [testId] - Test identifier for testing purposes
+ * @property {any} [theme] - Theme tokens object
  */
 export interface ISharedComponentProps extends IBaseComponentProps {
     className?: string;
     id?: string;
     style?: React.CSSProperties;
     testId?: string;
+    theme?: any;
 }
 
 /**

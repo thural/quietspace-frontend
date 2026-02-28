@@ -697,3 +697,24 @@ export const getContainerStyles = (theme: ThemeTokens, variant: 'card' | 'modal'
 
     return variantStyles[variant];
 };
+
+/**
+ * Maps ComponentSize to typography fontSize keys
+ * This function bridges the gap between ComponentSize ('md') and fontSize ('base')
+ */
+export const mapComponentSizeToFontSize = (size: ComponentSize): 'xs' | 'sm' | 'base' | 'lg' | 'xl' => {
+    switch (size) {
+        case 'xs':
+            return 'xs';
+        case 'sm':
+            return 'sm';
+        case 'md':
+            return 'base'; // Map 'md' to 'base' in fontSize
+        case 'lg':
+            return 'lg';
+        case 'xl':
+            return 'xl';
+        default:
+            return 'base'; // Default fallback
+    }
+};
