@@ -53,64 +53,62 @@ export class EmptyState extends PureComponent<IEmptyStateProps> {
   /**
    * Get container styles
    */
-  private getContainerStyles = (): string => {
-    const { theme, className } = this.props;
+  private getContainerStyles = (): React.CSSProperties => {
+    const { theme } = this.props;
 
-    return `
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: ${theme.spacing.xl};
-      gap: ${theme.spacing.md};
-      text-align: center;
-      min-height: 200px;
-    ${className ? ` ${className}` : ''}`;
+    return {
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: theme.spacing.xl,
+      gap: theme.spacing.md,
+      textAlign: 'center' as const,
+      minHeight: '200px'
+    };
   };
 
   /**
    * Get icon styles
    */
-  private getIconStyles = (): string => {
-    const { theme } = this.props;
-
-    return `
-      font-size: 48px;
-      line-height: 1;
-      opacity: 0.6;
-    `;
+  private getIconStyles = (): React.CSSProperties => {
+    return {
+      fontSize: '48px',
+      lineHeight: 1,
+      opacity: 0.6
+    };
   };
 
   /**
    * Get title styles
    */
-  private getTitleStyles = (): string => {
+  private getTitleStyles = (): React.CSSProperties => {
     const { theme } = this.props;
 
-    return `
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      font-size: ${theme.typography.fontSize.lg};
-      font-weight: ${theme.typography.fontWeight.semibold};
-      color: ${theme.colors.text.primary};
-      line-height: ${theme.typography.lineHeight.tight};
-    `;
+    return {
+      margin: 0,
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: theme.typography.fontSize.lg,
+      fontWeight: theme.typography.fontWeight.semibold,
+      color: theme.colors.text.primary,
+      lineHeight: theme.typography.lineHeight.tight
+    };
   };
 
   /**
    * Get description styles
    */
-  private getDescriptionStyles = (): string => {
+  private getDescriptionStyles = (): React.CSSProperties => {
     const { theme } = this.props;
 
-    return `
-      margin: 0;
-      font-family: system-ui, sans-serif;
-      font-size: ${theme.typography.fontSize.sm};
-      color: ${theme.colors.text.secondary};
-      line-height: ${theme.typography.lineHeight.normal};
-      max-width: 300px;
-    `;
+    return {
+      margin: 0,
+      fontFamily: 'system-ui, sans-serif',
+      fontSize: theme.typography.fontSize.sm,
+      color: theme.colors.text.secondary,
+      lineHeight: theme.typography.lineHeight.normal,
+      maxWidth: '300px'
+    };
   };
 
   /**
@@ -263,11 +261,12 @@ export class EmptyState extends PureComponent<IEmptyStateProps> {
    * Main render method
    */
   public render(): ReactNode {
-    const { testId } = this.props;
+    const { testId, className } = this.props;
 
     return (
       <div
-        className={this.getContainerStyles()}
+        style={this.getContainerStyles()}
+        className={className}
         data-testid={testId}
       >
         {this.renderIcon()}
