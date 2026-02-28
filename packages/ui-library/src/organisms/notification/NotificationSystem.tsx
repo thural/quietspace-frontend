@@ -1,0 +1,304 @@
+/**
+ * Notification System Organism - Complete notification system composed of ToastContainer molecule
+ * 
+ * Composes ToastContainer molecule with queue management, notification types,
+ * and comprehensive notification system functionality.
+ * 
+ * @author QuietSpace UI Library
+ * @version 5.0.0 - Atomic Design
+ */
+
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
+import { css, cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize } from '../../utils/types';
+import type { BaseComponentProps } from '../../utils/types';
+import ToastContainer from '../../molecules/toast/ToastContainer';
+import type { IToastItemProps } from '../../atoms/toast/ToastItem';
+
+/**
+ * Notification type
+ */
+export type NotificationType = 'success' | 'error' | 'warning' | 'info';
+
+/**
+ * Notification configuration interface
+ */
+export interface INotificationConfig {
+  /** Unique identifier */
+  key: string;
+
+  /** Notification type */
+  type: NotificationType;
+
+  /** Notification title */
+  title?: string;
+
+  /** Notification message */
+  message: string;
+
+  /** Duration in milliseconds */
+  duration?: number;
+
+  /** Whether to show progress bar */
+  showProgress?: boolean;
+
+  /** Custom icon */
+  icon?: ReactNode;
+
+  /** Custom render function */
+  render?: (onClose: () => void) => ReactNode;
+
+  /** Click handler */
+  onClick?: () => void;
+
+  /** Close handler */
+  onClose?: () => void;
+}
+
+/**
+ * Notification system props interface
+ */
+export interface INotificationSystemProps extends Omit<BaseComponentProps, 'ref' | 'onClick'> {
+  /** Notification queue */
+  notifications: INotificationConfig[];
+
+  /** Maximum number of notifications to display */
+  maxNotifications?: number;
+
+  /** Container position */
+  position?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left' | 'top-center' | 'bottom-center';
+
+  /** Component size */
+  size?: ComponentSize;
+
+  /** Whether to show close button on all notifications */
+  showCloseButton?: boolean;
+
+  /** Whether to show progress bar on all notifications */
+  showProgress?: boolean;
+
+  /** Default notification duration */
+  defaultDuration?: number;
+
+  /** Container spacing */
+  spacing?: ComponentSize;
+
+  /** Container z-index */
+  zIndex?: number;
+
+  /** Add notification handler */
+  onAdd?: (notification: INotificationConfig) => void;
+
+  /** Remove notification handler */
+  onRemove?: (key: string) => void;
+
+  /** Clear all handler */
+  onClearAll?: () => void;
+
+  /** Theme tokens */
+  theme: ThemeTokens;
+}
+
+/**
+ * Notification System Component - Organism for complete notification management
+ */
+class NotificationSystem extends PureComponent<INotificationSystemProps> {
+  /**
+   * Convert notification config to toast item props
+   */
+  private notificationToToastProps = (notification: INotificationConfig): IToastItemProps => {
+    const { defaultDuration, showCloseButton, showProgress } = this.props;
+
+    return {
+      key: notification.key,
+      type: notification.type,
+      title: notification.title,
+      message: notification.message,
+      duration: notification.duration || defaultDuration || 5000,
+      closable: notification.onClose !== undefined ? true : showCloseButton,
+      showProgress: notification.showProgress !== undefined ? notification.showProgress : showProgress,
+      icon: notification.icon,
+      render: notification.render ? (item: IToastItemProps) => notification.render!(item.onClose || (() => { })) : undefined,
+      onClose: notification.onClose,
+      onClick: notification.onClick,
+      theme: this.props.theme
+    };
+  };
+
+  /**
+   * Handle notification close
+   */
+  private handleNotificationClose = (toast: IToastItemProps) => {
+    if (this.props.onRemove) {
+      this.props.onRemove(toast.key);
+    }
+  };
+
+  /**
+   * Handle notification click
+   */
+  private handleNotificationClick = (toast: IToastItemProps) => {
+    if (toast.onClick) {
+      toast.onClick();
+    }
+  };
+
+  /**
+   * Create notification system styles
+   */
+  private createNotificationSystemStyles = (): string => {
+    const { theme, className = '' } = this.props;
+
+    return css`
+      .notification-system {
+        position: relative;
+        
+        /* Notification queue indicator */
+        .notification-queue-indicator {
+          position: fixed;
+          top: ${theme.spacing.md};
+          right: ${theme.spacing.md};
+          background-color: ${theme.colors.background.primary};
+          border: 1px solid ${theme.colors.border.medium};
+          border-radius: ${theme.radius.md};
+          padding: ${theme.spacing.sm} ${theme.spacing.md};
+          box-shadow: ${theme.shadows.md};
+          z-index: ${this.props.zIndex || 999};
+          display: flex;
+          align-items: center;
+          gap: ${theme.spacing.sm};
+          
+          .queue-count {
+            font-size: ${theme.typography.fontSize.sm};
+            font-weight: ${theme.typography.fontWeight.semibold};
+            color: ${theme.colors.text.primary};
+          }
+          
+          .queue-label {
+            font-size: ${theme.typography.fontSize.sm};
+            color: ${theme.colors.neutral[600]};
+          }
+        }
+        
+        /* Notification controls */
+        .notification-controls {
+          position: fixed;
+          bottom: ${theme.spacing.md};
+          right: ${theme.spacing.md};
+          display: flex;
+          gap: ${theme.spacing.sm};
+          z-index: ${this.props.zIndex || 999};
+          
+          .control-button {
+            background-color: ${theme.colors.background.primary};
+            border: 1px solid ${theme.colors.border.medium};
+            border-radius: ${theme.radius.sm};
+            padding: ${theme.spacing.sm} ${theme.spacing.md};
+            font-size: ${theme.typography.fontSize.sm};
+            color: ${theme.colors.text.primary};
+            cursor: pointer;
+            transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+            
+            &:hover {
+              background-color: ${theme.colors.background.secondary};
+              border-color: ${theme.colors.border.dark};
+            }
+          }
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+          .notification-queue-indicator {
+            top: ${theme.spacing.sm};
+            right: ${theme.spacing.sm};
+            left: ${theme.spacing.sm};
+            right: auto;
+          }
+          
+          .notification-controls {
+            bottom: ${theme.spacing.sm};
+            right: ${theme.spacing.sm};
+            left: ${theme.spacing.sm};
+            justify-content: center;
+          }
+        }
+      }
+    `;
+  };
+
+  public override render(): ReactNode {
+    const {
+      notifications,
+      maxNotifications = 5,
+      position = 'top-right',
+      size = 'md',
+      showCloseButton = true,
+      showProgress = false,
+      defaultDuration = 5000,
+      spacing = 'md',
+      zIndex = 1000,
+      className = '',
+      testId
+    } = this.props;
+
+    // Convert notifications to toast item props
+    const toastItems = notifications.map(this.notificationToToastProps);
+
+    return (
+      <div
+        className={cx('notification-system', this.createNotificationSystemStyles(), className)}
+        data-testid={testId}
+      >
+        {/* Toast container */}
+        <ToastContainer
+          toasts={toastItems}
+          position={position}
+          maxToasts={maxNotifications}
+          showCloseButton={showCloseButton}
+          showProgress={showProgress}
+          defaultDuration={defaultDuration}
+          spacing={spacing}
+          zIndex={zIndex}
+          onClose={this.handleNotificationClose}
+          onClick={this.handleNotificationClick}
+          theme={this.props.theme}
+        />
+
+        {/* Queue indicator */}
+        {notifications.length > maxNotifications && (
+          <div className="notification-queue-indicator">
+            <span className="queue-count">{notifications.length - maxNotifications}</span>
+            <span className="queue-label">more notifications</span>
+          </div>
+        )}
+
+        {/* Notification controls */}
+        {notifications.length > 1 && (
+          <div className="notification-controls">
+            <button
+              className="control-button"
+              onClick={this.props.onClearAll}
+            >
+              Clear All
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+}
+
+/**
+ * Forward ref wrapper for NotificationSystem
+ */
+const NotificationSystemWithRef = forwardRef<HTMLDivElement, INotificationSystemProps>(
+  (props, ref) => {
+    return <NotificationSystem {...props} ref={ref as any} />;
+  }
+);
+
+NotificationSystemWithRef.displayName = 'NotificationSystem';
+
+export default NotificationSystemWithRef;
