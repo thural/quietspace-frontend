@@ -18,6 +18,10 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
+import Input from '../Input/Input.unified';
+import CheckBox from '../CheckBox/CheckBox.unified';
+import Button from '../Button/Button.unified';
+import Select from '../Select/Select';
 
 /**
  * Form validation rule interface
@@ -980,28 +984,24 @@ class FormComponent extends PureComponent<IFormProps, IFormState> {
     switch (field.type) {
       case 'select':
         return (
-          <select
-            className={this.getInputStyles(hasError)}
+          <Select
             value={value || ''}
+            options={field.options || []}
+            placeholder={field.placeholder || `Select ${field.label}`}
             onChange={(e) => this.handleFieldChange(field.key, e.target.value)}
             onBlur={() => this.handleFieldBlur(field.key)}
             disabled={isDisabled}
             required={field.required}
+            error={hasError}
+            theme={this.props.theme}
             {...field.props}
-          >
-            <option value="">{field.placeholder || `Select ${field.label}`}</option>
-            {field.options?.map((option) => (
-              <option key={option.value} value={option.value} disabled={option.disabled}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          />
         );
 
       case 'textarea':
         return (
-          <textarea
-            className={this.getInputStyles(hasError)}
+          <Input
+            multiline
             value={value || ''}
             onChange={(e) => this.handleFieldChange(field.key, e.target.value)}
             onBlur={() => this.handleFieldBlur(field.key)}
@@ -1009,21 +1009,22 @@ class FormComponent extends PureComponent<IFormProps, IFormState> {
             disabled={isDisabled}
             readOnly={isReadonly}
             required={field.required}
-            rows={4}
+            error={hasError}
+            theme={this.props.theme}
             {...field.props}
           />
         );
 
       case 'checkbox':
         return (
-          <input
-            type="checkbox"
-            className={this.getInputStyles(hasError)}
+          <CheckBox
             checked={Boolean(value)}
-            onChange={(e) => this.handleFieldChange(field.key, e.target.checked)}
+            onChange={(checked) => this.handleFieldChange(field.key, checked)}
             onBlur={() => this.handleFieldBlur(field.key)}
             disabled={isDisabled}
             required={field.required}
+            error={hasError}
+            theme={this.props.theme}
             {...field.props}
           />
         );
@@ -1065,9 +1066,8 @@ class FormComponent extends PureComponent<IFormProps, IFormState> {
 
       default:
         return (
-          <input
+          <Input
             type={field.type}
-            className={this.getInputStyles(hasError)}
             value={value || ''}
             onChange={(e) => this.handleFieldChange(field.key, e.target.value)}
             onBlur={() => this.handleFieldBlur(field.key)}
@@ -1075,6 +1075,8 @@ class FormComponent extends PureComponent<IFormProps, IFormState> {
             disabled={isDisabled}
             readOnly={isReadonly}
             required={field.required}
+            error={hasError}
+            theme={this.props.theme}
             {...field.props}
           />
         );
