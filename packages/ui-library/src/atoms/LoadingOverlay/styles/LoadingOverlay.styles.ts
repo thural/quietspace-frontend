@@ -14,12 +14,12 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 /**
  * Size variants for loading overlay content
  */
-type LoadingOverlaySize = 'sm' | 'md' | 'lg' | 'xl';
+export type LoadingOverlaySize = 'sm' | 'md' | 'lg' | 'xl';
 
 /**
  * Loading overlay variant types
  */
-type LoadingOverlayVariant = 'spinner' | 'dots' | 'pulse' | 'skeleton';
+export type LoadingOverlayVariant = 'spinner' | 'dots' | 'pulse' | 'skeleton';
 
 /**
  * Spin keyframes for rotating spinner animation

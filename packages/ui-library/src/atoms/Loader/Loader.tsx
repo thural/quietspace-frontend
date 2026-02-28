@@ -1,4 +1,5 @@
 import { ReactNode } from 'react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ILoaderProps } from './interfaces';
 import type { ComponentSize, LoaderColor } from './interfaces';
@@ -62,24 +63,23 @@ export class Loader extends BaseClassComponent<ILoaderProps, ILoaderState> {
 
         return (
             <div
-                css={createLoaderContainerStyles(theme, "md", true)}
-                className={className}
+                className={`${createLoaderContainerStyles(theme, "md", true)} ${className || ''}`}
                 data-testid={testId}
             >
                 <div
-                    css={createLoaderTextStyles(theme)}
+                    className={createLoaderTextStyles(theme)}
                 >
                     {variant === 'spinner' && (
-                        <div css={createSpinnerStyles(theme, finalSize, finalColor)} />
+                        <div className={createSpinnerStyles(theme, finalSize, finalColor)} />
                     )}
                     {variant === 'dots' && (
-                        <div css={createDotsLoaderStyles(theme, finalSize, finalColor)} />
+                        <div className={createDotsLoaderStyles(theme, finalSize, finalColor)} />
                     )}
                     {variant === 'pulse' && (
-                        <div css={createPulseLoaderStyles(theme, finalSize, finalColor)} />
+                        <div className={createPulseLoaderStyles(theme, finalSize, finalColor)} />
                     )}
                     {variant === 'bars' && (
-                        <div css={createBarsLoaderStyles(theme, finalSize, finalColor)} />
+                        <div className={createBarsLoaderStyles(theme, finalSize, finalColor)} />
                     )}
                 </div>
             </div>

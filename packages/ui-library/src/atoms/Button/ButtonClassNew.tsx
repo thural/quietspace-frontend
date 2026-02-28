@@ -1,8 +1,9 @@
 import { css, cx } from '@emotion/css';
-import React, { PureComponent } from 'react';
+import * as React from 'react';
+import { PureComponent } from 'react';
 import { IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { button } from './Button.styles';
-import type { ButtonProps } from './interfaces';
+import { createButtonStyles } from './Button.styles';
+import type { IButtonProps } from './interfaces';
 
 /**
  * Button Component State
@@ -22,10 +23,10 @@ interface IButtonState extends IBaseComponentState {
  * Converted to class-based architecture following enterprise patterns
  * with proper lifecycle management and state handling.
  */
-export class Button extends PureComponent<ButtonProps, IButtonState> {
+export class Button extends PureComponent<IButtonProps, IButtonState> {
   static displayName = 'Button';
 
-  static defaultProps: Partial<ButtonProps> = {
+  static defaultProps: Partial<IButtonProps> = {
     variant: 'primary',
     size: 'md',
     fullWidth: false,
@@ -153,16 +154,18 @@ export class Button extends PureComponent<ButtonProps, IButtonState> {
       ...buttonProps
     } = this.props;
 
-    const buttonClassName = button({
+    const buttonClassName = createButtonStyles(
+      theme,
       variant,
       size,
-      fullWidth,
-      rounded,
-      outlined,
-      gradient,
-      loading,
-      theme,
-    });
+      {
+        fullWidth,
+        rounded,
+        outlined,
+        gradient,
+        disabled,
+      }
+    );
 
     const interactiveStyles = this.getInteractiveStyles();
 

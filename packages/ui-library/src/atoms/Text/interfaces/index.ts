@@ -4,4 +4,4 @@
  * Exports all interfaces for the Text component
  */
 
-export { ITextProps } from './IText';
+export type { ITextProps } from './IText';

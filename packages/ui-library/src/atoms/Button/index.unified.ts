@@ -9,7 +9,7 @@
  */
 
 // Main consolidated component
-export { default as Button, UnifiedButton } from './Button.unified';
+export { default as Button, Button as UnifiedButton } from './Button.unified';
 
 // Consolidated interfaces
 export {

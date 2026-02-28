@@ -5,7 +5,7 @@
  */
 
 import { BaseComponentProps } from "../../../types";
-import { ComponentSize } from "../../../types";
+import { ComponentSize } from "../../../utils/types";
 
 export interface ISkeletonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   width?: string | number;

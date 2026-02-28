@@ -1,5 +1,7 @@
 
-import React, { ReactNode, createRef } from 'react';
+import * as React from 'react';
+import { ReactNode, createRef } from 'react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { IPinInputProps } from './interfaces';
 import { createPinInputContainerStyles, createPinInputFieldStyles } from './styles';
@@ -129,8 +131,7 @@ export class PinInput extends BaseClassComponent<IPinInputProps, IPinInputState>
 
         return (
             <div
-                css={containerStyles}
-                className={className}
+                className={`${containerStyles} ${className || ''}`}
                 data-testid={testId}
                 onPaste={this.handlePaste}
                 {...restProps}
@@ -140,7 +141,7 @@ export class PinInput extends BaseClassComponent<IPinInputProps, IPinInputState>
                         key={index}
                         ref={this.inputRefs[index]}
                         type={type || 'text'}
-                        css={fieldStyles}
+                        className={fieldStyles}
                         value={pinValues[index] || ''}
                         onChange={(e) => this.handleInputChange(index, e.target.value)}
                         onKeyDown={(e) => this.handleKeyDown(index, e)}

@@ -8,8 +8,8 @@
 
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { TypographyProps } from '../../../types';
-import { typographyPropsToStyles } from '../../../utils';
+import { TypographyProps } from '../../../utils/types';
+import { typographyPropsToStyles } from '../../../utils/utils';
 
 /**
  * Creates styles for text component using theme tokens

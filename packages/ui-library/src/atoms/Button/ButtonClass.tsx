@@ -1,11 +1,12 @@
-import React, { PureComponent, forwardRef, ButtonHTMLAttributes } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ButtonHTMLAttributes } from 'react';
 import { cx } from '@emotion/css';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { button } from './Button.styles';
+import { createButtonStyles } from './Button.styles';
 import type { ComponentVariant, ComponentSize } from '../../utils/types';
-import type { ButtonProps } from './interfaces';
+import type { IButtonProps } from './interfaces';
 
 /**
  * Button Component State
@@ -25,7 +26,7 @@ interface IButtonState extends IBaseComponentState {
  * Converted to class-based architecture following enterprise patterns
  * with proper lifecycle management and state handling.
  */
-const ButtonClass = forwardRef<HTMLButtonElement, ButtonProps>(
+const ButtonClass = forwardRef<HTMLButtonElement, IButtonProps>(
   (
     {
       variant = 'primary',
@@ -46,7 +47,7 @@ const ButtonClass = forwardRef<HTMLButtonElement, ButtonProps>(
   ) => {
     return (
       <ButtonComponent
-        ref={ref}
+        ref={ref as any}
         variant={variant}
         size={size}
         fullWidth={fullWidth}
@@ -69,7 +70,7 @@ const ButtonClass = forwardRef<HTMLButtonElement, ButtonProps>(
 /**
  * Button Component Class
  */
-class ButtonComponent extends PureComponent<ButtonProps, IButtonState> {
+class ButtonComponent extends PureComponent<IButtonProps, IButtonState> {
   static displayName = 'Button';
 
   static defaultProps: Partial<IButtonProps> = {
@@ -200,16 +201,18 @@ class ButtonComponent extends PureComponent<ButtonProps, IButtonState> {
       ...buttonProps
     } = this.props;
 
-    const buttonClassName = button({
+    const buttonClassName = createButtonStyles(
+      theme,
       variant,
       size,
-      fullWidth,
-      rounded,
-      outlined,
-      gradient,
-      loading,
-      theme,
-    });
+      {
+        fullWidth,
+        rounded,
+        outlined,
+        gradient,
+        loading,
+      }
+    );
 
     const interactiveStyles = this.getInteractiveStyles();
 
@@ -226,14 +229,15 @@ class ButtonComponent extends PureComponent<ButtonProps, IButtonState> {
         onBlur={this.handleBlur}
         {...buttonProps}
       >
-        {loading ? (
-          <span style={{ opacity: 0 }}>
-            {children}
-          </span>
-        ) : (
-          children
-        )}
-      </button>
+        {
+          loading ? (
+            <span style={{ opacity: 0 }} >
+              {children}
+            </span >
+          ) : (
+            children
+          )}
+      </button >
     );
   }
 }

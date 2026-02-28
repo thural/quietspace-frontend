@@ -14,7 +14,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -64,7 +65,7 @@ const UnifiedButton = forwardRef<HTMLButtonElement, IButtonProps>(
   ) => {
     return (
       <ButtonComponent
-        ref={ref}
+        ref={ref as any}
         variant={variant}
         size={size}
         fullWidth={fullWidth}
@@ -298,28 +299,29 @@ class ButtonComponent extends PureComponent<IButtonProps, IEnhancedButtonState> 
    * @returns {ReactNode} Loading spinner element
    */
   private renderLoadingSpinner = (): ReactNode => {
+    const spinnerStyles = css`
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 1em;
+      height: 1em;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: button-spin 0.6s linear infinite;
+      
+      @keyframes button-spin {
+        to {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+    `;
+
     return (
-      <span 
-        className="button-loading-indicator" 
+      <span
+        className={`button-loading-indicator ${spinnerStyles}`}
         aria-hidden="true"
-        css={css`
-          position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          width: 1em;
-          height: 1em;
-          border: 2px solid transparent;
-          border-top-color: currentColor;
-          border-radius: 50%;
-          animation: button-spin 0.6s linear infinite;
-          
-          @keyframes button-spin {
-            to {
-              transform: translate(-50%, -50%) rotate(360deg);
-            }
-          }
-        `}
       >
         <span className="loading-spinner" />
       </span>
@@ -395,12 +397,11 @@ class ButtonComponent extends PureComponent<IButtonProps, IEnhancedButtonState> 
         {...rest}
       >
         {loading && this.renderLoadingSpinner()}
-        <span 
-          className="button-content"
-          css={css`
+        <span
+          className={`button-content ${css`
             opacity: ${loading ? 0 : 1};
             transition: opacity 0.2s ease;
-          `}
+          `}`}
         >
           {children}
         </span>

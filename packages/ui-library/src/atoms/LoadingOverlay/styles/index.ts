@@ -4,11 +4,12 @@
  * Exports all Loading Overlay component styles.
  */
 
-export { 
+export {
     spinKeyframes,
     createOverlayContainerStyles,
     createLoadingContentStyles,
     createSpinnerStyles,
-    createMessageStyles,
-    createFadeInStyles
+    createMessageStyles
 } from './LoadingOverlay.styles';
+
+export type { LoadingOverlaySize, LoadingOverlayVariant } from './LoadingOverlay.styles';

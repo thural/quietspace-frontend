@@ -12,7 +12,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -132,13 +133,13 @@ const UnifiedImage = React.forwardRef<HTMLImageElement, IImageProps>(
   ) => {
     return (
       <ImageComponent
-        ref={ref}
+        ref={ref as any}
         src={src}
         alt={alt}
         width={width}
         height={height}
         radius={radius}
-        fit={fit}
+        fit={fit as any}
         responsive={responsive}
         hover={hover}
         isLoading={isLoading}

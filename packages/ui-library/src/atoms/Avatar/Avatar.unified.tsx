@@ -12,7 +12,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -151,11 +152,11 @@ const UnifiedAvatar = React.forwardRef<HTMLDivElement, IAvatarProps>(
   ) => {
     return (
       <AvatarComponent
-        ref={ref}
+        ref={ref as any}
         src={src}
         alt={alt}
         size={size}
-        variant={variant}
+        variant={variant as any}
         radius={radius}
         color={color}
         showInitials={showInitials}

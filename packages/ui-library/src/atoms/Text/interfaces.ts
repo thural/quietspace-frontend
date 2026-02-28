@@ -8,7 +8,7 @@
  * @version 2.0.0
  */
 
-import React from 'react';
+import * as React from 'react';
 import { ThemeTokens } from '@quiet-space/core-theming';
 import type { RefObject } from 'react';
 

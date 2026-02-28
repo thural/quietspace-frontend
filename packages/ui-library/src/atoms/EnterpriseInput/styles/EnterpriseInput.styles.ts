@@ -60,7 +60,7 @@ export const createInputStyles = (
     xs: css`padding: ${theme.spacing.xs} ${theme.spacing.sm}; font-size: ${theme.typography.fontSize.xs};`,
     sm: css`padding: ${theme.spacing.sm} ${theme.spacing.md}; font-size: ${theme.typography.fontSize.sm};`,
     lg: css`padding: ${theme.spacing.lg} ${theme.spacing.xl}; font-size: ${theme.typography.fontSize.lg};`,
-    xl: css`padding: ${theme.spacing.xl} ${theme.spacing['2xl']}; font-size: ${theme.typography.fontSize.xl};`,
+    xl: css`padding: ${theme.spacing.xl} ${theme.spacing.xl}; font-size: ${theme.typography.fontSize.xl};`,
     md: css`padding: ${theme.spacing.md} ${theme.spacing.lg}; font-size: ${theme.typography.fontSize.base};`
   };
 

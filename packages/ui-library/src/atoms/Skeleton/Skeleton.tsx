@@ -1,5 +1,6 @@
 
 import { ReactNode } from 'react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ISkeletonProps } from './interfaces';
 import { createSkeletonContainerStyles } from './styles';
@@ -55,17 +56,16 @@ export class Skeleton extends BaseClassComponent<ISkeletonProps, ISkeletonState>
 
         const skeletonStyles = createSkeletonContainerStyles(
             theme,
-            width,
-            height,
+            width as string,
+            height as string,
             variant,
-            size,
+            size as string,
             radius
         );
 
         return (
             <div
-                css={skeletonStyles}
-                className={className}
+                className={`${skeletonStyles} ${className || ''}`}
                 data-testid={testId}
                 {...props}
             />

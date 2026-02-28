@@ -1,5 +1,6 @@
 
 import { ReactNode } from 'react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { IProgressProps } from './interfaces';
 import { createProgressBarStyles, createProgressContainerStyles } from './styles';
@@ -58,12 +59,11 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
         } = this.props;
 
         const containerStyles = createProgressContainerStyles(theme, size);
-        const barStyles = createProgressBarStyles(theme, value, max, color, striped, animated);
+        const barStyles = createProgressBarStyles(theme, value, max, color as any, striped, animated);
 
         return (
             <div
-                css={containerStyles}
-                className={className}
+                className={`${containerStyles} ${className || ''}`}
                 data-testid={testId}
                 role="progressbar"
                 aria-valuenow={value}
@@ -71,7 +71,7 @@ export class Progress extends BaseClassComponent<IProgressProps, IProgressState>
                 aria-valuemax={max}
                 {...props}
             >
-                <div css={barStyles} />
+                <div className={barStyles} />
             </div>
         );
     }

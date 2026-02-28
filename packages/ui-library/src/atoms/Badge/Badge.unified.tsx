@@ -12,7 +12,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -98,10 +99,10 @@ const UnifiedBadge = React.forwardRef<HTMLSpanElement, IBadgeProps>(
   ) => {
     return (
       <BadgeComponent
-        ref={ref}
-        variant={variant}
-        color={color}
-        size={size}
+        ref={ref as any}
+        variant={variant as any}
+        color={color as any}
+        size={size as any}
         leftSection={leftSection}
         rightSection={rightSection}
         clickable={clickable}

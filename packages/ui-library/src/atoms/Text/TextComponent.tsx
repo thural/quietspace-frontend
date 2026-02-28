@@ -1,4 +1,5 @@
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import { ITextProps } from './interfaces';
 import { createTextStyles } from './styles';
 
@@ -42,7 +43,7 @@ export class Text extends PureComponent<ITextProps, ITextState> {
    * Handles click events with error handling
    * @param {React.MouseEvent} event - Click event
    */
-  private handleClick = (event: React.MouseEvent): void => {
+  private handleClick = (event: React.MouseEvent<HTMLElement>): void => {
     try {
       this.props.onClick?.(event);
     } catch (error) {

@@ -1,5 +1,6 @@
 
-import React, { ReactNode } from 'react';
+import * as React from 'react';
+import { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ThemeTokens } from '@quiet-space/core-theming';
@@ -149,8 +150,7 @@ export class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitch
 
     return (
       <div
-        css={createSwitchStyledContainerStyles(theme, size, disabled)}
-        className={className}
+        className={`${createSwitchStyledContainerStyles(theme, size, disabled)} ${className || ''}`}
         data-testid={testId || 'switch-styled'}
         {...props}
       >
@@ -178,11 +178,10 @@ export class SwitchStyled extends BaseClassComponent<ISwitchStyledProps, ISwitch
             onBlur={this.handleBlur}
           />
           <span
-            className="switch-slider"
-            css={css`
+            className={`switch-slider ${css`
               width: ${currentSize.width};
               height: ${currentSize.height};
-            `}
+            `}`}
           />
         </label>
 

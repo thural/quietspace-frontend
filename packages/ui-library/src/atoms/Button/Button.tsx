@@ -8,7 +8,7 @@
  * @version 3.0.0
  */
 
-import React from 'react';
+import * as React from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { PureComponent } from 'react';
 import type { IButtonProps, IButtonState } from './interfaces';

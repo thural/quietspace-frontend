@@ -8,7 +8,7 @@
  */
 
 import { ReactNode } from 'react';
-import { TypographyProps } from '../../../types';
+import { TypographyProps } from '../../../utils/types';
 
 /**
  * Props interface for Text component

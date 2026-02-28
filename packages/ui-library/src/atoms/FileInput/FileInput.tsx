@@ -1,5 +1,6 @@
 
 import { ChangeEvent, ReactNode, createRef } from 'react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { IFileInputProps } from './interfaces';
 import { createFileInputContainerStyles, createFileInputButtonStyles, createFileInputHiddenStyles } from './styles';
@@ -77,14 +78,14 @@ export class FileInput extends BaseClassComponent<IFileInputProps, IFileInputSta
 
         const containerStyles = createFileInputContainerStyles(theme);
         const buttonStyles = createFileInputButtonStyles(theme, size, disabled);
-        const hiddenStyles = createFileInputHiddenStyles;
+        const hiddenStyles = createFileInputHiddenStyles();
 
         return (
-            <div css={containerStyles} className={className} data-testid={testId} {...props}>
+            <div className={`${containerStyles} ${className || ''}`} data-testid={testId} {...props}>
                 <input
                     ref={this.fileInputRef}
                     type="file"
-                    css={hiddenStyles}
+                    className={hiddenStyles}
                     onChange={this.handleFileSelect}
                     accept={accept}
                     disabled={disabled}
@@ -92,7 +93,7 @@ export class FileInput extends BaseClassComponent<IFileInputProps, IFileInputSta
                 />
                 <button
                     type="button"
-                    css={buttonStyles}
+                    className={buttonStyles}
                     onClick={this.handleButtonClick}
                     disabled={disabled}
                 >

@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-import React from 'react';
+import * as React from 'react';
 
 /**
  * Base component props interface
@@ -58,6 +58,6 @@ export interface ITitleProps extends IBaseComponentProps {
   lineClamp?: number;
   /** HTML element to render */
   as?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'div' | 'span';
-  /** Theme tokens object */
-  theme?: import('@quiet-space/core-theming').ThemeTokens;
+  /** Theme tokens object - required for proper styling */
+  theme: import('@quiet-space/core-theming').ThemeTokens;
 }

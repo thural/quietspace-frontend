@@ -14,7 +14,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject, ChangeEvent } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject, ChangeEvent } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -143,13 +144,13 @@ const UnifiedCheckBox = React.forwardRef<HTMLInputElement, ICheckBoxProps>(
   ) => {
     return (
       <CheckBoxComponent
-        ref={ref}
+        ref={ref as any}
         checked={checked}
         value={value}
         name={name}
         label={label}
-        variant={variant}
-        size={size}
+        variant={variant as any}
+        size={size as any}
         disabled={disabled}
         error={error}
         required={required}

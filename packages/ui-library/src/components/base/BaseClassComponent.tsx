@@ -8,7 +8,8 @@
  * @version 3.0.0 - Pure Component Compatible
  */
 
-import React, { Component, PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { Component, PureComponent, ReactNode } from 'react';
 
 /**
  * Base component props interface
@@ -178,7 +179,7 @@ export function createPureComponent<P extends IPureComponentProps>(
 /**
  * Component type utilities
  */
-export type ComponentType<P = {}> = 
+export type ComponentType<P = {}> =
   | React.ComponentType<P>
   | React.ComponentClass<P>
   | React.ExoticComponent<P>;

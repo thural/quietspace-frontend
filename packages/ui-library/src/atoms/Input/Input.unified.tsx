@@ -14,7 +14,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -237,8 +238,8 @@ const UnifiedInput = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, II
   ) => {
     return (
       <InputComponent
-        ref={ref}
-        type={type}
+        ref={ref as any}
+        type={type as any}
         value={value}
         defaultValue={defaultValue}
         placeholder={placeholder}
@@ -256,8 +257,8 @@ const UnifiedInput = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, II
         errorText={errorText}
         helperText={helperText}
         label={label}
-        variant={variant}
-        size={size}
+        variant={variant as any}
+        size={size as any}
         fullWidth={fullWidth}
         multiline={multiline}
         rows={rows}

@@ -1,5 +1,6 @@
 
 import { ReactNode } from 'react';
+import { css } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ICenterContainerProps } from './interfaces';
 import {
@@ -67,8 +68,7 @@ export class CenterContainer extends BaseClassComponent<ICenterContainerProps, I
 
         return (
             <div
-                css={containerStyles}
-                className={className}
+                className={`${containerStyles} ${className || ''}`}
                 data-testid={testId}
                 {...props}
             >

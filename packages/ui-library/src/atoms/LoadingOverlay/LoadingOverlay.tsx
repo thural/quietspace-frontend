@@ -7,8 +7,11 @@
  */
 
 import { ReactNode } from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { ILoadingOverlayProps } from './interfaces';
+import type { LoadingOverlaySize } from './styles';
 import {
   createOverlayContainerStyles,
   createLoadingContentStyles,
@@ -109,8 +112,7 @@ export class LoadingOverlay extends BaseClassComponent<ILoadingOverlayProps, ILo
 
     return (
       <div
-        css={createOverlayContainerStyles(theme, shouldShow, blur, overlayColor)}
-        className={className}
+        className={`${createOverlayContainerStyles(theme, shouldShow, blur, overlayColor)} ${className || ''}`}
         data-testid={testId || 'loading-overlay'}
         role="dialog"
         aria-modal={true}
@@ -118,13 +120,13 @@ export class LoadingOverlay extends BaseClassComponent<ILoadingOverlayProps, ILo
         {...props}
       >
         <div
-          css={createLoadingContentStyles(theme, radius, backgroundColor)}
+          className={createLoadingContentStyles(theme, (size as LoadingOverlaySize) || 'md', 'spinner')}
         >
           {children || (
             <>
-              <div css={createSpinnerStyles(theme, size, color)} />
+              <div className={createSpinnerStyles(theme, (size as LoadingOverlaySize) || 'md', color || 'primary')} />
               {message && (
-                <div css={createMessageStyles(theme, 'md')}>
+                <div className={createMessageStyles(theme, 'md')}>
                   {message}
                 </div>
               )}
