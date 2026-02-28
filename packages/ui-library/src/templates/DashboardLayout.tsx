@@ -26,34 +26,34 @@ import type { INotificationConfig } from '../organisms/notification/Notification
 export interface IDashboardWidget {
   /** Widget unique identifier */
   id: string;
-  
+
   /** Widget title */
   title?: ReactNode;
-  
+
   /** Widget content */
   content: ReactNode;
-  
+
   /** Widget size */
   size?: 'small' | 'medium' | 'large' | 'wide' | 'tall' | 'full';
-  
+
   /** Widget position */
   position?: { x: number; y: number; width: number; height: number };
-  
+
   /** Whether widget can be resized */
   resizable?: boolean;
-  
+
   /** Whether widget can be dragged */
   draggable?: boolean;
-  
+
   /** Whether widget is collapsible */
   collapsible?: boolean;
-  
+
   /** Widget loading state */
   loading?: boolean;
-  
+
   /** Widget error state */
   error?: string;
-  
+
   /** Widget actions */
   actions?: ReactNode;
 }
@@ -64,49 +64,49 @@ export interface IDashboardWidget {
 export interface IDashboardLayoutConfig {
   /** Dashboard title */
   title?: ReactNode;
-  
+
   /** Dashboard subtitle */
   subtitle?: ReactNode;
-  
+
   /** Header content */
   header?: ReactNode;
-  
+
   /** Sidebar content */
   sidebar?: ReactNode;
-  
+
   /** Dashboard widgets */
   widgets: IDashboardWidget[];
-  
+
   /** Footer content */
   footer?: ReactNode;
-  
+
   /** Layout style */
   layout?: 'grid' | 'masonry' | 'flex' | 'custom';
-  
+
   /** Grid columns */
   gridColumns?: number;
-  
+
   /** Grid gap */
   gridGap?: ComponentSize;
-  
+
   /** Whether to show sidebar */
   showSidebar?: boolean;
-  
+
   /** Whether to show header */
   showHeader?: boolean;
-  
+
   /** Whether to show footer */
   showFooter?: boolean;
-  
+
   /** Whether widgets are draggable */
   draggableWidgets?: boolean;
-  
+
   /** Whether widgets are resizable */
   resizableWidgets?: boolean;
-  
+
   /** Dashboard padding */
   padding?: ComponentSize;
-  
+
   /** Maximum width */
   maxWidth?: string | number;
 }
@@ -117,44 +117,44 @@ export interface IDashboardLayoutConfig {
 export interface IDashboardLayoutProps extends Omit<BaseComponentProps, 'ref' | 'onClick'> {
   /** Dashboard layout configuration */
   config: IDashboardLayoutConfig;
-  
+
   /** Modal configurations */
   modals?: IModalConfig[];
-  
+
   /** Notification configurations */
   notifications?: INotificationConfig[];
-  
+
   /** Component size */
   size?: ComponentSize;
-  
+
   /** Whether to show global notifications */
   showNotifications?: boolean;
-  
+
   /** Whether to show global modals */
   showModals?: boolean;
-  
+
   /** Maximum number of notifications */
   maxNotifications?: number;
-  
+
   /** Maximum number of modals */
   maxModals?: number;
-  
+
   /** Widget handlers */
   onWidgetResize?: (widgetId: string, size: { width: number; height: number }) => void;
   onWidgetMove?: (widgetId: string, position: { x: number; y: number }) => void;
   onWidgetCollapse?: (widgetId: string, collapsed: boolean) => void;
   onWidgetRemove?: (widgetId: string) => void;
-  
+
   /** Modal system handlers */
   onModalAdd?: (modal: IModalConfig) => void;
   onModalRemove?: (key: string) => void;
   onModalClearAll?: () => void;
-  
+
   /** Notification system handlers */
   onNotificationAdd?: (notification: INotificationConfig) => void;
   onNotificationRemove?: (key: string) => void;
   onNotificationClearAll?: () => void;
-  
+
   /** Theme tokens */
   theme: ThemeTokens;
 }
@@ -259,7 +259,7 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
    */
   private getSpacingValue = (spacing?: ComponentSize): string => {
     const { theme } = this.props;
-    
+
     switch (spacing) {
       case 'xs':
         return theme.spacing.xs;
@@ -432,7 +432,7 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
               align-items: center;
               justify-content: center;
               height: 120px;
-              color: ${theme.colors.error[600]};
+              color: #dc2626;
               font-size: ${theme.typography.fontSize.sm};
             }
           }
@@ -523,7 +523,7 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
   };
 
   public override render(): ReactNode {
-    const { 
+    const {
       config,
       modals = [],
       notifications = [],
@@ -532,8 +532,8 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
       showModals = true,
       maxNotifications = 5,
       maxModals = 3,
-      className = '', 
-      testId 
+      className = '',
+      testId
     } = this.props;
 
     return (

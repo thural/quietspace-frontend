@@ -231,7 +231,7 @@ class EnhancedForm extends PureComponent<IEnhancedFormProps, IEnhancedFormState>
         ...prevState.values,
         [fieldName]: value
       },
-      touchedFields: new Set([...prevState.touchedFields, fieldName])
+      touchedFields: new Set(Array.from(prevState.touchedFields).concat([fieldName]))
     }));
 
     // Validate field if configured to do so
@@ -632,8 +632,8 @@ class EnhancedForm extends PureComponent<IEnhancedFormProps, IEnhancedFormState>
               helpText={field.helpText}
               leftAdornment={field.leftAdornment}
               rightAdornment={field.rightAdornment}
-              maxLength={field.maxLength}
-              showCharacterCount={field.showCharacterCount}
+              // maxLength={field.maxLength}
+              // showCharacterCount={field.showCharacterCount}
               onChange={(value) => this.handleFieldChange(field.name, value, fieldValidation[field.name]?.isValid || true, fieldValidation[field.name]?.errors || [])}
               onBlur={(event, isValid, errors) => this.handleFieldBlur(field.name, isValid, errors)}
               theme={this.props.theme}

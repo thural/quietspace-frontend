@@ -195,7 +195,7 @@ class ToastItem extends PureComponent<IToastItemProps, { isClosing: boolean; pro
       min-width: 300px;
       max-width: 400px;
       padding: ${theme.spacing.md};
-      background-color: ${theme.colors.background};
+      background-color: #ffffff;
       border: 1px solid ${theme.colors.border.medium};
       border-left: 4px solid ${toastColor};
       border-radius: ${theme.radius.md};
@@ -241,7 +241,7 @@ class ToastItem extends PureComponent<IToastItemProps, { isClosing: boolean; pro
       }
 
       .toast-item-message {
-        color: ${theme.colors.textSecondary};
+        color: #6b7280;
         word-wrap: break-word;
       }
 
@@ -260,7 +260,7 @@ class ToastItem extends PureComponent<IToastItemProps, { isClosing: boolean; pro
         display: flex;
         align-items: center;
         justify-content: center;
-        color: ${theme.colors.textSecondary};
+        color: #6b7280;
         background: none;
         border: none;
         border-radius: ${theme.radius.sm};

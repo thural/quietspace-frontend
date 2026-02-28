@@ -74,8 +74,7 @@ export const defaultFormPageConfig: Partial<IFormPageConfig> = {
     layout: 'single-column',
     loading: false,
     readOnly: false,
-    submissionState: 'idle',
-    showBreadcrumbs: false
+    submissionState: 'idle'
 };
 
 export const defaultDashboardLayoutConfig: Partial<IDashboardLayoutConfig> = {

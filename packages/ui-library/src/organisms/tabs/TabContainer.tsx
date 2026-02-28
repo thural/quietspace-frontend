@@ -300,8 +300,8 @@ class TabContainer extends PureComponent<ITabContainerProps, ITabContainerState>
               active={tab.value === currentActiveValue}
               size={size}
               padding={panelPadding}
-              scrollable={scrollable}
-              maxHeight={maxHeight}
+              // scrollable={scrollable}
+              // maxHeight={maxHeight}
               animated={animated}
               theme={this.props.theme}
             >

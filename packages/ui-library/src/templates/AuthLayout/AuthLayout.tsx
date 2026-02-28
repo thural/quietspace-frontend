@@ -1,5 +1,6 @@
 
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
 

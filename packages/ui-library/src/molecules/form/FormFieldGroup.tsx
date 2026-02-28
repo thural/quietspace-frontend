@@ -151,8 +151,7 @@ class FormFieldGroup extends PureComponent<IFormFieldGroupProps, IFormFieldGroup
   /**
    * Handle input change
    */
-  private handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = event.target.value;
+  private handleChange = (value: string | number) => {
     const { onChange } = this.props;
 
     this.setState({

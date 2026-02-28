@@ -120,9 +120,16 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
       closable: notification.onClose !== undefined ? true : showCloseButton,
       showProgress: notification.showProgress !== undefined ? notification.showProgress : showProgress,
       icon: notification.icon,
-      render: notification.render ? (item: IToastItemProps) => notification.render!(item.onClose || (() => { })) : undefined,
+      render: notification.render ? ((item: IToastItemProps) => {
+        const closeFn = () => item.onClose?.(item);
+        return notification.render!(closeFn);
+      }) : undefined,
       onClose: notification.onClose,
-      onClick: notification.onClick,
+      onClick: (item: IToastItemProps) => {
+        if (notification.onClick) {
+          notification.onClick();
+        }
+      },
       theme: this.props.theme
     };
   };
@@ -141,7 +148,7 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
    */
   private handleNotificationClick = (toast: IToastItemProps) => {
     if (toast.onClick) {
-      toast.onClick();
+      toast.onClick(toast);
     }
   };
 

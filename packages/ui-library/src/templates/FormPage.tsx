@@ -9,14 +9,12 @@
  * @version 5.0.0 - Atomic Design
  */
 
-import * as React from 'react';
-import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../utils/types';
-import type { BaseComponentProps } from '../utils/types';
+import { forwardRef, PureComponent, ReactNode } from 'react';
+import type { IFormFieldConfig } from '../organisms/form/EnhancedForm';
 import EnhancedForm from '../organisms/form/EnhancedForm';
-import type { IFormFieldConfig, IEnhancedFormProps } from '../organisms/form/EnhancedForm';
+import type { BaseComponentProps, ComponentSize } from '../utils/types';
 
 /**
  * Form page configuration interface
@@ -444,11 +442,9 @@ class FormPage extends PureComponent<IFormPageProps> {
 
             {/* Enhanced Form */}
             <EnhancedForm
+              id="form-page-form"
               fields={config.fields}
               onSubmit={this.handleSubmit}
-              onValidate={this.handleValidate}
-              loading={config.loading}
-              readOnly={config.readOnly}
               submitText={config.submissionState === 'submitting' ? 'Submitting...' : 'Submit'}
               theme={this.props.theme}
             />
