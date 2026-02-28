@@ -16,7 +16,7 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
-import Button from '../Button/Button.unified';
+import Button from '../Button';
 import Container from '../Container/Container';
 
 /**

@@ -22,7 +22,7 @@ import {
 } from './styles';
 import { getSpacing, getColor, getBorderWidth, getRadius } from '../../../utils/utils';
 import { Table, TableHeader, TableBody, TableRow, TableCell } from '../../../molecules/table';
-import Button from '../../../atoms/Button/Button.unified';
+import Button from '../../../atoms/Button';
 
 /**
  * Enterprise DataGrid Component

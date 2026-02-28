@@ -242,6 +242,19 @@ export const createVariantStyles = (
         transform: translateY(-1px);
         box-shadow: ${theme.shadows.md};
       }
+    `,
+
+    ghost: css`
+      background-color: transparent;
+      color: ${theme.colors.text.primary};
+      border: 1px solid ${theme.colors.border.medium};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.background.secondary};
+        color: ${theme.colors.text.primary};
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
     `
   };
 

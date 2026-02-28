@@ -16,8 +16,8 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
-import Input from '../Input/Input.unified';
-import Button from '../Button/Button.unified';
+import { Input } from '../Input';
+import Button from '../Button';
 import CalendarGrid from '../../molecules/calendar/CalendarGrid';
 
 /**

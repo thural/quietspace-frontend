@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import Button from '../../../atoms/Button/Button.unified';
+import Button from '../../../atoms/Button';
 
 /**
  * Empty State Props

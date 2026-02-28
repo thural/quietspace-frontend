@@ -19,7 +19,7 @@ import type { BaseComponentProps } from '../../utils/types';
 import ModalHeader from '../modal/ModalHeader';
 import ModalContent from '../modal/ModalContent';
 import ModalFooter from '../modal/ModalFooter';
-import Button from '../Button/Button.unified';
+import Button from '../Button';
 
 /**
  * Modal size options

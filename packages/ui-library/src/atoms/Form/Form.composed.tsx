@@ -17,9 +17,9 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
 import FormField from '../form/FormField';
-import Input from '../Input/Input.unified';
-import CheckBox from '../CheckBox/CheckBox.unified';
-import Button from '../Button/Button.unified';
+import { Input } from '../Input';
+import { CheckBox } from '../CheckBox';
+import Button from '../Button';
 
 /**
  * Simple form field interface

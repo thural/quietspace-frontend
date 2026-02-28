@@ -40,9 +40,6 @@ export {
     type ILoadingOverlayProps
 } from './LoadingOverlay';
 
-// Consolidated components - use unified implementations
-export { Modal, type IModalProps, type IModalState, type IModalAction, type ModalSize, type ModalPosition, type ModalAnimationState } from './Modal/index.unified';
-export { Toast, type IToastProps, type IToastState, type IToastItem, type ToastType, type ToastPosition } from './Toast/index.unified';
-export { Tabs, type ITabsProps, type ITabsState, type ITabProps, type ITabsListProps, type ITabPanelProps, type TabColor, type TabVariant, type TabJustify } from './Tabs/index.unified';
-export { Form, type IFormProps, type IFormState, type IFormField, type IFormAction, type FormLayout, type FormVariant } from './Form/index.unified';
-export { DateRangePicker, type IDateRangePickerProps, type IDateRangePickerState, type IDateRange, type IDateRangePreset, type DateRangePickerVariant } from './DateRangePicker/index.unified';
+// Consolidated components - use refactored implementations
+// Modal component is not available yet
+// export { Modal, type IModalProps, type IModalState, type IModalAction, type ModalSize, type ModalPosition, type ModalAnimationState } from './Modal';
