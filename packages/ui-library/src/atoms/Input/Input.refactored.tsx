@@ -20,11 +20,7 @@ import { SizeUtils } from '../utils/SizeUtils';
 import { ThemeValidator } from '../../molecules/validation/ThemeValidator';
 import { DefaultPropsFactory } from '../props/DefaultPropsFactory';
 import { createInputStyles } from './styles/Input.styles';
-
-/**
- * Input variant options
- */
-export type InputVariant = 'default' | 'outlined' | 'filled' | 'underlined';
+import type { IInputStyleConfig, InputVariant } from './interfaces';
 
 /**
  * Input type options
@@ -226,7 +222,7 @@ class RefactoredInputComponent extends BaseEnterpriseComponent<
     this.getTheme();
 
     // Validate variant
-    const allowedVariants: InputVariant[] = ['default', 'outlined', 'filled', 'underlined'];
+    const allowedVariants: InputVariant[] = ['default', 'outlined', 'filled'];
     if (variant && !allowedVariants.includes(variant as InputVariant)) {
       throw new Error(`RefactoredInput: Invalid variant "${variant}". Allowed: ${allowedVariants.join(', ')}`);
     }
