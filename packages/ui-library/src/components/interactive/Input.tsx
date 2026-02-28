@@ -8,10 +8,12 @@
  * @version 1.0.0
  */
 
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import { BaseClassComponent } from '../base/BaseClassComponent';
-import { IInputProps, IInputState, InputSize, InputVariant } from './Input/interfaces/IInput';
-import { createInputStyles } from './Input/styles/Input.styles';
+import type { ComponentSize } from '../../utils/types';
+import type { IInputProps, IInputState } from './interfaces/IInput';
+import { createInputStyles } from './styles/Input.styles';
 
 /**
  * Input Component
@@ -82,7 +84,7 @@ export class Input extends BaseClassComponent<IInputProps, IInputState> {
         return (
             <div
                 className={[
-                    createInputStyles(theme, size, { error, disabled }),
+                    createInputStyles(theme, { variant, size, error, disabled }),
                     className || ''
                 ].join(' ')}
                 data-testid={testId || 'input'}
@@ -120,7 +122,7 @@ export class Input extends BaseClassComponent<IInputProps, IInputState> {
                         autoComplete={autoComplete}
                         autoFocus={autoFocus}
                         disabled={disabled}
-                        onClick={(e) => onClick?.(e as React.MouseEvent)}
+                        onClick={onClick}
                         onFocus={onFocus}
                         onBlur={onBlur}
                         onChange={onChange}

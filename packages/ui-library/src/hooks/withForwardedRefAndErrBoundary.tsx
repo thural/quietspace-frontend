@@ -1,6 +1,7 @@
-import React, { forwardRef, ReactNode, ComponentType } from 'react';
+import * as React from 'react';
+import { forwardRef, ReactNode, ComponentType } from 'react';
 
-interface WithForwardedRefProps {
+export interface WithForwardedRefProps {
     children?: ReactNode;       // Optional children to be rendered within the component.
     forwardedRef: React.Ref<any>; // Ref to be forwarded to the wrapped component.
     [key: string]: any;         // Allow additional props to be passed.

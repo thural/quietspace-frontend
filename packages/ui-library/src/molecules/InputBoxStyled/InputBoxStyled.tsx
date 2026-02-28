@@ -30,8 +30,7 @@ export class InputBoxStyled extends BaseClassComponent<IInputBoxStyledProps, IIn
 
     return (
       <div
-        css={InputBoxWrapper(theme || {} as any)}
-        className={className}
+        className={InputBoxWrapper(theme || {} as any)}
         data-testid={testId}
       >
         {children}

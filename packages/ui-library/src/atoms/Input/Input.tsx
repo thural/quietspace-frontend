@@ -10,9 +10,9 @@
  * @version 3.0.0
  */
 
-import React, { PureComponent, ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../../utils/types';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import type { IInputProps, IInputState } from './interfaces';
 import { createInputStyles } from './styles';
 

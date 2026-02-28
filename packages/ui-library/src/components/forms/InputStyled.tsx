@@ -13,10 +13,11 @@ import withForwardedRefAndErrBoundary from "../../hooks/withForwardedRefAndErrBo
 import { GenericWrapperWithRef } from "../types";
 import Input from "../interactive/Input";
 import { css } from '@emotion/css';
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { IInputStyledProps } from './interfaces';
-import { createInputStyledContainerStyles } from './styles';
+import { IInputStyledProps } from './interfaces/IInputStyled';
+import { createInputStyledContainerStyles } from './styles/InputStyled.styles';
 
 class InputStyled extends PureComponent<IInputStyledProps> {
   static defaultProps: Partial<IInputStyledProps> = {
@@ -27,7 +28,7 @@ class InputStyled extends PureComponent<IInputStyledProps> {
     error: false
   };
 
-  private handleFocus = (event: React.FocusEvent): void => {
+  private handleFocus = (event: React.FocusEvent<HTMLInputElement>): void => {
     const { onFocus } = this.props;
     onFocus?.(event);
   };
@@ -37,7 +38,7 @@ class InputStyled extends PureComponent<IInputStyledProps> {
     onChange?.(event);
   };
 
-  private handleBlur = (event: React.FocusEvent): void => {
+  private handleBlur = (event: React.FocusEvent<HTMLInputElement>): void => {
     const { onBlur } = this.props;
     onBlur?.(event);
   };
@@ -68,6 +69,9 @@ class InputStyled extends PureComponent<IInputStyledProps> {
     } = this.props;
 
     if (isStyled) {
+      if (!theme) {
+        throw new Error('InputStyled component requires a theme prop');
+      }
       const containerStyles = createInputStyledContainerStyles(theme, {
         variant,
         size,
@@ -75,7 +79,7 @@ class InputStyled extends PureComponent<IInputStyledProps> {
       });
 
       return (
-        <div css={containerStyles}>
+        <div className={containerStyles}>
           <input
             ref={forwardedRef}
             className="input-field"
