@@ -12,7 +12,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject, Children, isValidElement } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject, Children, isValidElement } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -195,13 +196,13 @@ const UnifiedTabs = React.forwardRef<HTMLDivElement, ITabsProps>(
   ) => {
     return (
       <TabsComponent
-        ref={ref}
+        ref={ref as any}
         value={value}
         defaultValue={defaultValue}
-        color={color}
-        variant={variant}
-        size={size}
-        justify={justify}
+        color={color as TabColor}
+        variant={variant as TabVariant}
+        size={size as ComponentSize}
+        justify={justify as TabJustify}
         grow={grow}
         vertical={vertical}
         showIndicator={showIndicator}
@@ -216,7 +217,6 @@ const UnifiedTabs = React.forwardRef<HTMLDivElement, ITabsProps>(
         ariaLabel={ariaLabel}
         ariaDescribedBy={ariaDescribedBy}
         theme={theme}
-        children={children}
         {...rest}
       />
     );
@@ -405,7 +405,7 @@ class TabsComponent extends PureComponent<ITabsProps, ITabsState> {
 
     Children.forEach(children, (child) => {
       if (isValidElement(child)) {
-        const childType = (child.type as any).name || child.type.displayName;
+        const childType = (child.type as any).name || (child.type as any).displayName;
 
         if (childType === 'Tab') {
           const tabProps = child.props as ITabProps;
@@ -652,62 +652,14 @@ class TabsComponent extends PureComponent<ITabsProps, ITabsState> {
           opacity: 1;
           transform: translateY(0);
         }
-      }
-    `;
-  };
-
-  /**
-   * Renders Tab component
-   * @param {ITabProps} props - Tab props
-   * @returns {ReactNode} Rendered tab
-   */
-  private renderTab = (props: ITabProps): ReactNode => {
-    const { value, label, leftSection, rightSection, disabled, active, onClick } = props;
-
-    return (
-      <button
-        className={this.getTabButtonStyles(active || false)}
-        disabled={disabled}
-        onClick={() => onClick?.(value)}
-        role="tab"
-        aria-selected={active}
-        aria-disabled={disabled}
-      >
-        {leftSection}
-        {label}
-        {rightSection}
-      </button>
-    );
-  };
-
-  /**
-   * Renders TabPanel component
-   * @param {ITabPanelProps} props - TabPanel props
-   * @returns {ReactNode} Rendered tab panel
-   */
-  private renderTabPanel = (props: ITabPanelProps): ReactNode => {
-    const { children, active } = props;
-
-    if (!active) {
-      return null;
-    }
-
-    return (
-      <div
-        role="tabpanel"
-        className={this.getTabPanelStyles()}
-        tabIndex={0}
-      >
-        {children}
-      </div>
-    );
+      `;
   };
 
   /**
    * Main render method
    * @returns {ReactNode} Rendered tabs element
    */
-  render(): React.ReactNode {
+  public override render(): ReactNode {
     const {
       className = '',
       testId = 'tabs',

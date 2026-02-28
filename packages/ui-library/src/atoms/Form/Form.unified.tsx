@@ -12,7 +12,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject, FormEvent, createRef } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject, FormEvent, createRef } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -283,12 +284,13 @@ const UnifiedForm = React.forwardRef<HTMLFormElement, IFormProps>(
   ) => {
     return (
       <FormComponent
-        ref={ref}
+        ref={ref as any}
         fields={fields}
         initialValues={initialValues}
-        layout={layout}
-        variant={variant}
-        size={size}
+        layout={layout as FormLayout}
+        variant={variant as FormVariant}
+        size={size as ComponentSize}
+        validationMode={validationMode as 'onChange' | 'onBlur' | 'onSubmit'}
         submitText={submitText}
         resetText={resetText}
         showReset={showReset}
@@ -296,7 +298,6 @@ const UnifiedForm = React.forwardRef<HTMLFormElement, IFormProps>(
         showLabels={showLabels}
         showErrors={showErrors}
         showHelpText={showHelpText}
-        validationMode={validationMode}
         actions={actions}
         disabled={disabled}
         readonly={readonly}

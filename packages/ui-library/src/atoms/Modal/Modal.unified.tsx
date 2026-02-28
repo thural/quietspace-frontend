@@ -12,7 +12,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject, createRef } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject, createRef } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -192,14 +193,14 @@ const UnifiedModal = React.forwardRef<HTMLDivElement, IModalProps>(
 
     return (
       <ModalComponent
-        ref={ref}
+        ref={ref as any}
         open={isOpenNormalized}
         title={title}
         children={children}
         footer={footer}
         actions={actions}
-        size={size}
-        position={position}
+        size={size as ModalSize}
+        position={position as ModalPosition}
         showOverlay={showOverlay}
         backdropBlur={backdropBlur}
         closeOnOverlayClick={closeOnOverlayClick}
@@ -551,7 +552,7 @@ class ModalComponent extends PureComponent<IModalProps, IModalState> {
         transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
         transform: ${animationState === 'entering' ? 'scale(0.9)' : animationState === 'exiting' ? 'scale(0.95)' : 'scale(1)'};
         opacity: ${animationState === 'entering' || animationState === 'exiting' ? 0 : 1};
-      }}
+      `}
       
       /* Responsive design */
       @media (max-width: 768px) {
@@ -791,6 +792,7 @@ class ModalComponent extends PureComponent<IModalProps, IModalState> {
       ariaLabelledBy,
       ariaDescribedBy,
       theme,
+      title, // Filter out title to avoid conflict with HTML div title
       ...rest
     } = this.props;
 

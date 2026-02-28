@@ -12,7 +12,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject, createRef } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject, createRef } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -164,11 +165,11 @@ const UnifiedToast = React.forwardRef<HTMLDivElement, IToastProps>(
   ) => {
     return (
       <ToastComponent
-        ref={ref}
+        ref={ref as any}
         items={items}
-        position={position}
+        position={position as ToastPosition}
         maxCount={maxCount}
-        size={size}
+        size={size as ComponentSize}
         showIcons={showIcons}
         autoDismiss={autoDismiss}
         defaultDuration={defaultDuration}
@@ -425,7 +426,7 @@ class ToastComponent extends PureComponent<IToastProps, IToastState> {
   private handleMouseEnter = (item: IToastItem): void => {
     if (this.props.pauseOnHover) {
       this.setState(prevState => ({
-        pausedItems: new Set([...prevState.pausedItems, item.key])
+        pausedItems: new Set(Array.from(prevState.pausedItems).concat([item.key]))
       }));
 
       // Pause timeout
@@ -839,6 +840,7 @@ class ToastComponent extends PureComponent<IToastProps, IToastState> {
       onBlur,
       ariaLabel,
       theme,
+      onClick, // Filter out custom onClick to avoid conflict with HTML div onClick
       ...rest
     } = this.props;
 

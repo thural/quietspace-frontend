@@ -12,7 +12,8 @@
  * @version 4.0.0 - Consolidated
  */
 
-import React, { PureComponent, forwardRef, ReactNode, RefObject, ChangeEvent } from 'react';
+import * as React from 'react';
+import { PureComponent, forwardRef, ReactNode, RefObject, ChangeEvent } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
@@ -199,13 +200,13 @@ const UnifiedDateRangePicker = React.forwardRef<HTMLDivElement, IDateRangePicker
   ) => {
     return (
       <DateRangePickerComponent
-        ref={ref}
+        ref={ref as any}
         initialDateRange={initialDateRange}
         dateRange={dateRange}
         minDate={minDate}
         maxDate={maxDate}
-        variant={variant}
-        size={size}
+        variant={variant as DateRangePickerVariant}
+        size={size as ComponentSize}
         startLabel={startLabel}
         endLabel={endLabel}
         showPresets={showPresets}
