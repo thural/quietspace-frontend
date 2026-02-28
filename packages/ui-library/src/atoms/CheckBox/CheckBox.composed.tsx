@@ -589,15 +589,20 @@ class ComposedCheckBoxComponent extends PureComponent<IComposedCheckBoxProps, IC
     if (!label) return null;
 
     const requiredAsterisk = required ? (
-      React.createElement('span', {
-        style: { color: this.getTheme().colors?.semantic?.error || '#dc3545', marginLeft: '2px' }
-      }, '*')
+      <span style={{ color: this.getTheme().colors?.semantic?.error || '#dc3545', marginLeft: '2px' }}>
+        *
+      </span>
     ) : null;
 
-    return React.createElement(Text, {
-      as: 'span',
-      style: this.getLabelStyles()
-    }, [label, requiredAsterisk]);
+    return (
+      <Text
+        as="span"
+        style={this.getLabelStyles()}
+      >
+        {label}
+        {requiredAsterisk}
+      </Text>
+    );
   };
 
   /**
@@ -607,13 +612,11 @@ class ComposedCheckBoxComponent extends PureComponent<IComposedCheckBoxProps, IC
   private renderLoadingOverlay = (): ReactNode => {
     if (!this.state.isLoading) return null;
 
-    return React.createElement('div', {
-      style: this.getLoadingOverlayStyles()
-    }, [
-      React.createElement('div', {
-        style: this.getLoadingSpinnerStyles()
-      })
-    ]);
+    return (
+      <div style={this.getLoadingOverlayStyles()}>
+        <div style={this.getLoadingSpinnerStyles()} />
+      </div>
+    );
   };
 
   /**
@@ -628,20 +631,22 @@ class ComposedCheckBoxComponent extends PureComponent<IComposedCheckBoxProps, IC
       ...rest
     } = this.props;
 
-    return React.createElement(Container, {
-      className: cx('composed-checkbox', className),
-      style: this.getContainerStyles(),
-      testId: testId
-    }, [
-      // Checkbox input with custom styling
-      this.renderInput(),
+    return (
+      <Container
+        className={cx('composed-checkbox', className)}
+        style={this.getContainerStyles()}
+        testId={testId}
+      >
+        {/* Checkbox input with custom styling */}
+        {this.renderInput()}
 
-      // Label
-      this.renderLabel(),
+        {/* Label */}
+        {this.renderLabel()}
 
-      // Loading overlay
-      this.renderLoadingOverlay()
-    ]);
+        {/* Loading overlay */}
+        {this.renderLoadingOverlay()}
+      </Container>
+    );
   }
 }
 

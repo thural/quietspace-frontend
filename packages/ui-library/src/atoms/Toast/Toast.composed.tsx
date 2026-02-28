@@ -294,23 +294,25 @@ class ComposedToastComponent extends PureComponent<IComposedToastProps, ICompose
   private renderToastItem = (item: IToastItem): ReactNode => {
     const { theme, showIcons = true } = this.props;
 
-    return React.createElement(ToastItem, {
-      key: item.key,
-      type: item.type,
-      title: item.title,
-      message: item.message,
-      duration: item.duration,
-      closable: item.closable,
-      showProgress: item.showProgress,
-      icon: item.icon,
-      onClick: () => {
-        item.onClick?.(item);
-      },
-      onClose: () => {
-        this.removeToast(item.key);
-      },
-      theme
-    });
+    return (
+      <ToastItem
+        key={item.key}
+        type={item.type}
+        title={item.title}
+        message={item.message}
+        duration={item.duration}
+        closable={item.closable}
+        showProgress={item.showProgress}
+        icon={item.icon}
+        onClick={() => {
+          item.onClick?.(item);
+        }}
+        onClose={() => {
+          this.removeToast(item.key);
+        }}
+        theme={theme}
+      />
+    );
   };
 
   /**
@@ -326,28 +328,34 @@ class ComposedToastComponent extends PureComponent<IComposedToastProps, ICompose
 
     const { items } = this.state;
 
-    return React.createElement('div', {
-      ref: forwardedRef,
-      className: cx('composed-toast', className),
-      style: this.getContainerStyles(),
-      'data-testid': testId
-    }, [
-      // Render toast items using ToastItem atoms
-      ...items.map(item => this.renderToastItem(item)),
+    return (
+      <div
+        ref={forwardedRef}
+        className={cx('composed-toast', className)}
+        style={this.getContainerStyles()}
+        data-testid={testId}
+      >
+        {/* Render toast items using ToastItem atoms */}
+        {items.map(item => this.renderToastItem(item))}
 
-      // Clear all button (only show if there are items)
-      items.length > 0 && React.createElement('div', {
-        style: {
-          marginTop: theme.spacing?.md || '16px',
-          textAlign: 'center'
-        }
-      }, React.createElement(Button, {
-        variant: 'primary',
-        size: 'sm',
-        onClick: this.clearAll,
-        theme
-      }, 'Clear All'))
-    ]);
+        {/* Clear all button (only show if there are items) */}
+        {items.length > 0 && (
+          <div style={{
+            marginTop: theme.spacing?.md || '16px',
+            textAlign: 'center'
+          }}>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={this.clearAll}
+              theme={theme}
+            >
+              Clear All
+            </Button>
+          </div>
+        )}
+      </div>
+    );
   }
 }
 

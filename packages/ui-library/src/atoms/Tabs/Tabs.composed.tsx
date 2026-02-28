@@ -282,33 +282,37 @@ class ComposedTabsComponent extends PureComponent<IComposedTabsProps, IComposedT
     const { showIcons = true, size = 'md' } = this.props;
     const { activeTab } = this.state;
 
-    return React.createElement(Button, {
-      key: tab.key,
-      variant: 'text',
-      size,
-      disabled: tab.disabled || this.props.disabled,
-      onClick: (event: React.MouseEvent<HTMLButtonElement>) => {
-        this.handleTabClick(tab, event);
-      },
-      style: this.getTabButtonStyles(tab),
-      theme: this.props.theme
-    }, [
-      // Tab icon
-      showIcons && tab.icon && React.createElement('span', {
-        style: {
-          display: 'flex',
-          alignItems: 'center'
-        }
-      }, tab.icon),
+    return (
+      <Button
+        key={tab.key}
+        variant="text"
+        size={size}
+        disabled={tab.disabled || this.props.disabled}
+        onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
+          this.handleTabClick(tab, event);
+        }}
+        style={this.getTabButtonStyles(tab)}
+        theme={this.props.theme}
+      >
+        {/* Tab icon */}
+        {showIcons && tab.icon && (
+          <span style={{
+            display: 'flex',
+            alignItems: 'center'
+          }}>
+            {tab.icon}
+          </span>
+        )}
 
-      // Tab label
-      React.createElement('span', {
-        style: {
+        {/* Tab label */}
+        <span style={{
           fontSize: '14px',
           fontWeight: activeTab === tab.key ? '600' : '400'
-        }
-      }, tab.label)
-    ]);
+        }}>
+          {tab.label}
+        </span>
+      </Button>
+    );
   };
 
   /**
@@ -332,37 +336,36 @@ class ComposedTabsComponent extends PureComponent<IComposedTabsProps, IComposedT
     // Determine layout based on position
     const isVertical = position === 'left' || position === 'right';
 
-    return React.createElement('div', {
-      ref: forwardedRef,
-      className: cx('composed-tabs', className),
-      style: {
-        display: 'flex',
-        flexDirection: isVertical ? 'row' : 'column'
-      },
-      'data-testid': testId
-    }, [
-      // Tabs navigation
-      React.createElement('div', {
-        style: {
+    return (
+      <div
+        ref={forwardedRef}
+        className={cx('composed-tabs', className)}
+        style={{
+          display: 'flex',
+          flexDirection: isVertical ? 'row' : 'column'
+        }}
+        data-testid={testId}
+      >
+        {/* Tabs navigation */}
+        <div style={{
           ...this.getContainerStyles(),
           ...(isVertical ? { flex: '0 0 auto' } : {})
-        }
-      }, [
-        // Tabs list
-        React.createElement('div', {
-          style: this.getTabsListStyles()
-        },
-          tabs.map(tab => this.renderTabButton(tab)))
-      ]),
+        }}>
+          {/* Tabs list */}
+          <div style={this.getTabsListStyles()}>
+            {tabs.map(tab => this.renderTabButton(tab))}
+          </div>
+        </div>
 
-      // Content panel
-      React.createElement('div', {
-        style: {
+        {/* Content panel */}
+        <div style={{
           ...this.getContentPanelStyles(),
           ...(isVertical ? { flex: 1 } : {})
-        }
-      }, activeTabContent)
-    ]);
+        }}>
+          {activeTabContent}
+        </div>
+      </div>
+    );
   }
 }
 
