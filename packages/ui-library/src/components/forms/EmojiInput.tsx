@@ -21,8 +21,8 @@
 
 import React, { PureComponent, ReactNode } from 'react';
 import { BaseClassComponent } from '../base/BaseClassComponent';
-import type { IEmojiInputProps } from './interfaces';
-import { createEmojiInputWrapperStyles } from './styles';
+import type { IEmojiInputProps } from '../../molecules/EmojiInput/interfaces';
+import { createEmojiInputWrapperStyles } from '../../molecules/EmojiInput/styles';
 
 /**
  * Enterprise EmojiInput component with class-based architecture
@@ -125,7 +125,7 @@ export class EmojiInput extends BaseClassComponent<IEmojiInputProps> {
     }
 
     // Create styles using enterprise theme integration
-    const wrapperStyles = createEmojiInputWrapperStyles(theme, variant, size);
+    const wrapperStyles = createEmojiInputWrapperStyles(theme);
 
     return (
       <div
@@ -147,7 +147,7 @@ export class EmojiInput extends BaseClassComponent<IEmojiInputProps> {
             maxLength={maxLength}
             placeholder={placeholder}
             disabled={disabled || !isEnabled}
-            onKeyDown={(e) => e.key === 'Enter' && this.handleEnter(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && this.handleEnter((e.target as HTMLInputElement).value)}
           />
         </div>
         {children}

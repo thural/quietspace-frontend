@@ -4,4 +4,4 @@
  * Exports all interfaces for the Title component
  */
 
-export { ITitleProps } from './ITitle';
+export type { ITitleProps } from './ITitle';

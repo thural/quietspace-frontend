@@ -9,8 +9,23 @@
  */
 
 import * as React from 'react';
-import { PureComponent, ReactNode } from 'react';
+import { PureComponent, ReactNode, ChangeEvent, FocusEvent } from 'react';
+import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize } from '../../utils/types';
+import type { BaseComponentProps } from '../../utils/types';
+
+// Import atomic components and molecules for composition
+import FormField from '../../atoms/form/FormField';
+import FormLabel from '../../atoms/form/FormLabel';
+import FormError from '../../atoms/form/FormError';
+import FormHelp from '../../atoms/form/FormHelp';
+import FormGroup from '../../atoms/form/FormGroup';
+import FormActions from '../../atoms/form/FormActions';
+import InputWithValidation from '../../molecules/form/InputWithValidation';
+import SelectWithSearch from '../../molecules/form/SelectWithSearch';
+import CheckboxGroup from '../../molecules/form/CheckboxGroup';
+import RadioGroup from '../../molecules/form/RadioGroup';
 
 /**
  * Form validation rule interface
@@ -142,101 +157,185 @@ export class Form extends PureComponent<IFormProps> {
   };
 
   /**
-   * Render field based on type
+   * Render field using atomic design composition
    */
   private renderField = (field: IFormField): ReactNode => {
-    const { values, errors, touched, dirty, onFieldChange, onFieldBlur } = this.props;
+    const { values, errors, touched, onFieldChange, onFieldBlur, theme } = this.props;
     const fieldValue = values[field.name] || field.defaultValue || '';
     const fieldError = errors[field.name] || field.error || '';
     const fieldTouched = touched[field.name] || field.touched || false;
-    const fieldDirty = dirty[field.name] || field.dirty || false;
 
-    // Use custom render if provided
-    if (field.render) {
-      return field.render(field, (value) => onFieldChange(field.name, value), () => onFieldBlur(field.name));
-    }
+    // Convert validation rules to the format expected by molecules
+    const validationRules = field.rules?.map(rule => ({
+      type: rule.name as any,
+      message: rule.message,
+      validator: (value: string) => {
+        const result = rule.validate(value);
+        return typeof result === 'boolean' ? result : false;
+      }
+    })) || [];
 
-    // Render based on field type
+    // Render based on field type using atomic components and molecules
     switch (field.type) {
-      case 'select':
+      case 'text':
+      case 'email':
+      case 'password':
+      case 'number':
         return (
-          <select
+          <InputWithValidation
+            id={field.name}
+            label={field.label}
             value={fieldValue}
-            onChange={(e) => onFieldChange(field.name, e.target.value)}
-            onBlur={() => onFieldBlur(field.name)}
+            type={field.type}
+            placeholder={field.placeholder}
+            validationRules={validationRules}
+            helpText={field.helpText}
             disabled={field.disabled}
             required={field.required}
-          >
-            <option value="">{field.placeholder || `Select ${field.label}`}</option>
-            {field.options?.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            onChange={(value) => onFieldChange(field.name, value)}
+            onBlur={() => onFieldBlur(field.name)}
+            theme={theme}
+          />
+        );
+
+      case 'select':
+        return (
+          <SelectWithSearch
+            id={field.name}
+            label={field.label}
+            value={fieldValue}
+            options={field.options?.map(opt => ({
+              value: opt.value,
+              label: opt.label
+            })) || []}
+            placeholder={field.placeholder || `Select ${field.label}`}
+            error={fieldTouched && fieldError ? fieldError : undefined}
+            helpText={field.helpText}
+            disabled={field.disabled}
+            required={field.required}
+            onChange={(value) => onFieldChange(field.name, value)}
+            theme={theme}
+          />
         );
 
       case 'textarea':
         return (
-          <textarea
+          <FormField
+            id={field.name}
+            label={field.label}
             value={fieldValue}
-            onChange={(e) => onFieldChange(field.name, e.target.value)}
-            onBlur={() => onFieldBlur(field.name)}
             placeholder={field.placeholder}
+            error={fieldTouched && fieldError ? fieldError : undefined}
+            helpText={field.helpText}
             disabled={field.disabled}
-            readOnly={field.readonly}
+            readonly={field.readonly}
             required={field.required}
-            rows={4}
-          />
+            onChange={(value) => onFieldChange(field.name, value)}
+            onBlur={() => onFieldBlur(field.name)}
+            theme={theme}
+          >
+            <textarea
+              value={fieldValue}
+              onChange={(e) => onFieldChange(field.name, e.target.value)}
+              onBlur={() => onFieldBlur(field.name)}
+              placeholder={field.placeholder}
+              disabled={field.disabled}
+              readOnly={field.readonly}
+              required={field.required}
+              rows={4}
+              style={{
+                width: '100%',
+                padding: '0.5rem',
+                border: '1px solid #d1d5db',
+                borderRadius: '0.375rem',
+                fontSize: '0.875rem',
+                lineHeight: '1.25rem'
+              }}
+            />
+          </FormField>
         );
 
       case 'checkbox':
+        // For single checkbox, use FormField with checkbox input
         return (
-          <input
-            type="checkbox"
-            checked={fieldValue}
-            onChange={(e) => onFieldChange(field.name, e.target.checked)}
-            onBlur={() => onFieldBlur(field.name)}
+          <FormField
+            id={field.name}
+            label={field.label}
+            error={fieldTouched && fieldError ? fieldError : undefined}
+            helpText={field.helpText}
             disabled={field.disabled}
             required={field.required}
-          />
+            theme={theme}
+          >
+            <input
+              type="checkbox"
+              checked={fieldValue}
+              onChange={(e) => onFieldChange(field.name, e.target.checked)}
+              onBlur={() => onFieldBlur(field.name)}
+              disabled={field.disabled}
+              required={field.required}
+              style={{
+                marginRight: '0.5rem'
+              }}
+            />
+            {field.label}
+          </FormField>
         );
 
       case 'radio':
         return (
-          <div>
-            {field.options?.map((option) => (
-              <label key={option.value}>
-                <input
-                  type="radio"
-                  name={field.name}
-                  value={option.value}
-                  checked={fieldValue === option.value}
-                  onChange={(e) => onFieldChange(field.name, e.target.value)}
-                  onBlur={() => onFieldBlur(field.name)}
-                  disabled={field.disabled}
-                  required={field.required}
-                />
-                {option.label}
-              </label>
-            ))}
-          </div>
+          <RadioGroup
+            name={field.name}
+            label={field.label}
+            value={fieldValue}
+            options={field.options?.map(opt => ({
+              value: opt.value,
+              label: opt.label
+            })) || []}
+            error={fieldTouched && fieldError ? fieldError : undefined}
+            helpText={field.helpText}
+            disabled={field.disabled}
+            required={field.required}
+            onChange={(value) => onFieldChange(field.name, value)}
+            theme={theme}
+          />
         );
 
       default:
+        // Fallback to basic FormField for unsupported types
         return (
-          <input
-            type={field.type}
+          <FormField
+            id={field.name}
+            label={field.label}
             value={fieldValue}
-            onChange={(e) => onFieldChange(field.name, e.target.value)}
-            onBlur={() => onFieldBlur(field.name)}
             placeholder={field.placeholder}
+            error={fieldTouched && fieldError ? fieldError : undefined}
+            helpText={field.helpText}
             disabled={field.disabled}
-            readOnly={field.readonly}
+            readonly={field.readonly}
             required={field.required}
-            maxLength={field.maxLength}
-            minLength={field.minLength}
-          />
+            onChange={(value) => onFieldChange(field.name, value)}
+            onBlur={() => onFieldBlur(field.name)}
+            theme={theme}
+          >
+            <input
+              type={field.type || 'text'}
+              value={fieldValue}
+              onChange={(e) => onFieldChange(field.name, e.target.value)}
+              onBlur={() => onFieldBlur(field.name)}
+              placeholder={field.placeholder}
+              disabled={field.disabled}
+              readOnly={field.readonly}
+              required={field.required}
+              style={{
+                width: '100%',
+                padding: '0.5rem',
+                border: '1px solid #d1d5db',
+                borderRadius: '0.375rem',
+                fontSize: '0.875rem'
+              }}
+            />
+          </FormField>
         );
     }
   };

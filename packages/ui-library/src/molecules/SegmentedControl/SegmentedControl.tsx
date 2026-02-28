@@ -9,6 +9,7 @@ import {
   segmentedFullWidthStyles,
   segmentedResponsiveStyles
 } from './styles';
+import { cx } from '@emotion/css';
 
 /**
  * SegmentedControl Component
@@ -86,12 +87,13 @@ export class SegmentedControl extends BaseClassComponent<ISegmentedControlProps,
 
     return (
       <div
-        css={[
+        className={cx(
+          'segmented-control',
           segmentedContainerStyles(theme),
           segmentedResponsiveStyles(theme),
-          fullWidth && segmentedFullWidthStyles()
-        ]}
-        className={className}
+          fullWidth && segmentedFullWidthStyles(theme),
+          className
+        )}
         data-testid={testId}
         id={id?.toString()}
         onClick={onClick}
@@ -101,10 +103,11 @@ export class SegmentedControl extends BaseClassComponent<ISegmentedControlProps,
         {data.map((item: ISegmentedControlItem) => (
           <button
             key={item.value}
-            css={[
-              segmentedButtonStyles(theme, item.value === activeValue, color),
+            className={cx(
+              'segmented-button',
+              segmentedButtonStyles(theme, item.value === activeValue, color as any),
               segmentedSizeStyles(theme, size)
-            ]}
+            )}
             disabled={disabled || item.disabled}
             onClick={() => this.handleValueChange(item.value)}
           >

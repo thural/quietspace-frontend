@@ -73,7 +73,7 @@ export {
 // New Migrated Components
 import { default as TextInput } from './TextInput';
 import { default as TitleInput } from './TitleInput';
-import { default as ReplyInput } from './ReplyInput';
+import { ReplyInput } from './ReplyInput';
 
 // Export types for new migrated components
 export type { ITextInputProps } from './TextInput';
@@ -146,7 +146,7 @@ export { FormField } from './FormField';
 export type { IFormFieldProps, IFormFieldState, IFormFieldValidationRule as IFormFieldValidationRuleType } from './FormField';
 
 export { default as InputStyled } from './InputStyled';
-export type { IInputStyledProps } from './InputStyled/interfaces';
+export type { IInputStyledProps } from './interfaces/IInputStyled';
 
 export { default as TextAreaStyled } from './TextAreaStyled';
 export type { ITextAreaStyledProps } from './TextAreaStyled/interfaces';
@@ -174,11 +174,6 @@ export type { IStyledButtonProps, IStyledButtonState } from './StyledButton/inte
 
 export { TextInputStyled } from './TextInputStyled';
 export type { ITextInputStyledProps, ITextInputStyledState } from './TextInputStyled/interfaces';
-
-export { default as DateRangePicker } from './DateRangePicker/DateRangePicker';
-export { default as DateRangePickerContainer } from './DateRangePicker/DateRangePickerContainer';
-export type { IDateRangePickerProps, IDateRange } from './DateRangePicker/DateRangePicker';
-export type { IDateRangePickerContainerProps, IDateRangePickerContainerState } from './DateRangePicker/DateRangePickerContainer';
 
 export { default as TwoFactorAuth } from './TwoFactorAuth';
 export type { ITwoFactorAuthProps, ITwoFactorAuthState } from './TwoFactorAuth/interfaces';

@@ -4,6 +4,7 @@ import { PureComponent, ReactNode, ForwardedRef } from 'react';
 // import InputEmoji from "react-input-emoji"; // Temporarily commented out - package not available
 import { IEmojiInputProps } from './interfaces';
 import { createEmojiInputWrapperStyles } from './styles';
+import { cx } from '@emotion/css';
 
 /**
  * Extended state interface for EmojiInput component
@@ -75,8 +76,7 @@ export class EmojiInput extends BaseClassComponent<IEmojiInputProps, IEmojiInput
     if (!isEnabled) {
       return (
         <div
-          css={createEmojiInputWrapperStyles(theme || {} as any)}
-          className={className}
+          className={cx('emoji-input-wrapper', createEmojiInputWrapperStyles(theme || {} as any), className)}
           data-testid={testId}
           {...rest}
         >
@@ -94,8 +94,7 @@ export class EmojiInput extends BaseClassComponent<IEmojiInputProps, IEmojiInput
 
     return (
       <div
-        css={createEmojiInputWrapperStyles(theme || {} as any)}
-        className={className}
+        className={cx('emoji-input-wrapper', createEmojiInputWrapperStyles(theme || {} as any), className)}
         data-testid={testId}
         {...rest}
       >

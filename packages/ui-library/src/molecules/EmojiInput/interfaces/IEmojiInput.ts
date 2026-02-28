@@ -41,4 +41,12 @@ export interface IEmojiInputProps extends BaseComponentProps {
   placeholder?: string;
   /** Whether disabled */
   disabled?: boolean;
+  /** Click handler */
+  onClick?: (event: React.MouseEvent) => void;
+  /** Element ID */
+  id?: string;
+  /** Inline styles */
+  style?: React.CSSProperties;
+  /** Child elements */
+  children?: React.ReactNode;
 }
