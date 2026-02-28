@@ -1,5 +1,6 @@
 
-import { GenericWrapper } from '../types';
+import { GenericWrapperWithRef } from '../types';
+import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import { getSpacing, getColor, getRadius, getBorderWidth } from '../../utils';
@@ -22,8 +23,8 @@ const modalContainerStyles = (theme?: any) => css`
   transform: translate(-50%, -50%);
   border-radius: ${getRadius(theme, 'md')};
   background: ${getColor(theme, 'background.primary')};
-  box-shadow: ${getShadow(theme, 'lg')};
-  transition: ${getTransition(theme, 'all', 'normal', 'ease')};
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
   
   @media (max-width: 720px) {
     gap: ${getSpacing(theme, 'md')};
@@ -45,18 +46,16 @@ const modalOverlayStyles = (theme?: any) => css`
   justify-content: center;
 `;
 
-interface IModalStyledProps extends GenericWrapper {
+interface IModalStyledProps extends GenericWrapperWithRef {
   children?: ReactNode;
-  forwardedRef?: any;
 }
 
 class ModalStyled extends PureComponent<IModalStyledProps> {
   public override render(): ReactNode {
-    const props = this.props as IModalStyledProps;
-    const { children, forwardedRef } = props;
+    const { children, forwardedRef } = this.props;
     return (
-      <div css={modalOverlayStyles(undefined)}>
-        <div css={modalContainerStyles(undefined)} ref={forwardedRef}>
+      <div className={modalOverlayStyles(undefined)}>
+        <div className={modalContainerStyles(undefined)} ref={forwardedRef}>
           {children}
         </div>
       </div>
