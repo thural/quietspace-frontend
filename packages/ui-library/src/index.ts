@@ -17,22 +17,13 @@ export * from './molecules';
 
 // Organisms - Complex component combinations (exclude utils to avoid conflicts)
 export { Header, Card } from './organisms';
-export { default as Modal } from './organisms/Modal';
-export { default as Form } from './organisms/Form';
 export type {
     IHeaderProps,
     IHeaderState,
     IHeaderNavItem,
     IHeaderUserMenu,
     ICardProps,
-    ICardState,
-    IModalProps,
-    IModalState,
-    IModalAction,
-    IFormProps,
-    IFormState,
-    IFormField,
-    IFormAction
+    ICardState
 } from './organisms';
 
 // Templates - Page-level layouts

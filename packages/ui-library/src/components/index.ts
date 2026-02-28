@@ -25,10 +25,7 @@ export {
 // Legacy exports for components not yet migrated
 export * from './layout';
 export * from './display';
-export * from './forms';
-export * from './navigation';
 export * from './user';
-export * from './feedback';
 export * from './utility';
 
 // Core exports not yet migrated
