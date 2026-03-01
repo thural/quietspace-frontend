@@ -1,416 +1,643 @@
-import * as React from 'react';
-import { useAnalyticsDI } from '@analytics/application/services/AnalyticsServiceDI';
-import { styles } from './ReportBuilder.styles.ts';
+/** @jsx jsx */
+/** @jsxFrag */
+import { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/css';
 
-interface ReportBuilderProps {
+interface IReportBuilderProps {
   userId: string;
   className?: string;
 }
 
-export const ReportBuilder: React.FC<ReportBuilderProps> = ({ 
-  userId, 
-  className = '' 
-}) => {
-  const { generateReportData, getReportsByUser } = useAnalyticsDI(userId);
-  const [reports, setReports] = React.useState<any[]>([]);
-  const [isBuilding, setIsBuilding] = React.useState(false);
-  const [selectedTemplate, setSelectedTemplate] = React.useState<string>('summary');
-  const [reportConfig, setReportConfig] = React.useState({
-    name: '',
-    description: '',
-    type: 'summary' as 'summary' | 'detailed' | 'trend' | 'custom',
-    schedule: {
-      frequency: 'weekly' as 'daily' | 'weekly' | 'monthly' | 'on_demand',
-      time: '09:00',
-      timezone: 'UTC'
-    },
-    recipients: [],
-    sections: []
-  });
+interface IReport {
+  id: string;
+  name: string;
+  description: string;
+  type: 'summary' | 'detailed' | 'trend' | 'custom';
+  schedule?: {
+    frequency: 'daily' | 'weekly' | 'monthly' | 'on_demand';
+    time: string;
+    timezone: string;
+  };
+  isActive: boolean;
+  lastGenerated?: string;
+}
 
-  // Load existing reports
-  React.useEffect(() => {
-    const loadReports = async () => {
-      try {
-        const userReports = await getReportsByUser();
-        setReports(userReports);
-      } catch (err) {
-        console.error('Failed to load reports:', err);
+interface IReportBuilderState {
+  reports: IReport[];
+  isBuilding: boolean;
+  selectedTemplate: string;
+  reportConfig: {
+    name: string;
+    description: string;
+    type: 'summary' | 'detailed' | 'trend' | 'custom';
+    schedule: {
+      frequency: 'daily' | 'weekly' | 'monthly' | 'on_demand';
+      time: string;
+      timezone: string;
+    };
+    recipients: string[];
+    sections: string[];
+  };
+}
+
+// Mock analytics service
+const MockAnalyticsService = {
+  generateReportData: () => ({}),
+  getReportsByUser: () => []
+};
+
+/**
+ * Report Builder Component
+ */
+class ReportBuilder extends PureComponent<IReportBuilderProps, IReportBuilderState> {
+  private analyticsService = MockAnalyticsService;
+
+  constructor(props: IReportBuilderProps) {
+    super(props);
+    this.state = {
+      reports: [
+        {
+          id: 'report-001',
+          name: 'Weekly Performance Report',
+          description: 'Comprehensive weekly performance metrics and insights',
+          type: 'summary',
+          schedule: {
+            frequency: 'weekly',
+            time: '09:00',
+            timezone: 'UTC'
+          },
+          isActive: true,
+          lastGenerated: '2024-01-15'
+        },
+        {
+          id: 'report-002',
+          name: 'Monthly User Analytics',
+          description: 'Detailed user behavior and engagement analysis',
+          type: 'detailed',
+          schedule: {
+            frequency: 'monthly',
+            time: '10:00',
+            timezone: 'UTC'
+          },
+          isActive: true,
+          lastGenerated: '2024-01-01'
+        },
+        {
+          id: 'report-003',
+          name: 'Custom Conversion Funnel',
+          description: 'Custom conversion tracking and funnel analysis',
+          type: 'custom',
+          isActive: false,
+          lastGenerated: '2023-12-20'
+        }
+      ],
+      isBuilding: false,
+      selectedTemplate: 'summary',
+      reportConfig: {
+        name: '',
+        description: '',
+        type: 'summary',
+        schedule: {
+          frequency: 'weekly',
+          time: '09:00',
+          timezone: 'UTC'
+        },
+        recipients: [],
+        sections: []
       }
     };
+  }
 
-    loadReports();
-  }, [getReportsByUser]);
+  public override componentDidMount(): void {
+    this.loadReports();
+  }
 
-  const reportTemplates = [
-    {
-      id: 'summary',
-      name: 'Executive Summary',
-      description: 'High-level overview with key metrics and insights',
-      icon: '📊',
-      sections: ['overview', 'metrics', 'insights', 'recommendations']
-    },
-    {
-      id: 'detailed',
-      name: 'Detailed Analytics',
-      description: 'Comprehensive analysis with all available data',
-      icon: '📈',
-      sections: ['traffic', 'engagement', 'performance', 'errors']
-    },
-    {
-      id: 'trend',
-      name: 'Trend Analysis',
-      description: 'Historical trends and predictive analytics',
-      icon: '📉',
-      sections: ['trends', 'forecasts', 'comparisons', 'anomalies']
-    },
-    {
-      id: 'custom',
-      name: 'Custom Report',
-      description: 'Build your own custom report',
-      icon: '🔧',
-      sections: []
-    }
-  ];
-
-  const availableSections = [
-    { id: 'overview', name: 'Overview', icon: '👁️', description: 'System overview and health status' },
-    { id: 'metrics', name: 'Key Metrics', icon: '📊', description: 'Core performance indicators' },
-    { id: 'insights', name: 'AI Insights', icon: '💡', description: 'Machine learning insights' },
-    { id: 'recommendations', name: 'Recommendations', icon: '🎯', description: 'Actionable recommendations' },
-    { id: 'traffic', name: 'Traffic Analysis', icon: '🚦', description: 'User traffic patterns' },
-    { id: 'engagement', name: 'Engagement Metrics', icon: '💬', description: 'User engagement data' },
-    { id: 'performance', name: 'Performance', icon: '⚡', description: 'System performance metrics' },
-    { id: 'errors', name: 'Error Analysis', icon: '⚠️', description: 'Error patterns and rates' },
-    { id: 'trends', name: 'Trends', icon: '📈', description: 'Historical trend analysis' },
-    { id: 'forecasts', name: 'Forecasts', icon: '🔮', description: 'Predictive analytics' },
-    { id: 'comparisons', name: 'Comparisons', icon: '⚖️', description: 'Period-over-period comparisons' },
-    { id: 'anomalies', name: 'Anomalies', icon: '🚨', description: 'Anomaly detection results' }
-  ];
-
-  const handleTemplateSelect = (templateId: string) => {
-    const template = reportTemplates.find(t => t.id === templateId);
-    if (template) {
-      setSelectedTemplate(templateId);
-      setReportConfig(prev => ({
-        ...prev,
-        name: template.name,
-        description: template.description,
-        sections: template.sections.map(sectionId => ({
-          id: sectionId,
-          type: 'auto',
-          title: availableSections.find(s => s.id === sectionId)?.name || sectionId,
-          order: template.sections.indexOf(sectionId)
-        }))
-      }));
+  private loadReports = async (): Promise<void> => {
+    try {
+      const userReports = await this.analyticsService.getReportsByUser();
+      this.setState({ reports: userReports });
+    } catch (err) {
+      console.error('Failed to load reports:', err);
     }
   };
 
-  const handleAddSection = (sectionId: string) => {
-    const section = availableSections.find(s => s.id === sectionId);
-    if (section) {
-      setReportConfig(prev => ({
-        ...prev,
-        sections: [...prev.sections, {
-          id: sectionId,
-          type: 'manual',
-          title: section.name,
-          order: prev.sections.length
-        }]
-      }));
-    }
+  private handleTemplateChange = (templateId: string): void => {
+    this.setState({ selectedTemplate: templateId });
   };
 
-  const handleRemoveSection = (sectionId: string) => {
-    setReportConfig(prev => ({
-      ...prev,
-      sections: prev.sections.filter(s => s.id !== sectionId)
+  private handleConfigChange = (field: string, value: any): void => {
+    this.setState(prev => ({
+      reportConfig: {
+        ...prev.reportConfig,
+        [field]: value
+      }
     }));
   };
 
-  const handleSaveReport = async () => {
-    try {
-      // In a real implementation, this would save the report configuration
-      console.log('Saving report configuration:', reportConfig);
-      
-      // Generate preview
-      const reportData = await generateReportData({
-        id: 'temp',
-        userId,
-        name: reportConfig.name,
-        description: reportConfig.description,
-        type: reportConfig.type,
-        schedule: reportConfig.schedule,
-        recipients: reportConfig.recipients,
-        template: {
-          sections: reportConfig.sections,
-          branding: {
-            primaryColor: '#007bff',
-            secondaryColor: '#6c757d',
-            fontFamily: 'Inter',
-            includeWatermark: false
-          }
-        },
-        filters: {
-          dateRange: {
-            start: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-            end: new Date()
-          },
-          dimensions: [],
-          metrics: [],
-          segments: []
-        },
-        format: 'pdf' as 'pdf' | 'excel' | 'csv' | 'json',
-        isActive: true,
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
-
-      console.log('Generated report data:', reportData);
-    } catch (err) {
-      console.error('Failed to save report:', err);
-    }
+  private handleScheduleChange = (field: string, value: any): void => {
+    this.setState(prev => ({
+      reportConfig: {
+        ...prev.reportConfig,
+        schedule: {
+          ...prev.reportConfig.schedule,
+          [field]: value
+        }
+      }
+    }));
   };
 
-  const handleScheduleReport = () => {
-    console.log('Scheduling report:', reportConfig);
-    // In a real implementation, this would set up the scheduling
+  private handleBuildReport = (): void => {
+    this.setState({ isBuilding: true });
+    // Simulate report building
+    setTimeout(() => {
+      this.setState({ isBuilding: false });
+      console.log('Report built successfully');
+    }, 2000);
   };
 
-  return (
-    <div className={`report-builder ${className}`} style={styles.container}>
-      {/* Header */}
-      <div style={styles.header}>
-        <div style={styles.headerLeft}>
-          <h2 style={styles.title}>Advanced Report Builder</h2>
-          <span style={styles.subtitle}>
-            Create custom reports with drag-and-drop interface
-          </span>
-        </div>
-        <div style={styles.headerRight}>
-          <button
-            style={{
-              ...styles.button,
-              ...(isBuilding ? styles.buttonActive : {})
-            }}
-            onClick={() => setIsBuilding(!isBuilding)}
-          >
-            {isBuilding ? '🔧 Building' : '📝 Build Mode'}
-          </button>
-        </div>
-      </div>
+  public override render(): ReactNode {
+    const { className } = this.props;
+    const { reports, isBuilding, selectedTemplate, reportConfig } = this.state;
 
-      {/* Template Selection */}
-      <div style={styles.templateSection}>
-        <h3 style={styles.sectionTitle}>Choose Template</h3>
-        <div style={styles.templateGrid}>
-          {reportTemplates.map(template => (
-            <div
-              key={template.id}
-              style={{
-                ...styles.templateCard,
-                ...(selectedTemplate === template.id ? styles.templateCardActive : {})
-              }}
-              onClick={() => handleTemplateSelect(template.id)}
-            >
-              <div style={styles.templateIcon}>{template.icon}</div>
-              <div style={styles.templateContent}>
-                <div style={styles.templateName}>{template.name}</div>
-                <div style={styles.templateDescription}>{template.description}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+    const reportTemplates = [
+      {
+        id: 'summary',
+        name: 'Executive Summary',
+        description: 'High-level overview with key metrics and insights',
+        icon: '📊',
+        sections: ['Overview', 'Key Metrics', 'Trends', 'Recommendations']
+      },
+      {
+        id: 'detailed',
+        name: 'Detailed Analysis',
+        description: 'Comprehensive analysis with deep insights and data',
+        icon: '📈',
+        sections: ['User Analytics', 'Performance Metrics', 'Error Analysis', 'Usage Patterns']
+      },
+      {
+        id: 'trend',
+        name: 'Trend Analysis',
+        description: 'Historical trends and predictive analytics',
+        icon: '📉',
+        sections: ['Historical Data', 'Trend Analysis', 'Predictions', 'Comparisons']
+      },
+      {
+        id: 'custom',
+        name: 'Custom Report',
+        description: 'Build your own custom report with selected metrics',
+        icon: '🔧',
+        sections: ['Custom Metrics', 'Custom Filters', 'Custom Visualizations']
+      }
+    ];
 
-      {/* Report Configuration */}
-      <div style={styles.configSection}>
-        <h3 style={styles.sectionTitle}>Report Configuration</h3>
-        <div style={styles.configGrid}>
-          <div style={styles.configColumn}>
-            <div style={styles.field}>
-              <label style={styles.fieldLabel}>Report Name</label>
-              <input
-                type="text"
-                value={reportConfig.name}
-                onChange={(e) => setReportConfig(prev => ({ ...prev, name: e.target.value }))}
-                style={styles.input}
-                placeholder="Enter report name..."
-              />
-            </div>
-            
-            <div style={styles.field}>
-              <label style={styles.fieldLabel}>Description</label>
-              <textarea
-                value={reportConfig.description}
-                onChange={(e) => setReportConfig(prev => ({ ...prev, description: e.target.value }))}
-                style={styles.textarea}
-                placeholder="Describe your report..."
-                rows={3}
-              />
-            </div>
-          </div>
+    const selectedTemplateData = reportTemplates.find(t => t.id === selectedTemplate);
 
-          <div style={styles.configColumn}>
-            <div style={styles.field}>
-              <label style={styles.fieldLabel}>Schedule</label>
-              <div style={styles.scheduleGroup}>
-                <select
-                  value={reportConfig.schedule.frequency}
-                  onChange={(e) => setReportConfig(prev => ({
-                    ...prev,
-                    schedule: { ...prev.schedule, frequency: e.target.value as any }
-                  }))}
-                  style={styles.select}
-                >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
-                  <option value="on_demand">On Demand</option>
-                </select>
-                
-                <input
-                  type="time"
-                  value={reportConfig.schedule.time}
-                  onChange={(e) => setReportConfig(prev => ({
-                    ...prev,
-                    schedule: { ...prev.schedule, time: e.target.value }
-                  }))}
-                  style={styles.timeInput}
-                />
-              </div>
-            </div>
-
-            <div style={styles.field}>
-              <label style={styles.fieldLabel}>Recipients</label>
-              <input
-                type="email"
-                value={reportConfig.recipients.join(', ')}
-                onChange={(e) => setReportConfig(prev => ({
-                  ...prev,
-                  recipients: e.target.value.split(',').map(r => r.trim()).filter(r => r)
-                }))}
-                style={styles.input}
-                placeholder="Enter email addresses (comma separated)..."
-              />
-            </div>
+    return (
+      <div className={`report-builder ${className}`}>
+        {/* Header */}
+        <div className={css`
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 24px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid #e5e7eb;
+        `}>
+          <div>
+            <h2 className={css`
+              font-size: 24px;
+              font-weight: bold;
+              color: #1f2937;
+              margin: 0;
+            `}>Report Builder</h2>
+            <span className={css`
+              color: #6b7280;
+              font-size: 14px;
+            `}>
+              Create and schedule custom analytics reports
+            </span>
           </div>
         </div>
-      </div>
 
-      {/* Report Sections Builder */}
-      <div style={styles.sectionsSection}>
-        <h3 style={styles.sectionTitle}>Report Sections</h3>
-        <div style={styles.sectionsBuilder}>
-          <div style={styles.sectionsPanel}>
-            <h4 style={styles.panelTitle}>Available Sections</h4>
-            <div style={styles.sectionsList}>
-              {availableSections.map(section => (
+        {/* Report Configuration */}
+        <div className={css`
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+          margin-bottom: 32px;
+        `}>
+          {/* Template Selection */}
+          <div className={css`
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+          `}>
+            <h3 className={css`
+              font-size: 18px;
+              font-weight: 600;
+              color: #1f2937;
+              margin: 0 0 16px 0;
+            `}>Report Template</h3>
+            <div className={css`
+              display: grid;
+              gap: 12px;
+            `}>
+              {reportTemplates.map(template => (
                 <div
-                  key={section.id}
-                  style={styles.sectionItem}
-                  onClick={() => handleAddSection(section.id)}
+                  key={template.id}
+                  className={css`
+                    padding: 16px;
+                    border: 2px solid ${selectedTemplate === template.id ? '#3b82f6' : '#e5e7eb'};
+                    border-radius: 6px;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                    
+                    &:hover {
+                      border-color: #3b82f6;
+                      background: #f8fafc;
+                    }
+                  `}
+                  onClick={() => this.handleTemplateChange(template.id)}
                 >
-                  <span style={styles.sectionIcon}>{section.icon}</span>
-                  <div style={styles.sectionInfo}>
-                    <div style={styles.sectionName}>{section.name}</div>
-                    <div style={styles.sectionDescription}>{section.description}</div>
+                  <div className={css`
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    margin-bottom: 8px;
+                  `}>
+                    <span className={css`
+                      font-size: 20px;
+                    `}>{template.icon}</span>
+                    <div className={css`
+                      font-weight: 600;
+                      color: #1f2937;
+                    `}>{template.name}</div>
                   </div>
+                  <div className={css`
+                    font-size: 14px;
+                    color: #6b7280;
+                    line-height: 1.4;
+                  `}>{template.description}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div style={styles.sectionsPanel}>
-            <h4 style={styles.panelTitle}>Selected Sections</h4>
-            <div style={styles.selectedSections}>
-              {reportConfig.sections.length === 0 ? (
-                <div style={styles.emptyState}>
-                  <div style={styles.emptyIcon}>📋</div>
-                  <div style={styles.emptyText}>
-                    Drag sections here or click to add them
-                  </div>
+          {/* Configuration */}
+          <div className={css`
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+          `}>
+            <h3 className={css`
+              font-size: 18px;
+              font-weight: 600;
+              color: #1f2937;
+              margin: 0 0 16px 0;
+            `}>Configuration</h3>
+            
+            <div className={css`
+              display: grid;
+              gap: 16px;
+            `}>
+              <div>
+                <label className={css`
+                  display: block;
+                  font-size: 14px;
+                  font-weight: 500;
+                  color: #374151;
+                  margin-bottom: 6px;
+                `}>Report Name</label>
+                <input
+                  type="text"
+                  value={reportConfig.name}
+                  onChange={(e) => this.handleConfigChange('name', e.target.value)}
+                  className={css`
+                    width: 100%;
+                    padding: 8px 12px;
+                    border: 1px solid #d1d5db;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    
+                    &:focus {
+                      outline: none;
+                      border-color: #3b82f6;
+                      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                    }
+                  `}
+                  placeholder="Enter report name"
+                />
+              </div>
+
+              <div>
+                <label className={css`
+                  display: block;
+                  font-size: 14px;
+                  font-weight: 500;
+                  color: #374151;
+                  margin-bottom: 6px;
+                `}>Description</label>
+                <textarea
+                  value={reportConfig.description}
+                  onChange={(e) => this.handleConfigChange('description', e.target.value)}
+                  className={css`
+                    width: 100%;
+                    padding: 8px 12px;
+                    border: 1px solid #d1d5db;
+                    border-radius: 4px;
+                    font-size: 14px;
+                    resize: vertical;
+                    min-height: 80px;
+                    
+                    &:focus {
+                      outline: none;
+                      border-color: #3b82f6;
+                      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                    }
+                  `}
+                  placeholder="Enter report description"
+                />
+              </div>
+
+              <div className={css`
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+              `}>
+                <div>
+                  <label className={css`
+                    display: block;
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: #374151;
+                    margin-bottom: 6px;
+                  `}>Frequency</label>
+                  <select
+                    value={reportConfig.schedule.frequency}
+                    onChange={(e) => this.handleScheduleChange('frequency', e.target.value)}
+                    className={css`
+                      width: 100%;
+                      padding: 8px 12px;
+                      border: 1px solid #d1d5db;
+                      border-radius: 4px;
+                      font-size: 14px;
+                      
+                      &:focus {
+                        outline: none;
+                        border-color: #3b82f6;
+                        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                      }
+                    `}
+                  >
+                    <option value="daily">Daily</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="on_demand">On Demand</option>
+                  </select>
                 </div>
-              ) : (
-                reportConfig.sections.map((section, index) => (
-                  <div key={section.id} style={styles.selectedSection}>
-                    <div style={styles.selectedSectionHeader}>
-                      <span style={styles.selectedSectionTitle}>
-                        {availableSections.find(s => s.id === section.id)?.icon} {section.title}
-                      </span>
-                      <button
-                        style={styles.removeButton}
-                        onClick={() => handleRemoveSection(section.id)}
-                      >
-                        ×
-                      </button>
-                    </div>
-                    <div style={styles.sectionOrder}>Order: {index + 1}</div>
-                  </div>
-                ))
-              )}
+
+                <div>
+                  <label className={css`
+                    display: block;
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: #374151;
+                    margin-bottom: 6px;
+                  `}>Time</label>
+                  <input
+                    type="time"
+                    value={reportConfig.schedule.time}
+                    onChange={(e) => this.handleScheduleChange('time', e.target.value)}
+                    className={css`
+                      width: 100%;
+                      padding: 8px 12px;
+                      border: 1px solid #d1d5db;
+                      border-radius: 4px;
+                      font-size: 14px;
+                      
+                      &:focus {
+                        outline: none;
+                        border-color: #3b82f6;
+                        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+                      }
+                    `}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Actions */}
-      <div style={styles.actionsSection}>
-        <div style={styles.actionsGrid}>
+        {/* Selected Template Sections */}
+        {selectedTemplateData && (
+          <div className={css`
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+          `}>
+            <h3 className={css`
+              font-size: 18px;
+              font-weight: 600;
+              color: #1f2937;
+              margin: 0 0 16px 0;
+            `}>Report Sections</h3>
+            <div className={css`
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              gap: 12px;
+            `}>
+              {selectedTemplateData.sections.map((section, index) => (
+                <div
+                  key={index}
+                  className={css`
+                    padding: 12px;
+                    background: #f8fafc;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 4px;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                  `}
+                >
+                  <input
+                    type="checkbox"
+                    className={css`
+                      width: 16px;
+                      height: 16px;
+                    `}
+                  />
+                  <span className={css`
+                    font-size: 14px;
+                    color: #374151;
+                  `}>{section}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Actions */}
+        <div className={css`
+          display: flex;
+          gap: 12px;
+          margin-bottom: 32px;
+        `}>
           <button
-            style={styles.primaryButton}
-            onClick={handleSaveReport}
+            onClick={this.handleBuildReport}
+            disabled={isBuilding}
+            className={css`
+              padding: 10px 20px;
+              background: ${isBuilding ? '#9ca3af' : '#3b82f6'};
+              color: white;
+              border: none;
+              border-radius: 6px;
+              font-size: 14px;
+              font-weight: 500;
+              cursor: ${isBuilding ? 'not-allowed' : 'pointer'};
+              transition: background-color 0.2s ease;
+              
+              &:hover:not(:disabled) {
+                background: #2563eb;
+              }
+            `}
           >
-            💾 Save Report
+            {isBuilding ? '⏳ Building...' : '🏗️ Build Report'}
           </button>
           
           <button
-            style={styles.secondaryButton}
-            onClick={handleScheduleReport}
+            className={css`
+              padding: 10px 20px;
+              background: white;
+              color: #374151;
+              border: 1px solid #d1d5db;
+              border-radius: 6px;
+              font-size: 14px;
+              font-weight: 500;
+              cursor: pointer;
+              transition: all 0.2s ease;
+              
+              &:hover {
+                background: #f9fafb;
+                border-color: #9ca3af;
+              }
+            `}
           >
             ⏰ Schedule Report
           </button>
           
           <button
-            style={styles.tertiaryButton}
+            className={css`
+              padding: 10px 20px;
+              background: white;
+              color: #374151;
+              border: 1px solid #d1d5db;
+              border-radius: 6px;
+              font-size: 14px;
+              font-weight: 500;
+              cursor: pointer;
+              transition: all 0.2s ease;
+              
+              &:hover {
+                background: #f9fafb;
+                border-color: #9ca3af;
+              }
+            `}
           >
             👁️ Preview Report
           </button>
           
           <button
-            style={styles.tertiaryButton}
+            className={css`
+              padding: 10px 20px;
+              background: white;
+              color: #374151;
+              border: 1px solid #d1d5db;
+              border-radius: 6px;
+              font-size: 14px;
+              font-weight: 500;
+              cursor: pointer;
+              transition: all 0.2s ease;
+              
+              &:hover {
+                background: #f9fafb;
+                border-color: #9ca3af;
+              }
+            `}
           >
             📥 Export Template
           </button>
         </div>
-      </div>
 
-      {/* Existing Reports */}
-      {reports.length > 0 && (
-        <div style={styles.existingReports}>
-          <h3 style={styles.sectionTitle}>Existing Reports</h3>
-          <div style={styles.reportsGrid}>
-            {reports.map(report => (
-              <div key={report.id} style={styles.reportCard}>
-                <div style={styles.reportHeader}>
-                  <div style={styles.reportTitle}>{report.name}</div>
-                  <div style={styles.reportStatus}>
-                    {report.isActive ? '🟢 Active' : '⏸️ Inactive'}
+        {/* Existing Reports */}
+        {reports.length > 0 && (
+          <div>
+            <h3 className={css`
+              font-size: 20px;
+              font-weight: 600;
+              color: #1f2937;
+              margin: 0 0 16px 0;
+            `}>Existing Reports</h3>
+            <div className={css`
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+              gap: 16px;
+            `}>
+              {reports.map(report => (
+                <div key={report.id} className={css`
+                  background: white;
+                  border: 1px solid #e5e7eb;
+                  border-radius: 8px;
+                  padding: 16px;
+                `}>
+                  <div className={css`
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 12px;
+                  `}>
+                    <div className={css`
+                      font-weight: 600;
+                      color: #1f2937;
+                    `}>{report.name}</div>
+                    <div className={css`
+                      padding: 4px 8px;
+                      border-radius: 12px;
+                      font-size: 12px;
+                      font-weight: 500;
+                      background: ${report.isActive ? '#10b981' : '#6b7280'};
+                      color: white;
+                    `}>
+                      {report.isActive ? '🟢 Active' : '⏸️ Inactive'}
+                    </div>
+                  </div>
+                  <div className={css`
+                    font-size: 14px;
+                    color: #6b7280;
+                    margin-bottom: 12px;
+                    line-height: 1.4;
+                  `}>{report.description}</div>
+                  <div className={css`
+                    display: flex;
+                    gap: 16px;
+                    font-size: 12px;
+                    color: #6b7280;
+                  `}>
+                    <span>Type: {report.type}</span>
+                    <span>Schedule: {report.schedule?.frequency || 'Manual'}</span>
+                    <span>Last run: {report.lastGenerated || 'Never'}</span>
                   </div>
                 </div>
-                <div style={styles.reportDescription}>{report.description}</div>
-                <div style={styles.reportMeta}>
-                  <span>Type: {report.type}</span>
-                  <span>Schedule: {report.schedule?.frequency || 'Manual'}</span>
-                  <span>Last run: {report.lastGenerated ? new Date(report.lastGenerated).toLocaleDateString() : 'Never'}</span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
-    </div>
-  );
-};
+        )}
+      </div>
+    );
+  }
+}
 
 export default ReportBuilder;

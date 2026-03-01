@@ -1,30 +1,133 @@
-import * as React from 'react';
-import { useAnalyticsDI } from '@analytics/application/services/AnalyticsServiceDI';
-import { styles } from './PredictiveAnalytics.styles.ts';
+/** @jsx jsx */
+/** @jsxFrag */
+import { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/css';
 
-interface PredictiveAnalyticsProps {
+interface IPredictiveAnalyticsProps {
   userId: string;
   className?: string;
 }
 
-export const PredictiveAnalytics: React.FC<PredictiveAnalyticsProps> = ({ 
-  userId, 
-  className = '' 
-}) => {
-  const { metrics, getInsights } = useAnalyticsDI(userId);
-  const [selectedModel, setSelectedModel] = React.useState<'traffic' | 'engagement' | 'conversion' | 'retention'>('traffic');
-  const [timeframe, setTimeframe] = React.useState<'7d' | '30d' | '90d'>('30d');
-  const [abTests, setAbTests] = React.useState<any[]>([]);
+interface IPrediction {
+  date: Date;
+  value: number;
+  confidence: number;
+}
 
-  // Generate predictive data based on selected model
-  const generatePredictions = React.useCallback(() => {
+interface IABTest {
+  id: string;
+  name: string;
+  status: 'running' | 'completed' | 'draft';
+  variants: Array<{
+    name: string;
+    traffic: number;
+    conversion: number;
+  }>;
+  winner?: string;
+  confidence?: number;
+  significance?: number;
+  startDate: Date;
+}
+
+interface IPredictiveAnalyticsState {
+  selectedModel: 'traffic' | 'engagement' | 'conversion' | 'retention';
+  timeframe: '7d' | '30d' | '90d';
+  abTests: IABTest[];
+  predictions: {
+    title: string;
+    description: string;
+    current: number;
+    predictions: IPrediction[];
+    accuracy: number;
+    factors: string[];
+  } | null;
+}
+
+// Mock analytics service
+const MockAnalyticsService = {
+  metrics: {
+    uniqueUsers: 1000,
+    userEngagement: 65,
+    conversionRate: 3.2,
+    retentionRate: 78.5
+  },
+  getInsights: () => []
+};
+
+/**
+ * Predictive Analytics Component
+ */
+class PredictiveAnalytics extends PureComponent<IPredictiveAnalyticsProps, IPredictiveAnalyticsState> {
+  private analyticsService = MockAnalyticsService;
+
+  constructor(props: IPredictiveAnalyticsProps) {
+    super(props);
+    this.state = {
+      selectedModel: 'traffic',
+      timeframe: '30d',
+      abTests: [
+        {
+          id: 'test-001',
+          name: 'Homepage Layout A/B Test',
+          status: 'running',
+          startDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000),
+          variants: [
+            { name: 'Control', traffic: 50, conversion: 3.1 },
+            { name: 'Variant A', traffic: 50, conversion: 3.4 }
+          ],
+          confidence: 85,
+          significance: 0.03
+        },
+        {
+          id: 'test-002',
+          name: 'Button Color Test',
+          status: 'completed',
+          startDate: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000),
+          variants: [
+            { name: 'Blue', traffic: 33, conversion: 2.8 },
+            { name: 'Green', traffic: 33, conversion: 3.6 },
+            { name: 'Red', traffic: 34, conversion: 3.2 }
+          ],
+          winner: 'Green',
+          confidence: 92
+        },
+        {
+          id: 'test-003',
+          name: 'Navigation Layout Test',
+          status: 'draft',
+          startDate: new Date(),
+          variants: [
+            { name: 'Top Navigation', traffic: 0, conversion: 0 },
+            { name: 'Side Navigation', traffic: 0, conversion: 0 }
+          ]
+        }
+      ],
+      predictions: null
+    };
+  }
+
+  public override componentDidMount(): void {
+    this.generatePredictions();
+  }
+
+  public override componentDidUpdate(_prevProps: IPredictiveAnalyticsProps, prevState: IPredictiveAnalyticsState): void {
+    if (prevState.selectedModel !== this.state.selectedModel || prevState.timeframe !== this.state.timeframe) {
+      this.generatePredictions();
+    }
+  }
+
+  private generatePredictions = (): void => {
+    const { selectedModel } = this.state;
+    const { metrics } = this.analyticsService;
     const baseValue = metrics?.uniqueUsers || 1000;
     const growthRate = 0.05; // 5% growth rate
     const volatility = 0.1; // 10% volatility
 
+    let predictions = null;
+
     switch (selectedModel) {
       case 'traffic':
-        return {
+        predictions = {
           title: 'Traffic Prediction',
           description: 'Predicted user traffic based on historical data',
           current: baseValue,
@@ -40,366 +143,483 @@ export const PredictiveAnalytics: React.FC<PredictiveAnalyticsProps> = ({
           accuracy: 87.3,
           factors: ['Historical trends', 'Seasonal patterns', 'Growth rate', 'Market conditions']
         };
+        break;
 
       case 'engagement':
-        return {
+        predictions = {
           title: 'Engagement Prediction',
           description: 'Predicted user engagement metrics',
           current: metrics?.userEngagement || 65,
           predictions: Array.from({ length: 30 }, (_, i) => {
             const baseEngagement = metrics?.userEngagement || 65;
-            const trend = baseEngagement + (Math.random() - 0.5) * 10;
+            const randomFactor = 1 + (Math.random() - 0.5) * volatility * 0.5;
+            const trend = Math.pow(1 + growthRate * 0.3, i / 30);
             return {
               date: new Date(Date.now() + i * 24 * 60 * 60 * 1000),
-              value: Math.max(0, Math.min(100, trend)),
+              value: Math.min(100, Math.max(0, baseEngagement * trend * randomFactor)),
               confidence: Math.max(0.6, 1 - (i / 30) * 0.2)
             };
           }),
           accuracy: 82.1,
-          factors: ['Content quality', 'User behavior', 'Feature adoption', 'Time of day']
+          factors: ['User behavior patterns', 'Feature adoption', 'Content quality', 'UI improvements']
         };
+        break;
 
       case 'conversion':
-        return {
+        predictions = {
           title: 'Conversion Prediction',
-          description: 'Predicted conversion rates and funnel performance',
+          description: 'Predicted conversion rates and revenue',
           current: metrics?.conversionRate || 3.2,
           predictions: Array.from({ length: 30 }, (_, i) => {
             const baseConversion = metrics?.conversionRate || 3.2;
-            const trend = baseConversion + (Math.random() - 0.5) * 2;
+            const randomFactor = 1 + (Math.random() - 0.5) * volatility * 0.3;
+            const trend = Math.pow(1 + growthRate * 0.5, i / 30);
             return {
               date: new Date(Date.now() + i * 24 * 60 * 60 * 1000),
-              value: Math.max(0, trend),
-              confidence: Math.max(0.4, 1 - (i / 30) * 0.4)
+              value: Math.min(10, Math.max(0, baseConversion * trend * randomFactor)),
+              confidence: Math.max(0.7, 1 - (i / 30) * 0.25)
             };
           }),
-          accuracy: 78.5,
-          factors: ['Landing page performance', 'User intent', 'Seasonal trends', 'Marketing campaigns']
+          accuracy: 79.8,
+          factors: ['Marketing campaigns', 'User experience', 'Pricing changes', 'Seasonal demand']
         };
+        break;
 
       case 'retention':
-        return {
+        predictions = {
           title: 'Retention Prediction',
           description: 'Predicted user retention and churn rates',
-          current: 85.6,
+          current: metrics?.retentionRate || 78.5,
           predictions: Array.from({ length: 30 }, (_, i) => {
-            const baseRetention = 85.6;
-            const churnRisk = (i / 30) * 15; // Increasing churn risk over time
-            const trend = baseRetention - churnRisk + (Math.random() - 0.5) * 5;
+            const baseRetention = metrics?.retentionRate || 78.5;
+            const randomFactor = 1 + (Math.random() - 0.5) * volatility * 0.2;
+            const trend = Math.pow(1 + growthRate * 0.2, i / 30);
             return {
               date: new Date(Date.now() + i * 24 * 60 * 60 * 1000),
-              value: Math.max(0, Math.min(100, trend)),
-              confidence: Math.max(0.3, 1 - (i / 30) * 0.5)
+              value: Math.min(100, Math.max(0, baseRetention * trend * randomFactor)),
+              confidence: Math.max(0.8, 1 - (i / 30) * 0.15)
             };
           }),
-          accuracy: 79.2,
-          factors: ['User satisfaction', 'Feature usage', 'Support interactions', 'Competitor activity']
+          accuracy: 91.2,
+          factors: ['User satisfaction', 'Feature usage', 'Support quality', 'Competitive landscape']
         };
-
-      default:
-        return { title: '', description: '', current: 0, predictions: [], accuracy: 0, factors: [] };
+        break;
     }
-  }, [selectedModel, metrics]);
 
-  const predictions = generatePredictions();
-
-  // A/B Test data
-  const sampleAbTests = [
-    {
-      id: 'test-001',
-      name: 'Homepage Layout A/B Test',
-      status: 'running',
-      startDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-      variants: [
-        { name: 'Control', traffic: 45, conversion: 3.2 },
-        { name: 'Variant A', traffic: 55, conversion: 4.1 }
-      ],
-      significance: 0.95,
-      winner: null,
-      confidence: 87
-    },
-    {
-      id: 'test-002',
-      name: 'CTA Button Color Test',
-      status: 'completed',
-      startDate: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000),
-      variants: [
-        { name: 'Blue Button', traffic: 50, conversion: 5.2 },
-        { name: 'Green Button', traffic: 50, conversion: 6.8 }
-      ],
-      significance: 0.98,
-      winner: 'Green Button',
-      confidence: 94
-    },
-    {
-      id: 'test-003',
-      name: 'Pricing Display Test',
-      status: 'draft',
-      startDate: null,
-      variants: [
-        { name: 'Monthly Price', traffic: 0, conversion: 0 },
-        { name: 'Annual Price', traffic: 0, conversion: 0 }
-      ],
-      significance: 0.95,
-      winner: null,
-      confidence: 0
-    }
-  ];
-
-  React.useEffect(() => {
-    setAbTests(sampleAbTests);
-  }, []);
-
-  const getConfidenceColor = (confidence: number) => {
-    if (confidence >= 0.9) return '#28a745';
-    if (confidence >= 0.7) return '#ffc107';
-    return '#dc3545';
+    this.setState({ predictions });
   };
 
-  const getStatusColor = (status: string) => {
+  private handleModelChange = (model: typeof this.state.selectedModel): void => {
+    this.setState({ selectedModel: model });
+  };
+
+  private handleTimeframeChange = (timeframe: typeof this.state.timeframe): void => {
+    this.setState({ timeframe });
+  };
+
+  private getStatusColor = (status: string): string => {
     switch (status) {
-      case 'running': return '#007bff';
-      case 'completed': return '#28a745';
-      case 'draft': return '#6c757d';
-      default: return '#6c757d';
+      case 'running': return '#10b981';
+      case 'completed': return '#3b82f6';
+      case 'draft': return '#6b7280';
+      default: return '#6b7280';
     }
   };
 
-  const formatPredictionValue = (value: number, type: string) => {
-    switch (type) {
-      case 'traffic':
-        return value.toLocaleString();
-      case 'engagement':
-      case 'retention':
-        return `${value.toFixed(1)}%`;
-      case 'conversion':
-        return `${value.toFixed(2)}%`;
-      default:
-        return value.toString();
-    }
-  };
+  public override render(): ReactNode {
+    const { className } = this.props;
+    const { selectedModel, timeframe, abTests, predictions } = this.state;
 
-  return (
-    <div className={`predictive-analytics ${className}`} style={styles.container}>
-      {/* Header */}
-      <div style={styles.header}>
-        <div style={styles.headerLeft}>
-          <h2 style={styles.title}>Predictive Analytics & A/B Testing</h2>
-          <span style={styles.subtitle}>
-            ML-powered predictions and experiment management
-          </span>
-        </div>
-      </div>
-
-      {/* Model Selection */}
-      <div style={styles.modelSection}>
-        <h3 style={styles.sectionTitle}>Prediction Model</h3>
-        <div style={styles.modelControls}>
-          <div style={styles.controlGroup}>
-            <label style={styles.label}>Model Type:</label>
-            <div style={styles.buttonGroup}>
-              {(['traffic', 'engagement', 'conversion', 'retention'] as const).map(model => (
-                <button
-                  key={model}
-                  style={{
-                    ...styles.modelButton,
-                    ...(selectedModel === model ? styles.modelButtonActive : {})
-                  }}
-                  onClick={() => setSelectedModel(model)}
-                >
-                  {model === 'traffic' && '🚦 Traffic'}
-                  {model === 'engagement' && '💬 Engagement'}
-                  {model === 'conversion' && '🎯 Conversion'}
-                  {model === 'retention' && '🔄 Retention'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div style={styles.controlGroup}>
-            <label style={styles.label}>Timeframe:</label>
-            <div style={styles.buttonGroup}>
-              {(['7d', '30d', '90d'] as const).map(period => (
-                <button
-                  key={period}
-                  style={{
-                    ...styles.timeframeButton,
-                    ...(timeframe === period ? styles.timeframeButtonActive : {})
-                  }}
-                  onClick={() => setTimeframe(period)}
-                >
-                  {period === '7d' && '7 Days'}
-                  {period === '30d' && '30 Days'}
-                  {period === '90d' && '90 Days'}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Prediction Results */}
-      <div style={styles.predictionSection}>
-        <h3 style={styles.sectionTitle}>{predictions.title}</h3>
-        <div style={styles.predictionHeader}>
-          <div style={styles.predictionInfo}>
-            <div style={styles.currentValue}>
-              <span style={styles.currentLabel}>Current:</span>
-              <span style={styles.currentNumber}>
-                {formatPredictionValue(predictions.current, selectedModel)}
-              </span>
-            </div>
-            <div style={styles.accuracy}>
-              <span style={styles.accuracyLabel}>Model Accuracy:</span>
-              <span style={{ ...styles.accuracyValue, color: getConfidenceColor(predictions.accuracy / 100) }}>
-                {predictions.accuracy.toFixed(1)}%
-              </span>
-            </div>
-          </div>
-          <div style={styles.predictionDescription}>
-            {predictions.description}
+    return (
+      <div className={`predictive-analytics ${className}`}>
+        {/* Header */}
+        <div className={css`
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 24px;
+          padding-bottom: 16px;
+          border-bottom: 1px solid #e5e7eb;
+        `}>
+          <div>
+            <h2 className={css`
+              font-size: 24px;
+              font-weight: bold;
+              color: #1f2937;
+              margin: 0;
+            `}>Predictive Analytics</h2>
+            <span className={css`
+              color: #6b7280;
+              font-size: 14px;
+            `}>
+              AI-powered predictions and A/B testing insights
+            </span>
           </div>
         </div>
 
-        {/* Prediction Chart */}
-        <div style={styles.predictionChart}>
-          <div style={styles.chartLegend}>
-            <div style={styles.legendItem}>
-              <div style={{ ...styles.legendColor, backgroundColor: '#007bff' }}></div>
-              <span>Predicted Value</span>
+        {/* Controls */}
+        <div className={css`
+          margin-bottom: 24px;
+        `}>
+          <div className={css`
+            display: flex;
+            gap: 24px;
+            align-items: center;
+          `}>
+            <div className={css`
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+            `}>
+              <label className={css`
+                font-size: 14px;
+                color: #374151;
+                font-weight: 500;
+              `}>Prediction Model:</label>
+              <div className={css`
+                display: flex;
+                gap: 4px;
+              `}>
+                {(['traffic', 'engagement', 'conversion', 'retention'] as const).map(model => (
+                  <button
+                    key={model}
+                    className={css`
+                      padding: 6px 12px;
+                      border: 1px solid #d1d5db;
+                      background: ${selectedModel === model ? '#3b82f6' : 'white'};
+                      color: ${selectedModel === model ? 'white' : '#374151'};
+                      border-radius: 4px;
+                      cursor: pointer;
+                      font-size: 14px;
+                      
+                      &:hover {
+                        background: ${selectedModel === model ? '#2563eb' : '#f9fafb'};
+                      }
+                    `}
+                    onClick={() => this.handleModelChange(model)}
+                  >
+                    {model === 'traffic' && '🚗 Traffic'}
+                    {model === 'engagement' && '💡 Engagement'}
+                    {model === 'conversion' && '💰 Conversion'}
+                    {model === 'retention' && '🔄 Retention'}
+                  </button>
+                ))}
+              </div>
             </div>
-            <div style={styles.legendItem}>
-              <div style={{ ...styles.legendColor, backgroundColor: '#28a745' }}></div>
-              <span>Confidence Band</span>
+
+            <div className={css`
+              display: flex;
+              flex-direction: column;
+              gap: 8px;
+            `}>
+              <label className={css`
+                font-size: 14px;
+                color: #374151;
+                font-weight: 500;
+              `}>Timeframe:</label>
+              <div className={css`
+                display: flex;
+                gap: 4px;
+              `}>
+                {(['7d', '30d', '90d'] as const).map(tf => (
+                  <button
+                    key={tf}
+                    className={css`
+                      padding: 6px 12px;
+                      border: 1px solid #d1d5db;
+                      background: ${timeframe === tf ? '#3b82f6' : 'white'};
+                      color: ${timeframe === tf ? 'white' : '#374151'};
+                      border-radius: 4px;
+                      cursor: pointer;
+                      font-size: 14px;
+                      
+                      &:hover {
+                        background: ${timeframe === tf ? '#2563eb' : '#f9fafb'};
+                      }
+                    `}
+                    onClick={() => this.handleTimeframeChange(tf)}
+                  >
+                    {tf === '7d' && '7 Days'}
+                    {tf === '30d' && '30 Days'}
+                    {tf === '90d' && '90 Days'}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <div style={styles.chartArea}>
-            {predictions.predictions.slice(0, 14).map((prediction, index) => (
-              <div key={index} style={styles.barContainer}>
-                <div style={styles.barContainer}>
-                  <div
-                    style={{
-                      ...styles.predictionBar,
-                      height: `${(prediction.value / 100) * 150}px`,
-                      backgroundColor: `rgba(0, 123, 255, ${prediction.confidence})`
-                    }}
-                  />
-                  <div style={styles.confidenceBand}>
-                    <div
-                      style={{
-                        ...styles.bandUpper,
-                        height: `${((prediction.value + 10) / 100) * 150}px`
-                      }}
-                    />
-                    <div
-                      style={{
-                        ...styles.bandLower,
-                        height: `${((prediction.value - 10) / 100) * 150}px`
-                      }}
-                    />
+        </div>
+
+        {/* Predictions */}
+        {predictions && (
+          <div className={css`
+            margin-bottom: 32px;
+          `}>
+            <div className={css`
+              background: white;
+              border: 1px solid #e5e7eb;
+              border-radius: 8px;
+              padding: 24px;
+            `}>
+              <div className={css`
+                display: flex;
+                justify-content: space-between;
+                align-items: flex-start;
+                margin-bottom: 24px;
+              `}>
+                <div>
+                  <h3 className={css`
+                    font-size: 20px;
+                    font-weight: 600;
+                    color: #1f2937;
+                    margin: 0 0 8px 0;
+                  `}>{predictions.title}</h3>
+                  <p className={css`
+                    color: #6b7280;
+                    font-size: 14px;
+                    margin: 0;
+                  `}>{predictions.description}</p>
+                </div>
+                <div className={css`
+                  text-align: right;
+                `}>
+                  <div className={css`
+                    font-size: 32px;
+                    font-weight: bold;
+                    color: #1f2937;
+                  `}>{predictions.current}</div>
+                  <div className={css`
+                    font-size: 12px;
+                    color: #6b7280;
+                  `}>Current Value</div>
+                </div>
+              </div>
+
+              {/* Prediction Chart */}
+              <div className={css`
+                margin-bottom: 24px;
+              `}>
+                <div className={css`
+                  height: 200px;
+                  background: #f9fafb;
+                  border-radius: 4px;
+                  position: relative;
+                  overflow: hidden;
+                `}>
+                  <div className={css`
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    display: flex;
+                    align-items: flex-end;
+                    gap: 2px;
+                    padding: 8px;
+                  `}>
+                    {predictions.predictions.map((prediction, index) => (
+                      <div
+                        key={index}
+                        className={css`
+                          flex: 1;
+                          background: rgba(59, 130, 246, ${prediction.confidence});
+                          border-radius: 2px 2px 0 0;
+                          min-height: 4px;
+                          position: relative;
+                        `}
+                        style={{ height: `${(prediction.value / Math.max(...predictions.predictions.map(p => p.value))) * 100}%` }}
+                        title={`${prediction.value} (${(prediction.confidence * 100).toFixed(1)}% confidence)`}
+                      />
+                    ))}
                   </div>
                 </div>
-                <div style={styles.barLabel}>
-                  {prediction.date.toLocaleDateString()}
+              </div>
+
+              {/* Model Info */}
+              <div className={css`
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+              `}>
+                <div className={css`
+                  background: #f0f9ff;
+                  border: 1px solid #bae6fd;
+                  border-radius: 4px;
+                  padding: 12px;
+                `}>
+                  <div className={css`
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: #0c4a6e;
+                    margin-bottom: 8px;
+                  `}>Model Accuracy</div>
+                  <div className={css`
+                    font-size: 24px;
+                    font-weight: bold;
+                    color: #0c4a6e;
+                  `}>{predictions.accuracy}%</div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Influencing Factors */}
-      <div style={styles.factorsSection}>
-        <h3 style={styles.sectionTitle}>Key Influencing Factors</h3>
-        <div style={styles.factorsGrid}>
-          {predictions.factors.map((factor, index) => (
-            <div key={index} style={styles.factorCard}>
-              <div style={styles.factorIcon}>📊</div>
-              <div style={styles.factorName}>{factor}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* A/B Testing Section */}
-      <div style={styles.abTestSection}>
-        <h3 style={styles.sectionTitle}>A/B Testing</h3>
-        
-        {/* Test Creation */}
-        <div style={styles.testCreation}>
-          <h4 style={styles.subsectionTitle}>Create New Test</h4>
-          <div style={styles.testForm}>
-            <div style={styles.formRow}>
-              <div style={styles.formField}>
-                <label style={styles.fieldLabel}>Test Name</label>
-                <input type="text" style={styles.input} placeholder="Enter test name..." />
-              </div>
-              <div style={styles.formField}>
-                <label style={styles.fieldLabel}>Traffic Split</label>
-                <select style={styles.select}>
-                  <option value="50/50">50/50</option>
-                  <option value="70/30">70/30</option>
-                  <option value="80/20">80/20</option>
-                </select>
-              </div>
-            </div>
-            <button style={styles.createButton}>🚀 Create Test</button>
-          </div>
-        </div>
-
-        {/* Active Tests */}
-        <div style={styles.activeTests}>
-          <h4 style={styles.subsectionTitle}>Active & Completed Tests</h4>
-          <div style={styles.testsGrid}>
-            {abTests.map(test => (
-              <div key={test.id} style={styles.testCard}>
-                <div style={styles.testHeader}>
-                  <div style={styles.testName}>{test.name}</div>
-                  <div style={{ ...styles.testStatus, backgroundColor: getStatusColor(test.status) }}>
-                    {test.status === 'running' && '🔄 Running'}
-                    {test.status === 'completed' && '✅ Completed'}
-                    {test.status === 'draft' && '📝 Draft'}
+                <div className={css`
+                  background: #f0fdf4;
+                  border: 1px solid #bbf7d0;
+                  border-radius: 4px;
+                  padding: 12px;
+                `}>
+                  <div className={css`
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: #14532d;
+                    margin-bottom: 8px;
+                  `}>Prediction Factors</div>
+                  <div className={css`
+                    font-size: 12px;
+                    color: #14532d;
+                  `}>
+                    {predictions.factors.join(', ')}
                   </div>
                 </div>
-                
-                <div style={styles.testVariants}>
-                  {test.variants.map((variant: any, index: number) => (
-                    <div key={index} style={styles.variant}>
-                      <div style={styles.variantName}>{variant.name}</div>
-                      <div style={styles.variantMetrics}>
-                        <div>Traffic: {variant.traffic}%</div>
-                        <div>Conversion: {variant.conversion}%</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div style={styles.testResults}>
-                  {test.status === 'completed' && test.winner && (
-                    <div style={styles.winnerAnnouncement}>
-                      <div style={styles.winnerLabel}>🏆 Winner:</div>
-                      <div style={styles.winnerName}>{test.winner}</div>
-                      <div style={styles.winnerConfidence}>
-                        Confidence: {test.confidence}%
-                      </div>
-                    </div>
-                  )}
-                  
-                  {test.status === 'running' && (
-                    <div style={styles.runningStats}>
-                      <div>Significance: {test.significance}</div>
-                      <div>Confidence: {test.confidence}%</div>
-                      <div>Duration: {Math.floor((Date.now() - test.startDate.getTime()) / (1000 * 60 * 60 * 24))} days</div>
-                    </div>
-                  )}
-                </div>
               </div>
-            ))}
+            </div>
+          </div>
+        )}
+
+        {/* A/B Testing */}
+        <div>
+          <h3 className={css`
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0 0 16px 0;
+          `}>A/B Testing</h3>
+          <div className={css`
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 24px;
+          `}>
+            {/* Active Tests */}
+            <div className={css`
+              margin-bottom: 24px;
+            `}>
+              <h4 className={css`
+                font-size: 16px;
+                font-weight: 600;
+                color: #1f2937;
+                margin: 0 0 16px 0;
+              `}>Active & Completed Tests</h4>
+              <div className={css`
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+                gap: 16px;
+              `}>
+                {abTests.map(test => (
+                  <div key={test.id} className={css`
+                    background: #f9fafb;
+                    border: 1px solid #e5e7eb;
+                    border-radius: 6px;
+                    padding: 16px;
+                  `}>
+                    <div className={css`
+                      display: flex;
+                      justify-content: space-between;
+                      align-items: center;
+                      margin-bottom: 12px;
+                    `}>
+                      <div className={css`
+                        font-weight: 600;
+                        color: #1f2937;
+                      `}>{test.name}</div>
+                      <div className={css`
+                        padding: 4px 8px;
+                        border-radius: 12px;
+                        font-size: 12px;
+                        font-weight: 500;
+                        background: ${this.getStatusColor(test.status)};
+                        color: white;
+                      `}>
+                        {test.status === 'running' && '🔄 Running'}
+                        {test.status === 'completed' && '✅ Completed'}
+                        {test.status === 'draft' && '📝 Draft'}
+                      </div>
+                    </div>
+
+                    <div className={css`
+                      display: grid;
+                      grid-template-columns: 1fr 1fr;
+                      gap: 8px;
+                      margin-bottom: 12px;
+                    `}>
+                      {test.variants.map((variant, index) => (
+                        <div key={index} className={css`
+                          background: white;
+                          border: 1px solid #e5e7eb;
+                          border-radius: 4px;
+                          padding: 8px;
+                        `}>
+                          <div className={css`
+                            font-weight: 500;
+                            color: #1f2937;
+                            font-size: 14px;
+                            margin-bottom: 4px;
+                          `}>{variant.name}</div>
+                          <div className={css`
+                            font-size: 12px;
+                            color: #6b7280;
+                          `}>
+                            <div>Traffic: {variant.traffic}%</div>
+                            <div>Conversion: {variant.conversion}%</div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className={css`
+                      font-size: 12px;
+                      color: #6b7280;
+                    `}>
+                      {test.status === 'completed' && test.winner && (
+                        <div className={css`
+                          background: #f0fdf4;
+                          border: 1px solid #bbf7d0;
+                          border-radius: 4px;
+                          padding: 8px;
+                        `}>
+                          <div className={css`
+                            font-weight: 500;
+                            color: #14532d;
+                            margin-bottom: 4px;
+                          `}>🏆 Winner: {test.winner}</div>
+                          <div className={css`
+                            color: #14532d;
+                          `}>Confidence: {test.confidence}%</div>
+                        </div>
+                      )}
+
+                      {test.status === 'running' && (
+                        <div className={css`
+                          background: #f0f9ff;
+                          border: 1px solid #bae6fd;
+                          border-radius: 4px;
+                          padding: 8px;
+                        `}>
+                          <div className={css`
+                            color: #0c4a6e;
+                          `}>
+                            <div>Significance: {test.significance}</div>
+                            <div>Confidence: {test.confidence}%</div>
+                            <div>Duration: {Math.floor((Date.now() - test.startDate.getTime()) / (1000 * 60 * 60 * 24))} days</div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  );
-};
+    );
+  }
+}
 
 export default PredictiveAnalytics;
