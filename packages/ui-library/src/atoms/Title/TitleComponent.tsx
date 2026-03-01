@@ -1,9 +1,7 @@
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import { ITitleProps } from './interfaces';
 import { createTitleStyles } from './styles/Title.styles';
-
-// Import JSX namespace for dynamic components
-const jsx = React.createElement;
 
 /**
  * Title Component State
@@ -65,13 +63,11 @@ export class Title extends PureComponent<ITitleProps, ITitleState> {
   };
 
   /**
-   * Main render method
-   * @returns {ReactNode} Rendered title element
+   * Render component
    */
-  render(): ReactNode {
+  public render(): ReactNode {
     const {
-      children,
-      variant,
+      variant = 'h1',
       size,
       weight,
       color,
@@ -83,7 +79,7 @@ export class Title extends PureComponent<ITitleProps, ITitleState> {
       fontFamily,
       truncate,
       lineClamp,
-      as = 'h1',
+      as: Component = 'h1',
       className = '',
       testId = 'title',
       id,
@@ -92,7 +88,7 @@ export class Title extends PureComponent<ITitleProps, ITitleState> {
       ...rest
     } = this.props;
 
-    // Generate styles using decoupled style function
+    // Generate title styles
     const titleStyles = theme ? createTitleStyles(theme, {
       variant,
       size,
@@ -115,16 +111,16 @@ export class Title extends PureComponent<ITitleProps, ITitleState> {
     ].filter(Boolean).join(' ');
 
     // Render using JSX with dynamic component
-    return jsx(
-      as,
-      {
-        className: combinedClassName,
-        'data-testid': testId,
-        id: id,
-        onClick: onClick,
-        ...rest
-      },
-      children
+    return (
+      <Component
+        className={combinedClassName}
+        data-testid={testId}
+        id={id}
+        onClick={onClick || this.handleClick}
+        {...rest}
+      >
+        {this.props.children}
+      </Component>
     );
   }
 }

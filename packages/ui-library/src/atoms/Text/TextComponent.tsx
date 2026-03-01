@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { PureComponent, ReactNode } from 'react';
+import { PureComponent, ReactNode, RefObject } from 'react';
 import { ITextProps } from './interfaces';
 import { createTextStyles } from './styles';
 
@@ -53,12 +53,10 @@ export class Text extends PureComponent<ITextProps, ITextState> {
   };
 
   /**
-   * Main render method
-   * @returns {ReactNode} Rendered text element
+   * Render component
    */
-  render(): ReactNode {
+  public render(): ReactNode {
     const {
-      children,
       variant = 'body1',
       size,
       weight,
@@ -70,16 +68,25 @@ export class Text extends PureComponent<ITextProps, ITextState> {
       textDecoration,
       truncate,
       lineClamp,
-      as = 'p',
+      styleConfig,
+      theme,
       className = '',
       testId = 'text',
       id,
       onClick,
-      theme,
+      onFocus,
+      onBlur,
+      onKeyDown,
+      style,
+      children,
+      ariaLabel,
+      ariaDescribedBy,
+      ref,
+      as: Component = 'p',
       ...rest
     } = this.props;
 
-    // Generate styles using decoupled style function
+    // Generate text styles
     const textStyles = theme ? createTextStyles(theme, {
       variant,
       size,
@@ -91,7 +98,8 @@ export class Text extends PureComponent<ITextProps, ITextState> {
       textTransform,
       textDecoration,
       truncate,
-      lineClamp
+      lineClamp,
+      ...styleConfig
     }) : '';
 
     // Combine class names
@@ -100,17 +108,24 @@ export class Text extends PureComponent<ITextProps, ITextState> {
       className
     ].filter(Boolean).join(' ');
 
-    // Render using React.createElement for dynamic component
-    return React.createElement(
-      as,
-      {
-        className: combinedClassName,
-        'data-testid': testId,
-        id: id,
-        onClick: this.handleClick,
-        ...rest
-      },
-      children
+    // Render using JSX for dynamic component
+    return (
+      <Component
+        ref={ref as any}
+        className={combinedClassName}
+        data-testid={testId}
+        id={id}
+        onClick={onClick || this.handleClick}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onKeyDown={onKeyDown}
+        style={style}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
+        {...rest}
+      >
+        {children}
+      </Component>
     );
   }
 }
