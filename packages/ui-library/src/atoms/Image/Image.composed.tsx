@@ -18,6 +18,13 @@ import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
 import Container from '../Container/Container';
 import { Skeleton } from '../Skeleton/Skeleton';
+import {
+  createComposedImageContainerStyles,
+  createComposedImageStyles,
+  createComposedImageLoadingOverlayStyles,
+  createComposedImageErrorOverlayStyles,
+  createComposedImagePlaceholderStyles
+} from './Image.composed.styles';
 
 /**
  * Image fit type for object-fit CSS property
@@ -162,41 +169,6 @@ class ComposedImageComponent extends PureComponent<IComposedImageProps, ICompose
     };
   };
 
-  /**
-   * Get image styles
-   */
-  private getImageStyles = (): string => {
-    const { theme, fit = 'cover', hover = false } = this.props;
-    const { hasError, isLoading } = this.state;
-
-    return css`
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: ${fit};
-      border-radius: inherit;
-      transition: all ${theme.animation?.duration?.fast || '0.2s'} ${theme.animation?.easing?.ease || 'ease'};
-      opacity: ${hasError ? 0.4 : isLoading ? 0.6 : 1};
-      filter: ${hasError ? 'grayscale(100%)' : isLoading ? 'blur(1px)' : 'none'};
-      
-      ${hover ? css`
-        &:hover {
-          transform: scale(1.05);
-          box-shadow: ${theme.shadows?.md || '0 4px 6px rgba(0, 0, 0, 0.1)'};
-        }
-      ` : ''}
-      
-      /* High contrast mode support */
-      @media (prefers-contrast: high) {
-        border: 2px solid currentColor;
-      }
-      
-      /* Reduced motion support */
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
-    `;
-  };
 
   /**
    * Get loading overlay styles
@@ -265,6 +237,7 @@ class ComposedImageComponent extends PureComponent<IComposedImageProps, ICompose
   private handleLoad = (event: SyntheticEvent<HTMLImageElement>): void => {
     this.setState({ hasError: false, isLoading: false });
     this.props.onLoad?.(event);
+    console.log('Image loaded successfully!');
   };
 
   /**
@@ -286,37 +259,45 @@ class ComposedImageComponent extends PureComponent<IComposedImageProps, ICompose
    * Render loading placeholder
    */
   private renderLoadingPlaceholder = (): ReactNode => {
-    const { placeholder } = this.props;
+    const { placeholder, theme } = this.props;
 
     if (placeholder) {
-      return React.createElement('div', {
-        className: this.getPlaceholderStyles()
-      }, placeholder);
+      return (
+        <div className={createComposedImagePlaceholderStyles(theme)}>
+          {placeholder}
+        </div>
+      );
     }
 
-    return React.createElement(Skeleton, {
-      width: '100%',
-      height: '200px',
-      radius: typeof this.props.radius === 'number' ? `${this.props.radius}px` : this.props.radius,
-      theme: this.props.theme
-    });
+    return (
+      <Skeleton
+        width="100%"
+        height="200px"
+        radius={typeof this.props.radius === 'number' ? `${this.props.radius}px` : this.props.radius}
+        theme={theme}
+      />
+    );
   };
 
   /**
    * Render error fallback
    */
   private renderErrorFallback = (): ReactNode => {
-    const { fallback } = this.props;
+    const { fallback, theme } = this.props;
 
     if (fallback) {
-      return React.createElement('div', {
-        className: this.getErrorOverlayStyles()
-      }, fallback);
+      return (
+        <div className={createComposedImageErrorOverlayStyles(theme)}>
+          {fallback}
+        </div>
+      );
     }
 
-    return React.createElement('div', {
-      className: this.getErrorOverlayStyles()
-    }, '⚠️ Failed to load');
+    return (
+      <div className={createComposedImageErrorOverlayStyles(theme)}>
+        ⚠️ Failed to load
+      </div>
+    );
   };
 
   /**
@@ -346,33 +327,39 @@ class ComposedImageComponent extends PureComponent<IComposedImageProps, ICompose
 
     const { hasError, isLoading } = this.state;
 
-    return React.createElement(Container, {
-      ref: forwardedRef,
-      className: cx('composed-image', className),
-      testId: testId
-    }, [
-      // Loading overlay
-      isLoading && !src && React.createElement('div', {
-        className: this.getLoadingOverlayStyles()
-      }, this.renderLoadingPlaceholder()),
+    return (
+      <Container
+        ref={forwardedRef as any}
+        className={cx('composed-image', className, createComposedImageContainerStyles(theme, radius as any, hasError, isLoading))}
+        testId={testId}
+      >
+        {/* Loading overlay */}
+        {isLoading && !src && (
+          <div className={createComposedImageLoadingOverlayStyles(theme)}>
+            {this.renderLoadingPlaceholder()}
+          </div>
+        )}
 
-      // Error overlay
-      hasError && React.createElement('div', {
-        className: this.getErrorOverlayStyles()
-      }, this.renderErrorFallback()),
+        {/* Error overlay */}
+        {hasError && (
+          <div className={createComposedImageErrorOverlayStyles(theme)}>
+            {this.renderErrorFallback()}
+          </div>
+        )}
 
-      // Actual image
-      React.createElement('img', {
-        ref: this.imageRef,
-        src: src,
-        alt: alt,
-        className: this.getImageStyles(),
-        onLoad: this.handleLoad,
-        onError: this.handleError,
-        onClick: this.handleClick,
-        'data-testid': `${testId}-img`
-      })
-    ]);
+        {/* Actual image */}
+        <img
+          ref={this.imageRef}
+          src={src}
+          alt={alt}
+          className={createComposedImageStyles(theme, radius, fit)}
+          onLoad={this.handleLoad}
+          onError={this.handleError}
+          onClick={this.handleClick}
+          data-testid={`${testId}-img`}
+        />
+      </Container>
+    );
   }
 }
 
