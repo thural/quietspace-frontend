@@ -20,6 +20,15 @@ import FormField from '../form/FormField';
 import { Input } from '../Input';
 import { CheckBox } from '../CheckBox';
 import Button from '../Button';
+import {
+  createComposedFormContainerStyles,
+  createComposedFormActionsStyles,
+  createComposedFormFieldWrapperStyles,
+  createComposedFormValidationStyles,
+  createComposedFormDisabledStyles,
+  createComposedFormLoadingStyles,
+  createComposedFormResponsiveStyles
+} from './Form.composed.styles';
 
 /**
  * Simple form field interface
@@ -181,31 +190,37 @@ class ComposedFormComponent extends PureComponent<IComposedFormProps, IComposedF
       case 'email':
       case 'password':
       case 'number':
-        return React.createElement(Input, {
-          ...commonProps,
-          type: field.type,
-          placeholder: field.placeholder,
-          size: this.props.size,
-          disabled: field.disabled,
-          onChange: (event: any) => this.handleFieldChange(field.key, event.target.value)
-        });
+        return (
+          <Input
+            {...commonProps}
+            type={field.type}
+            placeholder={field.placeholder}
+            size={this.props.size}
+            disabled={field.disabled}
+            onChange={(event: any) => this.handleFieldChange(field.key, event.target.value)}
+          />
+        );
 
       case 'checkbox':
-        return React.createElement(CheckBox, {
-          ...commonProps,
-          checked: !!value,
-          disabled: field.disabled,
-          onChange: (event: any) => this.handleFieldChange(field.key, event.target.checked)
-        });
+        return (
+          <CheckBox
+            {...commonProps}
+            checked={!!value}
+            disabled={field.disabled}
+            onChange={(event: any) => this.handleFieldChange(field.key, event.target.checked)}
+          />
+        );
 
       default:
-        return React.createElement(Input, {
-          ...commonProps,
-          type: 'text',
-          placeholder: field.placeholder,
-          disabled: field.disabled,
-          onChange: (event: any) => this.handleFieldChange(field.key, event.target.value)
-        });
+        return (
+          <Input
+            {...commonProps}
+            type="text"
+            placeholder={field.placeholder}
+            disabled={field.disabled}
+            onChange={(event: any) => this.handleFieldChange(field.key, event.target.value)}
+          />
+        );
     }
   };
 
@@ -216,16 +231,20 @@ class ComposedFormComponent extends PureComponent<IComposedFormProps, IComposedF
     const { theme } = this.props;
 
     // Use FormField atom for standard fields
-    return React.createElement(FormField, {
-      key: field.key,
-      id: field.key,
-      label: field.label,
-      value: this.state.values[field.key],
-      required: field.required,
-      disabled: field.disabled,
-      size: this.props.size,
-      theme
-    }, this.renderFieldInput(field));
+    return (
+      <FormField
+        key={field.key}
+        id={field.key}
+        label={field.label}
+        value={this.state.values[field.key]}
+        required={field.required}
+        disabled={field.disabled}
+        size={this.props.size}
+        theme={theme}
+      >
+        {this.renderFieldInput(field)}
+      </FormField>
+    );
   };
 
   /**
@@ -238,24 +257,15 @@ class ComposedFormComponent extends PureComponent<IComposedFormProps, IComposedF
       return null;
     }
 
-    return React.createElement(Button, {
-      type: 'submit',
-      variant: submitVariant,
-      theme
-    }, submitText);
-  };
-
-  /**
-   * Get form styles
-   */
-  private getFormStyles = (): React.CSSProperties => {
-    const { theme } = this.props;
-
-    return {
-      display: 'flex',
-      flexDirection: 'column',
-      gap: theme.spacing?.md || '16px'
-    };
+    return (
+      <Button
+        type="submit"
+        variant={submitVariant}
+        theme={theme}
+      >
+        {submitText}
+      </Button>
+    );
   };
 
   /**
@@ -270,33 +280,24 @@ class ComposedFormComponent extends PureComponent<IComposedFormProps, IComposedF
       theme
     } = this.props;
 
-    const children: ReactNode[] = [
-      // Render form fields
-      ...fields.map(field => this.renderField(field))
-    ];
+    return (
+      <form
+        ref={forwardedRef || this.formRef}
+        className={cx('composed-form', className, createComposedFormContainerStyles(theme, this.props.size))}
+        onSubmit={this.handleSubmit}
+        data-testid={testId}
+      >
+        {/* Render form fields */}
+        {fields.map(field => this.renderField(field))}
 
-    // Add form actions
-    const actions = this.renderActions();
-    if (actions) {
-      children.push(
-        React.createElement('div', {
-          key: 'actions',
-          style: {
-            display: 'flex',
-            justifyContent: 'flex-end',
-            marginTop: theme.spacing?.lg || '24px'
-          }
-        }, actions)
-      );
-    }
-
-    return React.createElement('form', {
-      ref: forwardedRef || this.formRef,
-      className: cx('composed-form', className),
-      style: this.getFormStyles(),
-      onSubmit: this.handleSubmit,
-      'data-testid': testId
-    }, children);
+        {/* Render form actions */}
+        {this.renderActions() && (
+          <div className={createComposedFormActionsStyles(theme)}>
+            {this.renderActions()}
+          </div>
+        )}
+      </form>
+    );
   }
 }
 

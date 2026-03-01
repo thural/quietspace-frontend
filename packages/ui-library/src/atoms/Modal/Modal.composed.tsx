@@ -20,6 +20,14 @@ import ModalHeader from '../modal/ModalHeader';
 import ModalContent from '../modal/ModalContent';
 import ModalFooter from '../modal/ModalFooter';
 import Button from '../Button';
+import {
+  createComposedModalContainerStyles,
+  createComposedModalOverlayStyles,
+  createComposedModalDialogStyles,
+  createComposedModalActionsStyles,
+  createComposedModalAnimationStyles,
+  createComposedModalResponsiveStyles
+} from './Modal.composed.styles';
 
 /**
  * Modal size options
@@ -306,67 +314,6 @@ class ComposedModalComponent extends PureComponent<IComposedModalProps, ICompose
     this.closeModal();
   };
 
-  /**
-   * Get modal styles
-   */
-  private getModalStyles = (): string => css`
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: ${this.props.zIndex || 1000};
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    pointer-events: none;
-    opacity: ${this.state.animationState === 'exited' ? 0 : 1};
-    transition: opacity ${this.props.animationDuration} ease-in-out;
-  `;
-
-  /**
-   * Get overlay styles
-   */
-  private getOverlayStyles = (): string => css`
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: ${this.props.backdropBlur ? `blur(${this.props.backdropBlur === true ? '4px' : this.props.backdropBlur})` : 'none'};
-    pointer-events: auto;
-  `;
-
-  /**
-   * Get dialog styles
-   */
-  private getDialogStyles = (): string => {
-    const { size = 'md', position = 'center', theme } = this.props;
-
-    const sizeMap = {
-      xs: '320px',
-      sm: '400px',
-      md: '500px',
-      lg: '600px',
-      xl: '800px',
-      full: '95%'
-    };
-
-    return css`
-      position: relative;
-      background: ${theme.colors.background?.primary || '#ffffff'};
-      border-radius: ${theme.radius?.md || '8px'};
-      box-shadow: ${theme.shadows?.lg || '0 10px 25px rgba(0, 0, 0, 0.15)'};
-      max-width: ${sizeMap[size]};
-      width: 90%;
-      max-height: 90vh;
-      pointer-events: auto;
-      transform: ${this.state.animationState === 'entering' ? 'scale(0.9)' : 'scale(1)'};
-      opacity: ${this.state.animationState === 'entering' ? 0 : 1};
-      transition: all ${this.props.animationDuration} ease-in-out;
-    `;
-  };
 
   /**
    * Render actions as buttons
@@ -378,24 +325,22 @@ class ComposedModalComponent extends PureComponent<IComposedModalProps, ICompose
       return null;
     }
 
-    return React.createElement('div', {
-      style: {
-        display: 'flex',
-        gap: theme.spacing?.sm || '8px',
-        justifyContent: 'flex-end'
-      }
-    }, actions.map((action) =>
-      React.createElement(Button, {
-        key: action.key,
-        variant: action.variant || 'secondary',
-        disabled: action.disabled,
-        onClick: action.onClick,
-        theme
-      }, [
-        action.icon,
-        action.label
-      ])
-    ));
+    return (
+      <div className={createComposedModalActionsStyles(theme)}>
+        {actions.map((action) =>
+          <Button
+            key={action.key}
+            variant={action.variant || 'secondary'}
+            disabled={action.disabled}
+            onClick={action.onClick}
+            theme={theme}
+          >
+            {action.icon}
+            {action.label}
+          </Button>
+        )}
+      </div>
+    );
   };
 
   /**
@@ -420,60 +365,65 @@ class ComposedModalComponent extends PureComponent<IComposedModalProps, ICompose
       return null;
     }
 
-    return React.createElement('div', {
-      ref: forwardedRef,
-      className: cx('composed-modal', className),
-      style: this.getModalStyles(),
-      'data-testid': testId
-    }, [
-      React.createElement('div', {
-        key: 'overlay',
-        ref: this.overlayRef,
-        style: this.getOverlayStyles(),
-        onClick: this.handleOverlayClick
-      }),
+    return (
+      <div
+        ref={forwardedRef}
+        className={cx('composed-modal', className, createComposedModalContainerStyles(theme, this.props.size, this.props.position, this.props.zIndex))}
+        data-testid={testId}
+      >
+        <div
+          key="overlay"
+          ref={this.overlayRef}
+          className={createComposedModalOverlayStyles(theme, this.props.backdropBlur)}
+          onClick={this.handleOverlayClick}
+        />
 
-      React.createElement('div', {
-        key: 'dialog',
-        ref: this.modalRef,
-        style: this.getDialogStyles(),
-        role: 'dialog',
-        'aria-modal': 'true',
-        'aria-labelledby': title ? 'modal-title' : undefined
-      }, [
-        // Modal Header Atom
-        title && React.createElement(ModalHeader, {
-          key: 'header',
-          title,
-          showCloseButton,
-          closeIcon,
-          closeAriaLabel,
-          onClose: this.handleCloseClick,
-          theme
-        }),
+        <div
+          key="dialog"
+          ref={this.modalRef}
+          className={createComposedModalDialogStyles(theme)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={title ? 'modal-title' : undefined}
+        >
+          {/* Modal Header Atom */}
+          {title && (
+            <ModalHeader
+              key="header"
+              title={title}
+              showCloseButton={showCloseButton}
+              closeIcon={closeIcon}
+              closeAriaLabel={closeAriaLabel}
+              onClose={this.handleCloseClick}
+              theme={theme}
+            />
+          )}
 
-        // Modal Content Atom
-        React.createElement(ModalContent, {
-          key: 'content',
-          children,
-          padding: 'lg',
-          scrollable: true,
-          theme
-        }),
+          {/* Modal Content Atom */}
+          <ModalContent
+            key="content"
+            children={children}
+            padding="lg"
+            scrollable={true}
+            theme={theme}
+          />
 
-        // Modal Footer Atom
-        (footer || actions) && React.createElement(ModalFooter, {
-          key: 'footer',
-          padding: 'lg',
-          showBorder: true,
-          align: 'right',
-          theme
-        }, [
-          footer,
-          this.renderActions()
-        ])
-      ])
-    ]);
+          {/* Modal Footer Atom */}
+          {(footer || actions) && (
+            <ModalFooter
+              key="footer"
+              padding="lg"
+              showBorder={true}
+              align="right"
+              theme={theme}
+            >
+              {footer}
+              {this.renderActions()}
+            </ModalFooter>
+          )}
+        </div>
+      </div>
+    );
   }
 }
 
