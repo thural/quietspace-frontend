@@ -206,6 +206,103 @@ export type {
     BreadcrumbSeparator
 } from './Breadcrumb';
 
+// Stepper molecule
+export { default as Stepper } from './Stepper';
+export type {
+    IStepperProps,
+    IStepperStyleConfig,
+    IStepperState,
+    IStepperStep,
+    StepperVariant,
+    StepperOrientation,
+    StepperStepStatus
+} from './Stepper';
+
+// SearchBar molecule
+export { default as SearchBar } from './SearchBar';
+export type {
+    ISearchBarProps,
+    ISearchBarStyleConfig,
+    ISearchBarState,
+    ISearchBarSuggestion,
+    SearchBarVariant,
+    SearchBarSize
+} from './SearchBar';
+
+// Timeline molecule
+export { default as Timeline } from './Timeline';
+export type {
+    ITimelineProps,
+    ITimelineStyleConfig,
+    ITimelineState,
+    ITimelineItem,
+    TimelineVariant,
+    TimelineOrientation,
+    TimelineAlignment,
+    TimelineItemStatus
+} from './Timeline';
+
+// Rating molecule
+export { default as Rating } from './Rating';
+export type {
+    IRatingProps,
+    IRatingStyleConfig,
+    IRatingState,
+    RatingVariant,
+    RatingIcon,
+    RatingPrecision
+} from './Rating';
+
+// Carousel molecule
+export { default as Carousel } from './Carousel';
+export type {
+    ICarouselProps,
+    ICarouselStyleConfig,
+    ICarouselState,
+    ICarouselSlide,
+    ICarouselNavigation,
+    CarouselVariant,
+    CarouselAnimation
+} from './Carousel';
+
+// Chip molecule
+export { default as Chip } from './Chip';
+export type {
+    IChipProps,
+    IChipStyleConfig,
+    IChipState,
+    ChipVariant,
+    ChipSize,
+    ChipShape
+} from './Chip';
+
+// Tree molecule
+export { default as Tree } from './Tree';
+export type {
+    ITreeProps,
+    ITreeStyleConfig,
+    ITreeState,
+    ITreeNode,
+    TreeVariant,
+    TreeNodeExpansionState,
+    TreeNodeSelectionState
+} from './Tree';
+
+// Table molecule
+export { default as Table } from './Table';
+export type {
+    ITableProps,
+    ITableStyleConfig,
+    ITableState,
+    ITableColumn,
+    ITableRow,
+    ITablePagination,
+    ITableSelection,
+    TableVariant,
+    TableSize,
+    TableSortDirection
+} from './Table';
+
 // CommentCard molecule
 export { default as CommentCard } from './CommentCard';
 export type {
