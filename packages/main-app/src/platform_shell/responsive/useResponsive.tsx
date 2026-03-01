@@ -55,9 +55,10 @@ export const ResponsiveProvider: React.FC<ResponsiveProviderProps> = ({ children
     isWide: display === 'wide'
   };
 
-  return React.createElement(
-    ResponsiveContext.Provider,
-    { value: contextValue, children }
+  return (
+    <ResponsiveContext.Provider value={contextValue}>
+      {children}
+    </ResponsiveContext.Provider>
   );
 };
 

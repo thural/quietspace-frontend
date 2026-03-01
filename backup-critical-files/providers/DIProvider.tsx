@@ -80,10 +80,10 @@ class DIProvider extends PureComponent<IDIProviderProps> {
       scope: undefined
     }), [diContainer]);
 
-    return React.createElement(
-      ReactDIContext.Provider,
-      { value: contextValue },
-      children
+    return (
+      <ReactDIContext.Provider value={contextValue}>
+        {children}
+      </ReactDIContext.Provider>
     );
   }
 }

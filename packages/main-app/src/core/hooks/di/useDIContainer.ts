@@ -43,10 +43,10 @@ export const DIProvider = ({ children, container }: { children: React.ReactNode;
     provider: container as any
   };
 
-  return React.createElement(
-    ReactDIContext.Provider,
-    { value: contextValue },
-    children
+  return (
+    <ReactDIContext.Provider value={contextValue}>
+      {children}
+    </ReactDIContext.Provider>
   );
 };
 

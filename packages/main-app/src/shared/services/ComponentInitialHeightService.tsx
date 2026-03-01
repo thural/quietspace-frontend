@@ -5,8 +5,9 @@
  * initial height calculation for components before they are mounted.
  */
 
-import React, { ReactElement } from 'react';
-import ReactDOM from 'react-dom/client';
+import * as React from 'react';
+import { ReactElement } from 'react';
+import * as ReactDOM from 'react-dom/client';
 import { getComponentHeightService } from './ComponentHeightService';
 
 // Initial height service interface
@@ -64,9 +65,11 @@ class ComponentInitialHeightService implements IComponentInitialHeightService {
             const containerRef = { current: null as HTMLDivElement | null };
 
             // Create wrapper element for measurement
-            const wrapperElement = React.createElement('div', {
-                ref: containerRef
-            }, component);
+            const wrapperElement = (
+                <div ref={containerRef}>
+                    {component}
+                </div>
+            );
 
             root.render(wrapperElement);
 
@@ -113,9 +116,11 @@ class ComponentInitialHeightService implements IComponentInitialHeightService {
             const containerRef = { current: null as HTMLDivElement | null };
 
             // Create wrapper element for measurement
-            const wrapperElement = React.createElement('div', {
-                ref: containerRef
-            }, component);
+            const wrapperElement = (
+                <div ref={containerRef}>
+                    {component}
+                </div>
+            );
 
             root.render(wrapperElement);
 

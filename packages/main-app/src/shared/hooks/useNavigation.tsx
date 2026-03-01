@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
+import * as React from 'react';
+import { createContext, useContext, useState } from 'react';
 import { createNavigationHookService } from './NavigationHookService';
 
 /**
@@ -12,10 +13,10 @@ const NavigationContext = createContext<ReturnType<typeof createNavigationHookSe
 export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [service] = useState(() => createNavigationHookService());
 
-    return React.createElement(
-        NavigationContext.Provider,
-        { value: service },
-        children
+    return (
+        <NavigationContext.Provider value={service} >
+            {children}
+        </NavigationContext.Provider>
     );
 };
 
