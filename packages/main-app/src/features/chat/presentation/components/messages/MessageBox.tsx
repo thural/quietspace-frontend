@@ -1,77 +1,77 @@
 /** @jsx jsx */
 /** @jsxFrag */
-import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 
-// Mock types and components for now - in real implementation these would be the actual types
+// Mock types
 interface MessageResponse {
   id: string;
-  text: string;
-  senderId: string;
-  createDate?: string;
-  isSeen?: boolean;
+  content: string;
+  sender: string;
+  timestamp: Date;
+  seen: boolean;
 }
 
-interface MessageCardProps {
-  message: string;
-  sender: {
-    name: string;
-  };
-  timestamp: string;
-  isOwn: boolean;
-  status: 'sent' | 'read';
-  showDelete: boolean;
-  onDelete: () => void;
-  onClick: () => void;
+interface ResId {
+  id: string;
 }
 
-const MockMessageCard = ({
-  message,
-  sender,
-  timestamp,
-  isOwn,
-  status,
-  showDelete,
-  onDelete,
-  onClick
-}: MessageCardProps) => (
+interface MockMessageCardProps {
+  message: MessageResponse;
+  user: any;
+  messageSeenStatus: boolean;
+  onDelete?: () => void;
+  isHovering: boolean;
+}
+
+const MockMessageCard: React.FC<MockMessageCardProps> = ({ 
+  message, 
+  user, 
+  messageSeenStatus, 
+  onDelete, 
+  isHovering 
+}) => (
   <div className={css`
-    background: ${isOwn ? '#3b82f6' : 'white'};
-    color: ${isOwn ? 'white' : '#111827'};
-    padding: 12px 16px;
-    border-radius: 12px;
+    padding: 12px;
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
     margin-bottom: 8px;
-    max-width: 70%;
-    align-self: ${isOwn ? 'flex-end' : 'flex-start'};
     position: relative;
-    cursor: pointer;
     
-    &:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
+    ${isHovering && css`
+      border-color: #3b82f6;
+      box-shadow: 0 2px 4px rgba(59, 130, 246, 0.1);
+    `}
   `}>
     <div className={css`
-      font-size: 14px;
-      line-height: 1.4;
+      font-weight: 600;
+      color: #374151;
       margin-bottom: 4px;
-    `}>
-      {message}
-    </div>
-
+    `}>{message.sender}</div>
+    
     <div className={css`
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      color: #6b7280;
       font-size: 12px;
-      color: ${isOwn ? 'rgba(255, 255, 255, 0.7)' : '#6b7280'};
+      margin-bottom: 8px;
+    `}>{message.timestamp.toLocaleTimeString()}</div>
+    
+    <div className={css`
+      color: #1f2937;
+      line-height: 1.5;
+    `}>{message.content}</div>
+    
+    <div className={css`
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      font-size: 10px;
+      color: ${messageSeenStatus ? '#10b981' : '#6b7280'};
     `}>
-      <span>{sender.name}</span>
-      <span>{timestamp}</span>
+      {messageSeenStatus ? '✓✓' : '✓'}
     </div>
-
-    {showDelete && (
+    
+    {isHovering && onDelete && (
       <button
         onClick={onDelete}
         className={css`
@@ -100,116 +100,154 @@ const MockMessageCard = ({
 interface IMessageBoxProps {
   message: MessageResponse;
   style?: React.CSSProperties;
-  onDelete?: (messageId: string) => void;
+  onDelete?: (messageId: ResId) => void;
 }
 
 interface IMessageBoxState {
+  user: any;
+  messageSeenStatus: boolean;
   isHovering: boolean;
+  error?: Error | null;
 }
 
 /**
- * Message Box Class Component
+ * MessageBox Class Component
  * 
- * MessageBox component that displays a message and provides options for deletion.
+ * Enterprise message box component with hover states,
+ * deletion functionality, and message status display.
  */
-export class MessageBox extends PureComponent<IMessageBoxProps, IMessageBoxState> {
+class MessageBox extends PureComponent<IMessageBoxProps, IMessageBoxState> {
   constructor(props: IMessageBoxProps) {
     super(props);
-
+    
     this.state = {
-      isHovering: false
+      user: { name: props.message.sender, id: 'user1' },
+      messageSeenStatus: props.message.seen,
+      isHovering: false,
+      error: null
     };
   }
 
-  public override componentDidMount(): void {
-    // Component initialization logic
+  public override componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    console.error('MessageBox caught an error:', error, errorInfo);
+    this.setState({ error });
   }
 
-  public override componentWillUnmount(): void {
-    // Component cleanup logic
-  }
-
+  /**
+   * Handle mouse over event
+   */
   private handleMouseOver = (): void => {
     this.setState({ isHovering: true });
   };
 
+  /**
+   * Handle mouse out event
+   */
   private handleMouseOut = (): void => {
     this.setState({ isHovering: false });
   };
 
+  /**
+   * Handle message deletion
+   */
   private handleDeleteMessage = (): void => {
     const { message, onDelete } = this.props;
-
+    
     if (onDelete) {
-      onDelete(message.id);
+      onDelete({ id: message.id });
     } else {
-      console.log(`Delete message: ${message.id}`);
+      // Default delete behavior
+      console.log('Deleting message:', message.id);
     }
   };
 
-  private handleMessageClick = (): void => {
-    const { message } = this.props;
-    console.log(`Message clicked: ${message.id}`);
+  /**
+   * Render error state
+   */
+  private renderError = (error: Error): ReactNode => {
+    return (
+      <div className={css`
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 20px;
+      `}>
+        <div className={css`
+          text-align: center;
+        `}>
+          <h3 className={css`
+            font-size: 16px;
+            font-weight: bold;
+            color: #dc2626;
+            margin: 0 0 8px 0;
+          `}>🚨 Message Error</h3>
+          
+          <p className={css`
+            font-size: 14px;
+            color: #7f1d1d;
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+          `}>
+            {error.message}
+          </p>
+          
+          <button
+            onClick={() => window.location.reload()}
+            className={css`
+              padding: 6px 12px;
+              background: #3b82f6;
+              color: white;
+              border: none;
+              border-radius: 4px;
+              font-size: 12px;
+              font-weight: 500;
+              cursor: pointer;
+              transition: background-color 0.2s ease;
+              
+              &:hover {
+                background: #2563eb;
+              }
+            `}
+          >
+            🔄 Reload
+          </button>
+        </div>
+      </div>
+    );
   };
-
-  // Mock user data - in real implementation this would come from user context
-  private getCurrentUser = () => ({
-    id: 'current-user',
-    username: 'Current User'
-  });
-
-  private getMessageSeenStatus = () => ({
-    isSeen: this.props.message.isSeen || false
-  });
 
   public override render(): ReactNode {
     const { message, style } = this.props;
-    const { isHovering } = this.state;
+    const { user, messageSeenStatus, isHovering, error } = this.state;
 
-    const user = this.getCurrentUser();
-    const messageSeenStatus = this.getMessageSeenStatus();
-
-    // Convert message data to MessageCard props
-    const messageCardProps: MessageCardProps = {
-      message: message.text,
-      sender: user ? {
-        name: user.username,
-      } : {
-        name: 'Unknown User',
-      },
-      timestamp: new Date(message.createDate || Date.now()).toLocaleString(),
-      isOwn: message.senderId === user?.id,
-      status: messageSeenStatus.isSeen ? 'read' : 'sent',
-      showDelete: message.senderId === user?.id && isHovering,
-      onDelete: this.handleDeleteMessage,
-      onClick: this.handleMessageClick,
-    };
+    if (error) {
+      return this.renderError(error);
+    }
 
     return (
       <div
+        style={style}
+        className={css`
+          position: relative;
+          transition: all 0.2s ease;
+        `}
         onMouseOver={this.handleMouseOver}
         onMouseOut={this.handleMouseOut}
-        style={style}
-        className={this.getContainerStyles()}
       >
-        <MockMessageCard {...messageCardProps} />
+        <MockMessageCard
+          message={message}
+          user={user}
+          messageSeenStatus={messageSeenStatus}
+          onDelete={isHovering ? this.handleDeleteMessage : undefined}
+          isHovering={isHovering}
+        />
       </div>
     );
   }
-
-  // Style methods
-  private getContainerStyles = (): string => css`
-    // Container styles
-  `;
 }
-
-/**
- * Memoized version of MessageBox component for performance optimization.
- */
-export const MemoizedMessageBox = React.memo(MessageBox, (prevProps, nextProps) =>
-  prevProps.message.id === nextProps.message.id &&
-  prevProps.message.text === nextProps.message.text &&
-  prevProps.message.isSeen === nextProps.message.isSeen
-);
 
 export default MessageBox;

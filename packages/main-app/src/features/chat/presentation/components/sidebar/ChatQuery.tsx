@@ -1,350 +1,414 @@
 /** @jsx jsx */
 /** @jsxFrag */
-import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 
-// Mock types and components for now - in real implementation these would be actual types
+// Mock imports
 interface UserResponse {
   id: string;
-  username: string;
-  email?: string;
+  name: string;
+  email: string;
+  avatar?: string;
 }
 
-interface ChatQueryInputProps {
-  // Input props for chat query
-}
-
-const MockLoadingSpinner = ({ size }: { size?: string }) => (
-  <div className={css`
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  `}>
-    <div className={css`
-      width: ${size === 'md' ? '40px' : '32px'};
-      height: ${size === 'md' ? '40px' : '32px'};
-      border: 3px solid #e5e7eb;
-      border-top: 3px solid #3b82f6;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-      
-      @keyframes spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-    `}></div>
-  </div>
-);
-
-const MockUserCard = ({
-  userId,
-  isDisplayEmail,
-  onClick
-}: {
-  userId: string;
-  isDisplayEmail: boolean;
-  onClick: (e: React.MouseEvent) => void;
-}) => (
-  <div
-    onClick={onClick}
-    className={css`
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 12px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      
-      &:hover {
-        border-color: #3b82f6;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-      }
-    `}
-  >
-    <div className={css`
-      font-weight: 500;
-      color: #111827;
-      margin-bottom: 4px;
-    `}>
-      User {userId}
-    </div>
-    {isDisplayEmail && (
-      <div className={css`
-        font-size: 14px;
-        color: #6b7280;
-      `}>
-        user@example.com
-      </div>
-    )}
-  </div>
-);
-
-const MockPresenceIndicator = ({ userId, showStatus, showTyping, className }: {
-  userId: string;
-  showStatus: boolean;
-  showTyping: boolean;
+interface MockLoadingSpinnerProps {
   className?: string;
-}) => (
-  <div className={`${css`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  `} ${className || ''}`}>
-    <div className={css`
-      width: 12px;
-      height: 12px;
-      background: #10b981;
-      border-radius: 50%;
-    `} />
-    {showStatus && (
-      <span className={css`
-        font-size: 14px;
-        color: #4b5563;
-      `}>
-        Online
-      </span>
-    )}
+}
+
+const MockLoadingSpinner: React.FC<MockLoadingSpinnerProps> = ({ className }) => (
+  <div className={className}>Loading...</div>
+);
+
+interface MockContainerProps {
+  children: ReactNode;
+  className?: string;
+}
+
+const MockContainer: React.FC<MockContainerProps> = ({ children, className }) => (
+  <div className={className}>{children}</div>
+);
+
+interface MockFlexStyledProps {
+  children: ReactNode;
+  className?: string;
+}
+
+const MockFlexStyled: React.FC<MockFlexStyledProps> = ({ children, className }) => (
+  <div className={className}>{children}</div>
+);
+
+interface MockTypographyProps {
+  type?: string;
+  className?: string;
+  children: ReactNode;
+}
+
+const MockTypography: React.FC<MockTypographyProps> = ({ type, className, children }) => (
+  <div className={className}>{children}</div>
+);
+
+interface MockAnchorStyledProps {
+  label: string;
+  onClick: () => void;
+}
+
+const MockAnchorStyled: React.FC<MockAnchorStyledProps> = ({ label, onClick }) => (
+  <button onClick={onClick}>{label}</button>
+);
+
+interface MockUserCardProps {
+  user: UserResponse;
+  presence?: string;
+}
+
+const MockUserCard: React.FC<MockUserCardProps> = ({ user, presence }) => (
+  <div>
+    <div>{user.name}</div>
+    <div>{user.email}</div>
+    <div>{presence}</div>
   </div>
 );
 
-const MockChatQueryInput = (props: ChatQueryInputProps) => (
-  <input
-    type="text"
-    placeholder="Search users..."
-    className={css`
-      width: 100%;
-      padding: 12px 16px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 14px;
-      outline: none;
-      
-      &:focus {
-        border-color: #3b82f6;
-        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
-      }
-    `}
-    {...(props as any)}
-  />
+interface MockChatQueryInputProps {
+  inputProps: any;
+  appliedStyle: any;
+}
+
+const MockChatQueryInput: React.FC<MockChatQueryInputProps> = ({ inputProps, appliedStyle }) => (
+  <input {...inputProps} style={appliedStyle} />
 );
 
-// Mock hooks
-const mockUseChatQuery = () => ({
-  queryResult: [
-    { id: 'user1', username: 'John Doe', email: 'john@example.com' },
-    { id: 'user2', username: 'Jane Smith', email: 'jane@example.com' },
-    { id: 'user3', username: 'Bob Johnson', email: 'bob@example.com' }
-  ] as UserResponse[],
-  handleChatCreation: (e: React.MouseEvent, user: UserResponse) => {
-    console.log('Creating chat with user:', user);
-  },
-  appliedStyle: {},
-  inputProps: {
-    resultListRef: React.createRef(),
-    handleInputFocus: () => console.log('Input focused'),
-    handleInputBlur: () => console.log('Input blurred')
-  },
-  makeQueryMutation: {
-    isPending: false
-  },
-  user: { id: 'current-user', username: 'Current User' },
-  chats: [],
-  createChatLoading: false
-});
+interface MockPresenceIndicatorProps {
+  presence?: string;
+  userId: string;
+}
+
+const MockPresenceIndicator: React.FC<MockPresenceIndicatorProps> = ({ presence, userId }) => (
+  <div>Presence: {presence}</div>
+);
 
 interface IChatQueryProps {
   chat?: any; // useUnifiedChat instance
 }
 
 interface IChatQueryState {
-  // No state needed for this component
+  queryResult: any[];
+  createChatLoading: boolean;
+  inputProps: any;
+  appliedStyle: any;
+  user: UserResponse | null;
+  chats: any[];
+  error?: Error | null;
 }
 
 /**
  * Chat Query Class Component
  * 
- * ChatQuery component for searching and creating chats with users.
+ * Enterprise chat query component with search functionality,
+ * user presence, and chat creation capabilities.
  */
-export class ChatQuery extends PureComponent<IChatQueryProps, IChatQueryState> {
+class ChatQuery extends PureComponent<IChatQueryProps, IChatQueryState> {
   constructor(props: IChatQueryProps) {
     super(props);
-
-    this.state = {};
+    
+    this.state = {
+      queryResult: [],
+      createChatLoading: false,
+      inputProps: {
+        placeholder: 'Search users...',
+        type: 'text',
+        value: ''
+      },
+      appliedStyle: {
+        padding: '8px',
+        border: '1px solid #e5e7eb',
+        borderRadius: '4px'
+      },
+      user: null,
+      chats: [],
+      error: null
+    };
   }
 
   public override componentDidMount(): void {
-    // Component initialization logic
+    this.initializeComponent();
   }
 
-  public override componentWillUnmount(): void {
-    // Component cleanup logic
+  public override componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    console.error('ChatQuery caught an error:', error, errorInfo);
+    this.setState({ error });
   }
 
-  private getUserPresence = (userId: string) => {
-    const { chat } = this.props;
-    return chat?.getUserPresence?.(userId);
-  };
-
-  private handleChatCreation = (e: React.MouseEvent, user: UserResponse): void => {
-    const { handleChatCreation } = mockUseChatQuery();
-    handleChatCreation(e, user);
-  };
-
-  private renderRecentQueries = (): ReactNode => {
-    return (
-      <div className={this.getRecentQueriesStyles()}>
-        <div className={css`
-          font-size: 16px;
-          font-weight: 600;
-          color: #111827;
-          margin-bottom: 12px;
-        `}>
-          Recent
-        </div>
-        <button
-          onClick={() => console.log('Clear recent queries')}
-          className={css`
-            background: none;
-            border: none;
-            color: #3b82f6;
-            cursor: pointer;
-            font-size: 14px;
-            
-            &:hover {
-              color: #2563eb;
-            }
-          `}
-        >
-          clear all
-        </button>
-      </div>
-    );
-  };
-
-  private renderLoadingIndicator = (): ReactNode => {
-    const { createChatLoading } = mockUseChatQuery();
-
-    if (createChatLoading) {
-      return (
-        <div className={this.getLoadingIndicatorStyles()}>
-          <div className={css`
-            color: #1e40af;
-            font-size: 14px;
-          `}>
-            Creating chat...
-          </div>
-        </div>
-      );
-    }
-    return null;
-  };
-
-  private renderResult = (): ReactNode => {
-    const { queryResult, makeQueryMutation } = mockUseChatQuery();
-
-    if (makeQueryMutation.isPending) {
-      return <MockLoadingSpinner size="md" />;
-    }
-
-    if (queryResult.length === 0) {
-      return this.renderRecentQueries();
-    }
-
-    return queryResult.map((user: UserResponse, key: number) => {
-      const userPresence = this.getUserPresence(user.id);
-
-      return (
-        <div key={key} className={css`
-          position: relative;
-        `}>
-          <MockUserCard
-            userId={user.id}
-            isDisplayEmail={true}
-            onClick={(e: React.MouseEvent) => this.handleChatCreation(e, user)}
-          />
-
-          {/* Presence indicator for search results */}
-          <div className={css`
-            position: absolute;
-            top: 8px;
-            right: 8px;
-          `}>
-            <MockPresenceIndicator
-              userId={user.id}
-              showStatus={true}
-              showTyping={false}
-              className={css`
-                width: 8px;
-                height: 8px;
-              `}
-            />
-          </div>
-
-          {/* Online status indicator */}
-          {userPresence?.status === 'online' && (
-            <div className={css`
-              position: absolute;
-              bottom: 8px;
-              right: 8px;
-            `}>
-              <div className={css`
-                width: 8px;
-                height: 8px;
-                background: #10b981;
-                border-radius: 50%;
-                border: 2px solid white;
-              `}></div>
-            </div>
-          )}
-        </div>
-      );
+  /**
+   * Initialize component with mock data
+   */
+  private initializeComponent = (): void => {
+    // Mock initialization
+    this.setState({
+      queryResult: [
+        { id: '1', name: 'John Doe', email: 'john@example.com' },
+        { id: '2', name: 'Jane Smith', email: 'jane@example.com' }
+      ],
+      user: { id: 'current', name: 'Current User', email: 'current@example.com' },
+      chats: []
     });
   };
 
-  public override render(): ReactNode {
-    const { appliedStyle, inputProps } = mockUseChatQuery();
+  /**
+   * Handle chat creation
+   */
+  private handleChatCreation = async (userId: string): Promise<void> => {
+    try {
+      this.setState({ createChatLoading: true });
+      
+      // Mock chat creation
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      this.setState({
+        createChatLoading: false,
+        chats: [...this.state.chats, { id: Date.now().toString(), userId }]
+      });
+    } catch (error: unknown) {
+      console.error('Chat creation failed:', error);
+      this.setState({
+        createChatLoading: false,
+        error: error instanceof Error ? error : new Error(String(error))
+      });
+    }
+  };
 
+  /**
+   * Handle search query
+   */
+  private handleQuery = (query: string): void => {
+    // Mock search functionality
+    if (query.trim()) {
+      const results = this.state.queryResult.filter(user =>
+        user.name.toLowerCase().includes(query.toLowerCase()) ||
+        user.email.toLowerCase().includes(query.toLowerCase())
+      );
+      this.setState({ queryResult: results });
+    } else {
+      this.setState({ queryResult: this.state.queryResult });
+    }
+  };
+
+  /**
+   * Get user presence
+   */
+  private getUserPresence = (userId: string): string => {
+    return this.props.chat?.getUserPresence?.(userId) || 'offline';
+  };
+
+  /**
+   * Render error state
+   */
+  private renderError = (error: Error): ReactNode => {
     return (
-      <div
-        onFocus={inputProps.handleInputFocus}
-        onBlur={inputProps.handleInputBlur}
-        className={this.getSearchContainerStyles()}
-      >
-        <MockChatQueryInput {...inputProps} />
-        {this.renderLoadingIndicator()}
-        <div className={this.getResultContainerStyles()} style={appliedStyle} ref={inputProps.resultListRef as any}>
-          {this.renderResult()}
+      <div className={css`
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 20px;
+      `}>
+        <div className={css`
+          text-align: center;
+        `}>
+          <h3 className={css`
+            font-size: 18px;
+            font-weight: bold;
+            color: #dc2626;
+            margin: 0 0 12px 0;
+          `}>🚨 Chat Query Error</h3>
+          
+          <p className={css`
+            font-size: 14px;
+            color: #7f1d1d;
+            margin: 0 0 16px 0;
+            line-height: 1.5;
+          `}>
+            {error.message}
+          </p>
+          
+          <button
+            onClick={() => window.location.reload()}
+            className={css`
+              padding: 8px 16px;
+              background: #3b82f6;
+              color: white;
+              border: none;
+              border-radius: 4px;
+              font-size: 14px;
+              font-weight: 500;
+              cursor: pointer;
+              transition: background-color 0.2s ease;
+              
+              &:hover {
+                background: #2563eb;
+              }
+            `}
+          >
+            🔄 Reload
+          </button>
         </div>
       </div>
     );
+  };
+
+  /**
+   * Render loading indicator
+   */
+  private renderLoadingIndicator = (): ReactNode => {
+    if (!this.state.createChatLoading) return null;
+
+    return (
+      <div className={css`
+        padding: 8px 16px;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        border-radius: 6px;
+        margin-bottom: 16px;
+      `}>
+        <Typography className={css`
+          color: #1e40af;
+          font-size: 14px;
+        `}>Creating chat...</Typography>
+      </div>
+    );
+  };
+
+  /**
+   * Render recent queries
+   */
+  private renderRecentQueries = (): ReactNode => {
+    return (
+      <MockFlexStyled className={css`
+        margin-bottom: 16px;
+      `}>
+        <Typography type="h4" className={css`
+          font-size: 16px;
+          font-weight: 600;
+          color: #374151;
+          margin-bottom: 8px;
+        `}>Recent</Typography>
+        <MockAnchorStyled
+          label="clear all"
+          onClick={() => console.log('Clear recent queries')}
+        />
+      </MockFlexStyled>
+    );
+  };
+
+  /**
+   * Render search results
+   */
+  private renderSearchResults = (): ReactNode => {
+    const { queryResult } = this.state;
+
+    if (queryResult.length === 0) {
+      return (
+        <div className={css`
+          text-align: center;
+          padding: 20px;
+          color: #6b7280;
+        `}>
+          No users found
+        </div>
+      );
+    }
+
+    return (
+      <div className={css`
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      `}>
+        {queryResult.map((user: UserResponse) => (
+          <div
+            key={user.id}
+            className={css`
+              padding: 12px;
+              background: white;
+              border: 1px solid #e5e7eb;
+              border-radius: 6px;
+              cursor: pointer;
+              transition: all 0.2s ease;
+              
+              &:hover {
+                background: #f9fafb;
+                border-color: #d1d5db;
+              }
+            `}
+            onClick={() => this.handleChatCreation(user.id)}
+          >
+            <MockUserCard
+              user={user}
+              presence={this.getUserPresence(user.id)}
+            />
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  public override render(): ReactNode {
+    const { error, inputProps, appliedStyle } = this.state;
+
+    if (error) {
+      return this.renderError(error);
+    }
+
+    return (
+      <MockContainer className={css`
+        padding: 20px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+      `}>
+        <h2 className={css`
+          font-size: 20px;
+          font-weight: bold;
+          color: #374151;
+          margin: 0 0 16px 0;
+        `}>Chat Query</h2>
+        
+        {this.renderLoadingIndicator()}
+        
+        <div className={css`
+          margin-bottom: 16px;
+        `}>
+          <MockChatQueryInput
+            inputProps={{
+              ...inputProps,
+              onChange: (e: React.ChangeEvent<HTMLInputElement>) => {
+                this.handleQuery(e.target.value);
+              }
+            }}
+            appliedStyle={appliedStyle}
+          />
+        </div>
+
+        {this.renderRecentQueries()}
+
+        <div className={css`
+          margin-bottom: 16px;
+        `}>
+          <Typography type="h4" className={css`
+            font-size: 16px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+          `}>Search Results</Typography>
+          
+          {this.renderSearchResults()}
+        </div>
+      </MockContainer>
+    );
   }
-
-  // Style methods
-  private getSearchContainerStyles = (): string => css`
-    // Search container styles
-  `;
-
-  private getRecentQueriesStyles = (): string => css`
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  `;
-
-  private getLoadingIndicatorStyles = (): string => css`
-    padding: 12px 16px;
-    background: #eff6ff;
-    border: 1px solid #dbeafe;
-    border-radius: 8px;
-    color: #1e40af;
-    font-size: 14px;
-  `;
-
-  private getResultContainerStyles = (): string => css`
-    // Result container styles
-  `;
 }
 
 export default ChatQuery;

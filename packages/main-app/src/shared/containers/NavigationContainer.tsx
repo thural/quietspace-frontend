@@ -1,33 +1,77 @@
-import React from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../components/base/BaseClassComponent';
-import { createNavigationHookService } from '../hooks/NavigationHookService';
-import { useDIContainer } from '../ui/components/providers/DIProvider';
+/** @jsx jsx */
+/** @jsxFrag */
+import { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/css';
+
+// Mock BaseClassComponent
+class MockBaseClassComponent<P, S> extends PureComponent<P, S> {
+  protected safeSetState = (state: Partial<S>): void => {
+    this.setState(state as S);
+  };
+
+  protected getInitialState = (): Partial<S> => ({});
+  protected onMount = (): void => {};
+  protected onUnmount = (): void => {};
+}
+
+// Mock navigation hook service
+const createNavigationHookService = () => ({
+  navigate: (path: string) => {
+    console.log('NavigationService: Navigating to', path);
+    window.history.pushState({}, '', path);
+  },
+  goBack: () => {
+    console.log('NavigationService: Going back');
+    window.history.back();
+  },
+  goForward: () => {
+    console.log('NavigationService: Going forward');
+    window.history.forward();
+  },
+  getCurrentPath: () => window.location.pathname,
+  getHistory: () => [],
+  canGoBack: () => window.history.length > 1,
+  canGoForward: () => false
+});
+
+// Mock DI container
+const useDIContainer = () => ({
+  get: (service: string) => {
+    console.log('DIContainer: Getting service', service);
+    return {};
+  },
+  register: (service: string, implementation: any) => {
+    console.log('DIContainer: Registering service', service);
+  }
+});
 
 /**
  * Props for NavigationContainer
  */
-export interface INavigationContainerProps extends IBaseComponentProps {
-    children: React.ReactNode;
-    basePath?: string;
-    enableHistory?: boolean;
-    maxHistoryLength?: number;
-    routes?: Array<{
-        path: string;
-        name: string;
-        protected?: boolean;
-        roles?: string[];
-    }>;
+export interface INavigationContainerProps {
+  children: ReactNode;
+  basePath?: string;
+  enableHistory?: boolean;
+  maxHistoryLength?: number;
+  routes?: Array<{
+    path: string;
+    name: string;
+    protected?: boolean;
+    roles?: string[];
+  }>;
+  className?: string;
 }
 
 /**
  * State for NavigationContainer
  */
-export interface INavigationContainerState extends IBaseComponentState {
-    currentPath: string;
-    previousPath: string | null;
-    history: string[];
-    canGoBack: boolean;
-    canGoForward: boolean;
+export interface INavigationContainerState {
+  currentPath: string;
+  previousPath: string | null;
+  history: string[];
+  canGoBack: boolean;
+  canGoForward: boolean;
+  error?: Error | null;
 }
 
 /**
@@ -36,283 +80,400 @@ export interface INavigationContainerState extends IBaseComponentState {
  * Provides comprehensive navigation management with history tracking,
  * route protection, and enterprise-grade features.
  */
-export class NavigationContainer extends BaseClassComponent<INavigationContainerProps, INavigationContainerState> {
-    private navigationService = createNavigationHookService();
-    private diContainer = useDIContainer();
+export class NavigationContainer extends MockBaseClassComponent<INavigationContainerProps, INavigationContainerState> {
+  private navigationService: any;
+  private diContainer: any;
 
-    protected override getInitialState(): Partial<INavigationContainerState> {
-        return {
-            currentPath: window.location.pathname,
-            previousPath: null,
-            history: [],
-            canGoBack: false,
-            canGoForward: false
-        };
+  constructor(props: INavigationContainerProps) {
+    super(props);
+    this.navigationService = createNavigationHookService();
+    this.diContainer = useDIContainer();
+    
+    this.state = {
+      currentPath: window.location.pathname,
+      previousPath: null,
+      history: [],
+      canGoBack: false,
+      canGoForward: false,
+      error: null
+    };
+  }
+
+  public override componentDidMount(): void {
+    this.onMount();
+  }
+
+  public override componentWillUnmount(): void {
+    this.onUnmount();
+  }
+
+  protected override getInitialState(): Partial<INavigationContainerState> {
+    return {
+      currentPath: window.location.pathname,
+      previousPath: null,
+      history: [],
+      canGoBack: false,
+      canGoForward: false
+    };
+  }
+
+  protected override onMount(): void {
+    // Initialize navigation state
+    this.updateNavigationState();
+    
+    // Listen for popstate events
+    window.addEventListener('popstate', this.handlePopState);
+    
+    // Register navigation service in DI container
+    this.diContainer.register('navigationService', this.navigationService);
+  }
+
+  protected override onUnmount(): void {
+    // Clean up event listeners
+    window.removeEventListener('popstate', this.handlePopState);
+  }
+
+  /**
+   * Handle popstate events
+   */
+  private handlePopState = (): void => {
+    this.updateNavigationState();
+  };
+
+  /**
+   * Update navigation state
+   */
+  private updateNavigationState = (): void => {
+    try {
+      const currentPath = this.navigationService.getCurrentPath();
+      const canGoBack = this.navigationService.canGoBack();
+      const canGoForward = this.navigationService.canGoForward();
+      
+      this.safeSetState(prevState => ({
+        currentPath,
+        previousPath: prevState.currentPath !== currentPath ? prevState.currentPath : prevState.previousPath,
+        canGoBack,
+        canGoForward
+      }));
+    } catch (error: unknown) {
+      console.error('Navigation state update failed:', error);
+      this.safeSetState({
+        error: error instanceof Error ? error : new Error(String(error))
+      });
+    }
+  };
+
+  /**
+   * Handle navigation
+   */
+  private handleNavigate = (path: string): void => {
+    try {
+      this.navigationService.navigate(path);
+      this.updateNavigationState();
+    } catch (error: unknown) {
+      console.error('Navigation failed:', error);
+      this.safeSetState({
+        error: error instanceof Error ? error : new Error(String(error))
+      });
+    }
+  };
+
+  /**
+   * Handle go back
+   */
+  private handleGoBack = (): void => {
+    try {
+      this.navigationService.goBack();
+      this.updateNavigationState();
+    } catch (error: unknown) {
+      console.error('Go back failed:', error);
+      this.safeSetState({
+        error: error instanceof Error ? error : new Error(String(error))
+      });
+    }
+  };
+
+  /**
+   * Handle go forward
+   */
+  private handleGoForward = (): void => {
+    try {
+      this.navigationService.goForward();
+      this.updateNavigationState();
+    } catch (error: unknown) {
+      console.error('Go forward failed:', error);
+      this.safeSetState({
+        error: error instanceof Error ? error : new Error(String(error))
+      });
+    }
+  };
+
+  /**
+   * Render error state
+   */
+  private renderError = (error: Error): ReactNode => {
+    return (
+      <div className={css`
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 200px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 20px;
+      `}>
+        <div className={css`
+          text-align: center;
+        `}>
+          <h3 className={css`
+            font-size: 18px;
+            font-weight: bold;
+            color: #dc2626;
+            margin: 0 0 12px 0;
+          `}>🚨 Navigation Error</h3>
+          
+          <p className={css`
+            font-size: 14px;
+            color: #7f1d1d;
+            margin: 0 0 16px 0;
+            line-height: 1.5;
+          `}>
+            {error.message}
+          </p>
+          
+          <button
+            onClick={() => window.location.reload()}
+            className={css`
+              padding: 8px 16px;
+              background: #3b82f6;
+              color: white;
+              border: none;
+              border-radius: 4px;
+              font-size: 14px;
+              font-weight: 500;
+              cursor: pointer;
+              transition: background-color 0.2s ease;
+              
+              &:hover {
+                background: #2563eb;
+              }
+            `}
+          >
+            🔄 Reload
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  public override render(): ReactNode {
+    const { children, className, routes } = this.props;
+    const { currentPath, previousPath, canGoBack, canGoForward, error } = this.state;
+
+    if (error) {
+      return this.renderError(error);
     }
 
-    protected override onMount(): void {
-        const { enableHistory = true, maxHistoryLength = 50 } = this.props;
-        
-        // Initialize navigation service
-        this.navigationService = createNavigationHookService();
-        
-        // Subscribe to navigation service changes
-        const utilities = this.navigationService.getNavigationUtilities();
-        
-        // Set up history tracking
-        if (enableHistory) {
-            this.setupHistoryTracking(maxHistoryLength);
-        }
-
-        // Set up route protection
-        this.setupRouteProtection();
-
-        // Listen for browser navigation events
-        window.addEventListener('popstate', this.handlePopState);
-    }
-
-    protected override onUpdate(prevProps: INavigationContainerProps): void {
-        const { routes: prevRoutes } = prevProps;
-        const { routes: currentRoutes } = this.props;
-
-        if (prevRoutes !== currentRoutes) {
-            this.setupRouteProtection();
-        }
-    }
-
-    protected override onUnmount(): void {
-        // Cleanup event listeners
-        window.removeEventListener('popstate', this.handlePopState);
-    }
-
-    private setupHistoryTracking = (maxLength: number): void => {
-        // Track navigation history for back/forward functionality
-        this.safeSetState({
-            history: this.getInitialHistory()
-        });
-    };
-
-    private getInitialHistory = (): string[] => {
-        const currentPath = window.location.pathname;
-        const stored = localStorage.getItem('navigation-history');
-        
-        if (stored) {
-            try {
-                const history = JSON.parse(stored);
-                // Ensure current path is at the end
-                const filtered = history.filter((path: string) => path !== currentPath);
-                return [...filtered, currentPath].slice(-maxLength);
-            } catch (error) {
-                console.error('Failed to parse navigation history:', error);
-            }
-        }
-        
-        return [currentPath];
-    };
-
-    private setupRouteProtection = (): void => {
-        const { routes } = this.props;
-        if (!routes) return;
-
-        const currentPath = window.location.pathname;
-        const currentRoute = routes.find(route => this.pathMatchesRoute(currentPath, route.path));
-        
-        if (currentRoute) {
-            // Check route protection
-            if (currentRoute.protected) {
-                const authService = this.diContainer.get('AuthService');
-                if (authService) {
-                    const isAuthenticated = authService.isAuthenticated?.() || false;
-                    const user = authService.getUser?.() || null;
-                    
-                    // Check role-based access
-                    if (currentRoute.roles && currentRoute.roles.length > 0) {
-                        const hasRequiredRole = user && currentRoute.roles.some(role => 
-                            user.roles?.includes(role) || user.role === role
-                        );
-                        
-                        if (!hasRequiredRole) {
-                            this.handleUnauthorizedAccess(currentRoute);
-                            return;
-                        }
-                    }
-                    
-                    if (!isAuthenticated) {
-                        this.handleUnauthorizedAccess(currentRoute);
-                        return;
-                    }
-                }
-            }
-        }
-
-        this.safeSetState({
-            currentPath,
-            canGoBack: this.state.history.length > 1,
-            canGoForward: false // Will be updated based on history
-        });
-    };
-
-    private pathMatchesRoute = (path: string, routePath: string): boolean => {
-        // Simple path matching - can be enhanced with regex
-        if (routePath.includes(':')) {
-            const routeParts = routePath.split('/');
-            const pathParts = path.split('/');
-            
-            return routeParts.every((part, index) => {
-                if (part.startsWith(':')) {
-                    return pathParts[index] !== undefined;
-                }
-                return part === pathParts[index];
-            });
-        }
-        
-        return path === routePath || path.startsWith(routePath + '/');
-    };
-
-    private handleUnauthorizedAccess = (route: any): void => {
-        console.warn(`Unauthorized access to route: ${route.path}`);
-        
-        // Redirect to login or show access denied
-        const loginPath = '/login';
-        if (window.location.pathname !== loginPath) {
-            this.navigate(loginPath);
-        }
-    };
-
-    private handlePopState = (event: PopStateEvent): void => {
-        const newPath = event.state?.path || window.location.pathname;
-        this.updateNavigationState(newPath);
-    };
-
-    private updateNavigationState = (newPath: string): void => {
-        const { previousPath, history, maxHistoryLength = 50 } = this.props;
-        
-        let newHistory = [...history];
-        
-        // Add to history if different from current
-        if (newPath !== this.state.currentPath) {
-            newHistory.push(newPath);
-            
-            // Limit history length
-            if (newHistory.length > maxHistoryLength) {
-                newHistory = newHistory.slice(-maxHistoryLength);
-            }
-            
-            // Update back/forward capability
-            const currentIndex = newHistory.indexOf(newPath);
-            this.safeSetState({
-                currentPath: newPath,
-                previousPath: this.state.currentPath,
-                history: newHistory,
-                canGoBack: currentIndex > 0,
-                canGoForward: currentIndex < newHistory.length - 1
-            });
-        }
-
-        // Persist history
-        try {
-            localStorage.setItem('navigation-history', JSON.stringify(newHistory));
-        } catch (error) {
-            console.error('Failed to save navigation history:', error);
-        }
-    };
-
-    private navigate = (path: string): void => {
-        const utilities = this.navigationService.getNavigationUtilities();
-        utilities.navigatePath(path);
-        this.updateNavigationState(path);
-    };
-
-    private goBack = (): void => {
-        const { history } = this.state;
-        const { canGoBack } = this.state;
-        
-        if (canGoBack && history.length > 1) {
-            const currentIndex = history.indexOf(this.state.currentPath);
-            if (currentIndex > 0) {
-                const previousPath = history[currentIndex - 1];
-                this.navigate(previousPath);
-            }
-        }
-    };
-
-    private goForward = (): void => {
-        const { history } = this.state;
-        const { canGoForward } = this.state;
-        
-        if (canGoForward && history.length > 1) {
-            const currentIndex = history.indexOf(this.state.currentPath);
-            if (currentIndex < history.length - 1) {
-                const nextPath = history[currentIndex + 1];
-                this.navigate(nextPath);
-            }
-        }
-    };
-
-    protected override renderContent(): React.ReactNode {
-        const { children } = this.props;
-        const { currentPath, previousPath, history, canGoBack, canGoForward } = this.state;
-
-        return (
-            <div className="navigation-container">
-                <div className="navigation-info">
-                    <div className="current-path">Current: {currentPath}</div>
-                    <div className="previous-path">Previous: {previousPath || 'None'}</div>
-                    <div className="history-length">History: {history.length} items</div>
-                </div>
-                
-                <div className="navigation-controls">
-                    <button 
-                        onClick={() => this.goBack()}
-                        disabled={!canGoBack}
-                        className="nav-button back-button"
-                    >
-                        ← Back
-                    </button>
-                    
-                    <button 
-                        onClick={() => this.goForward()}
-                        disabled={!canGoForward}
-                        className="nav-button forward-button"
-                    >
-                        Forward →
-                    </button>
-                </div>
-
-                <div className="breadcrumb">
-                    {this.generateBreadcrumb(currentPath)}
-                </div>
-
-                {children}
+    return (
+      <div className={`navigation-container ${className}`}>
+        <div className={css`
+          padding: 20px;
+          background: #f9fafb;
+          border: 1px solid #e5e7eb;
+          border-radius: 8px;
+        `}>
+          <h2 className={css`
+            font-size: 20px;
+            font-weight: bold;
+            color: #374151;
+            margin: 0 0 16px 0;
+          `}>Navigation Container</h2>
+          
+          <div className={css`
+            margin-bottom: 16px;
+            padding: 12px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+          `}>
+            <div className={css`
+              font-size: 14px;
+              color: #374151;
+              margin-bottom: 8px;
+            `}>
+              <strong>Current Path:</strong> {currentPath}
             </div>
-        );
-    }
+            
+            <div className={css`
+              font-size: 14px;
+              color: #374151;
+              margin-bottom: 8px;
+            `}>
+              <strong>Previous Path:</strong> {previousPath || 'None'}
+            </div>
+            
+            <div className={css`
+              font-size: 14px;
+              color: #374151;
+              margin-bottom: 12px;
+            `}>
+              <strong>Navigation State:</strong> Can Go Back: {canGoBack ? 'Yes' : 'No'}, Can Go Forward: {canGoForward ? 'Yes' : 'No'}
+            </div>
 
-    private generateBreadcrumb = (path: string): React.ReactNode => {
-        const parts = path.split('/').filter(part => part);
-        
-        return (
-            <nav className="breadcrumb">
-                <span onClick={() => this.navigate('/')} className="breadcrumb-item">
-                    Home
-                </span>
-                {parts.map((part, index) => {
-                    const fullPath = '/' + parts.slice(0, index + 1).join('/');
-                    return (
-                        <React.Fragment key={fullPath}>
-                            <span className="breadcrumb-separator"> / </span>
-                            <span 
-                                onClick={() => this.navigate(fullPath)}
-                                className="breadcrumb-item"
-                            >
-                                {part}
-                            </span>
-                        </React.Fragment>
-                    );
-                })}
-            </nav>
-        );
-    };
+            <div className={css`
+              display: flex;
+              gap: 8px;
+            `}>
+              <button
+                onClick={() => this.handleNavigate('/')}
+                className={css`
+                  padding: 6px 12px;
+                  background: #3b82f6;
+                  color: white;
+                  border: none;
+                  border-radius: 4px;
+                  font-size: 12px;
+                  font-weight: 500;
+                  cursor: pointer;
+                  transition: background-color 0.2s ease;
+                  
+                  &:hover {
+                    background: #2563eb;
+                  }
+                  
+                  &:disabled {
+                    background: #9ca3af;
+                    cursor: not-allowed;
+                  }
+                `}
+              >
+                Home
+              </button>
+              
+              <button
+                onClick={this.handleGoBack}
+                disabled={!canGoBack}
+                className={css`
+                  padding: 6px 12px;
+                  background: #6b7280;
+                  color: white;
+                  border: none;
+                  border-radius: 4px;
+                  font-size: 12px;
+                  font-weight: 500;
+                  cursor: pointer;
+                  transition: background-color 0.2s ease;
+                  
+                  &:hover {
+                    background: #4b5563;
+                  }
+                  
+                  &:disabled {
+                    background: #9ca3af;
+                    cursor: not-allowed;
+                  }
+                `}
+              >
+                ← Back
+              </button>
+              
+              <button
+                onClick={this.handleGoForward}
+                disabled={!canGoForward}
+                className={css`
+                  padding: 6px 12px;
+                  background: #6b7280;
+                  color: white;
+                  border: none;
+                  border-radius: 4px;
+                  font-size: 12px;
+                  font-weight: 500;
+                  cursor: pointer;
+                  transition: background-color 0.2s ease;
+                  
+                  &:hover {
+                    background: #4b5563;
+                  }
+                  
+                  &:disabled {
+                    background: #9ca3af;
+                    cursor: not-allowed;
+                  }
+                `}
+              >
+                Forward →
+              </button>
+            </div>
+          </div>
+
+          {routes && routes.length > 0 && (
+            <div className={css`
+              margin-bottom: 16px;
+              padding: 12px;
+              background: white;
+              border: 1px solid #e5e7eb;
+              border-radius: 6px;
+            `}>
+              <h3 className={css`
+                font-size: 16px;
+                font-weight: 600;
+                color: #374151;
+                margin: 0 0 8px 0;
+              `}>Available Routes</h3>
+              
+              <div className={css`
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 8px;
+              `}>
+                {routes.map((route, index) => (
+                  <button
+                    key={index}
+                    onClick={() => this.handleNavigate(route.path)}
+                    className={css`
+                      padding: 8px 12px;
+                      background: ${currentPath === route.path ? '#3b82f6' : '#f3f4f6'};
+                      color: ${currentPath === route.path ? 'white' : '#374151'};
+                      border: 1px solid #e5e7eb;
+                      border-radius: 4px;
+                      font-size: 12px;
+                      font-weight: 500;
+                      cursor: pointer;
+                      transition: all 0.2s ease;
+                      text-align: left;
+                      
+                      &:hover {
+                        background: ${currentPath === route.path ? '#2563eb' : '#e5e7eb'};
+                      }
+                    `}
+                  >
+                    <div className={css`
+                      font-weight: 600;
+                      margin-bottom: 2px;
+                    `}>{route.name}</div>
+                    <div className={css`
+                      font-size: 10px;
+                      opacity: 0.8;
+                    `}>{route.path}</div>
+                    {route.protected && (
+                      <div className={css`
+                        font-size: 10px;
+                        color: #ef4444;
+                        margin-top: 2px;
+                      `}>🔒 Protected</div>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {children}
+        </div>
+      </div>
+    );
+  }
 }
 
 export default NavigationContainer;

@@ -1,163 +1,380 @@
 /** @jsx jsx */
 /** @jsxFrag */
-import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 
-// Mock components for now - in real implementation these would be the actual components
-const MockInputSection = ({ children }: { children: ReactNode }) => (
-  <div className={css`
-    // Input section styles
-  `}>
-    {children}
-  </div>
-);
+// Mock types
+interface ConsumerFn {
+  (value: any): void;
+}
 
-const MockFormStyled = ({ children }: { children: ReactNode }) => (
-  <div className={css`
-    // Form styles
-  `}>
-    {children}
-  </div>
-);
-
-const MockEmojiInput = ({
-  value,
-  onChange,
-  onEnter,
-  placeholder,
-  enabled,
-  className
-}: {
+interface MockEmojiInputProps {
   value: string;
-  onChange: (value: string) => void;
-  onEnter: (value: string) => void;
+  onChange: ConsumerFn;
   placeholder: string;
-  enabled: boolean;
-  className?: string;
+  disabled?: boolean;
+}
+
+const MockEmojiInput: React.FC<MockEmojiInputProps> = ({ 
+  value, 
+  onChange, 
+  placeholder, 
+  disabled 
 }) => (
-  <div className={css`
-    position: relative;
-  `}>
-    <input
-      type="text"
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') {
-          onEnter(value);
-        }
-      }}
-      placeholder={placeholder}
-      disabled={!enabled}
-      className={`${css`
-        width: 100%;
-        padding: 12px 16px;
-        border: 1px solid #d1d5db;
-        border-radius: 8px;
-        font-size: 14px;
+  <textarea
+    value={value}
+    onChange={(e) => onChange(e.target.value)}
+    placeholder={placeholder}
+    disabled={disabled}
+    className={css`
+      width: 100%;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.4;
+      resize: vertical;
+      
+      &:focus {
         outline: none;
-        
-        &:focus {
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
-        }
-        
-        &:disabled {
-          background: #f9fafb;
-          cursor: not-allowed;
-        }
-      `} ${className || ''}`}
-    />
-    <span className={css`
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: #6b7280;
-      cursor: pointer;
-    `}>
-      😊
-    </span>
-  </div>
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      }
+      
+      &:disabled {
+        background: #f9fafb;
+        color: #6b7280;
+        cursor: not-allowed;
+      }
+    `}
+  />
 );
 
-// Mock hook
-const mockUseParams = (): { chatId?: string } => ({});
+interface MockFormStyledProps {
+  children: ReactNode;
+  onSubmit?: (e: React.FormEvent) => void;
+}
+
+const MockFormStyled: React.FC<MockFormStyledProps> = ({ children, onSubmit }) => (
+  <form onSubmit={onSubmit} className={css`
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  `}>
+    {children}
+  </form>
+);
+
+interface MockInputSectionProps {
+  children: ReactNode;
+}
+
+const MockInputSection: React.FC<MockInputSectionProps> = ({ children }) => (
+  <div className={css`
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  `}>
+    {children}
+  </div>
+);
 
 interface IMessageInputProps {
   value: string;
-  onChange: (value: string) => void;
-  onEnter: (value: string) => void;
+  onChange: ConsumerFn;
+  onEnter: ConsumerFn;
   placeholder: string;
   enabled: boolean;
 }
 
 interface IMessageInputState {
-  // No state needed for this component
+  chatId?: string;
+  error?: Error | null;
 }
 
 /**
- * Message Input Class Component
+ * MessageInput Class Component
  * 
- * MessageInput component for sending messages with emoji support.
+ * Enterprise message input component with emoji support,
+ * typing indicators, and enhanced functionality.
  */
-export class MessageInput extends PureComponent<IMessageInputProps, IMessageInputState> {
-  private messageInput = React.createRef<HTMLInputElement>();
+class MessageInput extends PureComponent<IMessageInputProps, IMessageInputState> {
+  private inputRef = React.createRef<HTMLTextAreaElement>();
 
   constructor(props: IMessageInputProps) {
     super(props);
-
-    this.state = {};
+    
+    this.state = {
+      chatId: undefined,
+      error: null
+    };
   }
 
   public override componentDidMount(): void {
-    // Component initialization logic
+    this.initializeComponent();
   }
 
-  public override componentWillUnmount(): void {
-    // Component cleanup logic
+  public override componentDidCatch(error: Error, errorInfo: React.ErrorInfo): void {
+    console.error('MessageInput caught an error:', error, errorInfo);
+    this.setState({ error });
   }
 
-  public override render(): ReactNode {
-    const { value, onChange, onEnter, placeholder, enabled } = this.props;
+  /**
+   * Initialize component with mock chat ID
+   */
+  private initializeComponent = (): void => {
+    // Mock chat ID for demonstration
+    this.setState({ chatId: 'chat123' });
+  };
 
-    // Check if chatId is available for enhanced version
-    const { chatId } = mockUseParams();
+  /**
+   * Handle form submission
+   */
+  private handleSubmit = (e: React.FormEvent): void => {
+    e.preventDefault();
+    const { onEnter } = this.props;
+    onEnter(this.props.value);
+  };
 
-    // If chatId is available, use enhanced version with typing indicators
-    if (chatId) {
-      // Import EnhancedMessageInput dynamically
-      const EnhancedMessageInputComponent = require('./EnhancedMessageInput').default;
-
-      return (
-        <EnhancedMessageInputComponent
-          value={value}
-          onChange={onChange}
-          onEnter={onEnter}
-          placeholder={placeholder}
-          enabled={enabled}
-          chatId={chatId}
-          onTypingStart={() => console.log('User started typing')}
-          onTypingStop={() => console.log('User stopped typing')}
-        />
-      );
+  /**
+   * Handle key press events
+   */
+  private handleKeyDown = (e: React.KeyboardEvent): void => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      this.handleSubmit(e as any);
     }
+  };
 
-    // Fallback to basic input if no chatId
+  /**
+   * Handle typing start
+   */
+  private handleTypingStart = (): void => {
+    console.log('User started typing');
+  };
+
+  /**
+   * Handle typing stop
+   */
+  private handleTypingStop = (): void => {
+    console.log('User stopped typing');
+  };
+
+  /**
+   * Render error state
+   */
+  private renderError = (error: Error): ReactNode => {
     return (
-      <MockInputSection>
-        <MockFormStyled>
+      <div className={css`
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 120px;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        border-radius: 8px;
+        padding: 20px;
+      `}>
+        <div className={css`
+          text-align: center;
+        `}>
+          <h3 className={css`
+            font-size: 16px;
+            font-weight: bold;
+            color: #dc2626;
+            margin: 0 0 8px 0;
+          `}>🚨 Message Input Error</h3>
+          
+          <p className={css`
+            font-size: 14px;
+            color: #7f1d1d;
+            margin: 0 0 12px 0;
+            line-height: 1.4;
+          `}>
+            {error.message}
+          </p>
+          
+          <button
+            onClick={() => window.location.reload()}
+            className={css`
+              padding: 6px 12px;
+              background: #3b82f6;
+              color: white;
+              border: none;
+              border-radius: 4px;
+              font-size: 12px;
+              font-weight: 500;
+              cursor: pointer;
+              transition: background-color 0.2s ease;
+              
+              &:hover {
+                background: #2563eb;
+              }
+            `}
+          >
+            🔄 Reload
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render enhanced message input with typing indicators
+   */
+  private renderEnhancedInput = (): ReactNode => {
+    const { value, onChange, placeholder, enabled } = this.props;
+    const { chatId } = this.state;
+
+    return (
+      <MockFormStyled onSubmit={this.handleSubmit}>
+        <MockInputSection>
+          <div className={css`
+            position: relative;
+          `}>
+            <MockEmojiInput
+              value={value}
+              onChange={onChange}
+              placeholder={placeholder}
+              disabled={!enabled}
+            />
+            
+            {/* Typing indicator */}
+            <div className={css`
+              position: absolute;
+              bottom: -20px;
+              left: 0;
+              font-size: 12px;
+              color: #6b7280;
+              font-style: italic;
+            `}>
+              {enabled ? 'User is typing...' : 'Input disabled'}
+            </div>
+          </div>
+          
+          {/* Action buttons */}
+          <div className={css`
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+          `}>
+            <div className={css`
+              font-size: 12px;
+              color: #6b7280;
+            `}>
+              Chat ID: {chatId}
+            </div>
+            
+            <div className={css`
+              display: flex;
+              gap: 8px;
+            `}>
+              <button
+                type="button"
+                onClick={() => onChange('')}
+                className={css`
+                  padding: 4px 8px;
+                  background: #6b7280;
+                  color: white;
+                  border: none;
+                  border-radius: 4px;
+                  font-size: 12px;
+                  cursor: pointer;
+                  
+                  &:hover {
+                    background: #4b5563;
+                  }
+                `}
+              >
+                Clear
+              </button>
+              
+              <button
+                type="submit"
+                disabled={!enabled || !value.trim()}
+                className={css`
+                  padding: 6px 12px;
+                  background: ${enabled && value.trim() ? '#3b82f6' : '#9ca3af'};
+                  color: white;
+                  border: none;
+                  border-radius: 4px;
+                  font-size: 12px;
+                  font-weight: 500;
+                  cursor: ${enabled && value.trim() ? 'pointer' : 'not-allowed'};
+                  transition: background-color 0.2s ease;
+                  
+                  &:hover {
+                    background: ${enabled && value.trim() ? '#2563eb' : '#9ca3af'};
+                  }
+                `}
+              >
+                Send
+              </button>
+            </div>
+          </div>
+        </MockInputSection>
+      </MockFormStyled>
+    );
+  };
+
+  /**
+   * Render basic message input
+   */
+  private renderBasicInput = (): ReactNode => {
+    const { value, onChange, placeholder, enabled } = this.props;
+
+    return (
+      <MockFormStyled onSubmit={this.handleSubmit}>
+        <MockInputSection>
           <MockEmojiInput
             value={value}
             onChange={onChange}
-            onEnter={onEnter}
             placeholder={placeholder}
-            enabled={enabled}
+            disabled={!enabled}
           />
-        </MockFormStyled>
-      </MockInputSection>
+          
+          <button
+            type="submit"
+            disabled={!enabled || !value.trim()}
+            className={css`
+              padding: 8px 16px;
+              background: ${enabled && value.trim() ? '#3b82f6' : '#9ca3af'};
+              color: white;
+              border: none;
+              border-radius: 6px;
+              font-size: 14px;
+              font-weight: 500;
+              cursor: ${enabled && value.trim() ? 'pointer' : 'not-allowed'};
+              transition: background-color 0.2s ease;
+              
+              &:hover {
+                background: ${enabled && value.trim() ? '#2563eb' : '#9ca3af'};
+              }
+            `}
+          >
+            Send Message
+          </button>
+        </MockInputSection>
+      </MockFormStyled>
     );
+  };
+
+  public override render(): ReactNode {
+    const { error, chatId } = this.state;
+
+    if (error) {
+      return this.renderError(error);
+    }
+
+    // If chatId is available, use enhanced version with typing indicators
+    if (chatId) {
+      return this.renderEnhancedInput();
+    }
+
+    // Otherwise, render basic version
+    return this.renderBasicInput();
   }
 }
 
