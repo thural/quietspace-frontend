@@ -68,7 +68,7 @@ class ComponentHeightService implements IComponentHeightService {
      * Find subscription by DOM element
      */
     private findSubscriptionByElement = (element: HTMLElement): HeightSubscription | undefined => {
-        for (const subscription of this.subscriptions.values()) {
+        for (const subscription of Array.from(this.subscriptions.values())) {
             if (subscription.ref.current === element) {
                 return subscription;
             }
