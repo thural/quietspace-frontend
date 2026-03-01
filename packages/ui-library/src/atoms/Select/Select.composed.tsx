@@ -18,6 +18,15 @@ import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
 import Button from '../Button';
 import Container from '../Container/Container';
+import {
+  createComposedSelectContainerStyles,
+  createComposedSelectDropdownStyles,
+  createComposedSelectOptionStyles,
+  createComposedSelectTriggerStyles,
+  createComposedSelectValueStyles,
+  createComposedSelectArrowStyles,
+  createComposedSelectHelperTextStyles
+} from './Select.composed.styles';
 
 /**
  * Select option interface
@@ -61,6 +70,9 @@ export interface IComposedSelectProps extends Omit<BaseComponentProps, 'ref' | '
 
   /** Helper text */
   helperText?: string;
+
+  /** Value change handler (enhanced) */
+  onValueChange?: (value: string, selected: boolean) => void;
 
   /** Change handler */
   onChange?: (event: ChangeEvent<HTMLSelectElement>) => void;
@@ -157,57 +169,11 @@ class ComposedSelectComponent extends PureComponent<IComposedSelectProps, ICompo
       position: relative;
       display: inline-block;
       width: 100%;
-      opacity: disabled ? 0.6 : 1;
-      pointer-events: disabled ? 'none' : 'auto';
+      opacity: ${disabled ? 0.6 : 1};
+      pointer-events: ${disabled ? 'none' : 'auto'};
     `;
   };
 
-  /**
-   * Get select wrapper styles
-   */
-  private getSelectWrapperStyles = (): string => {
-    const { theme, size = 'md', error = false } = this.props;
-    const { focused } = this.state;
-
-    const sizeStyles = {
-      xs: { padding: '4px 8px', fontSize: '12px' },
-      sm: { padding: '6px 10px', fontSize: '13px' },
-      md: { padding: '8px 12px', fontSize: '14px' },
-      lg: { padding: '10px 14px', fontSize: '15px' },
-      xl: { padding: '12px 16px', fontSize: '16px' }
-    };
-
-    const currentSize = sizeStyles[size] || sizeStyles.md;
-
-    return css`
-      position: relative;
-      width: 100%;
-      
-      & select {
-        width: 100%;
-        padding: ${currentSize.padding};
-        font-size: ${currentSize.fontSize};
-        border: 1px solid ${error ? '#dc3545' : focused ? '#007bff' : theme.colors?.border?.light || '#e0e0e0'};
-        border-radius: ${theme.radius?.md || '6px'};
-        background-color: ${theme.colors?.background?.primary || '#ffffff'};
-        color: ${theme.colors?.text?.primary || '#333333'};
-        outline: none;
-        cursor: pointer;
-        transition: border-color 0.2s ease;
-
-        &:focus {
-          border-color: '#007bff';
-          box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
-        }
-
-        &:disabled {
-          background-color: ${theme.colors?.background?.secondary || '#f8f9fa'};
-          color: ${theme.colors?.text?.secondary || '#666666'};
-          cursor: not-allowed;
-        }
-      }
-    `;
-  };
 
   /**
    * Get dropdown container styles
@@ -272,6 +238,7 @@ class ComposedSelectComponent extends PureComponent<IComposedSelectProps, ICompo
    */
   private handleDropdownToggle = (): void => {
     this.setState(prevState => ({ isOpen: !prevState.isOpen }));
+    this.selectRef.current?.focus();
   };
 
   /**
@@ -283,18 +250,9 @@ class ComposedSelectComponent extends PureComponent<IComposedSelectProps, ICompo
         return;
       }
 
-      this.setState({
-        value: option.value,
-        isOpen: false,
-        touched: true
-      });
-
-      // Trigger change event
-      const syntheticEvent = {
-        target: this.selectRef.current
-      } as ChangeEvent<HTMLSelectElement>;
-
-      this.props.onChange?.(syntheticEvent);
+      this.setState({ value: option.value, isOpen: false });
+      this.props.onValueChange?.(option.value, true);
+      this.props.onChange?.(event as any);
     };
   };
 
@@ -334,31 +292,43 @@ class ComposedSelectComponent extends PureComponent<IComposedSelectProps, ICompo
    * Render option
    */
   private renderOption = (option: ISelectOption): ReactNode => {
-    return React.createElement('div', {
-      key: option.value,
-      className: this.getOptionStyles(option.disabled),
-      onClick: this.handleOptionClick(option),
-      role: 'option',
-      'aria-selected': this.getValue() === option.value,
-      'aria-disabled': option.disabled
-    }, option.label);
+    const { theme } = this.props;
+    const value = this.getValue();
+    const isSelected = value === option.value;
+
+    return (
+      <div
+        key={option.value}
+        className={createComposedSelectOptionStyles(theme, option.disabled, isSelected)}
+        onClick={this.handleOptionClick(option)}
+        role="option"
+        aria-disabled={option.disabled}
+        aria-selected={isSelected}
+      >
+        {option.label}
+      </div>
+    );
   };
 
   /**
    * Render dropdown
    */
   private renderDropdown = (): ReactNode => {
-    const { options } = this.props;
+    const { options, theme } = this.props;
     const { isOpen } = this.state;
 
     if (!isOpen || options.length === 0) {
       return null;
     }
 
-    return React.createElement('div', {
-      className: this.getDropdownStyles(),
-      role: 'listbox'
-    }, options.map(option => this.renderOption(option)));
+    return (
+      <div
+        className={createComposedSelectDropdownStyles(theme, isOpen)}
+        role="listbox"
+      >
+        {options.map(option => this.renderOption(option))}
+      </div>
+    );
   };
 
   /**
@@ -383,93 +353,76 @@ class ComposedSelectComponent extends PureComponent<IComposedSelectProps, ICompo
     const value = this.getValue();
     const { isOpen } = this.state;
 
-    return React.createElement(Container, {
-      ref: forwardedRef,
-      className: cx('composed-select', className),
-      testId: testId
-    }, [
-      // Hidden native select for accessibility
-      React.createElement('select', {
-        ref: this.selectRef,
-        value,
-        disabled,
-        required,
-        className: this.getSelectWrapperStyles(),
-        onChange: this.handleChange,
-        onFocus: this.handleFocus,
-        onBlur: this.handleBlur,
-        'aria-label': placeholder,
-        'aria-invalid': error,
-        style: {
-          position: 'absolute',
-          opacity: 0,
-          height: 0,
-          width: 0,
-          pointerEvents: 'none'
-        },
-        ...selectProps
-      }, [
-        // Placeholder option
-        !value && placeholder && React.createElement('option', {
-          value: '',
-          disabled: true
-        }, placeholder),
+    return (
+      <Container
+        ref={forwardedRef as any}
+        className={cx('composed-select', className, createComposedSelectContainerStyles(theme, size, disabled, error, isOpen))}
+        testId={testId}
+      >
+        {/* Hidden native select for accessibility */}
+        <select
+          ref={this.selectRef}
+          value={value}
+          disabled={disabled}
+          required={required}
+          onChange={this.handleChange}
+          onFocus={this.handleFocus}
+          onBlur={this.handleBlur}
+          aria-label={placeholder}
+          aria-invalid={error}
+          style={{
+            position: 'absolute',
+            opacity: 0,
+            height: 0,
+            width: 0,
+            pointerEvents: 'none'
+          }}
+          {...selectProps}
+        >
+          {/* Placeholder option */}
+          {!value && placeholder && (
+            <option value="" disabled>
+              {placeholder}
+            </option>
+          )}
 
-        // Actual options
-        options.map(option => React.createElement('option', {
-          key: option.value,
-          value: option.value,
-          disabled: option.disabled
-        }, option.label))
-      ]),
+          {/* Actual options */}
+          {options.map(option => (
+            <option
+              key={option.value}
+              value={option.value}
+              disabled={option.disabled}
+            >
+              {option.label}
+            </option>
+          ))}
+        </select>
 
-      // Custom dropdown trigger
-      React.createElement('div', {
-        onClick: this.handleDropdownToggle,
-        style: {
-          width: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '8px 12px',
-          border: `1px solid ${error ? '#dc3545' : theme.colors?.border?.light || '#e0e0e0'}`,
-          borderRadius: theme.radius?.md || '6px',
-          backgroundColor: theme.colors?.background?.primary || '#ffffff',
-          color: value ? theme.colors?.text?.primary || '#333333' : theme.colors?.text?.secondary || '#666666',
-          cursor: disabled ? 'not-allowed' : 'pointer'
-        }
-      }, [
-        // Selected value or placeholder
-        React.createElement('span', {
-          style: {
-            flex: 1,
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap'
-          }
-        }, value || placeholder),
+        {/* Custom dropdown trigger */}
+        <div
+          onClick={this.handleDropdownToggle}
+          className={createComposedSelectTriggerStyles(theme, disabled, error)}
+        >
+          {/* Selected value or placeholder */}
+          <span className={createComposedSelectValueStyles(theme)}>
+            {value || placeholder}
+          </span>
 
-        // Dropdown arrow
-        React.createElement('span', {
-          style: {
-            marginLeft: '8px',
-            borderLeft: `4px solid transparent`,
-            borderRight: `4px solid transparent`,
-            borderTop: `4px solid ${theme.colors?.text?.secondary || '#666666'}`,
-            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.2s ease'
-          }
-        })
-      ]),
+          {/* Dropdown arrow */}
+          <span className={createComposedSelectArrowStyles(theme, isOpen)} />
+        </div>
 
-      // Custom dropdown
-      this.renderDropdown(),
+        {/* Custom dropdown */}
+        {this.renderDropdown()}
 
-      // Helper text
-      helperText && React.createElement('div', {
-        className: this.getHelperTextStyles()
-      }, helperText)
-    ]);
+        {/* Helper text */}
+        {helperText && (
+          <div className={createComposedSelectHelperTextStyles(theme, error)}>
+            {helperText}
+          </div>
+        )}
+      </Container>
+    );
   }
 }
 
