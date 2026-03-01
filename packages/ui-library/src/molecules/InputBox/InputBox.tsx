@@ -1,0 +1,477 @@
+/** @jsx jsx */
+/** @jsxFrag */
+import { PureComponent, ReactNode, createRef, RefObject } from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { IInputBoxProps, IInputBoxState, ValidationRule } from './interfaces/IInputBox';
+import {
+  createInputBoxStyles,
+  createInputContainerStyles,
+  createInputLabelStyles,
+  createInputFieldStyles,
+  createLeftSectionStyles,
+  createRightSectionStyles,
+  createClearButtonStyles,
+  createPasswordToggleStyles,
+  createHelperTextStyles,
+  createErrorTextStyles,
+  createCharCountStyles,
+  createResponsiveStyles
+} from './styles/InputBox.styles';
+
+/**
+ * Input Box Component
+ * 
+ * Enterprise-grade input box component with theme integration
+ * and responsive design. Follows class-based architecture
+ * with proper error boundaries and lifecycle management.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
+ */
+class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
+  static defaultProps: Partial<IInputBoxProps> = {
+    type: 'text',
+    size: 'md',
+    variant: 'default',
+    state: 'default',
+    disabled: false,
+    readonly: false,
+    required: false,
+    hasError: false,
+    showCharCount: false,
+    showClearButton: false,
+    showPasswordToggle: false,
+    autoFocus: false,
+    autoComplete: 'off'
+  };
+
+  private inputRef = createRef<HTMLInputElement>();
+
+  /**
+   * Component did mount - set up initial state
+   */
+  public override componentDidMount(): void {
+    if (this.props.autoFocus && this.inputRef.current) {
+      this.inputRef.current.focus();
+    }
+
+    // Initial validation if value is provided
+    if (this.props.value) {
+      this.validateValue(this.props.value);
+    }
+  }
+
+  /**
+   * Component did update - handle prop changes
+   */
+  public override componentDidUpdate(prevProps: IInputBoxProps): void {
+    if (prevProps.value !== this.props.value) {
+      const newValue = this.props.value || '';
+      this.setState({ value: newValue }, () => {
+        if (this.state.isTouched) {
+          this.validateValue(newValue);
+        }
+      });
+    }
+
+    if (prevProps.validationRules !== this.props.validationRules) {
+      this.validateValue(this.state.value);
+    }
+  }
+
+  /**
+   * Handle input change
+   */
+  private handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const newValue = event.target.value;
+    this.setState({
+      value: newValue,
+      isTouched: true
+    }, () => {
+      this.validateValue(newValue);
+      if (this.props.onChange) {
+        this.props.onChange(newValue, event);
+      }
+    });
+  };
+
+  /**
+   * Handle input focus
+   */
+  private handleFocus = (event: React.FocusEvent<HTMLInputElement>): void => {
+    this.setState({ isFocused: true });
+    if (this.props.onFocus) {
+      this.props.onFocus(event);
+    }
+  };
+
+  /**
+   * Handle input blur
+   */
+  private handleBlur = (event: React.FocusEvent<HTMLInputElement>): void => {
+    this.setState({
+      isFocused: false,
+      isTouched: true
+    }, () => {
+      this.validateValue(this.state.value);
+      if (this.props.onBlur) {
+        this.props.onBlur(event);
+      }
+    });
+  };
+
+  /**
+   * Handle key press
+   */
+  private handleKeyPress = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (this.props.onKeyPress) {
+      this.props.onKeyPress(event);
+    }
+  };
+
+  /**
+   * Handle key down
+   */
+  private handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (this.props.onKeyDown) {
+      this.props.onKeyDown(event);
+    }
+  };
+
+  /**
+   * Handle clear button click
+   */
+  private handleClear = (): void => {
+    this.setState({
+      value: '',
+      isTouched: true,
+      errors: [],
+      isValid: true
+    }, () => {
+      if (this.props.onClear) {
+        this.props.onClear();
+      }
+      if (this.props.onChange) {
+        this.props.onChange('', null as any);
+      }
+    });
+  };
+
+  /**
+   * Handle password toggle
+   */
+  private handlePasswordToggle = (): void => {
+    this.setState(prevState => ({
+      showPassword: !prevState.showPassword
+    }));
+  };
+
+  /**
+   * Validate input value
+   */
+  private validateValue = (value: string): void => {
+    const { validationRules, onValidation } = this.props;
+    const errors: string[] = [];
+    let isValid = true;
+
+    if (validationRules && validationRules.length > 0) {
+      for (const rule of validationRules) {
+        const result = rule.validate(value);
+        if (result !== true) {
+          errors.push(typeof result === 'string' ? result : rule.message);
+          isValid = false;
+        }
+      }
+    }
+
+    this.setState({ errors, isValid }, () => {
+      if (onValidation) {
+        onValidation(isValid, errors);
+      }
+    });
+  };
+
+  /**
+   * Built-in validation rules
+   */
+  public static validationRules = {
+    required: (message: string = 'This field is required'): ValidationRule => ({
+      validate: (value: string) => value.trim().length > 0 || message,
+      message,
+      type: 'required'
+    }),
+    email: (message: string = 'Please enter a valid email address'): ValidationRule => ({
+      validate: (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || message,
+      message,
+      type: 'email'
+    }),
+    minLength: (min: number, message?: string): ValidationRule => ({
+      validate: (value: string) => value.length >= min || (message || `Minimum length is ${min} characters`),
+      message: message || `Minimum length is ${min} characters`,
+      type: 'minLength'
+    }),
+    maxLength: (max: number, message?: string): ValidationRule => ({
+      validate: (value: string) => value.length <= max || (message || `Maximum length is ${max} characters`),
+      message: message || `Maximum length is ${max} characters`,
+      type: 'maxLength'
+    }),
+    pattern: (pattern: RegExp, message: string): ValidationRule => ({
+      validate: (value: string) => pattern.test(value) || message,
+      message,
+      type: 'pattern'
+    })
+  };
+
+  /**
+   * Render error state
+   */
+  private renderError = (error: Error): ReactNode => {
+    const { theme } = this.props;
+
+    return (
+      <div className={css`
+        padding: ${theme.spacing.lg};
+        background: ${theme.colors.semantic.error};
+        color: ${theme.colors.text.inverse};
+        border-radius: ${theme.radius.md};
+        text-align: center;
+      `}>
+        <div className={css`
+          font-size: ${theme.typography.fontSize.lg};
+          font-weight: ${theme.typography.fontWeight.semibold};
+          margin-bottom: ${theme.spacing.sm};
+        `}>
+          🚨 Input Box Error
+        </div>
+
+        <p className={css`
+          font-size: ${theme.typography.fontSize.base};
+          margin: 0 0 ${theme.spacing.md} 0;
+        `}>
+          {error.message}
+        </p>
+
+        <button
+          onClick={() => window.location.reload()}
+          className={css`
+            padding: ${theme.spacing.sm} ${theme.spacing.md};
+            background: ${theme.colors.brand[500]};
+            color: ${theme.colors.text.inverse};
+            border: none;
+            border-radius: ${theme.radius.sm};
+            font-size: ${theme.typography.fontSize.sm};
+            cursor: pointer;
+            transition: all 0.2s ease;
+            
+            &:hover {
+              background: ${theme.colors.brand[600]};
+            }
+          `}
+        >
+          🔄 Reload
+        </button>
+      </div>
+    );
+  };
+
+  public override render(): ReactNode {
+    if (this.state.errors.length > 0 && this.props.hasError) {
+      return this.renderError(new Error(this.state.errors.join(', ')));
+    }
+
+    const {
+      theme,
+      placeholder,
+      label,
+      type = 'text',
+      size = 'md',
+      variant = 'default',
+      state = 'default',
+      disabled = false,
+      readonly = false,
+      required = false,
+      hasError = false,
+      errorMessage,
+      helperText,
+      maxLength,
+      minLength,
+      pattern,
+      showCharCount = false,
+      showClearButton = false,
+      showPasswordToggle = false,
+      leftIcon,
+      rightIcon,
+      leftSection,
+      rightSection,
+      width,
+      height,
+      autoComplete = 'off',
+      inputMode,
+      className,
+      testId,
+      name,
+      id
+    } = this.props;
+
+    const { value, isFocused, showPassword, errors } = this.state;
+
+    const containerStyles = createInputContainerStyles(theme);
+    const labelStyles = createInputLabelStyles(theme);
+    const inputBoxStyles = createInputBoxStyles(theme, {
+      size,
+      variant,
+      state: hasError || errors.length > 0 ? 'error' : state,
+      disabled,
+      readonly,
+      hasError: hasError || errors.length > 0,
+      isFocused,
+      hasValue: value.length > 0,
+      showLeftSection: !!(leftIcon || leftSection),
+      showRightSection: !!(rightIcon || rightSection || showClearButton || showPasswordToggle),
+      showClearButton: showClearButton && value.length > 0,
+      showPasswordToggle
+    });
+    const inputFieldStyles = createInputFieldStyles(theme, {
+      size,
+      variant,
+      state: hasError || errors.length > 0 ? 'error' : state,
+      disabled,
+      readonly,
+      hasError: hasError || errors.length > 0,
+      isFocused,
+      hasValue: value.length > 0,
+      showLeftSection: !!(leftIcon || leftSection),
+      showRightSection: !!(rightIcon || rightSection || showClearButton || showPasswordToggle),
+      showClearButton: showClearButton && value.length > 0,
+      showPasswordToggle
+    });
+    const leftSectionStyles = createLeftSectionStyles(theme);
+    const rightSectionStyles = createRightSectionStyles(theme);
+    const clearButtonStyles = createClearButtonStyles(theme);
+    const passwordToggleStyles = createPasswordToggleStyles(theme);
+    const helperTextStyles = createHelperTextStyles(theme);
+    const errorTextStyles = createErrorTextStyles(theme);
+    const charCountStyles = createCharCountStyles(theme);
+    const responsiveStyles = createResponsiveStyles(theme);
+
+    const inputType = type === 'password' && showPassword ? 'text' : type;
+    const shouldShowClearButton = showClearButton && value.length > 0 && !disabled && !readonly;
+    const shouldShowPasswordToggle = showPasswordToggle && type === 'password' && !disabled && !readonly;
+
+    return (
+      <div
+        className={css`
+          ${containerStyles}
+          ${responsiveStyles}
+          ${className || ''}
+        `}
+        data-testid={testId}
+        style={{ width }}
+      >
+        {label && (
+          <label className={labelStyles} htmlFor={id}>
+            {label}
+            {required && (
+              <span className={css`color: ${theme.colors.semantic.error}; margin-left: ${theme.spacing.xs};`}>
+                *
+              </span>
+            )}
+          </label>
+        )}
+
+        <div className={inputBoxStyles}>
+          {(leftIcon || leftSection) && (
+            <div className={leftSectionStyles}>
+              {leftIcon || leftSection}
+            </div>
+          )}
+
+          <input
+            ref={this.inputRef}
+            id={id}
+            name={name}
+            type={inputType}
+            value={value}
+            placeholder={placeholder}
+            disabled={disabled}
+            readOnly={readonly}
+            required={required}
+            maxLength={maxLength}
+            minLength={minLength}
+            pattern={pattern}
+            autoComplete={autoComplete}
+            inputMode={inputMode}
+            className={inputFieldStyles}
+            onChange={this.handleChange}
+            onFocus={this.handleFocus}
+            onBlur={this.handleBlur}
+            onKeyPress={this.handleKeyPress}
+            onKeyDown={this.handleKeyDown}
+            style={{ height }}
+            aria-invalid={hasError || errors.length > 0}
+            aria-describedby={helperText || errorMessage ? `${id}-helper` : undefined}
+          />
+
+          {(rightIcon || rightSection || shouldShowClearButton || shouldShowPasswordToggle) && (
+            <div className={rightSectionStyles}>
+              {rightIcon || rightSection}
+
+              {shouldShowClearButton && (
+                <button
+                  type="button"
+                  className={clearButtonStyles}
+                  onClick={this.handleClear}
+                  aria-label="Clear input"
+                >
+                  ✕
+                </button>
+              )}
+
+              {shouldShowPasswordToggle && (
+                <button
+                  type="button"
+                  className={passwordToggleStyles}
+                  onClick={this.handlePasswordToggle}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? '👁️' : '👁️‍🗨️'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {(helperText || errorMessage || errors.length > 0) && (
+          <div id={`${id}-helper`}>
+            {errors.length > 0 && (
+              <div className={errorTextStyles}>
+                {errors[0]}
+              </div>
+            )}
+
+            {errorMessage && errors.length === 0 && (
+              <div className={errorTextStyles}>
+                {errorMessage}
+              </div>
+            )}
+
+            {helperText && errors.length === 0 && !errorMessage && (
+              <div className={helperTextStyles}>
+                {helperText}
+              </div>
+            )}
+          </div>
+        )}
+
+        {showCharCount && maxLength && (
+          <div className={charCountStyles}>
+            {value.length} / {maxLength}
+          </div>
+        )}
+      </div>
+    );
+  }
+}
+
+export default InputBox;

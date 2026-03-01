@@ -1,47 +1,30 @@
-/**
- * FeedContainer Component - Enterprise Business Logic Container
- * 
- * Business logic container for feed functionality that orchestrates
- * the pure UI FeedContainer component with feed services.
- * Follows enterprise patterns with proper service injection and state management.
- * 
- * Key characteristics:
- * - Contains all feed business logic
- * - Manages service integration and state
- * - Injects data and handlers into pure UI component
- * - Handles feed flow and error management
- * 
- * @author QuietSpace Frontend Team
- * @version 1.0.0
- * @since 2026-02-24
- */
-
+/** @jsx jsx */
+/** @jsxFrag */
 import { PureComponent, ReactNode } from 'react';
-import { cx } from '@emotion/css';
-
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import type {
   IFeedContainerProps,
   IFeedContainerState,
   IFeedItem
 } from './interfaces/IFeedContainer';
-import { createFeedContainerStyles } from './styles/FeedContainer.styles';
-
-import { PureFeedContainer } from '@quiet-space/ui-library';
+import { PureFeedContainer, ErrorAlert } from '../../../../../ui-library/src/molecules';
 import { LoadingSpinner } from '@/shared/ui/components';
 
 /**
- * FeedContainer class component with enterprise patterns
+ * FeedContainer Component - Enterprise Business Logic Container
  * 
- * This component contains ALL business logic for feeds:
- * - Service integration and feed calls
- * - State management for feed flow
- * - Error handling and validation
- * - Mock feed for development
+ * Business logic container for feed functionality that orchestrates
+ * pure UI FeedContainer component with feed services.
+ * Follows enterprise patterns with proper service injection and state management.
+ * 
+ * @author QuietSpace Frontend Team
+ * @version 1.0.0
+ * @since 2026-02-24
  */
 class FeedContainer extends PureComponent<IFeedContainerProps, IFeedContainerState> {
-
   /**
-   * Default props for the component
+   * Default props for component
    */
   static defaultProps: Partial<IFeedContainerProps> = {
     showHeader: true,
@@ -52,10 +35,6 @@ class FeedContainer extends PureComponent<IFeedContainerProps, IFeedContainerSta
     testId: 'feed-container'
   };
 
-  /**
-   * Constructor with proper initialization
-   * @param {IFeedContainerProps} props - Component props
-   */
   constructor(props: IFeedContainerProps) {
     super(props);
 
@@ -127,7 +106,6 @@ class FeedContainer extends PureComponent<IFeedContainerProps, IFeedContainerSta
       if (onFeedLoad) {
         onFeedLoad(feedData);
       }
-
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Failed to load feed';
       this.setState({
@@ -243,57 +221,42 @@ class FeedContainer extends PureComponent<IFeedContainerProps, IFeedContainerSta
    * Renders loading state
    * @returns {ReactNode} Loading component
    */
-  private renderLoading(): ReactNode {
+  private renderLoading = (): ReactNode => {
     const { theme } = this.props;
 
     return (
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '400px',
-        background: theme.colors.background.primary
-      }}>
+      <div className={css`
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 400px;
+        background: ${theme.colors.background.primary};
+      `}>
         <LoadingSpinner size="lg" />
       </div>
     );
-  }
+  };
 
   /**
    * Renders error state
    * @returns {ReactNode} Error component
    */
-  private renderError(): ReactNode {
+  private renderError = (): ReactNode => {
     const { theme } = this.props;
 
     return (
-      <div style={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '400px',
-        padding: theme.spacing.xl,
-        flexDirection: 'column',
-        gap: theme.spacing.md
-      }}>
-        <h2>Error loading feed</h2>
-        <p>Failed to load feed. Please try again later.</p>
-        <button
-          onClick={this.handleRetry}
-          style={{
-            padding: theme.spacing.sm,
-            background: theme.colors.brand['500'],
-            color: theme.colors.text.inverse,
-            border: 'none',
-            borderRadius: theme.radius.md,
-            cursor: 'pointer'
-          }}
-        >
-          Retry
-        </button>
-      </div>
+      <ErrorAlert
+        error={{
+          message: this.state.error || 'Unknown error occurred',
+          severity: 'error'
+        }}
+        theme={theme}
+        showIcon={true}
+        showDismiss={true}
+        onDismiss={this.handleRetry}
+      />
     );
-  }
+  };
 
   /**
    * Renders component content
@@ -303,7 +266,16 @@ class FeedContainer extends PureComponent<IFeedContainerProps, IFeedContainerSta
     const { theme, className, testId, showHeader, showCreateButton, showRefreshButton, layout, title, children } = this.props;
     const { posts, isLoading, isError, showCreateForm } = this.state;
 
-    const containerStyles = createFeedContainerStyles({ theme, layout });
+    // Container styles using ThemeTokens
+    const containerStyles = css`
+      display: flex;
+      flex-direction: column;
+      gap: ${theme.spacing.lg};
+      padding: ${theme.spacing.xl};
+      background: ${theme.colors.background.primary};
+      border-radius: ${theme.radius.lg};
+      min-height: 400px;
+    `;
 
     if (isLoading) {
       return this.renderLoading();
@@ -314,14 +286,19 @@ class FeedContainer extends PureComponent<IFeedContainerProps, IFeedContainerSta
     }
 
     return (
-      <div className={cx(containerStyles, className)} data-testid={testId}>
+      <div
+        className={css`
+          ${containerStyles}
+          ${className || ''}
+        `}
+        data-testid={testId}
+      >
         <PureFeedContainer
           theme={theme}
           posts={posts}
           showHeader={showHeader}
           showCreateButton={showCreateButton}
           showRefreshButton={showRefreshButton}
-          showCreateForm={showCreateForm}
           layout={layout}
           title={title}
           postCount={posts.length}
