@@ -7,6 +7,130 @@
 
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../../utils/types';
+
+/**
+ * Creates file input container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ComponentVariant} variant - Component variant
+ * @param {ComponentSize} size - Component size
+ * @param {boolean} hasError - Whether component has error
+ * @param {string} className - Custom CSS class
+ * @returns {string} CSS string for file input container styling
+ */
+export const createFileInputContainerStyles = (
+  theme: ThemeTokens,
+  variant: ComponentVariant = 'default',
+  size: ComponentSize = 'md',
+  hasError: boolean = false,
+  className?: string
+): string => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.sm};
+  width: 100%;
+  
+  ${hasError && css`
+    .file-input-button {
+      border-color: ${theme.colors.semantic.error};
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+  `}
+  
+  ${className || ''}
+`;
+
+/**
+ * Creates file input button styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ComponentSize} size - Component size
+ * @param {boolean} disabled - Whether button is disabled
+ * @param {boolean} isDragOver - Whether drag is over
+ * @returns {string} CSS string for file input button styling
+ */
+export const createFileInputButtonStyles = (
+  theme: ThemeTokens,
+  size: ComponentSize = 'md',
+  disabled: boolean = false,
+  isDragOver: boolean = false
+): string => {
+  const sizeConfig = {
+    sm: { padding: `${theme.spacing.xs} ${theme.spacing.sm}`, fontSize: theme.typography.fontSize.sm },
+    md: { padding: `${theme.spacing.sm} ${theme.spacing.md}`, fontSize: theme.typography.fontSize.base },
+    lg: { padding: `${theme.spacing.md} ${theme.spacing.lg}`, fontSize: theme.typography.fontSize.lg },
+    xl: { padding: `${theme.spacing.lg} ${theme.spacing.xl}`, fontSize: theme.typography.fontSize.xl }
+  };
+
+  const currentSize = sizeConfig[size] || sizeConfig.md;
+
+  return css`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: ${currentSize.padding};
+    font-size: ${currentSize.fontSize};
+    font-family: ${theme.typography.fontFamily.sans[0]};
+    font-weight: ${theme.typography.fontWeight.medium};
+    color: ${disabled ? theme.colors.text.tertiary : theme.colors.text.primary};
+    background: ${disabled ? theme.colors.neutral[100] : theme.colors.background.primary};
+    border: ${theme.border.sm} solid ${theme.colors.neutral[300]};
+    border-radius: ${theme.radius.md};
+    cursor: ${disabled ? 'not-allowed' : 'pointer'};
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+    outline: none;
+    gap: ${theme.spacing.xs};
+    
+    &:hover:not(:disabled) {
+      background: ${theme.colors.neutral[50]};
+      border-color: ${theme.colors.neutral[400]};
+    }
+    
+    &:focus {
+      border-color: ${theme.colors.brand[500]};
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    ${isDragOver && css`
+      background: ${theme.colors.brand[50]};
+      border-color: ${theme.colors.brand[500]};
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    `}
+    
+    ${disabled && css`
+      opacity: 0.6;
+      cursor: not-allowed;
+    `}
+  `;
+};
+
+/**
+ * Creates file input text styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {boolean} disabled - Whether text is disabled
+ * @returns {string} CSS string for file input text styling
+ */
+export const createFileInputTextStyles = (theme: ThemeTokens, disabled: boolean = false): string => css`
+  font-family: ${theme.typography.fontFamily.sans[0]};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${disabled ? theme.colors.text.tertiary : theme.colors.text.secondary};
+  text-align: center;
+  line-height: 1.4;
+`;
+
+/**
+ * Creates file input hidden styles
+ * @returns {string} CSS string for hidden file input styling
+ */
+export const createFileInputHiddenStyles = (): string => css`
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+`;
 
 /**
  * Size variants for file input component
@@ -31,7 +155,7 @@ type FileInputState = 'default' | 'hover' | 'focus' | 'disabled' | 'error' | 'su
  * @param {ThemeTokens} theme - Theme tokens object
  * @returns {string} CSS string for file input container styling
  */
-export const createFileInputContainerStyles = (theme: ThemeTokens): string => css`
+export const createLegacyFileInputContainerStyles = (theme: ThemeTokens): string => css`
   position: relative;
   display: inline-block;
   width: 100%;
@@ -45,7 +169,7 @@ export const createFileInputContainerStyles = (theme: ThemeTokens): string => cs
  * @param {FileInputState} state - Current state of the file input (default: 'default')
  * @returns {string} CSS string for file input button styling
  */
-export const createFileInputButtonStyles = (
+export const createLegacyFileInputButtonStyles = (
   theme: ThemeTokens,
   size: FileInputSize = 'md',
   disabled: boolean = false,
@@ -118,20 +242,6 @@ export const createFileInputButtonStyles = (
     ${getStateStyles()}
   `;
 };
-
-/**
- * Creates file input hidden styles
- * @returns {string} CSS string for hidden file input styling
- */
-export const createFileInputHiddenStyles = (): string => css`
-  position: absolute;
-  opacity: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  top: 0;
-  left: 0;
-`;
 
 /**
  * Creates file input wrapper styles for layout
@@ -241,12 +351,12 @@ export const createFileInputRemoveStyles = (theme: ThemeTokens): string => css`
 /**
  * @deprecated Use createFileInputContainerStyles instead
  */
-export const createContainerStyles = createFileInputContainerStyles;
+export const createContainerStyles = createLegacyFileInputContainerStyles;
 
 /**
  * @deprecated Use createFileInputButtonStyles instead
  */
-export const createButtonStyles = createFileInputButtonStyles;
+export const createButtonStyles = createLegacyFileInputButtonStyles;
 
 /**
  * @deprecated Use createFileInputHiddenStyles instead

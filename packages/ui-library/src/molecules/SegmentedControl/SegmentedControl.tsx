@@ -1,38 +1,30 @@
 
-import { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { ISegmentedControlProps, ISegmentedControlItem, ISegmentedControlState } from './interfaces';
+/** @jsx jsx */
+import { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../utils/types';
+import type { ISegmentedControlProps, ISegmentedControlItem, ISegmentedControlState } from './interfaces/ISegmentedControl';
 import {
-  segmentedContainerStyles,
-  segmentedButtonStyles,
-  segmentedSizeStyles,
-  segmentedFullWidthStyles,
-  segmentedResponsiveStyles
-} from './styles';
-import { cx } from '@emotion/css';
+  createSegmentedControlStyles,
+  createSegmentButtonStyles,
+  createResponsiveStyles
+} from './styles/SegmentedControl.styles';
 
 /**
- * SegmentedControl Component
+ * SegmentedControl Molecule Component
  * 
- * Enterprise-grade segmented control component with comprehensive theme integration,
- * animations, accessibility features, and responsive design.
+ * Enterprise-grade segmented control component with atomic composition
+ * following class-based architecture patterns.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
-export class SegmentedControl extends BaseClassComponent<ISegmentedControlProps, ISegmentedControlState> {
-  static displayName = 'SegmentedControl';
-
-  static defaultProps: Partial<ISegmentedControlProps> = {
-    size: 'md',
-    fullWidth: false,
-    disabled: false,
-  };
-
-  protected override getInitialState(): Partial<ISegmentedControlState> {
-    const { defaultValue, data } = this.props;
-    return {
-      internalValue: defaultValue || data[0]?.value || ''
+class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedControlState> {
+  constructor(props: ISegmentedControlProps) {
+    super(props);
+    this.state = {
+      internalValue: props.defaultValue || props.data[0]?.value || ''
     };
   }
 
@@ -49,7 +41,7 @@ export class SegmentedControl extends BaseClassComponent<ISegmentedControlProps,
     if (isControlled && onChange) {
       onChange(newValue);
     } else if (!isControlled) {
-      this.safeSetState({ internalValue: newValue });
+      this.setState({ internalValue: newValue });
     }
   };
 
@@ -63,8 +55,38 @@ export class SegmentedControl extends BaseClassComponent<ISegmentedControlProps,
     return isControlled ? controlledValue : internalValue;
   };
 
-  protected override renderContent(): ReactNode {
+  /**
+   * Get segmented control CSS classes
+   */
+  private getSegmentedControlClasses = (): string => {
+    const { theme, size = 'md', fullWidth = false, className } = this.props;
+
+    const baseStyles = createSegmentedControlStyles(theme, size);
+    const responsiveStyles = createResponsiveStyles(theme);
+
+    return css`
+      ${baseStyles}
+      ${responsiveStyles}
+      ${fullWidth && css`
+        width: 100%;
+      `}
+      ${className || ''}
+    `;
+  };
+
+  /**
+   * Get button CSS classes
+   */
+  private getButtonClasses = (item: ISegmentedControlItem): string => {
+    const { theme, size = 'md', color } = this.props;
+    const activeValue = this.getActiveValue();
+
+    return createSegmentButtonStyles(theme, item.value === activeValue, color, size);
+  };
+
+  render(): ReactNode {
     const {
+      theme,
       data,
       color,
       size = 'md',
@@ -75,45 +97,39 @@ export class SegmentedControl extends BaseClassComponent<ISegmentedControlProps,
       id,
       onClick,
       style,
-      theme,
       children,
       onChange,
       value,
       defaultValue,
-      ...props
+      ...rest
     } = this.props;
 
     const activeValue = this.getActiveValue();
 
     return (
       <div
-        className={cx(
-          'segmented-control',
-          segmentedContainerStyles(theme),
-          segmentedResponsiveStyles(theme),
-          fullWidth && segmentedFullWidthStyles(theme),
-          className
-        )}
-        data-testid={testId}
+        test-id={testId}
+        className={this.getSegmentedControlClasses()}
+        role="radiogroup"
         id={id?.toString()}
         onClick={onClick}
         style={style}
-        {...props}
+        {...rest}
       >
         {data.map((item: ISegmentedControlItem) => (
           <button
             key={item.value}
-            className={cx(
-              'segmented-button',
-              segmentedButtonStyles(theme, item.value === activeValue, color as any),
-              segmentedSizeStyles(theme, size)
-            )}
+            className={this.getButtonClasses(item)}
             disabled={disabled || item.disabled}
             onClick={() => this.handleValueChange(item.value)}
+            role="radio"
+            aria-checked={item.value === activeValue}
+            aria-label={item.label}
           >
             {item.label}
           </button>
         ))}
+        {children}
       </div>
     );
   }

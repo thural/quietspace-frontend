@@ -1,67 +1,50 @@
-import React from 'react';
-import { cx } from '@emotion/css';
+/** @jsx jsx */
+import { PureComponent, ReactNode, createRef } from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../utils/types';
 import { Loader } from '../../atoms/Loader';
-import { BaseClassComponent } from '../../components/base/BaseClassComponent';
-import { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './interfaces';
+import type { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './interfaces/ISearchInput';
 import {
-  loadingContainer,
-  searchInputContainer,
-  searchInputField,
-  suggestionItem,
-  suggestionsDropdown,
-  noSuggestions,
-  errorMessage as errorMessageStyles
-} from './styles';
+  createSearchInputStyles,
+  createSuggestionStyles,
+  createLoadingStyles,
+  createErrorStyles,
+  createResponsiveStyles
+} from './styles/SearchInput.styles';
 
 /**
- * Enterprise SearchInput Component
+ * SearchInput Molecule Component
  * 
- * Provides search functionality with:
- * - Debounced search input to prevent excessive API calls
- * - Dropdown suggestions with keyboard navigation
- * - Loading states and error handling
- * - Flexible callback support for search events
- * - Accessibility features and ARIA labels
- * - Configurable debounce timing and suggestion limits
- * 
- * Built using enterprise BaseClassComponent pattern with lifecycle management.
+ * Enterprise-grade search input component with atomic composition
+ * following class-based architecture patterns.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
-export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchInputState> {
-  static displayName = 'SearchInput';
-
+class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
   private searchTimeout: number | null = null;
-  private inputRef = React.createRef<HTMLInputElement>();
+  private inputRef = createRef<HTMLInputElement>();
 
-  protected override getInitialState(): Partial<ISearchInputState> {
-    const {
-      showSuggestions = true,
-      minQueryLength = 2,
-      maxSuggestions = 10
-    } = this.props;
-
-    return {
+  constructor(props: ISearchInputProps) {
+    super(props);
+    this.state = {
       query: '',
       suggestions: [],
       isLoading: false,
       errorMessage: null,
       isDropdownOpen: false,
-      selectedIndex: -1,
-      showSuggestions
+      selectedIndex: -1
     };
   }
 
-  protected override onMount(): void {
-    super.onMount();
+  componentDidMount(): void {
     if (this.props.autoFocus && this.inputRef.current) {
       this.inputRef.current.focus();
     }
   }
 
-  protected override onUnmount(): void {
-    super.onUnmount();
+  componentWillUnmount(): void {
     this.clearSearchTimeout();
   }
 
@@ -84,7 +67,7 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
     this.clearSearchTimeout();
 
     if (query.length < minQueryLength) {
-      this.safeSetState({
+      this.setState({
         suggestions: [],
         isDropdownOpen: false,
         isLoading: false
@@ -96,20 +79,20 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
       return;
     }
 
-    this.safeSetState({ isLoading: true, errorMessage: null });
+    this.setState({ isLoading: true, errorMessage: null });
 
     this.searchTimeout = window.setTimeout(async () => {
       try {
         const suggestions = await onSearch(query);
         const { maxSuggestions = 10 } = this.props;
 
-        this.safeSetState({
+        this.setState({
           suggestions: suggestions.slice(0, maxSuggestions),
           isLoading: false,
-          isDropdownOpen: suggestions.length > 0 && this.state.showSuggestions
+          isDropdownOpen: suggestions.length > 0 && this.props.showSuggestions
         });
       } catch (error) {
-        this.safeSetState({
+        this.setState({
           suggestions: [],
           isLoading: false,
           errorMessage: 'Search failed. Please try again.',
@@ -122,10 +105,10 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
   /**
    * Handle input change
    */
-  private handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
-    const query = e.target.value;
+  private handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const query = event.target.value;
 
-    this.safeSetState({
+    this.setState({
       query,
       selectedIndex: -1,
       errorMessage: null
@@ -142,8 +125,12 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
    * Handle input focus
    */
   private handleInputFocus = (): void => {
-    if (this.state.suggestions.length > 0 && this.state.showSuggestions) {
-      this.safeSetState({ isDropdownOpen: true });
+    if (this.state.suggestions.length > 0 && this.props.showSuggestions) {
+      this.setState({ isDropdownOpen: true });
+    }
+
+    if (this.props.onFocus) {
+      this.props.onFocus();
     }
   };
 
@@ -151,259 +138,520 @@ export class SearchInput extends BaseClassComponent<ISearchInputProps, ISearchIn
    * Handle input blur
    */
   private handleInputBlur = (): void => {
-    // Delay closing dropdown to allow suggestion clicks
+    // Delay closing dropdown to allow click on suggestions
     setTimeout(() => {
-      this.safeSetState({ isDropdownOpen: false });
+      this.setState({ isDropdownOpen: false });
     }, 150);
+
+    if (this.props.onBlur) {
+      this.props.onBlur();
+    }
+  };
+
+  /**
+   * Handle key down
+   */
+  private handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+    const { suggestions, selectedIndex, isDropdownOpen } = this.state;
+    const { onSuggestionSelect } = this.props;
+
+    if (!isDropdownOpen || suggestions.length === 0) {
+      return;
+    }
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        this.setState({
+          selectedIndex: selectedIndex < suggestions.length - 1 ? selectedIndex + 1 : 0
+        });
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.setState({
+          selectedIndex: selectedIndex > 0 ? selectedIndex - 1 : suggestions.length - 1
+        });
+        break;
+      case 'Enter':
+        event.preventDefault();
+        if (selectedIndex >= 0 && onSuggestionSelect) {
+          onSuggestionSelect(suggestions[selectedIndex]);
+        }
+        this.setState({ isDropdownOpen: false });
+        break;
+      case 'Escape':
+        this.setState({ isDropdownOpen: false });
+        break;
+    }
   };
 
   /**
    * Handle suggestion click
    */
   private handleSuggestionClick = (suggestion: ISearchSuggestion): void => {
-    const { clearOnSelect = true, onSuggestionClick } = this.props;
+    const { onSuggestionSelect } = this.props;
 
-    if (clearOnSelect) {
-      this.safeSetState({
-        query: '',
-        suggestions: [],
-        isDropdownOpen: false
-      });
-    } else {
-      this.safeSetState({
-        query: suggestion.text,
-        isDropdownOpen: false
-      });
+    if (onSuggestionSelect) {
+      onSuggestionSelect(suggestion);
     }
 
-    if (onSuggestionClick) {
-      onSuggestionClick(suggestion);
-    }
-
-    if (this.inputRef.current) {
-      this.inputRef.current.blur();
-    }
+    this.setState({
+      isDropdownOpen: false,
+      query: suggestion.text
+    });
   };
+
+  /**
+   * Get search input CSS classes
+   */
+  private getSearchInputClasses = (): string => {
+    const { theme, variant = 'default', size = 'md', className } = this.props;
+    const { isDropdownOpen } = this.state;
+
+    const baseStyles = createSearchInputStyles(theme, variant, size);
+    const responsiveStyles = createResponsiveStyles(theme);
+
+    return css`
+      ${baseStyles}
+      ${responsiveStyles}
+      ${isDropdownOpen && css`
+        .search-input-field {
+          border-bottom-left-radius: ${theme.radius.md};
+          border-bottom-right-radius: 0;
+          border-bottom-left-radius: 0;
+        }
+      `}
+      ${className || ''}
+    `;
+  };
+
+  /**
+   * Render suggestions
+   */
+  private renderSuggestions = (): ReactNode => {
+    const { theme } = this.props;
+    const { suggestions, selectedIndex, isDropdownOpen } = this.state;
+
+    if (!isDropdownOpen || suggestions.length === 0) {
+      return null;
+    }
+
+    const suggestionStyles = createSuggestionStyles(theme);
+
+    return (
+      <div className={css`
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: ${theme.colors.background.primary};
+        border: 1px solid ${theme.colors.neutral[200]};
+        border-top: none;
+        border-radius: 0 0 ${theme.radius.md} ${theme.radius.md} 0;
+        box-shadow: ${theme.shadows.lg};
+        z-index: 1000;
+        max-height: 200px;
+        overflow-y: auto;
+      `}>
+        {suggestions.map((suggestion, index) => (
+          <div
+            key={suggestion.id || index}
+            className={css`
+              ${suggestionStyles}
+              ${selectedIndex === index && css`
+                background-color: ${theme.colors.brand[50]};
+                color: ${theme.colors.brand[900]};
+              `}
+              &:hover {
+                background-color: ${theme.colors.neutral[100]};
+              }
+            `}
+            onClick={() => this.handleSuggestionClick(suggestion)}
+            role="option"
+            aria-selected={selectedIndex === index}
+          >
+            {suggestion.text}
+          </div>
+        ))}
+      </div>
+    );
+  };
+
+  /**
+   * Render loading state
+   */
+  private renderLoading = (): ReactNode => {
+    const { theme } = this.props;
+    const { isLoading } = this.state;
+
+    if (!isLoading) return null;
+
+    const loadingStyles = createLoadingStyles(theme);
+
+    return (
+      <div className={loadingStyles}>
+        <Loader size="sm" theme={theme} />
+      </div>
+    );
+  };
+
+  /**
+   * Render error message
+   */
+  private renderError = (): ReactNode => {
+    const { theme } = this.props;
+    const { errorMessage } = this.state;
+
+    if (!errorMessage) return null;
+
+    const errorStyles = createErrorStyles(theme);
+
+    return (
+      <div className={errorStyles}>
+        {errorMessage}
+      </div>
+    );
+  };
+
+  render(): ReactNode {
+    const {
+      theme,
+      placeholder = 'Search...',
+      className,
+      testId,
+      disabled = false,
+      showSuggestions = true,
+      minQueryLength = 2,
+      maxSuggestions = 10,
+      debounceMs = 300,
+      autoFocus = false,
+      ...rest
+    } = this.props;
+
+    const { query, isDropdownOpen } = this.state;
+
+    return (
+      <div
+        test-id={testId}
+        className={this.getSearchInputClasses()}
+        role="combobox"
+        aria-expanded={isDropdownOpen}
+        aria-haspopup="listbox"
+      >
+        <div className={css`
+          position: relative;
+        `}>
+          <input
+            ref={this.inputRef}
+            type="text"
+            value={query}
+            placeholder={placeholder}
+            disabled={disabled}
+            className={css`
+              width: 100%;
+              padding: ${theme.spacing.md} ${theme.spacing.lg};
+              border: 1px solid ${theme.colors.neutral[300]};
+              border-radius: ${theme.radius.md};
+              font-size: ${theme.typography.fontSize.base};
+              font-family: ${theme.typography.fontFamily.sans[0]};
+              background-color: ${theme.colors.background.primary};
+              color: ${theme.colors.text.primary};
+              outline: none;
+              transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+              
+              &:focus {
+                border-color: ${theme.colors.brand[500]};
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              }
+              
+              &:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                background-color: ${theme.colors.neutral[100]};
+              }
+              
+              &::placeholder {
+                color: ${theme.colors.text.secondary};
+              }
+            `}
+            onChange={this.handleInputChange}
+            onFocus={this.handleInputFocus}
+            onBlur={this.handleInputBlur}
+            onKeyDown={this.handleKeyDown}
+            aria-label={placeholder}
+            aria-autocomplete="list"
+            {...rest}
+          />
+
+          {this.renderLoading()}
+          {this.renderSuggestions()}
+        </div>
+
+        {this.renderError()}
+      </div>
+    );
+  }
+}
+
+export default SearchInput;
+
+  /**
+   * Handle input blur
+   */
+  private handleInputBlur = (): void => {
+  // Delay closing dropdown to allow suggestion clicks
+  setTimeout(() => {
+    this.safeSetState({ isDropdownOpen: false });
+  }, 150);
+};
+
+  /**
+   * Handle suggestion click
+   */
+  private handleSuggestionClick = (suggestion: ISearchSuggestion): void => {
+  const { clearOnSelect = true, onSuggestionClick } = this.props;
+
+  if (clearOnSelect) {
+    this.safeSetState({
+      query: '',
+      suggestions: [],
+      isDropdownOpen: false
+    });
+  } else {
+    this.safeSetState({
+      query: suggestion.text,
+      isDropdownOpen: false
+    });
+  }
+
+  if (onSuggestionClick) {
+    onSuggestionClick(suggestion);
+  }
+
+  if (this.inputRef.current) {
+    this.inputRef.current.blur();
+  }
+};
 
   /**
    * Handle key down events
    */
   private handleKeyDown = (e: React.KeyboardEvent): void => {
-    const { selectedIndex, suggestions, isDropdownOpen } = this.state;
+  const { selectedIndex, suggestions, isDropdownOpen } = this.state;
 
-    if (!isDropdownOpen || suggestions.length === 0) {
-      return;
-    }
+  if (!isDropdownOpen || suggestions.length === 0) {
+    return;
+  }
 
-    switch (e.key) {
-      case 'ArrowDown':
-        e.preventDefault();
-        this.safeSetState({
-          selectedIndex: selectedIndex < suggestions.length - 1 ? selectedIndex + 1 : 0
-        });
-        break;
+  switch (e.key) {
+    case 'ArrowDown':
+      e.preventDefault();
+      this.safeSetState({
+        selectedIndex: selectedIndex < suggestions.length - 1 ? selectedIndex + 1 : 0
+      });
+      break;
 
-      case 'ArrowUp':
-        e.preventDefault();
-        this.safeSetState({
-          selectedIndex: selectedIndex > 0 ? selectedIndex - 1 : suggestions.length - 1
-        });
-        break;
+    case 'ArrowUp':
+      e.preventDefault();
+      this.safeSetState({
+        selectedIndex: selectedIndex > 0 ? selectedIndex - 1 : suggestions.length - 1
+      });
+      break;
 
-      case 'Enter':
-        e.preventDefault();
-        if (selectedIndex >= 0 && selectedIndex < suggestions.length && suggestions[selectedIndex]) {
-          this.handleSuggestionClick(suggestions[selectedIndex]);
-        }
-        break;
+    case 'Enter':
+      e.preventDefault();
+      if (selectedIndex >= 0 && selectedIndex < suggestions.length && suggestions[selectedIndex]) {
+        this.handleSuggestionClick(suggestions[selectedIndex]);
+      }
+      break;
 
-      case 'Escape':
-        e.preventDefault();
-        this.safeSetState({ isDropdownOpen: false });
-        break;
-    }
-  };
+    case 'Escape':
+      e.preventDefault();
+      this.safeSetState({ isDropdownOpen: false });
+      break;
+  }
+};
 
   /**
    * Clear search
    */
   private clearSearch = (): void => {
-    this.safeSetState({
-      query: '',
-      suggestions: [],
-      isDropdownOpen: false,
-      selectedIndex: -1,
-      errorMessage: null
-    });
+  this.safeSetState({
+    query: '',
+    suggestions: [],
+    isDropdownOpen: false,
+    selectedIndex: -1,
+    errorMessage: null
+  });
 
-    this.clearSearchTimeout();
+  this.clearSearchTimeout();
 
-    if (this.props.onQueryChange) {
-      this.props.onQueryChange('');
-    }
+  if (this.props.onQueryChange) {
+    this.props.onQueryChange('');
+  }
 
-    if (this.inputRef.current) {
-      this.inputRef.current.focus();
-    }
-  };
+  if (this.inputRef.current) {
+    this.inputRef.current.focus();
+  }
+};
 
   /**
    * Get suggestion icon
    */
   private getSuggestionIcon = (type: ISearchSuggestion['type']): string => {
-    const icons = {
-      page: '📄',
-      user: '👤',
-      content: '📝',
-      tag: '🏷️'
-    };
-
-    return icons[type] || '🔍';
+  const icons = {
+    page: '📄',
+    user: '👤',
+    content: '📝',
+    tag: '🏷️'
   };
+
+  return icons[type] || '🔍';
+};
 
   /**
    * Render suggestions dropdown
    */
   private rendersuggestionsDropdown = (theme: any): React.ReactNode => {
-    const { suggestions, isLoading, errorMessage, selectedIndex, isDropdownOpen } = this.state;
+  const { suggestions, isLoading, errorMessage, selectedIndex, isDropdownOpen } = this.state;
 
-    if (!isDropdownOpen) {
-      return null;
-    }
+  if (!isDropdownOpen) {
+    return null;
+  }
 
-    return (
-      <div className={cx(suggestionsDropdown({ theme, variant: 'default' }))}>
-        {/* Loading State */}
+  return (
+    <div className={cx(suggestionsDropdown({ theme, variant: 'default' }))}>
+      {/* Loading State */}
+      {isLoading && (
+        <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
+          <Loader size="sm" color="primary" />
+          <span style={{ marginLeft: '8px', fontSize: '14px', color: theme?.colors?.text?.secondary }}>
+            Searching...
+          </span>
+        </div>
+      )}
+
+      {/* Error State */}
+      {errorMessage && (
+        <div
+          role="alert"
+          className={cx(errorMessageStyles({ theme }))}
+        >
+          {errorMessage}
+        </div>
+      )}
+
+      {/* Suggestions */}
+      {!isLoading && !errorMessage && suggestions.length === 0 && (
+        <div className={cx(noSuggestions({ theme }))}>
+          No suggestions found
+        </div>
+      )}
+
+      {!isLoading && !errorMessage && suggestions.length > 0 && (
+        <ul role="listbox">
+          {suggestions.map((suggestion, index) => (
+            <li
+              key={suggestion.id}
+              role="option"
+              aria-selected={selectedIndex === index}
+              className={cx(suggestionItem({ theme, isSelected: selectedIndex === index }))}
+              onClick={() => this.handleSuggestionClick(suggestion)}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <span style={{ fontSize: '18px' }}>
+                  {this.getSuggestionIcon(suggestion.type)}
+                </span>
+                <div style={{ flex: 1 }}>
+                  <div style={{
+                    fontSize: '14px',
+                    fontWeight: '500',
+                    color: theme?.colors?.text?.primary
+                  }}>
+                    {suggestion.text}
+                  </div>
+                  {suggestion.metadata && (
+                    <div style={{
+                      fontSize: '12px',
+                      color: theme?.colors?.text?.tertiary,
+                      marginTop: '4px'
+                    }}>
+                      {suggestion.metadata.category || suggestion.type}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+  protected override renderContent(): React.ReactNode {
+  const {
+    placeholder = 'Search...',
+    disabled = false,
+    className = '',
+    theme
+  } = this.props;
+
+  const { query, isLoading } = this.state;
+
+  return (
+    <div className={cx(searchInputContainer({ theme }), className)}>
+      {/* Search Input */}
+      <div style={{ position: 'relative' }}>
+        <input
+          ref={this.inputRef}
+          className={cx(searchInputField({ theme, variant: 'default', size: 'md' }))}
+          type="text"
+          value={query}
+          onChange={this.handleInputChange}
+          onFocus={this.handleInputFocus}
+          onBlur={this.handleInputBlur}
+          onKeyDown={this.handleKeyDown}
+          disabled={disabled}
+          placeholder={placeholder}
+          aria-label="Search"
+          role="combobox"
+          aria-expanded={this.state.isDropdownOpen}
+          aria-autocomplete="list"
+        />
+
+        {/* Loading Indicator */}
         {isLoading && (
           <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
             <Loader size="sm" color="primary" />
-            <span style={{ marginLeft: '8px', fontSize: '14px', color: theme?.colors?.text?.secondary }}>
-              Searching...
-            </span>
           </div>
         )}
 
-        {/* Error State */}
-        {errorMessage && (
-          <div
-            role="alert"
-            className={cx(errorMessageStyles({ theme }))}
+        {/* Clear Button */}
+        {!isLoading && query && (
+          <button
+            onClick={this.clearSearch}
+            className={cx(loadingContainer({ theme, variant: 'default' }))}
+            aria-label="Clear search"
+            style={{ cursor: 'pointer', color: theme?.colors?.text?.tertiary }}
           >
-            {errorMessage}
+            ✕
+          </button>
+        )}
+
+        {/* Search Icon */}
+        {!isLoading && !query && (
+          <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
+            🔍
           </div>
         )}
-
-        {/* Suggestions */}
-        {!isLoading && !errorMessage && suggestions.length === 0 && (
-          <div className={cx(noSuggestions({ theme }))}>
-            No suggestions found
-          </div>
-        )}
-
-        {!isLoading && !errorMessage && suggestions.length > 0 && (
-          <ul role="listbox">
-            {suggestions.map((suggestion, index) => (
-              <li
-                key={suggestion.id}
-                role="option"
-                aria-selected={selectedIndex === index}
-                className={cx(suggestionItem({ theme, isSelected: selectedIndex === index }))}
-                onClick={() => this.handleSuggestionClick(suggestion)}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span style={{ fontSize: '18px' }}>
-                    {this.getSuggestionIcon(suggestion.type)}
-                  </span>
-                  <div style={{ flex: 1 }}>
-                    <div style={{
-                      fontSize: '14px',
-                      fontWeight: '500',
-                      color: theme?.colors?.text?.primary
-                    }}>
-                      {suggestion.text}
-                    </div>
-                    {suggestion.metadata && (
-                      <div style={{
-                        fontSize: '12px',
-                        color: theme?.colors?.text?.tertiary,
-                        marginTop: '4px'
-                      }}>
-                        {suggestion.metadata.category || suggestion.type}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
-    );
-  };
 
-  protected override renderContent(): React.ReactNode {
-    const {
-      placeholder = 'Search...',
-      disabled = false,
-      className = '',
-      theme
-    } = this.props;
-
-    const { query, isLoading } = this.state;
-
-    return (
-      <div className={cx(searchInputContainer({ theme }), className)}>
-        {/* Search Input */}
-        <div style={{ position: 'relative' }}>
-          <input
-            ref={this.inputRef}
-            className={cx(searchInputField({ theme, variant: 'default', size: 'md' }))}
-            type="text"
-            value={query}
-            onChange={this.handleInputChange}
-            onFocus={this.handleInputFocus}
-            onBlur={this.handleInputBlur}
-            onKeyDown={this.handleKeyDown}
-            disabled={disabled}
-            placeholder={placeholder}
-            aria-label="Search"
-            role="combobox"
-            aria-expanded={this.state.isDropdownOpen}
-            aria-autocomplete="list"
-          />
-
-          {/* Loading Indicator */}
-          {isLoading && (
-            <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
-              <Loader size="sm" color="primary" />
-            </div>
-          )}
-
-          {/* Clear Button */}
-          {!isLoading && query && (
-            <button
-              onClick={this.clearSearch}
-              className={cx(loadingContainer({ theme, variant: 'default' }))}
-              aria-label="Clear search"
-              style={{ cursor: 'pointer', color: theme?.colors?.text?.tertiary }}
-            >
-              ✕
-            </button>
-          )}
-
-          {/* Search Icon */}
-          {!isLoading && !query && (
-            <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
-              🔍
-            </div>
-          )}
-        </div>
-
-        {/* Suggestions Dropdown */}
-        {this.rendersuggestionsDropdown(theme)}
-      </div>
-    );
-  }
+      {/* Suggestions Dropdown */}
+      {this.rendersuggestionsDropdown(theme)}
+    </div>
+  );
+}
 }
 
 export default SearchInput;

@@ -1,34 +1,79 @@
-/**
- * TextAreaStyled Component Interfaces
- * 
- * Type definitions for the TextAreaStyled component.
- */
+import { ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../../utils/types';
 
 /**
- * Base component props interface
+ * TextAreaStyled component props interface
  */
-export interface BaseComponentProps {
-  /** Theme object for styling */
-  theme?: any;
+export interface ITextAreaStyledProps {
+  /** Theme tokens for styling */
+  theme: ThemeTokens;
+
+  /** Input name */
+  name?: string;
+
+  /** Input value */
+  value?: string;
+
+  /** Change handler */
+  onChange?: (value: string, event?: React.ChangeEvent<HTMLTextAreaElement>) => void;
+
+  /** Placeholder text */
+  placeholder?: string;
+
+  /** Maximum length */
+  maxLength?: number;
+
+  /** Minimum length */
+  minLength?: number;
+
+  /** Whether disabled */
+  disabled?: boolean;
+
+  /** Error state */
+  error?: string | boolean;
+
+  /** Number of rows */
+  rows?: number;
+
+  /** Minimum height */
+  minHeight?: number;
+
+  /** Auto resize setting */
+  autoResize?: boolean;
+
+  /** Show character count */
+  showCharacterCount?: boolean;
+
+  /** Helper text */
+  helperText?: string;
+
+  /** Input variant */
+  variant?: ComponentVariant | 'default';
+
+  /** Input size */
+  size?: ComponentSize;
+
   /** Additional CSS class name */
   className?: string;
+
   /** Test ID for testing */
   testId?: string;
+
+  /** Focus event handler */
+  onFocus?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
+
+  /** Blur event handler */
+  onBlur?: (event: React.FocusEvent<HTMLTextAreaElement>) => void;
 }
 
-export interface TextAreaStyledProps extends BaseComponentProps {
-  name: string;
-  value: string | number;
-  handleChange: (value: string | number) => void;
-  placeholder?: string;
-  maxLength?: number;
-  minLength?: number;
-  hidden?: boolean;
-  disabled?: boolean;
-  error?: boolean;
-  rows?: number;
-  variant?: 'default' | 'filled' | 'outlined' | 'underlined';
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  minHeight?: number;
-  autoResize?: boolean;
+/**
+ * TextAreaStyled component state interface
+ */
+export interface ITextAreaStyledState {
+  /** Component focused state */
+  isFocused: boolean;
+
+  /** Character count */
+  characterCount: number;
 }

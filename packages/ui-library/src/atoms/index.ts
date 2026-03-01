@@ -13,13 +13,61 @@ export * from './BoxStyled';
 export * from './Text';
 export * from './Title';
 
+// Badge atom - newly implemented - explicit exports to avoid conflicts
+export { default as Badge } from './Badge';
+export type {
+    IBadgeProps,
+    IBadgeStyleConfig,
+    IBadgeState,
+    BadgeVariant,
+    BadgeShape,
+    BadgePosition
+} from './Badge';
+
+// Form atom - newly implemented
+export { default as Form } from './Form';
+export type {
+    IFormProps,
+    IFormStyleConfig,
+    IFormState,
+    IFormField,
+    IFormValidation,
+    IFormSubmission,
+    IFormLayout
+} from './Form';
+
+// Avatar atom - moved from molecules
+export { default as Avatar } from './Avatar-moved';
+export type {
+    IAvatarProps,
+    IAvatarStyleConfig,
+    IAvatarState,
+    AvatarShape
+} from './Avatar-moved';
+
+// Button atom - moved from molecules
+export { default as Button } from './Button-moved';
+export type {
+    IButtonProps,
+    IButtonStyleConfig,
+    IButtonState,
+    ButtonVariant
+} from './Button-moved';
+
+// Checkbox atom - moved from molecules
+export { default as Checkbox } from './Checkbox-moved';
+export type {
+    ICheckboxProps,
+    ICheckboxStyleConfig,
+    ICheckboxState,
+    CheckboxVariant
+} from './Checkbox-moved';
+
 // Other atoms will be added as they are migrated
 export * from './CenterContainer';
 export * from './FlexContainer';
-export * from './Avatar';
 export * from './Image';
 export * from './Skeleton';
-export * from './Button';
 export * from './Switch';
 export * from './PinInput';
 export * from './Progress';

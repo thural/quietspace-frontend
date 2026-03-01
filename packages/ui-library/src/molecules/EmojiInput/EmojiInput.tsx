@@ -1,122 +1,284 @@
 
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+/** @jsx jsx */
 import { PureComponent, ReactNode, ForwardedRef } from 'react';
-// import InputEmoji from "react-input-emoji"; // Temporarily commented out - package not available
-import { IEmojiInputProps } from './interfaces';
-import { createEmojiInputWrapperStyles } from './styles';
-import { cx } from '@emotion/css';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../utils/types';
+import type { IEmojiInputProps, IEmojiInputState } from './interfaces/IEmojiInput';
+import { createEmojiInputStyles, createResponsiveStyles } from './styles/EmojiInput.styles';
 
 /**
- * Extended state interface for EmojiInput component
- */
-interface IEmojiInputExtendedState extends IBaseComponentState {
-  /** Additional state properties if needed */
-}
-
-/**
- * Enterprise EmojiInput Component
+ * EmojiInput Molecule Component
  * 
- * Enhanced input component with emoji picker support and BaseClassComponent pattern.
- * Provides rich text input with emoji selection and proper accessibility.
+ * Enterprise-grade emoji input component with atomic composition
+ * following class-based architecture patterns.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
-export class EmojiInput extends BaseClassComponent<IEmojiInputProps, IEmojiInputExtendedState> {
-  static displayName = 'EmojiInput';
-
-  static defaultProps: Partial<IEmojiInputProps> = {
-    isEnabled: true,
-    value: "",
-    maxLength: 500,
-    fontSize: 16,
-    variant: 'default',
-    size: 'md',
-    placeholder: "Type a message...",
-    disabled: false
-  };
-
-  protected override getInitialState(): Partial<IEmojiInputExtendedState> {
-    return {};
+class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
+  constructor(props: IEmojiInputProps) {
+    super(props);
+    this.state = {
+      value: props.value || '',
+      isFocused: false,
+      showEmojiPicker: false
+    };
   }
 
-  private handleChange = (value: string): void => {
-    const { onChange } = this.props;
-    if (onChange) {
-      onChange(value);
+  /**
+   * Handle input change
+   */
+  private handleChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
+    const value = event.target.value;
+    this.setState({ value });
+
+    if (this.props.onChange) {
+      this.props.onChange(value, event);
     }
   };
 
-  private handleEnter = (): void => {
-    const { onEnter } = this.props;
-    if (onEnter) {
-      onEnter();
+  /**
+   * Handle input focus
+   */
+  private handleFocus = (event: React.FocusEvent<HTMLInputElement>): void => {
+    this.setState({ isFocused: true });
+
+    if (this.props.onFocus) {
+      this.props.onFocus(event);
     }
   };
 
-  protected override renderContent(): ReactNode {
+  /**
+   * Handle input blur
+   */
+  private handleBlur = (event: React.FocusEvent<HTMLInputElement>): void => {
+    this.setState({ isFocused: false, showEmojiPicker: false });
+
+    if (this.props.onBlur) {
+      this.props.onBlur(event);
+    }
+  };
+
+  /**
+   * Handle key press
+   */
+  private handleKeyPress = (event: React.KeyboardEvent<HTMLInputElement>): void => {
+    if (event.key === 'Enter' && this.props.onEnter) {
+      this.props.onEnter();
+    }
+  };
+
+  /**
+   * Handle emoji picker toggle
+   */
+  private toggleEmojiPicker = (): void => {
+    this.setState(prevState => ({ showEmojiPicker: !prevState.showEmojiPicker }));
+  };
+
+  /**
+   * Handle emoji select
+   */
+  private handleEmojiSelect = (emoji: string): void => {
+    const newValue = this.state.value + emoji;
+    this.setState({ value: newValue, showEmojiPicker: false });
+
+    if (this.props.onChange) {
+      this.props.onChange(newValue);
+    }
+  };
+
+  /**
+   * Get emoji input CSS classes
+   */
+  private getEmojiInputClasses = (): string => {
+    const { theme, variant = 'default', size = 'md', className, disabled = false } = this.props;
+    const { isFocused } = this.state;
+
+    const baseStyles = createEmojiInputStyles(theme, variant, size, disabled);
+    const responsiveStyles = createResponsiveStyles(theme);
+
+    return css`
+      ${baseStyles}
+      ${responsiveStyles}
+      ${isFocused && css`
+        border-color: ${theme.colors.brand[500]};
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      `}
+      ${className || ''}
+    `;
+  };
+
+  /**
+   * Render emoji picker button
+   */
+  private renderEmojiButton = (): ReactNode => {
+    const { theme, showEmojiButton = true, disabled = false } = this.props;
+
+    if (!showEmojiButton) return null;
+
+    return (
+      <button
+        type="button"
+        className={css`
+          background: none;
+          border: none;
+          padding: ${theme.spacing.sm};
+          cursor: pointer;
+          color: ${theme.colors.text.secondary};
+          font-size: ${theme.typography.fontSize.lg};
+          transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+          
+          &:hover {
+            color: ${theme.colors.brand[500]};
+          }
+          
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+        `}
+        onClick={this.toggleEmojiPicker}
+        disabled={disabled}
+        aria-label="Toggle emoji picker"
+      >
+        😊
+      </button>
+    );
+  };
+
+  /**
+   * Render emoji picker
+   */
+  private renderEmojiPicker = (): ReactNode => {
+    const { theme } = this.props;
+    const { showEmojiPicker } = this.state;
+
+    if (!showEmojiPicker) return null;
+
+    const commonEmojis = ['😀', '😂', '😍', '🤔', '😎', '👍', '👎', '❤️', '🔥', '✨', '🎉'];
+
+    return (
+      <div className={css`
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: ${theme.colors.background.primary};
+        border: 1px solid ${theme.colors.neutral[200]};
+        border-radius: ${theme.radius.md};
+        box-shadow: ${theme.shadows.lg};
+        z-index: 1000;
+        padding: ${theme.spacing.md};
+        max-height: 200px;
+        overflow-y: auto;
+      `}>
+        <div className={css`
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+          gap: ${theme.spacing.sm};
+        `}>
+          {commonEmojis.map((emoji, index) => (
+            <button
+              key={index}
+              type="button"
+              className={css`
+                background: none;
+                border: none;
+                padding: ${theme.spacing.sm};
+                cursor: pointer;
+                font-size: ${theme.typography.fontSize.lg};
+                border-radius: ${theme.radius.sm};
+                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                
+                &:hover {
+                  background-color: ${theme.colors.neutral[100]};
+                  transform: scale(1.1);
+                }
+              `}
+              onClick={() => this.handleEmojiSelect(emoji)}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  render(): ReactNode {
     const {
-      isEnabled = true,
-      value = "",
+      theme,
+      placeholder = 'Type a message...',
       maxLength = 500,
       fontSize = 16,
-      variant = 'default',
-      size = 'md',
-      placeholder = "Type a message...",
-      disabled = false,
       className,
-      testId = 'emoji-input',
-      theme,
+      testId,
       forwardedRef,
-      onChange,
-      onEnter,
+      disabled = false,
+      showEmojiButton = true,
       ...rest
     } = this.props;
 
-    if (!isEnabled) {
-      return (
-        <div
-          className={cx('emoji-input-wrapper', createEmojiInputWrapperStyles(theme || {} as any), className)}
-          data-testid={testId}
-          {...rest}
-        >
+    const { value } = this.state;
+
+    return (
+      <div
+        test-id={testId}
+        className={this.getEmojiInputClasses()}
+        role="group"
+      >
+        <div className={css`
+          position: relative;
+          display: flex;
+          align-items: center;
+        `}>
           <input
+            ref={forwardedRef}
             type="text"
             value={value}
             placeholder={placeholder}
             disabled={disabled}
-            onChange={(e) => this.handleChange(e.target.value)}
-            style={{ fontSize: `${fontSize}px` }}
+            maxLength={maxLength}
+            className={css`
+              flex: 1;
+              padding: ${theme.spacing.md};
+              border: 1px solid ${theme.colors.neutral[300]};
+              border-radius: ${theme.radius.md};
+              font-size: ${fontSize}px;
+              font-family: ${theme.typography.fontFamily.sans[0]};
+              background-color: ${theme.colors.background.primary};
+              color: ${theme.colors.text.primary};
+              outline: none;
+              transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+              
+              &:focus {
+                border-color: ${theme.colors.brand[500]};
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              }
+              
+              &:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                background-color: ${theme.colors.neutral[100]};
+              }
+              
+              &::placeholder {
+                color: ${theme.colors.text.secondary};
+              }
+            `}
+            onChange={this.handleChange}
+            onFocus={this.handleFocus}
+            onBlur={this.handleBlur}
+            onKeyPress={this.handleKeyPress}
+            aria-label={placeholder}
+            {...rest}
           />
-        </div>
-      );
-    }
 
-    return (
-      <div
-        className={cx('emoji-input-wrapper', createEmojiInputWrapperStyles(theme || {} as any), className)}
-        data-testid={testId}
-        {...rest}
-      >
-        {/* <InputEmoji
-          value={value}
-          onChange={this.handleChange}
-          onEnter={this.handleEnter}
-          maxLength={maxLength}
-          fontSize={fontSize}
-          placeholder={placeholder}
-          ref={forwardedRef}
-          shouldReturn={true}
-          shouldConvertEmojiToImage={false}
-        /> */}
-        <input
-          type="text"
-          value={value}
-          onChange={(e) => this.handleChange(e.target.value)}
-          placeholder={placeholder}
-          disabled={disabled}
-          style={{ fontSize: `${fontSize}px` }}
-        />
+          {this.renderEmojiButton()}
+        </div>
+
+        {this.renderEmojiPicker()}
       </div>
     );
   }

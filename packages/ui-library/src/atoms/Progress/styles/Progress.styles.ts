@@ -7,6 +7,85 @@
 
 import { css, keyframes } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../../utils/types';
+
+/**
+ * Creates progress container styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ComponentVariant} variant - Component variant
+ * @param {ComponentSize} size - Component size
+ * @param {string} className - Custom CSS class
+ * @returns {string} CSS string for progress container styling
+ */
+export const createProgressContainerStyles = (
+  theme: ThemeTokens,
+  variant: ComponentVariant = 'default',
+  size: ComponentSize = 'md',
+  className?: string
+): string => css`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.sm};
+  width: 100%;
+  
+  ${className || ''}
+`;
+
+/**
+ * Creates progress bar styles using theme tokens
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {number} percentage - Progress percentage
+ * @param {string} color - Custom color
+ * @param {boolean} striped - Whether progress is striped
+ * @param {boolean} animated - Whether progress is animated
+ * @returns {string} CSS string for progress bar styling
+ */
+export const createProgressBarStyles = (
+  theme: ThemeTokens,
+  percentage: number,
+  color?: string,
+  striped: boolean = false,
+  animated: boolean = false
+): string => css`
+  height: 100%;
+  background-color: ${color || theme.colors.brand[500]};
+  border-radius: ${theme.radius.md};
+  transition: ${animated ? `width ${theme.animation.duration.normal} ${theme.animation.easing.easeOut}` : 'none'};
+  width: ${percentage}%;
+  position: relative;
+  
+  ${striped && css`
+    background-image: linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.15) 25%,
+      transparent 25%,
+      transparent 50%,
+      rgba(255, 255, 255, 0.15) 50%,
+      rgba(255, 255, 255, 0.15) 75%,
+      transparent 75%,
+      transparent
+    );
+    background-size: 40px 40px;
+    
+    ${animated && css`
+      animation: ${progressStripes} 1s linear infinite;
+    `}
+  `}
+`;
+
+/**
+ * Creates progress label styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for progress label styling
+ */
+export const createProgressLabelStyles = (theme: ThemeTokens): string => css`
+  font-family: ${theme.typography.fontFamily.sans[0]};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.secondary};
+  text-align: center;
+  margin-top: ${theme.spacing.xs};
+`;
 
 /**
  * Size variants for the progress component
@@ -45,7 +124,7 @@ export const progressStripes = keyframes`
  * @param {ProgressSize} size - Size variant for the progress bar (default: 'md')
  * @returns {string} CSS string for progress container styling
  */
-export const createProgressContainerStyles = (theme: ThemeTokens, size: ProgressSize = 'md'): string => {
+export const createLegacyProgressContainerStyles = (theme: ThemeTokens, size: ProgressSize = 'md'): string => {
   const sizeStyles: Record<ProgressSize, ProgressSizeConfig> = {
     sm: { height: '4px', fontSize: theme.typography.fontSize.xs },
     md: { height: '8px', fontSize: theme.typography.fontSize.sm },
@@ -95,7 +174,7 @@ const getProgressColor = (theme: ThemeTokens, color: ProgressColor = 'primary'):
  * @param {boolean} animated - Whether to animate stripes (default: false)
  * @returns {string} CSS string for progress bar styling
  */
-export const createProgressBarStyles = (
+export const createLegacyProgressBarStyles = (
   theme: ThemeTokens,
   value: number = 0,
   max: number = 100,
@@ -140,7 +219,7 @@ export const createProgressBarStyles = (
  * @param {ProgressSize} size - Size variant for the progress bar
  * @returns {string} CSS string for progress label styling
  */
-export const createProgressLabelStyles = (theme: ThemeTokens, size: ProgressSize = 'md'): string => {
+export const createLegacyProgressLabelStyles = (theme: ThemeTokens, size: ProgressSize = 'md'): string => {
   const sizeStyles: Record<ProgressSize, ProgressSizeConfig> = {
     sm: { height: '4px', fontSize: theme.typography.fontSize.xs },
     md: { height: '8px', fontSize: theme.typography.fontSize.sm },
@@ -230,9 +309,9 @@ export const createCircularProgressSvgStyles = (theme: ThemeTokens, color: Progr
 /**
  * @deprecated Use createProgressContainerStyles instead
  */
-export const createContainerStyles = createProgressContainerStyles;
+export const createContainerStyles = createLegacyProgressContainerStyles;
 
 /**
  * @deprecated Use createProgressBarStyles instead
  */
-export const createBarStyles = createProgressBarStyles;
+export const createBarStyles = createLegacyProgressBarStyles;

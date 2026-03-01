@@ -56,99 +56,42 @@ export type {
     TabItem
 } from './Tabs';
 
-// Button molecule
-export { default as Button } from './Button';
-export type {
-    IButtonProps,
-    IButtonStyleConfig,
-    IButtonState,
-    ButtonVariant
-} from './Button';
+// Button molecule - MOVED TO ATOMS
+// export { default as Button } from './Button';
+// export type {
+//     IButtonProps,
+//     IButtonStyleConfig,
+//     IButtonState,
+//     ButtonVariant
+// } from './Button';
 
-// Avatar molecule
-export { default as Avatar } from './Avatar';
-export type {
-    IAvatarProps,
-    IAvatarStyleConfig,
-    IAvatarState,
-    AvatarShape
-} from './Avatar';
+// Avatar molecule - MOVED TO ATOMS
+// export { default as Avatar } from './Avatar';
+// export type {
+//     IAvatarProps,
+//     IAvatarStyleConfig,
+//     IAvatarState,
+//     AvatarShape
+// } from './Avatar';
 
-// Card molecule
-export { default as Card } from './Card';
-export type {
-    ICardProps,
-    ICardStyleConfig,
-    ICardState,
-    CardVariant
-} from './Card';
+// Badge molecule - MOVED TO ATOMS
+// export { default as Badge } from './Badge';
+// export type {
+//     IBadgeProps,
+//     IBadgeStyleConfig,
+//     IBadgeState,
+//     BadgeVariant,
+//     BadgeShape
+// } from './Badge';
 
-// Modal molecule
-export { default as Modal } from './Modal';
-export type {
-    IModalProps,
-    IModalStyleConfig,
-    IModalState,
-    ModalSize,
-    ModalVariant
-} from './Modal';
-
-// Toast molecule
-export { default as Toast } from './Toast';
-export type {
-    IToastProps,
-    IToastStyleConfig,
-    IToastState,
-    ToastVariant,
-    ToastPosition
-} from './Toast';
-
-// Progress molecule
-export { default as Progress } from './Progress';
-export type {
-    IProgressProps,
-    IProgressStyleConfig,
-    IProgressState,
-    ProgressVariant,
-    ProgressShape
-} from './Progress';
-
-// Loader molecule
-export { default as Loader } from './Loader';
-export type {
-    ILoaderProps,
-    ILoaderStyleConfig,
-    ILoaderState,
-    LoaderVariant
-} from './Loader';
-
-// Badge molecule
-export { default as Badge } from './Badge';
-export type {
-    IBadgeProps,
-    IBadgeStyleConfig,
-    IBadgeState,
-    BadgeVariant,
-    BadgeShape
-} from './Badge';
-
-// Switch molecule
-export { default as Switch } from './Switch';
-export type {
-    ISwitchProps,
-    ISwitchStyleConfig,
-    ISwitchState,
-    SwitchVariant
-} from './Switch';
-
-// Checkbox molecule
-export { default as Checkbox } from './Checkbox';
-export type {
-    ICheckboxProps,
-    ICheckboxStyleConfig,
-    ICheckboxState,
-    CheckboxVariant
-} from './Checkbox';
+// Checkbox molecule - MOVED TO ATOMS
+// export { default as Checkbox } from './Checkbox';
+// export type {
+//     ICheckboxProps,
+//     ICheckboxStyleConfig,
+//     ICheckboxState,
+//     CheckboxVariant
+// } from './Checkbox';
 
 // Radio molecule
 export { default as Radio } from './Radio';
@@ -534,6 +477,99 @@ export type {
     HeaderLayout,
     HeaderSize
 } from './Header';
+
+// Footer molecule
+export { default as Footer } from './Footer';
+export type {
+    IFooterProps,
+    IFooterStyleConfig,
+    IFooterState,
+    FooterNavigationItem,
+    FooterSocialLink,
+    FooterSection,
+    FooterVariant,
+    FooterLayout
+} from './Footer';
+
+// ContentSection molecule
+export { default as ContentSection } from './ContentSection';
+export type {
+    IContentSectionProps,
+    IContentSectionStyleConfig,
+    IContentSectionState,
+    ContentSectionItem,
+    ContentSectionCategory,
+    ContentSectionFilter,
+    ContentSectionSortOption,
+    ContentSectionPagination,
+    ContentSectionAction,
+    ContentSectionVariant,
+    ContentSectionLayout
+} from './ContentSection';
+
+// HeroSection molecule
+export { default as HeroSection } from './HeroSection';
+export type {
+    IHeroSectionProps,
+    IHeroSectionStyleConfig,
+    IHeroSectionState,
+    HeroSectionAction,
+    HeroSectionBackground,
+    HeroSectionVariant,
+    HeroSectionLayout
+} from './HeroSection';
+
+// FeatureSection molecule
+export { default as FeatureSection } from './FeatureSection';
+export type {
+    IFeatureSectionProps,
+    IFeatureSectionStyleConfig,
+    IFeatureSectionState,
+    FeatureItem,
+    FeatureCategory,
+    FeatureSectionAction,
+    FeatureSectionVariant,
+    FeatureSectionLayout
+} from './FeatureSection';
+
+// TestimonialSection molecule
+export { default as TestimonialSection } from './TestimonialSection';
+export type {
+    ITestimonialSectionProps,
+    ITestimonialSectionStyleConfig,
+    ITestimonialSectionState,
+    TestimonialItem,
+    TestimonialCategory,
+    TestimonialSectionAction,
+    TestimonialSectionVariant,
+    TestimonialSectionLayout
+} from './TestimonialSection';
+
+// PricingSection molecule
+export { default as PricingSection } from './PricingSection';
+export type {
+    IPricingSectionProps,
+    IPricingSectionStyleConfig,
+    IPricingSectionState,
+    PricingPlan,
+    PricingCategory,
+    PricingSectionAction,
+    PricingSectionVariant,
+    PricingSectionLayout
+} from './PricingSection';
+
+// ContactSection molecule
+export { default as ContactSection } from './ContactSection';
+export type {
+    IContactSectionProps,
+    IContactSectionStyleConfig,
+    IContactSectionState,
+    ContactField,
+    ContactMethod,
+    ContactSectionAction,
+    ContactSectionVariant,
+    ContactSectionLayout
+} from './ContactSection';
 
 // CommentCard molecule
 export { default as CommentCard } from './CommentCard';

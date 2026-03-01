@@ -1,66 +1,70 @@
 
-import * as React from 'react';
-import { ReactNode, createRef } from 'react';
+/** @jsx jsx */
+import { PureComponent, ReactNode, createRef } from 'react';
 import { css } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { IPinInputProps } from './interfaces';
-import { createPinInputContainerStyles, createPinInputFieldStyles } from './styles';
-
-interface IPinInputState extends IBaseComponentState {
-    pinValues: string[];
-    hasError?: boolean;
-    error?: Error | null;
-    errorInfo?: any;
-}
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../utils/types';
+import type { IPinInputProps, IPinInputState } from './interfaces/IPinInput';
+import { createPinInputStyles, createInputFieldStyles, createErrorStyles } from './styles/PinInput.styles';
 
 /**
- * PinInput Component
+ * PinInput Atom Component
  * 
- * A PIN input component with individual input fields for secure code entry.
- * Provides automatic focus management and paste handling.
+ * Enterprise-grade PIN input component with atomic composition
+ * following class-based architecture patterns.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
-export class PinInput extends BaseClassComponent<IPinInputProps, IPinInputState> {
-    static displayName = 'PinInput';
+class PinInput extends PureComponent<IPinInputProps, IPinInputState> {
+    private inputRefs: React.RefObject<HTMLInputElement>[];
 
-    private inputRefs = Array.from({ length: 6 }, () => createRef<HTMLInputElement>());
-
-    /**
-     * Get initial state for component
-     */
-    protected override getInitialState(): Partial<IPinInputState> {
-        return {
-            pinValues: Array(this.props.length || 6).fill('')
+    constructor(props: IPinInputProps) {
+        super(props);
+        this.state = {
+            pinValues: Array(props.length || 6).fill(''),
+            hasError: false,
+            error: null,
+            mounted: true
         };
+
+        this.inputRefs = Array.from({ length: props.length || 6 }, () => createRef<HTMLInputElement>());
+    }
+
+    componentDidMount(): void {
+        this.setState({ mounted: true });
+    }
+
+    componentWillUnmount(): void {
+        this.setState({ mounted: false });
     }
 
     /**
      * Handle input change
      */
-    private handleInputChange = (index: number, value: string) => {
-        const { length = 6, onChange } = this.props;
+    private handleInputChange = (index: number, value: string): void => {
+        const { length = 6, onChange, type = 'number', onComplete } = this.props;
 
         // Only allow single character
         if (value.length > 1) return;
 
         // Only allow numbers if type is number
-        if (this.props.type === 'number' && !/^\d*$/.test(value)) return;
+        if (type === 'number' && !/^\d*$/.test(value)) return;
 
-        const newPinValues = [...(this.state.pinValues || [])];
+        const newPinValues = [...this.state.pinValues];
         newPinValues[index] = value;
 
-        this.safeSetState({ pinValues: newPinValues });
+        this.setState({ pinValues: newPinValues });
 
         // Auto-focus next input
-        if (value && index < length - 1) {
+        if (value && index < length - 1 && this.inputRefs[index + 1].current) {
             this.inputRefs[index + 1].current?.focus();
         }
 
-        // Call onChange with complete PIN
+        // Call onChange if all fields are filled
         if (onChange && newPinValues.every(val => val !== '')) {
-            onChange(newPinValues.join(''));
+            const pin = newPinValues.join('');
+            onChange(pin);
         }
     };
 
@@ -101,7 +105,7 @@ export class PinInput extends BaseClassComponent<IPinInputProps, IPinInputState>
 
         const newPinValues = filteredData.split('').concat(Array(length - filteredData.length).fill(''));
 
-        this.safeSetState({ pinValues: newPinValues });
+        this.setState({ pinValues: newPinValues });
 
         if (onChange) {
             onChange(filteredData);
@@ -109,48 +113,95 @@ export class PinInput extends BaseClassComponent<IPinInputProps, IPinInputState>
     };
 
     /**
+     * Get pin input CSS classes
+     */
+    private getPinInputClasses = (): string => {
+        const { theme, variant = 'default', size = 'md', className } = this.props;
+        const { hasError } = this.state;
+
+        return createPinInputStyles(theme, variant, size, hasError, className);
+    };
+
+    /**
+     * Get input field CSS classes
+     */
+    private getInputFieldClasses = (index: number): string => {
+        const { theme, size = 'md', disabled = false } = this.props;
+        const { pinValues } = this.state;
+
+        return createInputFieldStyles(theme, size, disabled, pinValues[index] !== '');
+    };
+
+    /**
+     * Render error message
+     */
+    private renderError = (): ReactNode => {
+        const { theme } = this.props;
+        const { error } = this.state;
+
+        if (!error) return null;
+
+        return (
+            <div className={createErrorStyles(theme)}>
+                {typeof error === 'string' ? error : 'Invalid PIN'}
+            </div>
+        );
+    };
+
+    /**
      * Main render method
      */
-    protected override renderContent(): ReactNode {
+    render(): ReactNode {
         const {
-            length = 6,
-            value = '',
-            disabled = false,
-            size = 'md',
             theme,
+            length = 6,
+            type = 'number',
+            disabled = false,
             className,
             testId,
-            type,
-            onChange,
-            ...restProps
+            id,
+            style,
+            ...rest
         } = this.props;
 
-        const pinValues = this.state.pinValues || [];
-        const containerStyles = createPinInputContainerStyles(theme, size);
-        const fieldStyles = createPinInputFieldStyles(theme, size);
+        const { pinValues } = this.state;
 
         return (
             <div
-                className={`${containerStyles} ${className || ''}`}
-                data-testid={testId}
-                onPaste={this.handlePaste}
-                {...restProps}
+                test-id={testId}
+                className={this.getPinInputClasses()}
+                id={id?.toString()}
+                style={style}
+                {...rest}
             >
-                {Array.from({ length }, (_, index) => (
-                    <input
-                        key={index}
-                        ref={this.inputRefs[index]}
-                        type={type || 'text'}
-                        className={fieldStyles}
-                        value={pinValues[index] || ''}
-                        onChange={(e) => this.handleInputChange(index, e.target.value)}
-                        onKeyDown={(e) => this.handleKeyDown(index, e)}
-                        disabled={disabled}
-                        maxLength={1}
-                        inputMode={type === 'number' ? 'numeric' : 'text'}
-                        autoComplete="off"
-                    />
-                ))}
+                <div className={css`
+                    display: flex;
+                    gap: ${theme.spacing.sm};
+                    align-items: center;
+                    justify-content: center;
+                `}>
+                    {Array.from({ length }, (_, index) => (
+                        <input
+                            key={index}
+                            ref={this.inputRefs[index]}
+                            type={type === 'password' ? 'password' : type === 'number' ? 'text' : type}
+                            value={pinValues[index] || ''}
+                            disabled={disabled}
+                            maxLength={1}
+                            className={this.getInputFieldClasses(index)}
+                            onChange={(e) => this.handleInputChange(index, e.target.value)}
+                            onKeyDown={(e) => this.handleKeyDown(index, e)}
+                            onPaste={this.handlePaste}
+                            inputMode={type === 'number' ? 'numeric' : undefined}
+                            pattern={type === 'number' ? '[0-9]*' : undefined}
+                            autoComplete="off"
+                            aria-label={`PIN digit ${index + 1}`}
+                            aria-required="true"
+                        />
+                    ))}
+                </div>
+
+                {this.renderError()}
             </div>
         );
     }

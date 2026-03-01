@@ -1,116 +1,250 @@
 
-import React, { ReactNode } from 'react';
-import { cx, css } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+/** @jsx jsx */
+import { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { TextAreaStyledProps } from './interfaces';
-import { createTextAreaContainerStyles } from './styles';
+import type { ComponentSize, ComponentVariant } from '../../utils/types';
+import type { ITextAreaStyledProps, ITextAreaStyledState } from './interfaces/ITextAreaStyled';
+import {
+  createTextAreaStyles,
+  createHelperStyles,
+  createResponsiveStyles
+} from './styles/TextAreaStyled.styles';
 
 /**
- * Extended state interface for TextAreaStyled component
- */
-interface ITextAreaStyledExtendedState extends IBaseComponentState {
-  /** Additional state properties if needed */
-}
-
-/**
- * Enterprise TextAreaStyled Component
+ * TextAreaStyled Molecule Component
  * 
- * Enhanced textarea component with BaseClassComponent pattern,
- * theme integration, and enterprise-grade features.
+ * Enterprise-grade textarea component with atomic composition
+ * following class-based architecture patterns.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
-export class TextAreaStyled extends BaseClassComponent<TextAreaStyledProps, ITextAreaStyledExtendedState> {
-  static displayName = 'TextAreaStyled';
-
-  static defaultProps: Partial<TextAreaStyledProps> = {
-    maxLength: 999,
-    minLength: 0,
-    hidden: false,
-    disabled: false,
-    error: false,
-    rows: 4,
-    variant: 'default',
-    size: 'md',
-    minHeight: 120,
-    autoResize: false
-  };
-
-  protected override getInitialState(): Partial<ITextAreaStyledExtendedState> {
-    return {};
+class TextAreaStyled extends PureComponent<ITextAreaStyledProps, ITextAreaStyledState> {
+  constructor(props: ITextAreaStyledProps) {
+    super(props);
+    this.state = {
+      isFocused: false,
+      characterCount: props.value?.length || 0
+    };
   }
 
+  /**
+   * Handle input change
+   */
   private handleChange = (event: React.ChangeEvent<HTMLTextAreaElement>): void => {
-    const { handleChange } = this.props;
-    if (handleChange) {
-      handleChange(event.target.value);
+    const value = event.target.value;
+    this.setState({ characterCount: value.length });
+
+    if (this.props.onChange) {
+      this.props.onChange(value, event);
     }
   };
 
-  private renderHelperText = (theme: any): ReactNode => {
-    const { error } = this.props;
+  /**
+   * Handle input focus
+   */
+  private handleFocus = (event: React.FocusEvent<HTMLTextAreaElement>): void => {
+    this.setState({ isFocused: true });
 
-    if (!error) return null;
+    if (this.props.onFocus) {
+      this.props.onFocus(event);
+    }
+  };
 
-    const helperTextStyle = css`
-      font-size: ${theme?.spacing?.xs};
-      margin-top: ${theme?.spacing?.xs};
-      color: ${(theme as ThemeTokens)?.colors?.semantic?.error};
+  /**
+   * Handle input blur
+   */
+  private handleBlur = (event: React.FocusEvent<HTMLTextAreaElement>): void => {
+    this.setState({ isFocused: false });
+
+    if (this.props.onBlur) {
+      this.props.onBlur(event);
+    }
+  };
+
+  /**
+   * Get textarea CSS classes
+   */
+  private getTextAreaClasses = (): string => {
+    const { theme, variant = 'default', size = 'md', className, disabled = false, error = false } = this.props;
+    const { isFocused } = this.state;
+
+    const baseStyles = createTextAreaStyles(theme, variant, size, disabled, error);
+    const responsiveStyles = createResponsiveStyles(theme);
+
+    return css`
+      ${baseStyles}
+      ${responsiveStyles}
+      ${isFocused && css`
+        border-color: ${theme.colors.brand[500]};
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+      `}
+      ${className || ''}
     `;
+  };
+
+  /**
+   * Render character count
+   */
+  private renderCharacterCount = (): ReactNode => {
+    const { theme, maxLength, showCharacterCount = false } = this.props;
+    const { characterCount } = this.state;
+
+    if (!showCharacterCount || !maxLength) return null;
+
+    const isNearLimit = characterCount >= maxLength * 0.9;
+    const isOverLimit = characterCount > maxLength;
 
     return (
-      <div className={helperTextStyle}>
-        This field has an error
+      <div className={css`
+        font-size: ${theme.typography.fontSize.xs};
+        color: ${isOverLimit ? theme.colors.semantic.error : isNearLimit ? theme.colors.semantic.warning : theme.colors.text.tertiary};
+        margin-top: ${theme.spacing.xs};
+        text-align: right;
+        font-weight: ${theme.typography.fontWeight.medium};
+      `}>
+        {characterCount}/{maxLength}
       </div>
     );
   };
 
-  protected override renderContent(): ReactNode {
+  /**
+   * Render helper text
+   */
+  private renderHelperText = (): ReactNode => {
+    const { theme, helperText, error } = this.props;
+
+    if (!helperText && !error) return null;
+
+    const helperStyles = createHelperStyles(theme, !!error);
+
+    return (
+      <div className={helperStyles}>
+        {error || helperText}
+      </div>
+    );
+  };
+
+  /**
+   * Render resize handle
+   */
+  private renderResizeHandle = (): ReactNode => {
+    const { theme, autoResize = false, disabled = false } = this.props;
+
+    if (!autoResize || disabled) return null;
+
+    return (
+      <div className={css`
+        position: absolute;
+        bottom: ${theme.spacing.sm};
+        right: ${theme.spacing.sm};
+        width: ${theme.spacing.md};
+        height: ${theme.spacing.md};
+        background: ${theme.colors.neutral[200]};
+        border: 1px solid ${theme.colors.neutral[300]};
+        border-radius: ${theme.radius.sm};
+        cursor: nwse-resize;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: ${theme.colors.text.secondary};
+        font-size: ${theme.typography.fontSize.xs};
+        
+        &:hover {
+          background: ${theme.colors.neutral[300]};
+          color: ${theme.colors.text.primary};
+        }
+      `}>
+        ⤡
+      </div>
+    );
+  };
+
+  render(): ReactNode {
     const {
-      name = "",
-      value,
+      theme,
+      name = '',
+      value = '',
       placeholder,
       maxLength = 999,
       minLength = 0,
-      hidden = false,
-      disabled = false,
-      error = false,
       rows = 4,
-      variant = 'default',
-      size = 'md',
       minHeight = 120,
       autoResize = false,
+      showCharacterCount = false,
       className,
-      testId = 'text-area-styled',
-      theme,
-      handleChange,
+      testId,
+      disabled = false,
+      error = false,
       ...rest
     } = this.props;
 
-    const textareaErrorStyle = css`
-      border-color: ${error ? (theme as ThemeTokens)?.colors?.semantic?.error : undefined};
-      box-shadow: ${error ? `0 0 0 3px ${(theme as ThemeTokens)?.colors?.semantic?.error}20` : undefined};
-    `;
-
     return (
-      <div className={cx(createTextAreaContainerStyles(theme || {} as any, variant, size, error, disabled, minHeight, autoResize), className)}>
-        <textarea
-          name={name}
-          value={value}
-          onChange={this.handleChange}
-          placeholder={placeholder}
-          maxLength={maxLength}
-          minLength={minLength}
-          hidden={hidden}
-          disabled={disabled}
-          className={cx(textareaErrorStyle, "textarea-field")}
-          rows={rows}
-          data-testid={testId}
-          {...rest}
-        />
-        {this.renderHelperText(theme || {} as any)}
+      <div
+        test-id={testId}
+        className={this.getTextAreaClasses()}
+        role="group"
+      >
+        <div className={css`
+          position: relative;
+        `}>
+          <textarea
+            name={name}
+            value={value}
+            placeholder={placeholder}
+            disabled={disabled}
+            maxLength={maxLength}
+            minLength={minLength}
+            rows={rows}
+            className={css`
+              width: 100%;
+              min-height: ${minHeight}px;
+              resize: ${autoResize ? 'both' : 'vertical'};
+              padding: ${theme.spacing.md};
+              border: 1px solid ${error ? theme.colors.semantic.error : theme.colors.neutral[300]};
+              border-radius: ${theme.radius.md};
+              font-size: ${theme.typography.fontSize.base};
+              font-family: ${theme.typography.fontFamily.sans[0]};
+              background-color: ${theme.colors.background.primary};
+              color: ${theme.colors.text.primary};
+              outline: none;
+              transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+              
+              &:focus {
+                border-color: ${theme.colors.brand[500]};
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              }
+              
+              &:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                background-color: ${theme.colors.neutral[100]};
+              }
+              
+              &::placeholder {
+                color: ${theme.colors.text.secondary};
+              }
+              
+              &::selection {
+                background-color: ${theme.colors.brand[100]};
+                color: ${theme.colors.brand[900]};
+              }
+            `}
+            onChange={this.handleChange}
+            onFocus={this.handleFocus}
+            onBlur={this.handleBlur}
+            aria-label={placeholder}
+            aria-invalid={!!error}
+            aria-describedby={error ? `${testId}-error` : undefined}
+            {...rest}
+          />
+
+          {this.renderResizeHandle()}
+        </div>
+
+        {this.renderCharacterCount()}
+        {this.renderHelperText()}
       </div>
     );
   }
