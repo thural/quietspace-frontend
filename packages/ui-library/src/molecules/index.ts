@@ -508,6 +508,33 @@ export type {
     FeedSectionAction
 } from './FeedSection';
 
+// Sidebar molecule
+export { default as Sidebar } from './Sidebar';
+export type {
+    ISidebarProps,
+    ISidebarStyleConfig,
+    ISidebarState,
+    SidebarItem,
+    SidebarSection,
+    SidebarVariant,
+    SidebarLayout,
+    SidebarPosition
+} from './Sidebar';
+
+// Header molecule
+export { default as Header } from './Header';
+export type {
+    IHeaderProps,
+    IHeaderStyleConfig,
+    IHeaderState,
+    HeaderNavigationItem,
+    HeaderUser,
+    HeaderAction,
+    HeaderVariant,
+    HeaderLayout,
+    HeaderSize
+} from './Header';
+
 // CommentCard molecule
 export { default as CommentCard } from './CommentCard';
 export type {
