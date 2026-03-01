@@ -1,0 +1,653 @@
+/** @jsx jsx */
+/** @jsxFrag */
+import * as React from 'react';
+import type { ReactNode } from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { IFileUploaderProps, IFileUploaderState, FileUploaderFile, FileUploaderStatus } from './interfaces/IFileUploader';
+import {
+  createFileUploaderStyles,
+  createResponsiveStyles,
+  createFileUploaderAnimations
+} from './styles/FileUploader.styles';
+
+/**
+ * FileUploader Component
+ * 
+ * Enterprise-grade file uploader component with theme integration
+ * and responsive design. Follows class-based architecture
+ * with proper error boundaries and lifecycle management.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
+ */
+class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploaderState> {
+  static defaultProps: Partial<IFileUploaderProps> = {
+    variant: 'default',
+    size: 'md',
+    mode: 'single',
+    bordered: false,
+    disabled: false,
+    readonly: false,
+    loading: false,
+    loadingMessage: 'Loading file uploader...',
+    showFileList: true,
+    showProgress: true,
+    showPreview: true,
+    showDragDrop: true,
+    autoUpload: true,
+    placeholder: 'Click to upload or drag and drop files here',
+    ariaLive: 'polite'
+  };
+
+  private fileInputRef = React.createRef<HTMLInputElement>();
+  private dropzoneRef = React.createRef<HTMLDivElement>();
+
+  constructor(props: IFileUploaderProps) {
+    super(props);
+    
+    this.state = {
+      isMounted: false,
+      files: props.value || props.defaultValue || [],
+      isDragging: false,
+      isUploading: false,
+      uploadProgress: {},
+      uploadErrors: {}
+    };
+  }
+
+  /**
+   * Component did mount - set up file uploader
+   */
+  public override componentDidMount(): void {
+    this.setState({ isMounted: true });
+    document.addEventListener('dragover', this.handleDocumentDragOver);
+    document.addEventListener('drop', this.handleDocumentDrop);
+  }
+
+  /**
+   * Component did update - handle prop changes
+   */
+  public override componentDidUpdate(prevProps: IFileUploaderProps): void {
+    const { value } = this.props;
+    const { files: stateFiles } = this.state;
+
+    if (prevProps.value !== value) {
+      this.setState({ files: value || [] });
+    }
+  }
+
+  /**
+   * Component will unmount - clean up file uploader
+   */
+  public override componentWillUnmount(): void {
+    document.removeEventListener('dragover', this.handleDocumentDragOver);
+    document.removeEventListener('drop', this.handleDocumentDrop);
+  }
+
+  /**
+   * Handle document drag over
+   */
+  private handleDocumentDragOver = (e: DragEvent): void => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  /**
+   * Handle document drop
+   */
+  private handleDocumentDrop = (e: DragEvent): void => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  /**
+   * Generate unique file ID
+   */
+  private generateFileId = (): string => {
+    return `file_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+  };
+
+  /**
+   * Format file size
+   */
+  private formatFileSize = (bytes: number): string => {
+    if (bytes === 0) return '0 Bytes';
+    
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    const formattedSize = parseFloat((bytes / Math.pow(k, i)).toFixed(2));
+    
+    return `${formattedSize} ${sizes[i]}`;
+  };
+
+  /**
+   * Get file preview URL
+   */
+  private getFilePreview = (file: File): string | null => {
+    if (file.type.startsWith('image/')) {
+      return URL.createObjectURL(file);
+    }
+    return null;
+  };
+
+  /**
+   * Validate file
+   */
+  private validateFile = (file: File): { valid: boolean; error?: string } => {
+    const { accept, maxSize, maxFiles } = this.props;
+    const { files } = this.state;
+
+    // Check file type
+    if (accept && !accept.split(',').some(type => {
+      const trimmedType = type.trim();
+      if (trimmedType.startsWith('.')) {
+        return file.name.toLowerCase().endsWith(trimmedType.toLowerCase());
+      }
+      return file.type.match(new RegExp(trimmedType.replace('*', '.*')));
+    })) {
+      return { valid: false, error: `File type ${file.type} is not allowed` };
+    }
+
+    // Check file size
+    if (maxSize && file.size > maxSize) {
+      return { valid: false, error: `File size ${this.formatFileSize(file.size)} exceeds maximum ${this.formatFileSize(maxSize)}` };
+    }
+
+    // Check number of files
+    if (maxFiles && files.length >= maxFiles) {
+      return { valid: false, error: `Maximum number of files (${maxFiles}) exceeded` };
+    }
+
+    return { valid: true };
+  };
+
+  /**
+   * Handle file selection
+   */
+  private handleFileSelect = (files: FileList | null): void => {
+    if (!files || files.length === 0) return;
+
+    const { mode, onDrop, onFilesChange } = this.props;
+    const { files: currentFiles } = this.state;
+
+    const fileArray = Array.from(files);
+    const validFiles: File[] = [];
+    const errors: string[] = [];
+
+    // Validate files
+    fileArray.forEach(file => {
+      const validation = this.validateFile(file);
+      if (validation.valid) {
+        validFiles.push(file);
+      } else {
+        errors.push(validation.error || 'Invalid file');
+      }
+    });
+
+    // Handle errors
+    if (errors.length > 0) {
+      console.error('File validation errors:', errors);
+    }
+
+    // Process valid files
+    if (validFiles.length > 0) {
+      const newFiles: FileUploaderFile[] = validFiles.map(file => ({
+        id: this.generateFileId(),
+        name: file.name,
+        size: file.size,
+        type: file.type,
+        status: 'idle',
+        preview: this.getFilePreview(file)
+      }));
+
+      const updatedFiles = mode === 'single' ? newFiles : [...currentFiles, ...newFiles];
+      
+      this.setState({ files: updatedFiles });
+      onDrop?.(validFiles);
+      onFilesChange?.(updatedFiles);
+
+      // Auto upload
+      if (this.props.autoUpload) {
+        this.uploadFiles(newFiles);
+      }
+    }
+  };
+
+  /**
+   * Handle input change
+   */
+  private handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
+    const { disabled, readonly } = this.props;
+
+    if (disabled || readonly) return;
+
+    this.handleFileSelect(e.target.files);
+  };
+
+  /**
+   * Handle drag enter
+   */
+  private handleDragEnter = (e: React.DragEvent): void => {
+    const { disabled, readonly, onDragEnter } = this.props;
+
+    if (disabled || readonly) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    
+    this.setState({ isDragging: true });
+    onDragEnter?.(e);
+  };
+
+  /**
+   * Handle drag leave
+   */
+  private handleDragLeave = (e: React.DragEvent): void => {
+    const { disabled, readonly, onDragLeave } = this.props;
+
+    if (disabled || readonly) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    
+    this.setState({ isDragging: false });
+    onDragLeave?.(e);
+  };
+
+  /**
+   * Handle drag over
+   */
+  private handleDragOver = (e: React.DragEvent): void => {
+    const { disabled, readonly } = this.props;
+
+    if (disabled || readonly) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  /**
+   * Handle drop
+   */
+  private handleDrop = (e: React.DragEvent): void => {
+    const { disabled, readonly } = this.props;
+
+    if (disabled || readonly) return;
+
+    e.preventDefault();
+    e.stopPropagation();
+    
+    this.setState({ isDragging: false });
+    this.handleFileSelect(e.dataTransfer.files);
+  };
+
+  /**
+   * Handle click
+   */
+  private handleClick = (): void => {
+    const { disabled, readonly, onClick } = this.props;
+
+    if (disabled || readonly) return;
+
+    onClick?.();
+    this.fileInputRef.current?.click();
+  };
+
+  /**
+   * Upload files
+   */
+  private uploadFiles = async (files: FileUploaderFile[]): Promise<void> => {
+    const { onUpload, onProgress } = this.props;
+
+    if (!onUpload) return;
+
+    this.setState({ isUploading: true });
+
+    try {
+      const uploadedFiles = await onUpload(files.map(f => {
+        const file = new File([f.name], f.name, { type: f.type });
+        Object.defineProperty(file, 'size', { value: f.size });
+        return file;
+      }));
+
+      // Update file statuses
+      const updatedFiles = this.state.files.map(file => {
+        const uploadedFile = uploadedFiles.find(uf => uf.name === file.name);
+        if (uploadedFile) {
+          return {
+            ...file,
+            status: 'success',
+            url: uploadedFile.url,
+            preview: uploadedFile.preview || file.preview
+          };
+        }
+        return file;
+      });
+
+      this.setState({ 
+        files: updatedFiles,
+        isUploading: false 
+      });
+
+    } catch (error) {
+      console.error('Upload error:', error);
+      
+      // Update file statuses to error
+      const updatedFiles = this.state.files.map(file => ({
+        ...file,
+        status: 'error',
+        error: error instanceof Error ? error.message : 'Upload failed'
+      }));
+
+      this.setState({ 
+        files: updatedFiles,
+        isUploading: false 
+      });
+    }
+  };
+
+  /**
+   * Handle remove file
+   */
+  private handleRemoveFile = (file: FileUploaderFile): void => {
+    const { disabled, readonly, onRemove, onFilesChange } = this.props;
+
+    if (disabled || readonly) return;
+
+    const updatedFiles = this.state.files.filter(f => f.id !== file.id);
+    
+    this.setState({ files: updatedFiles });
+    onRemove?.(file);
+    onFilesChange?.(updatedFiles);
+  };
+
+  /**
+   * Handle retry file
+   */
+  private handleRetryFile = (file: FileUploaderFile): void => {
+    const { disabled, readonly, onRetry } = this.props;
+
+    if (disabled || readonly) return;
+
+    // Reset file status
+    const updatedFiles = this.state.files.map(f => 
+      f.id === file.id ? { ...f, status: 'idle', error: undefined } : f
+    );
+    
+    this.setState({ files: updatedFiles });
+    onRetry?.(file);
+
+    // Re-upload the file
+    this.uploadFiles([file]);
+  };
+
+  /**
+   * Render file item
+   */
+  private renderFileItem = (file: FileUploaderFile, index: number): ReactNode => {
+    const { fileRender, showProgress, showPreview } = this.props;
+
+    if (fileRender) {
+      return fileRender(file, index);
+    }
+
+    return (
+      <div key={file.id} className={`file-uploader-item ${file.status || 'idle'}`}>
+        {showPreview && file.preview && (
+          <div className="file-uploader-preview">
+            <img src={file.preview} alt={file.name} className="file-preview-image" />
+          </div>
+        )}
+        
+        {!showPreview && (
+          <div className="file-uploader-preview">
+            <div className="file-preview-icon">📄</div>
+          </div>
+        )}
+        
+        <div className="file-uploader-info">
+          <div className="file-uploader-name" title={file.name}>
+            {file.name}
+          </div>
+          
+          <div className="file-uploader-details">
+            <span className="file-uploader-size">
+              {this.formatFileSize(file.size)}
+            </span>
+            <span className="file-uploader-type">
+              {file.type || 'Unknown'}
+            </span>
+          </div>
+          
+          {file.error && (
+            <div className="file-uploader-error">
+              {file.error}
+            </div>
+          )}
+        </div>
+        
+        <div className="file-uploader-actions">
+          {file.status === 'uploading' && showProgress && (
+            <div className="file-uploader-progress">
+              <div className="progress-bar">
+                <div 
+                  className="progress-fill" 
+                  style={{ width: `${file.progress || 0}%` }}
+                />
+              </div>
+            </div>
+              <div className="progress-text">
+                {file.progress || 0}%
+              </div>
+            </div>
+          )}
+          
+          {file.status === 'error' && (
+            <button
+              type="button"
+              className="file-uploader-action retry"
+              onClick={() => this.handleRetryFile(file)}
+            >
+              🔄
+            </button>
+          )}
+          
+          <button
+            type="button"
+            className="file-uploader-action remove"
+            onClick={() => this.handleRemoveFile(file)}
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render loading state
+   */
+  private renderLoading = (): ReactNode => {
+    const { loadingMessage } = this.props;
+
+    return (
+      <div className="file-uploader-loading">
+        <div className="file-uploader-spinner">⏳</div>
+        {loadingMessage}
+      </div>
+    );
+  };
+
+  /**
+   * Render error state
+   */
+  private renderError = (error: Error): ReactNode => {
+    const { theme } = this.props;
+
+    return (
+      <div className={css`
+        padding: ${theme.spacing.lg};
+        background: ${theme.colors.semantic.error};
+        color: ${theme.colors.text.inverse};
+        border-radius: ${theme.radius.md};
+        text-align: center;
+      `}>
+        <div className={css`
+          font-size: ${theme.typography.fontSize.lg};
+          font-weight: ${theme.typography.fontWeight.semibold};
+          margin-bottom: ${theme.spacing.sm};
+        `}>
+          🚨 FileUploader Error
+        </div>
+        
+        <p className={css`
+          font-size: ${theme.typography.fontSize.base};
+          margin: 0 0 ${theme.spacing.md} 0;
+        `}>
+          {error.message}
+        </p>
+        
+        <button
+          onClick={() => window.location.reload()}
+          className={css`
+            padding: ${theme.spacing.sm} ${theme.spacing.md};
+            background: ${theme.colors.brand[500]};
+            color: ${theme.colors.text.inverse};
+            border: none;
+            border-radius: ${theme.radius.sm};
+            font-size: ${theme.typography.fontSize.sm};
+            cursor: pointer;
+            transition: all 0.2s ease;
+            
+            &:hover {
+              background: ${theme.colors.brand[600]};
+            }
+          `}
+        >
+          🔄 Reload
+        </button>
+      </div>
+    );
+  };
+
+  public override render(): ReactNode {
+    const {
+      theme,
+      variant = 'default',
+      size = 'md',
+      mode = 'single',
+      bordered = false,
+      disabled = false,
+      readonly = false,
+      loading = false,
+      showFileList = true,
+      showProgress = true,
+      showPreview = true,
+      showDragDrop = true,
+      placeholder,
+      className,
+      testId,
+      id,
+      ariaLabel,
+      ariaDescribedBy,
+      ariaLive = 'polite'
+    } = this.props;
+
+    const { isMounted, files, isDragging, isUploading } = this.state;
+
+    if (!isMounted) {
+      return null;
+    }
+
+    if (loading) {
+      return this.renderLoading();
+    }
+
+    const fileUploaderStyles = createFileUploaderStyles(theme, {
+      variant,
+      size,
+      mode,
+      bordered,
+      disabled,
+      loading,
+      showFileList,
+      showProgress,
+      showPreview,
+      showDragDrop,
+      isDragging,
+      hasFiles: files.length > 0
+    });
+    const responsiveStyles = createResponsiveStyles(theme);
+    const animations = createFileUploaderAnimations();
+
+    return (
+      <div
+        className={css`${fileUploaderStyles} ${responsiveStyles} ${animations}`}
+        role="group"
+        aria-label={ariaLabel || 'File Uploader'}
+        aria-live={ariaLive}
+        data-testid={testId}
+        id={id}
+      >
+        <div className="file-uploader-wrapper">
+          <div className="file-uploader-header">
+            <div className="file-uploader-title">
+              {files.length > 0 ? `${files.length} file${files.length !== 1 ? 's' : ''} selected` : 'File Uploader'}
+            </div>
+            
+            <div className="file-uploader-actions">
+              <button
+                type="button"
+                className="file-uploader-button"
+                disabled={disabled || readonly || isUploading}
+                onClick={this.handleClick}
+              >
+                📁 Choose Files
+              </button>
+            </div>
+          </div>
+          
+          <div className="file-uploader-content">
+            {showDragDrop && (
+              <div
+                ref={this.dropzoneRef}
+                className={`file-uploader-dropzone ${isDragging ? 'dragging' : ''}`}
+                onDragEnter={this.handleDragEnter}
+                onDragOver={this.handleDragOver}
+                onDragLeave={this.handleDragLeave}
+                onDrop={this.handleDrop}
+                onClick={this.handleClick}
+              >
+                <div className="file-uploader-icon">📁</div>
+                <div className="file-uploader-text">{placeholder}</div>
+                <div className="file-uploader-hint">
+                  {mode === 'single' ? 'Single file only' : 'Multiple files allowed'}
+                </div>
+              </div>
+            )}
+            
+            <input
+              ref={this.fileInputRef}
+              type="file"
+              className="file-uploader-input"
+              multiple={mode === 'multiple'}
+              accept={this.props.accept}
+              disabled={disabled || readonly}
+              onChange={this.handleInputChange}
+            />
+          </div>
+          
+          {showFileList && files.length > 0 && (
+            <div className="file-uploader-list">
+              {files.map((file, index) => this.renderFileItem(file, index))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+}
+
+export default FileUploader;
