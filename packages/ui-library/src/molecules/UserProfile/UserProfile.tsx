@@ -14,6 +14,10 @@ import {
   createResponsiveStyles,
   createUserProfileAnimations
 } from './styles/UserProfile.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * UserProfile Component
@@ -444,24 +448,27 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
     };
 
     return (
-      <div className="user-profile-social-links">
+      <Container variant="default" className="user-profile-social-links">
         {Object.entries(user.socialLinks).map(([platform, url]) => {
           if (!url) return null;
 
           return (
-            <a
+            <Button
               key={platform}
+              variant="ghost"
+              size="sm"
+              theme={this.props.theme}
               href={url}
               target="_blank"
               rel="noopener noreferrer"
               className="user-profile-social-link"
               title={platform}
             >
-              {socialIcons[platform as keyof typeof socialIcons] || '🔗'}
-            </a>
+              <Text variant="body2">{socialIcons[platform as keyof typeof socialIcons] || '🔗'}</Text>
+            </Button>
           );
         })}
-      </div>
+      </Container>
     );
   };
 
@@ -476,20 +483,25 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
     }
 
     return (
-      <div className="user-profile-actions">
+      <Container variant="default" className="user-profile-actions">
         {actions.map(action => (
-          <button
+          <Button
             key={action.id}
+            variant={action.variant === 'primary' ? 'primary' : 'secondary'}
+            size="sm"
+            theme={this.props.theme}
             className={`user-profile-action ${action.variant || 'secondary'}`}
             disabled={action.disabled || action.loading}
             onClick={() => this.handleActionClick(action)}
           >
-            {action.loading && '⏳ '}
-            {action.icon}
-            {action.label}
-          </button>
+            <Text variant="body2">
+              {action.loading && '⏳ '}
+              {action.icon}
+              {action.label}
+            </Text>
+          </Button>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -505,37 +517,37 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
     }
 
     return (
-      <div className="user-profile-sections">
+      <Container variant="default" className="user-profile-sections">
         {sections.map(section => (
-          <div key={section.id} className="user-profile-section">
+          <Container variant="default" key={section.id} className="user-profile-section">
             <div
               className="user-profile-section-header"
               onClick={() => section.collapsible && this.handleSectionToggle(section)}
               role={section.collapsible ? 'button' : undefined}
               tabIndex={section.collapsible ? 0 : undefined}
             >
-              <h3 className="user-profile-section-title">
+              <Text variant="h3" className="user-profile-section-title">
                 {section.icon}
                 {section.title}
                 {section.badge}
-              </h3>
+              </Text>
 
               {section.collapsible && (
-                <div className="user-profile-section-toggle">
-                  {collapsedSections.has(section.id) ? '▼' : '▲'}
-                </div>
+                <Container variant="default" className="user-profile-section-toggle">
+                  <Text variant="body2">{collapsedSections.has(section.id) ? '▼' : '▲'}</Text>
+                </Container>
               )}
             </div>
 
-            <div
+            <Container variant="default"
               className={`user-profile-section-content ${collapsedSections.has(section.id) ? 'collapsed' : ''
                 }`}
             >
               {section.content}
-            </div>
-          </div>
+            </Container>
+          </Container>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -546,10 +558,12 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
     const { loadingMessage } = this.props;
 
     return (
-      <div className="user-profile-loading">
-        <div className="user-profile-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="user-profile-loading">
+        <Container variant="default" className="user-profile-spinner">
+          <Text variant="body1">⏳</Text>
+        </Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -560,29 +574,32 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h3" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 UserProfile Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body1" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
           className={css`
             padding: ${theme.spacing.sm} ${theme.spacing.md};
@@ -599,9 +616,9 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
             }
           `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -646,10 +663,14 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
 
     if (!user) {
       return (
-        <div className="user-profile-empty">
-          <div className="user-profile-empty-icon">👤</div>
-          <div className="user-profile-empty-text">{emptyMessage}</div>
-        </div>
+        <Container variant="default" className="user-profile-empty">
+          <Container variant="default" className="user-profile-empty-icon">
+            <Text variant="body1">👤</Text>
+          </Container>
+          <Container variant="default" className="user-profile-empty-text">
+            <Text variant="body2">{emptyMessage}</Text>
+          </Container>
+        </Container>
       );
     }
 
@@ -684,28 +705,28 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
       >
         {showCoverImage && this.renderUserCoverImage(user)}
 
-        <div className="user-profile-header">
+        <Container variant="default" className="user-profile-header">
           {showAvatar && this.renderUserAvatar(user)}
 
-          <div className="user-profile-info">
-            <h2 className="user-profile-name">
+          <Container variant="default" className="user-profile-info">
+            <Text variant="h2" className="user-profile-name">
               {this.getUserDisplayName(user)}
               {user.username && (
-                <span className="user-profile-username">@{user.username}</span>
+                <Text variant="caption" className="user-profile-username">@{user.username}</Text>
               )}
-            </h2>
+            </Text>
 
             {user.jobTitle && (
-              <p className="user-profile-title">{user.jobTitle}</p>
+              <Text variant="body1" className="user-profile-title">{user.jobTitle}</Text>
             )}
 
             {user.location && (
-              <p className="user-profile-location">
+              <Text variant="body2" className="user-profile-location">
                 📍 {user.location}
-              </p>
+              </Text>
             )}
-          </div>
-        </div>
+          </Container>
+        </Container>
 
         {showBio && this.renderUserBio(user)}
 

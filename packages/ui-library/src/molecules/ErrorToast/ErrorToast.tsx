@@ -204,22 +204,16 @@ class ErrorToast extends PureComponent<IErrorToastProps, IErrorToastState> {
         aria-live="polite"
       >
         {this.props.showIcon && (
-          <div className={css`
-            ${iconStyles}
-          `} role="img" aria-label="Error icon">
-            ⚠️
+          <div className={css`${iconStyles}`} role="img" aria-label="Error icon">
+            <Text variant="body1">⚠️</Text>
           </div>
         )}
 
-        <div className={css`
-          ${contentStyles}
-        `}>
-          <div className={css`
-            ${messageStyles}
-          `}>
-            {error.message}
-          </div>
-        </div>
+        <Container variant="default" className={css`${contentStyles}`}>
+          <Container variant="default" className={css`${messageStyles}`}>
+            <Text variant="body2">{error.message}</Text>
+          </Container>
+        </Container>
 
         {this.props.showClose && (
           <Button
@@ -230,7 +224,7 @@ class ErrorToast extends PureComponent<IErrorToastProps, IErrorToastState> {
             onClick={this.handleClose}
             aria-label="Dismiss error toast"
           >
-            ✕
+            <Text variant="body1">✕</Text>
           </Button>
         )}
 

@@ -1070,8 +1070,8 @@ var require_jsx_dev_runtime = __commonJS((exports, module) => {
   }
 });
 
-// src/molecules/FeedSection/FeedSection.tsx
-var React2 = __toESM(require_react(), 1);
+// src/organisms/FeedSection/FeedSection.tsx
+var import_react3 = __toESM(require_react(), 1);
 
 // ../../node_modules/@emotion/sheet/dist/emotion-sheet.development.esm.js
 var isDevelopment = true;
@@ -2408,752 +2408,195 @@ var css = _createEmotion.css;
 var sheet = _createEmotion.sheet;
 var cache = _createEmotion.cache;
 
-// src/molecules/FeedSection/styles/FeedSection.styles.ts
-var createFeedSectionStyles = (theme, config = {}) => {
-  const sizeMap = {
-    xs: { padding: "4px 8px", fontSize: theme.typography.fontSize.xs, gap: theme.spacing.xs, height: "24px", iconSize: "14px" },
-    sm: { padding: "6px 12px", fontSize: theme.typography.fontSize.sm, gap: theme.spacing.xs, height: "32px", iconSize: "16px" },
-    md: { padding: "8px 16px", fontSize: theme.typography.fontSize.base, gap: theme.spacing.sm, height: "40px", iconSize: "18px" },
-    lg: { padding: "12px 20px", fontSize: theme.typography.fontSize.lg, gap: theme.spacing.sm, height: "48px", iconSize: "20px" },
-    xl: { padding: "16px 24px", fontSize: theme.typography.fontSize.xl, gap: theme.spacing.md, height: "56px", iconSize: "24px" }
-  };
-  const variantColors = {
-    default: {
-      background: theme.colors.background.primary,
-      border: theme.colors.border.light,
-      hover: theme.colors.background.secondary,
-      focus: theme.colors.brand[100],
-      selected: theme.colors.brand[50],
-      selectedBorder: theme.colors.brand[500],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.text.secondary,
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[500]
-    },
-    primary: {
-      background: theme.colors.brand[50],
-      border: theme.colors.brand[200],
-      hover: theme.colors.brand[100],
-      focus: theme.colors.brand[200],
-      selected: theme.colors.brand[100],
-      selectedBorder: theme.colors.brand[600],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.brand[500],
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[600]
-    },
-    secondary: {
-      background: theme.colors.background.secondary,
-      border: theme.colors.border.light,
-      hover: theme.colors.background.tertiary,
-      focus: theme.colors.semantic.success + "20",
-      selected: theme.colors.semantic.success + "10",
-      selectedBorder: theme.colors.semantic.success,
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.semantic.success,
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[500]
-    },
-    outline: {
-      background: "transparent",
-      border: theme.colors.border.medium,
-      hover: theme.colors.background.secondary,
-      focus: theme.colors.brand[100],
-      selected: theme.colors.brand[50],
-      selectedBorder: theme.colors.brand[500],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.brand[500],
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[500]
-    },
-    ghost: {
-      background: "transparent",
-      border: "transparent",
-      hover: theme.colors.background.secondary,
-      focus: theme.colors.brand[100],
-      selected: theme.colors.brand[50],
-      selectedBorder: theme.colors.brand[500],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.text.secondary,
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[500]
-    }
-  };
-  const colors = variantColors[config.variant || "default"];
-  const size = sizeMap[config.size || "md"];
-  const layoutStyles = {
-    grid: css`
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: ${theme.spacing.md};
-      align-items: start;
-    `,
-    list: css`
-      display: flex;
-      flex-direction: column;
-      gap: ${theme.spacing.md};
-    `,
-    masonry: css`
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      grid-auto-rows: max-content;
-      gap: ${theme.spacing.md};
-    `,
-    carousel: css`
-      display: flex;
-      overflow-x: auto;
-      gap: ${theme.spacing.md};
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-      
-      &::-webkit-scrollbar {
-        height: 8px;
-      }
-      
-      &::-webkit-scrollbar-track {
-        background: ${colors.border};
-        border-radius: ${theme.radius.sm};
-      }
-      
-      &::-webkit-scrollbar-thumb {
-        background: ${colors.icon};
-        border-radius: ${theme.radius.sm};
-      }
-    `,
-    timeline: css`
-      display: flex;
-      flex-direction: column;
-      gap: ${theme.spacing.lg};
-      position: relative;
-      
-      &::before {
-        content: '';
-        position: absolute;
-        left: 20px;
-        top: 0;
-        bottom: 0;
-        width: 2px;
-        background: ${colors.border};
-      }
-    `
-  };
-  return css`
-    .feed-section {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      position: relative;
-      background: ${colors.background};
-      border: 1px solid ${colors.border};
-      border-radius: ${theme.radius.md};
-      transition: all 0.2s ease;
-      
-      ${config.bordered ? css`
-        border: 1px solid ${colors.border};
-      ` : ""}
-      
-      ${config.disabled ? css`
-        opacity: 0.5;
-        pointer-events: none;
-      ` : ""}
-      
-      &:hover {
-        border-color: ${colors.hover};
-      }
-      
-      &:focus-within {
-        border-color: ${theme.colors.brand[500]};
-        box-shadow: 0 0 0 2px ${colors.focus};
-      }
-      
-      ${config.layout ? layoutStyles[config.layout] : ""}
-      
-      .feed-section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: ${size.padding};
-        border-bottom: 1px solid ${colors.border};
-        
-        .feed-section-title {
-          font-size: ${size.fontSize};
-          font-weight: ${theme.typography.fontWeight.semibold};
-          color: ${colors.text};
-          margin: 0;
-        }
-        
-        .feed-section-actions {
-          display: flex;
-          gap: ${theme.spacing.sm};
-          
-          .feed-section-button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${colors.background};
-            border: 1px solid ${colors.border};
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            color: ${colors.text};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover:not(:disabled) {
-              background: ${colors.hover};
-            }
-            
-            &:disabled {
-              opacity: 0.5;
-              cursor: not-allowed;
-            }
-          }
-        }
-      }
-      
-      .feed-section-content {
-        display: flex;
-        flex: 1;
-        position: relative;
-        min-height: 200px;
-        
-        .feed-section-posts {
-          display: flex;
-          flex-direction: column;
-          gap: ${theme.spacing.md};
-          padding: ${theme.spacing.md};
-          
-          .feed-section-post {
-            background: ${colors.background};
-            border: 1px solid ${colors.border};
-            border-radius: ${theme.radius.md};
-            padding: ${theme.spacing.md};
-            transition: all 0.2s ease;
-            cursor: pointer;
-            
-            &:hover {
-              background: ${colors.hover};
-              border-color: ${colors.focus};
-              transform: translateY(-2px);
-              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            }
-            
-            &.selected {
-              background: ${colors.selected};
-              border-color: ${colors.selectedBorder};
-            }
-            
-            .feed-section-post-header {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              margin-bottom: ${theme.spacing.sm};
-              
-              .feed-section-post-author {
-                display: flex;
-                align-items: center;
-                gap: ${theme.spacing.sm};
-                
-                .feed-section-post-avatar {
-                  width: 40px;
-                  height: 40px;
-                  border-radius: 50%;
-                  overflow: hidden;
-                  
-                  .feed-section-post-avatar-image {
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                  }
-                  
-                  .feed-section-post-avatar-placeholder {
-                    width: 100%;
-                    height: 100%;
-                    background: ${colors.border};
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: ${theme.typography.fontSize.lg};
-                    color: ${colors.textSecondary};
-                  }
-                }
-                
-                .feed-section-post-author-info {
-                  display: flex;
-                  flex-direction: column;
-                  gap: ${theme.spacing.xs};
-                  
-                  .feed-section-post-author-name {
-                    font-size: ${theme.typography.fontSize.sm};
-                    font-weight: ${theme.typography.fontWeight.semibold};
-                    color: ${colors.text};
-                    margin: 0;
-                    display: flex;
-                    align-items: center;
-                    gap: ${theme.spacing.xs};
-                  }
-                  
-                  .feed-section-post-author-username {
-                    font-size: ${theme.typography.fontSize.xs};
-                    color: ${colors.textSecondary};
-                    margin: 0;
-                  }
-                  
-                  .feed-section-post-verification-badge {
-                    width: 14px;
-                    height: 14px;
-                    background: ${colors.info};
-                    border-radius: 50%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 8px;
-                    color: ${theme.colors.text.inverse};
-                  }
-                }
-              }
-              
-              .feed-section-post-timestamp {
-                font-size: ${theme.typography.fontSize.xs};
-                color: ${colors.textSecondary};
-                white-space: nowrap;
-              }
-            }
-            
-            .feed-section-post-content {
-              margin-bottom: ${theme.spacing.sm};
-              
-              .feed-section-post-text {
-                font-size: ${theme.typography.fontSize.base};
-                color: ${colors.text};
-                line-height: 1.5;
-                margin: 0 0 ${theme.spacing.sm} 0;
-                word-wrap: break-word;
-              }
-              
-              .feed-section-post-images {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-                gap: ${theme.spacing.sm};
-                margin-bottom: ${theme.spacing.sm};
-                
-                .feed-section-post-image {
-                  width: 100%;
-                  border-radius: ${theme.radius.md};
-                  overflow: hidden;
-                  cursor: pointer;
-                  transition: transform 0.2s ease;
-                  
-                  &:hover {
-                    transform: scale(1.05);
-                  }
-                  
-                  img {
-                    width: 100%;
-                    height: auto;
-                    object-fit: cover;
-                  }
-                }
-              }
-              
-              .feed-section-post-videos {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-                gap: ${theme.spacing.sm};
-                margin-bottom: ${theme.spacing.sm};
-                
-                .feed-section-post-video {
-                  width: 100%;
-                  border-radius: ${theme.radius.md};
-                  overflow: hidden;
-                  cursor: pointer;
-                  transition: transform 0.2s ease;
-                  
-                  &:hover {
-                    transform: scale(1.05);
-                  }
-                  
-                  video {
-                    width: 100%;
-                    height: auto;
-                    object-fit: cover;
-                  }
-                }
-              }
-              
-              .feed-section-post-links {
-                display: flex;
-                flex-direction: column;
-                gap: ${theme.spacing.sm};
-                margin-bottom: ${theme.spacing.sm};
-                
-                .feed-section-post-link {
-                  display: flex;
-                  align-items: center;
-                  gap: ${theme.spacing.sm};
-                  padding: ${theme.spacing.sm};
-                  background: ${colors.hover};
-                  border: 1px solid ${colors.border};
-                  border-radius: ${theme.radius.md};
-                  text-decoration: none;
-                  color: ${colors.text};
-                  transition: all 0.2s ease;
-                  
-                  &:hover {
-                    background: ${colors.focus};
-                    border-color: ${colors.info};
-                  }
-                  
-                  .feed-section-post-link-thumbnail {
-                    width: 60px;
-                    height: 60px;
-                    border-radius: ${theme.radius.sm};
-                    object-fit: cover;
-                  }
-                  
-                  .feed-section-post-link-info {
-                    flex: 1;
-                    
-                    .feed-section-post-link-title {
-                      font-size: ${theme.typography.fontSize.sm};
-                      font-weight: ${theme.typography.fontWeight.semibold};
-                      color: ${colors.text};
-                      margin: 0 0 ${theme.spacing.xs} 0;
-                    }
-                    
-                    .feed-section-post-link-description {
-                      font-size: ${theme.typography.fontSize.xs};
-                      color: ${colors.textSecondary};
-                      margin: 0;
-                      display: -webkit-box;
-                      -webkit-line-clamp: 2;
-                      -webkit-box-orient: vertical;
-                      overflow: hidden;
-                    }
-                  }
-                }
-              }
-            }
-            
-            .feed-section-post-footer {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              margin-top: ${theme.spacing.sm};
-              
-              .feed-section-post-stats {
-                display: flex;
-                align-items: center;
-                gap: ${theme.spacing.md};
-                
-                .feed-section-post-stat {
-                  display: flex;
-                  align-items: center;
-                  gap: ${theme.spacing.xs};
-                  font-size: ${theme.typography.fontSize.xs};
-                  color: ${colors.textSecondary};
-                  cursor: pointer;
-                  transition: color 0.2s ease;
-                  
-                  &:hover {
-                    color: ${colors.text};
-                  }
-                  
-                  &.liked {
-                    color: ${colors.success};
-                  }
-                  
-                  &.bookmarked {
-                    color: ${colors.warning};
-                  }
-                }
-              }
-              
-              .feed-section-post-categories {
-                display: flex;
-                align-items: center;
-                gap: ${theme.spacing.sm};
-                
-                .feed-section-post-category {
-                  padding: ${theme.spacing.xs} ${theme.spacing.sm};
-                  background: ${colors.info};
-                  color: ${theme.colors.text.inverse};
-                  border-radius: ${theme.radius.sm};
-                  font-size: ${theme.typography.fontSize.xs};
-                  font-weight: ${theme.typography.fontWeight.semibold};
-                  text-transform: uppercase;
-                }
-              }
-              
-              .feed-section-post-tags {
-                display: flex;
-                align-items: center;
-                gap: ${theme.spacing.sm};
-                flex-wrap: wrap;
-                
-                .feed-section-post-tag {
-                  padding: ${theme.spacing.xs} ${theme.spacing.sm};
-                  background: ${colors.border};
-                  color: ${colors.textSecondary};
-                  border-radius: ${theme.radius.sm};
-                  font-size: ${theme.typography.fontSize.xs};
-                }
-              }
-            }
-          }
-        }
-      }
-      
-      .feed-section-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: ${size.padding};
-        border-top: 1px solid ${colors.border};
-        
-        .feed-section-pagination {
-          display: flex;
-          align-items: center;
-          gap: ${theme.spacing.sm};
-          
-          .feed-section-pagination-button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${colors.background};
-            border: 1px solid ${colors.border};
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            color: ${colors.text};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover:not(:disabled) {
-              background: ${colors.hover};
-            }
-            
-            &:disabled {
-              opacity: 0.5;
-              cursor: not-allowed;
-            }
-            
-            &.active {
-              background: ${colors.info};
-              color: ${theme.colors.text.inverse};
-              border-color: ${colors.info};
-            }
-          }
-        }
-        
-        .feed-section-load-more {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: ${theme.spacing.md};
-          background: ${colors.info};
-          color: ${theme.colors.text.inverse};
-          border: none;
-          border-radius: ${theme.radius.sm};
-          font-size: ${theme.typography.fontSize.sm};
-          cursor: pointer;
-          transition: all 0.2s ease;
-          
-          &:hover:not(:disabled) {
-            background: ${colors.hover};
-          }
-          
-          &:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-          }
-        }
-      }
-    }
-    
-    .feed-section-loading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: ${theme.spacing.lg};
-      color: ${colors.textSecondary};
-      font-size: ${theme.typography.fontSize.sm};
-    }
-    
-    .feed-section-error {
-      margin-top: ${theme.spacing.xs};
-      font-size: ${theme.typography.fontSize.sm};
-      color: ${colors.error};
-      line-height: 1.4;
-    }
-    
-    .feed-section-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: ${theme.spacing.lg};
-      color: ${colors.textSecondary};
-      font-size: ${theme.typography.fontSize.sm};
-      text-align: center;
-      
-      .feed-section-empty-icon {
-        font-size: ${theme.typography.fontSize.xl};
-        margin-bottom: ${theme.spacing.sm};
-        opacity: 0.5;
-      }
-      
-      .feed-section-empty-text {
-        margin-bottom: ${theme.spacing.sm};
-      }
-    }
-  `;
-};
+// src/organisms/FeedSection/styles/FeedSection.styles.ts
+var createFeedSectionStyles = (theme, variant = "default", size = "md") => css`
+  background-color: ${getFeedBackgroundColor(theme, variant)};
+  color: ${getFeedTextColor(theme, variant)};
+  padding: ${getFeedPadding(theme, size)};
+  border-radius: ${theme.radius.lg};
+  font-family: ${theme.typography.fontFamily.sans[0]};
+  
+  /* Size variations */
+  ${size === "xs" && css`
+    padding: ${theme.spacing.md};
+    font-size: ${theme.typography.fontSize.sm};
+  `}
+  
+  ${size === "sm" && css`
+    padding: ${theme.spacing.lg};
+    font-size: ${theme.typography.fontSize.base};
+  `}
+  
+  ${size === "lg" && css`
+    padding: ${theme.spacing["2xl"]};
+    font-size: ${theme.typography.fontSize.lg};
+  `}
+  
+  ${size === "xl" && css`
+    padding: ${theme.spacing["3xl"]};
+    font-size: ${theme.typography.fontSize.xl};
+  `}
+  
+  /* Variant variations */
+  ${variant === "primary" && css`
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.background.transparent};
+    border: 1px solid ${theme.colors.brand[600]};
+  `}
+  
+  ${variant === "secondary" && css`
+    background-color: ${theme.colors.neutral[800]};
+    color: ${theme.colors.background.transparent};
+    border: 1px solid ${theme.colors.neutral[900]};
+  `}
+  
+  ${variant === "light" && css`
+    background-color: ${theme.colors.neutral[50]};
+    color: ${theme.colors.text.primary};
+    border: 1px solid ${theme.colors.neutral[200]};
+  `}
+  
+  ${variant === "dark" && css`
+    background-color: ${theme.colors.neutral[900]};
+    color: ${theme.colors.background.transparent};
+    border: 1px solid ${theme.colors.neutral[700]};
+  `}
+`;
+var createPostStyles = (theme) => css`
+  background-color: ${theme.colors.background.primary};
+  border: 1px solid ${theme.colors.neutral[200]};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.lg};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+  
+  &:hover {
+    box-shadow: ${theme.shadows.md};
+    transform: translateY(-2px);
+  }
+`;
+var createFeedHeaderStyles = (theme) => css`
+  background-color: ${theme.colors.neutral[50]};
+  border-bottom: 1px solid ${theme.colors.neutral[200]};
+  padding: ${theme.spacing.md} 0;
+`;
+var createLoadMoreStyles = (theme) => css`
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.background.transparent};
+  border: 1px solid ${theme.colors.brand[500]};
+  padding: ${theme.spacing.md} ${theme.spacing.lg};
+  border-radius: ${theme.radius.md};
+  font-weight: ${theme.typography.fontWeight.medium};
+  cursor: pointer;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+  
+  &:hover {
+    background-color: ${theme.colors.brand[600]};
+  }
+  
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+`;
 var createResponsiveStyles = (theme) => css`
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding: ${theme.spacing.md};
+    
+    .feed-header {
+      flex-direction: column;
+      gap: ${theme.spacing.sm};
+    }
+    
+    .feed-post {
+      margin-bottom: ${theme.spacing.md};
+    }
+    
+    .feed-post-media {
+      grid-template-columns: 1fr;
+    }
+    
+    .feed-post-actions {
+      flex-direction: column;
+      gap: ${theme.spacing.xs};
+    }
+  }
+  
   @media (max-width: ${theme.breakpoints.sm}) {
-    .feed-section {
-      .feed-section-header {
-        padding: ${theme.spacing.sm};
-        flex-direction: column;
-        gap: ${theme.spacing.sm};
-        
-        .feed-section-title {
-          font-size: ${theme.typography.fontSize.base};
-        }
-      }
-      
-      .feed-section-content {
-        min-height: 150px;
-        
-        .feed-section-posts {
-          gap: ${theme.spacing.sm};
-          padding: ${theme.spacing.sm};
-          
-          .feed-section-post {
-            padding: ${theme.spacing.sm};
-            
-            .feed-section-post-header {
-              .feed-section-post-author {
-                .feed-section-post-avatar {
-                  width: 32px;
-                  height: 32px;
-                }
-              }
-            }
-            
-            .feed-section-post-content {
-              .feed-section-post-images {
-                grid-template-columns: 1fr;
-              }
-              
-              .feed-section-post-videos {
-                grid-template-columns: 1fr;
-              }
-            }
-          }
-        }
-      }
-      
-      .feed-section-footer {
-        padding: ${theme.spacing.sm};
-        flex-direction: column;
-        gap: ${theme.spacing.sm};
-      }
+    padding: ${theme.spacing.sm};
+    
+    .feed-header {
+      flex-direction: column;
+      text-align: center;
     }
-  }
-  
-  @media (max-width: ${theme.breakpoints.xs}) {
-    .feed-section {
-      .feed-section-content {
-        .feed-section-posts {
-          .feed-section-post {
-            .feed-section-post-header {
-              flex-direction: column;
-              align-items: flex-start;
-              gap: ${theme.spacing.xs};
-            }
-            
-            .feed-section-post-footer {
-              flex-direction: column;
-              align-items: flex-start;
-              gap: ${theme.spacing.sm};
-            }
-          }
-        }
-      }
+    
+    .feed-post {
+      margin-bottom: ${theme.spacing.sm};
+    }
+    
+    .feed-post-media {
+      grid-template-columns: 1fr;
+    }
+    
+    .feed-post-actions {
+      flex-direction: column;
+      align-items: stretch;
     }
   }
 `;
-var createFeedSectionAnimations = () => css`
-  @keyframes feed-section-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+var getFeedBackgroundColor = (theme, variant) => {
+  switch (variant) {
+    case "primary":
+      return theme.colors.brand[500];
+    case "secondary":
+      return theme.colors.neutral[800];
+    case "success":
+      return theme.colors.semantic.success;
+    case "warning":
+      return theme.colors.semantic.warning;
+    case "danger":
+      return theme.colors.semantic.error;
+    case "info":
+      return theme.colors.semantic.info;
+    case "light":
+      return theme.colors.neutral[50];
+    case "dark":
+      return theme.colors.neutral[900];
+    default:
+      return theme.colors.background.primary;
   }
-  
-  @keyframes feed-section-slide-in {
-    from {
-      opacity: 0;
-      transform: translateX(-20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
+};
+var getFeedTextColor = (theme, variant) => {
+  switch (variant) {
+    case "primary":
+    case "secondary":
+    case "success":
+    case "warning":
+    case "danger":
+    case "info":
+    case "dark":
+      return theme.colors.background.transparent;
+    case "light":
+      return theme.colors.text.primary;
+    default:
+      return theme.colors.text.primary;
   }
-  
-  @keyframes feed-section-highlight {
-    0%, 100% {
-      background-color: transparent;
-    }
-    50% {
-      background-color: rgba(59, 130, 246, 0.1);
-    }
+};
+var getFeedPadding = (theme, size) => {
+  switch (size) {
+    case "xs":
+      return `${theme.spacing.md} ${theme.spacing.lg}`;
+    case "sm":
+      return `${theme.spacing.lg} ${theme.spacing.xl}`;
+    case "md":
+      return `${theme.spacing.xl} ${theme.spacing["2xl"]}`;
+    case "lg":
+      return `${theme.spacing["2xl"]} ${theme.spacing["3xl"]}`;
+    case "xl":
+      return `${theme.spacing["3xl"]} ${theme.spacing["4xl"]}`;
+    default:
+      return `${theme.spacing.xl} ${theme.spacing["2xl"]}`;
   }
-  
-  @keyframes feed-section-loading-spin {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  
-  @keyframes feed-section-pulse {
-    0%, 100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.5;
-    }
-  }
-`;
+};
 
 // src/atoms/Button/Button.tsx
 var React = __toESM(require_react(), 1);
@@ -3871,668 +3314,462 @@ class Container extends BaseClassComponent {
   }
 }
 var Container_default = Container;
-// src/molecules/FeedSection/FeedSection.tsx
+// src/organisms/FeedSection/FeedSection.tsx
 var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
 
-class FeedSection extends React2.PureComponent {
-  static defaultProps = {
-    variant: "default",
-    size: "md",
-    layout: "list",
-    bordered: false,
-    disabled: false,
-    readonly: false,
-    loading: false,
-    loadingMessage: "Loading feed...",
-    showSortOptions: true,
-    showFilterOptions: true,
-    showPagination: true,
-    showLoadMore: false,
-    showActions: true,
-    showTimestamps: true,
-    showAvatars: true,
-    showVerificationBadges: true,
-    showLikeCounts: true,
-    showCommentCounts: true,
-    showShareCounts: true,
-    showViewCounts: true,
-    showCategories: true,
-    showTags: true,
-    emptyMessage: "No posts in feed",
-    maxPosts: 50,
-    postsPerPage: 10,
-    ariaLive: "polite"
-  };
-  feedSectionRef = React2.createRef();
+class FeedSection extends import_react3.PureComponent {
   constructor(props) {
     super(props);
     this.state = {
-      isMounted: false,
-      posts: props.posts || props.defaultValue || [],
-      loading: false,
-      currentSort: props.sortOptions?.find((option) => option.active),
-      currentFilters: props.filterOptions?.filter((option) => option.active) || [],
-      currentPage: props.pagination?.currentPage || 1,
-      error: undefined
+      isLoading: false,
+      hasMore: true,
+      activeFilter: props.defaultFilter || "all",
+      sortBy: props.defaultSort || "latest"
     };
   }
-  componentDidMount() {
-    this.setState({ isMounted: true });
-    document.addEventListener("keydown", this.handleDocumentKeydown);
-  }
-  componentDidUpdate(prevProps) {
-    const { posts, sortOptions, filterOptions, pagination } = this.props;
-    const { posts: statePosts } = this.state;
-    if (prevProps.posts !== posts) {
-      this.setState({ posts: posts || [] });
-    }
-    if (prevProps.sortOptions !== sortOptions) {
-      this.setState({
-        currentSort: sortOptions?.find((option) => option.active)
-      });
-    }
-    if (prevProps.filterOptions !== filterOptions) {
-      this.setState({
-        currentFilters: filterOptions?.filter((option) => option.active) || []
-      });
-    }
-    if (prevProps.pagination !== pagination) {
-      this.setState({
-        currentPage: pagination?.currentPage || 1
-      });
-    }
-  }
-  componentWillUnmount() {
-    document.removeEventListener("keydown", this.handleDocumentKeydown);
-  }
-  handleDocumentKeydown = (e) => {
-    const { disabled, readonly } = this.props;
-    if (disabled || readonly)
-      return;
-    if (e.key === "Escape") {
-      this.clearSelection();
+  handleFilterChange = (filter) => {
+    this.setState({ activeFilter: filter });
+    if (this.props.onFilterChange) {
+      this.props.onFilterChange(filter);
     }
   };
-  handlePostClick = (post) => {
-    const { disabled, readonly, onPostClick } = this.props;
-    if (disabled || readonly)
-      return;
-    onPostClick?.(post);
-  };
-  handlePostLike = (post) => {
-    const { disabled, readonly, onPostLike } = this.props;
-    if (disabled || readonly)
-      return;
-    onPostLike?.(post);
-  };
-  handlePostComment = (post) => {
-    const { disabled, readonly, onPostComment } = this.props;
-    if (disabled || readonly)
-      return;
-    onPostComment?.(post);
-  };
-  handlePostShare = (post) => {
-    const { disabled, readonly, onPostShare } = this.props;
-    if (disabled || readonly)
-      return;
-    onPostShare?.(post);
-  };
-  handlePostBookmark = (post) => {
-    const { disabled, readonly, onPostBookmark } = this.props;
-    if (disabled || readonly)
-      return;
-    onPostBookmark?.(post);
-  };
-  handleSortChange = (sortOption) => {
-    const { disabled, readonly, onSortChange } = this.props;
-    if (disabled || readonly)
-      return;
-    this.setState({ currentSort: sortOption });
-    onSortChange?.(sortOption);
-  };
-  handleFilterChange = (filterOptions) => {
-    const { disabled, readonly, onFilterChange } = this.props;
-    if (disabled || readonly)
-      return;
-    this.setState({ currentFilters: filterOptions });
-    onFilterChange?.(filterOptions);
-  };
-  handlePageChange = (page) => {
-    const { disabled, readonly, onPageChange } = this.props;
-    if (disabled || readonly)
-      return;
-    this.setState({ currentPage: page });
-    onPageChange?.(page);
+  handleSortChange = (sort) => {
+    this.setState({ sortBy: sort });
+    if (this.props.onSortChange) {
+      this.props.onSortChange(sort);
+    }
   };
   handleLoadMore = () => {
-    const { disabled, readonly, onLoadMore } = this.props;
-    if (disabled || readonly)
-      return;
-    onLoadMore?.();
-  };
-  clearSelection = () => {
-    this.setState({
-      currentFilters: []
-    });
-  };
-  formatTimestamp = (date) => {
-    const now = new Date;
-    const diff = now.getTime() - date.getTime();
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-    if (days > 0) {
-      return `${days} day${days !== 1 ? "s" : ""} ago`;
-    } else if (hours > 0) {
-      return `${hours} hour${hours !== 1 ? "s" : ""} ago`;
-    } else if (minutes > 0) {
-      return `${minutes} minute${minutes !== 1 ? "s" : ""} ago`;
-    } else {
-      return "Just now";
+    this.setState({ isLoading: true });
+    if (this.props.onLoadMore) {
+      this.props.onLoadMore();
     }
   };
-  getAuthorInitials = (author) => {
-    if (author.name) {
-      return author.name.split(" ").map((n) => n[0]).join("").toUpperCase();
+  handlePostInteraction = (postId, action, data) => {
+    if (this.props.onPostInteraction) {
+      this.props.onPostInteraction(postId, action, data);
     }
-    return "U";
   };
-  renderPostAuthor = (author) => {
-    const { authorRender, showVerificationBadges } = this.props;
-    if (authorRender) {
-      return authorRender(author);
-    }
+  getFeedSectionClasses = () => {
+    const { theme, variant = "default", size = "md", className } = this.props;
+    const baseStyles = createFeedSectionStyles(theme, variant, size);
+    const responsiveStyles = createResponsiveStyles(theme);
+    return css`
+      ${baseStyles}
+      ${responsiveStyles}
+      ${className || ""}
+    `;
+  };
+  renderFeedHeader = () => {
+    const { theme, title, showFilters = true, showSort = true, filters = ["all", "posts", "media"], sortOptions = ["latest", "popular", "oldest"] } = this.props;
+    const { activeFilter, sortBy } = this.state;
+    const headerStyles = createFeedHeaderStyles(theme);
     return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: "feed-section-post-author",
+      className: css`
+        ${headerStyles}
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: ${theme.spacing.lg};
+        flex-wrap: wrap;
+        gap: ${theme.spacing.md};
+      `,
       children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-avatar",
-          children: author.avatar ? /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
-            src: author.avatar,
-            alt: author.name,
-            className: "feed-section-post-avatar-image"
-          }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-            className: "feed-section-post-avatar-placeholder",
-            children: this.getAuthorInitials(author)
-          }, undefined, false, undefined, this)
+        title && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("h2", {
+          className: css`
+            font-size: ${theme.typography.fontSize["2xl"]};
+            font-weight: ${theme.typography.fontWeight.bold};
+            color: ${theme.colors.text.primary};
+            margin: 0;
+          `,
+          children: title
         }, undefined, false, undefined, this),
         /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-author-info",
+          className: css`
+          display: flex;
+          gap: ${theme.spacing.md};
+          align-items: center;
+          flex-wrap: wrap;
+        `,
           children: [
-            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: "feed-section-post-author-name",
-              children: [
-                author.name,
-                showVerificationBadges && author.isVerified && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-                  className: "feed-section-post-verification-badge",
-                  title: "Verified User",
-                  children: "✓"
-                }, undefined, false, undefined, this)
-              ]
-            }, undefined, true, undefined, this),
-            author.username && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: "feed-section-post-author-username",
-              children: [
-                "@",
-                author.username
-              ]
-            }, undefined, true, undefined, this)
-          ]
-        }, undefined, true, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderPostContent = (post) => {
-    const { contentRender } = this.props;
-    if (contentRender) {
-      return contentRender(post);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: "feed-section-post-content",
-      children: [
-        post.content.text && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("p", {
-          className: "feed-section-post-text",
-          children: post.content.text
-        }, undefined, false, undefined, this),
-        post.content.images && post.content.images.length > 0 && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-images",
-          children: post.content.images.map((image, index) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-            className: "feed-section-post-image",
-            children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
-              src: image,
-              alt: `Post image ${index + 1}`
+            showFilters && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+              className: css`
+              display: flex;
+              gap: ${theme.spacing.sm};
+            `,
+              children: filters.map((filter) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
+                className: css`
+                    background-color: ${activeFilter === filter ? theme.colors.brand[500] : theme.colors.neutral[100]};
+                    color: ${activeFilter === filter ? theme.colors.background.transparent : theme.colors.text.primary};
+                    border: 1px solid ${activeFilter === filter ? theme.colors.brand[500] : theme.colors.neutral[200]};
+                    padding: ${theme.spacing.sm} ${theme.spacing.md};
+                    border-radius: ${theme.radius.md};
+                    font-size: ${theme.typography.fontSize.sm};
+                    font-weight: ${theme.typography.fontWeight.medium};
+                    cursor: pointer;
+                    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                    
+                    &:hover {
+                      background-color: ${activeFilter === filter ? theme.colors.brand[600] : theme.colors.neutral[200]};
+                      border-color: ${activeFilter === filter ? theme.colors.brand[600] : theme.colors.neutral[300]};
+                    }
+                  `,
+                onClick: () => this.handleFilterChange(filter),
+                children: filter.charAt(0).toUpperCase() + filter.slice(1)
+              }, filter, false, undefined, this))
+            }, undefined, false, undefined, this),
+            showSort && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+              className: css`
+              display: flex;
+              gap: ${theme.spacing.sm};
+            `,
+              children: sortOptions.map((sort) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
+                className: css`
+                    background-color: ${sortBy === sort ? theme.colors.brand[500] : theme.colors.neutral[100]};
+                    color: ${sortBy === sort ? theme.colors.background.transparent : theme.colors.text.primary};
+                    border: 1px solid ${sortBy === sort ? theme.colors.brand[500] : theme.colors.neutral[200]};
+                    padding: ${theme.spacing.sm} ${theme.spacing.md};
+                    border-radius: ${theme.radius.md};
+                    font-size: ${theme.typography.fontSize.sm};
+                    font-weight: ${theme.typography.fontWeight.medium};
+                    cursor: pointer;
+                    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                    
+                    &:hover {
+                      background-color: ${sortBy === sort ? theme.colors.brand[600] : theme.colors.neutral[200]};
+                      border-color: ${sortBy === sort ? theme.colors.brand[600] : theme.colors.neutral[300]};
+                    }
+                  `,
+                onClick: () => this.handleSortChange(sort),
+                children: sort.charAt(0).toUpperCase() + sort.slice(1)
+              }, sort, false, undefined, this))
             }, undefined, false, undefined, this)
-          }, index, false, undefined, this))
-        }, undefined, false, undefined, this),
-        post.content.videos && post.content.videos.length > 0 && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-videos",
-          children: post.content.videos.map((video, index) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-            className: "feed-section-post-video",
-            children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("video", {
-              src: video,
-              controls: true
-            }, undefined, false, undefined, this)
-          }, index, false, undefined, this))
-        }, undefined, false, undefined, this),
-        post.content.links && post.content.links.length > 0 && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-links",
-          children: post.content.links.map((link, index) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("a", {
-            href: link.url,
-            target: "_blank",
-            rel: "noopener noreferrer",
-            className: "feed-section-post-link",
-            children: [
-              link.thumbnail && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
-                src: link.thumbnail,
-                alt: link.title,
-                className: "feed-section-post-link-thumbnail"
-              }, undefined, false, undefined, this),
-              /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-                className: "feed-section-post-link-info",
-                children: [
-                  link.title && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-                    className: "feed-section-post-link-title",
-                    children: link.title
-                  }, undefined, false, undefined, this),
-                  link.description && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-                    className: "feed-section-post-link-description",
-                    children: link.description
-                  }, undefined, false, undefined, this)
-                ]
-              }, undefined, true, undefined, this)
-            ]
-          }, index, true, undefined, this))
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderPostActions = (post) => {
-    const {
-      actionsRender,
-      showLikeCounts,
-      showCommentCounts,
-      showShareCounts,
-      showViewCounts
-    } = this.props;
-    if (actionsRender) {
-      return actionsRender(post);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: "feed-section-post-stats",
-      children: [
-        showLikeCounts && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: `feed-section-post-stat ${post.isLiked ? "liked" : ""}`,
-          onClick: () => this.handlePostLike(post),
-          children: [
-            "❤️ ",
-            post.likes || 0
-          ]
-        }, undefined, true, undefined, this),
-        showCommentCounts && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-stat",
-          onClick: () => this.handlePostComment(post),
-          children: [
-            "\uD83D\uDCAC ",
-            post.comments || 0
-          ]
-        }, undefined, true, undefined, this),
-        showShareCounts && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-stat",
-          onClick: () => this.handlePostShare(post),
-          children: [
-            "\uD83D\uDD04 ",
-            post.shares || 0
-          ]
-        }, undefined, true, undefined, this),
-        showViewCounts && post.views && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-stat",
-          children: [
-            "\uD83D\uDC41️ ",
-            post.views
           ]
         }, undefined, true, undefined, this)
       ]
     }, undefined, true, undefined, this);
   };
   renderPost = (post, index) => {
-    const {
-      postRender,
-      showTimestamps,
-      showCategories,
-      showTags,
-      showActions
-    } = this.props;
-    if (postRender) {
-      return postRender(post, index);
-    }
+    const { theme, showAuthor = true, showDate = true, showActions = true } = this.props;
+    const postStyles = createPostStyles(theme);
     return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: "feed-section-post",
-      onClick: () => this.handlePostClick(post),
-      role: "article",
-      "aria-label": `Post by ${post.author.name}`,
+      className: css`
+          ${postStyles}
+          margin-bottom: ${theme.spacing.lg};
+        `,
       children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-header",
+        post.author && showAuthor && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+          className: css`
+            display: flex;
+            align-items: center;
+            gap: ${theme.spacing.sm};
+            margin-bottom: ${theme.spacing.md};
+          `,
           children: [
-            this.renderPostAuthor(post.author),
-            showTimestamps && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: "feed-section-post-timestamp",
-              children: this.formatTimestamp(post.timestamp)
+            post.author.avatar && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
+              src: post.author.avatar,
+              alt: post.author.name,
+              className: css`
+                  width: 40px;
+                  height: 40px;
+                  border-radius: ${theme.radius.full};
+                  object-fit: cover;
+                `
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+              className: css`
+              flex: 1;
+            `,
+              children: [
+                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+                  className: css`
+                font-weight: ${theme.typography.fontWeight.semibold};
+                color: ${theme.colors.text.primary};
+                font-size: ${theme.typography.fontSize.base};
+              `,
+                  children: post.author.name
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+                  className: css`
+                font-size: ${theme.typography.fontSize.sm};
+                color: ${theme.colors.text.secondary};
+              `,
+                  children: [
+                    "@",
+                    post.author.username
+                  ]
+                }, undefined, true, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
+            showDate && post.date && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+              className: css`
+                font-size: ${theme.typography.fontSize.sm};
+                color: ${theme.colors.text.secondary};
+                margin-left: auto;
+              `,
+              children: new Date(post.date).toLocaleDateString()
             }, undefined, false, undefined, this)
           ]
         }, undefined, true, undefined, this),
-        this.renderPostContent(post),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "feed-section-post-footer",
-          children: [
-            showActions && this.renderPostActions(post),
-            showCategories && post.category && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: "feed-section-post-categories",
-              children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-                className: "feed-section-post-category",
-                children: post.category
+        post.content && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+          className: css`
+            line-height: 1.6;
+            color: ${theme.colors.text.primary};
+            margin-bottom: ${theme.spacing.md};
+          `,
+          children: post.content
+        }, undefined, false, undefined, this),
+        post.media && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+          className: css`
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: ${theme.spacing.md};
+            margin-bottom: ${theme.spacing.md};
+          `,
+          children: post.media.map((media, mediaIndex) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+            className: css`
+                  background-color: ${theme.colors.neutral[50]};
+                  border-radius: ${theme.radius.md};
+                  overflow: hidden;
+                `,
+            children: [
+              media.type === "image" && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
+                src: media.url,
+                alt: media.caption,
+                className: css`
+                      width: 100%;
+                      height: 200px;
+                      object-fit: cover;
+                    `
+              }, undefined, false, undefined, this),
+              media.type === "video" && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("video", {
+                src: media.url,
+                className: css`
+                      width: 100%;
+                      height: 200px;
+                      object-fit: cover;
+                    `,
+                controls: true
+              }, undefined, false, undefined, this),
+              media.caption && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+                className: css`
+                    padding: ${theme.spacing.sm};
+                    font-size: ${theme.typography.fontSize.sm};
+                    color: ${theme.colors.text.secondary};
+                    background-color: rgba(0, 0, 0, 0.7);
+                  `,
+                children: media.caption
               }, undefined, false, undefined, this)
-            }, undefined, false, undefined, this),
-            showTags && post.tags && post.tags.length > 0 && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: "feed-section-post-tags",
-              children: post.tags.map((tag, index2) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
-                className: "feed-section-post-tag",
-                children: [
-                  "#",
-                  tag
-                ]
-              }, index2, true, undefined, this))
+            ]
+          }, media.id || mediaIndex, true, undefined, this))
+        }, undefined, false, undefined, this),
+        showActions && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+          className: css`
+            display: flex;
+            gap: ${theme.spacing.sm};
+            justify-content: flex-end;
+          `,
+          children: [
+            post.likes !== undefined && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
+              className: css`
+                  background-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[100]};
+                  color: ${post.isLiked ? theme.colors.background.transparent : theme.colors.text.primary};
+                  border: 1px solid ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
+                  padding: ${theme.spacing.sm} ${theme.spacing.md};
+                  border-radius: ${theme.radius.md};
+                  font-size: ${theme.typography.fontSize.sm};
+                  cursor: pointer;
+                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                  display: flex;
+                  align-items: center;
+                  gap: ${theme.spacing.xs};
+                  
+                  &:hover {
+                    background-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
+                    border-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[300]};
+                  }
+                `,
+              onClick: () => this.handlePostInteraction(post.id, "like", { isLiked: !post.isLiked }),
+              children: [
+                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
+                  children: "❤️"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
+                  children: post.likes || 0
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
+            post.comments !== undefined && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
+              className: css`
+                  background-color: ${theme.colors.neutral[100]};
+                  color: ${theme.colors.text.primary};
+                  border: 1px solid ${theme.colors.neutral[200]};
+                  padding: ${theme.spacing.sm} ${theme.spacing.md};
+                  border-radius: ${theme.radius.md};
+                  font-size: ${theme.typography.fontSize.sm};
+                  cursor: pointer;
+                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                  display: flex;
+                  align-items: center;
+                  gap: ${theme.spacing.xs};
+                  
+                  &:hover {
+                    background-color: ${theme.colors.neutral[200]};
+                    border-color: ${theme.colors.neutral[300]};
+                  }
+                `,
+              onClick: () => this.handlePostInteraction(post.id, "comment"),
+              children: [
+                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
+                  children: "\uD83D\uDCAC"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
+                  children: post.comments || 0
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
+            post.share && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
+              className: css`
+                  background-color: ${theme.colors.neutral[100]};
+                  color: ${theme.colors.text.primary};
+                  border: 1px solid ${theme.colors.neutral[200]};
+                  padding: ${theme.spacing.sm} ${theme.spacing.md};
+                  border-radius: ${theme.radius.md};
+                  font-size: ${theme.typography.fontSize.sm};
+                  cursor: pointer;
+                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                  display: flex;
+                  align-items: center;
+                  gap: ${theme.spacing.xs};
+                  
+                  &:hover {
+                    background-color: ${theme.colors.neutral[200]};
+                    border-color: ${theme.colors.neutral[300]};
+                  }
+                `,
+              onClick: () => this.handlePostInteraction(post.id, "share"),
+              children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
+                children: "\uD83D\uDD17"
+              }, undefined, false, undefined, this)
             }, undefined, false, undefined, this)
           ]
         }, undefined, true, undefined, this)
       ]
-    }, post.id, true, undefined, this);
+    }, post.id || index, true, undefined, this);
   };
-  renderSortOptions = () => {
-    const { sortOptions, sortOptionsRender } = this.props;
-    const { currentSort } = this.state;
-    if (!sortOptions || sortOptions.length === 0)
+  renderLoadMore = () => {
+    const { theme, loadMoreText = "Load More" } = this.props;
+    const { isLoading, hasMore } = this.state;
+    if (!hasMore)
       return null;
-    if (sortOptionsRender) {
-      return sortOptionsRender(sortOptions);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("select", {
-      className: "feed-section-button",
-      value: currentSort?.id || "",
-      onChange: (e) => {
-        const selectedOption = sortOptions.find((option) => option.id === e.target.value);
-        if (selectedOption) {
-          this.handleSortChange(selectedOption);
-        }
-      },
-      children: sortOptions.map((option) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("option", {
-        value: option.id,
-        children: option.label
-      }, option.id, false, undefined, this))
-    }, undefined, false, undefined, this);
-  };
-  renderFilterOptions = () => {
-    const { filterOptions, filterOptionsRender } = this.props;
-    const { currentFilters } = this.state;
-    if (!filterOptions || filterOptions.length === 0)
-      return null;
-    if (filterOptionsRender) {
-      return filterOptionsRender(filterOptions);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: "feed-section-filters",
-      children: filterOptions.map((filter) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("label", {
-        className: "feed-section-filter",
-        children: [
-          /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("input", {
-            type: "checkbox",
-            checked: currentFilters.some((f) => f.id === filter.id),
-            onChange: (e) => {
-              const newFilters = e.target.checked ? [...currentFilters, filter] : currentFilters.filter((f) => f.id !== filter.id);
-              this.handleFilterChange(newFilters);
-            }
-          }, undefined, false, undefined, this),
-          filter.label
-        ]
-      }, filter.id, true, undefined, this))
-    }, undefined, false, undefined, this);
-  };
-  renderPagination = () => {
-    const { pagination, paginationRender } = this.props;
-    const { currentPage } = this.state;
-    if (!pagination)
-      return null;
-    if (paginationRender) {
-      return paginationRender(pagination);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-      variant: "default",
-      className: "feed-section-pagination",
-      children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-          variant: "ghost",
-          size: "sm",
-          theme: this.props.theme,
-          className: "feed-section-pagination-button",
-          disabled: !pagination.hasPreviousPage,
-          onClick: () => this.handlePageChange(currentPage - 1),
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-            variant: "body2",
-            children: "← Previous"
-          }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "body2",
-          className: "feed-section-pagination-info",
-          children: [
-            "Page ",
-            currentPage,
-            " of ",
-            pagination.totalPages
-          ]
-        }, undefined, true, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-          variant: "ghost",
-          size: "sm",
-          theme: this.props.theme,
-          className: "feed-section-pagination-button",
-          disabled: !pagination.hasNextPage,
-          onClick: () => this.handlePageChange(currentPage + 1),
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-            variant: "body2",
-            children: "Next →"
-          }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderLoading = () => {
-    const { loadingMessage } = this.props;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-      variant: "default",
-      className: "feed-section-loading",
-      children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-          variant: "default",
-          className: "feed-section-spinner",
-          children: "⏳"
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "body2",
-          children: loadingMessage
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderError = (error) => {
-    const { theme } = this.props;
+    const loadMoreStyles = createLoadMoreStyles(theme);
     return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
       variant: "default",
       className: css`
-        padding: ${theme.spacing.lg};
-        background: ${theme.colors.semantic.error};
-        color: ${theme.colors.text.inverse};
-        border-radius: ${theme.radius.md};
         text-align: center;
+        padding: ${theme.spacing.xl} 0;
+      `,
+      children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
+        variant: "primary",
+        size: "md",
+        theme,
+        className: css`
+            ${loadMoreStyles}
+            ${isLoading && css`
+              opacity: 0.7;
+              cursor: not-allowed;
+            `}
+          `,
+        onClick: this.handleLoadMore,
+        disabled: isLoading,
+        children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          variant: "body2",
+          children: isLoading ? "Loading..." : loadMoreText
+        }, undefined, false, undefined, this)
+      }, undefined, false, undefined, this)
+    }, undefined, false, undefined, this);
+  };
+  renderEmptyState = () => {
+    const { theme, emptyMessage = "No posts to display", emptyIcon } = this.props;
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      className: css`
+        text-align: center;
+        padding: ${theme.spacing["3xl"]} ${theme.spacing.xl};
+        color: ${theme.colors.text.secondary};
       `,
       children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "h4",
+        emptyIcon && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
+          className: css`
+            font-size: ${theme.typography.fontSize["4xl"]};
+            margin-bottom: ${theme.spacing.lg};
+          `,
+          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+            variant: "body1",
+            children: emptyIcon
+          }, undefined, false, undefined, this)
+        }, undefined, false, undefined, this),
+        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
           className: css`
           font-size: ${theme.typography.fontSize.lg};
-          font-weight: ${theme.typography.fontWeight.semibold};
-          margin-bottom: ${theme.spacing.sm};
+          font-weight: ${theme.typography.fontWeight.medium};
         `,
-          children: "\uD83D\uDEA8 FeedSection Error"
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "body2",
-          className: css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `,
-          children: error.message
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-          variant: "primary",
-          size: "sm",
-          theme,
-          onClick: () => window.location.reload(),
           children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-            variant: "body2",
-            children: "\uD83D\uDD04 Reload"
+            variant: "body1",
+            children: emptyMessage
           }, undefined, false, undefined, this)
         }, undefined, false, undefined, this)
       ]
     }, undefined, true, undefined, this);
   };
   render() {
-    const {
-      theme,
-      variant = "default",
-      size = "md",
-      layout = "list",
-      bordered = false,
-      disabled = false,
-      readonly = false,
-      loading = false,
-      showSortOptions = true,
-      showFilterOptions = true,
-      showPagination = true,
-      showLoadMore = false,
-      showActions = true,
-      showTimestamps = true,
-      showAvatars = true,
-      showVerificationBadges = true,
-      showLikeCounts = true,
-      showCommentCounts = true,
-      showShareCounts = true,
-      showViewCounts = true,
-      showCategories = true,
-      showTags = true,
-      emptyMessage,
-      errorMessage,
-      maxPosts,
-      postsPerPage,
-      className,
-      testId,
-      id,
-      ariaLabel,
-      ariaDescribedBy,
-      ariaLive = "polite"
-    } = this.props;
-    const { isMounted, posts } = this.state;
-    if (!isMounted) {
-      return null;
-    }
-    if (loading) {
-      return this.renderLoading();
-    }
-    const displayPosts = maxPosts ? posts.slice(0, maxPosts) : posts;
-    const feedSectionStyles = createFeedSectionStyles(theme, {
-      variant,
-      size,
-      layout,
-      bordered,
-      disabled,
-      loading,
-      hasPosts: displayPosts.length > 0,
-      hasSortOptions: showSortOptions,
-      hasFilterOptions: showFilterOptions,
-      hasPagination: showPagination
-    });
-    const responsiveStyles = createResponsiveStyles(theme);
-    const animations = createFeedSectionAnimations();
+    const { theme, style, testId, posts = [] } = this.props;
+    const { isLoading } = this.state;
     return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: css`${feedSectionStyles} ${responsiveStyles} ${animations}`,
-      ref: this.feedSectionRef,
-      role: "region",
-      "aria-label": ariaLabel || "Feed Section",
-      "aria-live": ariaLive,
-      "data-testid": testId,
-      id,
+      style,
+      "test-id": testId,
+      className: this.getFeedSectionClasses(),
+      role: "feed",
+      "aria-label": "Feed section",
       children: [
-        (showSortOptions || showFilterOptions) && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        this.renderFeedHeader(),
+        posts && posts.length > 0 ? /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
           variant: "default",
-          className: "feed-section-header",
+          className: css`
+            min-height: 400px;
+          `,
           children: [
-            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-              variant: "h2",
-              className: "feed-section-title",
-              children: [
-                "Feed (",
-                displayPosts.length,
-                ")"
-              ]
-            }, undefined, true, undefined, this),
-            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-              variant: "default",
-              className: "feed-section-actions",
-              children: [
-                showSortOptions && this.renderSortOptions(),
-                showFilterOptions && this.renderFilterOptions()
-              ]
-            }, undefined, true, undefined, this)
+            posts.map((post, index) => this.renderPost(post, index)),
+            this.renderLoadMore()
           ]
-        }, undefined, true, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        }, undefined, true, undefined, this) : this.renderEmptyState(),
+        isLoading && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
           variant: "default",
-          className: "feed-section-content",
-          children: displayPosts.length > 0 ? /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          className: css`
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+          `,
+          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
             variant: "default",
-            className: "feed-section-posts",
-            children: displayPosts.map((post, index) => this.renderPost(post, index))
-          }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-            variant: "default",
-            className: "feed-section-empty",
-            children: [
-              /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-                variant: "default",
-                className: "feed-section-empty-icon",
-                children: "\uD83D\uDCED"
-              }, undefined, false, undefined, this),
-              /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-                variant: "body2",
-                className: "feed-section-empty-text",
-                children: emptyMessage
-              }, undefined, false, undefined, this)
-            ]
-          }, undefined, true, undefined, this)
-        }, undefined, false, undefined, this),
-        showPagination && this.renderPagination(),
-        showLoadMore && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-          variant: "default",
-          className: "feed-section-footer",
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-            variant: "ghost",
-            size: "md",
-            theme: this.props.theme,
-            className: "feed-section-load-more",
-            onClick: this.handleLoadMore,
-            disabled: disabled || readonly,
+            className: css`
+              background-color: ${theme.colors.background.primary};
+              padding: ${theme.spacing.lg};
+              border-radius: ${theme.radius.md};
+              box-shadow: ${theme.shadows.lg};
+            `,
             children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-              variant: "body2",
-              children: "Load More"
+              variant: "body1",
+              children: "Loading..."
             }, undefined, false, undefined, this)
           }, undefined, false, undefined, this)
         }, undefined, false, undefined, this)

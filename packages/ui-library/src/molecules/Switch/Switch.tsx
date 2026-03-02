@@ -232,14 +232,14 @@ class Switch extends React.PureComponent<ISwitchProps, ISwitchState> {
     return (
       <>
         {checkedText && (
-          <span className="switch-text switch-text-checked">
+          <Text variant="caption" className="switch-text switch-text-checked">
             {checkedText}
-          </span>
+          </Text>
         )}
         {uncheckedText && (
-          <span className="switch-text switch-text-unchecked">
+          <Text variant="caption" className="switch-text switch-text-unchecked">
             {uncheckedText}
-          </span>
+          </Text>
         )}
       </>
     );

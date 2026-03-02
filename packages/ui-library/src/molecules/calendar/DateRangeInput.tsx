@@ -18,6 +18,10 @@ import DateInput from '../../atoms/calendar/DateInput';
 import FormGroup from '../../atoms/form/FormGroup';
 import FormError from '../../atoms/form/FormError';
 import FormHelp from '../../atoms/form/FormHelp';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Date range input props interface
@@ -339,18 +343,18 @@ class DateRangeInput extends PureComponent<IDateRangeInputProps, IDateRangeInput
     const displayError = error || validationError;
 
     return (
-      <div
+      <Container variant="default"
         className={cx('date-range-input', this.createDateRangeInputStyles(), className)}
         data-testid={testId}
       >
         <FormGroup layout="horizontal" theme={this.props.theme}>
-          <div className="date-input-wrapper">
+          <Container variant="default" className="date-input-wrapper">
             <label
               htmlFor={startId}
               className="date-input-label"
             >
-              {startLabel}
-              {required && <span style={{ color: '#ef4444', marginLeft: '0.25rem' }}>*</span>}
+              <Text variant="body2">{startLabel}</Text>
+              {required && <Text variant="caption" style={{ color: '#ef4444', marginLeft: '0.25rem' }}>*</Text>}
             </label>
             <DateInput
               id={startId}
@@ -366,19 +370,19 @@ class DateRangeInput extends PureComponent<IDateRangeInputProps, IDateRangeInput
               onPickerClick={this.handleStartPickerClick}
               theme={this.props.theme}
             />
-          </div>
+          </Container>
 
-          <div className="date-range-separator">
-            {separator}
-          </div>
+          <Container variant="default" className="date-range-separator">
+            <Text variant="body2">{separator}</Text>
+          </Container>
 
-          <div className="date-input-wrapper">
+          <Container variant="default" className="date-input-wrapper">
             <label
               htmlFor={endId}
               className="date-input-label"
             >
-              {endLabel}
-              {required && <span style={{ color: '#ef4444', marginLeft: '0.25rem' }}>*</span>}
+              <Text variant="body2">{endLabel}</Text>
+              {required && <Text variant="caption" style={{ color: '#ef4444', marginLeft: '0.25rem' }}>*</Text>}
             </label>
             <DateInput
               id={endId}
@@ -394,7 +398,7 @@ class DateRangeInput extends PureComponent<IDateRangeInputProps, IDateRangeInput
               onPickerClick={this.handleEndPickerClick}
               theme={this.props.theme}
             />
-          </div>
+          </Container>
         </FormGroup>
 
         {displayError && (
@@ -408,7 +412,7 @@ class DateRangeInput extends PureComponent<IDateRangeInputProps, IDateRangeInput
             {helpText}
           </FormHelp>
         )}
-      </div>
+      </Container>
     );
   }
 }

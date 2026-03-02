@@ -17,6 +17,10 @@ import {
   createResponsiveStyles,
   createDataVisualizationAnimations
 } from './styles/DataVisualization.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * DataVisualization Component
@@ -510,10 +514,12 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
     const { loadingMessage } = this.props;
 
     return (
-      <div className="data-viz-loading">
-        <div className="data-viz-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="data-viz-loading">
+        <Container variant="default" className="data-viz-spinner">
+          <Text variant="body1">⏳</Text>
+        </Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -524,29 +530,32 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h3" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 DataVisualization Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body1" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
           className={css`
             padding: ${theme.spacing.sm} ${theme.spacing.md};
@@ -563,9 +572,9 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
             }
           `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -640,46 +649,51 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
         data-testid={testId}
         id={id}
       >
-        <div className="data-viz-header">
-          <div className="data-viz-title">
-            {type.charAt(0).toUpperCase() + type.slice(1)} Chart
-          </div>
+        <Container variant="default" className="data-viz-header">
+          <Container variant="default" className="data-viz-title">
+            <Text variant="h3">{type.charAt(0).toUpperCase() + type.slice(1)} Chart</Text>
+          </Container>
 
-          <div className="data-viz-actions">
-            <button
-              type="button"
-              className="data-viz-button"
+          <Container variant="default" className="data-viz-actions">
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               disabled={disabled || readonly}
               onClick={this.clearSelection}
             >
-              Clear Selection
-            </button>
-          </div>
-        </div>
+              <Text variant="body2">Clear Selection</Text>
+            </Button>
+          </Container>
+        </Container>
 
-        <div className="data-viz-content" ref={this.chartRef}>
+        <Container variant="default" className="data-viz-content" ref={this.chartRef}>
           {data.length > 0 ? (
             this.renderChart(chartProps)
           ) : (
-            <div className="data-viz-empty">
-              <div className="data-viz-empty-icon">📊</div>
-              <div className="data-viz-empty-text">No data available</div>
-            </div>
+            <Container variant="default" className="data-viz-empty">
+              <Container variant="default" className="data-viz-empty-icon">
+                <Text variant="body1">📊</Text>
+              </Container>
+              <Container variant="default" className="data-viz-empty-text">
+                <Text variant="body2">No data available</Text>
+              </Container>
+            </Container>
           )}
 
           {this.renderLegend()}
           {this.renderTooltip()}
-        </div>
+        </Container>
 
-        <div className="data-viz-footer">
-          <div className="data-viz-info">
-            {data.length} series, {data.reduce((sum, s) => sum + s.data.length, 0)} data points
-          </div>
+        <Container variant="default" className="data-viz-footer">
+          <Container variant="default" className="data-viz-info">
+            <Text variant="caption">{data.length} series, {data.reduce((sum, s) => sum + s.data.length, 0)} data points</Text>
+          </Container>
 
-          <div className="data-viz-actions">
+          <Container variant="default" className="data-viz-actions">
             {/* Additional actions can be added here */}
-          </div>
-        </div>
+          </Container>
+        </Container>
       </div>
     );
   }

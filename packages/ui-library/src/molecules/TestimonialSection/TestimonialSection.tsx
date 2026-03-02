@@ -14,6 +14,10 @@ import {
   createResponsiveStyles,
   createTestimonialSectionAnimations
 } from './styles/TestimonialSection.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * TestimonialSection Component
@@ -360,25 +364,27 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
     }
 
     return (
-      <div
+      <Button
         key={category.id}
+        variant={isActive ? 'primary' : 'ghost'}
+        size="sm"
+        theme={this.props.theme}
         className={`testimonial-category ${isActive ? 'active' : ''} ${category.disabled ? 'disabled' : ''}`}
+        disabled={category.disabled}
         onClick={() => !category.disabled && this.handleCategoryClick(category)}
-        role="button"
         aria-label={category.name}
         aria-pressed={isActive}
-        aria-disabled={category.disabled}
       >
         {category.icon && (
-          <div className="testimonial-category-icon">
-            {category.icon}
-          </div>
+          <Container variant="default" className="testimonial-category-icon">
+            <Text variant="body2">{category.icon}</Text>
+          </Container>
         )}
 
-        <span className="testimonial-category-name">
+        <Text variant="body2" className="testimonial-category-name">
           {category.name}
-        </span>
-      </div>
+        </Text>
+      </Button>
     );
   };
 
@@ -393,36 +399,38 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
     }
 
     return (
-      <a
+      <Button
         key={action.id}
+        variant={action.variant === 'primary' ? 'primary' : 'secondary'}
+        size="sm"
+        theme={this.props.theme}
         href={action.url}
         className={`testimonial-action ${action.variant || 'default'} ${action.disabled ? 'disabled' : ''} ${action.loading ? 'loading' : ''}`}
+        disabled={action.disabled || action.loading}
         onClick={(e) => {
           e.preventDefault();
           if (!action.disabled && !action.loading) {
             this.handleActionClick(action);
           }
         }}
-        role="button"
         aria-label={action.label}
-        aria-disabled={action.disabled}
       >
         {action.icon && (
-          <div className="testimonial-action-icon">
-            {action.icon}
-          </div>
+          <Container variant="default" className="testimonial-action-icon">
+            <Text variant="body2">{action.icon}</Text>
+          </Container>
         )}
 
-        <span>
+        <Text variant="body2">
           {action.loading ? '⏳' : action.label}
-        </span>
+        </Text>
 
         {action.badge && (
-          <div className="testimonial-action-badge">
-            {action.badge}
-          </div>
+          <Container variant="default" className="testimonial-action-badge">
+            <Text variant="caption">{action.badge}</Text>
+          </Container>
         )}
-      </a>
+      </Button>
     );
   };
 
@@ -433,10 +441,12 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
     const { loadingMessage } = this.props;
 
     return (
-      <div className="testimonial-section-loading">
-        <div className="testimonial-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="testimonial-section-loading">
+        <Container variant="default" className="testimonial-spinner">
+          <Text variant="body1">⏳</Text>
+        </Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -447,29 +457,32 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h3" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Testimonial Section Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body1" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
           className={css`
             padding: ${theme.spacing.sm} ${theme.spacing.md};
@@ -486,9 +499,9 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
             }
           `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -565,50 +578,52 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
         id={id}
       >
         {showHeader && (
-          <div className="testimonial-header">
+          <Container variant="default" className="testimonial-header">
             {title && (
-              <h2 className="testimonial-title">
+              <Text variant="h2" className="testimonial-title">
                 {title}
-              </h2>
+              </Text>
             )}
 
             {subtitle && (
-              <h3 className="testimonial-subtitle">
+              <Text variant="h3" className="testimonial-subtitle">
                 {subtitle}
-              </h3>
+              </Text>
             )}
 
             {description && (
-              <p className="testimonial-description">
+              <Text variant="body1" className="testimonial-description">
                 {description}
-              </p>
+              </Text>
             )}
-          </div>
+          </Container>
         )}
 
         {showCategories && categories && categories.length > 0 && (
-          <div className="testimonial-categories">
+          <Container variant="default" className="testimonial-categories">
             {categories.map((category, index) => this.renderCategory(category, index))}
-          </div>
+          </Container>
         )}
 
-        <div className="testimonial-content">
+        <Container variant="default" className="testimonial-content">
           {filteredTestimonials && filteredTestimonials.length > 0 ? (
             filteredTestimonials.map((testimonial, index) => this.renderTestimonial(testimonial, index))
           ) : (
-            <div className="testimonial-section-empty">
-              <div className="testimonial-empty-icon">💬</div>
-              <div className="testimonial-empty-text">
-                {emptyMessage}
-              </div>
-            </div>
+            <Container variant="default" className="testimonial-section-empty">
+              <Container variant="default" className="testimonial-empty-icon">
+                <Text variant="body1">💬</Text>
+              </Container>
+              <Container variant="default" className="testimonial-empty-text">
+                <Text variant="body2">{emptyMessage}</Text>
+              </Container>
+            </Container>
           )}
-        </div>
+        </Container>
 
         {showActions && actions && actions.length > 0 && (
-          <div className="testimonial-actions">
+          <Container variant="default" className="testimonial-actions">
             {actions.map((action, index) => this.renderAction(action, index))}
-          </div>
+          </Container>
         )}
       </div>
     );

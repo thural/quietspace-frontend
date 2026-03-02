@@ -18,6 +18,10 @@ import CalendarHeader from '../../atoms/calendar/CalendarHeader';
 import CalendarGrid from '../../atoms/calendar/CalendarGrid';
 import CalendarWeek from '../../atoms/calendar/CalendarWeek';
 import CalendarDay from '../../atoms/calendar/CalendarDay';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Date range preset interface
@@ -385,23 +389,27 @@ class CalendarWithPresets extends PureComponent<ICalendarWithPresetsProps, ICale
     const presets = this.props.presets || this.getDefaultPresets();
 
     return (
-      <div className="calendar-presets-panel" style={this.createPresetsPanelStyles() as React.CSSProperties}>
-        <div className="presets-header">Quick Select</div>
-        <div className="presets-list">
+      <Container variant="default" className="calendar-presets-panel" style={this.createPresetsPanelStyles() as React.CSSProperties}>
+        <Container variant="default" className="presets-header">
+          <Text variant="body2" style={{ fontWeight: 600 }}>Quick Select</Text>
+        </Container>
+        <Container variant="default" className="presets-list">
           {presets.map((preset) => (
-            <button
+            <Button
               key={preset.id}
-              type="button"
+              variant="ghost"
+              size="sm"
+              theme={this.props.theme}
               className="preset-button"
               style={this.createPresetButtonStyles() as React.CSSProperties}
               onClick={() => this.handlePresetSelect(preset)}
               disabled={preset.disabled}
             >
-              {preset.label}
-            </button>
+              <Text variant="body2">{preset.label}</Text>
+            </Button>
           ))}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -433,7 +441,7 @@ class CalendarWithPresets extends PureComponent<ICalendarWithPresetsProps, ICale
     }
 
     return (
-      <div className="calendar-content" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+      <Container variant="default" className="calendar-content" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <CalendarHeader
           month={month}
           year={year}
@@ -466,7 +474,7 @@ class CalendarWithPresets extends PureComponent<ICalendarWithPresetsProps, ICale
             ))}
           </CalendarWeek>
         </CalendarGrid>
-      </div>
+      </Container>
     );
   }
 
@@ -477,13 +485,13 @@ class CalendarWithPresets extends PureComponent<ICalendarWithPresetsProps, ICale
     } = this.props;
 
     return (
-      <div
+      <Container variant="default"
         className={cx('calendar-with-presets', this.createCalendarWithPresetsStyles(), className)}
         data-testid={testId}
       >
         {this.renderPresetsPanel()}
         {this.renderCalendar()}
-      </div>
+      </Container>
     );
   }
 }

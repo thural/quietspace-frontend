@@ -1,10 +1,11 @@
 /** @jsx jsx */
-import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize, ComponentVariant } from '../../utils/types';
+import { PureComponent, ReactNode } from 'react';
 import type { ISidebarProps, ISidebarState } from './interfaces/ISidebar';
-import { createSidebarStyles, createSidebarItemStyles, createResponsiveStyles } from './styles/Sidebar.styles';
+import { createResponsiveStyles, createSidebarItemStyles, createSidebarStyles } from './styles/Sidebar.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
 
 /**
  * Sidebar Organism Component
@@ -253,18 +254,18 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
    * Render sidebar content
    */
   private renderContent = (): ReactNode => {
-    const { items, children } = this.props;
+    const { items, children, theme } = this.props;
     const { isCollapsed } = this.state;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         flex: 1;
         overflow-y: auto;
         padding: ${theme.spacing.md} 0;
       `}>
         {items && items.map(item => this.renderItem(item))}
         {children && !isCollapsed && children}
-      </div>
+      </Container>
     );
   };
 
@@ -276,7 +277,8 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
     const { isMobileOpen } = this.state;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={css`
           position: fixed;
           top: 0;
@@ -302,7 +304,10 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
     const { isMobileOpen } = this.state;
 
     return (
-      <button
+      <Button
+        variant="primary"
+        size="sm"
+        theme={theme}
         className={css`
           position: fixed;
           top: ${theme.spacing.lg};
@@ -341,7 +346,7 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
             <path d="M3 12h18M3 6h18M3 18h18" />
           )}
         </svg>
-      </button>
+      </Button>
     );
   };
 

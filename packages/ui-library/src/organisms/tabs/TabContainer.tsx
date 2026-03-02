@@ -8,16 +8,14 @@
  * @version 5.0.0 - Atomic Design
  */
 
-import * as React from 'react';
-import { PureComponent, forwardRef, ReactNode, RefObject, KeyboardEvent } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../../utils/types';
-import type { BaseComponentProps } from '../../utils/types';
+import { forwardRef, KeyboardEvent, PureComponent, ReactNode } from 'react';
 import TabList from '../../molecules/tabs/TabList';
 import TabPanel from '../../molecules/tabs/TabPanel';
-import type { ITabListProps } from '../../molecules/tabs/TabList';
-import type { ITabPanelProps } from '../../molecules/tabs/TabPanel';
+import type { BaseComponentProps, ComponentSize } from '../../utils/types';
+// Import atoms for atomic composition
+import Container from '../../atoms/Container';
 
 /**
  * Tab configuration interface
@@ -292,7 +290,7 @@ class TabContainer extends PureComponent<ITabContainerProps, ITabContainerState>
         />
 
         {/* Tab panels wrapper */}
-        <div className="tab-panels-wrapper">
+        <Container variant="default" className="tab-panels-wrapper">
           {tabs.map((tab) => (
             <TabPanel
               key={tab.value}
@@ -308,7 +306,7 @@ class TabContainer extends PureComponent<ITabContainerProps, ITabContainerState>
               {tab.content}
             </TabPanel>
           ))}
-        </div>
+        </Container>
       </div>
     );
   }

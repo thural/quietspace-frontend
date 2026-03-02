@@ -1,19 +1,23 @@
 
 import { cx } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import { ReactNode, createRef } from 'react';
-import { IHeaderProps, IHeaderState, IHeaderNavItem, IHeaderUserMenu } from './interfaces/IHeader';
+import { createRef, ReactNode } from 'react';
+import { BaseClassComponent } from '../../components/base/BaseClassComponent';
+import { IHeaderNavItem, IHeaderProps, IHeaderState } from './interfaces/IHeader';
 import {
+  actionsSectionStyles,
+  badgeStyles,
   headerContainerStyles,
   logoSectionStyles,
+  mobileMenuStyles,
   navigationStyles,
   navItemStyles,
-  actionsSectionStyles,
   searchContainerStyles,
-  userMenuStyles,
-  mobileMenuStyles,
-  badgeStyles
+  userMenuStyles
 } from './styles/Header.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
 
 /**
  * Extended state interface for Header component
@@ -208,44 +212,52 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     if (!userMenu) return null;
 
     return (
-      <div className={userMenuStyles(theme)}>
+      <Container variant="default" className={userMenuStyles(theme)}>
         <div
           onClick={this.handleUserMenuToggle}
           role="button"
           tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && this.handleUserMenuToggle()}
+          onKeyDown={(e: React.KeyboardEvent) => e.key === 'Enter' && this.handleUserMenuToggle()}
         >
-          <div className="user-avatar">
+          <Container variant="default" className="user-avatar">
             {userMenu.avatar ? (
               <img src={userMenu.avatar} alt={userMenu.name} />
             ) : (
-              userMenu.name.charAt(0).toUpperCase()
+              <Text variant="body1">{userMenu.name.charAt(0).toUpperCase()}</Text>
             )}
-          </div>
-          <div className="user-info">
-            <div className="user-name">{userMenu.name}</div>
+          </Container>
+          <Container variant="default" className="user-info">
+            <Container variant="default" className="user-name">
+              <Text variant="body2">{userMenu.name}</Text>
+            </Container>
             {userMenu.email && (
-              <div className="user-email">{userMenu.email}</div>
+              <Container variant="default" className="user-email">
+                <Text variant="caption">{userMenu.email}</Text>
+              </Container>
             )}
-          </div>
+          </Container>
         </div>
 
         {isUserMenuOpen && (
-          <div className="user-dropdown">
+          <Container variant="default" className="user-dropdown">
             {userMenu.menuItems.map((item) => (
-              <a
+              <Button
                 key={item.key}
+                variant="ghost"
+                size="sm"
+                theme={theme}
                 href={item.href}
                 className={navItemStyles(theme, false, item.disabled)}
                 onClick={() => this.handleNavItemClick(item)}
+                disabled={item.disabled}
               >
-                {item.icon}
-                {item.label}
-              </a>
+                <Text variant="body2">{item.icon}</Text>
+                <Text variant="body2">{item.label}</Text>
+              </Button>
             ))}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -255,20 +267,23 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
 
     return (
       <>
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={theme}
           className={mobileMenuStyles(theme)}
           onClick={this.handleMobileMenuToggle}
           aria-label="Toggle mobile menu"
         >
-          ☰
-        </button>
+          <Text variant="body1">☰</Text>
+        </Button>
 
         {isMobileMenuOpen && (
-          <div className="mobile-menu-overlay">
-            <div className="mobile-menu">
+          <Container variant="default" className="mobile-menu-overlay">
+            <Container variant="default" className="mobile-menu">
               {this.renderNavigation()}
-            </div>
-          </div>
+            </Container>
+          </Container>
         )}
       </>
     );
@@ -295,11 +310,11 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
         {this.renderLogo()}
         {this.renderNavigation()}
 
-        <div className={actionsSectionStyles(theme)}>
+        <Container variant="default" className={actionsSectionStyles(theme)}>
           {this.renderSearch()}
           {this.renderUserMenu()}
           {this.renderMobileMenu()}
-        </div>
+        </Container>
       </header>
     );
   }

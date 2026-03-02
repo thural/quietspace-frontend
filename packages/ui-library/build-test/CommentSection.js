@@ -1070,8 +1070,8 @@ var require_jsx_dev_runtime = __commonJS((exports, module) => {
   }
 });
 
-// src/molecules/CommentSection/CommentSection.tsx
-var React2 = __toESM(require_react(), 1);
+// src/organisms/CommentSection/CommentSection.tsx
+var import_react3 = __toESM(require_react(), 1);
 
 // ../../node_modules/@emotion/sheet/dist/emotion-sheet.development.esm.js
 var isDevelopment = true;
@@ -2408,1099 +2408,198 @@ var css = _createEmotion.css;
 var sheet = _createEmotion.sheet;
 var cache = _createEmotion.cache;
 
-// src/molecules/CommentSection/styles/CommentSection.styles.ts
-var createCommentSectionStyles = (theme, config = {}) => {
-  const sizeMap = {
-    xs: { padding: "4px 8px", fontSize: theme.typography.fontSize.xs, gap: theme.spacing.xs, height: "24px", iconSize: "14px" },
-    sm: { padding: "6px 12px", fontSize: theme.typography.fontSize.sm, gap: theme.spacing.xs, height: "32px", iconSize: "16px" },
-    md: { padding: "8px 16px", fontSize: theme.typography.fontSize.base, gap: theme.spacing.sm, height: "40px", iconSize: "18px" },
-    lg: { padding: "12px 20px", fontSize: theme.typography.fontSize.lg, gap: theme.spacing.sm, height: "48px", iconSize: "20px" },
-    xl: { padding: "16px 24px", fontSize: theme.typography.fontSize.xl, gap: theme.spacing.md, height: "56px", iconSize: "24px" }
-  };
-  const variantColors = {
-    default: {
-      background: theme.colors.background.primary,
-      border: theme.colors.border.light,
-      hover: theme.colors.background.secondary,
-      focus: theme.colors.brand[100],
-      selected: theme.colors.brand[50],
-      selectedBorder: theme.colors.brand[500],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.text.secondary,
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[500]
-    },
-    primary: {
-      background: theme.colors.brand[50],
-      border: theme.colors.brand[200],
-      hover: theme.colors.brand[100],
-      focus: theme.colors.brand[200],
-      selected: theme.colors.brand[100],
-      selectedBorder: theme.colors.brand[600],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.brand[500],
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[600]
-    },
-    secondary: {
-      background: theme.colors.background.secondary,
-      border: theme.colors.border.light,
-      hover: theme.colors.background.tertiary,
-      focus: theme.colors.semantic.success + "20",
-      selected: theme.colors.semantic.success + "10",
-      selectedBorder: theme.colors.semantic.success,
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.semantic.success,
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[500]
-    },
-    outline: {
-      background: "transparent",
-      border: theme.colors.border.medium,
-      hover: theme.colors.background.secondary,
-      focus: theme.colors.brand[100],
-      selected: theme.colors.brand[50],
-      selectedBorder: theme.colors.brand[500],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.brand[500],
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[500]
-    },
-    ghost: {
-      background: "transparent",
-      border: "transparent",
-      hover: theme.colors.background.secondary,
-      focus: theme.colors.brand[100],
-      selected: theme.colors.brand[50],
-      selectedBorder: theme.colors.brand[500],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      placeholder: theme.colors.text.secondary,
-      icon: theme.colors.text.secondary,
-      success: theme.colors.semantic.success,
-      warning: theme.colors.semantic.warning,
-      error: theme.colors.semantic.error,
-      info: theme.colors.brand[500]
-    }
-  };
-  const colors = variantColors[config.variant || "default"];
-  const size = sizeMap[config.size || "md"];
-  const layoutStyles = {
-    threaded: css`
-      .comment-section-thread {
-        margin-left: ${theme.spacing.lg};
-        border-left: 2px solid ${colors.border};
-        padding-left: ${theme.spacing.md};
-      }
-    `,
-    flat: css`
-      .comment-section-thread {
-        margin-left: 0;
-        border-left: none;
-        padding-left: 0;
-      }
-    `,
-    compact: css`
-      .comment-section-comment {
-        padding: ${theme.spacing.sm};
-      }
-      
-      .comment-section-avatar {
-        width: 32px;
-        height: 32px;
-      }
-      
-      .comment-section-content {
-        font-size: ${theme.typography.fontSize.sm};
-      }
-    `,
-    detailed: css`
-      .comment-section-comment {
-        padding: ${theme.spacing.lg};
-      }
-      
-      .comment-section-avatar {
-        width: 48px;
-        height: 48px;
-      }
-      
-      .comment-section-content {
-        font-size: ${theme.typography.fontSize.lg};
-        line-height: 1.6;
-      }
-    `
-  };
-  return css`
-    .comment-section {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      position: relative;
-      background: ${colors.background};
-      border: 1px solid ${colors.border};
-      border-radius: ${theme.radius.md};
-      transition: all 0.2s ease;
-      
-      ${config.bordered ? css`
-        border: 1px solid ${colors.border};
-      ` : ""}
-      
-      ${config.disabled ? css`
-        opacity: 0.5;
-        pointer-events: none;
-      ` : ""}
-      
-      &:hover {
-        border-color: ${colors.hover};
-      }
-      
-      &:focus-within {
-        border-color: ${theme.colors.brand[500]};
-        box-shadow: 0 0 0 2px ${colors.focus};
-      }
-      
-      ${config.layout ? layoutStyles[config.layout] : ""}
-      
-      .comment-section-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: ${size.padding};
-        border-bottom: 1px solid ${colors.border};
-        
-        .comment-section-title {
-          font-size: ${size.fontSize};
-          font-weight: ${theme.typography.fontWeight.semibold};
-          color: ${colors.text};
-          margin: 0;
-        }
-        
-        .comment-section-actions {
-          display: flex;
-          gap: ${theme.spacing.sm};
-          
-          .comment-section-button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${colors.background};
-            border: 1px solid ${colors.border};
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            color: ${colors.text};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover:not(:disabled) {
-              background: ${colors.hover};
-            }
-            
-            &:disabled {
-              opacity: 0.5;
-              cursor: not-allowed;
-            }
-          }
-        }
-      }
-      
-      .comment-section-content {
-        display: flex;
-        flex: 1;
-        position: relative;
-        min-height: 200px;
-        
-        .comment-section-comments {
-          display: flex;
-          flex-direction: column;
-          gap: ${theme.spacing.md};
-          padding: ${theme.spacing.md};
-          
-          .comment-section-comment {
-            display: flex;
-            gap: ${theme.spacing.md};
-            padding: ${theme.spacing.md};
-            border-radius: ${theme.radius.md};
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${colors.hover};
-            }
-            
-            &.selected {
-              background: ${colors.selected};
-              border-color: ${colors.selectedBorder};
-            }
-            
-            .comment-section-avatar {
-              flex-shrink: 0;
-              width: 40px;
-              height: 40px;
-              border-radius: 50%;
-              overflow: hidden;
-              
-              .comment-section-avatar-image {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-              }
-              
-              .comment-section-avatar-placeholder {
-                width: 100%;
-                height: 100%;
-                background: ${colors.border};
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: ${theme.typography.fontSize.lg};
-                color: ${colors.textSecondary};
-              }
-            }
-            
-            .comment-section-avatar-wrapper {
-              position: relative;
-              cursor: pointer;
-              
-              .comment-section-verification-badge {
-                position: absolute;
-                bottom: -2px;
-                right: -2px;
-                width: 16px;
-                height: 16px;
-                background: ${colors.info};
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-size: 10px;
-                color: ${theme.colors.text.inverse};
-                border: 2px solid ${colors.background};
-              }
-            }
-            
-            .comment-section-body {
-              flex: 1;
-              display: flex;
-              flex-direction: column;
-              gap: ${theme.spacing.sm};
-              
-              .comment-section-header {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                margin-bottom: ${theme.spacing.xs};
-                
-                .comment-section-author {
-                  display: flex;
-                  align-items: center;
-                  gap: ${theme.spacing.sm};
-                  
-                  .comment-section-author-name {
-                    font-size: ${theme.typography.fontSize.sm};
-                    font-weight: ${theme.typography.fontWeight.semibold};
-                    color: ${colors.text};
-                    margin: 0;
-                  }
-                  
-                  .comment-section-author-username {
-                    font-size: ${theme.typography.fontSize.xs};
-                    color: ${colors.textSecondary};
-                    margin: 0;
-                  }
-                  
-                  .comment-section-verification-badge {
-                    width: 14px;
-                    height: 14px;
-                    background: ${colors.info};
-                    border-radius: 50%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 8px;
-                    color: ${theme.colors.text.inverse};
-                  }
-                }
-                
-                .comment-section-timestamp {
-                  font-size: ${theme.typography.fontSize.xs};
-                  color: ${colors.textSecondary};
-                  white-space: nowrap;
-                }
-              }
-              
-              .comment-section-content-text {
-                font-size: ${theme.typography.fontSize.base};
-                color: ${colors.text};
-                line-height: 1.5;
-                margin: 0;
-                word-wrap: break-word;
-              }
-              
-              .comment-section-actions {
-                display: flex;
-                align-items: center;
-                gap: ${theme.spacing.sm};
-                margin-top: ${theme.spacing.sm};
-                
-                .comment-section-action {
-                  display: flex;
-                  align-items: center;
-                  gap: ${theme.spacing.xs};
-                  padding: ${theme.spacing.xs} ${theme.spacing.sm};
-                  background: transparent;
-                  border: none;
-                  border-radius: ${theme.radius.sm};
-                  font-size: ${theme.typography.fontSize.xs};
-                  color: ${colors.textSecondary};
-                  cursor: pointer;
-                  transition: all 0.2s ease;
-                  
-                  &:hover:not(:disabled) {
-                    background: ${colors.hover};
-                    color: ${colors.text};
-                  }
-                  
-                  &:disabled {
-                    opacity: 0.5;
-                    cursor: not-allowed;
-                  }
-                  
-                  &.like {
-                    color: ${colors.success};
-                    
-                    &.liked {
-                      color: ${colors.info};
-                    }
-                  }
-                  
-                  &.reply {
-                    color: ${colors.info};
-                  }
-                  
-                  &.edit {
-                    color: ${colors.warning};
-                  }
-                  
-                  &.delete {
-                    color: ${colors.error};
-                  }
-                }
-              }
-            }
-            
-            .comment-section-thread {
-              margin-top: ${theme.spacing.md};
-              margin-left: ${theme.spacing.lg};
-            }
-          }
-        }
-      }
-      
-      .comment-section-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: ${size.padding};
-        border-top: 1px solid ${colors.border};
-        
-        .comment-section-pagination {
-          display: flex;
-          align-items: center;
-          gap: ${theme.spacing.sm};
-          
-          .comment-section-pagination-button {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${colors.background};
-            border: 1px solid ${colors.border};
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            color: ${colors.text};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover:not(:disabled) {
-              background: ${colors.hover};
-            }
-            
-            &:disabled {
-              opacity: 0.5;
-              cursor: not-allowed;
-            }
-            
-            &.active {
-              background: ${colors.info};
-              color: ${theme.colors.text.inverse};
-              border-color: ${colors.info};
-            }
-          }
-        }
-        
-        .comment-section-load-more {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: ${theme.spacing.md};
-          background: ${colors.info};
-          color: ${theme.colors.text.inverse};
-          border: none;
-          border-radius: ${theme.radius.sm};
-          font-size: ${theme.typography.fontSize.sm};
-          cursor: pointer;
-          transition: all 0.2s ease;
-          
-          &:hover:not(:disabled) {
-            background: ${colors.hover};
-          }
-          
-          &:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-          }
-        }
-      }
-    }
-    
-    .comment-section-loading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: ${theme.spacing.lg};
-      color: ${colors.textSecondary};
-      font-size: ${theme.typography.fontSize.sm};
-    }
-    
-    .comment-section-error {
-      margin-top: ${theme.spacing.xs};
-      font-size: ${theme.typography.fontSize.sm};
-      color: ${colors.error};
-      line-height: 1.4;
-    }
-    
-    .comment-section-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: ${theme.spacing.lg};
-      color: ${colors.textSecondary};
-      font-size: ${theme.typography.fontSize.sm};
-      text-align: center;
-      
-      .comment-section-empty-icon {
-        font-size: ${theme.typography.fontSize.xl};
-        margin-bottom: ${theme.spacing.sm};
-        opacity: 0.5;
-      }
-      
-      .comment-section-empty-text {
-        margin-bottom: ${theme.spacing.sm};
-      }
-    }
-  `;
-};
+// src/organisms/CommentSection/styles/CommentSection.styles.ts
+var createCommentSectionStyles = (theme, variant = "default", size = "md") => css`
+  background-color: ${getCommentSectionBackgroundColor(theme, variant)};
+  color: ${getCommentSectionTextColor(theme, variant)};
+  padding: ${getCommentSectionPadding(theme, size)};
+  border-radius: ${theme.radius.lg};
+  font-family: ${theme.typography.fontFamily.sans[0]};
+  
+  /* Size variations */
+  ${size === "xs" && css`
+    padding: ${theme.spacing.md};
+    font-size: ${theme.typography.fontSize.sm};
+  `}
+  
+  ${size === "sm" && css`
+    padding: ${theme.spacing.lg};
+    font-size: ${theme.typography.fontSize.base};
+  `}
+  
+  ${size === "lg" && css`
+    padding: ${theme.spacing["2xl"]};
+    font-size: ${theme.typography.fontSize.lg};
+  `}
+  
+  ${size === "xl" && css`
+    padding: ${theme.spacing["3xl"]};
+    font-size: ${theme.typography.fontSize.xl};
+  `}
+  
+  /* Variant variations */
+  ${variant === "primary" && css`
+    background-color: ${theme.colors.brand[500]};
+    color: ${theme.colors.background.transparent};
+    border: 1px solid ${theme.colors.brand[600]};
+  `}
+  
+  ${variant === "secondary" && css`
+    background-color: ${theme.colors.neutral[800]};
+    color: ${theme.colors.background.transparent};
+    border: 1px solid ${theme.colors.neutral[900]};
+  `}
+  
+  ${variant === "light" && css`
+    background-color: ${theme.colors.neutral[50]};
+    color: ${theme.colors.text.primary};
+    border: 1px solid ${theme.colors.neutral[200]};
+  `}
+  
+  ${variant === "dark" && css`
+    background-color: ${theme.colors.neutral[900]};
+    color: ${theme.colors.background.transparent};
+    border: 1px solid ${theme.colors.neutral[700]};
+  `}
+`;
+var createCommentStyles = (theme) => css`
+  background-color: ${theme.colors.background.primary};
+  border: 1px solid ${theme.colors.neutral[200]};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.lg};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+  
+  &:hover {
+    box-shadow: ${theme.shadows.md};
+  }
+`;
+var createReplyStyles = (theme) => css`
+  border-left: 3px solid ${theme.colors.brand[500]};
+  background-color: ${theme.colors.neutral[50]};
+  padding: ${theme.spacing.lg};
+  margin-top: ${theme.spacing.md};
+`;
+var createCommentFormStyles = (theme) => css`
+  background-color: ${theme.colors.neutral[50]};
+  border: 1px solid ${theme.colors.neutral[200]};
+  border-radius: ${theme.radius.md};
+  padding: ${theme.spacing.lg};
+`;
+var createLoadMoreStyles = (theme) => css`
+  background-color: ${theme.colors.brand[500]};
+  color: ${theme.colors.background.transparent};
+  border: 1px solid ${theme.colors.brand[500]};
+  padding: ${theme.spacing.md} ${theme.spacing.lg};
+  border-radius: ${theme.radius.md};
+  font-weight: ${theme.typography.fontWeight.medium};
+  cursor: pointer;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+  
+  &:hover {
+    background-color: ${theme.colors.brand[600]};
+  }
+  
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+`;
 var createResponsiveStyles = (theme) => css`
-  @media (max-width: ${theme.breakpoints.sm}) {
-    .comment-section {
-      .comment-section-header {
-        padding: ${theme.spacing.sm};
-        flex-direction: column;
-        gap: ${theme.spacing.sm};
-        
-        .comment-section-title {
-          font-size: ${theme.typography.fontSize.base};
-        }
-      }
-      
-      .comment-section-content {
-        min-height: 150px;
-        
-        .comment-section-comments {
-          gap: ${theme.spacing.sm};
-          padding: ${theme.spacing.sm};
-          
-          .comment-section-comment {
-            padding: ${theme.spacing.sm};
-            gap: ${theme.spacing.sm};
-            
-            .comment-section-avatar {
-              width: 32px;
-              height: 32px;
-            }
-            
-            .comment-section-body {
-              .comment-section-header {
-                .comment-section-author {
-                  .comment-section-author-name {
-                    font-size: ${theme.typography.fontSize.sm};
-                  }
-                }
-                
-                .comment-section-timestamp {
-                  font-size: ${theme.typography.fontSize.xs};
-                }
-              }
-              
-              .comment-section-content-text {
-                font-size: ${theme.typography.fontSize.sm};
-              }
-            }
-          }
-        }
-      }
-      
-      .comment-section-footer {
-        padding: ${theme.spacing.sm};
-        flex-direction: column;
-        gap: ${theme.spacing.sm};
-      }
-    }
-  }
-  
-  @media (max-width: ${theme.breakpoints.xs}) {
-    .comment-section {
-      .comment-section-content {
-        .comment-section-comments {
-          .comment-section-comment {
-            flex-direction: column;
-            gap: ${theme.spacing.sm};
-            
-            .comment-section-body {
-              .comment-section-header {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: ${theme.spacing.xs};
-              }
-              
-              .comment-section-actions {
-                margin-top: ${theme.spacing.sm};
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-`;
-var createCommentSectionAnimations = () => css`
-  @keyframes comment-section-fade-in {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  
-  @keyframes comment-section-slide-in {
-    from {
-      opacity: 0;
-      transform: translateX(-20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(0);
-    }
-  }
-  
-  @keyframes comment-section-highlight {
-    0%, 100% {
-      background-color: transparent;
-    }
-    50% {
-      background-color: rgba(59, 130, 246, 0.1);
-    }
-  }
-  
-  @keyframes comment-section-loading-spin {
-    from {
-      transform: rotate(0deg);
-    }
-    to {
-      transform: rotate(360deg);
-    }
-  }
-  
-  @keyframes comment-section-pulse {
-    0%, 100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.5;
-    }
-  }
-`;
-
-// src/atoms/Button/Button.tsx
-var React = __toESM(require_react(), 1);
-
-// src/atoms/Button/styles/Button.styles.ts
-var getTransition = (theme, properties, duration, easing) => {
-  const durationValue = duration || theme.animation.duration.fast;
-  const easingValue = easing || theme.animation.easing.ease;
-  return `${properties} ${durationValue} ${easingValue}`;
-};
-var getFocusStyles = (theme, color) => css`
-    outline: 2px solid ${color};
-    outline-offset: 2px;
-`;
-var getButtonVariantStyles = (variant, theme) => {
-  const variantStyles = {
-    primary: css`
-            background-color: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-        `,
-    secondary: css`
-            background-color: ${theme.colors.background.secondary};
-            color: ${theme.colors.text.primary};
-        `,
-    success: css`
-            background-color: ${theme.colors.semantic.success};
-            color: ${theme.colors.text.inverse};
-        `,
-    warning: css`
-            background-color: ${theme.colors.semantic.warning};
-            color: ${theme.colors.text.inverse};
-        `,
-    danger: css`
-            background-color: ${theme.colors.semantic.error};
-            color: ${theme.colors.text.inverse};
-        `,
-    info: css`
-            background-color: ${theme.colors.semantic.info};
-            color: ${theme.colors.text.inverse};
-        `,
-    light: css`
-            background-color: ${theme.colors.background.tertiary};
-            color: ${theme.colors.text.primary};
-        `,
-    dark: css`
-            background-color: ${theme.colors.text.primary};
-            color: ${theme.colors.text.inverse};
-        `
-  };
-  return variantStyles[variant] || variantStyles.primary;
-};
-var getSizeStyles = (size, theme) => {
-  const sizeStyles = {
-    xs: css`
-            padding: ${theme.spacing.xs} ${theme.spacing.sm};
-            font-size: ${theme.typography.fontSize.xs};
-        `,
-    sm: css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            font-size: ${theme.typography.fontSize.sm};
-        `,
-    md: css`
-            padding: ${theme.spacing.md} ${theme.spacing.lg};
-            font-size: ${theme.typography.fontSize.base};
-        `,
-    lg: css`
-            padding: ${theme.spacing.lg} ${theme.spacing.xl};
-            font-size: ${theme.typography.fontSize.lg};
-        `,
-    xl: css`
-            padding: ${theme.spacing.xl} ${theme.spacing["3xl"]};
-            font-size: ${theme.typography.fontSize.xl};
-        `
-  };
-  return sizeStyles[size] || sizeStyles.md;
-};
-var createButtonStyles = (theme, variant = "primary", size = "md", options) => {
-  const baseStyles = css`
-        box-sizing: border-box;
-        border: none;
-        cursor: pointer;
-        font-family: inherit;
-        ${getTransition(theme, "all", "fast", "ease")};
-        outline: none;
-        border-radius: ${theme.radius.md};
-        
-        ${options?.disabled && css`
-            opacity: 0.6;
-            cursor: not-allowed;
-        `}
-        
-        &:focus:not(:disabled) {
-            ${getFocusStyles(theme, theme.colors.brand[500])}
-        }
-        
-        ${getButtonVariantStyles(variant, theme)}
-        ${getSizeStyles(size, theme)}
-        
-        ${options?.fullWidth && css`
-            width: 100%;
-        `}
-        
-        ${options?.rounded && css`
-            border-radius: 9999px;
-        `}
-        
-        ${options?.outlined && css`
-            background: transparent;
-            border: ${theme.border.sm} solid ${theme.colors.brand[500]};
-            color: ${theme.colors.brand[500]};
-        `}
-        
-        ${options?.gradient && css`
-            background: linear-gradient(45deg, ${theme.colors.brand[500]}, ${theme.colors.brand[600]});
-            color: ${theme.colors.text.inverse};
-            border: none;
-        `}
-        
-        &:hover:not(:disabled) {
-            transform: translateY(-1px);
-            box-shadow: ${theme.shadows.sm};
-        }
-        
-        &:active:not(:disabled) {
-            transform: translateY(0);
-        }
-    `;
-  return baseStyles;
-};
-var getButtonAnimationStyles = (animation, theme) => {
-  const animationStyles = {
-    none: "",
-    scale: css`
-            &:hover:not(:disabled) {
-                transform: scale(1.05);
-            }
-            &:active:not(:disabled) {
-                transform: scale(0.95);
-            }
-        `,
-    slide: css`
-            &:hover:not(:disabled) {
-                transform: translateY(-2px);
-            }
-            &:active:not(:disabled) {
-                transform: translateY(0);
-            }
-        `,
-    fade: css`
-            &:hover:not(:disabled) {
-                opacity: 0.8;
-            }
-            &:active:not(:disabled) {
-                opacity: 0.6;
-            }
-        `,
-    bounce: css`
-            &:hover:not(:disabled) {
-                animation: bounce 0.6s ease-in-out;
-            }
-            @keyframes bounce {
-                0%, 20%, 53%, 80%, 100% {
-                    transform: translateY(0);
-                }
-                40%, 43% {
-                    transform: translateY(-8px);
-                }
-                70% {
-                    transform: translateY(-4px);
-                }
-                90% {
-                    transform: translateY(-2px);
-                }
-            }
-        `
-  };
-  return animationStyles[animation] || animationStyles.none;
-};
-var getButtonShapeStyles = (shape, theme) => {
-  const shapeStyles = {
-    default: css`
-            border-radius: ${theme.radius.md};
-        `,
-    pill: css`
-            border-radius: 9999px;
-        `,
-    square: css`
-            border-radius: 0;
-        `,
-    rounded: css`
-            border-radius: ${theme.radius.lg};
-        `
-  };
-  return shapeStyles[shape] || shapeStyles.default;
-};
-var getButtonElevationStyles = (elevation, theme) => {
-  const elevationStyles = {
-    none: "",
-    sm: css`box-shadow: ${theme.shadows.sm};`,
-    md: css`box-shadow: ${theme.shadows.md};`,
-    lg: css`box-shadow: ${theme.shadows.lg};`
-  };
-  return elevationStyles[elevation] || elevationStyles.none;
-};
-var getLoadingSpinnerStyles = (theme) => css`
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border: 2px solid ${theme.colors.text.inverse};
-    border-top-color: transparent;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding: ${theme.spacing.md};
     
-    @keyframes spin {
-        to { transform: rotate(360deg); }
+    .comment-author {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: ${theme.spacing.sm};
     }
+    
+    .comment-content {
+      font-size: ${theme.typography.fontSize.sm};
+    }
+    
+    .comment-actions {
+      flex-direction: column;
+      gap: ${theme.spacing.xs};
+    }
+  }
+  
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm};
+    
+    .comment-author img {
+      width: 32px;
+      height: 32px;
+    }
+    
+    .comment-content {
+      font-size: ${theme.typography.fontSize.sm};
+    }
+    
+    .comment-actions {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
 `;
-var createInteractiveButtonStyles = (theme, variant = "primary", size = "md", options = {}) => {
-  const baseStyles = createButtonStyles(theme, variant, size, options);
-  const animationStyles = options.animation ? getButtonAnimationStyles(options.animation, theme) : "";
-  const shapeStyles = options.shape ? getButtonShapeStyles(options.shape, theme) : "";
-  const elevationStyles = options.elevation ? getButtonElevationStyles(options.elevation, theme) : "";
-  const activeStyles = options.active ? css`
-        transform: scale(0.98);
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
-    ` : "";
-  return css`
-        ${baseStyles}
-        ${animationStyles}
-        ${shapeStyles}
-        ${elevationStyles}
-        ${activeStyles}
-        
-        ${options.loading && css`
-            pointer-events: none;
-            opacity: 0.7;
-            
-            .button-loading-spinner {
-                ${getLoadingSpinnerStyles(theme)}
-                margin-right: 8px;
-            }
-        `}
-    `;
+var getCommentSectionBackgroundColor = (theme, variant) => {
+  switch (variant) {
+    case "primary":
+      return theme.colors.brand[500];
+    case "secondary":
+      return theme.colors.neutral[800];
+    case "success":
+      return theme.colors.semantic.success;
+    case "warning":
+      return theme.colors.semantic.warning;
+    case "danger":
+      return theme.colors.semantic.error;
+    case "info":
+      return theme.colors.semantic.info;
+    case "light":
+      return theme.colors.neutral[50];
+    case "dark":
+      return theme.colors.neutral[900];
+    default:
+      return theme.colors.background.primary;
+  }
+};
+var getCommentSectionTextColor = (theme, variant) => {
+  switch (variant) {
+    case "primary":
+    case "secondary":
+    case "success":
+    case "warning":
+    case "danger":
+    case "info":
+    case "dark":
+      return theme.colors.background.transparent;
+    case "light":
+      return theme.colors.text.primary;
+    default:
+      return theme.colors.text.primary;
+  }
+};
+var getCommentSectionPadding = (theme, size) => {
+  switch (size) {
+    case "xs":
+      return `${theme.spacing.md} ${theme.spacing.lg}`;
+    case "sm":
+      return `${theme.spacing.lg} ${theme.spacing.xl}`;
+    case "md":
+      return `${theme.spacing.xl} ${theme.spacing["2xl"]}`;
+    case "lg":
+      return `${theme.spacing["2xl"]} ${theme.spacing["3xl"]}`;
+    case "xl":
+      return `${theme.spacing["3xl"]} ${theme.spacing["4xl"]}`;
+    default:
+      return `${theme.spacing.xl} ${theme.spacing["2xl"]}`;
+  }
 };
 
-// src/atoms/Button/Button.tsx
-var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
-
-class Button extends React.PureComponent {
-  static defaultProps = {
-    variant: "primary",
-    size: "md",
-    fullWidth: false,
-    rounded: false,
-    outlined: false,
-    gradient: false,
-    loading: false,
-    disabled: false,
-    type: "button",
-    className: "",
-    testId: "button",
-    animation: "none",
-    shape: "default",
-    elevation: "none",
-    showSpinner: true,
-    active: false
-  };
-  constructor(props) {
-    super(props);
-    this.state = {
-      isInternalLoading: false,
-      error: null
-    };
-  }
-  validateProps = (props) => {
-    const { variant, size, type } = props;
-    const validVariants = ["primary", "secondary", "success", "warning", "danger", "info", "light", "dark"];
-    const validSizes = ["xs", "sm", "md", "lg", "xl"];
-    const validTypes = ["button", "submit", "reset"];
-    return validVariants.includes(variant || "primary") && validSizes.includes(size || "md") && validTypes.includes(type || "button");
-  };
-  validateTheme = () => {
-    if (!this.props.theme) {
-      throw new Error("Button component requires a theme prop");
-    }
-  };
-  getTheme = () => {
-    this.validateTheme();
-    return this.props.theme;
-  };
-  handleClick = (event) => {
-    const { disabled, loading, onClick } = this.props;
-    if (disabled || loading) {
-      event.preventDefault();
-      return;
-    }
-    try {
-      onClick?.(event);
-    } catch (error) {
-      console.error("Error occurred during click event:", error);
-    }
-  };
-  handleFocus = (event) => {
-    const { onFocus } = this.props;
-    onFocus?.(event);
-  };
-  handleBlur = (event) => {
-    const { onBlur } = this.props;
-    onBlur?.(event);
-  };
-  handleMouseEnter = (event) => {
-    const { onMouseEnter } = this.props;
-    onMouseEnter?.(event);
-  };
-  handleMouseLeave = (event) => {
-    const { onMouseLeave } = this.props;
-    onMouseLeave?.(event);
-  };
-  handleKeyDown = (event) => {
-    const { onKeyDown } = this.props;
-    onKeyDown?.(event);
-  };
-  handleSubmit = (event) => {
-    const { onSubmit } = this.props;
-    onSubmit?.(event);
-  };
-  render() {
-    const {
-      variant = "primary",
-      size = "md",
-      fullWidth = false,
-      rounded = false,
-      outlined = false,
-      gradient = false,
-      loading = false,
-      disabled = false,
-      className = "",
-      testId = "button",
-      type = "button",
-      href,
-      target,
-      rel,
-      onClick,
-      onSubmit,
-      onFocus,
-      onBlur,
-      onMouseEnter,
-      onMouseLeave,
-      onKeyDown,
-      children,
-      ariaLabel,
-      ariaDescribedBy,
-      pressed = false,
-      autoFocus = false,
-      form,
-      formAction,
-      formMethod,
-      formNoValidate = false,
-      formTarget,
-      animation = "none",
-      shape = "default",
-      elevation = "none",
-      showSpinner = true,
-      loadingText,
-      iconPosition = "left",
-      active = false,
-      styleConfig,
-      theme,
-      ...rest
-    } = this.props;
-    if (!this.validateProps({ variant, size, type })) {
-      console.warn("Button: Invalid props provided", { variant, size, type });
-    }
-    const buttonTheme = this.getTheme();
-    const interactiveOptions = {
-      fullWidth,
-      rounded,
-      outlined,
-      gradient,
-      loading,
-      disabled,
-      animation,
-      shape,
-      elevation,
-      active
-    };
-    const buttonStyles = createInteractiveButtonStyles(buttonTheme, variant, size, interactiveOptions);
-    const combinedClassName = [
-      buttonStyles,
-      className
-    ].filter(Boolean).join(" ");
-    const accessibilityProps = {
-      "aria-label": ariaLabel,
-      "aria-describedby": ariaDescribedBy,
-      "aria-pressed": pressed,
-      "aria-disabled": disabled,
-      "auto-focus": autoFocus
-    };
-    const isLink = !!href;
-    const ElementType = isLink ? "a" : "button";
-    const renderContent = () => {
-      if (loading && showSpinner) {
-        return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(jsx_dev_runtime.Fragment, {
-          children: [
-            /* @__PURE__ */ jsx_dev_runtime.jsxDEV("span", {
-              className: "button-loading-spinner"
-            }, undefined, false, undefined, this),
-            loadingText || children
-          ]
-        }, undefined, true, undefined, this);
-      }
-      return children;
-    };
-    const buttonProps = {
-      type,
-      disabled,
-      form,
-      formAction,
-      formMethod,
-      formNoValidate,
-      formTarget
-    };
-    const anchorProps = {
-      href,
-      target,
-      rel: rel || (target === "_blank" ? "noopener noreferrer" : undefined)
-    };
-    const commonProps = {
-      className: combinedClassName,
-      "data-testid": testId,
-      onClick: this.handleClick,
-      onFocus: this.handleFocus,
-      onBlur: this.handleBlur,
-      onMouseEnter: this.handleMouseEnter,
-      onMouseLeave: this.handleMouseLeave,
-      onKeyDown: this.handleKeyDown,
-      ...accessibilityProps,
-      ...isLink ? {} : buttonProps,
-      ...isLink ? anchorProps : {},
-      ...rest
-    };
-    return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(ElementType, {
-      ...commonProps,
-      children: renderContent()
-    }, undefined, false, undefined, this);
-  }
-}
-var Button_default = Button;
 // src/atoms/Text/Text.tsx
 var import_react = __toESM(require_react(), 1);
-var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
 
 class Text extends import_react.PureComponent {
   static displayName = "Text";
@@ -3646,7 +2745,7 @@ class Text extends import_react.PureComponent {
       ${this.getResponsiveStyles()}
     `;
     const Component = as;
-    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV(Component, {
+    return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(Component, {
       className: cx(textStyles, className),
       "data-testid": testId,
       id,
@@ -3662,7 +2761,7 @@ class Text extends import_react.PureComponent {
 var Text_default = Text;
 // src/components/base/BaseClassComponent.tsx
 var import_react2 = __toESM(require_react(), 1);
-var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
 
 class BaseClassComponent extends import_react2.Component {
   constructor(props) {
@@ -3715,7 +2814,7 @@ var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, paddin
 `;
 
 // src/atoms/Container/Container.tsx
-var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
 
 class Container extends BaseClassComponent {
   static displayName = "Container";
@@ -3757,7 +2856,7 @@ class Container extends BaseClassComponent {
     } = this.props;
     const currentTheme = theme || {};
     const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV("div", {
       className: cx(containerStyles, className, containerClassName || ""),
       id: id?.toString(),
       "data-testid": testId,
@@ -3767,600 +2866,429 @@ class Container extends BaseClassComponent {
   }
 }
 var Container_default = Container;
-// src/molecules/CommentSection/CommentSection.tsx
-var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
+// src/organisms/CommentSection/CommentSection.tsx
+var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
 
-class CommentSection extends React2.PureComponent {
-  static defaultProps = {
-    variant: "default",
-    size: "md",
-    layout: "threaded",
-    bordered: false,
-    disabled: false,
-    readonly: false,
-    loading: false,
-    loadingMessage: "Loading comments...",
-    showSortOptions: true,
-    showPagination: true,
-    showLoadMore: false,
-    showReplyForm: true,
-    showActions: true,
-    showTimestamps: true,
-    showAvatars: true,
-    showVerificationBadges: true,
-    showLikeCounts: true,
-    showReplyCounts: true,
-    emptyMessage: "No comments yet",
-    maxComments: 50,
-    commentsPerPage: 10,
-    ariaLive: "polite"
-  };
-  commentSectionRef = React2.createRef();
+class CommentSection extends import_react3.PureComponent {
   constructor(props) {
     super(props);
     this.state = {
-      isMounted: false,
-      comments: props.comments || props.defaultValue || [],
-      loading: false,
-      currentSort: props.sortOptions?.find((option) => option.active),
-      currentPage: props.pagination?.currentPage || 1,
-      replyingTo: undefined,
-      editingComment: undefined,
-      error: undefined
+      isLoading: false,
+      hasMore: true,
+      replyingTo: null,
+      sortBy: props.defaultSort || "newest"
     };
   }
-  componentDidMount() {
-    this.setState({ isMounted: true });
-    document.addEventListener("keydown", this.handleDocumentKeydown);
-  }
-  componentDidUpdate(prevProps) {
-    const { comments, sortOptions, pagination } = this.props;
-    const { comments: stateComments } = this.state;
-    if (prevProps.comments !== comments) {
-      this.setState({ comments: comments || [] });
-    }
-    if (prevProps.sortOptions !== sortOptions) {
-      this.setState({
-        currentSort: sortOptions?.find((option) => option.active)
-      });
-    }
-    if (prevProps.pagination !== pagination) {
-      this.setState({
-        currentPage: pagination?.currentPage || 1
-      });
-    }
-  }
-  componentWillUnmount() {
-    document.removeEventListener("keydown", this.handleDocumentKeydown);
-  }
-  handleDocumentKeydown = (e) => {
-    const { disabled, readonly } = this.props;
-    if (disabled || readonly)
-      return;
-    if (e.key === "Escape") {
-      this.clearSelection();
+  handleCommentLike = (commentId) => {
+    if (this.props.onCommentLike) {
+      this.props.onCommentLike(commentId);
     }
   };
-  handleCommentClick = (comment2) => {
-    const { disabled, readonly, onCommentClick } = this.props;
-    if (disabled || readonly)
-      return;
-    onCommentClick?.(comment2);
+  handleCommentReply = (commentId) => {
+    this.setState({ replyingTo: commentId });
+    if (this.props.onReplyStart) {
+      this.props.onReplyStart(commentId);
+    }
   };
-  handleCommentLike = (comment2) => {
-    const { disabled, readonly, onCommentLike } = this.props;
-    if (disabled || readonly)
-      return;
-    onCommentLike?.(comment2);
-  };
-  handleCommentReply = (comment2) => {
-    const { disabled, readonly, onCommentReply } = this.props;
-    if (disabled || readonly)
-      return;
-    this.setState({ replyingTo: comment2 });
-    onCommentReply?.(comment2);
-  };
-  handleCommentEdit = (comment2) => {
-    const { disabled, readonly, onCommentEdit } = this.props;
-    if (disabled || readonly)
-      return;
-    this.setState({ editingComment: comment2 });
-    onCommentEdit?.(comment2);
-  };
-  handleCommentDelete = (comment2) => {
-    const { disabled, readonly, onCommentDelete } = this.props;
-    if (disabled || readonly)
-      return;
-    onCommentDelete?.(comment2);
-  };
-  handleSortChange = (sortOption) => {
-    const { disabled, readonly, onSortChange } = this.props;
-    if (disabled || readonly)
-      return;
-    this.setState({ currentSort: sortOption });
-    onSortChange?.(sortOption);
-  };
-  handlePageChange = (page) => {
-    const { disabled, readonly, onPageChange } = this.props;
-    if (disabled || readonly)
-      return;
-    this.setState({ currentPage: page });
-    onPageChange?.(page);
+  handleCommentSubmit = (content, parentId) => {
+    this.setState({ isLoading: true });
+    if (this.props.onCommentSubmit) {
+      this.props.onCommentSubmit(content, parentId);
+    }
+    this.setState({ replyingTo: null, isLoading: false });
   };
   handleLoadMore = () => {
-    const { disabled, readonly, onLoadMore } = this.props;
-    if (disabled || readonly)
-      return;
-    onLoadMore?.();
-  };
-  clearSelection = () => {
-    this.setState({
-      replyingTo: undefined,
-      editingComment: undefined
-    });
-  };
-  formatTimestamp = (date) => {
-    const now = new Date;
-    const diff = now.getTime() - date.getTime();
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-    if (days > 0) {
-      return `${days} day${days !== 1 ? "s" : ""} ago`;
-    } else if (hours > 0) {
-      return `${hours} hour${hours !== 1 ? "s" : ""} ago`;
-    } else if (minutes > 0) {
-      return `${minutes} minute${minutes !== 1 ? "s" : ""} ago`;
-    } else {
-      return "Just now";
+    this.setState({ isLoading: true });
+    if (this.props.onLoadMore) {
+      this.props.onLoadMore();
     }
   };
-  getCommentIndent = (level = 0) => {
-    const baseIndent = 20;
-    return `${baseIndent * level}px`;
-  };
-  renderCommentAction = (action, comment2) => {
-    const { actionsRender } = this.props;
-    if (actionsRender) {
-      return actionsRender(comment2);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-      variant: "ghost",
-      size: "sm",
-      theme: this.props.theme,
-      className: `comment-section-action ${action.variant || "secondary"}`,
-      disabled: action.disabled || action.loading,
-      onClick: () => {
-        if (action.onClick) {
-          action.onClick();
-        }
-        switch (action.type) {
-          case "like":
-            this.handleCommentLike(comment2);
-            break;
-          case "reply":
-            this.handleCommentReply(comment2);
-            break;
-          case "edit":
-            this.handleCommentEdit(comment2);
-            break;
-          case "delete":
-            this.handleCommentDelete(comment2);
-            break;
-        }
-      },
-      children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-        variant: "body2",
-        children: [
-          action.loading && "⏳ ",
-          action.icon,
-          action.label
-        ]
-      }, undefined, true, undefined, this)
-    }, action.id, false, undefined, this);
-  };
-  renderCommentAuthor = (author) => {
-    const { authorRender, showVerificationBadges } = this.props;
-    if (authorRender) {
-      return authorRender(author);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: "comment-section-author",
-      children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
-          className: "comment-section-author-name",
-          children: author.name
-        }, undefined, false, undefined, this),
-        author.username && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
-          className: "comment-section-author-username",
-          children: [
-            "@",
-            author.username
-          ]
-        }, undefined, true, undefined, this),
-        showVerificationBadges && author.isVerified && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "comment-section-verification-badge",
-          title: "Verified User",
-          children: "✓"
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderCommentAvatar = (comment2) => {
-    const { showAvatars } = this.props;
-    if (!showAvatars)
-      return null;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: "comment-section-avatar-wrapper",
-      children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "comment-section-avatar",
-          children: comment2.author.avatar ? /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
-            src: comment2.author.avatar,
-            alt: comment2.author.name,
-            className: "comment-section-avatar-image"
-          }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-            className: "comment-section-avatar-placeholder",
-            children: comment2.author.name[0]?.toUpperCase()
-          }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this),
-        comment2.author.isVerified && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: "comment-section-verification-badge",
-          title: "Verified User",
-          children: "✓"
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderCommentContent = (comment2) => {
-    const { contentRender } = this.props;
-    if (contentRender) {
-      return contentRender(comment2);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("p", {
-      className: "comment-section-content-text",
-      children: comment2.content
-    }, undefined, false, undefined, this);
+  getCommentSectionClasses = () => {
+    const { theme, variant = "default", size = "md", className } = this.props;
+    const baseStyles = createCommentSectionStyles(theme, variant, size);
+    const responsiveStyles = createResponsiveStyles(theme);
+    return css`
+      ${baseStyles}
+      ${responsiveStyles}
+      ${className || ""}
+    `;
   };
   renderComment = (comment2, index) => {
-    const {
-      commentRender,
-      showTimestamps,
-      showActions,
-      showLikeCounts,
-      showReplyCounts,
-      layout
-    } = this.props;
-    const { replyingTo, editingComment } = this.state;
-    const isReplying = replyingTo?.id === comment2.id;
-    const isEditing = editingComment?.id === comment2.id;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: `comment-section-comment ${isReplying ? "replying" : ""} ${isEditing ? "editing" : ""}`,
-      style: { marginLeft: layout === "threaded" ? this.getCommentIndent(comment2.level) : undefined },
-      onClick: () => this.handleCommentClick(comment2),
-      role: "article",
-      "aria-label": `Comment by ${comment2.author.name}`,
-      children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-        variant: "default",
+    const { theme, showAvatars = true, showDates = true, showActions = true } = this.props;
+    const { replyingTo } = this.state;
+    const commentStyles = createCommentStyles(theme);
+    const isReplying = replyingTo === comment2.id;
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+      className: css`
+          ${commentStyles}
+          ${isReplying && css`
+            background-color: ${theme.colors.neutral[50]};
+            border-color: ${theme.colors.brand[500]};
+          `}
+        `,
+      children: [
+        showAvatars && comment2.author && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+          className: css`
+            display: flex;
+            align-items: flex-start;
+            gap: ${theme.spacing.md};
+            margin-bottom: ${theme.spacing.md};
+          `,
+          children: [
+            comment2.author.avatar && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("img", {
+              src: comment2.author.avatar,
+              alt: comment2.author.name,
+              className: css`
+                  width: 40px;
+                  height: 40px;
+                  border-radius: ${theme.radius.full};
+                  object-fit: cover;
+                `
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+              className: css`
+              flex: 1;
+            `,
+              children: [
+                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+                  className: css`
+                display: flex;
+                align-items: center;
+                gap: ${theme.spacing.sm};
+                margin-bottom: ${theme.spacing.xs};
+              `,
+                  children: [
+                    /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+                      className: css`
+                  font-weight: ${theme.typography.fontWeight.semibold};
+                  color: ${theme.colors.text.primary};
+                  font-size: ${theme.typography.fontSize.base};
+                `,
+                      children: comment2.author.name
+                    }, undefined, false, undefined, this),
+                    showDates && comment2.date && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+                      className: css`
+                    font-size: ${theme.typography.fontSize.sm};
+                    color: ${theme.colors.text.secondary};
+                    margin-left: auto;
+                  `,
+                      children: new Date(comment2.date).toLocaleDateString()
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
+                comment2.content && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+                  className: css`
+                  line-height: 1.6;
+                  color: ${theme.colors.text.primary};
+                  margin-bottom: ${theme.spacing.md};
+                `,
+                  children: comment2.content
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this)
+          ]
+        }, undefined, true, undefined, this),
+        showActions && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+          className: css`
+            display: flex;
+            gap: ${theme.spacing.sm};
+            justify-content: flex-end;
+            margin-top: ${theme.spacing.md};
+          `,
+          children: [
+            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
+              className: css`
+                background-color: ${comment2.isLiked ? theme.colors.semantic.error : theme.colors.neutral[100]};
+                color: ${comment2.isLiked ? theme.colors.background.transparent : theme.colors.text.primary};
+                border: 1px solid ${comment2.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
+                padding: ${theme.spacing.xs} ${theme.spacing.sm};
+                border-radius: ${theme.radius.sm};
+                font-size: ${theme.typography.fontSize.sm};
+                cursor: pointer;
+                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                display: flex;
+                align-items: center;
+                gap: ${theme.spacing.xs};
+                
+                &:hover {
+                  background-color: ${comment2.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
+                  border-color: ${comment2.isLiked ? theme.colors.semantic.error : theme.colors.neutral[300]};
+                }
+              `,
+              onClick: () => this.handleCommentLike(comment2.id),
+              children: [
+                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
+                  children: "❤️"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
+                  children: comment2.likes || 0
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
+              className: css`
+                background-color: ${theme.colors.neutral[100]};
+                color: ${theme.colors.text.primary};
+                border: 1px solid ${theme.colors.neutral[200]};
+                padding: ${theme.spacing.xs} ${theme.spacing.sm};
+                border-radius: ${theme.radius.sm};
+                font-size: ${theme.typography.fontSize.sm};
+                cursor: pointer;
+                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                display: flex;
+                align-items: center;
+                gap: ${theme.spacing.xs};
+                
+                &:hover {
+                  background-color: ${theme.colors.neutral[200]};
+                  border-color: ${theme.colors.neutral[300]};
+                }
+              `,
+              onClick: () => this.handleCommentReply(comment2.id),
+              children: [
+                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
+                  children: "\uD83D\uDCAC"
+                }, undefined, false, undefined, this),
+                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
+                  children: comment2.replies || 0
+                }, undefined, false, undefined, this)
+              ]
+            }, undefined, true, undefined, this)
+          ]
+        }, undefined, true, undefined, this)
+      ]
+    }, comment2.id || index, true, undefined, this);
+  };
+  renderReplyForm = (parentId) => {
+    const { theme, placeholder = "Write a reply..." } = this.props;
+    const { isLoading } = this.state;
+    const formStyles = createCommentFormStyles(theme);
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+      className: css`
+        ${formStyles}
+        margin-top: ${theme.spacing.lg};
+      `,
+      children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("form", {
+        onSubmit: (e) => {
+          e.preventDefault();
+          const formData = new FormData(e.currentTarget);
+          const content = formData.get("content");
+          this.handleCommentSubmit(content, parentId);
+        },
         children: [
-          this.renderCommentAvatar(comment2),
-          /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-            variant: "default",
-            className: "comment-section-body",
+          /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("textarea", {
+            name: "content",
+            placeholder,
+            className: css`
+              width: 100%;
+              min-height: 80px;
+              padding: ${theme.spacing.md};
+              border: 1px solid ${theme.colors.neutral[300]};
+              border-radius: ${theme.radius.md};
+              font-family: ${theme.typography.fontFamily.sans[0]};
+              font-size: ${theme.typography.fontSize.base};
+              resize: vertical;
+              outline: none;
+              
+              &:focus {
+                border-color: ${theme.colors.brand[500]};
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              }
+            `,
+            disabled: isLoading
+          }, undefined, false, undefined, this),
+          /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+            className: css`
+            display: flex;
+            gap: ${theme.spacing.sm};
+            margin-top: ${theme.spacing.md};
+          `,
             children: [
-              /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-                variant: "default",
-                className: "comment-section-header",
-                children: [
-                  this.renderCommentAuthor(comment2.author),
-                  showTimestamps && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-                    variant: "caption",
-                    className: "comment-section-timestamp",
-                    children: this.formatTimestamp(comment2.timestamp)
-                  }, undefined, false, undefined, this)
-                ]
-              }, undefined, true, undefined, this),
-              this.renderCommentContent(comment2),
-              showActions && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-                variant: "default",
-                className: "comment-section-actions",
-                children: [
-                  showLikeCounts && this.renderCommentAction({
-                    id: "like",
-                    label: `${comment2.likes || 0}`,
-                    type: "like",
-                    variant: comment2.isLiked ? "primary" : "secondary"
-                  }, comment2),
-                  showReplyCounts && this.renderCommentAction({
-                    id: "reply",
-                    label: `${comment2.replies || 0}`,
-                    type: "reply"
-                  }, comment2),
-                  this.renderCommentAction({
-                    id: "edit",
-                    label: "Edit",
-                    type: "edit"
-                  }, comment2),
-                  this.renderCommentAction({
-                    id: "delete",
-                    label: "Delete",
-                    type: "delete"
-                  }, comment2)
-                ]
-              }, undefined, true, undefined, this)
+              /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
+                type: "submit",
+                className: css`
+                background-color: ${theme.colors.brand[500]};
+                color: ${theme.colors.background.transparent};
+                border: none;
+                padding: ${theme.spacing.sm} ${theme.spacing.lg};
+                border-radius: ${theme.radius.md};
+                font-weight: ${theme.typography.fontWeight.medium};
+                cursor: pointer;
+                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                
+                &:hover {
+                  background-color: ${theme.colors.brand[600]};
+                }
+                
+                &:disabled {
+                  opacity: 0.7;
+                  cursor: not-allowed;
+                }
+              `,
+                disabled: isLoading,
+                children: isLoading ? "Posting..." : "Reply"
+              }, undefined, false, undefined, this),
+              /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
+                type: "button",
+                className: css`
+                background-color: ${theme.colors.neutral[100]};
+                color: ${theme.colors.text.primary};
+                border: 1px solid ${theme.colors.neutral[200]};
+                padding: ${theme.spacing.sm} ${theme.spacing.lg};
+                border-radius: ${theme.radius.md};
+                font-weight: ${theme.typography.fontWeight.medium};
+                cursor: pointer;
+                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+                
+                &:hover {
+                  background-color: ${theme.colors.neutral[200]};
+                  border-color: ${theme.colors.neutral[300]};
+                }
+              `,
+                onClick: () => this.setState({ replyingTo: null }),
+                children: "Cancel"
+              }, undefined, false, undefined, this)
             ]
-          }, undefined, true, undefined, this),
-          isReplying && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-            variant: "default",
-            className: "comment-section-thread"
-          }, undefined, false, undefined, this)
+          }, undefined, true, undefined, this)
         ]
       }, undefined, true, undefined, this)
-    }, comment2.id, false, undefined, this);
+    }, undefined, false, undefined, this);
   };
-  renderSortOptions = () => {
-    const { sortOptions, sortOptionsRender } = this.props;
-    const { currentSort } = this.state;
-    if (!sortOptions || sortOptions.length === 0)
+  renderReplies = (replies, parentId) => {
+    const { theme } = this.props;
+    const { replyingTo } = this.state;
+    const replyStyles = createReplyStyles(theme);
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+      className: css`
+        ${replyStyles}
+        margin-left: ${theme.spacing["3xl"]};
+        margin-top: ${theme.spacing.md};
+      `,
+      children: [
+        replies.map((reply, index) => this.renderComment(reply, index)),
+        replyingTo === parentId && this.renderReplyForm(parentId)
+      ]
+    }, undefined, true, undefined, this);
+  };
+  renderLoadMore = () => {
+    const { theme, loadMoreText = "Load More Comments" } = this.props;
+    const { isLoading, hasMore } = this.state;
+    if (!hasMore)
       return null;
-    if (sortOptionsRender) {
-      return sortOptionsRender(sortOptions);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-      variant: "default",
-      className: "comment-section-button",
-      children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("select", {
-        value: currentSort?.id || "",
-        onChange: (e) => {
-          const selectedOption = sortOptions.find((option) => option.id === e.target.value);
-          if (selectedOption) {
-            this.handleSortChange(selectedOption);
-          }
-        },
-        children: sortOptions.map((option) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("option", {
-          value: option.id,
-          children: option.label
-        }, option.id, false, undefined, this))
+    const loadMoreStyles = createLoadMoreStyles(theme);
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+      className: css`
+        text-align: center;
+        padding: ${theme.spacing.xl} 0;
+      `,
+      children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
+        className: css`
+            ${loadMoreStyles}
+            ${isLoading && css`
+              opacity: 0.7;
+              cursor: not-allowed;
+            `}
+          `,
+        onClick: this.handleLoadMore,
+        disabled: isLoading,
+        children: isLoading ? "Loading..." : loadMoreText
       }, undefined, false, undefined, this)
     }, undefined, false, undefined, this);
   };
-  renderPagination = () => {
-    const { pagination, paginationRender } = this.props;
-    const { currentPage } = this.state;
-    if (!pagination || !pagination.showPagination)
-      return null;
-    if (paginationRender) {
-      return paginationRender(pagination);
-    }
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-      variant: "default",
-      className: "comment-section-pagination",
-      children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-          variant: "ghost",
-          size: "sm",
-          theme: this.props.theme,
-          className: "comment-section-pagination-button",
-          disabled: !pagination.hasPreviousPage,
-          onClick: () => this.handlePageChange(currentPage - 1),
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-            variant: "body2",
-            children: "← Previous"
-          }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "body2",
-          className: "comment-section-pagination-info",
-          children: [
-            "Page ",
-            currentPage,
-            " of ",
-            pagination.totalPages
-          ]
-        }, undefined, true, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-          variant: "ghost",
-          size: "sm",
-          theme: this.props.theme,
-          className: "comment-section-pagination-button",
-          disabled: !pagination.hasNextPage,
-          onClick: () => this.handlePageChange(currentPage + 1),
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-            variant: "body2",
-            children: "Next →"
-          }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderLoading = () => {
-    const { loadingMessage } = this.props;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-      variant: "default",
-      className: "comment-section-loading",
-      children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-          variant: "default",
-          className: "comment-section-spinner",
-          children: "⏳"
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "body2",
-          children: loadingMessage
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderError = (error) => {
-    const { theme } = this.props;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+  renderEmptyState = () => {
+    const { theme, emptyMessage = "No comments yet", emptyIcon } = this.props;
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
       variant: "default",
       className: css`
-        padding: ${theme.spacing.lg};
-        background: ${theme.colors.semantic.error};
-        color: ${theme.colors.text.inverse};
-        border-radius: ${theme.radius.md};
         text-align: center;
+        padding: ${theme.spacing["3xl"]} ${theme.spacing.xl};
+        color: ${theme.colors.text.secondary};
       `,
       children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "h4",
+        emptyIcon && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+          variant: "default",
+          className: css`
+            font-size: ${theme.typography.fontSize["4xl"]};
+            margin-bottom: ${theme.spacing.lg};
+          `,
+          children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Text_default, {
+            variant: "body1",
+            children: emptyIcon
+          }, undefined, false, undefined, this)
+        }, undefined, false, undefined, this),
+        /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+          variant: "default",
           className: css`
           font-size: ${theme.typography.fontSize.lg};
-          font-weight: ${theme.typography.fontWeight.semibold};
-          margin-bottom: ${theme.spacing.sm};
+          font-weight: ${theme.typography.fontWeight.medium};
         `,
-          children: "\uD83D\uDEA8 CommentSection Error"
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "body2",
-          className: css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `,
-          children: error.message
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-          variant: "primary",
-          size: "sm",
-          theme,
-          onClick: () => window.location.reload(),
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-            variant: "body2",
-            children: "\uD83D\uDD04 Reload"
+          children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Text_default, {
+            variant: "body1",
+            children: emptyMessage
           }, undefined, false, undefined, this)
         }, undefined, false, undefined, this)
       ]
     }, undefined, true, undefined, this);
   };
   render() {
-    const {
-      theme,
-      variant = "default",
-      size = "md",
-      layout = "threaded",
-      bordered = false,
-      disabled = false,
-      readonly = false,
-      loading = false,
-      showSortOptions = true,
-      showPagination = true,
-      showLoadMore = false,
-      showReplyForm = true,
-      showActions = true,
-      showTimestamps = true,
-      showAvatars = true,
-      showVerificationBadges = true,
-      showLikeCounts = true,
-      showReplyCounts = true,
-      emptyMessage,
-      errorMessage,
-      maxComments,
-      commentsPerPage,
-      className,
-      testId,
-      id,
-      ariaLabel,
-      ariaDescribedBy,
-      ariaLive = "polite"
-    } = this.props;
-    const { isMounted, comments } = this.state;
-    if (!isMounted) {
-      return null;
-    }
-    if (loading) {
-      return this.renderLoading();
-    }
-    const displayComments = maxComments ? comments.slice(0, maxComments) : comments;
-    const commentSectionStyles = createCommentSectionStyles(theme, {
-      variant,
-      size,
-      layout,
-      bordered,
-      disabled,
-      loading,
-      hasComments: displayComments.length > 0,
-      hasSortOptions: showSortOptions,
-      hasPagination: showPagination,
-      hasReplyForm: showReplyForm
-    });
-    const responsiveStyles = createResponsiveStyles(theme);
-    const animations = createCommentSectionAnimations();
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: css`${commentSectionStyles} ${responsiveStyles} ${animations}`,
-      ref: this.commentSectionRef,
-      role: "region",
-      "aria-label": ariaLabel || "Comment Section",
-      "aria-live": ariaLive,
-      "data-testid": testId,
-      id,
-      children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-        variant: "default",
-        children: [
-          (showSortOptions || showPagination) && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-            variant: "default",
-            className: "comment-section-header",
-            children: [
-              /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-                variant: "h3",
-                className: "comment-section-title",
-                children: [
-                  "Comments (",
-                  displayComments.length,
-                  ")"
-                ]
-              }, undefined, true, undefined, this),
-              /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+    const { theme, style, testId, comments = [] } = this.props;
+    const { isLoading } = this.state;
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+      style,
+      "test-id": testId,
+      className: this.getCommentSectionClasses(),
+      role: "complementary",
+      "aria-label": "Comments section",
+      children: [
+        comments && comments.length > 0 ? /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+          variant: "default",
+          className: css`
+            min-height: 200px;
+          `,
+          children: [
+            comments.map((comment2, index) => {
+              const commentElement = this.renderComment(comment2, index);
+              return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
                 variant: "default",
-                className: "comment-section-actions",
-                children: showSortOptions && this.renderSortOptions()
-              }, undefined, false, undefined, this)
-            ]
-          }, undefined, true, undefined, this),
-          /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+                children: [
+                  commentElement,
+                  comment2.replies && comment2.replies.length > 0 && this.renderReplies(comment2.replies, comment2.id)
+                ]
+              }, comment2.id || index, true, undefined, this);
+            }),
+            this.renderLoadMore()
+          ]
+        }, undefined, true, undefined, this) : this.renderEmptyState(),
+        isLoading && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+          variant: "default",
+          className: css`
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+          `,
+          children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
             variant: "default",
-            className: "comment-section-content",
-            children: displayComments.length > 0 ? /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-              variant: "default",
-              className: "comment-section-comments",
-              children: displayComments.map((comment2, index) => this.renderComment(comment2, index))
-            }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-              variant: "default",
-              className: "comment-section-empty",
-              children: [
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-                  variant: "default",
-                  className: "comment-section-empty-icon",
-                  children: "\uD83D\uDCAC"
-                }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-                  variant: "body2",
-                  className: "comment-section-empty-text",
-                  children: emptyMessage
-                }, undefined, false, undefined, this)
-              ]
-            }, undefined, true, undefined, this)
-          }, undefined, false, undefined, this),
-          showPagination && this.renderPagination(),
-          showLoadMore && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-            variant: "default",
-            className: "comment-section-footer",
-            children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-              variant: "ghost",
-              size: "sm",
-              theme: this.props.theme,
-              className: "comment-section-load-more",
-              onClick: this.handleLoadMore,
-              disabled: disabled || readonly,
-              children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-                variant: "body2",
-                children: "Load More"
-              }, undefined, false, undefined, this)
+            className: css`
+              background-color: ${theme.colors.background.primary};
+              padding: ${theme.spacing.lg};
+              border-radius: ${theme.radius.md};
+              box-shadow: ${theme.shadows.lg};
+            `,
+            children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Text_default, {
+              variant: "body1",
+              children: "Loading comments..."
             }, undefined, false, undefined, this)
           }, undefined, false, undefined, this)
-        ]
-      }, undefined, true, undefined, this)
-    }, undefined, false, undefined, this);
+        }, undefined, false, undefined, this)
+      ]
+    }, undefined, true, undefined, this);
   }
 }
 var CommentSection_default = CommentSection;

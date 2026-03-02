@@ -5,11 +5,13 @@ import type { ComponentSize, ComponentVariant } from '../../utils/types';
 import { Loader } from '../../atoms/Loader';
 import type { ISearchInputProps, ISearchInputState, ISearchSuggestion } from './interfaces/ISearchInput';
 import {
-  createSearchInputStyles,
-  createSuggestionStyles,
-  createLoadingStyles,
-  createErrorStyles,
-  createResponsiveStyles
+  searchInputContainer,
+  searchInputField,
+  suggestionsDropdown,
+  suggestionItem,
+  loadingContainer,
+  noSuggestions,
+  errorMessage as errorMessageStyles
 } from './styles/SearchInput.styles';
 // Import atoms for atomic composition
 import Button from '../../atoms/Button';
@@ -211,12 +213,8 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
     const { theme, variant = 'default', size = 'md', className } = this.props;
     const { isDropdownOpen } = this.state;
 
-    const baseStyles = createSearchInputStyles(theme, variant, size);
-    const responsiveStyles = createResponsiveStyles(theme);
-
     return css`
-      ${baseStyles}
-      ${responsiveStyles}
+      ${searchInputContainer({ theme })}
       ${isDropdownOpen && css`
         .search-input-field {
           border-bottom-left-radius: ${theme.radius.md};
@@ -239,10 +237,8 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
       return null;
     }
 
-    const suggestionStyles = createSuggestionStyles(theme);
-
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         position: absolute;
         top: 100%;
         left: 0;
@@ -257,26 +253,27 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
         overflow-y: auto;
       `}>
         {suggestions.map((suggestion, index) => (
-          <div
+          <Button
             key={suggestion.id || index}
+            variant="ghost"
+            size="sm"
+            theme={theme}
             className={css`
-              ${suggestionStyles}
-              ${selectedIndex === index && css`
-                background-color: ${theme.colors.brand[50]};
-                color: ${theme.colors.brand[900]};
-              `}
+              ${suggestionItem({ theme, isSelected: selectedIndex === index })}
               &:hover {
                 background-color: ${theme.colors.neutral[100]};
               }
+              width: 100%;
+              justify-content: flex-start;
             `}
             onClick={() => this.handleSuggestionClick(suggestion)}
             role="option"
             aria-selected={selectedIndex === index}
           >
-            {suggestion.text}
-          </div>
+            <Text variant="body2">{suggestion.text}</Text>
+          </Button>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -289,12 +286,10 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
 
     if (!isLoading) return null;
 
-    const loadingStyles = createLoadingStyles(theme);
-
     return (
-      <div className={loadingStyles}>
+      <Container variant="default" className={loadingContainer({ theme, variant: 'default' })}>
         <Loader size="sm" theme={theme} />
-      </div>
+      </Container>
     );
   };
 
@@ -307,12 +302,12 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
 
     if (!errorMessage) return null;
 
-    const errorStyles = createErrorStyles(theme);
+    const errorStyles = errorMessageStyles({ theme });
 
     return (
-      <div className={errorStyles}>
-        {errorMessage}
-      </div>
+      <Container variant="default" className={errorStyles}>
+        <Text variant="body2">{errorMessage}</Text>
+      </Container>
     );
   };
 
@@ -334,14 +329,14 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
     const { query, isDropdownOpen } = this.state;
 
     return (
-      <div
+      <Container variant="default"
         test-id={testId}
         className={this.getSearchInputClasses()}
         role="combobox"
         aria-expanded={isDropdownOpen}
         aria-haspopup="listbox"
       >
-        <div className={css`
+        <Container variant="default" className={css`
           position: relative;
         `}>
           <input
@@ -388,10 +383,10 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
 
           {this.renderLoading()}
           {this.renderSuggestions()}
-        </div>
+        </Container>
 
         {this.renderError()}
-      </div>
+      </Container>
     );
   }
 
@@ -520,15 +515,15 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
     }
 
     return (
-      <div className={cx(suggestionsDropdown({ theme, variant: 'default' }))}>
+      <Container variant="default" className={cx(suggestionsDropdown({ theme, variant: 'default' }))}>
         {/* Loading State */}
         {isLoading && (
-          <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
+          <Container variant="default" className={cx(loadingContainer({ theme, variant: 'default' }))}>
             <Loader size="sm" color="primary" />
-            <span style={{ marginLeft: '8px', fontSize: '14px', color: theme?.colors?.text?.secondary }}>
+            <Text variant="body2" style={{ marginLeft: '8px', color: theme?.colors?.text?.secondary }}>
               Searching...
-            </span>
-          </div>
+            </Text>
+          </Container>
         )}
 
         {/* Error State */}
@@ -537,55 +532,58 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
             role="alert"
             className={cx(errorMessageStyles({ theme }))}
           >
-            {errorMessage}
+            <Text variant="body2">{errorMessage}</Text>
           </div>
         )}
 
         {/* Suggestions */}
         {!isLoading && !errorMessage && suggestions.length === 0 && (
-          <div className={cx(noSuggestions({ theme }))}>
-            No suggestions found
-          </div>
+          <Container variant="default" className={cx(noSuggestions({ theme }))}>
+            <Text variant="body2">No suggestions found</Text>
+          </Container>
         )}
 
         {!isLoading && !errorMessage && suggestions.length > 0 && (
-          <ul role="listbox">
+          <div role="listbox">
             {suggestions.map((suggestion, index) => (
-              <li
+              <Button
                 key={suggestion.id}
+                variant="ghost"
+                size="sm"
+                theme={theme}
                 role="option"
                 aria-selected={selectedIndex === index}
                 className={cx(suggestionItem({ theme, isSelected: selectedIndex === index }))}
                 onClick={() => this.handleSuggestionClick(suggestion)}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span style={{ fontSize: '18px' }}>
+                <Container variant="default" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                  <Text variant="body1" style={{ fontSize: '18px' }}>
                     {this.getSuggestionIcon(suggestion.type)}
-                  </span>
-                  <div style={{ flex: 1 }}>
-                    <div style={{
+                  </Text>
+                  <Container variant="default" style={{ flex: 1 }}>
+                    <Text variant="body2" style={{
                       fontSize: '14px',
                       fontWeight: '500',
                       color: theme?.colors?.text?.primary
                     }}>
                       {suggestion.text}
-                    </div>
+                    </Text>
                     {suggestion.metadata && (
-                      <div style={{
+                      <Text variant="caption" style={{
                         fontSize: '12px',
                         color: theme?.colors?.text?.tertiary,
                         marginTop: '4px'
                       }}>
                         {suggestion.metadata.category || suggestion.type}
-                      </div>
+                      </Text>
                     )}
-                  </div>
-                </div>
-              </li>
+                  </Container>
+                </Container>
+              </Button>
             ))}
-          </ul>
+          </div>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -600,9 +598,9 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
     const { query, isLoading } = this.state;
 
     return (
-      <div className={cx(searchInputContainer({ theme }), className)}>
+      <Container variant="default" className={cx(searchInputContainer({ theme }), className)}>
         {/* Search Input */}
-        <div style={{ position: 'relative' }}>
+        <Container variant="default" style={{ position: 'relative' }}>
           <input
             ref={this.inputRef}
             className={cx(searchInputField({ theme, variant: 'default', size: 'md' }))}
@@ -622,34 +620,37 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
 
           {/* Loading Indicator */}
           {isLoading && (
-            <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
+            <Container variant="default" className={cx(loadingContainer({ theme, variant: 'default' }))}>
               <Loader size="sm" color="primary" />
-            </div>
+            </Container>
           )}
 
           {/* Clear Button */}
           {!isLoading && query && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               onClick={this.clearSearch}
               className={cx(loadingContainer({ theme, variant: 'default' }))}
               aria-label="Clear search"
               style={{ cursor: 'pointer', color: theme?.colors?.text?.tertiary }}
             >
-              ✕
-            </button>
+              <Text variant="body2">✕</Text>
+            </Button>
           )}
 
           {/* Search Icon */}
           {!isLoading && !query && (
-            <div className={cx(loadingContainer({ theme, variant: 'default' }))}>
-              🔍
-            </div>
+            <Container variant="default" className={cx(loadingContainer({ theme, variant: 'default' }))}>
+              <Text variant="body1">🔍</Text>
+            </Container>
           )}
-        </div>
+        </Container>
 
         {/* Suggestions Dropdown */}
         {this.rendersuggestionsDropdown(theme)}
-      </div>
+      </Container>
     );
   }
 }

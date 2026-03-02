@@ -15,6 +15,10 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
 import CalendarDay from '../../atoms/calendar/CalendarDay';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Calendar view type
@@ -383,17 +387,16 @@ class CalendarGrid extends PureComponent<ICalendarGridProps> {
         {/* Week header */}
         <div className="calendar-week-header" role="rowgroup">
           {weekDays.map((day, index) => (
-            <div
+            <Container variant="default"
               key={index}
               className={cx(
                 'calendar-weekday',
                 (index === 0 || index === 6) && 'weekend'
               )}
-              role="columnheader"
               aria-label={day}
             >
-              {day}
-            </div>
+              <Text variant="caption">{day}</Text>
+            </Container>
           ))}
         </div>
 
@@ -402,9 +405,9 @@ class CalendarGrid extends PureComponent<ICalendarGridProps> {
           {weeks.map((week, weekIndex) => (
             <React.Fragment key={weekIndex}>
               {showWeekNumbers && (
-                <div className="calendar-week-number">
-                  {this.getWeekNumber(week[0])}
-                </div>
+                <Container variant="default" className="calendar-week-number">
+                  <Text variant="caption">{this.getWeekNumber(week[0])}</Text>
+                </Container>
               )}
 
               {week.map((date, dayIndex) => (

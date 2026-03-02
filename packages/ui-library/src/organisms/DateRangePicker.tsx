@@ -8,18 +8,17 @@
  * @version 5.0.0 - Atomic Design Refactored
  */
 
-import * as React from 'react';
-import { PureComponent, ReactNode, RefObject, createRef } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../utils/types';
-import type { BaseComponentProps } from '../utils/types';
+import { PureComponent, ReactNode, RefObject, createRef } from 'react';
+import type { BaseComponentProps, ComponentSize } from '../utils/types';
 
 // Import atomic components and molecules
-import DateRangeInput from '../molecules/calendar/DateRangeInput';
-import CalendarWithPresets from '../molecules/calendar/CalendarWithPresets';
 import FormError from '../atoms/form/FormError';
 import FormHelp from '../atoms/form/FormHelp';
+import CalendarWithPresets from '../molecules/calendar/CalendarWithPresets';
+import DateRangeInput from '../molecules/calendar/DateRangeInput';
+// Import atoms for atomic composition
 
 /**
  * Date range interface

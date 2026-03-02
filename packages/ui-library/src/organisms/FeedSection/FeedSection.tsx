@@ -4,14 +4,18 @@ import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize, ComponentVariant } from '../../utils/types';
 import type { IFeedSectionProps, IFeedSectionState } from './interfaces/IFeedSection';
-import { 
-  createFeedSectionStyles, 
-  createPostStyles, 
+import {
+  createFeedSectionStyles,
+  createPostStyles,
   createFeedHeaderStyles,
   createFilterStyles,
   createLoadMoreStyles,
-  createResponsiveStyles 
+  createResponsiveStyles
 } from './styles/FeedSection.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * FeedSection Organism Component
@@ -38,7 +42,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
    */
   private handleFilterChange = (filter: string): void => {
     this.setState({ activeFilter: filter });
-    
+
     if (this.props.onFilterChange) {
       this.props.onFilterChange(filter);
     }
@@ -49,7 +53,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
    */
   private handleSortChange = (sort: string): void => {
     this.setState({ sortBy: sort });
-    
+
     if (this.props.onSortChange) {
       this.props.onSortChange(sort);
     }
@@ -60,7 +64,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
    */
   private handleLoadMore = (): void => {
     this.setState({ isLoading: true });
-    
+
     if (this.props.onLoadMore) {
       this.props.onLoadMore();
     }
@@ -80,10 +84,10 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
    */
   private getFeedSectionClasses = (): string => {
     const { theme, variant = 'default', size = 'md', className } = this.props;
-    
+
     const baseStyles = createFeedSectionStyles(theme, variant, size);
     const responsiveStyles = createResponsiveStyles(theme);
-    
+
     return css`
       ${baseStyles}
       ${responsiveStyles}
@@ -97,9 +101,9 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
   private renderFeedHeader = (): ReactNode => {
     const { theme, title, showFilters = true, showSort = true, filters = ['all', 'posts', 'media'], sortOptions = ['latest', 'popular', 'oldest'] } = this.props;
     const { activeFilter, sortBy } = this.state;
-    
+
     const headerStyles = createFeedHeaderStyles(theme);
-    
+
     return (
       <div className={css`
         ${headerStyles}
@@ -120,7 +124,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
             {title}
           </h2>
         )}
-        
+
         <div className={css`
           display: flex;
           gap: ${theme.spacing.md};
@@ -158,7 +162,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
               ))}
             </div>
           )}
-          
+
           {showSort && (
             <div className={css`
               display: flex;
@@ -200,9 +204,9 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
    */
   private renderPost = (post: any, index: number): ReactNode => {
     const { theme, showAuthor = true, showDate = true, showActions = true } = this.props;
-    
+
     const postStyles = createPostStyles(theme);
-    
+
     return (
       <div
         key={post.id || index}
@@ -230,7 +234,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                 `}
               />
             )}
-            
+
             <div className={css`
               flex: 1;
             `}>
@@ -241,7 +245,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
               `}>
                 {post.author.name}
               </div>
-              
+
               <div className={css`
                 font-size: ${theme.typography.fontSize.sm};
                 color: ${theme.colors.text.secondary};
@@ -249,7 +253,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                 @{post.author.username}
               </div>
             </div>
-            
+
             {showDate && post.date && (
               <div className={css`
                 font-size: ${theme.typography.fontSize.sm};
@@ -261,7 +265,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
             )}
           </div>
         )}
-        
+
         {post.content && (
           <div className={css`
             line-height: 1.6;
@@ -271,7 +275,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
             {post.content}
           </div>
         )}
-        
+
         {post.media && (
           <div className={css`
             display: grid;
@@ -299,7 +303,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                     `}
                   />
                 )}
-                
+
                 {media.type === 'video' && (
                   <video
                     src={media.url}
@@ -311,7 +315,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                     controls
                   />
                 )}
-                
+
                 {media.caption && (
                   <div className={css`
                     padding: ${theme.spacing.sm};
@@ -326,7 +330,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
             ))}
           </div>
         )}
-        
+
         {showActions && (
           <div className={css`
             display: flex;
@@ -359,7 +363,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                 <span>{post.likes || 0}</span>
               </button>
             )}
-            
+
             {post.comments !== undefined && (
               <button
                 className={css`
@@ -386,7 +390,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                 <span>{post.comments || 0}</span>
               </button>
             )}
-            
+
             {post.share && (
               <button
                 className={css`
@@ -424,17 +428,20 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
   private renderLoadMore = (): ReactNode => {
     const { theme, loadMoreText = 'Load More' } = this.props;
     const { isLoading, hasMore } = this.state;
-    
+
     if (!hasMore) return null;
-    
+
     const loadMoreStyles = createLoadMoreStyles(theme);
-    
+
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         text-align: center;
         padding: ${theme.spacing.xl} 0;
       `}>
-        <button
+        <Button
+          variant="primary"
+          size="md"
+          theme={theme}
           className={css`
             ${loadMoreStyles}
             ${isLoading && css`
@@ -445,9 +452,9 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
           onClick={this.handleLoadMore}
           disabled={isLoading}
         >
-          {isLoading ? 'Loading...' : loadMoreText}
-        </button>
-      </div>
+          <Text variant="body2">{isLoading ? 'Loading...' : loadMoreText}</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -456,36 +463,36 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
    */
   private renderEmptyState = (): ReactNode => {
     const { theme, emptyMessage = 'No posts to display', emptyIcon } = this.props;
-    
+
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         text-align: center;
         padding: ${theme.spacing['3xl']} ${theme.spacing.xl};
         color: ${theme.colors.text.secondary};
       `}>
         {emptyIcon && (
-          <div className={css`
+          <Container variant="default" className={css`
             font-size: ${theme.typography.fontSize['4xl']};
             margin-bottom: ${theme.spacing.lg};
           `}>
-            {emptyIcon}
-          </div>
+            <Text variant="body1">{emptyIcon}</Text>
+          </Container>
         )}
-        
-        <div className={css`
+
+        <Container variant="default" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.medium};
         `}>
-          {emptyMessage}
-        </div>
-      </div>
+          <Text variant="body1">{emptyMessage}</Text>
+        </Container>
+      </Container>
     );
   };
 
   render(): ReactNode {
     const { theme, style, testId, posts = [] } = this.props;
     const { isLoading } = this.state;
-    
+
     return (
       <div
         style={style}
@@ -495,23 +502,23 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
         aria-label="Feed section"
       >
         {this.renderFeedHeader()}
-        
+
         {posts && posts.length > 0 ? (
-          <div className={css`
+          <Container variant="default" className={css`
             min-height: 400px;
           `}>
-            {posts.map((post: any, index: number) => 
+            {posts.map((post: any, index: number) =>
               this.renderPost(post, index)
             )}
-            
+
             {this.renderLoadMore()}
-          </div>
+          </Container>
         ) : (
           this.renderEmptyState()
         )}
-        
+
         {isLoading && (
-          <div className={css`
+          <Container variant="default" className={css`
             position: fixed;
             top: 0;
             left: 0;
@@ -523,15 +530,15 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
             justify-content: center;
             z-index: 1000;
           `}>
-            <div className={css`
+            <Container variant="default" className={css`
               background-color: ${theme.colors.background.primary};
               padding: ${theme.spacing.lg};
               border-radius: ${theme.radius.md};
               box-shadow: ${theme.shadows.lg};
             `}>
-              Loading...
-            </div>
-          </div>
+              <Text variant="body1">Loading...</Text>
+            </Container>
+          </Container>
         )}
       </div>
     );

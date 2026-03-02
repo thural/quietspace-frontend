@@ -18,6 +18,10 @@ import CalendarGrid from '../../molecules/calendar/CalendarGrid';
 import InputWithAdornment from '../../molecules/form/InputWithAdornment';
 import Icon from '../../atoms/icon/Icon';
 import type { ICalendarGridProps } from '../../molecules/calendar/CalendarGrid';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Date picker props interface
@@ -393,9 +397,10 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
     const { calendarVisible, selectedDate, currentMonth } = this.state;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx('date-picker', this.createDatePickerStyles(), className)}
-        data-testid={testId}
+        testId={testId}
       >
         {/* Input with calendar button */}
         <InputWithAdornment
@@ -447,7 +452,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
             />
           </div>
         )}
-      </div>
+      </Container>
     );
   }
 }

@@ -12,6 +12,10 @@ import {
   footerContainerStyles,
   mobileOverlayStyles
 } from './styles/PageLayout.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Extended state interface for PageLayout component
@@ -130,11 +134,14 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
 
     if (variant === 'sidebar' && showSidebar) {
       return (
-        <div className={cx(mainContentContainerStyles(theme, variant, showSidebar), "main-content-wrapper")}>
+        <Container
+          variant="default"
+          className={cx(mainContentContainerStyles(theme, variant, showSidebar), "main-content-wrapper")}
+        >
           <main className={cx(contentAreaStyles(theme, contentPadding), "main-content")}>
             {children}
           </main>
-        </div>
+        </Container>
       );
     }
 
@@ -164,7 +171,8 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
     if (!showSidebar) return null;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx(mobileOverlayStyles(this.props.theme, isMobileSidebarOpen), "mobile-overlay")}
         onClick={this.handleMobileSidebarClose}
       />

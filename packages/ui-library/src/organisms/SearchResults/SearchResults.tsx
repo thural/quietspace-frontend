@@ -4,13 +4,17 @@ import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize, ComponentVariant } from '../../utils/types';
 import type { ISearchResultsProps, ISearchResultsState } from './interfaces/ISearchResults';
-import { 
-  createSearchResultsStyles, 
-  createResultItemStyles, 
+import {
+  createSearchResultsStyles,
+  createResultItemStyles,
   createFilterStyles,
   createPaginationStyles,
-  createResponsiveStyles 
+  createResponsiveStyles
 } from './styles/SearchResults.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * SearchResults Organism Component
@@ -38,18 +42,18 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
   private handleFilterChange = (filterId: string): void => {
     this.setState(prevState => {
       const newFilters = new Set(prevState.selectedFilters);
-      
+
       if (newFilters.has(filterId)) {
         newFilters.delete(filterId);
       } else {
         newFilters.add(filterId);
       }
-      
+
       return {
         selectedFilters: newFilters
       };
     });
-    
+
     if (this.props.onFilterChange) {
       this.props.onFilterChange(Array.from(this.state.selectedFilters));
     }
@@ -60,7 +64,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
    */
   private handleSortChange = (sortBy: string): void => {
     this.setState({ sortBy });
-    
+
     if (this.props.onSortChange) {
       this.props.onSortChange(sortBy);
     }
@@ -71,7 +75,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
    */
   private handlePageChange = (page: number): void => {
     this.setState({ currentPage: page });
-    
+
     if (this.props.onPageChange) {
       this.props.onPageChange(page);
     }
@@ -91,10 +95,10 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
    */
   private getSearchResultsClasses = (): string => {
     const { theme, variant = 'default', size = 'md', className } = this.props;
-    
+
     const baseStyles = createSearchResultsStyles(theme, variant, size);
     const responsiveStyles = createResponsiveStyles(theme);
-    
+
     return css`
       ${baseStyles}
       ${responsiveStyles}
@@ -108,7 +112,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
   private renderSearchHeader = (): ReactNode => {
     const { theme, query, totalResults, showFilters = true, showSort = true, filters = [], sortOptions = [] } = this.props;
     const { selectedFilters, sortBy } = this.state;
-    
+
     return (
       <div className={css`
         display: flex;
@@ -133,7 +137,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
             </div>
           )}
         </div>
-        
+
         <div className={css`
           display: flex;
           gap: ${theme.spacing.sm};
@@ -169,7 +173,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
               ))}
             </div>
           )}
-          
+
           {showSort && (
             <div className={css`
               display: flex;
@@ -210,9 +214,9 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
    */
   private renderResultItem = (result: any, index: number): ReactNode => {
     const { theme, showImages = true, showDescriptions = true, showMetadata = true } = this.props;
-    
+
     const itemStyles = createResultItemStyles(theme);
-    
+
     return (
       <div
         key={result.id || index}
@@ -245,7 +249,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
             />
           </div>
         )}
-        
+
         <div className={css`
           flex: 1;
         `}>
@@ -258,7 +262,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
           `}>
             {result.title}
           </h3>
-          
+
           {showDescriptions && result.description && (
             <p className={css`
               font-size: ${theme.typography.fontSize.base};
@@ -269,7 +273,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
               {result.description}
             </p>
           )}
-          
+
           {showMetadata && (
             <div className={css`
               display: flex;
@@ -288,7 +292,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
                   {result.category}
                 </span>
               )}
-              
+
               {result.date && (
                 <span className={css`
                   margin-left: auto;
@@ -296,7 +300,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
                   {new Date(result.date).toLocaleDateString()}
                 </span>
               )}
-              
+
               {result.author && (
                 <span className={css`
                   margin-left: ${theme.spacing.md};
@@ -317,11 +321,11 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
   private renderPagination = (): ReactNode => {
     const { theme, totalPages = 1, showPagination = true } = this.props;
     const { currentPage } = this.state;
-    
+
     if (!showPagination || totalPages <= 1) return null;
-    
+
     const paginationStyles = createPaginationStyles(theme);
-    
+
     return (
       <div className={css`
         ${paginationStyles}
@@ -357,7 +361,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
         >
           Previous
         </button>
-        
+
         <div className={css`
           display: flex;
           gap: ${theme.spacing.xs};
@@ -366,7 +370,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
           {Array.from({ length: Math.min(5, totalPages) }, (_, index) => {
             const pageNumber = index + 1;
             const isActive = pageNumber === currentPage;
-            
+
             return (
               <button
                 key={pageNumber}
@@ -392,7 +396,7 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
             );
           })}
         </div>
-        
+
         <button
           className={css`
             background-color: ${theme.colors.neutral[100]};
@@ -428,36 +432,36 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
    */
   private renderEmptyState = (): ReactNode => {
     const { theme, emptyMessage = 'No results found', emptyIcon } = this.props;
-    
+
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         text-align: center;
         padding: ${theme.spacing['3xl']} ${theme.spacing.xl};
         color: ${theme.colors.text.secondary};
       `}>
         {emptyIcon && (
-          <div className={css`
+          <Container variant="default" className={css`
             font-size: ${theme.typography.fontSize['4xl']};
             margin-bottom: ${theme.spacing.lg};
           `}>
-            {emptyIcon}
-          </div>
+            <Text variant="body1">{emptyIcon}</Text>
+          </Container>
         )}
-        
-        <div className={css`
+
+        <Container variant="default" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.medium};
         `}>
-          {emptyMessage}
-        </div>
-      </div>
+          <Text variant="body1">{emptyMessage}</Text>
+        </Container>
+      </Container>
     );
   };
 
   render(): ReactNode {
     const { theme, style, testId, results = [], isLoading = false } = this.props;
     const { currentPage } = this.state;
-    
+
     return (
       <div
         style={style}
@@ -467,33 +471,33 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
         aria-label="Search results"
       >
         {this.renderSearchHeader()}
-        
+
         {isLoading ? (
-          <div className={css`
+          <Container variant="default" className={css`
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 200px;
           `}>
-            <div className={css`
+            <Container variant="default" className={css`
               background-color: ${theme.colors.background.primary};
               padding: ${theme.spacing.lg};
               border-radius: ${theme.radius.md};
               box-shadow: ${theme.shadows.lg};
             `}>
-              Searching...
-            </div>
-          </div>
+              <Text variant="body1">Searching...</Text>
+            </Container>
+          </Container>
         ) : results && results.length > 0 ? (
-          <div className={css`
+          <Container variant="default" className={css`
             min-height: 400px;
           `}>
-            {results.map((result: any, index: number) => 
+            {results.map((result: any, index: number) =>
               this.renderResultItem(result, index)
             )}
-            
+
             {this.renderPagination()}
-          </div>
+          </Container>
         ) : (
           this.renderEmptyState()
         )}

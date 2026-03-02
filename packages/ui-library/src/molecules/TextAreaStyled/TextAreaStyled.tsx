@@ -3,12 +3,16 @@ import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize, ComponentVariant } from '../../utils/types';
-import type { ITextAreaStyledProps, ITextAreaStyledState } from './interfaces/ITextAreaStyled';
+import type { ITextAreaStyledProps, ITextAreaStyledState } from './interfaces/TextAreaStyled';
 import {
   createTextAreaStyles,
   createHelperStyles,
   createResponsiveStyles
 } from './styles/TextAreaStyled.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * TextAreaStyled Molecule Component
@@ -134,15 +138,12 @@ class TextAreaStyled extends PureComponent<ITextAreaStyledProps, ITextAreaStyled
     if (!autoResize || disabled) return null;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         position: absolute;
-        bottom: ${theme.spacing.sm};
-        right: ${theme.spacing.sm};
-        width: ${theme.spacing.md};
-        height: ${theme.spacing.md};
-        background: ${theme.colors.neutral[200]};
-        border: 1px solid ${theme.colors.neutral[300]};
-        border-radius: ${theme.radius.sm};
+        bottom: 8px;
+        right: 8px;
+        width: 16px;
+        height: 16px;
         cursor: nwse-resize;
         display: flex;
         align-items: center;
@@ -155,8 +156,8 @@ class TextAreaStyled extends PureComponent<ITextAreaStyledProps, ITextAreaStyled
           color: ${theme.colors.text.primary};
         }
       `}>
-        ⤡
-      </div>
+        <Text variant="caption">⤡</Text>
+      </Container>
     );
   };
 
@@ -185,7 +186,7 @@ class TextAreaStyled extends PureComponent<ITextAreaStyledProps, ITextAreaStyled
         className={this.getTextAreaClasses()}
         role="group"
       >
-        <div className={css`
+        <Container variant="default" className={css`
           position: relative;
         `}>
           <textarea
@@ -230,7 +231,7 @@ class TextAreaStyled extends PureComponent<ITextAreaStyledProps, ITextAreaStyled
                 color: ${theme.colors.brand[900]};
               }
             `}
-            onChange={this.handleChange}
+            onChange={(e: any) => this.handleChange(e)}
             onFocus={this.handleFocus}
             onBlur={this.handleBlur}
             aria-label={placeholder}
@@ -240,7 +241,7 @@ class TextAreaStyled extends PureComponent<ITextAreaStyledProps, ITextAreaStyled
           />
 
           {this.renderResizeHandle()}
-        </div>
+        </Container>
 
         {this.renderCharacterCount()}
         {this.renderHelperText()}

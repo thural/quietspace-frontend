@@ -27,7 +27,8 @@ class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedC
   constructor(props: ISegmentedControlProps) {
     super(props);
     this.state = {
-      internalValue: props.defaultValue || props.data[0]?.value || ''
+      internalValue: props.defaultValue || props.data[0]?.value || '',
+      mounted: false
     };
   }
 
@@ -84,7 +85,7 @@ class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedC
     const { theme, size = 'md', color } = this.props;
     const activeValue = this.getActiveValue();
 
-    return createSegmentedButtonStyles(theme, item.value === activeValue, color, size);
+    return createSegmentedButtonStyles(theme, item.value === activeValue, color as any, size as any);
   };
 
   render(): ReactNode {

@@ -4,14 +4,18 @@ import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize, ComponentVariant } from '../../utils/types';
 import type { ICommentSectionProps, ICommentSectionState } from './interfaces/ICommentSection';
-import { 
-  createCommentSectionStyles, 
-  createCommentStyles, 
+import {
+  createCommentSectionStyles,
+  createCommentStyles,
   createReplyStyles,
   createCommentFormStyles,
   createLoadMoreStyles,
-  createResponsiveStyles 
+  createResponsiveStyles
 } from './styles/CommentSection.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * CommentSection Organism Component
@@ -47,7 +51,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
    */
   private handleCommentReply = (commentId: string): void => {
     this.setState({ replyingTo: commentId });
-    
+
     if (this.props.onReplyStart) {
       this.props.onReplyStart(commentId);
     }
@@ -58,11 +62,11 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
    */
   private handleCommentSubmit = (content: string, parentId?: string): void => {
     this.setState({ isLoading: true });
-    
+
     if (this.props.onCommentSubmit) {
       this.props.onCommentSubmit(content, parentId);
     }
-    
+
     // Clear reply state after submission
     this.setState({ replyingTo: null, isLoading: false });
   };
@@ -72,7 +76,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
    */
   private handleLoadMore = (): void => {
     this.setState({ isLoading: true });
-    
+
     if (this.props.onLoadMore) {
       this.props.onLoadMore();
     }
@@ -83,10 +87,10 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
    */
   private getCommentSectionClasses = (): string => {
     const { theme, variant = 'default', size = 'md', className } = this.props;
-    
+
     const baseStyles = createCommentSectionStyles(theme, variant, size);
     const responsiveStyles = createResponsiveStyles(theme);
-    
+
     return css`
       ${baseStyles}
       ${responsiveStyles}
@@ -100,10 +104,10 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
   private renderComment = (comment: any, index: number): ReactNode => {
     const { theme, showAvatars = true, showDates = true, showActions = true } = this.props;
     const { replyingTo } = this.state;
-    
+
     const commentStyles = createCommentStyles(theme);
     const isReplying = replyingTo === comment.id;
-    
+
     return (
       <div
         key={comment.id || index}
@@ -134,7 +138,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
                 `}
               />
             )}
-            
+
             <div className={css`
               flex: 1;
             `}>
@@ -151,7 +155,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
                 `}>
                   {comment.author.name}
                 </div>
-                
+
                 {showDates && comment.date && (
                   <div className={css`
                     font-size: ${theme.typography.fontSize.sm};
@@ -162,7 +166,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
                   </div>
                 )}
               </div>
-              
+
               {comment.content && (
                 <div className={css`
                   line-height: 1.6;
@@ -175,7 +179,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
             </div>
           </div>
         )}
-        
+
         {showActions && (
           <div className={css`
             display: flex;
@@ -207,7 +211,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
               <span>❤️</span>
               <span>{comment.likes || 0}</span>
             </button>
-            
+
             <button
               className={css`
                 background-color: ${theme.colors.neutral[100]};
@@ -244,9 +248,9 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
   private renderReplyForm = (parentId: string): ReactNode => {
     const { theme, placeholder = 'Write a reply...' } = this.props;
     const { isLoading } = this.state;
-    
+
     const formStyles = createCommentFormStyles(theme);
-    
+
     return (
       <div className={css`
         ${formStyles}
@@ -281,7 +285,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
             `}
             disabled={isLoading}
           />
-          
+
           <div className={css`
             display: flex;
             gap: ${theme.spacing.sm};
@@ -312,7 +316,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
             >
               {isLoading ? 'Posting...' : 'Reply'}
             </button>
-            
+
             <button
               type="button"
               className={css`
@@ -346,9 +350,9 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
   private renderReplies = (replies: any[], parentId: string): ReactNode => {
     const { theme } = this.props;
     const { replyingTo } = this.state;
-    
+
     const replyStyles = createReplyStyles(theme);
-    
+
     return (
       <div className={css`
         ${replyStyles}
@@ -356,7 +360,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
         margin-top: ${theme.spacing.md};
       `}>
         {replies.map((reply: any, index: number) => this.renderComment(reply, index))}
-        
+
         {replyingTo === parentId && this.renderReplyForm(parentId)}
       </div>
     );
@@ -368,11 +372,11 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
   private renderLoadMore = (): ReactNode => {
     const { theme, loadMoreText = 'Load More Comments' } = this.props;
     const { isLoading, hasMore } = this.state;
-    
+
     if (!hasMore) return null;
-    
+
     const loadMoreStyles = createLoadMoreStyles(theme);
-    
+
     return (
       <div className={css`
         text-align: center;
@@ -400,36 +404,36 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
    */
   private renderEmptyState = (): ReactNode => {
     const { theme, emptyMessage = 'No comments yet', emptyIcon } = this.props;
-    
+
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         text-align: center;
         padding: ${theme.spacing['3xl']} ${theme.spacing.xl};
         color: ${theme.colors.text.secondary};
       `}>
         {emptyIcon && (
-          <div className={css`
+          <Container variant="default" className={css`
             font-size: ${theme.typography.fontSize['4xl']};
             margin-bottom: ${theme.spacing.lg};
           `}>
-            {emptyIcon}
-          </div>
+            <Text variant="body1">{emptyIcon}</Text>
+          </Container>
         )}
-        
-        <div className={css`
+
+        <Container variant="default" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.medium};
         `}>
-          {emptyMessage}
-        </div>
-      </div>
+          <Text variant="body1">{emptyMessage}</Text>
+        </Container>
+      </Container>
     );
   };
 
   render(): ReactNode {
     const { theme, style, testId, comments = [] } = this.props;
     const { isLoading } = this.state;
-    
+
     return (
       <div
         style={style}
@@ -439,31 +443,31 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
         aria-label="Comments section"
       >
         {comments && comments.length > 0 ? (
-          <div className={css`
+          <Container variant="default" className={css`
             min-height: 200px;
           `}>
             {comments.map((comment: any, index: number) => {
               const commentElement = this.renderComment(comment, index);
-              
+
               return (
-                <div key={comment.id || index}>
+                <Container key={comment.id || index} variant="default">
                   {commentElement}
-                  
+
                   {comment.replies && comment.replies.length > 0 && (
                     this.renderReplies(comment.replies, comment.id)
                   )}
-                </div>
+                </Container>
               );
             })}
-            
+
             {this.renderLoadMore()}
-          </div>
+          </Container>
         ) : (
           this.renderEmptyState()
         )}
-        
+
         {isLoading && (
-          <div className={css`
+          <Container variant="default" className={css`
             position: fixed;
             top: 0;
             left: 0;
@@ -475,15 +479,15 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
             justify-content: center;
             z-index: 1000;
           `}>
-            <div className={css`
+            <Container variant="default" className={css`
               background-color: ${theme.colors.background.primary};
               padding: ${theme.spacing.lg};
               border-radius: ${theme.radius.md};
               box-shadow: ${theme.shadows.lg};
             `}>
-              Loading comments...
-            </div>
-          </div>
+              <Text variant="body1">Loading comments...</Text>
+            </Container>
+          </Container>
         )}
       </div>
     );

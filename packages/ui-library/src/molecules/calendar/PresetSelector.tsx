@@ -14,6 +14,10 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Date range preset interface
@@ -324,9 +328,11 @@ class PresetSelector extends PureComponent<IPresetSelectorProps> {
     }
 
     return (
-      <button
+      <Button
         key={preset.id}
-        type="button"
+        variant={isSelected ? 'primary' : 'ghost'}
+        size="sm"
+        theme={this.props.theme}
         className={cx('preset-button', {
           'selected': isSelected,
           'disabled': preset.disabled
@@ -338,14 +344,14 @@ class PresetSelector extends PureComponent<IPresetSelectorProps> {
         aria-pressed={isSelected}
       >
         {showIcons && preset.icon && (
-          <span className="preset-icon">
-            {preset.icon}
-          </span>
+          <Container variant="default" className="preset-icon">
+            <Text variant="body2">{preset.icon}</Text>
+          </Container>
         )}
-        <span className="preset-label">
+        <Text variant="body2" className="preset-label">
           {preset.label}
-        </span>
-      </button>
+        </Text>
+      </Button>
     );
   };
 

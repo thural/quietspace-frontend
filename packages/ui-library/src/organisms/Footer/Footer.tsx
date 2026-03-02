@@ -1,10 +1,12 @@
 /** @jsx jsx */
-import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize, ComponentVariant } from '../../utils/types';
+import { PureComponent, ReactNode } from 'react';
 import type { IFooterProps, IFooterState } from './interfaces/IFooter';
-import { createFooterStyles, createFooterSectionStyles, createFooterLinkStyles, createResponsiveStyles } from './styles/Footer.styles';
+import { createFooterLinkStyles, createFooterSectionStyles, createFooterStyles, createResponsiveStyles } from './styles/Footer.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
 
 /**
  * Footer Organism Component
@@ -29,7 +31,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
    */
   private handleNewsletterSubscribe = (email: string): void => {
     this.setState({ isNewsletterSubscribed: true });
-    
+
     if (this.props.onNewsletterSubscribe) {
       this.props.onNewsletterSubscribe(email);
     }
@@ -49,10 +51,10 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
    */
   private getFooterClasses = (): string => {
     const { theme, variant = 'default', size = 'md', className } = this.props;
-    
+
     const baseStyles = createFooterStyles(theme, variant, size);
     const responsiveStyles = createResponsiveStyles(theme);
-    
+
     return css`
       ${baseStyles}
       ${responsiveStyles}
@@ -65,11 +67,11 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
    */
   private renderSection = (section: any, index: number): ReactNode => {
     const { theme, size = 'md' } = this.props;
-    
+
     if (!section || !section.items || section.items.length === 0) return null;
-    
+
     const sectionStyles = createFooterSectionStyles(theme, size);
-    
+
     return (
       <div
         key={section.id || `section-${index}`}
@@ -90,7 +92,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
             {section.title}
           </h4>
         )}
-        
+
         <div className={css`
           display: flex;
           flex-direction: column;
@@ -107,23 +109,23 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
    */
   private renderFooterItem = (item: any, index: number): ReactNode => {
     const { theme } = this.props;
-    
+
     if (item.type === 'link') {
       return this.renderFooterLink(item, index);
     }
-    
+
     if (item.type === 'social') {
       return this.renderSocialLink(item, index);
     }
-    
+
     if (item.type === 'newsletter') {
       return this.renderNewsletter(item, index);
     }
-    
+
     if (item.type === 'contact') {
       return this.renderContactButton(item, index);
     }
-    
+
     return null;
   };
 
@@ -133,7 +135,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
   private renderFooterLink = (item: any, index: number): ReactNode => {
     const { theme } = this.props;
     const linkStyles = createFooterLinkStyles(theme);
-    
+
     return (
       <a
         key={item.id || `link-${index}`}
@@ -153,7 +155,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
             {item.icon}
           </span>
         )}
-        
+
         <span>{item.label}</span>
       </a>
     );
@@ -165,7 +167,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
   private renderSocialLink = (item: any, index: number): ReactNode => {
     const { theme } = this.props;
     const linkStyles = createFooterLinkStyles(theme);
-    
+
     return (
       <a
         key={item.id || `social-${index}`}
@@ -202,7 +204,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
   private renderNewsletter = (item: any, index: number): ReactNode => {
     const { theme } = this.props;
     const { isNewsletterSubscribed } = this.state;
-    
+
     return (
       <div
         key={item.id || `newsletter-${index}`}
@@ -223,7 +225,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
             {item.title}
           </h4>
         )}
-        
+
         {item.description && (
           <p className={css`
             font-size: ${theme.typography.fontSize.sm};
@@ -234,7 +236,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
             {item.description}
           </p>
         )}
-        
+
         {!isNewsletterSubscribed ? (
           <form
             className={css`
@@ -267,7 +269,7 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
               `}
               required
             />
-            
+
             <button
               type="submit"
               className={css`
@@ -302,51 +304,122 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
   };
 
   /**
-   * Render contact button
-   */
+          className={css`
+            display: flex;
+            gap: ${theme.spacing.sm};
+          `}
+          onSubmit={(e: React.FormEvent) => {
+            e.preventDefault();
+            const formData = new FormData(e.currentTarget);
+            const email = formData.get('email') as string;
+            this.handleNewsletterSubscribe(email);
+          }}
+        >
+          <Input
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            className={css`
+              flex: 1;
+              padding: ${theme.spacing.sm} ${theme.spacing.md};
+              border: 1px solid ${theme.colors.neutral[300]};
+              border-radius: ${theme.radius.sm};
+              font-size: ${theme.typography.fontSize.base};
+              outline: none;
+              
+              &:focus {
+                border-color: ${theme.colors.brand[500]};
+                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+              }
+            `}
+            required
+          />
+
+          <Button
+            variant="primary"
+            size="md"
+            theme={theme}
+            className={css`
+              background-color: ${theme.colors.brand[500]};
+              color: ${theme.colors.background.transparent};
+              border: none;
+              padding: ${theme.spacing.sm} ${theme.spacing.lg};
+              border-radius: ${theme.radius.sm};
+              font-weight: ${theme.typography.fontWeight.medium};
+              cursor: pointer;
+              transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+              
+              &:hover {
+                background-color: ${theme.colors.brand[600]};
+              }
+            `}
+          >
+            Subscribe
+          </Button>
+        </form>
+      ) : (
+        <Text variant="body2" className={css`
+          text-align: center;
+          color: ${theme.colors.semantic.success};
+          font-weight: ${theme.typography.fontWeight.medium};
+        `}>
+          Successfully subscribed!
+        </Text>
+      )}
+    </Container>
+  );
+};
+
+/**
+ * Render contact button
+ */
   private renderContactButton = (item: any, index: number): ReactNode => {
     const { theme } = this.props;
     const { contactFormVisible } = this.state;
-    
+
     return (
-      <div
+      <Container
         key={item.id || `contact-${index}`}
+        variant="default"
         className={css`
-          text-align: center;
-        `}
+        text-align: center;
+      `}
       >
-        <button
+        <Button
+          variant="primary"
+          size="md"
+          theme={theme}
           className={css`
-            background-color: ${theme.colors.brand[500]};
-            color: ${theme.colors.background.transparent};
-            border: none;
-            padding: ${theme.spacing.sm} ${theme.spacing.lg};
-            border-radius: ${theme.radius.sm};
-            font-weight: ${theme.typography.fontWeight.medium};
-            cursor: pointer;
-            transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-            
-            &:hover {
-              background-color: ${theme.colors.brand[600]};
-            }
-          `}
+          background-color: ${theme.colors.brand[500]};
+          color: ${theme.colors.background.transparent};
+          border: none;
+          padding: ${theme.spacing.sm} ${theme.spacing.lg};
+          border-radius: ${theme.radius.sm};
+          font-weight: ${theme.typography.fontWeight.medium};
+          cursor: pointer;
+          transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
+          
+          &:hover {
+            background-color: ${theme.colors.brand[600]};
+          }
+        `}
           onClick={this.toggleContactForm}
         >
-          {contactFormVisible ? 'Close Contact Form' : item.label}
-        </button>
-        
+          <Text variant="body2">{contactFormVisible ? 'Close Contact Form' : item.label}</Text>
+        </Button>
+
         {contactFormVisible && item.form && (
-          <div className={css`
-            margin-top: ${theme.spacing.lg};
-            padding: ${theme.spacing.lg};
-            background-color: ${theme.colors.neutral[50]};
-            border-radius: ${theme.radius.md};
-            border: 1px solid ${theme.colors.neutral[200]};
-          `}>
+          <Container variant="default" className={css`
+          margin-top: ${theme.spacing.lg};
+          padding: ${theme.spacing.lg};
+          background-color: ${theme.colors.neutral[50]};
+          border-radius: ${theme.radius.md};
+          border: 1px solid ${theme.colors.neutral[200]};
+        `}>
             {item.form}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -355,26 +428,26 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
    */
   private renderCopyright = (): ReactNode => {
     const { theme, copyright } = this.props;
-    
+
     if (!copyright) return null;
-    
+
     return (
-      <div className={css`
-        text-align: center;
-        padding: ${theme.spacing.lg} 0;
-        border-top: 1px solid ${theme.colors.neutral[200]};
-        margin-top: ${theme.spacing.lg};
-        font-size: ${theme.typography.fontSize.sm};
-        color: ${theme.colors.text.secondary};
-      `}>
-        © {new Date().getFullYear()} {copyright}
-      </div>
+      <Container variant="default" className={css`
+      text-align: center;
+      padding: ${theme.spacing.lg} 0;
+      border-top: 1px solid ${theme.colors.neutral[200]};
+      margin-top: ${theme.spacing.lg};
+      font-size: ${theme.typography.fontSize.sm};
+      color: ${theme.colors.text.secondary};
+    `}>
+        <Text variant="caption"> {new Date().getFullYear()} {copyright}</Text>
+      </Container>
     );
   };
 
   render(): ReactNode {
     const { theme, style, testId, sections, bottomContent } = this.props;
-    
+
     return (
       <footer
         style={style}
@@ -382,28 +455,28 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
         className={this.getFooterClasses()}
         role="contentinfo"
       >
-        <div className={css`
-          max-width: 1200px;
-          margin: 0 auto;
-          padding: 0 ${theme.spacing.xl};
-        `}>
-          {sections && sections.map((section: any, index: number) => 
+        <Container variant="default" className={css`
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 ${theme.spacing.xl};
+      `}>
+          {sections && sections.map((section: any, index: number) =>
             this.renderSection(section, index)
           )}
-          
+
           {bottomContent && (
-            <div className={css`
-              border-top: 1px solid ${theme.colors.neutral[200]};
-              margin-top: ${theme.spacing.xl};
-              padding-top: ${theme.spacing.xl};
-              text-align: center;
-            `}>
+            <Container variant="default" className={css`
+            border-top: 1px solid ${theme.colors.neutral[200]};
+            margin-top: ${theme.spacing.xl};
+            padding-top: ${theme.spacing.xl};
+            text-align: center;
+          `}>
               {bottomContent}
-            </div>
+            </Container>
           )}
-          
+
           {this.renderCopyright()}
-        </div>
+        </Container>
       </footer>
     );
   }

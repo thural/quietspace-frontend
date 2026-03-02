@@ -15,6 +15,10 @@ import {
   createResponsiveStyles,
   createSearchResultsAnimations
 } from './styles/SearchResults.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * SearchResults Component
@@ -47,7 +51,7 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
     ariaLive: 'polite'
   };
 
-  private searchResultsRef = React.createRef<HTMLDivElement>();
+  private searchResultsRef = React.createRef<any>();
 
   constructor(props: ISearchResultsProps) {
     super(props);
@@ -368,22 +372,19 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
     }
 
     return (
-      <select
-        className="search-results-button"
-        value={currentSort?.id || ''}
-        onChange={(e) => {
-          const selectedOption = sortOptions.find(option => option.id === e.target.value);
-          if (selectedOption) {
-            this.handleSortChange(selectedOption);
-          }
-        }}
-      >
+      <Container variant="default" className="search-results-sort">
         {sortOptions.map(option => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
+          <Button
+            key={option.id}
+            variant={currentSort?.id === option.id ? 'primary' : 'ghost'}
+            size="sm"
+            theme={this.props.theme}
+            onClick={() => this.handleSortChange(option)}
+          >
+            <Text variant="body2">{option.label}</Text>
+          </Button>
         ))}
-      </select>
+      </Container>
     );
   };
 
@@ -401,9 +402,9 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
     }
 
     return (
-      <div className="search-results-filters">
+      <Container variant="default" className="search-results-filters">
         {filterOptions.map(filter => (
-          <label key={filter.id} className="search-results-filter">
+          <Container variant="default" key={filter.id} className="search-results-filter">
             <input
               type="checkbox"
               checked={currentFilters.some(f => f.id === filter.id)}
@@ -414,10 +415,10 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
                 this.handleFilterChange(newFilters);
               }}
             />
-            {filter.label}
-          </label>
+            <Text variant="body2">{filter.label}</Text>
+          </Container>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -428,34 +429,38 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
     const { pagination, paginationRender } = this.props;
     const { currentPage } = this.state;
 
-    if (!pagination || !pagination.showPagination) return null;
+    if (!pagination || !(pagination as any).showPagination) return null;
 
     if (paginationRender) {
       return paginationRender(pagination);
     }
 
     return (
-      <div className="search-results-pagination">
-        <button
-          className="search-results-pagination-button"
+      <Container variant="default" className="search-results-pagination">
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={this.props.theme}
           disabled={!pagination.hasPreviousPage}
           onClick={() => this.handlePageChange(currentPage - 1)}
         >
-          ← Previous
-        </button>
+          <Text variant="body2">← Previous</Text>
+        </Button>
 
-        <span className="search-results-pagination-info">
+        <Text variant="body2" className="search-results-pagination-info">
           Page {currentPage} of {pagination.totalPages}
-        </span>
+        </Text>
 
-        <button
-          className="search-results-pagination-button"
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={this.props.theme}
           disabled={!pagination.hasNextPage}
           onClick={() => this.handlePageChange(currentPage + 1)}
         >
-          Next →
-        </button>
-      </div>
+          <Text variant="body2">Next →</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -466,10 +471,12 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
     const { loadingMessage } = this.props;
 
     return (
-      <div className="search-results-loading">
-        <div className="search-results-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="search-results-loading">
+        <Container variant="default" className="search-results-spinner">
+          <Text variant="body1">⏳</Text>
+        </Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -480,29 +487,32 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h3" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 SearchResults Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body1" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
           className={css`
             padding: ${theme.spacing.sm} ${theme.spacing.md};
@@ -519,9 +529,9 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
             }
           `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -590,41 +600,48 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
         id={id}
       >
         {(showSearchInfo || showSortOptions || showFilterOptions) && (
-          <div className="search-results-header">
+          <Container variant="default" className="search-results-header">
             {showSearchInfo && this.renderSearchInfo()}
 
-            <div className="search-results-actions">
+            <Container variant="default" className="search-results-actions">
               {showSortOptions && this.renderSortOptions()}
               {showFilterOptions && this.renderFilterOptions()}
-            </div>
-          </div>
+            </Container>
+          </Container>
         )}
 
-        <div className="search-results-content">
+        <Container variant="default" className="search-results-content">
           {displayResults.length > 0 ? (
             displayResults.map((result, index) => this.renderSearchResultItem(result, index))
           ) : (
-            <div className="search-results-empty">
-              <div className="search-results-empty-icon">🔍</div>
-              <div className="search-results-empty-text">{emptyMessage}</div>
-            </div>
+            <Container variant="default" className="search-results-empty">
+              <Container variant="default" className="search-results-empty-icon">
+                <Text variant="body1">🔍</Text>
+              </Container>
+              <Container variant="default" className="search-results-empty-text">
+                <Text variant="body2">{emptyMessage}</Text>
+              </Container>
+            </Container>
           )}
-        </div>
+        </Container>
 
         {(showPagination || showLoadMore) && (
-          <div className="search-results-footer">
+          <Container variant="default" className="search-results-footer">
             {showPagination && this.renderPagination()}
 
             {showLoadMore && (
-              <button
+              <Button
+                variant="primary"
+                size="sm"
+                theme={theme}
                 className="search-results-load-more"
                 onClick={this.handleLoadMore}
                 disabled={disabled || readonly}
               >
-                Load More
-              </button>
+                <Text variant="body2">Load More</Text>
+              </Button>
             )}
-          </div>
+          </Container>
         )}
       </div>
     );

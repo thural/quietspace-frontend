@@ -10,6 +10,10 @@ import {
   createCardContentStyles,
   cardFooterStyles
 } from './styles/CardStyles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Extended state interface for Card component
@@ -83,9 +87,9 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!image) return null;
 
     return (
-      <div className={createCardImageStyles(theme)}>
+      <Container variant="default" className={createCardImageStyles(theme)}>
         <img src={image} alt="Card image" />
-      </div>
+      </Container>
     );
   };
 
@@ -95,11 +99,11 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!title && !subtitle && !children) return null;
 
     return (
-      <div className={createCardContentStyles(theme, padding)}>
-        {title && <h3 className="card-title">{title}</h3>}
-        {subtitle && <p className="card-subtitle">{subtitle}</p>}
-        {children && <div className="card-description">{children}</div>}
-      </div>
+      <Container variant="default" className={createCardContentStyles(theme, padding)}>
+        {title && <Text variant="h3" className="card-title">{title}</Text>}
+        {subtitle && <Text variant="body2" className="card-subtitle">{subtitle}</Text>}
+        {children && <Container variant="default" className="card-description">{children}</Container>}
+      </Container>
     );
   };
 
@@ -109,9 +113,9 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!footer) return null;
 
     return (
-      <div className={cardFooterStyles(theme)}>
+      <Container variant="default" className={cardFooterStyles(theme)}>
         {footer}
-      </div>
+      </Container>
     );
   };
 

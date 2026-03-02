@@ -16,6 +16,10 @@ import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
 // import ToastContainer from '../../atoms/toast/ToastContainer';
 import type { IToastItemProps } from '../../atoms/toast/ToastItem';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Notification type
@@ -254,7 +258,7 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
     const toastItems = notifications.map(this.notificationToToastProps);
 
     return (
-      <div
+      <Container variant="default"
         className={cx('notification-system', this.createNotificationSystemStyles(), className)}
         data-testid={testId}
       >
@@ -275,24 +279,27 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
 
         {/* Queue indicator */}
         {notifications.length > maxNotifications && (
-          <div className="notification-queue-indicator">
-            <span className="queue-count">{notifications.length - maxNotifications}</span>
-            <span className="queue-label">more notifications</span>
-          </div>
+          <Container variant="default" className="notification-queue-indicator">
+            <Text variant="body2" className="queue-count">{notifications.length - maxNotifications}</Text>
+            <Text variant="body2" className="queue-label">more notifications</Text>
+          </Container>
         )}
 
         {/* Notification controls */}
         {notifications.length > 1 && (
-          <div className="notification-controls">
-            <button
+          <Container variant="default" className="notification-controls">
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={this.props.theme}
               className="control-button"
               onClick={this.props.onClearAll}
             >
-              Clear All
-            </button>
-          </div>
+              <Text variant="body2">Clear All</Text>
+            </Button>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   }
 }

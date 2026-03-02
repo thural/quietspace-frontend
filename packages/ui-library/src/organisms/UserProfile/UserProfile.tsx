@@ -1,17 +1,19 @@
 /** @jsx jsx */
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize, ComponentVariant } from '../../utils/types';
 import type { IUserProfileProps, IUserProfileState } from './interfaces/IUserProfile';
-import { 
-  createUserProfileStyles, 
-  createProfileHeaderStyles, 
-  createProfileContentStyles, 
+import {
+  createUserProfileStyles,
+  createProfileHeaderStyles,
+  createProfileContentStyles,
   createProfileStatsStyles,
   createProfileActionsStyles,
-  createResponsiveStyles 
+  createResponsiveStyles
 } from './styles/UserProfile.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * UserProfile Organism Component
@@ -39,7 +41,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     this.setState(prevState => ({
       isFollowing: !prevState.isFollowing
     }));
-    
+
     if (this.props.onFollowToggle) {
       this.props.onFollowToggle(!this.state.isFollowing);
     }
@@ -52,7 +54,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     this.setState(prevState => ({
       isEditing: !prevState.isEditing
     }));
-    
+
     if (this.props.onEditToggle) {
       this.props.onEditToggle(!this.state.isEditing);
     }
@@ -63,7 +65,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
    */
   private handleTabChange = (tab: string): void => {
     this.setState({ activeTab: tab });
-    
+
     if (this.props.onTabChange) {
       this.props.onTabChange(tab);
     }
@@ -74,10 +76,10 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
    */
   private getUserProfileClasses = (): string => {
     const { theme, variant = 'default', size = 'md', className } = this.props;
-    
+
     const baseStyles = createUserProfileStyles(theme, variant, size);
     const responsiveStyles = createResponsiveStyles(theme);
-    
+
     return css`
       ${baseStyles}
       ${responsiveStyles}
@@ -91,9 +93,9 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   private renderProfileHeader = (): ReactNode => {
     const { theme, user, showEditButton = true } = this.props;
     const { isEditing } = this.state;
-    
+
     const headerStyles = createProfileHeaderStyles(theme);
-    
+
     return (
       <div className={css`
         ${headerStyles}
@@ -118,7 +120,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
                 border: 3px solid ${theme.colors.neutral[200]};
               `}
             />
-            
+
             {user.isOnline && (
               <div className={css`
                 position: absolute;
@@ -133,7 +135,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             )}
           </div>
         )}
-        
+
         <div className={css`
           flex: 1;
         `}>
@@ -145,7 +147,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
           `}>
             {user.name}
           </h2>
-          
+
           {user.username && (
             <p className={css`
               font-size: ${theme.typography.fontSize.lg};
@@ -155,7 +157,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
               @{user.username}
             </p>
           )}
-          
+
           {user.bio && (
             <p className={css`
               font-size: ${theme.typography.fontSize.base};
@@ -167,7 +169,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             </p>
           )}
         </div>
-        
+
         {showEditButton && (
           <button
             className={css`
@@ -198,11 +200,11 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
    */
   private renderProfileStats = (): ReactNode => {
     const { theme, user, showStats = true } = this.props;
-    
+
     if (!showStats || !user.stats) return null;
-    
+
     const statsStyles = createProfileStatsStyles(theme);
-    
+
     return (
       <div className={css`
         ${statsStyles}
@@ -231,7 +233,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             </div>
           </div>
         )}
-        
+
         {user.stats.following && (
           <div className={css`
             text-align: center;
@@ -252,7 +254,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             </div>
           </div>
         )}
-        
+
         {user.stats.posts && (
           <div className={css`
             text-align: center;
@@ -273,7 +275,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             </div>
           </div>
         )}
-        
+
         {user.stats.likes && (
           <div className={css`
             text-align: center;
@@ -304,11 +306,11 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   private renderProfileActions = (): ReactNode => {
     const { theme, user, showFollowButton = true, showMessageButton = true } = this.props;
     const { isFollowing } = this.state;
-    
+
     if (!showFollowButton && !showMessageButton) return null;
-    
+
     const actionsStyles = createProfileActionsStyles(theme);
-    
+
     return (
       <div className={css`
         ${actionsStyles}
@@ -339,7 +341,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             {isFollowing ? 'Following' : 'Follow'}
           </button>
         )}
-        
+
         {showMessageButton && user.id !== 'current' && (
           <button
             className={css`
@@ -373,13 +375,13 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   private renderProfileTabs = (): ReactNode => {
     const { theme, tabs = ['posts', 'about', 'media'] } = this.props;
     const { activeTab } = this.state;
-    
+
     const tabStyles = css`
       display: flex;
       border-bottom: 1px solid ${theme.colors.neutral[200]};
       margin-bottom: ${theme.spacing.lg};
     `;
-    
+
     const tabButtonStyles = css`
       padding: ${theme.spacing.md} ${theme.spacing.lg};
       background: none;
@@ -399,12 +401,15 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
         border-bottom-color: ${theme.colors.brand[500]};
       }
     `;
-    
+
     return (
-      <div className={tabStyles}>
+      <Container variant="default" className={tabStyles}>
         {tabs.map((tab: string) => (
-          <button
+          <Button
             key={tab}
+            variant="ghost"
+            size="sm"
+            theme={theme}
             className={css`
               ${tabButtonStyles}
               ${activeTab === tab && css`
@@ -414,10 +419,10 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             `}
             onClick={() => this.handleTabChange(tab)}
           >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
-          </button>
+            <Text variant="body2">{tab.charAt(0).toUpperCase() + tab.slice(1)}</Text>
+          </Button>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -427,9 +432,9 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   private renderTabContent = (): ReactNode => {
     const { theme, user } = this.props;
     const { activeTab } = this.state;
-    
+
     const contentStyles = createProfileContentStyles(theme);
-    
+
     switch (activeTab) {
       case 'posts':
         return (
@@ -464,7 +469,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             )}
           </div>
         );
-      
+
       case 'about':
         return (
           <div className={contentStyles}>
@@ -476,17 +481,17 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
                 {user.about}
               </div>
             ) : (
-              <div className={css`
+            <div className={css`
                 text-align: center;
                 color: ${theme.colors.text.secondary};
                 padding: ${theme.spacing['2xl']};
               `}>
-                No about information
-              </div>
+              No about information
+            </div>
             )}
           </div>
         );
-      
+
       case 'media':
         return (
           <div className={contentStyles}>
@@ -551,7 +556,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             )}
           </div>
         );
-      
+
       default:
         return null;
     }
@@ -559,7 +564,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
 
   render(): ReactNode {
     const { theme, style, testId } = this.props;
-    
+
     return (
       <div
         style={style}

@@ -2,6 +2,8 @@ import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import Button from '../../../atoms/Button';
+import Text from '../../../atoms/Text';
+import Container from '../../../atoms/Container';
 
 /**
  * Empty State Props
@@ -214,9 +216,9 @@ export class EmptyState extends PureComponent<IEmptyStateProps> {
     const titleText = title || this.getDefaultTitle();
 
     return (
-      <h3 style={this.getTitleStyles()}>
+      <Text variant="h3" style={this.getTitleStyles()}>
         {titleText}
-      </h3>
+      </Text>
     );
   };
 
@@ -228,9 +230,9 @@ export class EmptyState extends PureComponent<IEmptyStateProps> {
     const descriptionText = description || this.getDefaultDescription();
 
     return (
-      <p style={this.getDescriptionStyles()}>
+      <Text variant="body2" style={this.getDescriptionStyles()}>
         {descriptionText}
-      </p>
+      </Text>
     );
   };
 
@@ -264,16 +266,17 @@ export class EmptyState extends PureComponent<IEmptyStateProps> {
     const { testId, className } = this.props;
 
     return (
-      <div
+      <Container
+        variant="default"
         style={this.getContainerStyles()}
         className={className}
-        data-testid={testId}
+        testId={testId}
       >
         {this.renderIcon()}
         {this.renderTitle()}
         {this.renderDescription()}
         {this.renderActionButton()}
-      </div>
+      </Container>
     );
   }
 }
