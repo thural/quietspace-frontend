@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createDatePickerAnimations
 } from './styles/DatePicker.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * DatePicker Component
@@ -487,11 +491,11 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
    * Render calendar
    */
   private renderCalendar = (): ReactNode => {
-    const { calendarRender, minDate, maxDate, disabledDates, showToday, selection } = this.props;
-    const { value } = this.state;
+    const { theme, value, minDate, maxDate, disabledDates, onChange, onClose, showToday, calendarRender, selection } = this.props;
+    const { value: stateValue } = this.state;
 
     const calendarProps: IDatePickerCalendarProps = {
-      value,
+      value: stateValue,
       selection: selection || 'single',
       minDate,
       maxDate,
@@ -546,9 +550,9 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
 
         <div className="calendar-weekdays">
           {weekdayNames.map(day => (
-            <div key={day} className="calendar-weekday">
+            <Text key={day} variant="caption" className="calendar-weekday">
               {day}
-            </div>
+            </Text>
           ))}
         </div>
 
@@ -562,25 +566,31 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
             const isRangeEnd = this.isRangeEnd(date);
 
             return (
-              <button
+              <Button
                 key={index}
+                variant="ghost"
+                size="xs"
+                theme={theme}
                 className={`calendar-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''} ${!isCurrentMonth ? 'other-month' : ''} ${isInRange ? 'in-range' : ''} ${isRangeStart ? 'range-start' : ''} ${isRangeEnd ? 'range-end' : ''}`}
                 onClick={() => this.handleCalendarChange(date)}
               >
-                {date.getDate()}
-              </button>
+                <Text variant="body2">{date.getDate()}</Text>
+              </Button>
             );
           })}
         </div>
 
         {showToday && (
           <div className="calendar-footer">
-            <button
+            <Button
+              variant="primary"
+              size="sm"
+              theme={theme}
               className="calendar-today-button"
               onClick={() => this.handleCalendarChange(new Date())}
             >
-              Today
-            </button>
+              <Text variant="body2">Today</Text>
+            </Button>
           </div>
         )}
       </div>
@@ -594,10 +604,10 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
     const { loadingMessage } = this.props;
 
     return (
-      <div className="date-picker-loading">
+      <Container variant="default" className="date-picker-loading">
         <div className="date-picker-spinner">⏳</div>
         {loadingMessage}
-      </div>
+      </Container>
     );
   };
 
@@ -608,7 +618,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -623,33 +633,22 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
           🚨 DatePicker Error
         </div>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

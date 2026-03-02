@@ -15,6 +15,10 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
 import Icon from '../../atoms/icon/Icon';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Adornment position type
@@ -248,7 +252,7 @@ class InputWithAdornment extends PureComponent<IInputWithAdornmentProps, IInputW
 
       case 'text':
         return (
-          <div
+          <Container variant="default"
             key={index}
             className={cx(
               'input-adornment',
@@ -256,15 +260,17 @@ class InputWithAdornment extends PureComponent<IInputWithAdornmentProps, IInputW
               adornment.className
             )}
           >
-            {adornment.content}
-          </div>
+            <Text variant="body2">{adornment.content}</Text>
+          </Container>
         );
 
       case 'button':
         return (
-          <button
+          <Button
             key={index}
-            type="button"
+            variant="ghost"
+            size="sm"
+            theme={this.props.theme}
             className={cx(
               'input-adornment',
               'input-adornment-button',
@@ -274,13 +280,13 @@ class InputWithAdornment extends PureComponent<IInputWithAdornmentProps, IInputW
             onClick={adornment.onClick}
             disabled={this.props.disabled}
           >
-            {adornment.content}
-          </button>
+            <Text variant="body2">{adornment.content}</Text>
+          </Button>
         );
 
       case 'custom':
         return (
-          <div
+          <Container variant="default"
             key={index}
             className={cx(
               'input-adornment',
@@ -289,7 +295,7 @@ class InputWithAdornment extends PureComponent<IInputWithAdornmentProps, IInputW
             )}
           >
             {adornment.content}
-          </div>
+          </Container>
         );
 
       default:
@@ -498,7 +504,7 @@ class InputWithAdornment extends PureComponent<IInputWithAdornmentProps, IInputW
     const hasEndAdornments = endAdornments.length > 0;
 
     return (
-      <div
+      <Container variant="default"
         className={cx(
           'input-with-adornment',
           hasStartAdornments && 'input-with-start-adornment',
@@ -510,9 +516,9 @@ class InputWithAdornment extends PureComponent<IInputWithAdornmentProps, IInputW
       >
         {/* Start adornments */}
         {startAdornments.length > 0 && (
-          <div className="input-start-adornments">
+          <Container variant="default" className="input-start-adornments">
             {startAdornments.map((adornment, index) => this.renderAdornment(adornment, index))}
-          </div>
+          </Container>
         )}
 
         {/* Input field */}
@@ -533,25 +539,25 @@ class InputWithAdornment extends PureComponent<IInputWithAdornmentProps, IInputW
 
         {/* End adornments */}
         {endAdornments.length > 0 && (
-          <div className="input-end-adornments">
+          <Container variant="default" className="input-end-adornments">
             {endAdornments.map((adornment, index) => this.renderAdornment(adornment, index))}
-          </div>
+          </Container>
         )}
 
         {/* Character count */}
         {showCharacterCount && maxLength && (
-          <div className="input-character-count">
-            {this.getCharacterCount()}/{maxLength}
-          </div>
+          <Container variant="default" className="input-character-count">
+            <Text variant="caption">{this.getCharacterCount()}/{maxLength}</Text>
+          </Container>
         )}
 
         {/* Help text */}
         {helpText && (
-          <div className="input-help-text">
-            {helpText}
-          </div>
+          <Container variant="default" className="input-help-text">
+            <Text variant="caption">{helpText}</Text>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   }
 }

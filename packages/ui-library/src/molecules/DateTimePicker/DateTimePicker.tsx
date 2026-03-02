@@ -687,7 +687,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
    * Render time picker
    */
   private renderTimePicker = (): ReactNode => {
-    const { timeRender, showSeconds, showPeriod, minDateTime, maxDateTime, timeStep, showNow } = this.props;
+    const { theme, timeRender, showSeconds, showPeriod, minDateTime, maxDateTime, timeStep, showNow } = this.props;
     const { value } = this.state;
 
     const timeProps: IDateTimePickerTimeProps = {
@@ -792,7 +792,10 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
 
           {showPeriod && (
             <div className="time-period">
-              <button
+              <Button
+                variant="ghost"
+                size="xs"
+                theme={theme}
                 className={`period-button ${period === 'AM' ? 'active' : ''}`}
                 onClick={() => {
                   const newTime = new Date();
@@ -804,9 +807,12 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
                   this.handleTimeChange(newTime);
                 }}
               >
-                AM
-              </button>
-              <button
+                <Text variant="caption">AM</Text>
+              </Button>
+              <Button
+                variant="ghost"
+                size="xs"
+                theme={theme}
                 className={`period-button ${period === 'PM' ? 'active' : ''}`}
                 onClick={() => {
                   const newTime = new Date();
@@ -818,20 +824,23 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
                   this.handleTimeChange(newTime);
                 }}
               >
-                PM
-              </button>
+                <Text variant="caption">PM</Text>
+              </Button>
             </div>
           )}
         </div>
 
         {showNow && (
           <div className="time-footer">
-            <button
+            <Button
+              variant="primary"
+              size="sm"
+              theme={theme}
               className="time-now-button"
               onClick={this.handleNow}
             >
-              Now
-            </button>
+              <Text variant="body2">Now</Text>
+            </Button>
           </div>
         )}
       </div>
@@ -845,10 +854,10 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     const { loadingMessage } = this.props;
 
     return (
-      <div className="datetime-picker-loading">
+      <Container variant="default" className="datetime-picker-loading">
         <div className="datetime-picker-spinner">⏳</div>
         {loadingMessage}
-      </div>
+      </Container>
     );
   };
 
@@ -859,7 +868,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -874,12 +883,12 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
           🚨 DateTimePicker Error
         </div>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
         <Button
           variant="primary"
@@ -889,7 +898,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
         >
           🔄 Reload
         </Button>
-      </div>
+      </Container>
     );
   };
 

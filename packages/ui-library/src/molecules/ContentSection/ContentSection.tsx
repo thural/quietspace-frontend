@@ -19,6 +19,10 @@ import {
   createResponsiveStyles,
   createContentSectionAnimations
 } from './styles/ContentSection.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * ContentSection Component
@@ -238,41 +242,43 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
         aria-label={item.title}
         aria-disabled={item.disabled}
       >
-        {item.image && (
-          <img
-            src={item.image}
-            alt={item.title}
-            className="content-item-image"
-          />
-        )}
+        <Container variant="default">
+          {item.image && (
+            <img
+              src={item.image}
+              alt={item.title}
+              className="content-item-image"
+            />
+          )}
 
-        {item.icon && !item.image && (
-          <div className="content-item-icon">
-            {item.icon}
-          </div>
-        )}
+          {item.icon && !item.image && (
+            <Container variant="default" className="content-item-icon">
+              {item.icon}
+            </Container>
+          )}
 
-        <h3 className="content-item-title">
-          {item.title}
-        </h3>
+          <Text variant="h4" className="content-item-title">
+            {item.title}
+          </Text>
 
-        {item.description && (
-          <p className="content-item-description">
-            {item.description}
-          </p>
-        )}
+          {item.description && (
+            <Text variant="body2" className="content-item-description">
+              {item.description}
+            </Text>
+          )}
 
-        {item.content && (
-          <div className="content-item-content">
-            {item.content}
-          </div>
-        )}
+          {item.content && (
+            <Container variant="default" className="content-item-content">
+              {item.content}
+            </Container>
+          )}
 
-        {item.badge && (
-          <div className="content-item-badge">
-            {item.badge}
-          </div>
-        )}
+          {item.badge && (
+            <Container variant="default" className="content-item-badge">
+              {item.badge}
+            </Container>
+          )}
+        </Container>
       </div>
     );
   };
@@ -299,15 +305,17 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
         aria-pressed={isActive}
         aria-disabled={category.disabled}
       >
-        {category.icon && (
-          <div className="content-category-icon">
-            {category.icon}
-          </div>
-        )}
+        <Container variant="default">
+          {category.icon && (
+            <Container variant="default" className="content-category-icon">
+              {category.icon}
+            </Container>
+          )}
 
-        <span className="content-category-name">
-          {category.name}
-        </span>
+          <Text variant="body2" className="content-category-name">
+            {category.name}
+          </Text>
+        </Container>
       </div>
     );
   };
@@ -325,17 +333,17 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
     }
 
     return (
-      <div
+      <Container variant="default"
         key={filter.id}
         className="content-section-filter"
       >
-        <label className={css`
+        <Text variant="caption" className={css`
           font-size: ${theme.typography.fontSize.sm};
           color: ${theme.colors.text.secondary};
           margin-right: ${theme.spacing.xs};
         `}>
           {filter.label}
-        </label>
+        </Text>
 
         {filter.type === 'select' ? (
           <select
@@ -374,7 +382,56 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
             `}
           />
         ) : null}
-      </div>
+      </Container>
+    );
+  };
+
+  /**
+   * Render loading state
+   */
+  private renderLoading = (): ReactNode => {
+    const { loadingMessage } = this.props;
+
+    return (
+      <Container variant="default" className="content-section-loading">
+        <Container variant="default" className="content-section-spinner">⏳</Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
+    );
+  };
+
+  /**
+   * Handle sort option click
+   */
+  private handleSortOptionClick = (sortOption: ContentSectionSortOption): void => {
+    const { disabled, readonly } = this.props;
+
+    if (disabled || readonly) return;
+
+    this.setState({ activeSortOption: sortOption });
+    sortOption.onClick?.();
+  };
+
+  /**
+   * Render sort option
+   */
+  private renderSortOption = (sortOption: ContentSectionSortOption, index: number): ReactNode => {
+    const { activeSortOption } = this.state;
+    const isActive = activeSortOption?.id === sortOption.id;
+
+    return (
+      <Button
+        key={sortOption.id}
+        variant={isActive ? 'primary' : 'ghost'}
+        size="sm"
+        theme={this.props.theme}
+        className={`content-section-sort-option ${isActive ? 'active' : ''}`}
+        onClick={() => this.handleSortOptionClick(sortOption)}
+      >
+        <Text variant="body2">
+          {sortOption.label}
+        </Text>
+      </Button>
     );
   };
 
@@ -447,50 +504,52 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
         data-testid={testId}
         id={id}
       >
-        {showHeader && (
-          <div className="content-section-header">
-            <div>
-              <h2 className="content-section-title">
-                {title}
-              </h2>
-              {subtitle && (
-                <p className="content-section-subtitle">
-                  {subtitle}
-                </p>
-              )}
-            </div>
+        <Container variant="default">
+          {showHeader && (
+            <Container variant="default" className="content-section-header">
+              <Container variant="default">
+                <Text variant="h2" className="content-section-title">
+                  {title}
+                </Text>
+                {subtitle && (
+                  <Text variant="body2" className="content-section-subtitle">
+                    {subtitle}
+                  </Text>
+                )}
+              </Container>
 
-            <div className="content-section-controls">
-              {showFilters && filters && filters.map((filter, index) => this.renderFilter(filter, index))}
-              {showSort && sortOptions && sortOptions.map((sortOption, index) => this.renderSortOption(sortOption, index))}
-            </div>
-          </div>
-        )}
-
-        {categories && categories.length > 0 && (
-          <div className="content-section-categories">
-            {categories.map((category, index) => this.renderCategory(category, index))}
-          </div>
-        )}
-
-        {showFilters && filters && filters.length > 0 && (
-          <div className="content-section-filters">
-            {filters.map((filter, index) => this.renderFilter(filter, index))}
-          </div>
-        )}
-
-        <div className="content-section-content">
-          {items && items.length > 0 ? (
-            items.map((item, index) => this.renderItem(item, index))
-          ) : (
-            <div className="content-section-empty">
-              <div className="content-empty-icon">📭</div>
-              <div className="content-empty-text">
-                {emptyMessage}
-              </div>
-            </div>
+              <Container variant="default" className="content-section-controls">
+                {showFilters && filters && filters.map((filter, index) => this.renderFilter(filter, index))}
+                {showSort && sortOptions && sortOptions.map((sortOption, index) => this.renderSortOption(sortOption, index))}
+              </Container>
+            </Container>
           )}
-        </div>
+
+          {categories && categories.length > 0 && (
+            <Container variant="default" className="content-section-categories">
+              {categories.map((category, index) => this.renderCategory(category, index))}
+            </Container>
+          )}
+
+          {showFilters && filters && filters.length > 0 && (
+            <Container variant="default" className="content-section-filters">
+              {filters.map((filter, index) => this.renderFilter(filter, index))}
+            </Container>
+          )}
+
+          <Container variant="default" className="content-section-content">
+            {items && items.length > 0 ? (
+              items.map((item, index) => this.renderItem(item, index))
+            ) : (
+              <Container variant="default" className="content-section-empty">
+                <Container variant="default" className="content-empty-icon">📭</Container>
+                <Text variant="body2" className="content-empty-text">
+                  {emptyMessage}
+                </Text>
+              </Container>
+            )}
+          </Container>
+        </Container>
       </div>
     );
   }

@@ -10,6 +10,10 @@ import {
   createResponsiveStyles,
   createSwitchAnimations
 } from './styles/Switch.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Switch Component
@@ -40,7 +44,7 @@ class Switch extends React.PureComponent<ISwitchProps, ISwitchState> {
 
   constructor(props: ISwitchProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       isFocused: false,
@@ -248,7 +252,7 @@ class Switch extends React.PureComponent<ISwitchProps, ISwitchState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -262,34 +266,23 @@ class Switch extends React.PureComponent<ISwitchProps, ISwitchState> {
         `}>
           🚨 Switch Error
         </div>
-        
-        <p className={css`
+
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
-        
-        <button
+        </Text>
+
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 
@@ -354,18 +347,18 @@ class Switch extends React.PureComponent<ISwitchProps, ISwitchState> {
     const animations = createSwitchAnimations();
 
     return (
-      <div className={css`${switchStyles} ${responsiveStyles} ${animations}`}>
+      <Container variant="default" className={css`${switchStyles} ${responsiveStyles} ${animations}`}>
         <label className={css`switch-label ${className || ''}`}>
           {label && labelPosition === 'left' && (
-            <div className="switch-label-content">
-              <div className="switch-label-text">{label}</div>
+            <Container variant="default" className="switch-label-content">
+              <Text variant="body2" className="switch-label-text">{label}</Text>
               {description && (
-                <div className="switch-description">{description}</div>
+                <Text variant="caption" className="switch-description">{description}</Text>
               )}
-            </div>
+            </Container>
           )}
-          
-          <div className="switch-wrapper">
+
+          <Container variant="default" className="switch-wrapper">
             <input
               ref={this.inputRef}
               type="checkbox"
@@ -387,10 +380,11 @@ class Switch extends React.PureComponent<ISwitchProps, ISwitchState> {
               data-testid={testId}
               id={id}
             />
-            
-            <button
-              ref={this.buttonRef}
-              type="button"
+
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className="switch-track"
               role="switch"
               aria-checked={ariaChecked !== undefined ? ariaChecked : isChecked}
@@ -407,23 +401,23 @@ class Switch extends React.PureComponent<ISwitchProps, ISwitchState> {
               onMouseLeave={this.handleMouseLeave}
               data-focused={isFocused}
             >
-              <div className="switch-thumb">
+              <Container variant="default" className="switch-thumb">
                 {this.renderThumbContent()}
-              </div>
+              </Container>
               {this.renderSwitchText()}
-            </button>
-          </div>
-          
+            </Button>
+          </Container>
+
           {label && labelPosition === 'right' && (
-            <div className="switch-label-content">
-              <div className="switch-label-text">{label}</div>
+            <Container variant="default" className="switch-label-content">
+              <Text variant="body2" className="switch-label-text">{label}</Text>
               {description && (
-                <div className="switch-description">{description}</div>
+                <Text variant="caption" className="switch-description">{description}</Text>
               )}
-            </div>
+            </Container>
           )}
         </label>
-      </div>
+      </Container>
     );
   }
 }

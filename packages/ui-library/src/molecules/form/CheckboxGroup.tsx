@@ -17,6 +17,10 @@ import type { BaseComponentProps } from '../../utils/types';
 import FormGroup from '../../atoms/form/FormGroup';
 import FormError from '../../atoms/form/FormError';
 import FormHelp from '../../atoms/form/FormHelp';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Checkbox option interface
@@ -354,12 +358,12 @@ class CheckboxGroup extends PureComponent<ICheckboxGroupProps, ICheckboxGroupSta
           }
         />
 
-        <div className="checkbox-label">
-          <span className="checkbox-title">{option.label}</span>
+        <Container variant="default" className="checkbox-label">
+          <Text variant="body2" className="checkbox-title">{option.label}</Text>
           {option.description && (
-            <span className="checkbox-description">{option.description}</span>
+            <Text variant="caption" className="checkbox-description">{option.description}</Text>
           )}
-        </div>
+        </Container>
 
         {option.customCheckbox}
       </label>
@@ -395,7 +399,7 @@ class CheckboxGroup extends PureComponent<ICheckboxGroupProps, ICheckboxGroupSta
           theme={this.props.theme}
         >
           {label && (
-            <div
+            <Container variant="default"
               id={`${this.props.name}-label`}
               className="checkbox-group-label"
               style={{
@@ -404,18 +408,18 @@ class CheckboxGroup extends PureComponent<ICheckboxGroupProps, ICheckboxGroupSta
                 color: this.props.theme.colors.text.primary
               }}
             >
-              {label}
+              <Text variant="body2">{label}</Text>
               {this.props.required && (
-                <span
+                <Text variant="body2"
                   style={{
                     color: '#ef4444',
                     marginLeft: '0.25rem'
                   }}
                 >
                   *
-                </span>
+                </Text>
               )}
-            </div>
+            </Container>
           )}
 
           {options.map((option, index) => this.renderCheckboxOption(option, index))}

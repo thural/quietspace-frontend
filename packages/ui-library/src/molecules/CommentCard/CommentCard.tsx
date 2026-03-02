@@ -15,6 +15,10 @@ import {
   createInteractionButtonStyles,
   createResponsiveStyles
 } from './styles/CommentCard.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Comment Card Component
@@ -96,15 +100,15 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
    * Render error state
    */
   private renderError = (error: Error): ReactNode => (
-    <div className={css`
+    <Container variant="default" className={css`
       padding: ${this.props.theme.spacing.md};
       background: ${this.props.theme.colors.semantic.error};
       color: ${this.props.theme.colors.text.inverse};
       border-radius: ${this.props.theme.radius.md};
       text-align: center;
     `}>
-      <p>Error loading comment: {error.message}</p>
-    </div>
+      <Text variant="body2">Error loading comment: {error.message}</Text>
+    </Container>
   );
 
   /**
@@ -117,7 +121,7 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
     const avatarStyles = createAvatarStyles(this.props.theme, this.props.size);
 
     return (
-      <div
+      <Container variant="default"
         className={avatarStyles}
         onClick={this.handleAuthorClick}
         title={author.name}
@@ -134,9 +138,9 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
             `}
           />
         ) : (
-          author.name.charAt(0).toUpperCase()
+          <Text variant="body2">{author.name.charAt(0).toUpperCase()}</Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -150,16 +154,16 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
     const timestampStyles = createTimestampStyles(this.props.theme);
 
     return (
-      <div className={authorInfoStyles}>
-        <h4 className={authorNameStyles} onClick={this.handleAuthorClick}>
+      <Container variant="default" className={authorInfoStyles}>
+        <Text variant="h4" className={authorNameStyles} onClick={this.handleAuthorClick}>
           {author.name}
-        </h4>
+        </Text>
         {this.props.showTimestamp && (
-          <time className={timestampStyles}>
+          <Text variant="caption" className={timestampStyles}>
             {new Date(createdAt).toLocaleDateString()}
-          </time>
+          </Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -172,9 +176,9 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
     });
 
     return (
-      <div className={contentStyles}>
-        {this.props.comment.content}
-      </div>
+      <Container variant="default" className={contentStyles}>
+        <Text variant="body2">{this.props.comment.content}</Text>
+      </Container>
     );
   };
 
@@ -186,46 +190,58 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
     const interactionControlsStyles = createInteractionControlsStyles(this.props.theme);
 
     return (
-      <div className={interactionControlsStyles}>
+      <Container variant="default" className={interactionControlsStyles}>
         {this.props.showLikeButton && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
+            theme={this.props.theme}
             className={createInteractionButtonStyles(this.props.theme, 'like')}
             onClick={this.handleLike}
             title={comment.isLiked ? 'Unlike' : 'Like'}
           >
-            {comment.isLiked ? '❤️' : '🤍'} {comment.likeCount || 0}
-          </button>
+            <Text variant="body2">{comment.isLiked ? '❤️' : '🤍'} {comment.likeCount || 0}</Text>
+          </Button>
         )}
 
         {this.props.showReplyButton && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
+            theme={this.props.theme}
             className={createInteractionButtonStyles(this.props.theme, 'reply')}
             onClick={this.handleReply}
             title="Reply"
           >
-            💬 {comment.replyCount || 0}
-          </button>
+            <Text variant="body2">💬 {comment.replyCount || 0}</Text>
+          </Button>
         )}
 
         {this.props.showEditControls && this.props.comment.isOwner && (
           <>
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={this.props.theme}
               className={createInteractionButtonStyles(this.props.theme, 'edit')}
               onClick={this.handleEdit}
               title="Edit"
             >
-              ✏️
-            </button>
-            <button
+              <Text variant="body2">✏️</Text>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={this.props.theme}
               className={createInteractionButtonStyles(this.props.theme, 'delete')}
               onClick={this.handleDelete}
               title="Delete"
             >
-              🗑️
-            </button>
+              <Text variant="body2">🗑️</Text>
+            </Button>
           </>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -245,7 +261,7 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
     const headerStyles = createCommentHeaderStyles(this.props.theme);
 
     return (
-      <article
+      <Container variant="default"
         className={css`
           ${commentCardStyles}
           ${createResponsiveStyles(this.props.theme)}
@@ -253,21 +269,21 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
         data-testid={this.props.testId}
         onClick={this.handleCommentClick}
       >
-        <header className={headerStyles}>
+        <Container variant="default" className={headerStyles}>
           {this.renderAvatar()}
           {this.renderAuthorInfo()}
-        </header>
+        </Container>
 
-        <main>
+        <Container variant="default">
           {this.renderContent()}
-        </main>
+        </Container>
 
         {(this.props.showLikeButton || this.props.showReplyButton || this.props.showEditControls) && (
-          <footer>
+          <Container variant="default">
             {this.renderInteractionControls()}
-          </footer>
+          </Container>
         )}
-      </article>
+      </Container>
     );
   }
 }

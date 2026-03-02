@@ -14,6 +14,10 @@ import {
   createResponsiveStyles,
   createCommentSectionAnimations
 } from './styles/CommentSection.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * CommentSection Component
@@ -263,8 +267,11 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
     }
 
     return (
-      <button
+      <Button
         key={action.id}
+        variant="ghost"
+        size="sm"
+        theme={this.props.theme}
         className={`comment-section-action ${action.variant || 'secondary'}`}
         disabled={action.disabled || action.loading}
         onClick={() => {
@@ -289,10 +296,12 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
           }
         }}
       >
-        {action.loading && '⏳ '}
-        {action.icon}
-        {action.label}
-      </button>
+        <Text variant="body2">
+          {action.loading && '⏳ '}
+          {action.icon}
+          {action.label}
+        </Text>
+      </Button>
     );
   };
 
@@ -403,60 +412,62 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
         role="article"
         aria-label={`Comment by ${comment.author.name}`}
       >
-        {this.renderCommentAvatar(comment)}
+        <Container variant="default">
+          {this.renderCommentAvatar(comment)}
 
-        <div className="comment-section-body">
-          <div className="comment-section-header">
-            {this.renderCommentAuthor(comment.author)}
+          <Container variant="default" className="comment-section-body">
+            <Container variant="default" className="comment-section-header">
+              {this.renderCommentAuthor(comment.author)}
 
-            {showTimestamps && (
-              <span className="comment-section-timestamp">
-                {this.formatTimestamp(comment.timestamp)}
-              </span>
+              {showTimestamps && (
+                <Text variant="caption" className="comment-section-timestamp">
+                  {this.formatTimestamp(comment.timestamp)}
+                </Text>
+              )}
+            </Container>
+
+            {this.renderCommentContent(comment)}
+
+            {showActions && (
+              <Container variant="default" className="comment-section-actions">
+                {showLikeCounts && (
+                  this.renderCommentAction({
+                    id: 'like',
+                    label: `${comment.likes || 0}`,
+                    type: 'like',
+                    variant: comment.isLiked ? 'primary' : 'secondary'
+                  }, comment)
+                )}
+
+                {showReplyCounts && (
+                  this.renderCommentAction({
+                    id: 'reply',
+                    label: `${comment.replies || 0}`,
+                    type: 'reply'
+                  }, comment)
+                )}
+
+                {this.renderCommentAction({
+                  id: 'edit',
+                  label: 'Edit',
+                  type: 'edit'
+                }, comment)}
+
+                {this.renderCommentAction({
+                  id: 'delete',
+                  label: 'Delete',
+                  type: 'delete'
+                }, comment)}
+              </Container>
             )}
-          </div>
+          </Container>
 
-          {this.renderCommentContent(comment)}
-
-          {showActions && (
-            <div className="comment-section-actions">
-              {showLikeCounts && (
-                this.renderCommentAction({
-                  id: 'like',
-                  label: `${comment.likes || 0}`,
-                  type: 'like',
-                  variant: comment.isLiked ? 'like liked' : 'like'
-                }, comment)
-              )}
-
-              {showReplyCounts && (
-                this.renderCommentAction({
-                  id: 'reply',
-                  label: `${comment.replies || 0}`,
-                  type: 'reply'
-                }, comment)
-              )}
-
-              {this.renderCommentAction({
-                id: 'edit',
-                label: 'Edit',
-                type: 'edit'
-              }, comment)}
-
-              {this.renderCommentAction({
-                id: 'delete',
-                label: 'Delete',
-                type: 'delete'
-              }, comment)}
-            </div>
+          {isReplying && (
+            <Container variant="default" className="comment-section-thread">
+              {/* Reply form would go here */}
+            </Container>
           )}
-        </div>
-
-        {isReplying && (
-          <div className="comment-section-thread">
-            {/* Reply form would go here */}
-          </div>
-        )}
+        </Container>
       </div>
     );
   };
@@ -475,22 +486,23 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
     }
 
     return (
-      <select
-        className="comment-section-button"
-        value={currentSort?.id || ''}
-        onChange={(e) => {
-          const selectedOption = sortOptions.find(option => option.id === e.target.value);
-          if (selectedOption) {
-            this.handleSortChange(selectedOption);
-          }
-        }}
-      >
-        {sortOptions.map(option => (
-          <option key={option.id} value={option.id}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+      <Container variant="default" className="comment-section-button">
+        <select
+          value={currentSort?.id || ''}
+          onChange={(e) => {
+            const selectedOption = sortOptions.find(option => option.id === e.target.value);
+            if (selectedOption) {
+              this.handleSortChange(selectedOption);
+            }
+          }}
+        >
+          {sortOptions.map(option => (
+            <option key={option.id} value={option.id}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </Container>
     );
   };
 
@@ -508,27 +520,33 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
     }
 
     return (
-      <div className="comment-section-pagination">
-        <button
+      <Container variant="default" className="comment-section-pagination">
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={this.props.theme}
           className="comment-section-pagination-button"
           disabled={!pagination.hasPreviousPage}
           onClick={() => this.handlePageChange(currentPage - 1)}
         >
-          ← Previous
-        </button>
+          <Text variant="body2">← Previous</Text>
+        </Button>
 
-        <span className="comment-section-pagination-info">
+        <Text variant="body2" className="comment-section-pagination-info">
           Page {currentPage} of {pagination.totalPages}
-        </span>
+        </Text>
 
-        <button
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={this.props.theme}
           className="comment-section-pagination-button"
           disabled={!pagination.hasNextPage}
           onClick={() => this.handlePageChange(currentPage + 1)}
         >
-          Next →
-        </button>
-      </div>
+          <Text variant="body2">Next →</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -539,10 +557,10 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
     const { loadingMessage } = this.props;
 
     return (
-      <div className="comment-section-loading">
-        <div className="comment-section-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="comment-section-loading">
+        <Container variant="default" className="comment-section-spinner">⏳</Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -553,48 +571,37 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 CommentSection Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -667,44 +674,49 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
         data-testid={testId}
         id={id}
       >
-        {(showSortOptions || showPagination) && (
-          <div className="comment-section-header">
-            <h2 className="comment-section-title">
-              Comments ({displayComments.length})
-            </h2>
+        <Container variant="default">
+          {(showSortOptions || showPagination) && (
+            <Container variant="default" className="comment-section-header">
+              <Text variant="h3" className="comment-section-title">
+                Comments ({displayComments.length})
+              </Text>
 
-            <div className="comment-section-actions">
-              {showSortOptions && this.renderSortOptions()}
-            </div>
-          </div>
-        )}
-
-        <div className="comment-section-content">
-          {displayComments.length > 0 ? (
-            <div className="comment-section-comments">
-              {displayComments.map((comment, index) => this.renderComment(comment, index))}
-            </div>
-          ) : (
-            <div className="comment-section-empty">
-              <div className="comment-section-empty-icon">💬</div>
-              <div className="comment-section-empty-text">{emptyMessage}</div>
-            </div>
+              <Container variant="default" className="comment-section-actions">
+                {showSortOptions && this.renderSortOptions()}
+              </Container>
+            </Container>
           )}
-        </div>
 
-        {showPagination && this.renderPagination()}
+          <Container variant="default" className="comment-section-content">
+            {displayComments.length > 0 ? (
+              <Container variant="default" className="comment-section-comments">
+                {displayComments.map((comment, index) => this.renderComment(comment, index))}
+              </Container>
+            ) : (
+              <Container variant="default" className="comment-section-empty">
+                <Container variant="default" className="comment-section-empty-icon">💬</Container>
+                <Text variant="body2" className="comment-section-empty-text">{emptyMessage}</Text>
+              </Container>
+            )}
+          </Container>
 
-        {showLoadMore && (
-          <div className="comment-section-footer">
-            <button
-              className="comment-section-load-more"
-              onClick={this.handleLoadMore}
-              disabled={disabled || readonly}
-            >
-              Load More
-            </button>
-          </div>
-        )}
+          {showPagination && this.renderPagination()}
+
+          {showLoadMore && (
+            <Container variant="default" className="comment-section-footer">
+              <Button
+                variant="ghost"
+                size="sm"
+                theme={this.props.theme}
+                className="comment-section-load-more"
+                onClick={this.handleLoadMore}
+                disabled={disabled || readonly}
+              >
+                <Text variant="body2">Load More</Text>
+              </Button>
+            </Container>
+          )}
+        </Container>
       </div>
     );
   }
