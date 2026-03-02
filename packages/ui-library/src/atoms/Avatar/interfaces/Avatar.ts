@@ -58,10 +58,37 @@ export interface IAvatarStyleConfig {
 }
 
 /**
+ * User entity interface for avatar integration
+ */
+export interface User {
+    /** User first name */
+    firstName?: string;
+    /** User last name */
+    lastName?: string;
+    /** User username */
+    username?: string;
+    /** User avatar image URL */
+    avatar?: string;
+    /** Custom avatar background color */
+    avatarBackgroundColor?: string;
+    /** Custom avatar text color */
+    avatarTextColor?: string;
+    /** Whether user is online */
+    isOnline?: boolean;
+    /** Whether user is away */
+    isAway?: boolean;
+}
+
+/**
+ * Avatar status indicator options
+ */
+export type AvatarStatus = 'online' | 'away' | 'offline' | 'busy';
+
+/**
  * Consolidated Avatar component props interface
  * 
- * Merges all features from atoms/Avatar, components/Avatar, and components/display/Avatar
- * implementations with enterprise-grade TypeScript support and comprehensive documentation.
+ * Merges all features from atoms/Avatar, components/Avatar, components/display/Avatar,
+ * and components/user/UserAvatar implementations with enterprise-grade TypeScript support.
  */
 export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     /** Image source URL for avatar */
@@ -116,6 +143,26 @@ export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     className?: string;
     /** Test ID for testing purposes */
     testId?: string;
+
+    // UserAvatar integration features
+    /** User entity containing avatar data and display information */
+    user?: User;
+    /** Avatar status indicator */
+    status?: AvatarStatus;
+    /** Whether to show status indicator */
+    showStatus?: boolean;
+    /** Whether to enable responsive sizing for mobile devices */
+    responsive?: boolean;
+    /** Component mounted state from container */
+    mounted?: boolean;
+    /** Image loading status from container */
+    imageLoading?: boolean;
+    /** Image load error status from container */
+    imageError?: boolean;
+    /** Image load handler from container */
+    onImageLoad?: () => void;
+    /** Image error handler from container */
+    onImageError?: () => void;
 }
 
 /**

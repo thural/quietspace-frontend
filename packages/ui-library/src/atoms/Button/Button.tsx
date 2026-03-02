@@ -10,9 +10,12 @@
 
 import * as React from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { PureComponent } from 'react';
 import type { IButtonProps, IButtonState } from './interfaces';
-import { createButtonStyles } from './Button.styles';
+import {
+  createInteractiveButtonStyles,
+  getLoadingSpinnerStyles,
+  createButtonStyles
+} from './styles';
 
 /**
  * Unified Button Component
@@ -21,7 +24,7 @@ import { createButtonStyles } from './Button.styles';
  * from atoms/Button, components/Button, and components/interactive/Button
  * implementations.
  */
-export class Button extends PureComponent<IButtonProps, IButtonState> {
+export class Button extends React.PureComponent<IButtonProps, IButtonState> {
   static defaultProps: Partial<IButtonProps> = {
     variant: 'primary',
     size: 'md',
@@ -33,7 +36,12 @@ export class Button extends PureComponent<IButtonProps, IButtonState> {
     disabled: false,
     type: 'button',
     className: '',
-    testId: 'button'
+    testId: 'button',
+    animation: 'none',
+    shape: 'default',
+    elevation: 'none',
+    showSpinner: true,
+    active: false
   };
 
   constructor(props: IButtonProps) {
@@ -97,9 +105,53 @@ export class Button extends PureComponent<IButtonProps, IButtonState> {
     try {
       onClick?.(event);
     } catch (error) {
-      this.setState({ error: error as Error });
-      console.error('Button click error:', error);
+      console.error('Error occurred during click event:', error);
     }
+  };
+
+  /**
+   * Handles focus events for both button and anchor elements
+   * @param {React.FocusEvent} event - Focus event
+   */
+  private handleFocus = (event: React.FocusEvent): void => {
+    const { onFocus } = this.props;
+    onFocus?.(event as any);
+  };
+
+  /**
+   * Handles blur events for both button and anchor elements
+   * @param {React.FocusEvent} event - Focus event
+   */
+  private handleBlur = (event: React.FocusEvent): void => {
+    const { onBlur } = this.props;
+    onBlur?.(event as any);
+  };
+
+  /**
+   * Handles mouse enter events for both button and anchor elements
+   * @param {React.MouseEvent} event - Mouse event
+   */
+  private handleMouseEnter = (event: React.MouseEvent): void => {
+    const { onMouseEnter } = this.props;
+    onMouseEnter?.(event as any);
+  };
+
+  /**
+   * Handles mouse leave events for both button and anchor elements
+   * @param {React.MouseEvent} event - Mouse event
+   */
+  private handleMouseLeave = (event: React.MouseEvent): void => {
+    const { onMouseLeave } = this.props;
+    onMouseLeave?.(event as any);
+  };
+
+  /**
+   * Handles key down events for both button and anchor elements
+   * @param {React.KeyboardEvent} event - Key down event
+   */
+  private handleKeyDown = (event: React.KeyboardEvent): void => {
+    const { onKeyDown } = this.props;
+    onKeyDown?.(event as any);
   };
 
   /**
@@ -107,64 +159,16 @@ export class Button extends PureComponent<IButtonProps, IButtonState> {
    * @param {React.FormEvent<HTMLButtonElement>} event - Form event
    */
   private handleSubmit = (event: React.FormEvent<HTMLButtonElement>): void => {
-    const { disabled, loading, onSubmit, type } = this.props;
-
-    if (disabled || loading || type !== 'submit') {
-      event.preventDefault();
-      return;
-    }
-
-    try {
-      onSubmit?.(event);
-    } catch (error) {
-      this.setState({ error: error as Error });
-      console.error('Button submit error:', error);
-    }
+    const { onSubmit } = this.props;
+    onSubmit?.(event);
   };
 
   /**
-   * Handles focus events
-   * @param {React.FocusEvent<HTMLButtonElement>} event - Focus event
-   */
-  private handleFocus = (event: React.FocusEvent<HTMLButtonElement>): void => {
-    const { onFocus } = this.props;
-    onFocus?.(event);
-  };
-
-  /**
-   * Handles blur events
-   * @param {React.FocusEvent<HTMLButtonElement>} event - Blur event
-   */
-  private handleBlur = (event: React.FocusEvent<HTMLButtonElement>): void => {
-    const { onBlur } = this.props;
-    onBlur?.(event);
-  };
-
-  /**
-   * Handles mouse enter events
-   * @param {React.MouseEvent<HTMLButtonElement>} event - Mouse event
-   */
-  private handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { onMouseEnter } = this.props;
-    onMouseEnter?.(event);
-  };
-
-  /**
-   * Handles mouse leave events
-   * @param {React.MouseEvent<HTMLButtonElement>} event - Mouse event
-   */
-  private handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { onMouseLeave } = this.props;
-    onMouseLeave?.(event);
-  };
-
-  /**
-   * Renders the button with comprehensive styling and event handling
+   * Main render method
    * @returns {React.ReactNode} Rendered button element
    */
-  render(): React.ReactNode {
+  public override render(): React.ReactNode {
     const {
-      children,
       variant = 'primary',
       size = 'md',
       fullWidth = false,
@@ -176,12 +180,36 @@ export class Button extends PureComponent<IButtonProps, IButtonState> {
       className = '',
       testId = 'button',
       type = 'button',
+      href,
+      target,
+      rel,
       onClick,
       onSubmit,
       onFocus,
       onBlur,
       onMouseEnter,
       onMouseLeave,
+      onKeyDown,
+      children,
+      ariaLabel,
+      ariaDescribedBy,
+      pressed = false,
+      autoFocus = false,
+      form,
+      formAction,
+      formMethod,
+      formNoValidate = false,
+      formTarget,
+
+      // Interactive Button features
+      animation = 'none',
+      shape = 'default',
+      elevation = 'none',
+      showSpinner = true,
+      loadingText,
+      iconPosition = 'left',
+      active = false,
+      styleConfig,
       theme,
       ...rest
     } = this.props;
@@ -194,20 +222,27 @@ export class Button extends PureComponent<IButtonProps, IButtonState> {
     // Get theme (with fallback)
     const buttonTheme = this.getTheme();
 
-    // Create style configuration
-    const styleConfig = {
+    // Create style configuration for interactive styles
+    const interactiveOptions = {
       fullWidth,
       rounded,
       outlined,
       gradient,
       loading,
       disabled,
-      isPressed: false,
-      hasFocus: false
+      animation,
+      shape,
+      elevation,
+      active
     };
 
-    // Generate styles
-    const buttonStyles = createButtonStyles(buttonTheme, variant, size, styleConfig);
+    // Generate styles using interactive button styles
+    const buttonStyles = createInteractiveButtonStyles(
+      buttonTheme,
+      variant as any, // Type cast to handle extended variants
+      size,
+      interactiveOptions
+    );
 
     // Combine class names
     const combinedClassName = [
@@ -215,31 +250,70 @@ export class Button extends PureComponent<IButtonProps, IButtonState> {
       className
     ].filter(Boolean).join(' ');
 
+    // Generate accessibility attributes
+    const accessibilityProps = {
+      'aria-label': ariaLabel,
+      'aria-describedby': ariaDescribedBy,
+      'aria-pressed': pressed,
+      'aria-disabled': disabled,
+      'auto-focus': autoFocus
+    };
+
+    // Determine if should render as anchor or button
+    const isLink = !!href;
+    const ElementType = isLink ? 'a' : 'button';
+
+    // Render loading content
+    const renderContent = (): React.ReactNode => {
+      if (loading && showSpinner) {
+        return (
+          <>
+            <span className="button-loading-spinner" />
+            {loadingText || children}
+          </>
+        );
+      }
+      return children;
+    };
+
+    // Button-specific props
+    const buttonProps: React.ButtonHTMLAttributes<HTMLButtonElement> = {
+      type,
+      disabled,
+      form,
+      formAction,
+      formMethod,
+      formNoValidate,
+      formTarget
+    };
+
+    // Anchor-specific props
+    const anchorProps: React.AnchorHTMLAttributes<HTMLAnchorElement> = {
+      href,
+      target,
+      rel: rel || (target === '_blank' ? 'noopener noreferrer' : undefined)
+    };
+
+    // Common props for both button and anchor
+    const commonProps = {
+      className: combinedClassName,
+      'data-testid': testId,
+      onClick: this.handleClick,
+      onFocus: this.handleFocus,
+      onBlur: this.handleBlur,
+      onMouseEnter: this.handleMouseEnter,
+      onMouseLeave: this.handleMouseLeave,
+      onKeyDown: this.handleKeyDown,
+      ...accessibilityProps,
+      ...(isLink ? {} : buttonProps),
+      ...(isLink ? anchorProps : {}),
+      ...rest
+    };
+
     return (
-      <button
-        className={combinedClassName}
-        type={type}
-        disabled={disabled || loading}
-        data-testid={testId}
-        onClick={this.handleClick}
-        onSubmit={this.handleSubmit}
-        onFocus={this.handleFocus}
-        onBlur={this.handleBlur}
-        onMouseEnter={this.handleMouseEnter}
-        onMouseLeave={this.handleMouseLeave}
-        aria-disabled={disabled || loading}
-        aria-busy={loading}
-        {...rest}
-      >
-        {loading && (
-          <span className="button-loading-indicator" aria-hidden="true">
-            <span className="loading-spinner" />
-          </span>
-        )}
-        <span className="button-content">
-          {children}
-        </span>
-      </button>
+      <ElementType {...(commonProps as any)}>
+        {renderContent()}
+      </ElementType>
     );
   }
 }

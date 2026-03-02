@@ -14,6 +14,8 @@ export {
     createAvatarPlaceholderStyles,
     createAvatarLoadingStyles,
     createAvatarErrorStyles,
+    createAvatarStatusStyles,
+    createAvatarContainerWithStatusStyles,
     createAvatarStyles,
     createAvatarResponsiveStyles,
     getAvatarSize,

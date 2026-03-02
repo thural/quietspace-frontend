@@ -2,11 +2,12 @@
 /** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { IModalProps, IModalState } from './interfaces/IModal';
+import type { IModalProps, IModalState, ModalPosition, ModalAnimationState, IModalAction } from './interfaces/IModal';
 import {
-  createModalStyles,
+  createUnifiedModalStyles,
   createBackdropStyles,
   createResponsiveStyles
 } from './styles/Modal.styles';
@@ -25,6 +26,7 @@ class Modal extends React.PureComponent<IModalProps, IModalState> {
   static defaultProps: Partial<IModalProps> = {
     size: 'md',
     variant: 'default',
+    position: 'center',
     closeable: true,
     backdropCloseable: true,
     escapeCloseable: true,
@@ -38,7 +40,14 @@ class Modal extends React.PureComponent<IModalProps, IModalState> {
     radius: 'md',
     trapFocus: true,
     restoreFocus: true,
-    blockScroll: false
+    blockScroll: false,
+    showOverlay: true,
+    closeOnOverlayClick: true,
+    closeOnOutsideClick: false,
+    closeOnEscape: true,
+    draggable: false,
+    resizable: false,
+    persistent: false
   };
 
   private modalRef = React.createRef<HTMLDivElement>();
@@ -52,9 +61,11 @@ class Modal extends React.PureComponent<IModalProps, IModalState> {
     this.state = {
       isMounted: false,
       isAnimating: false,
-      isVisible: props.isOpen || false,
+      isVisible: false,
       isBackdropClicked: false,
-      isEscapePressed: false
+      isEscapePressed: false,
+      animationState: props.isOpen ? 'entered' : 'exited',
+      wasOpen: false
     };
 
     this.keydownHandler = this.handleKeyDown.bind(this);
@@ -317,9 +328,11 @@ class Modal extends React.PureComponent<IModalProps, IModalState> {
       isOpen,
       size = 'md',
       variant = 'default',
+      position = 'center',
       title,
       children,
       footer,
+      actions,
       closeable = true,
       backdropCloseable = true,
       escapeCloseable = true,
@@ -334,6 +347,8 @@ class Modal extends React.PureComponent<IModalProps, IModalState> {
       maxHeight,
       padding = 'md',
       radius = 'md',
+      draggable = false,
+      resizable = false,
       className,
       testId,
       id,
@@ -345,19 +360,24 @@ class Modal extends React.PureComponent<IModalProps, IModalState> {
       blockScroll = false
     } = this.props;
 
-    const { isMounted, isVisible, isAnimating } = this.state;
+    const { isMounted, isVisible, isAnimating, animationState } = this.state;
 
-    const modalStyles = createModalStyles(theme, {
+    const modalStyles = createUnifiedModalStyles(theme, {
       size,
       variant,
+      position,
       isOpen: isVisible,
+      animated,
+      backdropBlur: backdropBlur ? backdropBlur : false,
+      draggable,
+      resizable,
+      animationState,
       centered,
       scrollable,
-      animated,
       radius,
       padding
     });
-    const backdropStyles = createBackdropStyles(theme, backdropOpacity, backdropBlur);
+    const backdropStyles = createBackdropStyles(theme, backdropOpacity, backdropBlur ? true : false);
     const responsiveStyles = createResponsiveStyles(theme);
 
     if (!isOpen && !isMounted) {

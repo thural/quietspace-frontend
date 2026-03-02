@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { IModalStyleConfig, ModalSize, ModalVariant } from '../interfaces/IModal';
+import type { IModalStyleConfig, ModalSize, ModalVariant, ModalPosition, ModalAnimationState } from '../interfaces/IModal';
 
 /**
  * Creates base styles for Modal component
@@ -249,3 +249,217 @@ export const createResponsiveStyles = (theme: ThemeTokens): string => css`
     }
   }
 `;
+
+/**
+ * Creates modal position styles
+ * @param {ModalPosition} position - Modal position
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for positioning
+ */
+export const createModalPositionStyles = (position: ModalPosition, theme: ThemeTokens): string => {
+  const positionStyles = {
+    center: css`
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    `,
+    top: css`
+      top: ${theme.spacing.lg};
+      left: 50%;
+      transform: translateX(-50%);
+    `,
+    bottom: css`
+      bottom: ${theme.spacing.lg};
+      left: 50%;
+      transform: translateX(-50%);
+    `,
+    left: css`
+      left: ${theme.spacing.lg};
+      top: 50%;
+      transform: translateY(-50%);
+    `,
+    right: css`
+      right: ${theme.spacing.lg};
+      top: 50%;
+      transform: translateY(-50%);
+    `
+  };
+
+  return positionStyles[position] || positionStyles.center;
+};
+
+/**
+ * Creates modal animation styles
+ * @param {ModalAnimationState} animationState - Animation state
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for animations
+ */
+export const createModalAnimationStyles = (animationState: ModalAnimationState, theme: ThemeTokens): string => {
+  const animationStyles = {
+    entering: css`
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+    `,
+    entered: css`
+      opacity: 1;
+      transform: scale(1);
+      transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
+    `,
+    exiting: css`
+      opacity: 0;
+      transform: scale(0.9);
+      transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+    `,
+    exited: css`
+      opacity: 0;
+      transform: scale(0.9);
+      display: none;
+    `
+  };
+
+  return animationStyles[animationState] || animationStyles.exited;
+};
+
+/**
+ * Creates modal backdrop blur styles
+ * @param {boolean | 'sm' | 'md' | 'lg'} backdropBlur - Backdrop blur level
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for backdrop blur
+ */
+export const createModalBackdropBlurStyles = (backdropBlur: boolean | 'sm' | 'md' | 'lg', theme: ThemeTokens): string => {
+  if (!backdropBlur) return '';
+
+  const blurMap = {
+    sm: 'blur(4px)',
+    md: 'blur(8px)',
+    lg: 'blur(16px)'
+  };
+
+  const blurValue = typeof backdropBlur === 'boolean' ? blurMap.md : blurMap[backdropBlur];
+
+  return css`
+    backdrop-filter: ${blurValue};
+    -webkit-backdrop-filter: ${blurValue};
+  `;
+};
+
+/**
+ * Creates modal draggable styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for draggable modal
+ */
+export const createModalDraggableStyles = (theme: ThemeTokens): string => css`
+  .modal-header {
+    cursor: move;
+    user-select: none;
+    
+    &:hover {
+      background-color: ${theme.colors.background.secondary};
+    }
+    
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  
+  .modal-content.dragging {
+    cursor: grabbing;
+    user-select: none;
+    opacity: 0.9;
+  }
+`;
+
+/**
+ * Creates modal resizable styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for resizable modal
+ */
+export const createModalResizableStyles = (theme: ThemeTokens): string => css`
+  .modal-content {
+    resize: both;
+    overflow: auto;
+    min-width: 320px;
+    min-height: 200px;
+  }
+  
+  .modal-resize-handle {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+    background: linear-gradient(135deg, transparent 50%, ${theme.colors.border.medium} 50%);
+    
+    &:hover {
+      background: linear-gradient(135deg, transparent 50%, ${theme.colors.brand[500]} 50%);
+    }
+  }
+`;
+
+/**
+ * Creates comprehensive modal styles with all organism features
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Style options
+ * @returns {string} Complete CSS string for modal styling
+ */
+export const createUnifiedModalStyles = (
+  theme: ThemeTokens,
+  options: {
+    size?: ModalSize;
+    variant?: ModalVariant;
+    position?: ModalPosition;
+    isOpen?: boolean;
+    animated?: boolean;
+    backdropBlur?: boolean | 'sm' | 'md' | 'lg';
+    draggable?: boolean;
+    resizable?: boolean;
+    animationState?: ModalAnimationState;
+    centered?: boolean;
+    scrollable?: boolean;
+    radius?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
+    padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  } = {}
+): string => {
+  const {
+    size = 'md',
+    variant = 'default',
+    position = 'center',
+    isOpen = false,
+    animated = true,
+    backdropBlur = false,
+    draggable = false,
+    resizable = false,
+    animationState = isOpen ? 'entered' : 'exited',
+    centered = false,
+    scrollable = false,
+    radius = 'md',
+    padding = 'md'
+  } = options;
+
+  const baseStyles = createModalStyles(theme, {
+    size,
+    variant,
+    isOpen,
+    centered,
+    scrollable,
+    radius,
+    padding
+  });
+
+  const positionStyles = createModalPositionStyles(position, theme);
+  const animationStyles = animated ? createModalAnimationStyles(animationState, theme) : '';
+  const backdropBlurStyles = createModalBackdropBlurStyles(backdropBlur, theme);
+  const draggableStyles = draggable ? createModalDraggableStyles(theme) : '';
+  const resizableStyles = resizable ? createModalResizableStyles(theme) : '';
+
+  return css`
+    ${baseStyles}
+    ${positionStyles}
+    ${animationStyles}
+    ${backdropBlurStyles}
+    ${draggableStyles}
+    ${resizableStyles}
+  `;
+};

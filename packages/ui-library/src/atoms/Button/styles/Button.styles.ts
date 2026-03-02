@@ -14,6 +14,7 @@
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseComponentProps, ComponentVariant } from '../../../utils/types';
+import type { ButtonAnimation, ButtonShape } from '../interfaces/Button';
 
 /**
  * Component size type
@@ -195,5 +196,176 @@ export const createButtonStyles = (
     `;
 
     return baseStyles;
+};
+
+/**
+ * Get button animation styles
+ * @param {ButtonAnimation} animation - Animation type
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} Animation styles
+ */
+export const getButtonAnimationStyles = (animation: ButtonAnimation, theme: ThemeTokens): string => {
+    const animationStyles = {
+        none: '',
+        scale: css`
+            &:hover:not(:disabled) {
+                transform: scale(1.05);
+            }
+            &:active:not(:disabled) {
+                transform: scale(0.95);
+            }
+        `,
+        slide: css`
+            &:hover:not(:disabled) {
+                transform: translateY(-2px);
+            }
+            &:active:not(:disabled) {
+                transform: translateY(0);
+            }
+        `,
+        fade: css`
+            &:hover:not(:disabled) {
+                opacity: 0.8;
+            }
+            &:active:not(:disabled) {
+                opacity: 0.6;
+            }
+        `,
+        bounce: css`
+            &:hover:not(:disabled) {
+                animation: bounce 0.6s ease-in-out;
+            }
+            @keyframes bounce {
+                0%, 20%, 53%, 80%, 100% {
+                    transform: translateY(0);
+                }
+                40%, 43% {
+                    transform: translateY(-8px);
+                }
+                70% {
+                    transform: translateY(-4px);
+                }
+                90% {
+                    transform: translateY(-2px);
+                }
+            }
+        `
+    };
+
+    return animationStyles[animation] || animationStyles.none;
+};
+
+/**
+ * Get button shape styles
+ * @param {ButtonShape} shape - Button shape
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} Shape styles
+ */
+export const getButtonShapeStyles = (shape: ButtonShape, theme: ThemeTokens): string => {
+    const shapeStyles = {
+        default: css`
+            border-radius: ${theme.radius.md};
+        `,
+        pill: css`
+            border-radius: 9999px;
+        `,
+        square: css`
+            border-radius: 0;
+        `,
+        rounded: css`
+            border-radius: ${theme.radius.lg};
+        `
+    };
+
+    return shapeStyles[shape] || shapeStyles.default;
+};
+
+/**
+ * Get button elevation styles
+ * @param {'none' | 'sm' | 'md' | 'lg'} elevation - Elevation level
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} Elevation styles
+ */
+export const getButtonElevationStyles = (elevation: 'none' | 'sm' | 'md' | 'lg', theme: ThemeTokens): string => {
+    const elevationStyles = {
+        none: '',
+        sm: css`box-shadow: ${theme.shadows.sm};`,
+        md: css`box-shadow: ${theme.shadows.md};`,
+        lg: css`box-shadow: ${theme.shadows.lg};`
+    };
+
+    return elevationStyles[elevation] || elevationStyles.none;
+};
+
+/**
+ * Get loading spinner styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} Loading spinner styles
+ */
+export const getLoadingSpinnerStyles = (theme: ThemeTokens): string => css`
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid ${theme.colors.text.inverse};
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+`;
+
+/**
+ * Create comprehensive button styles with all interactive features
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ComponentVariant} variant - Button variant
+ * @param {ComponentSize} size - Button size
+ * @param {Object} options - Style options
+ * @returns {string} Complete button styles
+ */
+export const createInteractiveButtonStyles = (
+    theme: ThemeTokens,
+    variant: ComponentVariant = 'primary',
+    size: ComponentSize = 'md',
+    options: {
+        fullWidth?: boolean;
+        rounded?: boolean;
+        outlined?: boolean;
+        gradient?: boolean;
+        disabled?: boolean;
+        loading?: boolean;
+        animation?: ButtonAnimation;
+        shape?: ButtonShape;
+        elevation?: 'none' | 'sm' | 'md' | 'lg';
+        active?: boolean;
+    } = {}
+): string => {
+    const baseStyles = createButtonStyles(theme, variant, size, options);
+    const animationStyles = options.animation ? getButtonAnimationStyles(options.animation, theme) : '';
+    const shapeStyles = options.shape ? getButtonShapeStyles(options.shape, theme) : '';
+    const elevationStyles = options.elevation ? getButtonElevationStyles(options.elevation, theme) : '';
+    const activeStyles = options.active ? css`
+        transform: scale(0.98);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    ` : '';
+
+    return css`
+        ${baseStyles}
+        ${animationStyles}
+        ${shapeStyles}
+        ${elevationStyles}
+        ${activeStyles}
+        
+        ${options.loading && css`
+            pointer-events: none;
+            opacity: 0.7;
+            
+            .button-loading-spinner {
+                ${getLoadingSpinnerStyles(theme)}
+                margin-right: 8px;
+            }
+        `}
+    `;
 };
 

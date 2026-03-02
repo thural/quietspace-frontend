@@ -10,9 +10,19 @@
  */
 
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import React, { PureComponent, type ReactNode } from 'react';
-import type { IAvatarProps, IAvatarState } from './interfaces/Avatar';
-import { createAvatarStyles, getAvatarRadius } from './styles/index';
+import * as React from 'react';
+import type { ReactNode } from 'react';
+import type { IAvatarProps, IAvatarState, User, AvatarStatus } from './interfaces/Avatar';
+import {
+    createAvatarContainerWithStatusStyles,
+    createAvatarImageStyles,
+    createAvatarPlaceholderStyles,
+    createAvatarLoadingStyles,
+    createAvatarErrorStyles,
+    createAvatarResponsiveStyles,
+    getAvatarSize,
+    getAvatarRadius
+} from './styles/index';
 
 /**
  * Unified Avatar Component
@@ -21,18 +31,7 @@ import { createAvatarStyles, getAvatarRadius } from './styles/index';
  * from atoms/Avatar, components/Avatar, and components/display/Avatar
  * implementations.
  */
-export class Avatar extends PureComponent<IAvatarProps, IAvatarState> {
-    static defaultProps: Partial<IAvatarProps> = {
-        variant: 'circle',
-        size: 'md',
-        showInitials: true,
-        maxInitials: 2,
-        clickable: false,
-        disabled: false,
-        className: '',
-        testId: 'avatar'
-    };
-
+export class Avatar extends React.PureComponent<IAvatarProps, IAvatarState> {
     constructor(props: IAvatarProps) {
         super(props);
         this.state = {
@@ -62,27 +61,122 @@ export class Avatar extends PureComponent<IAvatarProps, IAvatarState> {
     };
 
     /**
-     * Gets initials from text with configurable maximum
-     * @param {string} text - Text to extract initials from
+     * Gets initials from user entity or alt text with configurable maximum
+     * @param {User} user - User entity
+     * @param {string} alt - Alternative text
      * @returns {string} Initials string
      */
-    private getInitials = (text?: string): string => {
-        if (!text) return '';
-
+    private getInitials = (user?: User, alt?: string): string => {
         const { maxInitials = 2, initials } = this.props;
 
         // Use custom initials if provided
         if (initials) return initials.slice(0, maxInitials);
 
-        const words = text.trim().split(/\s+/);
+        // Try user entity first
+        if (user) {
+            const { firstName, lastName, username } = user;
+
+            if (firstName && lastName) {
+                return `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase().slice(0, maxInitials);
+            }
+
+            if (firstName) {
+                return firstName.charAt(0).toUpperCase().slice(0, maxInitials);
+            }
+
+            if (lastName) {
+                return lastName.charAt(0).toUpperCase().slice(0, maxInitials);
+            }
+
+            if (username) {
+                return username.charAt(0).toUpperCase().slice(0, maxInitials);
+            }
+        }
+
+        // Fallback to alt text
+        if (!alt) return '';
+
+        const words = alt.trim().split(/\s+/);
         if (words.length === 1) {
-            return words[0]?.charAt(0).toUpperCase() || '';
+            return words[0]?.charAt(0).toUpperCase().slice(0, maxInitials) || '';
         }
 
         return words
             .slice(0, maxInitials)
             .map(word => word?.charAt(0).toUpperCase() || '')
             .join('');
+    };
+
+    /**
+     * Determines avatar status from user entity or props
+     * @returns {AvatarStatus} Avatar status
+     */
+    private getAvatarStatus = (): AvatarStatus => {
+        const { status, user } = this.props;
+
+        // Use explicit status if provided
+        if (status) return status;
+
+        // Determine from user entity
+        if (user) {
+            if (user.isOnline) return 'online';
+            if (user.isAway) return 'away';
+            return 'offline';
+        }
+
+        return 'offline';
+    };
+
+    /**
+     * Gets effective source URL from user entity or props
+     * @returns {string | undefined} Source URL
+     */
+    private getEffectiveSrc = (): string | undefined => {
+        const { src, user } = this.props;
+
+        // Use explicit src if provided
+        if (src) return src;
+
+        // Use user avatar
+        return user?.avatar;
+    };
+
+    /**
+     * Gets effective alt text from user entity or props
+     * @returns {string} Alt text
+     */
+    private getEffectiveAlt = (): string => {
+        const { alt, user } = this.props;
+
+        // Use explicit alt if provided
+        if (alt) return alt;
+
+        // Generate from user entity
+        if (user) {
+            const { firstName, lastName, username } = user;
+            if (firstName && lastName) {
+                return `${firstName} ${lastName}`;
+            }
+            if (firstName) return firstName;
+            if (lastName) return lastName;
+            if (username) return username;
+        }
+
+        return '';
+    };
+
+    /**
+     * Gets effective background color from user entity or props
+     * @returns {string | undefined} Background color
+     */
+    private getEffectiveColor = (): string | undefined => {
+        const { color, user } = this.props;
+
+        // Use explicit color if provided
+        if (color) return color;
+
+        // Use user avatar background color
+        return user?.avatarBackgroundColor;
     };
 
     /**
@@ -171,14 +265,15 @@ export class Avatar extends PureComponent<IAvatarProps, IAvatarState> {
 
     /**
      * Renders placeholder component with initials or custom content
-     * @param {ThemeTokens} theme - Theme tokens
+     * @param {ThemeTokens} theme - Theme tokens object
      * @param {string} color - Custom color
      * @param {ReactNode} children - Custom content
      * @returns {React.ReactNode} Placeholder element
      */
     private renderPlaceholder = (theme: ThemeTokens, color?: string, children?: ReactNode): React.ReactNode => {
-        const { showInitials } = this.props;
-        const placeholderContent = children || (showInitials ? this.getInitials(this.props.alt) : '?');
+        const { showInitials, user } = this.props;
+        const effectiveAlt = this.getEffectiveAlt();
+        const placeholderContent = children || (showInitials ? this.getInitials(user, effectiveAlt) : '?');
 
         return (
             <div className="avatar-placeholder">
@@ -237,34 +332,69 @@ export class Avatar extends PureComponent<IAvatarProps, IAvatarState> {
             onBlur,
             onKeyDown,
             theme,
+            user,
+            status,
+            showStatus = true,
+            responsive = false,
+            mounted = true,
+            imageLoading = false,
+            imageError = false,
             ...rest
         } = this.props;
 
         const { hasError: stateHasError, isLoading } = this.state;
-        const hasError = propHasError || stateHasError;
+        const hasError = propHasError || stateHasError || imageError;
+
+        // Handle mounted state (from UserAvatar)
+        if (!mounted) {
+            return (
+                <div className={`user-avatar-loading ${className}`} data-testid={testId}>
+                    <div className="loading-placeholder">...</div>
+                </div>
+            );
+        }
+
+        // Handle error state
+        if (!user && !src && hasError) {
+            return (
+                <div className={`user-avatar-error ${className}`} data-testid={testId}>
+                    <div className="error-placeholder">!</div>
+                </div>
+            );
+        }
 
         // Get theme (with fallback)
         const avatarTheme = this.getTheme();
 
+        // Get effective values from user entity or props
+        const effectiveSrc = this.getEffectiveSrc();
+        const effectiveAlt = this.getEffectiveAlt();
+        const effectiveColor = this.getEffectiveColor();
+        const avatarStatus = this.getAvatarStatus();
+
         // Generate styles
-        const avatarStyles = createAvatarStyles(
+        const avatarStyles = createAvatarContainerWithStatusStyles(
             avatarTheme,
             size,
             variant,
             radius,
-            color,
-            styleConfig
+            effectiveColor,
+            styleConfig,
+            avatarStatus,
+            showStatus
         );
 
+        const responsiveStyles = responsive ? createAvatarResponsiveStyles(avatarTheme, size) : '';
+
         // Determine what to render
-        const shouldShowImage = src && !hasError;
-        const shouldShowPlaceholder = !src || hasError;
-        const shouldShowLoading = isLoading;
+        const shouldShowImage = effectiveSrc && !hasError;
+        const shouldShowPlaceholder = !effectiveSrc || hasError;
+        const shouldShowLoading = isLoading || imageLoading;
         const shouldShowError = hasError && !children;
 
         // Generate accessibility attributes
         const accessibilityProps = {
-            'aria-label': ariaLabel || (alt ? `Avatar for ${alt}` : 'User avatar'),
+            'aria-label': ariaLabel || (effectiveAlt ? `Avatar for ${effectiveAlt}` : 'User avatar'),
             'aria-disabled': disabled,
             role: clickable ? 'button' : 'img',
             tabIndex: clickable && !disabled ? 0 : undefined
@@ -273,6 +403,7 @@ export class Avatar extends PureComponent<IAvatarProps, IAvatarState> {
         // Combine class names
         const combinedClassName = [
             avatarStyles,
+            responsiveStyles,
             className,
             shouldShowLoading && 'avatar-loading',
             shouldShowError && 'avatar-error'
@@ -294,9 +425,21 @@ export class Avatar extends PureComponent<IAvatarProps, IAvatarState> {
                 ) : shouldShowError ? (
                     this.renderError()
                 ) : shouldShowImage ? (
-                    this.renderImage(src, alt || '', getAvatarRadius(avatarTheme, variant, radius), avatarTheme)
+                    this.renderImage(effectiveSrc, effectiveAlt, getAvatarRadius(avatarTheme, variant, radius), avatarTheme)
                 ) : (
-                    this.renderPlaceholder(avatarTheme, color, children)
+                    this.renderPlaceholder(avatarTheme, effectiveColor, children)
+                )}
+
+                {/* Status indicator */}
+                {showStatus && avatarStatus !== 'offline' && (
+                    <div className="avatar-status-indicator" />
+                )}
+
+                {/* Children */}
+                {children && (
+                    <div className="avatar-children">
+                        {children}
+                    </div>
                 )}
             </div>
         );

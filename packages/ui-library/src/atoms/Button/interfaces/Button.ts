@@ -58,6 +58,16 @@ export interface IButtonStyleConfig {
 }
 
 /**
+ * Button animation options
+ */
+export type ButtonAnimation = 'none' | 'scale' | 'slide' | 'fade' | 'bounce';
+
+/**
+ * Button shape options
+ */
+export type ButtonShape = 'default' | 'pill' | 'square' | 'rounded';
+
+/**
  * Consolidated Button component props interface
  * 
  * Merges all features from atoms/Button, components/Button, and components/interactive/Button
@@ -102,6 +112,10 @@ export interface IButtonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     onBlur?: (event: React.FocusEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
     /** Keyboard handler for button */
     onKeyDown?: (event: React.KeyboardEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
+    /** Mouse enter handler */
+    onMouseEnter?: (event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
+    /** Mouse leave handler */
+    onMouseLeave?: (event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
     /** Style configuration options */
     styleConfig?: IButtonStyleConfig;
     /** Custom CSS class names */
@@ -128,6 +142,26 @@ export interface IButtonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     formNoValidate?: boolean;
     /** Form target */
     formTarget?: string;
+
+    // Interactive Button features
+    /** Button animation type */
+    animation?: ButtonAnimation;
+    /** Button shape variant */
+    shape?: ButtonShape;
+    /** Whether button shows loading spinner */
+    showSpinner?: boolean;
+    /** Custom loading text */
+    loadingText?: string;
+    /** Button icon position */
+    iconPosition?: 'left' | 'right' | 'only';
+    /** Button elevation/shadow */
+    elevation?: 'none' | 'sm' | 'md' | 'lg';
+    /** Whether button has active state */
+    active?: boolean;
+    /** Button group association */
+    buttonGroup?: string;
+    /** Submit handler for form buttons */
+    onSubmit?: (event: React.FormEvent<HTMLButtonElement>) => void;
 }
 
 /**

@@ -11,7 +11,7 @@
 
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { AvatarVariant, AvatarSize, IAvatarStyleConfig } from '../interfaces/Avatar';
+import type { AvatarVariant, AvatarSize, IAvatarStyleConfig, AvatarStatus } from '../interfaces/Avatar';
 
 /**
  * Creates comprehensive avatar container styles using theme tokens
@@ -208,11 +208,104 @@ export const createAvatarErrorStyles = (
 `;
 
 /**
- * Gets avatar size using theme tokens
+ * Creates avatar status indicator styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {AvatarStatus} status - Avatar status
+ * @param {AvatarSize} size - Avatar size
+ * @returns {string} CSS string for status indicator
+ */
+export const createAvatarStatusStyles = (
+    theme: ThemeTokens,
+    status: AvatarStatus,
+    size: AvatarSize = 'md'
+): string => {
+    const avatarSize = getAvatarSize(theme, size);
+    const indicatorSize = `calc(${avatarSize} * 0.25)`;
+    const indicatorPosition = `calc(${avatarSize} * 0.75)`;
+
+    const statusColors = {
+        online: theme.colors.semantic.success,
+        away: theme.colors.semantic.warning,
+        offline: theme.colors.neutral[400],
+        busy: theme.colors.semantic.error
+    };
+
+    const statusColor = statusColors[status] || statusColors.offline;
+
+    return css`
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: ${indicatorSize};
+        height: ${indicatorSize};
+        background-color: ${statusColor};
+        border: 2px solid ${theme.colors.background.primary};
+        border-radius: 50%;
+        z-index: 1;
+        
+        ${status === 'away' && css`
+            &::after {
+                content: '';
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                width: 60%;
+                height: 60%;
+                background-color: ${theme.colors.background.primary};
+                border-radius: 50%;
+                transform: translate(-50%, -50%);
+            }
+        `}
+        
+        ${status === 'busy' && css`
+            animation: pulse 2s infinite;
+        `}
+        
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+    `;
+};
+
+/**
+ * Creates avatar container with status indicator styles
  * @param {ThemeTokens} theme - Theme tokens object
  * @param {AvatarSize} size - Avatar size
- * @returns {string} Size value in pixels
+ * @param {AvatarVariant} variant - Avatar variant
+ * @param {string} radius - Custom border radius
+ * @param {string} color - Custom background color
+ * @param {IAvatarStyleConfig} config - Style configuration options
+ * @param {AvatarStatus} status - Avatar status
+ * @param {boolean} showStatus - Whether to show status indicator
+ * @returns {string} CSS string for avatar styling
  */
+export const createAvatarContainerWithStatusStyles = (
+    theme: ThemeTokens,
+    size: AvatarSize = 'md',
+    variant: AvatarVariant = 'circle',
+    radius?: string,
+    color?: string,
+    config?: IAvatarStyleConfig,
+    status?: AvatarStatus,
+    showStatus?: boolean
+): string => {
+    const containerStyles = createAvatarContainerStyles(theme, size, variant, radius, color, config);
+    const statusStyles = showStatus && status ? createAvatarStatusStyles(theme, status, size) : '';
+
+    return css`
+        ${containerStyles}
+        position: relative;
+        
+        .avatar-status-indicator {
+            ${statusStyles}
+        }
+    `;
+};
 export const getAvatarSize = (theme: ThemeTokens, size: AvatarSize): string => {
     const sizeMap = {
         xs: '24px',
