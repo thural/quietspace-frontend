@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createRatingAnimations
 } from './styles/Rating.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Rating Component
@@ -232,9 +236,9 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
     }
 
     return (
-      <span className="rating-value">
+      <Text className="rating-value">
         {displayValue}
-      </span>
+      </Text>
     );
   };
 
@@ -251,9 +255,9 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
     }
 
     return (
-      <span className="rating-count">
+      <Text className="rating-count">
         ({count})
-      </span>
+      </Text>
     );
   };
 
@@ -261,21 +265,23 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
    * Render clear button
    */
   private renderClearButton = (): ReactNode => {
-    const { allowClear, disabled, readonly } = this.props;
+    const { allowClear, disabled, readonly, theme } = this.props;
     const { value } = this.state;
 
     if (!allowClear || disabled || readonly || value === 0) return null;
 
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="xs"
+        theme={theme}
         className="rating-clear"
         onClick={this.handleClear}
         disabled={disabled}
         aria-label="Clear rating"
       >
         ✕
-      </button>
+      </Button>
     );
   };
 
@@ -286,7 +292,7 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -301,33 +307,19 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
           🚨 Rating Error
         </div>
 
-        <p className={css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `}>
+        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

@@ -5,6 +5,10 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize, ComponentVariant } from '../../utils/types';
 import type { IEmojiInputProps, IEmojiInputState } from './interfaces/IEmojiInput';
 import { createEmojiInputStyles, createResponsiveStyles } from './styles/EmojiInput.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * EmojiInput Molecule Component
@@ -117,8 +121,10 @@ class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
     if (!showEmojiButton) return null;
 
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
+        theme={theme}
         className={css`
           background: none;
           border: none;
@@ -141,8 +147,8 @@ class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
         disabled={disabled}
         aria-label="Toggle emoji picker"
       >
-        😊
-      </button>
+        <Text variant="body1">😊</Text>
+      </Button>
     );
   };
 
@@ -158,7 +164,7 @@ class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
     const commonEmojis = ['😀', '😂', '😍', '🤔', '😎', '👍', '👎', '❤️', '🔥', '✨', '🎉'];
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         position: absolute;
         top: 100%;
         left: 0;
@@ -178,9 +184,11 @@ class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
           gap: ${theme.spacing.sm};
         `}>
           {commonEmojis.map((emoji, index) => (
-            <button
+            <Button
               key={index}
-              type="button"
+              variant="ghost"
+              size="xs"
+              theme={theme}
               className={css`
                 background: none;
                 border: none;
@@ -197,11 +205,11 @@ class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
               `}
               onClick={() => this.handleEmojiSelect(emoji)}
             >
-              {emoji}
-            </button>
+              <Text variant="body1">{emoji}</Text>
+            </Button>
           ))}
         </div>
-      </div>
+      </Container>
     );
   };
 

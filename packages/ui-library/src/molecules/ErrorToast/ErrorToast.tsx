@@ -11,6 +11,10 @@ import {
   createProgressStyles,
   createResponsiveStyles
 } from './styles/ErrorToast.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Error Toast Component
@@ -135,48 +139,30 @@ class ErrorToast extends PureComponent<IErrorToastProps, IErrorToastState> {
    * Render error state
    */
   private renderError = (error: Error): ReactNode => (
-    <div className={css`
+    <Container variant="default" className={css`
       padding: ${this.props.theme.spacing.lg};
       background: ${this.props.theme.colors.semantic.error};
       color: ${this.props.theme.colors.text.inverse};
       border-radius: ${this.props.theme.radius.md};
       text-align: center;
     `}>
-      <div className={css`
-        font-size: ${this.props.theme.typography.fontSize.lg};
-        font-weight: ${this.props.theme.typography.fontWeight.semibold};
-        margin-bottom: ${this.props.theme.spacing.sm};
-      `}>
+      <Text variant="h6" className={css`margin-bottom: ${this.props.theme.spacing.sm};`}>
         🚨 Toast Error
-      </div>
+      </Text>
 
-      <p className={css`
-        font-size: ${this.props.theme.typography.fontSize.base};
-        margin: 0 0 ${this.props.theme.spacing.md} 0;
-      `}>
+      <Text variant="body2" className={css`margin: 0 0 ${this.props.theme.spacing.md} 0;`}>
         {error.message}
-      </p>
+      </Text>
 
-      <button
+      <Button
+        variant="primary"
+        size="sm"
+        theme={this.props.theme}
         onClick={() => window.location.reload()}
-        className={css`
-          padding: ${this.props.theme.spacing.sm} ${this.props.theme.spacing.md};
-          background: ${this.props.theme.colors.brand[500]};
-          color: ${this.props.theme.colors.text.inverse};
-          border: none;
-          border-radius: ${this.props.theme.radius.sm};
-          font-size: ${this.props.theme.typography.fontSize.sm};
-          cursor: pointer;
-          transition: all 0.2s ease;
-          
-          &:hover {
-            background: ${this.props.theme.colors.brand[600]};
-          }
-        `}
       >
         🔄 Reload
-      </button>
-    </div>
+      </Button>
+    </Container>
   );
 
   public override render(): ReactNode {
@@ -236,15 +222,16 @@ class ErrorToast extends PureComponent<IErrorToastProps, IErrorToastState> {
         </div>
 
         {this.props.showClose && (
-          <button
-            className={css`
-              ${closeButtonStyles}
-            `}
+          <Button
+            variant="ghost"
+            size="xs"
+            theme={theme}
+            className={css`${closeButtonStyles}`}
             onClick={this.handleClose}
             aria-label="Dismiss error toast"
           >
             ✕
-          </button>
+          </Button>
         )}
 
         {this.props.showProgress && (

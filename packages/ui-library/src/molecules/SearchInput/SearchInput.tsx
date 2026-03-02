@@ -11,6 +11,10 @@ import {
   createErrorStyles,
   createResponsiveStyles
 } from './styles/SearchInput.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * SearchInput Molecule Component

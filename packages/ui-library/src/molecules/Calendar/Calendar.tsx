@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createCalendarAnimations
 } from './styles/Calendar.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Calendar Component
@@ -592,7 +596,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
    * Render footer
    */
   private renderFooter = (): ReactNode => {
-    const { footerRender, showToday } = this.props;
+    const { footerRender, showToday, theme } = this.props;
 
     if (footerRender) {
       return footerRender(this.state.currentDate);
@@ -601,14 +605,17 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     if (!showToday) return null;
 
     return (
-      <div className="calendar-footer">
-        <button
+      <Container variant="default" className="calendar-footer">
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={theme}
           className="calendar-today-button"
           onClick={this.goToToday}
         >
           Today
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 
@@ -619,10 +626,10 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     const { loadingMessage } = this.props;
 
     return (
-      <div className="calendar-loading">
+      <Container variant="default" className="calendar-loading">
         <div className="calendar-spinner">⏳</div>
         {loadingMessage}
-      </div>
+      </Container>
     );
   };
 
@@ -633,7 +640,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -648,33 +655,19 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
           🚨 Calendar Error
         </div>
 
-        <p className={css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `}>
+        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

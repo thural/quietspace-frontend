@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createChipAnimations
 } from './styles/Chip.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Chip Component
@@ -151,7 +155,7 @@ class Chip extends React.PureComponent<IChipProps, IChipState> {
    * Render close button
    */
   private renderCloseButton = (): ReactNode => {
-    const { closable, closeIcon, closeRender } = this.props;
+    const { closable, closeIcon, closeRender, theme } = this.props;
 
     if (!closable) return null;
 
@@ -160,14 +164,16 @@ class Chip extends React.PureComponent<IChipProps, IChipState> {
     }
 
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="xs"
+        theme={theme}
         className="chip-close"
         onClick={this.handleClose}
         aria-label="Remove chip"
       >
         {closeIcon || '×'}
-      </button>
+      </Button>
     );
   };
 
@@ -178,7 +184,7 @@ class Chip extends React.PureComponent<IChipProps, IChipState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.sm} ${theme.spacing.md};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -193,13 +199,10 @@ class Chip extends React.PureComponent<IChipProps, IChipState> {
           🚨 Chip Error
         </div>
 
-        <p className={css`
-          margin: 0;
-          font-size: ${theme.typography.fontSize.xs};
-        `}>
+        <Text variant="body2" className={css`margin: 0; font-size: ${theme.typography.fontSize.xs};`}>
           {error.message}
-        </p>
-      </div>
+        </Text>
+      </Container>
     );
   };
 

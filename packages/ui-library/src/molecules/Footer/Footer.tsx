@@ -14,6 +14,10 @@ import {
   createResponsiveStyles,
   createFooterAnimations
 } from './styles/Footer.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Footer Component
@@ -287,13 +291,13 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     }
 
     return (
-      <div className="footer-logo" onClick={this.handleLogoClick}>
+      <Container variant="default" className="footer-logo" onClick={this.handleLogoClick}>
         {logo || (
           <div className="footer-logo-text">
             {title || 'Footer'}
           </div>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -304,10 +308,10 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     const { loadingMessage } = this.props;
 
     return (
-      <div className="footer-loading">
+      <Container variant="default" className="footer-loading">
         <div className="footer-spinner">⏳</div>
         {loadingMessage}
-      </div>
+      </Container>
     );
   };
 
@@ -318,7 +322,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -333,33 +337,19 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
           🚨 Footer Error
         </div>
 
-        <p className={css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `}>
+        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

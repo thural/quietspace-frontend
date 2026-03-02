@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createSearchBarAnimations
 } from './styles/SearchBar.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * SearchBar Component
@@ -272,20 +276,22 @@ class SearchBar extends React.PureComponent<ISearchBarProps, ISearchBarState> {
    * Render clear button
    */
   private renderClearButton = (): ReactNode => {
-    const { showClear, clearIcon, disabled } = this.props;
+    const { showClear, clearIcon, disabled, theme } = this.props;
     const { value } = this.state;
 
     if (!showClear || !value || disabled) return null;
 
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="xs"
+        theme={theme}
         className="searchbar-clear"
         onClick={this.handleClear}
         aria-label="Clear search"
       >
         {clearIcon}
-      </button>
+      </Button>
     );
   };
 
@@ -293,20 +299,22 @@ class SearchBar extends React.PureComponent<ISearchBarProps, ISearchBarState> {
    * Render search button
    */
   private renderSearchButton = (): ReactNode => {
-    const { showSearch, searchIcon, disabled, loading } = this.props;
+    const { showSearch, searchIcon, disabled, loading, theme } = this.props;
 
     if (!showSearch) return null;
 
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
+        theme={theme}
         className="searchbar-search"
         onClick={this.handleSearch}
         disabled={disabled || loading}
         aria-label="Search"
       >
         {loading ? this.renderLoadingIcon() : searchIcon}
-      </button>
+      </Button>
     );
   };
 
@@ -384,7 +392,7 @@ class SearchBar extends React.PureComponent<ISearchBarProps, ISearchBarState> {
     }
 
     return (
-      <div className="searchbar-suggestions">
+      <Container variant="default" className="searchbar-suggestions">
         {filteredSuggestions.map((suggestion, index) => {
           if (suggestionRender) {
             return suggestionRender(suggestion, index);
@@ -421,7 +429,7 @@ class SearchBar extends React.PureComponent<ISearchBarProps, ISearchBarState> {
             </div>
           );
         })}
-      </div>
+      </Container>
     );
   };
 
@@ -432,7 +440,7 @@ class SearchBar extends React.PureComponent<ISearchBarProps, ISearchBarState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -447,33 +455,19 @@ class SearchBar extends React.PureComponent<ISearchBarProps, ISearchBarState> {
           🚨 SearchBar Error
         </div>
 
-        <p className={css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `}>
+        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

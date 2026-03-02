@@ -5,10 +5,14 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize, ComponentVariant } from '../../utils/types';
 import type { ISegmentedControlProps, ISegmentedControlItem, ISegmentedControlState } from './interfaces/ISegmentedControl';
 import {
-  createSegmentedControlStyles,
-  createSegmentButtonStyles,
-  createResponsiveStyles
+  createSegmentedContainerStyles,
+  createSegmentedButtonStyles,
+  createSegmentedResponsiveStyles
 } from './styles/SegmentedControl.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * SegmentedControl Molecule Component
@@ -60,8 +64,8 @@ class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedC
   private getSegmentedControlClasses = (): string => {
     const { theme, size = 'md', fullWidth = false, className } = this.props;
 
-    const baseStyles = createSegmentedControlStyles(theme, size);
-    const responsiveStyles = createResponsiveStyles(theme);
+    const baseStyles = createSegmentedContainerStyles(theme);
+    const responsiveStyles = createSegmentedResponsiveStyles(theme);
 
     return css`
       ${baseStyles}
@@ -80,7 +84,7 @@ class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedC
     const { theme, size = 'md', color } = this.props;
     const activeValue = this.getActiveValue();
 
-    return createSegmentButtonStyles(theme, item.value === activeValue, color, size);
+    return createSegmentedButtonStyles(theme, item.value === activeValue, color, size);
   };
 
   render(): ReactNode {
@@ -116,8 +120,11 @@ class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedC
         {...rest}
       >
         {data.map((item: ISegmentedControlItem) => (
-          <button
+          <Button
             key={item.value}
+            variant="ghost"
+            size="sm"
+            theme={theme}
             className={this.getButtonClasses(item)}
             disabled={disabled || item.disabled}
             onClick={() => this.handleValueChange(item.value)}
@@ -125,8 +132,8 @@ class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedC
             aria-checked={item.value === activeValue}
             aria-label={item.label}
           >
-            {item.label}
-          </button>
+            <Text variant="body2">{item.label}</Text>
+          </Button>
         ))}
         {children}
       </div>

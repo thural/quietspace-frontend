@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createFileUploaderAnimations
 } from './styles/FileUploader.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * FileUploader Component
@@ -385,7 +389,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
    * Render file item
    */
   private renderFileItem = (file: FileUploaderFile, index: number): ReactNode => {
-    const { fileRender, showProgress, showPreview } = this.props;
+    const { fileRender, showProgress, showPreview, theme } = this.props;
 
     if (fileRender) {
       return fileRender(file, index);
@@ -439,22 +443,26 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
           )}
 
           {file.status === 'error' && (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="xs"
+              theme={theme}
               className="file-uploader-action retry"
               onClick={() => this.handleRetryFile(file)}
             >
               🔄
-            </button>
+            </Button>
           )}
 
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
+            theme={theme}
             className="file-uploader-action remove"
             onClick={() => this.handleRemoveFile(file)}
           >
             ✕
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -467,10 +475,10 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
     const { loadingMessage } = this.props;
 
     return (
-      <div className="file-uploader-loading">
+      <Container variant="default" className="file-uploader-loading">
         <div className="file-uploader-spinner">⏳</div>
         {loadingMessage}
-      </div>
+      </Container>
     );
   };
 
@@ -481,7 +489,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -496,33 +504,19 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
           🚨 FileUploader Error
         </div>
 
-        <p className={css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `}>
+        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

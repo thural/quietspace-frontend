@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createPaginationAnimations
 } from './styles/Pagination.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Pagination Component
@@ -319,7 +323,7 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
    * Render pagination item
    */
   private renderItem = (item: IPaginationItem, index: number): ReactNode => {
-    const { itemRender, showTitle } = this.props;
+    const { itemRender, showTitle, theme } = this.props;
     const { current } = this.state;
 
     let content = item.label;
@@ -355,9 +359,11 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
     }
 
     return (
-      <button
+      <Button
         key={index}
-        type="button"
+        variant="ghost"
+        size="sm"
+        theme={theme}
         className={`pagination-item ${item.active ? 'active' : ''} ${item.disabled ? 'disabled' : ''} ${item.type === 'ellipsis' ? 'ellipsis' : ''}`}
         disabled={item.disabled}
         title={title}
@@ -366,7 +372,7 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
         aria-label={title}
       >
         {content}
-      </button>
+      </Button>
     );
   };
 
@@ -385,9 +391,9 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
     }
 
     return (
-      <span className="pagination-total">
+      <Text className="pagination-total">
         {start}-{end} of {total} items
-      </span>
+      </Text>
     );
   };
 
@@ -399,8 +405,8 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
     const { pageSize } = this.state;
 
     return (
-      <div className="pagination-size-changer">
-        <span className="pagination-label">{locale?.items_per_page}</span>
+      <Container variant="default" className="pagination-size-changer">
+        <Text className="pagination-label">{locale?.items_per_page}</Text>
         <select
           className="pagination-select"
           value={pageSize}
@@ -413,7 +419,7 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
             </option>
           ))}
         </select>
-      </div>
+      </Container>
     );
   };
 
@@ -425,8 +431,8 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
     const { inputValue } = this.state;
 
     return (
-      <div className="pagination-quick-jumper">
-        <span className="pagination-label">{locale?.jump_to}</span>
+      <Container variant="default" className="pagination-quick-jumper">
+        <Text className="pagination-label">{locale?.jump_to}</Text>
         <input
           type="text"
           className="pagination-input"
@@ -435,7 +441,7 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
           onKeyPress={this.handleInputKeyPress}
           disabled={disabled}
         />
-      </div>
+      </Container>
     );
   };
 
@@ -446,7 +452,7 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -461,33 +467,19 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
           🚨 Pagination Error
         </div>
 
-        <p className={css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `}>
+        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

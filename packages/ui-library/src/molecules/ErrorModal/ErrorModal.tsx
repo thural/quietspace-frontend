@@ -15,6 +15,10 @@ import {
   createCloseButtonStyles,
   createResponsiveStyles
 } from './styles/ErrorModal.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Error Modal Component
@@ -116,7 +120,7 @@ class ErrorModal extends PureComponent<IErrorModalProps, IErrorModalState> {
    * Render error state
    */
   private renderError = (error: Error): ReactNode => (
-    <div className={css`
+    <Container variant="default" className={css`
       padding: ${this.props.theme.spacing.lg};
       background: ${this.props.theme.colors.semantic.error};
       color: ${this.props.theme.colors.text.inverse};
@@ -128,36 +132,22 @@ class ErrorModal extends PureComponent<IErrorModalProps, IErrorModalState> {
         font-weight: ${this.props.theme.typography.fontWeight.semibold};
         margin-bottom: ${this.props.theme.spacing.sm};
       `}>
-        🚨 Modal Error
+        🚨 ErrorModal Error
       </div>
 
-      <p className={css`
-        font-size: ${this.props.theme.typography.fontSize.base};
-        margin: 0 0 ${this.props.theme.spacing.md} 0;
-      `}>
+      <Text variant="body2" className={css`margin: 0 0 ${this.props.theme.spacing.md} 0; font-size: ${this.props.theme.typography.fontSize.base};`}>
         {error.message}
-      </p>
+      </Text>
 
-      <button
+      <Button
+        variant="primary"
+        size="sm"
+        theme={this.props.theme}
         onClick={() => window.location.reload()}
-        className={css`
-          padding: ${this.props.theme.spacing.sm} ${this.props.theme.spacing.md};
-          background: ${this.props.theme.colors.brand[500]};
-          color: ${this.props.theme.colors.text.inverse};
-          border: none;
-          border-radius: ${this.props.theme.radius.sm};
-          font-size: ${this.props.theme.typography.fontSize.sm};
-          cursor: pointer;
-          transition: all 0.2s ease;
-          
-          &:hover {
-            background: ${this.props.theme.colors.brand[600]};
-          }
-        `}
       >
         🔄 Reload
-      </button>
-    </div>
+      </Button>
+    </Container>
   );
 
   public override render(): ReactNode {
@@ -228,15 +218,16 @@ class ErrorModal extends PureComponent<IErrorModalProps, IErrorModalState> {
             </h2>
 
             {this.props.showClose && (
-              <button
-                className={css`
-                  ${closeButtonStyles}
-                `}
+              <Button
+                variant="ghost"
+                size="xs"
+                theme={theme}
+                className={css`${closeButtonStyles}`}
                 onClick={this.handleClose}
                 aria-label="Close error modal"
               >
                 ✕
-              </button>
+              </Button>
             )}
           </div>
 
@@ -269,15 +260,16 @@ class ErrorModal extends PureComponent<IErrorModalProps, IErrorModalState> {
                 const buttonStyles = createActionButtonStyles(theme, index === 0 ? 'primary' : 'secondary');
 
                 return (
-                  <button
+                  <Button
                     key={index}
-                    className={css`
-                      ${buttonStyles}
-                    `}
+                    variant={index === 0 ? 'primary' : 'secondary'}
+                    size="sm"
+                    theme={theme}
+                    className={css`${buttonStyles}`}
                     onClick={() => this.handleAction(action)}
                   >
                     {action}
-                  </button>
+                  </Button>
                 );
               })}
             </div>

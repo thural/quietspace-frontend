@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createDropdownAnimations
 } from './styles/Dropdown.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Dropdown Component
@@ -310,7 +314,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
     }
 
     if (selectedOptions.length === 0) {
-      return <span className="dropdown-placeholder">{placeholder || 'Select...'}</span>;
+      return <Text className="dropdown-placeholder">{placeholder || 'Select...'}</Text>;
     }
 
     if (multi) {
@@ -328,7 +332,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
       );
     }
 
-    return <span className="dropdown-value">{selectedOptions[0].label}</span>;
+    return <Text className="dropdown-value">{selectedOptions[0].label}</Text>;
   };
 
   /**
@@ -338,7 +342,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -353,33 +357,19 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
           🚨 Dropdown Error
         </div>
 
-        <p className={css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `}>
+        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

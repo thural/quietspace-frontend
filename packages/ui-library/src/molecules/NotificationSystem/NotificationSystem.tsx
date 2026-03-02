@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createNotificationSystemAnimations
 } from './styles/NotificationSystem.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * NotificationSystem Component
@@ -346,9 +350,9 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
     }
 
     return (
-      <div className="notification-system-counter">
+      <Text variant="body2" className="notification-system-counter">
         {count} notification{count !== 1 ? 's' : ''}
-      </div>
+      </Text>
     );
   };
 
@@ -356,21 +360,23 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
    * Render clear button
    */
   private renderClearButton = (): ReactNode => {
-    const { clearButtonRender } = this.props;
+    const { clearButtonRender, theme } = this.props;
 
     if (clearButtonRender) {
       return clearButtonRender();
     }
 
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
+        theme={theme}
         className="notification-system-clear-button"
         onClick={this.handleClearAll}
         disabled={this.state.notifications.length === 0}
       >
         Clear All
-      </button>
+      </Button>
     );
   };
 
@@ -381,10 +387,10 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
     const { loadingMessage } = this.props;
 
     return (
-      <div className="notification-system-loading">
+      <Container variant="default" className="notification-system-loading">
         <div className="notification-system-spinner">⏳</div>
         {loadingMessage}
-      </div>
+      </Container>
     );
   };
 
@@ -395,7 +401,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -410,33 +416,19 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
           🚨 NotificationSystem Error
         </div>
 
-        <p className={css`
-          font-size: ${theme.typography.fontSize.base};
-          margin: 0 0 ${theme.spacing.md} 0;
-        `}>
+        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

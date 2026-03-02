@@ -16,6 +16,10 @@ import {
   createCharCountStyles,
   createResponsiveStyles
 } from './styles/InputBox.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Input Box Component
@@ -416,25 +420,29 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
               {rightIcon || rightSection}
 
               {shouldShowClearButton && (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  theme={theme}
                   className={clearButtonStyles}
                   onClick={this.handleClear}
                   aria-label="Clear input"
                 >
                   ✕
-                </button>
+                </Button>
               )}
 
               {shouldShowPasswordToggle && (
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  theme={theme}
                   className={passwordToggleStyles}
                   onClick={this.handlePasswordToggle}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? '👁️' : '👁️‍🗨️'}
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -443,29 +451,29 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
         {(helperText || errorMessage || errors.length > 0) && (
           <div id={`${id}-helper`}>
             {errors.length > 0 && (
-              <div className={errorTextStyles}>
+              <Text variant="body2" className={errorTextStyles}>
                 {errors[0]}
-              </div>
+              </Text>
             )}
 
             {errorMessage && errors.length === 0 && (
-              <div className={errorTextStyles}>
+              <Text variant="body2" className={errorTextStyles}>
                 {errorMessage}
-              </div>
+              </Text>
             )}
 
             {helperText && errors.length === 0 && !errorMessage && (
-              <div className={helperTextStyles}>
+              <Text variant="body2" className={helperTextStyles}>
                 {helperText}
-              </div>
+              </Text>
             )}
           </div>
         )}
 
         {showCharCount && maxLength && (
-          <div className={charCountStyles}>
+          <Text variant="caption" className={charCountStyles}>
             {value.length} / {maxLength}
-          </div>
+          </Text>
         )}
       </div>
     );

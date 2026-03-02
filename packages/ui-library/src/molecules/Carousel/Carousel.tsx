@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createCarouselAnimations
 } from './styles/Carousel.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Carousel Component
@@ -386,7 +390,7 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
    * Render thumbnails
    */
   private renderThumbnails = (): ReactNode => {
-    const { navigation, slides } = this.props;
+    const { navigation, slides, theme } = this.props;
     const { currentIndex } = this.state;
 
     if (!navigation?.showThumbnails || !slides || slides.length <= 1) return null;
@@ -394,15 +398,17 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
     return (
       <div className="carousel-thumbnails">
         {slides.map((slide, index) => (
-          <button
+          <Button
             key={slide.key}
-            type="button"
+            variant="ghost"
+            size="sm"
+            theme={theme}
             className={`carousel-thumbnail ${index === currentIndex ? 'active' : ''}`}
             onClick={() => this.handleIndicatorClick(index)}
             aria-label={`Go to slide ${index + 1}`}
           >
             {slide.thumbnail || `${index + 1}`}
-          </button>
+          </Button>
         ))}
       </div>
     );
@@ -415,10 +421,10 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
     const { loadingMessage } = this.props;
 
     return (
-      <div className="carousel-loading">
+      <Container variant="default" className="carousel-loading">
         <div className="carousel-spinner">⏳</div>
         {loadingMessage}
-      </div>
+      </Container>
     );
   };
 
@@ -429,9 +435,9 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
     const { emptyMessage } = this.props;
 
     return (
-      <div className="carousel-empty">
+      <Container variant="default" className="carousel-empty">
         {emptyMessage}
-      </div>
+      </Container>
     );
   };
 
@@ -464,25 +470,14 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
           {error.message}
         </p>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
+        </Button>
       </div>
     );
   };

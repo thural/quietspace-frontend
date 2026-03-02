@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createRadioAnimations
 } from './styles/Radio.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Radio Component
@@ -243,32 +247,21 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
           🚨 Radio Error
         </div>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
+        </Button>
       </div>
     );
   };
@@ -340,9 +333,9 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
         <label className={css`radio-label ${className || ''}`}>
           {label && labelPosition === 'left' && (
             <div className="radio-label-content">
-              <div className="radio-label-text">{label}</div>
+              <Text variant="body2" className="radio-label-text">{label}</Text>
               {description && (
-                <div className="radio-description">{description}</div>
+                <Text variant="caption" className="radio-description">{description}</Text>
               )}
             </div>
           )}
@@ -371,9 +364,10 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
               id={id}
             />
 
-            <button
-              ref={this.buttonRef}
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className="radio-button"
               role="radio"
               aria-checked={ariaChecked !== undefined ? ariaChecked : isChecked}
@@ -393,23 +387,23 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
             >
               <div className="radio-dot" />
               {this.renderRadioIcon()}
-            </button>
+            </Button>
           </div>
 
           {label && labelPosition === 'right' && (
             <div className="radio-label-content">
-              <div className="radio-label-text">{label}</div>
+              <Text variant="body2" className="radio-label-text">{label}</Text>
               {description && (
-                <div className="radio-description">{description}</div>
+                <Text variant="caption" className="radio-description">{description}</Text>
               )}
             </div>
           )}
         </label>
 
         {(helperText || hasError) && (
-          <div className="radio-helper-text">
+          <Text variant="caption" className="radio-helper-text">
             {hasError ? error : helperText}
-          </div>
+          </Text>
         )}
       </div>
     );

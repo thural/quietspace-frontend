@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -11,6 +9,10 @@ import {
   createResponsiveStyles,
   createProgressAnimations
 } from './styles/Progress.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Progress Component
@@ -286,7 +288,7 @@ class Progress extends React.PureComponent<IProgressProps, IProgressState> {
     const displayText = text || `${Math.round(percentage)}%`;
 
     return (
-      <div className={css`${containerStyles} ${responsiveStyles}`}>
+      <Container variant="default" className={css`${containerStyles} ${responsiveStyles}`}>
         <div
           id={id}
           className={css`
@@ -387,7 +389,7 @@ class Progress extends React.PureComponent<IProgressProps, IProgressState> {
             </div>
           )}
         </div>
-      </div>
+      </Container>
     );
   }
 }

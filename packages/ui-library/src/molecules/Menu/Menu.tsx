@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createMenuAnimations
 } from './styles/Menu.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Menu Component
@@ -195,9 +199,9 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
     }
 
     return (
-      <span className="menu-item-label">
+      <Text className="menu-item-label">
         {item.label}
-      </span>
+      </Text>
     );
   };
 
@@ -220,7 +224,7 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
    * Render menu item
    */
   private renderMenuItem = (item: IMenuItem, index: number): ReactNode => {
-    const { itemRender, disabled, mode, collapsed } = this.props;
+    const { itemRender, disabled, mode, collapsed, theme } = this.props;
     const { selectedKeys, openKeys } = this.state;
     const isSelected = selectedKeys.has(item.key);
     const isDisabled = disabled || item.disabled;
@@ -232,32 +236,35 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
 
     if (item.children && item.children.length > 0) {
       return (
-        <div key={item.key} className={`menu-submenu ${item.className || ''}`}>
-          <div
+        <Container key={item.key} className={`menu-submenu ${item.className || ''}`}>
+          <Container
             className="menu-submenu-title"
             onClick={() => this.handleSubmenuClick(item)}
           >
             {this.renderIcon(item)}
             {this.renderLabel(item)}
             {this.renderArrow(isExpanded)}
-          </div>
+          </Container>
 
-          <div className={`menu-submenu-children ${isExpanded ? 'expanded' : ''}`}>
+          <Container className={`menu-submenu-children ${isExpanded ? 'expanded' : ''}`}>
             {item.children.map((child, childIndex) => this.renderMenuItem(child, childIndex))}
-          </div>
-        </div>
+          </Container>
+        </Container>
       );
     }
 
     return (
-      <div
+      <Button
         key={item.key}
+        variant="ghost"
+        theme={theme}
         className={`menu-item ${item.className || ''} ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''} ${item.danger ? 'danger' : ''}`}
+        disabled={isDisabled}
         onClick={() => this.handleItemClick(item)}
       >
         {this.renderIcon(item)}
         {this.renderLabel(item)}
-      </div>
+      </Button>
     );
   };
 
