@@ -37,7 +37,15 @@ export class Input extends PureComponent<IInputProps, IInputState> {
     multiline: false,
     showCharacterCount: false,
     className: '',
-    testId: 'input'
+    testId: 'input',
+    startAdornment: undefined,
+    endAdornment: undefined,
+    label: undefined,
+    helperText: undefined,
+    errorText: undefined,
+    onMouseEnter: undefined,
+    onMouseLeave: undefined,
+    onClick: undefined
   };
 
   constructor(props: IInputProps) {

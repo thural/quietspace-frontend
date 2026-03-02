@@ -142,7 +142,7 @@ export const createToastStyles = (theme: ThemeTokens, config: IToastStyleConfig 
     }
     
     .toast-title {
-      font-size: ${theme.typography.fontSize.md};
+      font-size: ${theme.typography.fontSize.base};
       font-weight: ${theme.typography.fontWeight.semibold};
       line-height: 1.2;
       margin: 0;
@@ -255,7 +255,7 @@ export const createResponsiveStyles = (theme: ThemeTokens): string => css`
       .toast-icon {
         width: 16px;
         height: 16px;
-        font-size: ${theme.typography.fontSize.md};
+        font-size: ${theme.typography.fontSize.base};
       }
       
       .toast-title {
@@ -268,3 +268,176 @@ export const createResponsiveStyles = (theme: ThemeTokens): string => css`
     }
   }
 `;
+
+/**
+ * Creates toast container styles for queue management
+ * @param {ToastPosition} position - Container position
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Container options
+ * @returns {string} CSS string for container styling
+ */
+export const createToastContainerStyles = (
+  position: ToastPosition,
+  theme: ThemeTokens,
+  options: {
+    spacing?: 'xs' | 'sm' | 'md' | 'lg';
+    zIndex?: number;
+  } = {}
+): string => {
+  const spacingMap = {
+    xs: theme.spacing.xs,
+    sm: theme.spacing.sm,
+    md: theme.spacing.md,
+    lg: theme.spacing.lg
+  };
+
+  const spacing = options.spacing ? spacingMap[options.spacing] : theme.spacing.md;
+  const zIndex = options.zIndex || 9999;
+
+  const positionStyles = {
+    'top-right': css`
+      top: ${spacing};
+      right: ${spacing};
+    `,
+    'top-left': css`
+      top: ${spacing};
+      left: ${spacing};
+    `,
+    'top-center': css`
+      top: ${spacing};
+      left: 50%;
+      transform: translateX(-50%);
+    `,
+    'bottom-right': css`
+      bottom: ${spacing};
+      right: ${spacing};
+    `,
+    'bottom-left': css`
+      bottom: ${spacing};
+      left: ${spacing};
+    `,
+    'bottom-center': css`
+      bottom: ${spacing};
+      left: 50%;
+      transform: translateX(-50%);
+    `
+  };
+
+  return css`
+    position: fixed;
+    z-index: ${zIndex};
+    pointer-events: none;
+    ${positionStyles[position] || positionStyles['top-right']}
+    
+    .toast-container-item {
+      pointer-events: auto;
+      margin-bottom: ${spacing};
+      
+      &:last-child {
+        margin-bottom: 0;
+      }
+    }
+  `;
+};
+
+/**
+ * Creates toast action button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for action button styling
+ */
+export const createToastActionStyles = (theme: ThemeTokens): string => css`
+  .toast-action {
+    background: none;
+    border: none;
+    color: ${theme.colors.text.inverse};
+    cursor: pointer;
+    font-size: ${theme.typography.fontSize.sm};
+    font-weight: ${theme.typography.fontWeight.medium};
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    border-radius: ${theme.radius.sm};
+    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    &:active {
+      background: rgba(255, 255, 255, 0.1);
+    }
+  }
+`;
+
+/**
+ * Creates toast hover pause styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for hover pause styling
+ */
+export const createToastHoverStyles = (theme: ThemeTokens): string => css`
+  .toast:hover {
+    transform: translateY(-2px);
+    box-shadow: ${theme.shadows.lg};
+    
+    &.toast-paused {
+      .toast-progress {
+        animation-play-state: paused;
+      }
+    }
+  }
+`;
+
+/**
+ * Creates comprehensive toast styles with all organism features
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Style options
+ * @returns {string} Complete CSS string for toast styling
+ */
+export const createUnifiedToastStyles = (
+  theme: ThemeTokens,
+  options: {
+    variant?: ToastVariant;
+    size?: ComponentSize;
+    position?: ToastPosition;
+    isOpen?: boolean;
+    showProgress?: boolean;
+    clickable?: boolean;
+    animationDuration?: number;
+    spacing?: 'xs' | 'sm' | 'md' | 'lg';
+    maxToasts?: number;
+    pauseOnHover?: boolean;
+    zIndex?: number;
+  } = {}
+): string => {
+  const {
+    variant = 'default',
+    size = 'md',
+    position = 'top-right',
+    isOpen = false,
+    showProgress = false,
+    clickable = false,
+    animationDuration = 300,
+    spacing = 'md',
+    maxToasts = 5,
+    pauseOnHover = true,
+    zIndex = 9999
+  } = options;
+
+  const baseStyles = createToastStyles(theme, {
+    variant,
+    size,
+    isOpen,
+    showProgress,
+    clickable,
+    animationDuration
+  });
+
+  const containerStyles = createToastContainerStyles(position, theme, { spacing, zIndex });
+  const actionStyles = createToastActionStyles(theme);
+  const hoverStyles = pauseOnHover ? createToastHoverStyles(theme) : '';
+
+  return css`
+    ${baseStyles}
+    ${containerStyles}
+    ${actionStyles}
+    ${hoverStyles}
+  `;
+};

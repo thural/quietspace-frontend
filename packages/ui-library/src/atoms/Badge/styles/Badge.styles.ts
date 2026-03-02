@@ -2,31 +2,7 @@
 import { css, keyframes } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../../utils/types';
-
-/**
- * Badge variant types
- */
-export type BadgeVariant = 
-  | 'default'
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'warning'
-  | 'error'
-  | 'info'
-  | 'light'
-  | 'dark'
-  | 'outline'
-  | 'ghost';
-
-/**
- * Badge shape types
- */
-export type BadgeShape = 
-  | 'rounded'
-  | 'square'
-  | 'pill'
-  | 'circle';
+import type { BadgeVariant, BadgeShape, BadgePosition } from '../interfaces/IBadge';
 
 /**
  * Badge animation keyframes
@@ -176,6 +152,11 @@ const getVariantStyles = (variant: BadgeVariant, theme: ThemeTokens) => {
       color: theme.colors.neutral[600],
       border: `1px solid transparent`,
     },
+    filled: {
+      backgroundColor: theme.colors.brand[500],
+      color: theme.colors.text.inverse,
+      border: `1px solid ${theme.colors.brand[500]}`,
+    },
   };
 
   return variantMap[variant] || variantMap.default;
@@ -198,6 +179,15 @@ const getShapeStyles = (shape: BadgeShape) => {
     circle: {
       borderRadius: '50%',
       aspectRatio: '1',
+    },
+    left: {
+      borderRadius: '0.375rem 0 0 0.375rem',
+    },
+    right: {
+      borderRadius: '0.375rem 0.375rem 0 0',
+    },
+    center: {
+      borderRadius: '0.375rem',
     },
   };
 
@@ -379,7 +369,7 @@ export const createDotBadgeStyles = (
   size: ComponentSize = 'md'
 ): string => {
   const variantStyles = getVariantStyles(variant, theme);
-  
+
   const sizeMap = {
     xs: { width: '6px', height: '6px' },
     sm: { width: '8px', height: '8px' },
@@ -415,7 +405,7 @@ export const createCountBadgeStyles = (
   size: ComponentSize = 'md'
 ): string => {
   const variantStyles = getVariantStyles(variant, theme);
-  
+
   const sizeMap = {
     xs: { fontSize: theme.typography.fontSize.xs, padding: '2px 6px' },
     sm: { fontSize: theme.typography.fontSize.sm, padding: '2px 8px' },
@@ -486,3 +476,162 @@ export const createResponsiveStyles = (theme: ThemeTokens): string => css`
     height: ${theme.spacing.md};
   }
 `;
+
+/**
+ * Creates badge position styles (display component feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {BadgePosition} position - Badge position
+ * @returns {string} CSS string for positioning
+ */
+export const createBadgePositionStyles = (theme: ThemeTokens, position: BadgePosition): string => {
+  const positionMap = {
+    'top-right': css`
+      top: 0;
+      right: 0;
+      transform: translate(50%, -50%);
+    `,
+    'top-left': css`
+      top: 0;
+      left: 0;
+      transform: translate(-50%, -50%);
+    `,
+    'bottom-right': css`
+      bottom: 0;
+      right: 0;
+      transform: translate(50%, 50%);
+    `,
+    'bottom-left': css`
+      bottom: 0;
+      left: 0;
+      transform: translate(-50%, 50%);
+    `,
+    'top': css`
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    `,
+    'bottom': css`
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    `,
+    'left': css`
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+    `,
+    'right': css`
+      top: 50%;
+      right: 0;
+      transform: translateY(-50%);
+    `,
+    'center': css`
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    `
+  };
+
+  return positionMap[position] || positionMap['top-right'];
+};
+
+/**
+ * Creates badge count styles (display component feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {number} count - Count value
+ * @param {number} maxCount - Maximum count to display
+ * @returns {string} CSS string for count styling
+ */
+export const createBadgeCountStyles = (theme: ThemeTokens, count: number, maxCount: number = 99): string => css`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: ${theme.spacing.lg};
+  height: ${theme.spacing.lg};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  background: ${theme.colors.semantic.error};
+  color: ${theme.colors.text.inverse};
+  border-radius: ${theme.radius.full};
+  font-size: ${theme.typography.fontSize.xs};
+  font-weight: ${theme.typography.fontWeight.bold};
+  line-height: 1;
+  
+  ${count > maxCount ? css`
+    &::after {
+      content: '+${maxCount}';
+    }
+  ` : ''}
+`;
+
+/**
+ * Creates badge dot indicator styles (display component feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for dot styling
+ */
+export const createBadgeDotStyles = (theme: ThemeTokens): string => css`
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 6px;
+  height: 6px;
+  background: ${theme.colors.semantic.error};
+  border-radius: ${theme.radius.full};
+  border: 2px solid ${theme.colors.background.primary};
+`;
+
+/**
+ * Creates comprehensive badge styles with all display component features
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Style options
+ * @returns {string} Complete CSS string for badge styling
+ */
+export const createUnifiedBadgeStyles = (
+  theme: ThemeTokens,
+  options: {
+    variant?: BadgeVariant;
+    size?: ComponentSize;
+    shape?: BadgeShape;
+    interactive?: boolean;
+    disabled?: boolean;
+    visible?: boolean;
+    position?: BadgePosition;
+    dot?: boolean;
+    count?: boolean;
+    countValue?: number;
+    maxCount?: number;
+    showZero?: boolean;
+  } = {}
+): string => {
+  const {
+    variant = 'default',
+    size = 'md',
+    shape = 'rounded',
+    interactive = false,
+    disabled = false,
+    visible = true,
+    position,
+    dot = false,
+    count = false,
+    countValue,
+    maxCount = 99,
+    showZero = false
+  } = options;
+
+  const baseStyles = createBadgeStyles(theme, variant, size, shape);
+
+  return css`
+    ${baseStyles}
+    
+    ${position ? createBadgePositionStyles(theme, position) : ''}
+    
+    ${dot ? createBadgeDotStyles(theme) : ''}
+    
+    ${count ? createBadgeCountStyles(theme, countValue || 0, maxCount) : ''}
+    
+    ${count && !showZero && countValue === 0 ? css`
+      .badge-count {
+        display: none;
+      }
+    ` : ''}
+  `;
+};

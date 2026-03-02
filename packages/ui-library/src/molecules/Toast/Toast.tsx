@@ -4,9 +4,9 @@ import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { IToastProps, IToastState } from './interfaces/IToast';
+import type { IToastProps, IToastState, IToastItem } from './interfaces/IToast';
 import {
-  createToastStyles,
+  createUnifiedToastStyles,
   createContainerStyles,
   createResponsiveStyles
 } from './styles/Toast.styles';
@@ -33,7 +33,10 @@ class Toast extends React.PureComponent<IToastProps, IToastState> {
     persistent: false,
     clickable: false,
     animationDuration: 300,
-    ariaLive: 'polite'
+    ariaLive: 'polite',
+    maxToasts: 5,
+    spacing: 'md',
+    pauseOnHover: true
   };
 
   private progressInterval: NodeJS.Timeout | null = null;
@@ -48,8 +51,12 @@ class Toast extends React.PureComponent<IToastProps, IToastState> {
       isVisible: props.isOpen || false,
       progress: 0,
       isHovered: false,
-      remainingTime: props.duration || 5000
+      remainingTime: props.duration || 5000,
+      toastQueue: props.toasts || [],
+      nextKey: 1
     };
+    this.progressInterval = null;
+    this.hoverTimeout = null;
   }
 
   /**
@@ -328,6 +335,7 @@ class Toast extends React.PureComponent<IToastProps, IToastState> {
       message,
       description,
       autoClose = true,
+      duration = 5000,
       showCloseButton = true,
       closeButtonIcon,
       showProgress = false,
@@ -336,6 +344,8 @@ class Toast extends React.PureComponent<IToastProps, IToastState> {
       onClick,
       onClose,
       onAfterClose,
+      onBeforeOpen,
+      onAfterOpen,
       className,
       testId,
       id,
@@ -344,23 +354,30 @@ class Toast extends React.PureComponent<IToastProps, IToastState> {
       ariaLive = 'polite',
       zIndex,
       maxWidth,
-      animationDuration = 300
+      animationDuration = 300,
+      maxToasts = 5,
+      spacing = 'md',
+      pauseOnHover = true
     } = this.props;
 
-    const { isMounted, isVisible, isAnimating, progress, isHovered } = this.state;
+    const { isMounted, isVisible, isAnimating, progress, isHovered, toastQueue } = this.state;
 
     if (!isMounted) {
       return null;
     }
 
-    const toastStyles = createToastStyles(theme, {
+    const toastStyles = createUnifiedToastStyles(theme, {
       variant,
       size,
       position,
       isOpen: isVisible,
       showProgress,
       clickable,
-      animationDuration
+      animationDuration,
+      spacing,
+      maxToasts,
+      pauseOnHover,
+      zIndex
     });
     const containerStyles = createContainerStyles(theme);
     const responsiveStyles = createResponsiveStyles(theme);

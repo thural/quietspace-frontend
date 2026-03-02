@@ -1,7 +1,7 @@
 /** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ITabsStyleConfig } from '../interfaces/ITabs';
+import type { ITabsStyleConfig, TabVariant, TabOrientation } from '../interfaces/ITabs';
 import type { ComponentSize } from '../../../utils/types';
 
 /**
@@ -104,6 +104,49 @@ export const createTabsStyles = (theme: ThemeTokens, config: ITabsStyleConfig = 
           color: ${theme.colors.text.primary};
           background: ${theme.colors.background.primary};
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+      }
+    `,
+    outlined: css`
+      background: transparent;
+      border: 1px solid ${theme.colors.border.medium};
+      border-radius: ${theme.radius.md};
+      
+      .tab-item {
+        background: transparent;
+        border: none;
+        color: ${theme.colors.text.secondary};
+        
+        &:hover {
+          color: ${theme.colors.text.primary};
+          background: ${theme.colors.background.secondary};
+        }
+        
+        &.active {
+          color: ${theme.colors.brand[500]};
+          background: ${theme.colors.background.primary};
+          border: 1px solid ${theme.colors.brand[500]};
+        }
+      }
+    `,
+    filled: css`
+      background: ${theme.colors.background.secondary};
+      border: none;
+      border-radius: ${theme.radius.md};
+      
+      .tab-item {
+        background: transparent;
+        border: none;
+        color: ${theme.colors.text.secondary};
+        
+        &:hover {
+          color: ${theme.colors.text.primary};
+          background: ${theme.colors.background.tertiary};
+        }
+        
+        &.active {
+          color: ${theme.colors.text.inverse};
+          background: ${theme.colors.brand[500]};
         }
       }
     `
@@ -544,3 +587,190 @@ export const createResponsiveStyles = (theme: ThemeTokens): string => css`
     }
   }
 `;
+
+/**
+ * Creates tab color styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} color - Tab color variant
+ * @returns {string} CSS string for color styling
+ */
+export const createTabColorStyles = (theme: ThemeTokens, color: string): string => {
+  const colorMap = {
+    primary: css`
+      color: ${theme.colors.brand[500]};
+      border-color: ${theme.colors.brand[500]};
+      background: ${theme.colors.background.primary};
+    `,
+    secondary: css`
+      color: ${theme.colors.text.primary};
+      border-color: ${theme.colors.border.medium};
+      background: ${theme.colors.background.secondary};
+    `,
+    success: css`
+      color: ${theme.colors.semantic.success};
+      border-color: ${theme.colors.semantic.success};
+      background: ${theme.colors.background.primary};
+    `,
+    warning: css`
+      color: ${theme.colors.semantic.warning};
+      border-color: ${theme.colors.semantic.warning};
+      background: ${theme.colors.background.primary};
+    `,
+    error: css`
+      color: ${theme.colors.semantic.error};
+      border-color: ${theme.colors.semantic.error};
+      background: ${theme.colors.background.primary};
+    `,
+    info: css`
+      color: ${theme.colors.semantic.info};
+      border-color: ${theme.colors.semantic.info};
+      background: ${theme.colors.background.primary};
+    `
+  };
+
+  return colorMap[color as keyof typeof colorMap] || colorMap.primary;
+};
+
+/**
+ * Creates tab indicator styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} color - Tab color variant
+ * @returns {string} CSS string for indicator styling
+ */
+export const createTabIndicatorStyles = (theme: ThemeTokens, color: string): string => {
+  const colorMap = {
+    primary: theme.colors.brand[500],
+    secondary: theme.colors.text.primary,
+    success: theme.colors.semantic.success,
+    warning: theme.colors.semantic.warning,
+    error: theme.colors.semantic.error,
+    info: theme.colors.semantic.info
+  };
+
+  return css`
+    .tab-indicator {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 2px;
+      background: ${colorMap[color as keyof typeof colorMap] || colorMap.primary};
+      border-radius: ${theme.radius.sm};
+      transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+    }
+  `;
+};
+
+/**
+ * Creates tab focus styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for focus styling
+ */
+export const createTabFocusStyles = (theme: ThemeTokens): string => css`
+  .tab-item:focus-visible {
+    outline: 2px solid ${theme.colors.brand[500]};
+    outline-offset: 2px;
+    border-radius: ${theme.radius.md};
+  }
+`;
+
+/**
+ * Creates comprehensive tabs styles with all organism features
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Style options
+ * @returns {string} Complete CSS string for tabs styling
+ */
+export const createUnifiedTabsStyles = (
+  theme: ThemeTokens,
+  options: {
+    size?: ComponentSize;
+    variant?: TabVariant;
+    orientation?: TabOrientation;
+    position?: 'top' | 'right' | 'bottom' | 'left';
+    color?: string;
+    showIndicator?: boolean;
+    animated?: boolean;
+    centered?: boolean;
+    grow?: boolean;
+    justify?: string | boolean;
+    showBorder?: boolean;
+    scrollable?: boolean;
+    disabled?: boolean;
+    loading?: boolean;
+  } = {}
+): string => {
+  const {
+    size = 'md',
+    variant = 'default',
+    orientation = 'horizontal',
+    position = 'top',
+    color = 'primary',
+    showIndicator = true,
+    animated = true,
+    centered = false,
+    grow = false,
+    justify = false,
+    showBorder = true,
+    scrollable = false,
+    disabled = false,
+    loading = false
+  } = options;
+
+  const baseStyles = createTabsStyles(theme, {
+    size,
+    variant,
+    orientation,
+    position,
+    showContent: true,
+    animated,
+    centered,
+    grow,
+    justify: !!justify,
+    showBorder,
+    scrollable,
+    showOverflowIndicators: scrollable
+  });
+
+  const colorStyles = createTabColorStyles(theme, color);
+  const indicatorStyles = showIndicator ? createTabIndicatorStyles(theme, color) : '';
+  const focusStyles = createTabFocusStyles(theme);
+
+  return css`
+    ${baseStyles}
+    ${colorStyles}
+    ${indicatorStyles}
+    ${focusStyles}
+    
+    ${disabled ? `
+      .tab-item {
+        opacity: 0.6;
+        cursor: not-allowed;
+        pointer-events: none;
+      }
+    ` : ''}
+    
+    ${loading ? `
+      .tab-item {
+        position: relative;
+        pointer-events: none;
+        
+        &::after {
+          content: '';
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 16px;
+          height: 16px;
+          border: 2px solid ${theme.colors.brand[500]};
+          border-radius: 50%;
+          border-top-color: transparent;
+          animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+          to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+      }
+    ` : ''}
+  `;
+};

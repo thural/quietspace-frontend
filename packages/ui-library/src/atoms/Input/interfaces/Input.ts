@@ -14,19 +14,28 @@ import type { ComponentSize } from '../../../utils/types';
 
 /**
  * Input variant options for different visual styles
+ * Consolidated from all input implementations
  */
-export type InputVariant = 'default' | 'outlined' | 'filled';
+export type InputVariant = 'default' | 'outlined' | 'filled' | 'underlined';
 
 /**
  * Input state options for validation states
+ * Consolidated from all input implementations
  */
 export type InputState = 'default' | 'error' | 'success' | 'warning';
 
 /**
+ * Input type for HTML input element
+ * Consolidated from all input implementations
+ */
+export type InputType = 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search' | 'textarea';
+
+/**
  * Input component state interface
+ * Consolidated from all input implementations
  */
 export interface IInputState {
-    /** Whether the input is focused */
+    /** Whether input is focused */
     isFocused?: boolean;
     /** Current character count for character count display */
     characterCount?: number;
@@ -34,10 +43,15 @@ export interface IInputState {
     isLoading?: boolean;
     /** Error state */
     hasError?: boolean;
+    /** Error details */
+    error?: Error | null;
+    /** Component mounted state */
+    mounted?: boolean;
 }
 
 /**
  * Input style configuration options
+ * Consolidated from all input implementations
  */
 export interface IInputStyleConfig {
     /** Input variant */
@@ -63,8 +77,11 @@ export interface IInputStyleConfig {
  * enterprise-grade TypeScript support and comprehensive documentation.
  */
 export interface IInputProps {
+    /** Theme tokens for styling */
+    theme: ThemeTokens;
+
     /** Basic input props */
-    type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url' | 'search';
+    type?: InputType;
     placeholder?: string;
     value?: string | number;
     defaultValue?: string | number;
@@ -102,7 +119,6 @@ export interface IInputProps {
     endAdornment?: ReactNode;
 
     /** Theme and styling */
-    theme: ThemeTokens;
     className?: string;
     testId?: string;
     inputProps?: Record<string, any>;
@@ -114,6 +130,9 @@ export interface IInputProps {
     onBlur?: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     onKeyDown?: (event: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
     onCtrlEnter?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+    onMouseEnter?: (event: React.MouseEvent<HTMLInputElement>) => void;
+    onMouseLeave?: (event: React.MouseEvent<HTMLInputElement>) => void;
+    onClick?: (event: React.MouseEvent<Element, MouseEvent>) => void;
 
     /** Additional HTML attributes */
     [key: string]: any;

@@ -1,11 +1,11 @@
 /**
  * Badge Component Interface
  * 
- * Enterprise-grade interface definitions for the Badge atom
+ * Enterprise-grade interface definitions for Badge atom
  * following strict TypeScript typing and accessibility standards.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 3.0.0 - Consolidated with display component features
  */
 
 import type { ReactNode } from 'react';
@@ -13,7 +13,7 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../../utils/types';
 
 /**
- * Badge variant types
+ * Badge variant types (consolidated from atoms and display components)
  */
 export type BadgeVariant =
   | 'default'
@@ -26,7 +26,8 @@ export type BadgeVariant =
   | 'light'
   | 'dark'
   | 'outline'
-  | 'ghost';
+  | 'ghost'
+  | 'filled';
 
 /**
  * Badge shape types
@@ -35,7 +36,10 @@ export type BadgeShape =
   | 'rounded'
   | 'square'
   | 'pill'
-  | 'circle';
+  | 'circle'
+  | 'left'
+  | 'right'
+  | 'center';
 
 /**
  * Badge position types for overlay badges
@@ -52,7 +56,7 @@ export type BadgePosition =
   | 'center';
 
 /**
- * Badge style configuration
+ * Badge style configuration interface
  */
 export interface IBadgeStyleConfig {
   /** Custom CSS classes */
@@ -94,13 +98,18 @@ export interface IBadgeStyleConfig {
 }
 
 /**
- * Badge component props
+ * Badge component props interface
+ * Consolidated from atoms and display Badge implementations
  */
 export interface IBadgeProps {
   /** Theme tokens for styling */
   theme: ThemeTokens;
   /** Badge content */
   children?: ReactNode;
+  /** Left section content */
+  leftSection?: ReactNode;
+  /** Right section content */
+  rightSection?: ReactNode;
   /** Style configuration */
   styleConfig?: IBadgeStyleConfig;
   /** Badge variant */
@@ -127,7 +136,7 @@ export interface IBadgeProps {
   maxCount?: number;
   /** Whether to show zero count */
   showZero?: boolean;
-  /** Badge click handler */
+  /** Click handler */
   onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
   /** Custom render props */
   renderProps?: {
@@ -145,14 +154,14 @@ export interface IBadgeProps {
     'aria-live'?: 'polite' | 'assertive' | 'off';
     role?: string;
   };
+  /** Additional CSS class name */
+  className?: string;
   /** Test ID for testing */
   testId?: string;
-  /** Additional CSS classes */
-  className?: string;
-  /** Additional inline styles */
-  style?: React.CSSProperties;
   /** Element ID */
   id?: string;
+  /** Additional inline styles */
+  style?: React.CSSProperties;
 }
 
 /**

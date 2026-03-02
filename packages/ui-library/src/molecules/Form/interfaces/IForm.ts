@@ -5,7 +5,7 @@
  * with theme integration and responsive design.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 3.0.0 - Consolidated with organism features
  */
 
 import type { ReactNode } from 'react';
@@ -13,9 +13,9 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../../utils/types';
 
 /**
- * Form variant types
+ * Form variant types (consolidated)
  */
-export type FormVariant = 'default' | 'primary' | 'secondary' | 'outline' | 'ghost';
+export type FormVariant = 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' | 'compact' | 'spacious';
 
 /**
  * Form layout types
@@ -23,7 +23,7 @@ export type FormVariant = 'default' | 'primary' | 'secondary' | 'outline' | 'gho
 export type FormLayout = 'vertical' | 'horizontal' | 'inline' | 'grid';
 
 /**
- * Form field interface
+ * Form field interface (consolidated from molecules and organisms)
  */
 export interface IFormField {
   /** Field name */
@@ -64,6 +64,42 @@ export interface IFormField {
   className?: string;
   /** Field render */
   render?: (field: IFormField, value: unknown, onChange: (value: unknown) => void) => ReactNode;
+  /** Minimum length (organism) */
+  minLength?: number;
+  /** Maximum length (organism) */
+  maxLength?: number;
+  /** Minimum value (organism) */
+  min?: number;
+  /** Maximum value (organism) */
+  max?: number;
+  /** Pattern regex (organism) */
+  pattern?: string;
+  /** Custom validator function (organism) */
+  validator?: (value: unknown) => boolean | string;
+  /** Additional field props (organism) */
+  props?: Record<string, unknown>;
+}
+
+/**
+ * Form action button interface (organism)
+ */
+export interface IFormAction {
+  /** Unique action key */
+  key: string;
+  /** Button label */
+  label?: string;
+  /** Button type */
+  type?: 'button' | 'submit' | 'reset';
+  /** Button variant */
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  /** Whether action is disabled */
+  disabled?: boolean;
+  /** Button loading state */
+  loading?: boolean;
+  /** Action handler */
+  onClick?: () => void;
+  /** Button icon */
+  icon?: ReactNode;
 }
 
 /**
@@ -94,6 +130,7 @@ export interface IFormValidationResult {
 
 /**
  * Form component props interface
+ * Consolidates features from molecules and organisms Form implementations
  */
 export interface IFormProps {
   /** Theme object for token access (required for enterprise consistency) */
@@ -130,6 +167,8 @@ export interface IFormProps {
   values?: Record<string, unknown>;
   /** Form initial values */
   initialValues?: Record<string, unknown>;
+  /** Form actions (organism) */
+  actions?: IFormAction[];
   /** Form onSubmit handler */
   onSubmit?: (values: Record<string, unknown>) => void;
   /** Form onReset handler */
@@ -138,6 +177,8 @@ export interface IFormProps {
   onChange?: (values: Record<string, unknown>) => void;
   /** Form onValidate handler */
   onValidate?: (results: IFormValidationResult[]) => void;
+  /** Field change handler (organism) */
+  onFieldChange?: (fieldName: string, value: unknown, values: Record<string, unknown>) => void;
   /** Field render */
   fieldRender?: (field: IFormField, index: number) => ReactNode;
   /** Label render */
@@ -148,8 +189,16 @@ export interface IFormProps {
   errorRender?: (error: ReactNode, field: IFormField) => ReactNode;
   /** Help render */
   helpRender?: (help: ReactNode, field: IFormField) => ReactNode;
-  /** Additional CSS class name */
+  /** Whether to show field labels (organism) */
+  showLabels?: boolean;
+  /** Whether to show field errors (organism) */
+  showErrors?: boolean;
+  /** Whether to show field help text (organism) */
+  showHelpText?: boolean;
+  /** Form CSS class */
   className?: string;
+  /** Field CSS class (organism) */
+  fieldClassName?: string;
   /** Test ID for testing purposes */
   testId?: string;
   /** Custom form ID */
@@ -204,6 +253,18 @@ export interface IFormState {
   submitting: boolean;
   /** Form validation results */
   validationResults: IFormValidationResult[];
+  /** Form validation state (organism) */
+  isValid: boolean;
+  /** Form submitted state (organism) */
+  isSubmitted: boolean;
+  /** Component mounted state (organism) */
+  mounted: boolean;
+  /** Form loading state (organism) */
+  isLoading: boolean;
+  /** Error state (organism) */
+  error?: Error | null;
+  /** Error info (organism) */
+  errorInfo?: any;
 }
 
 export default IFormProps;

@@ -3,17 +3,12 @@
 import { PureComponent, ReactNode, createRef } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ITabsProps, ITabsState, TabItem } from './interfaces/ITabs';
-
-/**
- * Tabs Component - Simplified Working Version
- * 
- * Enterprise-grade tabs navigation component with theme integration
- * and responsive design. Follows class-based architecture.
- * 
- * @author QuietSpace UI Library
- * @version 1.0.0
- */
+import type { ITabsProps, ITabsState, TabItem, TabColor, TabVariant, TabOrientation, TabJustify } from './interfaces/ITabs';
+import {
+  createUnifiedTabsStyles,
+  createTabsContainerStyles,
+  createResponsiveStyles
+} from './styles/Tabs.styles';
 class Tabs extends PureComponent<ITabsProps, ITabsState> {
   static defaultProps: Partial<ITabsProps> = {
     size: 'md',
@@ -30,7 +25,11 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
     showBadges: true,
     showTooltips: true,
     scrollable: false,
-    showOverflowIndicators: false
+    showOverflowIndicators: false,
+    color: 'primary',
+    showIndicator: true,
+    disabled: false,
+    loading: false
   };
 
   private tabsListRef = createRef<HTMLDivElement>();
@@ -38,9 +37,10 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
 
   constructor(props: ITabsProps) {
     super(props);
-    
-    const initialActiveKey = props.activeKey || props.defaultActiveKey || props.items[0]?.key || '';
-    
+
+    const items = props.items || [];
+    const initialActiveKey = props.activeKey || props.defaultActiveKey || props.value || props.defaultValue || items[0]?.key || items[0]?.value || '';
+
     this.state = {
       activeKey: initialActiveKey,
       isScrolling: false,
@@ -48,7 +48,11 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
       canScrollLeft: false,
       canScrollRight: false,
       overflowTabs: [],
-      visibleTabs: props.items || []
+      visibleTabs: items,
+      internalValue: props.value || props.defaultValue || '',
+      mounted: false,
+      hasError: false,
+      error: null
     };
   }
 
@@ -69,7 +73,7 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
     }
 
     if (prevProps.items !== this.props.items) {
-      this.setState({ 
+      this.setState({
         visibleTabs: this.props.items || [],
         overflowTabs: []
       }, () => {
@@ -122,7 +126,7 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
     if (activeTab) {
       const { offsetLeft, offsetWidth } = activeTab;
       const { scrollLeft, clientWidth } = this.tabsListRef.current;
-      
+
       if (offsetLeft < scrollLeft) {
         this.tabsListRef.current.scrollTo({ left: offsetLeft, behavior: 'smooth' });
       } else if (offsetLeft + offsetWidth > scrollLeft + clientWidth) {
@@ -177,14 +181,14 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
         `}>
           🚨 Tabs Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -211,11 +215,16 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
   public override render(): ReactNode {
     const {
       theme,
-      items,
+      items = [],
+      children,
       size = 'md',
       variant = 'default',
       orientation = 'horizontal',
       position = 'top',
+      activeKey,
+      value,
+      defaultActiveKey,
+      defaultValue,
       showContent = true,
       animated = true,
       centered = false,
@@ -225,101 +234,71 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
       showIcons = true,
       showBadges = true,
       showTooltips = true,
+      scrollable = false,
+      showOverflowIndicators = false,
+      color = 'primary',
+      showIndicator = true,
+      disabled = false,
+      loading = false,
+      onChange,
+      onValueChange,
+      onTabClick,
+      onFocus,
+      onBlur,
       className,
       testId,
       width,
       height,
-      contentHeight
+      contentHeight,
+      minTabWidth,
+      maxTabWidth,
+      tabPadding,
+      contentPadding,
+      ariaLabel,
+      ariaDescribedBy
     } = this.props;
 
-    const { activeKey } = this.state;
+    const { activeKey: currentActiveKey, isScrolling, scrollPosition, canScrollLeft, canScrollRight, overflowTabs, visibleTabs } = this.state;
 
-    const containerStyles = css`
-      display: flex;
-      width: 100%;
-      height: 100%;
-      ${orientation === 'vertical' ? css`flex-direction: row;` : css`flex-direction: column;`}
-    `;
+    if (!items && !children) {
+      return null;
+    }
 
-    const tabsListStyles = css`
-      display: flex;
-      ${orientation === 'vertical' ? css`flex-direction: column; border-right: 1px solid ${theme.colors.border.light};` : css`flex-direction: row; border-bottom: 1px solid ${theme.colors.border.light};`}
-      ${centered ? css`justify-content: center;` : ''}
-      ${grow ? css`.tab-item { flex: 1; }` : ''}
-    `;
+    const tabsStyles = createUnifiedTabsStyles(theme, {
+      size,
+      variant,
+      orientation,
+      position,
+      color,
+      showIndicator,
+      animated,
+      centered,
+      grow,
+      justify,
+      showBorder,
+      scrollable,
+      disabled,
+      loading
+    });
 
-    const tabItemStyles = css`
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: ${theme.spacing.md};
-      font-size: ${theme.typography.fontSize.base};
-      font-weight: ${theme.typography.fontWeight.medium};
-      color: ${theme.colors.text.secondary};
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-      user-select: none;
-      
-      &:hover {
-        color: ${theme.colors.text.primary};
-        background: ${theme.colors.background.secondary};
-      }
-      
-      &.active {
-        color: ${theme.colors.brand[500]};
-        ${variant === 'underline' ? css`border-bottom: 2px solid ${theme.colors.brand[500]};` : ''}
-        ${variant === 'pills' ? css`background: ${theme.colors.brand[500]}; color: ${theme.colors.text.inverse};` : ''}
-      }
-      
-      &:disabled {
-        opacity: 0.6;
-        cursor: not-allowed;
-      }
-      
-      .tab-icon {
-        margin-right: ${theme.spacing.xs};
-      }
-      
-      .tab-badge {
-        margin-left: ${theme.spacing.xs};
-        background: ${theme.colors.semantic.error};
-        color: ${theme.colors.text.inverse};
-        font-size: ${theme.typography.fontSize.xs};
-        padding: 2px 6px;
-        border-radius: ${theme.radius.sm};
-      }
-    `;
+    const containerStyles = createTabsContainerStyles(theme);
+    const responsiveStyles = createResponsiveStyles(theme);
 
-    const tabsContentStyles = css`
-      flex: 1;
-      padding: ${theme.spacing.lg};
-      background: ${theme.colors.background.primary};
-      
-      ${animated ? css`
-        animation: fadeIn 0.3s ease;
-        
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      ` : ''}
-    `;
-
-    const activeItem = items.find(item => item.key === activeKey);
+    const activeItem = items.find(item => item.key === currentActiveKey || item.value === currentActiveKey);
 
     return (
-      <div 
-        className={css`${containerStyles} ${className || ''}`}
+      <div
+        className={css`${tabsStyles} ${containerStyles} ${responsiveStyles} ${className || ''}`}
         data-testid={testId}
         ref={this.containerRef}
         style={{ width, height }}
+        role="tablist"
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
       >
-        <div className={tabsListStyles} ref={this.tabsListRef}>
+        <div className="tabs-list" ref={this.tabsListRef}>
           {items.map((item) => {
-            const isActive = item.key === activeKey;
+            const isActive = item.key === currentActiveKey || item.value === currentActiveKey;
             const isDisabled = item.disabled;
             const hasIcon = showIcons && item.icon;
             const hasBadge = showBadges && item.badge;
@@ -329,7 +308,7 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
               <button
                 key={item.key}
                 data-tab-key={item.key}
-                className={css`${tabItemStyles} ${isActive ? 'active' : ''} ${isDisabled ? 'disabled' : ''}`}
+                className={css`tab-item ${isActive ? 'active' : ''} ${isDisabled ? 'disabled' : ''}`}
                 onClick={() => this.handleTabClick(item)}
                 disabled={isDisabled}
                 title={hasTooltip ? item.tooltip : undefined}
@@ -342,9 +321,9 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
                     {item.icon}
                   </span>
                 )}
-                
+
                 <span>{item.label}</span>
-                
+
                 {hasBadge && (
                   <span className="tab-badge">
                     {item.badge}
@@ -356,8 +335,8 @@ class Tabs extends PureComponent<ITabsProps, ITabsState> {
         </div>
 
         {showContent && (
-          <div 
-            className={tabsContentStyles}
+          <div
+            className="tabs-content"
             style={{ height: contentHeight }}
             role="tabpanel"
           >

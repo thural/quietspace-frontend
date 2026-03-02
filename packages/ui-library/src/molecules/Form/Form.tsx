@@ -4,11 +4,18 @@ import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { IFormProps, IFormState, IFormField, IFormRule, IFormValidationResult } from './interfaces/IForm';
+import type { IFormProps, IFormState, IFormField, IFormRule, IFormValidationResult, IFormAction } from './interfaces/IForm';
 import {
+  createUnifiedFormStyles,
   createFormStyles,
   createResponsiveStyles,
-  createFormAnimations
+  createFormAnimations,
+  createFormActionStyles,
+  createFormFieldInputStyles,
+  createFormFieldLabelStyles,
+  createFormFieldErrorStyles,
+  createFormFieldHelpTextStyles,
+  createFormActionsContainerStyles
 } from './styles/Form.styles';
 
 /**
@@ -36,19 +43,29 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
     resetText: 'Reset',
     gridColumns: 1,
     gridGap: '16px',
-    ariaLive: 'polite'
+    ariaLive: 'polite',
+    actions: [],
+    showLabels: true,
+    showErrors: true,
+    showHelpText: true
   };
 
   constructor(props: IFormProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       values: props.values || props.initialValues || {},
       errors: {},
       touched: new Set(),
       submitting: false,
-      validationResults: []
+      validationResults: [],
+      isValid: false,
+      isSubmitted: false,
+      mounted: false,
+      isLoading: false,
+      error: null,
+      errorInfo: null
     };
   }
 
@@ -93,9 +110,9 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
 
     const newValues = { ...values, [fieldName]: value };
     const newTouched = new Set(touched).add(fieldName);
-    
-    this.setState({ 
-      values: newValues, 
+
+    this.setState({
+      values: newValues,
       touched: newTouched,
       errors: { ...this.state.errors, [fieldName]: undefined }
     });
@@ -166,52 +183,52 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
           valid: value !== undefined && value !== null && value !== '',
           error: value === undefined || value === null || value === '' ? rule.message : undefined
         };
-      
+
       case 'email':
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return {
           valid: !value || emailRegex.test(value as string),
           error: value && !emailRegex.test(value as string) ? rule.message : undefined
         };
-      
+
       case 'url':
         const urlRegex = /^https?:\/\/.+/;
         return {
           valid: !value || urlRegex.test(value as string),
           error: value && !urlRegex.test(value as string) ? rule.message : undefined
         };
-      
+
       case 'min':
         return {
           valid: !value || Number(value) >= Number(rule.value),
           error: value && Number(value) < Number(rule.value) ? rule.message : undefined
         };
-      
+
       case 'max':
         return {
           valid: !value || Number(value) <= Number(rule.value),
           error: value && Number(value) > Number(rule.value) ? rule.message : undefined
         };
-      
+
       case 'minLength':
         return {
           valid: !value || String(value).length >= Number(rule.value),
           error: value && String(value).length < Number(rule.value) ? rule.message : undefined
         };
-      
+
       case 'maxLength':
         return {
           valid: !value || String(value).length <= Number(rule.value),
           error: value && String(value).length > Number(rule.value) ? rule.message : undefined
         };
-      
+
       case 'pattern':
         const regex = new RegExp(rule.value as string);
         return {
           valid: !value || regex.test(value as string),
           error: value && !regex.test(value as string) ? rule.message : undefined
         };
-      
+
       case 'custom':
         if (rule.validator) {
           const result = rule.validator(value);
@@ -221,7 +238,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
           return { valid: false, error: result };
         }
         return { valid: true };
-      
+
       default:
         return { valid: true };
     }
@@ -250,7 +267,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
    */
   private handleSubmit = (e: React.FormEvent): void => {
     e.preventDefault();
-    
+
     const { disabled, onSubmit } = this.props;
     const { submitting } = this.state;
 
@@ -263,7 +280,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
     if (isValid) {
       this.setState({ submitting: true });
       onSubmit?.(this.state.values);
-      
+
       // Reset submitting state after a delay
       setTimeout(() => {
         this.setState({ submitting: false });
@@ -341,7 +358,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
             required={field.required}
           />
         );
-      
+
       case 'select':
         return (
           <select
@@ -360,7 +377,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
             ))}
           </select>
         );
-      
+
       case 'checkbox':
         return (
           <input
@@ -373,7 +390,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
             required={field.required}
           />
         );
-      
+
       case 'radio':
         return (
           <div className="form-field-radio-group">
@@ -394,7 +411,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
             ))}
           </div>
         );
-      
+
       case 'file':
         return (
           <input
@@ -406,7 +423,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
             required={field.required}
           />
         );
-      
+
       default:
         return (
           <input
@@ -419,8 +436,8 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
             disabled={isDisabled}
             readOnly={field.readonly}
             required={field.required}
-            min={field.type === 'number' ? field.rules?.find(r => r.type === 'min')?.value : undefined}
-            max={field.type === 'number' ? field.rules?.find(r => r.type === 'max')?.value : undefined}
+            min={field.type === 'number' ? (field.rules?.find(r => r.type === 'min')?.value as number) : undefined}
+            max={field.type === 'number' ? (field.rules?.find(r => r.type === 'max')?.value as number) : undefined}
             minLength={field.rules?.find(r => r.type === 'minLength')?.value as number}
             maxLength={field.rules?.find(r => r.type === 'maxLength')?.value as number}
             pattern={field.rules?.find(r => r.type === 'pattern')?.value as string}
@@ -445,26 +462,26 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
     return (
       <div key={field.name} className={`form-field ${field.className || ''}`}>
         {this.renderLabel(field)}
-        
+
         <div className="form-field-input-wrapper">
           {field.prefix && <span className="form-field-prefix">{field.prefix}</span>}
           {field.icon && <span className="form-field-icon">{field.icon}</span>}
           {this.renderInput(field)}
           {field.suffix && <span className="form-field-suffix">{field.suffix}</span>}
         </div>
-        
+
         {field.helpText && (
           <div className="form-field-help">
             {field.helpText}
           </div>
         )}
-        
+
         {(error || field.error) && (
           <div className="form-field-error">
             {error || field.error}
           </div>
         )}
-        
+
         {field.extra && (
           <div className="form-field-extra">
             {field.extra}
@@ -509,14 +526,14 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
         `}>
           🚨 Form Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -595,13 +612,11 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
         onSubmit={this.handleSubmit}
         aria-label={ariaLabel || 'Form'}
         aria-live={ariaLive}
-        data-testid={testId}
-        id={id}
       >
-        <div className={`form-container ${className || ''}`} layout={layout}>
+        <div className={`form-container ${className || ''}`}>
           {fields.map((field, index) => this.renderField(field, index))}
         </div>
-        
+
         {(showSubmit || showReset) && (
           <div className="form-actions">
             {showSubmit && (
@@ -613,7 +628,7 @@ class Form extends React.PureComponent<IFormProps, IFormState> {
                 {submitText}
               </button>
             )}
-            
+
             {showReset && (
               <button
                 type="button"

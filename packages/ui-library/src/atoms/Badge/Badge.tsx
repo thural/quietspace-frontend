@@ -10,7 +10,8 @@ import {
   createDotBadgeStyles,
   createCountBadgeStyles,
   createOverlayBadgeStyles,
-  createResponsiveStyles
+  createResponsiveStyles,
+  createUnifiedBadgeStyles
 } from './styles/Badge.styles';
 
 /**
@@ -24,6 +25,24 @@ import {
  * @version 1.0.0
  */
 class Badge extends PureComponent<IBadgeProps, IBadgeState> {
+  static defaultProps: Partial<IBadgeProps> = {
+    variant: 'default',
+    size: 'md',
+    shape: 'rounded',
+    interactive: false,
+    disabled: false,
+    visible: true,
+    position: 'top-right',
+    dot: false,
+    count: false,
+    countValue: 0,
+    maxCount: 99,
+    showZero: false,
+    leftSection: undefined,
+    rightSection: undefined,
+    accessibility: {},
+    renderProps: {}
+  };
 
   constructor(props: IBadgeProps) {
     super(props);
@@ -166,34 +185,46 @@ class Badge extends PureComponent<IBadgeProps, IBadgeState> {
    */
   private getBadgeClasses = (): string => {
     const {
+      theme,
+      children,
       variant = 'default',
       size = 'md',
       shape = 'rounded',
-      interactive,
-      disabled,
+      interactive = false,
+      disabled = false,
       visible = true,
       position,
-      dot,
-      count,
-      className
+      dot = false,
+      count = false,
+      countValue = 0,
+      maxCount = 99,
+      showZero = false,
+      leftSection,
+      rightSection,
+      className,
+      testId,
+      id,
+      accessibility = {},
+      renderProps = {},
+      onClick
     } = this.props;
 
     const { interactionState, animationState } = this.state;
 
-    const baseClasses = createBadgeStyles(
-      this.props.theme,
+    const unifiedStyles = createUnifiedBadgeStyles(this.props.theme, {
       variant,
       size,
-      shape
-    );
-
-    const interactiveClasses = interactive ? createInteractiveBadgeStyles(this.props.theme) : '';
-
-    const overlayClasses = position ? createOverlayBadgeStyles(this.props.theme, position) : '';
-
-    const dotClasses = dot ? createDotBadgeStyles(this.props.theme, variant, size) : '';
-
-    const countClasses = count ? createCountBadgeStyles(this.props.theme, variant, size) : '';
+      shape,
+      interactive,
+      disabled,
+      visible,
+      position,
+      dot,
+      count,
+      countValue,
+      maxCount,
+      showZero
+    });
 
     const stateClasses = css`
       ${disabled ? 'disabled' : ''};
@@ -207,11 +238,7 @@ class Badge extends PureComponent<IBadgeProps, IBadgeState> {
     const responsiveClasses = createResponsiveStyles(this.props.theme);
 
     return css`
-      ${baseClasses};
-      ${interactiveClasses};
-      ${overlayClasses};
-      ${dotClasses};
-      ${countClasses};
+      ${unifiedStyles};
       ${stateClasses};
       ${responsiveClasses};
       ${className || ''};

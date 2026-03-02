@@ -468,3 +468,230 @@ export const createFormAnimations = (): string => css`
     }
   }
 `;
+
+/**
+ * Creates form action styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Action variant
+ * @returns {string} CSS string for action styling
+ */
+export const createFormActionStyles = (theme: ThemeTokens, variant: string = 'primary'): string => css`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  margin: ${theme.spacing.xs};
+  border: none;
+  border-radius: ${theme.radius.md};
+  font-size: ${theme.typography.fontSize.base};
+  font-weight: ${theme.typography.fontWeight.medium};
+  cursor: pointer;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  ${variant === 'primary' ? css`
+    background: ${theme.colors.brand[500]};
+    color: ${theme.colors.text.inverse};
+    
+    &:hover:not(:disabled) {
+      background: ${theme.colors.brand[600]};
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  ` : ''}
+  
+  ${variant === 'secondary' ? css`
+    background: ${theme.colors.background.secondary};
+    color: ${theme.colors.text.primary};
+    border: 1px solid ${theme.colors.border.medium};
+    
+    &:hover:not(:disabled) {
+      background: ${theme.colors.background.tertiary};
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  ` : ''}
+  
+  ${variant === 'danger' ? css`
+    background: ${theme.colors.semantic.error};
+    color: ${theme.colors.text.inverse};
+    
+    &:hover:not(:disabled) {
+      background: ${theme.colors.semantic.error};
+      filter: brightness(0.9);
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  ` : ''}
+  
+  ${variant === 'ghost' ? css`
+    background: transparent;
+    color: ${theme.colors.text.primary};
+    
+    &:hover:not(:disabled) {
+      background: ${theme.colors.background.secondary};
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  ` : ''}
+`;
+
+/**
+ * Creates form field input styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for input styling
+ */
+export const createFormFieldInputStyles = (theme: ThemeTokens): string => css`
+  width: 100%;
+  padding: ${theme.spacing.sm};
+  border: 1px solid ${theme.colors.border.medium};
+  border-radius: ${theme.radius.md};
+  background: ${theme.colors.background.primary};
+  color: ${theme.colors.text.primary};
+  font-size: ${theme.typography.fontSize.base};
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.brand[500]};
+    box-shadow: 0 0 2px ${theme.colors.brand[200]};
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: ${theme.colors.background.secondary};
+  }
+  
+  &::placeholder {
+    color: ${theme.colors.text.secondary};
+  }
+`;
+
+/**
+ * Creates form field label styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for label styling
+ */
+export const createFormFieldLabelStyles = (theme: ThemeTokens): string => css`
+  display: block;
+  margin-bottom: ${theme.spacing.xs};
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text.primary};
+`;
+
+/**
+ * Creates form field error styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for error styling
+ */
+export const createFormFieldErrorStyles = (theme: ThemeTokens): string => css`
+  color: ${theme.colors.semantic.error};
+  font-size: ${theme.typography.fontSize.xs};
+  margin-top: ${theme.spacing.xs};
+`;
+
+/**
+ * Creates form field help text styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for help text styling
+ */
+export const createFormFieldHelpTextStyles = (theme: ThemeTokens): string => css`
+  color: ${theme.colors.text.secondary};
+  font-size: ${theme.typography.fontSize.xs};
+  margin-top: ${theme.spacing.xs};
+`;
+
+/**
+ * Creates form actions container styles (organism feature)
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @returns {string} CSS string for actions container styling
+ */
+export const createFormActionsContainerStyles = (theme: ThemeTokens): string => css`
+  display: flex;
+  gap: ${theme.spacing.sm};
+  margin-top: ${theme.spacing.md};
+  justify-content: flex-end;
+`;
+
+/**
+ * Creates comprehensive form styles with all organism features
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {Object} options - Style options
+ * @returns {string} Complete CSS string for form styling
+ */
+export const createUnifiedFormStyles = (
+  theme: ThemeTokens,
+  options: {
+    variant?: FormVariant;
+    size?: ComponentSize;
+    layout?: FormLayout;
+    bordered?: boolean;
+    disabled?: boolean;
+    loading?: boolean;
+    gridColumns?: number;
+    gridGap?: string;
+    showLabels?: boolean;
+    showErrors?: boolean;
+    showHelpText?: boolean;
+  } = {}
+): string => {
+  const {
+    variant = 'default',
+    size = 'md',
+    layout = 'vertical',
+    bordered = false,
+    disabled = false,
+    loading = false,
+    gridColumns = 1,
+    gridGap = '16px',
+    showLabels = true,
+    showErrors = true,
+    showHelpText = true
+  } = options;
+
+  const baseStyles = createFormStyles(theme, {
+    variant,
+    size,
+    layout,
+    bordered,
+    disabled,
+    loading,
+    gridColumns,
+    gridGap
+  });
+
+  return css`
+    ${baseStyles}
+    
+    ${!showLabels ? css`
+      .form-field-label {
+        display: none;
+      }
+    ` : ''}
+    
+    ${!showErrors ? css`
+      .form-field-error {
+        display: none;
+      }
+    ` : ''}
+    
+    ${!showHelpText ? css`
+      .form-field-help {
+        display: none;
+      }
+    ` : ''}
+  `;
+};
