@@ -509,7 +509,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
    * Render input
    */
   private renderInput = (): ReactNode => {
-    const { inputRender, disabled, readonly, placeholder, showClear, showIcon } = this.props;
+    const { inputRender, disabled, readonly, placeholder, showClear, showIcon, size, theme } = this.props;
     const { inputValue, value } = this.state;
 
     const inputProps: IDateTimePickerInputProps = {
@@ -531,17 +531,21 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
 
     return (
       <div className="datetime-picker-wrapper">
-        <input
+        <Input
           ref={this.inputRef}
           type="text"
-          className="datetime-picker-input"
+          variant="outlined"
+          size={size}
+          theme={theme}
           value={inputValue}
-          placeholder={placeholder}
-          disabled={disabled}
-          readOnly={readonly}
           onChange={this.handleInputChange}
           onFocus={this.handleInputFocus}
           onBlur={this.handleInputBlur}
+          onKeyDown={this.handleKeyDown}
+          placeholder={placeholder}
+          disabled={disabled}
+          readonly={readonly}
+          className="datetime-picker-input"
         />
 
         {showClear && value !== null && !disabled && !readonly && (
