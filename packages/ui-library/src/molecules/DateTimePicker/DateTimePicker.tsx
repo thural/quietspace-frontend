@@ -571,7 +571,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
    * Render calendar
    */
   private renderCalendar = (): ReactNode => {
-    const { calendarRender, minDateTime, maxDateTime, disabledDates, showToday, selection } = this.props;
+    const { calendarRender, minDateTime, maxDateTime, disabledDates, showToday, selection, theme } = this.props;
     const { value } = this.state;
 
     const calendarProps: IDateTimePickerCalendarProps = {
@@ -648,25 +648,31 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             const isRangeEnd = this.isRangeEnd(date);
 
             return (
-              <button
+              <Button
                 key={index}
-                className={`calendar-day ${isSelected ? 'selected' : ''} ${isToday ? 'today' : ''} ${!isCurrentMonth ? 'other-month' : ''} ${isInRange ? 'in-range' : ''} ${isRangeStart ? 'range-start' : ''} ${isRangeEnd ? 'range-end' : ''}`}
+                variant={isSelected ? 'primary' : isToday ? 'secondary' : 'ghost'}
+                size="sm"
+                theme={theme}
+                className={`calendar-day ${!isCurrentMonth ? 'other-month' : ''} ${isInRange ? 'in-range' : ''} ${isRangeStart ? 'range-start' : ''} ${isRangeEnd ? 'range-end' : ''}`}
                 onClick={() => this.handleCalendarChange(date)}
               >
                 {date.getDate()}
-              </button>
+              </Button>
             );
           })}
         </div>
 
         {showToday && (
           <div className="calendar-footer">
-            <button
+            <Button
+              variant="primary"
+              size="sm"
+              theme={theme}
               className="calendar-today-button"
               onClick={this.handleToday}
             >
               Today
-            </button>
+            </Button>
           </div>
         )}
       </div>
@@ -871,25 +877,14 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
           {error.message}
         </p>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
+        </Button>
       </div>
     );
   };
