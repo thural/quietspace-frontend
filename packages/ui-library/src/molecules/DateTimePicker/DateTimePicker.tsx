@@ -8,6 +8,11 @@ import {
   createResponsiveStyles,
   createDateTimePickerAnimations
 } from './styles/DateTimePicker.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import { Input } from '../../atoms/Input';
+import Text from '../../atoms/Text';
 
 /**
  * DateTimePicker Component
@@ -598,27 +603,31 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </div>
 
-          <div className="calendar-navigation">
-            <button
-              className="calendar-nav-button"
+          <Container variant="default" className="calendar-navigation">
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               onClick={() => {
                 const newDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
                 this.setState({ value: Array.isArray(value) ? [newDate, value[1]] : newDate });
               }}
             >
               ‹
-            </button>
+            </Button>
 
-            <button
-              className="calendar-nav-button"
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               onClick={() => {
                 const newDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
                 this.setState({ value: Array.isArray(value) ? [newDate, value[1]] : newDate });
               }}
             >
               ›
-            </button>
-          </div>
+            </Button>
+          </Container>
         </div>
 
         <div className="calendar-weekdays">
