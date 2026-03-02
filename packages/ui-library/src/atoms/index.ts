@@ -17,18 +17,23 @@ export * from './Title';
 export * from './Badge';
 export { Input, type IInputProps, type IInputState } from './Input';
 
+// Switch components - use unified implementation
+export { SwitchUnified as Switch } from './Switch/SwitchUnified';
+export type { ISwitchUnifiedProps } from './Switch/interfaces';
+
+// Calendar components - use unified implementation
+export { CalendarHeaderUnified as CalendarHeader } from './calendar/CalendarHeaderUnified';
+export type { ICalendarHeaderUnifiedProps } from './calendar/interfaces/CalendarHeaderUnified';
+
 // Other atoms will be added as they are migrated
 export * from './CenterContainer';
 export * from './FlexContainer';
 export * from './Image';
 export * from './Skeleton';
-export * from './Switch';
 export * from './PinInput';
 export * from './Progress';
 export * from './FileInput';
 export * from './CheckBox';
-export * from './SwitchStyled';
-export * from './EnterpriseInput';
 
 // Loading components - fix export conflicts by being explicit
 export {

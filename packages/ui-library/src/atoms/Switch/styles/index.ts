@@ -5,3 +5,4 @@
  */
 
 export { createSwitchContainerStyles } from './Switch.styles';
+export { createSwitchContainerStyles as createSwitchUnifiedContainerStyles, createSwitchSliderStyles, createSwitchLabelStyles } from './SwitchUnified.styles';
