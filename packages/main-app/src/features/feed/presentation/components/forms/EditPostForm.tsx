@@ -8,7 +8,7 @@ import { FormStyled } from "@shared/ui/components/utility";
 import { LoaderStyled } from "@shared/ui/components/feedback";
 import { ModalStyled } from "@shared/ui/components/feedback";
 import Typography from "@/shared/Typography";
-import { UserAvatarPhoto } from "@shared/ui/components/user";
+import { Avatar } from '@quiet-space/ui-library';
 import useEditPostForm from "@features/feed/application/hooks/useEditPostForm";
 
 /**
@@ -93,7 +93,7 @@ const EditPostForm: React.FC<EditPostFormProps> = ({
     <ModalStyled onClick={handleModalClick}>
       <CloseButtonStyled handleToggle={onCancel} />
       <Typography style={{ alignSelf: "center" }} type="h4">Edit Post</Typography>
-      <UserAvatarPhoto userId={String(user.id)} />
+      <Avatar src={user.avatar} size="md" />
       <FormStyled>
         {showTitle && (
           <TitleInput

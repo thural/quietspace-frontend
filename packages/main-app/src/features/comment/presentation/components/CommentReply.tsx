@@ -6,7 +6,7 @@ import type { ICommentCardProps } from '@/shared/ui/components/social';
 import ErrorComponent from "@/shared/errors/ErrorComponent";
 import Overlay from "@/shared/Overlay";
 import Typography from "@/shared/Typography";
-import UserAvatarPhoto from "@/shared/UserAvatarPhoto";
+import { Avatar } from '@quiet-space/ui-library';
 import useComment from "@features/feed/application/hooks/useComment";
 import CreateCommentForm from "../forms/CreateCommentForm";
 

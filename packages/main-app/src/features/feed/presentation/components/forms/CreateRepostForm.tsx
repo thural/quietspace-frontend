@@ -1,7 +1,7 @@
 import { ICreateRepostForm } from '../../interfaces/componentInterfaces';
 import { FormStyled } from "@shared/ui/components/utility";
 import { ModalStyled } from "@shared/ui/components/feedback";
-import { UserAvatarPhoto } from "@shared/ui/components/user";
+import { Avatar } from '@quiet-space/ui-library';
 import useCreateRepostForm from "@features/feed/application/hooks/useCreateRepostForm";
 import FormControls from "../fragments/FormControls";
 import { Input } from '@quiet-space/ui-library';
@@ -74,7 +74,7 @@ const CreateRepostForm: React.FC<CreateRepostFormProps> = ({
     return (
         <ModalStyled onClick={handleModalClick}>
             <FormStyled>
-                <UserAvatarPhoto userId={String(user.id)} />
+                <Avatar src={user.avatar} size="md" />
                 <TextInput
                     minHeight={minHeight}
                     value={repostText || repostData.text}

@@ -8,6 +8,6 @@
  * @version 1.0.0
  */
 
-export { default } from './TitleComponent';
+export { default } from './Title';
 export type { ITitleProps } from './interfaces';
 export * from './styles';

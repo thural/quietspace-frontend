@@ -177,6 +177,354 @@ export default ComponentName;
 
 ---
 
+## 🏗️ CURRENT CONSOLIDATED COMPONENT PATTERNS (Updated March 2026)
+
+### **Standard File Structure**
+```
+ComponentName/
+├── ComponentName.tsx           # Main class component
+├── interfaces/
+│   └── IComponentName.ts       # TypeScript interfaces
+├── styles/
+│   └── ComponentName.styles.ts  # Emotion CSS styles
+└── index.ts                    # Barrel exports
+```
+
+### **Enterprise Class Component Template**
+```typescript
+/** @jsx jsx */
+import { PureComponent, ReactNode } from 'react';
+import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize } from '../../utils/types';
+import type { IComponentNameProps, IComponentNameState } from './interfaces/IComponentName';
+import { createComponentStyles } from './styles/ComponentName.styles';
+
+class ComponentName extends PureComponent<IComponentNameProps, IComponentNameState> {
+  static defaultProps: Partial<IComponentNameProps> = {
+    variant: 'default',
+    size: 'md',
+    disabled: false,
+    className: '',
+    testId: 'component-name'
+  };
+
+  constructor(props: IComponentNameProps) {
+    super(props);
+    this.state = {
+      isFocused: false,
+      isLoading: false,
+      error: null
+    };
+  }
+
+  // Event handlers
+  private handleClick = (event: React.MouseEvent): void => {
+    this.props.onClick?.(event);
+  };
+
+  private handleFocus = (): void => {
+    this.setState({ isFocused: true });
+    this.props.onFocus?.();
+  };
+
+  private handleBlur = (): void => {
+    this.setState({ isFocused: false });
+    this.props.onBlur?.();
+  };
+
+  // Render helpers
+  private renderContent = (): ReactNode => {
+    if (this.state.isLoading) {
+      return <div>Loading...</div>;
+    }
+
+    if (this.state.error) {
+      return <div>Error: {this.state.error.message}</div>;
+    }
+
+    return this.props.children;
+  };
+
+  // Main render method
+  render(): ReactNode {
+    const { theme, variant, size, disabled, className, testId } = this.props;
+    const { isFocused } = this.state;
+
+    const styles = createComponentStyles({
+      theme,
+      variant,
+      size,
+      disabled,
+      isFocused,
+      className
+    });
+
+    return (
+      <div 
+        css={styles}
+        className={className}
+        data-testid={testId}
+        disabled={disabled}
+        onClick={this.handleClick}
+        onFocus={this.handleFocus}
+        onBlur={this.handleBlur}
+      >
+        {this.renderContent()}
+      </div>
+    );
+  }
+}
+
+export default ComponentName;
+```
+
+### **Interface Pattern**
+```typescript
+// interfaces/IComponentName.ts
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../utils/types';
+
+export type ComponentVariant = 'default' | 'primary' | 'secondary' | 'outlined' | 'filled';
+
+export interface IComponentNameProps {
+  /** Theme tokens for styling */
+  theme: ThemeTokens;
+  /** Component variant */
+  variant?: ComponentVariant;
+  /** Component size */
+  size?: ComponentSize;
+  /** Disabled state */
+  disabled?: boolean;
+  /** Custom CSS class */
+  className?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Click handler */
+  onClick?: (event: React.MouseEvent) => void;
+  /** Focus handler */
+  onFocus?: () => void;
+  /** Blur handler */
+  onBlur?: () => void;
+  /** Child elements */
+  children?: ReactNode;
+}
+
+export interface IComponentNameState {
+  /** Whether component is focused */
+  isFocused: boolean;
+  /** Whether component is loading */
+  isLoading: boolean;
+  /** Component error state */
+  error: Error | null;
+}
+```
+
+### **Style Pattern**
+```typescript
+// styles/ComponentName.styles.ts
+import { css } from '@emotion/css';
+import { 
+  getSpacing, 
+  getColor, 
+  getTypography, 
+  getRadius, 
+  getBorderWidth, 
+  getTransition, 
+  getShadow 
+} from '../../utils';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize, ComponentVariant } from '../../utils/types';
+import type { IComponentNameProps } from '../interfaces/IComponentName';
+
+interface IStyleConfig {
+  theme: ThemeTokens;
+  variant: ComponentVariant;
+  size: ComponentSize;
+  disabled: boolean;
+  isFocused: boolean;
+  className?: string;
+}
+
+export const createComponentStyles = (config: IStyleConfig) => {
+  const { theme, variant, size, disabled, isFocused, className } = config;
+
+  return css`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: ${getSpacing(theme, 'sm')} ${getSpacing(theme, 'md')};
+    border-radius: ${getRadius(theme, 'md')};
+    font-size: ${getTypography(theme, 'fontSize').md};
+    font-weight: ${getTypography(theme, 'fontWeight').medium};
+    border: ${getBorderWidth(theme, 'sm')} solid;
+    transition: ${getTransition(theme, 'fast')};
+    cursor: ${disabled ? 'not-allowed' : 'pointer'};
+    opacity: ${disabled ? 0.6 : 1};
+
+    /* Variant styles */
+    ${variant === 'default' && css`
+      background-color: ${getColor(theme, 'background.primary')};
+      border-color: ${getColor(theme, 'border.primary')};
+      color: ${getColor(theme, 'text.primary')};
+    `}
+
+    ${variant === 'primary' && css`
+      background-color: ${getColor(theme, 'primary.main')};
+      border-color: ${getColor(theme, 'primary.main')};
+      color: ${getColor(theme, 'text.inverse')};
+    `}
+
+    ${variant === 'outlined' && css`
+      background-color: transparent;
+      border-color: ${getColor(theme, 'primary.main')};
+      color: ${getColor(theme, 'primary.main')};
+    `}
+
+    /* Size styles */
+    ${size === 'sm' && css`
+      padding: ${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')};
+      font-size: ${getTypography(theme, 'fontSize').sm};
+    `}
+
+    ${size === 'lg' && css`
+      padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
+      font-size: ${getTypography(theme, 'fontSize').lg};
+    `}
+
+    /* State styles */
+    ${isFocused && css`
+      outline: 2px solid ${getColor(theme, 'primary.main')};
+      outline-offset: 2px;
+    `}
+
+    ${!disabled && css`
+      &:hover {
+        ${variant === 'default' && css`
+          background-color: ${getColor(theme, 'background.secondary')};
+        `}
+        
+        ${variant === 'primary' && css`
+          background-color: ${getColor(theme, 'primary.dark')};
+        `}
+      }
+    `}
+
+    /* Custom class */
+    ${className}
+  `;
+};
+```
+
+### **Consolidated Components Examples**
+
+#### **Badge Component Pattern**
+```typescript
+class Badge extends PureComponent<IBadgeProps, IBadgeState> {
+  static defaultProps: Partial<IBadgeProps> = {
+    variant: 'default',
+    size: 'md',
+    shape: 'rounded',
+    position: 'top-right',
+    dot: false,
+    showZero: false,
+    maxCount: 99
+  };
+
+  render(): ReactNode {
+    const { theme, variant, size, shape, position, dot, count, showZero, maxCount } = this.props;
+    
+    const styles = createUnifiedBadgeStyles({
+      theme,
+      variant,
+      size,
+      shape,
+      position,
+      dot,
+      count,
+      showZero,
+      maxCount
+    });
+
+    return (
+      <div css={styles.container}>
+        {this.props.children}
+        <div css={styles.badge}>
+          {this.renderBadgeContent()}
+        </div>
+      </div>
+    );
+  }
+}
+```
+
+#### **Input Component Pattern**
+```typescript
+class Input extends PureComponent<IInputProps, IInputState> {
+  static defaultProps: Partial<IInputProps> = {
+    type: 'text',
+    variant: 'default',
+    size: 'md',
+    fullWidth: false,
+    required: false,
+    readOnly: false,
+    disabled: false,
+    error: false,
+    autoFocus: false,
+    loading: false,
+    multiline: false,
+    showCharacterCount: false
+  };
+
+  private handleInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    const value = event.target.value;
+    this.setState({ characterCount: value.length });
+    this.props.onChange?.(event);
+  };
+
+  render(): ReactNode {
+    const { theme, variant, size, multiline, error, disabled } = this.props;
+    
+    const styles = createInputStyles({
+      theme,
+      variant,
+      size,
+      multiline,
+      error,
+      disabled,
+      isFocused: this.state.isFocused
+    });
+
+    return (
+      <div css={styles.container}>
+        {multiline ? (
+          <textarea
+            css={styles.input}
+            value={this.props.value}
+            onChange={this.handleInputChange}
+            disabled={disabled}
+            {...this.props}
+          />
+        ) : (
+          <input
+            css={styles.input}
+            type={this.props.type}
+            value={this.props.value}
+            onChange={this.handleInputChange}
+            disabled={disabled}
+            {...this.props}
+          />
+        )}
+        {this.renderCharacterCount()}
+        {this.renderHelperText()}
+      </div>
+    );
+  }
+}
+```
+
+---
+
 ## 📚 16 Best Practices
 
 ### **1. Separate Logic from Rendering**

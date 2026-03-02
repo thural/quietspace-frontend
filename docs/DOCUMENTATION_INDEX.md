@@ -4,11 +4,14 @@
 
 This index provides a comprehensive guide to all documentation in the QuietSpace Frontend project. The documentation has been consolidated to eliminate redundancy and improve discoverability, with a focus on **Java-like OOP development patterns** and class-first architecture.
 
-**Current Project Status (February 2026)**:
+**Current Project Status (March 2026)**:
 - **Runtime**: Bun v1.3.9 (95% migration complete)
 - **UI Library**: Enterprise-grade with 100% @emotion/css migration
+- **Component Consolidation**: ✅ **100% COMPLETE** - 8 major components consolidated
 - **Core Packages**: 10 modular packages with Black Box architecture
 - **Performance**: 87% faster package installation, 65% faster TypeScript execution
+- **Legacy Cleanup**: ✅ **COMPLETE** - 23 legacy files removed
+- **Documentation**: ✅ **UPDATED** - Current patterns and examples documented
 
 ---
 
@@ -82,6 +85,74 @@ This index provides a comprehensive guide to all documentation in the QuietSpace
 - **JSDoc comment conventions** for Java-like documentation
 - README and guide standards
 - Documentation maintenance
+
+---
+
+### **🎨 Component Architecture & Patterns**
+
+#### **[Class-Based Component Guidelines](components/CLASS_BASED_COMPONENT_GUIDELINES.md)**
+- **Enterprise class-based React component patterns**
+- **16 best practices** for component development
+- **Component architecture patterns** with service layer
+- **Enterprise integration** with theme and dependency injection
+- **Real-world examples** and templates
+
+#### **[Consolidated Component Patterns](components/CONSOLIDATED_COMPONENT_PATTERNS.md)** ⭐ **NEW**
+- **Current consolidated component patterns** (March 2026)
+- **Standard file structure** and enterprise templates
+- **Interface patterns** with comprehensive TypeScript support
+- **Style patterns** with Emotion CSS and theme integration
+- **8 consolidated components**: Badge, Input, Button, Modal, Toast, Tabs, Form, Avatar
+- **Usage examples** and migration guide
+
+#### **[Component Design Principles](components/COMPONENT_DESIGN_PRINCIPLES.md)**
+- **Component design principles** and best practices
+- **Interface-first design** with explicit contracts
+- **Component composition patterns** using inheritance
+- **State management** with class-based patterns
+- **Performance optimization** with PureComponent
+
+#### **[Enterprise React Decoupling](components/ENTERPRISE_REACT_DECOUPLING.md)**
+- **Enterprise React decoupling patterns** and best practices
+- **Service layer extraction** and dependency injection
+- **Component composition patterns** using HOCs
+- **State management** with class-based patterns
+- **Testing strategies** for decoupled components
+
+#### **[Decoupled Component Patterns](components/DECOUPLED_COMPONENT_PATTERNS.md)**
+- **Decoupled component patterns** and best practices
+- **Container/Presentational pattern** with class components
+- **Service layer extraction** and dependency injection
+- **Component composition patterns** using HOCs
+- **Testing strategies** for decoupled components
+
+#### **[Authentication Decoupling Guide](components/AUTHENTICATION_DECOUPLING_GUIDE.md)**
+- **Authentication decoupling patterns** and best practices
+- **Service layer extraction** for authentication
+- **Component composition patterns** for auth flows
+- **State management** with class-based patterns
+- **Testing strategies** for authentication components
+
+#### **[Component Decoupling Progress](components/COMPONENT_DECOUPLING_PROGRESS.md)**
+- **Component decoupling progress** and status
+- **Migration strategies** and timelines
+- **Quality gates** and standards
+- **Testing strategies** for decoupled components
+- **Performance optimization** with PureComponent
+
+#### **[Class-Based Service Guide](components/CLASS_BASED_SERVICE_GUIDE.md)**
+- **Class-based service patterns** and best practices
+- **Service layer extraction** and dependency injection
+- **Component composition patterns** using services
+- **State management** with class-based patterns
+- **Testing strategies** for service-based components
+
+#### **[Wrapper Components Analysis](components/WRAPPER_COMPONENTS_ANALYSIS.md)**
+- **Wrapper component patterns** and best practices
+- **Higher-order components** with class-based patterns
+- **Component composition patterns** using wrappers
+- **State management** with wrapper components
+- **Testing strategies** for wrapper components
 
 ---
 

@@ -27,7 +27,6 @@ export * from './PinInput';
 export * from './Progress';
 export * from './FileInput';
 export * from './CheckBox';
-export * from './CheckboxComponent';
 export * from './SwitchStyled';
 export * from './EnterpriseInput';
 
