@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -41,7 +39,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
 
   constructor(props: ICalendarProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       currentDate: props.currentDate || props.defaultDate || new Date(),
@@ -174,7 +172,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
       case 'multiple':
         const currentArray = Array.isArray(selectedDate) ? selectedDate : [];
         const existingIndex = currentArray.findIndex(d => this.isSameDay(d, date));
-        
+
         if (existingIndex >= 0) {
           const newArray = [...currentArray];
           newArray.splice(existingIndex, 1);
@@ -225,8 +223,8 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
    */
   private isSameDay = (date1: Date, date2: Date): boolean => {
     return date1.getFullYear() === date2.getFullYear() &&
-           date1.getMonth() === date2.getMonth() &&
-           date1.getDate() === date2.getDate();
+      date1.getMonth() === date2.getMonth() &&
+      date1.getDate() === date2.getDate();
   };
 
   /**
@@ -424,13 +422,13 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
         <div className="calendar-day-number">
           {dateInfo.date.getDate()}
         </div>
-        
+
         {dateInfo.content && (
           <div className="calendar-day-content">
             {dateInfo.content}
           </div>
         )}
-        
+
         {dateEvents.length > 0 && (
           <div className="calendar-events">
             {dateEvents.slice(0, 3).map((event, index) => (
@@ -462,7 +460,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     }
 
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-                       'July', 'August', 'September', 'October', 'November', 'December'];
+      'July', 'August', 'September', 'October', 'November', 'December'];
 
     let title = '';
     switch (mode) {
@@ -483,7 +481,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
         <div className="calendar-title">
           {title}
         </div>
-        
+
         {showNavigation && (
           <div className="calendar-navigation">
             <button
@@ -492,7 +490,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
             >
               ‹
             </button>
-            
+
             <button
               className="calendar-nav-button"
               onClick={this.navigateNext}
@@ -548,7 +546,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
   private renderYearView = (): ReactNode => {
     const years = this.generateCalendarYears();
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
     return (
       <div className="calendar-year-view">
@@ -649,14 +647,14 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
         `}>
           🚨 Calendar Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -737,11 +735,11 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
         id={id}
       >
         {showHeader && this.renderHeader()}
-        
+
         {currentMode === 'month' && this.renderMonthView()}
         {currentMode === 'year' && this.renderYearView()}
         {currentMode === 'decade' && this.renderDecadeView()}
-        
+
         {showFooter && this.renderFooter()}
       </div>
     );

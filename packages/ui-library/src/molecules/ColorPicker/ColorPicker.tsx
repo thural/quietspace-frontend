@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -56,7 +54,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
 
   constructor(props: IColorPickerProps) {
     super(props);
-    
+
     const defaultColor = props.value || props.defaultValue || null;
     this.state = {
       isMounted: false,
@@ -85,14 +83,14 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
     const { value: stateValue } = this.state;
 
     if (prevProps.value !== value) {
-      this.setState({ 
+      this.setState({
         value: value || null,
         inputValue: this.formatColor(value || null, format)
       });
     }
 
     if (prevProps.format !== format) {
-      this.setState({ 
+      this.setState({
         inputValue: this.formatColor(stateValue, format)
       });
     }
@@ -121,13 +119,13 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
     if (!color) return '';
 
     const { formatFunction } = this.props;
-    
+
     if (formatFunction) {
       return formatFunction(color);
     }
 
     const colorFormat = format || this.props.format;
-    
+
     // Convert color to desired format
     switch (colorFormat) {
       case 'hex':
@@ -150,7 +148,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
    */
   private parseColor = (value: string): string | null => {
     const { parseFunction } = this.props;
-    
+
     if (parseFunction) {
       return parseFunction(value);
     }
@@ -188,17 +186,17 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private validateRgb = (rgb: string): string | null => {
     const rgbRegex = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/;
     const match = rgb.match(rgbRegex);
-    
+
     if (match) {
       const r = parseInt(match[1]);
       const g = parseInt(match[2]);
       const b = parseInt(match[3]);
-      
+
       if (r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255) {
         return rgb;
       }
     }
-    
+
     return null;
   };
 
@@ -208,18 +206,18 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private validateRgba = (rgba: string): string | null => {
     const rgbaRegex = /^rgba\((\d+),\s*(\d+),\s*(\d+),\s*([01]?\.?\d*)\)$/;
     const match = rgba.match(rgbaRegex);
-    
+
     if (match) {
       const r = parseInt(match[1]);
       const g = parseInt(match[2]);
       const b = parseInt(match[3]);
       const a = parseFloat(match[4]);
-      
+
       if (r >= 0 && r <= 255 && g >= 0 && g <= 255 && b >= 0 && b <= 255 && a >= 0 && a <= 1) {
         return rgba;
       }
     }
-    
+
     return null;
   };
 
@@ -229,17 +227,17 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private validateHsl = (hsl: string): string | null => {
     const hslRegex = /^hsl\((\d+),\s*(\d+)%,\s*(\d+)%\)$/;
     const match = hsl.match(hslRegex);
-    
+
     if (match) {
       const h = parseInt(match[1]);
       const s = parseInt(match[2]);
       const l = parseInt(match[3]);
-      
+
       if (h >= 0 && h <= 360 && s >= 0 && s <= 100 && l >= 0 && l <= 100) {
         return hsl;
       }
     }
-    
+
     return null;
   };
 
@@ -251,7 +249,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
       'red', 'green', 'blue', 'yellow', 'orange', 'purple', 'pink',
       'brown', 'black', 'white', 'gray', 'cyan', 'magenta', 'lime'
     ];
-    
+
     return colorNames.includes(name.toLowerCase()) ? name : null;
   };
 
@@ -261,7 +259,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private rgbToHex = (color: string): string => {
     const rgb = this.parseRgb(color);
     if (!rgb) return color;
-    
+
     const toHex = (n: number) => n.toString(16).padStart(2, '0');
     return `#${toHex(rgb.r)}${toHex(rgb.g)}${toHex(rgb.b)}`;
   };
@@ -272,16 +270,16 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private parseRgb = (color: string): { r: number; g: number; b: number; a?: number } | null => {
     const rgbRegex = /^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([01]?\.?\d*))?\)$/;
     const match = color.match(rgbRegex);
-    
+
     if (match) {
       const r = parseInt(match[1]);
       const g = parseInt(match[2]);
       const b = parseInt(match[3]);
       const a = match[4] ? parseFloat(match[4]) : undefined;
-      
+
       return { r, g, b, a };
     }
-    
+
     return null;
   };
 
@@ -291,7 +289,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private toRgb = (color: string): string => {
     const rgb = this.parseRgb(color);
     if (!rgb) return color;
-    
+
     return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
   };
 
@@ -301,7 +299,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private toRgba = (color: string): string => {
     const rgb = this.parseRgb(color);
     if (!rgb) return color;
-    
+
     const a = rgb.a !== undefined ? rgb.a : 1;
     return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${a})`;
   };
@@ -312,26 +310,26 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private toHsl = (color: string): string => {
     const rgb = this.parseRgb(color);
     if (!rgb) return color;
-    
+
     const r = rgb.r / 255;
     const g = rgb.g / 255;
     const b = rgb.b / 255;
-    
+
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
     let h = 0, s = 0, l = (max + min) / 2;
-    
+
     if (max !== min) {
       const d = max - min;
       s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-      
+
       switch (max) {
         case r: h = ((g - b) / d + (g < b ? 6 : 0)) / 6; break;
         case g: h = ((b - r) / d + 2) / 6; break;
         case b: h = ((r - g) / d + 4) / 6; break;
       }
     }
-    
+
     return `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
   };
 
@@ -342,7 +340,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
     const hsl = this.toHsl(color);
     const rgb = this.parseRgb(color);
     if (!rgb) return color;
-    
+
     const a = rgb.a !== undefined ? rgb.a : 1;
     return hsl.replace('hsl', 'hsla').replace(')', `, ${a})`);
   };
@@ -418,8 +416,8 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
 
     if (disabled || readonly) return;
 
-    this.setState({ 
-      value: null, 
+    this.setState({
+      value: null,
       inputValue: ''
     });
 
@@ -455,7 +453,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private handlePaletteChange = (color: string | null): void => {
     const { onChange, format } = this.props;
 
-    this.setState({ 
+    this.setState({
       value: color,
       inputValue: this.formatColor(color, format)
     });
@@ -470,7 +468,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private handleSliderChange = (color: string | null): void => {
     const { onChange, format } = this.props;
 
-    this.setState({ 
+    this.setState({
       value: color,
       inputValue: this.formatColor(color, format)
     });
@@ -484,7 +482,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
   private handleWheelChange = (color: string | null): void => {
     const { onChange, format } = this.props;
 
-    this.setState({ 
+    this.setState({
       value: color,
       inputValue: this.formatColor(color, format)
     });
@@ -530,13 +528,13 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
           onFocus={this.handleInputFocus}
           onBlur={this.handleInputBlur}
         />
-        
+
         {showPreview && (
           <div className="color-picker-preview">
             <div className="color-preview-swatch" />
           </div>
         )}
-        
+
         {showClear && value !== null && !disabled && !readonly && (
           <button
             type="button"
@@ -546,7 +544,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             ✕
           </button>
         )}
-        
+
         {showIcon && (
           <button
             type="button"
@@ -588,7 +586,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             Color Palette
           </div>
         </div>
-        
+
         <div className="preset-colors">
           {colors.map((color, index) => (
             <button
@@ -599,7 +597,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             />
           ))}
         </div>
-        
+
         {showInput && (
           <div className="custom-colors">
             <div className="color-input-group">
@@ -651,7 +649,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             Color Sliders
           </div>
         </div>
-        
+
         <div className="color-sliders">
           <div className="color-slider">
             <span className="slider-label">Red</span>
@@ -660,7 +658,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             </div>
             <span className="slider-value">{rgb.r}</span>
           </div>
-          
+
           <div className="color-slider">
             <span className="slider-label">Green</span>
             <div className="slider-track" style={{ background: `linear-gradient(to right, rgb(${rgb.r}, 0, ${rgb.b}), rgb(${rgb.r}, 255, ${rgb.b}))` }}>
@@ -668,7 +666,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             </div>
             <span className="slider-value">{rgb.g}</span>
           </div>
-          
+
           <div className="color-slider">
             <span className="slider-label">Blue</span>
             <div className="slider-track" style={{ background: `linear-gradient(to right, rgb(${rgb.r}, ${rgb.g}, 0), rgb(${rgb.r}, ${rgb.g}, 255))` }}>
@@ -676,7 +674,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             </div>
             <span className="slider-value">{rgb.b}</span>
           </div>
-          
+
           {showAlpha && (
             <div className="color-slider alpha-slider">
               <span className="slider-label">Alpha</span>
@@ -717,19 +715,19 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             Color Wheel
           </div>
         </div>
-        
+
         <div className="color-wheel">
           <div className="wheel-container">
             <div className="wheel-pointer" />
           </div>
-          
+
           <div className="brightness-slider">
             <div className="slider-track">
               <div className="slider-thumb" style={{ top: '50%' }} />
             </div>
           </div>
         </div>
-        
+
         {showAlpha && (
           <div className="alpha-wheel">
             <div className="alpha-track">
@@ -776,14 +774,14 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
         `}>
           🚨 ColorPicker Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -871,7 +869,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
         id={id}
       >
         {this.renderInput()}
-        
+
         <div className="color-picker-dropdown">
           {(showPresets || showSlider || showWheel) && (
             <div className="color-picker-tabs">
@@ -901,7 +899,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
               )}
             </div>
           )}
-          
+
           <div className="color-picker-content">
             {this.renderPalette()}
             {this.renderSlider()}

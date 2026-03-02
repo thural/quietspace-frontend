@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  ISidebarProps, 
-  ISidebarState, 
+import type {
+  ISidebarProps,
+  ISidebarState,
   SidebarItem,
   SidebarSection
 } from './interfaces/ISidebar';
@@ -55,7 +53,7 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
 
   constructor(props: ISidebarProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       sections: props.sections || props.defaultSections || [],
@@ -155,7 +153,7 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
 
     this.setState({ activeItem: item });
     onItemClick?.(item);
-    
+
     if (item.onClick) {
       item.onClick();
     }
@@ -171,7 +169,7 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
 
     this.setState({ activeSection: section });
     onSectionToggle?.(section);
-    
+
     if (section.onToggle) {
       section.onToggle();
     }
@@ -181,7 +179,7 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
    * Clear selection
    */
   private clearSelection = (): void => {
-    this.setState({ 
+    this.setState({
       activeItem: undefined,
       activeSection: undefined
     });
@@ -197,7 +195,7 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
       return items;
     }
 
-    return items.filter(item => 
+    return items.filter(item =>
       item.label.toLowerCase().includes(searchQuery.toLowerCase())
     );
   };
@@ -229,19 +227,19 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
             {item.icon}
           </div>
         )}
-        
+
         <div className="sidebar-item-content">
           <div className="sidebar-item-label">
             {item.label}
           </div>
-          
+
           {item.badge && (
             <div className="sidebar-item-badge">
               {item.badge}
             </div>
           )}
         </div>
-        
+
         {item.children && item.children.length > 0 && (
           <div className="sidebar-item-children">
             {item.children.map((child, childIndex) => this.renderSidebarItem(child, childIndex))}
@@ -281,7 +279,7 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
               )}
               {section.title}
             </div>
-            
+
             {section.collapsible && (
               <div className="sidebar-section-toggle">
                 {isCollapsed ? '▶' : '▼'}
@@ -289,12 +287,12 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
             )}
           </div>
         )}
-        
+
         <div
           className={`sidebar-section-content ${isCollapsed ? 'collapsed' : ''}`}
           id={`section-content-${section.id}`}
         >
-          {section.items && section.items.map((item, itemIndex) => 
+          {section.items && section.items.map((item, itemIndex) =>
             this.renderSidebarItem(item, itemIndex)
           )}
         </div>
@@ -315,7 +313,7 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
     return (
       <div className="sidebar-header">
         <h2 className="sidebar-title">Menu</h2>
-        
+
         {showToggle && (
           <div className="sidebar-actions">
             <button
@@ -410,14 +408,14 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
         `}>
           🚨 Sidebar Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -519,16 +517,16 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
         id={id}
       >
         {showHeader && this.renderHeader()}
-        
+
         {showSearch && this.renderSearch()}
-        
+
         <div className="sidebar-content">
           {filteredSections.length > 0 ? (
-            filteredSections.map((section, index) => 
+            filteredSections.map((section, index) =>
               this.renderSidebarSection(section, index)
             )
           ) : filteredItems.length > 0 ? (
-            filteredItems.map((item, index) => 
+            filteredItems.map((item, index) =>
               this.renderSidebarItem(item, index)
             )
           ) : (
@@ -538,7 +536,7 @@ class Sidebar extends React.PureComponent<ISidebarProps, ISidebarState> {
             </div>
           )}
         </div>
-        
+
         {showFooter && this.renderFooter()}
       </div>
     );

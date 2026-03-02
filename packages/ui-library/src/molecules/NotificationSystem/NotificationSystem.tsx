@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -45,7 +43,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
 
   constructor(props: INotificationSystemProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       notifications: props.value || props.defaultValue || [],
@@ -83,7 +81,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
           const timeoutId = setTimeout(() => {
             this.handleDismiss(notification);
           }, duration);
-          
+
           this.setState(prev => ({
             dismissTimeouts: {
               ...prev.dismissTimeouts,
@@ -112,7 +110,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
    */
   public override componentWillUnmount(): void {
     document.removeEventListener('keydown', this.handleDocumentKeydown);
-    
+
     // Clear all timeouts
     Object.values(this.state.dismissTimeouts).forEach(timeout => {
       clearTimeout(timeout);
@@ -154,7 +152,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
     };
 
     const updatedNotifications = [newNotification, ...notifications].slice(0, maxNotifications || 5);
-    
+
     this.setState({ notifications: updatedNotifications });
     onNotificationsChange?.(updatedNotifications);
 
@@ -164,7 +162,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
       const timeoutId = setTimeout(() => {
         this.handleDismiss(newNotification);
       }, duration);
-      
+
       this.setState(prev => ({
         dismissTimeouts: {
           ...prev.dismissTimeouts,
@@ -189,12 +187,12 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
     const updatedNotifications = notifications.filter(n => n.id !== notification.id);
     const updatedTimeouts = { ...dismissTimeouts };
     delete updatedTimeouts[notification.id];
-    
-    this.setState({ 
+
+    this.setState({
       notifications: updatedNotifications,
       dismissTimeouts: updatedTimeouts
     });
-    
+
     onDismiss?.(notification);
     onNotificationsChange?.(updatedNotifications);
   };
@@ -211,11 +209,11 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
       clearTimeout(timeout);
     });
 
-    this.setState({ 
+    this.setState({
       notifications: [],
       dismissTimeouts: {}
     });
-    
+
     onClearAll?.();
     onNotificationsChange?.([]);
   };
@@ -252,7 +250,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
       warning: '⚠️',
       error: '❌'
     };
-    
+
     return iconMap[type] || 'ℹ️';
   };
 
@@ -292,18 +290,18 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
         <div className="notification-system-icon">
           {notification.icon || this.getNotificationIcon(notification.type)}
         </div>
-        
+
         <div className="notification-system-content-wrapper">
           {notification.title && (
             <div className="notification-system-item-title">
               {notification.title}
             </div>
           )}
-          
+
           <div className="notification-system-item-message">
             {notification.message}
           </div>
-          
+
           {notification.action && (
             <button
               type="button"
@@ -313,14 +311,14 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
               {notification.action.label}
             </button>
           )}
-          
+
           {notification.timestamp && (
             <div className="notification-system-item-timestamp">
               {this.formatTimestamp(notification.timestamp)}
             </div>
           )}
         </div>
-        
+
         {notification.closable !== false && (
           <button
             type="button"
@@ -411,14 +409,14 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
         `}>
           🚨 NotificationSystem Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -504,7 +502,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
           <div className="notification-system-title">
             Notifications
           </div>
-          
+
           <div className="notification-system-actions">
             <button
               type="button"
@@ -517,14 +515,14 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
             </button>
           </div>
         </div>
-        
+
         <div className="notification-system-content">
           {showNotifications && (
             <div className="notification-system-list">
               {notifications.map((notification, index) => this.renderNotificationItem(notification, index))}
             </div>
           )}
-          
+
           {showNotifications && notifications.length === 0 && (
             <div className="notification-system-empty">
               <div className="notification-system-empty-icon">📭</div>
@@ -532,7 +530,7 @@ class NotificationSystem extends React.PureComponent<INotificationSystemProps, I
             </div>
           )}
         </div>
-        
+
         <div className="notification-system-footer">
           {showCounter && this.renderCounter()}
           {showClearAll && this.renderClearButton()}

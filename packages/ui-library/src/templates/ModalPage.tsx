@@ -15,9 +15,7 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../utils/types';
 import type { BaseComponentProps } from '../utils/types';
-import ModalSystem from '../organisms/modal/ModalSystem';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
-import type { IModalConfig } from '../organisms/modal/ModalSystem';
 import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
 
 /**
@@ -26,55 +24,52 @@ import type { INotificationConfig } from '../organisms/notification/Notification
 export interface IModalPageConfig {
   /** Page title */
   title?: ReactNode;
-  
+
   /** Page subtitle */
   subtitle?: ReactNode;
-  
+
   /** Header content */
   header?: ReactNode;
-  
+
   /** Sidebar content */
   sidebar?: ReactNode;
-  
+
   /** Footer content */
   footer?: ReactNode;
-  
+
   /** Modal configurations */
-  modals: IModalConfig[];
-  
+  notifications?: INotificationConfig[];
+
   /** Whether to show sidebar */
   showSidebar?: boolean;
-  
+
   /** Whether to show header */
   showHeader?: boolean;
-  
+
   /** Whether to show footer */
   showFooter?: boolean;
-  
-  /** Modal stacking behavior */
-  stacking?: 'stack' | 'replace' | 'queue';
-  
-  /** Maximum number of modals */
-  maxModals?: number;
-  
-  /** Base z-index for modals */
-  baseZIndex?: number;
-  
+
   /** Whether to show modal controls */
   showControls?: boolean;
-  
-  /** Whether to show modal queue indicator */
+
+  /** Whether to show notification queue indicator */
   showQueueIndicator?: boolean;
-  
+
+  /** Notification position */
+  notificationPosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+  /** Maximum number of notifications */
+  maxNotifications?: number;
+
   /** Page padding */
   padding?: ComponentSize;
-  
+
   /** Maximum width */
   maxWidth?: string | number;
-  
+
   /** Background overlay */
   showBackdrop?: boolean;
-  
+
   /** Backdrop blur effect */
   backdropBlur?: false | 'sm' | 'md' | 'lg';
 }
@@ -85,29 +80,29 @@ export interface IModalPageConfig {
 export interface IModalPageProps extends Omit<BaseComponentProps, 'ref' | 'onClick'> {
   /** Modal page configuration */
   config: IModalPageConfig;
-  
+
   /** Notification configurations */
   notifications?: INotificationConfig[];
-  
+
   /** Component size */
   size?: ComponentSize;
-  
+
   /** Whether to show global notifications */
   showNotifications?: boolean;
-  
+
   /** Maximum number of notifications */
   maxNotifications?: number;
-  
+
   /** Modal system handlers */
   onModalAdd?: (modal: IModalConfig) => void;
   onModalRemove?: (key: string) => void;
   onModalClearAll?: () => void;
-  
+
   /** Notification system handlers */
   onNotificationAdd?: (notification: INotificationConfig) => void;
   onNotificationRemove?: (key: string) => void;
   onNotificationClearAll?: () => void;
-  
+
   /** Theme tokens */
   theme: ThemeTokens;
 }
@@ -116,27 +111,6 @@ export interface IModalPageProps extends Omit<BaseComponentProps, 'ref' | 'onCli
  * Modal Page Template - Template for modal-based pages
  */
 class ModalPage extends PureComponent<IModalPageProps> {
-  /**
-   * Handle modal system events
-   */
-  private handleModalAdd = (modal: IModalConfig) => {
-    if (this.props.onModalAdd) {
-      this.props.onModalAdd(modal);
-    }
-  };
-
-  private handleModalRemove = (key: string) => {
-    if (this.props.onModalRemove) {
-      this.props.onModalRemove(key);
-    }
-  };
-
-  private handleModalClearAll = () => {
-    if (this.props.onModalClearAll) {
-      this.props.onModalClearAll();
-    }
-  };
-
   /**
    * Handle notification system events
    */
@@ -163,7 +137,7 @@ class ModalPage extends PureComponent<IModalPageProps> {
    */
   private getSpacingValue = (spacing?: ComponentSize): string => {
     const { theme } = this.props;
-    
+
     switch (spacing) {
       case 'xs':
         return theme.spacing.xs;
@@ -374,17 +348,16 @@ class ModalPage extends PureComponent<IModalPageProps> {
   };
 
   public override render(): ReactNode {
-    const { 
+    const {
       config,
-      notifications = [],
+      notifications = config.notifications || [],
       size = 'md',
       showNotifications = true,
-      maxNotifications = 5,
-      className = '', 
-      testId 
+      className = '',
+      testId
     } = this.props;
 
-    const hasModals = config.modals.length > 0;
+    const hasNotifications = notifications.length > 0;
 
     return (
       <div
@@ -418,76 +391,39 @@ class ModalPage extends PureComponent<IModalPageProps> {
 
           {/* Main modal area */}
           <main className="modal-main">
-            {!hasModals && (
+            {!hasNotifications && (
               <div className="empty-state">
                 <div className="empty-state-icon">📋</div>
-                <h2 className="empty-state-title">No Active Modals</h2>
+                <h2 className="empty-state-title">No Active Notifications</h2>
                 <p className="empty-state-description">
-                  Open a modal to begin working with this page.
+                  Open a notification to begin working with this page.
                 </p>
               </div>
             )}
           </main>
         </div>
 
+        {/* Notification System */}
+        {showNotifications && hasNotifications && (
+          <NotificationSystem
+            notifications={notifications}
+            position={config.notificationPosition || 'top-right'}
+            maxNotifications={config.maxNotifications || 5}
+            theme={this.props.theme}
+          />
+        )}
+
         {/* Footer */}
         {config.showFooter && (
           <footer className="modal-page-footer">
             {config.footer || (
               <div className="footer-content">
-                <div className="modal-stats">
-                  <div className="stat-item">
-                    <span>Active Modals:</span>
-                    <strong>{config.modals.length}</strong>
-                  </div>
-                  <div className="stat-item">
-                    <span>Max Modals:</span>
-                    <strong>{config.maxModals || 3}</strong>
-                  </div>
-                </div>
                 <div>
-                  <span>Modal-based Page</span>
+                  <span>Notification-based Page</span>
                 </div>
               </div>
             )}
           </footer>
-        )}
-
-        {/* Modal System */}
-        <ModalSystem
-          modals={config.modals}
-          maxModals={config.maxModals}
-          stacking={config.stacking}
-          baseZIndex={config.baseZIndex}
-          onAdd={this.handleModalAdd}
-          onRemove={this.handleModalRemove}
-          onClearAll={this.handleModalClearAll}
-          theme={this.props.theme}
-        />
-
-        {/* Modal Controls */}
-        {config.showControls && hasModals && (
-          <div className="modal-controls">
-            <button
-              className="control-button"
-              onClick={this.handleModalClearAll}
-              disabled={config.modals.length === 0}
-            >
-              Close All
-            </button>
-          </div>
-        )}
-
-        {/* Notification System */}
-        {showNotifications && notifications.length > 0 && (
-          <NotificationSystem
-            notifications={notifications}
-            maxNotifications={maxNotifications}
-            onAdd={this.handleNotificationAdd}
-            onRemove={this.handleNotificationRemove}
-            onClearAll={this.handleNotificationClearAll}
-            theme={this.props.theme}
-          />
         )}
       </div>
     );

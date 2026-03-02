@@ -16,6 +16,7 @@ export * from './Title';
 // Consolidated components - use unified implementations
 export * from './Badge';
 export { Input, type IInputProps, type IInputState } from './Input';
+export { default as Button, type IButtonProps, type IButtonState } from './Button';
 
 // Switch components - use unified implementation
 export { SwitchUnified as Switch } from './Switch/SwitchUnified';

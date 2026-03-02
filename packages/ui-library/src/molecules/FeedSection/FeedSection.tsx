@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IFeedSectionProps, 
-  IFeedSectionState, 
+import type {
+  IFeedSectionProps,
+  IFeedSectionState,
   FeedSectionPost,
   FeedSectionSortOption,
   FeedSectionFilterOption
@@ -61,7 +59,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
 
   constructor(props: IFeedSectionProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       posts: props.posts || props.defaultValue || [],
@@ -93,20 +91,20 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
     }
 
     if (prevProps.sortOptions !== sortOptions) {
-      this.setState({ 
-        currentSort: sortOptions?.find(option => option.active) 
+      this.setState({
+        currentSort: sortOptions?.find(option => option.active)
       });
     }
 
     if (prevProps.filterOptions !== filterOptions) {
-      this.setState({ 
-        currentFilters: filterOptions?.filter(option => option.active) || [] 
+      this.setState({
+        currentFilters: filterOptions?.filter(option => option.active) || []
       });
     }
 
     if (prevProps.pagination !== pagination) {
-      this.setState({ 
-        currentPage: pagination?.currentPage || 1 
+      this.setState({
+        currentPage: pagination?.currentPage || 1
       });
     }
   }
@@ -238,7 +236,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
    * Clear selection
    */
   private clearSelection = (): void => {
-    this.setState({ 
+    this.setState({
       currentFilters: []
     });
   };
@@ -299,7 +297,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             </div>
           )}
         </div>
-        
+
         <div className="feed-section-post-author-info">
           <div className="feed-section-post-author-name">
             {author.name}
@@ -309,7 +307,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
               </div>
             )}
           </div>
-          
+
           {author.username && (
             <div className="feed-section-post-author-username">
               @{author.username}
@@ -337,7 +335,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             {post.content.text}
           </p>
         )}
-        
+
         {post.content.images && post.content.images.length > 0 && (
           <div className="feed-section-post-images">
             {post.content.images.map((image, index) => (
@@ -347,7 +345,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             ))}
           </div>
         )}
-        
+
         {post.content.videos && post.content.videos.length > 0 && (
           <div className="feed-section-post-videos">
             {post.content.videos.map((video, index) => (
@@ -357,7 +355,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             ))}
           </div>
         )}
-        
+
         {post.content.links && post.content.links.length > 0 && (
           <div className="feed-section-post-links">
             {post.content.links.map((link, index) => (
@@ -375,14 +373,14 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
                     className="feed-section-post-link-thumbnail"
                   />
                 )}
-                
+
                 <div className="feed-section-post-link-info">
                   {link.title && (
                     <div className="feed-section-post-link-title">
                       {link.title}
                     </div>
                   )}
-                  
+
                   {link.description && (
                     <div className="feed-section-post-link-description">
                       {link.description}
@@ -401,12 +399,12 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
    * Render post actions
    */
   private renderPostActions = (post: FeedSectionPost): ReactNode => {
-    const { 
-      actionsRender, 
-      showLikeCounts, 
-      showCommentCounts, 
-      showShareCounts, 
-      showViewCounts 
+    const {
+      actionsRender,
+      showLikeCounts,
+      showCommentCounts,
+      showShareCounts,
+      showViewCounts
     } = this.props;
 
     if (actionsRender) {
@@ -423,7 +421,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             ❤️ {post.likes || 0}
           </div>
         )}
-        
+
         {showCommentCounts && (
           <div
             className="feed-section-post-stat"
@@ -432,7 +430,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             💬 {post.comments || 0}
           </div>
         )}
-        
+
         {showShareCounts && (
           <div
             className="feed-section-post-stat"
@@ -441,7 +439,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             🔄 {post.shares || 0}
           </div>
         )}
-        
+
         {showViewCounts && post.views && (
           <div className="feed-section-post-stat">
             👁️ {post.views}
@@ -455,12 +453,12 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
    * Render post
    */
   private renderPost = (post: FeedSectionPost, index: number): ReactNode => {
-    const { 
-      postRender, 
-      showTimestamps, 
-      showCategories, 
+    const {
+      postRender,
+      showTimestamps,
+      showCategories,
       showTags,
-      showActions 
+      showActions
     } = this.props;
 
     if (postRender) {
@@ -477,19 +475,19 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
       >
         <div className="feed-section-post-header">
           {this.renderPostAuthor(post.author)}
-          
+
           {showTimestamps && (
             <div className="feed-section-post-timestamp">
               {this.formatTimestamp(post.timestamp)}
             </div>
           )}
         </div>
-        
+
         {this.renderPostContent(post)}
-        
+
         <div className="feed-section-post-footer">
           {showActions && this.renderPostActions(post)}
-          
+
           {showCategories && post.category && (
             <div className="feed-section-post-categories">
               <div className="feed-section-post-category">
@@ -497,7 +495,7 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
               </div>
             </div>
           )}
-          
+
           {showTags && post.tags && post.tags.length > 0 && (
             <div className="feed-section-post-tags">
               {post.tags.map((tag, index) => (
@@ -601,11 +599,11 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
         >
           ← Previous
         </button>
-        
+
         <span className="feed-section-pagination-info">
           Page {currentPage} of {pagination.totalPages}
         </span>
-        
+
         <button
           className="feed-section-pagination-button"
           disabled={!pagination.hasNextPage}
@@ -652,14 +650,14 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
         `}>
           🚨 FeedSection Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -761,14 +759,14 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             <h2 className="feed-section-title">
               Feed ({displayPosts.length})
             </h2>
-            
+
             <div className="feed-section-actions">
               {showSortOptions && this.renderSortOptions()}
               {showFilterOptions && this.renderFilterOptions()}
             </div>
           </div>
         )}
-        
+
         <div className="feed-section-content">
           {displayPosts.length > 0 ? (
             <div className="feed-section-posts">
@@ -781,9 +779,9 @@ class FeedSection extends React.PureComponent<IFeedSectionProps, IFeedSectionSta
             </div>
           )}
         </div>
-        
+
         {showPagination && this.renderPagination()}
-        
+
         {showLoadMore && (
           <div className="feed-section-footer">
             <button

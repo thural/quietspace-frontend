@@ -47,14 +47,12 @@ export type {
     ValidationRule
 } from './InputBox';
 
-// Tabs molecule
-export { default as Tabs } from './Tabs';
+// TabList molecule
+export { default as TabList } from './tabs/TabList';
 export type {
-    ITabsProps,
-    ITabsStyleConfig,
-    ITabsState,
-    TabItem
-} from './Tabs';
+    TabOrientation,
+    ITabListProps
+} from './tabs/TabList';
 
 // Button molecule - MOVED TO ATOMS
 // export { default as Button } from './Button';
@@ -269,19 +267,6 @@ export type {
     MenuMode,
     MenuTheme
 } from './Menu';
-
-// Form molecule
-export { default as Form } from './Form';
-export type {
-    IFormProps,
-    IFormStyleConfig,
-    IFormState,
-    IFormField,
-    IFormRule,
-    IFormValidationResult,
-    FormVariant,
-    FormLayout
-} from './Form';
 
 // Calendar molecule
 export { default as Calendar } from './Calendar';

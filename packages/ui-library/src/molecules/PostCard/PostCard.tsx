@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
@@ -122,14 +120,14 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
         `}>
           🚨 Post Card Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -158,21 +156,21 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
       return this.renderError(this.state.error);
     }
 
-    const { 
-      post, 
-      theme, 
-      size, 
-      variant, 
-      showAuthor, 
-      showTimestamp, 
-      showLikeButton, 
-      showCommentButton, 
-      showBookmarkButton, 
-      showCategory, 
-      showTags, 
+    const {
+      post,
+      theme,
+      size,
+      variant,
+      showAuthor,
+      showTimestamp,
+      showLikeButton,
+      showCommentButton,
+      showBookmarkButton,
+      showCategory,
+      showTags,
       showImage,
-      className, 
-      testId 
+      className,
+      testId
     } = this.props;
 
     const cardStyles = createPostCardStyles(theme, {
@@ -203,7 +201,7 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
     const truncatedContent = this.truncateContent(post.content);
 
     return (
-      <article 
+      <article
         className={css`
           ${cardStyles}
           ${responsiveStyles}
@@ -241,8 +239,8 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
               <div className={css`
                 ${avatarStyles}
               `}>
-                <img 
-                  src={post.authorAvatar} 
+                <img
+                  src={post.authorAvatar}
                   alt={`${post.authorName}'s avatar`}
                   className={css`
                     width: 100%;
@@ -251,14 +249,14 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
                 />
               </div>
             )}
-            
+
             <div>
               <div className={css`
                 ${authorNameStyles}
               `}>
                 {post.authorName}
               </div>
-              
+
               {showTimestamp && (
                 <div className={css`
                   ${timestampStyles}
@@ -275,8 +273,8 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
           <div className={css`
             ${imageStyles}
           `}>
-            <img 
-              src={post.imageUrl} 
+            <img
+              src={post.imageUrl}
               alt={post.title}
               className={css`
                 width: 100%;
@@ -298,13 +296,13 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
               {post.category}
             </div>
           )}
-          
+
           {showTags && post.tags && post.tags.length > 0 && (
             <div className={css`
               ${createPostTagsStyles(theme)}
             `}>
               {post.tags.map((tag, index) => (
-                <span 
+                <span
                   key={index}
                   className={css`
                     ${createPostTagStyles(theme)}
@@ -332,7 +330,7 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
               ❤️ {post.likeCount || 0}
             </button>
           )}
-          
+
           {showCommentButton && (
             <button
               className={css`
@@ -344,7 +342,7 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
               💬 {post.commentCount || 0}
             </button>
           )}
-          
+
           {showBookmarkButton && (
             <button
               className={css`
@@ -356,7 +354,7 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
               🔖 {post.isBookmarked ? 'Saved' : 'Save'}
             </button>
           )}
-          
+
           {this.props.onShare && (
             <button
               className={css`

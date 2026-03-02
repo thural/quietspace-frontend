@@ -8,9 +8,6 @@
 // Layout templates
 export { default as PageLayout, type IPageLayoutProps } from './PageLayout';
 
-// Form page template
-export { default as FormPage, type IFormPageProps } from './FormPage';
-
 // Dashboard layout template
 export { default as DashboardLayout, type IDashboardLayoutProps } from './DashboardLayout';
 
@@ -25,7 +22,6 @@ export { AuthLayout, type IAuthLayoutProps } from './AuthLayout';
 
 // Import interfaces for factory functions
 import type { IPageLayoutConfig } from './PageLayout';
-import type { IFormPageConfig } from './FormPage';
 import type { IDashboardLayoutConfig } from './DashboardLayout';
 import type { ISettingsPageConfig } from './SettingsPage';
 import type { IModalPageConfig } from './ModalPage';
@@ -34,11 +30,6 @@ import type { IModalPageConfig } from './ModalPage';
 export const createPageLayout = (config: IPageLayoutConfig) => ({
     config,
     type: 'page-layout' as const
-});
-
-export const createFormPage = (config: IFormPageConfig) => ({
-    config,
-    type: 'form-page' as const
 });
 
 export const createDashboardLayout = (config: IDashboardLayoutConfig) => ({
@@ -65,16 +56,6 @@ export const defaultPageLayoutConfig: Partial<IPageLayoutConfig> = {
     maxWidth: '1200px',
     padding: 'lg',
     showBackdrop: false
-};
-
-export const defaultFormPageConfig: Partial<IFormPageConfig> = {
-    showNavigation: false,
-    showSidebar: false,
-    showFooter: false,
-    layout: 'single-column',
-    loading: false,
-    readOnly: false,
-    submissionState: 'idle'
 };
 
 export const defaultDashboardLayoutConfig: Partial<IDashboardLayoutConfig> = {

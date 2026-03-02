@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  ICommentSectionProps, 
-  ICommentSectionState, 
+import type {
+  ICommentSectionProps,
+  ICommentSectionState,
   CommentSectionComment,
   CommentSectionSortOption,
   CommentSectionAction
@@ -57,7 +55,7 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
 
   constructor(props: ICommentSectionProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       comments: props.comments || props.defaultValue || [],
@@ -90,14 +88,14 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
     }
 
     if (prevProps.sortOptions !== sortOptions) {
-      this.setState({ 
-        currentSort: sortOptions?.find(option => option.active) 
+      this.setState({
+        currentSort: sortOptions?.find(option => option.active)
       });
     }
 
     if (prevProps.pagination !== pagination) {
-      this.setState({ 
-        currentPage: pagination?.currentPage || 1 
+      this.setState({
+        currentPage: pagination?.currentPage || 1
       });
     }
   }
@@ -219,7 +217,7 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
    * Clear selection
    */
   private clearSelection = (): void => {
-    this.setState({ 
+    this.setState({
       replyingTo: undefined,
       editingComment: undefined
     });
@@ -273,7 +271,7 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
           if (action.onClick) {
             action.onClick();
           }
-          
+
           // Handle specific actions
           switch (action.type) {
             case 'like':
@@ -313,13 +311,13 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
         <span className="comment-section-author-name">
           {author.name}
         </span>
-        
+
         {author.username && (
           <span className="comment-section-author-username">
             @{author.username}
           </span>
         )}
-        
+
         {showVerificationBadges && author.isVerified && (
           <div className="comment-section-verification-badge" title="Verified User">
             ✓
@@ -352,7 +350,7 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
             </div>
           )}
         </div>
-        
+
         {comment.author.isVerified && (
           <div className="comment-section-verification-badge" title="Verified User">
             ✓
@@ -383,13 +381,13 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
    * Render comment
    */
   private renderComment = (comment: CommentSectionComment, index: number): ReactNode => {
-    const { 
-      commentRender, 
-      showTimestamps, 
-      showActions, 
-      showLikeCounts, 
+    const {
+      commentRender,
+      showTimestamps,
+      showActions,
+      showLikeCounts,
       showReplyCounts,
-      layout 
+      layout
     } = this.props;
     const { replyingTo, editingComment } = this.state;
 
@@ -406,20 +404,20 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
         aria-label={`Comment by ${comment.author.name}`}
       >
         {this.renderCommentAvatar(comment)}
-        
+
         <div className="comment-section-body">
           <div className="comment-section-header">
             {this.renderCommentAuthor(comment.author)}
-            
+
             {showTimestamps && (
               <span className="comment-section-timestamp">
                 {this.formatTimestamp(comment.timestamp)}
               </span>
             )}
           </div>
-          
+
           {this.renderCommentContent(comment)}
-          
+
           {showActions && (
             <div className="comment-section-actions">
               {showLikeCounts && (
@@ -430,7 +428,7 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
                   variant: comment.isLiked ? 'like liked' : 'like'
                 }, comment)
               )}
-              
+
               {showReplyCounts && (
                 this.renderCommentAction({
                   id: 'reply',
@@ -438,13 +436,13 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
                   type: 'reply'
                 }, comment)
               )}
-              
+
               {this.renderCommentAction({
                 id: 'edit',
                 label: 'Edit',
                 type: 'edit'
               }, comment)}
-              
+
               {this.renderCommentAction({
                 id: 'delete',
                 label: 'Delete',
@@ -453,7 +451,7 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
             </div>
           )}
         </div>
-        
+
         {isReplying && (
           <div className="comment-section-thread">
             {/* Reply form would go here */}
@@ -518,11 +516,11 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
         >
           ← Previous
         </button>
-        
+
         <span className="comment-section-pagination-info">
           Page {currentPage} of {pagination.totalPages}
         </span>
-        
+
         <button
           className="comment-section-pagination-button"
           disabled={!pagination.hasNextPage}
@@ -569,14 +567,14 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
         `}>
           🚨 CommentSection Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -674,13 +672,13 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
             <h2 className="comment-section-title">
               Comments ({displayComments.length})
             </h2>
-            
+
             <div className="comment-section-actions">
               {showSortOptions && this.renderSortOptions()}
             </div>
           </div>
         )}
-        
+
         <div className="comment-section-content">
           {displayComments.length > 0 ? (
             <div className="comment-section-comments">
@@ -693,9 +691,9 @@ class CommentSection extends React.PureComponent<ICommentSectionProps, ICommentS
             </div>
           )}
         </div>
-        
+
         {showPagination && this.renderPagination()}
-        
+
         {showLoadMore && (
           <div className="comment-section-footer">
             <button

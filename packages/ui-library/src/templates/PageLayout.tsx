@@ -2,7 +2,7 @@
  * Page Layout Template - Complete page layout composed of organisms and molecules
  * 
  * Provides a complete page structure with header, main content, sidebar,
- * and footer areas. Composes organisms like ModalSystem and NotificationSystem
+ * and footer areas. Composes organisms like NotificationSystem
  * with molecules and atoms for a comprehensive page layout.
  * 
  * @author QuietSpace UI Library
@@ -12,8 +12,6 @@
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { forwardRef, PureComponent, ReactNode } from 'react';
-import type { IModalConfig } from '../organisms/modal/ModalSystem';
-import ModalSystem from '../organisms/modal/ModalSystem';
 import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
 import type { BaseComponentProps, ComponentSize } from '../utils/types';
@@ -28,316 +26,315 @@ export interface IPageLayoutConfig {
   /** Sidebar content */
   sidebar?: ReactNode;
 
-  /** Main content */
-  main: ReactNode;
+  /** Main content area */
+  main?: ReactNode;
 
   /** Footer content */
   footer?: ReactNode;
 
-  /** Whether to show sidebar */
+  /** Layout variant */
+  variant?: 'default' | 'sidebar' | 'centered' | 'fluid' | 'minimal';
+
+  /** Show header */
+  showHeader?: boolean;
+
+  /** Show sidebar */
   showSidebar?: boolean;
+
+  /** Show footer */
+  showFooter?: boolean;
 
   /** Sidebar position */
   sidebarPosition?: 'left' | 'right';
 
-  /** Sidebar width */
-  sidebarWidth?: string | number;
-
-  /** Whether to show header */
-  showHeader?: boolean;
-
-  /** Whether to show footer */
-  showFooter?: boolean;
-
-  /** Whether layout is fluid */
-  fluid?: boolean;
-
-  /** Maximum width for non-fluid layouts */
-  maxWidth?: string | number;
-
-  /** Page padding */
+  /** Layout padding */
   padding?: ComponentSize;
 
-  /** Whether to show backdrop overlay */
+  /** Maximum width */
+  maxWidth?: string;
+
+  /** Show backdrop for mobile sidebar */
   showBackdrop?: boolean;
+
+  /** Notification system configuration */
+  notifications?: INotificationConfig;
 }
 
 /**
  * Page layout props interface
  */
-export interface IPageLayoutProps extends Omit<BaseComponentProps, 'ref' | 'onClick'> {
-  /** Page layout configuration */
-  layout: IPageLayoutConfig;
+export interface IPageLayoutProps extends BaseComponentProps {
+  /** Layout configuration */
+  layout?: IPageLayoutConfig;
 
-  /** Modal configurations */
-  modals?: IModalConfig[];
+  /** Current viewport width */
+  viewportWidth?: number;
 
-  /** Notification configurations */
-  notifications?: INotificationConfig[];
+  /** Mobile sidebar open state */
+  isMobileSidebarOpen?: boolean;
 
-  /** Component size */
-  size?: ComponentSize;
-
-  /** Whether to show global notifications */
-  showNotifications?: boolean;
-
-  /** Whether to show global modals */
-  showModals?: boolean;
-
-  /** Maximum number of notifications */
-  maxNotifications?: number;
-
-  /** Maximum number of modals */
-  maxModals?: number;
-
-  /** Base z-index for overlays */
-  baseZIndex?: number;
-
-  /** Modal system handlers */
-  onModalAdd?: (modal: IModalConfig) => void;
-  onModalRemove?: (key: string) => void;
-  onModalClearAll?: () => void;
-
-  /** Notification system handlers */
-  onNotificationAdd?: (notification: INotificationConfig) => void;
-  onNotificationRemove?: (key: string) => void;
-  onNotificationClearAll?: () => void;
-
-  /** Theme tokens */
-  theme: ThemeTokens;
+  /** Callback when mobile sidebar state changes */
+  onMobileSidebarChange?: (isOpen: boolean) => void;
 }
 
 /**
- * Page Layout Template - Template for complete page layouts
+ * Page layout state interface
  */
-class PageLayout extends PureComponent<IPageLayoutProps> {
+interface IPageLayoutState {
+  /** Current viewport width */
+  viewportWidth: number;
+
+  /** Mobile sidebar open state */
+  isMobileSidebarOpen: boolean;
+
+  /** Error state */
+  error?: Error;
+
+  /** Error info */
+  errorInfo?: any;
+}
+
+/**
+ * Page Layout Template Component
+ * 
+ * Enterprise-grade page layout template with comprehensive layout management,
+ * responsive design, and accessibility features.
+ */
+class PageLayout extends PureComponent<IPageLayoutProps, IPageLayoutState> {
+  static defaultProps: Partial<IPageLayoutProps> = {
+    variant: 'default',
+    showHeader: true,
+    showSidebar: false,
+    showFooter: true,
+    sidebarPosition: 'left',
+    padding: 'md',
+    maxWidth: '1200px',
+    showBackdrop: false,
+    showNotifications: true,
+    maxNotifications: 5,
+    notificationPosition: 'top-right'
+  };
+
+  private mobileBreakpoint = 768;
+  private resizeTimeout?: NodeJS.Timeout;
+
+  constructor(props: IPageLayoutProps) {
+    super(props);
+    this.state = {
+      viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 1200,
+      isMobileSidebarOpen: false
+    };
+  }
+
+  componentDidMount(): void {
+    // Add resize listener for responsive behavior
+    window.addEventListener('resize', this.handleResize);
+    
+    // Set initial viewport width
+    this.setState({ viewportWidth: window.innerWidth });
+  }
+
+  componentWillUnmount(): void {
+    // Clean up resize listener
+    if (this.resizeTimeout) {
+      clearTimeout(this.resizeTimeout);
+    }
+    window.removeEventListener('resize', this.handleResize);
+  }
+
   /**
-   * Handle modal system events
+   * Handle window resize events
    */
-  private handleModalAdd = (modal: IModalConfig) => {
-    if (this.props.onModalAdd) {
-      this.props.onModalAdd(modal);
+  private handleResize = (): void => {
+    if (this.resizeTimeout) {
+      clearTimeout(this.resizeTimeout);
     }
-  };
-
-  private handleModalRemove = (key: string) => {
-    if (this.props.onModalRemove) {
-      this.props.onModalRemove(key);
-    }
-  };
-
-  private handleModalClearAll = () => {
-    if (this.props.onModalClearAll) {
-      this.props.onModalClearAll();
-    }
+    this.resizeTimeout = window.setTimeout(() => {
+      const viewportWidth = window.innerWidth;
+      this.setState({ viewportWidth });
+      
+      // Auto-close mobile sidebar when resizing to desktop
+      if (viewportWidth > this.mobileBreakpoint && this.state.isMobileSidebarOpen) {
+        this.setState({ isMobileSidebarOpen: false });
+        this.props.onMobileSidebarChange?.(false);
+      }
+    }, 150);
   };
 
   /**
-   * Handle notification system events
+   * Handle mobile sidebar toggle
    */
-  private handleNotificationAdd = (notification: INotificationConfig) => {
-    if (this.props.onNotificationAdd) {
-      this.props.onNotificationAdd(notification);
-    }
+  private handleMobileSidebarToggle = (): void => {
+    const newState = !this.state.isMobileSidebarOpen;
+    this.setState({ isMobileSidebarOpen: newState });
+    this.props.onMobileSidebarChange?.(newState);
   };
 
-  private handleNotificationRemove = (key: string) => {
-    if (this.props.onNotificationRemove) {
-      this.props.onNotificationRemove(key);
-    }
-  };
-
-  private handleNotificationClearAll = () => {
-    if (this.props.onNotificationClearAll) {
-      this.props.onNotificationClearAll();
-    }
+  /**
+   * Handle mobile sidebar overlay click
+   */
+  private handleOverlayClick = (): void => {
+    this.setState({ isMobileSidebarOpen: false });
+    this.props.onMobileSidebarChange?.(false);
   };
 
   /**
    * Create page layout styles
    */
   private createPageLayoutStyles = (): string => {
-    const { theme, className = '' } = this.props;
-    const { layout } = this.props;
+    const { theme } = this.props;
+    const { layout, variant = 'default', padding = 'md', maxWidth = '1200px' } = layout || {};
 
     return css`
-      .page-layout {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-        background-color: ${theme.colors.background.primary};
-        color: ${theme.colors.text.primary};
-        
-        /* Header styles */
-        .page-header {
-          flex-shrink: 0;
-          background-color: ${theme.colors.background.secondary};
-          border-bottom: 1px solid ${theme.colors.border.light};
-          padding: ${theme.spacing.lg} ${theme.spacing.xl};
-          z-index: 100;
-          
-          ${!layout.showHeader && css`
-            display: none;
-          `}
-        }
-        
-        /* Main content wrapper */
-        .page-content-wrapper {
-          display: flex;
-          flex: 1;
-          position: relative;
-          overflow: hidden;
-        }
-        
-        /* Sidebar styles */
-        .page-sidebar {
-          flex-shrink: 0;
-          background-color: ${theme.colors.background.secondary};
-          border-right: 1px solid ${theme.colors.border.light};
-          overflow-y: auto;
-          transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
-          
-          ${layout.sidebarPosition === 'right' && css`
-            border-right: none;
-            border-left: 1px solid ${theme.colors.border.light};
-            order: 2;
-          `}
-          
-          ${!layout.showSidebar && css`
-            display: none;
-          `}
-          
-          ${layout.sidebarWidth && css`
-            width: ${typeof layout.sidebarWidth === 'number' ? `${layout.sidebarWidth}px` : layout.sidebarWidth};
-          `}
-        }
-        
-        /* Main content area */
-        .page-main {
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          overflow-y: auto;
-          padding: ${this.getPaddingValue()};
-          
-          ${layout.fluid && css`
-            max-width: none;
-          `}
-          
-          ${!layout.fluid && css`
-            max-width: ${layout.maxWidth || '1200px'};
-            margin: 0 auto;
-          `}
-        }
-        
-        /* Footer styles */
-        .page-footer {
-          flex-shrink: 0;
-          background-color: ${theme.colors.background.secondary};
-          border-top: 1px solid ${theme.colors.border.light};
-          padding: ${theme.spacing.lg} ${theme.spacing.xl};
-          
-          ${!layout.showFooter && css`
-            display: none;
-          `}
-        }
-        
-        /* Responsive design */
-        @media (max-width: 768px) {
-          .page-header {
-            padding: ${theme.spacing.md} ${theme.spacing.lg};
-          }
-          
-          .page-sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            z-index: 999;
-            transform: translateX(-100%);
-            
-            ${layout.showSidebar && css`
-              transform: translateX(0);
-            `}
-            
-            ${layout.sidebarPosition === 'right' && css`
-              left: auto;
-              right: 0;
-              transform: translateX(100%);
-              
-              ${layout.showSidebar && css`
-                transform: translateX(0);
-              `}
-            `}
-          }
-          
-          .page-main {
-            padding: ${theme.spacing.md} ${theme.spacing.lg};
-          }
-          
-          .page-footer {
-            padding: ${theme.spacing.md} ${theme.spacing.lg};
-          }
-        }
-        
-        /* Backdrop overlay for mobile sidebar */
-        .sidebar-backdrop {
-          display: none;
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background-color: ${theme.colors.neutral[900]}60;
-          z-index: 998;
-          
-          @media (max-width: 768px) {
-            ${layout.showSidebar && css`
-              display: block;
-            `}
-          }
-        }
-      }
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      background-color: ${theme.colors.background.primary};
+      color: ${theme.colors.text.primary};
+      font-family: ${theme.typography.fontFamily.primary};
+      font-size: ${theme.typography.fontSize.md};
+      line-height: 1.5;
+      position: relative;
+      overflow-x: hidden;
+
+      /* Layout variants */
+      ${variant === 'centered' && css`
+        justify-content: center;
+        align-items: center;
+      `}
+
+      ${variant === 'fluid' && css`
+        max-width: none;
+      `}
+
+      ${variant === 'minimal' && css`
+        padding: 0;
+      `}
+
+      /* Size variations */
+      ${padding === 'xs' && css`
+        padding: ${theme.spacing.xs};
+      `}
+
+      ${padding === 'sm' && css`
+        padding: ${theme.spacing.sm};
+      `}
+
+      ${padding === 'md' && css`
+        padding: ${theme.spacing.md};
+      `}
+
+      ${padding === 'lg' && css`
+        padding: ${theme.spacing.lg};
+      `}
+
+      ${padding === 'xl' && css`
+        padding: ${theme.spacing.xl};
+      `}
+
+      /* Max width */
+      ${maxWidth && css`
+        max-width: ${maxWidth};
+        margin: 0 auto;
+      `}
     `;
   };
 
   /**
-   * Get padding value based on size prop
+   * Render header section
    */
-  private getPaddingValue = (): string => {
-    const { layout, theme } = this.props;
-    const padding = layout.padding || 'lg';
+  private renderHeader = (): ReactNode => {
+    const { layout } = this.props;
+    const headerConfig = layout?.header as any;
 
-    switch (padding) {
-      case 'xs':
-        return theme.spacing.xs;
-      case 'sm':
-        return theme.spacing.sm;
-      case 'md':
-        return theme.spacing.md;
-      case 'lg':
-        return theme.spacing.lg;
-      case 'xl':
-        return theme.spacing.xl;
-      default:
-        return theme.spacing.lg;
-    }
+    if (!layout?.showHeader) return null;
+
+    return (
+      <header 
+        className={cx("page-header", headerConfig?.className)}
+        style={{
+          height: headerConfig?.height || '64px',
+          background: headerConfig?.background || theme.colors.background.secondary,
+          boxShadow: headerConfig?.shadow ? theme.shadows.sm : 'none',
+          zIndex: headerConfig?.zIndex || 100
+        }}
+      >
+        {headerConfig?.content}
+      </header>
+    );
+  };
+
+  /**
+   * Render sidebar section
+   */
+  private renderSidebar = (): ReactNode => {
+    const { layout } = this.props;
+    const sidebarConfig = layout?.sidebar as any;
+
+    if (!layout?.showSidebar) return null;
+
+    return (
+      <aside className={cx("page-sidebar", sidebarConfig?.className)}>
+        {sidebarConfig?.content}
+      </aside>
+    );
+  };
+
+  /**
+   * Render footer section
+   */
+  private renderFooter = (): ReactNode => {
+    const { layout } = this.props;
+    const footerConfig = layout?.footer as any;
+
+    if (!layout?.showFooter) return null;
+
+    return (
+      <footer className={cx("page-footer", footerConfig?.className)}>
+        {footerConfig?.content}
+      </footer>
+    );
+  };
+
+  /**
+   * Render notification system
+   */
+  private renderNotifications = (): ReactNode => {
+    const { layout, theme } = this.props;
+    const { 
+      showNotifications = true, 
+      notifications = [], 
+      position = 'top-right', 
+      maxNotifications = 5 
+    } = layout || {};
+
+    if (!showNotifications || notifications.length === 0) return null;
+
+    return (
+      <NotificationSystem
+        notifications={notifications}
+        position={position}
+        maxNotifications={maxNotifications}
+        theme={theme}
+      />
+    );
   };
 
   public override render(): ReactNode {
-    const {
-      layout,
-      modals = [],
-      notifications = [],
-      size = 'md',
-      showNotifications = true,
-      showModals = true,
-      maxNotifications = 5,
-      maxModals = 3,
-      baseZIndex = 1000,
-      className = '',
-      testId
+    const { 
+      layout, 
+      className = '', 
+      testId,
+      children 
     } = this.props;
+
+    const { theme } = this.props;
+    const {
+      showHeader = true,
+      showSidebar = false,
+      showFooter = true,
+      sidebarPosition = 'left'
+    } = layout || {};
 
     return (
       <div
@@ -345,61 +342,27 @@ class PageLayout extends PureComponent<IPageLayoutProps> {
         data-testid={testId}
       >
         {/* Header */}
-        {layout.showHeader && (
-          <header className="page-header">
-            {layout.header}
-          </header>
-        )}
+        {showHeader && this.renderHeader()}
 
         {/* Main content wrapper */}
         <div className="page-content-wrapper">
           {/* Sidebar */}
-          {layout.showSidebar && (
-            <aside className="page-sidebar">
-              {layout.sidebar}
-            </aside>
-          )}
+          {showSidebar && this.renderSidebar()}
 
           {/* Main content */}
           <main className="page-main">
-            {layout.main}
+            {children}
           </main>
         </div>
 
         {/* Footer */}
-        {layout.showFooter && (
-          <footer className="page-footer">
-            {layout.footer}
-          </footer>
-        )}
+        {showFooter && this.renderFooter()}
 
         {/* Mobile sidebar backdrop */}
-        <div className="sidebar-backdrop" />
-
-        {/* Modal System */}
-        {showModals && modals.length > 0 && (
-          <ModalSystem
-            modals={modals}
-            maxModals={maxModals}
-            baseZIndex={baseZIndex}
-            onAdd={this.handleModalAdd}
-            onRemove={this.handleModalRemove}
-            onClearAll={this.handleModalClearAll}
-            theme={this.props.theme}
-          />
-        )}
+        <div className="sidebar-backdrop" onClick={this.handleOverlayClick} />
 
         {/* Notification System */}
-        {showNotifications && notifications.length > 0 && (
-          <NotificationSystem
-            notifications={notifications}
-            maxNotifications={maxNotifications}
-            onAdd={this.handleNotificationAdd}
-            onRemove={this.handleNotificationRemove}
-            onClearAll={this.handleNotificationClearAll}
-            theme={this.props.theme}
-          />
-        )}
+        {this.renderNotifications()}
       </div>
     );
   }

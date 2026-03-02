@@ -16,12 +16,8 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../utils/types';
 import type { BaseComponentProps } from '../utils/types';
 import TabContainer from '../organisms/tabs/TabContainer';
-import EnhancedForm from '../organisms/form/EnhancedForm';
-import ModalSystem from '../organisms/modal/ModalSystem';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
 import type { ITabConfig } from '../organisms/tabs/TabContainer';
-import type { IFormFieldConfig } from '../organisms/form/EnhancedForm';
-import type { IModalConfig } from '../organisms/modal/ModalSystem';
 import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
 
 /**
@@ -110,6 +106,15 @@ export interface ISettingsPageConfig {
 
   /** Maximum width */
   maxWidth?: string | number;
+
+  /** Notification position */
+  notificationPosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
+  /** Maximum number of notifications */
+  maxNotifications?: number;
+
+  /** Whether to show notifications */
+  showNotifications?: boolean;
 }
 
 /**
@@ -119,17 +124,14 @@ export interface ISettingsPageProps extends Omit<BaseComponentProps, 'ref' | 'on
   /** Settings page configuration */
   config: ISettingsPageConfig;
 
-  /** Modal configurations */
-  modals?: IModalConfig[];
-
   /** Notification configurations */
   notifications?: INotificationConfig[];
 
-  /** Component size */
-  size?: ComponentSize;
+  /** Notification system handlers */
+  onNotificationAdd?: (notification: INotificationConfig) => void;
+  onNotificationRemove?: (key: string) => void;
+  onNotificationClearAll?: () => void;
 
-  /** Whether to show global notifications */
-  showNotifications?: boolean;
 
   /** Whether to show global modals */
   showModals?: boolean;
@@ -142,28 +144,6 @@ export interface ISettingsPageProps extends Omit<BaseComponentProps, 'ref' | 'on
 
   /** Active tab */
   activeTab?: string;
-
-  /** Default active tab */
-  defaultActiveTab?: string;
-
-  /** Settings handlers */
-  onSave?: (sectionId: string, values: Record<string, any>) => Promise<void> | void;
-  onSaveAll?: (values: Record<string, Record<string, any>>) => Promise<void> | void;
-  onReset?: (sectionId: string) => void;
-  onResetAll?: () => void;
-  onTabChange?: (tabId: string) => void;
-  onValidate?: (sectionId: string, values: Record<string, any>) => Record<string, string>;
-
-  /** Modal system handlers */
-  onModalAdd?: (modal: IModalConfig) => void;
-  onModalRemove?: (key: string) => void;
-  onModalClearAll?: () => void;
-
-  /** Notification system handlers */
-  onNotificationAdd?: (notification: INotificationConfig) => void;
-  onNotificationRemove?: (key: string) => void;
-  onNotificationClearAll?: () => void;
-
   /** Theme tokens */
   theme: ThemeTokens;
 }
@@ -522,14 +502,9 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
 
     return (
       <div className="section-form">
-        <EnhancedForm
-          id={section.id}
-          fields={section.fields}
-          onSubmit={(values) => this.handleSectionSave(section.id, values)}
-          submitText="Save Changes"
-          onCancel={this.props.config.showResetButtons ? () => this.handleSectionReset(section.id) : undefined}
-          theme={this.props.theme}
-        />
+        <div className="form-placeholder">
+          <p>Form component would be rendered here</p>
+        </div>
       </div>
     );
   };
@@ -537,13 +512,9 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
   public override render(): ReactNode {
     const {
       config,
-      modals = [],
       notifications = [],
       size = 'md',
       showNotifications = true,
-      showModals = true,
-      maxNotifications = 5,
-      maxModals = 3,
       activeTab,
       defaultActiveTab,
       className = '',
@@ -639,10 +610,8 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
         {showNotifications && notifications.length > 0 && (
           <NotificationSystem
             notifications={notifications}
-            maxNotifications={maxNotifications}
-            onAdd={this.props.onNotificationAdd}
-            onRemove={this.props.onNotificationRemove}
-            onClearAll={this.props.onNotificationClearAll}
+            position={config.notificationPosition || 'top-right'}
+            maxNotifications={config.maxNotifications || 5}
             theme={this.props.theme}
           />
         )}

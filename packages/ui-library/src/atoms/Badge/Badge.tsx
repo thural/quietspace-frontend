@@ -1,4 +1,3 @@
-/** @jsx jsx */
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';

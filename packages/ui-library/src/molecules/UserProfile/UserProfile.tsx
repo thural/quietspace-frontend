@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IUserProfileProps, 
-  IUserProfileState, 
+import type {
+  IUserProfileProps,
+  IUserProfileState,
   UserProfileUser,
   UserProfileAction,
   UserProfileSection
@@ -58,7 +56,7 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
 
   constructor(props: IUserProfileProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       user: props.user || props.defaultValue,
@@ -170,7 +168,7 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
     if (disabled || readonly) return;
 
     const newCollapsedSections = new Set(collapsedSections);
-    
+
     if (newCollapsedSections.has(section.id)) {
       newCollapsedSections.delete(section.id);
     } else {
@@ -297,16 +295,15 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
             {this.getUserInitials(user)}
           </div>
         )}
-        
+
         {showOnlineStatus && (
           <div
-            className={`user-profile-online-status ${
-              user.isOnline ? 'online' : user.lastActive ? 'away' : 'offline'
-            }`}
+            className={`user-profile-online-status ${user.isOnline ? 'online' : user.lastActive ? 'away' : 'offline'
+              }`}
             title={user.isOnline ? 'Online' : user.lastActive ? `Last active ${this.formatTimestamp(user.lastActive)}` : 'Offline'}
           />
         )}
-        
+
         {showVerificationBadge && user.isVerified && (
           <div className="user-profile-verification-badge" title="Verified User">
             ✓
@@ -352,7 +349,7 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
             style={{ height: coverImageHeight, background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}
           />
         )}
-        
+
         <div className="user-profile-cover-overlay" />
       </div>
     );
@@ -399,21 +396,21 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
             <span className="user-profile-stat-label">Followers</span>
           </div>
         )}
-        
+
         {user.stats.following !== undefined && (
           <div className="user-profile-stat">
             <span className="user-profile-stat-value">{user.stats.following.toLocaleString()}</span>
             <span className="user-profile-stat-label">Following</span>
           </div>
         )}
-        
+
         {user.stats.posts !== undefined && (
           <div className="user-profile-stat">
             <span className="user-profile-stat-value">{user.stats.posts.toLocaleString()}</span>
             <span className="user-profile-stat-label">Posts</span>
           </div>
         )}
-        
+
         {user.stats.likes !== undefined && (
           <div className="user-profile-stat">
             <span className="user-profile-stat-value">{user.stats.likes.toLocaleString()}</span>
@@ -450,7 +447,7 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
       <div className="user-profile-social-links">
         {Object.entries(user.socialLinks).map(([platform, url]) => {
           if (!url) return null;
-          
+
           return (
             <a
               key={platform}
@@ -522,18 +519,17 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
                 {section.title}
                 {section.badge}
               </h3>
-              
+
               {section.collapsible && (
                 <div className="user-profile-section-toggle">
                   {collapsedSections.has(section.id) ? '▼' : '▲'}
                 </div>
               )}
             </div>
-            
+
             <div
-              className={`user-profile-section-content ${
-                collapsedSections.has(section.id) ? 'collapsed' : ''
-              }`}
+              className={`user-profile-section-content ${collapsedSections.has(section.id) ? 'collapsed' : ''
+                }`}
             >
               {section.content}
             </div>
@@ -578,14 +574,14 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
         `}>
           🚨 UserProfile Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -687,10 +683,10 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
         id={id}
       >
         {showCoverImage && this.renderUserCoverImage(user)}
-        
+
         <div className="user-profile-header">
           {showAvatar && this.renderUserAvatar(user)}
-          
+
           <div className="user-profile-info">
             <h2 className="user-profile-name">
               {this.getUserDisplayName(user)}
@@ -698,11 +694,11 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
                 <span className="user-profile-username">@{user.username}</span>
               )}
             </h2>
-            
+
             {user.jobTitle && (
               <p className="user-profile-title">{user.jobTitle}</p>
             )}
-            
+
             {user.location && (
               <p className="user-profile-location">
                 📍 {user.location}
@@ -710,15 +706,15 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
             )}
           </div>
         </div>
-        
+
         {showBio && this.renderUserBio(user)}
-        
+
         {showStats && this.renderUserStats(user)}
-        
+
         {showSocialLinks && this.renderSocialLinks(user)}
-        
+
         {showActions && actions.length > 0 && this.renderActions(actions)}
-        
+
         {showSections && sections.length > 0 && this.renderSections(sections)}
       </div>
     );

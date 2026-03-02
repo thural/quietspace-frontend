@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -45,7 +43,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
 
   constructor(props: IFileUploaderProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       files: props.value || props.defaultValue || [],
@@ -113,12 +111,12 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
    */
   private formatFileSize = (bytes: number): string => {
     if (bytes === 0) return '0 Bytes';
-    
+
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
     const formattedSize = parseFloat((bytes / Math.pow(k, i)).toFixed(2));
-    
+
     return `${formattedSize} ${sizes[i]}`;
   };
 
@@ -203,7 +201,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
       }));
 
       const updatedFiles = mode === 'single' ? newFiles : [...currentFiles, ...newFiles];
-      
+
       this.setState({ files: updatedFiles });
       onDrop?.(validFiles);
       onFilesChange?.(updatedFiles);
@@ -236,7 +234,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
 
     e.preventDefault();
     e.stopPropagation();
-    
+
     this.setState({ isDragging: true });
     onDragEnter?.(e);
   };
@@ -251,7 +249,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
 
     e.preventDefault();
     e.stopPropagation();
-    
+
     this.setState({ isDragging: false });
     onDragLeave?.(e);
   };
@@ -278,7 +276,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
 
     e.preventDefault();
     e.stopPropagation();
-    
+
     this.setState({ isDragging: false });
     this.handleFileSelect(e.dataTransfer.files);
   };
@@ -326,14 +324,14 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
         return file;
       });
 
-      this.setState({ 
+      this.setState({
         files: updatedFiles,
-        isUploading: false 
+        isUploading: false
       });
 
     } catch (error) {
       console.error('Upload error:', error);
-      
+
       // Update file statuses to error
       const updatedFiles = this.state.files.map(file => ({
         ...file,
@@ -341,9 +339,9 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
         error: error instanceof Error ? error.message : 'Upload failed'
       }));
 
-      this.setState({ 
+      this.setState({
         files: updatedFiles,
-        isUploading: false 
+        isUploading: false
       });
     }
   };
@@ -357,7 +355,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
     if (disabled || readonly) return;
 
     const updatedFiles = this.state.files.filter(f => f.id !== file.id);
-    
+
     this.setState({ files: updatedFiles });
     onRemove?.(file);
     onFilesChange?.(updatedFiles);
@@ -372,10 +370,10 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
     if (disabled || readonly) return;
 
     // Reset file status
-    const updatedFiles = this.state.files.map(f => 
+    const updatedFiles = this.state.files.map(f =>
       f.id === file.id ? { ...f, status: 'idle', error: undefined } : f
     );
-    
+
     this.setState({ files: updatedFiles });
     onRetry?.(file);
 
@@ -400,18 +398,18 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
             <img src={file.preview} alt={file.name} className="file-preview-image" />
           </div>
         )}
-        
+
         {!showPreview && (
           <div className="file-uploader-preview">
             <div className="file-preview-icon">📄</div>
           </div>
         )}
-        
+
         <div className="file-uploader-info">
           <div className="file-uploader-name" title={file.name}>
             {file.name}
           </div>
-          
+
           <div className="file-uploader-details">
             <span className="file-uploader-size">
               {this.formatFileSize(file.size)}
@@ -420,30 +418,26 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
               {file.type || 'Unknown'}
             </span>
           </div>
-          
+
           {file.error && (
             <div className="file-uploader-error">
               {file.error}
             </div>
           )}
         </div>
-        
+
         <div className="file-uploader-actions">
           {file.status === 'uploading' && showProgress && (
             <div className="file-uploader-progress">
               <div className="progress-bar">
-                <div 
-                  className="progress-fill" 
+                <div
+                  className="progress-fill"
                   style={{ width: `${file.progress || 0}%` }}
                 />
               </div>
             </div>
-              <div className="progress-text">
-                {file.progress || 0}%
-              </div>
-            </div>
           )}
-          
+
           {file.status === 'error' && (
             <button
               type="button"
@@ -453,7 +447,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
               🔄
             </button>
           )}
-          
+
           <button
             type="button"
             className="file-uploader-action remove"
@@ -501,14 +495,14 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
         `}>
           🚨 FileUploader Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -596,7 +590,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
             <div className="file-uploader-title">
               {files.length > 0 ? `${files.length} file${files.length !== 1 ? 's' : ''} selected` : 'File Uploader'}
             </div>
-            
+
             <div className="file-uploader-actions">
               <button
                 type="button"
@@ -608,7 +602,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
               </button>
             </div>
           </div>
-          
+
           <div className="file-uploader-content">
             {showDragDrop && (
               <div
@@ -627,7 +621,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
                 </div>
               </div>
             )}
-            
+
             <input
               ref={this.fileInputRef}
               type="file"
@@ -638,7 +632,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
               onChange={this.handleInputChange}
             />
           </div>
-          
+
           {showFileList && files.length > 0 && (
             <div className="file-uploader-list">
               {files.map((file, index) => this.renderFileItem(file, index))}

@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -49,7 +47,7 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
 
   constructor(props: ICarouselProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       currentIndex: 0,
@@ -65,7 +63,7 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
    */
   public override componentDidMount(): void {
     this.setState({ isMounted: true });
-    
+
     if (this.props.autoPlay && this.props.autoPlay > 0) {
       this.startAutoPlay();
     }
@@ -458,14 +456,14 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
         `}>
           🚨 Carousel Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -546,7 +544,7 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
         id={id}
       >
         <div className={`carousel-container ${className || ''}`}>
-          <div 
+          <div
             className="carousel-track"
             style={{
               transform: `translateX(-${currentIndex * 100}%)`
@@ -555,7 +553,7 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
             {slides.map((slide, index) => this.renderSlide(slide, index))}
           </div>
         </div>
-        
+
         {this.renderNavigation()}
         {this.renderIndicators()}
         {this.renderPlayPause()}

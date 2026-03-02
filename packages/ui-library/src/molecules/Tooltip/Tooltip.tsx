@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -51,7 +49,7 @@ class Tooltip extends React.PureComponent<ITooltipProps, ITooltipState> {
 
   constructor(props: ITooltipProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       isVisible: false,
@@ -195,7 +193,7 @@ class Tooltip extends React.PureComponent<ITooltipProps, ITooltipState> {
 
     if (trigger === 'hover') {
       this.setState({ isHovered: false });
-      
+
       // Don't hide if tooltip is interactive and user might be moving to it
       if (!interactive || (!isHovered && !isFocused)) {
         this.hideTooltip();
@@ -224,7 +222,7 @@ class Tooltip extends React.PureComponent<ITooltipProps, ITooltipState> {
 
     if (trigger === 'focus' || trigger === 'hover') {
       this.setState({ isFocused: false });
-      
+
       // Don't hide if tooltip is interactive and user might be moving to it
       if (!interactive || (!isHovered && !isFocused)) {
         this.hideTooltip();
@@ -263,7 +261,7 @@ class Tooltip extends React.PureComponent<ITooltipProps, ITooltipState> {
 
     if (interactive) {
       this.setState({ isHovered: false });
-      
+
       if (!isFocused) {
         this.hideTooltip();
       }
@@ -391,14 +389,14 @@ class Tooltip extends React.PureComponent<ITooltipProps, ITooltipState> {
         `}>
           🚨 Tooltip Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -488,7 +486,7 @@ class Tooltip extends React.PureComponent<ITooltipProps, ITooltipState> {
           this.props.triggerElement || (children as React.ReactElement),
           triggerProps
         )}
-        
+
         {isVisible && (
           <div
             ref={this.tooltipRef}

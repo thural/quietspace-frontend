@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -49,7 +47,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
 
   constructor(props: IDateTimePickerProps) {
     super(props);
-    
+
     const defaultDateTime = props.value || props.defaultValue || null;
     this.state = {
       isMounted: false,
@@ -78,14 +76,14 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     const { value: stateValue } = this.state;
 
     if (prevProps.value !== value) {
-      this.setState({ 
+      this.setState({
         value: value || null,
         inputValue: this.formatDateTime(value || null, format)
       });
     }
 
     if (prevProps.format !== format) {
-      this.setState({ 
+      this.setState({
         inputValue: this.formatDateTime(stateValue, format)
       });
     }
@@ -114,13 +112,13 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     if (!dateTime) return '';
 
     const { formatFunction, showSeconds } = this.props;
-    
+
     if (formatFunction) {
       return formatFunction(dateTime);
     }
 
     const dateTimeFormat = format || this.props.format;
-    
+
     if (Array.isArray(dateTime)) {
       const [start, end] = dateTime;
       return `${this.formatSingleDateTime(start, dateTimeFormat, showSeconds)} - ${this.formatSingleDateTime(end, dateTimeFormat, showSeconds)}`;
@@ -144,7 +142,6 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     let timeStr = '';
 
     switch (format) {
-      case 'MM/DD/YYYY HH:mm':
       case 'MM/DD/YYYY HH:mm':
         dateStr = `${month}/${day}/${year}`;
         timeStr = showSeconds ? `${hours}:${minutes}:${seconds}` : `${hours}:${minutes}`;
@@ -178,19 +175,19 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
    */
   private parseDateTime = (value: string): Date | [Date, Date] | null => {
     const { parseFunction, format, showSeconds } = this.props;
-    
+
     if (parseFunction) {
       return parseFunction(value);
     }
 
     const dateTimeFormat = format || this.props.format;
-    
+
     // Handle range selection
     if (value.includes(' - ')) {
       const [startStr, endStr] = value.split(' - ');
       const startDate = this.parseSingleDateTime(startStr, dateTimeFormat, showSeconds);
       const endDate = this.parseSingleDateTime(endStr, dateTimeFormat, showSeconds);
-      
+
       if (startDate && endDate) {
         return [startDate, endDate];
       }
@@ -331,8 +328,8 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
 
     if (disabled || readonly) return;
 
-    this.setState({ 
-      value: null, 
+    this.setState({
+      value: null,
       inputValue: ''
     });
 
@@ -368,7 +365,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
   private handleCalendarChange = (dateTime: Date | [Date, Date] | null): void => {
     const { onChange, format } = this.props;
 
-    this.setState({ 
+    this.setState({
       value: dateTime,
       inputValue: this.formatDateTime(dateTime, format)
     });
@@ -382,7 +379,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
   private handleTimeChange = (dateTime: Date | [Date, Date] | null): void => {
     const { onChange, format } = this.props;
 
-    this.setState({ 
+    this.setState({
       value: dateTime,
       inputValue: this.formatDateTime(dateTime, format)
     });
@@ -411,8 +408,8 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
    */
   private isSameDay = (date1: Date, date2: Date): boolean => {
     return date1.getFullYear() === date2.getFullYear() &&
-           date1.getMonth() === date2.getMonth() &&
-           date1.getDate() === date2.getDate();
+      date1.getMonth() === date2.getMonth() &&
+      date1.getDate() === date2.getDate();
   };
 
   /**
@@ -541,7 +538,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
           onFocus={this.handleInputFocus}
           onBlur={this.handleInputBlur}
         />
-        
+
         {showClear && value !== null && !disabled && !readonly && (
           <button
             type="button"
@@ -551,7 +548,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             ✕
           </button>
         )}
-        
+
         {showIcon && (
           <button
             type="button"
@@ -591,7 +588,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     const days = this.generateCalendarDays();
     const currentDate = Array.isArray(value) ? value[0] : value || new Date();
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-                       'July', 'August', 'September', 'October', 'November', 'December'];
+      'July', 'August', 'September', 'October', 'November', 'December'];
     const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     return (
@@ -600,7 +597,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
           <div className="calendar-title">
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </div>
-          
+
           <div className="calendar-navigation">
             <button
               className="calendar-nav-button"
@@ -611,7 +608,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             >
               ‹
             </button>
-            
+
             <button
               className="calendar-nav-button"
               onClick={() => {
@@ -623,7 +620,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             </button>
           </div>
         </div>
-        
+
         <div className="calendar-weekdays">
           {weekdayNames.map(day => (
             <div key={day} className="calendar-weekday">
@@ -631,7 +628,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             </div>
           ))}
         </div>
-        
+
         <div className="calendar-days">
           {days.map((date, index) => {
             const isCurrentMonth = date.getMonth() === currentDate.getMonth();
@@ -652,7 +649,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             );
           })}
         </div>
-        
+
         {showToday && (
           <div className="calendar-footer">
             <button
@@ -698,7 +695,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
 
     let displayHours = hours;
     let period = 'AM';
-    
+
     if (showPeriod) {
       period = hours >= 12 ? 'PM' : 'AM';
       displayHours = hours % 12 || 12;
@@ -711,7 +708,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             Select Time
           </div>
         </div>
-        
+
         <div className="time-controls">
           <input
             type="number"
@@ -733,9 +730,9 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
               }
             }}
           />
-          
+
           <span className="time-separator">:</span>
-          
+
           <input
             type="number"
             className="time-input"
@@ -751,11 +748,11 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
               }
             }}
           />
-          
+
           {showSeconds && (
             <>
               <span className="time-separator">:</span>
-              
+
               <input
                 type="number"
                 className="time-input"
@@ -773,7 +770,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
               />
             </>
           )}
-          
+
           {showPeriod && (
             <div className="time-period">
               <button
@@ -807,7 +804,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
             </div>
           )}
         </div>
-        
+
         {showNow && (
           <div className="time-footer">
             <button
@@ -857,14 +854,14 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
         `}>
           🚨 DateTimePicker Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -949,7 +946,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
         id={id}
       >
         {this.renderInput()}
-        
+
         <div className="datetime-picker-dropdown">
           {showTime && (
             <div className="datetime-picker-tabs">
@@ -967,7 +964,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
               </button>
             </div>
           )}
-          
+
           <div className="datetime-picker-content">
             {this.renderCalendar()}
             {showTime && this.renderTimePicker()}

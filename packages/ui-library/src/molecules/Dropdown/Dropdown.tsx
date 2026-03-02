@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -51,7 +49,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
 
   constructor(props: IDropdownProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       isOpen: false,
@@ -289,7 +287,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
    */
   private handleClear = (event: React.MouseEvent): void => {
     event.stopPropagation();
-    
+
     const { multi, onClear } = this.props;
 
     this.setState({
@@ -354,14 +352,14 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
         `}>
           🚨 Dropdown Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -461,18 +459,18 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
             <div className="dropdown-trigger-content">
               {this.renderTriggerContent()}
             </div>
-            
+
             <div className="dropdown-trigger-icons">
               {clearable && hasValue && (
                 <span className="dropdown-clear" onClick={this.handleClear}>
                   ×
                 </span>
               )}
-              
+
               {loading && (
                 <span className="dropdown-loading">⟳</span>
               )}
-              
+
               {showArrow && (
                 <span className={`dropdown-arrow ${isOpen ? 'open' : ''}`}>
                   ▼
@@ -480,7 +478,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
               )}
             </div>
           </button>
-          
+
           {isOpen && (
             <div
               ref={this.menuRef}
@@ -505,20 +503,20 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
                   />
                 </div>
               )}
-              
+
               {multi && showSelectAll && (
                 <div className="dropdown-select-all">
                   <label className="dropdown-select-all-checkbox">
                     <input
                       type="checkbox"
                       checked={selectedOptions.length === filteredOptions.length}
-                      onChange={() => {/* Handle select all */}}
+                      onChange={() => {/* Handle select all */ }}
                     />
                     {selectAllText}
                   </label>
                 </div>
               )}
-              
+
               <div className="dropdown-content">
                 {filteredOptions.length === 0 ? (
                   <div className="dropdown-no-results">
@@ -528,9 +526,8 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
                   filteredOptions.map((option, index) => (
                     <div
                       key={option.value}
-                      className={`dropdown-option ${
-                        selectedOptions.some(selected => selected.value === option.value) ? 'selected' : ''
-                      } ${option.disabled ? 'disabled' : ''}`}
+                      className={`dropdown-option ${selectedOptions.some(selected => selected.value === option.value) ? 'selected' : ''
+                        } ${option.disabled ? 'disabled' : ''}`}
                       onClick={() => !option.disabled && this.handleOptionClick(option)}
                       role="option"
                       aria-selected={selectedOptions.some(selected => selected.value === option.value)}
@@ -544,11 +541,11 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
                           readOnly
                         />
                       )}
-                      
+
                       {option.icon && (
                         <span className="dropdown-option-icon">{option.icon}</span>
                       )}
-                      
+
                       <div className="dropdown-option-content">
                         <div className="dropdown-option-label">{option.label}</div>
                         {option.description && (

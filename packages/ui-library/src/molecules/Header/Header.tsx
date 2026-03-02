@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IHeaderProps, 
-  IHeaderState, 
+import type {
+  IHeaderProps,
+  IHeaderState,
   HeaderNavigationItem,
   HeaderUser,
   HeaderAction
@@ -56,7 +54,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
 
   constructor(props: IHeaderProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       loading: false,
@@ -87,8 +85,8 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
     }
 
     if (prevProps.navigation !== navigation) {
-      this.setState({ 
-        activeNavigationItem: navigation?.find(item => item.active) 
+      this.setState({
+        activeNavigationItem: navigation?.find(item => item.active)
       });
     }
   }
@@ -172,7 +170,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
 
     this.setState({ activeNavigationItem: item });
     onNavigationClick?.(item);
-    
+
     if (item.onClick) {
       item.onClick();
     }
@@ -182,7 +180,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
    * Clear selection
    */
   private clearSelection = (): void => {
-    this.setState({ 
+    this.setState({
       activeNavigationItem: undefined,
       userMenuOpen: false,
       notificationPanelOpen: false
@@ -210,11 +208,11 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
             {item.icon}
           </div>
         )}
-        
+
         <span className="header-nav-label">
           {item.label}
         </span>
-        
+
         {item.badge && (
           <div className="header-nav-badge">
             {item.badge}
@@ -239,7 +237,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
         <div className="header-user-name">
           {user.name}
         </div>
-        
+
         {user.email && (
           <div className="header-user-email">
             {user.email}
@@ -266,7 +264,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
             {action.icon}
           </div>
         )}
-        
+
         {action.badge && (
           <div className="header-action-badge">
             {action.badge}
@@ -332,14 +330,14 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
         `}>
           🚨 Header Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -447,7 +445,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
             {this.renderLogo()}
           </div>
         )}
-        
+
         {showTitle && (
           <div className="header-section title">
             <h1 className="header-title">
@@ -460,13 +458,13 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
             )}
           </div>
         )}
-        
+
         {showNavigation && navigation && navigation.length > 0 && (
           <div className="header-section navigation">
             {navigation.map((item, index) => this.renderNavigationItem(item, index))}
           </div>
         )}
-        
+
         {showSearch && (
           <div className="header-section search">
             <input
@@ -479,7 +477,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
             />
           </div>
         )}
-        
+
         {showUser && user && (
           <div className="header-section user" onClick={this.handleUserClick}>
             {user.avatar ? (
@@ -493,19 +491,19 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
                 {user.name.charAt(0).toUpperCase()}
               </div>
             )}
-            
+
             {this.renderUserInfo(user)}
-            
+
             <div className={`header-user-status ${user.status || 'offline'}`} />
           </div>
         )}
-        
+
         {showNotifications && (
           <div className="header-section notifications" onClick={this.handleNotificationClick}>
             <div className="header-notification-icon">
               🔔
             </div>
-            
+
             {notificationCount && notificationCount > 0 && (
               <div className="header-notification-badge">
                 {notificationCount > 99 ? '99+' : notificationCount}
@@ -513,7 +511,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
             )}
           </div>
         )}
-        
+
         {showActions && actions && actions.length > 0 && (
           <div className="header-section actions">
             {actions.map((action, index) => this.renderAction(action, index))}

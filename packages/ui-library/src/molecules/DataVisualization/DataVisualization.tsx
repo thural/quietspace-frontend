@@ -1,13 +1,11 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IDataVisualizationProps, 
-  IDataVisualizationState, 
-  DataVisualizationSeries, 
+import type {
+  IDataVisualizationProps,
+  IDataVisualizationState,
+  DataVisualizationSeries,
   DataVisualizationDataPoint,
   DataVisualizationChartType,
   IDataVisualizationChartProps,
@@ -71,7 +69,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
 
   constructor(props: IDataVisualizationProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       data: props.data || props.defaultValue || [],
@@ -142,7 +140,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
     if (this.tooltipRef.current) {
       const tooltip = this.tooltipRef.current;
       const rect = tooltip.getBoundingClientRect();
-      
+
       tooltip.style.left = `${x - rect.width / 2}px`;
       tooltip.style.top = `${y - rect.height - 10}px`;
     }
@@ -185,7 +183,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
    * Handle data point hover
    */
   private handleDataPointHover = (dataPoint: DataVisualizationDataPoint, series?: DataVisualizationSeries): void => {
-    this.setState({ 
+    this.setState({
       hoveredDataPoint: dataPoint,
       hoveredSeries: series
     });
@@ -195,7 +193,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
    * Handle data point leave
    */
   private handleDataPointLeave = (): void => {
-    this.setState({ 
+    this.setState({
       hoveredDataPoint: undefined,
       hoveredSeries: undefined
     });
@@ -213,13 +211,13 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
    */
   private getChartDimensions = (): { width: number; height: number; innerWidth: number; innerHeight: number } => {
     const { width, height, margins, aspectRatio } = this.props;
-    
+
     const chartWidth = typeof width === 'string' ? 400 : width;
     const chartHeight = typeof height === 'string' ? 400 : height;
-    
+
     const innerWidth = chartWidth - (margins?.left || 60) - (margins?.right || 20);
     const innerHeight = chartHeight - (margins?.top || 20) - (margins?.bottom || 40);
-    
+
     return {
       width: chartWidth,
       height: chartHeight,
@@ -254,7 +252,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
                 ))}
               </g>
             )}
-            
+
             {/* Line path */}
             <path
               d={this.generateLinePath(s.data, innerWidth, innerHeight)}
@@ -262,7 +260,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
               stroke={s.color || this.props.theme.colors.brand[500]}
               fill="none"
             />
-            
+
             {/* Data points */}
             {s.data.map((point, pointIndex) => (
               <circle
@@ -298,7 +296,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
               const barHeight = (point.y / 100) * innerHeight;
               const x = pointIndex * (innerWidth / s.data.length) + (innerWidth / s.data.length) * 0.1;
               const y = innerHeight - barHeight;
-              
+
               return (
                 <rect
                   key={pointIndex}
@@ -334,16 +332,16 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
         {series.map((s, seriesIndex) => {
           const total = s.data.reduce((sum, point) => sum + (point.y as number), 0);
           let currentAngle = -90;
-          
+
           return s.data.map((point, pointIndex) => {
             const percentage = (point.y as number) / total;
             const angle = currentAngle + (percentage * 360);
             const endAngle = currentAngle + (percentage * 360);
             const x = centerX + Math.cos((angle * Math.PI) / 180) * radius;
             const y = centerY + Math.sin((angle * Math.PI) / 180) * radius;
-            
+
             currentAngle = endAngle;
-            
+
             return (
               <path
                 key={`${s.id}-${pointIndex}`}
@@ -366,18 +364,18 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
    */
   private generateLinePath = (data: DataVisualizationDataPoint[], width: number, height: number): string => {
     if (data.length === 0) return '';
-    
+
     const xValues = data.map(d => d.x);
     const xMin = Math.min(...xValues);
     const xMax = Math.max(...xValues);
     const yValues = data.map(d => d.y);
     const yMin = Math.min(...yValues);
     const yMax = Math.max(...yValues);
-    
+
     return data.map((point, index) => {
       const x = ((point.x - xMin) / (xMax - xMin)) * width;
       const y = height - ((point.y - yMin) / (yMax - yMin)) * height;
-      
+
       return index === 0 ? `M ${x} ${y}` : `L ${x} ${y}`;
     }).join(' ');
   };
@@ -389,7 +387,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
     const xValues = data.map(d => d.x);
     const xMin = Math.min(...xValues);
     const xMax = Math.max(...xValues);
-    
+
     return ((value - xMin) / (xMax - xMin)) * width;
   };
 
@@ -400,7 +398,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
     const yValues = data.map(d => d.y);
     const yMin = Math.min(...yValues);
     const yMax = Math.max(...yValues);
-    
+
     return height - ((value - yMin) / (yMax - yMin)) * height;
   };
 
@@ -455,7 +453,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
               className={`legend-item ${series.visible === false ? 'disabled' : ''}`}
               onClick={() => this.handleLegendClick(series)}
             >
-              <div 
+              <div
                 className="legend-color"
                 style={{ backgroundColor: series.color || this.props.theme.colors.brand[500] }}
               />
@@ -540,14 +538,14 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
         `}>
           🚨 DataVisualization Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -646,7 +644,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
           <div className="data-viz-title">
             {type.charAt(0).toUpperCase() + type.slice(1)} Chart
           </div>
-          
+
           <div className="data-viz-actions">
             <button
               type="button"
@@ -658,7 +656,7 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
             </button>
           </div>
         </div>
-        
+
         <div className="data-viz-content" ref={this.chartRef}>
           {data.length > 0 ? (
             this.renderChart(chartProps)
@@ -668,16 +666,16 @@ class DataVisualization extends React.PureComponent<IDataVisualizationProps, IDa
               <div className="data-viz-empty-text">No data available</div>
             </div>
           )}
-          
+
           {this.renderLegend()}
           {this.renderTooltip()}
         </div>
-        
+
         <div className="data-viz-footer">
           <div className="data-viz-info">
             {data.length} series, {data.reduce((sum, s) => sum + s.data.length, 0)} data points
           </div>
-          
+
           <div className="data-viz-actions">
             {/* Additional actions can be added here */}
           </div>

@@ -377,143 +377,120 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
       </div>
     );
   };
-      <div className={css`
-        font-size: ${theme.typography.fontSize.lg};
-        font-weight: ${theme.typography.fontWeight.semibold};
-        margin-bottom: ${theme.spacing.sm};
-      `}>
-  🚨 Content Section Error
-  color: ${theme.colors.text.inverse};
-  border: none;
-  border-radius: ${theme.radius.sm};
-  font-size: ${theme.typography.fontSize.sm};
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: ${theme.colors.brand[600]};
-            }
-          `}
-        >
-  🔄 Reload
-</button>
-      </div >
-    );
-  };
 
   public override render(): ReactNode {
-  const {
-    theme,
-    variant = 'default',
-    size = 'md',
-    layout = 'default',
-    bordered = false,
-    disabled = false,
-    readonly = false,
-    loading = false,
-    showHeader = true,
-    showFilters = false,
-    showSort = false,
-    showPagination = false,
-    showActions = false,
-    title,
-    subtitle,
-    items,
-    categories,
-    filters,
-    sortOptions,
-    pagination,
-    actions,
-    emptyMessage,
-    errorMessage,
-    className,
-    testId,
-    id,
-    ariaLabel,
-    ariaDescribedBy,
-    ariaLive = 'polite'
-  } = this.props;
+    const {
+      theme,
+      variant = 'default',
+      size = 'md',
+      layout = 'default',
+      bordered = false,
+      disabled = false,
+      readonly = false,
+      loading = false,
+      showHeader = true,
+      showFilters = false,
+      showSort = false,
+      showPagination = false,
+      showActions = false,
+      title,
+      subtitle,
+      items,
+      categories,
+      filters,
+      sortOptions,
+      pagination,
+      actions,
+      emptyMessage,
+      errorMessage,
+      className,
+      testId,
+      id,
+      ariaLabel,
+      ariaDescribedBy,
+      ariaLive = 'polite'
+    } = this.props;
 
-  const { isMounted, activeCategory, activeSortOption, currentFilters, currentPage } = this.state;
+    const { isMounted, activeCategory, activeSortOption, currentFilters, currentPage } = this.state;
 
-  if (!isMounted) {
-    return null;
-  }
+    if (!isMounted) {
+      return null;
+    }
 
-  if (loading) {
-    return this.renderLoading();
-  }
+    if (loading) {
+      return this.renderLoading();
+    }
 
-  const contentSectionStyles = createContentSectionStyles(theme, {
-    variant,
-    size,
-    layout,
-    bordered,
-    disabled,
-    loading,
-    hasHeader: showHeader,
-    hasFilters: showFilters,
-    hasSort: showSort,
-    hasPagination: showPagination,
-    hasActions: showActions
-  });
-  const responsiveStyles = createResponsiveStyles(theme);
-  const animations = createContentSectionAnimations();
+    const contentSectionStyles = createContentSectionStyles(theme, {
+      variant,
+      size,
+      layout,
+      bordered,
+      disabled,
+      loading,
+      hasHeader: showHeader,
+      hasFilters: showFilters,
+      hasSort: showSort,
+      hasPagination: showPagination,
+      hasActions: showActions
+    });
+    const responsiveStyles = createResponsiveStyles(theme);
+    const animations = createContentSectionAnimations();
 
-  return (
-    <div
-      className={css`${contentSectionStyles} ${responsiveStyles} ${animations}`}
-      ref={this.contentSectionRef}
-      role="region"
-      aria-label={ariaLabel || 'Content Section'}
-      aria-live={ariaLive}
-      data-testid={testId}
-      id={id}
-    >
-      {showHeader && (
-        <div className="content-section-header">
-          <div>
-            <h2 className="content-section-title">
-              {title}
-            </h2>
-            {subtitle && (
-              <p className="content-section-subtitle">
-                {subtitle}
-              </p>
-            )}
-          </div>
+    return (
+      <div
+        className={css`${contentSectionStyles} ${responsiveStyles} ${animations} `}
+        ref={this.contentSectionRef}
+        role="region"
+        aria-label={ariaLabel || 'Content Section'}
+        aria-live={ariaLive}
+        data-testid={testId}
+        id={id}
+      >
+        {showHeader && (
+          <div className="content-section-header">
+            <div>
+              <h2 className="content-section-title">
+                {title}
+              </h2>
+              {subtitle && (
+                <p className="content-section-subtitle">
+                  {subtitle}
+                </p>
+              )}
+            </div>
 
-          <div className="content-section-controls">
-            {showFilters && filters && filters.map((filter, index) => this.renderFilter(filter, index))}
-            {showSort && sortOptions && sortOptions.map((sortOption, index) => this.renderSortOption(sortOption, index))}
-          </div>
-        </div>
-      )}
-
-      {categories && categories.length > 0 && (
-        <div className="content-section-categories">
-          {categories.map((category, index) => this.renderCategory(category, index))}
-        </div>
-      )}
-
-      {showFilters && filters && filters.length > 0 && (
-        <div className="content-section-filters">
-          {filters.map((filter, index) => this.renderFilter(filter, index))}
-        </div>
-      )}
-
-      <div className="content-section-content">
-        {items && items.length > 0 ? (
-          items.map((item, index) => this.renderItem(item, index))
-        ) : (
-          <div className="content-section-empty">
-            <div className="content-empty-icon">📭</div>
-            <div className="content-empty-text">
-              {emptyMessage}
+            <div className="content-section-controls">
+              {showFilters && filters && filters.map((filter, index) => this.renderFilter(filter, index))}
+              {showSort && sortOptions && sortOptions.map((sortOption, index) => this.renderSortOption(sortOption, index))}
             </div>
           </div>
         )}
-      </div>
+
+        {categories && categories.length > 0 && (
+          <div className="content-section-categories">
+            {categories.map((category, index) => this.renderCategory(category, index))}
+          </div>
+        )}
+
+        {showFilters && filters && filters.length > 0 && (
+          <div className="content-section-filters">
+            {filters.map((filter, index) => this.renderFilter(filter, index))}
+          </div>
+        )}
+
+        <div className="content-section-content">
+          {items && items.length > 0 ? (
+            items.map((item, index) => this.renderItem(item, index))
+          ) : (
+            <div className="content-section-empty">
+              <div className="content-empty-icon">📭</div>
+              <div className="content-empty-text">
+                {emptyMessage}
+              </div>
+            </div>
+          )}
+        </div>
 }
 
-      export default ContentSection;
+        export default ContentSection;

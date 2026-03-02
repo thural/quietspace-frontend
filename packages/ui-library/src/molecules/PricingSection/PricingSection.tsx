@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IPricingSectionProps, 
-  IPricingSectionState, 
+import type {
+  IPricingSectionProps,
+  IPricingSectionState,
   PricingPlan,
   PricingCategory,
   PricingSectionAction
@@ -52,7 +50,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
 
   constructor(props: IPricingSectionProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       loading: false,
@@ -83,13 +81,13 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
     }
 
     if (prevProps.categories !== categories) {
-      this.setState({ 
-        activeCategory: categories?.find(category => category.active) 
+      this.setState({
+        activeCategory: categories?.find(category => category.active)
       });
     }
 
     if (prevProps.plans !== plans) {
-      this.setState({ 
+      this.setState({
         selectedPlans: plans?.filter(plan => plan.featured) || []
       });
     }
@@ -141,7 +139,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
     }));
 
     onPlanClick?.(plan);
-    
+
     if (plan.onClick) {
       plan.onClick();
     }
@@ -157,7 +155,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
 
     this.setState({ activeCategory: category });
     onCategoryClick?.(category);
-    
+
     if (category.onClick) {
       category.onClick();
     }
@@ -172,7 +170,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
     if (disabled || readonly) return;
 
     onActionClick?.(action);
-    
+
     if (action.onClick) {
       action.onClick();
     }
@@ -194,7 +192,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
    * Clear selection
    */
   private clearSelection = (): void => {
-    this.setState({ 
+    this.setState({
       activeCategory: undefined,
       selectedPlans: []
     });
@@ -206,7 +204,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
   private nextPage = (): void => {
     const { plans } = this.props;
     const { currentPage } = this.state;
-    
+
     if (plans && plans.length > 0) {
       const maxPage = Math.ceil(plans.length / 3) - 1;
       this.setState({
@@ -220,7 +218,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
    */
   private previousPage = (): void => {
     const { currentPage } = this.state;
-    
+
     this.setState({
       currentPage: Math.max(currentPage - 1, 0)
     });
@@ -268,11 +266,11 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
    * Render plan
    */
   private renderPlan = (plan: PricingPlan, index: number): ReactNode => {
-    const { 
-      planRender, 
-      showPopular, 
-      showFeatured, 
-      showOriginalPrice 
+    const {
+      planRender,
+      showPopular,
+      showFeatured,
+      showOriginalPrice
     } = this.props;
     const { selectedPlans } = this.state;
     const isSelected = selectedPlans.some(selected => selected.id === plan.id);
@@ -296,47 +294,47 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
             Popular
           </div>
         )}
-        
+
         {showFeatured && plan.featured && (
           <div className="pricing-plan-featured">
             Featured
           </div>
         )}
-        
+
         <div className="pricing-plan-header">
           <h3 className="pricing-plan-name">
             {plan.name}
           </h3>
-          
+
           {plan.description && (
             <p className="pricing-plan-description">
               {plan.description}
             </p>
           )}
         </div>
-        
+
         <div className="pricing-plan-price">
           {showOriginalPrice && plan.originalPrice && (
             <div className="pricing-price-original">
               {plan.currency || '$'}{plan.originalPrice}
             </div>
           )}
-          
+
           {this.renderPrice(plan.price, plan.currency)}
-          
+
           {plan.billingPeriod && (
             <div className="pricing-price-period">
               /{plan.billingPeriod}
             </div>
           )}
         </div>
-        
+
         {plan.features && plan.features.length > 0 && (
           <div className="pricing-plan-features">
             {plan.features.map((feature, featureIndex) => this.renderFeature(feature, featureIndex))}
           </div>
         )}
-        
+
         <button
           className={`pricing-plan-button ${plan.popular ? 'primary' : ''} ${plan.disabled ? 'disabled' : ''}`}
           disabled={plan.disabled}
@@ -349,7 +347,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
         >
           {plan.buttonText || 'Select Plan'}
         </button>
-        
+
         {plan.badge && (
           <div className="pricing-plan-badge">
             {plan.badge}
@@ -386,7 +384,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
             {category.icon}
           </div>
         )}
-        
+
         <span className="pricing-category-name">
           {category.name}
         </span>
@@ -424,11 +422,11 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
             {action.icon}
           </div>
         )}
-        
+
         <span>
           {action.loading ? '⏳' : action.label}
         </span>
-        
+
         {action.badge && (
           <div className="pricing-action-badge">
             {action.badge}
@@ -452,7 +450,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
         >
           Monthly
         </button>
-        
+
         <button
           className={`billing-option ${billingPeriod === 'yearly' ? 'active' : ''}`}
           onClick={() => this.handleBillingToggle('yearly')}
@@ -498,14 +496,14 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
         `}>
           🚨 Pricing Section Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -588,7 +586,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
     const animations = createPricingSectionAnimations();
 
     // Filter plans by active category
-    const filteredPlans = activeCategory 
+    const filteredPlans = activeCategory
       ? plans?.filter(plan => activeCategory.plans?.some(categoryPlan => categoryPlan.id === plan.id))
       : plans;
 
@@ -609,13 +607,13 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
                 {title}
               </h2>
             )}
-            
+
             {subtitle && (
               <h3 className="pricing-subtitle">
                 {subtitle}
               </h3>
             )}
-            
+
             {description && (
               <p className="pricing-description">
                 {description}
@@ -623,15 +621,15 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
             )}
           </div>
         )}
-        
+
         {showBillingToggle && this.renderBillingToggle()}
-        
+
         {showCategories && categories && categories.length > 0 && (
           <div className="pricing-categories">
             {categories.map((category, index) => this.renderCategory(category, index))}
           </div>
         )}
-        
+
         <div className="pricing-content">
           {filteredPlans && filteredPlans.length > 0 ? (
             filteredPlans.map((plan, index) => this.renderPlan(plan, index))
@@ -644,7 +642,7 @@ class PricingSection extends React.PureComponent<IPricingSectionProps, IPricingS
             </div>
           )}
         </div>
-        
+
         {showActions && actions && actions.length > 0 && (
           <div className="pricing-actions">
             {actions.map((action, index) => this.renderAction(action, index))}

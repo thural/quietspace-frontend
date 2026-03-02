@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  ISearchResultsProps, 
-  ISearchResultsState, 
+import type {
+  ISearchResultsProps,
+  ISearchResultsState,
   SearchResultsResult,
   SearchResultsSortOption,
   SearchResultsFilterOption,
@@ -53,7 +51,7 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
 
   constructor(props: ISearchResultsProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       results: props.results || props.defaultValue || [],
@@ -86,20 +84,20 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
     }
 
     if (prevProps.sortOptions !== sortOptions) {
-      this.setState({ 
-        currentSort: sortOptions?.find(option => option.active) 
+      this.setState({
+        currentSort: sortOptions?.find(option => option.active)
       });
     }
 
     if (prevProps.filterOptions !== filterOptions) {
-      this.setState({ 
-        currentFilters: filterOptions?.filter(option => option.active) || [] 
+      this.setState({
+        currentFilters: filterOptions?.filter(option => option.active) || []
       });
     }
 
     if (prevProps.pagination !== pagination) {
-      this.setState({ 
-        currentPage: pagination?.currentPage || 1 
+      this.setState({
+        currentPage: pagination?.currentPage || 1
       });
     }
   }
@@ -245,7 +243,7 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
       video: '🎥',
       audio: '🎵'
     };
-    
+
     return iconMap[type || 'page'] || '📄';
   };
 
@@ -278,7 +276,7 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
           <h3 className="search-results-item-title">
             {result.title}
           </h3>
-          
+
           {result.type && (
             <div className="search-results-item-type">
               {this.getResultIcon(result.type)}
@@ -286,7 +284,7 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
             </div>
           )}
         </div>
-        
+
         <div className="search-results-item-content">
           {result.imageUrl && (
             <img
@@ -295,14 +293,14 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
               className="search-results-item-image"
             />
           )}
-          
+
           {result.description && (
             <p className="search-results-item-description">
               {result.description}
             </p>
           )}
         </div>
-        
+
         <div className="search-results-item-footer">
           <div className="search-results-item-meta">
             {result.category && (
@@ -310,14 +308,14 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
                 {result.category}
               </span>
             )}
-            
+
             {result.score !== undefined && (
               <span className="search-results-item-score">
                 ⭐ {result.score}
               </span>
             )}
           </div>
-          
+
           {result.timestamp && (
             <span className="search-results-item-timestamp">
               {this.formatTimestamp(result.timestamp)}
@@ -340,13 +338,13 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
         <span className="search-results-count">
           {results.length} result{results.length !== 1 ? 's' : ''}
         </span>
-        
+
         {searchQuery && (
           <span>
             for "{searchQuery}"
           </span>
         )}
-        
+
         {searchTime && (
           <span className="search-results-time">
             ({searchTime}ms)
@@ -445,11 +443,11 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
         >
           ← Previous
         </button>
-        
+
         <span className="search-results-pagination-info">
           Page {currentPage} of {pagination.totalPages}
         </span>
-        
+
         <button
           className="search-results-pagination-button"
           disabled={!pagination.hasNextPage}
@@ -496,14 +494,14 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
         `}>
           🚨 SearchResults Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -594,14 +592,14 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
         {(showSearchInfo || showSortOptions || showFilterOptions) && (
           <div className="search-results-header">
             {showSearchInfo && this.renderSearchInfo()}
-            
+
             <div className="search-results-actions">
               {showSortOptions && this.renderSortOptions()}
               {showFilterOptions && this.renderFilterOptions()}
             </div>
           </div>
         )}
-        
+
         <div className="search-results-content">
           {displayResults.length > 0 ? (
             displayResults.map((result, index) => this.renderSearchResultItem(result, index))
@@ -612,11 +610,11 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
             </div>
           )}
         </div>
-        
+
         {(showPagination || showLoadMore) && (
           <div className="search-results-footer">
             {showPagination && this.renderPagination()}
-            
+
             {showLoadMore && (
               <button
                 className="search-results-load-more"

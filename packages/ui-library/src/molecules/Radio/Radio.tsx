@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -40,7 +38,7 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
 
   constructor(props: IRadioProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       isFocused: false,
@@ -244,14 +242,14 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
         `}>
           🚨 Radio Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -348,7 +346,7 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
               )}
             </div>
           )}
-          
+
           <div className="radio-wrapper">
             <input
               ref={this.inputRef}
@@ -372,7 +370,7 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
               data-testid={testId}
               id={id}
             />
-            
+
             <button
               ref={this.buttonRef}
               type="button"
@@ -397,7 +395,7 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
               {this.renderRadioIcon()}
             </button>
           </div>
-          
+
           {label && labelPosition === 'right' && (
             <div className="radio-label-content">
               <div className="radio-label-text">{label}</div>
@@ -407,7 +405,7 @@ class Radio extends React.PureComponent<IRadioProps, IRadioState> {
             </div>
           )}
         </label>
-        
+
         {(helperText || hasError) && (
           <div className="radio-helper-text">
             {hasError ? error : helperText}

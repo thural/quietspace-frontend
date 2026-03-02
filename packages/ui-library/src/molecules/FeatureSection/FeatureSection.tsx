@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IFeatureSectionProps, 
-  IFeatureSectionState, 
+import type {
+  IFeatureSectionProps,
+  IFeatureSectionState,
   FeatureItem,
   FeatureCategory,
   FeatureSectionAction
@@ -48,7 +46,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
 
   constructor(props: IFeatureSectionProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       loading: false,
@@ -77,13 +75,13 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
     }
 
     if (prevProps.categories !== categories) {
-      this.setState({ 
-        activeCategory: categories?.find(category => category.active) 
+      this.setState({
+        activeCategory: categories?.find(category => category.active)
       });
     }
 
     if (prevProps.items !== items) {
-      this.setState({ 
+      this.setState({
         selectedItems: items?.filter(item => item.featured) || []
       });
     }
@@ -126,7 +124,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
     }));
 
     onItemClick?.(item);
-    
+
     if (item.onClick) {
       item.onClick();
     }
@@ -142,7 +140,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
 
     this.setState({ activeCategory: category });
     onCategoryClick?.(category);
-    
+
     if (category.onClick) {
       category.onClick();
     }
@@ -157,7 +155,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
     if (disabled || readonly) return;
 
     onActionClick?.(action);
-    
+
     if (action.onClick) {
       action.onClick();
     }
@@ -167,7 +165,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
    * Clear selection
    */
   private clearSelection = (): void => {
-    this.setState({ 
+    this.setState({
       activeCategory: undefined,
       selectedItems: []
     });
@@ -202,17 +200,17 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
             className="feature-item-image"
           />
         )}
-        
+
         {item.icon && !item.image && (
           <div className="feature-item-icon">
             {item.icon}
           </div>
         )}
-        
+
         <h3 className="feature-item-title">
           {item.title}
         </h3>
-        
+
         {item.description && (
           <p className="feature-item-description">
             {item.description}
@@ -249,7 +247,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
             {category.icon}
           </div>
         )}
-        
+
         <span className="feature-category-name">
           {category.name}
         </span>
@@ -287,11 +285,11 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
             {action.icon}
           </div>
         )}
-        
+
         <span>
           {action.loading ? '⏳' : action.label}
         </span>
-        
+
         {action.badge && (
           <div className="feature-action-badge">
             {action.badge}
@@ -336,14 +334,14 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
         `}>
           🚨 Feature Section Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -421,7 +419,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
     const animations = createFeatureSectionAnimations();
 
     // Filter items by active category
-    const filteredItems = activeCategory 
+    const filteredItems = activeCategory
       ? items?.filter(item => activeCategory.items?.some(categoryItem => categoryItem.id === item.id))
       : items;
 
@@ -442,13 +440,13 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
                 {title}
               </h2>
             )}
-            
+
             {subtitle && (
               <h3 className="feature-subtitle">
                 {subtitle}
               </h3>
             )}
-            
+
             {description && (
               <p className="feature-description">
                 {description}
@@ -456,13 +454,13 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
             )}
           </div>
         )}
-        
+
         {showCategories && categories && categories.length > 0 && (
           <div className="feature-categories">
             {categories.map((category, index) => this.renderCategory(category, index))}
           </div>
         )}
-        
+
         <div className="feature-content">
           {filteredItems && filteredItems.length > 0 ? (
             filteredItems.map((item, index) => this.renderItem(item, index))
@@ -475,7 +473,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
             </div>
           )}
         </div>
-        
+
         {showActions && actions && actions.length > 0 && (
           <div className="feature-actions">
             {actions.map((action, index) => this.renderAction(action, index))}

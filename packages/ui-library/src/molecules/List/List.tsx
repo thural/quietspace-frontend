@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -44,9 +42,9 @@ class List extends React.PureComponent<IListProps, IListState> {
 
   constructor(props: IListProps) {
     super(props);
-    
+
     const pagination = props.pagination === false ? null : props.pagination;
-    
+
     this.state = {
       isMounted: false,
       selectedKeys: new Set(),
@@ -103,7 +101,7 @@ class List extends React.PureComponent<IListProps, IListState> {
     } else {
       newSelectedKeys.add(item.key);
     }
-    
+
     this.setState({ selectedKeys: newSelectedKeys });
 
     // Call callbacks
@@ -252,13 +250,13 @@ class List extends React.PureComponent<IListProps, IListState> {
         onClick={() => this.handleItemClick(item)}
       >
         {this.renderAvatar(item)}
-        
+
         <div className="list-item-content">
           {this.renderTitle(item)}
           {this.renderDescription(item)}
           {item.content}
         </div>
-        
+
         {this.renderActions(item)}
       </div>
     );
@@ -316,7 +314,7 @@ class List extends React.PureComponent<IListProps, IListState> {
             </span>
           )}
         </div>
-        
+
         <div className="pagination-controls">
           <button
             className="pagination-button"
@@ -325,7 +323,7 @@ class List extends React.PureComponent<IListProps, IListState> {
           >
             Previous
           </button>
-          
+
           <div className="pagination-pages">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
               <button
@@ -337,7 +335,7 @@ class List extends React.PureComponent<IListProps, IListState> {
               </button>
             ))}
           </div>
-          
+
           <button
             className="pagination-button"
             disabled={!hasNext}
@@ -345,7 +343,7 @@ class List extends React.PureComponent<IListProps, IListState> {
           >
             Next
           </button>
-          
+
           {pagination.showSizeChanger && (
             <select
               className="pagination-select"
@@ -412,14 +410,14 @@ class List extends React.PureComponent<IListProps, IListState> {
         `}>
           🚨 List Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -511,13 +509,13 @@ class List extends React.PureComponent<IListProps, IListState> {
         id={id}
       >
         {this.renderListHeader()}
-        
+
         <div className={`list-container ${className || ''}`}>
           <div className="list-content" layout={layout}>
             {processedItems.map((item, index) => this.renderListItem(item, index))}
           </div>
         </div>
-        
+
         {this.renderListFooter()}
         {this.renderPagination()}
       </div>

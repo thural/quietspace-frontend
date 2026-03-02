@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IFooterProps, 
-  IFooterState, 
+import type {
+  IFooterProps,
+  IFooterState,
   FooterNavigationItem,
   FooterSocialLink,
   FooterSection
@@ -56,7 +54,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
 
   constructor(props: IFooterProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       loading: false,
@@ -89,14 +87,14 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     }
 
     if (prevProps.navigation !== navigation) {
-      this.setState({ 
-        activeNavigationItem: navigation?.find(item => item.active) 
+      this.setState({
+        activeNavigationItem: navigation?.find(item => item.active)
       });
     }
 
     if (prevProps.sections !== sections) {
-      this.setState({ 
-        activeSection: sections?.find(section => section.collapsible && !section.collapsed) 
+      this.setState({
+        activeSection: sections?.find(section => section.collapsible && !section.collapsed)
       });
     }
   }
@@ -137,9 +135,9 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     const scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
     const showBackToTopButton = scrollPosition > 300;
 
-    this.setState({ 
+    this.setState({
       scrollPosition,
-      showBackToTopButton 
+      showBackToTopButton
     });
   };
 
@@ -166,7 +164,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
       top: 0,
       behavior: 'smooth'
     });
-    
+
     onBackToTopClick?.();
   };
 
@@ -180,7 +178,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
 
     this.setState({ activeNavigationItem: item });
     onNavigationClick?.(item);
-    
+
     if (item.onClick) {
       item.onClick();
     }
@@ -195,7 +193,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     if (disabled || readonly) return;
 
     onSocialLinkClick?.(link);
-    
+
     if (link.onClick) {
       link.onClick();
     }
@@ -205,7 +203,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
    * Clear selection
    */
   private clearSelection = (): void => {
-    this.setState({ 
+    this.setState({
       activeNavigationItem: undefined,
       activeSection: undefined
     });
@@ -238,11 +236,11 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
             {item.icon}
           </div>
         )}
-        
+
         <span className="footer-nav-label">
           {item.label}
         </span>
-        
+
         {item.badge && (
           <div className="footer-nav-badge">
             {item.badge}
@@ -334,14 +332,14 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
         `}>
           🚨 Footer Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -447,7 +445,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
             {this.renderLogo()}
           </div>
         )}
-        
+
         {showTitle && (
           <div className="footer-section title">
             <h2 className="footer-title">
@@ -460,19 +458,19 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
             )}
           </div>
         )}
-        
+
         {showNavigation && navigation && navigation.length > 0 && (
           <div className="footer-section navigation">
             {navigation.map((item, index) => this.renderNavigationItem(item, index))}
           </div>
         )}
-        
+
         {showSocialLinks && socialLinks && socialLinks.length > 0 && (
           <div className="footer-section social-links">
             {socialLinks.map((link, index) => this.renderSocialLink(link, index))}
           </div>
         )}
-        
+
         {showCopyright && (
           <div className="footer-section copyright">
             <div className="footer-copyright">
@@ -480,7 +478,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
             </div>
           </div>
         )}
-        
+
         {showBackToTop && showBackToTopButton && (
           <div className="footer-section back-to-top" onClick={this.handleBackToTopClick}>
             <div className="footer-back-to-top-icon">

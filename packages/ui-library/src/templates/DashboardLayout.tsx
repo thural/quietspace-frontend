@@ -15,9 +15,7 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../utils/types';
 import type { BaseComponentProps } from '../utils/types';
-import ModalSystem from '../organisms/modal/ModalSystem';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
-import type { IModalConfig } from '../organisms/modal/ModalSystem';
 import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
 
 /**
@@ -98,6 +96,9 @@ export interface IDashboardLayoutConfig {
   /** Whether to show footer */
   showFooter?: boolean;
 
+  /** Notification position */
+  notificationPosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
   /** Whether widgets are draggable */
   draggableWidgets?: boolean;
 
@@ -118,9 +119,6 @@ export interface IDashboardLayoutProps extends Omit<BaseComponentProps, 'ref' | 
   /** Dashboard layout configuration */
   config: IDashboardLayoutConfig;
 
-  /** Modal configurations */
-  modals?: IModalConfig[];
-
   /** Notification configurations */
   notifications?: INotificationConfig[];
 
@@ -130,25 +128,14 @@ export interface IDashboardLayoutProps extends Omit<BaseComponentProps, 'ref' | 
   /** Whether to show global notifications */
   showNotifications?: boolean;
 
-  /** Whether to show global modals */
-  showModals?: boolean;
-
   /** Maximum number of notifications */
   maxNotifications?: number;
-
-  /** Maximum number of modals */
-  maxModals?: number;
 
   /** Widget handlers */
   onWidgetResize?: (widgetId: string, size: { width: number; height: number }) => void;
   onWidgetMove?: (widgetId: string, position: { x: number; y: number }) => void;
   onWidgetCollapse?: (widgetId: string, collapsed: boolean) => void;
   onWidgetRemove?: (widgetId: string) => void;
-
-  /** Modal system handlers */
-  onModalAdd?: (modal: IModalConfig) => void;
-  onModalRemove?: (key: string) => void;
-  onModalClearAll?: () => void;
 
   /** Notification system handlers */
   onNotificationAdd?: (notification: INotificationConfig) => void;
@@ -191,47 +178,8 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
   };
 
   /**
-   * Handle modal system events
-   */
-  private handleModalAdd = (modal: IModalConfig) => {
-    if (this.props.onModalAdd) {
-      this.props.onModalAdd(modal);
-    }
-  };
-
-  private handleModalRemove = (key: string) => {
-    if (this.props.onModalRemove) {
-      this.props.onModalRemove(key);
-    }
-  };
-
-  private handleModalClearAll = () => {
-    if (this.props.onModalClearAll) {
-      this.props.onModalClearAll();
-    }
-  };
-
-  /**
    * Handle notification system events
    */
-  private handleNotificationAdd = (notification: INotificationConfig) => {
-    if (this.props.onNotificationAdd) {
-      this.props.onNotificationAdd(notification);
-    }
-  };
-
-  private handleNotificationRemove = (key: string) => {
-    if (this.props.onNotificationRemove) {
-      this.props.onNotificationRemove(key);
-    }
-  };
-
-  private handleNotificationClearAll = () => {
-    if (this.props.onNotificationClearAll) {
-      this.props.onNotificationClearAll();
-    }
-  };
-
   /**
    * Get widget size classes
    */
@@ -525,13 +473,10 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
   public override render(): ReactNode {
     const {
       config,
-      modals = [],
       notifications = [],
       size = 'md',
       showNotifications = true,
-      showModals = true,
       maxNotifications = 5,
-      maxModals = 3,
       className = '',
       testId
     } = this.props;
@@ -615,26 +560,12 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
           </footer>
         )}
 
-        {/* Modal System */}
-        {showModals && modals.length > 0 && (
-          <ModalSystem
-            modals={modals}
-            maxModals={maxModals}
-            onAdd={this.handleModalAdd}
-            onRemove={this.handleModalRemove}
-            onClearAll={this.handleModalClearAll}
-            theme={this.props.theme}
-          />
-        )}
-
         {/* Notification System */}
         {showNotifications && notifications.length > 0 && (
           <NotificationSystem
             notifications={notifications}
+            position={config.notificationPosition || 'top-right'}
             maxNotifications={maxNotifications}
-            onAdd={this.handleNotificationAdd}
-            onRemove={this.handleNotificationRemove}
-            onClearAll={this.handleNotificationClearAll}
             theme={this.props.theme}
           />
         )}

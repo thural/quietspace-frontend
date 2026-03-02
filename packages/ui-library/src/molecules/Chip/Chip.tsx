@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -34,7 +32,7 @@ class Chip extends React.PureComponent<IChipProps, IChipState> {
 
   constructor(props: IChipProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       isHovered: false,
@@ -194,7 +192,7 @@ class Chip extends React.PureComponent<IChipProps, IChipState> {
         `}>
           🚨 Chip Error
         </div>
-        
+
         <p className={css`
           margin: 0;
           font-size: ${theme.typography.fontSize.xs};

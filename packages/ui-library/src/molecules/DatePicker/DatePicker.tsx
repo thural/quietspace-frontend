@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -45,7 +43,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
 
   constructor(props: IDatePickerProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       value: props.value || props.defaultValue || null,
@@ -72,14 +70,14 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
     const { value: stateValue } = this.state;
 
     if (prevProps.value !== value) {
-      this.setState({ 
+      this.setState({
         value: value || null,
         inputValue: this.formatDate(value || null, format)
       });
     }
 
     if (prevProps.format !== format) {
-      this.setState({ 
+      this.setState({
         inputValue: this.formatDate(stateValue, format)
       });
     }
@@ -108,13 +106,13 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
     if (!date) return '';
 
     const { formatFunction } = this.props;
-    
+
     if (formatFunction) {
       return formatFunction(date);
     }
 
     const dateFormat = format || this.props.format;
-    
+
     if (Array.isArray(date)) {
       const [start, end] = date;
       return `${this.formatSingleDate(start, dateFormat)} - ${this.formatSingleDate(end, dateFormat)}`;
@@ -152,19 +150,19 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
    */
   private parseDate = (value: string): Date | [Date, Date] | null => {
     const { parseFunction, format } = this.props;
-    
+
     if (parseFunction) {
       return parseFunction(value);
     }
 
     const dateFormat = format || this.props.format;
-    
+
     // Handle range selection
     if (value.includes(' - ')) {
       const [startStr, endStr] = value.split(' - ');
       const startDate = this.parseSingleDate(startStr, dateFormat);
       const endDate = this.parseSingleDate(endStr, dateFormat);
-      
+
       if (startDate && endDate) {
         return [startDate, endDate];
       }
@@ -287,9 +285,9 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
 
     if (disabled || readonly) return;
 
-    this.setState({ 
-      value: null, 
-      inputValue: '' 
+    this.setState({
+      value: null,
+      inputValue: ''
     });
 
     onClear?.();
@@ -317,7 +315,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
   private handleCalendarChange = (date: Date | [Date, Date] | null): void => {
     const { onChange, format } = this.props;
 
-    this.setState({ 
+    this.setState({
       value: date,
       inputValue: this.formatDate(date, format)
     });
@@ -331,8 +329,8 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
    */
   private isSameDay = (date1: Date, date2: Date): boolean => {
     return date1.getFullYear() === date2.getFullYear() &&
-           date1.getMonth() === date2.getMonth() &&
-           date1.getDate() === date2.getDate();
+      date1.getMonth() === date2.getMonth() &&
+      date1.getDate() === date2.getDate();
   };
 
   /**
@@ -461,7 +459,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
           onFocus={this.handleInputFocus}
           onBlur={this.handleInputBlur}
         />
-        
+
         {showClear && value !== null && !disabled && !readonly && (
           <button
             type="button"
@@ -471,7 +469,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
             ✕
           </button>
         )}
-        
+
         {showIcon && (
           <button
             type="button"
@@ -511,7 +509,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
     const days = this.generateCalendarDays();
     const currentDate = Array.isArray(value) ? value[0] : value || new Date();
     const monthNames = ['January', 'February', 'March', 'April', 'May', 'June',
-                       'July', 'August', 'September', 'October', 'November', 'December'];
+      'July', 'August', 'September', 'October', 'November', 'December'];
     const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     return (
@@ -520,7 +518,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
           <div className="calendar-title">
             {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
           </div>
-          
+
           <div className="calendar-navigation">
             <button
               className="calendar-nav-button"
@@ -532,7 +530,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
             >
               ‹
             </button>
-            
+
             <button
               className="calendar-nav-button"
               onClick={() => {
@@ -545,7 +543,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
             </button>
           </div>
         </div>
-        
+
         <div className="calendar-weekdays">
           {weekdayNames.map(day => (
             <div key={day} className="calendar-weekday">
@@ -553,7 +551,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
             </div>
           ))}
         </div>
-        
+
         <div className="calendar-days">
           {days.map((date, index) => {
             const isCurrentMonth = date.getMonth() === currentDate.getMonth();
@@ -574,7 +572,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
             );
           })}
         </div>
-        
+
         {showToday && (
           <div className="calendar-footer">
             <button
@@ -624,14 +622,14 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
         `}>
           🚨 DatePicker Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -710,7 +708,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
         id={id}
       >
         {this.renderInput()}
-        
+
         <div className="date-picker-dropdown">
           {this.renderCalendar()}
         </div>

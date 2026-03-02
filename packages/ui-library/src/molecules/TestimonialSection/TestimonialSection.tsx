@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  ITestimonialSectionProps, 
-  ITestimonialSectionState, 
+import type {
+  ITestimonialSectionProps,
+  ITestimonialSectionState,
   TestimonialItem,
   TestimonialCategory,
   TestimonialSectionAction
@@ -52,7 +50,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
 
   constructor(props: ITestimonialSectionProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       loading: false,
@@ -82,13 +80,13 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
     }
 
     if (prevProps.categories !== categories) {
-      this.setState({ 
-        activeCategory: categories?.find(category => category.active) 
+      this.setState({
+        activeCategory: categories?.find(category => category.active)
       });
     }
 
     if (prevProps.testimonials !== testimonials) {
-      this.setState({ 
+      this.setState({
         selectedTestimonials: testimonials?.filter(testimonial => testimonial.featured) || []
       });
     }
@@ -140,7 +138,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
     }));
 
     onTestimonialClick?.(testimonial);
-    
+
     if (testimonial.onClick) {
       testimonial.onClick();
     }
@@ -156,7 +154,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
 
     this.setState({ activeCategory: category });
     onCategoryClick?.(category);
-    
+
     if (category.onClick) {
       category.onClick();
     }
@@ -171,7 +169,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
     if (disabled || readonly) return;
 
     onActionClick?.(action);
-    
+
     if (action.onClick) {
       action.onClick();
     }
@@ -181,7 +179,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
    * Clear selection
    */
   private clearSelection = (): void => {
-    this.setState({ 
+    this.setState({
       activeCategory: undefined,
       selectedTestimonials: []
     });
@@ -193,7 +191,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
   private nextPage = (): void => {
     const { testimonials } = this.props;
     const { currentPage } = this.state;
-    
+
     if (testimonials && testimonials.length > 0) {
       const maxPage = Math.ceil(testimonials.length / 3) - 1;
       this.setState({
@@ -207,7 +205,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
    */
   private previousPage = (): void => {
     const { currentPage } = this.state;
-    
+
     this.setState({
       currentPage: Math.max(currentPage - 1, 0)
     });
@@ -270,11 +268,11 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
    * Render testimonial
    */
   private renderTestimonial = (testimonial: TestimonialItem, index: number): ReactNode => {
-    const { 
-      testimonialRender, 
-      showAuthorInfo, 
-      showVerification, 
-      showDates 
+    const {
+      testimonialRender,
+      showAuthorInfo,
+      showVerification,
+      showDates
     } = this.props;
     const { selectedTestimonials } = this.state;
     const isSelected = selectedTestimonials.some(selected => selected.id === testimonial.id);
@@ -295,9 +293,9 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
         <blockquote className="testimonial-quote">
           {testimonial.content}
         </blockquote>
-        
+
         {this.renderRating(testimonial.rating)}
-        
+
         {showAuthorInfo && (
           <div className="testimonial-author">
             {testimonial.authorAvatar && (
@@ -307,25 +305,25 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
                 className="testimonial-author-avatar"
               />
             )}
-            
+
             <div className="testimonial-author-info">
               <h4 className="testimonial-author-name">
                 {testimonial.author}
               </h4>
-              
+
               {testimonial.authorTitle && (
                 <p className="testimonial-author-title">
                   {testimonial.authorTitle}
                 </p>
               )}
-              
+
               {testimonial.authorCompany && (
                 <p className="testimonial-author-company">
                   {testimonial.authorCompany}
                 </p>
               )}
             </div>
-            
+
             {showVerification && testimonial.verified && (
               <div className="testimonial-verification">
                 ✓ Verified
@@ -333,13 +331,13 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
             )}
           </div>
         )}
-        
+
         {showDates && testimonial.date && (
           <div className="testimonial-date">
             {testimonial.date}
           </div>
         )}
-        
+
         {testimonial.featured && (
           <div className="testimonial-badge">
             Featured
@@ -376,7 +374,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
             {category.icon}
           </div>
         )}
-        
+
         <span className="testimonial-category-name">
           {category.name}
         </span>
@@ -414,11 +412,11 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
             {action.icon}
           </div>
         )}
-        
+
         <span>
           {action.loading ? '⏳' : action.label}
         </span>
-        
+
         {action.badge && (
           <div className="testimonial-action-badge">
             {action.badge}
@@ -463,14 +461,14 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
         `}>
           🚨 Testimonial Section Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -552,7 +550,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
     const animations = createTestimonialSectionAnimations();
 
     // Filter testimonials by active category
-    const filteredTestimonials = activeCategory 
+    const filteredTestimonials = activeCategory
       ? testimonials?.filter(testimonial => activeCategory.testimonials?.some(categoryTestimonial => categoryTestimonial.id === testimonial.id))
       : testimonials;
 
@@ -573,13 +571,13 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
                 {title}
               </h2>
             )}
-            
+
             {subtitle && (
               <h3 className="testimonial-subtitle">
                 {subtitle}
               </h3>
             )}
-            
+
             {description && (
               <p className="testimonial-description">
                 {description}
@@ -587,13 +585,13 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
             )}
           </div>
         )}
-        
+
         {showCategories && categories && categories.length > 0 && (
           <div className="testimonial-categories">
             {categories.map((category, index) => this.renderCategory(category, index))}
           </div>
         )}
-        
+
         <div className="testimonial-content">
           {filteredTestimonials && filteredTestimonials.length > 0 ? (
             filteredTestimonials.map((testimonial, index) => this.renderTestimonial(testimonial, index))
@@ -606,7 +604,7 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
             </div>
           )}
         </div>
-        
+
         {showActions && actions && actions.length > 0 && (
           <div className="testimonial-actions">
             {actions.map((action, index) => this.renderAction(action, index))}

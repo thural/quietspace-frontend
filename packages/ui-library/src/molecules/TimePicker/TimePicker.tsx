@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -45,7 +43,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
 
   constructor(props: ITimePickerProps) {
     super(props);
-    
+
     const defaultTime = props.value || props.defaultValue || null;
     this.state = {
       isMounted: false,
@@ -74,7 +72,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
     const { value: stateValue } = this.state;
 
     if (prevProps.value !== value) {
-      this.setState({ 
+      this.setState({
         value: value || null,
         inputValue: this.formatTime(value || null, format),
         period: this.getPeriod(value || null)
@@ -82,7 +80,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
     }
 
     if (prevProps.format !== format) {
-      this.setState({ 
+      this.setState({
         inputValue: this.formatTime(stateValue, format)
       });
     }
@@ -120,7 +118,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
     if (!time) return '';
 
     const { formatFunction, showSeconds } = this.props;
-    
+
     if (formatFunction) {
       return formatFunction(time);
     }
@@ -129,7 +127,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
     const hours = time.getHours();
     const minutes = time.getMinutes();
     const seconds = time.getSeconds();
-    
+
     let displayHours = hours;
     let period = '';
 
@@ -150,18 +148,18 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
    */
   private parseTime = (value: string): Date | null => {
     const { parseFunction, format, showSeconds } = this.props;
-    
+
     if (parseFunction) {
       return parseFunction(value);
     }
 
     const timeFormat = format || this.props.format;
-    
+
     // Parse time string
-    const timeRegex = showSeconds 
+    const timeRegex = showSeconds
       ? /(\d{1,2}):(\d{2}):(\d{2})(?:\s*(AM|PM))?/i
       : /(\d{1,2}):(\d{2})(?:\s*(AM|PM))?/i;
-    
+
     const match = value.match(timeRegex);
     if (!match) return null;
 
@@ -225,7 +223,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
 
     const parsedTime = this.parseTime(value);
     if (parsedTime) {
-      this.setState({ 
+      this.setState({
         value: parsedTime,
         period: this.getPeriod(parsedTime)
       });
@@ -264,8 +262,8 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
 
     if (disabled || readonly) return;
 
-    this.setState({ 
-      value: null, 
+    this.setState({
+      value: null,
       inputValue: '',
       period: 'AM'
     });
@@ -295,7 +293,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
   private handleClockChange = (time: Date | null): void => {
     const { onChange, format } = this.props;
 
-    this.setState({ 
+    this.setState({
       value: time,
       inputValue: this.formatTime(time, format),
       period: this.getPeriod(time)
@@ -322,7 +320,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
       newTime.setHours(hours + 12);
     }
 
-    this.setState({ 
+    this.setState({
       value: newTime,
       inputValue: this.formatTime(newTime, format),
       period
@@ -353,7 +351,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
       const radians = (angle * Math.PI) / 180;
       const x = centerX + radius * Math.cos(radians);
       const y = centerY + radius * Math.sin(radians);
-      
+
       numbers.push({ value: i, angle, x, y });
     }
 
@@ -398,7 +396,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
           onFocus={this.handleInputFocus}
           onBlur={this.handleInputBlur}
         />
-        
+
         {showClear && value !== null && !disabled && !readonly && (
           <button
             type="button"
@@ -408,7 +406,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
             ✕
           </button>
         )}
-        
+
         {showIcon && (
           <button
             type="button"
@@ -468,28 +466,28 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
             Select Time
           </div>
         </div>
-        
+
         <div className="clock-face">
           <div className="clock-center" />
-          
+
           <div
             className="clock-hand"
             style={{ transform: `translate(-50%, -100%) rotate(${hourAngle}deg)` }}
           />
-          
+
           <div
             className="clock-hand"
-            style={{ 
+            style={{
               transform: `translate(-50%, -100%) rotate(${minuteAngle}deg)`,
               height: '60px',
               width: '3px'
             }}
           />
-          
+
           {showSeconds && (
             <div
               className="clock-hand"
-              style={{ 
+              style={{
                 transform: `translate(-50%, -100%) rotate(${secondAngle}deg)`,
                 height: '70px',
                 width: '1px',
@@ -497,7 +495,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
               }}
             />
           )}
-          
+
           {numbers.map(({ value: num, x, y }) => (
             <div
               key={num}
@@ -523,7 +521,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
             </div>
           ))}
         </div>
-        
+
         <div className="clock-controls">
           <input
             type="number"
@@ -545,9 +543,9 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
               }
             }}
           />
-          
+
           <span className="clock-separator">:</span>
-          
+
           <input
             type="number"
             className="clock-input"
@@ -563,11 +561,11 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
               }
             }}
           />
-          
+
           {showSeconds && (
             <>
               <span className="clock-separator">:</span>
-              
+
               <input
                 type="number"
                 className="clock-input"
@@ -585,7 +583,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
               />
             </>
           )}
-          
+
           {showPeriod && format === '12-hour' && (
             <div className="clock-period">
               <button
@@ -603,7 +601,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
             </div>
           )}
         </div>
-        
+
         <div className="clock-footer">
           <button
             className="clock-now-button"
@@ -651,14 +649,14 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
         `}>
           🚨 TimePicker Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -737,7 +735,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
         id={id}
       >
         {this.renderInput()}
-        
+
         <div className="time-picker-dropdown">
           {this.renderClock()}
         </div>

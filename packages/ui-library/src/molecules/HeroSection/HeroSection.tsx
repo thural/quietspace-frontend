@@ -1,12 +1,10 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IHeroSectionProps, 
-  IHeroSectionState, 
+import type {
+  IHeroSectionProps,
+  IHeroSectionState,
   HeroSectionAction,
   HeroSectionBackground
 } from './interfaces/IHeroSection';
@@ -45,7 +43,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
 
   constructor(props: IHeroSectionProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       loading: false,
@@ -61,7 +59,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
   public override componentDidMount(): void {
     this.setState({ isMounted: true });
     document.addEventListener('keydown', this.handleDocumentKeydown);
-    
+
     // Load background if needed
     if (this.props.background) {
       this.loadBackground();
@@ -79,8 +77,8 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
     }
 
     if (prevProps.actions !== actions) {
-      this.setState({ 
-        activeAction: actions?.find(action => action.loading) 
+      this.setState({
+        activeAction: actions?.find(action => action.loading)
       });
     }
 
@@ -115,11 +113,11 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
    */
   private loadBackground = (): void => {
     const { background } = this.props;
-    
+
     if (background && background.src) {
       // Simulate background loading
       this.setState({ backgroundLoaded: false });
-      
+
       // Simulate async loading
       setTimeout(() => {
         this.setState({ backgroundLoaded: true });
@@ -161,7 +159,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
 
     this.setState({ activeAction: action });
     onActionClick?.(action);
-    
+
     if (action.onClick) {
       action.onClick();
     }
@@ -204,11 +202,11 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
             {action.icon}
           </div>
         )}
-        
+
         <span>
           {action.loading ? '⏳' : action.label}
         </span>
-        
+
         {action.badge && (
           <div className="hero-action-badge">
             {action.badge}
@@ -243,7 +241,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
             onError={() => this.setState({ backgroundLoaded: false })}
           />
         )}
-        
+
         {background.type === 'video' && background.src && (
           <video
             src={background.src}
@@ -255,7 +253,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
             onError={() => this.setState({ backgroundLoaded: false })}
           />
         )}
-        
+
         {background.type === 'gradient' && background.gradient && (
           <div
             className="hero-gradient"
@@ -264,7 +262,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
             }}
           />
         )}
-        
+
         {background.type === 'color' && background.color && (
           <div
             style={{
@@ -272,7 +270,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
             }}
           />
         )}
-        
+
         {background.overlay && (
           <div
             className="hero-overlay"
@@ -282,7 +280,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
             }}
           />
         )}
-        
+
         {!backgroundLoaded && (
           <div className={css`
             position: absolute;
@@ -339,14 +337,14 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
         `}>
           🚨 Hero Section Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -436,7 +434,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
         id={id}
       >
         {this.renderBackground()}
-        
+
         {showOverlay && (
           <div className={css`
             position: absolute;
@@ -448,10 +446,10 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
             z-index: 1;
           `} />
         )}
-        
+
         <div className="hero-content">
           {title && (
-            <h1 
+            <h1
               className="hero-title"
               onClick={this.handleTitleClick}
               role={this.props.onTitleClick ? 'button' : 'heading'}
@@ -460,9 +458,9 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
               {title}
             </h1>
           )}
-          
+
           {subtitle && (
-            <h2 
+            <h2
               className="hero-subtitle"
               onClick={this.handleSubtitleClick}
               role={this.props.onSubtitleClick ? 'button' : 'heading'}
@@ -471,25 +469,25 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
               {subtitle}
             </h2>
           )}
-          
+
           {description && (
             <p className="hero-description">
               {description}
             </p>
           )}
-          
+
           {content && (
             <div className="hero-custom-content">
               {content}
             </div>
           )}
-          
+
           {actions && actions.length > 0 && (
             <div className="hero-actions">
               {actions.map((action, index) => this.renderAction(action, index))}
             </div>
           )}
-          
+
           {(!title && !subtitle && !description && !content && !actions) && (
             <div className="hero-section-empty">
               <div className="hero-empty-icon">📭</div>

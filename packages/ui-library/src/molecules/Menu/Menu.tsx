@@ -1,5 +1,3 @@
-/** @jsx jsx */
-/** @jsxFrag */
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
@@ -43,7 +41,7 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
 
   constructor(props: IMenuProps) {
     super(props);
-    
+
     this.state = {
       isMounted: false,
       selectedKeys: new Set(props.selectedKeys || props.defaultSelectedKeys || []),
@@ -99,7 +97,7 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
     // Handle selection
     if (selectable && !item.children) {
       const newSelectedKeys = new Set(selectedKeys);
-      
+
       if (multiple) {
         if (newSelectedKeys.has(item.key)) {
           newSelectedKeys.delete(item.key);
@@ -113,7 +111,7 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
         newSelectedKeys.add(item.key);
         onSelect?.(Array.from(newSelectedKeys), this.getSelectedItems(newSelectedKeys));
       }
-      
+
       this.setState({ selectedKeys: newSelectedKeys });
     }
 
@@ -137,7 +135,7 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
     } else {
       newOpenKeys.add(item.key);
     }
-    
+
     this.setState({ openKeys: newOpenKeys });
     onOpenChange?.(Array.from(newOpenKeys));
   };
@@ -147,23 +145,23 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
    */
   private getSelectedItems = (selectedKeys: Set<string>): IMenuItem[] => {
     const { items } = this.props;
-    
+
     const findItems = (itemList: IMenuItem[]): IMenuItem[] => {
       const result: IMenuItem[] = [];
-      
+
       itemList.forEach(item => {
         if (selectedKeys.has(item.key)) {
           result.push(item);
         }
-        
+
         if (item.children) {
           result.push(...findItems(item.children));
         }
       });
-      
+
       return result;
     };
-    
+
     return findItems(items);
   };
 
@@ -243,7 +241,7 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
             {this.renderLabel(item)}
             {this.renderArrow(isExpanded)}
           </div>
-          
+
           <div className={`menu-submenu-children ${isExpanded ? 'expanded' : ''}`}>
             {item.children.map((child, childIndex) => this.renderMenuItem(child, childIndex))}
           </div>
@@ -301,14 +299,14 @@ class Menu extends React.PureComponent<IMenuProps, IMenuState> {
         `}>
           🚨 Menu Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`

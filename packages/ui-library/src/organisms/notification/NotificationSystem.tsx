@@ -14,7 +14,7 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
-import ToastContainer from '../../molecules/toast/ToastContainer';
+// import ToastContainer from '../../atoms/toast/ToastContainer';
 import type { IToastItemProps } from '../../atoms/toast/ToastItem';
 
 /**
@@ -258,8 +258,8 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
         className={cx('notification-system', this.createNotificationSystemStyles(), className)}
         data-testid={testId}
       >
-        {/* Toast container */}
-        <ToastContainer
+        {/* Toast container - temporarily commented out */}
+        {/* <ToastContainer
           toasts={toastItems}
           position={position}
           maxToasts={maxNotifications}
@@ -271,7 +271,7 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
           onClose={this.handleNotificationClose}
           onClick={this.handleNotificationClick}
           theme={this.props.theme}
-        />
+        /> */}
 
         {/* Queue indicator */}
         {notifications.length > maxNotifications && (
