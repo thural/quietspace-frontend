@@ -383,11 +383,11 @@ class SearchBar extends React.PureComponent<ISearchBarProps, ISearchBarState> {
 
     if (filteredSuggestions.length === 0) {
       return (
-        <div className="searchbar-suggestions">
-          <div className="searchbar-no-results">
+        <Container variant="default" className="searchbar-suggestions">
+          <Text variant="body2" className="searchbar-no-results">
             {noResultsMessage}
-          </div>
-        </div>
+          </Text>
+        </Container>
       );
     }
 
@@ -411,21 +411,21 @@ class SearchBar extends React.PureComponent<ISearchBarProps, ISearchBarState> {
                   {suggestion.icon}
                 </span>
               )}
-              <div className="searchbar-suggestion-content">
+              <Container variant="default" className="searchbar-suggestion-content">
                 {suggestion.category && (
-                  <div className="searchbar-suggestion-category">
+                  <Text variant="caption" className="searchbar-suggestion-category">
                     {suggestion.category}
-                  </div>
+                  </Text>
                 )}
-                <div className="searchbar-suggestion-label">
+                <Text variant="body2" className="searchbar-suggestion-label">
                   {suggestion.label}
-                </div>
+                </Text>
                 {suggestion.description && (
-                  <div className="searchbar-suggestion-description">
+                  <Text variant="caption" className="searchbar-suggestion-description">
                     {suggestion.description}
-                  </div>
+                  </Text>
                 )}
-              </div>
+              </Container>
             </div>
           );
         })}

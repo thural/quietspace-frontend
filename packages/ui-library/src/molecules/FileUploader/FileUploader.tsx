@@ -477,7 +477,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
     return (
       <Container variant="default" className="file-uploader-loading">
         <div className="file-uploader-spinner">⏳</div>
-        {loadingMessage}
+        <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
   };

@@ -1,17 +1,16 @@
-import * as React from 'react';
-import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ICalendarProps, ICalendarState, ICalendarDate, ICalendarEvent } from './interfaces/ICalendar';
+import type { ReactNode } from 'react';
+import * as React from 'react';
+import type { ICalendarDate, ICalendarEvent, ICalendarProps, ICalendarState } from './interfaces/ICalendar';
 import {
+  createCalendarAnimations,
   createCalendarStyles,
-  createResponsiveStyles,
-  createCalendarAnimations
+  createResponsiveStyles
 } from './styles/Calendar.styles';
 // Import atoms for atomic composition
 import Button from '../../atoms/Button';
-import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
 
 /**
  * Calendar Component
@@ -411,7 +410,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
    * Render date
    */
   private renderDate = (dateInfo: ICalendarDate): ReactNode => {
-    const { dateRender, events } = this.props;
+    const { dateRender, events, theme } = this.props;
     const dateEvents = this.getEventsForDate(dateInfo.date);
 
     if (dateRender) {
@@ -419,25 +418,28 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     }
 
     return (
-      <div
+      <Container variant="default"
         className={`calendar-day ${dateInfo.className || ''} ${dateInfo.isSelected ? 'selected' : ''} ${dateInfo.isToday ? 'today' : ''} ${dateInfo.isDisabled ? 'disabled' : ''} ${dateInfo.isWeekend ? 'weekend' : ''} ${dateInfo.isOtherMonth ? 'other-month' : ''} ${dateInfo.isInRange ? 'in-range' : ''} ${dateInfo.isRangeStart ? 'range-start' : ''} ${dateInfo.isRangeEnd ? 'range-end' : ''}`}
         onClick={() => !dateInfo.isDisabled && this.handleDateClick(dateInfo.date)}
       >
-        <div className="calendar-day-number">
-          {dateInfo.date.getDate()}
-        </div>
+        <Container variant="default" className="calendar-day-number">
+          <Text variant="body1">{dateInfo.date.getDate()}</Text>
+        </Container>
 
         {dateInfo.content && (
-          <div className="calendar-day-content">
+          <Container variant="default" className="calendar-day-content">
             {dateInfo.content}
-          </div>
+          </Container>
         )}
 
         {dateEvents.length > 0 && (
-          <div className="calendar-events">
+          <Container variant="default" className="calendar-events">
             {dateEvents.slice(0, 3).map((event, index) => (
-              <div
+              <Button
                 key={event.id}
+                variant="ghost"
+                size="xs"
+                theme={theme}
                 className="calendar-event"
                 style={{ backgroundColor: event.color }}
                 onClick={(e) => {
@@ -446,9 +448,9 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
                 }}
               />
             ))}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -456,7 +458,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
    * Render header
    */
   private renderHeader = (): ReactNode => {
-    const { headerRender, showNavigation } = this.props;
+    const { headerRender, showNavigation, theme } = this.props;
     const { currentDate, mode } = this.state;
 
     if (headerRender) {
@@ -481,29 +483,35 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     }
 
     return (
-      <div className="calendar-header">
-        <div className="calendar-title">
-          {title}
-        </div>
+      <Container variant="default" className="calendar-header">
+        <Container variant="default" className="calendar-title">
+          <Text variant="h3">{title}</Text>
+        </Container>
 
         {showNavigation && (
-          <div className="calendar-navigation">
-            <button
+          <Container variant="default" className="calendar-navigation">
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className="calendar-nav-button"
               onClick={this.navigatePrevious}
             >
-              ‹
-            </button>
+              <Text variant="body1">‹</Text>
+            </Button>
 
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className="calendar-nav-button"
               onClick={this.navigateNext}
             >
-              ›
-            </button>
-          </div>
+              <Text variant="body1">›</Text>
+            </Button>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -514,13 +522,13 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     return (
-      <div className="calendar-weekdays">
+      <Container variant="default" className="calendar-weekdays">
         {weekdayNames.map(day => (
-          <div key={day} className="calendar-weekday">
-            {day}
-          </div>
+          <Container variant="default" key={day} className="calendar-weekday">
+            <Text variant="caption">{day}</Text>
+          </Container>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -531,16 +539,16 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     const days = this.generateCalendarDays();
 
     return (
-      <div>
+      <Container variant="default">
         {this.renderWeekdays()}
-        <div className="calendar-days">
+        <Container variant="default" className="calendar-days">
           {days.map((dateInfo, index) => (
             <React.Fragment key={index}>
               {this.renderDate(dateInfo)}
             </React.Fragment>
           ))}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -551,19 +559,23 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
     const years = this.generateCalendarYears();
     const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
       'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const { theme } = this.props;
 
     return (
-      <div className="calendar-year-view">
+      <Container variant="default" className="calendar-year-view">
         {years.map((year, index) => (
-          <div
+          <Button
             key={index}
+            variant="ghost"
+            size="sm"
+            theme={theme}
             className={`calendar-year ${this.isSelected(year) ? 'selected' : ''}`}
             onClick={() => this.handleDateClick(year)}
           >
-            {monthNames[index % 12]}
-          </div>
+            <Text variant="body2">{monthNames[index % 12]}</Text>
+          </Button>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -572,23 +584,27 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
    */
   private renderDecadeView = (): ReactNode => {
     const decades = this.generateCalendarDecades();
+    const { theme } = this.props;
 
     return (
-      <div className="calendar-decade-view">
+      <Container variant="default" className="calendar-decade-view">
         {decades.map((decade, index) => {
           const startYear = decade.getFullYear();
           const endYear = startYear + 9;
           return (
-            <div
+            <Button
               key={index}
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className={`calendar-decade ${this.isSelected(decade) ? 'selected' : ''}`}
               onClick={() => this.handleDateClick(decade)}
             >
-              {startYear} - {endYear}
-            </div>
+              <Text variant="body2">{startYear} - {endYear}</Text>
+            </Button>
           );
         })}
-      </div>
+      </Container>
     );
   };
 
@@ -613,7 +629,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
           className="calendar-today-button"
           onClick={this.goToToday}
         >
-          Today
+          <Text variant="body2">Today</Text>
         </Button>
       </Container>
     );
@@ -627,8 +643,8 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
 
     return (
       <Container variant="default" className="calendar-loading">
-        <div className="calendar-spinner">⏳</div>
-        {loadingMessage}
+        <Container variant="default" className="calendar-spinner">⏳</Container>
+        <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
   };
@@ -647,13 +663,13 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Calendar Error
-        </div>
+        </Text>
 
         <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
@@ -665,7 +681,7 @@ class Calendar extends React.PureComponent<ICalendarProps, ICalendarState> {
           theme={theme}
           onClick={() => window.location.reload()}
         >
-          🔄 Reload
+          <Text variant="body2">🔄 Reload</Text>
         </Button>
       </Container>
     );

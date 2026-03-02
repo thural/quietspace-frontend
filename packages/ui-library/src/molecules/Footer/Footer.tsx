@@ -54,7 +54,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     ariaLive: 'polite'
   };
 
-  private footerRef = React.createRef<HTMLDivElement>();
+  private footerRef = React.createRef<any>();
 
   constructor(props: IFooterProps) {
     super(props);
@@ -218,12 +218,15 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
    */
   private renderNavigationItem = (item: FooterNavigationItem, index: number): ReactNode => {
     const { activeNavigationItem } = this.state;
+    const { theme } = this.props;
     const isActive = activeNavigationItem?.id === item.id;
 
     return (
-      <a
+      <Button
         key={item.id}
-        href={item.url}
+        variant="ghost"
+        size="sm"
+        theme={theme}
         className={`footer-nav-item ${isActive ? 'active' : ''} ${item.disabled ? 'disabled' : ''}`}
         onClick={(e) => {
           e.preventDefault();
@@ -236,21 +239,21 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
         aria-disabled={item.disabled}
       >
         {item.icon && (
-          <div className="footer-nav-icon">
+          <Container variant="default" className="footer-nav-icon">
             {item.icon}
-          </div>
+          </Container>
         )}
 
-        <span className="footer-nav-label">
+        <Text variant="body2" className="footer-nav-label">
           {item.label}
-        </span>
+        </Text>
 
         {item.badge && (
-          <div className="footer-nav-badge">
+          <Container variant="default" className="footer-nav-badge">
             {item.badge}
-          </div>
+          </Container>
         )}
-      </a>
+      </Button>
     );
   };
 
@@ -258,10 +261,14 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
    * Render social link
    */
   private renderSocialLink = (link: FooterSocialLink, index: number): ReactNode => {
+    const { theme } = this.props;
+
     return (
-      <a
+      <Button
         key={link.id}
-        href={link.url}
+        variant="ghost"
+        size="sm"
+        theme={theme}
         className="footer-social-link"
         onClick={(e) => {
           e.preventDefault();
@@ -272,11 +279,11 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
         aria-label={link.label}
       >
         {link.icon && (
-          <div className="footer-social-icon">
+          <Container variant="default" className="footer-social-icon">
             {link.icon}
-          </div>
+          </Container>
         )}
-      </a>
+      </Button>
     );
   };
 
@@ -293,9 +300,9 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     return (
       <Container variant="default" className="footer-logo" onClick={this.handleLogoClick}>
         {logo || (
-          <div className="footer-logo-text">
+          <Text variant="h3" className="footer-logo-text">
             {title || 'Footer'}
-          </div>
+          </Text>
         )}
       </Container>
     );
@@ -309,8 +316,8 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
 
     return (
       <Container variant="default" className="footer-loading">
-        <div className="footer-spinner">⏳</div>
-        {loadingMessage}
+        <Container variant="default" className="footer-spinner">⏳</Container>
+        <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
   };
@@ -329,13 +336,13 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Footer Error
-        </div>
+        </Text>
 
         <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
@@ -347,7 +354,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
           theme={theme}
           onClick={() => window.location.reload()}
         >
-          🔄 Reload
+          <Text variant="body2">🔄 Reload</Text>
         </Button>
       </Container>
     );
@@ -431,53 +438,59 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
         id={id}
       >
         {showLogo && (
-          <div className="footer-section logo">
+          <Container variant="default" className="footer-section logo">
             {this.renderLogo()}
-          </div>
+          </Container>
         )}
 
         {showTitle && (
-          <div className="footer-section title">
-            <h2 className="footer-title">
+          <Container variant="default" className="footer-section title">
+            <Text variant="h2" className="footer-title">
               {title}
-            </h2>
+            </Text>
             {subtitle && (
-              <p className="footer-subtitle">
+              <Text variant="body1" className="footer-subtitle">
                 {subtitle}
-              </p>
+              </Text>
             )}
-          </div>
+          </Container>
         )}
 
         {showNavigation && navigation && navigation.length > 0 && (
-          <div className="footer-section navigation">
+          <Container variant="default" className="footer-section navigation">
             {navigation.map((item, index) => this.renderNavigationItem(item, index))}
-          </div>
+          </Container>
         )}
 
         {showSocialLinks && socialLinks && socialLinks.length > 0 && (
-          <div className="footer-section social-links">
+          <Container variant="default" className="footer-section social-links">
             {socialLinks.map((link, index) => this.renderSocialLink(link, index))}
-          </div>
+          </Container>
         )}
 
         {showCopyright && (
-          <div className="footer-section copyright">
-            <div className="footer-copyright">
+          <Container variant="default" className="footer-section copyright">
+            <Text variant="body2" className="footer-copyright">
               {copyright}
-            </div>
-          </div>
+            </Text>
+          </Container>
         )}
 
         {showBackToTop && showBackToTopButton && (
-          <div className="footer-section back-to-top" onClick={this.handleBackToTopClick}>
-            <div className="footer-back-to-top-icon">
+          <Button
+            variant="ghost"
+            size="sm"
+            theme={theme}
+            className="footer-section back-to-top"
+            onClick={this.handleBackToTopClick}
+          >
+            <Container variant="default" className="footer-back-to-top-icon">
               ↑
-            </div>
-            <span className="footer-back-to-top-text">
+            </Container>
+            <Text variant="body2" className="footer-back-to-top-text">
               {backToTopLabel}
-            </span>
-          </div>
+            </Text>
+          </Button>
         )}
       </div>
     );

@@ -8,12 +8,10 @@
  * @version 5.0.0 - Atomic Design
  */
 
-import * as React from 'react';
-import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../../utils/types';
-import type { BaseComponentProps } from '../../utils/types';
+import { forwardRef, PureComponent, ReactNode } from 'react';
+import type { BaseComponentProps, ComponentSize } from '../../utils/types';
 
 /**
  * Tab panel props interface
@@ -21,25 +19,25 @@ import type { BaseComponentProps } from '../../utils/types';
 export interface ITabPanelProps extends Omit<BaseComponentProps, 'ref' | 'onClick'> {
   /** Panel identifier */
   value: string;
-  
+
   /** Whether panel is active */
   active?: boolean;
-  
+
   /** Panel content */
   children: ReactNode;
-  
+
   /** Component size */
   size?: ComponentSize;
-  
+
   /** Panel padding */
   padding?: ComponentSize | 'none';
-  
+
   /** Whether to show animations */
   animated?: boolean;
-  
+
   /** Animation duration */
   animationDuration?: string;
-  
+
   /** Theme tokens */
   theme: ThemeTokens;
 }
@@ -53,9 +51,9 @@ class TabPanel extends PureComponent<ITabPanelProps> {
    */
   private getPaddingValue = (): string => {
     const { theme, padding = 'lg' } = this.props;
-    
+
     if (padding === 'none') return '0';
-    
+
     const paddingMap = {
       xs: theme.spacing.sm,
       sm: theme.spacing.md,
@@ -63,7 +61,7 @@ class TabPanel extends PureComponent<ITabPanelProps> {
       lg: theme.spacing.xl,
       xl: String(Number(theme.spacing.xl) * 1.25)
     };
-    
+
     return paddingMap[padding as keyof typeof paddingMap] || paddingMap.lg;
   };
 
@@ -221,12 +219,12 @@ class TabPanel extends PureComponent<ITabPanelProps> {
   };
 
   public override render(): ReactNode {
-    const { 
-      value, 
-      active = false, 
-      children, 
-      className = '', 
-      testId 
+    const {
+      value,
+      active = false,
+      children,
+      className = '',
+      testId
     } = this.props;
 
     return (

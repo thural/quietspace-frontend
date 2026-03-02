@@ -11,6 +11,10 @@ import {
   createDismissButtonStyles,
   createResponsiveStyles
 } from './styles/ErrorAlert.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Error Alert Component
@@ -157,38 +161,44 @@ class ErrorAlert extends PureComponent<IErrorAlertProps, IErrorAlertState> {
           </div>
         )}
 
-        <div className={contentStyles}>
-          <div className={messageStyles}>
+        <Container variant="default" className={contentStyles}>
+          <Text variant="body2" className={messageStyles}>
             {error.message}
-          </div>
+          </Text>
 
           {error.details && (
-            <div className={detailsStyles}>
+            <Text variant="caption" className={detailsStyles}>
               {error.details}
-            </div>
+            </Text>
           )}
 
           {error.timestamp && (
-            <div className={css`
-              font-size: ${theme.typography.fontSize.xs};
-              color: inherit;
-              opacity: 0.7;
-              margin-top: ${theme.spacing.xs};
-            `}>
+            <Text
+              variant="caption"
+              className={css`
+                font-size: ${theme.typography.fontSize.xs};
+                color: inherit;
+                opacity: 0.7;
+                margin-top: ${theme.spacing.xs};
+              `}
+            >
               {new Date(error.timestamp).toLocaleString()}
-            </div>
+            </Text>
           )}
-        </div>
+        </Container>
 
         {this.props.showDismiss && (
-          <button
+          <Button
+            variant="ghost"
+            size="xs"
+            theme={theme}
             className={dismissStyles}
             onClick={this.handleDismiss}
             aria-label="Dismiss error"
             title="Dismiss error"
           >
             ✕
-          </button>
+          </Button>
         )}
       </article>
     );

@@ -1,25 +1,28 @@
-import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { IPostCardProps, IPostCardState, PostData } from './interfaces/IPostCard';
+import { PureComponent, ReactNode } from 'react';
+import type { IPostCardProps, IPostCardState } from './interfaces/IPostCard';
 import {
-  createPostCardStyles,
-  createPostHeaderStyles,
-  createPostTitleStyles,
-  createPostContentStyles,
+  createPostActionButtonStyles,
+  createPostActionsStyles,
+  createPostAuthorNameStyles,
   createPostAuthorStyles,
   createPostAvatarStyles,
-  createPostAuthorNameStyles,
-  createPostTimestampStyles,
+  createPostCardStyles,
+  createPostCategoryStyles,
+  createPostContentStyles,
+  createPostHeaderStyles,
   createPostImageStyles,
   createPostMetadataStyles,
-  createPostActionsStyles,
-  createPostActionButtonStyles,
-  createPostCategoryStyles,
   createPostTagsStyles,
   createPostTagStyles,
+  createPostTimestampStyles,
+  createPostTitleStyles,
   createResponsiveStyles
 } from './styles/PostCard.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
 
 /**
  * Post Card Component
@@ -106,48 +109,37 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Post Card Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -216,27 +208,27 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
         <header className={css`
           ${headerStyles}
         `}>
-          <div className={css`
+          <Container variant="default" className={css`
             ${titleStyles}
           `} id={`post-title-${post.id}`}>
             {post.title}
-          </div>
+          </Container>
         </header>
 
         {/* Post Content */}
-        <div className={css`
+        <Container variant="default" className={css`
           ${contentStyles}
         `}>
           {truncatedContent}
-        </div>
+        </Container>
 
         {/* Post Author */}
         {showAuthor && (
-          <div className={css`
+          <Container variant="default" className={css`
             ${authorStyles}
           `}>
             {post.authorAvatar && (
-              <div className={css`
+              <Container variant="default" className={css`
                 ${avatarStyles}
               `}>
                 <img
@@ -247,30 +239,30 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
                     height: 100%;
                   `}
                 />
-              </div>
+              </Container>
             )}
 
-            <div>
-              <div className={css`
+            <Container variant="default">
+              <Container variant="default" className={css`
                 ${authorNameStyles}
               `}>
                 {post.authorName}
-              </div>
+              </Container>
 
               {showTimestamp && (
-                <div className={css`
+                <Container variant="default" className={css`
                   ${timestampStyles}
                 `}>
                   {post.timestamp}
-                </div>
+                </Container>
               )}
-            </div>
-          </div>
+            </Container>
+          </Container>
         )}
 
         {/* Post Image */}
         {showImage && post.imageUrl && (
-          <div className={css`
+          <Container variant="default" className={css`
             ${imageStyles}
           `}>
             <img
@@ -282,91 +274,105 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
                 object-fit: cover;
               `}
             />
-          </div>
+          </Container>
         )}
 
         {/* Post Metadata */}
-        <div className={css`
+        <Container variant="default" className={css`
           ${metadataStyles}
         `}>
           {showCategory && post.category && (
-            <div className={css`
+            <Container variant="default" className={css`
               ${createPostCategoryStyles(theme)}
             `}>
               {post.category}
-            </div>
+            </Container>
           )}
 
           {showTags && post.tags && post.tags.length > 0 && (
-            <div className={css`
+            <Container variant="default" className={css`
               ${createPostTagsStyles(theme)}
             `}>
               {post.tags.map((tag, index) => (
-                <span
+                <Text
                   key={index}
+                  variant="body2"
                   className={css`
                     ${createPostTagStyles(theme)}
                   `}
+                  as="span"
                 >
                   {tag}
-                </span>
+                </Text>
               ))}
-            </div>
+            </Container>
           )}
-        </div>
+        </Container>
 
         {/* Post Actions */}
-        <div className={css`
+        <Container variant="default" className={css`
           ${actionsStyles}
         `}>
           {showLikeButton && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className={css`
                 ${createPostActionButtonStyles(theme, 'like')}
               `}
               onClick={this.handleLike}
               aria-label={`Like post ${post.title}`}
             >
-              ❤️ {post.likeCount || 0}
-            </button>
+              <Text variant="body2">❤️ {post.likeCount || 0}</Text>
+            </Button>
           )}
 
           {showCommentButton && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className={css`
                 ${createPostActionButtonStyles(theme, 'comment')}
               `}
               onClick={this.handleComment}
               aria-label={`Comment on post ${post.title}`}
             >
-              💬 {post.commentCount || 0}
-            </button>
+              <Text variant="body2">💬 {post.commentCount || 0}</Text>
+            </Button>
           )}
 
           {showBookmarkButton && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className={css`
                 ${createPostActionButtonStyles(theme, 'bookmark')}
               `}
               onClick={this.handleBookmark}
               aria-label={`Bookmark post ${post.title}`}
             >
-              🔖 {post.isBookmarked ? 'Saved' : 'Save'}
-            </button>
+              <Text variant="body2">🔖 {post.isBookmarked ? 'Saved' : 'Save'}</Text>
+            </Button>
           )}
 
           {this.props.onShare && (
-            <button
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
               className={css`
                 ${createPostActionButtonStyles(theme, 'share')}
               `}
               onClick={this.handleShare}
               aria-label={`Share post ${post.title}`}
             >
-              📤 Share
-            </button>
+              <Text variant="body2">📤 Share</Text>
+            </Button>
           )}
-        </div>
+        </Container>
       </article>
     );
   }

@@ -8,14 +8,13 @@
  * @version 5.0.0 - Atomic Design
  */
 
-import * as React from 'react';
-import { PureComponent, forwardRef, ReactNode, RefObject, KeyboardEvent } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../../utils/types';
-import type { BaseComponentProps } from '../../utils/types';
-import TabItem from '../../atoms/tabs/TabItem';
+import * as React from 'react';
+import { forwardRef, KeyboardEvent, PureComponent, ReactNode } from 'react';
 import type { ITabItemProps } from '../../atoms/tabs/TabItem';
+import TabItem from '../../atoms/tabs/TabItem';
+import type { BaseComponentProps, ComponentSize } from '../../utils/types';
 
 /**
  * Tab orientation type
@@ -28,34 +27,34 @@ export type TabOrientation = 'horizontal' | 'vertical';
 export interface ITabListProps extends Omit<BaseComponentProps, 'ref' | 'onClick'> {
   /** Active tab value */
   activeValue?: string;
-  
+
   /** Default active tab value */
   defaultActiveValue?: string;
-  
+
   /** Tab items */
   tabs: Array<Omit<ITabItemProps, 'active' | 'onClick' | 'theme'>>;
-  
+
   /** Tab orientation */
   orientation?: TabOrientation;
-  
+
   /** Component size */
   size?: ComponentSize;
-  
+
   /** Tab variant */
   variant?: 'default' | 'outlined' | 'filled' | 'pills';
-  
+
   /** Tab color */
   color?: 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info';
-  
+
   /** Whether to show indicators */
   showIndicators?: boolean;
-  
+
   /** Whether tabs are animated */
   animated?: boolean;
-  
+
   /** Change handler */
   onChange?: (value: string) => void;
-  
+
   /** Theme tokens */
   theme: ThemeTokens;
 }
@@ -78,14 +77,14 @@ class TabList extends PureComponent<ITabListProps> {
    */
   private handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const { activeValue, tabs, orientation = 'horizontal' } = this.props;
-    
+
     if (!activeValue) return;
-    
+
     const currentIndex = tabs.findIndex(tab => tab.value === activeValue);
     if (currentIndex === -1) return;
-    
+
     let nextIndex = currentIndex;
-    
+
     switch (event.key) {
       case 'ArrowRight':
       case 'ArrowDown':
@@ -95,7 +94,7 @@ class TabList extends PureComponent<ITabListProps> {
           nextIndex = (currentIndex + 1) % tabs.length;
         }
         break;
-        
+
       case 'ArrowLeft':
       case 'ArrowUp':
         if (orientation === 'horizontal' && event.key === 'ArrowLeft') {
@@ -104,19 +103,19 @@ class TabList extends PureComponent<ITabListProps> {
           nextIndex = currentIndex === 0 ? tabs.length - 1 : currentIndex - 1;
         }
         break;
-        
+
       case 'Home':
         nextIndex = 0;
         break;
-        
+
       case 'End':
         nextIndex = tabs.length - 1;
         break;
-        
+
       default:
         return;
     }
-    
+
     if (nextIndex !== currentIndex) {
       event.preventDefault();
       const nextTab = tabs[nextIndex];
@@ -212,18 +211,18 @@ class TabList extends PureComponent<ITabListProps> {
   };
 
   public override render(): ReactNode {
-    const { 
-      activeValue, 
+    const {
+      activeValue,
       defaultActiveValue,
-      tabs, 
-      orientation = 'horizontal', 
+      tabs,
+      orientation = 'horizontal',
       size = 'md',
       variant = 'default',
       color = 'primary',
-      className = '', 
-      testId 
+      className = '',
+      testId
     } = this.props;
-    
+
     const currentActiveValue = activeValue || defaultActiveValue;
 
     return (

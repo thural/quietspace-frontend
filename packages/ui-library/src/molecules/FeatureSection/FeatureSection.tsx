@@ -14,6 +14,10 @@ import {
   createResponsiveStyles,
   createFeatureSectionAnimations
 } from './styles/FeatureSection.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * FeatureSection Component
@@ -306,10 +310,10 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
     const { loadingMessage } = this.props;
 
     return (
-      <div className="feature-section-loading">
-        <div className="feature-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="feature-section-loading">
+        <Container variant="default" className="feature-spinner">⏳</Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -320,48 +324,37 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Feature Section Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -434,50 +427,50 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
         id={id}
       >
         {showHeader && (
-          <div className="feature-header">
+          <Container variant="default" className="feature-header">
             {title && (
-              <h2 className="feature-title">
+              <Text variant="h2" className="feature-title">
                 {title}
-              </h2>
+              </Text>
             )}
 
             {subtitle && (
-              <h3 className="feature-subtitle">
+              <Text variant="h3" className="feature-subtitle">
                 {subtitle}
-              </h3>
+              </Text>
             )}
 
             {description && (
-              <p className="feature-description">
+              <Text variant="body1" className="feature-description">
                 {description}
-              </p>
+              </Text>
             )}
-          </div>
+          </Container>
         )}
 
         {showCategories && categories && categories.length > 0 && (
-          <div className="feature-categories">
+          <Container variant="default" className="feature-categories">
             {categories.map((category, index) => this.renderCategory(category, index))}
-          </div>
+          </Container>
         )}
 
-        <div className="feature-content">
+        <Container variant="default" className="feature-content">
           {filteredItems && filteredItems.length > 0 ? (
             filteredItems.map((item, index) => this.renderItem(item, index))
           ) : (
-            <div className="feature-section-empty">
-              <div className="feature-empty-icon">📭</div>
-              <div className="feature-empty-text">
+            <Container variant="default" className="feature-section-empty">
+              <Container variant="default" className="feature-empty-icon">📭</Container>
+              <Text variant="body2" className="feature-empty-text">
                 {emptyMessage}
-              </div>
-            </div>
+              </Text>
+            </Container>
           )}
-        </div>
+        </Container>
 
         {showActions && actions && actions.length > 0 && (
-          <div className="feature-actions">
+          <Container variant="default" className="feature-actions">
             {actions.map((action, index) => this.renderAction(action, index))}
-          </div>
+          </Container>
         )}
       </div>
     );

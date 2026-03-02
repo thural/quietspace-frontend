@@ -14,6 +14,10 @@ import {
   createResponsiveStyles,
   createContactSectionAnimations
 } from './styles/ContactSection.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * ContactSection Component
@@ -505,10 +509,10 @@ class ContactSection extends React.PureComponent<IContactSectionProps, IContactS
     const { loadingMessage } = this.props;
 
     return (
-      <div className="contact-section-loading">
-        <div className="contact-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="contact-section-loading">
+        <Container variant="default" className="contact-spinner">⏳</Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -519,48 +523,37 @@ class ContactSection extends React.PureComponent<IContactSectionProps, IContactS
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Contact Section Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -569,14 +562,14 @@ class ContactSection extends React.PureComponent<IContactSectionProps, IContactS
    */
   private renderSuccess = (message: string): ReactNode => {
     return (
-      <div className="contact-section-success">
-        <div className="success-icon">
+      <Container variant="default" className="contact-section-success">
+        <Container variant="default" className="success-icon">
           ✅
-        </div>
-        <div className="success-message">
+        </Container>
+        <Text variant="body2" className="success-message">
           {message}
-        </div>
-      </div>
+        </Text>
+      </Container>
     );
   };
 
@@ -656,75 +649,79 @@ class ContactSection extends React.PureComponent<IContactSectionProps, IContactS
         id={id}
       >
         {showHeader && (
-          <div className="contact-header">
+          <Container variant="default" className="contact-header">
             {title && (
-              <h2 className="contact-title">
+              <Text variant="h2" className="contact-title">
                 {title}
-              </h2>
+              </Text>
             )}
 
             {subtitle && (
-              <h3 className="contact-subtitle">
+              <Text variant="h3" className="contact-subtitle">
                 {subtitle}
-              </h3>
+              </Text>
             )}
 
             {description && (
-              <p className="contact-description">
+              <Text variant="body1" className="contact-description">
                 {description}
-              </p>
+              </Text>
             )}
-          </div>
+          </Container>
         )}
 
-        <div className="contact-content">
+        <Container variant="default" className="contact-content">
           {showForm && fields && fields.length > 0 && (
-            <form className="contact-form" onSubmit={this.handleSubmit}>
+            <Container variant="default" className="contact-form" as="form" onSubmit={this.handleSubmit}>
               {fields.map((field, index) => this.renderField(field, index))}
 
-              <div className="contact-form-actions">
-                <button
+              <Container variant="default" className="contact-form-actions">
+                <Button
+                  variant="primary"
+                  size="md"
+                  theme={this.props.theme}
                   type="submit"
-                  className="contact-form-submit"
                   disabled={disabled || readonly}
                 >
-                  {submitButtonText}
-                </button>
+                  <Text variant="body2">{submitButtonText}</Text>
+                </Button>
 
                 {resetButtonText && (
-                  <button
+                  <Button
+                    variant="ghost"
+                    size="md"
+                    theme={this.props.theme}
                     type="button"
-                    className="contact-form-reset"
                     disabled={disabled || readonly}
                     onClick={this.resetForm}
                   >
-                    {resetButtonText}
-                  </button>
+                    <Text variant="body2">{resetButtonText}</Text>
+                  </Button>
                 )}
-              </div>
-            </form>
+              </Container>
+            </Container>
           )}
 
           {showContactMethods && contactMethods && contactMethods.length > 0 && (
-            <div className="contact-methods">
+            <Container variant="default" className="contact-methods">
               {contactMethods.map((method, index) => this.renderContactMethod(method, index))}
-            </div>
+            </Container>
           )}
 
           {!showForm && !showContactMethods && emptyMessage && (
-            <div className="contact-section-empty">
-              <div className="contact-empty-icon">📧</div>
-              <div className="contact-empty-text">
+            <Container variant="default" className="contact-section-empty">
+              <Container variant="default" className="contact-empty-icon">📧</Container>
+              <Text variant="body2" className="contact-empty-text">
                 {emptyMessage}
-              </div>
-            </div>
+              </Text>
+            </Container>
           )}
-        </div>
+        </Container>
 
         {showActions && actions && actions.length > 0 && (
-          <div className="contact-actions">
+          <Container variant="default" className="contact-actions">
             {actions.map((action, index) => this.renderAction(action, index))}
-          </div>
+          </Container>
         )}
       </div>
     );

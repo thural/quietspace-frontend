@@ -12,6 +12,10 @@ import { PureComponent, ReactNode } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { IInputBoxStyledProps, IInputBoxStyledState } from './interfaces/IInputBoxStyled';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Input Box Styled Component
@@ -173,9 +177,9 @@ class InputBoxStyled extends PureComponent<IInputBoxStyledProps, IInputBoxStyled
     if (!error) return null;
 
     return (
-      <div className={this.createErrorStyles()}>
+      <Text variant="body2" className={this.createErrorStyles()}>
         {typeof error === 'string' ? error : error?.message}
-      </div>
+      </Text>
     );
   };
 
@@ -188,9 +192,9 @@ class InputBoxStyled extends PureComponent<IInputBoxStyledProps, IInputBoxStyled
     if (!helperText) return null;
 
     return (
-      <div className={this.createHelperTextStyles()}>
+      <Text variant="caption" className={this.createHelperTextStyles()}>
         {helperText}
-      </div>
+      </Text>
     );
   };
 
@@ -198,7 +202,7 @@ class InputBoxStyled extends PureComponent<IInputBoxStyledProps, IInputBoxStyled
     const { theme, className, testId, id, style, children, label, required, error } = this.props;
 
     return (
-      <div
+      <Container variant="default"
         className={cx(
           'input-box',
           this.createInputBoxStyles(),
@@ -211,7 +215,7 @@ class InputBoxStyled extends PureComponent<IInputBoxStyledProps, IInputBoxStyled
         {label && (
           <label className={this.createLabelStyles()}>
             {label}
-            {required && <span style={{ color: 'red', marginLeft: '4px' }}>*</span>}
+            {required && <Text variant="body2" style={{ color: 'red', marginLeft: '4px' }}>*</Text>}
           </label>
         )}
 
@@ -219,7 +223,7 @@ class InputBoxStyled extends PureComponent<IInputBoxStyledProps, IInputBoxStyled
 
         {this.renderError()}
         {this.renderHelperText()}
-      </div>
+      </Container>
     );
   }
 }

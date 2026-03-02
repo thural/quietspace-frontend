@@ -232,48 +232,37 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Input Box Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -362,7 +351,7 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
     const shouldShowPasswordToggle = showPasswordToggle && type === 'password' && !disabled && !readonly;
 
     return (
-      <div
+      <Container variant="default"
         className={css`
           ${containerStyles}
           ${responsiveStyles}
@@ -375,18 +364,18 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
           <label className={labelStyles} htmlFor={id}>
             {label}
             {required && (
-              <span className={css`color: ${theme.colors.semantic.error}; margin-left: ${theme.spacing.xs};`}>
+              <Text variant="body2" className={css`color: ${theme.colors.semantic.error}; margin-left: ${theme.spacing.xs};`}>
                 *
-              </span>
+              </Text>
             )}
           </label>
         )}
 
-        <div className={inputBoxStyles}>
+        <Container variant="default" className={inputBoxStyles}>
           {(leftIcon || leftSection) && (
-            <div className={leftSectionStyles}>
+            <Container variant="default" className={leftSectionStyles}>
               {leftIcon || leftSection}
-            </div>
+            </Container>
           )}
 
           <input
@@ -416,7 +405,7 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
           />
 
           {(rightIcon || rightSection || shouldShowClearButton || shouldShowPasswordToggle) && (
-            <div className={rightSectionStyles}>
+            <Container variant="default" className={rightSectionStyles}>
               {rightIcon || rightSection}
 
               {shouldShowClearButton && (
@@ -428,7 +417,7 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
                   onClick={this.handleClear}
                   aria-label="Clear input"
                 >
-                  ✕
+                  <Text variant="body2">✕</Text>
                 </Button>
               )}
 
@@ -441,15 +430,15 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
                   onClick={this.handlePasswordToggle}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? '👁️' : '👁️‍🗨️'}
+                  <Text variant="body2">{showPassword ? '👁️' : '👁️‍🗨️'}</Text>
                 </Button>
               )}
-            </div>
+            </Container>
           )}
-        </div>
+        </Container>
 
         {(helperText || errorMessage || errors.length > 0) && (
-          <div id={`${id}-helper`}>
+          <Container variant="default" id={`${id}-helper`}>
             {errors.length > 0 && (
               <Text variant="body2" className={errorTextStyles}>
                 {errors[0]}
@@ -467,7 +456,7 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
                 {helperText}
               </Text>
             )}
-          </div>
+          </Container>
         )}
 
         {showCharCount && maxLength && (
@@ -475,7 +464,7 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
             {value.length} / {maxLength}
           </Text>
         )}
-      </div>
+      </Container>
     );
   }
 }

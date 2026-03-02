@@ -856,7 +856,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     return (
       <Container variant="default" className="datetime-picker-loading">
         <div className="datetime-picker-spinner">⏳</div>
-        {loadingMessage}
+        <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
   };

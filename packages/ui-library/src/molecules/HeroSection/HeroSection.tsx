@@ -13,6 +13,10 @@ import {
   createResponsiveStyles,
   createHeroSectionAnimations
 } from './styles/HeroSection.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * HeroSection Component
@@ -309,10 +313,10 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
     const { loadingMessage } = this.props;
 
     return (
-      <div className="hero-section-loading">
-        <div className="hero-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="hero-section-loading">
+        <Container variant="default" className="hero-spinner">⏳</Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -323,48 +327,37 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Hero Section Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -447,56 +440,60 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
           `} />
         )}
 
-        <div className="hero-content">
+        <Container variant="default" className="hero-content">
           {title && (
-            <h1
+            <Text
+              variant="h1"
               className="hero-title"
               onClick={this.handleTitleClick}
               role={this.props.onTitleClick ? 'button' : 'heading'}
               tabIndex={this.props.onTitleClick ? 0 : undefined}
+              as={this.props.onTitleClick ? 'button' : 'h1'}
             >
               {title}
-            </h1>
+            </Text>
           )}
 
           {subtitle && (
-            <h2
+            <Text
+              variant="h2"
               className="hero-subtitle"
               onClick={this.handleSubtitleClick}
               role={this.props.onSubtitleClick ? 'button' : 'heading'}
               tabIndex={this.props.onSubtitleClick ? 0 : undefined}
+              as={this.props.onSubtitleClick ? 'button' : 'h2'}
             >
               {subtitle}
-            </h2>
+            </Text>
           )}
 
           {description && (
-            <p className="hero-description">
+            <Text variant="body1" className="hero-description">
               {description}
-            </p>
+            </Text>
           )}
 
           {content && (
-            <div className="hero-custom-content">
+            <Container variant="default" className="hero-custom-content">
               {content}
-            </div>
+            </Container>
           )}
 
           {actions && actions.length > 0 && (
-            <div className="hero-actions">
+            <Container variant="default" className="hero-actions">
               {actions.map((action, index) => this.renderAction(action, index))}
-            </div>
+            </Container>
           )}
 
           {(!title && !subtitle && !description && !content && !actions) && (
-            <div className="hero-section-empty">
-              <div className="hero-empty-icon">📭</div>
-              <div className="hero-empty-text">
+            <Container variant="default" className="hero-section-empty">
+              <Container variant="default" className="hero-empty-icon">📭</Container>
+              <Text variant="body2" className="hero-empty-text">
                 {emptyMessage}
-              </div>
-            </div>
+              </Text>
+            </Container>
           )}
-        </div>
+        </Container>
       </div>
     );
   }
