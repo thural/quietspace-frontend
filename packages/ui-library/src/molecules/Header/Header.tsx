@@ -14,6 +14,10 @@ import {
   createResponsiveStyles,
   createHeaderAnimations
 } from './styles/Header.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Header Component
@@ -441,32 +445,32 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
         id={id}
       >
         {showLogo && (
-          <div className="header-section logo">
+          <Container variant="default" className="header-section logo">
             {this.renderLogo()}
-          </div>
+          </Container>
         )}
 
         {showTitle && (
-          <div className="header-section title">
-            <h1 className="header-title">
+          <Container variant="default" className="header-section title">
+            <Text variant="h1" className="header-title">
               {title}
-            </h1>
+            </Text>
             {subtitle && (
-              <p className="header-subtitle">
+              <Text variant="body2" className="header-subtitle">
                 {subtitle}
-              </p>
+              </Text>
             )}
-          </div>
+          </Container>
         )}
 
         {showNavigation && navigation && navigation.length > 0 && (
-          <div className="header-section navigation">
+          <Container variant="default" className="header-section navigation">
             {navigation.map((item, index) => this.renderNavigationItem(item, index))}
-          </div>
+          </Container>
         )}
 
         {showSearch && (
-          <div className="header-section search">
+          <Container variant="default" className="header-section search">
             <input
               type="text"
               className="header-search-input"
@@ -475,11 +479,11 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
               onChange={this.handleSearch}
               aria-label="Search"
             />
-          </div>
+          </Container>
         )}
 
         {showUser && user && (
-          <div className="header-section user" onClick={this.handleUserClick}>
+          <Container variant="default" className="header-section user" onClick={this.handleUserClick}>
             {user.avatar ? (
               <img
                 src={user.avatar}
@@ -495,7 +499,7 @@ class Header extends React.PureComponent<IHeaderProps, IHeaderState> {
             {this.renderUserInfo(user)}
 
             <div className={`header-user-status ${user.status || 'offline'}`} />
-          </div>
+          </Container>
         )}
 
         {showNotifications && (

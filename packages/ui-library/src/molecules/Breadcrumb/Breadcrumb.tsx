@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createBreadcrumbAnimations
 } from './styles/Breadcrumb.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Breadcrumb Component
@@ -227,7 +231,7 @@ class Breadcrumb extends React.PureComponent<IBreadcrumbProps, IBreadcrumbState>
    * Render home button
    */
   private renderHome = (): ReactNode => {
-    const { disabled, showHome, homeIcon, homeHref, onHomeClick } = this.props;
+    const { disabled, showHome, homeIcon, homeHref, onHomeClick, theme } = this.props;
 
     if (!showHome) return null;
 
@@ -235,8 +239,10 @@ class Breadcrumb extends React.PureComponent<IBreadcrumbProps, IBreadcrumbState>
 
     if (homeHref && !disabled) {
       return (
-        <a
-          href={homeHref}
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={theme}
           className="breadcrumb-home"
           onClick={(e) => {
             e.preventDefault();
@@ -245,20 +251,22 @@ class Breadcrumb extends React.PureComponent<IBreadcrumbProps, IBreadcrumbState>
           aria-label="Home"
         >
           <span className="breadcrumb-home-icon">{defaultIcon}</span>
-        </a>
+        </Button>
       );
     }
 
     return (
-      <button
-        type="button"
+      <Button
+        variant="ghost"
+        size="sm"
+        theme={theme}
         className="breadcrumb-home"
         disabled={disabled}
         onClick={this.handleHomeClick}
         aria-label="Home"
       >
         <span className="breadcrumb-home-icon">{defaultIcon}</span>
-      </button>
+      </Button>
     );
   };
 

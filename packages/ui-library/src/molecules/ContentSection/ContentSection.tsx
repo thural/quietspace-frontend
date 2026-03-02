@@ -491,6 +491,9 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
             </div>
           )}
         </div>
+      </div>
+    );
+  }
 }
 
-        export default ContentSection;
+export default ContentSection;

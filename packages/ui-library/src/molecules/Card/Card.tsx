@@ -9,6 +9,10 @@ import {
   createImageStyles,
   createResponsiveStyles
 } from './styles/Card.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Card Component
@@ -39,7 +43,7 @@ class Card extends PureComponent<ICardProps, ICardState> {
 
   constructor(props: ICardProps) {
     super(props);
-    
+
     this.state = {
       isHovered: false,
       isFocused: false,
@@ -79,7 +83,7 @@ class Card extends PureComponent<ICardProps, ICardState> {
    */
   private handleMouseEnter = (event: React.MouseEvent<HTMLDivElement>): void => {
     this.setState({ isHovered: true });
-    
+
     if (this.props.onMouseEnter) {
       this.props.onMouseEnter(event);
     }
@@ -90,7 +94,7 @@ class Card extends PureComponent<ICardProps, ICardState> {
    */
   private handleMouseLeave = (event: React.MouseEvent<HTMLDivElement>): void => {
     this.setState({ isHovered: false });
-    
+
     if (this.props.onMouseLeave) {
       this.props.onMouseLeave(event);
     }
@@ -145,14 +149,14 @@ class Card extends PureComponent<ICardProps, ICardState> {
         `}>
           🚨 Card Error
         </div>
-        
+
         <p className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
         </p>
-        
+
         <button
           onClick={() => window.location.reload()}
           className={css`
@@ -282,36 +286,36 @@ class Card extends PureComponent<ICardProps, ICardState> {
             alt={imageAlt || 'Card image'}
           />
         )}
-        
+
         {showHeader && (
-          <div className="card-header">
+          <Container variant="default" className="card-header">
             {header || (
               <>
                 {title && (
-                  <div className="card-title">
+                  <Text variant="h3" className="card-title">
                     {title}
-                  </div>
+                  </Text>
                 )}
                 {subtitle && (
-                  <div className="card-subtitle">
+                  <Text variant="body2" className="card-subtitle">
                     {subtitle}
-                  </div>
+                  </Text>
                 )}
               </>
             )}
-          </div>
+          </Container>
         )}
-        
+
         {showContent && (
-          <div className="card-content">
+          <Container variant="default" className="card-content">
             {children}
-          </div>
+          </Container>
         )}
-        
+
         {showFooter && (
-          <div className="card-footer">
+          <Container variant="default" className="card-footer">
             {footer}
-          </div>
+          </Container>
         )}
       </div>
     );
