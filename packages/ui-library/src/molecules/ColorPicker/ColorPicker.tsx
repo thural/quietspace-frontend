@@ -752,7 +752,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
     return (
       <Container variant="default" className="color-picker-loading">
         <div className="color-picker-spinner">⏳</div>
-        {loadingMessage}
+        <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
   };

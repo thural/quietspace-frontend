@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createTreeAnimations
 } from './styles/Tree.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Tree Component
@@ -258,9 +262,9 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
     }
 
     return (
-      <span className={`tree-expand-icon ${isExpanded ? 'expanded' : ''}`}>
+      <Text variant="body2" className={`tree-expand-icon ${isExpanded ? 'expanded' : ''}`}>
         ▶
-      </span>
+      </Text>
     );
   };
 
@@ -279,9 +283,9 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
     }
 
     return (
-      <span className="tree-node-icon">
+      <Text variant="body2" className="tree-node-icon">
         {node.icon || (isExpanded && node.children ? '📂' : '📄')}
-      </span>
+      </Text>
     );
   };
 
@@ -296,7 +300,10 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
     if (!node.checkable) return null;
 
     return (
-      <span
+      <Button
+        variant="ghost"
+        size="sm"
+        theme={this.props.theme}
         className={`tree-node-checkbox ${isChecked ? 'checked' : ''} ${isIndeterminate ? 'indeterminate' : ''}`}
         onClick={(e) => {
           e.stopPropagation();
@@ -329,9 +336,9 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
     }
 
     return (
-      <span className="tree-node-title">
+      <Text variant="body2" className="tree-node-title">
         {node.title}
-      </span>
+      </Text>
     );
   };
 
@@ -358,7 +365,7 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
         onDragOver={(e) => this.handleDragOver(e, node)}
         onDrop={(e) => this.handleDrop(e, node)}
       >
-        <div
+        <Container variant="default"
           className={`tree-node-content ${isSelected ? 'selected' : ''} ${node.disabled || disabled ? 'disabled' : ''}`}
           onClick={() => this.handleNodeClick(node)}
         >
@@ -366,12 +373,12 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
           {this.renderCheckbox(node)}
           {this.renderNodeIcon(node)}
           {this.renderNodeTitle(node)}
-        </div>
+        </Container>
 
         {isExpanded && node.children && node.children.length > 0 && (
-          <div className="tree-node-children">
+          <Container variant="default" className="tree-node-children">
             {node.children.map(child => this.renderTreeNode(child, level + 1))}
-          </div>
+          </Container>
         )}
       </div>
     );
@@ -384,10 +391,12 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
     const { loadingMessage } = this.props;
 
     return (
-      <div className="tree-loading">
-        <div className="tree-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="tree-loading">
+        <Container variant="default" className="tree-spinner">
+          <Text variant="body2">⏳</Text>
+        </Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -398,9 +407,9 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
     const { emptyMessage } = this.props;
 
     return (
-      <div className="tree-empty">
-        {emptyMessage}
-      </div>
+      <Container variant="default" className="tree-empty">
+        <Text variant="body2">{emptyMessage}</Text>
+      </Container>
     );
   };
 
@@ -411,48 +420,37 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Tree Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -512,11 +510,11 @@ class Tree extends React.PureComponent<ITreeProps, ITreeState> {
         data-testid={testId}
         id={id}
       >
-        <div className={`tree-container ${className || ''}`}>
-          <div className="tree-list">
+        <Container variant="default" className={`tree-container ${className || ''}`}>
+          <Container variant="default" className="tree-list">
             {nodes.map(node => this.renderTreeNode(node))}
-          </div>
-        </div>
+          </Container>
+        </Container>
       </div>
     );
   }

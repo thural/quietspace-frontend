@@ -17,6 +17,10 @@ import type { BaseComponentProps } from '../../utils/types';
 import FormField from '../../atoms/form/FormField';
 import FormError from '../../atoms/form/FormError';
 import FormHelp from '../../atoms/form/FormHelp';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Validation rule interface
@@ -322,7 +326,8 @@ class InputWithValidation extends PureComponent<IInputWithValidationProps, IInpu
     const error = this.getErrorMessage();
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx('input-with-validation', className)}
         data-testid={testId}
       >
@@ -363,7 +368,7 @@ class InputWithValidation extends PureComponent<IInputWithValidationProps, IInpu
             100% { transform: rotate(360deg); }
           }
         `}</style>
-      </div>
+      </Container>
     );
   }
 }

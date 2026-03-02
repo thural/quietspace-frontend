@@ -13,6 +13,10 @@ import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { BaseComponentProps } from '../../utils/types';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Table Body component props interface

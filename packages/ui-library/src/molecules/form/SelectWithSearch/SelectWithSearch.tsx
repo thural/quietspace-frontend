@@ -3,6 +3,10 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../../utils';
 import FormFieldGroup from '../FormFieldGroup';
 import type { IFormFieldGroupProps } from '../FormFieldGroup/interfaces/IFormFieldGroup';
+// Import atoms for atomic composition
+import Button from '../../../atoms/Button';
+import Text from '../../../atoms/Text';
+import Container from '../../../atoms/Container';
 
 /**
  * Select option interface
@@ -589,229 +593,182 @@ class SelectWithSearch extends PureComponent<ISelectWithSearchProps, ISelectWith
       isSearching
     } = this.state;
 
-    const showClearButton = clearable && selectedOptions.length > 0 && !disabled;
-    const showSearch = searchable && isOpen;
-    const hasReachedMax = maxSelected && selectedOptions.length >= maxSelected;
-
-    return (
-      >
-      {/* Selected values display */ }
-      < div style = {{
-      display: 'flex',
-        alignItems: 'center',
-          flex: 1,
-            minHeight: '1.5rem',
-              padding: '0 0.5rem'
-    }
-  }>
-    {
-      valueRenderer?(
-        valueRenderer(value, selectedOptions)
-          ) : (
-  <div style={{
+    alignItems: 'center',
+      flex: 1,
+        minHeight: '1.5rem',
+          padding: '0 0.5rem'
+  }
+}>
+  {
+    valueRenderer?(
+      valueRenderer(value, selectedOptions)
+        ) : (
+  <Container variant="default" style={{
     display: 'flex',
     flexWrap: 'wrap',
     gap: '0.25rem',
     alignItems: 'center'
   }}>
     {selectedOptions.length === 0 ? (
-      <span style={{
-        color: theme ? getColor(theme, 'text.tertiary') : '#999999',
-        < div
-          ref={this.selectRef}
-        style={this.getSelectStyles()}
-        className={className}
-        onClick={this.handleToggle}
-        onMouseEnter={this.handleMouseEnter}
-        onMouseLeave={this.handleMouseLeave}
-        data-testid={testId || 'select-with-search'}
-      >
-        {/* Selected values display */}
-        <div style={{
-          display: 'flex',
-          alignItems: 'center',
-          flex: 1,
-          minHeight: '1.5rem',
-          padding: '0 0.5rem'
-        }}>
-          {valueRenderer ? (
-            valueRenderer(value, selectedOptions)
-          ) : (
-            <div style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '0.25rem',
-              alignItems: 'center'
-            }}>
-              {selectedOptions.length === 0 ? (
-                <span style={{
-                  color: theme ? getColor(theme, 'text.tertiary') : '#999999',
-                  fontStyle: 'italic'
-                }}>
-                  {placeholder}
-                </span>
-              ) : (
-                selectedOptions.map((option, index) => (
-                  <span
-                    key={option.value}
-                    style={{
-                      backgroundColor: theme ? getColor(theme, 'primary.100') : '#e3f2fd',
-                      color: theme ? getColor(theme, 'primary.700') : '#1565c0',
-                      padding: '0.125rem 0.5rem',
-                      borderRadius: '0.25rem',
-                      fontSize: '0.875rem',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '0.25rem'
-                    }}
-                  >
-                    {option.label}
-                    {multiple && (
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          this.handleOptionSelect(option);
-                        }}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: 'inherit',
-                          cursor: 'pointer',
-                          padding: 0,
-                          fontSize: '1rem',
-                          lineHeight: 1
-                        }}
-                      >
-                        ×
-                      </button>
-                    )}
-                  </span>
-                ))
-              )}
-            </div>
+      <Text variant="body2" style={{
+        color: theme ? getColor(theme, 'text.tertiary') : '#999999'
+      }}>
+        {placeholder || 'Select an option...'}
+      </Text>
+    ) : (
+      selectedOptions.map((option, index) => (
+        <Container key={option.value} variant="default" style={this.getSelectedOptionStyles(option)}>
+          <Text variant="body2">{option.label}</Text>
+          {!disabled && (
+            <Button
+              variant="ghost"
+              size="xs"
+              theme={theme}
+              onClick={(e) => {
+                e.stopPropagation();
+                this.handleRemoveOption(option);
+              }}
+              style={{
+                background: 'none',
+                border: 'none',
+                color: theme ? getColor(theme, 'text.tertiary') : '#999999',
+                cursor: 'pointer',
+                padding: '0.125rem',
+                fontSize: '0.75rem',
+                marginLeft: '0.25rem'
+              }}
+            >
+              ×
+            </Button>
           )}
-        </div>
-
-        {/* Clear button */}
-        {showClearButton && (
-          <button
-            type="button"
-            onClick={this.handleClear}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: theme ? getColor(theme, 'text.tertiary') : '#999999',
-              cursor: 'pointer',
-              padding: '0.25rem',
-              fontSize: '1rem',
-              lineHeight: 1
-            }}
-          >
-            {clearButton || '×'}
-          </button>
-        )}
-
-        {/* Dropdown arrow */}
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{
-            marginLeft: '0.5rem',
-            transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-            transition: 'transform 0.15s ease-in-out'
-          }}
-        >
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </div>
-        
-        {/* Dropdown */}
-    {isOpen && (
-      <div style={this.getDropdownStyles()}>
-        {/* Search input */}
-        {showSearch && (
-          <input
-            ref={this.inputRef}
-            type="text"
-            value={searchTerm}
-            onChange={this.handleInputChange}
-            onFocus={this.handleInputFocus}
-            onBlur={this.handleInputBlur}
-            onKeyDown={this.handleKeyDown}
-            placeholder={searchPlaceholder}
-            style={{
-              width: '100%',
-              padding: '0.5rem 0.75rem',
-              border: 'none',
-              borderBottom: theme ? `1px solid ${getColor(theme, 'neutral.200')}` : '1px solid #e0e0e0',
-              outline: 'none',
-              fontSize: '0.875rem'
-            }}
-          />
-        )}
-
-        {/* Options */}
-        <div>
-          {loading || isSearching ? (
-            <div style={{
-              padding: '1rem',
-              textAlign: 'center',
-              color: theme ? getColor(theme, 'text.secondary') : '#666666'
-            }}>
-              {loadingIndicator || (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <div style={{
-                    width: '1rem',
-                    height: '1rem',
-                    border: '2px solid currentColor',
-                    borderTop: '2px solid transparent',
-                    borderRadius: '50%',
-                    animation: 'spin 1s linear infinite'
-                  }}></div>
-                  {loadingMessage}
-                </div>
-              )}
-            </div>
-          ) : filteredOptions.length === 0 ? (
-            <div style={{
-              padding: '1rem',
-              textAlign: 'center',
-              color: theme ? getColor(theme, 'text.secondary') : '#666666',
-              fontStyle: 'italic'
-            }}>
-              {noOptionsIndicator || noOptionsMessage}
-            </div>
-          ) : (
-            filteredOptions.map((option, index) => (
-              <div
-                key={option.value}
-                style={this.getOptionStyles(option, index)}
-                onClick={() => this.handleOptionSelect(option)}
-                onMouseEnter={() => this.setState({ highlightedIndex: index })}
-                role="option"
-                aria-selected={selectedOptions.some(opt => opt.value === option.value)}
-                aria-disabled={option.disabled}
-              >
-                {optionRenderer ?
-                  optionRenderer(option, selectedOptions.some(opt => opt.value === option.value), searchTerm) :
-                  option.label
-                }
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+        </Container>
+      ))
     )}
-  </FormFieldGroup>
-);
-  }
+  </Container>
+)}
+      </Container >
+
+  {/* Clear button */ }
+{
+  showClearButton && (
+    <Button
+      variant="ghost"
+      size="xs"
+      theme={theme}
+      onClick={this.handleClear}
+      style={{
+        background: 'none',
+        border: 'none',
+        color: theme ? getColor(theme, 'text.tertiary') : '#999999',
+        cursor: 'pointer',
+        padding: '0.25rem',
+        fontSize: '1rem',
+        lineHeight: 1
+      }}
+    >
+      <Text variant="body2">{clearButton || '×'}</Text>
+    </Button>
+  )
 }
 
-export default SelectWithSearch;
+{/* Dropdown arrow */ }
+<svg
+  width="16"
+  height="16"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  strokeWidth="2"
+  strokeLinecap="round"
+  strokeLinejoin="round"
+  style={{
+    marginLeft: '0.5rem',
+    transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+    transition: 'transform 0.15s ease-in-out'
+  }}
+>
+  <polyline points="6 9 12 15 18 9"></polyline>
+</svg>
+    </FormFieldGroup >
+
+  {/* Dropdown */ }
+{
+  isOpen && (
+    <Container variant="default" style={this.getDropdownStyles()}>
+      {/* Search input */}
+      {showSearch && (
+        <input
+          ref={this.inputRef}
+          type="text"
+          value={searchTerm}
+          onChange={this.handleInputChange}
+          onFocus={this.handleInputFocus}
+          onBlur={this.handleInputBlur}
+          onKeyDown={this.handleKeyDown}
+          placeholder={searchPlaceholder}
+          style={{
+            width: '100%',
+            padding: '0.5rem 0.75rem',
+            border: 'none',
+            borderBottom: theme ? `1px solid ${getColor(theme, 'neutral.200')}` : '1px solid #e0e0e0',
+            outline: 'none',
+            fontSize: '0.875rem'
+          }}
+        />
+      )}
+
+      {/* Options */}
+      <Container variant="default">
+        {loading || isSearching ? (
+          <Container variant="default" style={{
+            padding: '1rem',
+            textAlign: 'center',
+            color: theme ? getColor(theme, 'text.secondary') : '#666666'
+          }}>
+            {loadingIndicator || (
+              <Container variant="default" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <div style={{
+                  width: '1rem',
+                  height: '1rem',
+                  border: '2px solid currentColor',
+                  borderTop: '2px solid transparent',
+                  borderRadius: '50%',
+                  animation: 'spin 1s linear infinite'
+                }}></div>
+                <Text variant="body2">{loadingMessage}</Text>
+              </Container>
+            )}
+          </Container>
+        ) : filteredOptions.length === 0 ? (
+          <Container variant="default" style={{
+            padding: '1rem',
+            textAlign: 'center',
+            color: theme ? getColor(theme, 'text.secondary') : '#666666',
+            fontStyle: 'italic'
+          }}>
+            <Text variant="body2">{noOptionsIndicator || noOptionsMessage}</Text>
+          </Container>
+        ) : (
+          filteredOptions.map((option, index) => (
+            <div
+              key={option.value}
+              style={this.getOptionStyles(option, index)}
+              onClick={() => this.handleOptionSelect(option)}
+              onMouseEnter={() => this.setState({ highlightedIndex: index })}
+              role="option"
+              aria-selected={selectedOptions.some(opt => opt.value === option.value)}
+              aria-disabled={option.disabled}
+            >
+              {optionRenderer ?
+                optionRenderer(option, selectedOptions.some(opt => opt.value === option.value), searchTerm) :
+                <Text variant="body2">{option.label}</Text>
+              }
+            </div>
+          ))
+        )}
+      </Container>
+    </Container>
+  )
+}
+  );
+}

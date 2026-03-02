@@ -293,48 +293,37 @@ class Breadcrumb extends React.PureComponent<IBreadcrumbProps, IBreadcrumbState>
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Breadcrumb Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -379,8 +368,8 @@ class Breadcrumb extends React.PureComponent<IBreadcrumbProps, IBreadcrumbState>
         data-testid={testId}
         id={id}
       >
-        <div className={`breadcrumb-container ${className || ''}`}>
-          <div className="breadcrumb-list">
+        <Container variant="default" className={`breadcrumb-container ${className || ''}`}>
+          <Container variant="default" className="breadcrumb-list">
             {this.renderHome()}
 
             {displayItems.map((item, index) => (
@@ -391,8 +380,8 @@ class Breadcrumb extends React.PureComponent<IBreadcrumbProps, IBreadcrumbState>
             ))}
 
             {this.renderEllipsis()}
-          </div>
-        </div>
+          </Container>
+        </Container>
       </nav>
     );
   }

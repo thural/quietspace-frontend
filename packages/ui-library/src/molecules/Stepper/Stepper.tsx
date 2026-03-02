@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createStepperAnimations
 } from './styles/Stepper.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Stepper Component
@@ -154,14 +158,14 @@ class Stepper extends React.PureComponent<IStepperProps, IStepperState> {
     }
 
     return (
-      <div
+      <Container variant="default"
         className={`stepper-step-indicator status-${status}`}
         onClick={() => this.handleStepClick(step, index)}
         aria-current={status === 'active' ? 'step' : undefined}
         aria-disabled={disabled || step.disabled}
       >
         {content}
-      </div>
+      </Container>
     );
   };
 
@@ -173,27 +177,26 @@ class Stepper extends React.PureComponent<IStepperProps, IStepperState> {
     const status = this.getStepStatus(step, index);
 
     return (
-      <div className="stepper-step-content">
-        <div className="stepper-step-title">
-          {step.title}
+      <Container variant="default" className="stepper-step-content">
+        <Container variant="default" className="stepper-step-title">
+          <Text variant="body2">{step.title}</Text>
           {step.optional && (
-            <span className="stepper-step-optional">(Optional)</span>
+            <Text variant="caption" className="stepper-step-optional">(Optional)</Text>
           )}
-        </div>
+        </Container>
 
         {showDescriptions && step.description && (
-          <p className="stepper-step-description">
+          <Text variant="body2" className="stepper-step-description">
             {step.description}
-          </p>
+          </Text>
         )}
 
         {showErrors && status === 'error' && step.error && (
-          <div className="stepper-step-error">
-            <span>⚠</span>
-            {step.error}
-          </div>
+          <Container variant="default" className="stepper-step-error">
+            <Text variant="body2">⚠ {step.error}</Text>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -214,14 +217,14 @@ class Stepper extends React.PureComponent<IStepperProps, IStepperState> {
     }
 
     return (
-      <div className="stepper-progress">
-        <div
+      <Container variant="default" className="stepper-progress">
+        <Container variant="default"
           className="stepper-progress-bar"
           style={{
             [orientation === 'horizontal' ? 'width' : 'height']: `${percentage}%`
           }}
         />
-      </div>
+      </Container>
     );
   };
 
@@ -233,7 +236,7 @@ class Stepper extends React.PureComponent<IStepperProps, IStepperState> {
     const status = this.getStepStatus(step, index);
 
     return (
-      <div
+      <Container variant="default"
         key={step.key}
         className={`stepper-step status-${status}`}
       >
@@ -241,7 +244,7 @@ class Stepper extends React.PureComponent<IStepperProps, IStepperState> {
         {this.renderStepContent(step, index)}
 
         {index < steps.length - 1 && this.renderProgress()}
-      </div>
+      </Container>
     );
   };
 
@@ -252,48 +255,37 @@ class Stepper extends React.PureComponent<IStepperProps, IStepperState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Stepper Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -348,11 +340,11 @@ class Stepper extends React.PureComponent<IStepperProps, IStepperState> {
         data-testid={testId}
         id={id}
       >
-        <div className={`stepper-container ${className || ''}`}>
-          <div className="stepper-list">
+        <Container variant="default" className={`stepper-container ${className || ''}`}>
+          <Container variant="default" className="stepper-list">
             {steps.map((step, index) => this.renderStep(step, index))}
-          </div>
-        </div>
+          </Container>
+        </Container>
       </div>
     );
   }

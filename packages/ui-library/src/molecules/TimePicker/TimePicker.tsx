@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createTimePickerAnimations
 } from './styles/TimePicker.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * TimePicker Component
@@ -424,7 +428,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
    * Render clock
    */
   private renderClock = (): ReactNode => {
-    const { clockRender, format, showSeconds, showPeriod, minTime, maxTime, step } = this.props;
+    const { clockRender, format, showSeconds, showPeriod, minTime, maxTime, step, theme } = this.props;
     const { value, period } = this.state;
 
     const clockProps: ITimePickerClockProps = {
@@ -586,29 +590,38 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
 
           {showPeriod && format === '12-hour' && (
             <div className="clock-period">
-              <button
-                className={`period-button ${period === 'AM' ? 'active' : ''}`}
+              <Button
+                variant={period === 'AM' ? 'primary' : 'ghost'}
+                size="xs"
+                theme={theme}
+                className="period-button"
                 onClick={() => this.handlePeriodChange('AM')}
               >
                 AM
-              </button>
-              <button
-                className={`period-button ${period === 'PM' ? 'active' : ''}`}
+              </Button>
+              <Button
+                variant={period === 'PM' ? 'primary' : 'ghost'}
+                size="xs"
+                theme={theme}
+                className="period-button"
                 onClick={() => this.handlePeriodChange('PM')}
               >
                 PM
-              </button>
+              </Button>
             </div>
           )}
         </div>
 
         <div className="clock-footer">
-          <button
+          <Button
+            variant="primary"
+            size="sm"
+            theme={theme}
             className="clock-now-button"
             onClick={this.handleNow}
           >
             Now
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -621,10 +634,10 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
     const { loadingMessage } = this.props;
 
     return (
-      <div className="time-picker-loading">
+      <Container variant="default" className="time-picker-loading">
         <div className="time-picker-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -635,7 +648,7 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
@@ -650,33 +663,22 @@ class TimePicker extends React.PureComponent<ITimePickerProps, ITimePickerState>
           🚨 TimePicker Error
         </div>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
           🔄 Reload
-        </button>
-      </div>
+        </Button>
+      </Container>
     );
   };
 

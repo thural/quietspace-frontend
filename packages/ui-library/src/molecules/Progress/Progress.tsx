@@ -179,48 +179,37 @@ class Progress extends React.PureComponent<IProgressProps, IProgressState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Progress Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -310,7 +299,7 @@ class Progress extends React.PureComponent<IProgressProps, IProgressState> {
           }}
         >
           {shape === 'circle' && (
-            <div className="progress-circle">
+            <Container variant="default" className="progress-circle">
               <svg width="100%" height="100%" viewBox="0 0 120 120">
                 <defs>
                   <linearGradient id="progress-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -335,11 +324,11 @@ class Progress extends React.PureComponent<IProgressProps, IProgressState> {
                   </text>
                 )}
               </svg>
-            </div>
+            </Container>
           )}
 
           {shape === 'semicircle' && (
-            <div className="progress-circle">
+            <Container variant="default" className="progress-circle">
               <svg width="100%" height="100%" viewBox="0 0 120 60">
                 <path
                   className="progress-path"
@@ -357,19 +346,20 @@ class Progress extends React.PureComponent<IProgressProps, IProgressState> {
                   </text>
                 )}
               </svg>
-            </div>
+            </Container>
           )}
 
           {shape === 'line' && (
-            <div className="progress-line">
+            <Container variant="default" className="progress-line">
               {segments > 1 ? (
                 Array.from({ length: segments }, (_, index) => {
                   const segmentValue = (currentValue / segments) * (index + 1);
                   const isFilled = segmentValue > (100 / segments) * index;
 
                   return (
-                    <div
+                    <Container
                       key={index}
+                      variant="default"
                       className={`progress-segment ${isFilled ? 'filled' : ''}`}
                       style={{
                         width: `${100 / segments}%`
@@ -378,15 +368,15 @@ class Progress extends React.PureComponent<IProgressProps, IProgressState> {
                   );
                 })
               ) : (
-                <div className="progress-bar" style={{ width: `${percentage}%` }}>
+                <Container variant="default" className="progress-bar" style={{ width: `${percentage}%` }}>
                   {showText && (
-                    <div className="progress-text">
-                      {displayText}
-                    </div>
+                    <Container variant="default" className="progress-text">
+                      <Text variant="body2">{displayText}</Text>
+                    </Container>
                   )}
-                </div>
+                </Container>
               )}
-            </div>
+            </Container>
           )}
         </div>
       </Container>

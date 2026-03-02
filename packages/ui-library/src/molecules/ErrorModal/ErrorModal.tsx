@@ -193,29 +193,28 @@ class ErrorModal extends PureComponent<IErrorModalProps, IErrorModalState> {
         aria-modal="true"
         aria-labelledby="error-modal-title"
       >
-        <div className={css`
-          ${contentStyles}
-        `}>
+        <Container variant="default" className={css`${contentStyles}`}>
           {/* Modal Header */}
-          <div className={css`
-            ${headerStyles}
-          `}>
-            <h2
+          <Container variant="default" className={css`${headerStyles}`}>
+            <Text
               id="error-modal-title"
-              className={css`
-                ${titleStyles}
-              `}
+              variant="h2"
+              className={css`${titleStyles}`}
             >
               {this.props.showIcon && (
-                <span className={css`
-                  margin-right: ${theme.spacing.sm};
-                  font-size: ${theme.typography.fontSize.xl};
-                `} role="img" aria-label="Error icon">
+                <span
+                  className={css`
+                    margin-right: ${theme.spacing.sm};
+                    font-size: ${theme.typography.fontSize.xl};
+                  `}
+                  role="img"
+                  aria-label="Error icon"
+                >
                   ⚠️
                 </span>
               )}
               Error
-            </h2>
+            </Text>
 
             {this.props.showClose && (
               <Button
@@ -229,33 +228,25 @@ class ErrorModal extends PureComponent<IErrorModalProps, IErrorModalState> {
                 ✕
               </Button>
             )}
-          </div>
+          </Container>
 
           {/* Modal Body */}
-          <div className={css`
-            ${bodyStyles}
-          `}>
-            <div className={css`
-              ${messageStyles}
-            `}>
-              {error.message}
-            </div>
+          <Container variant="default" className={css`${bodyStyles}`}>
+            <Container variant="default" className={css`${messageStyles}`}>
+              <Text variant="body2">{error.message}</Text>
+            </Container>
 
             {error.details && (
-              <div className={css`
-                ${detailsStyles}
-              `}>
-                <strong>Details:</strong>
+              <Container variant="default" className={css`${detailsStyles}`}>
+                <Text variant="body2"><strong>Details:</strong></Text>
                 <pre>{error.details}</pre>
-              </div>
+              </Container>
             )}
-          </div>
+          </Container>
 
           {/* Modal Actions */}
           {this.props.showActions && error.suggestedActions && error.suggestedActions.length > 0 && (
-            <div className={css`
-              ${actionsStyles}
-            `}>
+            <Container variant="default" className={css`${actionsStyles}`}>
               {error.suggestedActions.map((action, index) => {
                 const buttonStyles = createActionButtonStyles(theme, index === 0 ? 'primary' : 'secondary');
 
@@ -272,9 +263,9 @@ class ErrorModal extends PureComponent<IErrorModalProps, IErrorModalState> {
                   </Button>
                 );
               })}
-            </div>
+            </Container>
           )}
-        </div>
+        </Container>
       </div>
     );
   }

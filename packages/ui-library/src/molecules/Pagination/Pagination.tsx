@@ -459,13 +459,13 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Pagination Error
-        </div>
+        </Text>
 
         <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
@@ -477,7 +477,7 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
           theme={theme}
           onClick={() => window.location.reload()}
         >
-          🔄 Reload
+          <Text variant="body2">🔄 Reload</Text>
         </Button>
       </Container>
     );
@@ -529,24 +529,24 @@ class Pagination extends React.PureComponent<IPaginationProps, IPaginationState>
         data-testid={testId}
         id={id}
       >
-        <div className={`pagination-container ${className || ''}`}>
-          <div className="pagination-list">
+        <Container variant="default" className={`pagination-container ${className || ''}`}>
+          <Container variant="default" className="pagination-list">
             {items.map(this.renderItem)}
-          </div>
+          </Container>
 
           {showTotal && (
-            <div className="pagination-info">
+            <Container variant="default" className="pagination-info">
               {this.renderTotal()}
-            </div>
+            </Container>
           )}
 
           {(showSizeChanger || showQuickJumper) && (
-            <div className="pagination-options">
+            <Container variant="default" className="pagination-options">
               {showSizeChanger && this.renderSizeChanger()}
               {showQuickJumper && this.renderQuickJumper()}
-            </div>
+            </Container>
           )}
-        </div>
+        </Container>
       </nav>
     );
   }

@@ -606,7 +606,7 @@ class DatePicker extends React.PureComponent<IDatePickerProps, IDatePickerState>
     return (
       <Container variant="default" className="date-picker-loading">
         <div className="date-picker-spinner">⏳</div>
-        {loadingMessage}
+        <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
   };

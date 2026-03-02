@@ -2,6 +2,8 @@ import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import Button from '../../../atoms/Button';
+import Text from '../../../atoms/Text';
+import Container from '../../../atoms/Container';
 
 /**
  * Notification Header Props
@@ -168,17 +170,17 @@ export class NotificationHeader extends PureComponent<INotificationHeaderProps, 
     const { title, showBadge, unreadCount } = this.props;
 
     return (
-      <div className={this.getTitleSectionStyles()}>
-        <h2 className={this.getTitleStyles()}>
+      <Container variant="default" className={this.getTitleSectionStyles()}>
+        <Text variant="h3" className={this.getTitleStyles()}>
           {title}
-        </h2>
+        </Text>
 
         {showBadge && unreadCount && unreadCount > 0 && (
-          <span className={this.getBadgeStyles()}>
+          <Text variant="body2" className={this.getBadgeStyles()}>
             {unreadCount}
-          </span>
+          </Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -193,7 +195,7 @@ export class NotificationHeader extends PureComponent<INotificationHeaderProps, 
     }
 
     return (
-      <div className={this.getActionsSectionStyles()}>
+      <Container variant="default" className={this.getActionsSectionStyles()}>
         <Button
           variant="ghost"
           size="sm"
@@ -209,7 +211,7 @@ export class NotificationHeader extends PureComponent<INotificationHeaderProps, 
         >
           {refreshing ? '⟳' : '↻'}
         </Button>
-      </div>
+      </Container>
     );
   };
 
@@ -220,13 +222,14 @@ export class NotificationHeader extends PureComponent<INotificationHeaderProps, 
     const { testId } = this.props;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={this.getHeaderStyles()}
         data-testid={testId}
       >
         {this.renderTitleSection()}
         {this.renderActionsSection()}
-      </div>
+      </Container>
     );
   }
 }

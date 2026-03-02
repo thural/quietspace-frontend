@@ -200,9 +200,9 @@ class List extends React.PureComponent<IListProps, IListState> {
     }
 
     return (
-      <p className="list-item-description">
+      <Text variant="body2" className="list-item-description">
         {item.description}
-      </p>
+      </Text>
     );
   };
 
@@ -210,7 +210,7 @@ class List extends React.PureComponent<IListProps, IListState> {
    * Render actions
    */
   private renderActions = (item: IListItem): ReactNode => {
-    const { actionsRender } = this.props;
+    const { actionsRender, theme } = this.props;
 
     if (!item.actions || item.actions.length === 0) return null;
 
@@ -219,18 +219,19 @@ class List extends React.PureComponent<IListProps, IListState> {
     }
 
     return (
-      <div className="list-item-actions">
+      <Container variant="default" className="list-item-actions">
         {item.actions.map((action, index) => (
-          <button
+          <Button
             key={index}
-            type="button"
-            className="list-item-action"
+            variant="ghost"
+            size="xs"
+            theme={theme}
             onClick={() => this.handleItemAction(action, item)}
           >
             {action}
-          </button>
+          </Button>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -248,21 +249,22 @@ class List extends React.PureComponent<IListProps, IListState> {
     }
 
     return (
-      <div
+      <Container
         key={item.key}
+        variant="default"
         className={`list-item ${item.className || ''} ${isSelected ? 'selected' : ''} ${isDisabled ? 'disabled' : ''}`}
         onClick={() => this.handleItemClick(item)}
       >
         {this.renderAvatar(item)}
 
-        <div className="list-item-content">
+        <Container variant="default" className="list-item-content">
           {this.renderTitle(item)}
           {this.renderDescription(item)}
           {item.content}
-        </div>
+        </Container>
 
         {this.renderActions(item)}
-      </div>
+      </Container>
     );
   };
 
@@ -275,9 +277,9 @@ class List extends React.PureComponent<IListProps, IListState> {
     if (!showHeader || !header) return null;
 
     return (
-      <div className="list-header">
+      <Container variant="default" className="list-header">
         {header}
-      </div>
+      </Container>
     );
   };
 
@@ -290,9 +292,9 @@ class List extends React.PureComponent<IListProps, IListState> {
     if (!showFooter || !footer) return null;
 
     return (
-      <div className="list-footer">
+      <Container variant="default" className="list-footer">
         {footer}
-      </div>
+      </Container>
     );
   };
 
@@ -300,7 +302,7 @@ class List extends React.PureComponent<IListProps, IListState> {
    * Render pagination
    */
   private renderPagination = (): ReactNode => {
-    const { pagination } = this.props;
+    const { pagination, theme } = this.props;
     const { currentPage, pageSize } = this.state;
 
     if (!pagination) return null;
@@ -320,33 +322,39 @@ class List extends React.PureComponent<IListProps, IListState> {
         </div>
 
         <div className="pagination-controls">
-          <button
-            className="pagination-button"
+          <Button
+            variant="ghost"
+            size="sm"
+            theme={theme}
             disabled={!hasPrevious}
             onClick={() => this.handlePaginationChange(currentPage - 1, pageSize)}
           >
             Previous
-          </button>
+          </Button>
 
           <div className="pagination-pages">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-              <button
+              <Button
                 key={page}
-                className={`pagination-button ${page === currentPage ? 'active' : ''}`}
+                variant={page === currentPage ? 'primary' : 'ghost'}
+                size="sm"
+                theme={theme}
                 onClick={() => this.handlePaginationChange(page, pageSize)}
               >
                 {page}
-              </button>
+              </Button>
             ))}
           </div>
 
-          <button
-            className="pagination-button"
+          <Button
+            variant="ghost"
+            size="sm"
+            theme={theme}
             disabled={!hasNext}
             onClick={() => this.handlePaginationChange(currentPage + 1, pageSize)}
           >
             Next
-          </button>
+          </Button>
 
           {pagination.showSizeChanger && (
             <select
@@ -503,11 +511,11 @@ class List extends React.PureComponent<IListProps, IListState> {
       >
         {this.renderListHeader()}
 
-        <div className={`list-container ${className || ''}`}>
-          <div className="list-content" layout={layout}>
+        <Container variant="default" className={`list-container ${className || ''}`}>
+          <Container variant="default" className="list-content">
             {processedItems.map((item, index) => this.renderListItem(item, index))}
-          </div>
-        </div>
+          </Container>
+        </Container>
 
         {this.renderListFooter()}
         {this.renderPagination()}

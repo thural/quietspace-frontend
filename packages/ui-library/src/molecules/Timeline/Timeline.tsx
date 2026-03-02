@@ -8,6 +8,10 @@ import {
   createResponsiveStyles,
   createTimelineAnimations
 } from './styles/Timeline.styles';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Timeline Component
@@ -112,24 +116,27 @@ class Timeline extends React.PureComponent<ITimelineProps, ITimelineState> {
     if (iconRender && item.icon) {
       content = iconRender(item.icon, item, index);
     } else if (showIcons && item.icon) {
-      content = <span className="timeline-item-icon">{item.icon}</span>;
+      content = <Text variant="body2" className="timeline-item-icon">{item.icon}</Text>;
     } else if (status === 'completed') {
-      content = <span className="timeline-item-icon">✓</span>;
+      content = <Text variant="body2" className="timeline-item-icon">✓</Text>;
     } else if (status === 'error') {
-      content = <span className="timeline-item-icon">✕</span>;
+      content = <Text variant="body2" className="timeline-item-icon">✕</Text>;
     } else {
-      content = <span className="timeline-item-icon">•</span>;
+      content = <Text variant="body2" className="timeline-item-icon">•</Text>;
     }
 
     return (
-      <div
+      <Button
+        variant="ghost"
+        size="sm"
+        theme={this.props.theme}
         className={`timeline-item-dot status-${status} ${item.highlighted ? 'highlighted' : ''}`}
         onClick={() => this.handleItemClick(item, index)}
         aria-current={status === 'active' ? 'step' : undefined}
         aria-disabled={disabled}
       >
         {content}
-      </div>
+      </Button>
     );
   };
 
@@ -140,29 +147,29 @@ class Timeline extends React.PureComponent<ITimelineProps, ITimelineState> {
     const { showTimestamps, showDescriptions, timestampRender } = this.props;
 
     return (
-      <div className="timeline-item-content">
-        <div className="timeline-item-title">
-          {item.title}
-        </div>
+      <Container variant="default" className="timeline-item-content">
+        <Container variant="default" className="timeline-item-title">
+          <Text variant="body2">{item.title}</Text>
+        </Container>
 
         {showDescriptions && item.description && (
-          <p className="timeline-item-description">
+          <Text variant="body2" className="timeline-item-description">
             {item.description}
-          </p>
+          </Text>
         )}
 
         {showTimestamps && item.timestamp && (
-          <div className="timeline-item-timestamp">
+          <Container variant="default" className="timeline-item-timestamp">
             {timestampRender ? timestampRender(item.timestamp, item, index) : item.timestamp}
-          </div>
+          </Container>
         )}
 
         {item.content && (
-          <div className="timeline-item-custom-content">
+          <Container variant="default" className="timeline-item-custom-content">
             {item.content}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -177,13 +184,13 @@ class Timeline extends React.PureComponent<ITimelineProps, ITimelineState> {
     }
 
     return (
-      <div
+      <Container variant="default"
         key={item.key}
         className={`timeline-item ${item.className || ''}`}
       >
         {this.renderItemDot(item, index)}
         {this.renderItemContent(item, index)}
-      </div>
+      </Container>
     );
   };
 
@@ -196,7 +203,7 @@ class Timeline extends React.PureComponent<ITimelineProps, ITimelineState> {
 
     if (!showLine || !items || items.length <= 1) return null;
 
-    return <div className="timeline-line" />;
+    return <Container variant="default" className="timeline-line" />;
   };
 
   /**
@@ -206,10 +213,12 @@ class Timeline extends React.PureComponent<ITimelineProps, ITimelineState> {
     const { loadingMessage } = this.props;
 
     return (
-      <div className="timeline-loading">
-        <div className="timeline-spinner">⏳</div>
-        {loadingMessage}
-      </div>
+      <Container variant="default" className="timeline-loading">
+        <Container variant="default" className="timeline-spinner">
+          <Text variant="body2">⏳</Text>
+        </Container>
+        <Text variant="body2">{loadingMessage}</Text>
+      </Container>
     );
   };
 
@@ -220,9 +229,9 @@ class Timeline extends React.PureComponent<ITimelineProps, ITimelineState> {
     const { emptyMessage } = this.props;
 
     return (
-      <div className="timeline-empty">
-        {emptyMessage}
-      </div>
+      <Container variant="default" className="timeline-empty">
+        <Text variant="body2">{emptyMessage}</Text>
+      </Container>
     );
   };
 
@@ -233,48 +242,37 @@ class Timeline extends React.PureComponent<ITimelineProps, ITimelineState> {
     const { theme } = this.props;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         background: ${theme.colors.semantic.error};
         color: ${theme.colors.text.inverse};
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Timeline Error
-        </div>
+        </Text>
 
-        <p className={css`
+        <Text variant="body2" className={css`
           font-size: ${theme.typography.fontSize.base};
           margin: 0 0 ${theme.spacing.md} 0;
         `}>
           {error.message}
-        </p>
+        </Text>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          theme={theme}
           onClick={() => window.location.reload()}
-          className={css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            background: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-            border: none;
-            border-radius: ${theme.radius.sm};
-            font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all 0.2s ease;
-            
-            &:hover {
-              background: ${theme.colors.brand[600]};
-            }
-          `}
         >
-          🔄 Reload
-        </button>
-      </div>
+          <Text variant="body2">🔄 Reload</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -340,12 +338,12 @@ class Timeline extends React.PureComponent<ITimelineProps, ITimelineState> {
         data-testid={testId}
         id={id}
       >
-        <div className={`timeline-container ${className || ''}`}>
+        <Container variant="default" className={`timeline-container ${className || ''}`}>
           {this.renderTimelineLine()}
-          <div className="timeline-list">
+          <Container variant="default" className="timeline-list">
             {items.map((item, index) => this.renderItem(item, index))}
-          </div>
-        </div>
+          </Container>
+        </Container>
       </div>
     );
   }

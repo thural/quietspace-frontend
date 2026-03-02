@@ -3,6 +3,10 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../../utils';
 import FormFieldGroup from '../FormFieldGroup';
 import type { IFormFieldGroupProps } from '../FormFieldGroup/interfaces/IFormFieldGroup';
+// Import atoms for atomic composition
+import Button from '../../../atoms/Button';
+import Text from '../../../atoms/Text';
+import Container from '../../../atoms/Container';
 
 /**
  * Checkbox option interface
@@ -600,7 +604,7 @@ class CheckboxGroup extends PureComponent<ICheckboxGroupProps, ICheckboxGroupSta
       >
         {/* Select All Checkbox */}
         {selectAll && (
-          <div style={this.getSelectAllStyles()}>
+          <Container variant="default" style={this.getSelectAllStyles()}>
             <input
               type="checkbox"
               checked={allSelected}
@@ -608,10 +612,10 @@ class CheckboxGroup extends PureComponent<ICheckboxGroupProps, ICheckboxGroupSta
               disabled={disabled}
               style={this.getInputStyles(allSelected)}
             />
-            <label style={this.getLabelStyles()}>
+            <Text variant="body2" style={this.getLabelStyles()}>
               {selectAllLabel}
-            </label>
-          </div>
+            </Text>
+          </Container>
         )}
 
         {/* Custom Group Renderer */}
@@ -631,7 +635,7 @@ class CheckboxGroup extends PureComponent<ICheckboxGroupProps, ICheckboxGroupSta
             return checkboxRenderer ? (
               checkboxRenderer(option, isChecked, (checked) => this.handleCheckboxChange(option, checked))
             ) : (
-              <div key={option.value} style={this.getCheckboxStyles(option)}>
+              <Container key={option.value} variant="default" style={this.getCheckboxStyles(option)}>
                 <input
                   type="checkbox"
                   checked={isChecked}
@@ -639,25 +643,24 @@ class CheckboxGroup extends PureComponent<ICheckboxGroupProps, ICheckboxGroupSta
                   disabled={disabled || option.disabled}
                   style={this.getInputStyles(isChecked)}
                 />
-                <label style={this.getLabelStyles()}>
+                <Text variant="body2" style={this.getLabelStyles()}>
                   {option.label}
-                </label>
+                </Text>
                 {option.description && (
-                  <div style={{
+                  <Text variant="body2" style={{
                     fontSize: '0.75rem',
                     color: theme ? getColor(theme, 'text.secondary') : '#666666',
                     marginTop: '0.125rem',
                     fontStyle: 'italic'
                   }}>
                     {option.description}
-                  </div>
+                  </Text>
                 )}
-              </div>
+              </Container>
             );
           })
         )}
-      </div>
-      </FormFieldGroup >
+      </FormFieldGroup>
     );
   }
 }

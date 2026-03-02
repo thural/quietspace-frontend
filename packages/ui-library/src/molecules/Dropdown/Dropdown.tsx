@@ -47,7 +47,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
   };
 
   private dropdownRef = React.createRef<HTMLDivElement>();
-  private triggerRef = React.createRef<HTMLButtonElement>();
+  private triggerRef = React.createRef<HTMLDivElement>();
   private menuRef = React.createRef<HTMLDivElement>();
   private searchInputRef = React.createRef<HTMLInputElement>();
 
@@ -319,16 +319,22 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
 
     if (multi) {
       return (
-        <div className="dropdown-multi-value">
+        <Container variant="default" className="dropdown-multi-value">
           {selectedOptions.map(option => (
-            <div key={option.value} className="dropdown-multi-item">
-              {option.label}
-              <span className="dropdown-multi-item-remove" onClick={(e) => this.handleOptionClick(option)}>
+            <Container key={option.value} variant="default" className="dropdown-multi-item">
+              <Text variant="body2">{option.label}</Text>
+              <Button
+                variant="ghost"
+                size="xs"
+                theme={this.props.theme}
+                className="dropdown-multi-item-remove"
+                onClick={(e) => this.handleOptionClick(option)}
+              >
                 ×
-              </span>
-            </div>
+              </Button>
+            </Container>
           ))}
-        </div>
+        </Container>
       );
     }
 
@@ -349,13 +355,13 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Dropdown Error
-        </div>
+        </Text>
 
         <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
@@ -367,7 +373,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
           theme={theme}
           onClick={() => window.location.reload()}
         >
-          🔄 Reload
+          <Text variant="body2">🔄 Reload</Text>
         </Button>
       </Container>
     );
@@ -430,44 +436,53 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
     return (
       <div className={css`${dropdownStyles} ${responsiveStyles} ${animations}`}>
         <div ref={this.dropdownRef} className={css`dropdown-container ${className || ''}`}>
-          <button
-            ref={this.triggerRef}
-            type="button"
-            className="dropdown-trigger"
-            onClick={this.handleTriggerClick}
-            onFocus={this.handleTriggerFocus}
-            onBlur={this.handleTriggerBlur}
-            disabled={disabled || loading || readOnly}
-            data-testid={testId}
-            id={id}
-            aria-label={ariaLabel}
-            aria-describedby={ariaDescribedBy}
-            aria-expanded={ariaExpanded !== undefined ? ariaExpanded : isOpen}
-            aria-haspopup="listbox"
-            aria-live={ariaLive}
-          >
-            <div className="dropdown-trigger-content">
-              {this.renderTriggerContent()}
-            </div>
+          <div ref={this.triggerRef} className="dropdown-trigger-wrapper">
+            <Button
+              variant="ghost"
+              size={size}
+              theme={theme}
+              className="dropdown-trigger"
+              onClick={this.handleTriggerClick}
+              onFocus={this.handleTriggerFocus}
+              onBlur={this.handleTriggerBlur}
+              disabled={disabled || loading || readOnly}
+              data-testid={testId}
+              id={id}
+              aria-label={ariaLabel}
+              aria-describedby={ariaDescribedBy}
+              aria-expanded={ariaExpanded !== undefined ? ariaExpanded : isOpen}
+              aria-haspopup="listbox"
+              aria-live={ariaLive}
+            >
+              <Container variant="default" className="dropdown-trigger-content">
+                {this.renderTriggerContent()}
+              </Container>
 
-            <div className="dropdown-trigger-icons">
-              {clearable && hasValue && (
-                <span className="dropdown-clear" onClick={this.handleClear}>
-                  ×
-                </span>
-              )}
+              <Container variant="default" className="dropdown-trigger-icons">
+                {clearable && hasValue && (
+                  <Button
+                    variant="ghost"
+                    size="xs"
+                    theme={theme}
+                    className="dropdown-clear"
+                    onClick={this.handleClear}
+                  >
+                    ×
+                  </Button>
+                )}
 
-              {loading && (
-                <span className="dropdown-loading">⟳</span>
-              )}
+                {loading && (
+                  <Text variant="body2" className="dropdown-loading">⟳</Text>
+                )}
 
-              {showArrow && (
-                <span className={`dropdown-arrow ${isOpen ? 'open' : ''}`}>
-                  ▼
-                </span>
-              )}
-            </div>
-          </button>
+                {showArrow && (
+                  <Text variant="body2" className={`dropdown-arrow ${isOpen ? 'open' : ''}`}>
+                    ▼
+                  </Text>
+                )}
+              </Container>
+            </Button>
+          </div>
 
           {isOpen && (
             <div
@@ -481,7 +496,7 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
               aria-orientation="vertical"
             >
               {searchable && (
-                <div className="dropdown-search">
+                <Container variant="default" className="dropdown-search">
                   <input
                     ref={this.searchInputRef}
                     type="text"
@@ -491,31 +506,34 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
                     onChange={this.handleSearchChange}
                     autoFocus
                   />
-                </div>
+                </Container>
               )}
 
               {multi && showSelectAll && (
-                <div className="dropdown-select-all">
+                <Container variant="default" className="dropdown-select-all">
                   <label className="dropdown-select-all-checkbox">
                     <input
                       type="checkbox"
                       checked={selectedOptions.length === filteredOptions.length}
                       onChange={() => {/* Handle select all */ }}
                     />
-                    {selectAllText}
+                    <Text variant="body2">{selectAllText}</Text>
                   </label>
-                </div>
+                </Container>
               )}
 
-              <div className="dropdown-content">
+              <Container variant="default" className="dropdown-content">
                 {filteredOptions.length === 0 ? (
-                  <div className="dropdown-no-results">
-                    {noResultsText}
-                  </div>
+                  <Container variant="default" className="dropdown-no-results">
+                    <Text variant="body2">{noResultsText}</Text>
+                  </Container>
                 ) : (
                   filteredOptions.map((option, index) => (
-                    <div
+                    <Button
                       key={option.value}
+                      variant="ghost"
+                      size="sm"
+                      theme={theme}
                       className={`dropdown-option ${selectedOptions.some(selected => selected.value === option.value) ? 'selected' : ''
                         } ${option.disabled ? 'disabled' : ''}`}
                       onClick={() => !option.disabled && this.handleOptionClick(option)}
@@ -533,19 +551,23 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
                       )}
 
                       {option.icon && (
-                        <span className="dropdown-option-icon">{option.icon}</span>
+                        <Text variant="body2" className="dropdown-option-icon">{option.icon}</Text>
                       )}
 
-                      <div className="dropdown-option-content">
-                        <div className="dropdown-option-label">{option.label}</div>
+                      <Container variant="default" className="dropdown-option-content">
+                        <Container variant="default" className="dropdown-option-label">
+                          <Text variant="body2">{option.label}</Text>
+                        </Container>
                         {option.description && (
-                          <div className="dropdown-option-description">{option.description}</div>
+                          <Container variant="default" className="dropdown-option-description">
+                            <Text variant="body2">{option.description}</Text>
+                          </Container>
                         )}
-                      </div>
-                    </div>
+                      </Container>
+                    </Button>
                   ))
                 )}
-              </div>
+              </Container>
             </div>
           )}
         </div>

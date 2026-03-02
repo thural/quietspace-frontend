@@ -423,7 +423,7 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
     return (
       <Container variant="default" className="carousel-loading">
         <div className="carousel-spinner">⏳</div>
-        {loadingMessage}
+        <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
   };
@@ -436,7 +436,7 @@ class Carousel extends React.PureComponent<ICarouselProps, ICarouselState> {
 
     return (
       <Container variant="default" className="carousel-empty">
-        {emptyMessage}
+        <Text variant="body2">{emptyMessage}</Text>
       </Container>
     );
   };

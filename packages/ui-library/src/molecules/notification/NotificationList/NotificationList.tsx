@@ -4,6 +4,10 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import NotificationItem from '../../../atoms/notification/NotificationItem/NotificationItem';
 import type { INotificationItemData } from '../../../atoms/notification/NotificationItem/interfaces/INotificationItem';
 import type { INotificationListProps } from './interfaces/INotificationList';
+// Import atoms for atomic composition
+import Button from '../../../atoms/Button';
+import Text from '../../../atoms/Text';
+import Container from '../../../atoms/Container';
 
 /**
  * Notification List State
@@ -142,12 +146,12 @@ export class NotificationList extends PureComponent<INotificationListProps, INot
     const { theme } = this.props;
 
     return (
-      <div className={this.getLoadingStyles()}>
+      <Container variant="default" className={this.getLoadingStyles()}>
         <div className={this.getSpinnerStyles()} />
-        <span style={{ fontFamily: 'system-ui, sans-serif', fontSize: theme.typography.fontSize.sm }}>
+        <Text variant="body2" style={{ fontFamily: 'system-ui, sans-serif', fontSize: theme.typography.fontSize.sm }}>
           Loading notifications...
-        </span>
-      </div>
+        </Text>
+      </Container>
     );
   };
 
@@ -162,12 +166,12 @@ export class NotificationList extends PureComponent<INotificationListProps, INot
     }
 
     return (
-      <div className={this.getErrorStyles()}>
-        <span style={{ fontSize: '24px' }}>⚠️</span>
-        <span style={{ fontFamily: 'system-ui, sans-serif', fontSize: theme.typography.fontSize.sm }}>
+      <Container variant="default" className={this.getErrorStyles()}>
+        <Text variant="body1" style={{ fontSize: '24px' }}>⚠️</Text>
+        <Text variant="body2" style={{ fontFamily: 'system-ui, sans-serif', fontSize: theme.typography.fontSize.sm }}>
           Error loading notifications: {error.message}
-        </span>
-      </div>
+        </Text>
+      </Container>
     );
   };
 
@@ -178,12 +182,12 @@ export class NotificationList extends PureComponent<INotificationListProps, INot
     const { emptyMessage, theme } = this.props;
 
     return (
-      <div className={this.getEmptyStyles()}>
-        <span style={{ fontSize: '32px' }}>📭</span>
-        <span style={{ fontFamily: 'system-ui, sans-serif', fontSize: theme.typography.fontSize.sm }}>
+      <Container variant="default" className={this.getEmptyStyles()}>
+        <Text variant="body1" style={{ fontSize: '32px' }}>📭</Text>
+        <Text variant="body2" style={{ fontFamily: 'system-ui, sans-serif', fontSize: theme.typography.fontSize.sm }}>
           {emptyMessage}
-        </span>
-      </div>
+        </Text>
+      </Container>
     );
   };
 
@@ -194,10 +198,10 @@ export class NotificationList extends PureComponent<INotificationListProps, INot
     const { notifications, theme, onNotificationClick, onMarkAsRead, onDismiss } = this.props;
 
     return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing.xs }}>
-        {notifications.map((notification) => (
+      <Container variant="default">
+        {notifications.map((notification, index) => (
           <NotificationItem
-            key={notification.id}
+            key={notification.id || index}
             notification={notification}
             theme={theme}
             onClick={onNotificationClick}
@@ -205,7 +209,7 @@ export class NotificationList extends PureComponent<INotificationListProps, INot
             onDismiss={onDismiss}
           />
         ))}
-      </div>
+      </Container>
     );
   };
 

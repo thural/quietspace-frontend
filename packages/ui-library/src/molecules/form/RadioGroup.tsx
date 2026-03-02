@@ -17,6 +17,10 @@ import type { BaseComponentProps } from '../../utils/types';
 import FormGroup from '../../atoms/form/FormGroup';
 import FormError from '../../atoms/form/FormError';
 import FormHelp from '../../atoms/form/FormHelp';
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Radio option interface
@@ -358,9 +362,9 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
         />
 
         <div className="radio-label">
-          <span className="radio-title">{option.label}</span>
+          <Text variant="body2" className="radio-title">{option.label}</Text>
           {option.description && (
-            <span className="radio-description">{option.description}</span>
+            <Text variant="body2" className="radio-description">{option.description}</Text>
           )}
         </div>
 
@@ -393,49 +397,56 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
         aria-labelledby={label ? `${this.props.name}-label` : undefined}
         aria-required={required}
       >
-        <FormGroup
-          layout={layout}
-          disabled={disabled}
-          theme={this.props.theme}
+        <Container
+          variant="default"
+          className="radio-group-container"
         >
-          {label && (
-            <div
-              id={`${this.props.name}-label`}
-              className="radio-group-label"
-              style={{
-                fontWeight: 600,
-                marginBottom: '0.5rem',
-                color: this.props.theme.colors.text.primary
-              }}
-            >
-              {label}
-              {required && (
-                <span
-                  style={{
-                    color: '#ef4444',
-                    marginLeft: '0.25rem'
-                  }}
-                >
-                  *
-                </span>
-              )}
-            </div>
-          )}
+          <FormGroup
+            layout={layout}
+            disabled={disabled}
+            theme={this.props.theme}
+          >
+            {label && (
+              <Container
+                variant="default"
+                id={`${this.props.name}-label`}
+                className="radio-group-label"
+                style={{
+                  fontWeight: 600,
+                  marginBottom: '0.5rem',
+                  color: this.props.theme.colors.text.primary
+                }}
+              >
+                <Text variant="body2">{label}</Text>
+                {required && (
+                  <Text
+                    variant="body2"
+                    style={{
+                      color: '#ef4444',
+                      marginLeft: '0.25rem'
+                    }}
+                  >
+                    *
+                  </Text>
+                )}
+              </Container>
+            )}
 
-          {options.map((option, index) => this.renderRadioOption(option, index))}
+            {options.map((option, index) => this.renderRadioOption(option, index))}
 
-          {displayError && (
-            <FormError theme={this.props.theme}>
-              {displayError}
-            </FormError>
-          )}
+            {displayError && (
+              <FormError theme={this.props.theme}>
+                {displayError}
+              </FormError>
+            )}
 
-          {helpText && !displayError && (
-            <FormHelp theme={this.props.theme}>
-              {helpText}
-            </FormHelp>
-          )}
-        </FormGroup>
+            {helpText && !displayError && (
+              <FormHelp theme={this.props.theme}>
+                {helpText}
+              </FormHelp>
+            )}
+          </FormGroup>
+        </Container>
       </div>
     );
   }

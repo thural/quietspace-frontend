@@ -193,7 +193,10 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
     }
 
     return (
-      <span
+      <Button
+        variant="ghost"
+        size="sm"
+        theme={this.props.theme}
         key={starValue}
         className={`rating-star ${filled ? 'filled' : ''} ${halfFilled ? 'half-filled' : ''}`}
         onClick={() => this.handleStarClick(starValue, index)}
@@ -203,7 +206,7 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
         data-icon={icon}
       >
         {this.getIconContent(filled, halfFilled)}
-      </span>
+      </Button>
     );
   };
 
@@ -214,9 +217,9 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
     const { max = 5 } = this.props;
 
     return (
-      <div className="rating-stars">
+      <Container variant="default" className="rating-stars">
         {Array.from({ length: max }, (_, index) => this.renderStar(index))}
-      </div>
+      </Container>
     );
   };
 
@@ -299,13 +302,13 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Text variant="h4" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
           🚨 Rating Error
-        </div>
+        </Text>
 
         <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
@@ -317,7 +320,7 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
           theme={theme}
           onClick={() => window.location.reload()}
         >
-          🔄 Reload
+          <Text variant="body2">🔄 Reload</Text>
         </Button>
       </Container>
     );
@@ -374,12 +377,12 @@ class Rating extends React.PureComponent<IRatingProps, IRatingState> {
         id={id}
         onMouseLeave={this.handleMouseLeave}
       >
-        <div className={`rating-container ${className || ''}`}>
+        <Container variant="default" className={`rating-container ${className || ''}`}>
           {this.renderStars()}
           {this.renderValue()}
           {this.renderCount()}
           {this.renderClearButton()}
-        </div>
+        </Container>
       </div>
     );
   }
