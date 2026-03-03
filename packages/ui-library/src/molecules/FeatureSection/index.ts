@@ -9,7 +9,7 @@
  */
 
 // Component export
-export { default as FeatureSection } from './FeatureSection';
+export { FeatureSection as default } from './FeatureSection';
 
 // Interface exports
 export type {

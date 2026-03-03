@@ -9,7 +9,7 @@
  */
 
 // Component export
-export { default as ContactSection } from './ContactSection';
+export { ContactSection as default } from './ContactSection';
 
 // Interface exports
 export type {

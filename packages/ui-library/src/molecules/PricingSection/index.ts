@@ -9,7 +9,7 @@
  */
 
 // Component export
-export { default as PricingSection } from './PricingSection';
+export { PricingSection as default } from './PricingSection';
 
 // Interface exports
 export type {

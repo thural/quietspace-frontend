@@ -9,7 +9,7 @@
  */
 
 // Component export
-export { default as HeroSection } from './HeroSection';
+export { HeroSection as default } from './HeroSection';
 
 // Interface exports
 export type {

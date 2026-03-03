@@ -9,7 +9,7 @@
  */
 
 // Component export
-export { default as TestimonialSection } from './TestimonialSection';
+export { TestimonialSection as default } from './TestimonialSection';
 
 // Interface exports
 export type {

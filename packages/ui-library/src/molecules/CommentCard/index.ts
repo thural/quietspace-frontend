@@ -9,7 +9,7 @@
  */
 
 // Component export
-export { default } from './CommentCard';
+export { default as default } from './CommentCard';
 
 // Interface exports
 export type {
