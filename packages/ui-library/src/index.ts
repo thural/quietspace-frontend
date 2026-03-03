@@ -13,7 +13,7 @@ export * from './contexts';
 export * from './atoms';
 
 // Higher-Order Components (HOCs)
-export * from './hoc';
+export * from './hocs';
 
 // Molecules - Combinations of atoms
 export * from './molecules';

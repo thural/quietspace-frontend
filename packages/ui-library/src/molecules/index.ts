@@ -53,6 +53,19 @@ export type { IMessageInputWithTypingProps } from './MessageInputWithTyping';
 export { UserListWithPresence } from './UserListWithPresence';
 export type { IUserListWithPresenceProps } from './UserListWithPresence';
 
+// File Upload Components
+export { FileUploadProgress } from './FileUploadProgress';
+export type { IFileUploadProgressProps } from './FileUploadProgress';
+
+export { FileUploadArea } from './FileUploadArea';
+export type { IFileUploadAreaProps } from './FileUploadArea';
+
+export { FileValidationMessage } from './FileValidationMessage';
+export type { IFileValidationMessageProps } from './FileValidationMessage';
+
+export { FilePreview } from './FilePreview';
+export type { IFilePreviewProps } from './FilePreview';
+
 // PostCard molecule
 export { default as PostCard } from './PostCard';
 export type {
@@ -588,6 +601,9 @@ export type {
     ICommentCardStyleConfig,
     ICommentCardState
 } from './CommentCard';
+
+// Navigation Components
+export * from './navigation';
 
 // Existing molecules
 export * from './Menu';

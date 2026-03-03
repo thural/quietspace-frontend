@@ -2,6 +2,12 @@
 /** @jsxFrag */
 import { PureComponent, ReactNode, RefObject } from 'react';
 import { css } from '@emotion/css';
+import {
+  FileUploadProgress as UIFileUploadProgress,
+  FileUploadArea as UIFileUploadArea,
+  FilePreview as UIFilePreview,
+  FileValidationMessage as UIFileValidationMessage
+} from '../../ui-library/src/molecules';
 
 // Mock BaseClassComponent
 class MockBaseClassComponent<P, S> extends PureComponent<P, S> {
@@ -10,8 +16,8 @@ class MockBaseClassComponent<P, S> extends PureComponent<P, S> {
   };
 
   protected getInitialState = (): Partial<S> => ({});
-  protected onMount = (): void => {};
-  protected onUnmount = (): void => {};
+  protected onMount = (): void => { };
+  protected onUnmount = (): void => { };
 }
 
 // Mock file upload hook service
@@ -67,6 +73,7 @@ export interface IFileUploadContainerState {
   progress: number;
   uploadError: string | null;
   error?: Error | null;
+  previewUrl?: string | undefined;
 }
 
 /**
@@ -88,7 +95,7 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
     });
     this.diContainer = useDIContainer();
     this.fileInputRef = { current: null } as RefObject<HTMLInputElement>;
-    
+
     this.state = {
       file: null,
       status: 'idle',
@@ -133,43 +140,45 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
   /**
    * Handle file selection
    */
-  private handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
-
-    const file = files[0];
-    
+  private handleFileSelect = async (file: File): Promise<void> => {
     try {
-      // Validate file
-      const validation = this.uploadService.validateFile(file);
-      if (!validation.valid) {
-        this.safeSetState({
-          uploadError: 'Invalid file',
-          status: 'error'
-        });
-        return;
-      }
-
       this.safeSetState({
         file,
         status: 'idle',
         uploadError: null,
-        response: null,
-        progress: 0
+        error: null
       });
+
+      // Generate preview for image files
+      if (file.type.startsWith('image/')) {
+        const previewUrl = await this.uploadService.generatePreview(file);
+        this.safeSetState({ previewUrl });
+      }
 
       // Auto-upload if enabled
       if (this.props.autoUpload) {
-        this.handleUpload();
+        await this.handleUpload();
       }
     } catch (error: unknown) {
       console.error('File selection failed:', error);
       this.safeSetState({
-        uploadError: error instanceof Error ? error.message : 'File selection failed',
-        status: 'error',
         error: error instanceof Error ? error : new Error(String(error))
       });
     }
+  };
+
+  /**
+   * Handle file removal
+   */
+  private handleRemoveFile = (): void => {
+    this.safeSetState({
+      file: null,
+      status: 'idle',
+      response: null,
+      progress: 0,
+      uploadError: null,
+      previewUrl: undefined
+    });
   };
 
   /**
@@ -181,7 +190,7 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
 
     try {
       this.abortController = new AbortController();
-      
+
       this.safeSetState({
         status: 'uploading',
         uploadError: null,
@@ -196,7 +205,7 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
       }, 200);
 
       const result = await this.uploadService.uploadFile(file, this.abortController.signal);
-      
+
       clearInterval(progressInterval);
 
       this.safeSetState({
@@ -241,7 +250,8 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
       status: 'idle',
       response: null,
       progress: 0,
-      uploadError: null
+      uploadError: null,
+      previewUrl: undefined
     });
 
     // Reset file input
@@ -274,7 +284,7 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
             color: #dc2626;
             margin: 0 0 12px 0;
           `}>🚨 Upload Error</h3>
-          
+
           <p className={css`
             font-size: 14px;
             color: #7f1d1d;
@@ -283,7 +293,7 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
           `}>
             {error.message}
           </p>
-          
+
           <button
             onClick={() => window.location.reload()}
             className={css`
@@ -311,7 +321,7 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
 
   public override render(): ReactNode {
     const { children, className, accept, multiple, showProgress } = this.props;
-    const { file, status, response, progress, uploadError, error } = this.state;
+    const { file, status, response, progress, uploadError, error, previewUrl } = this.state;
 
     if (error) {
       return this.renderError(error);
@@ -331,144 +341,61 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
             color: #374151;
             margin: 0 0 16px 0;
           `}>File Upload Container</h2>
-          
+
           <div className={css`
             margin-bottom: 16px;
           `}>
-            <input
-              ref={this.fileInputRef}
-              type="file"
+            <UIFileUploadArea
+              onFileSelect={this.handleFileSelect}
               accept={accept}
               multiple={multiple}
-              onChange={this.handleFileSelect}
-              className={css`
-                display: none;
-              `}
+              dragDrop={true}
+              title="Upload File"
+              description="Click to browse or drag and drop your file here"
+              buttonText="Select File"
+              isUploading={status === 'uploading'}
             />
-            
-            <button
-              onClick={() => this.fileInputRef.current?.click()}
-              className={css`
-                padding: 12px 24px;
-                background: #3b82f6;
-                color: white;
-                border: none;
-                border-radius: 6px;
-                font-size: 16px;
-                font-weight: 500;
-                cursor: pointer;
-                transition: background-color 0.2s ease;
-                
-                &:hover {
-                  background: #2563eb;
-                }
-                
-                &:disabled {
-                  background: #9ca3af;
-                  cursor: not-allowed;
-                }
-              `}
-              disabled={status === 'uploading'}
-            >
-              {status === 'uploading' ? 'Uploading...' : 'Select File'}
-            </button>
           </div>
 
           {file && (
             <div className={css`
               margin-bottom: 16px;
-              padding: 12px;
-              background: white;
-              border: 1px solid #e5e7eb;
-              border-radius: 6px;
             `}>
-              <div className={css`
-                font-size: 14px;
-                color: #374151;
-                margin-bottom: 8px;
-              `}>
-                <strong>File:</strong> {file.name}
-              </div>
-              
-              <div className={css`
-                font-size: 12px;
-                color: #6b7280;
-                margin-bottom: 8px;
-              `}>
-                <strong>Size:</strong> {(file.size / 1024).toFixed(2)} KB
-              </div>
-              
-              <div className={css`
-                font-size: 12px;
-                color: #6b7280;
-                margin-bottom: 12px;
-              `}>
-                <strong>Status:</strong> {status}
-              </div>
+              <UIFilePreview
+                file={file}
+                previewUrl={previewUrl}
+                showDetails={true}
+                showRemove={true}
+                onRemove={this.handleRemoveFile}
+                size="md"
+              />
 
               {showProgress && status === 'uploading' && (
-                <div className={css`
-                  margin-bottom: 12px;
-                `}>
-                  <div className={css`
-                    width: 100%;
-                    height: 8px;
-                    background: #e5e7eb;
-                    border-radius: 4px;
-                    overflow: hidden;
-                    margin-bottom: 4px;
-                  `}>
-                    <div
-                      className={css`
-                        height: 100%;
-                        background: #3b82f6;
-                        transition: width 0.3s ease;
-                      `}
-                      style={{ width: `${progress}%` }}
-                    ></div>
-                  </div>
-                  <div className={css`
-                    font-size: 12px;
-                    color: #6b7280;
-                    text-align: center;
-                  `}>
-                    {progress}% Complete
-                  </div>
-                </div>
+                <UIFileUploadProgress
+                  progress={progress}
+                  status={status}
+                  showPercentage={true}
+                  height="md"
+                  variant="primary"
+                />
               )}
 
               {uploadError && (
-                <div className={css`
-                  padding: 8px;
-                  background: #fef2f2;
-                  border: 1px solid #fecaca;
-                  border-radius: 4px;
-                  margin-bottom: 12px;
-                `}>
-                  <div className={css`
-                    font-size: 12px;
-                    color: #dc2626;
-                  `}>
-                    <strong>Error:</strong> {uploadError}
-                  </div>
-                </div>
+                <UIFileValidationMessage
+                  type="error"
+                  message={uploadError}
+                  showIcon={true}
+                  dismissible={false}
+                />
               )}
 
               {response && (
-                <div className={css`
-                  padding: 8px;
-                  background: #f0fdf4;
-                  border: 1px solid #bbf7d0;
-                  border-radius: 4px;
-                  margin-bottom: 12px;
-                `}>
-                  <div className={css`
-                    font-size: 12px;
-                    color: #16a34a;
-                  `}>
-                    <strong>Success:</strong> File uploaded successfully
-                  </div>
-                </div>
+                <UIFileValidationMessage
+                  type="success"
+                  message="File uploaded successfully"
+                  showIcon={true}
+                  dismissible={false}
+                />
               )}
 
               <div className={css`
@@ -497,7 +424,7 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
                     Upload
                   </button>
                 )}
-                
+
                 {status === 'uploading' && (
                   <button
                     onClick={this.handleCancel}
@@ -520,7 +447,7 @@ export class FileUploadContainer extends MockBaseClassComponent<IFileUploadConta
                     Cancel
                   </button>
                 )}
-                
+
                 <button
                   onClick={this.handleReset}
                   className={css`

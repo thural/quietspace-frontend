@@ -1,4 +1,4 @@
-/** @jsx jsx */
+
 /** @jsxFrag */
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
