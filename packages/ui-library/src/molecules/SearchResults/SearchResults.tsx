@@ -19,16 +19,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * SearchResults Component
  * 
- * Enterprise-grade search results component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Enterprise-grade search results component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResultsState> {
   static defaultProps: Partial<ISearchResultsProps> = {
@@ -255,7 +257,7 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
    * Render search result item
    */
   private renderSearchResultItem = (result: SearchResultsResult, index: number): ReactNode => {
-    const { resultRender } = this.props;
+    const { resultRender, theme } = this.props;
     const { hoveredResult, selectedResults } = this.state;
 
     if (resultRender) {
@@ -266,8 +268,9 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
     const isSelected = selectedResults.some(r => r.id === result.id);
 
     return (
-      <div
+      <Container
         key={result.id}
+        variant="default"
         className={`search-results-item ${isSelected ? 'selected' : ''} ${isHovered ? 'hovered' : ''} ${result.highlighted ? 'highlighted' : ''}`}
         onClick={() => this.handleResultClick(result)}
         onMouseEnter={() => this.handleResultHover(result)}
@@ -276,57 +279,63 @@ class SearchResults extends React.PureComponent<ISearchResultsProps, ISearchResu
         aria-selected={isSelected}
         data-testid={`search-result-${index}`}
       >
-        <div className="search-results-item-header">
-          <h3 className="search-results-item-title">
+        <Container variant="default" className="search-results-item-header">
+          <Text variant="h3" className="search-results-item-title">
             {result.title}
-          </h3>
+          </Text>
 
           {result.type && (
-            <div className="search-results-item-type">
-              {this.getResultIcon(result.type)}
-              {result.type}
-            </div>
+            <Container variant="default" className="search-results-item-type">
+              <Text variant="caption" className="search-results-item-icon">
+                {this.getResultIcon(result.type)}
+              </Text>
+              <Text variant="caption">
+                {result.type}
+              </Text>
+            </Container>
           )}
-        </div>
+        </Container>
 
-        <div className="search-results-item-content">
+        <Container variant="default" className="search-results-item-content">
           {result.imageUrl && (
-            <img
+            <Image
+              theme={theme}
               src={result.imageUrl}
               alt={result.title}
+              fit="cover"
               className="search-results-item-image"
             />
           )}
 
           {result.description && (
-            <p className="search-results-item-description">
+            <Text variant="body2" className="search-results-item-description">
               {result.description}
-            </p>
+            </Text>
           )}
-        </div>
+        </Container>
 
-        <div className="search-results-item-footer">
-          <div className="search-results-item-meta">
+        <Container variant="default" className="search-results-item-footer">
+          <Container variant="default" className="search-results-item-meta">
             {result.category && (
-              <span className="search-results-item-category">
+              <Text variant="caption" className="search-results-item-category">
                 {result.category}
-              </span>
+              </Text>
             )}
 
             {result.score !== undefined && (
-              <span className="search-results-item-score">
+              <Text variant="caption" className="search-results-item-score">
                 ⭐ {result.score}
-              </span>
+              </Text>
             )}
-          </div>
+          </Container>
 
           {result.timestamp && (
-            <span className="search-results-item-timestamp">
+            <Text variant="caption" className="search-results-item-timestamp">
               {this.formatTimestamp(result.timestamp)}
-            </span>
+            </Text>
           )}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 

@@ -21,13 +21,18 @@ import { createStatCardStyles, createKPIValueStyles } from './styles/StatsDashbo
 
 // Import atoms for composition
 import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Stat Card Component
  * 
- * A comprehensive stat card component that provides KPI display,
- * trend indicators, sparklines, and various visual styles.
- * Follows atomic design principles as an organism component.
+ * A comprehensive stat card component with atomic composition.
+ * Refactored to use StatusIndicator atoms for trend indicators
+ * and Container atoms for better structure.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
  */
 export class StatCard extends React.PureComponent<IStatCardProps, IStatCardState> {
   static defaultProps: Partial<IStatCardProps> = {
@@ -213,14 +218,17 @@ export class StatCard extends React.PureComponent<IStatCardProps, IStatCardState
     const change = this.getChangePercentage(value);
     
     return (
-      <div className="kpi-trend">
-        <span className={direction}>
-          {trendIcon || (direction === 'up' ? '↑' : direction === 'down' ? '↓' : '→')}
-        </span>
-        <span className={change >= 0 ? 'positive' : 'negative'}>
-          {change >= 0 ? '+' : ''}{Math.abs(change).toFixed(1)}%
-        </span>
-      </div>
+      <Container variant="default" className="kpi-trend">
+        <StatusIndicator
+          theme={theme}
+          status={direction === 'up' ? 'success' : direction === 'down' ? 'error' : 'info'}
+          text={`${change >= 0 ? '+' : ''}${Math.abs(change).toFixed(1)}%`}
+          position="inline"
+          size="xs"
+          variant="subtle"
+          icon={trendIcon || (direction === 'up' ? '↑' : direction === 'down' ? '↓' : '→')}
+        />
+      </Container>
     );
   };
 
@@ -240,13 +248,14 @@ export class StatCard extends React.PureComponent<IStatCardProps, IStatCardState
     const range = maxValue - minValue;
     
     return (
-      <svg width={width} height={height} style={{ overflow: 'visible' }}>
-        <polyline
-          fill="none"
-          stroke={theme.colors.brand?.['500'] || '#3b82f6'}
-          strokeWidth="2"
-          points={points.map((point, index) => {
-            const x = (index / (points.length - 1)) * width;
+      <Container variant="default" className="kpi-sparkline">
+        <svg width={width} height={height} style={{ overflow: 'visible' }}>
+          <polyline
+            fill="none"
+            stroke={theme.colors.brand?.['500'] || '#3b82f6'}
+            strokeWidth="2"
+            points={points.map((point, index) => {
+              const x = (index / (points.length - 1)) * width;
             const y = height - ((point - minValue) / range) * height;
             return `${x},${y}`;
           }).join(' ')}
@@ -266,26 +275,26 @@ export class StatCard extends React.PureComponent<IStatCardProps, IStatCardState
     const achievement = this.getTargetAchievement(value);
     
     return (
-      <div className="kpi-target">
-        <div style={{ 
+      <Container variant="default" className="kpi-target">
+        <Container variant="default" style={{ 
           width: '100px', 
           height: '8px', 
           background: theme.colors.background.secondary, 
           borderRadius: theme.radius.full,
           overflow: 'hidden' 
         }}>
-          <div 
+          <Container variant="default" 
             style={{ 
               width: `${achievement}%`, 
               height: '100%', 
               background: theme.colors.semantic?.success || '#10b981' 
             }} 
           />
-        </div>
-        <span style={{ marginLeft: theme.spacing.xs }}>
+        </Container>
+        <Text variant="caption" style={{ marginLeft: theme.spacing.xs }}>
           {achievement.toFixed(0)}% of target
-        </span>
-      </div>
+        </Text>
+      </Container>
     );
   };
 
@@ -357,37 +366,45 @@ export class StatCard extends React.PureComponent<IStatCardProps, IStatCardState
       >
         {/* Loading state */}
         {isLoading && (
-          <div style={{ 
-            position: 'absolute', 
-            top: '50%', 
-            left: '50%', 
-            transform: 'translate(-50%, -50%)',
-            fontSize: '2rem',
-            color: cardTheme.colors.text.secondary 
-          }}>
-            ⟳
-          </div>
+          <StatusIndicator
+            theme={cardTheme}
+            status="loading"
+            text=""
+            position="center"
+            size="lg"
+            variant="subtle"
+            style={{ 
+              position: 'absolute', 
+              top: '50%', 
+              left: '50%', 
+              transform: 'translate(-50%, -50%)'
+            }}
+          />
         )}
         
         {/* Error state */}
         {hasError && (
-          <div style={{ 
-            position: 'absolute', 
-            top: '50%', 
-            left: '50%', 
-            transform: 'translate(-50%, -50%)',
-            fontSize: '1.5rem',
-            color: cardTheme.colors.semantic?.error || '#ef4444' 
-          }}>
-            ⚠️
-          </div>
+          <StatusIndicator
+            theme={cardTheme}
+            status="error"
+            text="Error"
+            position="center"
+            size="lg"
+            variant="solid"
+            style={{ 
+              position: 'absolute', 
+              top: '50%', 
+              left: '50%', 
+              transform: 'translate(-50%, -50%)'
+            }}
+          />
         )}
         
         {/* Card content */}
-        <div style={{ opacity: isLoading || hasError ? 0.5 : 1 }}>
+        <Container variant="default" style={{ opacity: isLoading || hasError ? 0.5 : 1 }}>
           {/* Header */}
           {(title || subtitle) && (
-            <div style={{ marginBottom: cardTheme.spacing.md }}>
+            <Container variant="default" style={{ marginBottom: cardTheme.spacing.md }}>
               {title && (
                 <Text 
                   theme={cardTheme}
@@ -408,35 +425,38 @@ export class StatCard extends React.PureComponent<IStatCardProps, IStatCardState
                   {subtitle}
                 </Text>
               )}
-            </div>
+            </Container>
           )}
           
           {/* KPI Value */}
-          <div className={kpiStyles}>
+          <Container variant="default" className={kpiStyles}>
             {icon && (
-              <div style={{ marginRight: cardTheme.spacing.sm, fontSize: '1.5rem' }}>
+              <Container variant="default" style={{ marginRight: cardTheme.spacing.sm, fontSize: '1.5rem' }}>
                 {icon}
-              </div>
+              </Container>
             )}
             
-            <div className="kpi-value">
-              {this.formatKPIValue(value)}
-            </div>
+            <Container variant="default" className="kpi-value">
+              <Text variant="h2" weight="bold">
+                {this.formatKPIValue(value)}
+              </Text>
+            </Container>
             
             {this.renderTrendIndicator(value)}
             {config?.showChange && (
-              <div className="kpi-change">
-                {this.getChangePercentage(value) >= 0 ? '+' : ''}{Math.abs(this.getChangePercentage(value)).toFixed(1)}%
-              </div>
+              <Container variant="default" className="kpi-change">
+                <Text variant="caption">
+                  {this.getChangePercentage(value) >= 0 ? '+' : ''}{Math.abs(this.getChangePercentage(value)).toFixed(1)}%
+                </Text>
+              </Container>
             )}
             
             {this.renderTargetIndicator(value)}
-          </div>
+          </Container>
           
           {/* Sparkline */}
           {this.renderSparkline(value)}
-        </div>
-        </div>
+        </Container>
       </div>
     );
   }

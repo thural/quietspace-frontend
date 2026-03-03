@@ -1,31 +1,31 @@
 /** @jsx jsx */
-import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize, ComponentVariant } from '../../utils/types';
-import type { ISearchResultsProps, ISearchResultsState } from './interfaces/ISearchResults';
+import {PureComponent, ReactNode} from 'react';
+import {css} from '@emotion/css';
+import type {ISearchResultsProps, ISearchResultsState} from './interfaces/ISearchResults';
 import {
-  createSearchResultsStyles,
-  createResultItemStyles,
-  createFilterStyles,
   createPaginationStyles,
-  createResponsiveStyles
+  createResponsiveStyles,
+  createResultItemStyles,
+  createSearchResultsStyles
 } from './styles/SearchResults.styles';
 // Import atoms for atomic composition
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
+
 // Import molecules for molecular composition
-import { DataTable } from '../../molecules/data/DataTable';
 
 /**
  * SearchResults Organism Component
- * 
- * Enterprise-grade search results component with molecular composition
- * following class-based architecture patterns.
- * 
+ *
+ * Enterprise-grade search results component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
+ *
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsState> {
   constructor(props: ISearchResultsProps) {
@@ -146,65 +146,47 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
           align-items: center;
         `}>
           {showFilters && (
-            <div className={css`
+            <Container variant="default" className={css`
               display: flex;
               gap: ${theme.spacing.xs};
             `}>
               {filters.map((filter: any) => (
-                <button
+                <Button
                   key={filter.id}
-                  className={css`
-                    background-color: ${selectedFilters.has(filter.id) ? theme.colors.brand[500] : theme.colors.neutral[100]};
-                    color: ${selectedFilters.has(filter.id) ? theme.colors.background.transparent : theme.colors.text.primary};
-                    border: 1px solid ${selectedFilters.has(filter.id) ? theme.colors.brand[500] : theme.colors.neutral[200]};
-                    padding: ${theme.spacing.xs} ${theme.spacing.sm};
-                    border-radius: ${theme.radius.sm};
-                    font-size: ${theme.typography.fontSize.sm};
-                    cursor: pointer;
-                    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                    
-                    &:hover {
-                      background-color: ${selectedFilters.has(filter.id) ? theme.colors.brand[600] : theme.colors.neutral[200]};
-                      border-color: ${selectedFilters.has(filter.id) ? theme.colors.brand[600] : theme.colors.neutral[300]};
-                    }
-                  `}
+                  variant={selectedFilters.has(filter.id) ? "primary" : "ghost"}
+                  size="sm"
+                  theme={theme}
                   onClick={() => this.handleFilterChange(filter.id)}
+                  className={css`
+                    font-size: ${theme.typography.fontSize.sm};
+                  `}
                 >
                   {filter.label}
-                </button>
+                </Button>
               ))}
-            </div>
+            </Container>
           )}
 
           {showSort && (
-            <div className={css`
+            <Container variant="default" className={css`
               display: flex;
               gap: ${theme.spacing.xs};
             `}>
               {sortOptions.map((option: any) => (
-                <button
+                <Button
                   key={option.id}
-                  className={css`
-                    background-color: ${sortBy === option.id ? theme.colors.brand[500] : theme.colors.neutral[100]};
-                    color: ${sortBy === option.id ? theme.colors.background.transparent : theme.colors.text.primary};
-                    border: 1px solid ${sortBy === option.id ? theme.colors.brand[500] : theme.colors.neutral[200]};
-                    padding: ${theme.spacing.xs} ${theme.spacing.sm};
-                    border-radius: ${theme.radius.sm};
-                    font-size: ${theme.typography.fontSize.sm};
-                    cursor: pointer;
-                    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                    
-                    &:hover {
-                      background-color: ${sortBy === option.id ? theme.colors.brand[600] : theme.colors.neutral[200]};
-                      border-color: ${sortBy === option.id ? theme.colors.brand[600] : theme.colors.neutral[300]};
-                    }
-                  `}
+                  variant={sortBy === option.id ? "primary" : "ghost"}
+                  size="sm"
+                  theme={theme}
                   onClick={() => this.handleSortChange(option.id)}
+                  className={css`
+                    font-size: ${theme.typography.fontSize.sm};
+                  `}
                 >
                   {option.label}
-                </button>
+                </Button>
               ))}
-            </div>
+            </Container>
           )}
         </div>
       </div>
@@ -220,35 +202,86 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
     const itemStyles = createResultItemStyles(theme);
 
     return (
-      <DataTable
-        data={results}
-        columns={columns}
-        pagination={{
-          currentPage,
-          totalPages: Math.ceil(results.length / 10),
-          onPageChange: (page: number) => this.setState({ currentPage: page })
-        }}
-        sorting={{
-          column: 'title',
-          direction: 'asc'
-        }}
-        theme={theme}
-      />
+      <Container
+        key={result.id || index}
+        variant="default"
+        className={css`
+          ${itemStyles}
+          display: flex;
+          gap: ${theme.spacing.md};
+          padding: ${theme.spacing.md};
+          border-bottom: 1px solid ${theme.colors.neutral[200]};
+        `}
+      >
+        {showImages && result.imageUrl && (
+          <Container variant="default" className={css`
+            flex-shrink: 0;
+          `}>
+            <Image
+              theme={theme}
+              src={result.imageUrl}
+              alt={result.title}
+              fit="cover"
+              className={css`
+                width: 80px;
+                height: 80px;
+                border-radius: ${theme.radius.md};
+              `}
+            />
+          </Container>
+        )}
 
-              {
-      result.author && (
-        <span className={css`
-                  margin-left: ${theme.spacing.md};
-                `}>
-          by {result.author}
-        </span>
-      )
-    }
-            </div >
-          )
-  }
-        </div>
-      </div >
+        <Container variant="default" className={css`
+          flex: 1;
+          min-width: 0;
+        `}>
+          <Text variant="h4" className={css`
+            color: ${theme.colors.text.primary};
+            margin-bottom: ${theme.spacing.xs};
+            font-weight: ${theme.typography.fontWeight.semibold};
+          `}>
+            {result.title}
+          </Text>
+
+          {showDescriptions && result.description && (
+            <Text variant="body2" className={css`
+              color: ${theme.colors.text.secondary};
+              margin-bottom: ${theme.spacing.sm};
+              line-height: 1.5;
+            `}>
+              {result.description}
+            </Text>
+          )}
+
+          {showMetadata && (
+            <Container variant="default" className={css`
+              display: flex;
+              align-items: center;
+              gap: ${theme.spacing.md};
+              font-size: ${theme.typography.fontSize.sm};
+              color: ${theme.colors.text.secondary};
+            `}>
+              {result.author && (
+                <Text variant="caption">
+                  by {result.author}
+                </Text>
+              )}
+
+              {result.date && (
+                <Text variant="caption">
+                  {new Date(result.date).toLocaleDateString()}
+                </Text>
+              )}
+
+              {result.category && (
+                <Text variant="caption">
+                  {result.category}
+                </Text>
+              )}
+            </Container>
+          )}
+        </Container>
+      </Container>
     );
   };
 
@@ -256,15 +289,15 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
    * Render pagination
    */
   private renderPagination = (): ReactNode => {
-  const { theme, totalPages = 1, showPagination = true } = this.props;
-  const { currentPage } = this.state;
+    const { theme, totalPages = 1, showPagination = true } = this.props;
+    const { currentPage } = this.state;
 
-  if (!showPagination || totalPages <= 1) return null;
+    if (!showPagination || totalPages <= 1) return null;
 
-  const paginationStyles = createPaginationStyles(theme);
+    const paginationStyles = createPaginationStyles(theme);
 
-  return (
-    <div className={css`
+    return (
+      <Container variant="default" className={css`
         ${paginationStyles}
         display: flex;
         justify-content: center;
@@ -272,34 +305,20 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
         gap: ${theme.spacing.sm};
         margin-top: ${theme.spacing.xl};
       `}>
-      <button
-        className={css`
-            background-color: ${theme.colors.neutral[100]};
-            color: ${theme.colors.text.primary};
-            border: 1px solid ${theme.colors.neutral[200]};
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            border-radius: ${theme.radius.sm};
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={theme}
+          onClick={() => this.handlePageChange(Math.max(1, currentPage - 1))}
+          disabled={currentPage <= 1}
+          className={css`
             font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-            
-            &:hover {
-              background-color: ${theme.colors.neutral[200]};
-              border-color: ${theme.colors.neutral[300]};
-            }
-            
-            &:disabled {
-              opacity: 0.5;
-              cursor: not-allowed;
-            }
           `}
-        onClick={() => this.handlePageChange(Math.max(1, currentPage - 1))}
-        disabled={currentPage <= 1}
-      >
-        Previous
-      </button>
+        >
+          Previous
+        </Button>
 
-      <div className={css`
+        <Container variant="default" className={css`
           display: flex;
           gap: ${theme.spacing.xs};
           align-items: center;
@@ -309,60 +328,37 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
           const isActive = pageNumber === currentPage;
 
           return (
-            <button
+            <Button
               key={pageNumber}
-              className={css`
-                  background-color: ${isActive ? theme.colors.brand[500] : theme.colors.neutral[100]};
-                  color: ${isActive ? theme.colors.background.transparent : theme.colors.text.primary};
-                  border: 1px solid ${isActive ? theme.colors.brand[500] : theme.colors.neutral[200]};
-                  padding: ${theme.spacing.sm} ${theme.spacing.md};
-                  border-radius: ${theme.radius.sm};
-                  font-size: ${theme.typography.fontSize.sm};
-                  cursor: pointer;
-                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                  
-                  &:hover {
-                    background-color: ${isActive ? theme.colors.brand[600] : theme.colors.neutral[200]};
-                    border-color: ${isActive ? theme.colors.brand[600] : theme.colors.neutral[300]};
-                  }
-                `}
+              variant={isActive ? "primary" : "ghost"}
+              size="sm"
+              theme={theme}
               onClick={() => this.handlePageChange(pageNumber)}
+              className={css`
+                font-size: ${theme.typography.fontSize.sm};
+              `}
             >
               {pageNumber}
-            </button>
+            </Button>
           );
         })}
-      </div>
+        </Container>
 
-      <button
-        className={css`
-            background-color: ${theme.colors.neutral[100]};
-            color: ${theme.colors.text.primary};
-            border: 1px solid ${theme.colors.neutral[200]};
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            border-radius: ${theme.radius.sm};
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={theme}
+          onClick={() => this.handlePageChange(Math.min(totalPages, currentPage + 1))}
+          disabled={currentPage >= totalPages}
+          className={css`
             font-size: ${theme.typography.fontSize.sm};
-            cursor: pointer;
-            transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-            
-            &:hover {
-              background-color: ${theme.colors.neutral[200]};
-              border-color: ${theme.colors.neutral[300]};
-            }
-            
-            &:disabled {
-              opacity: 0.5;
-              cursor: not-allowed;
-            }
           `}
-        onClick={() => this.handlePageChange(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage >= totalPages}
-      >
-        Next
-      </button>
-    </div>
-  );
-};
+        >
+          Next
+        </Button>
+      </Container>
+    );
+  };
 
   /**
    * Render empty state
@@ -393,26 +389,45 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
       </Container>
     </Container>
   );
-};
-
-render(): ReactNode {
-  const { theme, style, testId, results = [], isLoading = false } = this.props;
-  const { currentPage } = this.state;
-
-  return (
-    <div
-      style={style}
-      test-id={testId}
-      className={this.getSearchResultsClasses()}
-      role="main"
-      aria-label="Search results"
-    >
-      {this.renderSearchHeader()}
-
-      {isLoading ? (
-        <Container variant="default" className={css`
-            display: flex;
 }
+
+  render(): ReactNode {
+    const { theme, style, testId, results = [], isLoading = false } = this.props;
+    const { currentPage } = this.state;
+
+    return (
+      <Container
+        variant="default"
+        style={style}
+        testId={testId}
+        className={this.getSearchResultsClasses()}
+        role="main"
+        aria-label="Search results"
+      >
+        {this.renderSearchHeader()}
+
+        {isLoading ? (
+          <StatusIndicator
+            theme={theme}
+            status="loading"
+            text="Searching..."
+            position="center"
+            size="lg"
+            variant="solid"
+          />
+        ) : results && results.length > 0 ? (
+          <Container variant="default">
+            {results.map((result: any, index: number) =>
+              this.renderResultItem(result, index)
+            )}
+            {this.renderPagination()}
+          </Container>
+        ) : (
+          this.renderEmptyState()
+        )}
+      </Container>
+    );
+  }
 }
 
 export default SearchResults;

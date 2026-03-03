@@ -38,6 +38,12 @@ export interface ICardProps extends BaseComponentProps {
   radius?: 'none' | 'sm' | 'md' | 'lg' | 'full';
   /** Click handler */
   onClick?: (event?: React.MouseEvent) => void;
+  /** Loading state */
+  loading?: boolean;
+  /** Error state */
+  error?: string;
+  /** Loading message */
+  loadingMessage?: string;
 }
 
 /**

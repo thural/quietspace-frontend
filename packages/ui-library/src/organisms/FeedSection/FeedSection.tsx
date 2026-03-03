@@ -16,15 +16,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * FeedSection Organism Component
- * 
- * Enterprise-grade feed section component with molecular composition
- * following class-based architecture patterns.
- * 
+ *
+ * Enterprise-grade feed section component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
+ *
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
   constructor(props: IFeedSectionProps) {
@@ -149,7 +152,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                     font-weight: ${theme.typography.fontWeight.medium};
                     cursor: pointer;
                     transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                    
+
                     &:hover {
                       background-color: ${activeFilter === filter ? theme.colors.brand[600] : theme.colors.neutral[200]};
                       border-color: ${activeFilter === filter ? theme.colors.brand[600] : theme.colors.neutral[300]};
@@ -181,7 +184,7 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                     font-weight: ${theme.typography.fontWeight.medium};
                     cursor: pointer;
                     transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                    
+
                     &:hover {
                       background-color: ${sortBy === sort ? theme.colors.brand[600] : theme.colors.neutral[200]};
                       border-color: ${sortBy === sort ? theme.colors.brand[600] : theme.colors.neutral[300]};
@@ -208,66 +211,68 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
     const postStyles = createPostStyles(theme);
 
     return (
-      <div
+      <Container
         key={post.id || index}
+        variant="default"
         className={css`
           ${postStyles}
           margin-bottom: ${theme.spacing.lg};
         `}
       >
         {post.author && showAuthor && (
-          <div className={css`
+          <Container variant="default" className={css`
             display: flex;
             align-items: center;
             gap: ${theme.spacing.sm};
             margin-bottom: ${theme.spacing.md};
           `}>
             {post.author.avatar && (
-              <img
+              <Image
+                theme={theme}
                 src={post.author.avatar}
                 alt={post.author.name}
+                fit="cover"
                 className={css`
                   width: 40px;
                   height: 40px;
                   border-radius: ${theme.radius.full};
-                  object-fit: cover;
                 `}
               />
             )}
 
-            <div className={css`
+            <Container variant="default" className={css`
               flex: 1;
             `}>
-              <div className={css`
+              <Text variant="body1" className={css`
                 font-weight: ${theme.typography.fontWeight.semibold};
                 color: ${theme.colors.text.primary};
                 font-size: ${theme.typography.fontSize.base};
               `}>
                 {post.author.name}
-              </div>
+              </Text>
 
-              <div className={css`
+              <Text variant="caption" className={css`
                 font-size: ${theme.typography.fontSize.sm};
                 color: ${theme.colors.text.secondary};
               `}>
                 @{post.author.username}
-              </div>
-            </div>
+              </Text>
+            </Container>
 
             {showDate && post.date && (
-              <div className={css`
+              <Text variant="caption" className={css`
                 font-size: ${theme.typography.fontSize.sm};
                 color: ${theme.colors.text.secondary};
                 margin-left: auto;
               `}>
                 {new Date(post.date).toLocaleDateString()}
-              </div>
+              </Text>
             )}
-          </div>
+          </Container>
         )}
 
         {post.content && (
-          <div className={css`
+          <Container variant="default" className={css`
             line-height: 1.6;
             color: ${theme.colors.text.primary};
             margin-bottom: ${theme.spacing.md};
@@ -277,15 +282,16 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
         )}
 
         {post.media && (
-          <div className={css`
+          <Container variant="default" className={css`
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: ${theme.spacing.md};
             margin-bottom: ${theme.spacing.md};
           `}>
             {post.media.map((media: any, mediaIndex: number) => (
-              <div
+              <Container
                 key={media.id || mediaIndex}
+                variant="default"
                 className={css`
                   background-color: ${theme.colors.neutral[50]};
                   border-radius: ${theme.radius.md};
@@ -293,13 +299,14 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                 `}
               >
                 {media.type === 'image' && (
-                  <img
+                  <Image
+                    theme={theme}
                     src={media.url}
                     alt={media.caption}
+                    fit="cover"
                     className={css`
                       width: 100%;
                       height: 200px;
-                      object-fit: cover;
                     `}
                   />
                 )}
@@ -317,108 +324,81 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
                 )}
 
                 {media.caption && (
-                  <div className={css`
+                  <Container variant="default" className={css`
                     padding: ${theme.spacing.sm};
                     font-size: ${theme.typography.fontSize.sm};
                     color: ${theme.colors.text.secondary};
                     background-color: rgba(0, 0, 0, 0.7);
                   `}>
-                    {media.caption}
-                  </div>
+                    <Text variant="caption">
+                      {media.caption}
+                    </Text>
+                  </Container>
                 )}
-              </div>
+              </Container>
             ))}
-          </div>
+          </Container>
         )}
 
         {showActions && (
-          <div className={css`
+          <Container variant="default" className={css`
             display: flex;
             gap: ${theme.spacing.sm};
             justify-content: flex-end;
           `}>
             {post.likes !== undefined && (
-              <button
+              <Button
+                variant={post.isLiked ? "error" : "ghost"}
+                size="sm"
+                theme={theme}
+                onClick={() => this.handlePostInteraction(post.id, 'like', { isLiked: !post.isLiked })}
                 className={css`
-                  background-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[100]};
-                  color: ${post.isLiked ? theme.colors.background.transparent : theme.colors.text.primary};
-                  border: 1px solid ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
-                  padding: ${theme.spacing.sm} ${theme.spacing.md};
-                  border-radius: ${theme.radius.md};
-                  font-size: ${theme.typography.fontSize.sm};
-                  cursor: pointer;
-                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
                   display: flex;
                   align-items: center;
                   gap: ${theme.spacing.xs};
-                  
-                  &:hover {
-                    background-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
-                    border-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[300]};
-                  }
                 `}
-                onClick={() => this.handlePostInteraction(post.id, 'like', { isLiked: !post.isLiked })}
               >
-                <span>❤️</span>
-                <span>{post.likes || 0}</span>
-              </button>
+                <Text variant="caption">❤️</Text>
+                <Text variant="caption">{post.likes || 0}</Text>
+              </Button>
             )}
 
             {post.comments !== undefined && (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
+                theme={theme}
+                onClick={() => this.handlePostInteraction(post.id, 'comment')}
                 className={css`
-                  background-color: ${theme.colors.neutral[100]};
-                  color: ${theme.colors.text.primary};
-                  border: 1px solid ${theme.colors.neutral[200]};
-                  padding: ${theme.spacing.sm} ${theme.spacing.md};
-                  border-radius: ${theme.radius.md};
-                  font-size: ${theme.typography.fontSize.sm};
-                  cursor: pointer;
-                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
                   display: flex;
                   align-items: center;
                   gap: ${theme.spacing.xs};
-                  
-                  &:hover {
-                    background-color: ${theme.colors.neutral[200]};
-                    border-color: ${theme.colors.neutral[300]};
-                  }
                 `}
-                onClick={() => this.handlePostInteraction(post.id, 'comment')}
               >
-                <span>💬</span>
-                <span>{post.comments || 0}</span>
-              </button>
+                <Text variant="caption">💬</Text>
+                <Text variant="caption">{post.comments || 0}</Text>
+              </Button>
             )}
 
             {post.share && (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
+                theme={theme}
+                onClick={() => this.handlePostInteraction(post.id, 'share')}
                 className={css`
-                  background-color: ${theme.colors.neutral[100]};
-                  color: ${theme.colors.text.primary};
-                  border: 1px solid ${theme.colors.neutral[200]};
-                  padding: ${theme.spacing.sm} ${theme.spacing.md};
-                  border-radius: ${theme.radius.md};
-                  font-size: ${theme.typography.fontSize.sm};
-                  cursor: pointer;
-                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
                   display: flex;
                   align-items: center;
                   gap: ${theme.spacing.xs};
-                  
-                  &:hover {
-                    background-color: ${theme.colors.neutral[200]};
-                    border-color: ${theme.colors.neutral[300]};
-                  }
                 `}
-                onClick={() => this.handlePostInteraction(post.id, 'share')}
               >
-                <span>🔗</span>
-              </button>
+                <Text variant="caption">🔗</Text>
+                <Text variant="caption">Share</Text>
+              </Button>
             )}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -494,9 +474,10 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
     const { isLoading } = this.state;
 
     return (
-      <div
+      <Container
+        variant="default"
         style={style}
-        test-id={testId}
+        testId={testId}
         className={this.getFeedSectionClasses()}
         role="feed"
         aria-label="Feed section"
@@ -518,29 +499,23 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
         )}
 
         {isLoading && (
-          <Container variant="default" className={css`
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-          `}>
-            <Container variant="default" className={css`
-              background-color: ${theme.colors.background.primary};
-              padding: ${theme.spacing.lg};
-              border-radius: ${theme.radius.md};
-              box-shadow: ${theme.shadows.lg};
-            `}>
-              <Text variant="body1">Loading...</Text>
-            </Container>
-          </Container>
+          <StatusIndicator
+            theme={theme}
+            status="loading"
+            text="Loading feed..."
+            position="center"
+            size="lg"
+            variant="solid"
+            className={css`
+              position: fixed;
+              top: 50%;
+              left: 50%;
+              transform: translate(-50%, -50%);
+              z-index: 1000;
+            `}
+          />
         )}
-      </div>
+      </Container>
     );
   }
 }

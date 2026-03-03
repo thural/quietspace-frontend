@@ -17,15 +17,19 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Input from '../../atoms/Input';
+import StatusIndicator from '../../atoms/StatusIndicator';
+import { Loader } from '../../atoms/Loader';
 
 /**
  * SearchInput Molecule Component
  * 
- * Enterprise-grade search input component with atomic composition
- * following class-based architecture patterns.
+ * Enterprise-grade search input component with atomic composition.
+ * Refactored to use Input, StatusIndicator, and Loader atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
   private searchTimeout: number | null = null;
@@ -339,7 +343,8 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
         <Container variant="default" className={css`
           position: relative;
         `}>
-          <input
+          <Input
+            theme={theme}
             ref={this.inputRef}
             type="text"
             value={query}
@@ -528,12 +533,16 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
 
         {/* Error State */}
         {errorMessage && (
-          <div
-            role="alert"
+          <StatusIndicator
+            theme={theme}
+            status="error"
+            text={errorMessage}
+            position="inline"
+            size="sm"
+            variant="subtle"
             className={cx(errorMessageStyles({ theme }))}
-          >
-            <Text variant="body2">{errorMessage}</Text>
-          </div>
+            role="alert"
+          />
         )}
 
         {/* Suggestions */}

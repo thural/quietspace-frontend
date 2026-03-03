@@ -9,15 +9,18 @@ import { createEmojiInputStyles, createResponsiveStyles } from './styles/EmojiIn
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Input from '../../atoms/Input';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * EmojiInput Molecule Component
  * 
- * Enterprise-grade emoji input component with atomic composition
- * following class-based architecture patterns.
+ * Enterprise-grade emoji input component with atomic composition.
+ * Refactored to use Input and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
   constructor(props: IEmojiInputProps) {
@@ -230,17 +233,18 @@ class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
     const { value } = this.state;
 
     return (
-      <div
+      <Container variant="default"
         test-id={testId}
         className={this.getEmojiInputClasses()}
         role="group"
       >
-        <div className={css`
+        <Container variant="default" className={css`
           position: relative;
           display: flex;
           align-items: center;
         `}>
-          <input
+          <Input
+            theme={theme}
             ref={forwardedRef}
             type="text"
             value={value}
@@ -283,10 +287,10 @@ class EmojiInput extends PureComponent<IEmojiInputProps, IEmojiInputState> {
           />
 
           {this.renderEmojiButton()}
-        </div>
+        </Container>
 
         {this.renderEmojiPicker()}
-      </div>
+      </Container>
     );
   }
 }

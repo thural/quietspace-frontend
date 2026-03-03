@@ -14,6 +14,8 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Extended state interface for Card component
@@ -26,11 +28,11 @@ interface ICardExtendedState extends ICardState {
  * Enterprise Card Component
  * 
  * A versatile card component that combines atoms and molecules to create
- * content containers with images, text, and actions. Built using enterprise
- * BaseClassComponent pattern with proper lifecycle management.
+ * content containers with images, text, and actions. Refactored with atomic
+ * composition for better separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
   static displayName = 'Card';
@@ -40,7 +42,9 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     padding: 'md',
     interactive: false,
     shadow: true,
-    radius: 'md'
+    radius: 'md',
+    loading: false,
+    loadingMessage: 'Loading...'
   };
 
   protected override getInitialState(): Partial<ICardExtendedState> {
@@ -88,7 +92,13 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
 
     return (
       <Container variant="default" className={createCardImageStyles(theme)}>
-        <img src={image} alt="Card image" />
+        <Image
+          theme={theme}
+          src={image}
+          alt="Card image"
+          fit="cover"
+          className="card-image"
+        />
       </Container>
     );
   };
@@ -119,6 +129,44 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     );
   };
 
+  /**
+   * Render loading state
+   */
+  private renderLoading = (): ReactNode => {
+    const { loadingMessage, theme } = this.props;
+
+    return (
+      <StatusIndicator
+        theme={theme}
+        status="loading"
+        text={loadingMessage}
+        position="center"
+        size="md"
+        variant="subtle"
+      />
+    );
+  };
+
+  /**
+   * Render error state
+   */
+  private renderError = (): ReactNode => {
+    const { error, theme } = this.props;
+
+    if (!error) return null;
+
+    return (
+      <StatusIndicator
+        theme={theme}
+        status="error"
+        text={error}
+        position="center"
+        size="md"
+        variant="solid"
+      />
+    );
+  };
+
   protected override renderContent(): ReactNode {
     const {
       variant = 'default',
@@ -127,6 +175,8 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
       className,
       testId = 'card',
       theme,
+      loading,
+      error,
       ...rest
     } = this.props;
 
@@ -145,9 +195,17 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
         role={interactive ? 'button' : undefined}
         {...rest}
       >
-        {this.renderImage()}
-        {this.renderCardContent()}
-        {this.renderFooter()}
+        {loading ? (
+          this.renderLoading()
+        ) : error ? (
+          this.renderError()
+        ) : (
+          <>
+            {this.renderImage()}
+            {this.renderCardContent()}
+            {this.renderFooter()}
+          </>
+        )}
       </div>
     );
   }

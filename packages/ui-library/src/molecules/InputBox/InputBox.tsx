@@ -20,16 +20,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Input from '../../atoms/Input';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Input Box Component
  * 
- * Enterprise-grade input box component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Enterprise-grade input box component with atomic composition.
+ * Refactored to use Input and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
   static defaultProps: Partial<IInputBoxProps> = {
@@ -361,14 +363,16 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
         style={{ width }}
       >
         {label && (
-          <label className={labelStyles} htmlFor={id}>
-            {label}
-            {required && (
-              <Text variant="body2" className={css`color: ${theme.colors.semantic.error}; margin-left: ${theme.spacing.xs};`}>
-                *
-              </Text>
-            )}
-          </label>
+          <Container variant="default" className={labelStyles}>
+            <Text variant="body1" weight="medium" htmlFor={id} as="label">
+              {label}
+              {required && (
+                <Text variant="body2" className={css`color: ${theme.colors.semantic.error}; margin-left: ${theme.spacing.xs};`}>
+                  *
+                </Text>
+              )}
+            </Text>
+          </Container>
         )}
 
         <Container variant="default" className={inputBoxStyles}>
@@ -378,7 +382,8 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
             </Container>
           )}
 
-          <input
+          <Input
+            theme={theme}
             ref={this.inputRef}
             id={id}
             name={name}
@@ -386,7 +391,7 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
             value={value}
             placeholder={placeholder}
             disabled={disabled}
-            readOnly={readonly}
+            readonly={readonly}
             required={required}
             maxLength={maxLength}
             minLength={minLength}
@@ -440,19 +445,31 @@ class InputBox extends PureComponent<IInputBoxProps, IInputBoxState> {
         {(helperText || errorMessage || errors.length > 0) && (
           <Container variant="default" id={`${id}-helper`}>
             {errors.length > 0 && (
-              <Text variant="body2" className={errorTextStyles}>
-                {errors[0]}
-              </Text>
+              <StatusIndicator
+                theme={theme}
+                status="error"
+                text={errors[0]}
+                position="inline"
+                size="sm"
+                variant="subtle"
+                className={errorTextStyles}
+              />
             )}
 
             {errorMessage && errors.length === 0 && (
-              <Text variant="body2" className={errorTextStyles}>
-                {errorMessage}
-              </Text>
+              <StatusIndicator
+                theme={theme}
+                status="error"
+                text={errorMessage}
+                position="inline"
+                size="sm"
+                variant="subtle"
+                className={errorTextStyles}
+              />
             )}
 
             {helperText && errors.length === 0 && !errorMessage && (
-              <Text variant="body2" className={helperTextStyles}>
+              <Text variant="caption" color="secondary" className={helperTextStyles}>
                 {helperText}
               </Text>
             )}

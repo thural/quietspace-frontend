@@ -14,17 +14,20 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Avatar from '../../atoms/Avatar';
+import StatusIndicator from '../../atoms/StatusIndicator';
 // Import molecules for molecular composition
 import { FormField } from '../../molecules/form/FormField';
 
 /**
  * UserProfile Organism Component
  * 
- * Enterprise-grade user profile component with molecular composition
- * following class-based architecture patterns.
+ * Enterprise-grade user profile component with atomic composition.
+ * Refactored to use Avatar and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   constructor(props: IUserProfileProps) {
@@ -235,91 +238,86 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
         margin-bottom: ${theme.spacing.xl};
       `}>
         {user.avatar && (
-          <div className={css`
+          <Container variant="default" className={css`
             position: relative;
             flex-shrink: 0;
           `}>
-            <img
+            <Avatar
+              theme={theme}
               src={user.avatar}
               alt={user.name}
+              size="xl"
+              shape="circle"
               className={css`
                 width: 120px;
                 height: 120px;
-                border-radius: ${theme.radius.full};
-                object-fit: cover;
                 border: 3px solid ${theme.colors.neutral[200]};
               `}
             />
 
             {user.isOnline && (
-              <div className={css`
-                position: absolute;
-                bottom: 8px;
-                right: 8px;
-                width: 16px;
-                height: 16px;
-                background-color: ${theme.colors.semantic.success};
-                border: 2px solid ${theme.colors.background.transparent};
-                border-radius: ${theme.radius.full};
-              `} />
+              <StatusIndicator
+                theme={theme}
+                status="success"
+                position="bottom-right"
+                size="xs"
+                variant="solid"
+                className={css`
+                  position: absolute;
+                  bottom: 8px;
+                  right: 8px;
+                `}
+              />
             )}
-          </div>
+          </Container>
         )}
 
-        <div className={css`
+        <Container variant="default" className={css`
           flex: 1;
         `}>
-          <h2 className={css`
+          <Text variant="h2" className={css`
             font-size: ${theme.typography.fontSize['2xl']};
             font-weight: ${theme.typography.fontWeight.bold};
             color: ${theme.colors.text.primary};
             margin: 0 0 ${theme.spacing.sm} 0;
           `}>
             {user.name}
-          </h2>
+          </Text>
 
           {user.username && (
-            <p className={css`
+            <Text variant="body1" className={css`
               font-size: ${theme.typography.fontSize.lg};
               color: ${theme.colors.text.secondary};
               margin: 0 0 ${theme.spacing.md} 0;
             `}>
               @{user.username}
-            </p>
+            </Text>
           )}
 
           {user.bio && (
-            <p className={css`
+            <Text variant="body2" className={css`
               font-size: ${theme.typography.fontSize.base};
               color: ${theme.colors.text.secondary};
               line-height: 1.6;
               margin: 0 0 ${theme.spacing.lg} 0;
             `}>
               {user.bio}
-            </p>
+            </Text>
           )}
-        </div>
+        </Container>
 
         {showEditButton && (
-          <button
-            className={css`
-              background-color: ${isEditing ? theme.colors.semantic.warning : theme.colors.brand[500]};
-              color: ${theme.colors.background.transparent};
-              border: none;
-              padding: ${theme.spacing.sm} ${theme.spacing.lg};
-              border-radius: ${theme.radius.md};
-              font-weight: ${theme.typography.fontWeight.medium};
-              cursor: pointer;
-              transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-              
-              &:hover {
-                background-color: ${isEditing ? theme.colors.semantic.warning : theme.colors.brand[600]};
-              }
-            `}
+          <Button
+            variant={isEditing ? "warning" : "primary"}
+            size="md"
+            theme={theme}
             onClick={this.handleEditToggle}
+            className={css`
+              font-weight: ${theme.typography.fontWeight.medium};
+            `}
           >
             {isEditing ? 'Cancel' : 'Edit Profile'}
-          </button>
+          </Button>
         )}
       </div>
     );
@@ -344,89 +342,89 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
         margin-bottom: ${theme.spacing.xl};
       `}>
         {user.stats.followers && (
-          <div className={css`
+          <Container variant="default" className={css`
             text-align: center;
           `}>
-            <div className={css`
+            <Text variant="h3" className={css`
               font-size: ${theme.typography.fontSize['2xl']};
               font-weight: ${theme.typography.fontWeight.bold};
               color: ${theme.colors.text.primary};
             `}>
               {user.stats.followers}
-            </div>
-            <div className={css`
+            </Text>
+            <Text variant="caption" className={css`
               font-size: ${theme.typography.fontSize.sm};
               color: ${theme.colors.text.secondary};
               margin-top: ${theme.spacing.xs};
             `}>
               Followers
-            </div>
-          </div>
+            </Text>
+          </Container>
         )}
 
         {user.stats.following && (
-          <div className={css`
+          <Container variant="default" className={css`
             text-align: center;
           `}>
-            <div className={css`
+            <Text variant="h3" className={css`
               font-size: ${theme.typography.fontSize['2xl']};
               font-weight: ${theme.typography.fontWeight.bold};
               color: ${theme.colors.text.primary};
             `}>
               {user.stats.following}
-            </div>
-            <div className={css`
+            </Text>
+            <Text variant="caption" className={css`
               font-size: ${theme.typography.fontSize.sm};
               color: ${theme.colors.text.secondary};
               margin-top: ${theme.spacing.xs};
             `}>
               Following
-            </div>
-          </div>
+            </Text>
+          </Container>
         )}
 
         {user.stats.posts && (
-          <div className={css`
+          <Container variant="default" className={css`
             text-align: center;
           `}>
-            <div className={css`
+            <Text variant="h3" className={css`
               font-size: ${theme.typography.fontSize['2xl']};
               font-weight: ${theme.typography.fontWeight.bold};
               color: ${theme.colors.text.primary};
             `}>
               {user.stats.posts}
-            </div>
-            <div className={css`
+            </Text>
+            <Text variant="caption" className={css`
               font-size: ${theme.typography.fontSize.sm};
               color: ${theme.colors.text.secondary};
               margin-top: ${theme.spacing.xs};
             `}>
               Posts
-            </div>
-          </div>
+            </Text>
+          </Container>
         )}
 
         {user.stats.likes && (
-          <div className={css`
+          <Container variant="default" className={css`
             text-align: center;
           `}>
-            <div className={css`
+            <Text variant="h3" className={css`
               font-size: ${theme.typography.fontSize['2xl']};
               font-weight: ${theme.typography.fontWeight.bold};
               color: ${theme.colors.text.primary};
             `}>
               {user.stats.likes}
-            </div>
-            <div className={css`
+            </Text>
+            <Text variant="caption" className={css`
               font-size: ${theme.typography.fontSize.sm};
               color: ${theme.colors.text.secondary};
               margin-top: ${theme.spacing.xs};
             `}>
               Likes
-            </div>
-          </div>
+            </Text>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -442,41 +440,37 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     const actionsStyles = createProfileActionsStyles(theme);
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         ${actionsStyles}
         display: flex;
         gap: ${theme.spacing.md};
         margin-bottom: ${theme.spacing.xl};
       `}>
         {showFollowButton && user.id !== 'current' && (
-          <button
-            className={css`
-              background-color: ${isFollowing ? theme.colors.neutral[200] : theme.colors.brand[500]};
-              color: ${isFollowing ? theme.colors.text.primary : theme.colors.background.transparent};
-              border: 1px solid ${isFollowing ? theme.colors.neutral[300] : theme.colors.brand[500]};
-              padding: ${theme.spacing.sm} ${theme.spacing.lg};
-              border-radius: ${theme.radius.md};
-              font-weight: ${theme.typography.fontWeight.medium};
-              cursor: pointer;
-              transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-              flex: 1;
-              
-              &:hover {
-                background-color: ${isFollowing ? theme.colors.neutral[300] : theme.colors.brand[600]};
-                border-color: ${isFollowing ? theme.colors.neutral[400] : theme.colors.brand[600]};
-              }
-            `}
+          <Button
+            variant={isFollowing ? "outline" : "primary"}
+            size="md"
+            theme={theme}
             onClick={this.handleFollowToggle}
+            className={css`
+              font-weight: ${theme.typography.fontWeight.medium};
+              flex: 1;
+            `}
           >
             {isFollowing ? 'Following' : 'Follow'}
-          </button>
+          </Button>
         )}
 
         {showMessageButton && user.id !== 'current' && (
-          <button
+          <Button
+            variant="secondary"
+            size="md"
+            theme={theme}
+            onClick={this.handleMessageClick}
             className={css`
-              background-color: ${theme.colors.neutral[100]};
-              color: ${theme.colors.text.primary};
+              font-weight: ${theme.typography.fontWeight.medium};
+              flex: 1;
+            `}
               border: 1px solid ${theme.colors.neutral[200]};
               padding: ${theme.spacing.sm} ${theme.spacing.lg};
               border-radius: ${theme.radius.md};
@@ -493,9 +487,9 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             onClick={() => this.props.onMessage?.(user.id)}
           >
             Message
-          </button>
+          </Button>
         )}
-      </div>
+      </Container>
     );
   };
 

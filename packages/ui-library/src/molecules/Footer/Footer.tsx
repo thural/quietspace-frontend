@@ -18,16 +18,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Footer Component
  * 
- * Enterprise-grade footer component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Enterprise-grade footer component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class Footer extends React.PureComponent<IFooterProps, IFooterState> {
   static defaultProps: Partial<IFooterProps> = {
@@ -291,7 +293,7 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
    * Render logo
    */
   private renderLogo = (): ReactNode => {
-    const { logoRender, logo, title } = this.props;
+    const { logoRender, logo, title, theme } = this.props;
 
     if (logoRender) {
       return logoRender();
@@ -299,7 +301,17 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
 
     return (
       <Container variant="default" className="footer-logo" onClick={this.handleLogoClick}>
-        {logo || (
+        {logo && typeof logo === 'string' ? (
+          <Image
+            theme={theme}
+            src={logo}
+            alt={title || 'Footer Logo'}
+            fit="contain"
+            className="footer-logo-image"
+          />
+        ) : logo ? (
+          logo
+        ) : (
           <Text variant="h3" className="footer-logo-text">
             {title || 'Footer'}
           </Text>
@@ -312,11 +324,19 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
    * Render loading state
    */
   private renderLoading = (): ReactNode => {
-    const { loadingMessage } = this.props;
+    const { loadingMessage, theme } = this.props;
 
     return (
       <Container variant="default" className="footer-loading">
-        <Container variant="default" className="footer-spinner">⏳</Container>
+        <StatusIndicator
+          theme={theme}
+          status="loading"
+          text=""
+          position="inline"
+          size="sm"
+          variant="subtle"
+          className="footer-spinner"
+        />
         <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
@@ -329,34 +349,19 @@ class Footer extends React.PureComponent<IFooterProps, IFooterState> {
     const { theme } = this.props;
 
     return (
-      <Container variant="default" className={css`
-        padding: ${theme.spacing.lg};
-        background: ${theme.colors.semantic.error};
-        color: ${theme.colors.text.inverse};
-        border-radius: ${theme.radius.md};
-        text-align: center;
-      `}>
-        <Text variant="h4" className={css`
-          font-size: ${theme.typography.fontSize.lg};
-          font-weight: ${theme.typography.fontWeight.semibold};
-          margin-bottom: ${theme.spacing.sm};
-        `}>
-          🚨 Footer Error
-        </Text>
-
-        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
-          {error.message}
-        </Text>
-
-        <Button
-          variant="primary"
-          size="sm"
-          theme={theme}
-          onClick={() => window.location.reload()}
-        >
-          <Text variant="body2">🔄 Reload</Text>
-        </Button>
-      </Container>
+      <StatusIndicator
+        theme={theme}
+        status="error"
+        text={`Footer Error: ${error.message}`}
+        position="inline"
+        size="md"
+        variant="solid"
+        className={css`
+          padding: ${theme.spacing.lg};
+          border-radius: ${theme.radius.md};
+          text-align: center;
+        `}
+      />
     );
   };
 

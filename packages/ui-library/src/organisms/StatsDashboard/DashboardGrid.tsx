@@ -20,13 +20,18 @@ import { createDashboardGridStyles } from './styles/StatsDashboard.styles';
 
 // Import atoms for composition
 import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Dashboard Grid Component
  * 
- * A comprehensive dashboard grid that provides widget management,
- * drag-and-drop reordering, responsive layouts, and widget states.
- * Follows atomic design principles as an organism component.
+ * A comprehensive dashboard grid with atomic composition.
+ * Refactored to use Container and StatusIndicator atoms for better
+ * separation of concerns and reusability.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0
  */
 export class DashboardGrid extends React.PureComponent<IDashboardGridProps, IDashboardGridState> {
   static defaultProps: Partial<IDashboardGridProps> = {
@@ -349,7 +354,8 @@ export class DashboardGrid extends React.PureComponent<IDashboardGridProps, IDas
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         ref={this.gridRef}
         className={combinedClassName}
         data-testid={testId}
@@ -362,8 +368,9 @@ export class DashboardGrid extends React.PureComponent<IDashboardGridProps, IDas
           const state = widgetStates[widget.id] || { minimized: false, loading: false };
           
           return (
-            <div
+            <Container
               key={widget.id}
+              variant="default"
               className="dashboard-widget"
               data-widget-id={widget.id}
               data-widget-index={index.toString()}
@@ -385,8 +392,8 @@ export class DashboardGrid extends React.PureComponent<IDashboardGridProps, IDas
             >
               {/* Widget Header */}
               {(widget.title || widget.config?.collapsible || widget.config?.draggable) && (
-                <div className="widget-header">
-                  <div className="widget-title">
+                <Container variant="default" className="widget-header">
+                  <Container variant="default" className="widget-title">
                     <Text 
                       theme={gridTheme}
                       variant="h4"
@@ -396,31 +403,43 @@ export class DashboardGrid extends React.PureComponent<IDashboardGridProps, IDas
                     </Text>
                   </div>
                   
-                  <div className="widget-controls">
+                  <Container variant="default" className="widget-controls">
                     {widget.config?.collapsible && (
-                      <button
-                        className="control-button"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        theme={gridTheme}
                         onClick={() => this.handleWidgetMinimize(widget.id, !state.minimized)}
                         title={state.minimized ? 'Expand' : 'Minimize'}
+                        className="control-button"
                       >
-                        {state.minimized ? '□' : '▢'}
-                      </button>
+                        <Text variant="body2">
+                          {state.minimized ? '□' : '▢'}
+                        </Text>
+                      </Button>
                     )}
                     
                     {widget.config?.draggable && (
-                      <button
-                        className="control-button"
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        theme={gridTheme}
                         title="Drag to reorder"
+                        className="control-button"
                       >
-                        ⋮⋮
-                      </button>
+                        <Text variant="body2">
+                          ⋮⋮
+                        </Text>
+                      </Button>
                     )}
-                  </div>
-                </div>
+                  </Container>
+                </Container>
+                </Container>
               )}
               
               {/* Widget Content */}
-              <div 
+              <Container 
+                variant="default"
                 className="widget-content"
                 style={{
                   display: state.minimized ? 'none' : 'block',
@@ -428,7 +447,7 @@ export class DashboardGrid extends React.PureComponent<IDashboardGridProps, IDas
                 }}
               >
                 {widget.content || (
-                  <div style={{ 
+                  <Container variant="default" style={{ 
                     padding: gridTheme.spacing.md,
                     textAlign: 'center',
                     color: gridTheme.colors.text.secondary 
@@ -439,13 +458,13 @@ export class DashboardGrid extends React.PureComponent<IDashboardGridProps, IDas
                     <Text theme={gridTheme} variant="body2" style={{ marginTop: gridTheme.spacing.sm }}>
                       {widget.size ? `Size: ${widget.size.width}x${widget.size.height}` : 'Default size'}
                     </Text>
-                  </div>
+                  </Container>
                 )}
-              </div>
-            </div>
+              </Container>
+            </Container>
           );
         })}
-      </div>
+      </Container>
     );
   }
 }

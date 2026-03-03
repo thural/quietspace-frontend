@@ -16,6 +16,8 @@ import type { IInputBoxStyledProps, IInputBoxStyledState } from './interfaces/II
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Input from '../../atoms/Input';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Input Box Styled Component
@@ -172,14 +174,20 @@ class InputBoxStyled extends PureComponent<IInputBoxStyledProps, IInputBoxStyled
    * Render error message
    */
   private renderError = (): ReactNode => {
-    const { error } = this.props;
+    const { error, theme } = this.props;
 
     if (!error) return null;
 
     return (
-      <Text variant="body2" className={this.createErrorStyles()}>
-        {typeof error === 'string' ? error : error?.message}
-      </Text>
+      <StatusIndicator
+        theme={theme}
+        status="error"
+        text={typeof error === 'string' ? error : error?.message}
+        position="inline"
+        size="sm"
+        variant="subtle"
+        className={this.createErrorStyles()}
+      />
     );
   };
 
@@ -213,10 +221,12 @@ class InputBoxStyled extends PureComponent<IInputBoxStyledProps, IInputBoxStyled
         style={style}
       >
         {label && (
-          <label className={this.createLabelStyles()}>
-            {label}
-            {required && <Text variant="body2" style={{ color: 'red', marginLeft: '4px' }}>*</Text>}
-          </label>
+          <Container variant="default" className={this.createLabelStyles()}>
+            <Text variant="body2" weight="medium" as="label">
+              {label}
+              {required && <Text variant="body2" style={{ color: 'red', marginLeft: '4px' }}>*</Text>}
+            </Text>
+          </Container>
         )}
 
         {children}
