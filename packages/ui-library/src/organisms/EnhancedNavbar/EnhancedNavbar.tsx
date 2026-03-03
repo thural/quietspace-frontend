@@ -1,0 +1,681 @@
+/**
+ * Enhanced Navbar Component
+ * 
+ * Enterprise-grade navbar with multi-section navigation,
+ * search integration, tooltips, and responsive design.
+ * 
+ * @author QuietSpace UI Library
+ * @version 1.0.0
+ */
+
+import * as React from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { 
+  IEnhancedNavbarProps, 
+  IEnhancedNavbarState,
+  NavbarSection,
+  NavbarSearchSuggestion,
+  HeaderNavigationItem,
+  NavbarNotification
+} from './interfaces/EnhancedNavbar.types';
+import {
+  createEnhancedNavbarStyles,
+  createNavbarContainerStyles,
+  createNavbarSectionStyles,
+  createNavbarSearchStyles,
+  createMobileMenuStyles
+} from './styles/EnhancedNavbar.styles';
+
+// Import atoms for composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
+
+/**
+ * Enhanced Navbar Component
+ * 
+ * A comprehensive navigation bar that provides multi-section layout,
+ * integrated search functionality, tooltips, and fully responsive design.
+ * Follows atomic design principles as an organism component.
+ */
+export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IEnhancedNavbarState> {
+  static defaultProps: Partial<IEnhancedNavbarProps> = {
+    variant: 'default',
+    size: 'md',
+    layout: 'default',
+    sticky: false,
+    transparent: false,
+    height: 64,
+    sections: {
+      brand: true,
+      navigation: true,
+      search: false,
+      actions: true,
+      user: true,
+      notifications: true
+    },
+    container: {
+      maxWidth: 'xl',
+      centered: true,
+      padding: true
+    },
+    responsive: {
+      mobile: {
+        layout: 'collapsible',
+        hideSections: ['search'],
+        showHamburger: true
+      }
+    },
+    animations: {
+      enabled: true,
+      duration: 300,
+      easing: 'ease',
+      stagger: 50
+    },
+    testId: 'enhanced-navbar'
+  };
+
+  private navbarRef = React.createRef<HTMLDivElement>();
+  private searchTimeout: NodeJS.Timeout | null = null;
+  private resizeObserver: ResizeObserver | null = null;
+
+  constructor(props: IEnhancedNavbarProps) {
+    super(props);
+    
+    this.state = {
+      searchQuery: '',
+      searchSuggestions: [],
+      searchActive: false,
+      searchLoading: false,
+      mobileMenuOpen: false,
+      userMenuOpen: false,
+      notificationPanelOpen: false,
+      activeNavigationItem: null,
+      activeSection: null,
+      scrollPosition: 0,
+      isScrolled: false,
+      viewportWidth: 0,
+      currentBreakpoint: 'desktop'
+    };
+  }
+
+  /**
+   * Component did mount - initialize listeners
+   */
+  public componentDidMount(): void {
+    this.initializeEventListeners();
+    this.updateViewportWidth();
+    this.updateScrollPosition();
+  }
+
+  /**
+   * Component did update - handle prop changes
+   */
+  public componentDidUpdate(prevProps: IEnhancedNavbarProps): void {
+    // Handle scroll-based transparency changes
+    if (prevProps.transparent !== this.props.transparent) {
+      this.updateScrollPosition();
+    }
+  }
+
+  /**
+   * Component will unmount - cleanup listeners
+   */
+  public componentWillUnmount(): void {
+    this.cleanupEventListeners();
+    if (this.searchTimeout) {
+      clearTimeout(this.searchTimeout);
+    }
+  }
+
+  /**
+   * Initialize event listeners
+   */
+  private initializeEventListeners = (): void => {
+    // Scroll listener for transparency effects
+    if (this.props.transparent) {
+      window.addEventListener('scroll', this.handleScroll);
+    }
+
+    // Resize observer for responsive behavior
+    if (typeof window !== 'undefined' && window.ResizeObserver) {
+      this.resizeObserver = new ResizeObserver(this.handleResize);
+      if (this.navbarRef.current) {
+        this.resizeObserver.observe(this.navbarRef.current);
+      }
+    }
+
+    // Escape key handler
+    document.addEventListener('keydown', this.handleDocumentKeydown);
+  };
+
+  /**
+   * Cleanup event listeners
+   */
+  private cleanupEventListeners = (): void => {
+    if (this.props.transparent) {
+      window.removeEventListener('scroll', this.handleScroll);
+    }
+    
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
+    
+    document.removeEventListener('keydown', this.handleDocumentKeydown);
+  };
+
+  /**
+   * Handle scroll events
+   */
+  private handleScroll = (): void => {
+    this.updateScrollPosition();
+  };
+
+  /**
+   * Handle resize events
+   */
+  private handleResize = (): void => {
+    this.updateViewportWidth();
+  };
+
+  /**
+   * Handle document keydown events
+   */
+  private handleDocumentKeydown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') {
+      this.closeAllMenus();
+    }
+  };
+
+  /**
+   * Update scroll position and scrolled state
+   */
+  private updateScrollPosition = (): void => {
+    const scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
+    const isScrolled = scrollPosition > 10;
+    
+    this.setState({
+      scrollPosition,
+      isScrolled
+    });
+  };
+
+  /**
+   * Update viewport width and breakpoint
+   */
+  private updateViewportWidth = (): void => {
+    const width = window.innerWidth;
+    let breakpoint: 'mobile' | 'tablet' | 'desktop' = 'desktop';
+    
+    if (width <= 768) {
+      breakpoint = 'mobile';
+    } else if (width <= 1024) {
+      breakpoint = 'tablet';
+    }
+    
+    this.setState({
+      viewportWidth: width,
+      currentBreakpoint: breakpoint
+    });
+  };
+
+  /**
+   * Handle search input change
+   */
+  private handleSearchChange = (value: string): void => {
+    this.setState({ searchQuery: value });
+    
+    // Debounce search
+    if (this.searchTimeout) {
+      clearTimeout(this.searchTimeout);
+    }
+    
+    const { search } = this.props;
+    if (search?.debounceTime && search.debounceTime > 0) {
+      this.searchTimeout = setTimeout(() => {
+        this.performSearch(value);
+      }, search.debounceTime);
+    } else {
+      this.performSearch(value);
+    }
+  };
+
+  /**
+   * Perform search operation
+   */
+  private performSearch = async (query: string): Promise<void> => {
+    const { search, onSearch } = this.props;
+    const { minQueryLength = 2 } = search || {};
+    
+    if (query.length < minQueryLength) {
+      this.setState({ searchSuggestions: [] });
+      return;
+    }
+    
+    this.setState({ searchLoading: true });
+    
+    try {
+      // Use provided suggestions or call search handler
+      let suggestions: NavbarSearchSuggestion[] = [];
+      
+      if (search?.suggestions) {
+        // Filter suggestions based on query
+        suggestions = search.suggestions.filter(suggestion =>
+          suggestion.text.toLowerCase().includes(query.toLowerCase())
+        );
+      } else if (onSearch) {
+        // Call external search handler
+        await onSearch(query, suggestions);
+      }
+      
+      this.setState({ 
+        searchSuggestions: suggestions,
+        searchLoading: false 
+      });
+    } catch (error) {
+      console.error('Search failed:', error);
+      this.setState({ 
+        searchSuggestions: [],
+        searchLoading: false 
+      });
+    }
+  };
+
+  /**
+   * Handle search focus
+   */
+  private handleSearchFocus = (): void => {
+    this.setState({ searchActive: true });
+  };
+
+  /**
+   * Handle search blur
+   */
+  private handleSearchBlur = (): void => {
+    // Delay blur to allow suggestion clicks
+    setTimeout(() => {
+      this.setState({ searchActive: false });
+    }, 200);
+  };
+
+  /**
+   * Handle search submission
+   */
+  private handleSearchSubmit = (query: string, suggestion?: NavbarSearchSuggestion): void => {
+    const { onSearch, search } = this.props;
+    
+    if (suggestion?.onClick) {
+      suggestion.onClick(suggestion);
+    } else if (onSearch) {
+      onSearch(query, suggestion ? [suggestion] : undefined);
+    }
+    
+    // Clear search if configured
+    if (search?.clearOnSelection) {
+      this.setState({ 
+        searchQuery: '',
+        searchSuggestions: [],
+        searchActive: false 
+      });
+    }
+  };
+
+  /**
+   * Handle navigation item click
+   */
+  private handleNavigationClick = (item: HeaderNavigationItem, section: NavbarSection): void => {
+    const { onNavigationClick } = this.props;
+    
+    this.setState({ 
+      activeNavigationItem: item,
+      activeSection: section 
+    });
+    
+    if (item.onClick) {
+      item.onClick();
+    } else if (onNavigationClick) {
+      onNavigationClick(item, section);
+    }
+    
+    // Close mobile menu if open
+    if (this.state.mobileMenuOpen) {
+      this.handleMobileMenuToggle(false);
+    }
+  };
+
+  /**
+   * Handle action click
+   */
+  private handleActionClick = (action: any): void => {
+    const { onActionClick } = this.props;
+    
+    if (action.onClick) {
+      action.onClick();
+    } else if (onActionClick) {
+      onActionClick(action);
+    }
+  };
+
+  /**
+   * Handle user menu toggle
+   */
+  private handleUserMenuToggle = (open: boolean): void => {
+    this.setState({ 
+      userMenuOpen: open,
+      notificationPanelOpen: false // Close other menus
+    });
+  };
+
+  /**
+   * Handle notification panel toggle
+   */
+  private handleNotificationPanelToggle = (open: boolean): void => {
+    this.setState({ 
+      notificationPanelOpen: open,
+      userMenuOpen: false // Close other menus
+    });
+  };
+
+  /**
+   * Handle mobile menu toggle
+   */
+  private handleMobileMenuToggle = (open: boolean): void => {
+    const { onMobileMenuToggle } = this.props;
+    
+    this.setState({ mobileMenuOpen: open });
+    
+    if (onMobileMenuToggle) {
+      onMobileMenuToggle(open);
+    }
+  };
+
+  /**
+   * Close all menus
+   */
+  private closeAllMenus = (): void => {
+    this.setState({
+      mobileMenuOpen: false,
+      userMenuOpen: false,
+      notificationPanelOpen: false,
+      searchActive: false
+    });
+  };
+
+  /**
+   * Validates component props
+   */
+  private validateProps = (props: IEnhancedNavbarProps): boolean => {
+    if (!props.sections || Object.keys(props.sections).length === 0) {
+      console.warn('EnhancedNavbar: No sections provided');
+      return false;
+    }
+    
+    return true;
+  };
+
+  /**
+   * Validates theme prop presence
+   */
+  private validateTheme = (): void => {
+    if (!this.props.theme) {
+      throw new Error('EnhancedNavbar component requires a theme prop');
+    }
+  };
+
+  /**
+   * Get theme for styling
+   */
+  private getTheme = (): ThemeTokens => {
+    this.validateTheme();
+    return this.props.theme!;
+  };
+
+  /**
+   * Render brand section
+   */
+  private renderBrandSection = (): React.ReactNode => {
+    const { theme, brand } = this.props;
+    const sectionStyles = createNavbarSectionStyles(theme, 'brand');
+    
+    if (!this.props.sections.brand) return null;
+    
+    return (
+      <div className={sectionStyles}>
+        {brand?.url ? (
+          <a href={brand.url} onClick={brand.onClick}>
+            {brand?.logo || brand?.title || 'Brand'}
+          </a>
+        ) : (
+          <div onClick={brand?.onClick}>
+            {brand?.logo || brand?.title || 'Brand'}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  /**
+   * Render navigation section
+   */
+  private renderNavigationSection = (): React.ReactNode => {
+    const { theme, sections } = this.props;
+    const { activeNavigationItem } = this.state;
+    
+    const navSection = sections.navigation;
+    if (!navSection || typeof navSection === 'boolean') return null;
+    
+    const sectionStyles = createNavbarSectionStyles(theme, 'navigation', navSection);
+    
+    return (
+      <div className={sectionStyles}>
+        {navSection.items.map(item => (
+          <button
+            key={item.id}
+            className={`nav-item ${activeNavigationItem?.id === item.id ? 'active' : ''}`}
+            onClick={() => this.handleNavigationClick(item, 'navigation')}
+            disabled={item.disabled}
+          >
+            {item.icon}
+            {item.label}
+            {item.badge}
+          </button>
+        ))}
+      </div>
+    );
+  };
+
+  /**
+   * Render search section
+   */
+  private renderSearchSection = (): React.ReactNode => {
+    const { theme, search } = this.props;
+    const { searchQuery, searchActive, searchLoading, searchSuggestions } = this.state;
+    
+    if (!this.props.sections.search || !search) return null;
+    
+    const sectionStyles = createNavbarSectionStyles(theme, 'search');
+    const searchStyles = createNavbarSearchStyles(theme, {
+      width: search.width,
+      active: searchActive,
+      loading: searchLoading
+    });
+    
+    return (
+      <div className={`${sectionStyles} ${search.width === 'full' ? 'full-width' : ''}`}>
+        <div className={searchStyles}>
+          <div className="search-icon">🔍</div>
+          <input
+            type="text"
+            className="search-input"
+            placeholder={search.placeholder || 'Search...'}
+            value={searchQuery}
+            onChange={(e) => this.handleSearchChange(e.target.value)}
+            onFocus={this.handleSearchFocus}
+            onBlur={this.handleSearchBlur}
+          />
+          {searchLoading && <div className="search-loading" />}
+          
+          {searchActive && searchSuggestions.length > 0 && (
+            <div className="search-suggestions">
+              {searchSuggestions.map(suggestion => (
+                <div
+                  key={suggestion.id}
+                  className="suggestion-item"
+                  onClick={() => this.handleSearchSubmit(searchQuery, suggestion)}
+                >
+                  {suggestion.icon && <div className="suggestion-icon">{suggestion.icon}</div>}
+                  <div className="suggestion-content">
+                    <div className="suggestion-text">{suggestion.text}</div>
+                    {suggestion.description && (
+                      <div className="suggestion-description">{suggestion.description}</div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  /**
+   * Render actions section
+   */
+  private renderActionsSection = (): React.ReactNode => {
+    const { theme, actions } = this.props;
+    
+    if (!this.props.sections.actions || !actions) return null;
+    
+    const sectionStyles = createNavbarSectionStyles(theme, 'actions');
+    
+    return (
+      <div className={sectionStyles}>
+        {actions.map(action => (
+          <Button
+            key={action.id}
+            theme={theme}
+            variant={action.variant || 'ghost'}
+            size="sm"
+            onClick={() => this.handleActionClick(action)}
+            disabled={action.disabled}
+            loading={action.loading}
+          >
+            {action.icon}
+            {action.label}
+            {action.badge}
+          </Button>
+        ))}
+      </div>
+    );
+  };
+
+  /**
+   * Main render method
+   */
+  public override render(): React.ReactNode {
+    const {
+      theme,
+      variant,
+      size,
+      layout,
+      sticky,
+      transparent,
+      height,
+      sections,
+      container,
+      responsive,
+      className = '',
+      testId = 'enhanced-navbar'
+    } = this.props;
+
+    const { isScrolled, mobileMenuOpen } = this.state;
+
+    // Validate props
+    if (!this.validateProps(this.props)) {
+      return null;
+    }
+
+    // Get theme
+    const navbarTheme = this.getTheme();
+
+    // Generate styles
+    const navbarStyles = createEnhancedNavbarStyles(navbarTheme, {
+      variant,
+      size,
+      height,
+      sticky,
+      transparent,
+      isScrolled
+    });
+    
+    const containerStyles = createNavbarContainerStyles(navbarTheme, container);
+    const mobileMenuStyles = createMobileMenuStyles(navbarTheme, {
+      open: mobileMenuOpen,
+      layout: responsive?.mobile?.layout
+    });
+
+    // Combine class names
+    const combinedClassName = [
+      navbarStyles,
+      className
+    ].filter(Boolean).join(' ');
+
+    return (
+      <>
+        <nav
+          ref={this.navbarRef}
+          className={combinedClassName}
+          data-testid={testId}
+          data-scrolled={isScrolled}
+          data-mobile-menu-open={mobileMenuOpen}
+        >
+          <div className={containerStyles}>
+            {/* Mobile menu button */}
+            {responsive?.mobile?.showHamburger && (
+              <button
+                className="mobile-menu-button"
+                onClick={() => this.handleMobileMenuToggle(!mobileMenuOpen)}
+              >
+                {mobileMenuOpen ? '✕' : '☰'}
+              </button>
+            )}
+            
+            {/* Brand section */}
+            {this.renderBrandSection()}
+            
+            {/* Navigation section */}
+            {this.renderNavigationSection()}
+            
+            {/* Search section */}
+            {this.renderSearchSection()}
+            
+            {/* Spacer for split layout */}
+            {layout === 'split' && <div style={{ flex: 1 }} />}
+            
+            {/* Actions section */}
+            {this.renderActionsSection()}
+          </div>
+        </nav>
+        
+        {/* Mobile menu overlay and panel */}
+        <div className={mobileMenuStyles}>
+          <div 
+            className="mobile-menu-overlay"
+            onClick={() => this.handleMobileMenuToggle(false)}
+          />
+          <div className="mobile-menu-panel">
+            {/* Mobile menu content */}
+            <div style={{ padding: navbarTheme.spacing.lg }}>
+              {this.renderNavigationSection()}
+              {this.renderActionsSection()}
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
+}
+
+export default EnhancedNavbar;

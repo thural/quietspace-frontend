@@ -5,6 +5,9 @@
  * These are page-level layouts that combine organisms and molecules.
  */
 
+// Error page templates
+export * from './ErrorPages';
+
 // Layout templates
 export { default as PageLayout, type IPageLayoutProps } from './PageLayout';
 

@@ -8,6 +8,7 @@ export * from './TestComponent';
 // Layout atoms - properly migrated
 export * from './Container';
 export * from './BoxStyled';
+export * from './Grid';
 
 // Typography atoms - properly migrated
 export * from './Text';
@@ -25,6 +26,9 @@ export type { ISwitchUnifiedProps } from './Switch/interfaces';
 // Calendar components - use unified implementation
 export { CalendarHeaderUnified as CalendarHeader } from './calendar/CalendarHeaderUnified';
 export type { ICalendarHeaderUnifiedProps } from './calendar/interfaces/CalendarHeaderUnified';
+
+// Sliders & Range Inputs
+export * from './Sliders';
 
 // Other atoms will be added as they are migrated
 export * from './CenterContainer';
