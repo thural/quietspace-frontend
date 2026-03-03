@@ -11,6 +11,9 @@
 // Main components
 export { default as TableOfContents } from './TableOfContents';
 
+// TOC variants
+export { default as SidebarTOC } from './SidebarTOC';
+
 // Type exports
 export type {
   ITableOfContentsProps,
@@ -28,7 +31,9 @@ export type {
   ScrollSpyConfig,
   IScrollSpyProps,
   IScrollSpyState,
-  INavigationTreeProps
+  INavigationTreeProps,
+  ISidebarTOCItem,
+  ISidebarTOCProps
 } from './interfaces/TableOfContents.types';
 
 // Style exports

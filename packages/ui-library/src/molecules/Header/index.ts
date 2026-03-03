@@ -11,6 +11,12 @@
 // Component export
 export { default } from './Header';
 
+// Header variants
+export { default as TabbedHeader } from './TabbedHeader';
+export { default as SearchHeader } from './SearchHeader';
+export { default as UserHeader } from './UserHeader';
+export { default as ActionHeader } from './ActionHeader';
+
 // Interface exports
 export type {
   IHeaderProps,
@@ -21,7 +27,15 @@ export type {
   HeaderAction,
   HeaderVariant,
   HeaderLayout,
-  HeaderSize
+  HeaderSize,
+  ITabItem,
+  ITabbedHeaderProps,
+  ISearchSuggestion,
+  ISearchHeaderProps,
+  INotificationItem,
+  IUserHeaderProps,
+  IActionItem,
+  IActionHeaderProps
 } from './interfaces';
 
 // Style exports

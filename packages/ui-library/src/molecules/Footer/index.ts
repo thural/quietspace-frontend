@@ -11,6 +11,10 @@
 // Component export
 export { default } from './Footer';
 
+// Footer variants
+export { default as MinimalFooter } from './MinimalFooter';
+export { default as MegaFooter } from './MegaFooter';
+
 // Interface exports
 export type {
   IFooterProps,
@@ -20,7 +24,11 @@ export type {
   FooterSocialLink,
   FooterSection,
   FooterVariant,
-  FooterLayout
+  FooterLayout,
+  IMinimalFooterProps,
+  IFooterSectionItem,
+  IFooterSection,
+  IMegaFooterProps
 } from './interfaces';
 
 // Style exports

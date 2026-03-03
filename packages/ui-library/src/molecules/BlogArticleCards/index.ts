@@ -11,6 +11,11 @@
 // Main components
 export { default as BlogArticleCard } from './BlogArticleCard';
 export { default as BlogArticleGrid } from './BlogArticleGrid';
+export { default as FeaturedArticleCard } from './FeaturedArticleCard';
+export { default as ListArticleCard } from './ListArticleCard';
+export { default as MagazineArticleCard } from './MagazineArticleCard';
+export { default as NewsletterArticleCard } from './NewsletterArticleCard';
+export { default as GridArticleCard } from './GridArticleCard';
 
 // Type exports
 export type {
@@ -25,7 +30,12 @@ export type {
   ArticleMetadata,
   IBlogArticleGridProps,
   IBlogArticleListProps,
-  IArticleAuthorProps
+  IArticleAuthorProps,
+  IFeaturedArticleCardProps,
+  IListArticleCardProps,
+  IMagazineArticleCardProps,
+  INewsletterArticleCardProps,
+  IGridArticleCardProps
 } from './interfaces/BlogArticleCards.types';
 
 // Style exports

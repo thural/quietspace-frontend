@@ -12,6 +12,10 @@
 export { default as Banner } from './Banner';
 export { default as BannerContainer } from './BannerContainer';
 
+// Banner variants
+export { default as NotificationBanner } from './NotificationBanner';
+export { default as AlertBanner } from './AlertBanner';
+
 // Type exports
 export type {
   IBannerProps,
@@ -31,7 +35,9 @@ export type {
   IPromotionBannerProps,
   IAnnouncementBannerProps,
   IBannerManagerProps,
-  IBannerManagerState
+  IBannerManagerState,
+  INotificationBannerProps as INotificationBannerComponentProps,
+  IAlertBannerProps
 } from './interfaces/BannerSystem.types';
 
 // Style exports

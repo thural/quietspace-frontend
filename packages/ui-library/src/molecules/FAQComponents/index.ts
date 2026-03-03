@@ -11,6 +11,11 @@
 // Main components
 export { default as FAQ } from './FAQ';
 
+// FAQ variants
+export { default as AccordionFAQ } from './AccordionFAQ';
+export { default as TabbedFAQ } from './TabbedFAQ';
+export { default as SearchableFAQ } from './SearchableFAQ';
+
 // Type exports
 export type {
   IFAQProps,
@@ -28,7 +33,14 @@ export type {
   IFAQCategoryProps,
   IFAQAccordionProps,
   IFAQAccordionState,
-  IFAQFilterProps
+  IFAQFilterProps,
+  IAccordionFAQItem,
+  IAccordionFAQProps,
+  ITabbedFAQCategory,
+  ITabbedFAQItem,
+  ITabbedFAQProps,
+  ISearchableFAQItem,
+  ISearchableFAQProps
 } from './interfaces/FAQComponents.types';
 
 // Style exports

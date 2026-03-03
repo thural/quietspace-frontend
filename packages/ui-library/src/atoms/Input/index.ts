@@ -11,6 +11,10 @@
 // Component export
 export { default as Input } from './Input';
 
+// Input variants
+export { default as NumberInput } from './NumberInput';
+export { default as EnhancedFileInput } from './EnhancedFileInput';
+
 // Interface exports
 export type {
     IInputProps,

@@ -14,6 +14,7 @@ export { default as Slider } from './Slider';
 // Specialized slider components
 export { default as VolumeSlider } from './VolumeSlider';
 export { default as PriceSlider } from './PriceSlider';
+export { default as EnhancedRangeInput } from './EnhancedRangeInput';
 
 // Type exports
 export type {

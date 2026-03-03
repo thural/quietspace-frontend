@@ -12,3 +12,11 @@ export type {
     ButtonVariant,
     ButtonType
 } from './IButton';
+
+export type {
+    IIconButtonProps,
+    IButtonGroupItem,
+    IButtonGroupProps,
+    IFloatingButtonProps,
+    ILoadingButtonProps
+} from './ButtonVariants';

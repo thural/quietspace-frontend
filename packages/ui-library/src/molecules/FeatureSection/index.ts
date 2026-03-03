@@ -11,6 +11,11 @@
 // Component export
 export { FeatureSection as default } from './FeatureSection';
 
+// Feature section variants
+export { default as GridFeatureSection } from './GridFeatureSection';
+export { default as TimelineFeatureSection } from './TimelineFeatureSection';
+export { default as TabbedFeatureSection } from './TabbedFeatureSection';
+
 // Interface exports
 export type {
   IFeatureSectionProps,
@@ -20,7 +25,14 @@ export type {
   FeatureCategory,
   FeatureSectionAction,
   FeatureSectionVariant,
-  FeatureSectionLayout
+  FeatureSectionLayout,
+  IGridFeatureItem,
+  IGridFeatureSectionProps,
+  ITimelineFeatureItem,
+  ITimelineFeatureSectionProps,
+  IFeatureCategory as ITabbedFeatureCategory,
+  ITabbedFeatureItem,
+  ITabbedFeatureSectionProps
 } from './interfaces';
 
 // Style exports
