@@ -2,6 +2,8 @@
 /** @jsxFrag */
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
+import { MetricCard, StatusIndicator, TimeframeSelector, AlertsPanel } from '@quiet-space/ui-library';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Mock analytics service
 const MockAnalyticsService = {
@@ -41,6 +43,7 @@ const MockAnalyticsService = {
 interface IAnalyticsDashboardProps {
   userId: string;
   className?: string;
+  theme?: ThemeTokens;
 }
 
 interface IAnalyticsDashboardState {
@@ -131,29 +134,46 @@ class AnalyticsDashboard extends PureComponent<IAnalyticsDashboardProps, IAnalyt
     return num.toFixed(1) + '%';
   };
 
-  private getTrendIcon = (trend: string): string => {
-    switch (trend) {
-      case 'increasing': return '📈';
-      case 'decreasing': return '📉';
-      case 'stable': return '➡️';
-      default: return '📊';
-    }
-  };
-
-  private getImpactColor = (impact: string): string => {
-    switch (impact) {
-      case 'critical': return '#dc3545';
-      case 'high': return '#fd7e14';
-      case 'medium': return '#ffc107';
-      case 'low': return '#28a745';
-      default: return '#6c757d';
-    }
-  };
-
   public override render(): ReactNode {
-    const { className } = this.props;
+    const { className, theme } = this.props;
     const { insights, selectedTimeframe, autoRefresh } = this.state;
     const { metrics, loading, error } = this.analyticsService;
+
+    // Default theme if not provided
+    const defaultTheme = {
+      colors: {
+        primary: '#3b82f6',
+        secondary: '#6b7280',
+        tertiary: '#9ca3af',
+        inverse: '#ffffff',
+        overlay: '#000000',
+        transparent: 'transparent',
+        brand: ['#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a'],
+        text: {
+          primary: '#1f2937',
+          secondary: '#6b7280',
+          inverse: '#ffffff'
+        },
+        background: {
+          primary: '#ffffff',
+          secondary: '#f9fafb',
+          tertiary: '#f3f4f6'
+        },
+        border: {
+          light: '#e5e7eb',
+          medium: '#d1d5db',
+          dark: '#9ca3af'
+        },
+        semantic: {
+          success: '#10b981',
+          warning: '#f59e0b',
+          error: '#dc2626',
+          info: '#3b82f6'
+        }
+      }
+    } as ThemeTokens;
+
+    const currentTheme = theme || defaultTheme;
 
     if (loading && !metrics) {
       return (
@@ -258,39 +278,11 @@ class AnalyticsDashboard extends PureComponent<IAnalyticsDashboardProps, IAnalyt
         </div>
 
         {/* Timeframe Selector */}
-        <div className={css`
-          margin-bottom: 24px;
-        `}>
-          <div className={css`
-            display: flex;
-            gap: 8px;
-          `}>
-            {(['today', 'yesterday', 'last_7_days', 'last_30_days'] as const).map(timeframe => (
-              <button
-                key={timeframe}
-                className={css`
-                  padding: 8px 16px;
-                  border: 1px solid #d1d5db;
-                  background: ${selectedTimeframe === timeframe ? '#3b82f6' : 'white'};
-                  color: ${selectedTimeframe === timeframe ? 'white' : '#374151'};
-                  border-radius: 4px;
-                  cursor: pointer;
-                  font-size: 14px;
-                  
-                  &:hover {
-                    background: ${selectedTimeframe === timeframe ? '#2563eb' : '#f9fafb'};
-                  }
-                `}
-                onClick={() => this.handleTimeframeChange(timeframe)}
-              >
-                {timeframe === 'today' && 'Today'}
-                {timeframe === 'yesterday' && 'Yesterday'}
-                {timeframe === 'last_7_days' && 'Last 7 Days'}
-                {timeframe === 'last_30_days' && 'Last 30 Days'}
-              </button>
-            ))}
-          </div>
-        </div>
+        <TimeframeSelector
+          selectedTimeframe={selectedTimeframe}
+          onTimeframeChange={this.handleTimeframeChange}
+          theme={currentTheme}
+        />
 
         {/* Metrics Grid */}
         {metrics && (
@@ -300,203 +292,77 @@ class AnalyticsDashboard extends PureComponent<IAnalyticsDashboardProps, IAnalyt
             gap: 16px;
             margin-bottom: 32px;
           `}>
-            <div className={css`
-              padding: 20px;
-              background: white;
-              border: 1px solid #e5e7eb;
-              border-radius: 8px;
-              box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            `}>
-              <div className={css`
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 8px;
-              `}>
-                <span className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                `}>Total Events</span>
-                <span className={css`
-                  font-size: 20px;
-                `}>📊</span>
-              </div>
-              <div className={css`
-                font-size: 24px;
-                font-weight: bold;
-                color: #1f2937;
-                margin-bottom: 4px;
-              `}>{this.formatNumber(metrics.totalEvents)}</div>
-              <div className={css`
-                font-size: 12px;
-                color: #10b981;
-              `}>+12.5% from last period</div>
-            </div>
+            <MetricCard
+              title="Total Events"
+              value={this.formatNumber(metrics.totalEvents)}
+              icon="📊"
+              trend={{
+                value: "+12.5% from last period",
+                direction: "up",
+                color: "positive"
+              }}
+              theme={currentTheme}
+            />
 
-            <div className={css`
-              padding: 20px;
-              background: white;
-              border: 1px solid #e5e7eb;
-              border-radius: 8px;
-              box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            `}>
-              <div className={css`
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 8px;
-              `}>
-                <span className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                `}>Unique Users</span>
-                <span className={css`
-                  font-size: 20px;
-                `}>👥</span>
-              </div>
-              <div className={css`
-                font-size: 24px;
-                font-weight: bold;
-                color: #1f2937;
-                margin-bottom: 4px;
-              `}>{this.formatNumber(metrics.uniqueUsers)}</div>
-              <div className={css`
-                font-size: 12px;
-                color: #10b981;
-              `}>+8.3% from last period</div>
-            </div>
+            <MetricCard
+              title="Unique Users"
+              value={this.formatNumber(metrics.uniqueUsers)}
+              icon="👥"
+              trend={{
+                value: "+8.3% from last period",
+                direction: "up",
+                color: "positive"
+              }}
+              theme={currentTheme}
+            />
 
-            <div className={css`
-              padding: 20px;
-              background: white;
-              border: 1px solid #e5e7eb;
-              border-radius: 8px;
-              box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            `}>
-              <div className={css`
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 8px;
-              `}>
-                <span className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                `}>Page Views</span>
-                <span className={css`
-                  font-size: 20px;
-                `}>👁️</span>
-              </div>
-              <div className={css`
-                font-size: 24px;
-                font-weight: bold;
-                color: #1f2937;
-                margin-bottom: 4px;
-              `}>{this.formatNumber(metrics.pageViews)}</div>
-              <div className={css`
-                font-size: 12px;
-                color: #10b981;
-              `}>+15.7% from last period</div>
-            </div>
+            <MetricCard
+              title="Page Views"
+              value={this.formatNumber(metrics.pageViews)}
+              icon="👁️"
+              trend={{
+                value: "+15.7% from last period",
+                direction: "up",
+                color: "positive"
+              }}
+              theme={currentTheme}
+            />
 
-            <div className={css`
-              padding: 20px;
-              background: white;
-              border: 1px solid #e5e7eb;
-              border-radius: 8px;
-              box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            `}>
-              <div className={css`
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 8px;
-              `}>
-                <span className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                `}>Engagement</span>
-                <span className={css`
-                  font-size: 20px;
-                `}>💡</span>
-              </div>
-              <div className={css`
-                font-size: 24px;
-                font-weight: bold;
-                color: #1f2937;
-                margin-bottom: 4px;
-              `}>{this.formatPercentage(metrics.userEngagement)}</div>
-              <div className={css`
-                font-size: 12px;
-                color: #10b981;
-              `}>+2.1% from last period</div>
-            </div>
+            <MetricCard
+              title="Engagement"
+              value={this.formatPercentage(metrics.userEngagement)}
+              icon="💡"
+              trend={{
+                value: "+2.1% from last period",
+                direction: "up",
+                color: "positive"
+              }}
+              theme={currentTheme}
+            />
 
-            <div className={css`
-              padding: 20px;
-              background: white;
-              border: 1px solid #e5e7eb;
-              border-radius: 8px;
-              box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            `}>
-              <div className={css`
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 8px;
-              `}>
-                <span className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                `}>Bounce Rate</span>
-                <span className={css`
-                  font-size: 20px;
-                `}>🏃</span>
-              </div>
-              <div className={css`
-                font-size: 24px;
-                font-weight: bold;
-                color: #1f2937;
-                margin-bottom: 4px;
-              `}>{this.formatPercentage(metrics.bounceRate)}</div>
-              <div className={css`
-                font-size: 12px;
-                color: #10b981;
-              `}>-3.2% from last period</div>
-            </div>
+            <MetricCard
+              title="Bounce Rate"
+              value={this.formatPercentage(metrics.bounceRate)}
+              icon="🏃"
+              trend={{
+                value: "-3.2% from last period",
+                direction: "down",
+                color: "positive"
+              }}
+              theme={currentTheme}
+            />
 
-            <div className={css`
-              padding: 20px;
-              background: white;
-              border: 1px solid #e5e7eb;
-              border-radius: 8px;
-              box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
-            `}>
-              <div className={css`
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                margin-bottom: 8px;
-              `}>
-                <span className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                `}>Error Rate</span>
-                <span className={css`
-                  font-size: 20px;
-                `}>⚠️</span>
-              </div>
-              <div className={css`
-                font-size: 24px;
-                font-weight: bold;
-                color: #1f2937;
-                margin-bottom: 4px;
-              `}>{this.formatPercentage(metrics.errorRate)}</div>
-              <div className={css`
-                font-size: 12px;
-                color: #10b981;
-              `}>-1.8% from last period</div>
-            </div>
+            <MetricCard
+              title="Error Rate"
+              value={this.formatPercentage(metrics.errorRate)}
+              icon="⚠️"
+              trend={{
+                value: "-1.8% from last period",
+                direction: "down",
+                color: "positive"
+              }}
+              theme={currentTheme}
+            />
           </div>
         )}
 
@@ -609,95 +475,10 @@ class AnalyticsDashboard extends PureComponent<IAnalyticsDashboardProps, IAnalyt
         </div>
 
         {/* Insights Section */}
-        {insights.length > 0 && (
-          <div className={css`
-            margin-bottom: 32px;
-          `}>
-            <h3 className={css`
-              font-size: 20px;
-              font-weight: 600;
-              color: #1f2937;
-              margin: 0 0 16px 0;
-            `}>AI Insights</h3>
-            <div className={css`
-              display: grid;
-              grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-              gap: 16px;
-            `}>
-              {insights.map(insight => (
-                <div key={insight.id} className={css`
-                  background: white;
-                  border: 1px solid #e5e7eb;
-                  border-radius: 8px;
-                  padding: 16px;
-                `}>
-                  <div className={css`
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: flex-start;
-                    margin-bottom: 8px;
-                  `}>
-                    <div>
-                      <span className={css`
-                        font-weight: 600;
-                        color: #1f2937;
-                      `}>{insight.title}</span>
-                    </div>
-                    <span className={css`
-                      padding: 2px 8px;
-                      border-radius: 12px;
-                      font-size: 12px;
-                      font-weight: 500;
-                      background: ${this.getImpactColor(insight.impact)} + '20';
-                      color: ${this.getImpactColor(insight.impact)};
-                    `}>
-                      {insight.impact}
-                    </span>
-                  </div>
-                  <div className={css`
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    margin-bottom: 8px;
-                    font-size: 12px;
-                    color: #6b7280;
-                  `}>
-                    <span>{this.getTrendIcon(insight.trend)}</span>
-                    <span>{this.formatPercentage(insight.changePercentage)}</span>
-                    <span>{insight.timeframe}</span>
-                  </div>
-                  <div className={css`
-                    color: #374151;
-                    font-size: 14px;
-                    margin-bottom: 12px;
-                  `}>
-                    {insight.description}
-                  </div>
-                  {insight.recommendations.length > 0 && (
-                    <div>
-                      <div className={css`
-                        font-weight: 600;
-                        color: #1f2937;
-                        font-size: 14px;
-                        margin-bottom: 8px;
-                      `}>Recommendations:</div>
-                      <ul className={css`
-                        margin: 0;
-                        padding-left: 16px;
-                        color: #374151;
-                        font-size: 14px;
-                      `}>
-                        {insight.recommendations.map((rec: string, index: number) => (
-                          <li key={index}>{rec}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        <AlertsPanel
+          insights={insights}
+          theme={currentTheme}
+        />
 
         {/* Performance Metrics */}
         {metrics && (
@@ -713,76 +494,45 @@ class AnalyticsDashboard extends PureComponent<IAnalyticsDashboardProps, IAnalyt
               grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
               gap: 16px;
             `}>
-              <div className={css`
-                background: white;
-                border: 1px solid #e5e7eb;
-                border-radius: 8px;
-                padding: 16px;
-              `}>
-                <div className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                  margin-bottom: 8px;
-                `}>Session Duration</div>
-                <div className={css`
-                  font-size: 18px;
-                  font-weight: bold;
-                  color: #1f2937;
-                `}>
-                  {Math.floor(metrics.averageSessionDuration / 60)}m {metrics.averageSessionDuration % 60}s
-                </div>
-              </div>
-              <div className={css`
-                background: white;
-                border: 1px solid #e5e7eb;
-                border-radius: 8px;
-                padding: 16px;
-              `}>
-                <div className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                  margin-bottom: 8px;
-                `}>Performance Score</div>
-                <div className={css`
-                  font-size: 18px;
-                  font-weight: bold;
-                  color: #1f2937;
-                `}>{this.formatPercentage(metrics.performanceScore)}</div>
-              </div>
-              <div className={css`
-                background: white;
-                border: 1px solid #e5e7eb;
-                border-radius: 8px;
-                padding: 16px;
-              `}>
-                <div className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                  margin-bottom: 8px;
-                `}>Conversion Rate</div>
-                <div className={css`
-                  font-size: 18px;
-                  font-weight: bold;
-                  color: #1f2937;
-                `}>{this.formatPercentage(metrics.conversionRate)}</div>
-              </div>
-              <div className={css`
-                background: white;
-                border: 1px solid #e5e7eb;
-                border-radius: 8px;
-                padding: 16px;
-              `}>
-                <div className={css`
-                  font-size: 14px;
-                  color: #6b7280;
-                  margin-bottom: 8px;
-                `}>Total Sessions</div>
-                <div className={css`
-                  font-size: 18px;
-                  font-weight: bold;
-                  color: #1f2937;
-                `}>{this.formatNumber(metrics.totalSessions)}</div>
-              </div>
+              <MetricCard
+                title="Session Duration"
+                value={`${Math.floor(metrics.averageSessionDuration / 60)}m ${metrics.averageSessionDuration % 60}s`}
+                icon="⏱️"
+                theme={currentTheme}
+              />
+              <MetricCard
+                title="Performance Score"
+                value={this.formatPercentage(metrics.performanceScore)}
+                icon="⚡"
+                trend={{
+                  value: "+5.2% from last period",
+                  direction: "up",
+                  color: "positive"
+                }}
+                theme={currentTheme}
+              />
+              <MetricCard
+                title="Conversion Rate"
+                value={this.formatPercentage(metrics.conversionRate)}
+                icon="🎯"
+                trend={{
+                  value: "+1.8% from last period",
+                  direction: "up",
+                  color: "positive"
+                }}
+                theme={currentTheme}
+              />
+              <MetricCard
+                title="Total Sessions"
+                value={this.formatNumber(metrics.totalSessions)}
+                icon="🔄"
+                trend={{
+                  value: "+6.4% from last period",
+                  direction: "up",
+                  color: "positive"
+                }}
+                theme={currentTheme}
+              />
             </div>
           </div>
         )}

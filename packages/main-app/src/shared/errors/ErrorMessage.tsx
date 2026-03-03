@@ -1,6 +1,6 @@
 import { CenterContainer } from "@/shared/ui/components/layout/CenterContainer";
 import { GenericWrapper } from "@shared-types/sharedComponentTypes";
-import Typography from "../ui/components/utility/Typography";
+import { Text } from '@quiet-space/ui-library';
 import React, { PureComponent, ReactNode } from 'react';
 
 interface IErrorMessageProps extends GenericWrapper {
@@ -13,7 +13,7 @@ class ErrorMessage extends PureComponent<IErrorMessageProps> {
 
         return (
             <CenterContainer>
-                <Typography>{children}</Typography>
+                <Text variant="body2">{children}</Text>
             </CenterContainer>
         );
     }

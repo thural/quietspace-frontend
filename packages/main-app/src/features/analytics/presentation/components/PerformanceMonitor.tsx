@@ -2,10 +2,13 @@ import { useAnalyticsDI } from '@analytics/application/services/AnalyticsService
 import { styles } from './PerformanceMonitor.styles.ts';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "@/shared/components/base/BaseClassComponent";
 import { ReactNode } from "react";
+import { MetricCard, StatusIndicator, TimeframeSelector, AlertsPanel } from '@quiet-space/ui-library';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface IPerformanceMonitorProps extends IBaseComponentProps {
   userId: string;
   className?: string;
+  theme?: ThemeTokens;
 }
 
 interface IPerformanceMetric {
@@ -352,8 +355,44 @@ class PerformanceMonitor extends BaseClassComponent<IPerformanceMonitorProps, IP
   };
 
   protected override renderContent(): ReactNode {
-    const { className } = this.props;
+    const { className, theme } = this.props;
     const { selectedTimeframe, isMonitoring, alerts, performanceMetrics, featurePerformance } = this.state;
+
+    // Default theme if not provided
+    const defaultTheme = {
+      colors: {
+        primary: '#3b82f6',
+        secondary: '#6b7280',
+        tertiary: '#9ca3af',
+        inverse: '#ffffff',
+        overlay: '#000000',
+        transparent: 'transparent',
+        brand: ['#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a'],
+        text: {
+          primary: '#1f2937',
+          secondary: '#6b7280',
+          inverse: '#ffffff'
+        },
+        background: {
+          primary: '#ffffff',
+          secondary: '#f9fafb',
+          tertiary: '#f3f4f6'
+        },
+        border: {
+          light: '#e5e7eb',
+          medium: '#d1d5db',
+          dark: '#9ca3af'
+        },
+        semantic: {
+          success: '#10b981',
+          warning: '#f59e0b',
+          error: '#dc2626',
+          info: '#3b82f6'
+        }
+      }
+    } as ThemeTokens;
+
+    const currentTheme = theme || defaultTheme;
 
     return (
       <div className={`performance-monitor ${className}`} style={styles.container}>
@@ -390,23 +429,19 @@ class PerformanceMonitor extends BaseClassComponent<IPerformanceMonitorProps, IP
 
         {/* Alerts */}
         {alerts.length > 0 && (
-          <div style={styles.alerts}>
-            <h3 style={styles.alertsTitle}>Performance Alerts</h3>
-            <div style={styles.alertsList}>
-              {alerts.map(alert => (
-                <div key={alert.id} style={{
-                  ...styles.alert,
-                  borderLeftColor: this.getStatusColor(alert.severity)
-                }}>
-                  <div style={styles.alertHeader}>
-                    <span style={styles.alertSeverity}>{alert.severity.toUpperCase()}</span>
-                    <span style={styles.alertTime}>{alert.timestamp.toLocaleTimeString()}</span>
-                  </div>
-                  <div style={styles.alertMessage}>{alert.message}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <AlertsPanel
+            insights={alerts.map(alert => ({
+              id: alert.id,
+              title: alert.metric,
+              description: alert.message,
+              impact: alert.severity,
+              trend: 'stable',
+              changePercentage: 0,
+              timeframe: 'current',
+              recommendations: []
+            }))}
+            theme={currentTheme}
+          />
         )}
 
         {/* Key Metrics */}
@@ -414,29 +449,18 @@ class PerformanceMonitor extends BaseClassComponent<IPerformanceMonitorProps, IP
           <h3 style={styles.sectionTitle}>Key Performance Metrics</h3>
           <div style={styles.metricsGrid}>
             {performanceMetrics.map(metric => (
-              <div key={metric.id} style={styles.metricCard}>
-                <div style={styles.metricHeader}>
-                  <span style={styles.metricName}>{metric.name}</span>
-                  <span style={{
-                    ...styles.metricTrend,
-                    color: this.getStatusColor(metric.status)
-                  }}>
-                    {this.getTrendIcon(metric.trend)}
-                  </span>
-                </div>
-                <div style={styles.metricValue}>
-                  <span style={{
-                    ...styles.metricNumber,
-                    color: this.getStatusColor(metric.status)
-                  }}>
-                    {metric.value.toFixed(2)}
-                  </span>
-                  <span style={styles.metricUnit}>{metric.unit}</span>
-                </div>
-                <div style={styles.metricThreshold}>
-                  Threshold: {metric.threshold}{metric.unit}
-                </div>
-              </div>
+              <MetricCard
+                key={metric.id}
+                title={metric.name}
+                value={`${metric.value.toFixed(2)}${metric.unit}`}
+                icon={this.getTrendIcon(metric.trend)}
+                trend={{
+                  value: `Threshold: ${metric.threshold}${metric.unit}`,
+                  direction: metric.trend === 'up' ? 'up' : metric.trend === 'down' ? 'down' : 'stable',
+                  color: metric.status === 'good' ? 'positive' : metric.status === 'warning' ? 'warning' : 'negative'
+                }}
+                theme={currentTheme}
+              />
             ))}
           </div>
         </div>
@@ -914,6 +938,6 @@ return (
     </div>
   </div>
 );
-};
+}
 
 export default PerformanceMonitor;

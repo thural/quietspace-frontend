@@ -29,6 +29,30 @@ export type {
     IErrorToastState
 } from './ErrorToast';
 
+// Session Components
+export { default as SessionTimeoutModal } from './SessionTimeoutModal';
+export type { ISessionTimeoutModalProps } from './SessionTimeoutModal';
+
+// Presence Components
+export { PresenceIndicator } from './PresenceIndicator';
+export type { IPresenceIndicatorProps } from './PresenceIndicator';
+
+// Typing Components
+export { TypingIndicator } from './TypingIndicator';
+export type { ITypingIndicatorProps } from './TypingIndicator';
+
+// Chat Presence Components
+export { ChatPresenceBar } from './ChatPresenceBar';
+export type { IChatPresenceBarProps } from './ChatPresenceBar';
+
+// Message Input Components
+export { MessageInputWithTyping } from './MessageInputWithTyping';
+export type { IMessageInputWithTypingProps } from './MessageInputWithTyping';
+
+// User List Components
+export { UserListWithPresence } from './UserListWithPresence';
+export type { IUserListWithPresenceProps } from './UserListWithPresence';
+
 // PostCard molecule
 export { default as PostCard } from './PostCard';
 export type {
@@ -566,6 +590,16 @@ export type {
 } from './CommentCard';
 
 // Existing molecules
+export * from './Menu';
+export * from './TOTPVerification';
+export * from './SMSVerification';
+export * from './BackupCodeVerification';
+export * from './BiometricVerification';
+export * from './SecurityKeyVerification';
+export * from './MetricCard';
+export * from './StatusIndicator';
+export * from './TimeframeSelector';
+export * from './AlertsPanel';
 export * from './InputBoxStyled';
 export * from './EmojiInput';
 export * from './TextAreaStyled';

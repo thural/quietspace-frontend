@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
+import { SessionTimeoutModal as UISessionTimeoutModal } from '@quiet-space/ui-library';
 
 // Mock hook for now - in real implementation this would be replaced with HOC
 const mockUseSessionTimeoutUI = () => ({
@@ -15,10 +16,10 @@ const mockUseSessionTimeoutUI = () => ({
   getTimeRemaining: () => '30:00',
   canExtend: true,
   remainingExtensions: 3,
-  handleExtendSession: () => {},
-  handleDismissWarning: () => {},
-  handleDismissFinalWarning: () => {},
-  handleExpired: () => {}
+  handleExtendSession: () => { },
+  handleDismissWarning: () => { },
+  handleDismissFinalWarning: () => { },
+  handleExpired: () => { }
 });
 
 /**
@@ -32,7 +33,7 @@ export class SessionTimeoutWarning extends PureComponent<{}, { countdown: string
 
   constructor(props: {}) {
     super(props);
-    
+
     this.state = {
       countdown: '30:00',
       intervalId: null
@@ -46,42 +47,6 @@ export class SessionTimeoutWarning extends PureComponent<{}, { countdown: string
 
   public override componentWillUnmount(): void {
     this.clearCountdown();
-  }
-
-  public override render(): ReactNode {
-    const { showWarning } = this.sessionTimeoutHook;
-    const { countdown } = this.state;
-
-    if (!showWarning) return null;
-
-    return (
-      <div className={this.getOverlayStyles()}>
-        <div className={this.getModalStyles()}>
-          {/* Header */}
-          <div className={this.getHeaderStyles()}>
-            <div className={this.getIconStyles()}>
-              <span className={this.getIconEmojiStyles()}>⏰</span>
-            </div>
-            <h2 className={this.getTitleStyles()}>
-              Session Timeout Warning
-            </h2>
-            <p className={this.getDescriptionStyles()}>
-              Your session will expire in <strong>{countdown}</strong>. 
-              Would you like to extend your session?
-            </p>
-          </div>
-
-          {/* Extension Info */}
-          {this.renderExtensionInfo()}
-
-          {/* Actions */}
-          <div className={this.getActionsStyles()}>
-            {this.renderExtendButton()}
-            {this.renderDismissButton()}
-          </div>
-        </div>
-      </div>
-    );
   }
 
   private startCountdown(): void {
@@ -98,178 +63,24 @@ export class SessionTimeoutWarning extends PureComponent<{}, { countdown: string
     }
   }
 
-  private renderExtensionInfo(): ReactNode {
-    const { remainingExtensions } = this.sessionTimeoutHook;
-
-    if (remainingExtensions > 0) {
-      return (
-        <div className={this.getExtensionInfoStyles()}>
-          <p className={this.getExtensionTextStyles()}>
-            You have <strong>{remainingExtensions}</strong> extension{remainingExtensions > 1 ? 's' : ''} remaining.
-          </p>
-        </div>
-      );
-    }
-
-    return null;
-  }
-
-  private renderExtendButton(): ReactNode {
-    const { canExtend, handleExtendSession } = this.sessionTimeoutHook;
-
-    if (canExtend) {
-      return (
-        <button
-          onClick={handleExtendSession}
-          className={this.getPrimaryButtonStyles()}
-        >
-          Extend Session
-        </button>
-      );
-    }
+  public override render(): ReactNode {
+    const { showWarning } = this.sessionTimeoutHook;
+    const { countdown } = this.state;
 
     return (
-      <div className={this.getNoExtensionsStyles()}>
-        No extensions remaining. Your session will expire.
-      </div>
+      <UISessionTimeoutModal
+        show={showWarning}
+        title="Session Timeout Warning"
+        description="Your session will expire in"
+        countdown={countdown}
+        icon="⏰"
+        canExtend={this.sessionTimeoutHook.canExtend}
+        remainingExtensions={this.sessionTimeoutHook.remainingExtensions}
+        onExtend={this.sessionTimeoutHook.handleExtendSession}
+        onDismiss={this.sessionTimeoutHook.handleDismissWarning}
+      />
     );
   }
-
-  private renderDismissButton(): ReactNode {
-    const { handleDismissWarning } = this.sessionTimeoutHook;
-
-    return (
-      <button
-        onClick={handleDismissWarning}
-        className={this.getSecondaryButtonStyles()}
-      >
-        Dismiss
-      </button>
-    );
-  }
-
-  // Style methods
-  private getOverlayStyles = (): string => css`
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.5);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 9999;
-    animation: fadeIn 0.3s ease-in-out;
-  `;
-
-  private getModalStyles = (): string => css`
-    background-color: white;
-    border-radius: 12px;
-    padding: 32px;
-    max-width: 480px;
-    width: 90%;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    animation: slideUp 0.3s ease-in-out;
-  `;
-
-  private getHeaderStyles = (): string => css`
-    text-align: center;
-    margin-bottom: 24px;
-  `;
-
-  private getIconStyles = (): string => css`
-    width: 64px;
-    height: 64px;
-    background-color: #fef3c7;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 16px;
-  `;
-
-  private getIconEmojiStyles = (): string => css`
-    font-size: 32px;
-  `;
-
-  private getTitleStyles = (): string => css`
-    margin: 0 0 8px 0;
-    font-size: 24px;
-    font-weight: 600;
-    color: #d97706;
-  `;
-
-  private getDescriptionStyles = (): string => css`
-    margin: 0;
-    font-size: 16px;
-    color: #6b7280;
-    line-height: 1.5;
-  `;
-
-  private getExtensionInfoStyles = (): string => css`
-    background-color: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 24px;
-  `;
-
-  private getExtensionTextStyles = (): string => css`
-    margin: 0;
-    font-size: 14px;
-    color: #0369a1;
-  `;
-
-  private getActionsStyles = (): string => css`
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-  `;
-
-  private getPrimaryButtonStyles = (): string => css`
-    background-color: #3b82f6;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-
-    &:hover {
-      background-color: #2563eb;
-      transform: translateY(-1px);
-    }
-  `;
-
-  private getSecondaryButtonStyles = (): string => css`
-    background-color: transparent;
-    color: #6b7280;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-
-    &:hover {
-      background-color: #f9fafb;
-      border-color: #9ca3af;
-    }
-  `;
-
-  private getNoExtensionsStyles = (): string => css`
-    background-color: #fee2e2;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    padding: 12px 24px;
-    font-size: 14px;
-    color: #dc2626;
-    text-align: center;
-  `;
 }
 
 /**
@@ -283,7 +94,7 @@ export class SessionTimeoutFinalWarning extends PureComponent<{}, { countdown: s
 
   constructor(props: {}) {
     super(props);
-    
+
     this.state = {
       countdown: '30:00',
       isUrgent: false,
@@ -300,54 +111,9 @@ export class SessionTimeoutFinalWarning extends PureComponent<{}, { countdown: s
     this.clearCountdown();
   }
 
-  public override render(): ReactNode {
-    const { showFinalWarning } = this.sessionTimeoutHook;
-    const { countdown, isUrgent } = this.state;
-
-    if (!showFinalWarning) return null;
-
-    return (
-      <div className={this.getOverlayStyles()}>
-        <div className={`${this.getModalStyles()} ${this.getUrgentBorderStyles(isUrgent)}`}>
-          {/* Header */}
-          <div className={this.getHeaderStyles()}>
-            <div className={`${this.getIconStyles()} ${this.getUrgentIconStyles(isUrgent)}`}>
-              <span className={this.getIconEmojiStyles()}>{isUrgent ? '🚨' : '⚠️'}</span>
-            </div>
-            <h2 className={this.getUrgentTitleStyles(isUrgent)}>
-              {isUrgent ? 'Session Expiring!' : 'Final Warning'}
-            </h2>
-            <p className={this.getDescriptionStyles()}>
-              Your session will expire in <strong className={this.getUrgentCountdownStyles(isUrgent)}>{countdown}</strong>. 
-              {isUrgent ? ' Act now!' : ' Please extend your session.'}
-            </p>
-          </div>
-
-          {/* Urgent Message */}
-          {isUrgent && this.renderUrgentMessage()}
-
-          {/* Extension Info */}
-          {this.renderExtensionInfo()}
-
-          {/* Actions */}
-          <div className={this.getActionsStyles()}>
-            {this.renderExtendButton(isUrgent)}
-            {!isUrgent && this.renderDismissButton()}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   private startCountdown(): void {
     const intervalId = setInterval(() => {
-      const remaining = this.sessionTimeoutHook.getTimeRemaining();
-      const timeInSeconds = parseInt(remaining.replace(/[^0-9]/g, '')) || 0;
-      
-      this.setState({ 
-        countdown: remaining,
-        isUrgent: timeInSeconds <= 30
-      });
+      this.setState({ countdown: this.sessionTimeoutHook.getTimeRemaining() });
     }, 1000);
 
     this.setState({ intervalId });
@@ -359,224 +125,24 @@ export class SessionTimeoutFinalWarning extends PureComponent<{}, { countdown: s
     }
   }
 
-  private renderUrgentMessage(): ReactNode {
-    return (
-      <div className={this.getUrgentMessageStyles()}>
-        <p className={this.getUrgentMessageTextStyles()}>
-          ⚠️ Your session is about to expire! Extend immediately to avoid losing your work.
-        </p>
-      </div>
-    );
-  }
-
-  private renderExtensionInfo(): ReactNode {
-    const { remainingExtensions } = this.sessionTimeoutHook;
-
-    if (remainingExtensions > 0) {
-      return (
-        <div className={this.getExtensionInfoStyles()}>
-          <p className={this.getExtensionTextStyles()}>
-            You have <strong>{remainingExtensions}</strong> extension{remainingExtensions > 1 ? 's' : ''} remaining.
-          </p>
-        </div>
-      );
-    }
-
-    return null;
-  }
-
-  private renderExtendButton(isUrgent: boolean): ReactNode {
-    const { canExtend, handleExtendSession } = this.sessionTimeoutHook;
-
-    if (canExtend) {
-      return (
-        <button
-          onClick={handleExtendSession}
-          className={`${this.getPrimaryButtonStyles()} ${this.getUrgentButtonStyles(isUrgent)}`}
-        >
-          {isUrgent ? 'Extend Now!' : 'Extend Session'}
-        </button>
-      );
-    }
+  public override render(): ReactNode {
+    const { showFinalWarning } = this.sessionTimeoutHook;
+    const { countdown, isUrgent } = this.state;
 
     return (
-      <div className={this.getNoExtensionsStyles()}>
-        No extensions remaining. Your session will expire.
-      </div>
+      <UISessionTimeoutModal
+        show={showFinalWarning}
+        title={isUrgent ? 'Session Expiring!' : 'Final Warning'}
+        description={`Your session will expire in${isUrgent ? ' Act now!' : ' Please extend your session.'}`}
+        countdown={countdown}
+        icon={isUrgent ? '🚨' : '⚠️'}
+        canExtend={this.sessionTimeoutHook.canExtend}
+        remainingExtensions={this.sessionTimeoutHook.remainingExtensions}
+        onExtend={this.sessionTimeoutHook.handleExtendSession}
+        onDismiss={this.sessionTimeoutHook.handleDismissFinalWarning}
+      />
     );
   }
-
-  private renderDismissButton(): ReactNode {
-    const { handleDismissFinalWarning } = this.sessionTimeoutHook;
-
-    return (
-      <button
-        onClick={handleDismissFinalWarning}
-        className={this.getSecondaryButtonStyles()}
-      >
-        Dismiss
-      </button>
-    );
-  }
-
-  // Style methods (reusing from SessionTimeoutWarning where appropriate)
-  private getOverlayStyles = (): string => css`
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.7);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10000;
-    animation: fadeIn 0.2s ease-in-out;
-  `;
-
-  private getModalStyles = (): string => css`
-    background-color: white;
-    border-radius: 12px;
-    padding: 32px;
-    max-width: 480px;
-    width: 90%;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    animation: slideUp 0.2s ease-in-out;
-  `;
-
-  private getUrgentBorderStyles = (isUrgent: boolean): string => css`
-    border: 2px solid ${isUrgent ? '#dc2626' : '#f59e0b'};
-  `;
-
-  private getHeaderStyles = (): string => css`
-    text-align: center;
-    margin-bottom: 24px;
-  `;
-
-  private getIconStyles = (): string => css`
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 16px;
-  `;
-
-  private getUrgentIconStyles = (isUrgent: boolean): string => css`
-    background-color: ${isUrgent ? '#fee2e2' : '#fef3c7'};
-    animation: ${isUrgent ? 'pulse 1s infinite' : 'none'};
-  `;
-
-  private getIconEmojiStyles = (): string => css`
-    font-size: 32px;
-  `;
-
-  private getUrgentTitleStyles = (isUrgent: boolean): string => css`
-    margin: 0 0 8px 0;
-    font-size: 24px;
-    font-weight: 600;
-    color: ${isUrgent ? '#dc2626' : '#d97706'};
-  `;
-
-  private getDescriptionStyles = (): string => css`
-    margin: 0;
-    font-size: 16px;
-    color: #6b7280;
-    line-height: 1.5;
-  `;
-
-  private getUrgentCountdownStyles = (isUrgent: boolean): string => css`
-    color: ${isUrgent ? '#dc2626' : '#d97706'};
-    font-size: 18px;
-  `;
-
-  private getUrgentMessageStyles = (): string => css`
-    background-color: #fee2e2;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 24px;
-    text-align: center;
-  `;
-
-  private getUrgentMessageTextStyles = (): string => css`
-    margin: 0;
-    font-size: 14px;
-    color: #dc2626;
-    font-weight: 500;
-  `;
-
-  private getExtensionInfoStyles = (): string => css`
-    background-color: #f0f9ff;
-    border: 1px solid #bae6fd;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 24px;
-  `;
-
-  private getExtensionTextStyles = (): string => css`
-    margin: 0;
-    font-size: 14px;
-    color: #0369a1;
-  `;
-
-  private getActionsStyles = (): string => css`
-    display: flex;
-    gap: 12px;
-    justify-content: center;
-  `;
-
-  private getPrimaryButtonStyles = (): string => css`
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-
-    &:hover {
-      transform: translateY(-1px);
-    }
-  `;
-
-  private getUrgentButtonStyles = (isUrgent: boolean): string => css`
-    background-color: ${isUrgent ? '#dc2626' : '#f59e0b'};
-    animation: ${isUrgent ? 'pulse 1s infinite' : 'none'};
-
-    &:hover {
-      background-color: ${isUrgent ? '#b91c1c' : '#d97706'};
-    }
-  `;
-
-  private getSecondaryButtonStyles = (): string => css`
-    background-color: transparent;
-    color: #6b7280;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-
-    &:hover {
-      background-color: #f9fafb;
-      border-color: #9ca3af;
-    }
-  `;
-
-  private getNoExtensionsStyles = (): string => css`
-    background-color: #fee2e2;
-    border: 1px solid #fecaca;
-    border-radius: 8px;
-    padding: 12px 24px;
-    font-size: 14px;
-    color: #dc2626;
-    text-align: center;
-  `;
 }
 
 /**
@@ -589,7 +155,7 @@ export class SessionTimeoutExpired extends PureComponent<{}, { countdown: number
 
   constructor(props: {}) {
     super(props);
-    
+
     this.state = {
       countdown: 10,
       intervalId: null
@@ -609,48 +175,17 @@ export class SessionTimeoutExpired extends PureComponent<{}, { countdown: number
     const { showExpired } = this.sessionTimeoutHook;
     const { countdown } = this.state;
 
-    if (!showExpired) return null;
-
     return (
-      <div className={this.getOverlayStyles()}>
-        <div className={this.getModalStyles()}>
-          {/* Header */}
-          <div className={this.getHeaderStyles()}>
-            <div className={this.getIconStyles()}>
-              <span className={this.getIconEmojiStyles()}>🔒</span>
-            </div>
-            <h2 className={this.getTitleStyles()}>
-              Session Expired
-            </h2>
-            <p className={this.getDescriptionStyles()}>
-              Your session has expired due to inactivity. 
-              You will be redirected to login page in <strong>{countdown}</strong> seconds.
-            </p>
-          </div>
-
-          {/* Info Message */}
-          <div className={this.getInfoStyles()}>
-            <h3 className={this.getInfoTitleStyles()}>
-              What happened?
-            </h3>
-            <ul className={this.getInfoListStyles()}>
-              <li>Your session timed out due to inactivity</li>
-              <li>Any unsaved work may be lost</li>
-              <li>You'll need to log in again to continue</li>
-            </ul>
-          </div>
-
-          {/* Action */}
-          <div className={this.getActionStyles()}>
-            <button
-              onClick={this.sessionTimeoutHook.handleExpired}
-              className={this.getButtonStyles()}
-            >
-              Go to Login ({countdown}s)
-            </button>
-          </div>
-        </div>
-      </div>
+      <UISessionTimeoutModal
+        show={showExpired}
+        title="Session Expired"
+        description="Your session has expired due to inactivity. You will be redirected to login page in"
+        countdown={`${countdown} seconds`}
+        icon="🔒"
+        canExtend={false}
+        remainingExtensions={0}
+        onDismiss={this.sessionTimeoutHook.handleExpired}
+      />
     );
   }
 
@@ -673,110 +208,6 @@ export class SessionTimeoutExpired extends PureComponent<{}, { countdown: number
       clearInterval(this.state.intervalId);
     }
   }
-
-  // Style methods
-  private getOverlayStyles = (): string => css`
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: rgba(0, 0, 0, 0.8);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10001;
-    animation: fadeIn 0.2s ease-in-out;
-  `;
-
-  private getModalStyles = (): string => css`
-    background-color: white;
-    border-radius: 12px;
-    padding: 32px;
-    max-width: 480px;
-    width: 90%;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
-    animation: slideUp 0.2s ease-in-out;
-    border: 2px solid #dc2626;
-  `;
-
-  private getHeaderStyles = (): string => css`
-    text-align: center;
-    margin-bottom: 24px;
-  `;
-
-  private getIconStyles = (): string => css`
-    width: 64px;
-    height: 64px;
-    background-color: #fee2e2;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 16px;
-  `;
-
-  private getIconEmojiStyles = (): string => css`
-    font-size: 32px;
-  `;
-
-  private getTitleStyles = (): string => css`
-    margin: 0 0 8px 0;
-    font-size: 24px;
-    font-weight: 600;
-    color: #dc2626;
-  `;
-
-  private getDescriptionStyles = (): string => css`
-    margin: 0;
-    font-size: 16px;
-    color: #6b7280;
-    line-height: 1.5;
-  `;
-
-  private getInfoStyles = (): string => css`
-    background-color: #f3f4f6;
-    border: 1px solid #d1d5db;
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 24px;
-  `;
-
-  private getInfoTitleStyles = (): string => css`
-    margin: 0 0 8px 0;
-    font-size: 16px;
-    font-weight: 500;
-    color: #374151;
-  `;
-
-  private getInfoListStyles = (): string => css`
-    margin: 0;
-    padding-left: 20px;
-    color: #6b7280;
-    font-size: 14px;
-    line-height: 1.5;
-  `;
-
-  private getActionStyles = (): string => css`
-    text-align: center;
-  `;
-
-  private getButtonStyles = (): string => css`
-    background-color: #dc2626;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 12px 24px;
-    font-size: 16px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.2s ease-in-out;
-
-    &:hover {
-      background-color: #b91c1c;
-      transform: translateY(-1px);
-    }
-  `;
 }
 
 /**
@@ -808,7 +239,7 @@ export class SessionTimeoutIndicator extends PureComponent<{}, {}> {
             {this.getStatusText()}
           </span>
         </div>
-        
+
         <div className={this.getTimeStyles()}>
           Time: {this.sessionTimeoutHook.getTimeRemaining()}
         </div>
@@ -820,7 +251,7 @@ export class SessionTimeoutIndicator extends PureComponent<{}, {}> {
 
   private getStatusColor = (): string => {
     const { isFinalWarning, isWarning } = this.sessionTimeoutHook;
-    
+
     if (isFinalWarning) return '#dc2626';
     if (isWarning) return '#f59e0b';
     return '#10b981';
@@ -828,7 +259,7 @@ export class SessionTimeoutIndicator extends PureComponent<{}, {}> {
 
   private getStatusText = (): string => {
     const { isFinalWarning, isWarning } = this.sessionTimeoutHook;
-    
+
     if (isFinalWarning) return 'Expiring Soon';
     if (isWarning) return 'Session Warning';
     return 'Session Active';

@@ -7,7 +7,7 @@ import {
   createMenuStyles,
   createResponsiveStyles,
   createMenuAnimations
-} from './styles/Menu.styles';
+} from './styles';
 // Import atoms for atomic composition
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';

@@ -35,6 +35,9 @@ export * from './PinInput';
 export * from './Progress';
 export * from './FileInput';
 export * from './CheckBox';
+export * from './ErrorDisplay';
+export * from './ErrorContainer';
+export * from './ErrorMessage';
 
 // Loading components - fix export conflicts by being explicit
 export {

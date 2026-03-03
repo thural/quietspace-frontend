@@ -38,7 +38,7 @@ import {
 } from './styles/LoginForm.styles';
 
 import { Input, Container, LoadingSpinner } from '@quiet-space/ui-library';
-import ErrorComponent from '@/shared/errors/ErrorComponent';
+import { ErrorDisplay } from '@quiet-space/ui-library';
 
 
 
@@ -231,17 +231,10 @@ class LoginForm extends PureComponent<ILoginFormProps, ILoginFormState> {
      */
     private renderError(): ReactNode | null {
         const { error, isError } = this.state;
-        const { theme } = this.props;
 
         if (!isError || !error) return null;
 
-        const errorStyles = errorMessage({ theme });
-
-        return (
-            <div className={errorStyles}>
-                {error}
-            </div>
-        );
+        return <ErrorDisplay message={error} />;
     }
 
     /**

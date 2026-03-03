@@ -42,7 +42,7 @@ import {
 import { Input } from '@/shared/ui/components';
 import { Container } from '@/shared/ui/components/layout/Container';
 import { FullLoadingOverlay } from '@/shared/ui/components/feedback/FullLoadingOverlay';
-import ErrorComponent from '@/shared/errors/ErrorComponent';
+import { ErrorDisplay } from '@quiet-space/ui-library';
 
 /**
  * SignupForm class component with enterprise patterns
@@ -330,13 +330,7 @@ class SignupForm extends PureComponent<ISignupFormProps, ISignupFormState> {
 
         if (!isError || !error) return null;
 
-        const errorStyles = createTextStyles({ variant: 'error', theme: this.props.theme });
-
-        return (
-            <div className={errorStyles}>
-                {error}
-            </div>
-        );
+        return <ErrorDisplay message={error} />;
     }
 
     /**

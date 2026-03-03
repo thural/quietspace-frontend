@@ -32,18 +32,7 @@ const MockLoadingSpinner = ({ size }: { size: string }) => (
   `} />
 );
 
-const MockErrorComponent = ({ message }: { message: string }) => (
-  <div className={css`
-    padding: 20px;
-    background: #f8d7da;
-    color: #721c24;
-    border: 1px solid #f5c6cb;
-    border-radius: 4px;
-    text-align: center;
-  `}>
-    {message}
-  </div>
-);
+import { ErrorDisplay } from '@quiet-space/ui-library';
 
 interface IWithAuthProps {
   requiredPermissions?: string[];
@@ -95,7 +84,7 @@ export const withAuth = <P extends object>(
 
       // Show error if not authenticated and showError is true
       if (!isAuthenticated && showError) {
-        return <MockErrorComponent message="Authentication required" />;
+        return <ErrorDisplay message="Authentication required" />;
       }
 
       // Check permissions if required
@@ -105,7 +94,7 @@ export const withAuth = <P extends object>(
         );
 
         if (!hasPermission) {
-          return <MockErrorComponent message="Insufficient permissions" />;
+          return <ErrorDisplay message="Insufficient permissions" />;
         }
       }
 
@@ -167,10 +156,10 @@ interface IPermissionGateState {
 export class PermissionGate extends PureComponent<IPermissionGateProps, IPermissionGateState> {
   constructor(props: IPermissionGateProps) {
     super(props);
-    
+
     const { permissions } = props;
     const authResult = useAuth(permissions);
-    
+
     this.state = {
       isAuthorized: authResult.isAuthorized
     };
@@ -180,7 +169,7 @@ export class PermissionGate extends PureComponent<IPermissionGateProps, IPermiss
     if (prevProps.permissions !== this.props.permissions) {
       const { permissions } = this.props;
       const authResult = useAuth(permissions);
-      
+
       this.setState({
         isAuthorized: authResult.isAuthorized
       });

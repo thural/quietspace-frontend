@@ -29,366 +29,150 @@ export const createMenuStyles = (theme: ThemeTokens, config: IMenuStyleConfig = 
       text: theme.colors.text.primary,
       textSecondary: theme.colors.text.secondary,
       icon: theme.colors.text.secondary,
-      danger: theme.colors.semantic.error,
-      dangerHover: theme.colors.semantic.error + '20'
+      disabled: theme.colors.text.disabled
     },
-    primary: {
-      background: theme.colors.brand[50],
-      border: theme.colors.brand[200],
-      hover: theme.colors.brand[100],
+    dark: {
+      background: theme.colors.background.dark,
+      border: theme.colors.border.dark,
+      hover: theme.colors.background.darkHover,
       selected: theme.colors.brand[200],
-      selectedColor: theme.colors.brand[800],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      icon: theme.colors.brand[500],
-      danger: theme.colors.semantic.error,
-      dangerHover: theme.colors.semantic.error + '20'
+      selectedColor: theme.colors.brand[500],
+      text: theme.colors.text.inverse,
+      textSecondary: theme.colors.text.inverseSecondary,
+      icon: theme.colors.text.inverseSecondary,
+      disabled: theme.colors.text.inverseDisabled
     },
-    secondary: {
-      background: theme.colors.background.secondary,
-      border: theme.colors.border.light,
-      hover: theme.colors.background.tertiary,
-      selected: theme.colors.semantic.success + '20',
-      selectedColor: theme.colors.semantic.success,
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      icon: theme.colors.semantic.success,
-      danger: theme.colors.semantic.error,
-      dangerHover: theme.colors.semantic.error + '20'
-    },
-    outline: {
-      background: 'transparent',
-      border: theme.colors.border.medium,
-      hover: theme.colors.background.secondary,
-      selected: theme.colors.brand[100],
-      selectedColor: theme.colors.brand[700],
-      text: theme.colors.text.primary,
-      textSecondary: theme.colors.text.secondary,
-      icon: theme.colors.brand[500],
-      danger: theme.colors.semantic.error,
-      dangerHover: theme.colors.semantic.error + '20'
-    },
-    ghost: {
+    minimal: {
       background: 'transparent',
       border: 'transparent',
       hover: theme.colors.background.secondary,
-      selected: theme.colors.brand[100],
-      selectedColor: theme.colors.brand[700],
+      selected: theme.colors.brand[50],
+      selectedColor: theme.colors.brand[600],
       text: theme.colors.text.primary,
       textSecondary: theme.colors.text.secondary,
       icon: theme.colors.text.secondary,
-      danger: theme.colors.semantic.error,
-      dangerHover: theme.colors.semantic.error + '20'
+      disabled: theme.colors.text.disabled
     }
   };
 
-  const themeColors = {
-    light: {
-      background: theme.colors.background.primary,
-      text: theme.colors.text.primary,
-      border: theme.colors.border.light,
-      shadow: theme.colors.shadow.light
-    },
-    dark: {
-      background: theme.colors.text.primary,
-      text: theme.colors.text.inverse,
-      border: theme.colors.border.medium,
-      shadow: theme.colors.shadow.dark
-    }
-  };
-
-  const colors = variantColors[config.variant || 'default'];
-  const themeColor = themeColors[config.menuTheme || 'light'];
-  const size = sizeMap[config.size || 'md'];
+  const { variant = 'default', mode = 'vertical', size = 'md', theme: menuTheme = 'light' } = config;
+  const colors = variantColors[variant];
+  const currentSize = sizeMap[size];
 
   return css`
-    display: flex;
-    background: ${themeColor.background};
-    border: ${config.bordered ? `1px solid ${colors.border}` : 'none'};
-    border-radius: ${theme.radius.md};
-    overflow: hidden;
-    
-    ${config.mode === 'horizontal' && css`
-      flex-direction: row;
-      overflow-x: auto;
-    `}
-    
-    ${config.mode === 'vertical' && css`
-      flex-direction: column;
-      width: ${config.collapsed ? '64px' : '240px'};
-      transition: width 0.3s ease;
-    `}
-    
-    ${config.mode === 'inline' && css`
-      flex-direction: column;
-      width: 100%;
-    `}
-    
-    ${config.disabled ? css`
-      opacity: 0.5;
-      pointer-events: none;
-    ` : ''}
-    
-    .menu-list {
+    .menu {
       display: flex;
-      flex-direction: column;
-      width: 100%;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      
-      ${config.mode === 'horizontal' && css`
-        flex-direction: row;
-        align-items: center;
-      `}
+      flex-direction: ${mode === 'vertical' ? 'column' : 'row'};
+      background: ${colors.background};
+      border: 1px solid ${colors.border};
+      border-radius: ${theme.radius.md};
+      padding: ${theme.spacing.xs};
+      min-width: ${mode === 'vertical' ? '200px' : 'auto'};
+      box-shadow: ${theme.shadows.sm};
     }
-    
-    .menu-item {
+
+    .menu-item,
+    .menu-submenu-title {
       display: flex;
       align-items: center;
-      padding: ${size.padding};
-      min-height: ${size.height};
-      font-size: ${size.fontSize};
-      color: ${themeColor.text};
+      gap: ${currentSize.gap};
+      padding: ${currentSize.padding};
+      min-height: ${currentSize.height};
+      color: ${colors.text};
+      text-decoration: none;
+      border-radius: ${theme.radius.sm};
+      transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeInOut};
       cursor: pointer;
-      transition: all 0.2s ease;
-      border-bottom: ${config.bordered && config.mode !== 'horizontal' ? `1px solid ${colors.border}` : 'none'};
       user-select: none;
-      position: relative;
-      
-      ${config.mode === 'horizontal' && css`
-        border-bottom: none;
-        border-right: 1px solid ${colors.border};
-        
-        &:last-child {
-          border-right: none;
-        }
-      `}
-      
+
       &:hover {
         background: ${colors.hover};
+        color: ${colors.text};
       }
-      
-      &.selected {
-        background: ${colors.selected};
-        color: ${colors.selectedColor};
-        font-weight: ${theme.typography.fontWeight.semibold};
-        
-        &::before {
-          content: '';
-          position: absolute;
-          left: 0;
-          top: 0;
-          bottom: 0;
-          width: 3px;
-          background: ${theme.colors.brand[500]};
-        }
-        
-        ${config.mode === 'horizontal' && css`
-          &::before {
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 3px;
-            width: auto;
-            top: auto;
-          }
-        `}
-      }
-      
-      &.disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-        pointer-events: none;
-      }
-      
-      &.danger {
-        color: ${colors.danger};
-        
-        &:hover {
-          background: ${colors.dangerHover};
-        }
-      }
-      
-      &:focus-visible {
+
+      &:focus {
         outline: 2px solid ${theme.colors.brand[500]};
         outline-offset: -2px;
       }
-      
-      .menu-item-icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: ${size.iconSize};
-        color: ${colors.icon};
-        margin-right: ${size.gap};
-        flex-shrink: 0;
-        
-        ${config.collapsed && css`
-          margin-right: 0;
-        `}
+
+      &:active {
+        transform: scale(0.98);
       }
-      
-      .menu-item-label {
-        flex: 1;
-        line-height: 1.4;
-        
-        ${config.collapsed && css`
-          display: none;
-        `}
+
+      &[aria-selected="true"] {
+        background: ${colors.selected};
+        color: ${colors.selectedColor};
+        font-weight: ${theme.typography.fontWeight.medium};
       }
-      
-      .menu-item-arrow {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        color: ${colors.icon};
-        transition: transform 0.2s ease;
-        margin-left: auto;
-        
-        &.expanded {
-          transform: rotate(90deg);
-        }
-        
-        ${config.collapsed && css`
-          display: none;
-        `}
-      }
-    }
-    
-    .menu-submenu {
-      position: relative;
-      
-      .menu-submenu-title {
-        display: flex;
-        align-items: center;
-        padding: ${size.padding};
-        min-height: ${size.height};
-        font-size: ${size.fontSize};
-        color: ${themeColor.text};
-        cursor: pointer;
-        transition: all 0.2s ease;
-        border-bottom: ${config.bordered && config.mode !== 'horizontal' ? `1px solid ${colors.border}` : 'none'};
-        user-select: none;
-        
-        ${config.mode === 'horizontal' && css`
-          border-bottom: none;
-          border-right: 1px solid ${colors.border};
-          
-          &:last-child {
-            border-right: none;
-          }
-        `}
-        
+
+      &[aria-disabled="true"] {
+        color: ${colors.disabled};
+        cursor: not-allowed;
+        opacity: 0.6;
+
         &:hover {
-          background: ${colors.hover};
-        }
-        
-        &:focus-visible {
-          outline: 2px solid ${theme.colors.brand[500]};
-          outline-offset: -2px;
-        }
-        
-        .menu-submenu-icon {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: ${size.iconSize};
-          color: ${colors.icon};
-          margin-right: ${size.gap};
-          flex-shrink: 0;
-          
-          ${config.collapsed && css`
-            margin-right: 0;
-          `}
-        }
-        
-        .menu-submenu-label {
-          flex: 1;
-          line-height: 1.4;
-          
-          ${config.collapsed && css`
-            display: none;
-          `}
-        }
-        
-        .menu-submenu-arrow {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 12px;
-          color: ${colors.icon};
-          transition: transform 0.2s ease;
-          margin-left: auto;
-          
-          &.expanded {
-            transform: rotate(90deg);
-          }
-          
-          ${config.collapsed && css`
-            display: none;
-          `}
-        }
-      }
-      
-      .menu-submenu-children {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        
-        ${config.mode === 'horizontal' && css`
-          position: absolute;
-          top: 100%;
-          left: 0;
-          background: ${themeColor.background};
-          border: 1px solid ${colors.border};
-          border-radius: ${theme.radius.md};
-          box-shadow: ${themeColor.shadow};
-          z-index: 1000;
-          min-width: 200px;
-        `}
-        
-        ${config.mode === 'vertical' && css`
-          background: ${colors.hover};
-        `}
-        
-        ${config.mode === 'inline' && css`
-          background: ${colors.hover};
-          margin-left: ${size.padding};
-        `}
-        
-        ${!config.expandable && css`
-          display: none;
+          background: transparent;
         }
       }
     }
-    
-    .menu-divider {
-      height: 1px;
-      background: ${colors.border};
-      margin: ${theme.spacing.xs} 0;
-      
-      ${config.mode === 'horizontal' && css`
-        width: 1px;
-        height: auto;
-        margin: 0 ${theme.spacing.xs};
-      `}
+
+    .menu-item-icon,
+    .menu-submenu-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: ${currentSize.iconSize};
+      color: ${colors.icon};
+      transition: color ${theme.animation.duration.fast} ${theme.animation.easing.easeInOut};
     }
-    
+
+    .menu-item-label,
+    .menu-submenu-label {
+      flex: 1;
+      font-size: ${currentSize.fontSize};
+      font-weight: ${theme.typography.fontWeight.normal};
+      line-height: 1.4;
+    }
+
+    .menu-item-badge,
+    .menu-submenu-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      background: ${theme.colors.brand[500]};
+      color: white;
+      font-size: ${theme.typography.fontSize.xs};
+      font-weight: ${theme.typography.fontWeight.medium};
+      border-radius: ${theme.radius.full};
+      margin-left: auto;
+    }
+
     .menu-group {
-      .menu-group-title {
-        padding: ${size.padding};
-        font-size: ${theme.typography.fontSize.sm};
-        font-weight: ${theme.typography.fontWeight.semibold};
-        color: ${colors.textSecondary};
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        
-        ${config.collapsed && css`
-          display: none;
-        `}
+      display: flex;
+      flex-direction: column;
+      gap: ${theme.spacing.xs};
+
+      &:not(:last-child) {
+        margin-bottom: ${theme.spacing.sm};
+        padding-bottom: ${theme.spacing.sm};
+        border-bottom: 1px solid ${colors.border};
       }
+    }
+
+    .menu-group-title {
+      padding: ${currentSize.padding};
+      font-size: ${theme.typography.fontSize.sm};
+      font-weight: ${theme.typography.fontWeight.semibold};
+      color: ${colors.textSecondary};
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      
+      ${config.collapsed && css`
+        display: none;
+      `}
     }
   `;
 };
@@ -427,7 +211,7 @@ export const createResponsiveStyles = (theme: ThemeTokens): string => css`
       }
     }
   }
-  
+
   @media (max-width: ${theme.breakpoints.xs}) {
     .menu-item,
     .menu-submenu-title {
@@ -455,7 +239,7 @@ export const createResponsiveStyles = (theme: ThemeTokens): string => css`
 `;
 
 /**
- * Creates animation keyframes for menu
+ * Creates animation styles for Menu
  * @returns {string} CSS string for animations
  */
 export const createMenuAnimations = (): string => css`
@@ -469,7 +253,7 @@ export const createMenuAnimations = (): string => css`
       transform: translateY(0);
     }
   }
-  
+
   @keyframes menu-item-out {
     from {
       opacity: 1;
@@ -480,44 +264,42 @@ export const createMenuAnimations = (): string => css`
       transform: translateY(-10px);
     }
   }
-  
-  @keyframes menu-submenu-expand {
+
+  @keyframes submenu-open {
     from {
       opacity: 0;
-      max-height: 0;
+      transform: scale(0.95);
     }
     to {
       opacity: 1;
-      max-height: 1000px;
+      transform: scale(1);
     }
   }
-  
-  @keyframes menu-submenu-collapse {
+
+  @keyframes submenu-close {
     from {
       opacity: 1;
-      max-height: 1000px;
+      transform: scale(1);
     }
     to {
       opacity: 0;
-      max-height: 0;
+      transform: scale(0.95);
     }
   }
-  
-  @keyframes menu-collapse {
-    from {
-      width: 240px;
-    }
-    to {
-      width: 64px;
-    }
+
+  .menu-item {
+    animation: menu-item-in 0.3s ease-out;
   }
-  
-  @keyframes menu-expand {
-    from {
-      width: 64px;
-    }
-    to {
-      width: 240px;
-    }
+
+  .menu-submenu {
+    animation: submenu-open 0.2s ease-out;
+  }
+
+  .menu-item.removing {
+    animation: menu-item-out 0.2s ease-in;
+  }
+
+  .menu-submenu.closing {
+    animation: submenu-close 0.2s ease-in;
   }
 `;

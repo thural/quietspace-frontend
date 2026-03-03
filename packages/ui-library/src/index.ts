@@ -12,6 +12,9 @@ export * from './contexts';
 // Atoms - Basic building blocks
 export * from './atoms';
 
+// Higher-Order Components (HOCs)
+export * from './hoc';
+
 // Molecules - Combinations of atoms
 export * from './molecules';
 

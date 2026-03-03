@@ -27,7 +27,7 @@ import type {
 import { createChatContainerStyles } from './styles/ChatContainer.styles';
 
 import { PureChatSidebar } from '@quiet-space/ui-library';
-import ErrorComponent from '@/shared/errors/ErrorComponent';
+import { ErrorDisplay } from '@quiet-space/ui-library';
 import { LoadingSpinner } from '@/shared/ui/components';
 
 /**
@@ -84,7 +84,7 @@ class ChatContainer extends PureComponent<IChatContainerProps, IChatContainerSta
   public override componentDidMount(): void {
     // Validate props
     this.validateProps();
-    
+
     // Load chat data
     this.loadChatData();
   }
@@ -122,7 +122,7 @@ class ChatContainer extends PureComponent<IChatContainerProps, IChatContainerSta
     try {
       // Load chat data
       let chatsData: IChatItem[];
-      
+
       if (chatService) {
         chatsData = await chatService.getChats();
       } else {
@@ -146,7 +146,7 @@ class ChatContainer extends PureComponent<IChatContainerProps, IChatContainerSta
         const firstChat = chatsData[0];
         if (firstChat) {
           this.setState({ selectedChatId: firstChat.id });
-          
+
           if (onChatSelect) {
             onChatSelect(firstChat.id);
           }
@@ -313,9 +313,8 @@ class ChatContainer extends PureComponent<IChatContainerProps, IChatContainerSta
         height: '400px',
         padding: theme.spacing.xl
       }}>
-        <ErrorComponent
+        <ErrorDisplay
           message="Failed to load chats"
-          onRetry={onRetry}
         />
       </div>
     );
@@ -430,10 +429,10 @@ class ChatContainer extends PureComponent<IChatContainerProps, IChatContainerSta
           onSearchChange={this.handleSearchChange}
           onSearchSubmit={this.handleSearchSubmit}
         />
-        
+
         <div style={{ flex: 1, position: 'relative' }}>
           {children}
-          
+
           {/* Control buttons */}
           <div style={{
             position: 'absolute',
