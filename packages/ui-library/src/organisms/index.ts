@@ -8,6 +8,9 @@ export * from './EnhancedNavbar';
 // Stats & Dashboard Components
 export * from './StatsDashboard';
 
+// Extended Navbars
+export * from './ExtendedNavbars';
+
 // Date Range Picker organism
 export { default as DateRangePicker } from './DateRangePicker';
 

@@ -15,6 +15,9 @@ export { default as ErrorPage } from './ErrorPage';
 export { default as NotFoundErrorPage } from './NotFoundErrorPage';
 export { default as ServerErrorPage } from './ServerErrorPage';
 export { default as MaintenancePage } from './MaintenancePage';
+export { default as ForbiddenErrorPage } from './ForbiddenErrorPage';
+export { default as NetworkErrorPage } from './NetworkErrorPage';
+export { default as ComingSoonPage } from './ComingSoonPage';
 
 // Type exports
 export type {

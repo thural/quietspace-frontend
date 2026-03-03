@@ -8,6 +8,9 @@
 // Error page templates
 export * from './ErrorPages';
 
+// Extended Heroes
+export * from './ExtendedHeroes';
+
 // Layout templates
 export { default as PageLayout, type IPageLayoutProps } from './PageLayout';
 
