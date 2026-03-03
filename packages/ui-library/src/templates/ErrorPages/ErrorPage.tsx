@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade error page layouts with 404, 500,
  * and maintenance page templates with search and suggestions.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -33,6 +35,8 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Error Page Component
@@ -215,10 +219,24 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
     });
     
     if (illustration) {
-      return <div className={illustrationStyles}>{illustration}</div>;
+      return (
+        <Container variant="default" className={illustrationStyles}>
+          {typeof illustration === 'string' ? (
+            <Image
+              theme={theme}
+              src={illustration}
+              alt="Error illustration"
+              fit="contain"
+              style={{ maxWidth: '100%', height: 'auto' }}
+            />
+          ) : (
+            illustration
+          )}
+        </Container>
+      );
     }
     
-    return <div className={illustrationStyles} />;
+    return <Container variant="default" className={illustrationStyles} />;
   };
 
   /**
@@ -231,23 +249,25 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
     const contentStyles = createErrorContentStyles(theme);
     
     return (
-      <div className={contentStyles}>
+      <Container variant="default" className={contentStyles}>
         {code && (
-          <div className="error-code">{code}</div>
+          <Container variant="default" className="error-code">
+            <Text variant="body2">{code}</Text>
+          </Container>
         )}
         
         {title && (
-          <h1 className="error-title">{title}</h1>
+          <Text variant="h1" className="error-title">{title}</Text>
         )}
         
         {subtitle && (
-          <p className="error-subtitle">{subtitle}</p>
+          <Text variant="body1" className="error-subtitle">{subtitle}</Text>
         )}
         
         {description && (
-          <p className="error-description">{description}</p>
+          <Text variant="body2" className="error-description">{description}</Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -264,8 +284,8 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
     const searchStyles = createErrorSearchStyles(theme);
     
     return (
-      <div className={searchStyles}>
-        <div style={{ position: 'relative' }}>
+      <Container variant="default" className={searchStyles}>
+        <Container variant="default" style={{ position: 'relative' }}>
           <input
             type="text"
             className="search-input"
@@ -275,32 +295,38 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
             onFocus={this.handleSearchFocus}
             onBlur={this.handleSearchBlur}
           />
-          <button className="search-button">
-            🔍
-          </button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="search-button"
+            theme={theme}
+          >
+            <Text variant="body2">🔍</Text>
+          </Button>
           
           {searchActive && searchResults.length > 0 && (
-            <div className="search-results">
+            <Container variant="default" className="search-results">
               {searchResults.map(result => (
-                <div
+                <Container
                   key={result.id}
+                  variant="default"
                   className="suggestion-item"
                   onClick={() => this.handleSuggestionClick(result)}
                 >
-                  {result.icon && <span className="suggestion-icon">{result.icon}</span>}
-                  <div className="suggestion-content">
-                    <div className="suggestion-title">{result.title}</div>
+                  {result.icon && <Text variant="body2" className="suggestion-icon">{result.icon}</Text>}
+                  <Container variant="default" className="suggestion-content">
+                    <Text variant="body1" className="suggestion-title">{result.title}</Text>
                     {result.description && (
-                      <div className="suggestion-description">{result.description}</div>
+                      <Text variant="body2" className="suggestion-description">{result.description}</Text>
                     )}
-                  </div>
-                  {result.external && <span className="suggestion-external">↗</span>}
-                </div>
+                  </Container>
+                  {result.external && <Text variant="body2" className="suggestion-external">↗</Text>}
+                </Container>
               ))}
-            </div>
+            </Container>
           )}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -319,27 +345,28 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
     });
     
     return (
-      <div className={suggestionsStyles}>
-        <h2 className="suggestions-title">Helpful Links</h2>
-        <div className="suggestions-grid">
+      <Container variant="default" className={suggestionsStyles}>
+        <Text variant="h2" className="suggestions-title">Helpful Links</Text>
+        <Container variant="default" className="suggestions-grid">
           {suggestions.map(suggestion => (
-            <div
+            <Container
               key={suggestion.id}
+              variant="default"
               className="suggestion-item"
               onClick={() => this.handleSuggestionClick(suggestion)}
             >
-              {suggestion.icon && <span className="suggestion-icon">{suggestion.icon}</span>}
-              <div className="suggestion-content">
-                <div className="suggestion-title">{suggestion.title}</div>
+              {suggestion.icon && <Text variant="body2" className="suggestion-icon">{suggestion.icon}</Text>}
+              <Container variant="default" className="suggestion-content">
+                <Text variant="body1" className="suggestion-title">{suggestion.title}</Text>
                 {suggestion.description && (
-                  <div className="suggestion-description">{suggestion.description}</div>
+                  <Text variant="body2" className="suggestion-description">{suggestion.description}</Text>
                 )}
-              </div>
-              {suggestion.external && <span className="suggestion-external">↗</span>}
-            </div>
+              </Container>
+              {suggestion.external && <Text variant="body2" className="suggestion-external">↗</Text>}
+            </Container>
           ))}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -357,20 +384,24 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
     });
     
     return (
-      <div className={actionsStyles}>
+      <Container variant="default" className={actionsStyles}>
         {actions.map(action => (
-          <button
+          <Button
             key={action.id}
-            className={`action-button ${action.type || 'secondary'}`}
+            variant={action.type === 'primary' ? 'primary' : 'secondary'}
+            size="md"
             onClick={() => this.handleActionClick(action)}
             disabled={action.disabled}
+            loading={action.loading}
+            theme={theme}
+            className={`action-button ${action.type || 'secondary'}`}
           >
-            {action.loading && <span className="loading-spinner">⟳</span>}
-            {action.icon && <span>{action.icon}</span>}
-            {action.label}
-          </button>
+            {action.loading && <Text variant="body2">⟳</Text>}
+            {action.icon && <Text variant="body2">{action.icon}</Text>}
+            <Text variant="body2">{action.label}</Text>
+          </Button>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -386,29 +417,47 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
     const contactStyles = createErrorContactStyles(theme);
     
     return (
-      <div className={contactStyles}>
-        <h2 className="contact-title">Need Help?</h2>
+      <Container variant="default" className={contactStyles}>
+        <Text variant="h2" className="contact-title">Need Help?</Text>
         {contact.helpText && (
-          <p className="contact-text">{contact.helpText}</p>
+          <Text variant="body1" className="contact-text">{contact.helpText}</Text>
         )}
-        <div className="contact-links">
+        <Container variant="default" className="contact-links">
           {contact.email && (
-            <a href={`mailto:${contact.email}`} className="contact-link">
-              📧 {contact.email}
-            </a>
+            <Button
+              variant="ghost"
+              size="sm"
+              href={`mailto:${contact.email}`}
+              className="contact-link"
+              theme={theme}
+            >
+              <Text variant="body2">📧 {contact.email}</Text>
+            </Button>
           )}
           {contact.phone && (
-            <a href={`tel:${contact.phone}`} className="contact-link">
-              📞 {contact.phone}
-            </a>
+            <Button
+              variant="ghost"
+              size="sm"
+              href={`tel:${contact.phone}`}
+              className="contact-link"
+              theme={theme}
+            >
+              <Text variant="body2">📞 {contact.phone}</Text>
+            </Button>
           )}
           {contact.supportUrl && (
-            <a href={contact.supportUrl} className="contact-link">
-              💬 Support Center
-            </a>
+            <Button
+              variant="ghost"
+              size="sm"
+              href={contact.supportUrl}
+              className="contact-link"
+              theme={theme}
+            >
+              <Text variant="body2">💬 Support Center</Text>
+            </Button>
           )}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -446,13 +495,14 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         data-error-type={config.type}
         data-error-variant={config.variant}
       >
-        <div className={sectionStyles}>
+        <Container variant="default" className={sectionStyles}>
           {/* Error Illustration */}
           {this.renderIllustration()}
           
@@ -473,11 +523,11 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
           
           {/* Custom Content */}
           {config.customContent}
-        </div>
+        </Container>
         
         {/* Footer */}
         {config.footer && (
-          <div style={{ 
+          <Container variant="default" style={{ 
             marginTop: 'auto', 
             paddingTop: errorTheme.spacing.xl,
             borderTop: `1px solid ${errorTheme.colors.border.primary}`,
@@ -485,9 +535,9 @@ export class ErrorPage extends React.PureComponent<IErrorPageProps, IErrorPageSt
             textAlign: 'center'
           }}>
             {config.footer}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   }
 }

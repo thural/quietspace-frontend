@@ -13,6 +13,8 @@ import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
 import { Input } from '../../atoms/Input';
 import Text from '../../atoms/Text';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * DateTimePicker Component
@@ -20,9 +22,11 @@ import Text from '../../atoms/Text';
  * Enterprise-grade date time picker component with theme integration
  * and responsive design. Follows class-based architecture
  * with proper error boundaries and lifecycle management.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTimePickerState> {
   static defaultProps: Partial<IDateTimePickerProps> = {
@@ -530,7 +534,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     }
 
     return (
-      <div className="datetime-picker-wrapper">
+      <Container variant="default" className="datetime-picker-wrapper">
         <Input
           ref={this.inputRef}
           type="text"
@@ -549,25 +553,31 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
         />
 
         {showClear && value !== null && !disabled && !readonly && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className="datetime-picker-clear"
             onClick={this.handleClear}
+            theme={theme}
           >
-            ✕
-          </button>
+            <Text variant="body2">✕</Text>
+          </Button>
         )}
 
         {showIcon && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className="datetime-picker-icon"
             onClick={this.handleIconClick}
+            theme={theme}
           >
-            📅
-          </button>
+            <Text variant="body2">📅</Text>
+          </Button>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -601,11 +611,11 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     const weekdayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     return (
-      <div className="datetime-picker-calendar">
-        <div className="calendar-header">
-          <div className="calendar-title">
-            {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
-          </div>
+      <Container variant="default" className="datetime-picker-calendar">
+        <Container variant="default" className="calendar-header">
+          <Container variant="default" className="calendar-title">
+            <Text variant="h4">{monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}</Text>
+          </Container>
 
           <Container variant="default" className="calendar-navigation">
             <Button
@@ -617,7 +627,7 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
                 this.setState({ value: Array.isArray(value) ? [newDate, value[1]] : newDate });
               }}
             >
-              ‹
+              <Text variant="body2">‹</Text>
             </Button>
 
             <Button
@@ -629,20 +639,20 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
                 this.setState({ value: Array.isArray(value) ? [newDate, value[1]] : newDate });
               }}
             >
-              ›
+              <Text variant="body2">›</Text>
             </Button>
           </Container>
-        </div>
+        </Container>
 
-        <div className="calendar-weekdays">
+        <Container variant="default" className="calendar-weekdays">
           {weekdayNames.map(day => (
-            <div key={day} className="calendar-weekday">
-              {day}
-            </div>
+            <Container key={day} variant="default" className="calendar-weekday">
+              <Text variant="body2">{day}</Text>
+            </Container>
           ))}
-        </div>
+        </Container>
 
-        <div className="calendar-days">
+        <Container variant="default" className="calendar-days">
           {days.map((date, index) => {
             const isCurrentMonth = date.getMonth() === currentDate.getMonth();
             const isToday = this.isToday(date);
@@ -660,14 +670,14 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
                 className={`calendar-day ${!isCurrentMonth ? 'other-month' : ''} ${isInRange ? 'in-range' : ''} ${isRangeStart ? 'range-start' : ''} ${isRangeEnd ? 'range-end' : ''}`}
                 onClick={() => this.handleCalendarChange(date)}
               >
-                {date.getDate()}
+                <Text variant="body2">{date.getDate()}</Text>
               </Button>
             );
           })}
-        </div>
+        </Container>
 
         {showToday && (
-          <div className="calendar-footer">
+          <Container variant="default" className="calendar-footer">
             <Button
               variant="primary"
               size="sm"
@@ -675,11 +685,11 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
               className="calendar-today-button"
               onClick={this.handleToday}
             >
-              Today
+              <Text variant="body2">Today</Text>
             </Button>
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -855,7 +865,12 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
 
     return (
       <Container variant="default" className="datetime-picker-loading">
-        <div className="datetime-picker-spinner">⏳</div>
+        <StatusIndicator
+          theme={this.props.theme}
+          status="loading"
+          size="sm"
+          variant="subtle"
+        />
         <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
@@ -953,41 +968,48 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
     const animations = createDateTimePickerAnimations();
 
     return (
-      <div
+      <Container
+        variant="default"
         className={css`${dateTimePickerStyles} ${responsiveStyles} ${animations}`}
         ref={this.dropdownRef}
         role="group"
         aria-label={ariaLabel || 'Date Time Picker'}
         aria-live={ariaLive}
-        data-testid={testId}
+        testId={testId}
         id={id}
       >
         {this.renderInput()}
 
-        <div className="datetime-picker-dropdown">
+        <Container variant="default" className="datetime-picker-dropdown">
           {showTime && (
-            <div className="datetime-picker-tabs">
-              <button
+            <Container variant="default" className="datetime-picker-tabs">
+              <Button
+                variant={activeTab === 'date' ? 'primary' : 'ghost'}
+                size="sm"
                 className={`datetime-picker-tab ${activeTab === 'date' ? 'active' : ''}`}
                 onClick={() => this.handleTabChange('date')}
+                theme={theme}
               >
-                Date
-              </button>
-              <button
+                <Text variant="body2">Date</Text>
+              </Button>
+              <Button
+                variant={activeTab === 'time' ? 'primary' : 'ghost'}
+                size="sm"
                 className={`datetime-picker-tab ${activeTab === 'time' ? 'active' : ''}`}
                 onClick={() => this.handleTabChange('time')}
+                theme={theme}
               >
-                Time
-              </button>
-            </div>
+                <Text variant="body2">Time</Text>
+              </Button>
+            </Container>
           )}
 
-          <div className="datetime-picker-content">
+          <Container variant="default" className="datetime-picker-content">
             {this.renderCalendar()}
             {showTime && this.renderTimePicker()}
-          </div>
-        </div>
-      </div>
+          </Container>
+        </Container>
+      </Container>
     );
   }
 }

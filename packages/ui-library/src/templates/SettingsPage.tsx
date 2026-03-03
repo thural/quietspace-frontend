@@ -4,9 +4,11 @@
  * Provides a comprehensive settings page layout with tabbed navigation,
  * form sections, and settings management. Composes TabContainer organism
  * with form organisms and additional layout components.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 5.0.0 - Atomic Design
+ * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -19,6 +21,12 @@ import TabContainer from '../organisms/tabs/TabContainer';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
 import type { ITabConfig } from '../organisms/tabs/TabContainer';
 import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
+// Import atoms for atomic composition
+import Container from '../atoms/Container';
+import Text from '../atoms/Text';
+import Button from '../atoms/Button';
+import Image from '../atoms/Image';
+import StatusIndicator from '../atoms/StatusIndicator';
 
 /**
  * Settings section configuration interface
@@ -478,34 +486,47 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
   private renderSectionContent = (section: ISettingsSection): ReactNode => {
     if (section.loading) {
       return (
-        <div className="section-loading">
-          Loading settings...
-        </div>
+        <Container variant="default" className="section-loading">
+          <StatusIndicator
+            theme={this.props.theme}
+            status="loading"
+            position="center"
+            size="lg"
+            variant="subtle"
+          />
+        </Container>
       );
     }
 
     if (section.error) {
       return (
-        <div className="section-error">
-          {section.error}
-        </div>
+        <Container variant="default" className="section-error">
+          <StatusIndicator
+            theme={this.props.theme}
+            status="error"
+            text={section.error}
+            position="center"
+            size="md"
+            variant="solid"
+          />
+        </Container>
       );
     }
 
     if (section.content) {
       return (
-        <div className="section-content">
+        <Container variant="default" className="section-content">
           {section.content}
-        </div>
+        </Container>
       );
     }
 
     return (
-      <div className="section-form">
-        <div className="form-placeholder">
-          <p>Form component would be rendered here</p>
-        </div>
-      </div>
+      <Container variant="default" className="section-form">
+        <Container variant="default" className="form-placeholder">
+          <Text variant="body2">Form component would be rendered here</Text>
+        </Container>
+      </Container>
     );
   };
 
@@ -524,38 +545,39 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
     const tabs = this.sectionsToTabs();
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx('settings-page', this.createSettingsPageStyles(), className)}
-        data-testid={testId}
+        testId={testId}
       >
         {/* Header */}
         {config.showHeader && (
-          <header className="settings-header">
+          <Container variant="default" as="header" className="settings-header">
             {config.header || (
-              <div>
+              <Container variant="default">
                 {config.title && (
-                  <h1 className="settings-title">{config.title}</h1>
+                  <Text variant="h1" className="settings-title">{config.title}</Text>
                 )}
                 {config.subtitle && (
-                  <p className="settings-subtitle">{config.subtitle}</p>
+                  <Text variant="body1" className="settings-subtitle">{config.subtitle}</Text>
                 )}
-              </div>
+              </Container>
             )}
-          </header>
+          </Container>
         )}
 
         {/* Main content wrapper */}
-        <div className="settings-content-wrapper">
+        <Container variant="default" className="settings-content-wrapper">
           {/* Sidebar */}
           {config.showSidebar && config.sidebar && (
-            <aside className="settings-sidebar">
+            <Container variant="default" as="aside" className="settings-sidebar">
               {config.sidebar}
-            </aside>
+            </Container>
           )}
 
           {/* Main settings area */}
-          <main className="settings-main">
-            <div className="settings-content">
+          <Container variant="default" as="main" className="settings-main">
+            <Container variant="default" className="settings-content">
               {/* Tab Container */}
               <TabContainer
                 tabs={tabs}
@@ -566,32 +588,42 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
                 onChange={this.handleTabChange}
                 theme={this.props.theme}
               />
-            </div>
-          </main>
-        </div>
+            </Container>
+          </Container>
+        </Container>
 
         {/* Footer */}
         {config.showFooter && (
-          <footer className="settings-footer">
+          <Container variant="default" as="footer" className="settings-footer">
             {config.footer || (
-              <div className="footer-actions">
-                <div>
+              <Container variant="default" className="footer-actions">
+                <Container variant="default">
                   {config.showResetButtons && (
-                    <button onClick={this.handleResetAll}>
-                      Reset All
-                    </button>
+                    <Button
+                      variant="secondary"
+                      size="md"
+                      onClick={this.handleResetAll}
+                      theme={this.props.theme}
+                    >
+                      <Text variant="body2">Reset All</Text>
+                    </Button>
                   )}
-                </div>
-                <div>
+                </Container>
+                <Container variant="default">
                   {config.showSaveButtons && (
-                    <button onClick={() => this.handleSaveAll({})}>
-                      Save All Changes
-                    </button>
+                    <Button
+                      variant="primary"
+                      size="md"
+                      onClick={() => this.handleSaveAll({})}
+                      theme={this.props.theme}
+                    >
+                      <Text variant="body2">Save All Changes</Text>
+                    </Button>
                   )}
-                </div>
-              </div>
+                </Container>
+              </Container>
             )}
-          </footer>
+          </Container>
         )}
 
         {/* Modal System */}
@@ -615,7 +647,7 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
             theme={this.props.theme}
           />
         )}
-      </div>
+      </Container>
     );
   }
 }

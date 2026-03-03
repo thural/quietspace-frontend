@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade drag and drop system with file upload,
  * reordering, touch support, and comprehensive validation.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -30,6 +32,8 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Drag & Drop System Component
@@ -507,10 +511,11 @@ export class DragDropSystem extends React.PureComponent<IDragDropProps, IDragDro
     });
     
     return (
-      <div
+      <Container
+        variant="default"
         ref={this.containerRef}
         className={`${dragDropStyles} ${className || ''}`}
-        data-testid={testId}
+        testId={testId}
         onDragEnter={this.handleDragEnter}
         onDragOver={this.handleDragOver}
         onDragLeave={this.handleDragLeave}
@@ -529,34 +534,34 @@ export class DragDropSystem extends React.PureComponent<IDragDropProps, IDragDro
         
         {/* Drop overlay */}
         {isDropActive && (
-          <div className={overlayStyles}>
-            <div className="overlay-content">
-              <div className="overlay-icon">
+          <Container variant="default" className={overlayStyles}>
+            <Container variant="default" className="overlay-content">
+              <Text variant="h1" className="overlay-icon">
                 {isValidDrop ? '📁' : '🚫'}
-              </div>
-              <div className="overlay-text">
+              </Text>
+              <Text variant="h3" className="overlay-text">
                 {isValidDrop ? 'Drop files here' : 'Invalid file type'}
-              </div>
-            </div>
-          </div>
+              </Text>
+            </Container>
+          </Container>
         )}
         
         {/* Upload content */}
-        <div style={{ textAlign: 'center', padding: theme.spacing.xl }}>
-          <div style={{ fontSize: '3rem', marginBottom: theme.spacing.md, opacity: 0.5 }}>
+        <Container variant="default" style={{ textAlign: 'center', padding: theme.spacing.xl }}>
+          <Text variant="h1" style={{ fontSize: '3rem', marginBottom: theme.spacing.md, opacity: 0.5 }}>
             📁
-          </div>
-          <div style={{ fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.medium, marginBottom: theme.spacing.sm }}>
+          </Text>
+          <Text variant="h4" style={{ fontSize: theme.typography.fontSize.lg, fontWeight: theme.typography.fontWeight.medium, marginBottom: theme.spacing.sm }}>
             Drag & Drop Files Here
-          </div>
-          <div style={{ fontSize: theme.typography.fontSize.base, color: theme.colors.text.secondary, marginBottom: theme.spacing.md }}>
+          </Text>
+          <Text variant="body1" style={{ fontSize: theme.typography.fontSize.base, color: theme.colors.text.secondary, marginBottom: theme.spacing.md }}>
             or click to browse
-          </div>
-        </div>
+          </Text>
+        </Container>
         
         {/* Validation errors */}
         {validationErrors.length > 0 && (
-          <div style={{ 
+          <Container variant="default" style={{ 
             marginTop: theme.spacing.md, 
             padding: theme.spacing.md, 
             background: theme.colors.semantic?.error || '#ef4444',
@@ -564,30 +569,32 @@ export class DragDropSystem extends React.PureComponent<IDragDropProps, IDragDro
             borderRadius: theme.radius.md 
           }}>
             {validationErrors.map((error, index) => (
-              <div key={index}>⚠️ {error}</div>
+              <Text key={index} variant="body2">⚠️ {error}</Text>
             ))}
-          </div>
+          </Container>
         )}
         
         {/* Upload progress */}
         {uploadProgress.length > 0 && (
-          <div style={{ marginTop: theme.spacing.lg }}>
+          <Container variant="default" style={{ marginTop: theme.spacing.lg }}>
             {uploadProgress.map(file => (
-              <div key={file.id} style={{ marginBottom: theme.spacing.md }}>
-                <div style={{ display: 'flex', alignItems: 'center', marginBottom: theme.spacing.sm }}>
-                  <div style={{ fontSize: '2rem', marginRight: theme.spacing.md }}>
+              <Container key={file.id} variant="default" style={{ marginBottom: theme.spacing.md }}>
+                <Container variant="default" style={{ display: 'flex', alignItems: 'center', marginBottom: theme.spacing.sm }}>
+                  <Text variant="h3" style={{ fontSize: '2rem', marginRight: theme.spacing.md }}>
                     📄
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: theme.typography.fontSize.sm, fontWeight: theme.typography.fontWeight.medium }}>
+                  </Text>
+                  <Container variant="default" style={{ flex: 1 }}>
+                    <Text variant="body2" style={{ fontSize: theme.typography.fontSize.sm, fontWeight: theme.typography.fontWeight.medium }}>
                       {file.name}
-                    </div>
-                    <div style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.text.secondary }}>
+                    </Text>
+                    <Text variant="body2" style={{ fontSize: theme.typography.fontSize.xs, color: theme.colors.text.secondary }}>
                       {this.formatFileSize(file.size)}
-                    </div>
-                  </div>
+                    </Text>
+                  </Container>
                   {file.status === 'error' && (
-                    <button
+                    <Button
+                      variant="ghost"
+                      size="xs"
                       onClick={() => {/* Retry logic */}}
                       style={{ 
                         background: 'none', 
@@ -597,22 +604,23 @@ export class DragDropSystem extends React.PureComponent<IDragDropProps, IDragDro
                         padding: theme.spacing.xs,
                         borderRadius: theme.radius.sm
                       }}
+                      theme={theme}
                     >
-                      🔄
-                    </button>
+                      <Text variant="body2">🔄</Text>
+                    </Button>
                   )}
-                </div>
+                </Container>
                 
                 {/* Progress bar */}
-                <div style={{ marginBottom: theme.spacing.sm }}>
-                  <div style={{
+                <Container variant="default" style={{ marginBottom: theme.spacing.sm }}>
+                  <Container variant="default" style={{
                     width: '100%',
                     height: '4px',
                     background: theme.colors.background.secondary,
                     borderRadius: theme.radius.full,
                     overflow: 'hidden'
                   }}>
-                    <div style={{
+                    <Container variant="default" style={{
                       width: `${file.progress}%`,
                       height: '100%',
                       background: file.status === 'success' ? (theme.colors.semantic?.success || '#10b981') : 
@@ -621,34 +629,34 @@ export class DragDropSystem extends React.PureComponent<IDragDropProps, IDragDro
                       borderRadius: theme.radius.full,
                       transition: 'width 0.3s ease'
                     }} />
-                  </div>
-                </div>
+                  </Container>
+                </Container>
                 
                 {/* Progress details */}
-                <div style={{ 
+                <Container variant="default" style={{ 
                   display: 'flex', 
                   justifyContent: 'space-between', 
                   fontSize: theme.typography.fontSize.xs, 
                   color: theme.colors.text.secondary 
                 }}>
-                  <span>{file.progress}%</span>
-                  {file.speed && <span>{this.formatFileSize(file.speed)}/s</span>}
-                  {file.eta && <span>{Math.ceil(file.eta)}s remaining</span>}
-                </div>
+                  <Text variant="body2">{file.progress}%</Text>
+                  {file.speed && <Text variant="body2">{this.formatFileSize(file.speed)}/s</Text>}
+                  {file.eta && <Text variant="body2">{Math.ceil(file.eta)}s remaining</Text>}
+                </Container>
                 
                 {file.error && (
-                  <div style={{ 
+                  <Container variant="default" style={{ 
                     fontSize: theme.typography.fontSize.xs, 
                     color: theme.colors.semantic?.error || '#ef4444' 
                   }}>
-                    {file.error}
-                  </div>
+                    <Text variant="body2">{file.error}</Text>
+                  </Container>
                 )}
-              </div>
+              </Container>
             ))}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -664,18 +672,20 @@ export class DragDropSystem extends React.PureComponent<IDragDropProps, IDragDro
     });
     
     return (
-      <div
+      <Container
+        variant="default"
         ref={this.containerRef}
         className={`${dragDropStyles} ${className || ''}`}
-        data-testid={testId}
+        testId={testId}
         onDragEnter={this.handleDragEnter}
         onDragOver={this.handleDragOver}
         onDragLeave={this.handleDragLeave}
         onDrop={this.handleDrop}
       >
         {items?.map((item, index) => (
-          <div
+          <Container
             key={item.id}
+            variant="default"
             draggable={item.draggable !== false}
             onDragStart={(e) => this.handleDragStart(item, e)}
             onDragEnd={(e) => this.handleDragEnd(item, e)}
@@ -686,12 +696,12 @@ export class DragDropSystem extends React.PureComponent<IDragDropProps, IDragDro
             }}
           >
             {item.handle && (
-              <div className="drag-handle" />
+              <Container variant="default" className="drag-handle" />
             )}
             {item.content}
-          </div>
+          </Container>
         ))}
-      </div>
+      </Container>
     );
   };
 

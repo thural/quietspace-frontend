@@ -4,9 +4,11 @@
  * Provides comprehensive sidebar navigation with menu items, user profile,
  * and action buttons. Built using ListContainer molecules and atomic
  * components for enterprise-grade consistency.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0 - Atomic Design
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -17,6 +19,8 @@ import type { BaseComponentProps, ComponentSize } from '../../../utils/types';
 import Container from '../../../atoms/Container';
 import Text from '../../../atoms/Text';
 import Button from '../../../atoms/Button';
+import Image from '../../../atoms/Image';
+import StatusIndicator from '../../../atoms/StatusIndicator';
 import { ListContainer } from '../../../molecules/layout/ListContainer';
 import type { IListItemConfig } from '../../../molecules/layout/ListContainer/interfaces';
 
@@ -274,18 +278,14 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
             {item.label}
           </Text>
           {item.badge && (
-            <Container variant="default" style={{
-              backgroundColor: 'rgba(0, 0, 0, 0.1)',
-              borderRadius: '12px',
-              padding: '2px 8px',
-              fontSize: '12px',
-              minWidth: '20px',
-              textAlign: 'center'
-            }}>
-              <Text variant="caption" style={{ color: 'inherit' }}>
-                {item.badge}
-              </Text>
-            </Container>
+            <StatusIndicator
+              theme={theme}
+              status="info"
+              text={item.badge.toString()}
+              position="inline"
+              size="xs"
+              variant="subtle"
+            />
           )}
         </Container>
       ),
@@ -312,9 +312,11 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
       <Container variant="default" style={this.getUserProfileStyles()}>
         <Container variant="default" style={{ position: 'relative' }}>
           {userProfile.avatar ? (
-            <img
+            <Image
+              theme={theme}
               src={userProfile.avatar}
               alt={userProfile.name}
+              fit="cover"
               style={this.getAvatarStyles()}
             />
           ) : (
@@ -328,10 +330,17 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
               fontWeight: 'bold',
               color: theme?.colors.text.secondary
             }}>
-              {userProfile.name.charAt(0).toUpperCase()}
+              <Text variant="body1">{userProfile.name.charAt(0).toUpperCase()}</Text>
             </Container>
           )}
-          <div style={this.getStatusStyles(userProfile.status)} />
+          <StatusIndicator
+            theme={theme}
+            status={userProfile.status as any}
+            position="absolute"
+            size="xs"
+            variant="solid"
+            style={this.getStatusStyles(userProfile.status)}
+          />
         </Container>
 
         <Container variant="default" style={{ flex: 1, minWidth: 0 }}>
@@ -383,7 +392,7 @@ export class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
         }}
         theme={theme}
       >
-        {isCollapsed ? '→' : '←'}
+        <Text variant="body2">{isCollapsed ? '→' : '←'}</Text>
       </Button>
     );
   };

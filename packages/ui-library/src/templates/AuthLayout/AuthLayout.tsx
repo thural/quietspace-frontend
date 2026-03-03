@@ -13,6 +13,12 @@ import {
   createAuthFooterStyles,
   createAuthBackgroundStyles
 } from './styles/AuthLayout.styles';
+// Import atoms for atomic composition
+import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
+import Button from '../../atoms/Button';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Extended state interface for AuthLayout component
@@ -28,9 +34,11 @@ interface IAuthLayoutExtendedState extends IAuthLayoutState {
  * consistent structure for login, signup, and password reset pages.
  * Built using enterprise class-based patterns with proper
  * lifecycle management and @emotion/css styling.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 export class AuthLayout extends PureComponent<IAuthLayoutProps, IAuthLayoutExtendedState> {
   static displayName = 'AuthLayout';
@@ -64,23 +72,33 @@ export class AuthLayout extends PureComponent<IAuthLayoutProps, IAuthLayoutExten
     if (!showBranding && !title && !subtitle) return null;
 
     return (
-      <div className={createAuthHeaderStyles(theme, showBranding)}>
+      <Container variant="default" className={createAuthHeaderStyles(theme, showBranding)}>
         {logo && (
-          <div className="auth-logo">
-            {logo}
-          </div>
+          <Container variant="default" className="auth-logo">
+            {typeof logo === 'string' ? (
+              <Image
+                theme={theme}
+                src={logo}
+                alt="Logo"
+                fit="contain"
+                style={{ maxWidth: '100%', height: 'auto' }}
+              />
+            ) : (
+              logo
+            )}
+          </Container>
         )}
         {title && (
-          <h1 className="auth-title">
+          <Text variant="h1" className="auth-title">
             {title}
-          </h1>
+          </Text>
         )}
         {subtitle && (
-          <p className="auth-subtitle">
+          <Text variant="body1" className="auth-subtitle">
             {subtitle}
-          </p>
+          </Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -88,9 +106,9 @@ export class AuthLayout extends PureComponent<IAuthLayoutProps, IAuthLayoutExten
     const { children, theme } = this.props;
 
     return (
-      <div className={createAuthContentStyles(theme)}>
+      <Container variant="default" className={createAuthContentStyles(theme)}>
         {children}
-      </div>
+      </Container>
     );
   };
 
@@ -100,9 +118,9 @@ export class AuthLayout extends PureComponent<IAuthLayoutProps, IAuthLayoutExten
     if (!showFooter || !footer) return null;
 
     return (
-      <div className={createAuthFooterStyles(theme)}>
+      <Container variant="default" className={createAuthFooterStyles(theme)}>
         {footer}
-      </div>
+      </Container>
     );
   };
 
@@ -112,9 +130,9 @@ export class AuthLayout extends PureComponent<IAuthLayoutProps, IAuthLayoutExten
     if (!background && variant !== 'centered') return null;
 
     return (
-      <div className={createAuthBackgroundStyles(theme)}>
+      <Container variant="default" className={createAuthBackgroundStyles(theme)}>
         {background}
-      </div>
+      </Container>
     );
   };
 
@@ -129,19 +147,20 @@ export class AuthLayout extends PureComponent<IAuthLayoutProps, IAuthLayoutExten
     } = this.props;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx(createAuthLayoutContainerStyles(theme, variant), className)}
-        data-testid={testId}
+        testId={testId}
         {...rest}
       >
         {this.renderAuthBackground()}
 
-        <div className={cx(createAuthContainerStyles(theme, variant, maxWidth), "auth-container")}>
+        <Container variant="default" className={cx(createAuthContainerStyles(theme, variant, maxWidth), "auth-container")}>
           {this.renderHeader()}
           {this.renderAuthContent()}
           {this.renderAuthFooter()}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   }
 

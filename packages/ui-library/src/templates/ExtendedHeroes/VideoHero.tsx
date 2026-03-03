@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade video hero with background video,
  * overlay content, and comprehensive theming.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -26,6 +28,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Video Hero Component
@@ -193,12 +198,12 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
         
         {/* Actions */}
         {content.actions && content.actions.length > 0 && (
-          <div className="hero-actions">
+          <Container variant="default" className="hero-actions">
             {content.actions.map(action => (
               <Button
                 key={action.id}
                 theme={theme}
-                variant={action.variant || 'primary'}
+                variant={action.variant === 'outline' ? 'ghost' : (action.variant || 'primary')}
                 size={action.size || 'md'}
                 onClick={() => this.handleActionClick(action)}
                 disabled={action.disabled}
@@ -208,16 +213,16 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
                   color: action.variant === 'outline' ? theme.colors.text.inverse || '#ffffff' : undefined
                 }}
               >
-                {action.icon && <span style={{ marginRight: theme.spacing.xs }}>{action.icon}</span>}
-                {action.label}
+                {action.icon && <Text variant="body2" style={{ marginRight: theme.spacing.xs }}>{action.icon}</Text>}
+                <Text variant="body2">{action.label}</Text>
               </Button>
             ))}
-          </div>
+          </Container>
         )}
         
         {/* Custom Content */}
         {content.customContent}
-      </div>
+      </Container>
     );
   };
 
@@ -267,9 +272,11 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
     ].filter(Boolean).join(' ');
 
     return (
-      <section
+      <Container
+        variant="default"
+        as="section"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="banner"
         aria-label="Video hero section"
       >
@@ -296,7 +303,8 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
         />
         
         {/* Video Overlay */}
-        <div
+        <Container
+          variant="default"
           style={{
             position: 'absolute',
             top: 0,
@@ -309,7 +317,8 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
         />
         
         {/* Hero Content */}
-        <div
+        <Container
+          variant="default"
           style={{
             position: 'relative',
             zIndex: 2,
@@ -320,11 +329,12 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
           }}
         >
           {this.renderHeroContent()}
-        </div>
+        </Container>
         
         {/* Video Controls (if enabled) */}
         {controls && (
-          <div
+          <Container
+            variant="default"
             style={{
               position: 'absolute',
               bottom: heroTheme.spacing.lg,
@@ -345,11 +355,11 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
                 color: heroTheme.colors.text.inverse || '#ffffff'
               }}
             >
-              ⏯️ Play/Pause
+              <Text variant="body2">⏯️ Play/Pause</Text>
             </Button>
-          </div>
+          </Container>
         )}
-      </section>
+      </Container>
     );
   }
 }

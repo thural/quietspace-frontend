@@ -4,9 +4,11 @@
  * Provides a comprehensive dashboard layout with widgets, charts, statistics,
  * and data visualization components. Composes multiple organisms with
  * advanced layout patterns and responsive design.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 5.0.0 - Atomic Design
+ * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -17,6 +19,12 @@ import type { ComponentSize } from '../utils/types';
 import type { BaseComponentProps } from '../utils/types';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
 import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
+// Import atoms for atomic composition
+import Container from '../atoms/Container';
+import Text from '../atoms/Text';
+import Button from '../atoms/Button';
+import Image from '../atoms/Image';
+import StatusIndicator from '../atoms/StatusIndicator';
 
 /**
  * Dashboard widget configuration interface
@@ -482,42 +490,44 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
     } = this.props;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx('dashboard-layout', this.createDashboardLayoutStyles(), className)}
-        data-testid={testId}
+        testId={testId}
       >
         {/* Header */}
         {config.showHeader && (
-          <header className="dashboard-header">
+          <Container variant="default" as="header" className="dashboard-header">
             {config.header || (
-              <div>
+              <Container variant="default">
                 {config.title && (
-                  <h1 className="dashboard-title">{config.title}</h1>
+                  <Text variant="h1" className="dashboard-title">{config.title}</Text>
                 )}
                 {config.subtitle && (
-                  <p className="dashboard-subtitle">{config.subtitle}</p>
+                  <Text variant="body1" className="dashboard-subtitle">{config.subtitle}</Text>
                 )}
-              </div>
+              </Container>
             )}
-          </header>
+          </Container>
         )}
 
         {/* Main content wrapper */}
-        <div className="dashboard-content-wrapper">
+        <Container variant="default" className="dashboard-content-wrapper">
           {/* Sidebar */}
           {config.showSidebar && config.sidebar && (
-            <aside className="dashboard-sidebar">
+            <Container variant="default" as="aside" className="dashboard-sidebar">
               {config.sidebar}
-            </aside>
+            </Container>
           )}
 
           {/* Main dashboard area */}
-          <main className="dashboard-main">
+          <Container variant="default" as="main" className="dashboard-main">
             {/* Widget container */}
-            <div className="widget-container">
+            <Container variant="default" className="widget-container">
               {config.widgets.map((widget) => (
-                <div
+                <Container
                   key={widget.id}
+                  variant="default"
                   className={cx(
                     'dashboard-widget',
                     this.getWidgetSizeClass(widget.size)
@@ -525,39 +535,52 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
                 >
                   {/* Widget header */}
                   {(widget.title || widget.actions) && (
-                    <div className="widget-header">
+                    <Container variant="default" className="widget-header">
                       {widget.title && (
-                        <h3 className="widget-title">{widget.title}</h3>
+                        <Text variant="h3" className="widget-title">{widget.title}</Text>
                       )}
                       {widget.actions && (
-                        <div className="widget-actions">
+                        <Container variant="default" className="widget-actions">
                           {widget.actions}
-                        </div>
+                        </Container>
                       )}
-                    </div>
+                    </Container>
                   )}
 
                   {/* Widget content */}
-                  <div className="widget-content">
+                  <Container variant="default" className="widget-content">
                     {widget.loading ? (
-                      <div className="widget-loading">Loading...</div>
+                      <StatusIndicator
+                        theme={this.props.theme}
+                        status="loading"
+                        position="center"
+                        size="lg"
+                        variant="subtle"
+                      />
                     ) : widget.error ? (
-                      <div className="widget-error">{widget.error}</div>
+                      <StatusIndicator
+                        theme={this.props.theme}
+                        status="error"
+                        text={widget.error}
+                        position="center"
+                        size="md"
+                        variant="solid"
+                      />
                     ) : (
                       widget.content
                     )}
-                  </div>
-                </div>
+                  </Container>
+                </Container>
               ))}
-            </div>
-          </main>
-        </div>
+            </Container>
+          </Container>
+        </Container>
 
         {/* Footer */}
         {config.showFooter && config.footer && (
-          <footer className="dashboard-footer">
+          <Container variant="default" as="footer" className="dashboard-footer">
             {config.footer}
-          </footer>
+          </Container>
         )}
 
         {/* Notification System */}
@@ -569,7 +592,7 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
             theme={this.props.theme}
           />
         )}
-      </div>
+      </Container>
     );
   }
 }

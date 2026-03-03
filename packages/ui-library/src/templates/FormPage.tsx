@@ -4,9 +4,11 @@
  * Provides a form-based page layout where the main content is displayed
  * within a structured form. Composes form components with advanced form
  * management and page-level controls.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 5.0.0 - Atomic Design
+ * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -15,6 +17,12 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../utils/types';
 import type { BaseComponentProps } from '../utils/types';
+// Import atoms for atomic composition
+import Container from '../atoms/Container';
+import Text from '../atoms/Text';
+import Button from '../atoms/Button';
+import Image from '../atoms/Image';
+import StatusIndicator from '../atoms/StatusIndicator';
 
 /**
  * Form page configuration interface
@@ -324,93 +332,96 @@ export class FormPage extends PureComponent<IFormPageProps, IFormPageState> {
     const finalError = externalError || error;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx('form-page', this.createFormPageStyles(), className)}
-        data-testid={testId}
+        testId={testId}
       >
         {/* Header */}
-        <div className={this.createHeaderStyles()}>
+        <Container variant="default" className={this.createHeaderStyles()}>
           {config?.title && (
-            <h1>{config.title}</h1>
+            <Text variant="h1">{config.title}</Text>
           )}
 
           {config?.subtitle && (
-            <p>{config.subtitle}</p>
+            <Text variant="body1">{config.subtitle}</Text>
           )}
 
           {config?.description && (
-            <p>{config.description}</p>
+            <Text variant="body2">{config.description}</Text>
           )}
-        </div>
+        </Container>
 
         {/* Content */}
-        <div className={this.createContentStyles()}>
+        <Container variant="default" className={this.createContentStyles()}>
           {/* Back button */}
           {config?.showBackButton && (
-            <button
-              className={this.createButtonStyles('secondary')}
+            <Button
+              variant="secondary"
+              size="md"
               onClick={this.handleBack}
               disabled={finalLoading}
+              theme={this.props.theme}
             >
-              Back
-            </button>
+              <Text variant="body2">Back</Text>
+            </Button>
           )}
 
           {/* Form content */}
-          <div className={this.createFormStyles()}>
+          <Container variant="default" className={this.createFormStyles()}>
             {finalError && (
-              <div
-                css={css`
-                  color: ${this.props.theme?.colors?.error || '#ff0000'};
-                  background: ${this.props.theme?.colors?.errorBackground || '#ffebee'};
-                  padding: ${this.props.theme?.spacing?.sm || '8px'};
-                  border-radius: ${this.props.theme?.radius?.sm || '4px'};
-                  margin-bottom: ${this.props.theme?.spacing?.md || '16px'};
-                  text-align: center;
-                `}
-              >
-                {finalError}
-              </div>
+              <StatusIndicator
+                theme={this.props.theme}
+                status="error"
+                text={finalError}
+                position="center"
+                size="md"
+                variant="solid"
+              />
             )}
 
             {finalLoading && (
-              <div
-                css={css`
-                  text-align: center;
-                  padding: ${this.props.theme?.spacing?.xl || '24px'};
-                `}
-              >
-                Loading...
-              </div>
+              <StatusIndicator
+                theme={this.props.theme}
+                status="loading"
+                position="center"
+                size="lg"
+                variant="subtle"
+              />
             )}
 
             {!finalLoading && !finalError && children}
-          </div>
+          </Container>
 
           {/* Actions */}
-          <div className={this.createActionsStyles()}>
+          <Container variant="default" className={this.createActionsStyles()}>
             {config?.showResetButton && (
-              <button
-                className={this.createButtonStyles('secondary')}
+              <Button
+                variant="secondary"
+                size="md"
                 onClick={this.handleReset}
                 disabled={finalLoading}
+                theme={this.props.theme}
               >
-                Reset
-              </button>
+                <Text variant="body2">Reset</Text>
+              </Button>
             )}
 
             {config?.showSaveButton && (
-              <button
-                className={this.createButtonStyles('primary')}
+              <Button
+                variant="primary"
+                size="md"
                 onClick={this.handleSave}
                 disabled={finalLoading}
+                loading={finalLoading}
+                theme={this.props.theme}
               >
-                {finalLoading ? 'Saving...' : 'Save'}
-              </button>
+                <Text variant="body2">{finalLoading ? 'Saving...' : 'Save'}</Text>
+              </Button>
             )}
-          </div>
-        </div>
-      </div>
+          </Container>
+        </Container>
+      </Container>
     );
   }
 }

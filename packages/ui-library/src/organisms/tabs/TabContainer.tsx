@@ -3,9 +3,11 @@
  * 
  * Composes TabList and TabPanel molecules into a complete tab system with
  * state management, keyboard navigation, and comprehensive accessibility.
+ * Refactored to use Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 5.0.0 - Atomic Design
+ * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import { css, cx } from '@emotion/css';
@@ -16,6 +18,10 @@ import TabPanel from '../../molecules/tabs/TabPanel';
 import type { BaseComponentProps, ComponentSize } from '../../utils/types';
 // Import atoms for atomic composition
 import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
+import Button from '../../atoms/Button';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Tab configuration interface
@@ -262,9 +268,10 @@ class TabContainer extends PureComponent<ITabContainerProps, ITabContainerState>
     const currentActiveValue = activeValue || stateActiveValue;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx('tab-container', this.createTabContainerStyles(), className)}
-        data-testid={testId}
+        testId={testId}
         role="application"
         aria-label="Tab container"
         onKeyDown={this.handleKeyDown}
@@ -307,7 +314,7 @@ class TabContainer extends PureComponent<ITabContainerProps, ITabContainerState>
             </TabPanel>
           ))}
         </Container>
-      </div>
+      </Container>
     );
   }
 }

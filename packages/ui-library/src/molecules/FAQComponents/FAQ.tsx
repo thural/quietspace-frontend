@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade FAQ component with accordion Q&A sections,
  * search functionality, and comprehensive filtering.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -30,6 +32,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * FAQ Component
@@ -459,26 +464,27 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
     });
     
     return (
-      <div key={item.id} className={itemStyles}>
+      <Container key={item.id} variant="default" className={itemStyles}>
         {/* Question Header */}
-        <div 
+        <Container 
+          variant="default"
           className="faq-question"
           onClick={() => this.handleItemClick(item)}
         >
-          <div className="question-content">
-            <h3 className="question-title">{item.title}</h3>
-            {item.featured && <span style={{ color: theme.colors.brand?.['500'] }}>⭐</span>}
-            {item.pinned && <span style={{ color: theme.colors.semantic?.warning }}>📌</span>}
-          </div>
-          <span className={`expand-icon ${isExpanded ? 'expanded' : ''}`}>
+          <Container variant="default" className="question-content">
+            <Text variant="h3" className="question-title">{item.title}</Text>
+            {item.featured && <Text variant="body2" style={{ color: theme.colors.brand?.['500'] }}>⭐</Text>}
+            {item.pinned && <Text variant="body2" style={{ color: theme.colors.semantic?.warning }}>📌</Text>}
+          </Container>
+          <Text variant="body2" className={`expand-icon ${isExpanded ? 'expanded' : ''}`}>
             ▼
-          </span>
-        </div>
+          </Text>
+        </Container>
         
         {/* Answer Content */}
         {isExpanded && (
-          <div className="faq-answer">
-            <div className="answer-content">
+          <Container variant="default" className="faq-answer">
+            <Container variant="default" className="answer-content">
               {typeof item.content === 'string' ? (
                 <Text theme={theme} variant="body1">
                   {item.content}
@@ -486,77 +492,83 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
               ) : (
                 item.content
               )}
-            </div>
+            </Container>
             
             {/* Metadata */}
-            <div className="faq-metadata">
+            <Container variant="default" className="faq-metadata">
               {config?.showAuthors && item.author && (
-                <div className="metadata-item">
-                  <span>👤</span>
-                  <span>{item.author.name}</span>
-                  {item.author.role && <span>• {item.author.role}</span>}
-                </div>
+                <Container variant="default" className="metadata-item">
+                  <Text variant="body2">👤</Text>
+                  <Text variant="body2">{item.author.name}</Text>
+                  {item.author.role && <Text variant="body2">• {item.author.role}</Text>}
+                </Container>
               )}
               
               {config?.showViewCounts && item.viewCount && (
-                <div className="metadata-item">
-                  <span>👁️</span>
-                  <span>{item.viewCount.toLocaleString()} views</span>
-                </div>
+                <Container variant="default" className="metadata-item">
+                  <Text variant="body2">👁️</Text>
+                  <Text variant="body2">{item.viewCount.toLocaleString()} views</Text>
+                </Container>
               )}
               
               {config?.showLastUpdated && item.lastUpdated && (
-                <div className="metadata-item">
-                  <span>📅</span>
-                  <span>Updated {new Date(item.lastUpdated).toLocaleDateString()}</span>
-                </div>
+                <Container variant="default" className="metadata-item">
+                  <Text variant="body2">📅</Text>
+                  <Text variant="body2">Updated {new Date(item.lastUpdated).toLocaleDateString()}</Text>
+                </Container>
               )}
-            </div>
+            </Container>
             
             {/* Tags */}
             {config?.showTags && item.tags && item.tags.length > 0 && (
-              <div className="faq-tags">
+              <Container variant="default" className="faq-tags">
                 {item.tags.map((tag, index) => (
-                  <span key={index} className="tag">
+                  <Text key={index} variant="body2" className="tag">
                     #{tag}
-                  </span>
+                  </Text>
                 ))}
-              </div>
+              </Container>
             )}
             
             {/* Helpful Voting */}
             {config?.showHelpfulVoting && (
-              <div className="faq-voting">
-                <span className="voting-question">Was this helpful?</span>
-                <div className="voting-buttons">
-                  <button
+              <Container variant="default" className="faq-voting">
+                <Text variant="body2" className="voting-question">Was this helpful?</Text>
+                <Container variant="default" className="voting-buttons">
+                  <Button
+                    variant={hasVoted && votedHelpful ? 'primary' : 'ghost'}
+                    size="sm"
                     className={`voting-button helpful ${hasVoted && votedHelpful ? 'active' : ''}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       this.handleHelpfulVote(item, true);
                     }}
                     disabled={hasVoted}
+                    theme={theme}
                   >
-                    👍 Yes
-                    {item.helpfulVotes && <span>({item.helpfulVotes})</span>}
-                  </button>
-                  <button
+                    <Text variant="body2">👍 Yes</Text>
+                    {item.helpfulVotes && <Text variant="body2">({item.helpfulVotes})</Text>}
+                  </Button>
+                  <Button
+                    variant={hasVoted && !votedHelpful ? 'primary' : 'ghost'}
+                    size="sm"
                     className={`voting-button not-helpful ${hasVoted && !votedHelpful ? 'active' : ''}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       this.handleHelpfulVote(item, false);
                     }}
                     disabled={hasVoted}
+                    theme={theme}
                   >
-                    👎 No
-                    {item.notHelpfulVotes && <span>({item.notHelpfulVotes})</span>}
-                  </button>
-                </div>
-              </div>
+                    <Text variant="body2">👎 No</Text>
+                    {item.notHelpfulVotes && <Text variant="body2">({item.notHelpfulVotes})</Text>}
+                  </Button>
+                </Container>
+              </Container>
             )}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -575,8 +587,8 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
     });
     
     return (
-      <div className={searchStyles}>
-        <span className="search-icon">🔍</span>
+      <Container variant="default" className={searchStyles}>
+        <Text variant="body2" className="search-icon">🔍</Text>
         
         <input
           type="text"
@@ -587,31 +599,35 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
         />
         
         {searchQuery && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             className="search-clear"
             onClick={this.handleSearchClear}
+            theme={theme}
           >
-            ✕
-          </button>
+            <Text variant="body2">✕</Text>
+          </Button>
         )}
         
         {isSearchActive && searchResults.length > 0 && (
-          <div className="search-results">
+          <Container variant="default" className="search-results">
             {searchResults.map(result => (
-              <div
+              <Container
                 key={result.id}
+                variant="default"
                 className="search-result-item"
                 onClick={() => this.handleItemClick(result)}
               >
-                <div className="result-title">{result.title}</div>
-                <div className="result-category">
+                <Text variant="body1" className="result-title">{result.title}</Text>
+                <Text variant="body2" className="result-category">
                   {result.category || 'General'}
-                </div>
-              </div>
+                </Text>
+              </Container>
             ))}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -639,36 +655,37 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
     });
     
     return (
-      <div key={category.id} className={categoryStyles}>
+      <Container key={category.id} variant="default" className={categoryStyles}>
         {/* Category Header */}
-        <div 
+        <Container 
+          variant="default"
           className="category-header"
           onClick={() => this.handleCategoryClick(category)}
         >
-          <div className="category-info">
-            {category.icon && <span className="category-icon">{category.icon}</span>}
-            <div className="category-details">
-              <h3 className="category-name">{category.name}</h3>
+          <Container variant="default" className="category-info">
+            {category.icon && <Text variant="body2" className="category-icon">{category.icon}</Text>}
+            <Container variant="default" className="category-details">
+              <Text variant="h3" className="category-name">{category.name}</Text>
               {category.description && (
-                <p className="category-description">{category.description}</p>
+                <Text variant="body1" className="category-description">{category.description}</Text>
               )}
-            </div>
-          </div>
-          <div className="category-meta">
-            <span className="item-count">{categoryItems.length}</span>
+            </Container>
+          </Container>
+          <Container variant="default" className="category-meta">
+            <Text variant="body2" className="item-count">{categoryItems.length}</Text>
             {config?.collapsibleCategories && (
-              <span className={`expand-icon ${isExpanded ? 'expanded' : ''}`}>
+              <Text variant="body2" className={`expand-icon ${isExpanded ? 'expanded' : ''}`}>
                 ▼
-              </span>
+              </Text>
             )}
-          </div>
-        </div>
+          </Container>
+        </Container>
         
         {/* Category Content */}
-        <div className={`category-content ${!isExpanded ? 'collapsed' : ''}`}>
+        <Container variant="default" className={`category-content ${!isExpanded ? 'collapsed' : ''}`}>
           {this.sortItems(categoryItems).map(item => this.renderFAQItem(item))}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -714,16 +731,17 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
       >
         {/* Search */}
         {this.renderSearch()}
         
         {/* Controls */}
         {(config?.showExpandAll || config?.showCollapseAll) && !isSearchActive && (
-          <div style={{ 
+          <Container variant="default" style={{ 
             display: 'flex', 
             gap: theme.spacing.sm, 
             marginBottom: theme.spacing.md 
@@ -735,7 +753,7 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
                 size="sm"
                 onClick={this.handleExpandAll}
               >
-                Expand All
+                <Text variant="body2">Expand All</Text>
               </Button>
             )}
             {config?.showCollapseAll && (
@@ -745,21 +763,21 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
                 size="sm"
                 onClick={this.handleCollapseAll}
               >
-                Collapse All
+                <Text variant="body2">Collapse All</Text>
               </Button>
             )}
-          </div>
+          </Container>
         )}
         
         {/* Content */}
         {isSearchActive ? (
           /* Search Results */
-          <div>
+          <Container variant="default">
             <Text theme={faqTheme} variant="h3" style={{ marginBottom: theme.spacing.md }}>
               Search Results ({searchResults.length})
             </Text>
             {searchResults.map(item => this.renderFAQItem(item))}
-          </div>
+          </Container>
         ) : (
           /* Categories or All Items */
           config?.showCategories && categories && categories.length > 0 ? (
@@ -768,7 +786,7 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
             this.sortItems(questionItems).map(item => this.renderFAQItem(item))
           )
         )}
-      </div>
+      </Container>
     );
   }
 }

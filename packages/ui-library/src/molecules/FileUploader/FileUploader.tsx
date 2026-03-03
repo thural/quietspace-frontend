@@ -12,6 +12,8 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * FileUploader Component
@@ -19,9 +21,11 @@ import Container from '../../atoms/Container';
  * Enterprise-grade file uploader component with theme integration
  * and responsive design. Follows class-based architecture
  * with proper error boundaries and lifecycle management.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploaderState> {
   static defaultProps: Partial<IFileUploaderProps> = {
@@ -396,50 +400,51 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
     }
 
     return (
-      <div key={file.id} className={`file-uploader-item ${file.status || 'idle'}`}>
+      <Container key={file.id} variant="default" className={`file-uploader-item ${file.status || 'idle'}`}>
         {showPreview && file.preview && (
-          <div className="file-uploader-preview">
-            <img src={file.preview} alt={file.name} className="file-preview-image" />
-          </div>
+          <Container variant="default" className="file-uploader-preview">
+            <Image src={file.preview} alt={file.name} className="file-preview-image" />
+          </Container>
         )}
 
         {!showPreview && (
-          <div className="file-uploader-preview">
-            <div className="file-preview-icon">📄</div>
-          </div>
+          <Container variant="default" className="file-uploader-preview">
+            <Text variant="body1" className="file-preview-icon">📄</Text>
+          </Container>
         )}
 
-        <div className="file-uploader-info">
-          <div className="file-uploader-name" title={file.name}>
-            {file.name}
-          </div>
+        <Container variant="default" className="file-uploader-info">
+          <Container variant="default" className="file-uploader-name" title={file.name}>
+            <Text variant="body2">{file.name}</Text>
+          </Container>
 
-          <div className="file-uploader-details">
-            <span className="file-uploader-size">
+          <Container variant="default" className="file-uploader-details">
+            <Text variant="body2" className="file-uploader-size">
               {this.formatFileSize(file.size)}
-            </span>
-            <span className="file-uploader-type">
+            </Text>
+            <Text variant="body2" className="file-uploader-type">
               {file.type || 'Unknown'}
-            </span>
-          </div>
+            </Text>
+          </Container>
 
           {file.error && (
-            <div className="file-uploader-error">
-              {file.error}
-            </div>
+            <Container variant="default" className="file-uploader-error">
+              <Text variant="body2">{file.error}</Text>
+            </Container>
           )}
-        </div>
+        </Container>
 
-        <div className="file-uploader-actions">
+        <Container variant="default" className="file-uploader-actions">
           {file.status === 'uploading' && showProgress && (
-            <div className="file-uploader-progress">
-              <div className="progress-bar">
-                <div
+            <Container variant="default" className="file-uploader-progress">
+              <Container variant="default" className="progress-bar">
+                <Container
+                  variant="default"
                   className="progress-fill"
                   style={{ width: `${file.progress || 0}%` }}
                 />
-              </div>
-            </div>
+              </Container>
+            </Container>
           )}
 
           {file.status === 'error' && (
@@ -450,7 +455,7 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
               className="file-uploader-action retry"
               onClick={() => this.handleRetryFile(file)}
             >
-              🔄
+              <Text variant="body2">🔄</Text>
             </Button>
           )}
 
@@ -461,10 +466,10 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
             className="file-uploader-action remove"
             onClick={() => this.handleRemoveFile(file)}
           >
-            ✕
+            <Text variant="body2">✕</Text>
           </Button>
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -476,7 +481,12 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
 
     return (
       <Container variant="default" className="file-uploader-loading">
-        <div className="file-uploader-spinner">⏳</div>
+        <StatusIndicator
+          theme={this.props.theme}
+          status="loading"
+          size="sm"
+          variant="subtle"
+        />
         <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
@@ -571,35 +581,42 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
     const animations = createFileUploaderAnimations();
 
     return (
-      <div
+      <Container
+        variant="default"
         className={css`${fileUploaderStyles} ${responsiveStyles} ${animations}`}
         role="group"
         aria-label={ariaLabel || 'File Uploader'}
         aria-live={ariaLive}
-        data-testid={testId}
+        testId={testId}
         id={id}
       >
-        <div className="file-uploader-wrapper">
-          <div className="file-uploader-header">
-            <div className="file-uploader-title">
-              {files.length > 0 ? `${files.length} file${files.length !== 1 ? 's' : ''} selected` : 'File Uploader'}
-            </div>
+        <Container variant="default" className="file-uploader-wrapper">
+          <Container variant="default" className="file-uploader-header">
+            <Container variant="default" className="file-uploader-title">
+              <Text variant="h4">
+                {files.length > 0 ? `${files.length} file${files.length !== 1 ? 's' : ''} selected` : 'File Uploader'}
+              </Text>
+            </Container>
 
-            <div className="file-uploader-actions">
-              <button
+            <Container variant="default" className="file-uploader-actions">
+              <Button
+                variant="primary"
+                size="sm"
                 type="button"
                 className="file-uploader-button"
                 disabled={disabled || readonly || isUploading}
                 onClick={this.handleClick}
+                theme={theme}
               >
-                📁 Choose Files
-              </button>
-            </div>
-          </div>
+                <Text variant="body2">📁 Choose Files</Text>
+              </Button>
+            </Container>
+          </Container>
 
-          <div className="file-uploader-content">
+          <Container variant="default" className="file-uploader-content">
             {showDragDrop && (
-              <div
+              <Container
+                variant="default"
                 ref={this.dropzoneRef}
                 className={`file-uploader-dropzone ${isDragging ? 'dragging' : ''}`}
                 onDragEnter={this.handleDragEnter}
@@ -608,12 +625,12 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
                 onDrop={this.handleDrop}
                 onClick={this.handleClick}
               >
-                <div className="file-uploader-icon">📁</div>
-                <div className="file-uploader-text">{placeholder}</div>
-                <div className="file-uploader-hint">
+                <Text variant="body1" className="file-uploader-icon">📁</Text>
+                <Text variant="body1" className="file-uploader-text">{placeholder}</Text>
+                <Text variant="body2" className="file-uploader-hint">
                   {mode === 'single' ? 'Single file only' : 'Multiple files allowed'}
-                </div>
-              </div>
+                </Text>
+              </Container>
             )}
 
             <input
@@ -625,15 +642,15 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
               disabled={disabled || readonly}
               onChange={this.handleInputChange}
             />
-          </div>
+          </Container>
 
           {showFileList && files.length > 0 && (
-            <div className="file-uploader-list">
+            <Container variant="default" className="file-uploader-list">
               {files.map((file, index) => this.renderFileItem(file, index))}
-            </div>
+            </Container>
           )}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   }
 }

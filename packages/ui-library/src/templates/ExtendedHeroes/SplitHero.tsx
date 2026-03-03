@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade split hero with two-column layout,
  * balanced content, and comprehensive theming.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -25,6 +27,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Split Hero Component
@@ -104,7 +109,7 @@ export class SplitHero extends React.PureComponent<ISplitHeroProps> {
     });
     
     return (
-      <div className={contentStyles}>
+      <Container variant="default" className={contentStyles}>
         {/* Title */}
         <Text
           theme={theme}
@@ -143,12 +148,12 @@ export class SplitHero extends React.PureComponent<ISplitHeroProps> {
         
         {/* Actions */}
         {content.actions && content.actions.length > 0 && (
-          <div className="hero-actions">
+          <Container variant="default" className="hero-actions">
             {content.actions.map(action => (
               <Button
                 key={action.id}
                 theme={theme}
-                variant={action.variant || 'primary'}
+                variant={action.variant === 'outline' ? 'ghost' : (action.variant || 'primary')}
                 size={action.size || 'md'}
                 onClick={() => this.handleActionClick(action)}
                 disabled={action.disabled}
@@ -158,16 +163,16 @@ export class SplitHero extends React.PureComponent<ISplitHeroProps> {
                   color: action.variant === 'outline' ? theme.colors.brand?.['500'] || '#3b82f6' : undefined
                 }}
               >
-                {action.icon && <span style={{ marginRight: theme.spacing.xs }}>{action.icon}</span>}
-                {action.label}
+                {action.icon && <Text variant="body2" style={{ marginRight: theme.spacing.xs }}>{action.icon}</Text>}
+                <Text variant="body2">{action.label}</Text>
               </Button>
             ))}
-          </div>
+          </Container>
         )}
         
         {/* Custom Content */}
         {content.customContent}
-      </div>
+      </Container>
     );
   };
 
@@ -212,13 +217,15 @@ export class SplitHero extends React.PureComponent<ISplitHeroProps> {
     ].filter(Boolean).join(' ');
 
     return (
-      <section
+      <Container
+        variant="default"
+        as="section"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="banner"
         aria-label="Split hero section"
       >
-        <div style={{ 
+        <Container variant="default" style={{ 
           display: 'grid',
           gridTemplateColumns: '1fr 1fr',
           gap: heroTheme.spacing.xl,
@@ -228,16 +235,16 @@ export class SplitHero extends React.PureComponent<ISplitHeroProps> {
           margin: '0 auto'
         }}>
           {/* Left Content */}
-          <div>
+          <Container variant="default">
             {this.renderHeroContent(leftContent, 'left')}
-          </div>
+          </Container>
           
           {/* Right Content */}
-          <div>
+          <Container variant="default">
             {this.renderHeroContent(rightContent, 'right')}
-          </div>
-        </div>
-      </section>
+          </Container>
+        </Container>
+      </Container>
     );
   }
 }

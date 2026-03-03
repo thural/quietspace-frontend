@@ -12,6 +12,8 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * ColorPicker Component
@@ -19,9 +21,11 @@ import Container from '../../atoms/Container';
  * Enterprise-grade color picker component with theme integration
  * and responsive design. Follows class-based architecture
  * with proper error boundaries and lifecycle management.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerState> {
   static defaultProps: Partial<IColorPickerProps> = {
@@ -519,7 +523,7 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
     }
 
     return (
-      <div className="color-picker-wrapper">
+      <Container variant="default" className="color-picker-wrapper">
         <input
           ref={this.inputRef}
           type="text"
@@ -534,31 +538,37 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
         />
 
         {showPreview && (
-          <div className="color-picker-preview">
-            <div className="color-preview-swatch" />
-          </div>
+          <Container variant="default" className="color-picker-preview">
+            <Container variant="default" className="color-preview-swatch" />
+          </Container>
         )}
 
         {showClear && value !== null && !disabled && !readonly && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className="color-picker-clear"
             onClick={this.handleClear}
+            theme={this.props.theme}
           >
-            ✕
-          </button>
+            <Text variant="body2">✕</Text>
+          </Button>
         )}
 
         {showIcon && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
             type="button"
             className="color-picker-icon"
             onClick={this.handleIconClick}
+            theme={this.props.theme}
           >
-            🎨
-          </button>
+            <Text variant="body2">🎨</Text>
+          </Button>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -584,27 +594,30 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
     const colors = presetColors || [];
 
     return (
-      <div className="color-picker-palette">
-        <div className="palette-header">
-          <div className="palette-title">
-            Color Palette
-          </div>
-        </div>
+      <Container variant="default" className="color-picker-palette">
+        <Container variant="default" className="palette-header">
+          <Container variant="default" className="palette-title">
+            <Text variant="body1">Color Palette</Text>
+          </Container>
+        </Container>
 
-        <div className="preset-colors">
+        <Container variant="default" className="preset-colors">
           {colors.map((color, index) => (
-            <button
+            <Button
               key={index}
+              variant="ghost"
+              size="sm"
               className={`preset-color ${value === color ? 'selected' : ''}`}
               style={{ backgroundColor: color }}
               onClick={() => this.handlePaletteChange(color)}
+              theme={this.props.theme}
             />
           ))}
-        </div>
+        </Container>
 
         {showInput && (
-          <div className="custom-colors">
-            <div className="color-input-group">
+          <Container variant="default" className="custom-colors">
+            <Container variant="default" className="color-input-group">
               <input
                 type="text"
                 className="color-input"
@@ -617,11 +630,11 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
                   }
                 }}
               />
-              <span className="color-label">HEX</span>
-            </div>
-          </div>
+              <Text variant="body2" className="color-label">HEX</Text>
+            </Container>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -751,7 +764,12 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
 
     return (
       <Container variant="default" className="color-picker-loading">
-        <div className="color-picker-spinner">⏳</div>
+        <StatusIndicator
+          theme={this.props.theme}
+          status="loading"
+          size="sm"
+          variant="subtle"
+        />
         <Text variant="body2">{loadingMessage}</Text>
       </Container>
     );
@@ -771,13 +789,13 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
         border-radius: ${theme.radius.md};
         text-align: center;
       `}>
-        <div className={css`
+        <Container variant="default" className={css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.semibold};
           margin-bottom: ${theme.spacing.sm};
         `}>
-          🚨 ColorPicker Error
-        </div>
+          <Text variant="h3">🚨 ColorPicker Error</Text>
+        </Container>
 
         <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
           {error.message}
@@ -786,10 +804,10 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
         <Button
           variant="primary"
           size="sm"
+          onClick={this.handleRetry}
           theme={theme}
-          onClick={() => window.location.reload()}
         >
-          🔄 Reload
+          <Text variant="body2">Retry</Text>
         </Button>
       </Container>
     );
@@ -849,54 +867,64 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
     const animations = createColorPickerAnimations();
 
     return (
-      <div
+      <Container
+        variant="default"
         className={css`${colorPickerStyles} ${responsiveStyles} ${animations}`}
         ref={this.dropdownRef}
         role="group"
         aria-label={ariaLabel || 'Color Picker'}
         aria-live={ariaLive}
-        data-testid={testId}
+        testId={testId}
         id={id}
       >
         {this.renderInput()}
 
-        <div className="color-picker-dropdown">
+        <Container variant="default" className="color-picker-dropdown">
           {(showPresets || showSlider || showWheel) && (
-            <div className="color-picker-tabs">
+            <Container variant="default" className="color-picker-tabs">
               {showPresets && (
-                <button
+                <Button
+                  variant={activeTab === 'palette' ? 'primary' : 'ghost'}
+                  size="sm"
                   className={`color-picker-tab ${activeTab === 'palette' ? 'active' : ''}`}
                   onClick={() => this.handleTabChange('palette')}
+                  theme={theme}
                 >
-                  Palette
-                </button>
+                  <Text variant="body2">Palette</Text>
+                </Button>
               )}
               {showSlider && (
-                <button
+                <Button
+                  variant={activeTab === 'slider' ? 'primary' : 'ghost'}
+                  size="sm"
                   className={`color-picker-tab ${activeTab === 'slider' ? 'active' : ''}`}
                   onClick={() => this.handleTabChange('slider')}
+                  theme={theme}
                 >
-                  Slider
-                </button>
+                  <Text variant="body2">Slider</Text>
+                </Button>
               )}
               {showWheel && (
-                <button
+                <Button
+                  variant={activeTab === 'wheel' ? 'primary' : 'ghost'}
+                  size="sm"
                   className={`color-picker-tab ${activeTab === 'wheel' ? 'active' : ''}`}
                   onClick={() => this.handleTabChange('wheel')}
+                  theme={theme}
                 >
-                  Wheel
-                </button>
+                  <Text variant="body2">Wheel</Text>
+                </Button>
               )}
-            </div>
+            </Container>
           )}
 
-          <div className="color-picker-content">
+          <Container variant="default" className="color-picker-content">
             {this.renderPalette()}
             {this.renderSlider()}
             {this.renderWheel()}
-          </div>
-        </div>
-      </div>
+          </Container>
+        </Container>
+      </Container>
     );
   }
 }

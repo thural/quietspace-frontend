@@ -4,9 +4,11 @@
  * Provides comprehensive modal functionality with form integration,
  * validation, and accessibility. Built using FormField molecules and atomic
  * components for enterprise-grade consistency.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0 - Atomic Design
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -17,6 +19,8 @@ import type { BaseComponentProps, ComponentSize } from '../../../utils/types';
 import Container from '../../../atoms/Container';
 import Text from '../../../atoms/Text';
 import Button from '../../../atoms/Button';
+import Image from '../../../atoms/Image';
+import StatusIndicator from '../../../atoms/StatusIndicator';
 import { FormField } from '../../../molecules/form/FormField';
 
 /**
@@ -413,7 +417,8 @@ export class Modal extends PureComponent<IModalProps, IModalState> {
     return (
       <>
         {showBackdrop && (
-          <div
+          <Container
+            variant="default"
             style={this.getOverlayStyles()}
             onClick={this.handleBackdropClick}
           />
@@ -433,7 +438,7 @@ export class Modal extends PureComponent<IModalProps, IModalState> {
                 {title}
               </Text>
               {subtitle && (
-                <Text variant="body2" style={{ color: theme?.colors.text.secondary, marginTop: theme?.spacing.xs }}>
+                <Text variant="body2" style={{ color: theme?.colors.text.secondary }}>
                   {subtitle}
                 </Text>
               )}
@@ -446,39 +451,44 @@ export class Modal extends PureComponent<IModalProps, IModalState> {
                 onClick={this.handleClose}
                 theme={theme}
               >
-                ×
+                <Text variant="body2">✕</Text>
               </Button>
             )}
           </Container>
 
           {/* Content */}
           <Container variant="default" style={this.getContentStyles()}>
-            {content || this.renderFormFields()}
+            {content && (
+              <Text variant="body2" style={{ color: theme?.colors.text.primary }}>
+                {content}
+              </Text>
+            )}
+            {this.renderFormFields()}
           </Container>
 
           {/* Footer */}
-          {(formFields || onSubmit) && (
-            <Container variant="default" style={this.getFooterStyles()}>
+          <Container variant="default" style={this.getFooterStyles()}>
+            <Container variant="default" style={{ display: 'flex', gap: theme?.spacing.sm }}>
               <Button
                 variant="secondary"
-                size="sm"
                 onClick={this.handleClose}
+                disabled={isSubmitting}
                 theme={theme}
               >
-                {cancelText}
+                <Text variant="body2">{cancelText}</Text>
               </Button>
 
               <Button
                 variant="primary"
-                size="sm"
-                disabled={isSubmitting}
                 onClick={this.handleSubmit}
+                disabled={isSubmitting}
+                loading={isSubmitting || loading}
                 theme={theme}
               >
-                {isSubmitting ? 'Submitting...' : submitText}
+                <Text variant="body2">{isSubmitting ? 'Submitting...' : submitText}</Text>
               </Button>
             </Container>
-          )}
+          </Container>
         </Container>
       </>
     );

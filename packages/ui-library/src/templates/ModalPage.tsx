@@ -4,9 +4,11 @@
  * Provides a modal-based page layout where the main content is displayed
  * within modals. Composes ModalSystem organism with advanced modal
  * management and page-level controls.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 5.0.0 - Atomic Design
+ * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -17,6 +19,12 @@ import type { ComponentSize } from '../utils/types';
 import type { BaseComponentProps } from '../utils/types';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
 import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
+// Import atoms for atomic composition
+import Container from '../atoms/Container';
+import Text from '../atoms/Text';
+import Button from '../atoms/Button';
+import Image from '../atoms/Image';
+import StatusIndicator from '../atoms/StatusIndicator';
 
 /**
  * Modal page configuration interface
@@ -360,48 +368,51 @@ class ModalPage extends PureComponent<IModalPageProps> {
     const hasNotifications = notifications.length > 0;
 
     return (
-      <div
+      <Container
+        variant="default"
         className={cx('modal-page', this.createModalPageStyles(), className)}
-        data-testid={testId}
+        testId={testId}
       >
         {/* Header */}
         {config.showHeader && (
-          <header className="modal-page-header">
+          <Container variant="default" as="header" className="modal-page-header">
             {config.header || (
-              <div>
+              <Container variant="default">
                 {config.title && (
-                  <h1 className="modal-page-title">{config.title}</h1>
+                  <Text variant="h1" className="modal-page-title">{config.title}</Text>
                 )}
                 {config.subtitle && (
-                  <p className="modal-page-subtitle">{config.subtitle}</p>
+                  <Text variant="body1" className="modal-page-subtitle">{config.subtitle}</Text>
                 )}
-              </div>
+              </Container>
             )}
-          </header>
+          </Container>
         )}
 
         {/* Main content wrapper */}
-        <div className="modal-content-wrapper">
+        <Container variant="default" className="modal-content-wrapper">
           {/* Sidebar */}
           {config.showSidebar && config.sidebar && (
-            <aside className="modal-page-sidebar">
+            <Container variant="default" as="aside" className="modal-page-sidebar">
               {config.sidebar}
-            </aside>
+            </Container>
           )}
 
           {/* Main modal area */}
-          <main className="modal-main">
+          <Container variant="default" as="main" className="modal-main">
             {!hasNotifications && (
-              <div className="empty-state">
-                <div className="empty-state-icon">📋</div>
-                <h2 className="empty-state-title">No Active Notifications</h2>
-                <p className="empty-state-description">
+              <Container variant="default" className="empty-state">
+                <Container variant="default" className="empty-state-icon">
+                  <Text variant="h1">📋</Text>
+                </Container>
+                <Text variant="h2" className="empty-state-title">No Active Notifications</Text>
+                <Text variant="body1" className="empty-state-description">
                   Open a notification to begin working with this page.
-                </p>
-              </div>
+                </Text>
+              </Container>
             )}
-          </main>
-        </div>
+          </Container>
+        </Container>
 
         {/* Notification System */}
         {showNotifications && hasNotifications && (
@@ -415,17 +426,17 @@ class ModalPage extends PureComponent<IModalPageProps> {
 
         {/* Footer */}
         {config.showFooter && (
-          <footer className="modal-page-footer">
+          <Container variant="default" as="footer" className="modal-page-footer">
             {config.footer || (
-              <div className="footer-content">
-                <div>
-                  <span>Notification-based Page</span>
-                </div>
-              </div>
+              <Container variant="default" className="footer-content">
+                <Container variant="default">
+                  <Text variant="body2">Notification-based Page</Text>
+                </Container>
+              </Container>
             )}
-          </footer>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   }
 }

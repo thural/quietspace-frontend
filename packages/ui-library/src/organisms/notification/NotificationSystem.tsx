@@ -3,9 +3,11 @@
  * 
  * Composes ToastContainer molecule with queue management, notification types,
  * and comprehensive notification system functionality.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 5.0.0 - Atomic Design
+ * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -20,6 +22,8 @@ import { Notification } from '../../molecules/notification/Notification';
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Notification type
@@ -291,8 +295,14 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
         {/* Queue indicator */}
         {notifications.length > maxNotifications && (
           <Container variant="default" className="notification-queue-indicator">
-            <Text variant="body2" className="queue-count">{notifications.length - maxNotifications}</Text>
-            <Text variant="body2" className="queue-label">more notifications</Text>
+            <StatusIndicator
+              theme={this.props.theme}
+              status="info"
+              text={`${notifications.length - maxNotifications} more notifications`}
+              position="inline"
+              size="sm"
+              variant="subtle"
+            />
           </Container>
         )}
 
