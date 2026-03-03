@@ -22,16 +22,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * ContentSection Component
  * 
- * Enterprise-grade content section component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Enterprise-grade content section component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class ContentSection extends React.PureComponent<IContentSectionProps, IContentSectionState> {
   static defaultProps: Partial<IContentSectionProps> = {
@@ -226,15 +228,16 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
    * Render content item
    */
   private renderItem = (item: ContentSectionItem, index: number): ReactNode => {
-    const { itemRender } = this.props;
+    const { itemRender, theme } = this.props;
 
     if (itemRender) {
       return itemRender(item, index);
     }
 
     return (
-      <div
+      <Container
         key={item.id}
+        variant="default"
         className={`content-section-item ${item.featured ? 'featured' : ''} ${item.disabled ? 'disabled' : ''}`}
         onClick={() => !item.disabled && this.handleItemClick(item)}
         role="button"
@@ -243,17 +246,19 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
       >
         <Container variant="default">
           {item.image && (
-            <img
+            <Image
+              theme={theme}
               src={item.image}
               alt={item.title}
+              fit="cover"
               className="content-item-image"
             />
           )}
 
           {item.icon && !item.image && (
-            <Container variant="default" className="content-item-icon">
+            <Text variant="h3" className="content-item-icon">
               {item.icon}
-            </Container>
+            </Text>
           )}
 
           <Text variant="h4" className="content-item-title">
@@ -273,12 +278,28 @@ class ContentSection extends React.PureComponent<IContentSectionProps, IContentS
           )}
 
           {item.badge && (
-            <Container variant="default" className="content-item-badge">
+            <Text variant="caption" className="content-item-badge">
               {item.badge}
-            </Container>
+            </Text>
+          )}
+
+          {/* Item Status Indicator */}
+          {item.status && (
+            <StatusIndicator
+              theme={theme}
+              status={item.status}
+              text={item.statusText}
+              position="absolute"
+              size="xs"
+              variant="subtle"
+              className={css`
+                top: 8px;
+                right: 8px;
+              `}
+            />
           )}
         </Container>
-      </div>
+      </Container>
     );
   };
 

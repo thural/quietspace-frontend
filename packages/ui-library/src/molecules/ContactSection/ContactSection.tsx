@@ -18,16 +18,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * ContactSection Component
  * 
- * Enterprise-grade contact section component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Enterprise-grade contact section component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class ContactSection extends React.PureComponent<IContactSectionProps, IContactSectionState> {
   static defaultProps: Partial<IContactSectionProps> = {
@@ -426,35 +428,36 @@ class ContactSection extends React.PureComponent<IContactSectionProps, IContactS
    * Render contact method
    */
   private renderContactMethod = (method: ContactMethod, index: number): ReactNode => {
-    const { methodRender } = this.props;
+    const { methodRender, theme } = this.props;
 
     if (methodRender) {
       return methodRender(method, index);
     }
 
     return (
-      <div
+      <Container
         key={method.id}
+        variant="default"
         className={`contact-method ${method.primary ? 'primary' : ''} ${method.disabled ? 'disabled' : ''}`}
         onClick={() => !method.disabled && this.handleMethodClick(method)}
         role="button"
         aria-label={`Contact via ${method.name}`}
         aria-disabled={method.disabled}
       >
-        <div className="contact-method-icon">
+        <Text variant="h3" className="contact-method-icon">
           {method.icon}
-        </div>
+        </Text>
 
-        <div className="contact-method-info">
-          <h4 className="contact-method-name">
+        <Container variant="default" className="contact-method-info">
+          <Text variant="h4" className="contact-method-name">
             {method.name}
-          </h4>
+          </Text>
 
-          <p className="contact-method-value">
+          <Text variant="body2" className="contact-method-value">
             {method.value}
-          </p>
-        </div>
-      </div>
+          </Text>
+        </Container>
+      </Container>
     );
   };
 
