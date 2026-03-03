@@ -18,6 +18,8 @@ import {
 import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
 import Text from '../../atoms/Text';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 // Import molecules for molecular composition
 import { FormField } from '../../molecules/form/FormField';
 
@@ -31,12 +33,12 @@ interface IHeaderExtendedState extends IHeaderState {
 /**
  * Enterprise Header Component
  * 
- * A comprehensive header component that combines navigation, branding,
- * search functionality, and user actions. Built using enterprise
- * BaseClassComponent pattern with proper lifecycle management.
+ * A comprehensive header component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedState> {
   static displayName = 'Header';
@@ -141,13 +143,23 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     const { title, logo, theme } = this.props;
 
     return (
-      <div className={logoSectionStyles(theme)}>
-        {logo || (
-          <div className="logo">
-            {title || 'QuietSpace'}
-          </div>
+      <Container variant="default" className={logoSectionStyles(theme)}>
+        {logo ? (
+          <Image
+            theme={theme}
+            src={logo}
+            alt={title || 'Logo'}
+            fit="contain"
+            className="logo-image"
+          />
+        ) : (
+          <Container variant="default" className="logo">
+            <Text variant="h3" className="logo-text">
+              {title || 'QuietSpace'}
+            </Text>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -158,25 +170,39 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     if (!navigation || navigation.length === 0) return null;
 
     return (
-      <nav className={navigationStyles(theme)}>
+      <Container variant="default" className={navigationStyles(theme)} as="nav">
         {navigation.map((item) => (
-          <a
+          <Container
             key={item.key}
+            variant="default"
+            as="a"
             href={item.href}
             className={navItemStyles(theme, item.key === activeNavItem, item.disabled)}
             onClick={() => this.handleNavItemClick(item)}
             role="menuitem"
           >
-            {item.icon}
-            {item.label}
-            {item.badge && item.badge > 0 && (
-              <span className={badgeStyles(theme)}>
-                {item.badge > 99 ? '99+' : item.badge}
-              </span>
+            {item.icon && (
+              <Text variant="body2" className="nav-icon">
+                {item.icon}
+              </Text>
             )}
-          </a>
+            <Text variant="body2" className="nav-label">
+              {item.label}
+            </Text>
+            {item.badge && item.badge > 0 && (
+              <StatusIndicator
+                theme={theme}
+                status="info"
+                text={item.badge > 99 ? '99+' : item.badge.toString()}
+                position="inline"
+                size="xs"
+                variant="solid"
+                className={badgeStyles(theme)}
+              />
+            )}
+          </Container>
         ))}
-      </nav>
+      </Container>
     );
   };
 
@@ -188,13 +214,16 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
 
     return (
       <Container variant="default" className={searchContainerStyles(theme)}>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={theme}
           onClick={this.handleSearchToggle}
           aria-label="Toggle search"
+          className="search-toggle"
         >
-          🔍
-        </button>
+          <Text variant="body2">🔍</Text>
+        </Button>
         <FormField
           label=""
           name="search"
@@ -217,17 +246,26 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
 
     return (
       <Container variant="default" className={userMenuStyles(theme)}>
-        <div
+        <Button
+          variant="ghost"
+          size="sm"
+          theme={theme}
           onClick={this.handleUserMenuToggle}
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e: React.KeyboardEvent) => e.key === 'Enter' && this.handleUserMenuToggle()}
+          className="user-menu-trigger"
         >
           <Container variant="default" className="user-avatar">
             {userMenu.avatar ? (
-              <img src={userMenu.avatar} alt={userMenu.name} />
+              <Image
+                theme={theme}
+                src={userMenu.avatar}
+                alt={userMenu.name}
+                fit="cover"
+                className="avatar-image"
+              />
             ) : (
-              <Text variant="body1">{userMenu.name.charAt(0).toUpperCase()}</Text>
+              <Text variant="body1" className="avatar-text">
+                {userMenu.name.charAt(0).toUpperCase()}
+              </Text>
             )}
           </Container>
           <Container variant="default" className="user-info">
@@ -240,7 +278,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
               </Container>
             )}
           </Container>
-        </div>
+        </Button>
 
         {isUserMenuOpen && (
           <Container variant="default" className="user-dropdown">
@@ -306,9 +344,11 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     } = this.props;
 
     return (
-      <header
+      <Container
+        variant="default"
+        as="header"
         className={cx(headerContainerStyles(theme, variant, sticky, shadow, height), className || '')}
-        data-testid={testId}
+        testId={testId}
         {...rest}
       >
         {this.renderLogo()}
@@ -319,7 +359,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
           {this.renderUserMenu()}
           {this.renderMobileMenu()}
         </Container>
-      </header>
+      </Container>
     );
   }
 }

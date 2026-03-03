@@ -16,17 +16,20 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 // Import molecules for molecular composition
 import { FormField } from '../../molecules/form/FormField';
 
 /**
  * CommentSection Organism Component
  * 
- * Enterprise-grade comment section component with molecular composition
- * following class-based architecture patterns.
+ * Enterprise-grade comment section component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class CommentSection extends PureComponent<ICommentSectionProps, ICommentSectionState> {
   constructor(props: ICommentSectionProps) {
@@ -122,125 +125,108 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
         `}
       >
         {showAvatars && comment.author && (
-          <div className={css`
+          <Container variant="default" className={css`
             display: flex;
             align-items: flex-start;
             gap: ${theme.spacing.md};
             margin-bottom: ${theme.spacing.md};
           `}>
             {comment.author.avatar && (
-              <img
+              <Image
+                theme={theme}
                 src={comment.author.avatar}
                 alt={comment.author.name}
+                fit="cover"
                 className={css`
                   width: 40px;
                   height: 40px;
                   border-radius: ${theme.radius.full};
-                  object-fit: cover;
                 `}
               />
             )}
 
-            <div className={css`
+            <Container variant="default" className={css`
               flex: 1;
             `}>
-              <div className={css`
+              <Container variant="default" className={css`
                 display: flex;
                 align-items: center;
                 gap: ${theme.spacing.sm};
                 margin-bottom: ${theme.spacing.xs};
               `}>
-                <div className={css`
+                <Text variant="body1" className={css`
                   font-weight: ${theme.typography.fontWeight.semibold};
                   color: ${theme.colors.text.primary};
                   font-size: ${theme.typography.fontSize.base};
                 `}>
                   {comment.author.name}
-                </div>
+                </Text>
 
                 {showDates && comment.date && (
-                  <div className={css`
+                  <Text variant="caption" className={css`
                     font-size: ${theme.typography.fontSize.sm};
                     color: ${theme.colors.text.secondary};
                     margin-left: auto;
                   `}>
                     {new Date(comment.date).toLocaleDateString()}
-                  </div>
+                  </Text>
                 )}
-              </div>
+              </Container>
 
               {comment.content && (
-                <div className={css`
+                <Text variant="body2" className={css`
                   line-height: 1.6;
                   color: ${theme.colors.text.primary};
                   margin-bottom: ${theme.spacing.md};
                 `}>
                   {comment.content}
-                </div>
+                </Text>
               )}
-            </div>
-          </div>
+            </Container>
+          </Container>
         )}
 
         {showActions && (
-          <div className={css`
+          <Container variant="default" className={css`
             display: flex;
             gap: ${theme.spacing.sm};
             justify-content: flex-end;
             margin-top: ${theme.spacing.md};
           `}>
-            <button
-              className={css`
-                background-color: ${comment.isLiked ? theme.colors.semantic.error : theme.colors.neutral[100]};
-                color: ${comment.isLiked ? theme.colors.background.transparent : theme.colors.text.primary};
-                border: 1px solid ${comment.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
-                padding: ${theme.spacing.xs} ${theme.spacing.sm};
-                border-radius: ${theme.radius.sm};
-                font-size: ${theme.typography.fontSize.sm};
-                cursor: pointer;
-                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                display: flex;
-                align-items: center;
-                gap: ${theme.spacing.xs};
-                
-                &:hover {
-                  background-color: ${comment.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
-                  border-color: ${comment.isLiked ? theme.colors.semantic.error : theme.colors.neutral[300]};
-                }
-              `}
+            <Button
+              variant={comment.isLiked ? "primary" : "ghost"}
+              size="sm"
+              theme={theme}
               onClick={() => this.handleCommentLike(comment.id)}
-            >
-              <span>❤️</span>
-              <span>{comment.likes || 0}</span>
-            </button>
-
-            <button
               className={css`
-                background-color: ${theme.colors.neutral[100]};
-                color: ${theme.colors.text.primary};
-                border: 1px solid ${theme.colors.neutral[200]};
-                padding: ${theme.spacing.xs} ${theme.spacing.sm};
-                border-radius: ${theme.radius.sm};
                 font-size: ${theme.typography.fontSize.sm};
-                cursor: pointer;
-                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
                 display: flex;
                 align-items: center;
                 gap: ${theme.spacing.xs};
-                
-                &:hover {
-                  background-color: ${theme.colors.neutral[200]};
-                  border-color: ${theme.colors.neutral[300]};
-                }
               `}
-              onClick={() => this.handleCommentReply(comment.id)}
             >
-              <span>💬</span>
-              <span>{comment.replies || 0}</span>
-            </button>
-          </div>
+              <Text variant="caption">❤️</Text>
+              <Text variant="caption">{comment.likes || 0}</Text>
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              theme={theme}
+              onClick={() => this.handleCommentReply(comment.id)}
+              className={css`
+                font-size: ${theme.typography.fontSize.sm};
+                display: flex;
+                align-items: center;
+                gap: ${theme.spacing.xs};
+              `}
+            >
+              <Text variant="caption">💬</Text>
+              <Text variant="caption">{comment.replies || 0}</Text>
+            </Button>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -314,7 +300,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
     const replyStyles = createReplyStyles(theme);
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         ${replyStyles}
         margin-left: ${theme.spacing['3xl']};
         margin-top: ${theme.spacing.md};
@@ -322,7 +308,7 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
         {replies.map((reply: any, index: number) => this.renderComment(reply, index))}
 
         {replyingTo === parentId && this.renderReplyForm(parentId)}
-      </div>
+      </Container>
     );
   };
 
@@ -338,11 +324,16 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
     const loadMoreStyles = createLoadMoreStyles(theme);
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         text-align: center;
         padding: ${theme.spacing.xl} 0;
       `}>
-        <button
+        <Button
+          variant="ghost"
+          size="md"
+          theme={theme}
+          onClick={this.handleLoadMore}
+          disabled={isLoading}
           className={css`
             ${loadMoreStyles}
             ${isLoading && css`
@@ -350,12 +341,10 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
               cursor: not-allowed;
             `}
           `}
-          onClick={this.handleLoadMore}
-          disabled={isLoading}
         >
-          {isLoading ? 'Loading...' : loadMoreText}
-        </button>
-      </div>
+          <Text variant="body2">{isLoading ? 'Loading...' : loadMoreText}</Text>
+        </Button>
+      </Container>
     );
   };
 
@@ -395,9 +384,10 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
     const { isLoading } = this.state;
 
     return (
-      <div
+      <Container
+        variant="default"
         style={style}
-        test-id={testId}
+        testId={testId}
         className={this.getCommentSectionClasses()}
         role="complementary"
         aria-label="Comments section"
@@ -427,29 +417,16 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
         )}
 
         {isLoading && (
-          <Container variant="default" className={css`
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-          `}>
-            <Container variant="default" className={css`
-              background-color: ${theme.colors.background.primary};
-              padding: ${theme.spacing.lg};
-              border-radius: ${theme.radius.md};
-              box-shadow: ${theme.shadows.lg};
-            `}>
-              <Text variant="body1">Loading comments...</Text>
-            </Container>
-          </Container>
+          <StatusIndicator
+            theme={theme}
+            status="loading"
+            text="Loading comments..."
+            position="center"
+            size="lg"
+            variant="solid"
+          />
         )}
-      </div>
+      </Container>
     );
   }
 }

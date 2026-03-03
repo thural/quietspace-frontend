@@ -16,9 +16,9 @@ import type { BaseComponentProps, ComponentSize } from '../utils/types';
 // Import atomic components and molecules
 import FormError from '../atoms/form/FormError';
 import FormHelp from '../atoms/form/FormHelp';
+import Container from '../atoms/Container';
 import CalendarWithPresets from '../molecules/calendar/CalendarWithPresets';
 import DateRangeInput from '../molecules/calendar/DateRangeInput';
-// Import atoms for atomic composition
 
 /**
  * Date range interface
@@ -364,10 +364,11 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
     const displayError = error || errorMessage;
 
     return (
-      <div
+      <Container
         ref={this.containerRef}
+        variant="default"
         className={cx('date-range-picker-organism', this.createDateRangePickerStyles(), className)}
-        data-testid={testId}
+        testId={testId}
       >
         <DateRangeInput
           startId="start-date"
@@ -413,7 +414,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
             {helpText}
           </FormHelp>
         )}
-      </div>
+      </Container>
     );
   }
 }

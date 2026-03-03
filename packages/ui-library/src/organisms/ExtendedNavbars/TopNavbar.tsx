@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade top navbar with search, user menu,
  * and comprehensive theming for header navigation.
+ * Refactored to use Container, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 import * as React from 'react';
@@ -29,6 +31,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Top Navbar Component
@@ -172,27 +177,28 @@ export class TopNavbar extends React.PureComponent<ITopNavbarProps, IExtendedNav
     });
     
     return (
-      <button
+      <Button
         key={item.id}
+        variant="ghost"
+        size="sm"
+        theme={theme}
         className={itemStyles}
         onClick={() => this.handleItemClick(item)}
         disabled={item.disabled}
       >
-        {item.icon && <span>{item.icon}</span>}
-        <span>{item.label}</span>
+        {item.icon && <Text variant="body2">{item.icon}</Text>}
+        <Text variant="body2">{item.label}</Text>
         {item.badge && (
-          <span style={{
-            background: theme.colors.brand?.['500'] || '#3b82f6',
-            color: theme.colors.text.inverse || '#ffffff',
-            padding: '2px 6px',
-            borderRadius: theme.radius.full,
-            fontSize: theme.typography.fontSize.xs,
-            marginLeft: theme.spacing.xs
-          }}>
-            {item.badge}
-          </span>
+          <StatusIndicator
+            theme={theme}
+            status="info"
+            text={item.badge.toString()}
+            position="inline"
+            size="xs"
+            variant="solid"
+          />
         )}
-      </button>
+      </Button>
     );
   };
 
@@ -207,27 +213,35 @@ export class TopNavbar extends React.PureComponent<ITopNavbarProps, IExtendedNav
     const userMenuStyles = createNavbarUserMenuStyles(theme, { variant });
     
     return (
-      <div className={userMenuStyles}>
-        <img
+      <Container variant="default" className={userMenuStyles}>
+        <Image
+          theme={theme}
           src={user.avatar || '/default-avatar.png'}
           alt={user.name}
+          fit="cover"
           className="user-avatar"
           title={user.name}
         />
         
-        <div className="user-dropdown">
-          <div className="user-info">
-            <div className="user-name">{user.name}</div>
+        <Container variant="default" className="user-dropdown">
+          <Container variant="default" className="user-info">
+            <Text variant="body2" className="user-name">{user.name}</Text>
             {user.role && (
-              <div className="user-role">{user.role}</div>
+              <Text variant="caption" className="user-role">{user.role}</Text>
             )}
-          </div>
+          </Container>
           
-          <button className="dropdown-item">Profile</button>
-          <button className="dropdown-item">Settings</button>
-          <button className="dropdown-item">Logout</button>
-        </div>
-      </div>
+          <Button variant="ghost" size="sm" theme={theme} className="dropdown-item">
+            <Text variant="body2">Profile</Text>
+          </Button>
+          <Button variant="ghost" size="sm" theme={theme} className="dropdown-item">
+            <Text variant="body2">Settings</Text>
+          </Button>
+          <Button variant="ghost" size="sm" theme={theme} className="dropdown-item">
+            <Text variant="body2">Logout</Text>
+          </Button>
+        </Container>
+      </Container>
     );
   };
 
@@ -280,51 +294,59 @@ export class TopNavbar extends React.PureComponent<ITopNavbarProps, IExtendedNav
     ].filter(Boolean).join(' ');
 
     return (
-      <nav
+      <Container
+        variant="default"
+        as="nav"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="navigation"
         aria-label="Top navigation"
       >
-        <div style={{ 
+        <Container variant="default" style={{ 
           display: 'flex', 
           alignItems: 'center', 
           justifyContent: 'space-between',
           width: '100%'
         }}>
           {/* Left Section - Logo and Navigation */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: navbarTheme.spacing.lg }}>
+          <Container variant="default" style={{ display: 'flex', alignItems: 'center', gap: navbarTheme.spacing.lg }}>
             {/* Logo */}
             {logo && (
-              <div className={logoStyles}>
+              <Container variant="default" className={logoStyles}>
                 {typeof logo === 'string' ? (
-                  <img src={logo} alt="Logo" className="logo-image" />
+                  <Image
+                    theme={theme}
+                    src={logo}
+                    alt="Logo"
+                    fit="contain"
+                    className="logo-image"
+                  />
                 ) : (
                   logo
                 )}
-              </div>
+              </Container>
             )}
             
             {/* Navigation Items */}
-            <div style={{ 
+            <Container variant="default" style={{ 
               display: 'flex', 
               alignItems: 'center', 
               gap: navbarTheme.spacing.sm 
             }}>
               {items.map(item => this.renderNavbarItem(item))}
-            </div>
-          </div>
+            </Container>
+          </Container>
           
           {/* Right Section - Search and User Menu */}
-          <div style={{ 
+          <Container variant="default" style={{ 
             display: 'flex', 
             alignItems: 'center', 
             gap: navbarTheme.spacing.md 
           }}>
             {/* Search */}
             {config?.showSearch !== false && (
-              <div className={searchStyles}>
-                <span className="search-icon">🔍</span>
+              <Container variant="default" className={searchStyles}>
+                <Text variant="body2" className="search-icon">🔍</Text>
                 <input
                   type="text"
                   className="search-input"
@@ -332,7 +354,7 @@ export class TopNavbar extends React.PureComponent<ITopNavbarProps, IExtendedNav
                   value={this.state.searchQuery}
                   onChange={this.handleSearch}
                 />
-              </div>
+              </Container>
             )}
             
             {/* User Menu */}
@@ -346,14 +368,14 @@ export class TopNavbar extends React.PureComponent<ITopNavbarProps, IExtendedNav
               onClick={this.handleMobileMenuToggle}
               style={{ display: 'none' }} // Hide on desktop
             >
-              ☰
+              <Text variant="body2">☰</Text>
             </Button>
-          </div>
-        </div>
+          </Container>
+        </Container>
         
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div style={{
+          <Container variant="default" style={{
             position: 'absolute',
             top: '100%',
             left: 0,
@@ -365,9 +387,9 @@ export class TopNavbar extends React.PureComponent<ITopNavbarProps, IExtendedNav
             display: 'none' // Show only on mobile
           }}>
             {items.map(item => this.renderNavbarItem(item))}
-          </div>
+          </Container>
         )}
-      </nav>
+      </Container>
     );
   }
 }

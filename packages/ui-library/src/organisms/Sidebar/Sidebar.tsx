@@ -1,20 +1,24 @@
 /** @jsx jsx */
-import { css } from '@emotion/css';
-import { PureComponent, ReactNode } from 'react';
-import type { ISidebarProps, ISidebarState } from './interfaces/ISidebar';
-import { createResponsiveStyles, createSidebarItemStyles, createSidebarStyles } from './styles/Sidebar.styles';
+import {css} from '@emotion/css';
+import {PureComponent, ReactNode} from 'react';
+import type {ISidebarProps, ISidebarState} from './interfaces/ISidebar';
+import {createResponsiveStyles, createSidebarItemStyles, createSidebarStyles} from './styles/Sidebar.styles';
 // Import atoms for atomic composition
 import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Sidebar Organism Component
- * 
- * Enterprise-grade sidebar navigation component with molecular composition
- * following class-based architecture patterns.
- * 
+ *
+ * Enterprise-grade sidebar navigation component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
+ *
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
   constructor(props: ISidebarProps) {
@@ -90,21 +94,22 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
     const itemStyles = createSidebarItemStyles(theme, size, isActive);
 
     return (
-      <div
+      <Container
         key={item.id}
+        variant="default"
         className={css`
           ${itemStyles}
           cursor: pointer;
           transition: all ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
-          
+
           &:hover {
             background-color: ${theme.colors.neutral[100]};
           }
-          
+
           ${isActive && css`
             background-color: ${theme.colors.brand[500]};
             color: ${theme.colors.background.transparent};
-            
+
             &::before {
               content: '';
               position: absolute;
@@ -121,37 +126,38 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
         onClick={() => this.handleItemClick(item.id)}
       >
         {item.icon && (
-          <span className={css`
+          <Text variant="body2" className={css`
             margin-right: ${theme.spacing.sm};
             display: flex;
             align-items: center;
           `}>
             {item.icon}
-          </span>
+          </Text>
         )}
 
-        <span className={css`
+        <Text variant="body2" className={css`
           flex: 1;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
         `}>
           {item.label}
-        </span>
+        </Text>
 
         {item.badge && (
-          <span className={css`
-            background-color: ${theme.colors.semantic.error};
-            color: ${theme.colors.background.transparent};
-            font-size: ${theme.typography.fontSize.xs};
-            padding: ${theme.spacing.xs} ${theme.spacing.sm};
-            border-radius: ${theme.radius.full};
-            margin-left: ${theme.spacing.sm};
-          `}>
-            {item.badge}
-          </span>
+          <StatusIndicator
+            theme={theme}
+            status="info"
+            text={item.badge.toString()}
+            position="inline"
+            size="xs"
+            variant="solid"
+            className={css`
+              margin-left: ${theme.spacing.sm};
+            `}
+          />
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -165,7 +171,7 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
     if (!title && !logo) return null;
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         padding: ${theme.spacing.lg};
         border-bottom: 1px solid ${theme.colors.neutral[200]};
         display: flex;
@@ -173,80 +179,61 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
         justify-content: space-between;
         background-color: ${theme.colors.neutral[50]};
       `}>
-        <div className={css`
+        <Container variant="default" className={css`
           display: flex;
           align-items: center;
           gap: ${theme.spacing.md};
         `}>
           {logo && (
-            <div className={css`
+            <Container variant="default" className={css`
               width: 32px;
               height: 32px;
               display: flex;
               align-items: center;
               justify-content: center;
             `}>
-              {logo}
-            </div>
+              <Image
+                theme={theme}
+                src={logo}
+                alt={title || 'Logo'}
+                fit="contain"
+                className="sidebar-logo"
+              />
+            </Container>
           )}
 
           {title && !isCollapsed && (
-            <h3 className={css`
+            <Text variant="h3" className={css`
               margin: 0;
               font-size: ${theme.typography.fontSize.lg};
               font-weight: ${theme.typography.fontWeight.semibold};
               color: ${theme.colors.text.primary};
             `}>
               {title}
-            </h3>
+            </Text>
           )}
-        </div>
+        </Container>
 
         {showToggle && (
-          <button
+          <Button
+            variant="ghost"
+            size="sm"
+            theme={theme}
+            onClick={this.handleToggleCollapse}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className={css`
-              background: none;
-              border: none;
               padding: ${theme.spacing.sm};
-              cursor: pointer;
-              border-radius: ${theme.radius.sm};
               display: flex;
               align-items: center;
               justify-content: center;
-              transition: all ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
-              
-              &:hover {
-                background-color: ${theme.colors.neutral[100]};
-              }
             `}
-            onClick={this.handleToggleCollapse}
-            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={css`
-                transition: transform ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
-                ${isCollapsed && css`
-                  transform: rotate(180deg);
-                `}
-              `}
-            >
-              {isCollapsed ? (
-                <path d="M9 18l6-6 6-6" />
-              ) : (
-                <path d="M15 18l-6-6-6 6" />
-              )}
-            </svg>
-          </button>
+            <Text variant="body2">
+              {isCollapsed ? '→' : '←'}
+            </Text>
+          </Button>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -320,7 +307,7 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
           border-radius: ${theme.radius.sm};
           cursor: pointer;
           display: none;
-          
+
           @media (max-width: ${theme.breakpoints.md}) {
             display: flex;
             align-items: center;
@@ -330,22 +317,9 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
         onClick={this.handleMobileToggle}
         aria-label="Toggle sidebar menu"
       >
-        <svg
-          width="24"
-          height="24"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          {isMobileOpen ? (
-            <path d="M6 18L18 6M6 6l12 12" />
-          ) : (
-            <path d="M3 12h18M3 6h18M3 18h18" />
-          )}
-        </svg>
+        <Text variant="body2">
+          {isMobileOpen ? '✕' : '☰'}
+        </Text>
       </Button>
     );
   };
@@ -355,21 +329,23 @@ class Sidebar extends PureComponent<ISidebarProps, ISidebarState> {
     const { isCollapsed } = this.state;
 
     return (
-      <>
+      <Container>
         {this.renderMobileToggle()}
         {this.renderMobileOverlay()}
 
-        <aside
+        <Container
+          variant="default"
+          as="aside"
           style={style}
-          test-id={testId}
+          testId={testId}
           className={this.getSidebarClasses()}
           aria-label="Sidebar navigation"
           aria-expanded={!isCollapsed}
         >
           {this.renderHeader()}
           {this.renderContent()}
-        </aside>
-      </>
+        </Container>
+      </Container>
     );
   }
 }

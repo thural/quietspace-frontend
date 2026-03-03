@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade navbar with multi-section navigation,
  * search integration, tooltips, and responsive design.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 
 import * as React from 'react';
@@ -30,6 +32,8 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Enhanced Navbar Component
@@ -441,17 +445,37 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
     if (!this.props.sections.brand) return null;
     
     return (
-      <div className={sectionStyles}>
+      <Container variant="default" className={sectionStyles}>
         {brand?.url ? (
-          <a href={brand.url} onClick={brand.onClick}>
-            {brand?.logo || brand?.title || 'Brand'}
-          </a>
+          <Container variant="default" as="a" href={brand.url} onClick={brand.onClick}>
+            {brand?.logo ? (
+              <Image
+                theme={theme}
+                src={brand.logo}
+                alt={brand.title || 'Brand Logo'}
+                fit="contain"
+                className="navbar-brand-logo"
+              />
+            ) : (
+              <Text variant="h4">{brand?.title || 'Brand'}</Text>
+            )}
+          </Container>
         ) : (
-          <div onClick={brand?.onClick}>
-            {brand?.logo || brand?.title || 'Brand'}
-          </div>
+          <Container variant="default" onClick={brand?.onClick}>
+            {brand?.logo ? (
+              <Image
+                theme={theme}
+                src={brand.logo}
+                alt={brand.title || 'Brand Logo'}
+                fit="contain"
+                className="navbar-brand-logo"
+              />
+            ) : (
+              <Text variant="h4">{brand?.title || 'Brand'}</Text>
+            )}
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -468,20 +492,32 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
     const sectionStyles = createNavbarSectionStyles(theme, 'navigation', navSection);
     
     return (
-      <div className={sectionStyles}>
+      <Container variant="default" className={sectionStyles}>
         {navSection.items.map(item => (
-          <button
+          <Button
             key={item.id}
+            variant="ghost"
+            size="sm"
+            theme={theme}
             className={`nav-item ${activeNavigationItem?.id === item.id ? 'active' : ''}`}
             onClick={() => this.handleNavigationClick(item, 'navigation')}
             disabled={item.disabled}
           >
-            {item.icon}
-            {item.label}
-            {item.badge}
-          </button>
+            <Text variant="body2">{item.icon}</Text>
+            <Text variant="body2">{item.label}</Text>
+            {item.badge && (
+              <StatusIndicator
+                theme={theme}
+                status="info"
+                text={item.badge.toString()}
+                position="inline"
+                size="xs"
+                variant="solid"
+              />
+            )}
+          </Button>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -502,9 +538,9 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
     });
     
     return (
-      <div className={`${sectionStyles} ${search.width === 'full' ? 'full-width' : ''}`}>
-        <div className={searchStyles}>
-          <div className="search-icon">🔍</div>
+      <Container variant="default" className={`${sectionStyles} ${search.width === 'full' ? 'full-width' : ''}`}>
+        <Container variant="default" className={searchStyles}>
+          <Text variant="body2" className="search-icon">🔍</Text>
           <input
             type="text"
             className="search-input"
@@ -514,29 +550,40 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
             onFocus={this.handleSearchFocus}
             onBlur={this.handleSearchBlur}
           />
-          {searchLoading && <div className="search-loading" />}
+          {searchLoading && (
+            <StatusIndicator
+              theme={theme}
+              status="loading"
+              position="inline"
+              size="sm"
+              variant="subtle"
+            />
+          )}
           
           {searchActive && searchSuggestions.length > 0 && (
-            <div className="search-suggestions">
+            <Container variant="default" className="search-suggestions">
               {searchSuggestions.map(suggestion => (
-                <div
+                <Container
                   key={suggestion.id}
+                  variant="default"
                   className="suggestion-item"
                   onClick={() => this.handleSearchSubmit(searchQuery, suggestion)}
                 >
-                  {suggestion.icon && <div className="suggestion-icon">{suggestion.icon}</div>}
-                  <div className="suggestion-content">
-                    <div className="suggestion-text">{suggestion.text}</div>
+                  {suggestion.icon && (
+                    <Text variant="body2" className="suggestion-icon">{suggestion.icon}</Text>
+                  )}
+                  <Container variant="default" className="suggestion-content">
+                    <Text variant="body2" className="suggestion-text">{suggestion.text}</Text>
                     {suggestion.description && (
-                      <div className="suggestion-description">{suggestion.description}</div>
+                      <Text variant="caption" className="suggestion-description">{suggestion.description}</Text>
                     )}
-                  </div>
-                </div>
+                  </Container>
+                </Container>
               ))}
-            </div>
+            </Container>
           )}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -551,7 +598,7 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
     const sectionStyles = createNavbarSectionStyles(theme, 'actions');
     
     return (
-      <div className={sectionStyles}>
+      <Container variant="default" className={sectionStyles}>
         {actions.map(action => (
           <Button
             key={action.id}
@@ -562,12 +609,21 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
             disabled={action.disabled}
             loading={action.loading}
           >
-            {action.icon}
-            {action.label}
-            {action.badge}
+            <Text variant="body2">{action.icon}</Text>
+            <Text variant="body2">{action.label}</Text>
+            {action.badge && (
+              <StatusIndicator
+                theme={theme}
+                status="info"
+                text={action.badge.toString()}
+                position="inline"
+                size="xs"
+                variant="solid"
+              />
+            )}
           </Button>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -624,22 +680,27 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
 
     return (
       <>
-        <nav
+        <Container
+          variant="default"
+          as="nav"
           ref={this.navbarRef}
           className={combinedClassName}
-          data-testid={testId}
+          testId={testId}
           data-scrolled={isScrolled}
           data-mobile-menu-open={mobileMenuOpen}
         >
-          <div className={containerStyles}>
+          <Container variant="default" className={containerStyles}>
             {/* Mobile menu button */}
             {responsive?.mobile?.showHamburger && (
-              <button
+              <Button
+                variant="ghost"
+                size="sm"
+                theme={theme}
                 className="mobile-menu-button"
                 onClick={() => this.handleMobileMenuToggle(!mobileMenuOpen)}
               >
-                {mobileMenuOpen ? '✕' : '☰'}
-              </button>
+                <Text variant="body2">{mobileMenuOpen ? '✕' : '☰'}</Text>
+              </Button>
             )}
             
             {/* Brand section */}
@@ -656,23 +717,24 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
             
             {/* Actions section */}
             {this.renderActionsSection()}
-          </div>
-        </nav>
+          </Container>
+        </Container>
         
         {/* Mobile menu overlay and panel */}
-        <div className={mobileMenuStyles}>
-          <div 
+        <Container variant="default" className={mobileMenuStyles}>
+          <Container 
+            variant="default"
             className="mobile-menu-overlay"
             onClick={() => this.handleMobileMenuToggle(false)}
           />
-          <div className="mobile-menu-panel">
+          <Container variant="default" className="mobile-menu-panel">
             {/* Mobile menu content */}
-            <div style={{ padding: navbarTheme.spacing.lg }}>
+            <Container variant="default" style={{ padding: navbarTheme.spacing.lg }}>
               {this.renderNavigationSection()}
               {this.renderActionsSection()}
-            </div>
-          </div>
-        </div>
+            </Container>
+          </Container>
+        </Container>
       </>
     );
   }
