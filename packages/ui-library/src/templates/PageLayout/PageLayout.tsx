@@ -113,11 +113,13 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
     if (!showSidebar || !sidebar) return null;
 
     return (
-      <aside
+      <Container
+        variant="default"
         className={cx(sidebarContainerStyles(theme, sidebarPosition, sidebarWidth, isSidebarCollapsed), "page-sidebar")}
+        as="aside"
       >
         {sidebar}
-      </aside>
+      </Container>
     );
   };
 
@@ -126,9 +128,13 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
 
     if (variant === 'centered') {
       return (
-        <main className={cx(contentAreaStyles(theme, contentPadding), "main-content")}>
+        <Container
+          variant="default"
+          className={cx(contentAreaStyles(theme, contentPadding), "main-content")}
+          as="main"
+        >
           {children}
-        </main>
+        </Container>
       );
     }
 
@@ -138,17 +144,25 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
           variant="default"
           className={cx(mainContentContainerStyles(theme, variant, showSidebar), "main-content-wrapper")}
         >
-          <main className={cx(contentAreaStyles(theme, contentPadding), "main-content")}>
+          <Container
+            variant="default"
+            className={cx(contentAreaStyles(theme, contentPadding), "main-content")}
+            as="main"
+          >
             {children}
-          </main>
+          </Container>
         </Container>
       );
     }
 
     return (
-      <main className={cx(contentAreaStyles(theme, contentPadding), "main-content")}>
+      <Container
+        variant="default"
+        className={cx(contentAreaStyles(theme, contentPadding), "main-content")}
+        as="main"
+      >
         {children}
-      </main>
+      </Container>
     );
   };
 
@@ -158,9 +172,13 @@ export class PageLayout extends BaseClassComponent<IPageLayoutProps, IPageLayout
     if (!showFooter || !footer) return null;
 
     return (
-      <footer className={footerContainerStyles(theme, variant)}>
+      <Container
+        variant="default"
+        className={footerContainerStyles(theme, variant)}
+        as="footer"
+      >
         {footer}
-      </footer>
+      </Container>
     );
   };
 

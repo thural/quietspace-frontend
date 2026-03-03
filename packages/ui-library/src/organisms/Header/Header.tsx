@@ -18,6 +18,8 @@ import {
 import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
 import Text from '../../atoms/Text';
+// Import molecules for molecular composition
+import { FormField } from '../../molecules/form/FormField';
 
 /**
  * Extended state interface for Header component
@@ -178,30 +180,32 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     );
   };
 
-  private renderSearch = (): ReactNode => {
+  private renderSearchInput = (): ReactNode => {
     const { search, theme } = this.props;
-    const { isSearchOpen, searchQuery } = this.state;
+    const { searchQuery, isSearchOpen } = this.state;
 
-    if (!search?.enabled) return null;
+    if (!search) return null;
 
     return (
-      <div className={cx(searchContainerStyles(theme, isSearchOpen), "search-container")}>
+      <Container variant="default" className={searchContainerStyles(theme)}>
         <button
+          type="button"
           onClick={this.handleSearchToggle}
           aria-label="Toggle search"
         >
           🔍
         </button>
-        <input
-          ref={this.searchInputRef}
-          type="text"
-          className="search-input"
-          placeholder={search.placeholder}
+        <FormField
+          label=""
+          name="search"
           value={searchQuery}
-          onChange={this.handleSearchChange}
-          onKeyDown={(e) => e.key === 'Enter' && this.handleSearchSubmit(e)}
+          placeholder={search.placeholder}
+          type="text"
+          size="sm"
+          onChange={(value: string) => this.handleSearchChange({ target: { value } } as React.ChangeEvent<HTMLInputElement>)}
+          theme={theme}
         />
-      </div>
+      </Container>
     );
   };
 
@@ -311,7 +315,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
         {this.renderNavigation()}
 
         <Container variant="default" className={actionsSectionStyles(theme)}>
-          {this.renderSearch()}
+          {this.renderSearchInput()}
           {this.renderUserMenu()}
           {this.renderMobileMenu()}
         </Container>

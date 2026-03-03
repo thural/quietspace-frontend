@@ -14,8 +14,8 @@ import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
 import type { BaseComponentProps } from '../../utils/types';
-// import ToastContainer from '../../atoms/toast/ToastContainer';
-import type { IToastItemProps } from '../../atoms/toast/ToastItem';
+// Import molecules for molecular composition
+import { Notification } from '../../molecules/notification/Notification';
 // Import atoms for atomic composition
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
@@ -110,13 +110,13 @@ export interface INotificationSystemProps extends Omit<BaseComponentProps, 'ref'
  */
 class NotificationSystem extends PureComponent<INotificationSystemProps> {
   /**
-   * Convert notification config to toast item props
+   * Convert notification config to notification props
    */
-  private notificationToToastProps = (notification: INotificationConfig): IToastItemProps => {
+  private notificationToProps = (notification: INotificationConfig): any => {
     const { defaultDuration, showCloseButton, showProgress } = this.props;
 
     return {
-      key: notification.key,
+      id: notification.key,
       type: notification.type,
       title: notification.title,
       message: notification.message,
@@ -124,35 +124,61 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
       closable: notification.onClose !== undefined ? true : showCloseButton,
       showProgress: notification.showProgress !== undefined ? notification.showProgress : showProgress,
       icon: notification.icon,
-      render: notification.render ? ((item: IToastItemProps) => {
-        const closeFn = () => item.onClose?.(item);
+      render: notification.render ? ((onClose: () => void) => {
+        const closeFn = () => notification.onClose?.(notification);
         return notification.render!(closeFn);
       }) : undefined,
+      onClick: notification.onClick,
       onClose: notification.onClose,
-      onClick: (item: IToastItemProps) => {
-        if (notification.onClick) {
-          notification.onClick();
-        }
-      },
+      position: this.props.position,
+      size: this.props.size,
+      animateIn: true,
+      animateOut: true,
       theme: this.props.theme
     };
   };
 
   /**
+   * Render notification list
+   */
+  private renderNotifications = (): ReactNode => {
+    const { notifications, maxNotifications = 5, theme } = this.props;
+    const currentTheme = theme || ({} as ThemeTokens);
+
+    return (
+      <Container variant="default" style={{ maxHeight: '400px', overflow: 'auto' }}>
+        {notifications.slice(0, maxNotifications).map((notification, index) => (
+          <Notification
+            key={notification.key}
+            notification={this.notificationToProps(notification)}
+            style={{
+              position: 'absolute',
+              top: `${index * 60}px`,
+              right: '20px',
+              zIndex: 1000 - index
+            }}
+            theme={theme}
+          />
+        ))}
+      </Container>
+    );
+  };
+
+  /**
    * Handle notification close
    */
-  private handleNotificationClose = (toast: IToastItemProps) => {
+  private handleNotificationClose = (notification: any) => {
     if (this.props.onRemove) {
-      this.props.onRemove(toast.key);
+      this.props.onRemove(notification.key);
     }
   };
 
   /**
    * Handle notification click
    */
-  private handleNotificationClick = (toast: IToastItemProps) => {
-    if (toast.onClick) {
-      toast.onClick(toast);
+  private handleNotificationClick = (notification: any) => {
+    if (notification.onClick) {
+      notification.onClick();
     }
   };
 
@@ -254,28 +280,13 @@ class NotificationSystem extends PureComponent<INotificationSystemProps> {
       testId
     } = this.props;
 
-    // Convert notifications to toast item props
-    const toastItems = notifications.map(this.notificationToToastProps);
-
     return (
       <Container variant="default"
         className={cx('notification-system', this.createNotificationSystemStyles(), className)}
         data-testid={testId}
       >
-        {/* Toast container - temporarily commented out */}
-        {/* <ToastContainer
-          toasts={toastItems}
-          position={position}
-          maxToasts={maxNotifications}
-          showCloseButton={showCloseButton}
-          showProgress={showProgress}
-          defaultDuration={defaultDuration}
-          spacing={spacing}
-          zIndex={zIndex}
-          onClose={this.handleNotificationClose}
-          onClick={this.handleNotificationClick}
-          theme={this.props.theme}
-        /> */}
+        {/* Notification list using Notification molecules */}
+        {this.renderNotifications()}
 
         {/* Queue indicator */}
         {notifications.length > maxNotifications && (

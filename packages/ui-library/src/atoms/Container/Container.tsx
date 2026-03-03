@@ -70,6 +70,7 @@ export class Container extends BaseClassComponent<IContainerProps, IContainerSta
       borderRadius,
       boxShadow,
       containerClassName,
+      as: Component = 'div',
       theme
     } = this.props;
 
@@ -90,14 +91,14 @@ export class Container extends BaseClassComponent<IContainerProps, IContainerSta
     );
 
     return (
-      <div
+      <Component
         className={cx(containerStyles, className, containerClassName || '')}
         id={id?.toString()}
         data-testid={testId}
         onClick={onClick}
       >
         {children}
-      </div>
+      </Component>
     );
   }
 }

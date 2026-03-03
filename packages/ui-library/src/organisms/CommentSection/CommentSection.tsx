@@ -16,6 +16,8 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+// Import molecules for molecular composition
+import { FormField } from '../../molecules/form/FormField';
 
 /**
  * CommentSection Organism Component
@@ -243,104 +245,62 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
   };
 
   /**
-   * Render reply form
+   * Render reply form using FormField molecules
    */
   private renderReplyForm = (parentId: string): ReactNode => {
     const { theme, placeholder = 'Write a reply...' } = this.props;
     const { isLoading } = this.state;
-
-    const formStyles = createCommentFormStyles(theme);
+    const currentTheme = theme || ({} as ThemeTokens);
 
     return (
-      <div className={css`
-        ${formStyles}
-        margin-top: ${theme.spacing.lg};
-      `}>
-        <form
-          onSubmit={(e: React.FormEvent) => {
-            e.preventDefault();
-            const formData = new FormData(e.currentTarget);
-            const content = formData.get('content') as string;
-            this.handleCommentSubmit(content, parentId);
+      <Container variant="default" style={{
+        marginTop: currentTheme.spacing.lg,
+        padding: currentTheme.spacing.md,
+        backgroundColor: currentTheme.colors.neutral[50],
+        borderRadius: currentTheme.radius.md,
+        border: `1px solid ${currentTheme.colors.neutral[200]}`
+      }}>
+        <FormField
+          label="Reply"
+          name="reply-content"
+          type="textarea"
+          placeholder={placeholder}
+          required={true}
+          theme={theme}
+          onChange={(value: string) => {
+            // Store reply content in state for form submission
+            this.setState({ replyContent: value } as any);
           }}
-        >
-          <textarea
-            name="content"
-            placeholder={placeholder}
-            className={css`
-              width: 100%;
-              min-height: 80px;
-              padding: ${theme.spacing.md};
-              border: 1px solid ${theme.colors.neutral[300]};
-              border-radius: ${theme.radius.md};
-              font-family: ${theme.typography.fontFamily.sans[0]};
-              font-size: ${theme.typography.fontSize.base};
-              resize: vertical;
-              outline: none;
-              
-              &:focus {
-                border-color: ${theme.colors.brand[500]};
-                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-              }
-            `}
+        />
+
+        <Container variant="default" style={{
+          display: 'flex',
+          gap: currentTheme.spacing.sm,
+          marginTop: currentTheme.spacing.md
+        }}>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => this.setState({ replyingTo: null } as any)}
+            theme={theme}
+          >
+            <Text variant="body2">Cancel</Text>
+          </Button>
+
+          <Button
+            variant="primary"
+            size="sm"
             disabled={isLoading}
-          />
-
-          <div className={css`
-            display: flex;
-            gap: ${theme.spacing.sm};
-            margin-top: ${theme.spacing.md};
-          `}>
-            <button
-              type="submit"
-              className={css`
-                background-color: ${theme.colors.brand[500]};
-                color: ${theme.colors.background.transparent};
-                border: none;
-                padding: ${theme.spacing.sm} ${theme.spacing.lg};
-                border-radius: ${theme.radius.md};
-                font-weight: ${theme.typography.fontWeight.medium};
-                cursor: pointer;
-                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                
-                &:hover {
-                  background-color: ${theme.colors.brand[600]};
-                }
-                
-                &:disabled {
-                  opacity: 0.7;
-                  cursor: not-allowed;
-                }
-              `}
-              disabled={isLoading}
-            >
-              {isLoading ? 'Posting...' : 'Reply'}
-            </button>
-
-            <button
-              type="button"
-              className={css`
-                background-color: ${theme.colors.neutral[100]};
-                color: ${theme.colors.text.primary};
-                border: 1px solid ${theme.colors.neutral[200]};
-                padding: ${theme.spacing.sm} ${theme.spacing.lg};
-                border-radius: ${theme.radius.md};
-                font-weight: ${theme.typography.fontWeight.medium};
-                cursor: pointer;
-                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                
-                &:hover {
-                  background-color: ${theme.colors.neutral[200]};
-                  border-color: ${theme.colors.neutral[300]};
-                }
-              `}
-              onClick={() => this.setState({ replyingTo: null })}
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      </div>
+            onClick={() => {
+              const content = (this.state as any).replyContent || '';
+              this.handleCommentSubmit(content, parentId);
+            }}
+            theme={theme}
+          >
+            <Text variant="body2">{isLoading ? 'Posting...' : 'Reply'}</Text>
+          </Button>
+        </Container>
+      </Container>
     );
   };
 

@@ -2640,11 +2640,12 @@ class Container extends BaseClassComponent {
       borderRadius,
       boxShadow,
       containerClassName,
+      as: Component2 = "div",
       theme
     } = this.props;
     const currentTheme = theme || {};
     const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
-    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV("div", {
+    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV(Component2, {
       className: cx(containerStyles, className, containerClassName || ""),
       id: id?.toString(),
       "data-testid": testId,
@@ -2717,16 +2718,20 @@ class PageLayout extends BaseClassComponent {
     const { isSidebarCollapsed } = this.state;
     if (!showSidebar || !sidebar)
       return null;
-    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV("aside", {
+    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Container_default, {
+      variant: "default",
       className: cx(sidebarContainerStyles(theme, sidebarPosition, sidebarWidth, isSidebarCollapsed), "page-sidebar"),
+      as: "aside",
       children: sidebar
     }, undefined, false, undefined, this);
   };
   renderMainContent = () => {
     const { children, variant = "default", showSidebar, contentPadding = "lg", theme } = this.props;
     if (variant === "centered") {
-      return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV("main", {
+      return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Container_default, {
+        variant: "default",
         className: cx(contentAreaStyles(theme, contentPadding), "main-content"),
+        as: "main",
         children
       }, undefined, false, undefined, this);
     }
@@ -2734,14 +2739,18 @@ class PageLayout extends BaseClassComponent {
       return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Container_default, {
         variant: "default",
         className: cx(mainContentContainerStyles(theme, variant, showSidebar), "main-content-wrapper"),
-        children: /* @__PURE__ */ jsx_dev_runtime3.jsxDEV("main", {
+        children: /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Container_default, {
+          variant: "default",
           className: cx(contentAreaStyles(theme, contentPadding), "main-content"),
+          as: "main",
           children
         }, undefined, false, undefined, this)
       }, undefined, false, undefined, this);
     }
-    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV("main", {
+    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Container_default, {
+      variant: "default",
       className: cx(contentAreaStyles(theme, contentPadding), "main-content"),
+      as: "main",
       children
     }, undefined, false, undefined, this);
   };
@@ -2749,8 +2758,10 @@ class PageLayout extends BaseClassComponent {
     const { footer, showFooter, variant, theme } = this.props;
     if (!showFooter || !footer)
       return null;
-    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV("footer", {
+    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Container_default, {
+      variant: "default",
       className: footerContainerStyles(theme, variant),
+      as: "footer",
       children: footer
     }, undefined, false, undefined, this);
   };

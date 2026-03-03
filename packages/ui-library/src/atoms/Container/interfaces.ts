@@ -71,4 +71,6 @@ export interface IContainerProps extends BaseComponentProps, LayoutProps {
   boxShadow?: string;
   /** Custom CSS class */
   containerClassName?: string;
+  /** Render as different HTML element for semantic HTML */
+  as?: React.ElementType;
 }

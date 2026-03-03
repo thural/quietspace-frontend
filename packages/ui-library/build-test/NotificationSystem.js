@@ -1071,7 +1071,7 @@ var require_jsx_dev_runtime = __commonJS((exports, module) => {
 });
 
 // src/organisms/notification/NotificationSystem.tsx
-var import_react3 = __toESM(require_react(), 1);
+var import_react4 = __toESM(require_react(), 1);
 
 // ../../node_modules/@emotion/sheet/dist/emotion-sheet.development.esm.js
 var isDevelopment = true;
@@ -2408,6 +2408,279 @@ var css = _createEmotion.css;
 var sheet = _createEmotion.sheet;
 var cache = _createEmotion.cache;
 
+// src/molecules/notification/Notification/Notification.tsx
+var import_react3 = __toESM(require_react(), 1);
+
+// src/components/base/BaseClassComponent.tsx
+var import_react = __toESM(require_react(), 1);
+var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
+
+class BaseClassComponent extends import_react.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      mounted: false,
+      ...this.getInitialState()
+    };
+  }
+  componentDidMount() {
+    this.setState({ mounted: true });
+    this.onMount();
+  }
+  componentWillUnmount() {
+    this.setState({ mounted: false });
+    this.onUnmount();
+  }
+  getInitialState() {
+    return {};
+  }
+  onMount() {}
+  onUnmount() {}
+  safeSetState(state, callback) {
+    if (this.state.mounted) {
+      this.setState(state, callback);
+    }
+  }
+  render() {
+    return this.renderContent();
+  }
+}
+
+// src/atoms/Container/ContainerInline.styles.ts
+var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor) => css`
+  display: flex;
+  flex-direction: column;
+  align-items: ${verticalAlign === "center" ? "center" : verticalAlign === "start" ? "flex-start" : verticalAlign === "end" ? "flex-end" : "stretch"};
+  justify-content: ${horizontalAlign === "center" ? "center" : horizontalAlign === "start" ? "flex-start" : horizontalAlign === "end" ? "flex-end" : "stretch"};
+  gap: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
+  width: ${size === "sm" ? "300px" : size === "md" ? "500px" : size === "lg" ? "700px" : size === "xl" ? "900px" : "500px"};
+  height: ${size === "sm" ? "200px" : size === "md" ? "300px" : size === "lg" ? "400px" : size === "xl" ? "500px" : "300px"};
+  margin: ${margin === "none" ? "0" : margin === "sm" ? theme.spacing.sm : margin === "md" ? theme.spacing.md : margin === "lg" ? theme.spacing.lg : margin === "xl" ? theme.spacing.xl : theme.spacing.md};
+  padding: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
+  overflow: ${overflow === "hidden" ? "hidden" : overflow === "scroll" ? "auto" : "visible"};
+  border-radius: ${borderRadius || "0"};
+  border: ${variant === "outlined" ? `1px solid ${theme.colors.border.light}` : "none"};
+  box-shadow: ${boxShadow || "none"};
+  background-color: ${backgroundColor || "transparent"};
+  transition: all 0.2s ease;
+`;
+
+// src/atoms/Container/Container.tsx
+var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
+
+class Container extends BaseClassComponent {
+  static displayName = "Container";
+  static defaultProps = {
+    className: "",
+    variant: "default",
+    size: "md",
+    padding: "md",
+    margin: "none",
+    verticalAlign: "center",
+    horizontalAlign: "stretch",
+    overflow: "visible"
+  };
+  getInitialState() {
+    return {};
+  }
+  renderContent() {
+    const {
+      children,
+      className = "",
+      id,
+      testId,
+      onClick,
+      variant = "default",
+      size = "md",
+      padding = "md",
+      margin = "none",
+      maxWidth,
+      minWidth,
+      fullHeight,
+      verticalAlign = "center",
+      horizontalAlign = "stretch",
+      overflow = "visible",
+      backgroundColor,
+      borderRadius,
+      boxShadow,
+      containerClassName,
+      as: Component2 = "div",
+      theme
+    } = this.props;
+    const currentTheme = theme || {};
+    const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
+    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV(Component2, {
+      className: cx(containerStyles, className, containerClassName || ""),
+      id: id?.toString(),
+      "data-testid": testId,
+      onClick,
+      children
+    }, undefined, false, undefined, this);
+  }
+}
+var Container_default = Container;
+// src/atoms/Text/Text.tsx
+var import_react2 = __toESM(require_react(), 1);
+var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
+
+class Text extends import_react2.PureComponent {
+  static displayName = "Text";
+  static defaultProps = {
+    variant: "body1",
+    as: "p",
+    className: "",
+    testId: "text-component"
+  };
+  getInitialState() {
+    return {
+      isHovered: false,
+      isFocused: false
+    };
+  }
+  componentDidMount() {
+    this.validateProps();
+  }
+  validateProps() {
+    const { theme } = this.props;
+    if (!theme) {
+      throw new Error("Text component requires a theme prop for enterprise consistency");
+    }
+  }
+  handleMouseEnter = () => {
+    this.setState({ isHovered: true });
+  };
+  handleMouseLeave = () => {
+    this.setState({ isHovered: false });
+  };
+  handleFocus = () => {
+    this.setState({ isFocused: true });
+  };
+  handleBlur = () => {
+    this.setState({ isFocused: false });
+  };
+  getVariantStyles = () => {
+    const { theme, variant } = this.props;
+    if (!theme) {
+      return css`font-size: 16px; line-height: 1.5; font-weight: 400;`;
+    }
+    const variants = {
+      h1: css`font-size: ${theme.typography?.fontSize?.["2xl"] || "2rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
+      h2: css`font-size: ${theme.typography?.fontSize?.xl || "1.5rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
+      h3: css`font-size: ${theme.typography?.fontSize?.lg || "1.125rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
+      h4: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
+      h5: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
+      h6: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
+      body1: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      body2: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.relaxed || "1.625"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      caption: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      overline: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"}; text-transform: uppercase; letter-spacing: 0.1em;`,
+      small: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      xs: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`
+    };
+    return variants[variant] || variants.body1;
+  };
+  getColorStyles = () => {
+    const { theme, color } = this.props;
+    if (!color || !theme)
+      return "";
+    if (color.includes(".")) {
+      const [category, shade] = color.split(".");
+      const colorValue = theme.colors?.[category]?.[shade];
+      return colorValue ? css`color: ${colorValue};` : "";
+    }
+    return css`color: ${color};`;
+  };
+  getInteractiveStyles = () => {
+    const { theme } = this.props;
+    const { isHovered, isFocused } = this.state;
+    if (!theme) {
+      return css`
+        &:hover {
+          opacity: ${isHovered ? 0.8 : 1};
+        }
+      `;
+    }
+    return css`
+      &:hover {
+        opacity: ${isHovered ? 0.8 : 1};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme?.colors?.brand?.["500"] || theme?.colors?.text?.primary || "#000"};
+        outline-offset: 2px;
+      }
+    `;
+  };
+  getResponsiveStyles = () => {
+    const { theme } = this.props;
+    if (!theme?.breakpoints?.sm) {
+      return css`
+        @media (max-width: 640px) {
+          font-size: 0.9em;
+        }
+      `;
+    }
+    return css`
+      @media (max-width: ${theme.breakpoints.sm}) {
+        font-size: 0.9em;
+      }
+    `;
+  };
+  render() {
+    const {
+      children,
+      variant = "body1",
+      size,
+      weight,
+      color,
+      lineHeight,
+      letterSpacing,
+      textAlign,
+      textTransform,
+      textDecoration,
+      truncate,
+      lineClamp,
+      as = "p",
+      className,
+      testId,
+      id,
+      onClick,
+      theme
+    } = this.props;
+    const textStyles = css`
+      margin: 0;
+      box-sizing: border-box;
+      color: ${theme?.colors?.text?.primary || "#000"};
+      font-family: ${theme?.typography?.fontFamily?.sans?.join(", ") || "system-ui, sans-serif"};
+      ${this.getVariantStyles()}
+      ${size ? css`font-size: ${size};` : ""}
+      ${weight ? css`font-weight: ${weight};` : ""}
+      ${this.getColorStyles()}
+      ${textAlign ? css`text-align: ${textAlign};` : ""}
+      ${textTransform ? css`text-transform: ${textTransform};` : ""}
+      ${textDecoration ? css`text-decoration: ${textDecoration};` : ""}
+      ${truncate ? css`overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` : ""}
+      ${lineClamp ? css`display: -webkit-box; -webkit-line-clamp: ${lineClamp}; -webkit-box-orient: vertical; overflow: hidden;` : ""}
+      ${lineHeight ? css`line-height: ${lineHeight};` : ""}
+      ${letterSpacing ? css`letter-spacing: ${letterSpacing};` : ""}
+      ${this.getInteractiveStyles()}
+      ${this.getResponsiveStyles()}
+    `;
+    const Component2 = as;
+    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Component2, {
+      className: cx(textStyles, className),
+      "data-testid": testId,
+      id,
+      onClick,
+      onMouseEnter: this.handleMouseEnter,
+      onMouseLeave: this.handleMouseLeave,
+      onFocus: this.handleFocus,
+      onBlur: this.handleBlur,
+      children
+    }, undefined, false, undefined, this);
+  }
+}
+var Text_default = Text;
 // src/atoms/Button/Button.tsx
 var React = __toESM(require_react(), 1);
 
@@ -2653,7 +2926,7 @@ var createInteractiveButtonStyles = (theme, variant = "primary", size = "md", op
 };
 
 // src/atoms/Button/Button.tsx
-var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
 
 class Button extends React.PureComponent {
   static defaultProps = {
@@ -2809,9 +3082,9 @@ class Button extends React.PureComponent {
     const ElementType = isLink ? "a" : "button";
     const renderContent = () => {
       if (loading && showSpinner) {
-        return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(jsx_dev_runtime.Fragment, {
+        return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(jsx_dev_runtime4.Fragment, {
           children: [
-            /* @__PURE__ */ jsx_dev_runtime.jsxDEV("span", {
+            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
               className: "button-loading-spinner"
             }, undefined, false, undefined, this),
             loadingText || children
@@ -2848,290 +3121,247 @@ class Button extends React.PureComponent {
       ...isLink ? anchorProps : {},
       ...rest
     };
-    return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(ElementType, {
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(ElementType, {
       ...commonProps,
       children: renderContent()
     }, undefined, false, undefined, this);
   }
 }
 var Button_default = Button;
-// src/atoms/Text/Text.tsx
-var import_react = __toESM(require_react(), 1);
-var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
+// src/molecules/notification/Notification/Notification.tsx
+var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
 
-class Text extends import_react.PureComponent {
-  static displayName = "Text";
+class Notification extends import_react3.PureComponent {
+  static displayName = "Notification";
   static defaultProps = {
-    variant: "body1",
-    as: "p",
-    className: "",
-    testId: "text-component"
+    position: "top-right",
+    size: "md",
+    showCloseButton: true,
+    showProgress: false,
+    animateIn: true,
+    animateOut: true
   };
-  getInitialState() {
-    return {
-      isHovered: false,
-      isFocused: false
-    };
-  }
-  componentDidMount() {
-    this.validateProps();
-  }
-  validateProps() {
-    const { theme } = this.props;
-    if (!theme) {
-      throw new Error("Text component requires a theme prop for enterprise consistency");
-    }
-  }
-  handleMouseEnter = () => {
-    this.setState({ isHovered: true });
-  };
-  handleMouseLeave = () => {
-    this.setState({ isHovered: false });
-  };
-  handleFocus = () => {
-    this.setState({ isFocused: true });
-  };
-  handleBlur = () => {
-    this.setState({ isFocused: false });
-  };
-  getVariantStyles = () => {
-    const { theme, variant } = this.props;
-    if (!theme) {
-      return css`font-size: 16px; line-height: 1.5; font-weight: 400;`;
-    }
-    const variants = {
-      h1: css`font-size: ${theme.typography?.fontSize?.["2xl"] || "2rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
-      h2: css`font-size: ${theme.typography?.fontSize?.xl || "1.5rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
-      h3: css`font-size: ${theme.typography?.fontSize?.lg || "1.125rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
-      h4: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
-      h5: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
-      h6: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
-      body1: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
-      body2: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.relaxed || "1.625"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
-      caption: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
-      overline: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"}; text-transform: uppercase; letter-spacing: 0.1em;`,
-      small: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
-      xs: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`
-    };
-    return variants[variant] || variants.body1;
-  };
-  getColorStyles = () => {
-    const { theme, color } = this.props;
-    if (!color || !theme)
-      return "";
-    if (color.includes(".")) {
-      const [category, shade] = color.split(".");
-      const colorValue = theme.colors?.[category]?.[shade];
-      return colorValue ? css`color: ${colorValue};` : "";
-    }
-    return css`color: ${color};`;
-  };
-  getInteractiveStyles = () => {
-    const { theme } = this.props;
-    const { isHovered, isFocused } = this.state;
-    if (!theme) {
-      return css`
-        &:hover {
-          opacity: ${isHovered ? 0.8 : 1};
-        }
-      `;
-    }
-    return css`
-      &:hover {
-        opacity: ${isHovered ? 0.8 : 1};
-      }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.brand?.["500"] || theme?.colors?.text?.primary || "#000"};
-        outline-offset: 2px;
-      }
-    `;
-  };
-  getResponsiveStyles = () => {
-    const { theme } = this.props;
-    if (!theme?.breakpoints?.sm) {
-      return css`
-        @media (max-width: 640px) {
-          font-size: 0.9em;
-        }
-      `;
-    }
-    return css`
-      @media (max-width: ${theme.breakpoints.sm}) {
-        font-size: 0.9em;
-      }
-    `;
-  };
-  render() {
-    const {
-      children,
-      variant = "body1",
-      size,
-      weight,
-      color,
-      lineHeight,
-      letterSpacing,
-      textAlign,
-      textTransform,
-      textDecoration,
-      truncate,
-      lineClamp,
-      as = "p",
-      className,
-      testId,
-      id,
-      onClick,
-      theme
-    } = this.props;
-    const textStyles = css`
-      margin: 0;
-      box-sizing: border-box;
-      color: ${theme?.colors?.text?.primary || "#000"};
-      font-family: ${theme?.typography?.fontFamily?.sans?.join(", ") || "system-ui, sans-serif"};
-      ${this.getVariantStyles()}
-      ${size ? css`font-size: ${size};` : ""}
-      ${weight ? css`font-weight: ${weight};` : ""}
-      ${this.getColorStyles()}
-      ${textAlign ? css`text-align: ${textAlign};` : ""}
-      ${textTransform ? css`text-transform: ${textTransform};` : ""}
-      ${textDecoration ? css`text-decoration: ${textDecoration};` : ""}
-      ${truncate ? css`overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` : ""}
-      ${lineClamp ? css`display: -webkit-box; -webkit-line-clamp: ${lineClamp}; -webkit-box-orient: vertical; overflow: hidden;` : ""}
-      ${lineHeight ? css`line-height: ${lineHeight};` : ""}
-      ${letterSpacing ? css`letter-spacing: ${letterSpacing};` : ""}
-      ${this.getInteractiveStyles()}
-      ${this.getResponsiveStyles()}
-    `;
-    const Component = as;
-    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV(Component, {
-      className: cx(textStyles, className),
-      "data-testid": testId,
-      id,
-      onClick,
-      onMouseEnter: this.handleMouseEnter,
-      onMouseLeave: this.handleMouseLeave,
-      onFocus: this.handleFocus,
-      onBlur: this.handleBlur,
-      children
-    }, undefined, false, undefined, this);
-  }
-}
-var Text_default = Text;
-// src/components/base/BaseClassComponent.tsx
-var import_react2 = __toESM(require_react(), 1);
-var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
-
-class BaseClassComponent extends import_react2.Component {
   constructor(props) {
     super(props);
     this.state = {
-      mounted: false,
-      ...this.getInitialState()
+      isVisible: false,
+      isClosing: false
     };
   }
-  componentDidMount() {
-    this.setState({ mounted: true });
-    this.onMount();
-  }
-  componentWillUnmount() {
-    this.setState({ mounted: false });
-    this.onUnmount();
-  }
-  getInitialState() {
-    return {};
-  }
-  onMount() {}
-  onUnmount() {}
-  safeSetState(state, callback) {
-    if (this.state.mounted) {
-      this.setState(state, callback);
-    }
-  }
-  render() {
-    return this.renderContent();
-  }
-}
-
-// src/atoms/Container/ContainerInline.styles.ts
-var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor) => css`
-  display: flex;
-  flex-direction: column;
-  align-items: ${verticalAlign === "center" ? "center" : verticalAlign === "start" ? "flex-start" : verticalAlign === "end" ? "flex-end" : "stretch"};
-  justify-content: ${horizontalAlign === "center" ? "center" : horizontalAlign === "start" ? "flex-start" : horizontalAlign === "end" ? "flex-end" : "stretch"};
-  gap: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
-  width: ${size === "sm" ? "300px" : size === "md" ? "500px" : size === "lg" ? "700px" : size === "xl" ? "900px" : "500px"};
-  height: ${size === "sm" ? "200px" : size === "md" ? "300px" : size === "lg" ? "400px" : size === "xl" ? "500px" : "300px"};
-  margin: ${margin === "none" ? "0" : margin === "sm" ? theme.spacing.sm : margin === "md" ? theme.spacing.md : margin === "lg" ? theme.spacing.lg : margin === "xl" ? theme.spacing.xl : theme.spacing.md};
-  padding: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
-  overflow: ${overflow === "hidden" ? "hidden" : overflow === "scroll" ? "auto" : "visible"};
-  border-radius: ${borderRadius || "0"};
-  border: ${variant === "outlined" ? `1px solid ${theme.colors.border.light}` : "none"};
-  box-shadow: ${boxShadow || "none"};
-  background-color: ${backgroundColor || "transparent"};
-  transition: all 0.2s ease;
-`;
-
-// src/atoms/Container/Container.tsx
-var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
-
-class Container extends BaseClassComponent {
-  static displayName = "Container";
-  static defaultProps = {
-    className: "",
-    variant: "default",
-    size: "md",
-    padding: "md",
-    margin: "none",
-    verticalAlign: "center",
-    horizontalAlign: "stretch",
-    overflow: "visible"
-  };
-  getInitialState() {
-    return {};
-  }
-  renderContent() {
-    const {
-      children,
-      className = "",
-      id,
-      testId,
-      onClick,
-      variant = "default",
-      size = "md",
-      padding = "md",
-      margin = "none",
-      maxWidth,
-      minWidth,
-      fullHeight,
-      verticalAlign = "center",
-      horizontalAlign = "stretch",
-      overflow = "visible",
-      backgroundColor,
-      borderRadius,
-      boxShadow,
-      containerClassName,
-      theme
-    } = this.props;
+  getNotificationStyles = () => {
+    const { theme, size = "md" } = this.props;
+    const { isVisible, isClosing } = this.state;
     const currentTheme = theme || {};
-    const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-      className: cx(containerStyles, className, containerClassName || ""),
-      id: id?.toString(),
-      "data-testid": testId,
-      onClick,
-      children
+    const sizeMap = {
+      xs: { padding: "8px 12px", fontSize: "12px" },
+      sm: { padding: "10px 14px", fontSize: "13px" },
+      md: { padding: "12px 16px", fontSize: "14px" },
+      lg: { padding: "14px 20px", fontSize: "15px" },
+      xl: { padding: "16px 24px", fontSize: "16px" }
+    };
+    const typeColors = {
+      success: currentTheme.colors.semantic.success,
+      error: currentTheme.colors.semantic.error,
+      warning: currentTheme.colors.semantic.warning,
+      info: currentTheme.colors.semantic.info
+    };
+    return {
+      position: "fixed",
+      top: "20px",
+      right: "20px",
+      left: "auto",
+      bottom: "auto",
+      backgroundColor: typeColors[this.props.notification.type] || currentTheme.colors.neutral.white,
+      border: `1px solid ${currentTheme.colors.neutral[200]}`,
+      borderRadius: currentTheme.radius.md,
+      boxShadow: currentTheme.shadows.lg,
+      padding: sizeMap[size].padding,
+      fontSize: sizeMap[size].fontSize,
+      minWidth: "300px",
+      maxWidth: "400px",
+      zIndex: 1000,
+      opacity: isVisible ? 1 : 0,
+      transform: isVisible ? "translateY(0)" : "translateY(-20px)",
+      transition: `all ${currentTheme.animation.duration.fast} ${currentTheme.animation.easing.easeOut}`,
+      pointerEvents: isVisible ? "auto" : "none"
+    };
+  };
+  getHeaderStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: currentTheme.spacing.sm,
+      paddingBottom: currentTheme.spacing.sm,
+      borderBottom: `1px solid ${currentTheme.colors.neutral[200]}`
+    };
+  };
+  getContentStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      color: currentTheme.colors.text.primary,
+      lineHeight: 1.5
+    };
+  };
+  getFooterStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      display: "flex",
+      justifyContent: "flex-end",
+      gap: currentTheme.spacing.sm,
+      marginTop: currentTheme.spacing.md,
+      paddingTop: currentTheme.spacing.sm,
+      borderTop: `1px solid ${currentTheme.colors.neutral[200]}`
+    };
+  };
+  getProgressStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      height: "3px",
+      backgroundColor: currentTheme.colors.neutral[200],
+      borderRadius: currentTheme.radius.sm,
+      overflow: "hidden",
+      marginTop: currentTheme.spacing.sm
+    };
+  };
+  getProgressFillStyles = (progress) => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      height: "100%",
+      width: `${Math.min(Math.max(progress, 0), 100)}%`,
+      backgroundColor: currentTheme.colors.semantic.success,
+      transition: `width ${currentTheme.animation.duration.fast} ${currentTheme.animation.easing.easeOut}`
+    };
+  };
+  componentDidMount() {
+    setTimeout(() => {
+      this.setState({ isVisible: true });
+    }, 50);
+  }
+  handleClose = () => {
+    const { notification } = this.props;
+    this.setState({ isClosing: true });
+    setTimeout(() => {
+      notification.onClose?.();
+      notification.onClick?.();
+    }, 300);
+  };
+  handleClick = () => {
+    const { notification } = this.props;
+    notification.onClick?.();
+  };
+  renderHeader = () => {
+    const { notification, showCloseButton = true, theme } = this.props;
+    const currentTheme = theme || {};
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      style: this.getHeaderStyles(),
+      children: [
+        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
+          children: [
+            notification.icon && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+              variant: "default",
+              style: { marginRight: currentTheme.spacing.sm },
+              children: notification.icon
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+              variant: "body1",
+              style: { flex: 1, color: "inherit" },
+              children: notification.title || this.getDefaultTitle()
+            }, undefined, false, undefined, this)
+          ]
+        }, undefined, true, undefined, this),
+        showCloseButton && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
+          variant: "ghost",
+          size: "sm",
+          onClick: this.handleClose,
+          theme,
+          style: { padding: "4px 8px" },
+          children: "×"
+        }, undefined, false, undefined, this)
+      ]
+    }, undefined, true, undefined, this);
+  };
+  renderContent = () => {
+    const { notification, theme } = this.props;
+    const currentTheme = theme || {};
+    if (notification.render) {
+      return notification.render(this.handleClose);
+    }
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+      variant: "body2",
+      style: this.getContentStyles(),
+      children: notification.message
     }, undefined, false, undefined, this);
+  };
+  renderProgress = () => {
+    const { notification, showProgress = false } = this.props;
+    if (!showProgress) {
+      return null;
+    }
+    const progress = 75;
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      style: this.getProgressStyles(),
+      children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        variant: "default",
+        style: this.getProgressFillStyles(progress)
+      }, undefined, false, undefined, this)
+    }, undefined, false, undefined, this);
+  };
+  getDefaultTitle = () => {
+    const { notification } = this.props;
+    const titles = {
+      success: "Success",
+      error: "Error",
+      warning: "Warning",
+      info: "Information"
+    };
+    return titles[notification.type] || "Notification";
+  };
+  render() {
+    const { className = "", testId, theme } = this.props;
+    const { isVisible, isClosing } = this.state;
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      className: cx("notification", className),
+      style: this.getNotificationStyles(),
+      testId,
+      theme,
+      children: [
+        this.renderHeader(),
+        this.renderContent(),
+        this.renderProgress(),
+        isVisible && !isClosing && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
+          style: this.getFooterStyles(),
+          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
+            variant: "secondary",
+            size: "sm",
+            onClick: this.handleClose,
+            theme,
+            children: "Dismiss"
+          }, undefined, false, undefined, this)
+        }, undefined, false, undefined, this)
+      ]
+    }, undefined, true, undefined, this);
   }
 }
-var Container_default = Container;
 // src/organisms/notification/NotificationSystem.tsx
-var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime6 = __toESM(require_jsx_dev_runtime(), 1);
 
-class NotificationSystem extends import_react3.PureComponent {
-  notificationToToastProps = (notification) => {
+class NotificationSystem extends import_react4.PureComponent {
+  notificationToProps = (notification) => {
     const { defaultDuration, showCloseButton, showProgress } = this.props;
     return {
-      key: notification.key,
+      id: notification.key,
       type: notification.type,
       title: notification.title,
       message: notification.message,
@@ -3139,27 +3369,45 @@ class NotificationSystem extends import_react3.PureComponent {
       closable: notification.onClose !== undefined ? true : showCloseButton,
       showProgress: notification.showProgress !== undefined ? notification.showProgress : showProgress,
       icon: notification.icon,
-      render: notification.render ? (item) => {
-        const closeFn = () => item.onClose?.(item);
+      render: notification.render ? (onClose) => {
+        const closeFn = () => notification.onClose?.(notification);
         return notification.render(closeFn);
       } : undefined,
+      onClick: notification.onClick,
       onClose: notification.onClose,
-      onClick: (item) => {
-        if (notification.onClick) {
-          notification.onClick();
-        }
-      },
+      position: this.props.position,
+      size: this.props.size,
+      animateIn: true,
+      animateOut: true,
       theme: this.props.theme
     };
   };
-  handleNotificationClose = (toast) => {
+  renderNotifications = () => {
+    const { notifications, maxNotifications = 5, theme } = this.props;
+    const currentTheme = theme || {};
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+      variant: "default",
+      style: { maxHeight: "400px", overflow: "auto" },
+      children: notifications.slice(0, maxNotifications).map((notification, index) => /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Notification, {
+        notification: this.notificationToProps(notification),
+        style: {
+          position: "absolute",
+          top: `${index * 60}px`,
+          right: "20px",
+          zIndex: 1000 - index
+        },
+        theme
+      }, notification.key, false, undefined, this))
+    }, undefined, false, undefined, this);
+  };
+  handleNotificationClose = (notification) => {
     if (this.props.onRemove) {
-      this.props.onRemove(toast.key);
+      this.props.onRemove(notification.key);
     }
   };
-  handleNotificationClick = (toast) => {
-    if (toast.onClick) {
-      toast.onClick(toast);
+  handleNotificationClick = (notification) => {
+    if (notification.onClick) {
+      notification.onClick();
     }
   };
   createNotificationSystemStyles = () => {
@@ -3254,38 +3502,38 @@ class NotificationSystem extends import_react3.PureComponent {
       className = "",
       testId
     } = this.props;
-    const toastItems = notifications.map(this.notificationToToastProps);
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
       variant: "default",
       className: cx("notification-system", this.createNotificationSystemStyles(), className),
       "data-testid": testId,
       children: [
-        notifications.length > maxNotifications && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        this.renderNotifications(),
+        notifications.length > maxNotifications && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: "notification-queue-indicator",
           children: [
-            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
               variant: "body2",
               className: "queue-count",
               children: notifications.length - maxNotifications
             }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
               variant: "body2",
               className: "queue-label",
               children: "more notifications"
             }, undefined, false, undefined, this)
           ]
         }, undefined, true, undefined, this),
-        notifications.length > 1 && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        notifications.length > 1 && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: "notification-controls",
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Button_default, {
             variant: "ghost",
             size: "sm",
             theme: this.props.theme,
             className: "control-button",
             onClick: this.props.onClearAll,
-            children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+            children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
               variant: "body2",
               children: "Clear All"
             }, undefined, false, undefined, this)
@@ -3295,8 +3543,8 @@ class NotificationSystem extends import_react3.PureComponent {
     }, undefined, true, undefined, this);
   }
 }
-var NotificationSystemWithRef = import_react3.forwardRef((props, ref) => {
-  return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(NotificationSystem, {
+var NotificationSystemWithRef = import_react4.forwardRef((props, ref) => {
+  return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(NotificationSystem, {
     ...props,
     ref
   }, undefined, false, undefined, this);

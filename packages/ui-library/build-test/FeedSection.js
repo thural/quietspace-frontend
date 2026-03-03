@@ -1070,8 +1070,8 @@ var require_jsx_dev_runtime = __commonJS((exports, module) => {
   }
 });
 
-// src/organisms/FeedSection/FeedSection.tsx
-var import_react3 = __toESM(require_react(), 1);
+// src/organisms/content/FeedSection/FeedSection.tsx
+var import_react4 = __toESM(require_react(), 1);
 
 // ../../node_modules/@emotion/sheet/dist/emotion-sheet.development.esm.js
 var isDevelopment = true;
@@ -2408,196 +2408,276 @@ var css = _createEmotion.css;
 var sheet = _createEmotion.sheet;
 var cache = _createEmotion.cache;
 
-// src/organisms/FeedSection/styles/FeedSection.styles.ts
-var createFeedSectionStyles = (theme, variant = "default", size = "md") => css`
-  background-color: ${getFeedBackgroundColor(theme, variant)};
-  color: ${getFeedTextColor(theme, variant)};
-  padding: ${getFeedPadding(theme, size)};
-  border-radius: ${theme.radius.lg};
-  font-family: ${theme.typography.fontFamily.sans[0]};
-  
-  /* Size variations */
-  ${size === "xs" && css`
-    padding: ${theme.spacing.md};
-    font-size: ${theme.typography.fontSize.sm};
-  `}
-  
-  ${size === "sm" && css`
-    padding: ${theme.spacing.lg};
-    font-size: ${theme.typography.fontSize.base};
-  `}
-  
-  ${size === "lg" && css`
-    padding: ${theme.spacing["2xl"]};
-    font-size: ${theme.typography.fontSize.lg};
-  `}
-  
-  ${size === "xl" && css`
-    padding: ${theme.spacing["3xl"]};
-    font-size: ${theme.typography.fontSize.xl};
-  `}
-  
-  /* Variant variations */
-  ${variant === "primary" && css`
-    background-color: ${theme.colors.brand[500]};
-    color: ${theme.colors.background.transparent};
-    border: 1px solid ${theme.colors.brand[600]};
-  `}
-  
-  ${variant === "secondary" && css`
-    background-color: ${theme.colors.neutral[800]};
-    color: ${theme.colors.background.transparent};
-    border: 1px solid ${theme.colors.neutral[900]};
-  `}
-  
-  ${variant === "light" && css`
-    background-color: ${theme.colors.neutral[50]};
-    color: ${theme.colors.text.primary};
-    border: 1px solid ${theme.colors.neutral[200]};
-  `}
-  
-  ${variant === "dark" && css`
-    background-color: ${theme.colors.neutral[900]};
-    color: ${theme.colors.background.transparent};
-    border: 1px solid ${theme.colors.neutral[700]};
-  `}
-`;
-var createPostStyles = (theme) => css`
-  background-color: ${theme.colors.background.primary};
-  border: 1px solid ${theme.colors.neutral[200]};
-  border-radius: ${theme.radius.md};
-  padding: ${theme.spacing.lg};
-  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-  
-  &:hover {
-    box-shadow: ${theme.shadows.md};
-    transform: translateY(-2px);
-  }
-`;
-var createFeedHeaderStyles = (theme) => css`
-  background-color: ${theme.colors.neutral[50]};
-  border-bottom: 1px solid ${theme.colors.neutral[200]};
-  padding: ${theme.spacing.md} 0;
-`;
-var createLoadMoreStyles = (theme) => css`
-  background-color: ${theme.colors.brand[500]};
-  color: ${theme.colors.background.transparent};
-  border: 1px solid ${theme.colors.brand[500]};
-  padding: ${theme.spacing.md} ${theme.spacing.lg};
-  border-radius: ${theme.radius.md};
-  font-weight: ${theme.typography.fontWeight.medium};
-  cursor: pointer;
-  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-  
-  &:hover {
-    background-color: ${theme.colors.brand[600]};
-  }
-  
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
-`;
-var createResponsiveStyles = (theme) => css`
-  @media (max-width: ${theme.breakpoints.md}) {
-    padding: ${theme.spacing.md};
-    
-    .feed-header {
-      flex-direction: column;
-      gap: ${theme.spacing.sm};
-    }
-    
-    .feed-post {
-      margin-bottom: ${theme.spacing.md};
-    }
-    
-    .feed-post-media {
-      grid-template-columns: 1fr;
-    }
-    
-    .feed-post-actions {
-      flex-direction: column;
-      gap: ${theme.spacing.xs};
-    }
-  }
-  
-  @media (max-width: ${theme.breakpoints.sm}) {
-    padding: ${theme.spacing.sm};
-    
-    .feed-header {
-      flex-direction: column;
-      text-align: center;
-    }
-    
-    .feed-post {
-      margin-bottom: ${theme.spacing.sm};
-    }
-    
-    .feed-post-media {
-      grid-template-columns: 1fr;
-    }
-    
-    .feed-post-actions {
-      flex-direction: column;
-      align-items: stretch;
-    }
-  }
-`;
-var getFeedBackgroundColor = (theme, variant) => {
-  switch (variant) {
-    case "primary":
-      return theme.colors.brand[500];
-    case "secondary":
-      return theme.colors.neutral[800];
-    case "success":
-      return theme.colors.semantic.success;
-    case "warning":
-      return theme.colors.semantic.warning;
-    case "danger":
-      return theme.colors.semantic.error;
-    case "info":
-      return theme.colors.semantic.info;
-    case "light":
-      return theme.colors.neutral[50];
-    case "dark":
-      return theme.colors.neutral[900];
-    default:
-      return theme.colors.background.primary;
-  }
-};
-var getFeedTextColor = (theme, variant) => {
-  switch (variant) {
-    case "primary":
-    case "secondary":
-    case "success":
-    case "warning":
-    case "danger":
-    case "info":
-    case "dark":
-      return theme.colors.background.transparent;
-    case "light":
-      return theme.colors.text.primary;
-    default:
-      return theme.colors.text.primary;
-  }
-};
-var getFeedPadding = (theme, size) => {
-  switch (size) {
-    case "xs":
-      return `${theme.spacing.md} ${theme.spacing.lg}`;
-    case "sm":
-      return `${theme.spacing.lg} ${theme.spacing.xl}`;
-    case "md":
-      return `${theme.spacing.xl} ${theme.spacing["2xl"]}`;
-    case "lg":
-      return `${theme.spacing["2xl"]} ${theme.spacing["3xl"]}`;
-    case "xl":
-      return `${theme.spacing["3xl"]} ${theme.spacing["4xl"]}`;
-    default:
-      return `${theme.spacing.xl} ${theme.spacing["2xl"]}`;
-  }
-};
+// src/components/base/BaseClassComponent.tsx
+var import_react = __toESM(require_react(), 1);
+var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
 
+class BaseClassComponent extends import_react.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      mounted: false,
+      ...this.getInitialState()
+    };
+  }
+  componentDidMount() {
+    this.setState({ mounted: true });
+    this.onMount();
+  }
+  componentWillUnmount() {
+    this.setState({ mounted: false });
+    this.onUnmount();
+  }
+  getInitialState() {
+    return {};
+  }
+  onMount() {}
+  onUnmount() {}
+  safeSetState(state, callback) {
+    if (this.state.mounted) {
+      this.setState(state, callback);
+    }
+  }
+  render() {
+    return this.renderContent();
+  }
+}
+
+// src/atoms/Container/ContainerInline.styles.ts
+var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor) => css`
+  display: flex;
+  flex-direction: column;
+  align-items: ${verticalAlign === "center" ? "center" : verticalAlign === "start" ? "flex-start" : verticalAlign === "end" ? "flex-end" : "stretch"};
+  justify-content: ${horizontalAlign === "center" ? "center" : horizontalAlign === "start" ? "flex-start" : horizontalAlign === "end" ? "flex-end" : "stretch"};
+  gap: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
+  width: ${size === "sm" ? "300px" : size === "md" ? "500px" : size === "lg" ? "700px" : size === "xl" ? "900px" : "500px"};
+  height: ${size === "sm" ? "200px" : size === "md" ? "300px" : size === "lg" ? "400px" : size === "xl" ? "500px" : "300px"};
+  margin: ${margin === "none" ? "0" : margin === "sm" ? theme.spacing.sm : margin === "md" ? theme.spacing.md : margin === "lg" ? theme.spacing.lg : margin === "xl" ? theme.spacing.xl : theme.spacing.md};
+  padding: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
+  overflow: ${overflow === "hidden" ? "hidden" : overflow === "scroll" ? "auto" : "visible"};
+  border-radius: ${borderRadius || "0"};
+  border: ${variant === "outlined" ? `1px solid ${theme.colors.border.light}` : "none"};
+  box-shadow: ${boxShadow || "none"};
+  background-color: ${backgroundColor || "transparent"};
+  transition: all 0.2s ease;
+`;
+
+// src/atoms/Container/Container.tsx
+var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
+
+class Container extends BaseClassComponent {
+  static displayName = "Container";
+  static defaultProps = {
+    className: "",
+    variant: "default",
+    size: "md",
+    padding: "md",
+    margin: "none",
+    verticalAlign: "center",
+    horizontalAlign: "stretch",
+    overflow: "visible"
+  };
+  getInitialState() {
+    return {};
+  }
+  renderContent() {
+    const {
+      children,
+      className = "",
+      id,
+      testId,
+      onClick,
+      variant = "default",
+      size = "md",
+      padding = "md",
+      margin = "none",
+      maxWidth,
+      minWidth,
+      fullHeight,
+      verticalAlign = "center",
+      horizontalAlign = "stretch",
+      overflow = "visible",
+      backgroundColor,
+      borderRadius,
+      boxShadow,
+      containerClassName,
+      as: Component2 = "div",
+      theme
+    } = this.props;
+    const currentTheme = theme || {};
+    const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
+    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV(Component2, {
+      className: cx(containerStyles, className, containerClassName || ""),
+      id: id?.toString(),
+      "data-testid": testId,
+      onClick,
+      children
+    }, undefined, false, undefined, this);
+  }
+}
+var Container_default = Container;
+// src/atoms/Text/Text.tsx
+var import_react2 = __toESM(require_react(), 1);
+var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
+
+class Text extends import_react2.PureComponent {
+  static displayName = "Text";
+  static defaultProps = {
+    variant: "body1",
+    as: "p",
+    className: "",
+    testId: "text-component"
+  };
+  getInitialState() {
+    return {
+      isHovered: false,
+      isFocused: false
+    };
+  }
+  componentDidMount() {
+    this.validateProps();
+  }
+  validateProps() {
+    const { theme } = this.props;
+    if (!theme) {
+      throw new Error("Text component requires a theme prop for enterprise consistency");
+    }
+  }
+  handleMouseEnter = () => {
+    this.setState({ isHovered: true });
+  };
+  handleMouseLeave = () => {
+    this.setState({ isHovered: false });
+  };
+  handleFocus = () => {
+    this.setState({ isFocused: true });
+  };
+  handleBlur = () => {
+    this.setState({ isFocused: false });
+  };
+  getVariantStyles = () => {
+    const { theme, variant } = this.props;
+    if (!theme) {
+      return css`font-size: 16px; line-height: 1.5; font-weight: 400;`;
+    }
+    const variants = {
+      h1: css`font-size: ${theme.typography?.fontSize?.["2xl"] || "2rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
+      h2: css`font-size: ${theme.typography?.fontSize?.xl || "1.5rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
+      h3: css`font-size: ${theme.typography?.fontSize?.lg || "1.125rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
+      h4: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
+      h5: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
+      h6: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
+      body1: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      body2: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.relaxed || "1.625"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      caption: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      overline: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"}; text-transform: uppercase; letter-spacing: 0.1em;`,
+      small: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      xs: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`
+    };
+    return variants[variant] || variants.body1;
+  };
+  getColorStyles = () => {
+    const { theme, color } = this.props;
+    if (!color || !theme)
+      return "";
+    if (color.includes(".")) {
+      const [category, shade] = color.split(".");
+      const colorValue = theme.colors?.[category]?.[shade];
+      return colorValue ? css`color: ${colorValue};` : "";
+    }
+    return css`color: ${color};`;
+  };
+  getInteractiveStyles = () => {
+    const { theme } = this.props;
+    const { isHovered, isFocused } = this.state;
+    if (!theme) {
+      return css`
+        &:hover {
+          opacity: ${isHovered ? 0.8 : 1};
+        }
+      `;
+    }
+    return css`
+      &:hover {
+        opacity: ${isHovered ? 0.8 : 1};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme?.colors?.brand?.["500"] || theme?.colors?.text?.primary || "#000"};
+        outline-offset: 2px;
+      }
+    `;
+  };
+  getResponsiveStyles = () => {
+    const { theme } = this.props;
+    if (!theme?.breakpoints?.sm) {
+      return css`
+        @media (max-width: 640px) {
+          font-size: 0.9em;
+        }
+      `;
+    }
+    return css`
+      @media (max-width: ${theme.breakpoints.sm}) {
+        font-size: 0.9em;
+      }
+    `;
+  };
+  render() {
+    const {
+      children,
+      variant = "body1",
+      size,
+      weight,
+      color,
+      lineHeight,
+      letterSpacing,
+      textAlign,
+      textTransform,
+      textDecoration,
+      truncate,
+      lineClamp,
+      as = "p",
+      className,
+      testId,
+      id,
+      onClick,
+      theme
+    } = this.props;
+    const textStyles = css`
+      margin: 0;
+      box-sizing: border-box;
+      color: ${theme?.colors?.text?.primary || "#000"};
+      font-family: ${theme?.typography?.fontFamily?.sans?.join(", ") || "system-ui, sans-serif"};
+      ${this.getVariantStyles()}
+      ${size ? css`font-size: ${size};` : ""}
+      ${weight ? css`font-weight: ${weight};` : ""}
+      ${this.getColorStyles()}
+      ${textAlign ? css`text-align: ${textAlign};` : ""}
+      ${textTransform ? css`text-transform: ${textTransform};` : ""}
+      ${textDecoration ? css`text-decoration: ${textDecoration};` : ""}
+      ${truncate ? css`overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` : ""}
+      ${lineClamp ? css`display: -webkit-box; -webkit-line-clamp: ${lineClamp}; -webkit-box-orient: vertical; overflow: hidden;` : ""}
+      ${lineHeight ? css`line-height: ${lineHeight};` : ""}
+      ${letterSpacing ? css`letter-spacing: ${letterSpacing};` : ""}
+      ${this.getInteractiveStyles()}
+      ${this.getResponsiveStyles()}
+    `;
+    const Component2 = as;
+    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Component2, {
+      className: cx(textStyles, className),
+      "data-testid": testId,
+      id,
+      onClick,
+      onMouseEnter: this.handleMouseEnter,
+      onMouseLeave: this.handleMouseLeave,
+      onFocus: this.handleFocus,
+      onBlur: this.handleBlur,
+      children
+    }, undefined, false, undefined, this);
+  }
+}
+var Text_default = Text;
 // src/atoms/Button/Button.tsx
 var React = __toESM(require_react(), 1);
 
@@ -2843,7 +2923,7 @@ var createInteractiveButtonStyles = (theme, variant = "primary", size = "md", op
 };
 
 // src/atoms/Button/Button.tsx
-var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
 
 class Button extends React.PureComponent {
   static defaultProps = {
@@ -2999,9 +3079,9 @@ class Button extends React.PureComponent {
     const ElementType = isLink ? "a" : "button";
     const renderContent = () => {
       if (loading && showSpinner) {
-        return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(jsx_dev_runtime.Fragment, {
+        return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(jsx_dev_runtime4.Fragment, {
           children: [
-            /* @__PURE__ */ jsx_dev_runtime.jsxDEV("span", {
+            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
               className: "button-loading-spinner"
             }, undefined, false, undefined, this),
             loadingText || children
@@ -3038,746 +3118,532 @@ class Button extends React.PureComponent {
       ...isLink ? anchorProps : {},
       ...rest
     };
-    return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(ElementType, {
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(ElementType, {
       ...commonProps,
       children: renderContent()
     }, undefined, false, undefined, this);
   }
 }
 var Button_default = Button;
-// src/atoms/Text/Text.tsx
-var import_react = __toESM(require_react(), 1);
-var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
+// src/molecules/layout/CardGrid/CardGrid.tsx
+var import_react3 = __toESM(require_react(), 1);
+var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
 
-class Text extends import_react.PureComponent {
-  static displayName = "Text";
+class CardGrid extends import_react3.PureComponent {
+  static displayName = "CardGrid";
   static defaultProps = {
-    variant: "body1",
-    as: "p",
-    className: "",
-    testId: "text-component"
+    columns: 3,
+    gap: "md",
+    align: "stretch",
+    justify: "start",
+    size: "md"
   };
-  getInitialState() {
+  getGapStyles = (gap, theme) => {
+    const gapMap = {
+      xs: theme.spacing.xs,
+      sm: theme.spacing.sm,
+      md: theme.spacing.md,
+      lg: theme.spacing.lg,
+      xl: theme.spacing.xl
+    };
     return {
-      isHovered: false,
-      isFocused: false
+      gap: gapMap[gap] || gap
     };
-  }
-  componentDidMount() {
-    this.validateProps();
-  }
-  validateProps() {
-    const { theme } = this.props;
-    if (!theme) {
-      throw new Error("Text component requires a theme prop for enterprise consistency");
-    }
-  }
-  handleMouseEnter = () => {
-    this.setState({ isHovered: true });
   };
-  handleMouseLeave = () => {
-    this.setState({ isHovered: false });
+  getGridColumns = (columns) => {
+    return `repeat(${columns}, 1fr)`;
   };
-  handleFocus = () => {
-    this.setState({ isFocused: true });
-  };
-  handleBlur = () => {
-    this.setState({ isFocused: false });
-  };
-  getVariantStyles = () => {
-    const { theme, variant } = this.props;
-    if (!theme) {
-      return css`font-size: 16px; line-height: 1.5; font-weight: 400;`;
-    }
-    const variants = {
-      h1: css`font-size: ${theme.typography?.fontSize?.["2xl"] || "2rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
-      h2: css`font-size: ${theme.typography?.fontSize?.xl || "1.5rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
-      h3: css`font-size: ${theme.typography?.fontSize?.lg || "1.125rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
-      h4: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
-      h5: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
-      h6: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
-      body1: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
-      body2: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.relaxed || "1.625"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
-      caption: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
-      overline: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"}; text-transform: uppercase; letter-spacing: 0.1em;`,
-      small: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
-      xs: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`
+  getGridStyles = () => {
+    const { columns, responsiveColumns, gap, align, justify, theme } = this.props;
+    const currentTheme = theme || {};
+    const gridStyles = {
+      display: "grid",
+      gridTemplateColumns: this.getGridColumns(columns || 3),
+      alignItems: align,
+      justifyContent: justify,
+      ...this.getGapStyles(gap || "md", currentTheme)
     };
-    return variants[variant] || variants.body1;
-  };
-  getColorStyles = () => {
-    const { theme, color } = this.props;
-    if (!color || !theme)
-      return "";
-    if (color.includes(".")) {
-      const [category, shade] = color.split(".");
-      const colorValue = theme.colors?.[category]?.[shade];
-      return colorValue ? css`color: ${colorValue};` : "";
-    }
-    return css`color: ${color};`;
-  };
-  getInteractiveStyles = () => {
-    const { theme } = this.props;
-    const { isHovered, isFocused } = this.state;
-    if (!theme) {
-      return css`
-        &:hover {
-          opacity: ${isHovered ? 0.8 : 1};
-        }
-      `;
-    }
-    return css`
-      &:hover {
-        opacity: ${isHovered ? 0.8 : 1};
+    if (responsiveColumns) {
+      const mediaQueries = [];
+      if (responsiveColumns.xs) {
+        mediaQueries.push(`
+          @media (max-width: 576px) {
+            grid-template-columns: ${this.getGridColumns(responsiveColumns.xs)};
+          }
+        `);
       }
-      
-      &:focus {
-        outline: 2px solid ${theme?.colors?.brand?.["500"] || theme?.colors?.text?.primary || "#000"};
-        outline-offset: 2px;
+      if (responsiveColumns.sm) {
+        mediaQueries.push(`
+          @media (min-width: 576px) and (max-width: 768px) {
+            grid-template-columns: ${this.getGridColumns(responsiveColumns.sm)};
+          }
+        `);
       }
-    `;
-  };
-  getResponsiveStyles = () => {
-    const { theme } = this.props;
-    if (!theme?.breakpoints?.sm) {
-      return css`
-        @media (max-width: 640px) {
-          font-size: 0.9em;
-        }
-      `;
+      if (responsiveColumns.md) {
+        mediaQueries.push(`
+          @media (min-width: 768px) and (max-width: 992px) {
+            grid-template-columns: ${this.getGridColumns(responsiveColumns.md)};
+          }
+        `);
+      }
+      if (responsiveColumns.lg) {
+        mediaQueries.push(`
+          @media (min-width: 992px) and (max-width: 1200px) {
+            grid-template-columns: ${this.getGridColumns(responsiveColumns.lg)};
+          }
+        `);
+      }
+      if (responsiveColumns.xl) {
+        mediaQueries.push(`
+          @media (min-width: 1200px) {
+            grid-template-columns: ${this.getGridColumns(responsiveColumns.xl)};
+          }
+        `);
+      }
+      return {
+        ...gridStyles,
+        "@media": mediaQueries.join(`
+`)
+      };
     }
-    return css`
-      @media (max-width: ${theme.breakpoints.sm}) {
-        font-size: 0.9em;
-      }
-    `;
+    return gridStyles;
   };
   render() {
-    const {
-      children,
-      variant = "body1",
-      size,
-      weight,
-      color,
-      lineHeight,
-      letterSpacing,
-      textAlign,
-      textTransform,
-      textDecoration,
-      truncate,
-      lineClamp,
-      as = "p",
-      className,
-      testId,
-      id,
-      onClick,
-      theme
-    } = this.props;
-    const textStyles = css`
-      margin: 0;
-      box-sizing: border-box;
-      color: ${theme?.colors?.text?.primary || "#000"};
-      font-family: ${theme?.typography?.fontFamily?.sans?.join(", ") || "system-ui, sans-serif"};
-      ${this.getVariantStyles()}
-      ${size ? css`font-size: ${size};` : ""}
-      ${weight ? css`font-weight: ${weight};` : ""}
-      ${this.getColorStyles()}
-      ${textAlign ? css`text-align: ${textAlign};` : ""}
-      ${textTransform ? css`text-transform: ${textTransform};` : ""}
-      ${textDecoration ? css`text-decoration: ${textDecoration};` : ""}
-      ${truncate ? css`overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` : ""}
-      ${lineClamp ? css`display: -webkit-box; -webkit-line-clamp: ${lineClamp}; -webkit-box-orient: vertical; overflow: hidden;` : ""}
-      ${lineHeight ? css`line-height: ${lineHeight};` : ""}
-      ${letterSpacing ? css`letter-spacing: ${letterSpacing};` : ""}
-      ${this.getInteractiveStyles()}
-      ${this.getResponsiveStyles()}
-    `;
-    const Component = as;
-    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV(Component, {
-      className: cx(textStyles, className),
-      "data-testid": testId,
-      id,
-      onClick,
-      onMouseEnter: this.handleMouseEnter,
-      onMouseLeave: this.handleMouseLeave,
-      onFocus: this.handleFocus,
-      onBlur: this.handleBlur,
-      children
-    }, undefined, false, undefined, this);
-  }
-}
-var Text_default = Text;
-// src/components/base/BaseClassComponent.tsx
-var import_react2 = __toESM(require_react(), 1);
-var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
-
-class BaseClassComponent extends import_react2.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      mounted: false,
-      ...this.getInitialState()
-    };
-  }
-  componentDidMount() {
-    this.setState({ mounted: true });
-    this.onMount();
-  }
-  componentWillUnmount() {
-    this.setState({ mounted: false });
-    this.onUnmount();
-  }
-  getInitialState() {
-    return {};
-  }
-  onMount() {}
-  onUnmount() {}
-  safeSetState(state, callback) {
-    if (this.state.mounted) {
-      this.setState(state, callback);
-    }
-  }
-  render() {
-    return this.renderContent();
-  }
-}
-
-// src/atoms/Container/ContainerInline.styles.ts
-var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor) => css`
-  display: flex;
-  flex-direction: column;
-  align-items: ${verticalAlign === "center" ? "center" : verticalAlign === "start" ? "flex-start" : verticalAlign === "end" ? "flex-end" : "stretch"};
-  justify-content: ${horizontalAlign === "center" ? "center" : horizontalAlign === "start" ? "flex-start" : horizontalAlign === "end" ? "flex-end" : "stretch"};
-  gap: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
-  width: ${size === "sm" ? "300px" : size === "md" ? "500px" : size === "lg" ? "700px" : size === "xl" ? "900px" : "500px"};
-  height: ${size === "sm" ? "200px" : size === "md" ? "300px" : size === "lg" ? "400px" : size === "xl" ? "500px" : "300px"};
-  margin: ${margin === "none" ? "0" : margin === "sm" ? theme.spacing.sm : margin === "md" ? theme.spacing.md : margin === "lg" ? theme.spacing.lg : margin === "xl" ? theme.spacing.xl : theme.spacing.md};
-  padding: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
-  overflow: ${overflow === "hidden" ? "hidden" : overflow === "scroll" ? "auto" : "visible"};
-  border-radius: ${borderRadius || "0"};
-  border: ${variant === "outlined" ? `1px solid ${theme.colors.border.light}` : "none"};
-  box-shadow: ${boxShadow || "none"};
-  background-color: ${backgroundColor || "transparent"};
-  transition: all 0.2s ease;
-`;
-
-// src/atoms/Container/Container.tsx
-var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
-
-class Container extends BaseClassComponent {
-  static displayName = "Container";
-  static defaultProps = {
-    className: "",
-    variant: "default",
-    size: "md",
-    padding: "md",
-    margin: "none",
-    verticalAlign: "center",
-    horizontalAlign: "stretch",
-    overflow: "visible"
-  };
-  getInitialState() {
-    return {};
-  }
-  renderContent() {
     const {
       children,
       className = "",
-      id,
       testId,
-      onClick,
-      variant = "default",
       size = "md",
-      padding = "md",
-      margin = "none",
-      maxWidth,
-      minWidth,
-      fullHeight,
-      verticalAlign = "center",
-      horizontalAlign = "stretch",
-      overflow = "visible",
-      backgroundColor,
-      borderRadius,
-      boxShadow,
-      containerClassName,
       theme
     } = this.props;
-    const currentTheme = theme || {};
-    const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-      className: cx(containerStyles, className, containerClassName || ""),
-      id: id?.toString(),
-      "data-testid": testId,
-      onClick,
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      className: cx("card-grid", className),
+      style: this.getGridStyles(),
+      testId,
+      theme,
       children
     }, undefined, false, undefined, this);
   }
 }
-var Container_default = Container;
-// src/organisms/FeedSection/FeedSection.tsx
-var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
+// src/organisms/content/FeedSection/FeedSection.tsx
+var jsx_dev_runtime6 = __toESM(require_jsx_dev_runtime(), 1);
 
-class FeedSection extends import_react3.PureComponent {
+class FeedSection extends import_react4.PureComponent {
+  static displayName = "FeedSection";
+  static defaultProps = {
+    size: "md",
+    columns: 3,
+    showMetrics: true,
+    showAuthor: true,
+    showDate: true,
+    showCategory: true,
+    loading: false,
+    emptyMessage: "No items found",
+    hasMore: false
+  };
   constructor(props) {
     super(props);
+    const activeFilters = {};
+    props.filters?.forEach((filter) => {
+      if (filter.value) {
+        activeFilters[filter.id] = filter.value;
+      }
+    });
     this.state = {
-      isLoading: false,
-      hasMore: true,
-      activeFilter: props.defaultFilter || "all",
-      sortBy: props.defaultSort || "latest"
+      isLoading: props.loading,
+      hasError: false,
+      error: null,
+      activeFilters
     };
   }
-  handleFilterChange = (filter) => {
-    this.setState({ activeFilter: filter });
-    if (this.props.onFilterChange) {
-      this.props.onFilterChange(filter);
-    }
+  getFeedStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      padding: currentTheme.spacing.lg,
+      backgroundColor: currentTheme.colors.neutral[50],
+      borderRadius: currentTheme.radius.lg,
+      border: `1px solid ${currentTheme.colors.neutral[200]}`
+    };
   };
-  handleSortChange = (sort) => {
-    this.setState({ sortBy: sort });
-    if (this.props.onSortChange) {
-      this.props.onSortChange(sort);
-    }
+  getHeaderStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      display: "flex",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: currentTheme.spacing.lg,
+      paddingBottom: currentTheme.spacing.md,
+      borderBottom: `1px solid ${currentTheme.colors.neutral[200]}`
+    };
   };
-  handleLoadMore = () => {
-    this.setState({ isLoading: true });
-    if (this.props.onLoadMore) {
-      this.props.onLoadMore();
-    }
+  getCardStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      backgroundColor: currentTheme.colors.neutral.white,
+      border: `1px solid ${currentTheme.colors.neutral[200]}`,
+      borderRadius: currentTheme.radius.md,
+      overflow: "hidden",
+      transition: "all 0.2s ease",
+      cursor: "pointer"
+    };
   };
-  handlePostInteraction = (postId, action, data) => {
-    if (this.props.onPostInteraction) {
-      this.props.onPostInteraction(postId, action, data);
-    }
+  getMetricsStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      display: "flex",
+      gap: currentTheme.spacing.sm,
+      fontSize: currentTheme.typography.fontSize.sm,
+      color: currentTheme.colors.text.secondary,
+      marginTop: currentTheme.spacing.sm
+    };
   };
-  getFeedSectionClasses = () => {
-    const { theme, variant = "default", size = "md", className } = this.props;
-    const baseStyles = createFeedSectionStyles(theme, variant, size);
-    const responsiveStyles = createResponsiveStyles(theme);
-    return css`
-      ${baseStyles}
-      ${responsiveStyles}
-      ${className || ""}
-    `;
+  handleFilterChange = (filterId, value) => {
+    const { filters } = this.props;
+    this.setState((prevState) => ({
+      activeFilters: {
+        ...prevState.activeFilters,
+        [filterId]: value
+      }
+    }));
+    const filter = filters?.find((f) => f.id === filterId);
+    filter?.onChange?.(value);
   };
-  renderFeedHeader = () => {
-    const { theme, title, showFilters = true, showSort = true, filters = ["all", "posts", "media"], sortOptions = ["latest", "popular", "oldest"] } = this.props;
-    const { activeFilter, sortBy } = this.state;
-    const headerStyles = createFeedHeaderStyles(theme);
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: css`
-        ${headerStyles}
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: ${theme.spacing.lg};
-        flex-wrap: wrap;
-        gap: ${theme.spacing.md};
-      `,
+  convertToCardItems = () => {
+    const {
+      items,
+      showMetrics = true,
+      showAuthor = true,
+      showDate = true,
+      showCategory = true,
+      theme
+    } = this.props;
+    const currentTheme = theme || {};
+    return items.map((item) => /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+      variant: "default",
+      style: this.getCardStyles(),
+      onClick: () => item.onClick?.(),
       children: [
-        title && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("h2", {
-          className: css`
-            font-size: ${theme.typography.fontSize["2xl"]};
-            font-weight: ${theme.typography.fontWeight.bold};
-            color: ${theme.colors.text.primary};
-            margin: 0;
-          `,
-          children: title
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: css`
-          display: flex;
-          gap: ${theme.spacing.md};
-          align-items: center;
-          flex-wrap: wrap;
-        `,
+        item.image && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+          variant: "default",
+          style: {
+            width: "100%",
+            height: "200px",
+            overflow: "hidden",
+            position: "relative"
+          },
           children: [
-            showFilters && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: css`
-              display: flex;
-              gap: ${theme.spacing.sm};
-            `,
-              children: filters.map((filter) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
-                className: css`
-                    background-color: ${activeFilter === filter ? theme.colors.brand[500] : theme.colors.neutral[100]};
-                    color: ${activeFilter === filter ? theme.colors.background.transparent : theme.colors.text.primary};
-                    border: 1px solid ${activeFilter === filter ? theme.colors.brand[500] : theme.colors.neutral[200]};
-                    padding: ${theme.spacing.sm} ${theme.spacing.md};
-                    border-radius: ${theme.radius.md};
-                    font-size: ${theme.typography.fontSize.sm};
-                    font-weight: ${theme.typography.fontWeight.medium};
-                    cursor: pointer;
-                    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                    
-                    &:hover {
-                      background-color: ${activeFilter === filter ? theme.colors.brand[600] : theme.colors.neutral[200]};
-                      border-color: ${activeFilter === filter ? theme.colors.brand[600] : theme.colors.neutral[300]};
-                    }
-                  `,
-                onClick: () => this.handleFilterChange(filter),
-                children: filter.charAt(0).toUpperCase() + filter.slice(1)
-              }, filter, false, undefined, this))
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("img", {
+              src: item.image,
+              alt: item.title,
+              style: {
+                width: "100%",
+                height: "100%",
+                objectFit: "cover"
+              }
             }, undefined, false, undefined, this),
-            showSort && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: css`
-              display: flex;
-              gap: ${theme.spacing.sm};
-            `,
-              children: sortOptions.map((sort) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
-                className: css`
-                    background-color: ${sortBy === sort ? theme.colors.brand[500] : theme.colors.neutral[100]};
-                    color: ${sortBy === sort ? theme.colors.background.transparent : theme.colors.text.primary};
-                    border: 1px solid ${sortBy === sort ? theme.colors.brand[500] : theme.colors.neutral[200]};
-                    padding: ${theme.spacing.sm} ${theme.spacing.md};
-                    border-radius: ${theme.radius.md};
-                    font-size: ${theme.typography.fontSize.sm};
-                    font-weight: ${theme.typography.fontWeight.medium};
-                    cursor: pointer;
-                    transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                    
-                    &:hover {
-                      background-color: ${sortBy === sort ? theme.colors.brand[600] : theme.colors.neutral[200]};
-                      border-color: ${sortBy === sort ? theme.colors.brand[600] : theme.colors.neutral[300]};
-                    }
-                  `,
-                onClick: () => this.handleSortChange(sort),
-                children: sort.charAt(0).toUpperCase() + sort.slice(1)
-              }, sort, false, undefined, this))
+            item.featured && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+              variant: "default",
+              style: {
+                position: "absolute",
+                top: currentTheme.spacing.sm,
+                left: currentTheme.spacing.sm,
+                backgroundColor: currentTheme.colors.semantic.warning,
+                color: currentTheme.colors.neutral.white,
+                padding: "4px 8px",
+                borderRadius: currentTheme.radius.sm,
+                fontSize: currentTheme.typography.fontSize.xs,
+                fontWeight: "bold"
+              },
+              children: "Featured"
             }, undefined, false, undefined, this)
           ]
-        }, undefined, true, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
-  };
-  renderPost = (post, index) => {
-    const { theme, showAuthor = true, showDate = true, showActions = true } = this.props;
-    const postStyles = createPostStyles(theme);
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: css`
-          ${postStyles}
-          margin-bottom: ${theme.spacing.lg};
-        `,
-      children: [
-        post.author && showAuthor && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: css`
-            display: flex;
-            align-items: center;
-            gap: ${theme.spacing.sm};
-            margin-bottom: ${theme.spacing.md};
-          `,
+        }, undefined, true, undefined, this),
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+          variant: "default",
+          style: { padding: currentTheme.spacing.md },
           children: [
-            post.author.avatar && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
-              src: post.author.avatar,
-              alt: post.author.name,
-              className: css`
-                  width: 40px;
-                  height: 40px;
-                  border-radius: ${theme.radius.full};
-                  object-fit: cover;
-                `
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+              variant: "h3",
+              style: {
+                marginBottom: currentTheme.spacing.sm,
+                color: currentTheme.colors.text.primary
+              },
+              children: item.title
             }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: css`
-              flex: 1;
-            `,
+            item.description && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+              variant: "body2",
+              style: {
+                marginBottom: currentTheme.spacing.md,
+                color: currentTheme.colors.text.secondary,
+                lineHeight: 1.6
+              },
+              children: item.description
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+              variant: "default",
+              style: {
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: currentTheme.spacing.md
+              },
               children: [
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-                  className: css`
-                font-weight: ${theme.typography.fontWeight.semibold};
-                color: ${theme.colors.text.primary};
-                font-size: ${theme.typography.fontSize.base};
-              `,
-                  children: post.author.name
-                }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-                  className: css`
-                font-size: ${theme.typography.fontSize.sm};
-                color: ${theme.colors.text.secondary};
-              `,
+                /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+                  variant: "default",
                   children: [
-                    "@",
-                    post.author.username
+                    showAuthor && item.author && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                      variant: "caption",
+                      style: { color: currentTheme.colors.text.secondary },
+                      children: [
+                        "By ",
+                        item.author
+                      ]
+                    }, undefined, true, undefined, this),
+                    showDate && item.date && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                      variant: "caption",
+                      style: { color: currentTheme.colors.text.secondary },
+                      children: item.date
+                    }, undefined, false, undefined, this),
+                    showCategory && item.category && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+                      variant: "default",
+                      style: {
+                        backgroundColor: currentTheme.colors.neutral[100],
+                        padding: "4px 8px",
+                        borderRadius: currentTheme.radius.sm,
+                        display: "inline-block"
+                      },
+                      children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                        variant: "caption",
+                        style: { color: currentTheme.colors.text.primary },
+                        children: item.category
+                      }, undefined, false, undefined, this)
+                    }, undefined, false, undefined, this)
+                  ]
+                }, undefined, true, undefined, this),
+                showMetrics && item.metrics && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+                  variant: "default",
+                  style: this.getMetricsStyles(),
+                  children: [
+                    item.metrics.likes !== undefined && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                      variant: "caption",
+                      children: [
+                        "❤ ",
+                        item.metrics.likes
+                      ]
+                    }, undefined, true, undefined, this),
+                    item.metrics.comments !== undefined && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                      variant: "caption",
+                      children: [
+                        "\uD83D\uDCAC ",
+                        item.metrics.comments
+                      ]
+                    }, undefined, true, undefined, this),
+                    item.metrics.shares !== undefined && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                      variant: "caption",
+                      children: [
+                        "\uD83D\uDD04 ",
+                        item.metrics.shares
+                      ]
+                    }, undefined, true, undefined, this),
+                    item.metrics.views !== undefined && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                      variant: "caption",
+                      children: [
+                        "\uD83D\uDC41 ",
+                        item.metrics.views
+                      ]
+                    }, undefined, true, undefined, this)
                   ]
                 }, undefined, true, undefined, this)
               ]
             }, undefined, true, undefined, this),
-            showDate && post.date && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-              className: css`
-                font-size: ${theme.typography.fontSize.sm};
-                color: ${theme.colors.text.secondary};
-                margin-left: auto;
-              `,
-              children: new Date(post.date).toLocaleDateString()
-            }, undefined, false, undefined, this)
-          ]
-        }, undefined, true, undefined, this),
-        post.content && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: css`
-            line-height: 1.6;
-            color: ${theme.colors.text.primary};
-            margin-bottom: ${theme.spacing.md};
-          `,
-          children: post.content
-        }, undefined, false, undefined, this),
-        post.media && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: css`
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: ${theme.spacing.md};
-            margin-bottom: ${theme.spacing.md};
-          `,
-          children: post.media.map((media, mediaIndex) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-            className: css`
-                  background-color: ${theme.colors.neutral[50]};
-                  border-radius: ${theme.radius.md};
-                  overflow: hidden;
-                `,
-            children: [
-              media.type === "image" && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
-                src: media.url,
-                alt: media.caption,
-                className: css`
-                      width: 100%;
-                      height: 200px;
-                      object-fit: cover;
-                    `
-              }, undefined, false, undefined, this),
-              media.type === "video" && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("video", {
-                src: media.url,
-                className: css`
-                      width: 100%;
-                      height: 200px;
-                      object-fit: cover;
-                    `,
-                controls: true
-              }, undefined, false, undefined, this),
-              media.caption && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-                className: css`
-                    padding: ${theme.spacing.sm};
-                    font-size: ${theme.typography.fontSize.sm};
-                    color: ${theme.colors.text.secondary};
-                    background-color: rgba(0, 0, 0, 0.7);
-                  `,
-                children: media.caption
-              }, undefined, false, undefined, this)
-            ]
-          }, media.id || mediaIndex, true, undefined, this))
-        }, undefined, false, undefined, this),
-        showActions && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-          className: css`
-            display: flex;
-            gap: ${theme.spacing.sm};
-            justify-content: flex-end;
-          `,
-          children: [
-            post.likes !== undefined && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
-              className: css`
-                  background-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[100]};
-                  color: ${post.isLiked ? theme.colors.background.transparent : theme.colors.text.primary};
-                  border: 1px solid ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
-                  padding: ${theme.spacing.sm} ${theme.spacing.md};
-                  border-radius: ${theme.radius.md};
-                  font-size: ${theme.typography.fontSize.sm};
-                  cursor: pointer;
-                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                  display: flex;
-                  align-items: center;
-                  gap: ${theme.spacing.xs};
-                  
-                  &:hover {
-                    background-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[200]};
-                    border-color: ${post.isLiked ? theme.colors.semantic.error : theme.colors.neutral[300]};
-                  }
-                `,
-              onClick: () => this.handlePostInteraction(post.id, "like", { isLiked: !post.isLiked }),
-              children: [
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
-                  children: "❤️"
-                }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
-                  children: post.likes || 0
-                }, undefined, false, undefined, this)
-              ]
-            }, undefined, true, undefined, this),
-            post.comments !== undefined && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
-              className: css`
-                  background-color: ${theme.colors.neutral[100]};
-                  color: ${theme.colors.text.primary};
-                  border: 1px solid ${theme.colors.neutral[200]};
-                  padding: ${theme.spacing.sm} ${theme.spacing.md};
-                  border-radius: ${theme.radius.md};
-                  font-size: ${theme.typography.fontSize.sm};
-                  cursor: pointer;
-                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                  display: flex;
-                  align-items: center;
-                  gap: ${theme.spacing.xs};
-                  
-                  &:hover {
-                    background-color: ${theme.colors.neutral[200]};
-                    border-color: ${theme.colors.neutral[300]};
-                  }
-                `,
-              onClick: () => this.handlePostInteraction(post.id, "comment"),
-              children: [
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
-                  children: "\uD83D\uDCAC"
-                }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
-                  children: post.comments || 0
-                }, undefined, false, undefined, this)
-              ]
-            }, undefined, true, undefined, this),
-            post.share && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
-              className: css`
-                  background-color: ${theme.colors.neutral[100]};
-                  color: ${theme.colors.text.primary};
-                  border: 1px solid ${theme.colors.neutral[200]};
-                  padding: ${theme.spacing.sm} ${theme.spacing.md};
-                  border-radius: ${theme.radius.md};
-                  font-size: ${theme.typography.fontSize.sm};
-                  cursor: pointer;
-                  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                  display: flex;
-                  align-items: center;
-                  gap: ${theme.spacing.xs};
-                  
-                  &:hover {
-                    background-color: ${theme.colors.neutral[200]};
-                    border-color: ${theme.colors.neutral[300]};
-                  }
-                `,
-              onClick: () => this.handlePostInteraction(post.id, "share"),
-              children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
-                children: "\uD83D\uDD17"
-              }, undefined, false, undefined, this)
+            item.tags && item.tags.length > 0 && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+              variant: "default",
+              style: {
+                display: "flex",
+                gap: currentTheme.spacing.xs,
+                marginTop: currentTheme.spacing.md,
+                flexWrap: "wrap"
+              },
+              children: item.tags.map((tag) => /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+                variant: "default",
+                style: {
+                  backgroundColor: currentTheme.colors.neutral[100],
+                  padding: "4px 8px",
+                  borderRadius: currentTheme.radius.sm,
+                  fontSize: currentTheme.typography.fontSize.xs
+                },
+                children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                  variant: "caption",
+                  style: { color: currentTheme.colors.text.secondary },
+                  children: [
+                    "#",
+                    tag
+                  ]
+                }, undefined, true, undefined, this)
+              }, tag, false, undefined, this))
             }, undefined, false, undefined, this)
           ]
         }, undefined, true, undefined, this)
       ]
-    }, post.id || index, true, undefined, this);
+    }, item.id, true, undefined, this));
   };
-  renderLoadMore = () => {
-    const { theme, loadMoreText = "Load More" } = this.props;
-    const { isLoading, hasMore } = this.state;
-    if (!hasMore)
+  renderFilters = () => {
+    const { filters, theme } = this.props;
+    const { activeFilters } = this.state;
+    const currentTheme = theme || {};
+    if (!filters || filters.length === 0) {
       return null;
-    const loadMoreStyles = createLoadMoreStyles(theme);
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+    }
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
       variant: "default",
-      className: css`
-        text-align: center;
-        padding: ${theme.spacing.xl} 0;
-      `,
-      children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
-        variant: "primary",
-        size: "md",
-        theme,
-        className: css`
-            ${loadMoreStyles}
-            ${isLoading && css`
-              opacity: 0.7;
-              cursor: not-allowed;
-            `}
-          `,
-        onClick: this.handleLoadMore,
-        disabled: isLoading,
-        children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-          variant: "body2",
-          children: isLoading ? "Loading..." : loadMoreText
-        }, undefined, false, undefined, this)
-      }, undefined, false, undefined, this)
+      style: {
+        display: "flex",
+        gap: currentTheme.spacing.md,
+        marginBottom: currentTheme.spacing.lg,
+        flexWrap: "wrap"
+      },
+      children: filters.map((filter) => /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+        variant: "default",
+        children: [
+          /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+            variant: "body2",
+            style: {
+              marginRight: currentTheme.spacing.sm,
+              color: currentTheme.colors.text.secondary
+            },
+            children: [
+              filter.label,
+              ":"
+            ]
+          }, undefined, true, undefined, this),
+          /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("select", {
+            value: activeFilters[filter.id] || "",
+            onChange: (e) => this.handleFilterChange(filter.id, e.target.value),
+            style: {
+              padding: currentTheme.spacing.xs,
+              border: `1px solid ${currentTheme.colors.neutral[300]}`,
+              borderRadius: currentTheme.radius.sm,
+              backgroundColor: currentTheme.colors.neutral.white
+            },
+            children: [
+              /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("option", {
+                value: "",
+                children: "All"
+              }, undefined, false, undefined, this),
+              filter.options.map((option) => /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("option", {
+                value: option.value,
+                children: option.label
+              }, option.value, false, undefined, this))
+            ]
+          }, undefined, true, undefined, this)
+        ]
+      }, filter.id, true, undefined, this))
     }, undefined, false, undefined, this);
   };
   renderEmptyState = () => {
-    const { theme, emptyMessage = "No posts to display", emptyIcon } = this.props;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+    const { emptyMessage = "No items found", theme } = this.props;
+    const currentTheme = theme || {};
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
       variant: "default",
-      className: css`
-        text-align: center;
-        padding: ${theme.spacing["3xl"]} ${theme.spacing.xl};
-        color: ${theme.colors.text.secondary};
-      `,
-      children: [
-        emptyIcon && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-          variant: "default",
-          className: css`
-            font-size: ${theme.typography.fontSize["4xl"]};
-            margin-bottom: ${theme.spacing.lg};
-          `,
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-            variant: "body1",
-            children: emptyIcon
-          }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-          variant: "default",
-          className: css`
-          font-size: ${theme.typography.fontSize.lg};
-          font-weight: ${theme.typography.fontWeight.medium};
-        `,
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-            variant: "body1",
-            children: emptyMessage
-          }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
+      style: {
+        textAlign: "center",
+        padding: currentTheme.spacing["2xl"],
+        color: currentTheme.colors.text.secondary
+      },
+      children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+        variant: "h4",
+        style: {
+          marginBottom: currentTheme.spacing.md,
+          color: currentTheme.colors.text.secondary
+        },
+        children: emptyMessage
+      }, undefined, false, undefined, this)
+    }, undefined, false, undefined, this);
+  };
+  renderLoadMore = () => {
+    const { onLoadMore, hasMore = false, theme } = this.props;
+    const { isLoading } = this.state;
+    const currentTheme = theme || {};
+    if (!onLoadMore || !hasMore) {
+      return null;
+    }
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+      variant: "default",
+      style: {
+        textAlign: "center",
+        marginTop: currentTheme.spacing.xl
+      },
+      children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Button_default, {
+        variant: "secondary",
+        size: "lg",
+        disabled: isLoading,
+        onClick: onLoadMore,
+        theme,
+        children: isLoading ? "Loading..." : "Load More"
+      }, undefined, false, undefined, this)
+    }, undefined, false, undefined, this);
   };
   render() {
-    const { theme, style, testId, posts = [] } = this.props;
+    const {
+      items,
+      filters,
+      size = "md",
+      columns = 3,
+      responsiveColumns,
+      loading = false,
+      className = "",
+      testId,
+      theme
+    } = this.props;
     const { isLoading } = this.state;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      style,
-      "test-id": testId,
-      className: this.getFeedSectionClasses(),
-      role: "feed",
-      "aria-label": "Feed section",
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+      variant: "default",
+      className: cx("feed-section", className),
+      style: this.getFeedStyles(),
+      testId,
+      theme,
       children: [
-        this.renderFeedHeader(),
-        posts && posts.length > 0 ? /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        this.renderFilters(),
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
-          className: css`
-            min-height: 400px;
-          `,
-          children: [
-            posts.map((post, index) => this.renderPost(post, index)),
-            this.renderLoadMore()
-          ]
-        }, undefined, true, undefined, this) : this.renderEmptyState(),
-        isLoading && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          style: this.getHeaderStyles(),
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+            variant: "h2",
+            style: { color: theme?.colors.text.primary },
+            children: [
+              "Feed (",
+              items.length,
+              " items)"
+            ]
+          }, undefined, true, undefined, this)
+        }, undefined, false, undefined, this),
+        loading ? /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
-          className: css`
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-          `,
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
-            variant: "default",
-            className: css`
-              background-color: ${theme.colors.background.primary};
-              padding: ${theme.spacing.lg};
-              border-radius: ${theme.radius.md};
-              box-shadow: ${theme.shadows.lg};
-            `,
-            children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
-              variant: "body1",
-              children: "Loading..."
-            }, undefined, false, undefined, this)
+          style: { textAlign: "center", padding: theme?.spacing.xl },
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+            variant: "body1",
+            children: "Loading feed..."
           }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this)
+        }, undefined, false, undefined, this) : items.length === 0 ? this.renderEmptyState() : /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(CardGrid, {
+          items: this.convertToCardItems(),
+          columns,
+          responsiveColumns,
+          size,
+          gap: "lg",
+          theme
+        }, undefined, false, undefined, this),
+        this.renderLoadMore()
       ]
     }, undefined, true, undefined, this);
   }
 }
 var FeedSection_default = FeedSection;
 export {
-  FeedSection_default as default
+  FeedSection_default as default,
+  FeedSection
 };

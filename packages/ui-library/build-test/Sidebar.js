@@ -1070,8 +1070,8 @@ var require_jsx_dev_runtime = __commonJS((exports, module) => {
   }
 });
 
-// src/organisms/Sidebar/Sidebar.tsx
-var import_react2 = __toESM(require_react(), 1);
+// src/organisms/navigation/Sidebar/Sidebar.tsx
+var import_react4 = __toESM(require_react(), 1);
 
 // ../../node_modules/@emotion/sheet/dist/emotion-sheet.development.esm.js
 var isDevelopment = true;
@@ -2408,209 +2408,276 @@ var css = _createEmotion.css;
 var sheet = _createEmotion.sheet;
 var cache = _createEmotion.cache;
 
-// src/organisms/Sidebar/styles/Sidebar.styles.ts
-var createSidebarStyles = (theme, variant = "default", size = "md", position2 = "left", isCollapsed = false) => css`
-  position: ${position2 === "left" ? "fixed" : "fixed"};
-  top: 0;
-  ${position2}: 0;
-  bottom: 0;
-  width: ${getSidebarWidth(size, isCollapsed)};
-  background-color: ${getSidebarBackgroundColor(theme, variant)};
-  border-right: ${position2 === "left" ? `1px solid ${theme.colors.neutral[200]}` : "none"};
-  border-left: ${position2 === "right" ? `1px solid ${theme.colors.neutral[200]}` : "none"};
-  box-shadow: ${theme.shadows.md};
-  z-index: 100;
-  transition: all ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
-  overflow: hidden;
-  
-  /* Size variations */
-  ${size === "xs" && css`
-    width: ${isCollapsed ? theme.spacing.xl : theme.spacing["3xl"]};
-  `}
-  
-  ${size === "sm" && css`
-    width: ${isCollapsed ? theme.spacing.xl : theme.spacing["4xl"]};
-  `}
-  
-  ${size === "md" && css`
-    width: ${isCollapsed ? theme.spacing.xl : theme.spacing["5xl"]};
-  `}
-  
-  ${size === "lg" && css`
-    width: ${isCollapsed ? theme.spacing.xl : theme.spacing["6xl"]};
-  `}
-  
-  ${size === "xl" && css`
-    width: ${isCollapsed ? theme.spacing.xl : theme.spacing["7xl"]};
-  `}
-  
-  /* Variant variations */
-  ${variant === "primary" && css`
-    background-color: ${theme.colors.brand[500]};
-    color: ${theme.colors.background.transparent};
-    border-color: ${theme.colors.brand[600]};
-  `}
-  
-  ${variant === "secondary" && css`
-    background-color: ${theme.colors.neutral[800]};
-    color: ${theme.colors.background.transparent};
-    border-color: ${theme.colors.neutral[900]};
-  `}
-  
-  ${variant === "light" && css`
-    background-color: ${theme.colors.neutral[50]};
-    color: ${theme.colors.text.primary};
-    border-color: ${theme.colors.neutral[200]};
-  `}
-  
-  ${variant === "dark" && css`
-    background-color: ${theme.colors.neutral[900]};
-    color: ${theme.colors.background.transparent};
-    border-color: ${theme.colors.neutral[700]};
-  `}
-`;
-var createSidebarItemStyles = (theme, size = "md", isActive = false) => css`
-  display: flex;
-  align-items: center;
-  padding: ${getSidebarItemPadding(theme, size)};
-  margin: ${getSidebarItemMargin(theme, size)};
-  border-radius: ${theme.radius.sm};
-  color: ${isActive ? theme.colors.background.transparent : theme.colors.text.primary};
-  background-color: ${isActive ? theme.colors.brand[500] : "transparent"};
-  text-decoration: none;
-  font-size: ${getSidebarItemFontSize(theme, size)};
-  font-weight: ${theme.typography.fontWeight.medium};
-  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-  position: relative;
-  
-  &:hover {
-    background-color: ${isActive ? theme.colors.brand[600] : theme.colors.neutral[100]};
-    color: ${isActive ? theme.colors.background.transparent : theme.colors.text.primary};
+// src/components/base/BaseClassComponent.tsx
+var import_react = __toESM(require_react(), 1);
+var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
+
+class BaseClassComponent extends import_react.Component {
+  constructor(props) {
+    super(props);
+    this.state = {
+      mounted: false,
+      ...this.getInitialState()
+    };
   }
-  
-  &:focus {
-    outline: 2px solid ${theme.colors.brand[500]};
-    outline-offset: 2px;
+  componentDidMount() {
+    this.setState({ mounted: true });
+    this.onMount();
   }
-  
-  &:active {
-    transform: scale(0.98);
+  componentWillUnmount() {
+    this.setState({ mounted: false });
+    this.onUnmount();
   }
-  
-  /* Disabled state */
-  &[disabled] {
-    opacity: 0.5;
-    cursor: not-allowed;
-    
-    &:hover {
-      background-color: transparent;
-      color: ${theme.colors.text.secondary};
+  getInitialState() {
+    return {};
+  }
+  onMount() {}
+  onUnmount() {}
+  safeSetState(state, callback) {
+    if (this.state.mounted) {
+      this.setState(state, callback);
     }
   }
-`;
-var createResponsiveStyles = (theme) => css`
-  @media (max-width: ${theme.breakpoints.md}) {
-    transform: translateX(-100%);
-    margin-left: 0;
-    margin-right: 0;
+  render() {
+    return this.renderContent();
   }
-  
-  @media (max-width: ${theme.breakpoints.sm}) {
-    width: 100%;
-    height: 100vh;
-    border-radius: 0;
-  }
-`;
-var getSidebarWidth = (size, isCollapsed) => {
-  if (isCollapsed) {
-    return "60px";
-  }
-  switch (size) {
-    case "xs":
-      return "200px";
-    case "sm":
-      return "240px";
-    case "md":
-      return "280px";
-    case "lg":
-      return "320px";
-    case "xl":
-      return "360px";
-    default:
-      return "280px";
-  }
-};
-var getSidebarItemPadding = (theme, size) => {
-  switch (size) {
-    case "xs":
-      return `${theme.spacing.xs} ${theme.spacing.sm}`;
-    case "sm":
-      return `${theme.spacing.sm} ${theme.spacing.md}`;
-    case "md":
-      return `${theme.spacing.sm} ${theme.spacing.lg}`;
-    case "lg":
-      return `${theme.spacing.md} ${theme.spacing.xl}`;
-    case "xl":
-      return `${theme.spacing.md} ${theme.spacing.xl}`;
-    default:
-      return `${theme.spacing.sm} ${theme.spacing.lg}`;
-  }
-};
-var getSidebarItemMargin = (theme, size) => {
-  switch (size) {
-    case "xs":
-      return `${theme.spacing.xs} 0`;
-    case "sm":
-      return `${theme.spacing.xs} 0`;
-    case "md":
-      return `${theme.spacing.sm} 0`;
-    case "lg":
-      return `${theme.spacing.md} 0`;
-    case "xl":
-      return `${theme.spacing.md} 0`;
-    default:
-      return `${theme.spacing.sm} 0`;
-  }
-};
-var getSidebarItemFontSize = (theme, size) => {
-  switch (size) {
-    case "xs":
-      return theme.typography.fontSize.xs;
-    case "sm":
-      return theme.typography.fontSize.sm;
-    case "md":
-      return theme.typography.fontSize.base;
-    case "lg":
-      return theme.typography.fontSize.lg;
-    case "xl":
-      return theme.typography.fontSize.xl;
-    default:
-      return theme.typography.fontSize.base;
-  }
-};
-var getSidebarBackgroundColor = (theme, variant) => {
-  switch (variant) {
-    case "primary":
-      return theme.colors.brand[500];
-    case "secondary":
-      return theme.colors.neutral[800];
-    case "success":
-      return theme.colors.semantic.success;
-    case "warning":
-      return theme.colors.semantic.warning;
-    case "danger":
-      return theme.colors.semantic.error;
-    case "info":
-      return theme.colors.semantic.info;
-    case "light":
-      return theme.colors.neutral[50];
-    case "dark":
-      return theme.colors.neutral[900];
-    default:
-      return theme.colors.background.primary;
-  }
-};
+}
 
+// src/atoms/Container/ContainerInline.styles.ts
+var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor) => css`
+  display: flex;
+  flex-direction: column;
+  align-items: ${verticalAlign === "center" ? "center" : verticalAlign === "start" ? "flex-start" : verticalAlign === "end" ? "flex-end" : "stretch"};
+  justify-content: ${horizontalAlign === "center" ? "center" : horizontalAlign === "start" ? "flex-start" : horizontalAlign === "end" ? "flex-end" : "stretch"};
+  gap: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
+  width: ${size === "sm" ? "300px" : size === "md" ? "500px" : size === "lg" ? "700px" : size === "xl" ? "900px" : "500px"};
+  height: ${size === "sm" ? "200px" : size === "md" ? "300px" : size === "lg" ? "400px" : size === "xl" ? "500px" : "300px"};
+  margin: ${margin === "none" ? "0" : margin === "sm" ? theme.spacing.sm : margin === "md" ? theme.spacing.md : margin === "lg" ? theme.spacing.lg : margin === "xl" ? theme.spacing.xl : theme.spacing.md};
+  padding: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
+  overflow: ${overflow === "hidden" ? "hidden" : overflow === "scroll" ? "auto" : "visible"};
+  border-radius: ${borderRadius || "0"};
+  border: ${variant === "outlined" ? `1px solid ${theme.colors.border.light}` : "none"};
+  box-shadow: ${boxShadow || "none"};
+  background-color: ${backgroundColor || "transparent"};
+  transition: all 0.2s ease;
+`;
+
+// src/atoms/Container/Container.tsx
+var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
+
+class Container extends BaseClassComponent {
+  static displayName = "Container";
+  static defaultProps = {
+    className: "",
+    variant: "default",
+    size: "md",
+    padding: "md",
+    margin: "none",
+    verticalAlign: "center",
+    horizontalAlign: "stretch",
+    overflow: "visible"
+  };
+  getInitialState() {
+    return {};
+  }
+  renderContent() {
+    const {
+      children,
+      className = "",
+      id,
+      testId,
+      onClick,
+      variant = "default",
+      size = "md",
+      padding = "md",
+      margin = "none",
+      maxWidth,
+      minWidth,
+      fullHeight,
+      verticalAlign = "center",
+      horizontalAlign = "stretch",
+      overflow = "visible",
+      backgroundColor,
+      borderRadius,
+      boxShadow,
+      containerClassName,
+      as: Component2 = "div",
+      theme
+    } = this.props;
+    const currentTheme = theme || {};
+    const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
+    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV(Component2, {
+      className: cx(containerStyles, className, containerClassName || ""),
+      id: id?.toString(),
+      "data-testid": testId,
+      onClick,
+      children
+    }, undefined, false, undefined, this);
+  }
+}
+var Container_default = Container;
+// src/atoms/Text/Text.tsx
+var import_react2 = __toESM(require_react(), 1);
+var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
+
+class Text extends import_react2.PureComponent {
+  static displayName = "Text";
+  static defaultProps = {
+    variant: "body1",
+    as: "p",
+    className: "",
+    testId: "text-component"
+  };
+  getInitialState() {
+    return {
+      isHovered: false,
+      isFocused: false
+    };
+  }
+  componentDidMount() {
+    this.validateProps();
+  }
+  validateProps() {
+    const { theme } = this.props;
+    if (!theme) {
+      throw new Error("Text component requires a theme prop for enterprise consistency");
+    }
+  }
+  handleMouseEnter = () => {
+    this.setState({ isHovered: true });
+  };
+  handleMouseLeave = () => {
+    this.setState({ isHovered: false });
+  };
+  handleFocus = () => {
+    this.setState({ isFocused: true });
+  };
+  handleBlur = () => {
+    this.setState({ isFocused: false });
+  };
+  getVariantStyles = () => {
+    const { theme, variant } = this.props;
+    if (!theme) {
+      return css`font-size: 16px; line-height: 1.5; font-weight: 400;`;
+    }
+    const variants = {
+      h1: css`font-size: ${theme.typography?.fontSize?.["2xl"] || "2rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
+      h2: css`font-size: ${theme.typography?.fontSize?.xl || "1.5rem"}; line-height: ${theme.typography?.lineHeight?.tight || "1.25"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
+      h3: css`font-size: ${theme.typography?.fontSize?.lg || "1.125rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.semibold || "600"};`,
+      h4: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
+      h5: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"};`,
+      h6: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.bold || "700"};`,
+      body1: css`font-size: ${theme.typography?.fontSize?.base || "1rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      body2: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.relaxed || "1.625"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      caption: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      overline: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.medium || "500"}; text-transform: uppercase; letter-spacing: 0.1em;`,
+      small: css`font-size: ${theme.typography?.fontSize?.sm || "0.875rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`,
+      xs: css`font-size: ${theme.typography?.fontSize?.xs || "0.75rem"}; line-height: ${theme.typography?.lineHeight?.normal || "1.5"}; font-weight: ${theme.typography?.fontWeight?.normal || "400"};`
+    };
+    return variants[variant] || variants.body1;
+  };
+  getColorStyles = () => {
+    const { theme, color } = this.props;
+    if (!color || !theme)
+      return "";
+    if (color.includes(".")) {
+      const [category, shade] = color.split(".");
+      const colorValue = theme.colors?.[category]?.[shade];
+      return colorValue ? css`color: ${colorValue};` : "";
+    }
+    return css`color: ${color};`;
+  };
+  getInteractiveStyles = () => {
+    const { theme } = this.props;
+    const { isHovered, isFocused } = this.state;
+    if (!theme) {
+      return css`
+        &:hover {
+          opacity: ${isHovered ? 0.8 : 1};
+        }
+      `;
+    }
+    return css`
+      &:hover {
+        opacity: ${isHovered ? 0.8 : 1};
+      }
+      
+      &:focus {
+        outline: 2px solid ${theme?.colors?.brand?.["500"] || theme?.colors?.text?.primary || "#000"};
+        outline-offset: 2px;
+      }
+    `;
+  };
+  getResponsiveStyles = () => {
+    const { theme } = this.props;
+    if (!theme?.breakpoints?.sm) {
+      return css`
+        @media (max-width: 640px) {
+          font-size: 0.9em;
+        }
+      `;
+    }
+    return css`
+      @media (max-width: ${theme.breakpoints.sm}) {
+        font-size: 0.9em;
+      }
+    `;
+  };
+  render() {
+    const {
+      children,
+      variant = "body1",
+      size,
+      weight,
+      color,
+      lineHeight,
+      letterSpacing,
+      textAlign,
+      textTransform,
+      textDecoration,
+      truncate,
+      lineClamp,
+      as = "p",
+      className,
+      testId,
+      id,
+      onClick,
+      theme
+    } = this.props;
+    const textStyles = css`
+      margin: 0;
+      box-sizing: border-box;
+      color: ${theme?.colors?.text?.primary || "#000"};
+      font-family: ${theme?.typography?.fontFamily?.sans?.join(", ") || "system-ui, sans-serif"};
+      ${this.getVariantStyles()}
+      ${size ? css`font-size: ${size};` : ""}
+      ${weight ? css`font-weight: ${weight};` : ""}
+      ${this.getColorStyles()}
+      ${textAlign ? css`text-align: ${textAlign};` : ""}
+      ${textTransform ? css`text-transform: ${textTransform};` : ""}
+      ${textDecoration ? css`text-decoration: ${textDecoration};` : ""}
+      ${truncate ? css`overflow: hidden; text-overflow: ellipsis; white-space: nowrap;` : ""}
+      ${lineClamp ? css`display: -webkit-box; -webkit-line-clamp: ${lineClamp}; -webkit-box-orient: vertical; overflow: hidden;` : ""}
+      ${lineHeight ? css`line-height: ${lineHeight};` : ""}
+      ${letterSpacing ? css`letter-spacing: ${letterSpacing};` : ""}
+      ${this.getInteractiveStyles()}
+      ${this.getResponsiveStyles()}
+    `;
+    const Component2 = as;
+    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Component2, {
+      className: cx(textStyles, className),
+      "data-testid": testId,
+      id,
+      onClick,
+      onMouseEnter: this.handleMouseEnter,
+      onMouseLeave: this.handleMouseLeave,
+      onFocus: this.handleFocus,
+      onBlur: this.handleBlur,
+      children
+    }, undefined, false, undefined, this);
+  }
+}
+var Text_default = Text;
 // src/atoms/Button/Button.tsx
 var React = __toESM(require_react(), 1);
 
@@ -2856,7 +2923,7 @@ var createInteractiveButtonStyles = (theme, variant = "primary", size = "md", op
 };
 
 // src/atoms/Button/Button.tsx
-var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
 
 class Button extends React.PureComponent {
   static defaultProps = {
@@ -3012,9 +3079,9 @@ class Button extends React.PureComponent {
     const ElementType = isLink ? "a" : "button";
     const renderContent = () => {
       if (loading && showSpinner) {
-        return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(jsx_dev_runtime.Fragment, {
+        return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(jsx_dev_runtime4.Fragment, {
           children: [
-            /* @__PURE__ */ jsx_dev_runtime.jsxDEV("span", {
+            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
               className: "button-loading-spinner"
             }, undefined, false, undefined, this),
             loadingText || children
@@ -3051,421 +3118,490 @@ class Button extends React.PureComponent {
       ...isLink ? anchorProps : {},
       ...rest
     };
-    return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(ElementType, {
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(ElementType, {
       ...commonProps,
       children: renderContent()
     }, undefined, false, undefined, this);
   }
 }
 var Button_default = Button;
-// src/components/base/BaseClassComponent.tsx
-var import_react = __toESM(require_react(), 1);
-var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
+// src/molecules/layout/ListContainer/ListContainer.tsx
+var import_react3 = __toESM(require_react(), 1);
+var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
 
-class BaseClassComponent extends import_react.Component {
-  constructor(props) {
-    super(props);
-    this.state = {
-      mounted: false,
-      ...this.getInitialState()
-    };
-  }
-  componentDidMount() {
-    this.setState({ mounted: true });
-    this.onMount();
-  }
-  componentWillUnmount() {
-    this.setState({ mounted: false });
-    this.onUnmount();
-  }
-  getInitialState() {
-    return {};
-  }
-  onMount() {}
-  onUnmount() {}
-  safeSetState(state, callback) {
-    if (this.state.mounted) {
-      this.setState(state, callback);
-    }
-  }
-  render() {
-    return this.renderContent();
-  }
-}
-
-// src/atoms/Container/ContainerInline.styles.ts
-var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor) => css`
-  display: flex;
-  flex-direction: column;
-  align-items: ${verticalAlign === "center" ? "center" : verticalAlign === "start" ? "flex-start" : verticalAlign === "end" ? "flex-end" : "stretch"};
-  justify-content: ${horizontalAlign === "center" ? "center" : horizontalAlign === "start" ? "flex-start" : horizontalAlign === "end" ? "flex-end" : "stretch"};
-  gap: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
-  width: ${size === "sm" ? "300px" : size === "md" ? "500px" : size === "lg" ? "700px" : size === "xl" ? "900px" : "500px"};
-  height: ${size === "sm" ? "200px" : size === "md" ? "300px" : size === "lg" ? "400px" : size === "xl" ? "500px" : "300px"};
-  margin: ${margin === "none" ? "0" : margin === "sm" ? theme.spacing.sm : margin === "md" ? theme.spacing.md : margin === "lg" ? theme.spacing.lg : margin === "xl" ? theme.spacing.xl : theme.spacing.md};
-  padding: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
-  overflow: ${overflow === "hidden" ? "hidden" : overflow === "scroll" ? "auto" : "visible"};
-  border-radius: ${borderRadius || "0"};
-  border: ${variant === "outlined" ? `1px solid ${theme.colors.border.light}` : "none"};
-  box-shadow: ${boxShadow || "none"};
-  background-color: ${backgroundColor || "transparent"};
-  transition: all 0.2s ease;
-`;
-
-// src/atoms/Container/Container.tsx
-var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
-
-class Container extends BaseClassComponent {
-  static displayName = "Container";
+class ListContainer extends import_react3.PureComponent {
+  static displayName = "ListContainer";
   static defaultProps = {
-    className: "",
     variant: "default",
     size: "md",
-    padding: "md",
-    margin: "none",
-    verticalAlign: "center",
-    horizontalAlign: "stretch",
-    overflow: "visible"
+    spacing: "md",
+    showDividers: false,
+    hoverable: true,
+    clickable: false
   };
-  getInitialState() {
-    return {};
-  }
-  renderContent() {
-    const {
-      children,
-      className = "",
-      id,
-      testId,
-      onClick,
-      variant = "default",
-      size = "md",
-      padding = "md",
-      margin = "none",
-      maxWidth,
-      minWidth,
-      fullHeight,
-      verticalAlign = "center",
-      horizontalAlign = "stretch",
-      overflow = "visible",
-      backgroundColor,
-      borderRadius,
-      boxShadow,
-      containerClassName,
-      theme
-    } = this.props;
-    const currentTheme = theme || {};
-    const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
-    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV("div", {
-      className: cx(containerStyles, className, containerClassName || ""),
-      id: id?.toString(),
-      "data-testid": testId,
-      onClick,
-      children
-    }, undefined, false, undefined, this);
-  }
-}
-var Container_default = Container;
-// src/organisms/Sidebar/Sidebar.tsx
-var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
-
-class Sidebar extends import_react2.PureComponent {
-  constructor(props) {
-    super(props);
-    this.state = {
-      isCollapsed: props.defaultCollapsed || false,
-      activeItem: props.defaultActiveItem || null,
-      isMobileOpen: false
+  getSpacingStyles = (spacing, theme) => {
+    const spacingMap = {
+      xs: theme.spacing.xs,
+      sm: theme.spacing.sm,
+      md: theme.spacing.md,
+      lg: theme.spacing.lg,
+      xl: theme.spacing.xl
     };
-  }
-  handleToggleCollapse = () => {
-    this.setState((prevState) => ({
-      isCollapsed: !prevState.isCollapsed
-    }));
+    return {
+      gap: spacingMap[spacing] || spacing
+    };
   };
-  handleItemClick = (itemId) => {
-    this.setState({ activeItem: itemId });
-    if (this.props.onItemClick) {
-      this.props.onItemClick(itemId);
+  getListStyles = () => {
+    const { variant, theme } = this.props;
+    const currentTheme = theme || {};
+    const baseStyles = {
+      display: "flex",
+      flexDirection: "column",
+      listStyle: "none",
+      padding: 0,
+      margin: 0
+    };
+    if (variant === "ordered") {
+      return {
+        ...baseStyles,
+        listStyle: "decimal",
+        paddingLeft: currentTheme.spacing.lg
+      };
     }
+    if (variant === "unordered") {
+      return {
+        ...baseStyles,
+        listStyle: "disc",
+        paddingLeft: currentTheme.spacing.lg
+      };
+    }
+    return baseStyles;
   };
-  handleMobileToggle = () => {
-    this.setState((prevState) => ({
-      isMobileOpen: !prevState.isMobileOpen
-    }));
+  getItemStyles = (item) => {
+    const { size, spacing, showDividers, hoverable, clickable, theme } = this.props;
+    const currentTheme = theme || {};
+    const itemStyles = {
+      display: "flex",
+      alignItems: "center",
+      padding: currentTheme.spacing.md,
+      borderRadius: currentTheme.radius.md,
+      transition: "all 0.2s ease",
+      cursor: clickable && !item.disabled ? "pointer" : "default",
+      opacity: item.disabled ? 0.6 : 1,
+      backgroundColor: item.active ? currentTheme.colors.primary[50] : "transparent",
+      border: showDividers ? `1px solid ${currentTheme.colors.neutral[200]}` : "none",
+      marginBottom: spacing !== "none" ? this.getSpacingStyles(spacing || "md", currentTheme).gap : 0
+    };
+    return itemStyles;
   };
-  getSidebarClasses = () => {
-    const { theme, variant, size = "md", position: position2 = "left", className } = this.props;
-    const { isCollapsed, isMobileOpen } = this.state;
-    const baseStyles = createSidebarStyles(theme, variant || "default", size, position2, isCollapsed);
-    const responsiveStyles = createResponsiveStyles(theme);
-    return css`
-      ${baseStyles}
-      ${responsiveStyles}
-      ${isCollapsed && css`
-        transform: ${position2 === "left" ? "translateX(-100%)" : "translateX(100%)"};
-        ${position2 === "left" ? "margin-right" : "margin-left"}: 0;
-      `}
-      ${isMobileOpen && css`
-        transform: translateX(0);
-      `}
-      ${className || ""}
+  getHoverStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return `
+      .list-item--clickable:hover {
+        background-color: ${currentTheme.colors.neutral[50]};
+        transform: translateY(-1px);
+        box-shadow: ${currentTheme.shadows.sm};
+      }
     `;
   };
-  renderItem = (item) => {
-    const { theme, size = "md" } = this.props;
-    const { activeItem } = this.state;
-    const isActive = activeItem === item.id;
-    const itemStyles = createSidebarItemStyles(theme, size, isActive);
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-      className: css`
-          ${itemStyles}
-          cursor: pointer;
-          transition: all ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
-          
-          &:hover {
-            background-color: ${theme.colors.neutral[100]};
-          }
-          
-          ${isActive && css`
-            background-color: ${theme.colors.brand[500]};
-            color: ${theme.colors.background.transparent};
-            
-            &::before {
-              content: '';
-              position: absolute;
-              left: 0;
-              top: 50%;
-              transform: translateY(-50%);
-              width: 3px;
-              height: 20px;
-              background-color: ${theme.colors.brand[600]};
-              border-radius: 0 ${theme.radius.sm} ${theme.radius.sm} 0;
-            }
-          `}
-        `,
-      onClick: () => this.handleItemClick(item.id),
+  renderItemContent = (item) => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      style: { display: "flex", alignItems: "center", flex: 1 },
       children: [
-        item.icon && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
-          className: css`
-            margin-right: ${theme.spacing.sm};
-            display: flex;
-            align-items: center;
-          `,
-          children: item.icon
+        item.leftSection && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
+          style: { marginRight: currentTheme.spacing.sm },
+          children: item.leftSection
         }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
-          className: css`
-          flex: 1;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        `,
-          children: item.label
-        }, undefined, false, undefined, this),
-        item.badge && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
-          className: css`
-            background-color: ${theme.colors.semantic.error};
-            color: ${theme.colors.background.transparent};
-            font-size: ${theme.typography.fontSize.xs};
-            padding: ${theme.spacing.xs} ${theme.spacing.sm};
-            border-radius: ${theme.radius.full};
-            margin-left: ${theme.spacing.sm};
-          `,
-          children: item.badge
-        }, undefined, false, undefined, this)
-      ]
-    }, item.id, true, undefined, this);
-  };
-  renderHeader = () => {
-    const { theme, title, logo, showToggle = true } = this.props;
-    const { isCollapsed } = this.state;
-    if (!title && !logo)
-      return null;
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-      className: css`
-        padding: ${theme.spacing.lg};
-        border-bottom: 1px solid ${theme.colors.neutral[200]};
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background-color: ${theme.colors.neutral[50]};
-      `,
-      children: [
-        /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-          className: css`
-          display: flex;
-          align-items: center;
-          gap: ${theme.spacing.md};
-        `,
+        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
+          style: { flex: 1, minWidth: 0 },
           children: [
-            logo && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-              className: css`
-              width: 32px;
-              height: 32px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-            `,
-              children: logo
+            item.title && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+              variant: item.active ? "h6" : "body1",
+              style: {
+                fontWeight: item.active ? "bold" : "normal",
+                color: item.active ? currentTheme.colors.primary[600] : currentTheme.colors.text.primary,
+                marginBottom: currentTheme.spacing.xs
+              },
+              children: item.title
             }, undefined, false, undefined, this),
-            title && !isCollapsed && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("h3", {
-              className: css`
-              margin: 0;
-              font-size: ${theme.typography.fontSize.lg};
-              font-weight: ${theme.typography.fontWeight.semibold};
-              color: ${theme.colors.text.primary};
-            `,
-              children: title
+            item.description && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+              variant: "body2",
+              style: {
+                color: currentTheme.colors.text.secondary,
+                lineHeight: currentTheme.typography.lineHeight.tight
+              },
+              children: item.description
+            }, undefined, false, undefined, this),
+            item.content && !item.title && !item.description && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+              variant: "body1",
+              style: { color: currentTheme.colors.text.primary },
+              children: item.content
             }, undefined, false, undefined, this)
           ]
         }, undefined, true, undefined, this),
-        showToggle && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
-          className: css`
-              background: none;
-              border: none;
-              padding: ${theme.spacing.sm};
-              cursor: pointer;
-              border-radius: ${theme.radius.sm};
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              transition: all ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
-              
-              &:hover {
-                background-color: ${theme.colors.neutral[100]};
-              }
-            `,
-          onClick: this.handleToggleCollapse,
-          "aria-label": isCollapsed ? "Expand sidebar" : "Collapse sidebar",
-          children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("svg", {
-            width: "20",
-            height: "20",
-            viewBox: "0 0 24 24",
-            fill: "none",
-            stroke: "currentColor",
-            strokeWidth: "2",
-            strokeLinecap: "round",
-            strokeLinejoin: "round",
-            className: css`
-                transition: transform ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
-                ${isCollapsed && css`
-                  transform: rotate(180deg);
-                `}
-              `,
-            children: isCollapsed ? /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("path", {
-              d: "M9 18l6-6 6-6"
-            }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("path", {
-              d: "M15 18l-6-6-6 6"
+        item.rightSection && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
+          style: { marginLeft: currentTheme.spacing.sm },
+          children: item.rightSection
+        }, undefined, false, undefined, this)
+      ]
+    }, undefined, true, undefined, this);
+  };
+  renderItem = (item) => {
+    const { clickable, variant } = this.props;
+    const itemContent = /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      className: cx("list-item", {
+        "list-item--active": item.active,
+        "list-item--disabled": item.disabled,
+        "list-item--clickable": clickable && !item.disabled
+      }),
+      style: this.getItemStyles(item),
+      onClick: item.disabled ? undefined : item.onClick,
+      testId: `list-item-${item.id}`,
+      children: this.renderItemContent(item)
+    }, undefined, false, undefined, this);
+    if (variant === "ordered" || variant === "unordered") {
+      return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("li", {
+        style: { marginBottom: this.getSpacingStyles("md", this.props.theme || {}).gap },
+        children: itemContent
+      }, item.id, false, undefined, this);
+    }
+    return itemContent;
+  };
+  render() {
+    const {
+      items,
+      variant = "default",
+      className = "",
+      testId,
+      theme
+    } = this.props;
+    if (!items || items.length === 0) {
+      return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        variant: "default",
+        testId,
+        theme,
+        children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          variant: "body2",
+          style: { textAlign: "center", color: theme?.colors.text.secondary },
+          children: "No items to display"
+        }, undefined, false, undefined, this)
+      }, undefined, false, undefined, this);
+    }
+    const listContent = items.map((item) => this.renderItem(item));
+    if (variant === "ordered") {
+      return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        variant: "default",
+        className: cx("list-container", className),
+        testId,
+        theme,
+        children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("ol", {
+          style: this.getListStyles(),
+          children: listContent
+        }, undefined, false, undefined, this)
+      }, undefined, false, undefined, this);
+    }
+    if (variant === "unordered") {
+      return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        variant: "default",
+        className: cx("list-container", className),
+        testId,
+        theme,
+        children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("ul", {
+          style: this.getListStyles(),
+          children: listContent
+        }, undefined, false, undefined, this)
+      }, undefined, false, undefined, this);
+    }
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      className: cx("list-container", className),
+      style: this.getListStyles(),
+      testId,
+      theme,
+      children: listContent
+    }, undefined, false, undefined, this);
+  }
+}
+// src/organisms/navigation/Sidebar/Sidebar.tsx
+var jsx_dev_runtime6 = __toESM(require_jsx_dev_runtime(), 1);
+
+class Sidebar extends import_react4.PureComponent {
+  static displayName = "Sidebar";
+  static defaultProps = {
+    position: "left",
+    width: "280px",
+    collapsible: true,
+    initialCollapsed: false,
+    size: "md",
+    showUserProfile: true
+  };
+  constructor(props) {
+    super(props);
+    this.state = {
+      isCollapsed: props.initialCollapsed || false,
+      activeMenuItem: "",
+      hoveredMenuItem: ""
+    };
+  }
+  getSidebarStyles = () => {
+    const { position: position2 = "left", width = "280px", theme } = this.props;
+    const { isCollapsed } = this.state;
+    const currentTheme = theme || {};
+    return {
+      position: "fixed",
+      top: 0,
+      [position2]: 0,
+      height: "100vh",
+      width: isCollapsed ? "60px" : width,
+      backgroundColor: currentTheme.colors.neutral.white,
+      border: `1px solid ${currentTheme.colors.neutral[200]}`,
+      borderRight: position2 === "left" ? `1px solid ${currentTheme.colors.neutral[200]}` : "none",
+      borderLeft: position2 === "right" ? `1px solid ${currentTheme.colors.neutral[200]}` : "none",
+      boxShadow: position2 === "left" ? currentTheme.shadows.md : "none",
+      transition: "all 0.3s ease",
+      zIndex: 1000,
+      overflow: "hidden"
+    };
+  };
+  getUserProfileStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      padding: currentTheme.spacing.lg,
+      borderBottom: `1px solid ${currentTheme.colors.neutral[200]}`,
+      display: "flex",
+      alignItems: "center",
+      gap: currentTheme.spacing.md
+    };
+  };
+  getAvatarStyles = (status) => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    const baseStyles = {
+      width: "40px",
+      height: "40px",
+      borderRadius: "50%",
+      objectFit: "cover",
+      border: `2px solid ${currentTheme.colors.neutral[200]}`
+    };
+    return baseStyles;
+  };
+  getStatusStyles = (status) => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    const statusColors = {
+      online: currentTheme.colors.semantic.success,
+      offline: currentTheme.colors.neutral[400],
+      away: currentTheme.colors.semantic.warning,
+      busy: currentTheme.colors.semantic.error
+    };
+    return {
+      position: "absolute",
+      bottom: "0px",
+      right: "0px",
+      width: "12px",
+      height: "12px",
+      borderRadius: "50%",
+      backgroundColor: statusColors[status] || currentTheme.colors.neutral[400],
+      border: "2px solid white"
+    };
+  };
+  handleCollapseToggle = () => {
+    const { collapsible, onCollapseChange } = this.props;
+    if (!collapsible)
+      return;
+    this.setState((prevState) => {
+      const newCollapsed = !prevState.isCollapsed;
+      onCollapseChange?.(newCollapsed);
+      return { isCollapsed: newCollapsed };
+    });
+  };
+  handleMenuItemClick = (item) => {
+    this.setState({ activeMenuItem: item.id });
+    item.onClick?.();
+  };
+  convertMenuItemsToListItems = () => {
+    const { menuItems } = this.props;
+    const { isCollapsed } = this.state;
+    return menuItems.map((item) => ({
+      id: item.id,
+      content: isCollapsed ? item.icon : /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+        variant: "default",
+        style: { display: "flex", alignItems: "center", gap: "12px" },
+        children: [
+          item.icon && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+            variant: "default",
+            style: { display: "flex", alignItems: "center" },
+            children: item.icon
+          }, undefined, false, undefined, this),
+          /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+            variant: "body1",
+            style: { flex: 1, color: "inherit" },
+            children: item.label
+          }, undefined, false, undefined, this),
+          item.badge && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+            variant: "default",
+            style: {
+              backgroundColor: "rgba(0, 0, 0, 0.1)",
+              borderRadius: "12px",
+              padding: "2px 8px",
+              fontSize: "12px",
+              minWidth: "20px",
+              textAlign: "center"
+            },
+            children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+              variant: "caption",
+              style: { color: "inherit" },
+              children: item.badge
             }, undefined, false, undefined, this)
           }, undefined, false, undefined, this)
-        }, undefined, false, undefined, this)
-      ]
-    }, undefined, true, undefined, this);
+        ]
+      }, undefined, true, undefined, this),
+      title: item.label,
+      description: undefined,
+      active: item.active || item.id === this.state.activeMenuItem,
+      disabled: item.disabled,
+      onClick: () => this.handleMenuItemClick(item)
+    }));
   };
-  renderContent = () => {
-    const { items, children, theme } = this.props;
+  renderUserProfile = () => {
+    const { userProfile, showUserProfile, theme } = this.props;
     const { isCollapsed } = this.state;
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+    if (!showUserProfile || !userProfile || isCollapsed) {
+      return null;
+    }
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
       variant: "default",
-      className: css`
-        flex: 1;
-        overflow-y: auto;
-        padding: ${theme.spacing.md} 0;
-      `,
+      style: this.getUserProfileStyles(),
       children: [
-        items && items.map((item) => this.renderItem(item)),
-        children && !isCollapsed && children
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+          variant: "default",
+          style: { position: "relative" },
+          children: [
+            userProfile.avatar ? /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("img", {
+              src: userProfile.avatar,
+              alt: userProfile.name,
+              style: this.getAvatarStyles()
+            }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+              variant: "default",
+              style: {
+                ...this.getAvatarStyles(),
+                backgroundColor: theme?.colors.neutral[200],
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: "18px",
+                fontWeight: "bold",
+                color: theme?.colors.text.secondary
+              },
+              children: userProfile.name.charAt(0).toUpperCase()
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
+              style: this.getStatusStyles(userProfile.status)
+            }, undefined, false, undefined, this)
+          ]
+        }, undefined, true, undefined, this),
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+          variant: "default",
+          style: { flex: 1, minWidth: 0 },
+          children: [
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+              variant: "body1",
+              style: {
+                fontWeight: "bold",
+                color: theme?.colors.text.primary,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap"
+              },
+              children: userProfile.name
+            }, undefined, false, undefined, this),
+            userProfile.email && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+              variant: "body2",
+              style: {
+                color: theme?.colors.text.secondary,
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap"
+              },
+              children: userProfile.email
+            }, undefined, false, undefined, this)
+          ]
+        }, undefined, true, undefined, this)
       ]
     }, undefined, true, undefined, this);
   };
-  renderMobileOverlay = () => {
-    const { theme } = this.props;
-    const { isMobileOpen } = this.state;
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
-      variant: "default",
-      className: css`
-          position: fixed;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background-color: rgba(0, 0, 0, 0.5);
-          z-index: 1000;
-          opacity: ${isMobileOpen ? 1 : 0};
-          visibility: ${isMobileOpen ? "visible" : "hidden"};
-          transition: all ${theme.animation.duration.normal} ${theme.animation.easing.easeOut};
-        `,
-      onClick: this.handleMobileToggle
-    }, undefined, false, undefined, this);
-  };
-  renderMobileToggle = () => {
-    const { theme } = this.props;
-    const { isMobileOpen } = this.state;
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Button_default, {
-      variant: "primary",
+  renderCollapseButton = () => {
+    const { collapsible, theme } = this.props;
+    const { isCollapsed } = this.state;
+    if (!collapsible) {
+      return null;
+    }
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Button_default, {
+      variant: "ghost",
       size: "sm",
+      onClick: this.handleCollapseToggle,
+      style: {
+        position: "absolute",
+        top: theme?.spacing.md,
+        right: theme?.spacing.md,
+        zIndex: 1001
+      },
       theme,
-      className: css`
-          position: fixed;
-          top: ${theme.spacing.lg};
-          left: ${theme.spacing.lg};
-          z-index: 1001;
-          background-color: ${theme.colors.brand[500]};
-          color: ${theme.colors.background.transparent};
-          border: none;
-          padding: ${theme.spacing.sm};
-          border-radius: ${theme.radius.sm};
-          cursor: pointer;
-          display: none;
-          
-          @media (max-width: ${theme.breakpoints.md}) {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-        `,
-      onClick: this.handleMobileToggle,
-      "aria-label": "Toggle sidebar menu",
-      children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("svg", {
-        width: "24",
-        height: "24",
-        viewBox: "0 0 24 24",
-        fill: "none",
-        stroke: "currentColor",
-        strokeWidth: "2",
-        strokeLinecap: "round",
-        strokeLinejoin: "round",
-        children: isMobileOpen ? /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("path", {
-          d: "M6 18L18 6M6 6l12 12"
-        }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("path", {
-          d: "M3 12h18M3 6h18M3 18h18"
-        }, undefined, false, undefined, this)
-      }, undefined, false, undefined, this)
+      children: isCollapsed ? "→" : "←"
     }, undefined, false, undefined, this);
   };
   render() {
-    const { theme, style, testId, position: position2 = "left" } = this.props;
-    const { isCollapsed } = this.state;
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(jsx_dev_runtime4.Fragment, {
+    const {
+      menuItems,
+      actionButtons,
+      className = "",
+      testId,
+      theme
+    } = this.props;
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+      variant: "default",
+      className: cx("sidebar", className),
+      style: this.getSidebarStyles(),
+      testId,
+      theme,
       children: [
-        this.renderMobileToggle(),
-        this.renderMobileOverlay(),
-        /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("aside", {
-          style,
-          "test-id": testId,
-          className: this.getSidebarClasses(),
-          "aria-label": "Sidebar navigation",
-          "aria-expanded": !isCollapsed,
-          children: [
-            this.renderHeader(),
-            this.renderContent()
-          ]
-        }, undefined, true, undefined, this)
+        this.renderCollapseButton(),
+        this.renderUserProfile(),
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+          variant: "default",
+          style: { flex: 1, overflow: "auto" },
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(ListContainer, {
+            items: this.convertMenuItemsToListItems(),
+            variant: "default",
+            clickable: true,
+            hoverable: true,
+            showDividers: false,
+            theme
+          }, undefined, false, undefined, this)
+        }, undefined, false, undefined, this),
+        actionButtons && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+          variant: "default",
+          style: {
+            padding: theme?.spacing.md,
+            borderTop: `1px solid ${theme?.colors.neutral[200]}`
+          },
+          children: actionButtons
+        }, undefined, false, undefined, this)
       ]
     }, undefined, true, undefined, this);
   }
 }
 var Sidebar_default = Sidebar;
 export {
-  Sidebar_default as default
+  Sidebar_default as default,
+  Sidebar
 };

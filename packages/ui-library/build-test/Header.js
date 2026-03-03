@@ -2405,6 +2405,9 @@ var css = _createEmotion.css;
 var sheet = _createEmotion.sheet;
 var cache = _createEmotion.cache;
 
+// src/organisms/Header/Header.tsx
+var import_react4 = __toESM(require_react(), 1);
+
 // src/components/base/BaseClassComponent.tsx
 var import_react = __toESM(require_react(), 1);
 var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
@@ -2439,9 +2442,6 @@ class BaseClassComponent extends import_react.Component {
     return this.renderContent();
   }
 }
-
-// src/organisms/Header/Header.tsx
-var import_react3 = __toESM(require_react(), 1);
 
 // src/organisms/Header/styles/Header.styles.ts
 var headerContainerStyles = (theme, variant = "default", sticky = false, shadow = true, height = 64) => css`
@@ -3106,9 +3106,82 @@ class Button extends React.PureComponent {
   }
 }
 var Button_default = Button;
+// src/atoms/Container/ContainerInline.styles.ts
+var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor) => css`
+  display: flex;
+  flex-direction: column;
+  align-items: ${verticalAlign === "center" ? "center" : verticalAlign === "start" ? "flex-start" : verticalAlign === "end" ? "flex-end" : "stretch"};
+  justify-content: ${horizontalAlign === "center" ? "center" : horizontalAlign === "start" ? "flex-start" : horizontalAlign === "end" ? "flex-end" : "stretch"};
+  gap: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
+  width: ${size === "sm" ? "300px" : size === "md" ? "500px" : size === "lg" ? "700px" : size === "xl" ? "900px" : "500px"};
+  height: ${size === "sm" ? "200px" : size === "md" ? "300px" : size === "lg" ? "400px" : size === "xl" ? "500px" : "300px"};
+  margin: ${margin === "none" ? "0" : margin === "sm" ? theme.spacing.sm : margin === "md" ? theme.spacing.md : margin === "lg" ? theme.spacing.lg : margin === "xl" ? theme.spacing.xl : theme.spacing.md};
+  padding: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
+  overflow: ${overflow === "hidden" ? "hidden" : overflow === "scroll" ? "auto" : "visible"};
+  border-radius: ${borderRadius || "0"};
+  border: ${variant === "outlined" ? `1px solid ${theme.colors.border.light}` : "none"};
+  box-shadow: ${boxShadow || "none"};
+  background-color: ${backgroundColor || "transparent"};
+  transition: all 0.2s ease;
+`;
+
+// src/atoms/Container/Container.tsx
+var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
+
+class Container extends BaseClassComponent {
+  static displayName = "Container";
+  static defaultProps = {
+    className: "",
+    variant: "default",
+    size: "md",
+    padding: "md",
+    margin: "none",
+    verticalAlign: "center",
+    horizontalAlign: "stretch",
+    overflow: "visible"
+  };
+  getInitialState() {
+    return {};
+  }
+  renderContent() {
+    const {
+      children,
+      className = "",
+      id,
+      testId,
+      onClick,
+      variant = "default",
+      size = "md",
+      padding = "md",
+      margin = "none",
+      maxWidth,
+      minWidth,
+      fullHeight,
+      verticalAlign = "center",
+      horizontalAlign = "stretch",
+      overflow = "visible",
+      backgroundColor,
+      borderRadius,
+      boxShadow,
+      containerClassName,
+      as: Component2 = "div",
+      theme
+    } = this.props;
+    const currentTheme = theme || {};
+    const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
+    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Component2, {
+      className: cx(containerStyles, className, containerClassName || ""),
+      id: id?.toString(),
+      "data-testid": testId,
+      onClick,
+      children
+    }, undefined, false, undefined, this);
+  }
+}
+var Container_default = Container;
 // src/atoms/Text/Text.tsx
 var import_react2 = __toESM(require_react(), 1);
-var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
 
 class Text extends import_react2.PureComponent {
   static displayName = "Text";
@@ -3254,7 +3327,7 @@ class Text extends import_react2.PureComponent {
       ${this.getResponsiveStyles()}
     `;
     const Component2 = as;
-    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV(Component2, {
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Component2, {
       className: cx(textStyles, className),
       "data-testid": testId,
       id,
@@ -3268,84 +3341,230 @@ class Text extends import_react2.PureComponent {
   }
 }
 var Text_default = Text;
-// src/atoms/Container/ContainerInline.styles.ts
-var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor) => css`
-  display: flex;
-  flex-direction: column;
-  align-items: ${verticalAlign === "center" ? "center" : verticalAlign === "start" ? "flex-start" : verticalAlign === "end" ? "flex-end" : "stretch"};
-  justify-content: ${horizontalAlign === "center" ? "center" : horizontalAlign === "start" ? "flex-start" : horizontalAlign === "end" ? "flex-end" : "stretch"};
-  gap: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
-  width: ${size === "sm" ? "300px" : size === "md" ? "500px" : size === "lg" ? "700px" : size === "xl" ? "900px" : "500px"};
-  height: ${size === "sm" ? "200px" : size === "md" ? "300px" : size === "lg" ? "400px" : size === "xl" ? "500px" : "300px"};
-  margin: ${margin === "none" ? "0" : margin === "sm" ? theme.spacing.sm : margin === "md" ? theme.spacing.md : margin === "lg" ? theme.spacing.lg : margin === "xl" ? theme.spacing.xl : theme.spacing.md};
-  padding: ${padding === "xs" ? theme.spacing.xs : padding === "sm" ? theme.spacing.sm : padding === "md" ? theme.spacing.md : padding === "lg" ? theme.spacing.lg : padding === "xl" ? theme.spacing.xl : theme.spacing.md};
-  overflow: ${overflow === "hidden" ? "hidden" : overflow === "scroll" ? "auto" : "visible"};
-  border-radius: ${borderRadius || "0"};
-  border: ${variant === "outlined" ? `1px solid ${theme.colors.border.light}` : "none"};
-  box-shadow: ${boxShadow || "none"};
-  background-color: ${backgroundColor || "transparent"};
-  transition: all 0.2s ease;
-`;
+// src/molecules/form/FormField/FormField.tsx
+var import_react3 = __toESM(require_react(), 1);
+var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
 
-// src/atoms/Container/Container.tsx
-var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
-
-class Container extends BaseClassComponent {
-  static displayName = "Container";
+class FormField extends import_react3.PureComponent {
+  static displayName = "FormField";
   static defaultProps = {
-    className: "",
-    variant: "default",
+    type: "text",
     size: "md",
-    padding: "md",
-    margin: "none",
-    verticalAlign: "center",
-    horizontalAlign: "stretch",
-    overflow: "visible"
+    required: false,
+    disabled: false,
+    readonly: false
   };
-  getInitialState() {
-    return {};
-  }
-  renderContent() {
+  getFieldContainerStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      marginBottom: currentTheme.spacing.lg
+    };
+  };
+  getLabelStyles = () => {
+    const { theme, required } = this.props;
+    const currentTheme = theme || {};
+    return {
+      display: "block",
+      marginBottom: currentTheme.spacing.sm,
+      fontWeight: "bold",
+      color: currentTheme.colors.text.primary,
+      fontSize: currentTheme.typography.fontSize.sm
+    };
+  };
+  getInputContainerStyles = () => {
+    const { theme, error } = this.props;
+    const currentTheme = theme || {};
+    const baseStyles = {
+      position: "relative",
+      display: "flex",
+      alignItems: "center"
+    };
+    if (error) {
+      baseStyles.border = `2px solid ${currentTheme.colors.error[500]}`;
+      baseStyles.borderRadius = currentTheme.radius.md;
+    }
+    return baseStyles;
+  };
+  getInputStyles = () => {
+    const { theme, size, leftAdornment, rightAdornment, error } = this.props;
+    const currentTheme = theme || {};
+    const sizeMap = {
+      xs: { padding: "4px 8px", fontSize: "12px" },
+      sm: { padding: "6px 12px", fontSize: "14px" },
+      md: { padding: "8px 16px", fontSize: "16px" },
+      lg: { padding: "12px 20px", fontSize: "18px" },
+      xl: { padding: "16px 24px", fontSize: "20px" }
+    };
+    const baseStyles = {
+      flex: 1,
+      border: `1px solid ${error ? currentTheme.colors.error[500] : currentTheme.colors.neutral[300]}`,
+      borderRadius: currentTheme.radius.md,
+      backgroundColor: currentTheme.colors.neutral.white,
+      color: currentTheme.colors.text.primary,
+      outline: "none",
+      transition: "all 0.2s ease",
+      ...sizeMap[size || "md"]
+    };
+    if (leftAdornment) {
+      baseStyles.paddingLeft = "40px";
+    }
+    if (rightAdornment) {
+      baseStyles.paddingRight = "40px";
+    }
+    return baseStyles;
+  };
+  getAdornmentStyles = (position2) => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      position: "absolute",
+      [position2]: "12px",
+      display: "flex",
+      alignItems: "center",
+      color: currentTheme.colors.text.secondary,
+      pointerEvents: "none"
+    };
+  };
+  getErrorStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      marginTop: currentTheme.spacing.xs,
+      color: currentTheme.colors.error[500],
+      fontSize: currentTheme.typography.fontSize.xs,
+      fontWeight: "normal"
+    };
+  };
+  getHelperTextStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      marginTop: currentTheme.spacing.xs,
+      color: currentTheme.colors.text.secondary,
+      fontSize: currentTheme.typography.fontSize.xs
+    };
+  };
+  validateValue = (value) => {
+    const { validationRules, required } = this.props;
+    if (required && (!value || value.trim() === "")) {
+      return "This field is required";
+    }
+    if (validationRules && validationRules.length > 0) {
+      for (const rule of validationRules) {
+        const result = rule.validate(value);
+        if (result === false || typeof result === "string") {
+          return typeof result === "string" ? result : rule.message;
+        }
+      }
+    }
+    return null;
+  };
+  handleInputChange = (event) => {
+    const { onChange } = this.props;
+    const value = event.target.value;
+    onChange?.(value);
+  };
+  handleInputBlur = (event) => {
+    const { onBlur, value } = this.props;
+    const error = this.validateValue(value || "");
+    onBlur?.(event);
+  };
+  renderRequiredIndicator = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+      variant: "body2",
+      style: {
+        color: currentTheme.colors.error[500],
+        marginLeft: "4px",
+        fontSize: currentTheme.typography.fontSize.sm
+      },
+      children: "*"
+    }, undefined, false, undefined, this);
+  };
+  render() {
     const {
-      children,
-      className = "",
-      id,
-      testId,
-      onClick,
-      variant = "default",
+      label,
+      name,
+      value = "",
+      placeholder,
+      type = "text",
       size = "md",
-      padding = "md",
-      margin = "none",
-      maxWidth,
-      minWidth,
-      fullHeight,
-      verticalAlign = "center",
-      horizontalAlign = "stretch",
-      overflow = "visible",
-      backgroundColor,
-      borderRadius,
-      boxShadow,
-      containerClassName,
+      required = false,
+      disabled = false,
+      readonly = false,
+      error,
+      helperText,
+      leftAdornment,
+      rightAdornment,
+      className = "",
+      testId,
       theme
     } = this.props;
-    const currentTheme = theme || {};
-    const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-      className: cx(containerStyles, className, containerClassName || ""),
-      id: id?.toString(),
-      "data-testid": testId,
-      onClick,
-      children
-    }, undefined, false, undefined, this);
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      className: cx("form-field", className),
+      style: this.getFieldContainerStyles(),
+      testId,
+      theme,
+      children: [
+        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          variant: "body2",
+          style: this.getLabelStyles(),
+          children: [
+            label,
+            required && this.renderRequiredIndicator()
+          ]
+        }, undefined, true, undefined, this),
+        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
+          style: this.getInputContainerStyles(),
+          children: [
+            leftAdornment && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+              variant: "default",
+              style: this.getAdornmentStyles("left"),
+              children: leftAdornment
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("input", {
+              type,
+              name,
+              value,
+              placeholder,
+              disabled,
+              readOnly: readonly,
+              required,
+              style: this.getInputStyles(),
+              onChange: this.handleInputChange,
+              onBlur: this.handleInputBlur
+            }, undefined, false, undefined, this),
+            rightAdornment && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+              variant: "default",
+              style: this.getAdornmentStyles("right"),
+              children: rightAdornment
+            }, undefined, false, undefined, this)
+          ]
+        }, undefined, true, undefined, this),
+        error && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          variant: "caption",
+          style: this.getErrorStyles(),
+          children: error
+        }, undefined, false, undefined, this),
+        helperText && !error && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          variant: "caption",
+          style: this.getHelperTextStyles(),
+          children: helperText
+        }, undefined, false, undefined, this)
+      ]
+    }, undefined, true, undefined, this);
   }
 }
-var Container_default = Container;
 // src/organisms/Header/Header.tsx
-var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime6 = __toESM(require_jsx_dev_runtime(), 1);
 
 class Header extends BaseClassComponent {
   static displayName = "Header";
-  searchInputRef = import_react3.createRef();
+  searchInputRef = import_react4.createRef();
   static defaultProps = {
     variant: "default",
     sticky: false,
@@ -3423,9 +3642,9 @@ class Header extends BaseClassComponent {
   };
   renderLogo = () => {
     const { title, logo, theme } = this.props;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
       className: logoSectionStyles(theme),
-      children: logo || /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+      children: logo || /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
         className: "logo",
         children: title || "QuietSpace"
       }, undefined, false, undefined, this)
@@ -3436,9 +3655,9 @@ class Header extends BaseClassComponent {
     const { activeNavItem } = this.state;
     if (!navigation || navigation.length === 0)
       return null;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("nav", {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("nav", {
       className: navigationStyles(theme),
-      children: navigation.map((item) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("a", {
+      children: navigation.map((item) => /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("a", {
         href: item.href,
         className: navItemStyles(theme, item.key === activeNavItem, item.disabled),
         onClick: () => this.handleNavItemClick(item),
@@ -3446,7 +3665,7 @@ class Header extends BaseClassComponent {
         children: [
           item.icon,
           item.label,
-          item.badge && item.badge > 0 && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("span", {
+          item.badge && item.badge > 0 && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("span", {
             className: badgeStyles(theme),
             children: item.badge > 99 ? "99+" : item.badge
           }, undefined, false, undefined, this)
@@ -3454,27 +3673,30 @@ class Header extends BaseClassComponent {
       }, item.key, true, undefined, this))
     }, undefined, false, undefined, this);
   };
-  renderSearch = () => {
+  renderSearchInput = () => {
     const { search, theme } = this.props;
-    const { isSearchOpen, searchQuery } = this.state;
-    if (!search?.enabled)
+    const { searchQuery, isSearchOpen } = this.state;
+    if (!search)
       return null;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
-      className: cx(searchContainerStyles(theme, isSearchOpen), "search-container"),
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+      variant: "default",
+      className: searchContainerStyles(theme),
       children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("button", {
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("button", {
+          type: "button",
           onClick: this.handleSearchToggle,
           "aria-label": "Toggle search",
           children: "\uD83D\uDD0D"
         }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("input", {
-          ref: this.searchInputRef,
-          type: "text",
-          className: "search-input",
-          placeholder: search.placeholder,
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(FormField, {
+          label: "",
+          name: "search",
           value: searchQuery,
-          onChange: this.handleSearchChange,
-          onKeyDown: (e) => e.key === "Enter" && this.handleSearchSubmit(e)
+          placeholder: search.placeholder,
+          type: "text",
+          size: "sm",
+          onChange: (value) => this.handleSearchChange({ target: { value } }),
+          theme
         }, undefined, false, undefined, this)
       ]
     }, undefined, true, undefined, this);
@@ -3484,43 +3706,43 @@ class Header extends BaseClassComponent {
     const { isUserMenuOpen } = this.state;
     if (!userMenu)
       return null;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
       variant: "default",
       className: userMenuStyles(theme),
       children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("div", {
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
           onClick: this.handleUserMenuToggle,
           role: "button",
           tabIndex: 0,
           onKeyDown: (e) => e.key === "Enter" && this.handleUserMenuToggle(),
           children: [
-            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
               variant: "default",
               className: "user-avatar",
-              children: userMenu.avatar ? /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("img", {
+              children: userMenu.avatar ? /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("img", {
                 src: userMenu.avatar,
                 alt: userMenu.name
-              }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+              }, undefined, false, undefined, this) : /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
                 variant: "body1",
                 children: userMenu.name.charAt(0).toUpperCase()
               }, undefined, false, undefined, this)
             }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
               variant: "default",
               className: "user-info",
               children: [
-                /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+                /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
                   variant: "default",
                   className: "user-name",
-                  children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+                  children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
                     variant: "body2",
                     children: userMenu.name
                   }, undefined, false, undefined, this)
                 }, undefined, false, undefined, this),
-                userMenu.email && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+                userMenu.email && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
                   variant: "default",
                   className: "user-email",
-                  children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+                  children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
                     variant: "caption",
                     children: userMenu.email
                   }, undefined, false, undefined, this)
@@ -3529,10 +3751,10 @@ class Header extends BaseClassComponent {
             }, undefined, true, undefined, this)
           ]
         }, undefined, true, undefined, this),
-        isUserMenuOpen && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        isUserMenuOpen && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: "user-dropdown",
-          children: userMenu.menuItems.map((item) => /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
+          children: userMenu.menuItems.map((item) => /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Button_default, {
             variant: "ghost",
             size: "sm",
             theme,
@@ -3541,11 +3763,11 @@ class Header extends BaseClassComponent {
             onClick: () => this.handleNavItemClick(item),
             disabled: item.disabled,
             children: [
-              /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+              /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
                 variant: "body2",
                 children: item.icon
               }, undefined, false, undefined, this),
-              /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+              /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
                 variant: "body2",
                 children: item.label
               }, undefined, false, undefined, this)
@@ -3558,24 +3780,24 @@ class Header extends BaseClassComponent {
   renderMobileMenu = () => {
     const { theme } = this.props;
     const { isMobileMenuOpen } = this.state;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(jsx_dev_runtime5.Fragment, {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(jsx_dev_runtime6.Fragment, {
       children: [
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Button_default, {
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Button_default, {
           variant: "ghost",
           size: "sm",
           theme,
           className: mobileMenuStyles(theme),
           onClick: this.handleMobileMenuToggle,
           "aria-label": "Toggle mobile menu",
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
             variant: "body1",
             children: "☰"
           }, undefined, false, undefined, this)
         }, undefined, false, undefined, this),
-        isMobileMenuOpen && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        isMobileMenuOpen && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: "mobile-menu-overlay",
-          children: /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
             variant: "default",
             className: "mobile-menu",
             children: this.renderNavigation()
@@ -3595,18 +3817,18 @@ class Header extends BaseClassComponent {
       theme,
       ...rest
     } = this.props;
-    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("header", {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("header", {
       className: cx(headerContainerStyles(theme, variant, sticky, shadow, height), className || ""),
       "data-testid": testId,
       ...rest,
       children: [
         this.renderLogo(),
         this.renderNavigation(),
-        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: actionsSectionStyles(theme),
           children: [
-            this.renderSearch(),
+            this.renderSearchInput(),
             this.renderUserMenu(),
             this.renderMobileMenu()
           ]

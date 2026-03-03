@@ -7,6 +7,8 @@ import { createFooterLinkStyles, createFooterSectionStyles, createFooterStyles, 
 import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
 import Text from '../../atoms/Text';
+// Import molecules for molecular composition
+import { FormField } from '../../molecules/form/FormField';
 
 /**
  * Footer Organism Component
@@ -238,66 +240,40 @@ class Footer extends PureComponent<IFooterProps, IFooterState> {
         )}
 
         {!isNewsletterSubscribed ? (
-          <form
-            className={css`
-              display: flex;
-              gap: ${theme.spacing.sm};
-            `}
-            onSubmit={(e: React.FormEvent) => {
-              e.preventDefault();
-              const formData = new FormData(e.currentTarget);
-              const email = formData.get('email') as string;
-              this.handleNewsletterSubscribe(email);
-            }}
-          >
-            <input
-              type="email"
+          <Container variant="default" style={{ display: 'flex', gap: theme.spacing.sm }}>
+            <FormField
+              label=""
               name="email"
               placeholder="Enter your email"
-              className={css`
-                flex: 1;
-                padding: ${theme.spacing.sm} ${theme.spacing.md};
-                border: 1px solid ${theme.colors.neutral[300]};
-                border-radius: ${theme.radius.sm};
-                font-size: ${theme.typography.fontSize.base};
-                outline: none;
-                
-                &:focus {
-                  border-color: ${theme.colors.brand[500]};
-                  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-                }
-              `}
+              type="email"
+              size="sm"
               required
+              style={{ flex: 1 }}
+              theme={theme}
             />
-
-            <button
-              type="submit"
-              className={css`
-                background-color: ${theme.colors.brand[500]};
-                color: ${theme.colors.background.transparent};
-                border: none;
-                padding: ${theme.spacing.sm} ${theme.spacing.lg};
-                border-radius: ${theme.radius.sm};
-                font-weight: ${theme.typography.fontWeight.medium};
-                cursor: pointer;
-                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                
-                &:hover {
-                  background-color: ${theme.colors.brand[600]};
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                const emailInput = document.querySelector('input[name="email"]') as HTMLInputElement;
+                const email = emailInput?.value;
+                if (email) {
+                  this.handleNewsletterSubscribe(email);
                 }
-              `}
+              }}
+              theme={theme}
             >
               Subscribe
-            </button>
-          </form>
+            </Button>
+          </Container>
         ) : (
-          <div className={css`
-            text-align: center;
-            color: ${theme.colors.semantic.success};
-            font-weight: ${theme.typography.fontWeight.medium};
-          `}>
+          <Container variant="default" style={{
+            textAlign: 'center',
+            color: theme.colors.semantic.success,
+            fontWeight: theme.typography.fontWeight.medium
+          }}>
             ✓ Successfully subscribed!
-          </div>
+          </Container>
         )}
       </div>
     );

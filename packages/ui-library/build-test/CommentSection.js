@@ -1071,7 +1071,7 @@ var require_jsx_dev_runtime = __commonJS((exports, module) => {
 });
 
 // src/organisms/CommentSection/CommentSection.tsx
-var import_react3 = __toESM(require_react(), 1);
+var import_react4 = __toESM(require_react(), 1);
 
 // ../../node_modules/@emotion/sheet/dist/emotion-sheet.development.esm.js
 var isDevelopment = true;
@@ -2479,12 +2479,6 @@ var createReplyStyles = (theme) => css`
   padding: ${theme.spacing.lg};
   margin-top: ${theme.spacing.md};
 `;
-var createCommentFormStyles = (theme) => css`
-  background-color: ${theme.colors.neutral[50]};
-  border: 1px solid ${theme.colors.neutral[200]};
-  border-radius: ${theme.radius.md};
-  padding: ${theme.spacing.lg};
-`;
 var createLoadMoreStyles = (theme) => css`
   background-color: ${theme.colors.brand[500]};
   color: ${theme.colors.background.transparent};
@@ -2597,9 +2591,456 @@ var getCommentSectionPadding = (theme, size) => {
   }
 };
 
+// src/atoms/Button/Button.tsx
+var React = __toESM(require_react(), 1);
+
+// src/atoms/Button/styles/Button.styles.ts
+var getTransition = (theme, properties, duration, easing) => {
+  const durationValue = duration || theme.animation.duration.fast;
+  const easingValue = easing || theme.animation.easing.ease;
+  return `${properties} ${durationValue} ${easingValue}`;
+};
+var getFocusStyles = (theme, color) => css`
+    outline: 2px solid ${color};
+    outline-offset: 2px;
+`;
+var getButtonVariantStyles = (variant, theme) => {
+  const variantStyles = {
+    primary: css`
+            background-color: ${theme.colors.brand[500]};
+            color: ${theme.colors.text.inverse};
+        `,
+    secondary: css`
+            background-color: ${theme.colors.background.secondary};
+            color: ${theme.colors.text.primary};
+        `,
+    success: css`
+            background-color: ${theme.colors.semantic.success};
+            color: ${theme.colors.text.inverse};
+        `,
+    warning: css`
+            background-color: ${theme.colors.semantic.warning};
+            color: ${theme.colors.text.inverse};
+        `,
+    danger: css`
+            background-color: ${theme.colors.semantic.error};
+            color: ${theme.colors.text.inverse};
+        `,
+    info: css`
+            background-color: ${theme.colors.semantic.info};
+            color: ${theme.colors.text.inverse};
+        `,
+    light: css`
+            background-color: ${theme.colors.background.tertiary};
+            color: ${theme.colors.text.primary};
+        `,
+    dark: css`
+            background-color: ${theme.colors.text.primary};
+            color: ${theme.colors.text.inverse};
+        `
+  };
+  return variantStyles[variant] || variantStyles.primary;
+};
+var getSizeStyles = (size, theme) => {
+  const sizeStyles = {
+    xs: css`
+            padding: ${theme.spacing.xs} ${theme.spacing.sm};
+            font-size: ${theme.typography.fontSize.xs};
+        `,
+    sm: css`
+            padding: ${theme.spacing.sm} ${theme.spacing.md};
+            font-size: ${theme.typography.fontSize.sm};
+        `,
+    md: css`
+            padding: ${theme.spacing.md} ${theme.spacing.lg};
+            font-size: ${theme.typography.fontSize.base};
+        `,
+    lg: css`
+            padding: ${theme.spacing.lg} ${theme.spacing.xl};
+            font-size: ${theme.typography.fontSize.lg};
+        `,
+    xl: css`
+            padding: ${theme.spacing.xl} ${theme.spacing["3xl"]};
+            font-size: ${theme.typography.fontSize.xl};
+        `
+  };
+  return sizeStyles[size] || sizeStyles.md;
+};
+var createButtonStyles = (theme, variant = "primary", size = "md", options) => {
+  const baseStyles = css`
+        box-sizing: border-box;
+        border: none;
+        cursor: pointer;
+        font-family: inherit;
+        ${getTransition(theme, "all", "fast", "ease")};
+        outline: none;
+        border-radius: ${theme.radius.md};
+        
+        ${options?.disabled && css`
+            opacity: 0.6;
+            cursor: not-allowed;
+        `}
+        
+        &:focus:not(:disabled) {
+            ${getFocusStyles(theme, theme.colors.brand[500])}
+        }
+        
+        ${getButtonVariantStyles(variant, theme)}
+        ${getSizeStyles(size, theme)}
+        
+        ${options?.fullWidth && css`
+            width: 100%;
+        `}
+        
+        ${options?.rounded && css`
+            border-radius: 9999px;
+        `}
+        
+        ${options?.outlined && css`
+            background: transparent;
+            border: ${theme.border.sm} solid ${theme.colors.brand[500]};
+            color: ${theme.colors.brand[500]};
+        `}
+        
+        ${options?.gradient && css`
+            background: linear-gradient(45deg, ${theme.colors.brand[500]}, ${theme.colors.brand[600]});
+            color: ${theme.colors.text.inverse};
+            border: none;
+        `}
+        
+        &:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: ${theme.shadows.sm};
+        }
+        
+        &:active:not(:disabled) {
+            transform: translateY(0);
+        }
+    `;
+  return baseStyles;
+};
+var getButtonAnimationStyles = (animation, theme) => {
+  const animationStyles = {
+    none: "",
+    scale: css`
+            &:hover:not(:disabled) {
+                transform: scale(1.05);
+            }
+            &:active:not(:disabled) {
+                transform: scale(0.95);
+            }
+        `,
+    slide: css`
+            &:hover:not(:disabled) {
+                transform: translateY(-2px);
+            }
+            &:active:not(:disabled) {
+                transform: translateY(0);
+            }
+        `,
+    fade: css`
+            &:hover:not(:disabled) {
+                opacity: 0.8;
+            }
+            &:active:not(:disabled) {
+                opacity: 0.6;
+            }
+        `,
+    bounce: css`
+            &:hover:not(:disabled) {
+                animation: bounce 0.6s ease-in-out;
+            }
+            @keyframes bounce {
+                0%, 20%, 53%, 80%, 100% {
+                    transform: translateY(0);
+                }
+                40%, 43% {
+                    transform: translateY(-8px);
+                }
+                70% {
+                    transform: translateY(-4px);
+                }
+                90% {
+                    transform: translateY(-2px);
+                }
+            }
+        `
+  };
+  return animationStyles[animation] || animationStyles.none;
+};
+var getButtonShapeStyles = (shape, theme) => {
+  const shapeStyles = {
+    default: css`
+            border-radius: ${theme.radius.md};
+        `,
+    pill: css`
+            border-radius: 9999px;
+        `,
+    square: css`
+            border-radius: 0;
+        `,
+    rounded: css`
+            border-radius: ${theme.radius.lg};
+        `
+  };
+  return shapeStyles[shape] || shapeStyles.default;
+};
+var getButtonElevationStyles = (elevation, theme) => {
+  const elevationStyles = {
+    none: "",
+    sm: css`box-shadow: ${theme.shadows.sm};`,
+    md: css`box-shadow: ${theme.shadows.md};`,
+    lg: css`box-shadow: ${theme.shadows.lg};`
+  };
+  return elevationStyles[elevation] || elevationStyles.none;
+};
+var getLoadingSpinnerStyles = (theme) => css`
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid ${theme.colors.text.inverse};
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+`;
+var createInteractiveButtonStyles = (theme, variant = "primary", size = "md", options = {}) => {
+  const baseStyles = createButtonStyles(theme, variant, size, options);
+  const animationStyles = options.animation ? getButtonAnimationStyles(options.animation, theme) : "";
+  const shapeStyles = options.shape ? getButtonShapeStyles(options.shape, theme) : "";
+  const elevationStyles = options.elevation ? getButtonElevationStyles(options.elevation, theme) : "";
+  const activeStyles = options.active ? css`
+        transform: scale(0.98);
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    ` : "";
+  return css`
+        ${baseStyles}
+        ${animationStyles}
+        ${shapeStyles}
+        ${elevationStyles}
+        ${activeStyles}
+        
+        ${options.loading && css`
+            pointer-events: none;
+            opacity: 0.7;
+            
+            .button-loading-spinner {
+                ${getLoadingSpinnerStyles(theme)}
+                margin-right: 8px;
+            }
+        `}
+    `;
+};
+
+// src/atoms/Button/Button.tsx
+var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
+
+class Button extends React.PureComponent {
+  static defaultProps = {
+    variant: "primary",
+    size: "md",
+    fullWidth: false,
+    rounded: false,
+    outlined: false,
+    gradient: false,
+    loading: false,
+    disabled: false,
+    type: "button",
+    className: "",
+    testId: "button",
+    animation: "none",
+    shape: "default",
+    elevation: "none",
+    showSpinner: true,
+    active: false
+  };
+  constructor(props) {
+    super(props);
+    this.state = {
+      isInternalLoading: false,
+      error: null
+    };
+  }
+  validateProps = (props) => {
+    const { variant, size, type } = props;
+    const validVariants = ["primary", "secondary", "success", "warning", "danger", "info", "light", "dark"];
+    const validSizes = ["xs", "sm", "md", "lg", "xl"];
+    const validTypes = ["button", "submit", "reset"];
+    return validVariants.includes(variant || "primary") && validSizes.includes(size || "md") && validTypes.includes(type || "button");
+  };
+  validateTheme = () => {
+    if (!this.props.theme) {
+      throw new Error("Button component requires a theme prop");
+    }
+  };
+  getTheme = () => {
+    this.validateTheme();
+    return this.props.theme;
+  };
+  handleClick = (event) => {
+    const { disabled, loading, onClick } = this.props;
+    if (disabled || loading) {
+      event.preventDefault();
+      return;
+    }
+    try {
+      onClick?.(event);
+    } catch (error) {
+      console.error("Error occurred during click event:", error);
+    }
+  };
+  handleFocus = (event) => {
+    const { onFocus } = this.props;
+    onFocus?.(event);
+  };
+  handleBlur = (event) => {
+    const { onBlur } = this.props;
+    onBlur?.(event);
+  };
+  handleMouseEnter = (event) => {
+    const { onMouseEnter } = this.props;
+    onMouseEnter?.(event);
+  };
+  handleMouseLeave = (event) => {
+    const { onMouseLeave } = this.props;
+    onMouseLeave?.(event);
+  };
+  handleKeyDown = (event) => {
+    const { onKeyDown } = this.props;
+    onKeyDown?.(event);
+  };
+  handleSubmit = (event) => {
+    const { onSubmit } = this.props;
+    onSubmit?.(event);
+  };
+  render() {
+    const {
+      variant = "primary",
+      size = "md",
+      fullWidth = false,
+      rounded = false,
+      outlined = false,
+      gradient = false,
+      loading = false,
+      disabled = false,
+      className = "",
+      testId = "button",
+      type = "button",
+      href,
+      target,
+      rel,
+      onClick,
+      onSubmit,
+      onFocus,
+      onBlur,
+      onMouseEnter,
+      onMouseLeave,
+      onKeyDown,
+      children,
+      ariaLabel,
+      ariaDescribedBy,
+      pressed = false,
+      autoFocus = false,
+      form,
+      formAction,
+      formMethod,
+      formNoValidate = false,
+      formTarget,
+      animation = "none",
+      shape = "default",
+      elevation = "none",
+      showSpinner = true,
+      loadingText,
+      iconPosition = "left",
+      active = false,
+      styleConfig,
+      theme,
+      ...rest
+    } = this.props;
+    if (!this.validateProps({ variant, size, type })) {
+      console.warn("Button: Invalid props provided", { variant, size, type });
+    }
+    const buttonTheme = this.getTheme();
+    const interactiveOptions = {
+      fullWidth,
+      rounded,
+      outlined,
+      gradient,
+      loading,
+      disabled,
+      animation,
+      shape,
+      elevation,
+      active
+    };
+    const buttonStyles = createInteractiveButtonStyles(buttonTheme, variant, size, interactiveOptions);
+    const combinedClassName = [
+      buttonStyles,
+      className
+    ].filter(Boolean).join(" ");
+    const accessibilityProps = {
+      "aria-label": ariaLabel,
+      "aria-describedby": ariaDescribedBy,
+      "aria-pressed": pressed,
+      "aria-disabled": disabled,
+      "auto-focus": autoFocus
+    };
+    const isLink = !!href;
+    const ElementType = isLink ? "a" : "button";
+    const renderContent = () => {
+      if (loading && showSpinner) {
+        return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(jsx_dev_runtime.Fragment, {
+          children: [
+            /* @__PURE__ */ jsx_dev_runtime.jsxDEV("span", {
+              className: "button-loading-spinner"
+            }, undefined, false, undefined, this),
+            loadingText || children
+          ]
+        }, undefined, true, undefined, this);
+      }
+      return children;
+    };
+    const buttonProps = {
+      type,
+      disabled,
+      form,
+      formAction,
+      formMethod,
+      formNoValidate,
+      formTarget
+    };
+    const anchorProps = {
+      href,
+      target,
+      rel: rel || (target === "_blank" ? "noopener noreferrer" : undefined)
+    };
+    const commonProps = {
+      className: combinedClassName,
+      "data-testid": testId,
+      onClick: this.handleClick,
+      onFocus: this.handleFocus,
+      onBlur: this.handleBlur,
+      onMouseEnter: this.handleMouseEnter,
+      onMouseLeave: this.handleMouseLeave,
+      onKeyDown: this.handleKeyDown,
+      ...accessibilityProps,
+      ...isLink ? {} : buttonProps,
+      ...isLink ? anchorProps : {},
+      ...rest
+    };
+    return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(ElementType, {
+      ...commonProps,
+      children: renderContent()
+    }, undefined, false, undefined, this);
+  }
+}
+var Button_default = Button;
 // src/atoms/Text/Text.tsx
 var import_react = __toESM(require_react(), 1);
-var jsx_dev_runtime = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
 
 class Text extends import_react.PureComponent {
   static displayName = "Text";
@@ -2745,7 +3186,7 @@ class Text extends import_react.PureComponent {
       ${this.getResponsiveStyles()}
     `;
     const Component = as;
-    return /* @__PURE__ */ jsx_dev_runtime.jsxDEV(Component, {
+    return /* @__PURE__ */ jsx_dev_runtime2.jsxDEV(Component, {
       className: cx(textStyles, className),
       "data-testid": testId,
       id,
@@ -2761,7 +3202,7 @@ class Text extends import_react.PureComponent {
 var Text_default = Text;
 // src/components/base/BaseClassComponent.tsx
 var import_react2 = __toESM(require_react(), 1);
-var jsx_dev_runtime2 = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
 
 class BaseClassComponent extends import_react2.Component {
   constructor(props) {
@@ -2814,7 +3255,7 @@ var createContainerInlineStyles = (theme, verticalAlign, horizontalAlign, paddin
 `;
 
 // src/atoms/Container/Container.tsx
-var jsx_dev_runtime3 = __toESM(require_jsx_dev_runtime(), 1);
+var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
 
 class Container extends BaseClassComponent {
   static displayName = "Container";
@@ -2852,11 +3293,12 @@ class Container extends BaseClassComponent {
       borderRadius,
       boxShadow,
       containerClassName,
+      as: Component2 = "div",
       theme
     } = this.props;
     const currentTheme = theme || {};
     const containerStyles = createContainerInlineStyles(currentTheme, verticalAlign, horizontalAlign, padding, size, margin, overflow, borderRadius, variant, boxShadow, backgroundColor);
-    return /* @__PURE__ */ jsx_dev_runtime3.jsxDEV("div", {
+    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Component2, {
       className: cx(containerStyles, className, containerClassName || ""),
       id: id?.toString(),
       "data-testid": testId,
@@ -2866,10 +3308,228 @@ class Container extends BaseClassComponent {
   }
 }
 var Container_default = Container;
-// src/organisms/CommentSection/CommentSection.tsx
-var jsx_dev_runtime4 = __toESM(require_jsx_dev_runtime(), 1);
+// src/molecules/form/FormField/FormField.tsx
+var import_react3 = __toESM(require_react(), 1);
+var jsx_dev_runtime5 = __toESM(require_jsx_dev_runtime(), 1);
 
-class CommentSection extends import_react3.PureComponent {
+class FormField extends import_react3.PureComponent {
+  static displayName = "FormField";
+  static defaultProps = {
+    type: "text",
+    size: "md",
+    required: false,
+    disabled: false,
+    readonly: false
+  };
+  getFieldContainerStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      marginBottom: currentTheme.spacing.lg
+    };
+  };
+  getLabelStyles = () => {
+    const { theme, required } = this.props;
+    const currentTheme = theme || {};
+    return {
+      display: "block",
+      marginBottom: currentTheme.spacing.sm,
+      fontWeight: "bold",
+      color: currentTheme.colors.text.primary,
+      fontSize: currentTheme.typography.fontSize.sm
+    };
+  };
+  getInputContainerStyles = () => {
+    const { theme, error } = this.props;
+    const currentTheme = theme || {};
+    const baseStyles = {
+      position: "relative",
+      display: "flex",
+      alignItems: "center"
+    };
+    if (error) {
+      baseStyles.border = `2px solid ${currentTheme.colors.error[500]}`;
+      baseStyles.borderRadius = currentTheme.radius.md;
+    }
+    return baseStyles;
+  };
+  getInputStyles = () => {
+    const { theme, size, leftAdornment, rightAdornment, error } = this.props;
+    const currentTheme = theme || {};
+    const sizeMap = {
+      xs: { padding: "4px 8px", fontSize: "12px" },
+      sm: { padding: "6px 12px", fontSize: "14px" },
+      md: { padding: "8px 16px", fontSize: "16px" },
+      lg: { padding: "12px 20px", fontSize: "18px" },
+      xl: { padding: "16px 24px", fontSize: "20px" }
+    };
+    const baseStyles = {
+      flex: 1,
+      border: `1px solid ${error ? currentTheme.colors.error[500] : currentTheme.colors.neutral[300]}`,
+      borderRadius: currentTheme.radius.md,
+      backgroundColor: currentTheme.colors.neutral.white,
+      color: currentTheme.colors.text.primary,
+      outline: "none",
+      transition: "all 0.2s ease",
+      ...sizeMap[size || "md"]
+    };
+    if (leftAdornment) {
+      baseStyles.paddingLeft = "40px";
+    }
+    if (rightAdornment) {
+      baseStyles.paddingRight = "40px";
+    }
+    return baseStyles;
+  };
+  getAdornmentStyles = (position2) => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      position: "absolute",
+      [position2]: "12px",
+      display: "flex",
+      alignItems: "center",
+      color: currentTheme.colors.text.secondary,
+      pointerEvents: "none"
+    };
+  };
+  getErrorStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      marginTop: currentTheme.spacing.xs,
+      color: currentTheme.colors.error[500],
+      fontSize: currentTheme.typography.fontSize.xs,
+      fontWeight: "normal"
+    };
+  };
+  getHelperTextStyles = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return {
+      marginTop: currentTheme.spacing.xs,
+      color: currentTheme.colors.text.secondary,
+      fontSize: currentTheme.typography.fontSize.xs
+    };
+  };
+  validateValue = (value) => {
+    const { validationRules, required } = this.props;
+    if (required && (!value || value.trim() === "")) {
+      return "This field is required";
+    }
+    if (validationRules && validationRules.length > 0) {
+      for (const rule of validationRules) {
+        const result = rule.validate(value);
+        if (result === false || typeof result === "string") {
+          return typeof result === "string" ? result : rule.message;
+        }
+      }
+    }
+    return null;
+  };
+  handleInputChange = (event) => {
+    const { onChange } = this.props;
+    const value = event.target.value;
+    onChange?.(value);
+  };
+  handleInputBlur = (event) => {
+    const { onBlur, value } = this.props;
+    const error = this.validateValue(value || "");
+    onBlur?.(event);
+  };
+  renderRequiredIndicator = () => {
+    const { theme } = this.props;
+    const currentTheme = theme || {};
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+      variant: "body2",
+      style: {
+        color: currentTheme.colors.error[500],
+        marginLeft: "4px",
+        fontSize: currentTheme.typography.fontSize.sm
+      },
+      children: "*"
+    }, undefined, false, undefined, this);
+  };
+  render() {
+    const {
+      label,
+      name,
+      value = "",
+      placeholder,
+      type = "text",
+      size = "md",
+      required = false,
+      disabled = false,
+      readonly = false,
+      error,
+      helperText,
+      leftAdornment,
+      rightAdornment,
+      className = "",
+      testId,
+      theme
+    } = this.props;
+    return /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+      variant: "default",
+      className: cx("form-field", className),
+      style: this.getFieldContainerStyles(),
+      testId,
+      theme,
+      children: [
+        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          variant: "body2",
+          style: this.getLabelStyles(),
+          children: [
+            label,
+            required && this.renderRequiredIndicator()
+          ]
+        }, undefined, true, undefined, this),
+        /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+          variant: "default",
+          style: this.getInputContainerStyles(),
+          children: [
+            leftAdornment && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+              variant: "default",
+              style: this.getAdornmentStyles("left"),
+              children: leftAdornment
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime5.jsxDEV("input", {
+              type,
+              name,
+              value,
+              placeholder,
+              disabled,
+              readOnly: readonly,
+              required,
+              style: this.getInputStyles(),
+              onChange: this.handleInputChange,
+              onBlur: this.handleInputBlur
+            }, undefined, false, undefined, this),
+            rightAdornment && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Container_default, {
+              variant: "default",
+              style: this.getAdornmentStyles("right"),
+              children: rightAdornment
+            }, undefined, false, undefined, this)
+          ]
+        }, undefined, true, undefined, this),
+        error && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          variant: "caption",
+          style: this.getErrorStyles(),
+          children: error
+        }, undefined, false, undefined, this),
+        helperText && !error && /* @__PURE__ */ jsx_dev_runtime5.jsxDEV(Text_default, {
+          variant: "caption",
+          style: this.getHelperTextStyles(),
+          children: helperText
+        }, undefined, false, undefined, this)
+      ]
+    }, undefined, true, undefined, this);
+  }
+}
+// src/organisms/CommentSection/CommentSection.tsx
+var jsx_dev_runtime6 = __toESM(require_jsx_dev_runtime(), 1);
+
+class CommentSection extends import_react4.PureComponent {
   constructor(props) {
     super(props);
     this.state = {
@@ -2918,7 +3578,7 @@ class CommentSection extends import_react3.PureComponent {
     const { replyingTo } = this.state;
     const commentStyles = createCommentStyles(theme);
     const isReplying = replyingTo === comment2.id;
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
       className: css`
           ${commentStyles}
           ${isReplying && css`
@@ -2927,7 +3587,7 @@ class CommentSection extends import_react3.PureComponent {
           `}
         `,
       children: [
-        showAvatars && comment2.author && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+        showAvatars && comment2.author && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
           className: css`
             display: flex;
             align-items: flex-start;
@@ -2935,7 +3595,7 @@ class CommentSection extends import_react3.PureComponent {
             margin-bottom: ${theme.spacing.md};
           `,
           children: [
-            comment2.author.avatar && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("img", {
+            comment2.author.avatar && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("img", {
               src: comment2.author.avatar,
               alt: comment2.author.name,
               className: css`
@@ -2945,12 +3605,12 @@ class CommentSection extends import_react3.PureComponent {
                   object-fit: cover;
                 `
             }, undefined, false, undefined, this),
-            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
               className: css`
               flex: 1;
             `,
               children: [
-                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+                /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
                   className: css`
                 display: flex;
                 align-items: center;
@@ -2958,7 +3618,7 @@ class CommentSection extends import_react3.PureComponent {
                 margin-bottom: ${theme.spacing.xs};
               `,
                   children: [
-                    /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+                    /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
                       className: css`
                   font-weight: ${theme.typography.fontWeight.semibold};
                   color: ${theme.colors.text.primary};
@@ -2966,7 +3626,7 @@ class CommentSection extends import_react3.PureComponent {
                 `,
                       children: comment2.author.name
                     }, undefined, false, undefined, this),
-                    showDates && comment2.date && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+                    showDates && comment2.date && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
                       className: css`
                     font-size: ${theme.typography.fontSize.sm};
                     color: ${theme.colors.text.secondary};
@@ -2976,7 +3636,7 @@ class CommentSection extends import_react3.PureComponent {
                     }, undefined, false, undefined, this)
                   ]
                 }, undefined, true, undefined, this),
-                comment2.content && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+                comment2.content && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
                   className: css`
                   line-height: 1.6;
                   color: ${theme.colors.text.primary};
@@ -2988,7 +3648,7 @@ class CommentSection extends import_react3.PureComponent {
             }, undefined, true, undefined, this)
           ]
         }, undefined, true, undefined, this),
-        showActions && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+        showActions && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
           className: css`
             display: flex;
             gap: ${theme.spacing.sm};
@@ -2996,7 +3656,7 @@ class CommentSection extends import_react3.PureComponent {
             margin-top: ${theme.spacing.md};
           `,
           children: [
-            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("button", {
               className: css`
                 background-color: ${comment2.isLiked ? theme.colors.semantic.error : theme.colors.neutral[100]};
                 color: ${comment2.isLiked ? theme.colors.background.transparent : theme.colors.text.primary};
@@ -3017,15 +3677,15 @@ class CommentSection extends import_react3.PureComponent {
               `,
               onClick: () => this.handleCommentLike(comment2.id),
               children: [
-                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
+                /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("span", {
                   children: "❤️"
                 }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
+                /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("span", {
                   children: comment2.likes || 0
                 }, undefined, false, undefined, this)
               ]
             }, undefined, true, undefined, this),
-            /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("button", {
               className: css`
                 background-color: ${theme.colors.neutral[100]};
                 color: ${theme.colors.text.primary};
@@ -3046,10 +3706,10 @@ class CommentSection extends import_react3.PureComponent {
               `,
               onClick: () => this.handleCommentReply(comment2.id),
               children: [
-                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
+                /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("span", {
                   children: "\uD83D\uDCAC"
                 }, undefined, false, undefined, this),
-                /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("span", {
+                /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("span", {
                   children: comment2.replies || 0
                 }, undefined, false, undefined, this)
               ]
@@ -3062,103 +3722,70 @@ class CommentSection extends import_react3.PureComponent {
   renderReplyForm = (parentId) => {
     const { theme, placeholder = "Write a reply..." } = this.props;
     const { isLoading } = this.state;
-    const formStyles = createCommentFormStyles(theme);
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-      className: css`
-        ${formStyles}
-        margin-top: ${theme.spacing.lg};
-      `,
-      children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("form", {
-        onSubmit: (e) => {
-          e.preventDefault();
-          const formData = new FormData(e.currentTarget);
-          const content = formData.get("content");
-          this.handleCommentSubmit(content, parentId);
-        },
-        children: [
-          /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("textarea", {
-            name: "content",
-            placeholder,
-            className: css`
-              width: 100%;
-              min-height: 80px;
-              padding: ${theme.spacing.md};
-              border: 1px solid ${theme.colors.neutral[300]};
-              border-radius: ${theme.radius.md};
-              font-family: ${theme.typography.fontFamily.sans[0]};
-              font-size: ${theme.typography.fontSize.base};
-              resize: vertical;
-              outline: none;
-              
-              &:focus {
-                border-color: ${theme.colors.brand[500]};
-                box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-              }
-            `,
-            disabled: isLoading
-          }, undefined, false, undefined, this),
-          /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
-            className: css`
-            display: flex;
-            gap: ${theme.spacing.sm};
-            margin-top: ${theme.spacing.md};
-          `,
-            children: [
-              /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
-                type: "submit",
-                className: css`
-                background-color: ${theme.colors.brand[500]};
-                color: ${theme.colors.background.transparent};
-                border: none;
-                padding: ${theme.spacing.sm} ${theme.spacing.lg};
-                border-radius: ${theme.radius.md};
-                font-weight: ${theme.typography.fontWeight.medium};
-                cursor: pointer;
-                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                
-                &:hover {
-                  background-color: ${theme.colors.brand[600]};
-                }
-                
-                &:disabled {
-                  opacity: 0.7;
-                  cursor: not-allowed;
-                }
-              `,
-                disabled: isLoading,
-                children: isLoading ? "Posting..." : "Reply"
-              }, undefined, false, undefined, this),
-              /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
-                type: "button",
-                className: css`
-                background-color: ${theme.colors.neutral[100]};
-                color: ${theme.colors.text.primary};
-                border: 1px solid ${theme.colors.neutral[200]};
-                padding: ${theme.spacing.sm} ${theme.spacing.lg};
-                border-radius: ${theme.radius.md};
-                font-weight: ${theme.typography.fontWeight.medium};
-                cursor: pointer;
-                transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-                
-                &:hover {
-                  background-color: ${theme.colors.neutral[200]};
-                  border-color: ${theme.colors.neutral[300]};
-                }
-              `,
-                onClick: () => this.setState({ replyingTo: null }),
+    const currentTheme = theme || {};
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+      variant: "default",
+      style: {
+        marginTop: currentTheme.spacing.lg,
+        padding: currentTheme.spacing.md,
+        backgroundColor: currentTheme.colors.neutral[50],
+        borderRadius: currentTheme.radius.md,
+        border: `1px solid ${currentTheme.colors.neutral[200]}`
+      },
+      children: [
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(FormField, {
+          label: "Reply",
+          name: "reply-content",
+          type: "textarea",
+          placeholder,
+          required: true,
+          theme,
+          onChange: (value) => {
+            this.setState({ replyContent: value });
+          }
+        }, undefined, false, undefined, this),
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
+          variant: "default",
+          style: {
+            display: "flex",
+            gap: currentTheme.spacing.sm,
+            marginTop: currentTheme.spacing.md
+          },
+          children: [
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Button_default, {
+              variant: "secondary",
+              size: "sm",
+              onClick: () => this.setState({ replyingTo: null }),
+              theme,
+              children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                variant: "body2",
                 children: "Cancel"
               }, undefined, false, undefined, this)
-            ]
-          }, undefined, true, undefined, this)
-        ]
-      }, undefined, true, undefined, this)
-    }, undefined, false, undefined, this);
+            }, undefined, false, undefined, this),
+            /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Button_default, {
+              variant: "primary",
+              size: "sm",
+              disabled: isLoading,
+              onClick: () => {
+                const content = this.state.replyContent || "";
+                this.handleCommentSubmit(content, parentId);
+              },
+              theme,
+              children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
+                variant: "body2",
+                children: isLoading ? "Posting..." : "Reply"
+              }, undefined, false, undefined, this)
+            }, undefined, false, undefined, this)
+          ]
+        }, undefined, true, undefined, this)
+      ]
+    }, undefined, true, undefined, this);
   };
   renderReplies = (replies, parentId) => {
     const { theme } = this.props;
     const { replyingTo } = this.state;
     const replyStyles = createReplyStyles(theme);
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
       className: css`
         ${replyStyles}
         margin-left: ${theme.spacing["3xl"]};
@@ -3176,12 +3803,12 @@ class CommentSection extends import_react3.PureComponent {
     if (!hasMore)
       return null;
     const loadMoreStyles = createLoadMoreStyles(theme);
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
       className: css`
         text-align: center;
         padding: ${theme.spacing.xl} 0;
       `,
-      children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("button", {
+      children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("button", {
         className: css`
             ${loadMoreStyles}
             ${isLoading && css`
@@ -3197,7 +3824,7 @@ class CommentSection extends import_react3.PureComponent {
   };
   renderEmptyState = () => {
     const { theme, emptyMessage = "No comments yet", emptyIcon } = this.props;
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
       variant: "default",
       className: css`
         text-align: center;
@@ -3205,24 +3832,24 @@ class CommentSection extends import_react3.PureComponent {
         color: ${theme.colors.text.secondary};
       `,
       children: [
-        emptyIcon && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+        emptyIcon && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: css`
             font-size: ${theme.typography.fontSize["4xl"]};
             margin-bottom: ${theme.spacing.lg};
           `,
-          children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Text_default, {
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
             variant: "body1",
             children: emptyIcon
           }, undefined, false, undefined, this)
         }, undefined, false, undefined, this),
-        /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+        /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: css`
           font-size: ${theme.typography.fontSize.lg};
           font-weight: ${theme.typography.fontWeight.medium};
         `,
-          children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Text_default, {
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
             variant: "body1",
             children: emptyMessage
           }, undefined, false, undefined, this)
@@ -3233,14 +3860,14 @@ class CommentSection extends import_react3.PureComponent {
   render() {
     const { theme, style, testId, comments = [] } = this.props;
     const { isLoading } = this.state;
-    return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV("div", {
+    return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV("div", {
       style,
       "test-id": testId,
       className: this.getCommentSectionClasses(),
       role: "complementary",
       "aria-label": "Comments section",
       children: [
-        comments && comments.length > 0 ? /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+        comments && comments.length > 0 ? /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: css`
             min-height: 200px;
@@ -3248,7 +3875,7 @@ class CommentSection extends import_react3.PureComponent {
           children: [
             comments.map((comment2, index) => {
               const commentElement = this.renderComment(comment2, index);
-              return /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+              return /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
                 variant: "default",
                 children: [
                   commentElement,
@@ -3259,7 +3886,7 @@ class CommentSection extends import_react3.PureComponent {
             this.renderLoadMore()
           ]
         }, undefined, true, undefined, this) : this.renderEmptyState(),
-        isLoading && /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+        isLoading && /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
           variant: "default",
           className: css`
             position: fixed;
@@ -3273,7 +3900,7 @@ class CommentSection extends import_react3.PureComponent {
             justify-content: center;
             z-index: 1000;
           `,
-          children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Container_default, {
+          children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Container_default, {
             variant: "default",
             className: css`
               background-color: ${theme.colors.background.primary};
@@ -3281,7 +3908,7 @@ class CommentSection extends import_react3.PureComponent {
               border-radius: ${theme.radius.md};
               box-shadow: ${theme.shadows.lg};
             `,
-            children: /* @__PURE__ */ jsx_dev_runtime4.jsxDEV(Text_default, {
+            children: /* @__PURE__ */ jsx_dev_runtime6.jsxDEV(Text_default, {
               variant: "body1",
               children: "Loading comments..."
             }, undefined, false, undefined, this)
