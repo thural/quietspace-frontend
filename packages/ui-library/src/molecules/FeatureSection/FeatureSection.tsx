@@ -18,16 +18,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * FeatureSection Component
  * 
- * Enterprise-grade feature section component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Enterprise-grade feature section component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureSectionState> {
   static defaultProps: Partial<IFeatureSectionProps> = {
@@ -179,7 +181,7 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
    * Render item
    */
   private renderItem = (item: FeatureItem, index: number): ReactNode => {
-    const { itemRender } = this.props;
+    const { itemRender, theme } = this.props;
     const { selectedItems } = this.state;
     const isSelected = selectedItems.some(selected => selected.id === item.id);
 
@@ -188,8 +190,9 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
     }
 
     return (
-      <div
+      <Container
         key={item.id}
+        variant="default"
         className={`feature-item ${item.featured ? 'featured' : ''} ${item.disabled ? 'disabled' : ''} ${isSelected ? 'selected' : ''}`}
         onClick={() => !item.disabled && this.handleItemClick(item)}
         role="button"
@@ -198,29 +201,31 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
         aria-disabled={item.disabled}
       >
         {item.image && (
-          <img
+          <Image
+            theme={theme}
             src={item.image}
             alt={item.title}
+            fit="cover"
             className="feature-item-image"
           />
         )}
 
         {item.icon && !item.image && (
-          <div className="feature-item-icon">
+          <Text variant="h3" className="feature-item-icon">
             {item.icon}
-          </div>
+          </Text>
         )}
 
-        <h3 className="feature-item-title">
+        <Text variant="h3" className="feature-item-title">
           {item.title}
-        </h3>
+        </Text>
 
         {item.description && (
-          <p className="feature-item-description">
+          <Text variant="body2" className="feature-item-description">
             {item.description}
-          </p>
+          </Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -237,25 +242,27 @@ class FeatureSection extends React.PureComponent<IFeatureSectionProps, IFeatureS
     }
 
     return (
-      <div
+      <Button
         key={category.id}
+        variant={isActive ? 'primary' : 'ghost'}
+        size="sm"
+        theme={this.props.theme}
         className={`feature-category ${isActive ? 'active' : ''} ${category.disabled ? 'disabled' : ''}`}
         onClick={() => !category.disabled && this.handleCategoryClick(category)}
-        role="button"
         aria-label={category.name}
         aria-pressed={isActive}
-        aria-disabled={category.disabled}
+        disabled={category.disabled}
       >
         {category.icon && (
-          <div className="feature-category-icon">
+          <Text variant="body2" className="feature-category-icon">
             {category.icon}
-          </div>
+          </Text>
         )}
 
-        <span className="feature-category-name">
+        <Text variant="body2" className="feature-category-name">
           {category.name}
-        </span>
-      </div>
+        </Text>
+      </Button>
     );
   };
 

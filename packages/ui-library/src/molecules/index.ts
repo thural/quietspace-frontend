@@ -2,6 +2,9 @@
  * Molecules - Combinations of atoms
  */
 
+// Refactored LoadingButton (moved from atoms)
+export { LoadingButton, type ILoadingButtonProps } from './LoadingButton';
+
 // Authentication Forms
 export * from './AuthenticationForms';
 

@@ -17,16 +17,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * HeroSection Component
  * 
- * Enterprise-grade hero section component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Enterprise-grade hero section component with atomic composition.
+ * Refactored to use Image and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionState> {
   static defaultProps: Partial<IHeroSectionProps> = {
@@ -180,43 +182,44 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
    * Render action
    */
   private renderAction = (action: HeroSectionAction, index: number): ReactNode => {
-    const { actionsRender } = this.props;
+    const { actionsRender, theme } = this.props;
 
     if (actionsRender) {
       return actionsRender([action]);
     }
 
     return (
-      <a
+      <Button
         key={action.id}
-        href={action.url}
-        className={`hero-action ${action.variant || 'default'} ${action.disabled ? 'disabled' : ''} ${action.loading ? 'loading' : ''}`}
+        theme={theme}
+        variant={action.variant === 'primary' ? 'primary' : 'secondary'}
+        size="md"
+        disabled={action.disabled}
         onClick={(e) => {
           e.preventDefault();
           if (!action.disabled && !action.loading) {
             this.handleActionClick(action);
           }
         }}
-        role="button"
         aria-label={action.label}
-        aria-disabled={action.disabled}
+        className={`hero-action ${action.disabled ? 'disabled' : ''} ${action.loading ? 'loading' : ''}`}
       >
         {action.icon && (
-          <div className="hero-action-icon">
+          <Text variant="body2" className="hero-action-icon">
             {action.icon}
-          </div>
+          </Text>
         )}
 
-        <span>
+        <Text variant="body2">
           {action.loading ? '⏳' : action.label}
-        </span>
+        </Text>
 
         {action.badge && (
-          <div className="hero-action-badge">
+          <Text variant="caption" className="hero-action-badge">
             {action.badge}
-          </div>
+          </Text>
         )}
-      </a>
+      </Button>
     );
   };
 
@@ -224,7 +227,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
    * Render background
    */
   private renderBackground = (): ReactNode => {
-    const { background, backgroundRender } = this.props;
+    const { background, backgroundRender, theme } = this.props;
     const { backgroundLoaded } = this.state;
 
     if (backgroundRender) {
@@ -238,9 +241,12 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
     return (
       <div className="hero-background">
         {background.type === 'image' && background.src && (
-          <img
+          <Image
+            theme={theme}
             src={background.src}
             alt="Hero background"
+            fit="cover"
+            className="hero-background-image"
             onLoad={() => this.setState({ backgroundLoaded: true })}
             onError={() => this.setState({ backgroundLoaded: false })}
           />
@@ -429,7 +435,7 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
         {this.renderBackground()}
 
         {showOverlay && (
-          <div className={css`
+          <Container variant="default" className={css`
             position: absolute;
             top: 0;
             left: 0;
@@ -438,6 +444,23 @@ class HeroSection extends React.PureComponent<IHeroSectionProps, IHeroSectionSta
             background: rgba(0, 0, 0, 0.1);
             z-index: 1;
           `} />
+        )}
+
+        {/* Hero Status Indicator */}
+        {this.props.status && (
+          <StatusIndicator
+            theme={theme}
+            status={this.props.status}
+            text={this.props.statusText}
+            position="absolute"
+            size="sm"
+            variant="solid"
+            className={css`
+              top: 16px;
+              right: 16px;
+              z-index: 10;
+            `}
+          />
         )}
 
         <Container variant="default" className="hero-content">

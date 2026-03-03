@@ -19,16 +19,18 @@ import {
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Avatar from '../../atoms/Avatar';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Comment Card Component
  * 
- * Enterprise-grade comment display component with author information,
- * content, and interaction controls. Follows class-based
- * architecture with proper error boundaries and theme integration.
+ * Enterprise-grade comment display component with atomic composition.
+ * Refactored to use Avatar and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
 
@@ -126,20 +128,14 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
         onClick={this.handleAuthorClick}
         title={author.name}
       >
-        {author.avatar ? (
-          <img
-            src={author.avatar}
-            alt={author.name}
-            className={css`
-              width: 100%;
-              height: 100%;
-              border-radius: 50%;
-              object-fit: cover;
-            `}
-          />
-        ) : (
-          <Text variant="body2">{author.name.charAt(0).toUpperCase()}</Text>
-        )}
+        <Avatar
+          theme={this.props.theme}
+          src={author.avatar}
+          alt={author.name}
+          size={this.props.size === 'lg' ? 'lg' : 'md'}
+          shape="circle"
+          fallback={author.name.charAt(0).toUpperCase()}
+        />
       </Container>
     );
   };
@@ -282,6 +278,22 @@ class CommentCard extends PureComponent<ICommentCardProps, ICommentCardState> {
           <Container variant="default">
             {this.renderInteractionControls()}
           </Container>
+        )}
+
+        {/* Comment Status Indicator */}
+        {this.props.comment.status && (
+          <StatusIndicator
+            theme={this.props.theme}
+            status={this.props.comment.status}
+            text={this.props.comment.statusText}
+            position="absolute"
+            size="xs"
+            variant="subtle"
+            className={css`
+              top: 8px;
+              right: 8px;
+            `}
+          />
         )}
       </Container>
     );

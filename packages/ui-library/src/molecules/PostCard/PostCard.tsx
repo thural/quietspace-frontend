@@ -23,16 +23,19 @@ import {
 import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
 import Text from '../../atoms/Text';
+import Avatar from '../../atoms/Avatar';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Post Card Component
  * 
- * Enterprise-grade post card display component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Enterprise-grade post card display component with atomic composition.
+ * Refactored to use Avatar, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0
  */
 class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
   constructor(props: IPostCardProps) {
@@ -211,7 +214,9 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
           <Container variant="default" className={css`
             ${titleStyles}
           `} id={`post-title-${post.id}`}>
-            {post.title}
+            <Text variant="h2" weight="semibold">
+              {post.title}
+            </Text>
           </Container>
         </header>
 
@@ -219,7 +224,9 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
         <Container variant="default" className={css`
           ${contentStyles}
         `}>
-          {truncatedContent}
+          <Text variant="body1" color="primary">
+            {truncatedContent}
+          </Text>
         </Container>
 
         {/* Post Author */}
@@ -227,33 +234,33 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
           <Container variant="default" className={css`
             ${authorStyles}
           `}>
-            {post.authorAvatar && (
-              <Container variant="default" className={css`
+            <Avatar
+              theme={theme}
+              src={post.authorAvatar}
+              alt={`${post.authorName}'s avatar`}
+              size="md"
+              shape="circle"
+              className={css`
                 ${avatarStyles}
-              `}>
-                <img
-                  src={post.authorAvatar}
-                  alt={`${post.authorName}'s avatar`}
-                  className={css`
-                    width: 100%;
-                    height: 100%;
-                  `}
-                />
-              </Container>
-            )}
+              `}
+            />
 
             <Container variant="default">
               <Container variant="default" className={css`
                 ${authorNameStyles}
               `}>
-                {post.authorName}
+                <Text variant="body1" weight="medium">
+                  {post.authorName}
+                </Text>
               </Container>
 
               {showTimestamp && (
                 <Container variant="default" className={css`
                   ${timestampStyles}
                 `}>
-                  {post.timestamp}
+                  <Text variant="caption" color="secondary">
+                    {post.timestamp}
+                  </Text>
                 </Container>
               )}
             </Container>
@@ -265,13 +272,15 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
           <Container variant="default" className={css`
             ${imageStyles}
           `}>
-            <img
+            <Image
+              theme={theme}
               src={post.imageUrl}
               alt={post.title}
+              fit="cover"
+              radius="md"
               className={css`
                 width: 100%;
                 height: auto;
-                object-fit: cover;
               `}
             />
           </Container>
@@ -285,7 +294,9 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
             <Container variant="default" className={css`
               ${createPostCategoryStyles(theme)}
             `}>
-              {post.category}
+              <Text variant="caption" color="secondary">
+                {post.category}
+              </Text>
             </Container>
           )}
 
@@ -296,13 +307,14 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
               {post.tags.map((tag, index) => (
                 <Text
                   key={index}
-                  variant="body2"
+                  variant="caption"
+                  color="secondary"
                   className={css`
                     ${createPostTagStyles(theme)}
                   `}
                   as="span"
                 >
-                  {tag}
+                  #{tag}
                 </Text>
               ))}
             </Container>
@@ -354,7 +366,9 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
               onClick={this.handleBookmark}
               aria-label={`Bookmark post ${post.title}`}
             >
-              <Text variant="body2">🔖 {post.isBookmarked ? 'Saved' : 'Save'}</Text>
+              <Text variant="body2">
+                {post.isBookmarked ? '🔖 Saved' : '🔖 Save'}
+              </Text>
             </Button>
           )}
 
@@ -373,6 +387,22 @@ class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
             </Button>
           )}
         </Container>
+
+        {/* Post Status Indicator */}
+        {post.status && (
+          <StatusIndicator
+            theme={theme}
+            status={post.status}
+            text={post.statusText}
+            position="absolute"
+            size="sm"
+            variant="subtle"
+            className={css`
+              top: 8px;
+              right: 8px;
+            `}
+          />
+        )}
       </article>
     );
   }
