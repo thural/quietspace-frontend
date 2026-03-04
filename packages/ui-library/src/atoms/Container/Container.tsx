@@ -2,14 +2,13 @@ import * as React from 'react';
 import { PureComponent } from 'react';
 import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import { createContainerInlineStyles } from './ContainerInline.styles';
 import { IContainerProps } from './interfaces/IContainer';
 
 /**
  * Container Component State
  */
-interface IContainerState extends IBaseComponentState {
+interface IContainerState {
   hasError?: boolean;
   error?: Error | null;
   errorInfo?: any;
@@ -25,7 +24,7 @@ interface IContainerState extends IBaseComponentState {
  * Converted to class-based architecture following enterprise patterns
  * with proper lifecycle management and error handling.
  */
-export class Container extends BaseClassComponent<IContainerProps, IContainerState> {
+export class Container extends React.PureComponent<IContainerProps, IContainerState> {
   static displayName = 'Container';
 
   static defaultProps: Partial<IContainerProps> = {

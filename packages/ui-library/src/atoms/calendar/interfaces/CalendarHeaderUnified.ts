@@ -7,8 +7,7 @@
 
 import type { ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../../../utils/types';
-import type { BaseComponentProps } from '../../../../types';
+import type { ComponentSize, BaseComponentProps } from '../../../utils/types';
 
 /**
  * Unified Calendar Header Props

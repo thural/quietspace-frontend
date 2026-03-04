@@ -12,8 +12,7 @@ import * as React from 'react';
 import { PureComponent, ReactNode } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../../utils/types';
-import type { BaseComponentProps } from '../../../types';
+import type { ComponentSize, BaseComponentProps } from '../../utils/types';
 
 /**
  * Calendar grid props interface

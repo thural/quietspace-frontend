@@ -27,67 +27,67 @@ import Text from '../Text';
 export interface IFloatingButtonProps {
   /** Theme tokens - required for enterprise consistency */
   theme: ThemeTokens;
-  
+
   /** Button content */
   children?: React.ReactNode;
-  
+
   /** Button icon */
   icon?: React.ReactNode;
-  
+
   /** Button variant */
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-  
+
   /** Button size */
   size?: 'sm' | 'md' | 'lg' | 'xl';
-  
+
   /** Button shape */
   shape?: 'rounded' | 'circle' | 'square';
-  
+
   /** Position on screen */
   position?: 'bottom-right' | 'bottom-left' | 'top-right' | 'top-left' | 'center';
-  
+
   /** Distance from edges */
   distance?: 'sm' | 'md' | 'lg';
-  
+
   /** Show shadow */
   shadow?: boolean;
-  
+
   /** Animation on hover */
   hoverAnimation?: boolean;
-  
+
   /** Animation on click */
   clickAnimation?: boolean;
-  
+
   /** Extended state (for speed dial) */
   extended?: boolean;
-  
+
   /** Extended text */
   extendedText?: string;
-  
+
   /** Loading state */
   loading?: boolean;
-  
+
   /** Disabled state */
   disabled?: boolean;
-  
+
   /** Custom CSS class name */
   className?: string;
-  
+
   /** Test ID for testing */
   testId?: string;
-  
+
   /** On click handler */
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  
+
   /** On focus handler */
   onFocus?: (event: React.FocusEvent<HTMLButtonElement>) => void;
-  
+
   /** On blur handler */
   onBlur?: (event: React.FocusEvent<HTMLButtonElement>) => void;
-  
+
   /** Button type */
   type?: 'button' | 'submit' | 'reset';
-  
+
   /** ARIA label for accessibility */
   ariaLabel?: string;
 }
@@ -99,7 +99,7 @@ export interface IFloatingButtonProps {
  * animation effects, and flexible configuration for enterprise applications.
  * Follows atomic design principles as an atom component.
  */
-export class FloatingButton extends React.PureComponent<IFloatingButtonProps, { 
+export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
   clicked: boolean;
   focused: boolean;
 }> {
@@ -132,12 +132,12 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
    */
   private handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
     const { onClick, clickAnimation } = this.props;
-    
+
     if (clickAnimation) {
       this.setState({ clicked: true });
       setTimeout(() => this.setState({ clicked: false }), 200);
     }
-    
+
     if (onClick) {
       onClick(event);
     }
@@ -148,7 +148,7 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
    */
   private handleFocus = (event: React.FocusEvent<HTMLButtonElement>): void => {
     this.setState({ focused: true });
-    
+
     if (this.props.onFocus) {
       this.props.onFocus(event);
     }
@@ -159,7 +159,7 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
    */
   private handleBlur = (event: React.FocusEvent<HTMLButtonElement>): void => {
     this.setState({ focused: false });
-    
+
     if (this.props.onBlur) {
       this.props.onBlur(event);
     }
@@ -173,12 +173,12 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
       console.warn('FloatingButton: theme prop is required');
       return false;
     }
-    
+
     if (!props.children && !props.icon) {
       console.warn('FloatingButton: either children or icon prop is required');
       return false;
     }
-    
+
     return true;
   };
 
@@ -186,7 +186,6 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
    * Get theme for styling
    */
   private getTheme = (): ThemeTokens => {
-    this.validateTheme();
     return this.props.theme!;
   };
 
@@ -195,15 +194,15 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
    */
   private getPositionStyles = (): React.CSSProperties => {
     const { theme, position, distance } = this.props;
-    
+
     const distanceMap: Record<string, string> = {
       sm: theme.spacing.md,
       md: theme.spacing.lg,
       lg: theme.spacing.xl
     };
-    
+
     const distanceValue = distanceMap[distance || 'md'] || distanceMap.md;
-    
+
     const positionStyles: Record<string, React.CSSProperties> = {
       'bottom-right': {
         position: 'fixed',
@@ -232,7 +231,7 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
         transform: 'translate(-50%, -50%)'
       }
     };
-    
+
     return positionStyles[position || 'bottom-right'] || positionStyles['bottom-right'];
   };
 
@@ -242,7 +241,7 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
   private getButtonDimensions = (): { width?: string; height?: string; minWidth?: string } => {
     const { size, extended, extendedText } = this.props;
     const theme = this.getTheme();
-    
+
     if (extended && extendedText) {
       // Extended dimensions
       const sizeMap: Record<string, { height: string; minWidth: string }> = {
@@ -270,7 +269,7 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
   private getBorderRadius = (): string => {
     const { shape } = this.props;
     const theme = this.getTheme();
-    
+
     switch (shape) {
       case 'square':
         return theme.radius.md;
@@ -287,11 +286,11 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
    */
   private getShadowStyles = (): React.CSSProperties => {
     const { theme, shadow } = this.props;
-    
+
     if (!shadow) return {};
-    
+
     return {
-      boxShadow: `0 4px 12px ${theme.colors.shadow?.medium || 'rgba(0, 0, 0, 0.15)'}, 0 2px 4px ${theme.colors.shadow?.light || 'rgba(0, 0, 0, 0.1)'}`
+      boxShadow: `0 4px 12px ${theme.colors.neutral?.['500'] || 'rgba(0, 0, 0, 0.15)'}, 0 2px 4px ${theme.colors.neutral?.['300'] || 'rgba(0, 0, 0, 0.1)'}`
     };
   };
 
@@ -300,9 +299,9 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
    */
   private renderLoadingSpinner = (): React.ReactNode => {
     const { theme, size } = this.props;
-    
+
     const spinnerSize = size === 'sm' ? '16px' : size === 'lg' ? '24px' : size === 'xl' ? '28px' : '20px';
-    
+
     return (
       <div
         style={{
@@ -359,40 +358,36 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
     const sizeStyles = createSizeStyles(buttonTheme, size || 'md');
     const modifierStyles = createModifierStyles(buttonTheme, {
       disabled,
-      loading,
-      focused: this.state.focused
+      loading
     });
 
     // Combine styles
-    const combinedStyles: React.CSSProperties = {
-      ...baseStyles,
-      ...variantStyles,
-      ...sizeStyles,
-      ...modifierStyles,
-      ...positionStyles,
-      ...shadowStyles,
-      ...buttonDimensions,
+    const combinedStyles: React.CSSProperties = Object.assign({},
+      baseStyles,
+      variantStyles,
+      sizeStyles,
+      modifierStyles,
+      positionStyles,
+      shadowStyles,
+      buttonDimensions,
       borderRadius,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing.sm,
-      padding: extended ? `${theme.spacing.sm} ${theme.spacing.lg}` : 0,
-      position: 'fixed',
-      zIndex: 1000,
-      cursor: disabled || loading ? 'not-allowed' : 'pointer',
-      opacity: disabled ? 0.6 : 1,
-      transition: hoverAnimation ? 'all 0.3s ease' : 'none',
-      transform: this.state.clicked ? 'scale(0.95)' : 'scale(1)'
-    };
-
-    // Hover effects
-    const hoverStyles: React.CSSProperties = hoverAnimation ? {
-      ':hover': {
-        transform: 'scale(1.05)',
-        boxShadow: `0 8px 24px ${buttonTheme.colors.shadow?.medium || 'rgba(0, 0, 0, 0.2)'}`
+      {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: theme.spacing.sm,
+        padding: extended ? `${theme.spacing.sm} ${theme.spacing.lg}` : 0,
+        position: 'fixed',
+        zIndex: 1000,
+        cursor: disabled || loading ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.6 : 1,
+        transition: 'all 0.2s ease',
+        transform: hoverAnimation ? 'translateY(-2px)' : 'translateY(0)'
       }
-    } : {};
+    );
+
+    // Hover effects - removed as CSSProperties doesn't support pseudo-selectors
+    const hoverStyles: React.CSSProperties = {};
 
     // Combine class names
     const combinedClassName = [
@@ -413,56 +408,60 @@ export class FloatingButton extends React.PureComponent<IFloatingButtonProps, {
         onBlur={this.handleBlur}
       >
         {/* Icon or Content */}
-        {loading ? (
-          this.renderLoadingSpinner()
-        ) : (
-          <>
-            {icon && (
-              <span style={{ fontSize: size === 'sm' ? '16px' : size === 'lg' ? '24px' : size === 'xl' ? '28px' : '20px' }}>
-                {icon}
-              </span>
-            )}
-            
-            {extended && extendedText && (
-              <Text
-                theme={theme}
-                variant="body2"
-                weight="medium"
-                color="inherit"
-              >
-                {extendedText}
-              </Text>
-            )}
-            
-            {children && !icon && (
-              <Text
-                theme={theme}
-                variant="body2"
-                weight="medium"
-                color="inherit"
-              >
-                {children}
-              </Text>
-            )}
-          </>
-        )}
-        
+        {
+          loading ? (
+            this.renderLoadingSpinner()
+          ) : (
+            <>
+              {icon && (
+                <span style={{ fontSize: size === 'sm' ? '16px' : size === 'lg' ? '24px' : size === 'xl' ? '28px' : '20px' }}>
+                  {icon}
+                </span>
+              )}
+
+              {extended && extendedText && (
+                <Text
+                  theme={theme}
+                  variant="body2"
+                  weight="medium"
+                  color="inherit"
+                >
+                  {extendedText}
+                </Text>
+              )}
+
+              {children && !icon && (
+                <Text
+                  theme={theme}
+                  variant="body2"
+                  weight="medium"
+                  color="inherit"
+                >
+                  {children}
+                </Text>
+              )}
+            </>
+          )
+        }
+
         {/* Focus indicator */}
-        {this.state.focused && (
-          <div
-            style={{
-              position: 'absolute',
-              top: '-2px',
-              left: '-2px',
-              right: '-2px',
-              bottom: '-2px',
-              border: `2px solid ${buttonTheme.colors.brand?.['500'] || '#3b82f6'}`,
-              borderRadius: borderRadius,
-              pointerEvents: 'none'
-            }}
-          />
-        )}
-      </button>
+        {
+          this.state.focused && (
+            <div
+              style={{
+                position: 'absolute',
+                top: '-2px',
+                left: '-2px',
+                right: '-2px',
+                bottom: '-2px',
+                border: `2px solid ${buttonTheme.colors.brand?.['500'] || '#3b82f6'}`,
+                borderRadius: borderRadius,
+                pointerEvents: 'none'
+              }}
+            />
+          )
+        }
+      </button >
     );
   }
 }

@@ -1,11 +1,11 @@
 /** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  ExtendedNavbarType, 
+import type {
+  ExtendedNavbarType,
   ExtendedNavbarVariant,
   ExtendedNavbarSize,
-  ExtendedNavbarPosition 
+  ExtendedNavbarPosition
 } from '../interfaces/ExtendedNavbars.types';
 
 /**
@@ -30,8 +30,8 @@ export const createExtendedNavbarStyles = (
 ): string => css`
   /* Extended navbar container */
   position: ${options.position || 'relative'};
-  background: ${getNavbarBackground(theme, options.variant || 'primary', options.scrolled)};
-  border: ${options.border ? `1px solid ${theme.colors.border.primary}` : 'none'};
+  background: ${getNavbarBackground(theme, options.variant || 'primary', options.scrolled || false)};
+  border: ${options.border ? `1px solid ${theme.colors.border.light}` : 'none'};
   border-radius: ${theme.radius.md};
   padding: ${getNavbarPadding(options.type || 'top', options.size || 'md')};
   transition: all 0.3s ease;
@@ -51,7 +51,7 @@ export const createExtendedNavbarStyles = (
     width: ${options.collapsed ? '80px' : '280px'};
     height: 100vh;
     border-radius: 0;
-    border-right: 1px solid ${theme.colors.border.primary};
+    border-right: 1px solid ${theme.colors.border.light};
     transform: ${options.collapsed ? 'translateX(0)' : 'translateX(0)'};
     overflow-y: auto;
     overflow-x: hidden;
@@ -71,7 +71,7 @@ export const createExtendedNavbarStyles = (
     right: 0;
     width: 100%;
     border-radius: 0;
-    border-top: 1px solid ${theme.colors.border.primary};
+    border-top: 1px solid ${theme.colors.border.light};
   `}
   
   ${options.type === 'centered' && css`
@@ -105,15 +105,15 @@ export const createExtendedNavbarStyles = (
   
   /* Variant styles */
   ${options.variant === 'dark' && css`
-    background: ${theme.colors.background.inverse || '#1a1a1a'};
+    background: ${theme.colors.background.overlay || '#1a1a1a'};
     color: ${theme.colors.text.inverse || '#ffffff'};
-    border-color: ${theme.colors.border.inverse || '#333333'};
+    border-color: ${theme.colors.border.dark || '#333333'};
   `}
   
   ${options.variant === 'light' && css`
-    background: ${theme.colors.background.primary};
+    background: ${theme.colors.background.secondary};
     color: ${theme.colors.text.primary};
-    border-color: ${theme.colors.border.primary};
+    border-color: ${theme.colors.border.light};
   `}
   
   ${options.variant === 'transparent' && css`
@@ -122,8 +122,8 @@ export const createExtendedNavbarStyles = (
     border: none;
     
     ${options.scrolled && css`
-      background: ${theme.colors.background.primary};
-      border: 1px solid ${theme.colors.border.primary};
+      background: ${theme.colors.background.secondary};
+      border: 1px solid ${theme.colors.border.light};
     `}
   `}
   
@@ -150,7 +150,7 @@ export const createExtendedNavbarStyles = (
   `}
   
   ${options.size === 'xl' && css`
-    padding: ${theme.spacing.xl} ${theme.spacing['2xl']};
+    padding: ${theme.spacing.xl} ${theme.spacing.lg};
     font-size: ${theme.typography.fontSize.xl};
   `}
 `;
@@ -286,7 +286,7 @@ export const createNavbarLogoStyles = (
   ${options.type === 'sidebar' && css`
     padding: ${theme.spacing.md};
     margin-bottom: ${theme.spacing.md};
-    border-bottom: 1px solid ${theme.colors.border.primary};
+    border-bottom: 1px solid ${theme.colors.border.light};
     
     ${options.collapsed && css`
       justify-content: center;
@@ -335,9 +335,9 @@ export const createNavbarSearchStyles = (
   
   .search-input {
     padding: ${theme.spacing.sm} ${theme.spacing.md} ${theme.spacing.sm} 2.5rem;
-    border: 1px solid ${theme.colors.border.primary};
+    border: 1px solid ${theme.colors.border.light};
     border-radius: ${theme.radius.full};
-    background: ${theme.colors.background.primary};
+    background: ${theme.colors.background.secondary};
     color: ${theme.colors.text.primary};
     font-size: ${theme.typography.fontSize.sm};
     width: 200px;
@@ -384,7 +384,7 @@ export const createNavbarUserMenuStyles = (
     height: 32px;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid ${theme.colors.border.primary};
+    border: 2px solid ${theme.colors.border.light};
     cursor: pointer;
     transition: all 0.2s ease;
     
@@ -397,8 +397,8 @@ export const createNavbarUserMenuStyles = (
     position: absolute;
     top: 100%;
     right: 0;
-    background: ${theme.colors.background.primary};
-    border: 1px solid ${theme.colors.border.primary};
+    background: ${theme.colors.background.secondary};
+    border: 1px solid ${theme.colors.border.light};
     border-radius: ${theme.radius.md};
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     min-width: 200px;
@@ -411,7 +411,7 @@ export const createNavbarUserMenuStyles = (
       align-items: center;
       gap: ${theme.spacing.sm};
       padding: ${theme.spacing.sm};
-      border-bottom: 1px solid ${theme.colors.border.primary};
+      border-bottom: 1px solid ${theme.colors.border.light};
       margin-bottom: ${theme.spacing.sm};
       
       .user-name {
@@ -449,7 +449,7 @@ const getNavbarBackground = (theme: ThemeTokens, variant: ExtendedNavbarVariant,
   const backgroundMap: Record<ExtendedNavbarVariant, string> = {
     primary: theme.colors.brand?.['500'] || '#3b82f6',
     secondary: theme.colors.background.secondary,
-    dark: theme.colors.background.inverse || '#1a1a1a',
+    dark: theme.colors.background.overlay || '#1a1a1a',
     light: theme.colors.background.primary,
     transparent: scrolled ? theme.colors.background.primary : 'transparent',
     gradient: `linear-gradient(135deg, ${theme.colors.brand?.['500'] || '#3b82f6'}, ${theme.colors.brand?.['600'] || '#2563eb'})`
@@ -461,7 +461,7 @@ const getNavbarItemColor = (theme: ThemeTokens, variant: ExtendedNavbarVariant, 
   if (active) {
     return theme.colors.text.inverse || '#ffffff';
   }
-  
+
   const colorMap: Record<ExtendedNavbarVariant, string> = {
     primary: theme.colors.text.inverse || '#ffffff',
     secondary: theme.colors.text.primary,

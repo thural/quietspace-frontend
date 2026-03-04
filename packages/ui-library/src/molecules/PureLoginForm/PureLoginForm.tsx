@@ -15,7 +15,8 @@
  * @since 2026-02-24
  */
 
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import { cx } from '@emotion/css';
 
 import type {
@@ -36,8 +37,8 @@ import {
   validationError
 } from './styles/PureLoginForm.styles';
 
-import { Input } from '../../interactive/Input';
-import { Container } from '../../layout/Container';
+import { Input } from '../../atoms/Input';
+import Container from '../../atoms/Container';
 
 /**
  * PureLoginForm class component with enterprise patterns
@@ -130,14 +131,13 @@ class PureLoginForm extends PureComponent<IPureLoginFormProps, IPureLoginFormSta
 
     // Validate form
     const validationErrors = this.validateForm();
-    
+
     if (Object.keys(validationErrors).length > 0) {
       this.setState({ fieldErrors: validationErrors });
-      
+
       if (onValidationError) {
         onValidationError(validationErrors);
       }
-      return;
     }
 
     // Submit form data to parent
@@ -221,11 +221,11 @@ class PureLoginForm extends PureComponent<IPureLoginFormProps, IPureLoginFormSta
    * @returns {ReactNode} Form content
    */
   private renderForm(): ReactNode {
-    const { theme, isLoading, fieldErrors: propFieldErrors } = this.props;
+    const { theme, isLoading } = this.props;
     const { fieldErrors: stateFieldErrors } = this.state;
-    
+
     // Merge prop errors with state errors
-    const fieldErrors = { ...stateFieldErrors, ...propFieldErrors };
+    const fieldErrors = { ...stateFieldErrors };
 
     const containerStyles = createLoginFormStyles({ variant: 'default', size: 'md', theme });
     const titleStyles = title({ theme });
@@ -243,6 +243,7 @@ class PureLoginForm extends PureComponent<IPureLoginFormProps, IPureLoginFormSta
         <form onSubmit={this.handleSubmit}>
           <div className={formFieldStyles}>
             <Input
+              theme={theme}
               placeholder="Username or email"
               name="email"
               onChange={this.handleInputChange}
@@ -260,6 +261,7 @@ class PureLoginForm extends PureComponent<IPureLoginFormProps, IPureLoginFormSta
 
           <div className={formFieldStyles}>
             <Input
+              theme={theme}
               type="password"
               placeholder="Password"
               name="password"

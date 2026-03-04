@@ -15,7 +15,7 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 /**
  * Button variant type for visual styling
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'light' | 'dark' | 'ghost';
+export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'light' | 'dark' | 'ghost' | 'outline' | 'tertiary';
 
 /**
  * Button type for HTML button element

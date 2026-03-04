@@ -16,7 +16,10 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
-        atoms: resolve(__dirname, 'src/atoms/index.ts')
+        atoms: resolve(__dirname, 'src/atoms/index.ts'),
+        molecules: resolve(__dirname, 'src/molecules/index.ts'),
+        organisms: resolve(__dirname, 'src/organisms/index.ts'),
+        templates: resolve(__dirname, 'src/templates/index.ts')
       },
       name: 'QuietSpaceUILibrary',
       fileName: (format, entryName) => {

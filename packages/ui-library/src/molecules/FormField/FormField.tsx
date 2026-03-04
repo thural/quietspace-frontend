@@ -1,20 +1,36 @@
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+/**
+ * FormField Component - Pure UI Component
+ * 
+ * A comprehensive form field component that provides label, input,
+ * validation, and error handling with enterprise-grade styling.
+ * Refactored to use React.PureComponent directly instead of BaseClassComponent.
+ * 
+ * @author QuietSpace UI Library
+ * @version 2.0.0 - Pure Component Pattern
+ */
+
+import * as React from 'react';
 import { ChangeEvent, ReactNode } from 'react';
-import { IFormFieldProps, IFormFieldState, IFormFieldValidationRule } from './interfaces';
+import { cx } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { BaseComponentProps } from '../../utils/types';
 import {
   createFormFieldContainerStyles,
   createFormFieldLabelStyles,
   createFormFieldInputStyles,
   createFormFieldErrorStyles,
   createFormFieldHelpTextStyles
-} from './styles';
-import { cx } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+} from './styles/FormField.styles';
+import {
+  IFormFieldProps,
+  IFormFieldState,
+  IFormFieldValidationRule
+} from './interfaces';
 
 /**
  * Extended props interface for FormField component
  */
-interface IFormFieldExtendedProps extends IFormFieldProps, IBaseComponentProps {
+interface IFormFieldExtendedProps extends IFormFieldProps, BaseComponentProps {
   /** Additional className for styling */
   className?: string;
   /** Test ID for testing */
@@ -24,238 +40,236 @@ interface IFormFieldExtendedProps extends IFormFieldProps, IBaseComponentProps {
 /**
  * Extended state interface for FormField component
  */
-interface IFormFieldExtendedState extends IFormFieldState, IBaseComponentState {
-  /** Additional state properties if needed */
+interface IFormFieldExtendedState extends IFormFieldState {
+  /** Additional internal state */
+  isTouched: boolean;
+  isValid: boolean;
+  validationMessage?: string;
 }
 
 /**
- * Enterprise FormField Component
- * 
- * A comprehensive form field component with validation, error handling,
- * and enterprise-grade features. Can be used standalone or within Form.
- * Follows enterprise architecture patterns with proper decoupling.
+ * FormField class component with enterprise patterns
  */
-export class FormField extends BaseClassComponent<IFormFieldExtendedProps, IFormFieldExtendedState> {
-  static defaultProps: Partial<IFormFieldExtendedProps> = {
-    type: 'text',
-    size: 'medium',
-    layout: 'vertical',
-    required: false,
-    disabled: false,
-    readonly: false
-  };
+export class FormField extends React.PureComponent<IFormFieldExtendedProps, IFormFieldExtendedState> {
 
-  protected override getInitialState(): Partial<IFormFieldExtendedState> {
-    const { value, defaultValue, error, touched } = this.props;
+  constructor(props: IFormFieldExtendedProps) {
+    super(props);
 
-    return {
-      value: value !== undefined ? value : defaultValue || '',
-      errorMessage: error || '',
-      touched: touched || false,
-      focused: false
+    this.state = {
+      value: props.value || '',
+      errorMessage: '',
+      touched: false,
+      focused: false,
+      isValid: true,
+      isTouched: false,
+      validationMessage: undefined
     };
   }
 
-  /**
-   * Validate field value
-   */
-  private validateField = (value: any): string => {
-    const { rules, required } = this.props;
+  componentDidMount(): void {
+    if (this.props.value) {
+      this.validateField(this.props.value);
+    }
+  }
 
-    if (required && (!value || value === '')) {
-      return 'This field is required';
+  componentDidUpdate(prevProps: IFormFieldExtendedProps): void {
+    if (prevProps.value !== this.props.value) {
+      this.setState({ value: this.props.value || '' });
+      if (this.props.value) {
+        this.validateField(this.props.value);
+      }
+    }
+  }
+
+  private handleInputChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    const value = event.target.value;
+
+    this.setState({
+      value,
+      isTouched: true
+    });
+
+    if (this.props.validateOnChange) {
+      this.validateField(value);
     }
 
-    if (!rules || rules.length === 0) {
-      return '';
+    if (this.props.onChange) {
+      this.props.onChange(event);
+    }
+  };
+
+  private handleInputFocus = (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    this.setState({ focused: true });
+
+    if (this.props.onFocus) {
+      this.props.onFocus(event);
+    }
+  };
+
+  private handleInputBlur = (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    this.setState({
+      focused: false,
+      touched: true
+    });
+
+    this.validateField(this.state.value);
+
+    if (this.props.onBlur) {
+      this.props.onBlur(event);
+    }
+  };
+
+  private validateField = (value: string): void => {
+    const { validationRules, required } = this.props;
+    let isValid = true;
+    let validationMessage: string | undefined;
+
+    if (required && !value.trim()) {
+      isValid = false;
+      validationMessage = 'This field is required';
     }
 
-    for (const rule of rules) {
-      if (value !== '' && value !== null && value !== undefined) {
+    if (validationRules && isValid) {
+      for (const rule of validationRules) {
         const result = rule.validate(value);
-        if (result !== true) {
-          return typeof result === 'string' ? result : rule.message;
+        if (!result.isValid) {
+          isValid = false;
+          validationMessage = result.message;
+          break;
         }
       }
     }
 
-    return '';
-  };
-
-  /**
-   * Handle value change
-   */
-  private handleChange = (event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { type, onChange } = this.props;
-    let value: any;
-
-    switch (type) {
-      case 'checkbox':
-        value = (event.target as HTMLInputElement).checked;
-        break;
-      case 'number':
-        value = parseFloat(event.target.value);
-        break;
-      default:
-        value = event.target.value;
-    }
-
-    const errorMessage = this.validateField(value);
-
-    this.safeSetState({
-      value,
-      errorMessage,
-      touched: true
+    this.setState({
+      isValid,
+      validationMessage
     });
 
-    if (onChange) {
-      onChange(value);
+    if (this.props.onValidation) {
+      this.props.onValidation({
+        isValid,
+        message: validationMessage,
+        value
+      });
     }
   };
 
-  /**
-   * Handle blur event
-   */
-  private handleBlur = (): void => {
-    const { onBlur } = this.props;
-    const { value } = this.state;
+  private renderLabel(): ReactNode {
+    const { label, required, theme, id } = this.props;
 
-    const errorMessage = this.validateField(value);
-
-    this.safeSetState({
-      errorMessage,
-      touched: true,
-      focused: false
-    });
-
-    if (onBlur) {
-      onBlur();
-    }
-  };
-
-  /**
-   * Handle focus event
-   */
-  private handleFocus = (): void => {
-    const { onFocus } = this.props;
-
-    this.safeSetState({ focused: true });
-
-    if (onFocus) {
-      onFocus();
-    }
-  };
-
-  protected override renderContent(): ReactNode {
-    const {
-      name,
-      label,
-      type = 'text',
-      placeholder,
-      options,
-      helpText,
-      size = 'medium',
-      layout = 'vertical',
-      disabled = false,
-      readonly = false,
-      required = false,
-      className,
-      testId = 'form-field',
-      theme,
-      render,
-      ...rest
-    } = this.props;
-
-    const { value, errorMessage, touched } = this.state;
-    const hasError = touched && !!errorMessage;
-
-    // Use custom render function if provided
-    if (render) {
-      return render(this.props, this.handleChange, this.handleBlur);
-    }
-
-    const containerStyles = cx(
-      createFormFieldContainerStyles(theme, layout),
-      className
-    );
+    if (!label) return null;
 
     const labelStyles = createFormFieldLabelStyles(theme, required);
-    const inputStyles = createFormFieldInputStyles(theme, size, hasError);
+
+    return (
+      <label
+        htmlFor={id}
+        className={labelStyles}
+      >
+        {label}
+        {required && <span aria-label="required">*</span>}
+      </label>
+    );
+  };
+
+  private renderInput(): ReactNode {
+    const {
+      type = 'text',
+      id,
+      placeholder,
+      disabled,
+      theme,
+      size = 'medium',
+      maxLength,
+      autoComplete,
+      autoFocus
+    } = this.props;
+
+    const { value } = this.state;
+
+    const inputStyles = createFormFieldInputStyles(theme, size, !this.state.isValid);
+
+    const inputProps = {
+      id,
+      type,
+      value,
+      placeholder,
+      disabled,
+      maxLength,
+      autoComplete,
+      autoFocus,
+      className: inputStyles,
+      onChange: this.handleInputChange,
+      onFocus: this.handleInputFocus,
+      onBlur: this.handleInputBlur,
+      'aria-invalid': !this.state.isValid,
+      'aria-describedby': this.state.validationMessage ? `${id}-error` : undefined
+    };
+
+    return type === 'textarea' ? (
+      <textarea {...inputProps} rows={4} />
+    ) : (
+      <input {...inputProps} />
+    );
+  };
+
+  private renderErrorMessage(): ReactNode {
+    const { validationMessage, isValid, isTouched } = this.state;
+    const { theme, id } = this.props;
+
+    if (!validationMessage || isValid || !isTouched) return null;
+
     const errorStyles = createFormFieldErrorStyles(theme);
+
+    return (
+      <div
+        id={`${id}-error`}
+        className={errorStyles}
+        role="alert"
+        aria-live="polite"
+      >
+        {validationMessage}
+      </div>
+    );
+  };
+
+  private renderHelpText(): ReactNode {
+    const { helpText, theme, id } = this.props;
+
+    if (!helpText) return null;
+
     const helpTextStyles = createFormFieldHelpTextStyles(theme);
 
     return (
       <div
-        className={containerStyles}
+        id={`${id}-help`}
+        className={helpTextStyles}
+      >
+        {helpText}
+      </div>
+    );
+  };
+
+  public render(): ReactNode {
+    const {
+      theme,
+      layout = 'vertical',
+      className,
+      testId
+    } = this.props;
+
+    const containerStyles = createFormFieldContainerStyles(theme, layout);
+    const combinedClassName = cx(containerStyles, className);
+
+    return (
+      <div
+        className={combinedClassName}
         data-testid={testId}
       >
-        {label && (
-          <label className={labelStyles} htmlFor={name}>
-            {label}
-          </label>
-        )}
-
-        {type === 'select' ? (
-          <select
-            className={inputStyles}
-            id={name}
-            name={name}
-            value={value}
-            onChange={this.handleChange}
-            onBlur={this.handleBlur}
-            onFocus={this.handleFocus}
-            disabled={disabled}
-            {...rest}
-          >
-            <option value="">Select an option</option>
-            {options?.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        ) : type === 'textarea' ? (
-          <textarea
-            className={inputStyles}
-            id={name}
-            name={name}
-            value={value}
-            onChange={this.handleChange}
-            onBlur={this.handleBlur}
-            onFocus={this.handleFocus}
-            placeholder={placeholder}
-            disabled={disabled}
-            readOnly={readonly}
-            {...rest}
-          />
-        ) : (
-          <input
-            className={inputStyles}
-            id={name}
-            name={name}
-            type={type}
-            value={value}
-            onChange={this.handleChange}
-            onBlur={this.handleBlur}
-            onFocus={this.handleFocus}
-            placeholder={placeholder}
-            disabled={disabled}
-            readOnly={readonly}
-            {...rest}
-          />
-        )}
-
-        {hasError && (
-          <div className={errorStyles} data-testid={`${testId}-error`}>
-            {errorMessage}
-          </div>
-        )}
-
-        {helpText && (
-          <div className={helpTextStyles} data-testid={`${testId}-help`}>
-            {helpText}
-          </div>
-        )}
+        {this.renderLabel()}
+        {this.renderInput()}
+        {this.renderErrorMessage()}
+        {this.renderHelpText()}
       </div>
     );
   }

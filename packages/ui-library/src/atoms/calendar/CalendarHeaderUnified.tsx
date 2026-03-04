@@ -8,11 +8,11 @@
  * @version 2.0.0
  */
 
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../../utils/types';
-import type { BaseComponentProps } from '../../../types';
+import type { ComponentSize, BaseComponentProps } from '../../utils/types';
 import { ICalendarHeaderUnifiedProps } from './interfaces/CalendarHeaderUnified';
 import { createCalendarHeaderStyles } from './styles/CalendarHeaderUnified.styles';
 
@@ -58,7 +58,7 @@ export class CalendarHeaderUnified extends PureComponent<ICalendarHeaderUnifiedP
     if (!navigationDisabled) {
       if (onPreviousMonth) {
         onPreviousMonth();
-      } else if (onPrevMonth) {
+      } else if (onPrevMonth && currentMonth) {
         // Legacy support
         const prevMonth = new Date(currentMonth);
         prevMonth.setMonth(prevMonth.getMonth() - 1);
@@ -76,7 +76,7 @@ export class CalendarHeaderUnified extends PureComponent<ICalendarHeaderUnifiedP
     if (!navigationDisabled) {
       if (onNextMonth) {
         onNextMonth();
-      } else if (onNext) {
+      } else if (onNext && currentMonth) {
         // Legacy support
         const nextMonth = new Date(currentMonth);
         nextMonth.setMonth(nextMonth.getMonth() + 1);

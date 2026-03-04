@@ -1,16 +1,5 @@
 import { ReactNode } from 'react';
-
-/**
- * Base component props interface
- */
-export interface BaseComponentProps {
-  /** Theme object for styling */
-  theme?: any;
-  /** Additional CSS class name */
-  className?: string;
-  /** Test ID for testing */
-  testId?: string;
-}
+import { BaseComponentProps } from '../../../utils/types';
 
 /**
  * Card Component Props Interface

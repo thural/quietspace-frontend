@@ -12,25 +12,25 @@
 
 import * as React from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IVideoHeroProps, 
+import type {
+  IVideoHeroProps,
   HeroContent,
   HeroAction,
   ExtendedHeroVariant,
   ExtendedHeroSize,
   ExtendedHeroAlignment
-} from '../interfaces/ExtendedHeroes.types';
+} from './interfaces/ExtendedHeroes.types';
 import {
   createExtendedHeroStyles,
   createHeroContentStyles
-} from '../styles/ExtendedHeroes.styles';
+} from './styles/ExtendedHeroes.styles';
 
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
-import Image from '../../atoms/Image';
-import StatusIndicator from '../../atoms/StatusIndicator';
+import { Image } from '../../atoms/Image';
+import { StatusIndicator } from '../../atoms/StatusIndicator/index';
 
 /**
  * Video Hero Component
@@ -67,10 +67,10 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
   private initializeVideo = (): void => {
     const { autoplay, muted } = this.props;
     const video = this.videoRef.current;
-    
+
     if (video) {
       video.muted = muted || true;
-      
+
       if (autoplay) {
         video.play().catch(error => {
           console.warn('Video autoplay failed:', error);
@@ -84,15 +84,15 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
    */
   private handleActionClick = (action: HeroAction): void => {
     const { onActionClick } = this.props;
-    
+
     if (onActionClick) {
       onActionClick(action);
     }
-    
+
     if (action.onClick) {
       action.onClick();
     }
-    
+
     if (action.url) {
       window.location.href = action.url;
     }
@@ -103,7 +103,7 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
    */
   private handleVideoToggle = (): void => {
     const video = this.videoRef.current;
-    
+
     if (video) {
       if (video.paused) {
         video.play();
@@ -121,12 +121,12 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
       console.warn('VideoHero: content.title is required');
       return false;
     }
-    
+
     if (!props.videoUrl) {
       console.warn('VideoHero: videoUrl is required');
       return false;
     }
-    
+
     return true;
   };
 
@@ -152,14 +152,14 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
    */
   private renderHeroContent = (): React.ReactNode => {
     const { theme, content, alignment } = this.props;
-    
+
     const contentStyles = createHeroContentStyles(theme, {
       alignment,
       maxWidth: '800px'
     });
-    
+
     return (
-      <div className={contentStyles}>
+      <Container variant="default" className={contentStyles}>
         {/* Title */}
         <Text
           theme={theme}
@@ -170,7 +170,7 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
         >
           {content.title}
         </Text>
-        
+
         {/* Subtitle */}
         {content.subtitle && (
           <Text
@@ -183,7 +183,7 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
             {content.subtitle}
           </Text>
         )}
-        
+
         {/* Description */}
         {content.description && (
           <Text
@@ -195,7 +195,7 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
             {content.description}
           </Text>
         )}
-        
+
         {/* Actions */}
         {content.actions && content.actions.length > 0 && (
           <Container variant="default" className="hero-actions">
@@ -207,7 +207,7 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
                 size={action.size || 'md'}
                 onClick={() => this.handleActionClick(action)}
                 disabled={action.disabled}
-                style={{ 
+                style={{
                   background: action.variant === 'outline' ? 'transparent' : undefined,
                   border: action.variant === 'outline' ? `2px solid ${theme.colors.text.inverse || '#ffffff'}` : undefined,
                   color: action.variant === 'outline' ? theme.colors.text.inverse || '#ffffff' : undefined
@@ -219,7 +219,7 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
             ))}
           </Container>
         )}
-        
+
         {/* Custom Content */}
         {content.customContent}
       </Container>
@@ -272,11 +272,9 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
     ].filter(Boolean).join(' ');
 
     return (
-      <Container
-        variant="default"
-        as="section"
+      <section
         className={combinedClassName}
-        testId={testId}
+        data-testid={testId}
         role="banner"
         aria-label="Video hero section"
       >
@@ -301,10 +299,9 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
             zIndex: 0
           }}
         />
-        
+
         {/* Video Overlay */}
-        <Container
-          variant="default"
+        <div
           style={{
             position: 'absolute',
             top: 0,
@@ -315,10 +312,9 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
             zIndex: 1
           }}
         />
-        
+
         {/* Hero Content */}
-        <Container
-          variant="default"
+        <div
           style={{
             position: 'relative',
             zIndex: 2,
@@ -329,12 +325,11 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
           }}
         >
           {this.renderHeroContent()}
-        </Container>
-        
+        </div>
+
         {/* Video Controls (if enabled) */}
         {controls && (
-          <Container
-            variant="default"
+          <div
             style={{
               position: 'absolute',
               bottom: heroTheme.spacing.lg,
@@ -357,9 +352,9 @@ export class VideoHero extends React.PureComponent<IVideoHeroProps> {
             >
               <Text variant="body2">⏯️ Play/Pause</Text>
             </Button>
-          </Container>
+          </div>
         )}
-      </Container>
+      </section>
     );
   }
 }

@@ -468,7 +468,7 @@ export const createFormSubmitButtonStyles = (
     &:hover {
       transform: none;
     }
-  `}
+  }
 `;
 
 /**

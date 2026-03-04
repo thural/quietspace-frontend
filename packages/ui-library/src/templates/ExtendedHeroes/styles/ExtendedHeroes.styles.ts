@@ -1,8 +1,8 @@
 /** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  ExtendedHeroType, 
+import type {
+  ExtendedHeroType,
   ExtendedHeroVariant,
   ExtendedHeroSize,
   ExtendedHeroAlignment
@@ -121,7 +121,7 @@ export const createExtendedHeroStyles = (
   
   /* Variant styles */
   ${options.variant === 'dark' && css`
-    background: ${theme.colors.background.inverse || '#1a1a1a'};
+    background: ${theme.colors.background.overlay || '#1a1a1a'};
     color: ${theme.colors.text.inverse || '#ffffff'};
   `}
   
@@ -209,7 +209,7 @@ export const createHeroContentStyles = (
   }
   
   .hero-description {
-    font-size: ${theme.typography.fontSize.md};
+    font-size: ${theme.typography.fontSize.base};
     line-height: 1.6;
     margin-bottom: ${theme.spacing.xl};
     color: inherit;
@@ -268,7 +268,7 @@ export const createHeroFormStyles = (
     select {
       width: 100%;
       padding: ${theme.spacing.sm} ${theme.spacing.md};
-      border: 1px solid ${theme.colors.border.primary};
+      border: 1px solid ${theme.colors.border.light};
       border-radius: ${theme.radius.md};
       background: ${theme.colors.background.primary};
       color: ${theme.colors.text.primary};
@@ -295,7 +295,7 @@ export const createHeroFormStyles = (
     color: ${theme.colors.text.inverse || '#ffffff'};
     border: none;
     border-radius: ${theme.radius.md};
-    font-size: ${theme.typography.fontSize.md};
+    font-size: ${theme.typography.fontSize.base};
     font-weight: ${theme.typography.fontWeight.medium};
     cursor: pointer;
     transition: all 0.2s ease;
@@ -371,23 +371,23 @@ const getHeroHeight = (size: ExtendedHeroSize): string => {
 };
 
 const getHeroBackground = (
-  theme: ThemeTokens, 
-  variant: ExtendedHeroVariant, 
-  backgroundColor?: string, 
+  theme: ThemeTokens,
+  variant: ExtendedHeroVariant,
+  backgroundColor?: string,
   backgroundImage?: string
 ): string => {
   if (backgroundImage) {
     return `url(${backgroundImage})`;
   }
-  
+
   if (backgroundColor) {
     return backgroundColor;
   }
-  
+
   const backgroundMap: Record<ExtendedHeroVariant, string> = {
     primary: theme.colors.brand?.['500'] || '#3b82f6',
     secondary: theme.colors.background.secondary,
-    dark: theme.colors.background.inverse || '#1a1a1a',
+    dark: theme.colors.background.overlay || '#1a1a1a',
     light: theme.colors.background.primary,
     gradient: `linear-gradient(135deg, ${theme.colors.brand?.['500'] || '#3b82f6'}, ${theme.colors.brand?.['600'] || '#2563eb'})`,
     overlay: theme.colors.background.primary

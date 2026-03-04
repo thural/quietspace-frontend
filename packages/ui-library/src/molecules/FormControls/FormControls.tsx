@@ -8,7 +8,8 @@
  * @version 2.0.0 - Pure Component Pattern
  */
 
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 

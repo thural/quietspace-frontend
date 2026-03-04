@@ -1,23 +1,20 @@
 
-import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
-import { ReactNode } from 'react';
 import { cx } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+import { ReactNode } from 'react';
+import { BaseClassComponent } from '../../shared/base/BaseClassComponent';
 import { ICardProps, ICardState } from './interfaces/ICard';
 import {
+  cardFooterStyles,
   createCardContainerStyles,
-  createCardImageStyles,
   createCardContentStyles,
-  cardFooterStyles
+  createCardImageStyles
 } from './styles/CardStyles';
 // Import atoms for atomic composition
-import Button from '../../atoms/Button';
-import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
-import Image from '../../atoms/Image';
-import StatusIndicator from '../../atoms/StatusIndicator';
-import LoadingState from '../../molecules/LoadingState/LoadingState';
+import { Image } from '../../atoms/Image';
+import Text from '../../atoms/Text';
 import ErrorState from '../../molecules/ErrorState/ErrorState';
+import LoadingState from '../../molecules/LoadingState/LoadingState';
 
 /**
  * Extended state interface for Card component
@@ -159,7 +156,7 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     return (
       <ErrorState
         theme={theme}
-        message={typeof error === 'string' ? error : error.message || 'An error occurred'}
+        message={typeof error === 'string' ? error : (error as any)?.message || 'An error occurred'}
         variant="subtle"
         size="sm"
         className="card-error"

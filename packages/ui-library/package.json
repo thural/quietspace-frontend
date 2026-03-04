@@ -22,7 +22,10 @@
     "catalog:generate": "bun scripts/generateCatalog.ts",
     "catalog:validate": "bun -e \"import('./src/utils/componentDiscovery').then(m => new m.ComponentDiscovery().validateStructure())\"",
     "imports:validate": "bun scripts/validateImports.ts",
-    "validate": "bun run imports:validate && bun run catalog:validate"
+    "validate": "bun run imports:validate && bun run catalog:validate",
+    "validate:typescript": "tsc --noEmit",
+    "validate:all": "bun run validate:typescript && bun run validate:imports",
+    "validate:target": "bun scripts/validateTargetFiles.ts"
   },
   "peerDependencies": {
     "@emotion/css": "^11.13.5",

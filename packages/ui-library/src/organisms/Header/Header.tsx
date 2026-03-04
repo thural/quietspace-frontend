@@ -18,8 +18,8 @@ import {
 import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
 import Text from '../../atoms/Text';
-import Image from '../../atoms/Image';
-import StatusIndicator from '../../atoms/StatusIndicator';
+import { Image } from '../../atoms/Image';
+import { StatusIndicator } from '../../atoms/StatusIndicator/index';
 // Import molecules for molecular composition
 import { FormField } from '../../molecules/form/FormField';
 
@@ -147,7 +147,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
         {logo ? (
           <Image
             theme={theme}
-            src={logo}
+            src={typeof logo === 'string' ? logo : ''}
             alt={title || 'Logo'}
             fit="contain"
             className="logo-image"
@@ -172,10 +172,8 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
     return (
       <Container variant="default" className={navigationStyles(theme)} as="nav">
         {navigation.map((item) => (
-          <Container
+          <a
             key={item.key}
-            variant="default"
-            as="a"
             href={item.href}
             className={navItemStyles(theme, item.key === activeNavItem, item.disabled)}
             onClick={() => this.handleNavItemClick(item)}
@@ -200,7 +198,7 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderExtendedStat
                 className={badgeStyles(theme)}
               />
             )}
-          </Container>
+          </a>
         ))}
       </Container>
     );

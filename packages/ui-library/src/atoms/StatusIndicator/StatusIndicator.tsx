@@ -9,34 +9,34 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 export interface IStatusIndicatorProps {
   /** Theme tokens - required for enterprise consistency */
   theme: ThemeTokens;
-  
+
   /** Status type */
   status: 'success' | 'error' | 'loading' | 'warning' | 'info';
-  
+
   /** Status icon */
   icon?: React.ReactNode;
-  
+
   /** Status text */
   text?: string;
-  
+
   /** Auto-hide duration in ms (0 to disable) */
   duration?: number;
-  
+
   /** Position relative to parent */
   position?: 'inline' | 'overlay' | 'absolute';
-  
+
   /** Size */
   size?: 'xs' | 'sm' | 'md' | 'lg';
-  
+
   /** Variant */
   variant?: 'solid' | 'subtle' | 'outline';
-  
+
   /** Custom CSS class name */
   className?: string;
-  
+
   /** Test ID for testing */
   testId?: string;
-  
+
   /** On status change callback */
   onStatusChange?: (status: string) => void;
 }
@@ -71,7 +71,7 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
 
   constructor(props: IStatusIndicatorProps) {
     super(props);
-    
+
     this.state = {
       visible: true,
       currentStatus: props.status
@@ -83,21 +83,21 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
    */
   public componentDidUpdate(prevProps: IStatusIndicatorProps): void {
     const { status, duration, onStatusChange } = this.props;
-    
+
     if (prevProps.status !== status) {
-      this.setState({ 
-        visible: true, 
-        currentStatus: status 
+      this.setState({
+        visible: true,
+        currentStatus: status
       });
-      
+
       onStatusChange?.(status);
-      
+
       // Handle auto-hide
       if (duration && duration > 0) {
         if (this.timeoutId) {
           clearTimeout(this.timeoutId);
         }
-        
+
         this.timeoutId = setTimeout(() => {
           this.setState({ visible: false });
         }, duration);
@@ -119,7 +119,7 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
    */
   private getStatusColor = (): string => {
     const { theme, status } = this.props;
-    
+
     const colorMap = {
       success: theme.colors.semantic.success,
       error: theme.colors.semantic.error,
@@ -127,7 +127,7 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
       info: theme.colors.semantic.info,
       loading: theme.colors.text.secondary
     };
-    
+
     return colorMap[status] || colorMap.info;
   };
 
@@ -136,11 +136,11 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
    */
   private getStatusIcon = (): React.ReactNode => {
     const { icon, status } = this.props;
-    
+
     if (icon) {
       return icon;
     }
-    
+
     const iconMap = {
       success: '✓',
       error: '✕',
@@ -148,7 +148,7 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
       info: 'ℹ',
       loading: '⟳'
     };
-    
+
     return iconMap[status] || iconMap.info;
   };
 
@@ -157,30 +157,30 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
    */
   private getSizeStyles = (): string => {
     const { theme, size } = this.props;
-    
+
     const sizeMap = {
       xs: css`
         font-size: ${theme.typography.fontSize.xs};
         padding: 2px 6px;
-        border-radius: ${theme.radius.xs};
+        border-radius: ${theme.radius.sm || '4px'};
       `,
       sm: css`
         font-size: ${theme.typography.fontSize.sm};
         padding: 4px 8px;
-        border-radius: ${theme.radius.sm};
+        border-radius: ${theme.radius.sm || '4px'};
       `,
       md: css`
-        font-size: ${theme.typography.fontSize.md};
+        font-size: ${theme.typography.fontSize.sm};
         padding: 6px 12px;
-        border-radius: ${theme.radius.md};
+        border-radius: ${theme.radius.sm || '4px'};
       `,
       lg: css`
-        font-size: ${theme.typography.fontSize.lg};
+        font-size: ${theme.typography.fontSize.base};
         padding: 8px 16px;
-        border-radius: ${theme.radius.lg};
+        border-radius: ${theme.radius.lg || '8px'};
       `
     };
-    
+
     return sizeMap[size || 'md'];
   };
 
@@ -190,7 +190,7 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
   private getVariantStyles = (): string => {
     const { variant } = this.props;
     const statusColor = this.getStatusColor();
-    
+
     const variantMap = {
       solid: css`
         background-color: ${statusColor};
@@ -208,7 +208,7 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
         border: 1px solid ${statusColor};
       `
     };
-    
+
     return variantMap[variant || 'solid'];
   };
 
@@ -217,7 +217,7 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
    */
   private getPositionStyles = (): string => {
     const { position } = this.props;
-    
+
     const positionMap = {
       inline: css`
         display: inline-flex;
@@ -244,7 +244,7 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
         gap: 4px;
       `
     };
-    
+
     return positionMap[position || 'inline'];
   };
 
@@ -295,11 +295,11 @@ export class StatusIndicator extends PureComponent<IStatusIndicatorProps, IStatu
             {icon}
           </span>
         )}
-        
+
         {text && (
           <span>{text}</span>
         )}
-        
+
         {/* Global animations */}
         <style>{`
           @keyframes spin {

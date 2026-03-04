@@ -24,10 +24,10 @@ import Button from '../../../atoms/Button';
 export interface IValidationRule {
   /** Rule name */
   name: string;
-  
+
   /** Validation function */
   validate: (value: string) => boolean | string;
-  
+
   /** Error message */
   message: string;
 }
@@ -35,60 +35,61 @@ export interface IValidationRule {
 /**
  * FormField props interface
  */
-export interface IFormFieldProps extends Omit<BaseComponentProps, 'onClick'> {
+export interface IFormFieldProps extends Omit<BaseComponentProps, 'theme'> {
+  /** Theme tokens - required for enterprise consistency */
+  theme: ThemeTokens;
   /** Field label */
   label: string;
-  
+
   /** Field name */
   name: string;
-  
+
   /** Field value */
   value?: string;
-  
+
   /** Field placeholder */
   placeholder?: string;
-  
+
   /** Field type */
   type?: 'text' | 'email' | 'password' | 'number' | 'tel' | 'url';
-  
+
   /** Component size */
   size?: ComponentSize;
-  
+
   /** Required field */
   required?: boolean;
-  
+
   /** Disabled field */
   disabled?: boolean;
-  
+
   /** Readonly field */
   readonly?: boolean;
-  
+
   /** Validation rules */
   validationRules?: IValidationRule[];
-  
+
   /** Error message */
   error?: string;
-  
+
   /** Helper text */
   helperText?: string;
-  
+
   /** Left adornment */
   leftAdornment?: ReactNode;
-  
+
   /** Right adornment */
   rightAdornment?: ReactNode;
-  
+
   /** Value change handler */
   onChange?: (value: string) => void;
-  
+
   /** Focus handler */
   onFocus?: (event: React.FocusEvent<HTMLInputElement>) => void;
-  
+
   /** Blur handler */
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
-  
+
   /** Theme tokens */
-  theme?: ThemeTokens;
 }
 
 /**
@@ -176,7 +177,7 @@ export class FormField extends PureComponent<IFormFieldProps> {
       flex: 1,
       border: `1px solid ${error ? currentTheme.colors.error[500] : currentTheme.colors.neutral[300]}`,
       borderRadius: currentTheme.radius.md,
-      backgroundColor: currentTheme.colors.neutral.white,
+      backgroundColor: currentTheme.colors.neutral['50'],
       color: currentTheme.colors.text.primary,
       outline: 'none',
       transition: 'all 0.2s ease',
@@ -270,7 +271,7 @@ export class FormField extends PureComponent<IFormFieldProps> {
   private handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const { onChange } = this.props;
     const value = event.target.value;
-    
+
     onChange?.(value);
   };
 
@@ -279,10 +280,10 @@ export class FormField extends PureComponent<IFormFieldProps> {
    */
   private handleInputBlur = (event: React.FocusEvent<HTMLInputElement>): void => {
     const { onBlur, value } = this.props;
-    
+
     // Validate on blur
     const error = this.validateValue(value || '');
-    
+
     onBlur?.(event);
   };
 
@@ -294,10 +295,10 @@ export class FormField extends PureComponent<IFormFieldProps> {
     const currentTheme = theme || ({} as ThemeTokens);
 
     return (
-      <Text 
-        variant="body2" 
-        style={{ 
-          color: currentTheme.colors.error[500], 
+      <Text
+        variant="body2"
+        style={{
+          color: currentTheme.colors.error[500],
           marginLeft: '4px',
           fontSize: currentTheme.typography.fontSize.sm
         }}
@@ -331,9 +332,9 @@ export class FormField extends PureComponent<IFormFieldProps> {
     } = this.props;
 
     return (
-      <Container 
-        variant="default" 
-        className={cx('form-field', className)} 
+      <Container
+        variant="default"
+        className={cx('form-field', className)}
         style={this.getFieldContainerStyles()}
         testId={testId}
         theme={theme}

@@ -33,58 +33,58 @@ export interface IFilePreview {
 export interface IEnhancedFileInputProps {
   /** Theme tokens - required for enterprise consistency */
   theme: ThemeTokens;
-  
+
   /** Input size */
   size?: 'sm' | 'md' | 'lg';
-  
+
   /** Input variant */
   variant?: 'outline' | 'filled' | 'unstyled';
-  
+
   /** Accept file types */
   accept?: string;
-  
+
   /** Multiple files */
   multiple?: boolean;
-  
+
   /** Maximum files */
   maxFiles?: number;
-  
+
   /** Maximum file size (in bytes) */
   maxFileSize?: number;
-  
+
   /** Show preview */
   showPreview?: boolean;
-  
+
   /** Drag and drop enabled */
   dragDrop?: boolean;
-  
+
   /** Placeholder text */
   placeholder?: string;
-  
+
   /** Button text */
   buttonText?: string;
-  
+
   /** Disabled state */
   disabled?: boolean;
-  
+
   /** Custom CSS class name */
   className?: string;
-  
+
   /** Test ID for testing */
   testId?: string;
-  
+
   /** On file select */
   onFileSelect?: (files: File[]) => void;
-  
+
   /** On file remove */
   onFileRemove?: (index: number) => void;
-  
+
   /** On error */
   onError?: (error: string) => void;
-  
+
   /** Validation function */
   validate?: (files: File[]) => string | null;
-  
+
   /** ARIA label for accessibility */
   ariaLabel?: string;
 }
@@ -96,7 +96,7 @@ export interface IEnhancedFileInputProps {
  * preview, and flexible configuration for enterprise applications.
  * Follows atomic design principles as an atom component.
  */
-export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputProps, { 
+export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputProps, {
   selectedFiles: File[];
   previews: IFilePreview[];
   isDragging: boolean;
@@ -131,19 +131,19 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
    */
   private handleFileSelect = (files: FileList | null): void => {
     if (!files || this.props.disabled) return;
-    
+
     const { multiple, maxFiles, maxFileSize, onFileSelect, onError, validate } = this.props;
     const fileArray = Array.from(files);
     const errors: string[] = [];
     const validFiles: File[] = [];
-    
+
     // Validate file count
     if (!multiple && fileArray.length > 1) {
       errors.push('Only one file is allowed');
     } else if (maxFiles && fileArray.length > maxFiles) {
       errors.push(`Maximum ${maxFiles} files allowed`);
     }
-    
+
     // Validate each file
     fileArray.forEach(file => {
       // File size validation
@@ -151,10 +151,10 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
         errors.push(`File "${file.name}" is too large (max ${this.formatFileSize(maxFileSize)})`);
         return;
       }
-      
+
       validFiles.push(file);
     });
-    
+
     // Custom validation
     if (validate) {
       const validationError = validate(validFiles);
@@ -162,23 +162,23 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
         errors.push(validationError);
       }
     }
-    
+
     // Set errors
     this.setState({ errors });
-    
+
     // Call error callback
     if (errors.length > 0 && onError) {
       onError(errors.join('; '));
     }
-    
+
     // Process valid files
     if (validFiles.length > 0) {
       const newFiles = multiple ? [...this.state.selectedFiles, ...validFiles] : validFiles;
       this.setState({ selectedFiles: newFiles });
-      
+
       // Generate previews
       this.generatePreviews(validFiles);
-      
+
       // Call callback
       if (onFileSelect) {
         onFileSelect(newFiles);
@@ -191,11 +191,11 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
    */
   private generatePreviews = (files: File[]): void => {
     const { showPreview } = this.props;
-    
+
     if (!showPreview) return;
-    
+
     const previews: IFilePreview[] = [];
-    
+
     files.forEach(file => {
       if (this.isImageFile(file)) {
         const url = URL.createObjectURL(file);
@@ -206,7 +206,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
         });
       }
     });
-    
+
     this.setState(prevState => ({
       previews: [...prevState.previews, ...previews]
     }));
@@ -224,11 +224,11 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
    */
   private formatFileSize = (bytes: number): string => {
     if (bytes === 0) return '0 Bytes';
-    
+
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-    
+
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
@@ -237,26 +237,26 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
    */
   private handleFileRemove = (index: number): void => {
     const { onFileRemove } = this.props;
-    
+
     this.setState(prevState => {
       const newFiles = [...prevState.selectedFiles];
       const newPreviews = [...prevState.previews];
-      
+
       // Revoke object URL to prevent memory leaks
       const preview = newPreviews[index];
       if (preview && preview.url.startsWith('blob:')) {
         URL.revokeObjectURL(preview.url);
       }
-      
+
       newFiles.splice(index, 1);
       newPreviews.splice(index, 1);
-      
+
       return {
         selectedFiles: newFiles,
         previews: newPreviews
       };
     });
-    
+
     if (onFileRemove) {
       onFileRemove(index);
     }
@@ -268,7 +268,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
   private handleDragOver = (event: React.DragEvent): void => {
     event.preventDefault();
     event.stopPropagation();
-    
+
     if (this.props.dragDrop && !this.props.disabled) {
       this.setState({ isDragging: true });
     }
@@ -280,7 +280,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
   private handleDragLeave = (event: React.DragEvent): void => {
     event.preventDefault();
     event.stopPropagation();
-    
+
     this.setState({ isDragging: false });
   };
 
@@ -290,9 +290,9 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
   private handleDrop = (event: React.DragEvent): void => {
     event.preventDefault();
     event.stopPropagation();
-    
+
     this.setState({ isDragging: false });
-    
+
     if (this.props.dragDrop && !this.props.disabled) {
       this.handleFileSelect(event.dataTransfer.files);
     }
@@ -322,7 +322,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
       console.warn('EnhancedFileInput: theme prop is required');
       return false;
     }
-    
+
     return true;
   };
 
@@ -330,7 +330,6 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
    * Get theme for styling
    */
   private getTheme = (): ThemeTokens => {
-    this.validateTheme();
     return this.props.theme!;
   };
 
@@ -340,17 +339,17 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
   private getContainerStyles = (): React.CSSProperties => {
     const { theme, size, variant, disabled, dragDrop } = this.props;
     const { isDragging, errors } = this.state;
-    
+
     const sizeMap: Record<string, { padding: string; minHeight: string }> = {
       sm: { padding: theme.spacing.md, minHeight: '80px' },
       md: { padding: theme.spacing.lg, minHeight: '120px' },
       lg: { padding: theme.spacing.xl, minHeight: '160px' }
     };
-    
+
     const sizeStyles = sizeMap[size || 'md'] || sizeMap.md;
-    
+
     const borderStyles = variant === 'outline' ? {
-      border: `2px dashed ${errors.length > 0 ? theme.colors.semantic?.error : isDragging ? theme.colors.brand?.['500'] : theme.colors.border.primary}`,
+      border: `2px dashed ${errors.length > 0 ? theme.colors.semantic?.error : isDragging ? theme.colors.brand?.['500'] : theme.colors.border.light}`,
       backgroundColor: theme.colors.background.primary
     } : variant === 'filled' ? {
       border: `2px dashed ${errors.length > 0 ? theme.colors.semantic?.error : isDragging ? theme.colors.brand?.['500'] : 'transparent'}`,
@@ -359,7 +358,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
       border: 'none',
       backgroundColor: 'transparent'
     };
-    
+
     return {
       ...sizeStyles,
       ...borderStyles,
@@ -381,7 +380,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
    */
   private renderFilePreview = (preview: IFilePreview, index: number): React.ReactNode => {
     const { theme } = this.props;
-    
+
     return (
       <div
         key={index}
@@ -400,7 +399,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
             height: '80px',
             borderRadius: theme.radius.md,
             overflow: 'hidden',
-            border: `1px solid ${theme.colors.border.primary}`
+            border: `1px solid ${theme.colors.border.light}`
           }}
         >
           <img
@@ -413,7 +412,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
             }}
           />
         </div>
-        
+
         {/* File Info */}
         <div style={{ textAlign: 'center', maxWidth: '100px' }}>
           <Text
@@ -436,7 +435,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
             {this.formatFileSize(preview.file.size)}
           </Text>
         </div>
-        
+
         {/* Remove Button */}
         <Button
           theme={theme}
@@ -471,7 +470,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
   private renderUploadArea = (): React.ReactNode => {
     const { theme, placeholder, buttonText, disabled } = this.props;
     const { isDragging } = this.state;
-    
+
     return (
       <div style={{ textAlign: 'center' }}>
         {/* Upload Icon */}
@@ -483,7 +482,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
         }}>
           📁
         </div>
-        
+
         {/* Placeholder Text */}
         <Text
           theme={theme}
@@ -493,7 +492,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
         >
           {placeholder}
         </Text>
-        
+
         {/* Browse Button */}
         <Button
           theme={theme}
@@ -504,7 +503,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
         >
           {buttonText}
         </Button>
-        
+
         {/* Hidden File Input */}
         <input
           ref={this.fileInputRef}
@@ -526,9 +525,9 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
   private renderErrors = (): React.ReactNode => {
     const { theme } = this.props;
     const { errors } = this.state;
-    
+
     if (errors.length === 0) return null;
-    
+
     return (
       <div style={{
         marginTop: theme.spacing.md,
@@ -609,7 +608,7 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
             </div>
           )}
         </div>
-        
+
         {/* File Previews */}
         {previews.length > 0 && (
           <div style={{
@@ -619,12 +618,12 @@ export class EnhancedFileInput extends React.PureComponent<IEnhancedFileInputPro
             marginTop: theme.spacing.lg,
             justifyContent: 'center'
           }}>
-            {previews.map((preview, index) => 
+            {previews.map((preview, index) =>
               this.renderFilePreview(preview, index)
             )}
           </div>
         )}
-        
+
         {/* Errors */}
         {this.renderErrors()}
       </div>

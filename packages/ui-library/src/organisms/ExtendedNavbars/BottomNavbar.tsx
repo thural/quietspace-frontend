@@ -10,18 +10,18 @@
 
 import * as React from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IBottomNavbarProps, 
+import type {
+  IBottomNavbarProps,
   IExtendedNavbarState,
   NavbarItem,
   ExtendedNavbarVariant,
   ExtendedNavbarSize,
   ExtendedNavbarPosition
-} from '../interfaces/ExtendedNavbars.types';
+} from './interfaces/ExtendedNavbars.types';
 import {
   createExtendedNavbarStyles,
   createNavbarItemStyles
-} from '../styles/ExtendedNavbars.styles';
+} from './styles/ExtendedNavbars.styles';
 
 // Import atoms for composition
 import Text from '../../atoms/Text';
@@ -42,10 +42,21 @@ export class BottomNavbar extends React.PureComponent<IBottomNavbarProps, IExten
     testId: 'bottom-navbar'
   };
 
+  constructor(props: IBottomNavbarProps) {
+    super(props);
+    this.state = {
+      collapsed: false,
+      mobileMenuOpen: false,
+      searchQuery: '',
+      activeDropdown: null,
+      isScrolled: false
+    };
+  }
+
   /**
    * Component did mount - initialize state
    */
-  public componentDidMount(): void => {
+  public componentDidMount(): void {
     this.setState({
       collapsed: false,
       mobileMenuOpen: false,
@@ -60,7 +71,7 @@ export class BottomNavbar extends React.PureComponent<IBottomNavbarProps, IExten
    */
   private handleItemClick = (item: NavbarItem): void => {
     const { onItemClick } = this.props;
-    
+
     if (onItemClick) {
       onItemClick(item);
     }
@@ -74,7 +85,7 @@ export class BottomNavbar extends React.PureComponent<IBottomNavbarProps, IExten
       console.warn('BottomNavbar: items prop is required and cannot be empty');
       return false;
     }
-    
+
     return true;
   };
 
@@ -100,16 +111,16 @@ export class BottomNavbar extends React.PureComponent<IBottomNavbarProps, IExten
    */
   private renderNavbarItem = (item: NavbarItem): React.ReactNode => {
     const { theme, variant, activeItem, showLabels } = this.props;
-    
+
     const isActive = activeItem === item.id;
-    
+
     const itemStyles = createNavbarItemStyles(theme, {
       active: isActive,
       disabled: item.disabled,
       variant,
       type: 'bottom'
     });
-    
+
     return (
       <button
         key={item.id}
@@ -127,13 +138,13 @@ export class BottomNavbar extends React.PureComponent<IBottomNavbarProps, IExten
             {item.icon}
           </span>
         )}
-        
+
         {showLabels && (
           <span style={{ fontSize: theme.typography.fontSize.xs }}>
             {item.label}
           </span>
         )}
-        
+
         {item.badge && (
           <span style={{
             position: 'absolute',

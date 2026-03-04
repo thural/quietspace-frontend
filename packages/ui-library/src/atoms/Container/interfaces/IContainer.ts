@@ -9,7 +9,7 @@
  */
 
 import * as React from 'react';
-import { BaseComponentProps } from '../../../types';
+import { BaseComponentProps } from '../../../utils/types';
 
 /**
  * Layout props interface
@@ -25,6 +25,14 @@ export interface LayoutProps {
 export interface IContainerProps extends BaseComponentProps, LayoutProps {
   /** Children */
   children?: React.ReactNode;
+  /** Container ID */
+  id?: string;
+  /** Test ID for testing */
+  testId?: string;
+  /** Click handler */
+  onClick?: (event: React.MouseEvent) => void;
+  /** Container style */
+  style?: React.CSSProperties;
   /** Container variant for different layout behaviors */
   variant?: 'default' | 'centered' | 'fluid' | 'constrained';
   /** Container size for responsive design */

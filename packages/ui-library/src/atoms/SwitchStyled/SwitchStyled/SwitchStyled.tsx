@@ -8,9 +8,9 @@
  * @version 2.0.0 - Pure Component Pattern
  */
 
-import React, { PureComponent, ChangeEvent, ReactNode } from 'react';
 import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+import { ChangeEvent, PureComponent, ReactNode } from 'react';
 import { createSwitchStyledContainerStyles } from './styles';
 
 /**

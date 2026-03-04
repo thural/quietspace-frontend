@@ -9,9 +9,9 @@
  * @version 1.0.0
  */
 
-import React, { PureComponent, ChangeEvent, ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import SwitchStyled, { ISwitchStyledProps } from './SwitchStyled';
+import { PureComponent, ReactNode } from 'react';
+import { ISwitchStyledProps, SwitchStyled } from './SwitchStyled';
 
 /**
  * Switch Styled Container Props Interface
@@ -72,7 +72,7 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
 
   constructor(props: ISwitchStyledContainerProps) {
     super(props);
-    
+
     this.state = {
       isFocused: false,
       validationError: undefined,
@@ -85,7 +85,7 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
    */
   componentDidMount(): void {
     const { autoFocus, onAnalytics } = this.props;
-    
+
     if (autoFocus) {
       // Auto-focus logic would be handled by the pure component
       onAnalytics?.('switch_auto_focus', { fieldName: this.props.fieldName });
@@ -96,7 +96,7 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
    * Handle change with validation and analytics
    */
   private handleChange = (checked: boolean): void => {
-    const { 
+    const {
       enableFocusManagement,
       onValidation,
       onChange,
@@ -108,7 +108,7 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
     } = this.props;
 
     // Analytics tracking
-    onAnalytics?.('switch_change_start', { 
+    onAnalytics?.('switch_change_start', {
       fieldName,
       checked,
       timestamp: Date.now()
@@ -134,18 +134,18 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
     // Handle toggle animation
     if (animationDuration && animationDuration > 0) {
       this.setState({ isToggling: true });
-      
+
       setTimeout(() => {
-        this.setState({ 
+        this.setState({
           isToggling: false,
-          validationError 
+          validationError
         });
-        
+
         if (onChange) {
           onChange(checked);
         }
-        
-        onAnalytics?.('switch_change_complete', { 
+
+        onAnalytics?.('switch_change_complete', {
           fieldName,
           checked,
           validationError: !!validationError
@@ -154,12 +154,12 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
     } else {
       // Immediate change
       this.setState({ validationError });
-      
+
       if (onChange) {
         onChange(checked);
       }
-      
-      onAnalytics?.('switch_change_complete', { 
+
+      onAnalytics?.('switch_change_complete', {
         fieldName,
         checked,
         validationError: !!validationError
@@ -172,7 +172,7 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
    */
   private handleFocus = (): void => {
     const { enableFocusManagement, onAnalytics, fieldName } = this.props;
-    
+
     if (enableFocusManagement) {
       this.setState({ isFocused: true });
       onAnalytics?.('switch_focus', { fieldName });
@@ -184,7 +184,7 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
    */
   private handleBlur = (): void => {
     const { enableFocusManagement, onAnalytics, fieldName } = this.props;
-    
+
     if (enableFocusManagement) {
       this.setState({ isFocused: false });
       onAnalytics?.('switch_blur', { fieldName });
@@ -196,19 +196,19 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
    */
   private announceChange = (checked: boolean): void => {
     const { fieldName } = this.props;
-    
+
     // Create announcement for screen readers
     const announcement = `${fieldName || 'Switch'} ${checked ? 'enabled' : 'disabled'}`;
-    
+
     // Use aria-live region for announcements
     const announcementElement = document.createElement('div');
     announcementElement.setAttribute('aria-live', 'polite');
     announcementElement.setAttribute('aria-atomic', 'true');
     announcementElement.className = 'sr-only';
     announcementElement.textContent = announcement;
-    
+
     document.body.appendChild(announcementElement);
-    
+
     // Remove announcement after it's read
     setTimeout(() => {
       document.body.removeChild(announcementElement);
@@ -240,7 +240,7 @@ export class SwitchStyledContainer extends PureComponent<ISwitchStyledContainerP
    */
   public setChecked = (checked: boolean): void => {
     this.setState({ validationError: undefined });
-    
+
     const { onChange } = this.props;
     if (onChange) {
       onChange(checked);

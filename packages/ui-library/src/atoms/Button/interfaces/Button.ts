@@ -16,7 +16,7 @@ import type { RefObject, ReactNode } from 'react';
 /**
  * Button variant options for different visual styles
  */
-export type ButtonVariant = ComponentVariant | 'primary' | 'secondary' | 'tertiary' | 'danger' | 'warning' | 'success' | 'info';
+export type ButtonVariant = ComponentVariant | 'primary' | 'secondary' | 'tertiary' | 'danger' | 'warning' | 'success' | 'info' | 'outline' | 'ghost';
 
 /**
  * Button size options using standardized component sizes

@@ -27,82 +27,82 @@ import Button from '../Button';
 export interface INumberInputProps {
   /** Theme tokens - required for enterprise consistency */
   theme: ThemeTokens;
-  
+
   /** Input value */
   value?: number;
-  
+
   /** Default value */
   defaultValue?: number;
-  
+
   /** Minimum value */
   min?: number;
-  
+
   /** Maximum value */
   max?: number;
-  
+
   /** Step increment */
   step?: number;
-  
+
   /** Precision (decimal places) */
   precision?: number;
-  
+
   /** Input size */
   size?: 'sm' | 'md' | 'lg';
-  
+
   /** Input variant */
   variant?: 'outline' | 'filled' | 'unstyled';
-  
+
   /** Placeholder text */
   placeholder?: string;
-  
+
   /** Disabled state */
   disabled?: boolean;
-  
+
   /** Read-only state */
   readOnly?: boolean;
-  
+
   /** Show controls */
   showControls?: boolean;
-  
+
   /** Control position */
   controlsPosition?: 'left' | 'right' | 'both';
-  
+
   /** Format value for display */
   format?: (value: number) => string;
-  
+
   /** Parse value from input */
   parse?: (value: string) => number;
-  
+
   /** Show prefix */
   prefix?: string;
-  
+
   /** Show suffix */
   suffix?: string;
-  
+
   /** Custom CSS class name */
   className?: string;
-  
+
   /** Test ID for testing */
   testId?: string;
-  
+
   /** On change handler */
   onChange?: (value: number | null) => void;
-  
+
   /** On focus handler */
   onFocus?: (event: React.FocusEvent<HTMLInputElement>) => void;
-  
+
   /** On blur handler */
   onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
-  
+
   /** On increment handler */
   onIncrement?: (value: number) => void;
-  
+
   /** On decrement handler */
   onDecrement?: (value: number) => void;
-  
+
   /** Validation function */
   validate?: (value: number) => string | null;
-  
+
   /** ARIA label for accessibility */
   ariaLabel?: string;
 }
@@ -114,7 +114,7 @@ export interface INumberInputProps {
  * and flexible configuration for enterprise applications.
  * Follows atomic design principles as an atom component.
  */
-export class NumberInput extends React.PureComponent<INumberInputProps, { 
+export class NumberInput extends React.PureComponent<INumberInputProps, {
   inputValue: string;
   focused: boolean;
   error: string | null;
@@ -172,14 +172,14 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
    */
   private parseValue = (inputValue: string): number | null => {
     const { parse, precision } = this.props;
-    
+
     try {
       const value = parse ? parse(inputValue) : parseFloat(inputValue);
-      
+
       if (isNaN(value)) {
         return null;
       }
-      
+
       return precision !== undefined ? Number(value.toFixed(precision)) : value;
     } catch {
       return null;
@@ -191,21 +191,21 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
    */
   private validateValue = (value: number): string | null => {
     const { min, max, validate } = this.props;
-    
+
     // Check range
     if (min !== undefined && value < min) {
       return `Value must be at least ${min}`;
     }
-    
+
     if (max !== undefined && value > max) {
       return `Value must be at most ${max}`;
     }
-    
+
     // Custom validation
     if (validate) {
       return validate(value);
     }
-    
+
     return null;
   };
 
@@ -215,15 +215,15 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
   private handleInputChange = (event: React.ChangeEvent<HTMLInputElement>): void => {
     const { onChange } = this.props;
     const inputValue = event.target.value;
-    
+
     this.setState({ inputValue });
-    
+
     const parsedValue = this.parseValue(inputValue);
-    
+
     if (parsedValue !== null) {
       const error = this.validateValue(parsedValue);
       this.setState({ error });
-      
+
       if (!error && onChange) {
         onChange(parsedValue);
       }
@@ -237,7 +237,7 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
    */
   private handleFocus = (event: React.FocusEvent<HTMLInputElement>): void => {
     this.setState({ focused: true });
-    
+
     if (this.props.onFocus) {
       this.props.onFocus(event);
     }
@@ -248,17 +248,17 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
    */
   private handleBlur = (event: React.FocusEvent<HTMLInputElement>): void => {
     this.setState({ focused: false });
-    
+
     const { onChange, defaultValue } = this.props;
     const parsedValue = this.parseValue(this.state.inputValue);
-    
+
     if (parsedValue === null && defaultValue !== undefined) {
       this.updateInputValue(defaultValue);
       if (onChange) {
         onChange(defaultValue);
       }
     }
-    
+
     if (this.props.onBlur) {
       this.props.onBlur(event);
     }
@@ -271,15 +271,15 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
     const { step, max, onIncrement, onChange } = this.props;
     const currentValue = this.parseValue(this.state.inputValue) || 0;
     const newValue = currentValue + (step || 1);
-    
+
     if (max === undefined || newValue <= max) {
       this.updateInputValue(newValue);
       this.setState({ error: this.validateValue(newValue) });
-      
+
       if (onIncrement) {
         onIncrement(newValue);
       }
-      
+
       if (onChange) {
         onChange(newValue);
       }
@@ -293,15 +293,15 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
     const { step, min, onDecrement, onChange } = this.props;
     const currentValue = this.parseValue(this.state.inputValue) || 0;
     const newValue = currentValue - (step || 1);
-    
+
     if (min === undefined || newValue >= min) {
       this.updateInputValue(newValue);
       this.setState({ error: this.validateValue(newValue) });
-      
+
       if (onDecrement) {
         onDecrement(newValue);
       }
-      
+
       if (onChange) {
         onChange(newValue);
       }
@@ -329,7 +329,7 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
       console.warn('NumberInput: theme prop is required');
       return false;
     }
-    
+
     return true;
   };
 
@@ -337,7 +337,6 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
    * Get theme for styling
    */
   private getTheme = (): ThemeTokens => {
-    this.validateTheme();
     return this.props.theme!;
   };
 
@@ -347,17 +346,17 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
   private getInputStyles = (): React.CSSProperties => {
     const { theme, size, variant, disabled, readOnly, showControls, controlsPosition } = this.props;
     const { focused, error } = this.state;
-    
+
     const sizeMap: Record<string, { padding: string; fontSize: string }> = {
       sm: { padding: '8px 12px', fontSize: theme.typography.fontSize.sm },
-      md: { padding: '12px 16px', fontSize: theme.typography.fontSize.md },
+      md: { padding: '12px 16px', fontSize: theme.typography.fontSize.base },
       lg: { padding: '16px 20px', fontSize: theme.typography.fontSize.lg }
     };
-    
+
     const sizeStyles = sizeMap[size || 'md'] || sizeMap.md;
-    
+
     const borderStyles = variant === 'outline' ? {
-      border: `1px solid ${error ? theme.colors.semantic?.error : focused ? theme.colors.brand?.['500'] : theme.colors.border.primary}`,
+      border: `1px solid ${error ? theme.colors.semantic?.error : focused ? theme.colors.brand?.['500'] : theme.colors.border.light}`,
       backgroundColor: theme.colors.background.primary
     } : variant === 'filled' ? {
       border: `1px solid ${error ? theme.colors.semantic?.error : focused ? theme.colors.brand?.['500'] : 'transparent'}`,
@@ -366,9 +365,9 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
       border: 'none',
       backgroundColor: 'transparent'
     };
-    
+
     const controlPadding = showControls && controlsPosition === 'right' ? '32px' : '0';
-    
+
     return {
       ...sizeStyles,
       ...borderStyles,
@@ -388,15 +387,15 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
    */
   private getControlButtonStyles = (position: 'up' | 'down'): React.CSSProperties => {
     const { theme, size } = this.props;
-    
+
     const sizeMap: Record<string, { width: string; height: string }> = {
       sm: { width: '16px', height: '16px' },
       md: { width: '20px', height: '20px' },
       lg: { width: '24px', height: '24px' }
     };
-    
+
     const buttonSize = sizeMap[size || 'md'] || sizeMap.md;
-    
+
     return {
       ...buttonSize,
       border: 'none',
@@ -406,12 +405,8 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      borderRadius: theme.radius.xs,
-      transition: 'all 0.2s ease',
-      ':hover': {
-        backgroundColor: theme.colors.background.secondary,
-        color: theme.colors.text.primary
-      }
+      borderRadius: theme.radius.sm,
+      transition: 'all 0.2s ease'
     };
   };
 
@@ -420,15 +415,15 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
    */
   private renderControls = (): React.ReactNode => {
     const { showControls, controlsPosition, disabled } = this.props;
-    
+
     if (!showControls) return null;
-    
+
     const { min, max, step } = this.props;
     const currentValue = this.parseValue(this.state.inputValue) || 0;
-    
+
     const canIncrement = max === undefined || currentValue + (step || 1) <= max;
     const canDecrement = min === undefined || currentValue - (step || 1) >= min;
-    
+
     if (controlsPosition === 'right') {
       return (
         <div style={{
@@ -461,7 +456,7 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
         </div>
       );
     }
-    
+
     return null;
   };
 
@@ -515,7 +510,7 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
             {prefix}
           </Text>
         )}
-        
+
         {/* Input */}
         <div style={{ position: 'relative', flex: 1 }}>
           <input
@@ -537,11 +532,11 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
             aria-valuemax={this.props.max}
             aria-valuenow={this.parseValue(this.state.inputValue)}
           />
-          
+
           {/* Controls */}
           {this.renderControls()}
         </div>
-        
+
         {/* Suffix */}
         {suffix && (
           <Text
@@ -553,7 +548,7 @@ export class NumberInput extends React.PureComponent<INumberInputProps, {
             {suffix}
           </Text>
         )}
-        
+
         {/* Error message */}
         {this.state.error && (
           <Text

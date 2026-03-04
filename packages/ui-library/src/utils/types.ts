@@ -6,6 +6,7 @@
  */
 
 import type { ThemeTokens } from '@quiet-space/core-theming';
+import * as React from 'react';
 
 // Base component props interface
 export interface BaseComponentProps {
@@ -66,6 +67,7 @@ export interface FlexProps extends LayoutProps {
 // Typography component props
 export interface TypographyProps extends BaseComponentProps {
     variant?: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body1' | 'body2' | 'caption' | 'overline';
+    as?: React.ElementType;
     size?: string | number;
     weight?: 'thin' | 'light' | 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black';
     color?: string;

@@ -1,4 +1,4 @@
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from { PureComponent, ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { getSpacing, getColor, getTypography, getRadius, getTransition, getBorderWidth } from '../../../utils';
 

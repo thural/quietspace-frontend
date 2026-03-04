@@ -1,5 +1,6 @@
 
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import { PureComponent, ReactNode } from 'react';
 import { IImageProps } from './interfaces';
 import { createImageStyles } from './styles';
 

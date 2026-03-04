@@ -1,4 +1,4 @@
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import type { BaseComponentProps } from '../../../utils/types';
 
 /**
  * Form field validation rule interface
@@ -17,7 +17,7 @@ export interface IFormFieldValidationRule {
 /**
  * Form field props interface
  */
-export interface IFormFieldProps extends IBaseComponentProps {
+export interface IFormFieldProps extends BaseComponentProps {
   /** Field name */
   name: string;
   /** Field label */
@@ -55,11 +55,11 @@ export interface IFormFieldProps extends IBaseComponentProps {
   /** Field style */
   style?: React.CSSProperties;
   /** Change handler */
-  onChange?: (value: any) => void;
+  onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   /** Blur handler */
-  onBlur?: () => void;
+  onBlur?: (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   /** Focus handler */
-  onFocus?: () => void;
+  onFocus?: (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   /** Custom render function */
   render?: (field: IFormFieldProps, onChange: (value: any) => void, onBlur: () => void) => React.ReactNode;
   /** Additional field properties */
@@ -69,9 +69,12 @@ export interface IFormFieldProps extends IBaseComponentProps {
 /**
  * Form field state interface
  */
-export interface IFormFieldState extends IBaseComponentState {
+export interface IFormFieldState {
   value: any;
   errorMessage: string;
   touched: boolean;
   focused: boolean;
+  isValid: boolean;
+  isTouched: boolean;
+  validationMessage?: string;
 }

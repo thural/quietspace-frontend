@@ -27,49 +27,49 @@ import Text from '../Text';
 export interface IIconButtonProps {
   /** Theme tokens - required for enterprise consistency */
   theme: ThemeTokens;
-  
+
   /** Icon to display */
   icon: React.ReactNode;
-  
+
   /** Button variant */
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-  
+
   /** Button size */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  
+
   /** Button shape */
   shape?: 'rounded' | 'square' | 'circle';
-  
+
   /** Tooltip text */
   tooltip?: string;
-  
+
   /** Tooltip position */
   tooltipPosition?: 'top' | 'bottom' | 'left' | 'right';
-  
+
   /** Loading state */
   loading?: boolean;
-  
+
   /** Disabled state */
   disabled?: boolean;
-  
+
   /** Custom CSS class name */
   className?: string;
-  
+
   /** Test ID for testing */
   testId?: string;
-  
+
   /** On click handler */
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  
+
   /** On focus handler */
   onFocus?: (event: React.FocusEvent<HTMLButtonElement>) => void;
-  
+
   /** On blur handler */
   onBlur?: (event: React.FocusEvent<HTMLButtonElement>) => void;
-  
+
   /** Button type */
   type?: 'button' | 'submit' | 'reset';
-  
+
   /** ARIA label for accessibility */
   ariaLabel?: string;
 }
@@ -81,7 +81,7 @@ export interface IIconButtonProps {
  * positioning options, and flexible configuration for enterprise applications.
  * Follows atomic design principles as an atom component.
  */
-export class IconButton extends React.PureComponent<IIconButtonProps, { 
+export class IconButton extends React.PureComponent<IIconButtonProps, {
   showTooltip: boolean;
   focused: boolean;
 }> {
@@ -125,7 +125,7 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
    */
   private handleFocus = (event: React.FocusEvent<HTMLButtonElement>): void => {
     this.setState({ focused: true });
-    
+
     if (this.props.onFocus) {
       this.props.onFocus(event);
     }
@@ -136,7 +136,7 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
    */
   private handleBlur = (event: React.FocusEvent<HTMLButtonElement>): void => {
     this.setState({ focused: false });
-    
+
     if (this.props.onBlur) {
       this.props.onBlur(event);
     }
@@ -150,12 +150,12 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
       console.warn('IconButton: theme prop is required');
       return false;
     }
-    
+
     if (!props.icon) {
       console.warn('IconButton: icon prop is required');
       return false;
     }
-    
+
     return true;
   };
 
@@ -163,7 +163,6 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
    * Get theme for styling
    */
   private getTheme = (): ThemeTokens => {
-    this.validateTheme();
     return this.props.theme!;
   };
 
@@ -173,15 +172,15 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
   private getIconSize = (): string => {
     const { size } = this.props;
     const theme = this.getTheme();
-    
+
     const sizeMap: Record<string, string> = {
       xs: theme.typography.fontSize.sm,
-      sm: theme.typography.fontSize.md,
+      sm: theme.typography.fontSize.base,
       md: theme.typography.fontSize.lg,
       lg: theme.typography.fontSize.xl,
       xl: theme.typography.fontSize['2xl']
     };
-    
+
     return sizeMap[size || 'md'] || sizeMap.md;
   };
 
@@ -191,7 +190,7 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
   private getButtonDimensions = (): { width: string; height: string } => {
     const { size } = this.props;
     const theme = this.getTheme();
-    
+
     const sizeMap: Record<string, { width: string; height: string }> = {
       xs: { width: '24px', height: '24px' },
       sm: { width: '32px', height: '32px' },
@@ -199,7 +198,7 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
       lg: { width: '48px', height: '48px' },
       xl: { width: '56px', height: '56px' }
     };
-    
+
     return sizeMap[size || 'md'] || sizeMap.md;
   };
 
@@ -209,7 +208,7 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
   private getBorderRadius = (): string => {
     const { shape } = this.props;
     const theme = this.getTheme();
-    
+
     switch (shape) {
       case 'square':
         return '0';
@@ -227,7 +226,7 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
   private renderLoadingSpinner = (): React.ReactNode => {
     const { theme } = this.props;
     const iconSize = this.getIconSize();
-    
+
     return (
       <div
         style={{
@@ -248,9 +247,9 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
   private renderTooltip = (): React.ReactNode => {
     const { theme, tooltip, tooltipPosition } = this.props;
     const { showTooltip } = this.state;
-    
+
     if (!tooltip || !showTooltip) return null;
-    
+
     const positionStyles: Record<string, React.CSSProperties> = {
       top: {
         bottom: '100%',
@@ -277,7 +276,7 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
         marginLeft: theme.spacing.xs
       }
     };
-    
+
     return (
       <div
         style={{
@@ -334,28 +333,30 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
     const sizeStyles = createSizeStyles(buttonTheme, size || 'md');
     const modifierStyles = createModifierStyles(buttonTheme, {
       disabled,
-      loading,
-      focused: this.state.focused
+      loading
     });
 
     // Combine styles
-    const combinedStyles: React.CSSProperties = {
-      ...baseStyles,
-      ...variantStyles,
-      ...sizeStyles,
-      ...modifierStyles,
-      width,
-      height,
-      borderRadius,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 0,
-      position: 'relative',
-      cursor: disabled || loading ? 'not-allowed' : 'pointer',
-      opacity: disabled ? 0.5 : 1,
-      transition: 'all 0.2s ease'
-    };
+    const combinedStyles: React.CSSProperties = Object.assign({},
+      baseStyles,
+      variantStyles,
+      sizeStyles,
+      modifierStyles,
+      {
+        width,
+        height,
+        borderRadius,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 0,
+        position: 'relative',
+        cursor: disabled || loading ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.5 : 1,
+        transition: 'all 0.2s ease',
+        userSelect: 'none'
+      }
+    );
 
     // Combine class names
     const combinedClassName = [
@@ -388,10 +389,10 @@ export class IconButton extends React.PureComponent<IIconButtonProps, {
         >
           {loading ? this.renderLoadingSpinner() : icon}
         </div>
-        
+
         {/* Tooltip */}
         {this.renderTooltip()}
-        
+
         {/* Focus indicator */}
         {this.state.focused && (
           <div

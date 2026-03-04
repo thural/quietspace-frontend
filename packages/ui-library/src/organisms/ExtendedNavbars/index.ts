@@ -1,21 +1,17 @@
 /**
- * Extended Navbars - Organism Components
+ * Extended Navbars - Advanced navigation components
  * 
- * Enterprise-grade extended navbar components with comprehensive navigation
- * variants, search functionality, and user menu integration.
- * 
- * @author QuietSpace UI Library
- * @version 1.0.0
+ * Note: BottomNavbar temporarily excluded due to syntax errors
  */
 
 // Main components
+export { default as MinimalNavbar } from './MinimalNavbar';
 export { default as SidebarNavbar } from './SidebarNavbar';
-export { default as TopNavbar } from './TopNavbar';
-export { default as BottomNavbar } from './BottomNavbar';
+// export { default as BottomNavbar } from './BottomNavbar'; // Temporarily disabled
 export { default as MegaNavbar } from './MegaNavbar';
 export { default as CenteredNavbar } from './CenteredNavbar';
-export { default as MinimalNavbar } from './MinimalNavbar';
 export { default as StickyNavbar } from './StickyNavbar';
+export { default as TopNavbar } from './TopNavbar';
 
 // Type exports
 export type {

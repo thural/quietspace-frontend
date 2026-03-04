@@ -27,85 +27,85 @@ import Text from '../Text';
 export interface ILoadingButtonProps {
   /** Theme tokens - required for enterprise consistency */
   theme: ThemeTokens;
-  
+
   /** Button content */
   children?: React.ReactNode;
-  
+
   /** Button icon */
   icon?: React.ReactNode;
-  
+
   /** Button variant */
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
-  
+
   /** Button size */
   size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  
+
   /** Loading state */
   loading?: boolean;
-  
+
   /** Loading text */
   loadingText?: string;
-  
+
   /** Loading spinner position */
   spinnerPosition?: 'left' | 'right' | 'center';
-  
+
   /** Loading spinner type */
   spinnerType?: 'default' | 'dots' | 'pulse' | 'bounce';
-  
+
   /** Progress percentage (0-100) */
   progress?: number;
-  
+
   /** Show progress bar */
   showProgress?: boolean;
-  
+
   /** Disable button during loading */
   disableOnLoading?: boolean;
-  
+
   /** Hide content during loading */
   hideContentOnLoading?: boolean;
-  
+
   /** Loading animation duration */
   loadingDuration?: number;
-  
+
   /** Success state */
   success?: boolean;
-  
+
   /** Success icon */
   successIcon?: React.ReactNode;
-  
+
   /** Success text */
   successText?: string;
-  
+
   /** Error state */
   error?: boolean;
-  
+
   /** Error icon */
   errorIcon?: React.ReactNode;
-  
+
   /** Error text */
   errorText?: string;
-  
+
   /** Disabled state */
   disabled?: boolean;
-  
+
   /** Custom CSS class name */
   className?: string;
-  
+
   /** Test ID for testing */
   testId?: string;
-  
+
   /** On click handler */
   onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-  
+
   /** On focus handler */
   onFocus?: (event: React.FocusEvent<HTMLButtonElement>) => void;
-  
+
   /** On blur handler */
   onBlur?: (event: React.FocusEvent<HTMLButtonElement>) => void;
-  
+
   /** Button type */
   type?: 'button' | 'submit' | 'reset';
-  
+
   /** ARIA label for accessibility */
   ariaLabel?: string;
 }
@@ -117,7 +117,7 @@ export interface ILoadingButtonProps {
  * and progress indicators for enterprise applications.
  * Follows atomic design principles as an atom component.
  */
-export class LoadingButton extends React.PureComponent<ILoadingButtonProps, { 
+export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
   showSuccess: boolean;
   showError: boolean;
 }> {
@@ -150,21 +150,21 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
    */
   public componentDidUpdate(prevProps: ILoadingButtonProps): void {
     const { success, error, loadingDuration } = this.props;
-    
+
     // Handle success state
     if (success && !prevProps.success) {
       this.setState({ showSuccess: true, showError: false });
-      if (loadingDuration > 0) {
+      if (loadingDuration && loadingDuration > 0) {
         setTimeout(() => {
           this.setState({ showSuccess: false });
         }, loadingDuration);
       }
     }
-    
+
     // Handle error state
     if (error && !prevProps.error) {
       this.setState({ showError: true, showSuccess: false });
-      if (loadingDuration > 0) {
+      if (loadingDuration && loadingDuration > 0) {
         setTimeout(() => {
           this.setState({ showError: false });
         }, loadingDuration);
@@ -177,11 +177,11 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
    */
   private handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
     const { onClick, loading, disableOnLoading } = this.props;
-    
+
     if (loading && disableOnLoading) {
       return;
     }
-    
+
     if (onClick) {
       onClick(event);
     }
@@ -195,7 +195,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
       console.warn('LoadingButton: theme prop is required');
       return false;
     }
-    
+
     return true;
   };
 
@@ -203,7 +203,6 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
    * Get theme for styling
    */
   private getTheme = (): ThemeTokens => {
-    this.validateTheme();
     return this.props.theme!;
   };
 
@@ -213,15 +212,15 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
   private getSpinnerSize = (): string => {
     const { size } = this.props;
     const theme = this.getTheme();
-    
+
     const sizeMap: Record<string, string> = {
       xs: theme.typography.fontSize.sm,
-      sm: theme.typography.fontSize.md,
+      sm: theme.typography.fontSize.base,
       md: theme.typography.fontSize.lg,
       lg: theme.typography.fontSize.xl,
       xl: theme.typography.fontSize['2xl']
     };
-    
+
     return sizeMap[size || 'md'] || sizeMap.md;
   };
 
@@ -231,7 +230,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
   private renderLoadingSpinner = (): React.ReactNode => {
     const { theme, spinnerType } = this.props;
     const spinnerSize = this.getSpinnerSize();
-    
+
     switch (spinnerType) {
       case 'dots':
         return (
@@ -251,7 +250,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
             ))}
           </div>
         );
-      
+
       case 'pulse':
         return (
           <div
@@ -264,7 +263,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
             }}
           />
         );
-      
+
       case 'bounce':
         return (
           <div
@@ -277,7 +276,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
             }}
           />
         );
-      
+
       case 'default':
       default:
         return (
@@ -300,9 +299,9 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
    */
   private renderProgressBar = (): React.ReactNode => {
     const { theme, progress, showProgress } = this.props;
-    
+
     if (!showProgress || progress === undefined) return null;
-    
+
     return (
       <div
         style={{
@@ -332,12 +331,12 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
    * Get button content
    */
   private getButtonContent = (): React.ReactNode => {
-    const { 
-      children, 
-      icon, 
-      loading, 
-      loadingText, 
-      spinnerPosition, 
+    const {
+      children,
+      icon,
+      loading,
+      loadingText,
+      spinnerPosition,
       hideContentOnLoading,
       success,
       successIcon,
@@ -346,9 +345,9 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
       errorIcon,
       errorText
     } = this.props;
-    
+
     const { showSuccess, showError } = this.state;
-    
+
     // Success state
     if (showSuccess || success) {
       return (
@@ -362,7 +361,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
         </>
       );
     }
-    
+
     // Error state
     if (showError || error) {
       return (
@@ -376,7 +375,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
         </>
       );
     }
-    
+
     // Loading state
     if (loading) {
       const spinner = this.renderLoadingSpinner();
@@ -385,7 +384,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
           {loadingText || children}
         </Text>
       );
-      
+
       if (spinnerPosition === 'center') {
         return spinner;
       } else if (spinnerPosition === 'right') {
@@ -405,7 +404,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
         );
       }
     }
-    
+
     // Normal state
     return (
       <>
@@ -451,25 +450,25 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
     const sizeStyles = createSizeStyles(buttonTheme, size || 'md');
     const modifierStyles = createModifierStyles(buttonTheme, {
       disabled: disabled || (loading && disableOnLoading),
-      loading,
-      focused: false
+      loading
     });
 
     // Combine styles
-    const combinedStyles: React.CSSProperties = {
-      ...baseStyles,
-      ...variantStyles,
-      ...sizeStyles,
-      ...modifierStyles,
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing.sm,
-      position: 'relative',
-      cursor: (disabled || (loading && disableOnLoading)) ? 'not-allowed' : 'pointer',
-      opacity: disabled ? 0.6 : 1,
-      transition: 'all 0.2s ease'
-    };
+    const combinedStyles: React.CSSProperties = Object.assign({},
+      baseStyles,
+      variantStyles,
+      sizeStyles,
+      modifierStyles,
+      {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: theme.spacing.sm,
+        position: 'relative',
+        cursor: (disabled || (loading && disableOnLoading)) ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.6 : 1,
+      }
+    );
 
     // Combine class names
     const combinedClassName = [
@@ -489,7 +488,7 @@ export class LoadingButton extends React.PureComponent<ILoadingButtonProps, {
       >
         {/* Button Content */}
         {this.getButtonContent()}
-        
+
         {/* Progress Bar */}
         {this.renderProgressBar()}
       </button>

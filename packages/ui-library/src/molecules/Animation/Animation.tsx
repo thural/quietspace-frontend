@@ -14,15 +14,17 @@ import * as React from 'react';
 import { PureComponent } from 'react';
 import { css, cx, keyframes } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IAnimationProps, 
+import type {
+  IAnimationProps,
   IAnimationState,
   IAnimationConfig,
   AnimationType,
   AnimationDuration,
   AnimationEasing,
   AnimationTrigger,
-  AnimationState as AnimState,
+  AnimationState as AnimState
+} from './interfaces/IAnimation';
+import {
   DEFAULT_ANIMATION_PROPS,
   ANIMATION_DURATION_MAPPINGS,
   ANIMATION_EASING_MAPPINGS,
@@ -34,7 +36,7 @@ import type {
  */
 export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
   static displayName = 'Animation';
-  
+
   static defaultProps: Partial<IAnimationProps> = DEFAULT_ANIMATION_PROPS;
 
   private observerRef?: React.RefObject<HTMLDivElement>;
@@ -74,9 +76,9 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
   private getAnimationConfig = (): IAnimationConfig => {
     const { type, duration, easing, delay, customKeyframes } = this.props;
     const { theme } = this.props;
-    
+
     const preset = BUILTIN_ANIMATION_PRESETS[type || 'fadeIn'];
-    
+
     // Get duration
     let animationDuration: number;
     if (typeof duration === 'number') {
@@ -115,7 +117,7 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
   private getAnimationStyles = (): React.CSSProperties => {
     const { shouldPlay } = this.state;
     const { infinite, iterations, playState, respectMotionPreference } = this.props;
-    
+
     // Respect user's motion preference
     if (respectMotionPreference && typeof window !== 'undefined') {
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -144,9 +146,9 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private handleAnimationStart = (): void => {
     const { onAnimationStart } = this.props;
-    
+
     this.setState({ animationState: 'entering' });
-    
+
     if (onAnimationStart) {
       onAnimationStart();
     }
@@ -157,11 +159,11 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private handleAnimationEnd = (): void => {
     const { onAnimationEnd, infinite } = this.props;
-    
+
     if (!infinite) {
       this.setState({ animationState: 'entered' });
     }
-    
+
     if (onAnimationEnd) {
       onAnimationEnd();
     }
@@ -172,7 +174,7 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private handleAnimationIteration = (): void => {
     const { onAnimationIteration } = this.props;
-    
+
     if (onAnimationIteration) {
       onAnimationIteration();
     }
@@ -183,11 +185,11 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private triggerAnimation = (): void => {
     this.setState({ shouldPlay: true, animationState: 'entering' });
-    
+
     // Set up animation end detection
     const config = this.getAnimationConfig();
     const totalDuration = config.duration + config.delay;
-    
+
     this.animationTimeout = setTimeout(() => {
       this.handleAnimationEnd();
     }, totalDuration);
@@ -198,7 +200,7 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private stopAnimation = (): void => {
     this.setState({ shouldPlay: false, animationState: 'exited' });
-    
+
     if (this.animationTimeout) {
       clearTimeout(this.animationTimeout);
       this.animationTimeout = undefined;
@@ -209,11 +211,11 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    * Reset animation
    */
   private resetAnimation = (): void => {
-    this.setState({ 
-      shouldPlay: false, 
-      animationState: this.getInitialState(this.props.trigger) 
+    this.setState({
+      shouldPlay: false,
+      animationState: this.getInitialState(this.props.trigger)
     });
-    
+
     if (this.animationTimeout) {
       clearTimeout(this.animationTimeout);
       this.animationTimeout = undefined;
@@ -225,9 +227,9 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private handleMouseEnter = (): void => {
     const { trigger } = this.props;
-    
+
     this.setState({ isHovered: true });
-    
+
     if (trigger === 'onHover') {
       this.triggerAnimation();
     }
@@ -238,9 +240,9 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private handleMouseLeave = (): void => {
     const { trigger } = this.props;
-    
+
     this.setState({ isHovered: false });
-    
+
     if (trigger === 'onHover') {
       this.stopAnimation();
     }
@@ -251,7 +253,7 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private handleClick = (): void => {
     const { trigger } = this.props;
-    
+
     if (trigger === 'onClick') {
       this.triggerAnimation();
     }
@@ -263,12 +265,12 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
   private handleIntersection = (entries: IntersectionObserverEntry[]): void => {
     const { trigger, visibilityThreshold } = this.props;
     const [entry] = entries;
-    
+
     if (trigger === 'onVisible') {
       const isVisible = entry.isIntersecting && entry.intersectionRatio >= (visibilityThreshold || 0.1);
-      
+
       this.setState({ isVisible });
-      
+
       if (isVisible && !this.state.shouldPlay) {
         this.triggerAnimation();
       }
@@ -280,7 +282,7 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
    */
   private setupIntersectionObserver = (): void => {
     const { trigger } = this.props;
-    
+
     if (trigger === 'onVisible' && this.observerRef.current) {
       this.intersectionObserver = new IntersectionObserver(
         this.handleIntersection,
@@ -288,7 +290,7 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
           threshold: this.props.visibilityThreshold || 0.1,
         }
       );
-      
+
       this.intersectionObserver.observe(this.observerRef.current);
     }
   };
@@ -305,30 +307,30 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
 
   public override componentDidMount(): void {
     const { trigger } = this.props;
-    
+
     // Trigger animation on mount if needed
     if (trigger === 'onMount') {
       this.triggerAnimation();
     }
-    
+
     // Set up intersection observer
     this.setupIntersectionObserver();
   }
 
   public override componentDidUpdate(prevProps: IAnimationProps): void {
     const { trigger } = this.props;
-    
+
     // Handle trigger changes
     if (prevProps.trigger !== trigger) {
-      this.setState({ 
+      this.setState({
         animationState: this.getInitialState(trigger),
         shouldPlay: trigger === 'immediate',
       });
-      
+
       if (trigger === 'onMount') {
         this.triggerAnimation();
       }
-      
+
       // Reset intersection observer
       this.cleanupIntersectionObserver();
       this.setupIntersectionObserver();
@@ -338,7 +340,7 @@ export class Animation extends PureComponent<IAnimationProps, IAnimationState> {
   public override componentWillUnmount(): void {
     // Clean up
     this.cleanupIntersectionObserver();
-    
+
     if (this.animationTimeout) {
       clearTimeout(this.animationTimeout);
       this.animationTimeout = undefined;
