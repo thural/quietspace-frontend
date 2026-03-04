@@ -21,6 +21,7 @@ import Text from '../atoms/Text';
 import Button from '../atoms/Button';
 import LoadingState from '../molecules/LoadingState/LoadingState';
 import ErrorState from '../molecules/ErrorState/ErrorState';
+import { FormState } from '../molecules/FormState';
 
 /**
  * Form page configuration interface
@@ -75,6 +76,23 @@ export interface IFormPageProps extends BaseComponentProps {
 
   /** Reset button handler */
   onReset?: () => void;
+
+  /** Use FormState molecule instead of traditional implementation */
+  useFormState?: boolean;
+
+  /** Form fields configuration for FormState */
+  formFields?: Array<{
+    name: string;
+    label: string;
+    type: string;
+    required?: boolean;
+    placeholder?: string;
+    validation?: Array<{
+      type: string;
+      message: string;
+      params?: any;
+    }>;
+  }>;
 }
 
 /**
@@ -313,6 +331,92 @@ export class FormPage extends PureComponent<IFormPageProps, IFormPageState> {
     `;
   };
 
+  /**
+   * Render form using FormState molecule (enhanced version)
+   */
+  private renderFormState = (): ReactNode => {
+    const { config, theme, onSubmit, onSave, className, testId, size = 'md', formFields } = this.props;
+
+    return (
+      <Container
+        variant="default"
+        className={cx('form-page', 'form-page-enhanced', this.createFormPageStyles(), className)}
+        testId={testId}
+      >
+        {/* Header */}
+        <Container variant="default" className={this.createHeaderStyles()}>
+          {config?.title && (
+            <Text variant="h1">{config.title}</Text>
+          )}
+
+          {config?.subtitle && (
+            <Text variant="body1">{config.subtitle}</Text>
+          )}
+
+          {config?.description && (
+            <Text variant="body2">{config.description}</Text>
+          )}
+        </Container>
+
+        {/* Form Content */}
+        <Container variant="default" className={this.createContentStyles()}>
+          {formFields && (
+            <FormState
+              theme={theme}
+              fields={formFields}
+              onSubmit={async (formData) => {
+                if (onSubmit) {
+                  await onSubmit(formData.values);
+                }
+              }}
+              validateOnChange={true}
+              validateOnBlur={true}
+              showErrors={true}
+            />
+          )}
+          
+          {/* Back button */}
+          {config?.showBackButton && (
+            <Button
+              variant="secondary"
+              size="md"
+              onClick={this.handleBack}
+              theme={theme}
+            >
+              <Text variant="body2">Back</Text>
+            </Button>
+          )}
+
+          {/* Save button */}
+          {config?.showSaveButton && (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={this.handleSave}
+              theme={theme}
+            >
+              <Text variant="body2">Save</Text>
+            </Button>
+          )}
+
+          {/* Submit button */}
+          {config?.showSubmitButton && (
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                // FormState handles submission internally
+              }}
+              theme={theme}
+            >
+              <Text variant="body2">Submit</Text>
+            </Button>
+          )}
+        </Container>
+      </Container>
+    );
+  };
+
   public override render(): ReactNode {
     const {
       config,
@@ -321,8 +425,15 @@ export class FormPage extends PureComponent<IFormPageProps, IFormPageState> {
       testId,
       size = 'md',
       loading: externalLoading,
-      error: externalError
+      error: externalError,
+      useFormState = false,
+      formFields
     } = this.props;
+
+    // Use FormState molecule if enabled
+    if (useFormState && formFields) {
+      return this.renderFormState();
+    }
 
     const { loading, error, formData } = this.state;
 
