@@ -224,6 +224,13 @@ This index provides a comprehensive guide to all documentation in the QuietSpace
 - **Code reduction achievements**: 69% loading state reduction, 67% button code reduction
 - **Enterprise-grade patterns** and best practices
 
+#### **[Future Enhancements Guide](architecture/FUTURE_ENHANCEMENTS_GUIDE.md)** ⭐ **NEW**
+- **BadgeStatus, FormState, and Animation molecules** for future DRY improvements
+- **Low priority enhancement molecules** with complete implementations
+- **Migration guide** for existing components
+- **Usage examples** and best practices
+- **Strategic impact** and implementation roadmap
+
 #### **[Development Guidelines](architecture/DEV_GUIDELINES.md)**
 - **Java-like development best practices**
 - **Architecture compliance** guidelines
