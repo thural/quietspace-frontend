@@ -1,7 +1,7 @@
 
 import { ReactNode } from 'react';
 import { css } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import { ICenterContainerProps } from './interfaces';
 import {
     centerContainerBaseStyles,

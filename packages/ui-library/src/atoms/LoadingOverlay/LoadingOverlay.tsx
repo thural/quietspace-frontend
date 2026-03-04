@@ -9,7 +9,7 @@
 import { ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import { ILoadingOverlayProps } from './interfaces';
 import type { LoadingOverlaySize } from './styles';
 import {

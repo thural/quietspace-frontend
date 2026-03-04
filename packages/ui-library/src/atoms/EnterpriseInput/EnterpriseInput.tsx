@@ -11,7 +11,7 @@
  */
 
 import React from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 
 /**
  * Input variants

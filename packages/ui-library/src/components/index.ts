@@ -29,7 +29,7 @@ export * from './user';
 export * from './utility';
 
 // Core exports not yet migrated
-export { TokenRefreshProvider } from './TokenRefreshProvider';
+export { TokenRefreshProvider } from '../shared/providers/TokenRefreshProvider';
 
 // Export user components
 export { AuthStatus } from './user/AuthStatus';

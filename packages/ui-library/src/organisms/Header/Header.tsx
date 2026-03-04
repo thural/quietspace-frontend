@@ -1,7 +1,7 @@
 
 import { cx } from '@emotion/css';
 import { createRef, ReactNode } from 'react';
-import { BaseClassComponent } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent } from '../../shared/base/BaseClassComponent';
 import { IHeaderNavItem, IHeaderProps, IHeaderState } from './interfaces/IHeader';
 import {
   actionsSectionStyles,

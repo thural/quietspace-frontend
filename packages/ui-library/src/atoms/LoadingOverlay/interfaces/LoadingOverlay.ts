@@ -4,7 +4,7 @@
  * Type definitions for the Loading Overlay component with overlay and loading states.
  */
 
-import { IBaseComponentProps, IBaseComponentState } from '../../../components/base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../shared/base/BaseClassComponent';
 
 /**
  * Loading Overlay Props

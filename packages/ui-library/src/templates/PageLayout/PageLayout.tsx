@@ -1,6 +1,6 @@
 
 import { cx } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import { ReactNode } from 'react';
 import { IPageLayoutProps, IPageLayoutState } from './interfaces/IPageLayout';
 import {

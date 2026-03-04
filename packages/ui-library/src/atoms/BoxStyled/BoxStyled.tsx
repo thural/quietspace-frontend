@@ -1,6 +1,6 @@
 import React, { PureComponent } from 'react';
 import { cx } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import { boxContainerStyles } from './styles/BoxStyled.styles';
 import { IBoxStyledProps } from './interfaces/IBoxStyled';
 import type { ThemeTokens } from '@quiet-space/core-theming';

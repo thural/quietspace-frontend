@@ -2,7 +2,7 @@
 import * as React from 'react';
 import { ReactNode } from 'react';
 import { css } from '@emotion/css';
-import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import { ThemeTokens } from '@quiet-space/core-theming';
 import { ISwitchStyledProps } from './interfaces';
 import { createSwitchStyledContainerStyles } from './styles';

@@ -1,5 +1,5 @@
 import { ReactNode, ErrorInfo } from 'react';
-import { BaseClassComponent, IBaseComponentProps } from '../components/base/BaseClassComponent';
+import { BaseClassComponent, IBaseComponentProps } from '../shared/base/BaseClassComponent';
 
 /**
  * Props for withErrorBoundary HOC
