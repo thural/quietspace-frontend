@@ -1,31 +1,15 @@
 /**
  * Container Component Interface
- * 
+ *
  * Defines the contract for the Container component with enterprise-grade
  * layout functionality including variants, spacing, and responsive design.
- * 
+ *
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
 
 import * as React from 'react';
-import { BaseComponentProps } from '../../components/types';
-
-/**
- * Base component props interface
- */
-export interface IBaseComponentProps {
-  /** CSS class name */
-  className?: string;
-  /** Test ID for testing */
-  testId?: string;
-  /** HTML ID */
-  id?: string;
-  /** Click handler */
-  onClick?: (event: React.MouseEvent) => void;
-  /** Inline styles */
-  style?: React.CSSProperties;
-}
+import { BaseComponentProps } from '../../types';
 
 /**
  * Layout props interface
