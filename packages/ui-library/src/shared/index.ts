@@ -15,6 +15,9 @@ export type { IBaseComponentProps, IBaseComponentState } from './base/BaseClassC
 // Providers
 export { TokenRefreshProvider } from './providers/TokenRefreshProvider';
 
+// Shared components
+export { EmojiText } from './EmojiText';
+
 // Shared utilities
 export * from './utils';
 
