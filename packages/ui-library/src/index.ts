@@ -32,7 +32,10 @@ export type {
 // Templates - Page-level layouts
 export * from './templates';
 
-// Shared Components - Moved from main-app
+// Shared Components - Base components, providers, and utilities
+export * from './shared';
+
+// Legacy Shared Components (deprecated - will be removed in next major version)
 export * from './components/shared';
 
 // Utilities and helpers (non-theme related)
