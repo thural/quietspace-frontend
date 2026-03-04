@@ -70,18 +70,8 @@ export {
     validationError as createCommentValidationErrorStyles
 } from './PureCommentForm/styles';
 
-// New Migrated Components
-import { default as TextInput } from './TextInput';
-import { default as TitleInput } from './TitleInput';
-import { ReplyInput } from './ReplyInput';
-
-// Export types for new migrated components
-export type { ITextInputProps } from './TextInput';
-export type { ITitleInputProps } from './TitleInput';
-export type { IReplyInputProps } from './ReplyInput';
-
-// Export new migrated components
-export { TextInput, TitleInput, ReplyInput };
+// New Migrated Components - These are now in atoms/
+// Note: TextInput, TitleInput, ReplyInput moved to atoms/ directory
 
 // FormControls Components - Container Separation Pattern
 export { default as FormControls } from './FormControls/FormControls';
@@ -172,8 +162,7 @@ export type { ISearchInputContainerProps, ISearchInputContainerState } from './S
 export { StyledButton } from './StyledButton';
 export type { IStyledButtonProps, IStyledButtonState } from './StyledButton/interfaces';
 
-export { TextInputStyled } from './TextInputStyled';
-export type { ITextInputStyledProps, ITextInputStyledState } from './TextInputStyled/interfaces';
+// TextInputStyled moved to atoms/ directory - use atoms/Input instead
 
 export { default as TwoFactorAuth } from './TwoFactorAuth';
 export type { ITwoFactorAuthProps, ITwoFactorAuthState } from './TwoFactorAuth/interfaces';
