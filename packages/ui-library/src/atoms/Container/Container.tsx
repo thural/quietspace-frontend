@@ -4,7 +4,7 @@ import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
 import { createContainerInlineStyles } from './ContainerInline.styles';
-import { IContainerProps } from './interfaces';
+import { IContainerProps } from './interfaces/IContainer';
 
 /**
  * Container Component State

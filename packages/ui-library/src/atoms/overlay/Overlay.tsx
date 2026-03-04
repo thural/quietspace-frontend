@@ -13,7 +13,7 @@ import * as React from 'react';
 import { PureComponent, forwardRef, ReactNode, RefObject, MouseEvent } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { BaseComponentProps } from '../../utils/types';
+import type { BaseComponentProps } from '../../../types';
 
 /**
  * Overlay blur options

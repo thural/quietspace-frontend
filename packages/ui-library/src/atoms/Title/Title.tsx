@@ -4,7 +4,7 @@ import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { createTitleStyles } from './styles/index';
-import { ITitleProps } from './interfaces';
+import { ITitleProps } from './interfaces/ITitle';
 
 /**
  * Enterprise Title Component

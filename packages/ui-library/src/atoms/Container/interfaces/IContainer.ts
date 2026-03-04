@@ -9,7 +9,7 @@
  */
 
 import * as React from 'react';
-import { BaseComponentProps } from '../../types';
+import { BaseComponentProps } from '../../../types';
 
 /**
  * Layout props interface

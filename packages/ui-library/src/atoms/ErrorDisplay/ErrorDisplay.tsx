@@ -2,12 +2,7 @@ import React, { PureComponent, ReactNode } from 'react';
 import { PiWarningCircleBold } from "react-icons/pi";
 import Container from '../Container';
 import Text from '../Text';
-
-interface IErrorDisplayProps {
-  message: string | undefined | null;
-  className?: string;
-  testId?: string;
-}
+import type { IErrorDisplayProps } from './interfaces/IErrorDisplay';
 
 /**
  * ErrorDisplay component - Pure UI component for displaying error messages

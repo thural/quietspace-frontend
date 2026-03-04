@@ -13,7 +13,7 @@ import { PureComponent, forwardRef, ReactNode, RefObject, MouseEvent } from 'rea
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
-import type { BaseComponentProps } from '../../utils/types';
+import type { BaseComponentProps } from '../../../types';
 
 /**
  * Calendar day state options

@@ -9,7 +9,7 @@
  */
 
 import { ReactNode, RefObject } from 'react';
-import { BaseComponentProps } from '../../../utils/types';
+import { BaseComponentProps } from '../../../types';
 import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**

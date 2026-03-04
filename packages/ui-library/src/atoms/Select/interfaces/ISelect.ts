@@ -11,7 +11,7 @@
 import { ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../../utils/types';
-import type { BaseComponentProps } from '../../../utils/types';
+import type { BaseComponentProps } from '../../../types';
 
 /**
  * Select option interface

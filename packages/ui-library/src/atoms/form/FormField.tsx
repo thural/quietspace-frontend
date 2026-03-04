@@ -13,7 +13,7 @@ import { PureComponent, forwardRef, ReactNode, RefObject, ChangeEvent, FocusEven
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
-import type { BaseComponentProps } from '../../utils/types';
+import type { BaseComponentProps } from '../../../types';
 
 /**
  * Form field variant types

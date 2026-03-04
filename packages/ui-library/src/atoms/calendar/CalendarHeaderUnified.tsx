@@ -12,7 +12,7 @@ import React, { PureComponent, ReactNode } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
-import type { BaseComponentProps } from '../../utils/types';
+import type { BaseComponentProps } from '../../../types';
 import { ICalendarHeaderUnifiedProps } from './interfaces/CalendarHeaderUnified';
 import { createCalendarHeaderStyles } from './styles/CalendarHeaderUnified.styles';
 

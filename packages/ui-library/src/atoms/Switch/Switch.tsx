@@ -2,7 +2,7 @@
 import { ReactNode, ChangeEvent } from 'react';
 import { cx } from '@emotion/css';
 import { BaseClassComponent, IBaseComponentState } from '../../components/base/BaseClassComponent';
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { ISwitchProps } from './interfaces';
 import { createSwitchContainerStyles } from './styles';
 

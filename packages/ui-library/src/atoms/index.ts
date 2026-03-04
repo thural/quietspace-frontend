@@ -57,6 +57,11 @@ export {
     type ILoadingOverlayProps
 } from './LoadingOverlay';
 
+export {
+    Modal,
+    type IModalProps
+} from './Modal';
+
 // Legacy LoadingButton - DEPRECATED: Use LoadingButton from molecules instead
 export { default as LoadingButtonLegacy } from './Button/LoadingButton';
 export type { ILoadingButtonProps as ILoadingButtonLegacyProps } from './Button/LoadingButton';
