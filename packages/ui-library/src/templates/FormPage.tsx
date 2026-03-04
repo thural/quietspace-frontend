@@ -1,28 +1,26 @@
 /**
  * Form Page Template - Form-based page template with form layout
- * 
+ *
  * Provides a form-based page layout where the main content is displayed
  * within a structured form. Composes form components with advanced form
  * management and page-level controls.
  * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
  * separation of concerns and reusability.
- * 
+ *
  * @author QuietSpace UI Library
  * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
-import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
-import { css, cx } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../utils/types';
-import type { BaseComponentProps } from '../utils/types';
+import {PureComponent, ReactNode} from 'react';
+import {css, cx} from '@emotion/css';
+import type {BaseComponentProps, ComponentSize} from '../utils/types';
 // Import atoms for atomic composition
 import Container from '../atoms/Container';
 import Text from '../atoms/Text';
 import Button from '../atoms/Button';
-import Image from '../atoms/Image';
-import StatusIndicator from '../atoms/StatusIndicator';
+import LoadingState from '../molecules/LoadingState/LoadingState';
+import ErrorState from '../molecules/ErrorState/ErrorState';
 
 /**
  * Form page configuration interface
@@ -216,14 +214,14 @@ export class FormPage extends PureComponent<IFormPageProps, IFormPageState> {
       padding: ${theme.spacing.xl} ${theme.spacing.lg};
       border-bottom: 1px solid ${theme.colors.border.light};
       background: ${theme.colors.background.secondary};
-      
+
       h1 {
         margin: 0 0 ${theme.spacing.md} 0;
         font-size: ${theme.typography.fontSize.xl};
         font-weight: ${theme.typography.fontWeight.bold};
         color: ${theme.colors.text.primary};
       }
-      
+
       p {
         margin: ${theme.spacing.sm} 0 0 0;
         font-size: ${theme.typography.fontSize.md};
@@ -290,11 +288,11 @@ export class FormPage extends PureComponent<IFormPageProps, IFormPageState> {
       font-weight: ${theme.typography.fontWeight.medium};
       cursor: pointer;
       transition: all 0.2s ease;
-      
+
       ${variant === 'primary' ? css`
         background: ${theme.colors.brand?.[500] || '#007bff'};
         color: white;
-        
+
         &:hover {
           background: ${theme.colors.brand?.[600] || '#0056b3'};
         }
@@ -302,12 +300,12 @@ export class FormPage extends PureComponent<IFormPageProps, IFormPageState> {
         background: ${theme.colors.background?.secondary || '#f8f9fa'};
         color: ${theme.colors.text?.primary || '#212529'};
         border: 1px solid ${theme.colors.border?.light || '#dee2e6'};
-        
+
         &:hover {
           background: ${theme.colors.background?.tertiary || '#e9ecef'};
         }
       `}
-      
+
       &:disabled {
         opacity: 0.6;
         cursor: not-allowed;
@@ -370,23 +368,22 @@ export class FormPage extends PureComponent<IFormPageProps, IFormPageState> {
           {/* Form content */}
           <Container variant="default" className={this.createFormStyles()}>
             {finalError && (
-              <StatusIndicator
+              <ErrorState
                 theme={this.props.theme}
-                status="error"
-                text={finalError}
-                position="center"
+                message={finalError}
+                variant="subtle"
                 size="md"
-                variant="solid"
+                className="formpage-error"
               />
             )}
 
             {finalLoading && (
-              <StatusIndicator
+              <LoadingState
                 theme={this.props.theme}
-                status="loading"
-                position="center"
-                size="lg"
+                message="Processing form..."
                 variant="subtle"
+                size="lg"
+                className="formpage-loading"
               />
             )}
 

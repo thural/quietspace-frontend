@@ -1,30 +1,28 @@
 /**
  * Dashboard Layout Template - Dashboard template with multiple organisms and data visualization
- * 
+ *
  * Provides a comprehensive dashboard layout with widgets, charts, statistics,
  * and data visualization components. Composes multiple organisms with
  * advanced layout patterns and responsive design.
  * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
  * separation of concerns and reusability.
- * 
+ *
  * @author QuietSpace UI Library
  * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
-import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
-import { css, cx } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../utils/types';
-import type { BaseComponentProps } from '../utils/types';
+import {forwardRef, PureComponent, ReactNode} from 'react';
+import {css, cx} from '@emotion/css';
+import type {ThemeTokens} from '@quiet-space/core-theming';
+import type {BaseComponentProps, ComponentSize} from '../utils/types';
+import type {INotificationConfig} from '../organisms/notification/NotificationSystem';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
-import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
 // Import atoms for atomic composition
 import Container from '../atoms/Container';
 import Text from '../atoms/Text';
-import Button from '../atoms/Button';
-import Image from '../atoms/Image';
-import StatusIndicator from '../atoms/StatusIndicator';
+import LoadingState from '../molecules/LoadingState/LoadingState';
+import ErrorState from '../molecules/ErrorState/ErrorState';
 
 /**
  * Dashboard widget configuration interface
@@ -247,31 +245,31 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
         background-color: ${theme.colors.background.primary};
         color: ${theme.colors.text.primary};
         padding: ${this.getSpacingValue(config.padding)};
-        
+
         /* Header styles */
         .dashboard-header {
           flex-shrink: 0;
           background-color: ${theme.colors.background.secondary};
           border-bottom: 1px solid ${theme.colors.border.light};
           padding: ${theme.spacing.lg} ${theme.spacing.xl};
-          
+
           ${!config.showHeader && css`
             display: none;
           `}
-          
+
           .dashboard-title {
             font-size: ${theme.typography.fontSize['2xl']};
             font-weight: ${theme.typography.fontWeight.bold};
             color: ${theme.colors.text.primary};
             margin-bottom: ${theme.spacing.xs};
           }
-          
+
           .dashboard-subtitle {
             font-size: ${theme.typography.fontSize.base};
             color: ${theme.colors.text.secondary};
           }
         }
-        
+
         /* Main content wrapper */
         .dashboard-content-wrapper {
           display: flex;
@@ -279,7 +277,7 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
           gap: ${this.getSpacingValue(config.gridGap)};
           overflow: hidden;
         }
-        
+
         /* Sidebar styles */
         .dashboard-sidebar {
           flex-shrink: 0;
@@ -287,51 +285,51 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
           background-color: ${theme.colors.background.secondary};
           border-right: 1px solid ${theme.colors.border.light};
           overflow-y: auto;
-          
+
           ${!config.showSidebar && css`
             display: none;
           `}
         }
-        
+
         /* Main dashboard area */
         .dashboard-main {
           flex: 1;
           display: flex;
           flex-direction: column;
           overflow: hidden;
-          
+
           ${config.maxWidth && css`
             max-width: ${typeof config.maxWidth === 'number' ? `${config.maxWidth}px` : config.maxWidth};
             margin: 0 auto;
           `}
         }
-        
+
         /* Widget container */
         .widget-container {
           flex: 1;
           overflow-y: auto;
-          
+
           ${config.layout === 'grid' && css`
             display: grid;
             grid-template-columns: repeat(${config.gridColumns || 12}, 1fr);
             gap: ${this.getSpacingValue(config.gridGap)};
             padding: ${theme.spacing.lg};
           `}
-          
+
           ${config.layout === 'masonry' && css`
             column-count: ${config.gridColumns || 3};
             column-gap: ${this.getSpacingValue(config.gridGap)};
             padding: ${theme.spacing.lg};
-            
+
             @media (max-width: 1024px) {
               column-count: 2;
             }
-            
+
             @media (max-width: 768px) {
               column-count: 1;
             }
           `}
-          
+
           ${config.layout === 'flex' && css`
             display: flex;
             flex-wrap: wrap;
@@ -339,7 +337,7 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
             padding: ${theme.spacing.lg};
           `}
         }
-        
+
         /* Widget styles */
         .dashboard-widget {
           background-color: ${theme.colors.background.secondary};
@@ -348,33 +346,33 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
           padding: ${theme.spacing.lg};
           box-shadow: ${theme.shadows.sm};
           transition: all ${theme.animation.duration.normal} ${theme.animation.easing.ease};
-          
+
           &:hover {
             box-shadow: ${theme.shadows.md};
             border-color: ${theme.colors.border.medium};
           }
-          
+
           .widget-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
             margin-bottom: ${theme.spacing.md};
-            
+
             .widget-title {
               font-size: ${theme.typography.fontSize.lg};
               font-weight: ${theme.typography.fontWeight.semibold};
               color: ${theme.colors.text.primary};
             }
-            
+
             .widget-actions {
               display: flex;
               gap: ${theme.spacing.sm};
             }
           }
-          
+
           .widget-content {
             min-height: 120px;
-            
+
             .widget-loading {
               display: flex;
               align-items: center;
@@ -382,7 +380,7 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
               height: 120px;
               color: ${theme.colors.text.secondary};
             }
-            
+
             .widget-error {
               display: flex;
               align-items: center;
@@ -392,76 +390,76 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
               font-size: ${theme.typography.fontSize.sm};
             }
           }
-          
+
           /* Widget size variants */
           &.widget-small {
             grid-column: span 3;
           }
-          
+
           &.widget-medium {
             grid-column: span 4;
           }
-          
+
           &.widget-large {
             grid-column: span 6;
           }
-          
+
           &.widget-wide {
             grid-column: span 8;
           }
-          
+
           &.widget-tall {
             grid-row: span 2;
           }
-          
+
           &.widget-full {
             grid-column: span 12;
           }
-          
+
           /* Masonry layout */
           ${config.layout === 'masonry' && css`
             break-inside: avoid;
             margin-bottom: ${this.getSpacingValue(config.gridGap)};
           `}
-          
+
           /* Flex layout */
           ${config.layout === 'flex' && css`
             flex: 1 1 calc(${100 / (config.gridColumns || 3)}% - ${this.getSpacingValue(config.gridGap)});
             min-width: 300px;
           `}
         }
-        
+
         /* Footer styles */
         .dashboard-footer {
           flex-shrink: 0;
           background-color: ${theme.colors.background.secondary};
           border-top: 1px solid ${theme.colors.border.light};
           padding: ${theme.spacing.lg} ${theme.spacing.xl};
-          
+
           ${!config.showFooter && css`
             display: none;
           `}
         }
-        
+
         /* Responsive design */
         @media (max-width: 768px) {
           padding: ${theme.spacing.md};
-          
+
           .dashboard-content-wrapper {
             flex-direction: column;
           }
-          
+
           .dashboard-sidebar {
             width: 100%;
             border-right: none;
             border-bottom: 1px solid ${theme.colors.border.light};
           }
-          
+
           .widget-container {
             grid-template-columns: 1fr !important;
             column-count: 1 !important;
           }
-          
+
           .dashboard-widget {
             &.widget-small,
             &.widget-medium,
@@ -550,21 +548,20 @@ class DashboardLayout extends PureComponent<IDashboardLayoutProps> {
                   {/* Widget content */}
                   <Container variant="default" className="widget-content">
                     {widget.loading ? (
-                      <StatusIndicator
+                      <LoadingState
                         theme={this.props.theme}
-                        status="loading"
-                        position="center"
-                        size="lg"
+                        message="Loading widget..."
                         variant="subtle"
+                        size="lg"
+                        className="dashboard-widget-loading"
                       />
                     ) : widget.error ? (
-                      <StatusIndicator
+                      <ErrorState
                         theme={this.props.theme}
-                        status="error"
-                        text={widget.error}
-                        position="center"
+                        message={widget.error}
+                        variant="subtle"
                         size="md"
-                        variant="solid"
+                        className="dashboard-widget-error"
                       />
                     ) : (
                       widget.content

@@ -1,32 +1,31 @@
 /**
  * Settings Page Template - Settings page template with TabContainer and form organisms
- * 
+ *
  * Provides a comprehensive settings page layout with tabbed navigation,
  * form sections, and settings management. Composes TabContainer organism
  * with form organisms and additional layout components.
  * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
  * separation of concerns and reusability.
- * 
+ *
  * @author QuietSpace UI Library
  * @version 6.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
-import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
-import { css, cx } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../utils/types';
-import type { BaseComponentProps } from '../utils/types';
+import {forwardRef, PureComponent, ReactNode} from 'react';
+import {css, cx} from '@emotion/css';
+import type {ThemeTokens} from '@quiet-space/core-theming';
+import type {BaseComponentProps, ComponentSize} from '../utils/types';
+import type {ITabConfig} from '../organisms/tabs/TabContainer';
 import TabContainer from '../organisms/tabs/TabContainer';
+import type {INotificationConfig} from '../organisms/notification/NotificationSystem';
 import NotificationSystem from '../organisms/notification/NotificationSystem';
-import type { ITabConfig } from '../organisms/tabs/TabContainer';
-import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
 // Import atoms for atomic composition
 import Container from '../atoms/Container';
 import Text from '../atoms/Text';
 import Button from '../atoms/Button';
-import Image from '../atoms/Image';
-import StatusIndicator from '../atoms/StatusIndicator';
+import LoadingState from '../molecules/LoadingState/LoadingState';
+import ErrorState from '../molecules/ErrorState/ErrorState';
 
 /**
  * Settings section configuration interface
@@ -269,59 +268,59 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
         background-color: ${theme.colors.background.primary};
         color: ${theme.colors.text.primary};
         padding: ${this.getSpacingValue(config.padding)};
-        
+
         /* Header styles */
         .settings-header {
           flex-shrink: 0;
           background-color: ${theme.colors.background.secondary};
           border-bottom: 1px solid ${theme.colors.border.light};
           padding: ${theme.spacing.lg} ${theme.spacing.xl};
-          
+
           ${!config.showHeader && css`
             display: none;
           `}
-          
+
           .settings-title {
             font-size: ${theme.typography.fontSize['2xl']};
             font-weight: ${theme.typography.fontWeight.bold};
             color: ${theme.colors.text.primary};
             margin-bottom: ${theme.spacing.xs};
           }
-          
+
           .settings-subtitle {
             font-size: ${theme.typography.fontSize.base};
             color: ${theme.colors.text.secondary};
           }
         }
-        
+
         /* Main content wrapper */
         .settings-content-wrapper {
           display: flex;
           flex: 1;
           gap: ${theme.spacing.xl};
           overflow: hidden;
-          
+
           ${config.layout === 'single-column' && css`
             flex-direction: column;
             max-width: ${this.getMaxWidthValue()};
             margin: 0 auto;
           `}
-          
+
           ${config.layout === 'two-column' && css`
             flex-direction: row;
             max-width: ${this.getMaxWidthValue()};
             margin: 0 auto;
-            
+
             @media (max-width: 768px) {
               flex-direction: column;
             }
           `}
-          
+
           ${config.layout === 'sidebar' && css`
             position: relative;
           `}
         }
-        
+
         /* Sidebar */
         .settings-sidebar {
           width: 280px;
@@ -329,62 +328,62 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
           background-color: ${theme.colors.background.secondary};
           border-right: 1px solid ${theme.colors.border.light};
           overflow-y: auto;
-          
+
           ${config.layout === 'sidebar' && css`
             position: sticky;
             top: ${theme.spacing.lg};
             height: fit-content;
           `}
-          
+
           ${!config.showSidebar && css`
             display: none;
           `}
-          
+
           @media (max-width: 768px) {
             width: 100%;
           }
         }
-        
+
         /* Main settings area */
         .settings-main {
           flex: 1;
           display: flex;
           flex-direction: column;
           overflow-y: auto;
-          
+
           ${config.layout === 'sidebar' && css`
             max-width: ${this.getMaxWidthValue()};
           `}
         }
-        
+
         /* Settings content */
         .settings-content {
           flex: 1;
-          
+
           .section-header {
             margin-bottom: ${theme.spacing.lg};
-            
+
             .section-title {
               font-size: ${theme.typography.fontSize.xl};
               font-weight: ${theme.typography.fontWeight.semibold};
               color: ${theme.colors.text.primary};
               margin-bottom: ${theme.spacing.sm};
             }
-            
+
             .section-description {
               font-size: ${theme.typography.fontSize.base};
               color: ${theme.colors.text.secondary};
               line-height: ${theme.typography.lineHeight.relaxed};
             }
           }
-          
+
           .section-form {
             background-color: ${theme.colors.background.secondary};
             border: 1px solid ${theme.colors.border.light};
             border-radius: ${theme.radius.lg};
             padding: ${theme.spacing.xl};
             margin-bottom: ${theme.spacing.xl};
-            
+
             .section-actions {
               display: flex;
               gap: ${theme.spacing.md};
@@ -394,7 +393,7 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
               border-top: 1px solid ${theme.colors.border.light};
             }
           }
-          
+
           .section-content {
             background-color: ${theme.colors.background.secondary};
             border: 1px solid ${theme.colors.border.light};
@@ -403,18 +402,18 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
             margin-bottom: ${theme.spacing.xl};
           }
         }
-        
+
         /* Footer */
         .settings-footer {
           flex-shrink: 0;
           background-color: ${theme.colors.background.secondary};
           border-top: 1px solid ${theme.colors.border.light};
           padding: ${theme.spacing.lg} ${theme.spacing.xl};
-          
+
           ${!config.showFooter && css`
             display: none;
           `}
-          
+
           .footer-actions {
             display: flex;
             gap: ${theme.spacing.md};
@@ -422,7 +421,7 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
             align-items: center;
           }
         }
-        
+
         /* Loading and error states */
         .section-loading {
           display: flex;
@@ -431,7 +430,7 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
           height: 200px;
           color: ${theme.colors.text.secondary};
         }
-        
+
         .section-error {
           background-color: #fef2f2;
           border: 1px solid #fee2e2;
@@ -440,23 +439,23 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
           margin-bottom: ${theme.spacing.lg};
           color: #991b1b;
         }
-        
+
         /* Responsive design */
         @media (max-width: 768px) {
           padding: ${theme.spacing.md};
-          
+
           .settings-content-wrapper {
             gap: ${theme.spacing.lg};
           }
-          
+
           .section-form,
           .section-content {
             padding: ${theme.spacing.lg};
           }
-          
+
           .section-actions {
             flex-direction: column;
-            
+
             button {
               width: 100%;
             }
@@ -487,12 +486,12 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
     if (section.loading) {
       return (
         <Container variant="default" className="section-loading">
-          <StatusIndicator
+          <LoadingState
             theme={this.props.theme}
-            status="loading"
-            position="center"
-            size="lg"
+            message="Loading settings..."
             variant="subtle"
+            size="lg"
+            className="settingspage-loading"
           />
         </Container>
       );
@@ -501,13 +500,12 @@ class SettingsPage extends PureComponent<ISettingsPageProps> {
     if (section.error) {
       return (
         <Container variant="default" className="section-error">
-          <StatusIndicator
+          <ErrorState
             theme={this.props.theme}
-            status="error"
-            text={section.error}
-            position="center"
+            message={section.error}
+            variant="subtle"
             size="md"
-            variant="solid"
+            className="settingspage-error"
           />
         </Container>
       );
