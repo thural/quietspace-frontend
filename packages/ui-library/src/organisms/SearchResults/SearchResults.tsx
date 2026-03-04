@@ -14,6 +14,7 @@ import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../../molecules/LoadingState/LoadingState';
 
 // Import molecules for molecular composition
 
@@ -407,13 +408,12 @@ class SearchResults extends PureComponent<ISearchResultsProps, ISearchResultsSta
         {this.renderSearchHeader()}
 
         {isLoading ? (
-          <StatusIndicator
+          <LoadingState
             theme={theme}
-            status="loading"
-            text="Searching..."
-            position="center"
+            message="Searching..."
+            variant="default"
             size="lg"
-            variant="solid"
+            className="searchresults-loading"
           />
         ) : results && results.length > 0 ? (
           <Container variant="default">

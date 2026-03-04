@@ -23,6 +23,8 @@ import { createStatCardStyles, createKPIValueStyles } from './styles/StatsDashbo
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../../molecules/LoadingState/LoadingState';
+import ErrorState from '../../molecules/ErrorState/ErrorState';
 
 /**
  * Stat Card Component
@@ -366,13 +368,12 @@ export class StatCard extends React.PureComponent<IStatCardProps, IStatCardState
       >
         {/* Loading state */}
         {isLoading && (
-          <StatusIndicator
+          <LoadingState
             theme={cardTheme}
-            status="loading"
-            text=""
-            position="center"
-            size="lg"
+            message="Loading stats..."
             variant="subtle"
+            size="lg"
+            className="statcard-loading"
             style={{ 
               position: 'absolute', 
               top: '50%', 
@@ -384,13 +385,12 @@ export class StatCard extends React.PureComponent<IStatCardProps, IStatCardState
         
         {/* Error state */}
         {hasError && (
-          <StatusIndicator
+          <ErrorState
             theme={cardTheme}
-            status="error"
-            text="Error"
-            position="center"
-            size="lg"
-            variant="solid"
+            message="Failed to load statistics"
+            variant="subtle"
+            size="md"
+            className="statcard-error"
             style={{ 
               position: 'absolute', 
               top: '50%', 

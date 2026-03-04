@@ -18,6 +18,7 @@ import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../../molecules/LoadingState/LoadingState';
 // Import molecules for molecular composition
 import { FormField } from '../../molecules/form/FormField';
 
@@ -417,13 +418,12 @@ class CommentSection extends PureComponent<ICommentSectionProps, ICommentSection
         )}
 
         {isLoading && (
-          <StatusIndicator
+          <LoadingState
             theme={theme}
-            status="loading"
-            text="Loading comments..."
-            position="center"
+            message="Loading comments..."
+            variant="default"
             size="lg"
-            variant="solid"
+            className="commentsection-loading"
           />
         )}
       </Container>

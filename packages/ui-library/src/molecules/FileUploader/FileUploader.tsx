@@ -14,6 +14,7 @@ import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../LoadingState/LoadingState';
 
 /**
  * FileUploader Component
@@ -477,18 +478,16 @@ class FileUploader extends React.PureComponent<IFileUploaderProps, IFileUploader
    * Render loading state
    */
   private renderLoading = (): ReactNode => {
-    const { loadingMessage } = this.props;
+    const { loadingMessage, theme } = this.props;
 
     return (
-      <Container variant="default" className="file-uploader-loading">
-        <StatusIndicator
-          theme={this.props.theme}
-          status="loading"
-          size="sm"
-          variant="subtle"
-        />
-        <Text variant="body2">{loadingMessage}</Text>
-      </Container>
+      <LoadingState
+        theme={theme}
+        message={loadingMessage}
+        variant="subtle"
+        size="sm"
+        className="file-uploader-loading"
+      />
     );
   };
 

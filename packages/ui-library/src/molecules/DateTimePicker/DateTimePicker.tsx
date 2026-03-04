@@ -15,6 +15,7 @@ import { Input } from '../../atoms/Input';
 import Text from '../../atoms/Text';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../LoadingState/LoadingState';
 
 /**
  * DateTimePicker Component
@@ -861,18 +862,16 @@ class DateTimePicker extends React.PureComponent<IDateTimePickerProps, IDateTime
    * Render loading state
    */
   private renderLoading = (): ReactNode => {
-    const { loadingMessage } = this.props;
+    const { loadingMessage, theme } = this.props;
 
     return (
-      <Container variant="default" className="datetime-picker-loading">
-        <StatusIndicator
-          theme={this.props.theme}
-          status="loading"
-          size="sm"
-          variant="subtle"
-        />
-        <Text variant="body2">{loadingMessage}</Text>
-      </Container>
+      <LoadingState
+        theme={theme}
+        message={loadingMessage}
+        variant="subtle"
+        size="sm"
+        className="datetime-picker-loading"
+      />
     );
   };
 

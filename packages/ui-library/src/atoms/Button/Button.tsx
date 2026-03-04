@@ -17,6 +17,9 @@ import {
   createButtonStyles
 } from './styles';
 
+// Import Text atom for internal text handling
+import Text from '../Text/Text';
+
 /**
  * Unified Button Component
  * 
@@ -191,6 +194,9 @@ export class Button extends React.PureComponent<IButtonProps, IButtonState> {
       onMouseLeave,
       onKeyDown,
       children,
+      text,
+      textVariant = 'body2',
+      textColor = 'inherit',
       ariaLabel,
       ariaDescribedBy,
       pressed = false,
@@ -269,10 +275,44 @@ export class Button extends React.PureComponent<IButtonProps, IButtonState> {
         return (
           <>
             <span className="button-loading-spinner" />
-            {loadingText || children}
+            {loadingText || renderButtonContent()}
           </>
         );
       }
+      return renderButtonContent();
+    };
+
+    // Render button content with text handling
+    const renderButtonContent = (): React.ReactNode => {
+      // If text prop is provided, render it with Text atom
+      if (text) {
+        return (
+          <Text
+            theme={theme}
+            variant={textVariant}
+            color={textColor}
+            style={{ margin: 0 }}
+          >
+            {text}
+          </Text>
+        );
+      }
+      
+      // If children is provided and it's a string, wrap it in Text atom
+      if (typeof children === 'string') {
+        return (
+          <Text
+            theme={theme}
+            variant={textVariant}
+            color={textColor}
+            style={{ margin: 0 }}
+          >
+            {children}
+          </Text>
+        );
+      }
+      
+      // Otherwise, render children as-is
       return children;
     };
 

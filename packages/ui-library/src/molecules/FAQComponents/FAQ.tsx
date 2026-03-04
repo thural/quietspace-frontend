@@ -35,6 +35,7 @@ import Button from '../../atoms/Button';
 import Container from '../../atoms/Container';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../LoadingState/LoadingState';
 
 /**
  * FAQ Component
@@ -690,6 +691,23 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
   };
 
   /**
+   * Render loading state
+   */
+  private renderLoading = (): ReactNode => {
+    const { theme } = this.props;
+
+    return (
+      <LoadingState
+        theme={theme}
+        message="Loading FAQ items..."
+        variant="subtle"
+        size="md"
+        className="faq-loading"
+      />
+    );
+  };
+
+  /**
    * Main render method
    */
   public override render(): React.ReactNode {
@@ -704,11 +722,16 @@ export class FAQ extends React.PureComponent<IFAQProps, IFAQState> {
       testId
     } = this.props;
 
-    const { isSearchActive, searchResults } = this.state;
+    const { isSearchActive, searchResults, isLoading } = this.state;
 
     // Validate props
     if (!this.validateProps(this.props)) {
       return null;
+    }
+
+    // Show loading state if loading
+    if (isLoading) {
+      return this.renderLoading();
     }
 
     // Get theme

@@ -14,6 +14,7 @@ import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../LoadingState/LoadingState';
 
 /**
  * ColorPicker Component
@@ -551,9 +552,8 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             className="color-picker-clear"
             onClick={this.handleClear}
             theme={this.props.theme}
-          >
-            <Text variant="body2">✕</Text>
-          </Button>
+            text="✕"
+          />
         )}
 
         {showIcon && (
@@ -564,9 +564,8 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
             className="color-picker-icon"
             onClick={this.handleIconClick}
             theme={this.props.theme}
-          >
-            <Text variant="body2">🎨</Text>
-          </Button>
+            text="🎨"
+          />
         )}
       </Container>
     );
@@ -760,18 +759,16 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
    * Render loading state
    */
   private renderLoading = (): ReactNode => {
-    const { loadingMessage } = this.props;
+    const { loadingMessage, theme } = this.props;
 
     return (
-      <Container variant="default" className="color-picker-loading">
-        <StatusIndicator
-          theme={this.props.theme}
-          status="loading"
-          size="sm"
-          variant="subtle"
-        />
-        <Text variant="body2">{loadingMessage}</Text>
-      </Container>
+      <LoadingState
+        theme={theme}
+        message={loadingMessage}
+        variant="subtle"
+        size="sm"
+        className="color-picker-loading"
+      />
     );
   };
 
@@ -806,9 +803,8 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
           size="sm"
           onClick={this.handleRetry}
           theme={theme}
-        >
-          <Text variant="body2">Retry</Text>
-        </Button>
+          text="Retry"
+        />
       </Container>
     );
   };
@@ -889,9 +885,8 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
                   className={`color-picker-tab ${activeTab === 'palette' ? 'active' : ''}`}
                   onClick={() => this.handleTabChange('palette')}
                   theme={theme}
-                >
-                  <Text variant="body2">Palette</Text>
-                </Button>
+                  text="Palette"
+                />
               )}
               {showSlider && (
                 <Button
@@ -900,9 +895,8 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
                   className={`color-picker-tab ${activeTab === 'slider' ? 'active' : ''}`}
                   onClick={() => this.handleTabChange('slider')}
                   theme={theme}
-                >
-                  <Text variant="body2">Slider</Text>
-                </Button>
+                  text="Slider"
+                />
               )}
               {showWheel && (
                 <Button
@@ -911,9 +905,8 @@ class ColorPicker extends React.PureComponent<IColorPickerProps, IColorPickerSta
                   className={`color-picker-tab ${activeTab === 'wheel' ? 'active' : ''}`}
                   onClick={() => this.handleTabChange('wheel')}
                   theme={theme}
-                >
-                  <Text variant="body2">Wheel</Text>
-                </Button>
+                  text="Wheel"
+                />
               )}
             </Container>
           )}

@@ -18,6 +18,7 @@ import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../../molecules/LoadingState/LoadingState';
 
 /**
  * FeedSection Organism Component
@@ -499,13 +500,11 @@ class FeedSection extends PureComponent<IFeedSectionProps, IFeedSectionState> {
         )}
 
         {isLoading && (
-          <StatusIndicator
+          <LoadingState
             theme={theme}
-            status="loading"
-            text="Loading feed..."
-            position="center"
+            message="Loading feed..."
+            variant="overlay"
             size="lg"
-            variant="solid"
             className={css`
               position: fixed;
               top: 50%;

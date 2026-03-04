@@ -124,6 +124,12 @@ export interface IButtonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     testId?: string;
     /** Button content */
     children?: ReactNode;
+    /** Button text content (alternative to children) */
+    text?: string;
+    /** Text variant for button text */
+    textVariant?: 'caption' | 'body2' | 'body1' | 'h6' | 'h5' | 'h4' | 'h3' | 'h2' | 'h1';
+    /** Text color override */
+    textColor?: 'primary' | 'secondary' | 'error' | 'warning' | 'success' | 'info' | 'inherit';
     /** ARIA label for accessibility */
     ariaLabel?: string;
     /** ARIA describedby for accessibility */

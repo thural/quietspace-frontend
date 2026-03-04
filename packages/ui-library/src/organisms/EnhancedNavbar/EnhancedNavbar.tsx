@@ -34,6 +34,7 @@ import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../../molecules/LoadingState/LoadingState';
 
 /**
  * Enhanced Navbar Component
@@ -551,12 +552,13 @@ export class EnhancedNavbar extends React.PureComponent<IEnhancedNavbarProps, IE
             onBlur={this.handleSearchBlur}
           />
           {searchLoading && (
-            <StatusIndicator
+            <LoadingState
               theme={theme}
-              status="loading"
-              position="inline"
-              size="sm"
+              message=""
               variant="subtle"
+              size="sm"
+              className="navbar-search-loading"
+              showSpinner={true}
             />
           )}
           

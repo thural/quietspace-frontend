@@ -16,6 +16,8 @@ import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import LoadingState from '../../molecules/LoadingState/LoadingState';
+import ErrorState from '../../molecules/ErrorState/ErrorState';
 
 /**
  * Extended state interface for Card component
@@ -136,13 +138,12 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     const { loadingMessage, theme } = this.props;
 
     return (
-      <StatusIndicator
+      <LoadingState
         theme={theme}
-        status="loading"
-        text={loadingMessage}
-        position="center"
-        size="md"
+        message={loadingMessage}
         variant="subtle"
+        size="md"
+        className="card-loading"
       />
     );
   };
@@ -156,13 +157,12 @@ export class Card extends BaseClassComponent<ICardProps, ICardExtendedState> {
     if (!error) return null;
 
     return (
-      <StatusIndicator
+      <ErrorState
         theme={theme}
-        status="error"
-        text={error}
-        position="center"
-        size="md"
-        variant="solid"
+        message={typeof error === 'string' ? error : error.message || 'An error occurred'}
+        variant="subtle"
+        size="sm"
+        className="card-error"
       />
     );
   };
