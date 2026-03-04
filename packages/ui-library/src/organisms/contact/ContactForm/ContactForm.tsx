@@ -18,6 +18,7 @@ import Container from '../../../atoms/Container';
 import Text from '../../../atoms/Text';
 import Button from '../../../atoms/Button';
 import { FormField } from '../../../molecules/form/FormField';
+import { FormState } from '../../../molecules/FormState';
 import type { IValidationRule } from '../../../molecules/form/FormField/interfaces';
 
 /**
@@ -79,6 +80,9 @@ export interface IContactFormProps extends Omit<BaseComponentProps, 'onClick'> {
 
   /** Theme tokens */
   theme?: ThemeTokens;
+
+  /** Use FormState molecule instead of traditional implementation */
+  useFormState?: boolean;
 }
 
 /**
@@ -329,6 +333,66 @@ export class ContactForm extends PureComponent<IContactFormProps, IContactFormSt
   };
 
   /**
+   * Render form using FormState molecule (enhanced version)
+   */
+  private renderFormState = (): ReactNode => {
+    const { theme, fields, onSubmit } = this.props;
+
+    // Convert contact form fields to FormState fields
+    const formStateFields = fields.map(field => ({
+      name: field.name,
+      label: field.label,
+      type: field.type as any,
+      placeholder: field.placeholder,
+      required: field.required,
+      validation: field.validation?.map(rule => ({
+        type: rule.type as any,
+        message: rule.message,
+        params: rule.params,
+        validator: rule.validator
+      })) || []
+    }));
+
+    return (
+      <Container
+        variant="default"
+        className={cx('contact-form', 'contact-form-enhanced')}
+        style={this.getFormStyles()}
+        theme={theme}
+      >
+        <Text variant="h3" style={{
+          marginBottom: theme?.spacing.xl,
+          color: theme?.colors.text.primary,
+          textAlign: 'center'
+        }}>
+          Get in Touch
+        </Text>
+
+        <Text variant="body1" style={{
+          marginBottom: theme?.spacing.xl,
+          color: theme?.colors.text.secondary,
+          textAlign: 'center'
+        }}>
+          We'd love to hear from you. Send us a message and we'll respond as soon as possible.
+        </Text>
+
+        <FormState
+          theme={theme}
+          fields={formStateFields}
+          onSubmit={async (formData) => {
+            if (onSubmit) {
+              await onSubmit(formData.values);
+            }
+          }}
+          validateOnChange={false}
+          validateOnBlur={true}
+          showErrors={true}
+        />
+      </Container>
+    );
+  };
+
+  /**
    * Render ContactForm organism
    */
   public render(): ReactNode {
@@ -340,7 +404,8 @@ export class ContactForm extends PureComponent<IContactFormProps, IContactFormSt
       size = 'md',
       className = '',
       testId,
-      theme
+      theme,
+      useFormState = false
     } = this.props;
 
     const { isSubmitting, isSubmitted } = this.state;
@@ -348,6 +413,11 @@ export class ContactForm extends PureComponent<IContactFormProps, IContactFormSt
     // Show success state if submitted
     if (isSubmitted || submitted) {
       return this.renderSuccessState();
+    }
+
+    // Use FormState molecule if enabled
+    if (useFormState) {
+      return this.renderFormState();
     }
 
     return (

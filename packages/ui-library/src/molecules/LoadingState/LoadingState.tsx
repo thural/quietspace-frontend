@@ -18,6 +18,7 @@ import { css } from '@emotion/css';
 import Container from '../../atoms/Container';
 import Text from '../../atoms/Text';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import { Animation } from '../Animation';
 
 /**
  * Loading State Props
@@ -198,17 +199,33 @@ export class LoadingState extends React.PureComponent<ILoadingStateProps> {
     ].filter(Boolean).join(' ');
 
     return (
-      <Container
-        variant="default"
-        className={combinedClassName}
-        testId={testId}
-        role="status"
-        aria-label={message || 'Loading'}
-        aria-live="polite"
+      <Animation
+        theme={theme}
+        type="fadeIn"
+        trigger="onMount"
+        duration="fast"
+        easing="easeInOut"
       >
-        {loadingIndicator}
-        {loadingMessage}
-      </Container>
+        <Container
+          variant="default"
+          className={combinedClassName}
+          data-testid={testId}
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: theme?.spacing.sm || '8px',
+            padding: theme?.spacing.md || '16px',
+            borderRadius: theme?.radius.md || '8px',
+            backgroundColor: variant === 'subtle' ? theme?.colors.background.secondary : 'transparent',
+            border: variant === 'subtle' ? `1px solid ${theme?.colors.border.light}` : 'none',
+          }}
+        >
+          {loadingIndicator}
+          {loadingMessage}
+        </Container>
+      </Animation>
     );
   }
 }

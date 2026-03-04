@@ -21,6 +21,7 @@ import Container from '../../atoms/Container';
 import Avatar from '../../atoms/Avatar';
 import Image from '../../atoms/Image';
 import StatusIndicator from '../../atoms/StatusIndicator';
+import { BadgeStatus } from '../BadgeStatus';
 
 /**
  * TestimonialSection Component
@@ -339,13 +340,12 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
             </Container>
 
             {showVerification && testimonial.verified && (
-              <StatusIndicator
+              <BadgeStatus
                 theme={theme}
-                status="success"
-                text="Verified"
-                position="inline"
-                size="xs"
+                content="Verified"
+                type="verified"
                 variant="subtle"
+                size="xs"
                 className="testimonial-verification"
               />
             )}
@@ -359,13 +359,13 @@ class TestimonialSection extends React.PureComponent<ITestimonialSectionProps, I
         )}
 
         {testimonial.featured && (
-          <StatusIndicator
+          <BadgeStatus
             theme={theme}
-            status="info"
-            text="Featured"
-            position="absolute"
-            size="xs"
+            content="Featured"
+            type="featured"
             variant="solid"
+            size="xs"
+            position="absolute"
             className="testimonial-badge"
           />
         )}

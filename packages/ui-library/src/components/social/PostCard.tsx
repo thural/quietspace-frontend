@@ -1,15 +1,16 @@
 /**
  * PostCard Component - Enterprise Social Media Post Display
- * 
+ *
  * A reusable post card component extracted from feature-specific implementations.
  * Follows enterprise patterns with class-based architecture and theme integration.
- * 
+ *
  * @author QuietSpace UI Library
  * @version 1.0.0
  */
 
-import React, { PureComponent } from 'react';
-import { GenericWrapper } from '../../types/sharedComponentTypes';
+import React, {PureComponent} from 'react';
+import {GenericWrapper} from '../../types/sharedComponentTypes';
+import {BadgeStatus} from '../../molecules/BadgeStatus';
 
 /**
  * Post card component props interface
@@ -54,7 +55,7 @@ interface IPostCardState {
 
 /**
  * PostCard Component
- * 
+ *
  * Enterprise-grade post card component with theme integration,
  * accessibility features, and performance optimization.
  */
@@ -66,7 +67,7 @@ export class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
 
   constructor(props: IPostCardProps) {
     super(props);
-    
+
     this.state = {
       isHovered: false,
       isLiked: false,
@@ -98,14 +99,19 @@ export class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
    * Render badge component
    */
   private renderBadge = (): React.ReactNode => {
-    const { showBadge, badgeContent } = this.props;
+    const { showBadge, badgeContent, theme } = this.props;
 
     if (!showBadge || !badgeContent) return null;
 
     return (
-      <div className="post-card-badge">
-        <div className="badge-content">{badgeContent}</div>
-      </div>
+      <BadgeStatus
+        theme={theme}
+        content={badgeContent}
+        type="info"
+        variant="solid"
+        size="sm"
+        className="post-card-badge"
+      />
     );
   };
 
@@ -122,8 +128,8 @@ export class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
         {author && (
           <div className="author-info">
             {author.avatar && (
-              <img 
-                src={author.avatar} 
+              <img
+                src={author.avatar}
                 alt={author.name}
                 className="author-avatar"
               />
@@ -203,7 +209,7 @@ export class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
         <div className="post-actions">
           {actions || (
             <>
-              <button 
+              <button
                 className={`action-button ${isLiked ? 'liked' : ''}`}
                 onClick={this.handleLikeToggle}
                 aria-label={isLiked ? 'Unlike post' : 'Like post'}
@@ -232,7 +238,7 @@ export class PostCard extends PureComponent<IPostCardProps, IPostCardState> {
     const { isHovered } = this.state;
 
     return (
-      <div 
+      <div
         className={`post-card ${isHovered ? 'hovered' : ''} ${className || ''}`}
         style={style}
         onMouseEnter={this.handleMouseEnter}

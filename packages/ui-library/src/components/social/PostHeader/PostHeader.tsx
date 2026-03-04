@@ -2,6 +2,7 @@
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import React, { PureComponent, ReactNode } from 'react';
+import { BadgeStatus } from '../../molecules/BadgeStatus';
 
 /**
  * Author data interface
@@ -390,7 +391,15 @@ class PostHeader extends PureComponent<IPostHeaderProps, IPostHeaderState> {
                         <div className={styles.authorName}>
                             {author.name}
                             {author.isVerified && (
-                                <span className={styles.verifiedBadge}>✓</span>
+                                <BadgeStatus
+                                    theme={this.props.theme}
+                                    content="Verified"
+                                    type="verified"
+                                    variant="subtle"
+                                    size="xs"
+                                    showIcon={true}
+                                    className={styles.verifiedBadge}
+                                />
                             )}
                         </div>
                         

@@ -22,6 +22,7 @@ import Button from '../../../atoms/Button';
 import Image from '../../../atoms/Image';
 import StatusIndicator from '../../../atoms/StatusIndicator';
 import { FormField } from '../../../molecules/form/FormField';
+import { Animation } from '../../../molecules/Animation';
 
 /**
  * Modal form field configuration
@@ -415,22 +416,29 @@ export class Modal extends PureComponent<IModalProps, IModalState> {
     }
 
     return (
-      <>
-        {showBackdrop && (
+      <Animation
+        theme={theme}
+        type="fadeIn"
+        trigger="immediate"
+        duration="normal"
+        easing="easeInOut"
+      >
+        <>
+          {showBackdrop && (
+            <Container
+              variant="default"
+              style={this.getOverlayStyles()}
+              onClick={this.handleBackdropClick}
+            />
+          )}
+
           <Container
             variant="default"
-            style={this.getOverlayStyles()}
-            onClick={this.handleBackdropClick}
-          />
-        )}
-
-        <Container
-          variant="default"
-          className={cx('modal', className)}
-          style={this.getModalStyles()}
-          testId={testId}
-          theme={theme}
-        >
+            className={cx('modal', className)}
+            style={this.getModalStyles()}
+            testId={testId}
+            theme={theme}
+          >
           {/* Header */}
           <Container variant="default" style={this.getHeaderStyles()}>
             <Container variant="default">
@@ -490,7 +498,8 @@ export class Modal extends PureComponent<IModalProps, IModalState> {
             </Container>
           </Container>
         </Container>
-      </>
+        </>
+      </Animation>
     );
   }
 }
