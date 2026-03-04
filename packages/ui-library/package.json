@@ -18,7 +18,11 @@
     "build-storybook": "storybook build",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx",
-    "lint:fix": "eslint src --ext .ts,.tsx --fix"
+    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "catalog:generate": "bun scripts/generateCatalog.ts",
+    "catalog:validate": "bun -e \"import('./src/utils/componentDiscovery').then(m => new m.ComponentDiscovery().validateStructure())\"",
+    "imports:validate": "bun scripts/validateImports.ts",
+    "validate": "bun run imports:validate && bun run catalog:validate"
   },
   "peerDependencies": {
     "@emotion/css": "^11.13.5",
@@ -52,6 +56,21 @@
       "types": "./dist/atoms.d.ts",
       "import": "./dist/atoms.esm.js",
       "require": "./dist/atoms.cjs.js"
+    },
+    "./molecules": {
+      "types": "./dist/molecules.d.ts",
+      "import": "./dist/molecules.esm.js",
+      "require": "./dist/molecules.cjs.js"
+    },
+    "./organisms": {
+      "types": "./dist/organisms.d.ts",
+      "import": "./dist/organisms.esm.js",
+      "require": "./dist/organisms.cjs.js"
+    },
+    "./templates": {
+      "types": "./dist/templates.d.ts",
+      "import": "./dist/templates.esm.js",
+      "require": "./dist/templates.cjs.js"
     },
     "./styles": {
       "types": "./dist/styles.d.ts",

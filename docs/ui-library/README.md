@@ -37,6 +37,21 @@ Styling and theming documentation
 
 ## 🚀 Quick Start
 
+### Installation & Basic Usage
+```bash
+# Install the UI library
+bun add @quiet-space/ui-library
+
+# Import components
+import { Button, Input, Avatar } from '@quiet-space/ui-library/atoms';
+import { Form, Card, NavigationMenu } from '@quiet-space/ui-library/molecules';
+import { Header, Navbar } from '@quiet-space/ui-library/organisms';
+import { PageLayout, DashboardLayout } from '@quiet-space/ui-library/templates';
+
+# Or import from main library
+import { Button, Form, Header, PageLayout } from '@quiet-space/ui-library';
+```
+
 ### For New Developers
 1. Start with [Component Design Principles](./guidelines/COMPONENT_DESIGN_PRINCIPLES.md)
 2. Review [Atomic Design Patterns](./patterns/ATOMIC_DESIGN_PATTERNS.md)
@@ -55,6 +70,19 @@ Styling and theming documentation
 
 ## 🏗️ Architecture Highlights
 
+### **Current Structure Implementation**
+```
+packages/ui-library/src/
+├── atoms/           (344 items) - Basic UI elements
+├── molecules/       (1,050 items) - Business logic components  
+├── organisms/       (299 items) - Complex UI sections
+├── templates/       (40 items) - Page layouts
+├── shared/          (16 items) - Base components
+├── contexts/        (3 items) - React contexts
+├── hooks/           (4 items) - Custom hooks
+└── utils/           (15 items) - Utility functions
+```
+
 ### **Class-Based Components Only**
 - Enterprise-grade stability and maintainability
 - React 19+ compatibility guaranteed
@@ -64,6 +92,20 @@ Styling and theming documentation
 ### **Atomic Design Implementation**
 ```
 🔬 Atoms → 🧬 Molecules → 🏗️ Organisms → 📄 Templates → 🎨 Pages
+```
+
+### **Modern Export Configuration**
+```json
+{
+  "exports": {
+    ".": "./dist/index.js",
+    "./atoms": "./dist/atoms.js",
+    "./molecules": "./dist/molecules.js",
+    "./organisms": "./dist/organisms.js",
+    "./templates": "./dist/templates.js",
+    "./styles": "./dist/styles.js"
+  }
+}
 ```
 
 ### **DRY Compliance Score: 95/100**

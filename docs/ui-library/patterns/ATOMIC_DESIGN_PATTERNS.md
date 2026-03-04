@@ -137,6 +137,9 @@ protected override renderContent(): React.ReactNode {
 
 #### **Simple Atom Example**
 ```typescript
+// ✅ Current import pattern
+import { Button, Input } from '@quiet-space/ui-library/atoms';
+
 // atoms/Button/Button.tsx
 export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
   protected override renderContent(): React.ReactNode {
@@ -157,6 +160,10 @@ export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
 
 #### **Molecule Composition**
 ```typescript
+// ✅ Current import pattern
+import { Input, Button } from '@quiet-space/ui-library/atoms';
+import { SearchBox } from '@quiet-space/ui-library/molecules';
+
 // molecules/SearchBox/SearchBox.tsx
 export class SearchBox extends BaseClassComponent<ISearchBoxProps, ISearchBoxState> {
   protected override renderContent(): React.ReactNode {
@@ -180,6 +187,11 @@ export class SearchBox extends BaseClassComponent<ISearchBoxProps, ISearchBoxSta
 
 #### **Organism Composition**
 ```typescript
+// ✅ Current import pattern
+import { Image, Avatar } from '@quiet-space/ui-library/atoms';
+import { NavigationMenu } from '@quiet-space/ui-library/molecules';
+import { Header } from '@quiet-space/ui-library/organisms';
+
 // organisms/Header/Header.tsx
 export class Header extends BaseClassComponent<IHeaderProps, IHeaderState> {
   protected override renderContent(): React.ReactNode {
@@ -200,6 +212,41 @@ export class Header extends BaseClassComponent<IHeaderProps, IHeaderState> {
         </div>
       </header>
     );
+  }
+}
+```
+
+---
+
+## 🎯 **CURRENT IMPORT PATTERNS**
+
+### **✅ Recommended Import Patterns**
+```typescript
+// ✅ Import specific atomic levels
+import { Button, Input, Avatar } from '@quiet-space/ui-library/atoms';
+import { Form, Card, NavigationMenu } from '@quiet-space/ui-library/molecules';
+import { Header, Navbar, DateRangePicker } from '@quiet-space/ui-library/organisms';
+import { PageLayout, DashboardLayout, AuthLayout } from '@quiet-space/ui-library/templates';
+
+// ✅ Import from main library
+import { Button, Form, Header, PageLayout } from '@quiet-space/ui-library';
+
+// ✅ Combined imports
+import { Button, Input } from '@quiet-space/ui-library/atoms';
+import { Form } from '@quiet-space/ui-library/molecules';
+import { PageLayout } from '@quiet-space/ui-library/templates';
+```
+
+### **📦 Package.json Export Configuration**
+```json
+{
+  "exports": {
+    ".": "./dist/index.js",
+    "./atoms": "./dist/atoms.js",
+    "./molecules": "./dist/molecules.js",
+    "./organisms": "./dist/organisms.js", 
+    "./templates": "./dist/templates.js",
+    "./styles": "./dist/styles.js"
   }
 }
 ```
