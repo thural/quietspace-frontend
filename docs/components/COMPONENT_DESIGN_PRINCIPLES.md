@@ -4,16 +4,88 @@
 
 This document outlines the fundamental design principles that guide the development of all UI components in the QuietSpace Frontend project. These principles ensure consistency, usability, and maintainability across the entire component library using **class-based React components exclusively**.
 
-### **Why Class-Based Design Principles?**
-Class-based components provide superior foundation for enterprise design systems:
+### **🔧 BaseClassComponent Pattern**
+All components extend `BaseClassComponent` for enterprise-grade consistency:
 
-- **Official Support**: React fully supports class components (React 19+ and beyond)
-- **No Deprecation Risk**: Long-term support guaranteed by React team
-- **Predictable Architecture**: Explicit lifecycle methods create clear mental models
-- **Enhanced Debugging**: Class instances provide better debugging capabilities
-- **Hook-Free Development**: Eliminates hook rule violations and dependency complexity
-- **Enterprise Ready**: Proven patterns for large, complex applications
-- **Team Consistency**: Uniform approach across entire development team
+```typescript
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../shared/base/BaseClassComponent';
+
+interface IComponentProps extends IBaseComponentProps {
+  // Component-specific props
+}
+
+interface IComponentState extends IBaseComponentState {
+  // Component-specific state
+}
+
+export class Component extends BaseClassComponent<IComponentProps, IComponentState> {
+  static displayName = 'Component';
+
+  protected override getInitialState(): Partial<IComponentState> {
+    return {
+      hasError: false,
+      error: null
+    };
+  }
+
+  protected override renderContent(): React.ReactNode {
+    // Component rendering logic
+  }
+
+  public override componentDidMount(): void {
+    this.validateProps();
+  }
+
+  private validateProps(): void {
+    // Prop validation logic
+  }
+}
+```
+
+### **🏗️ Atomic Design Implementation**
+Components follow strict atomic design hierarchy:
+
+```
+🔬 ATOMS (Smallest)
+├── Basic UI elements (Button, Input, Text, Avatar)
+├── Cannot be broken down further
+└── Examples: Button, Input, Text, Avatar
+
+🧬 MOLECULES (Simple Combinations)
+├── Groups of atoms working together
+├── Simple functionality
+└── Examples: SearchBox, Card, FormField
+
+🏗️ ORGANISMS (Complex Components)
+├── Groups of molecules and atoms
+├── Complex functionality
+└── Examples: Header, Sidebar, FeedSection
+
+📄 TEMPLATES (Page Layouts)
+├── Page-level structure
+├── Content placeholders
+└── Examples: AuthLayout, DashboardLayout
+```
+
+### **📦 Barrel Export Pattern**
+Clean, predictable component access through barrel exports:
+
+```typescript
+// atoms/index.ts
+export { Button, type IButtonProps } from './Button';
+export { Input, type IInputProps } from './Input';
+export { Text, type ITextProps } from './Text';
+
+// molecules/index.ts
+export { SearchBox, type ISearchBoxProps } from './SearchBox';
+export { Card, type ICardProps } from './Card';
+
+// Main export
+export * from './atoms';
+export * from './molecules';
+export * from './organisms';
+export * from './shared';
+```
 
 ## 📋 Table of Contents
 
