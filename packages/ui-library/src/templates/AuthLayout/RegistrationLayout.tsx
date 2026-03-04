@@ -5,7 +5,7 @@
  * social signup options, and comprehensive theming.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -20,6 +20,9 @@ import {
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
 import Input from '../../atoms/Input';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Form Field
@@ -431,13 +434,13 @@ export class RegistrationLayout extends React.PureComponent<IRegistrationLayoutP
     if (!logo) return null;
     
     return (
-      <div style={{
+      <Container variant="default" style={{
         display: 'flex',
         justifyContent: 'center',
         marginBottom: theme.spacing.xl
       }}>
         {logo}
-      </div>
+      </Container>
     );
   };
 
@@ -448,7 +451,7 @@ export class RegistrationLayout extends React.PureComponent<IRegistrationLayoutP
     const { theme, title, subtitle } = this.props;
     
     return (
-      <div style={{
+      <Container variant="default" style={{
         textAlign: 'center',
         marginBottom: theme.spacing.xl
       }}>
@@ -473,7 +476,7 @@ export class RegistrationLayout extends React.PureComponent<IRegistrationLayoutP
             {subtitle}
           </Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -759,16 +762,17 @@ export class RegistrationLayout extends React.PureComponent<IRegistrationLayoutP
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         style={layoutStyles}
       >
         {/* Background */}
         {background}
         
         {/* Container */}
-        <div style={containerStyles}>
+        <Container variant="default" style={containerStyles}>
           {/* Logo */}
           {this.renderLogo()}
           
@@ -776,7 +780,7 @@ export class RegistrationLayout extends React.PureComponent<IRegistrationLayoutP
           {this.renderHeader()}
           
           {/* Form */}
-          <form onSubmit={this.handleSubmit}>
+          <Container variant="default" as="form" onSubmit={this.handleSubmit}>
             {/* Form Fields */}
             {this.props.fields.map(field => 
               this.renderFormField(field)
@@ -798,17 +802,17 @@ export class RegistrationLayout extends React.PureComponent<IRegistrationLayoutP
                 marginBottom: theme.spacing.lg
               }}
             >
-              {submitText}
+              <Text variant="body2">{submitText}</Text>
             </Button>
-          </form>
+          </Container>
           
           {/* Social Signup */}
           {this.renderSocialSignup()}
           
           {/* Footer */}
           {this.renderFooter()}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   }
 }

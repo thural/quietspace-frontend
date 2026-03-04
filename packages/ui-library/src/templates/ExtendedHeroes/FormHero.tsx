@@ -5,7 +5,7 @@
  * balanced layout, and comprehensive theming.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -27,6 +27,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Form Hero Component
@@ -123,7 +126,7 @@ export class FormHero extends React.PureComponent<IFormHeroProps> {
     });
     
     return (
-      <div className={contentStyles}>
+      <Container variant="default" className={contentStyles}>
         {/* Title */}
         <Text
           theme={theme}
@@ -162,7 +165,7 @@ export class FormHero extends React.PureComponent<IFormHeroProps> {
         
         {/* Actions */}
         {content.actions && content.actions.length > 0 && (
-          <div className="hero-actions">
+          <Container variant="default" className="hero-actions">
             {content.actions.map(action => (
               <Button
                 key={action.id}
@@ -177,16 +180,16 @@ export class FormHero extends React.PureComponent<IFormHeroProps> {
                   color: action.variant === 'outline' ? theme.colors.brand?.['500'] || '#3b82f6' : undefined
                 }}
               >
-                {action.icon && <span style={{ marginRight: theme.spacing.xs }}>{action.icon}</span>}
-                {action.label}
+                {action.icon && <Text variant="body2" style={{ marginRight: theme.spacing.xs }}>{action.icon}</Text>}
+                <Text variant="body2">{action.label}</Text>
               </Button>
             ))}
-          </div>
+          </Container>
         )}
         
         {/* Custom Content */}
         {content.customContent}
-      </div>
+      </Container>
     );
   };
 
@@ -201,13 +204,13 @@ export class FormHero extends React.PureComponent<IFormHeroProps> {
     });
     
     return (
-      <div className={formStyles}>
+      <Container variant="default" className={formStyles}>
         {typeof formContent === 'string' ? (
-          <div dangerouslySetInnerHTML={{ __html: formContent }} />
+          <Container variant="default" dangerouslySetInnerHTML={{ __html: formContent }} />
         ) : (
           formContent
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -289,14 +292,17 @@ export class FormHero extends React.PureComponent<IFormHeroProps> {
     const layoutGrid = this.getLayoutGrid();
 
     return (
-      <section
+      <Container
+        variant="default"
+        as="section"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="banner"
         aria-label="Form hero section"
       >
         {/* Hero Content Container */}
-        <div
+        <Container
+          variant="default"
           style={{
             ...layoutGrid,
             position: 'relative',
@@ -324,8 +330,8 @@ export class FormHero extends React.PureComponent<IFormHeroProps> {
               {this.renderFormContent()}
             </>
           )}
-        </div>
-      </section>
+        </Container>
+      </Container>
     );
   }
 }

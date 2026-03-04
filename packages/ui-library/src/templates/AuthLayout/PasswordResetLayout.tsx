@@ -5,7 +5,7 @@
   * multi-step process, and comprehensive theming.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -20,6 +20,9 @@ import {
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
 import Input from '../../atoms/Input';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Reset Step
@@ -400,13 +403,13 @@ export class PasswordResetLayout extends React.PureComponent<IPasswordResetLayou
     if (!logo) return null;
     
     return (
-      <div style={{
+      <Container variant="default" style={{
         display: 'flex',
         justifyContent: 'center',
         marginBottom: theme.spacing.xl
       }}>
         {logo}
-      </div>
+      </Container>
     );
   };
 
@@ -417,7 +420,7 @@ export class PasswordResetLayout extends React.PureComponent<IPasswordResetLayou
     const { theme } = this.props;
     
     return (
-      <div style={{
+      <Container variant="default" style={{
         textAlign: 'center',
         marginBottom: theme.spacing.xl
       }}>
@@ -442,7 +445,7 @@ export class PasswordResetLayout extends React.PureComponent<IPasswordResetLayou
             {subtitle}
           </Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -454,9 +457,9 @@ export class PasswordResetLayout extends React.PureComponent<IPasswordResetLayou
     const error = formErrors?.email;
     
     return (
-      <form onSubmit={this.handleEmailSubmit}>
+      <Container variant="default" as="form" onSubmit={this.handleEmailSubmit}>
         {/* Email Input */}
-        <div style={{ marginBottom: theme.spacing.lg }}>
+        <Container variant="default" style={{ marginBottom: theme.spacing.lg }}>
           <Text
             theme={theme}
             variant="body2"
@@ -487,7 +490,7 @@ export class PasswordResetLayout extends React.PureComponent<IPasswordResetLayou
               {error}
             </Text>
           )}
-        </div>
+        </Container>
         
         {/* Submit Button */}
         <Button
@@ -502,9 +505,9 @@ export class PasswordResetLayout extends React.PureComponent<IPasswordResetLayou
             marginBottom: theme.spacing.lg
           }}
         >
-          Send Reset Code
+          <Text variant="body2">Send Reset Code</Text>
         </Button>
-      </form>
+      </Container>
     );
   };
 
@@ -846,16 +849,17 @@ export class PasswordResetLayout extends React.PureComponent<IPasswordResetLayou
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         style={layoutStyles}
       >
         {/* Background */}
         {background}
         
         {/* Container */}
-        <div style={containerStyles}>
+        <Container variant="default" style={containerStyles}>
           {/* Logo */}
           {this.renderLogo()}
           
@@ -873,8 +877,8 @@ export class PasswordResetLayout extends React.PureComponent<IPasswordResetLayou
           
           {/* Footer */}
           {this.renderFooter()}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   }
 }

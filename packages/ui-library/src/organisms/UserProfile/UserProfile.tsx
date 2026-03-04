@@ -1,33 +1,32 @@
 /** @jsx jsx */
-import { PureComponent, ReactNode } from 'react';
-import { css } from '@emotion/css';
-import type { IUserProfileProps, IUserProfileState } from './interfaces/IUserProfile';
+import {PureComponent, ReactNode} from 'react';
+import {css} from '@emotion/css';
+import type {IUserProfileProps, IUserProfileState} from './interfaces/IUserProfile';
 import {
-  createUserProfileStyles,
-  createProfileHeaderStyles,
-  createProfileContentStyles,
-  createProfileStatsStyles,
   createProfileActionsStyles,
-  createResponsiveStyles
+  createProfileHeaderStyles,
+  createProfileStatsStyles,
+  createResponsiveStyles,
+  createUserProfileStyles
 } from './styles/UserProfile.styles';
 // Import atoms for atomic composition
 import Button from '../../atoms/Button';
 import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
-import Avatar from '../../atoms/Avatar';
-import StatusIndicator from '../../atoms/StatusIndicator';
+import {Avatar} from '../../atoms/Avatar';
+import {StatusIndicator} from '../../atoms/StatusIndicator';
 // Import molecules for molecular composition
-import { FormField } from '../../molecules/form/FormField';
+import {FormField} from '../../molecules/form/FormField';
 
 /**
  * UserProfile Organism Component
- * 
+ *
  * Enterprise-grade user profile component with atomic composition.
- * Refactored to use Avatar and StatusIndicator atoms for better
+ * Refactored to use Container, Text, Button, Image, Avatar, and StatusIndicator atoms for better
  * separation of concerns and reusability.
- * 
+ *
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 3.0.0 - Enhanced Atomic Design
  */
 class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
   constructor(props: IUserProfileProps) {
@@ -230,7 +229,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     const headerStyles = createProfileHeaderStyles(theme);
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         ${headerStyles}
         display: flex;
         align-items: center;
@@ -319,7 +318,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
             {isEditing ? 'Cancel' : 'Edit Profile'}
           </Button>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -334,7 +333,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     const statsStyles = createProfileStatsStyles(theme);
 
     return (
-      <div className={css`
+      <Container variant="default" className={css`
         ${statsStyles}
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -478,7 +477,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
               cursor: pointer;
               transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
               flex: 1;
-              
+
               &:hover {
                 background-color: ${theme.colors.neutral[200]};
                 border-color: ${theme.colors.neutral[300]};
@@ -515,11 +514,11 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
       font-weight: ${theme.typography.fontWeight.medium};
       cursor: pointer;
       transition: all ${theme.animation.duration.fast} ${theme.animation.easing.easeOut};
-      
+
       &:hover {
         color: ${theme.colors.text.primary};
       }
-      
+
       &.active {
         color: ${theme.colors.brand[500]};
         border-bottom-color: ${theme.colors.brand[500]};
@@ -562,15 +561,16 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     switch (activeTab) {
       case 'posts':
         return (
-          <div className={contentStyles}>
+          <Container variant="default" className={contentStyles}>
             {user.posts && user.posts.length > 0 ? (
-              <div className={css`
+              <Container variant="default" className={css`
                 display: grid;
                 gap: ${theme.spacing.lg};
               `}>
                 {user.posts.map((post: any, index: number) => (
-                  <div
+                  <Container
                     key={post.id || index}
+                    variant="default"
                     className={css`
                       background-color: ${theme.colors.background.primary};
                       border: 1px solid ${theme.colors.neutral[200]};
@@ -578,206 +578,109 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
                       padding: ${theme.spacing.lg};
                     `}
                   >
-                    {post.content}
-                  </div>
+                    <Text variant="body1">{post.content}</Text>
+                  </Container>
                 ))}
-              </div>
+              </Container>
             ) : (
-              <div className={css`
+              <Container variant="default" className={css`
                 text-align: center;
                 color: ${theme.colors.text.secondary};
                 padding: ${theme.spacing['2xl']};
               `}>
-                No posts yet
-              </div>
+                <Text variant="body1">No posts yet</Text>
+              </Container>
             )}
-          </div>
+          </Container>
         );
 
       case 'about':
         return (
-          <div className={contentStyles}>
+          <Container variant="default" className={contentStyles}>
             {user.about && (
-              <div className={css`line-height: 1.8;`}>
-                <div className={css`display:grid; gap: ${theme.spacing.lg};`}>
-                </div>
-
-                {user.posts?.map((post: any, index: number) => (
-                  <div
-                    key={post.id || index}
-                    className={css`
-                    background-color: ${theme.colors.background.primary};
-                    border: 1px solid ${theme.colors.neutral[200]};
-                    border-radius: ${theme.radius.md};
-                    padding: ${theme.spacing.lg};
-                  `}
-                  >
-                    {post.content}
-                  </div>
-                ))}
-              </div>
+              <Container variant="default" className={css`
+                line-height: 1.8;
+                color: ${theme.colors.text.primary};
+              `}>
+                <Text variant="body1">{user.about}</Text>
+              </Container>
             ) : (
-            <div className={css`
-              text-align: center;
-              color: ${theme.colors.text.secondary};
-              padding: ${theme.spacing['2xl']};
-            `}>
-              No posts yet
-            </div>
+              <Container variant="default" className={css`
+                text-align: center;
+                color: ${theme.colors.text.secondary};
+                padding: ${theme.spacing['2xl']};
+              `}>
+                <Text variant="body1">No about information</Text>
+              </Container>
             )}
-          </div >
-        );
-
-      case 'about':
-        return (
-          <div className={contentStyles}>
-            {user.about && (
-              <div className={css`
-              line-height: 1.8;
-              color: ${theme.colors.text.primary};
-            `}>
-                {user.about}
-              </div>
-            ) : (
-            <div className={css`
-              text-align: center;
-              color: ${theme.colors.text.secondary};
-              padding: ${theme.spacing['2xl']};
-            `}>
-              No about information
-            </div>
-          )}
-          </div>
+          </Container>
         );
 
       case 'media':
         return (
-          <div className={contentStyles}>
+          <Container variant="default" className={contentStyles}>
             {user.media && user.media.length > 0 ? (
-              <div className={css`
-              display: grid;
-              grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-              gap: ${theme.spacing.lg};
-            `}>
+              <Container variant="default" className={css`
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: ${theme.spacing.lg};
+              `}>
                 {user.media.map((media: any, index: number) => (
-                  <div
+                  <Container
                     key={media.id || index}
+                    variant="default"
                     className={css`
-                    background-color: ${theme.colors.background.primary};
-                    border: 1px solid ${theme.colors.neutral[200]};
-                    border-radius: ${theme.radius.md};
-                    overflow: hidden;
-                  `}
+                      background-color: ${theme.colors.background.primary};
+                      border: 1px solid ${theme.colors.neutral[200]};
+                      border-radius: ${theme.radius.md};
+                      overflow: hidden;
+                    `}
                   >
                     {media.type === 'image' && (
-                      <img
+                      <Image
                         src={media.url}
                         alt={media.caption}
                         className={css`
-                        width: 100%;
-                        height: 200px;
-                        object-fit: cover;
-                      `}
+                          width: 100%;
+                          height: 200px;
+                          object-fit: cover;
+                        `}
                       />
                     )}
                     {media.type === 'video' && (
                       <video
                         src={media.url}
                         className={css`
-                        width: 100%;
-                        height: 200px;
-                        object-fit: cover;
-                      `}
+                          width: 100%;
+                          height: 200px;
+                          object-fit: cover;
+                        `}
                         controls
                       />
                     )}
                     {media.caption && (
-                      <div className={css`
-                      padding: ${theme.spacing.md};
-                      font-size: ${theme.typography.fontSize.sm};
-                      color: ${theme.colors.text.secondary};
-                    `}>
-                        {media.caption}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className={css`
-              text-align: center;
-              color: ${theme.colors.text.secondary};
-              padding: ${theme.spacing['2xl']};
-            `}>
-                No media yet
-              </div>
-            )}
-          </div>
-        );
-        <div className={contentStyles}>
-          {user.media && user.media.length > 0 ? (
-            <div className={css`
-                display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-                gap: ${theme.spacing.lg};
-              `}>
-              {user.media.map((media: any, index: number) => (
-                <div
-                  key={media.id || index}
-                  className={css`
-                      background-color: ${theme.colors.background.primary};
-                      border: 1px solid ${theme.colors.neutral[200]};
-                      border-radius: ${theme.radius.md};
-                      overflow: hidden;
-                    `}
-                >
-                  {media.type === 'image' && (
-                    <img
-                      src={media.url}
-                      alt={media.caption}
-                      className={css`
-                          width: 100%;
-                          height: 200px;
-                          object-fit: cover;
-                        `}
-                    />
-                  )}
-                  {media.type === 'video' && (
-                    <video
-                      src={media.url}
-                      className={css`
-                          width: 100%;
-                          height: 200px;
-                          object-fit: cover;
-                        `}
-                      controls
-                    />
-                  )}
-                  {media.caption && (
-                    <div className={css`
+                      <Container variant="default" className={css`
                         padding: ${theme.spacing.md};
                         font-size: ${theme.typography.fontSize.sm};
                         color: ${theme.colors.text.secondary};
                       `}>
-                      {media.caption}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className={css`
+                        <Text variant="body2">{media.caption}</Text>
+                      </Container>
+                    )}
+                  </Container>
+                ))}
+              </Container>
+            ) : (
+              <Container variant="default" className={css`
                 text-align: center;
                 color: ${theme.colors.text.secondary};
                 padding: ${theme.spacing['2xl']};
               `}>
-              No media yet
-            </div>
-          )}
-        </div>
-        );
-
-      default:
+                <Text variant="body1">No media yet</Text>
+              </Container>
+            )}
+          </Container>
+        default:
         return null;
     }
   };
@@ -787,9 +690,10 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
     const { isEditing } = this.state;
 
     return (
-      <div
+      <Container
+        variant="default"
         style={style}
-        test-id={testId}
+        testId={testId}
         className={this.getUserProfileClasses()}
         role="article"
         aria-label="User profile"
@@ -800,7 +704,7 @@ class UserProfile extends PureComponent<IUserProfileProps, IUserProfileState> {
         {this.renderProfileActions()}
         {this.renderProfileTabs()}
         {this.renderTabContent()}
-      </div>
+      </Container>
     );
   }
 }

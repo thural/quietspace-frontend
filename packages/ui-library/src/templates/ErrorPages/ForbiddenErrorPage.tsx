@@ -5,7 +5,7 @@
  * messaging, authentication options, and comprehensive theming.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -26,6 +26,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * 403 Forbidden Error Page Component
@@ -125,24 +128,24 @@ export class ForbiddenErrorPage extends React.PureComponent<IErrorPageProps> {
     const illustrationStyles = createErrorIllustrationStyles(theme);
     
     return (
-      <div className={illustrationStyles}>
-        <div style={{
+      <Container variant="default" className={illustrationStyles}>
+        <Container variant="default" style={{
           fontSize: '120px',
           fontWeight: theme.typography.fontWeight.bold,
           color: theme.colors.semantic?.error || '#ef4444',
           textAlign: 'center',
           marginBottom: theme.spacing.lg
         }}>
-          403
-        </div>
-        <div style={{
+          <Text variant="h1">403</Text>
+        </Container>
+        <Container variant="default" style={{
           fontSize: theme.typography.fontSize.xl,
           color: theme.colors.text.secondary,
           textAlign: 'center'
         }}>
-          🔒 Access Denied
-        </div>
-      </div>
+          <Text variant="h3">🔒 Access Denied</Text>
+        </Container>
+      </Container>
     );
   };
 
@@ -284,14 +287,15 @@ export class ForbiddenErrorPage extends React.PureComponent<IErrorPageProps> {
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="main"
         aria-label="403 forbidden error page"
       >
-        <div className={sectionStyles}>
-          <div style={{
+        <Container variant="default" className={sectionStyles}>
+          <Container variant="default" style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
             gap: errorTheme.spacing.xl,
@@ -300,18 +304,18 @@ export class ForbiddenErrorPage extends React.PureComponent<IErrorPageProps> {
             margin: '0 auto'
           }}>
             {/* Error Illustration */}
-            <div>
+            <Container variant="default">
               {this.renderErrorIllustration()}
-            </div>
+            </Container>
             
             {/* Error Content and Actions */}
-            <div>
+            <Container variant="default">
               {this.renderErrorContent()}
               {this.renderErrorActions()}
-            </div>
-          </div>
-        </div>
-      </div>
+            </Container>
+          </Container>
+        </Container>
+      </Container>
     );
   }
 }

@@ -5,7 +5,7 @@
   * newsletter signup, and comprehensive theming.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -26,6 +26,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Coming Soon Page Component
@@ -212,14 +215,14 @@ export class ComingSoonPage extends React.PureComponent<IErrorPageProps, {
     const { timeLeft } = this.state;
     
     return (
-      <div style={{
+      <Container variant="default" style={{
         display: 'flex',
         gap: theme.spacing.lg,
         justifyContent: 'center',
         marginBottom: theme.spacing.xl
       }}>
         {Object.entries(timeLeft).map(([unit, value]) => (
-          <div key={unit} style={{
+          <Container key={unit} variant="default" style={{
             textAlign: 'center',
             background: theme.colors.background.secondary,
             border: `1px solid ${theme.colors.border.primary}`,
@@ -227,24 +230,24 @@ export class ComingSoonPage extends React.PureComponent<IErrorPageProps, {
             padding: theme.spacing.lg,
             minWidth: '80px'
           }}>
-            <div style={{
+            <Container variant="default" style={{
               fontSize: theme.typography.fontSize['3xl'],
               fontWeight: theme.typography.fontWeight.bold,
               color: theme.colors.brand?.['500'] || '#3b82f6',
               marginBottom: theme.spacing.xs
             }}>
-              {value.toString().padStart(2, '0')}
-            </div>
-            <div style={{
+              <Text variant="h2">{value.toString().padStart(2, '0')}</Text>
+            </Container>
+            <Container variant="default" style={{
               fontSize: theme.typography.fontSize.sm,
               color: theme.colors.text.secondary,
               textTransform: 'uppercase'
             }}>
-              {unit}
-            </div>
-          </div>
+              <Text variant="caption">{unit}</Text>
+            </Container>
+          </Container>
         ))}
-      </div>
+      </Container>
     );
   };
 
@@ -441,14 +444,15 @@ export class ComingSoonPage extends React.PureComponent<IErrorPageProps, {
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="main"
         aria-label="Coming soon page"
       >
-        <div className={sectionStyles}>
-          <div style={{
+        <Container variant="default" className={sectionStyles}>
+          <Container variant="default" style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
             gap: errorTheme.spacing.xl,
@@ -457,18 +461,18 @@ export class ComingSoonPage extends React.PureComponent<IErrorPageProps, {
             margin: '0 auto'
           }}>
             {/* Error Illustration */}
-            <div>
+            <Container variant="default">
               {this.renderErrorIllustration()}
-            </div>
+            </Container>
             
             {/* Error Content and Actions */}
-            <div>
+            <Container variant="default">
               {this.renderErrorContent()}
               {this.renderErrorActions()}
-            </div>
-          </div>
-        </div>
-      </div>
+            </Container>
+          </Container>
+        </Container>
+      </Container>
     );
   }
 }

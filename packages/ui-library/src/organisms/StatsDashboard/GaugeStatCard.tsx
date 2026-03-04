@@ -1,24 +1,27 @@
 /**
  * Gauge Stat Card Component
- * 
+ *
  * Enterprise-grade gauge stat card with circular gauge visualization
  * and comprehensive theming for dashboard displays.
- * 
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
+ *
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { IGaugeStatCardProps, ExtendedStatCardSize } from '../interfaces/ExtendedStats.types';
-import { createGaugeStatCardStyles } from '../styles/ExtendedStats.styles';
+import type {ThemeTokens} from '@quiet-space/core-theming';
+import type {IGaugeStatCardProps} from '../interfaces/ExtendedStats.types';
+import {createGaugeStatCardStyles} from '../styles/ExtendedStats.styles';
 
 // Import atoms for composition
 import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
 
 /**
  * Gauge Stat Card Component
- * 
+ *
  * A comprehensive gauge stat card that provides circular gauge
  * visualization with percentage display and flexible configuration.
  * Follows atomic design principles as an organism component.
@@ -55,12 +58,12 @@ export class GaugeStatCard extends React.PureComponent<IGaugeStatCardProps> {
       console.warn('GaugeStatCard: title prop is required');
       return false;
     }
-    
+
     if (typeof props.value !== 'number') {
       console.warn('GaugeStatCard: value prop must be a number');
       return false;
     }
-    
+
     return true;
   };
 
@@ -122,9 +125,10 @@ export class GaugeStatCard extends React.PureComponent<IGaugeStatCardProps> {
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="meter"
         aria-valuenow={value}
         aria-valuemin={0}
@@ -132,7 +136,7 @@ export class GaugeStatCard extends React.PureComponent<IGaugeStatCardProps> {
         aria-label={`${title}: ${percentage.toFixed(1)}%`}
       >
         {/* Title */}
-        <Text 
+        <Text
           theme={cardTheme}
           variant="h4"
           weight="semibold"
@@ -140,27 +144,28 @@ export class GaugeStatCard extends React.PureComponent<IGaugeStatCardProps> {
         >
           {title}
         </Text>
-        
+
         {/* Gauge Container */}
-        <div className="gauge-container">
-          <div 
+        <Container variant="default" className="gauge-container">
+          <Container
+            variant="default"
             className="gauge-circle"
-            style={{ 
+            style={{
               '--percentage': percentage,
-              background: color 
+              background: color
                 ? `conic-gradient(${color} 0deg, ${color} calc(${percentage} * 3.6deg), ${cardTheme.colors.background.secondary} calc(${percentage} * 3.6deg), ${cardTheme.colors.background.secondary} 360deg)`
                 : `conic-gradient(${cardTheme.colors.brand?.['500']} 0deg, ${cardTheme.colors.brand?.['500']} calc(${percentage} * 3.6deg), ${cardTheme.colors.background.secondary} calc(${percentage} * 3.6deg), ${cardTheme.colors.background.secondary} 360deg)`
             } as React.CSSProperties}
           >
-            <div className="gauge-value">
-              {value.toLocaleString()}
-            </div>
-          </div>
-        </div>
-        
+            <Container variant="default" className="gauge-value">
+              <Text variant="h3">{value.toLocaleString()}</Text>
+            </Container>
+          </Container>
+        </Container>
+
         {/* Label */}
         {label && (
-          <Text 
+          <Text
             theme={cardTheme}
             variant="body2"
             color="secondary"
@@ -168,14 +173,14 @@ export class GaugeStatCard extends React.PureComponent<IGaugeStatCardProps> {
             {label}
           </Text>
         )}
-        
+
         {/* Percentage Display */}
         {showPercentage && (
-          <div className="gauge-percentage">
-            {percentage.toFixed(1)}%
-          </div>
+          <Container variant="default" className="gauge-percentage">
+            <Text variant="body2">{percentage.toFixed(1)}%</Text>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   }
 }

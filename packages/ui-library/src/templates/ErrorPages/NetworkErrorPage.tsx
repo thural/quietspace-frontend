@@ -5,7 +5,7 @@
  * retry options, and comprehensive theming.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -26,6 +26,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Network Error Page Component
@@ -122,22 +125,22 @@ export class NetworkErrorPage extends React.PureComponent<IErrorPageProps> {
     const illustrationStyles = createErrorIllustrationStyles(theme);
     
     return (
-      <div className={illustrationStyles}>
-        <div style={{
+      <Container variant="default" className={illustrationStyles}>
+        <Container variant="default" style={{
           fontSize: '80px',
           textAlign: 'center',
           marginBottom: theme.spacing.lg
         }}>
-          🌐❌
-        </div>
-        <div style={{
+          <Text variant="h1">🌐❌</Text>
+        </Container>
+        <Container variant="default" style={{
           fontSize: theme.typography.fontSize.xl,
           color: theme.colors.text.secondary,
           textAlign: 'center'
         }}>
-          Connection Lost
-        </div>
-      </div>
+          <Text variant="h3">Connection Lost</Text>
+        </Container>
+      </Container>
     );
   };
 
@@ -314,14 +317,15 @@ export class NetworkErrorPage extends React.PureComponent<IErrorPageProps> {
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="main"
         aria-label="Network error page"
       >
-        <div className={sectionStyles}>
-          <div style={{
+        <Container variant="default" className={sectionStyles}>
+          <Container variant="default" style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
             gap: errorTheme.spacing.xl,
@@ -330,18 +334,18 @@ export class NetworkErrorPage extends React.PureComponent<IErrorPageProps> {
             margin: '0 auto'
           }}>
             {/* Error Illustration */}
-            <div>
+            <Container variant="default">
               {this.renderErrorIllustration()}
-            </div>
+            </Container>
             
             {/* Error Content and Actions */}
-            <div>
+            <Container variant="default">
               {this.renderErrorContent()}
               {this.renderErrorActions()}
-            </div>
-          </div>
-        </div>
-      </div>
+            </Container>
+          </Container>
+        </Container>
+      </Container>
     );
   }
 }

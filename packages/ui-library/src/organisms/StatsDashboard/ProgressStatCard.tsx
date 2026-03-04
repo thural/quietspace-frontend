@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade progress stat card with visual progress indicators
  * and comprehensive theming for dashboard displays.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -15,6 +17,10 @@ import { createProgressStatCardStyles } from '../styles/ExtendedStats.styles';
 
 // Import atoms for composition
 import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
+import Button from '../../atoms/Button';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Progress Stat Card Component
@@ -122,9 +128,10 @@ export class ProgressStatCard extends React.PureComponent<IProgressStatCardProps
     ].filter(Boolean).join(' ');
 
     return (
-      <div
+      <Container
+        variant="default"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="progressbar"
         aria-valuenow={value}
         aria-valuemin={0}
@@ -142,29 +149,30 @@ export class ProgressStatCard extends React.PureComponent<IProgressStatCardProps
         </Text>
         
         {/* Progress Container */}
-        <div className="progress-container">
-          <div 
+        <Container variant="default" className="progress-container">
+          <Container 
+            variant="default"
             className="progress-fill"
             style={{ 
               width: `${percentage}%`,
               backgroundColor: color || cardTheme.colors.brand?.['500']
             }}
           />
-        </div>
+        </Container>
         
         {/* Progress Label */}
-        <div className="progress-label">
-          <span>{label || this.formatValue()}</span>
-          <span>{percentage.toFixed(1)}%</span>
-        </div>
+        <Container variant="default" className="progress-label">
+          <Text variant="body2">{label || this.formatValue()}</Text>
+          <Text variant="body2">{percentage.toFixed(1)}%</Text>
+        </Container>
         
         {/* Percentage Display */}
         {showPercentage && (
-          <div className="progress-percentage">
-            {percentage.toFixed(1)}%
-          </div>
+          <Container variant="default" className="progress-percentage">
+            <Text variant="body2">{percentage.toFixed(1)}%</Text>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   }
 }

@@ -1,23 +1,16 @@
 /**
  * Illustration Hero Component
- * 
+ *
  * Enterprise-grade illustration hero with custom illustrations,
  * balanced layout, and comprehensive theming.
- * 
+ *
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IIllustrationHeroProps, 
-  HeroContent,
-  HeroAction,
-  ExtendedHeroVariant,
-  ExtendedHeroSize,
-  ExtendedHeroAlignment
-} from '../interfaces/ExtendedHeroes.types';
+import type {ThemeTokens} from '@quiet-space/core-theming';
+import type {HeroAction, IIllustrationHeroProps} from '../interfaces/ExtendedHeroes.types';
 import {
   createExtendedHeroStyles,
   createHeroContentStyles,
@@ -27,10 +20,12 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
 
 /**
  * Illustration Hero Component
- * 
+ *
  * A comprehensive illustration hero that provides custom illustrations,
  * balanced layout, and flexible configuration for enterprise applications.
  * Follows atomic design principles as a template component.
@@ -50,15 +45,15 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
    */
   private handleActionClick = (action: HeroAction): void => {
     const { onActionClick } = this.props;
-    
+
     if (onActionClick) {
       onActionClick(action);
     }
-    
+
     if (action.onClick) {
       action.onClick();
     }
-    
+
     if (action.url) {
       window.location.href = action.url;
     }
@@ -72,12 +67,12 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
       console.warn('IllustrationHero: content.title is required');
       return false;
     }
-    
+
     if (!props.illustration) {
       console.warn('IllustrationHero: illustration is required');
       return false;
     }
-    
+
     return true;
   };
 
@@ -103,14 +98,14 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
    */
   private renderHeroContent = (): React.ReactNode => {
     const { theme, content, alignment } = this.props;
-    
+
     const contentStyles = createHeroContentStyles(theme, {
       alignment,
       maxWidth: '600px'
     });
-    
+
     return (
-      <div className={contentStyles}>
+      <Container variant="default" className={contentStyles}>
         {/* Title */}
         <Text
           theme={theme}
@@ -121,7 +116,7 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
         >
           {content.title}
         </Text>
-        
+
         {/* Subtitle */}
         {content.subtitle && (
           <Text
@@ -134,7 +129,7 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
             {content.subtitle}
           </Text>
         )}
-        
+
         {/* Description */}
         {content.description && (
           <Text
@@ -146,10 +141,10 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
             {content.description}
           </Text>
         )}
-        
+
         {/* Actions */}
         {content.actions && content.actions.length > 0 && (
-          <div className="hero-actions">
+          <Container variant="default" className="hero-actions">
             {content.actions.map(action => (
               <Button
                 key={action.id}
@@ -158,22 +153,22 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
                 size={action.size || 'md'}
                 onClick={() => this.handleActionClick(action)}
                 disabled={action.disabled}
-                style={{ 
+                style={{
                   background: action.variant === 'outline' ? 'transparent' : undefined,
                   border: action.variant === 'outline' ? `2px solid ${theme.colors.brand?.['500'] || '#3b82f6'}` : undefined,
                   color: action.variant === 'outline' ? theme.colors.brand?.['500'] || '#3b82f6' : undefined
                 }}
               >
-                {action.icon && <span style={{ marginRight: theme.spacing.xs }}>{action.icon}</span>}
-                {action.label}
+                {action.icon && <Text variant="body2" style={{ marginRight: theme.spacing.xs }}>{action.icon}</Text>}
+                <Text variant="body2">{action.label}</Text>
               </Button>
             ))}
-          </div>
+          </Container>
         )}
-        
+
         {/* Custom Content */}
         {content.customContent}
-      </div>
+      </Container>
     );
   };
 
@@ -182,15 +177,15 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
    */
   private renderIllustration = (): React.ReactNode => {
     const { theme, illustration, animated } = this.props;
-    
+
     const illustrationStyles = createHeroIllustrationStyles(theme, {
       animated
     });
-    
+
     return (
-      <div className={illustrationStyles}>
+      <Container variant="default" className={illustrationStyles}>
         {typeof illustration === 'string' ? (
-          <img
+          <Image
             src={illustration}
             alt="Hero illustration"
             className="illustration-image"
@@ -198,7 +193,7 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
         ) : (
           illustration
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -207,7 +202,7 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
    */
   private getLayoutGrid = (): React.CSSProperties => {
     const { illustrationPosition } = this.props;
-    
+
     switch (illustrationPosition) {
       case 'left':
         return {
@@ -293,15 +288,18 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
     const layoutGrid = this.getLayoutGrid();
 
     return (
-      <section
+      <Container
+        variant="default"
+        as="section"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="banner"
         aria-label="Illustration hero section"
       >
         {/* Background Pattern */}
         {backgroundPattern && (
-          <div
+          <Container
+            variant="default"
             style={{
               position: 'absolute',
               top: 0,
@@ -315,9 +313,10 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
             }}
           />
         )}
-        
+
         {/* Hero Content Container */}
-        <div
+        <Container
+          variant="default"
           style={{
             ...layoutGrid,
             position: 'relative',
@@ -355,8 +354,8 @@ export class IllustrationHero extends React.PureComponent<IIllustrationHeroProps
               {this.renderIllustration()}
             </>
           )}
-        </div>
-      </section>
+        </Container>
+      </Container>
     );
   }
 

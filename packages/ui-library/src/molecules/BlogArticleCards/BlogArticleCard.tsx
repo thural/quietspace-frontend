@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade blog article card with content-focused layouts,
  * author information, and comprehensive metadata display.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -30,6 +32,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Blog Article Card Component
@@ -324,16 +329,16 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
     });
     
     return (
-      <div className={imageStyles}>
+      <Container variant="default" className={imageStyles}>
         {!imageLoaded && !imageError && (
-          <div>📷</div>
+          <Text variant="h1">📷</Text>
         )}
         
         {imageError && (
-          <div>❌</div>
+          <Text variant="h1">❌</Text>
         )}
         
-        <img
+        <Image
           ref={this.imageRef}
           src={article.featuredImage}
           alt={article.title}
@@ -343,7 +348,7 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
           onError={this.handleImageError}
           style={{ display: imageLoaded ? 'block' : 'none' }}
         />
-      </div>
+      </Container>
     );
   };
 
@@ -363,9 +368,9 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
     });
     
     return (
-      <div className={authorStyles}>
+      <Container variant="default" className={authorStyles}>
         {article.author.avatar && (
-          <img
+          <Image
             src={article.author.avatar}
             alt={article.author.name}
             className="author-avatar"
@@ -373,19 +378,21 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
           />
         )}
         
-        <div className="author-info">
-          <div className="author-name" onClick={this.handleAuthorClick}>
-            {article.author.name}
+        <Container variant="default" className="author-info">
+          <Container variant="default" className="author-name" onClick={this.handleAuthorClick}>
+            <Text variant="body2">{article.author.name}</Text>
             {article.author.verified && (
-              <span className="verification-badge">✓</span>
+              <Text variant="caption" className="verification-badge">✓</Text>
             )}
-          </div>
+          </Container>
           
           {article.author.role && (
-            <div className="author-role">{article.author.role}</div>
+            <Container variant="default" className="author-role">
+              <Text variant="caption">{article.author.role}</Text>
+            </Container>
           )}
-        </div>
-      </div>
+        </Container>
+      </Container>
     );
   };
 
@@ -400,29 +407,29 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
     const metadata = article.metadata;
     
     return (
-      <div className="article-metadata">
+      <Container variant="default" className="article-metadata">
         {config?.showReadingTime && metadata.readingTime && (
-          <span>📖 {metadata.readingTime} min read</span>
+          <Text variant="caption">📖 {metadata.readingTime} min read</Text>
         )}
         
-        <span>📅 {this.formatDate(metadata.publishedAt)}</span>
+        <Text variant="caption">📅 {this.formatDate(metadata.publishedAt)}</Text>
         
         {config?.showViewCount && metadata.viewCount && (
-          <span>👁️ {metadata.viewCount.toLocaleString()} views</span>
+          <Text variant="caption">👁️ {metadata.viewCount.toLocaleString()} views</Text>
         )}
         
         {config?.showLikeCount && metadata.likeCount && (
-          <span>❤️ {metadata.likeCount.toLocaleString()}</span>
+          <Text variant="caption">❤️ {metadata.likeCount.toLocaleString()}</Text>
         )}
         
         {config?.showCommentCount && metadata.commentCount && (
-          <span>💬 {metadata.commentCount.toLocaleString()}</span>
+          <Text variant="caption">💬 {metadata.commentCount.toLocaleString()}</Text>
         )}
         
         {config?.showShareCount && metadata.shareCount && (
-          <span>🔗 {metadata.shareCount.toLocaleString()}</span>
+          <Text variant="caption">🔗 {metadata.shareCount.toLocaleString()}</Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -435,21 +442,22 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
     if (!config?.showTags || !article.metadata.tags || article.metadata.tags.length === 0) return null;
     
     return (
-      <div className="article-tags">
+      <Container variant="default" className="article-tags">
         {article.metadata.tags.slice(0, 3).map((tag, index) => (
-          <span
+          <Text
             key={index}
+            variant="caption"
             className="tag"
             onClick={(e) => this.handleTagClick(tag, e)}
           >
             #{tag}
-          </span>
+          </Text>
         ))}
         
         {article.metadata.tags.length > 3 && (
-          <span className="tag">+{article.metadata.tags.length - 3}</span>
+          <Text variant="caption" className="tag">+{article.metadata.tags.length - 3}</Text>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -465,37 +473,46 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
     const actionsStyles = createArticleActionsStyles(theme, { variant });
     
     return (
-      <div className={actionsStyles}>
+      <Container variant="default" className={actionsStyles}>
         {config?.showBookmark && (
-          <button
+          <Button
+            variant={isBookmarked ? 'primary' : 'ghost'}
+            size="xs"
             className={`action-button ${isBookmarked ? 'active' : ''}`}
             onClick={this.handleBookmarkToggle}
             title={isBookmarked ? 'Remove bookmark' : 'Add bookmark'}
+            theme={theme}
           >
-            {isBookmarked ? '🔖' : '📑'}
-          </button>
+            <Text variant="body2">{isBookmarked ? '🔖' : '📑'}</Text>
+          </Button>
         )}
         
         {config?.showLike && (
-          <button
+          <Button
+            variant={isLiked ? 'primary' : 'ghost'}
+            size="xs"
             className={`action-button ${isLiked ? 'active' : ''}`}
             onClick={this.handleLikeToggle}
             title={isLiked ? 'Unlike' : 'Like'}
+            theme={theme}
           >
-            {isLiked ? '❤️' : '🤍'}
-          </button>
+            <Text variant="body2">{isLiked ? '❤️' : '🤍'}</Text>
+          </Button>
         )}
         
         {config?.showShare && (
-          <button
+          <Button
+            variant="ghost"
+            size="xs"
             className="action-button"
             onClick={this.handleShare}
             title="Share article"
+            theme={theme}
           >
-            🔗
-          </button>
+            <Text variant="body2">🔗</Text>
+          </Button>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -544,9 +561,11 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
     ].filter(Boolean).join(' ');
 
     return (
-      <article
+      <Container
+        variant="default"
+        as="article"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         onMouseEnter={this.handleMouseEnter}
         onMouseLeave={this.handleMouseLeave}
         onFocus={this.handleFocus}
@@ -560,19 +579,19 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
         {this.renderFeaturedImage()}
         
         {/* Article Content */}
-        <div className={contentStyles}>
+        <Container variant="default" className={contentStyles}>
           {/* Article Title */}
-          <h2 className="article-title">
+          <Text variant="h2" className="article-title">
             {article.title}
-          </h2>
+          </Text>
           
           {/* Article Excerpt */}
           {config?.showExcerpt && article.excerpt && (
-            <p className="article-excerpt">
+            <Text variant="body1" className="article-excerpt">
               {config?.truncateContent && config?.maxExcerptLength
                 ? this.truncateText(article.excerpt, config.maxExcerptLength)
                 : article.excerpt}
-            </p>
+            </Text>
           )}
           
           {/* Article Author */}
@@ -586,11 +605,11 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
           
           {/* Article Actions */}
           {this.renderArticleActions()}
-        </div>
+        </Container>
         
         {/* Featured Badge */}
         {article.featured && (
-          <div style={{
+          <Container variant="default" style={{
             position: 'absolute',
             top: cardTheme.spacing.sm,
             right: cardTheme.spacing.sm,
@@ -601,13 +620,13 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
             fontSize: cardTheme.typography.fontSize.xs,
             fontWeight: cardTheme.typography.fontWeight.medium
           }}>
-            ⭐ Featured
-          </div>
+            <Text variant="caption">⭐ Featured</Text>
+          </Container>
         )}
         
         {/* Pinned Badge */}
         {article.pinned && (
-          <div style={{
+          <Container variant="default" style={{
             position: 'absolute',
             top: cardTheme.spacing.sm,
             left: cardTheme.spacing.sm,
@@ -618,10 +637,10 @@ export class BlogArticleCard extends React.PureComponent<IBlogArticleCardProps, 
             fontSize: cardTheme.typography.fontSize.xs,
             fontWeight: cardTheme.typography.fontWeight.medium
           }}>
-            📌 Pinned
-          </div>
+            <Text variant="caption">📌 Pinned</Text>
+          </Container>
         )}
-      </article>
+      </Container>
     );
   }
 }

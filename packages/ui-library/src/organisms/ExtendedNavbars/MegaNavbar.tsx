@@ -3,9 +3,11 @@
  *
  * Enterprise-grade mega navbar with multi-level dropdowns,
  * search, user menu, and comprehensive theming.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  *
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -29,6 +31,9 @@ import {
 // Import atoms for composition
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Mega Navbar Component
@@ -176,28 +181,31 @@ export class MegaNavbar extends React.PureComponent<IMegaNavbarProps, IExtendedN
     });
 
     return (
-      <div key={item.id} style={{ position: 'relative' }}>
-        <button
+      <Container key={item.id} variant="default" style={{ position: 'relative' }}>
+        <Button
+          variant="ghost"
+          size="sm"
           className={itemStyles}
           onClick={() => hasChildren ? this.handleDropdownToggle(item.id) : this.handleItemClick(item)}
           disabled={item.disabled}
+          theme={theme}
         >
-          {item.icon && <span>{item.icon}</span>}
-          <span>{item.label}</span>
+          {item.icon && <Text variant="body2">{item.icon}</Text>}
+          <Text variant="body2">{item.label}</Text>
           {hasChildren && (
-            <span style={{
+            <Text variant="body2" style={{
               marginLeft: theme.spacing.xs,
               transform: isActive ? 'rotate(180deg)' : 'rotate(0deg)',
               transition: 'transform 0.2s ease'
             }}>
               ▼
-            </span>
+            </Text>
           )}
-        </button>
+        </Button>
 
         {/* Mega Dropdown */}
         {hasChildren && isActive && (
-          <div style={{
+          <Container variant="default" style={{
             position: 'absolute',
             top: '100%',
             left: 0,
@@ -213,14 +221,16 @@ export class MegaNavbar extends React.PureComponent<IMegaNavbarProps, IExtendedN
           }}>
             {/* Custom dropdown content or default children */}
             {dropdownContent?.[item.id] || (
-              <div style={{
+              <Container variant="default" style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
                 gap: theme.spacing.md
               }}>
                 {item.children!.map(child => (
-                  <button
+                  <Button
                     key={child.id}
+                    variant="ghost"
+                    size="sm"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -242,28 +252,29 @@ export class MegaNavbar extends React.PureComponent<IMegaNavbarProps, IExtendedN
                     onMouseOut={(e) => {
                       e.currentTarget.style.background = 'transparent';
                     }}
+                    theme={theme}
                   >
-                    {child.icon && <span>{child.icon}</span>}
-                    <div>
-                      <div style={{ fontWeight: theme.typography.fontWeight.medium }}>
+                    {child.icon && <Text variant="body2">{child.icon}</Text>}
+                    <Container variant="default">
+                      <Text variant="body2" style={{ fontWeight: theme.typography.fontWeight.medium }}>
                         {child.label}
-                      </div>
+                      </Text>
                       {child.metadata?.description && (
-                        <div style={{
+                        <Text variant="caption" style={{
                           fontSize: theme.typography.fontSize.xs,
                           color: theme.colors.text.secondary
                         }}>
                           {child.metadata.description}
-                        </div>
+                        </Text>
                       )}
-                    </div>
-                  </button>
+                    </Container>
+                  </Button>
                 ))}
-              </div>
+              </Container>
             )}
-          </div>
+          </Container>
         )}
-      </div>
+      </Container>
     );
   };
 
@@ -278,27 +289,33 @@ export class MegaNavbar extends React.PureComponent<IMegaNavbarProps, IExtendedN
     const userMenuStyles = createNavbarUserMenuStyles(theme, { variant });
 
     return (
-      <div className={userMenuStyles}>
-        <img
+      <Container variant="default" className={userMenuStyles}>
+        <Image
           src={user.avatar || '/default-avatar.png'}
           alt={user.name}
           className="user-avatar"
           title={user.name}
         />
 
-        <div className="user-dropdown">
-          <div className="user-info">
-            <div className="user-name">{user.name}</div>
+        <Container variant="default" className="user-dropdown">
+          <Container variant="default" className="user-info">
+            <Text variant="body2" className="user-name">{user.name}</Text>
             {user.role && (
-              <div className="user-role">{user.role}</div>
+              <Text variant="caption" className="user-role">{user.role}</Text>
             )}
-          </div>
+          </Container>
 
-          <button className="dropdown-item">Profile</button>
-          <button className="dropdown-item">Settings</button>
-          <button className="dropdown-item">Logout</button>
-        </div>
-      </div>
+          <Button variant="ghost" size="sm" className="dropdown-item" theme={theme}>
+            <Text variant="body2">Profile</Text>
+          </Button>
+          <Button variant="ghost" size="sm" className="dropdown-item" theme={theme}>
+            <Text variant="body2">Settings</Text>
+          </Button>
+          <Button variant="ghost" size="sm" className="dropdown-item" theme={theme}>
+            <Text variant="body2">Logout</Text>
+          </Button>
+        </Container>
+      </Container>
     );
   };
 
@@ -352,51 +369,53 @@ export class MegaNavbar extends React.PureComponent<IMegaNavbarProps, IExtendedN
     ].filter(Boolean).join(' ');
 
     return (
-      <nav
+      <Container
+        variant="default"
+        as="nav"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         role="navigation"
         aria-label="Mega navigation"
       >
-        <div style={{
+        <Container variant="default" style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%'
         }}>
           {/* Left Section - Logo and Navigation */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: navbarTheme.spacing.xl }}>
+          <Container variant="default" style={{ display: 'flex', alignItems: 'center', gap: navbarTheme.spacing.xl }}>
             {/* Logo */}
             {logo && (
-              <div className={logoStyles}>
+              <Container variant="default" className={logoStyles}>
                 {typeof logo === 'string' ? (
-                  <img src={logo} alt="Logo" className="logo-image" />
+                  <Image src={logo} alt="Logo" className="logo-image" />
                 ) : (
                   logo
                 )}
-              </div>
+              </Container>
             )}
 
             {/* Navigation Items */}
-            <div style={{
+            <Container variant="default" style={{
               display: 'flex',
               alignItems: 'center',
               gap: navbarTheme.spacing.md
             }}>
               {items.map(item => this.renderNavbarItem(item))}
-            </div>
-          </div>
+            </Container>
+          </Container>
 
           {/* Right Section - Search and User Menu */}
-          <div style={{
+          <Container variant="default" style={{
             display: 'flex',
             alignItems: 'center',
             gap: navbarTheme.spacing.md
           }}>
             {/* Search */}
             {config?.showSearch !== false && (
-              <div className={searchStyles}>
-                <span className="search-icon">🔍</span>
+              <Container variant="default" className={searchStyles}>
+                <Text variant="body2" className="search-icon">🔍</Text>
                 <input
                   type="text"
                   className="search-input"
@@ -405,14 +424,14 @@ export class MegaNavbar extends React.PureComponent<IMegaNavbarProps, IExtendedN
                   onChange={this.handleSearch}
                   style={{ width: '300px' }}
                 />
-              </div>
+              </Container>
             )}
 
             {/* User Menu */}
             {config?.showUserMenu !== false && this.renderUserMenu()}
-          </div>
-        </div>
-      </nav>
+          </Container>
+        </Container>
+      </Container>
     );
   }
 }

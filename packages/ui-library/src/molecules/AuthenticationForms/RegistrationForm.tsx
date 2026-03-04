@@ -3,9 +3,11 @@
  * 
  * Enterprise-grade registration form with validation, social login,
  * terms and conditions, and privacy policy acceptance.
+ * Refactored to use Container, Text, Button, Image, and StatusIndicator atoms for better
+ * separation of concerns and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 2.0.0 - Enhanced Atomic Design
  */
 
 import * as React from 'react';
@@ -20,6 +22,13 @@ import {
   createTermsPrivacyStyles,
   createFormFooterStyles
 } from './styles/AuthenticationForms.styles';
+
+// Import atoms for atomic composition
+import Button from '../../atoms/Button';
+import Text from '../../atoms/Text';
+import Container from '../../atoms/Container';
+import Image from '../../atoms/Image';
+import StatusIndicator from '../../atoms/StatusIndicator';
 
 /**
  * Registration Form Component
@@ -378,36 +387,40 @@ export class RegistrationForm extends React.PureComponent<IRegistrationFormProps
     ].filter(Boolean).join(' ');
 
     return (
-      <form 
+      <Container 
+        variant="default"
+        as="form"
         className={combinedClassName}
-        data-testid={testId}
+        testId={testId}
         onSubmit={this.handleSubmit}
         noValidate
       >
         {/* Form Header */}
-        <div className={headerStyles}>
-          {title && <h2 className="auth-form-title">{title}</h2>}
-          {subtitle && <p className="auth-form-subtitle">{subtitle}</p>}
-        </div>
+        <Container variant="default" className={headerStyles}>
+          {title && <Text variant="h2" className="auth-form-title">{title}</Text>}
+          {subtitle && <Text variant="body1" className="auth-form-subtitle">{subtitle}</Text>}
+        </Container>
 
         {/* Submission Error */}
         {submission.submissionError && (
-          <div className="field-error">
-            {submission.submissionError}
-          </div>
+          <Container variant="default" className="field-error">
+            <Text variant="body2">{submission.submissionError}</Text>
+          </Container>
         )}
 
         {/* Form Fields */}
         {fields.map(field => (
-          <div key={field.name} className={fieldStyles}>
-            <label 
+          <Container key={field.name} variant="default" className={fieldStyles}>
+            <Container 
+              variant="default"
+              as="label"
               htmlFor={field.name}
               className={`field-label ${field.required ? 'required' : ''}`}
             >
-              {field.label}
-            </label>
+              <Text variant="body2">{field.label}</Text>
+            </Container>
             
-            <div style={{ position: 'relative' }}>
+            <Container variant="default" style={{ position: 'relative' }}>
               <input
                 id={field.name}
                 type={field.type === 'password' && showPassword[field.name] ? 'text' : field.type}
@@ -424,30 +437,33 @@ export class RegistrationForm extends React.PureComponent<IRegistrationFormProps
               />
               
               {field.type === 'password' && (
-                <button
+                <Button
+                  variant="ghost"
+                  size="xs"
                   type="button"
                   className="password-toggle"
                   onClick={() => this.togglePasswordVisibility(field.name)}
                   disabled={submission.isSubmitting}
+                  theme={formTheme}
                 >
-                  {showPassword[field.name] ? '👁️' : '👁️‍🗨️'}
-                </button>
+                  <Text variant="body2">{showPassword[field.name] ? '👁️' : '👁️‍🗨️'}</Text>
+                </Button>
               )}
-            </div>
+            </Container>
             
             {validation.errors[field.name] && validation.isTouched && (
-              <div className="field-error">
-                ⚠️ {validation.errors[field.name]}
-              </div>
+              <Container variant="default" className="field-error">
+                <Text variant="body2">⚠️ {validation.errors[field.name]}</Text>
+              </Container>
             )}
-          </div>
+          </Container>
         ))}
 
         {/* Terms and Privacy */}
         {(showTerms || showPrivacy) && (
-          <div className={termsStyles}>
+          <Container variant="default" className={termsStyles}>
             {showTerms && (
-              <label className="terms-checkbox">
+              <Container variant="default" as="label" className="terms-checkbox">
                 <input
                   type="checkbox"
                   className="checkbox"
@@ -455,26 +471,29 @@ export class RegistrationForm extends React.PureComponent<IRegistrationFormProps
                   onChange={this.handleTermsChange}
                   disabled={submission.isSubmitting}
                 />
-                <span className="label">
+                <Text variant="body2" className="label">
                   I accept the{' '}
                   {termsUrl ? (
-                    <button
+                    <Button
+                      variant="link"
+                      size="sm"
                       type="button"
                       className="link"
                       onClick={onTermsClick}
                       disabled={submission.isSubmitting}
+                      theme={formTheme}
                     >
-                      {termsText || 'Terms of Service'}
-                    </button>
+                      <Text variant="body2">{termsText || 'Terms of Service'}</Text>
+                    </Button>
                   ) : (
-                    <span className="link">{termsText || 'Terms of Service'}</span>
+                    <Text variant="body2" className="link">{termsText || 'Terms of Service'}</Text>
                   )}
-                </span>
-              </label>
+                </Text>
+              </Container>
             )}
             
             {showPrivacy && (
-              <label className="terms-checkbox">
+              <Container variant="default" as="label" className="terms-checkbox">
                 <input
                   type="checkbox"
                   className="checkbox"
@@ -482,61 +501,71 @@ export class RegistrationForm extends React.PureComponent<IRegistrationFormProps
                   onChange={this.handlePrivacyChange}
                   disabled={submission.isSubmitting}
                 />
-                <span className="label">
+                <Text variant="body2" className="label">
                   I accept the{' '}
                   {privacyUrl ? (
-                    <button
+                    <Button
+                      variant="link"
+                      size="sm"
                       type="button"
                       className="link"
                       onClick={onPrivacyClick}
                       disabled={submission.isSubmitting}
+                      theme={formTheme}
                     >
-                      {privacyText || 'Privacy Policy'}
-                    </button>
+                      <Text variant="body2">{privacyText || 'Privacy Policy'}</Text>
+                    </Button>
                   ) : (
-                    <span className="link">{privacyText || 'Privacy Policy'}</span>
+                    <Text variant="body2" className="link">{privacyText || 'Privacy Policy'}</Text>
                   )}
-                </span>
-              </label>
+                </Text>
+              </Container>
             )}
             
             {validation.errors.terms && validation.isTouched && (
-              <div className="field-error">
-                ⚠️ {validation.errors.terms}
-              </div>
+              <Container variant="default" className="field-error">
+                <Text variant="body2">⚠️ {validation.errors.terms}</Text>
+              </Container>
             )}
             
             {validation.errors.privacy && validation.isTouched && (
-              <div className="field-error">
-                ⚠️ {validation.errors.privacy}
-              </div>
+              <Container variant="default" className="field-error">
+                <Text variant="body2">⚠️ {validation.errors.privacy}</Text>
+              </Container>
             )}
-          </div>
+          </Container>
         )}
 
         {/* Form Actions */}
-        <div className={actionsStyles}>
-          <button
+        <Container variant="default" className={actionsStyles}>
+          <Button
+            variant="primary"
+            size="md"
             type="submit"
             className="submit-button"
             disabled={submission.isSubmitting || !validation.isValid}
+            theme={formTheme}
           >
-            {submission.isSubmitting && <span className="loading-spinner" />}
-            {submission.isSubmitting ? (loadingText || 'Creating Account...') : (submitText || 'Create Account')}
-          </button>
-        </div>
+            {submission.isSubmitting && <StatusIndicator theme={formTheme} status="loading" size="sm" variant="subtle" />}
+            <Text variant="body2">
+              {submission.isSubmitting ? (loadingText || 'Creating Account...') : (submitText || 'Create Account')}
+            </Text>
+          </Button>
+        </Container>
 
         {/* Social Login */}
         {socialProviders && socialProviders.length > 0 && (
-          <div className={socialStyles}>
-            <div className="social-divider">
-              <span className="divider-text">Or sign up with</span>
-            </div>
+          <Container variant="default" className={socialStyles}>
+            <Container variant="default" className="social-divider">
+              <Text variant="body2" className="divider-text">Or sign up with</Text>
+            </Container>
             
-            <div className="social-buttons">
+            <Container variant="default" className="social-buttons">
               {socialProviders.map(provider => (
-                <button
+                <Button
                   key={provider.id}
+                  variant="social"
+                  size="md"
                   type="button"
                   className="social-button"
                   onClick={() => this.handleSocialLogin(provider.id)}
@@ -546,30 +575,36 @@ export class RegistrationForm extends React.PureComponent<IRegistrationFormProps
                     color: 'white',
                     borderColor: provider.color
                   }}
+                  theme={formTheme}
                 >
-                  <span className="social-icon">{provider.icon}</span>
-                  {provider.loading ? 'Connecting...' : `Sign up with ${provider.name}`}
-                </button>
+                  <Text variant="body2" className="social-icon">{provider.icon}</Text>
+                  <Text variant="body2">
+                    {provider.loading ? 'Connecting...' : `Sign up with ${provider.name}`}
+                  </Text>
+                </Button>
               ))}
-            </div>
-          </div>
+            </Container>
+          </Container>
         )}
 
         {/* Form Footer */}
-        <div className={footerStyles}>
-          <p className="footer-text">
+        <Container variant="default" className={footerStyles}>
+          <Text variant="body2" className="footer-text">
             Already have an account?{' '}
-            <button
+            <Button
+              variant="link"
+              size="sm"
               type="button"
               className="footer-link"
               onClick={() => {/* Handle sign in navigation */}}
               disabled={submission.isSubmitting}
+              theme={formTheme}
             >
-              Sign in
-            </button>
-          </p>
-        </div>
-      </form>
+              <Text variant="body2">Sign in</Text>
+            </Button>
+          </Text>
+        </Container>
+      </Container>
     );
   }
 }
