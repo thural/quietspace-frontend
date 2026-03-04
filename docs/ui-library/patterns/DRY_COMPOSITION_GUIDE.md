@@ -25,7 +25,7 @@ Additional molecules have been designed to further improve DRY compliance:
 | **FormState** | ContactForm, Modal, FormPage | Form state management unification | ✅ **CREATED** |
 | **Animation** | Loading animations, Modal animations | Animation pattern standardization | ✅ **CREATED** |
 
-**📖 See [Future Enhancements Guide](./FUTURE_ENHANCEMENTS_GUIDE.md) for complete details.**
+**📖 See [Architecture Patterns & Guidelines](./ARCHITECTURE_PATTERNS_GUIDELINES.md#-future-enhancement-molecules) for complete details.**
 
 ---
 
