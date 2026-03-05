@@ -14,7 +14,70 @@
 
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { StatGroupLayout } from '../interfaces';
+import type { StatGroupLayout, IStatGroupGridConfig } from '../interfaces';
+
+/**
+ * Create advanced grid styles based on configuration
+ */
+export const createAdvancedGridStyles = (theme: ThemeTokens, gridConfig?: IStatGroupGridConfig): string => {
+    if (!gridConfig) {
+        return '';
+    }
+
+    const {
+        columns = 'repeat(auto-fit, minmax(120px, 1fr))',
+        minColumnWidth = 120,
+        maxColumns = 4,
+        gap = 'md',
+        autoFit = true,
+        templateAreas,
+        responsive
+    } = gridConfig;
+
+    const gapValue = (theme.spacing as any)[gap] || theme.spacing.md;
+
+    let gridTemplate = '';
+    if (typeof columns === 'number') {
+        gridTemplate = `repeat(${Math.min(columns, maxColumns)}, 1fr)`;
+    } else if (autoFit && minColumnWidth) {
+        gridTemplate = `repeat(auto-fit, minmax(${minColumnWidth}px, 1fr))`;
+    } else {
+        gridTemplate = columns;
+    }
+
+    const baseGridStyles = `
+        display: grid;
+        grid-template-columns: ${gridTemplate};
+        gap: ${gapValue};
+        align-items: start;
+    `;
+
+    const templateAreasStyles = templateAreas ? `
+        grid-template-areas: ${templateAreas.map((area: string) => `"${area}"`).join(' ')};
+    ` : '';
+
+    // Responsive styles
+    const responsiveStyles = responsive ? `
+        @media (max-width: 768px) {
+            ${responsive.sm ? createAdvancedGridStyles(theme, { ...gridConfig, ...responsive.sm }) : ''}
+        }
+        @media (min-width: 769px) and (max-width: 1024px) {
+            ${responsive.md ? createAdvancedGridStyles(theme, { ...gridConfig, ...responsive.md }) : ''}
+        }
+        @media (min-width: 1025px) and (max-width: 1440px) {
+            ${responsive.lg ? createAdvancedGridStyles(theme, { ...gridConfig, ...responsive.lg }) : ''}
+        }
+        @media (min-width: 1441px) {
+            ${responsive.xl ? createAdvancedGridStyles(theme, { ...gridConfig, ...responsive.xl }) : ''}
+        }
+    ` : '';
+
+    return `
+        ${baseGridStyles}
+        ${templateAreasStyles}
+        ${responsiveStyles}
+    `;
+};
 
 /**
  * Create stat group styles based on theme and layout
@@ -49,6 +112,50 @@ export const createStatGroupStyles = (theme: ThemeTokens, layout: StatGroupLayou
             grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
             gap: ${theme.spacing.md};
             padding: ${theme.spacing.lg};
+        `,
+
+        'grid-2x2': css`
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: ${theme.spacing.md};
+            padding: ${theme.spacing.lg};
+        `,
+
+        'grid-3x3': css`
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: ${theme.spacing.md};
+            padding: ${theme.spacing.lg};
+        `,
+
+        'grid-responsive': css`
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: ${theme.spacing.md};
+            padding: ${theme.spacing.lg};
+            
+            @media (max-width: 768px) {
+                grid-template-columns: 1fr;
+            }
+            
+            @media (min-width: 769px) and (max-width: 1024px) {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            @media (min-width: 1025px) {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+        `,
+
+        'masonry': css`
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: ${theme.spacing.md};
+            padding: ${theme.spacing.lg};
+            
+            .stat-item {
+                align-self: start;
+            }
         `,
 
         flex: css`

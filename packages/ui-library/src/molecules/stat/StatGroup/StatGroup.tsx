@@ -13,7 +13,7 @@ import type { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../../shared/base/BaseClassComponent';
 import StatItem from '../StatItem';
 import type { IStatConfig, IStatGroupProps } from './interfaces';
-import { createStatGroupBorderedStyles, createStatGroupStyles, getStatGroupHighlightedStyles, getStatGroupResponsiveStyles } from './styles/StatGroup.styles';
+import { createAdvancedGridStyles, createStatGroupBorderedStyles, createStatGroupStyles, getStatGroupHighlightedStyles, getStatGroupResponsiveStyles } from './styles/StatGroup.styles';
 
 /**
  * Stat Group Component State
@@ -134,11 +134,15 @@ export class StatGroup extends BaseClassComponent<IStatGroupProps, IStatGroupSta
             className = '',
             testId,
             highlighted = false,
-            ariaLabel
+            ariaLabel,
+            gridConfig
         } = this.props;
 
         const theme = this.props.theme;
         const baseStyles = createStatGroupStyles(theme, layout);
+        const advancedGridStyles = (layout === 'grid' || layout === 'grid-responsive' || layout === 'grid-2x2' || layout === 'grid-3x3') && gridConfig
+            ? createAdvancedGridStyles(theme, gridConfig)
+            : '';
         const borderedStyles = showBorders ? createStatGroupBorderedStyles(theme, layout) : '';
         const highlightedStyles = highlighted ? getStatGroupHighlightedStyles() : '';
         const responsiveStyles = getStatGroupResponsiveStyles();
@@ -150,6 +154,7 @@ export class StatGroup extends BaseClassComponent<IStatGroupProps, IStatGroupSta
             showBorders ? 'bordered' : '',
             highlighted ? 'highlighted' : '',
             baseStyles,
+            advancedGridStyles,
             borderedStyles,
             highlightedStyles,
             responsiveStyles
