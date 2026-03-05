@@ -1,22 +1,37 @@
 /**
- * Card Component Export - Enterprise Architecture
+ * Card Component Export - Revolutionary Atomic Architecture
  * 
- * Clean barrel export for Card component following
- * enterprise-grade class-based architecture patterns.
+ * Revolutionary barrel export for atomic Card components following
+ * enterprise-grade class-based architecture patterns with maximum code reuse.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-// Component export
+// Legacy component export for backward compatibility
 export { default } from './Card';
 
-// Interface exports
+// Revolutionary atomic components - Tree-shakable exports
+export { default as BaseCard } from './Card.base';
+export { default as InteractiveCard } from './Card.interactive';
+export { default as AnimatedCard } from './Card.animated';
+
+// Revolutionary atomic interfaces - Single Responsibility Principle
+export type {
+  IBaseCardProps,
+  CardVariant,
+  CardImagePosition,
+  CardRadius,
+  CardPadding
+} from './interfaces/ICard.base';
+export type { IInteractiveCardProps } from './interfaces/ICard.interactive';
+export type { IAnimatedCardProps } from './interfaces/ICard.animated';
+
+// Legacy interface exports for backward compatibility
 export type {
   ICardProps,
   ICardStyleConfig,
-  ICardState,
-  CardVariant
+  ICardState
 } from './interfaces';
 
 // Style exports
