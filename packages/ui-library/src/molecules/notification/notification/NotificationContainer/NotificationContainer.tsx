@@ -7,6 +7,7 @@ import Button from '../../interactive/Button';
 import Text from '../../typography/Text';
 import { NotificationSkeleton } from '../../../skeletons/NotificationSkeleton';
 import { AsyncState } from '../../../AsyncState';
+import { StatGroup } from '../../../stat';
 
 /**
  * Notification service class for handling notification operations
@@ -284,23 +285,35 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
         const unreadCount = notificationData.filter((n: INotificationData) => !n.read).length;
         const totalCount = notificationData.length;
 
+        const stats = [
+            {
+                label: 'Total',
+                value: totalCount,
+                variant: 'notification' as const
+            },
+            {
+                label: 'Unread',
+                value: unreadCount,
+                variant: 'unread' as const,
+                highlighted: unreadCount > 0
+            },
+            {
+                label: 'Last refresh',
+                value: this.state.lastRefresh.toLocaleTimeString(),
+                variant: 'compact' as const
+            }
+        ];
+
         return (
-            <div className="notification-stats">
-                <div className="stat-item">
-                    <span className="stat-count">{totalCount}</span>
-                    <span className="stat-label">Total</span>
-                </div>
-                <div className="stat-item unread">
-                    <span className="stat-count">{unreadCount}</span>
-                    <span className="stat-label">Unread</span>
-                </div>
-                <div className="stat-item">
-                    <span className="stat-label">Last refresh:</span>
-                    <span className="stat-time">
-                        {this.state.lastRefresh.toLocaleTimeString()}
-                    </span>
-                </div>
-            </div>
+            <StatGroup
+                theme={this.props.theme}
+                stats={stats}
+                layout="horizontal"
+                spacing="sm"
+                showBorders={true}
+                className="notification-stats"
+                testId="notification-stats"
+            />
         );
     };
 

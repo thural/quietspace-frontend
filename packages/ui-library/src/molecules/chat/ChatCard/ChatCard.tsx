@@ -2,6 +2,7 @@ import React, { PureComponent, ReactNode } from 'react';
 import { IChatCardData } from './interfaces/IChatCard';
 import { ChatSkeleton } from '../../skeletons/ChatSkeleton';
 import { AsyncState } from '../../AsyncState';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Extended props for ChatCard presentational component
@@ -24,6 +25,7 @@ interface IChatCardPresentationalProps {
     onClearError?: () => void;
     className?: string;
     testId?: string;
+    theme: ThemeTokens
 }
 
 /**

@@ -15,6 +15,7 @@ import { NotificationSkeleton } from './skeletons/NotificationSkeleton';
 import { ChatSkeleton } from './skeletons/ChatSkeleton';
 import { ListSkeleton } from './skeletons/ListSkeleton';
 import { AsyncState } from './AsyncState';
+import { StatItem, StatGroup } from './stat';
 
 export {
     PureLoginForm,
@@ -23,10 +24,22 @@ export {
     NotificationSkeleton,
     ChatSkeleton,
     ListSkeleton,
-    AsyncState
+    AsyncState,
+    StatItem,
+    StatGroup
 };
 
-// Export types for pure form components
+// Export types for new stat components
+export type {
+    IStatItemProps,
+    StatItemVariant
+} from './stat/StatItem/interfaces';
+
+export type {
+    StatGroupLayout,
+    IStatConfig,
+    IStatGroupProps
+} from './stat/StatGroup/interfaces';
 export type {
     IPureLoginFormProps,
     IPureLoginFormState,
