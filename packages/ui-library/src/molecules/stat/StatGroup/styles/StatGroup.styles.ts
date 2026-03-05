@@ -1,9 +1,12 @@
 /**
  * Stat Group Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the StatGroup molecule.
+ * Enterprise-grade Emotion CSS styles for StatGroup molecule.
  * Provides consistent styling for stat group layouts
  * with theme integration and layout support.
+ * 
+ * IMPORTANT: Theme objects are always guaranteed as a design principle,
+ * so no fallback values should be used.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
@@ -20,11 +23,11 @@ export const createStatGroupStyles = (theme: ThemeTokens, layout: StatGroupLayou
     const baseStyles = css`
         display: flex;
         align-items: center;
-        gap: ${theme.spacing?.sm || '8px'};
-        padding: ${theme.spacing?.md || '16px'};
+        gap: ${theme.spacing.sm};
+        padding: ${theme.spacing.md};
         border-radius: 8px;
-        background-color: ${theme.colors?.background?.secondary || '#f8f9fa'};
-        border: 1px solid ${theme.colors?.border?.light || '#e9ecef'};
+        background-color: ${theme.colors.background.secondary};
+        border: 1px solid ${theme.colors.border.light};
         transition: all 0.2s ease-in-out;
     `;
 
@@ -44,8 +47,8 @@ export const createStatGroupStyles = (theme: ThemeTokens, layout: StatGroupLayou
         grid: css`
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-            gap: ${theme.spacing?.md || '16px'};
-            padding: ${theme.spacing?.lg || '24px'};
+            gap: ${theme.spacing.md};
+            padding: ${theme.spacing.lg};
         `,
 
         flex: css`
@@ -56,18 +59,9 @@ export const createStatGroupStyles = (theme: ThemeTokens, layout: StatGroupLayou
         `
     };
 
-    const spacingStyles = {
-        xs: css`gap: ${theme.spacing?.xs || '4px'};`,
-        sm: css`gap: ${theme.spacing?.sm || '8px'};`,
-        md: css`gap: ${theme.spacing?.md || '16px'};`,
-        lg: css`gap: ${theme.spacing?.lg || '24px'};`,
-        xl: css`gap: ${theme.spacing?.xl || '32px'};`
-    };
-
     return css`
         ${baseStyles}
         ${layoutStyles[layout]}
-        ${spacingStyles.md}
     `;
 };
 
@@ -78,13 +72,13 @@ export const createStatGroupBorderedStyles = (theme: ThemeTokens, layout: StatGr
     ${createStatGroupStyles(theme, layout)}
     
     .stat-item {
-        border: 1px solid ${theme.colors?.border?.medium || '#dee2e6'};
+        border: 1px solid ${theme.colors.border.medium};
         border-radius: 4px;
-        background-color: ${theme.colors?.background?.primary || '#ffffff'};
+        background-color: ${theme.colors.background.primary};
         
         &:hover {
-            border-color: ${theme.colors?.brand?.['300'] || '#64b5f6'};
-            box-shadow: ${theme.shadows?.sm || '0 1px 3px rgba(0, 0, 0, 0.1)'};
+            border-color: ${theme.colors.brand['300']};
+            box-shadow: ${theme.shadows.sm};
         }
     }
 `;

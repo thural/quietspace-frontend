@@ -1,8 +1,8 @@
 /**
  * Stat Group Component Interfaces
  * 
- * Enterprise-grade interfaces for the StatGroup molecule that provides
- * consistent stat group display patterns across the UI library.
+ * Enterprise-grade interfaces for StatGroup molecule that provides
+ * consistent stat group display patterns across UI library.
  * Eliminates duplicate stat group rendering implementations.
  * 
  * @author QuietSpace UI Library
@@ -64,7 +64,7 @@ export interface IStatGroupProps {
     /** Array of stat configurations */
     stats: IStatConfig[];
 
-    /** Layout direction for the group */
+    /** Layout direction for group */
     layout?: StatGroupLayout;
 
     /** Custom CSS class name */
@@ -82,12 +82,12 @@ export interface IStatGroupProps {
     /** Custom renderer for individual stat items */
     renderStat?: (config: IStatConfig, index: number) => ReactNode;
 
-    /** Click handler for the entire group */
+    /** Click handler for entire group */
     onGroupClick?: () => void;
 
-    /** Whether the group should be highlighted */
+    /** Whether group should be highlighted */
     highlighted?: boolean;
 
-    /** Accessibility label for the group */
+    /** Accessibility label for group */
     ariaLabel?: string;
 }

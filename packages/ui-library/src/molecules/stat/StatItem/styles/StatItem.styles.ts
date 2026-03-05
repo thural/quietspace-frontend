@@ -1,9 +1,12 @@
 /**
  * Stat Item Component Styles
  * 
- * Enterprise-grade Emotion CSS styles for the StatItem molecule.
+ * Enterprise-grade Emotion CSS styles for StatItem molecule.
  * Provides consistent styling across all stat display patterns
  * with theme integration and variant support.
+ * 
+ * IMPORTANT: Theme objects are always guaranteed as a design principle,
+ * so no fallback values should be used.
  * 
  * @author QuietSpace UI Library
  * @version 1.0.0
@@ -20,18 +23,18 @@ export const createStatItemStyles = (theme: ThemeTokens, variant: StatItemVarian
     const baseStyles = css`
         display: flex;
         align-items: center;
-        gap: ${theme.spacing?.xs || '4px'};
-        padding: ${theme.spacing?.sm || '8px'};
+        gap: ${theme.spacing.xs};
+        padding: ${theme.spacing.sm};
         border-radius: 6px;
-        background-color: ${theme.colors?.background?.secondary || '#f8f9fa'};
-        border: 1px solid ${theme.colors?.border?.light || '#e9ecef'};
+        background-color: ${theme.colors.background.secondary};
+        border: 1px solid ${theme.colors.border.light};
         transition: all 0.2s ease-in-out;
         cursor: default;
         
         &:hover {
-            background-color: ${theme.colors?.background?.tertiary || '#e9ecef'};
+            background-color: ${theme.colors.background.tertiary};
             transform: translateY(-1px);
-            box-shadow: ${theme.shadows?.sm || '0 1px 3px rgba(0, 0, 0, 0.1)'};
+            box-shadow: ${theme.shadows.sm};
         }
         
         &:active {
@@ -46,33 +49,33 @@ export const createStatItemStyles = (theme: ThemeTokens, variant: StatItemVarian
         `,
 
         compact: css`
-            padding: ${theme.spacing?.xs || '4px'} ${theme.spacing?.sm || '8px'};
+            padding: ${theme.spacing.xs} ${theme.spacing.sm};
             min-width: 60px;
-            gap: ${theme.spacing?.xs || '4px'};
+            gap: ${theme.spacing.xs};
         `,
 
         large: css`
-            padding: ${theme.spacing?.md || '16px'};
+            padding: ${theme.spacing.md};
             min-width: 120px;
-            gap: ${theme.spacing?.sm || '8px'};
+            gap: ${theme.spacing.sm};
             
             .stat-value {
-                font-size: ${theme.typography?.fontSize?.lg || '18px'};
-                font-weight: ${theme.typography?.fontWeight?.bold || '700'};
+                font-size: ${theme.typography.fontSize.lg};
+                font-weight: ${theme.typography.fontWeight.bold};
             }
         `,
 
         unread: css`
-            background-color: ${theme.colors?.brand?.['50'] || '#e3f2fd'};
-            border-color: ${theme.colors?.brand?.['200'] || '#90caf9'};
+            background-color: ${theme.colors.brand['50']};
+            border-color: ${theme.colors.brand['200']};
             
             .stat-value {
-                color: ${theme.colors?.brand?.['600'] || '#1976d2'};
-                font-weight: ${theme.typography?.fontWeight?.bold || '700'};
+                color: ${theme.colors.brand['600']};
+                font-weight: ${theme.typography.fontWeight.bold};
             }
             
             .stat-label {
-                color: ${theme.colors?.brand?.['700'] || '#1565c0'};
+                color: ${theme.colors.brand['700']};
             }
         `,
 
@@ -81,12 +84,12 @@ export const createStatItemStyles = (theme: ThemeTokens, variant: StatItemVarian
             min-width: 40px;
             height: 40px;
             border-radius: 50%;
-            background-color: ${theme.colors?.brand?.['500'] || '#2196f3'};
+            background-color: ${theme.colors.brand['500']};
             color: #ffffff;
             
             .stat-value {
                 color: #ffffff;
-                font-weight: ${theme.typography?.fontWeight?.bold || '700'};
+                font-weight: ${theme.typography.fontWeight.bold};
             }
             
             .stat-label {
@@ -95,36 +98,36 @@ export const createStatItemStyles = (theme: ThemeTokens, variant: StatItemVarian
         `,
 
         notification: css`
-            background-color: ${theme.colors?.background?.primary || '#ffffff'};
-            border-color: ${theme.colors?.border?.medium || '#dee2e6'};
+            background-color: ${theme.colors.background.primary};
+            border-color: ${theme.colors.border.medium};
             
             .stat-value {
-                font-size: ${theme.typography?.fontSize?.base || '14px'};
-                font-weight: ${theme.typography?.fontWeight?.semibold || '600'};
-                color: ${theme.colors?.text?.primary || '#212529'};
+                font-size: ${theme.typography.fontSize.base};
+                font-weight: ${theme.typography.fontWeight.semibold};
+                color: ${theme.colors.text.primary};
             }
             
             .stat-label {
-                font-size: ${theme.typography?.fontSize?.sm || '12px'};
-                color: ${theme.colors?.text?.secondary || '#6c757d'};
+                font-size: ${theme.typography.fontSize.sm};
+                color: ${theme.colors.text.secondary};
             }
         `,
 
         profile: css`
             flex-direction: column;
             align-items: flex-start;
-            padding: ${theme.spacing?.md || '16px'};
+            padding: ${theme.spacing.md};
             min-width: 100px;
             
             .stat-value {
-                font-size: ${theme.typography?.fontSize?.xl || '20px'};
-                font-weight: ${theme.typography?.fontWeight?.bold || '700'};
-                color: ${theme.colors?.text?.primary || '#212529'};
+                font-size: ${theme.typography.fontSize.xl};
+                font-weight: ${theme.typography.fontWeight.bold};
+                color: ${theme.colors.text.primary};
             }
             
             .stat-label {
-                font-size: ${theme.typography?.fontSize?.sm || '12px'};
-                color: ${theme.colors?.text?.secondary || '#6c757d'};
+                font-size: ${theme.typography.fontSize.sm};
+                color: ${theme.colors.text.secondary};
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
             }
