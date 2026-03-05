@@ -1,5 +1,7 @@
 import React, { PureComponent, ReactNode } from 'react';
 import { IChatCardData } from './interfaces/IChatCard';
+import { ChatSkeleton } from '../../skeletons/ChatSkeleton';
+import { AsyncState } from '../../AsyncState';
 
 /**
  * Extended props for ChatCard presentational component
@@ -55,13 +57,15 @@ export class ChatCard extends PureComponent<IChatCardPresentationalProps> {
      */
     private renderLoadingState = (): ReactNode => {
         return (
-            <div className="chat-card loading">
-                <div className="skeleton-avatar" />
-                <div className="chat-details">
-                    <div className="skeleton-text" />
-                    <div className="skeleton-text small" />
-                </div>
-            </div>
+            <ChatSkeleton
+                theme={this.props.theme}
+                count={1}
+                variant="card"
+                showAvatar={true}
+                showLastMessage={true}
+                showTimestamp={true}
+                className="chat-card loading"
+            />
         );
     };
 
@@ -76,16 +80,15 @@ export class ChatCard extends PureComponent<IChatCardPresentationalProps> {
         }
 
         return (
-            <div className="chat-card error">
-                <span style={{ color: 'red', fontSize: '14px' }}>
-                    Error loading chat: {error.message}
-                </span>
-                {onClearError && (
-                    <button onClick={onClearError} style={{ marginLeft: '10px' }}>
-                        Dismiss
-                    </button>
-                )}
-            </div>
+            <AsyncState
+                theme={this.props.theme}
+                state="error"
+                error={{
+                    message: `Error loading chat: ${error.message}`,
+                    showDismiss: !!onClearError,
+                    onDismiss: onClearError
+                }}
+            />
         );
     };
 

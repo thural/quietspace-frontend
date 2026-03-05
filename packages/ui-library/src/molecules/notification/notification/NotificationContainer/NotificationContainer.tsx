@@ -5,6 +5,8 @@ import Container from '../../layout/Container';
 import { SegmentedControl } from '../../navigation';
 import Button from '../../interactive/Button';
 import Text from '../../typography/Text';
+import { NotificationSkeleton } from '../../../skeletons/NotificationSkeleton';
+import { AsyncState } from '../../../AsyncState';
 
 /**
  * Notification service class for handling notification operations
@@ -190,24 +192,12 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
         if (!this.props.showLoading) return null;
 
         return (
-            <Container className="notification-container loading" testId="notification-loading">
-                <div className="loading-header">
-                    <div className="skeleton-tabs" />
-                </div>
-                <div className="loading-content">
-                    <div className="skeleton-list">
-                        {[1, 2, 3, 4, 5].map(i => (
-                            <div key={i} className="skeleton-item">
-                                <div className="skeleton-icon" />
-                                <div className="skeleton-content">
-                                    <div className="skeleton-title" />
-                                    <div className="skeleton-message" />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </Container>
+            <NotificationSkeleton
+                theme={this.props.theme}
+                count={5}
+                variant="default"
+                className="notification-container loading"
+            />
         );
     };
 
@@ -218,20 +208,15 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
         if (!this.props.showError) return null;
 
         return (
-            <Container className="notification-container error" testId="notification-error">
-                <div className="error-content">
-                    <Text variant="h3">Error loading notifications</Text>
-                    <Text variant="body1">Please try again later.</Text>
-                    <Button
-                        variant="secondary"
-                        theme={this.props.theme}
-                        onClick={this.loadNotifications}
-                        disabled={this.state.isLoading}
-                    >
-                        Retry
-                    </Button>
-                </div>
-            </Container>
+            <AsyncState
+                theme={this.props.theme}
+                state="error"
+                error={{
+                    message: 'Error loading notifications',
+                    showRetry: true,
+                    onRetry: this.loadNotifications
+                }}
+            />
         );
     };
 

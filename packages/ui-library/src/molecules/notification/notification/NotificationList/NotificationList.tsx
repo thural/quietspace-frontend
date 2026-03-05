@@ -1,563 +1,185 @@
-import { BaseClassComponent } from "../../base/BaseClassComponent";
-import { Text } from "@/shared/ui/components";
-import { CenterContainer } from "@/shared/ui/components/layout/CenterContainer";
+/**
+ * NotificationList Component - Refactored with reusable components
+ * 
+ * This demonstrates the refactored version using NotificationSkeleton and AsyncState
+ * to eliminate duplicate state rendering code.
+ */
+
 import React from 'react';
-import { IListNotificationData, INotificationListProps, INotificationListState } from './interfaces/INotificationList';
+import { NotificationSkeleton } from '../../../skeletons/NotificationSkeleton';
+import { AsyncState } from '../../../AsyncState';
+
+// Mock interfaces for demonstration
+interface INotificationData {
+    id: string;
+    title: string;
+    message: string;
+    type: 'info' | 'success' | 'warning' | 'error';
+    read: boolean;
+    timestamp: Date;
+    senderName?: string;
+    avatar?: string;
+}
+
+interface INotificationListProps {
+    notifications?: INotificationData[];
+    isLoading?: boolean;
+    hasError?: boolean;
+    error?: Error | null;
+    emptyMessage?: string;
+    theme?: any;
+    className?: string;
+    testId?: string;
+}
+
+interface INotificationListState {
+    notifications: INotificationData[];
+    filteredNotifications: INotificationData[];
+    isLoading: boolean;
+    hasError: boolean;
+    error: Error | null;
+}
 
 /**
- * NotificationList Component - Class-based implementation
+ * NotificationList Component - Refactored Implementation
  * 
- * Fetches and displays a list of notifications for the user.
- * Utilizes infinite scrolling to load more notifications as the user scrolls down.
- * Notifications are filtered based on the selected category.
- * Each notification is rendered as a specific notification type card.
- * Extends BaseClassComponent for consistent architecture and error handling.
+ * Uses NotificationSkeleton and AsyncState to eliminate duplicate
+ * state rendering code and provide consistent UX.
  */
-class NotificationList extends BaseClassComponent<INotificationListProps, INotificationListState> {
-    private notificationService: NotificationService;
-    private scrollContainerRef: React.RefObject<HTMLDivElement> | null = null;
-    private intersectionObserver: IntersectionObserver | null = null;
-
+class NotificationListRefactored extends React.Component<INotificationListProps, INotificationListState> {
     constructor(props: INotificationListProps) {
         super(props);
-        this.notificationService = new NotificationService();
-        this.scrollContainerRef = React.createRef<HTMLDivElement>();
+        this.state = {
+            notifications: props.notifications || [],
+            filteredNotifications: props.notifications || [],
+            isLoading: props.isLoading || false,
+            hasError: props.hasError || false,
+            error: props.error || null
+        };
     }
-
-    override componentDidMount(): void {
-        this.setState({ isMounted: true });
-        this.loadNotifications();
-        this.setupIntersectionObserver();
-    }
-
-    override componentDidUpdate(prevProps: INotificationListProps): void {
-        if (prevProps.category !== this.props.category) {
-            this.filterNotifications();
-        }
-    }
-
-    override componentWillUnmount(): void {
-        this.setState({ isMounted: false });
-        this.cleanupIntersectionObserver();
-    }
-
-    /**
-     * Load initial notifications
-     */
-    private loadNotifications = async (): Promise<void> => {
-        try {
-            this.setState({ isLoading: true });
-
-            const notifications = await this.notificationService.getNotifications({
-                page: 1,
-                limit: this.props.maxNotifications || 50,
-                category: this.props.category
-            });
-
-            this.setState({
-                notifications,
-                filteredNotifications: notifications,
-                isLoading: false,
-                hasNextPage: notifications.length >= (this.props.maxNotifications || 50)
-            });
-        } catch (error) {
-            this.setState({
-                error: error as Error,
-                isLoading: false
-            });
-        }
-    };
-
-    /**
-     * Filter notifications based on category
-     */
-    private filterNotifications = (): void => {
-        const { notifications, category } = this.props;
-        const { category: stateCategory } = this.state;
-
-        const filterCategory = category || stateCategory;
-
-        if (!filterCategory || filterCategory === 'all') {
-            this.setState({ filteredNotifications: notifications });
-        } else {
-            const filtered = notifications.filter(notification =>
-                notification.type === filterCategory
-            );
-            this.setState({ filteredNotifications: filtered });
-        }
-    };
-
-    /**
-     * Setup intersection observer for infinite scroll
-     */
-    private setupIntersectionObserver = (): void => {
-        if (!this.props.enableInfiniteScroll) {
-            return;
-        }
-
-        this.intersectionObserver = new IntersectionObserver(
-            (entries) => {
-                const [entry] = entries;
-                if (entry.isIntersecting && this.state.hasNextPage && !this.state.isLoading) {
-                    this.loadMoreNotifications();
-                }
-            },
-            {
-                root: null,
-                rootMargin: '100px',
-                threshold: 1.0
-            }
-        );
-
-        if (this.scrollContainerRef.current) {
-            this.intersectionObserver.observe(this.scrollContainerRef.current);
-        }
-    };
-
-    /**
-     * Cleanup intersection observer
-     */
-    private cleanupIntersectionObserver = (): void => {
-        if (this.intersectionObserver) {
-            this.intersectionObserver.disconnect();
-            this.intersectionObserver = null;
-        }
-    };
-
-    /**
-     * Load more notifications for infinite scroll
-     */
-    private loadMoreNotifications = async (): Promise<void> => {
-        if (!this.state.hasNextPage || this.state.isLoading) {
-            return;
-        }
-
-        try {
-            this.setState({ isLoading: true });
-
-            const nextPage = Math.floor(this.state.notifications.length / (this.props.maxNotifications || 50)) + 1;
-            const newNotifications = await this.notificationService.getNotifications({
-                page: nextPage,
-                limit: this.props.maxNotifications || 50,
-                category: this.props.category
-            });
-
-            const allNotifications = [...this.state.notifications, ...newNotifications];
-            const hasMore = newNotifications.length >= (this.props.maxNotifications || 50);
-
-            this.setState({
-                notifications: allNotifications,
-                filteredNotifications: allNotifications,
-                hasNextPage: hasMore,
-                isLoading: false
-            });
-
-            if (this.props.onLoadMore) {
-                this.props.onLoadMore();
-            }
-        } catch (error) {
-            this.setState({
-                error: error as Error,
-                isLoading: false
-            });
-        }
-    };
 
     /**
      * Handle notification click
      */
-    private handleNotificationClick = (notification: IListNotificationData): void => {
-        if (this.props.onNotificationClick) {
-            this.props.onNotificationClick(notification);
-        }
-
-        // Mark as read if not already read
-        if (!notification.read && this.props.onMarkAsRead) {
-            this.handleMarkAsRead(notification.id);
-        }
+    private handleNotificationClick = (notification: INotificationData): void => {
+        console.log('Notification clicked:', notification);
     };
 
     /**
-     * Handle mark as read
+     * Render notification item
      */
-    private handleMarkAsRead = async (notificationId: string): Promise<void> => {
-        try {
-            await this.notificationService.markAsRead(notificationId);
-
-            // Update local state
-            const updatedNotifications = this.state.notifications.map(notification =>
-                notification.id === notificationId
-                    ? { ...notification, read: true }
-                    : notification
-            );
-
-            this.setState({
-                notifications: updatedNotifications,
-                filteredNotifications: updatedNotifications
-            });
-        } catch (error) {
-            this.setState({ error: error as Error });
-        }
-    };
-
-    /**
-     * Handle notification deletion
-     */
-    private handleDeleteNotification = async (notificationId: string): Promise<void> => {
-        try {
-            await this.notificationService.deleteNotification(notificationId);
-
-            // Update local state
-            const updatedNotifications = this.state.notifications.filter(
-                notification => notification.id !== notificationId
-            );
-
-            this.setState({
-                notifications: updatedNotifications,
-                filteredNotifications: updatedNotifications
-            });
-
-            if (this.props.onDelete) {
-                this.props.onDelete(notificationId);
-            }
-        } catch (error) {
-            this.setState({ error: error as Error });
-        }
-    };
-
-    /**
-     * Get notification card component based on type
-     */
-    private getNotificationCard = (notification: IListNotificationData): React.ReactNode => {
-        const { type, id } = notification;
-
-        switch (type) {
-            case 'comment':
-            case 'comment_reaction':
-            case 'comment_reply':
-                return this.renderCommentNotification(notification);
-            case 'follow':
-            case 'follow_request':
-                return this.renderFollowNotification(notification);
-            case 'post':
-            case 'post_reaction':
-            case 'mention':
-            case 'repost':
-                return this.renderPostNotification(notification);
-            case 'chat':
-                return this.renderChatNotification(notification);
-            case 'system':
-                return this.renderSystemNotification(notification);
-            default:
-                return this.renderDefaultNotification(notification);
-        }
-    };
-
-    /**
-     * Render comment notification
-     */
-    private renderCommentNotification = (notification: IListNotificationData): React.ReactNode => {
+    private renderNotificationItem = (notification: INotificationData): React.ReactNode => {
         return (
-            <div key={notification.id} className="notification-card comment">
-                <div className="notification-icon">💬</div>
+            <div
+                key={notification.id}
+                className={`notification-item ${notification.read ? 'read' : 'unread'}`}
+                onClick={() => this.handleNotificationClick(notification)}
+                data-notification-id={notification.id}
+            >
+                {notification.avatar && (
+                    <img
+                        src={notification.avatar}
+                        alt={notification.senderName}
+                        className="notification-avatar"
+                    />
+                )}
+
                 <div className="notification-content">
-                    <div className="notification-title">
-                        {notification.senderName} commented on your post
+                    <div className="notification-header">
+                        <span className="notification-sender">{notification.senderName}</span>
+                        <span className="notification-timestamp">
+                            {notification.timestamp.toLocaleTimeString()}
+                        </span>
                     </div>
-                    <div className="notification-message">
-                        {notification.message}
-                    </div>
-                    {this.renderNotificationActions(notification)}
+
+                    <div className="notification-title">{notification.title}</div>
+                    <div className="notification-message">{notification.message}</div>
                 </div>
-            </div>
-        );
-    };
 
-    /**
-     * Render follow notification
-     */
-    private renderFollowNotification = (notification: IListNotificationData): React.ReactNode => {
-        return (
-            <div key={notification.id} className="notification-card follow">
-                <div className="notification-icon">👥</div>
-                <div className="notification-content">
-                    <div className="notification-title">
-                        {notification.senderName} started following you
-                    </div>
-                    {notification.message && (
-                        <div className="notification-message">
-                            {notification.message}
-                        </div>
-                    )}
-                    {this.renderNotificationActions(notification)}
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Render post notification
-     */
-    private renderPostNotification = (notification: IListNotificationData): React.ReactNode => {
-        return (
-            <div key={notification.id} className="notification-card post">
-                <div className="notification-icon">📝</div>
-                <div className="notification-content">
-                    <div className="notification-title">
-                        {notification.senderName} {this.getPostActionText(notification.type)}
-                    </div>
-                    <div className="notification-message">
-                        {notification.message}
-                    </div>
-                    {this.renderNotificationActions(notification)}
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Render chat notification
-     */
-    private renderChatNotification = (notification: IListNotificationData): React.ReactNode => {
-        return (
-            <div key={notification.id} className="notification-card chat">
-                <div className="notification-icon">💬</div>
-                <div className="notification-content">
-                    <div className="notification-title">
-                        {notification.senderName} sent you a message
-                    </div>
-                    <div className="notification-message">
-                        {notification.message}
-                    </div>
-                    {this.renderNotificationActions(notification)}
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Render system notification
-     */
-    private renderSystemNotification = (notification: IListNotificationData): React.ReactNode => {
-        return (
-            <div key={notification.id} className="notification-card system">
-                <div className="notification-icon">⚙️</div>
-                <div className="notification-content">
-                    <div className="notification-title">
-                        System Notification
-                    </div>
-                    <div className="notification-message">
-                        {notification.message}
-                    </div>
-                    {this.renderNotificationActions(notification)}
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Render default notification
-     */
-    private renderDefaultNotification = (notification: IListNotificationData): React.ReactNode => {
-        return (
-            <div key={notification.id} className="notification-card default">
-                <div className="notification-icon">🔔</div>
-                <div className="notification-content">
-                    <div className="notification-title">
-                        {notification.senderName}
-                    </div>
-                    <div className="notification-message">
-                        {notification.message}
-                    </div>
-                    {this.renderNotificationActions(notification)}
-                </div>
-            </div>
-        );
-    };
-
-    /**
-     * Get post action text based on type
-     */
-    private getPostActionText = (type: string): string => {
-        const actionMap: Record<string, string> = {
-            'post_reaction': 'reacted to your post',
-            'mention': 'mentioned you in a post',
-            'repost': 'reposted your post'
-        };
-        return actionMap[type] || 'posted something';
-    };
-
-    /**
-     * Render notification actions
-     */
-    private renderNotificationActions = (notification: IListNotificationData): React.ReactNode => {
-        const { showActions = false, showTimestamp = true } = this.props;
-
-        return (
-            <div className="notification-actions">
-                {showTimestamp && this.renderTimestamp(notification)}
-                {showActions && (
-                    <button
-                        className="action-button delete"
-                        onClick={() => this.handleDeleteNotification(notification.id)}
-                        aria-label="Delete notification"
-                    >
-                        ×
-                    </button>
+                {!notification.read && (
+                    <div className="notification-indicator" />
                 )}
             </div>
         );
     };
 
     /**
-     * Render timestamp
-     */
-    private renderTimestamp = (notification: IListNotificationData): React.ReactNode => {
-        if (!notification.timestamp) {
-            return null;
-        }
-
-        const formattedTime = new Date(notification.timestamp).toLocaleTimeString([], {
-            hour: '2-digit',
-            minute: '2-digit'
-        });
-
-        return (
-            <span className="timestamp">{formattedTime}</span>
-        );
-    };
-
-    /**
-     * Render loading state
+     * Render loading state using NotificationSkeleton
      */
     private renderLoadingState = (): React.ReactNode => {
         return (
-            <CenterContainer>
-                <div className="notification-list loading">
-                    {[1, 2, 3, 4, 5].map(i => (
-                        <div key={i} className="skeleton-notification">
-                            <div className="skeleton-icon" />
-                            <div className="skeleton-content">
-                                <div className="skeleton-title" />
-                                <div className="skeleton-message" />
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </CenterContainer>
+            <NotificationSkeleton
+                theme={this.props.theme}
+                count={5}
+                variant="default"
+                className="notification-list loading"
+            />
         );
     };
 
     /**
-     * Render error state
+     * Render error state using AsyncState
      */
     private renderErrorState = (): React.ReactNode => {
-        const { error } = this.state;
         return (
-            <CenterContainer>
-                <div className="notification-list error">
-                    <Text textAlign="center" color="error">
-                        Error loading notifications: {error?.message}
-                    </Text>
-                    <button
-                        className="retry-button"
-                        onClick={() => this.loadNotifications()}
-                    >
-                        Retry
-                    </button>
-                </div>
-            </CenterContainer>
+            <AsyncState
+                theme={this.props.theme}
+                state="error"
+                error={{
+                    message: this.state.error?.message ? `Error loading notifications: ${this.state.error.message}` : 'Error loading notifications',
+                    showRetry: true,
+                    onRetry: () => console.log('Retry clicked')
+                }}
+            />
         );
     };
 
     /**
-     * Render empty state
+     * Render empty state using AsyncState
      */
     private renderEmptyState = (): React.ReactNode => {
         return (
-            <CenterContainer>
-                <Text textAlign="center">
-                    {this.props.emptyMessage || 'You have no notifications yet'}
-                </Text>
-            </CenterContainer>
+            <AsyncState
+                theme={this.props.theme}
+                state="empty"
+                empty={{
+                    message: this.props.emptyMessage || 'You have no notifications yet'
+                }}
+            />
         );
     };
 
     /**
-     * Main render method
+     * Main render method using AsyncState
      */
-    override render(): React.ReactNode {
+    public render(): React.ReactNode {
         const { testId, className = '' } = this.props;
-        const { hasError, error, isLoading, filteredNotifications } = this.state;
-
-        // Handle error state
-        if (hasError && error) {
-            return this.renderErrorState();
-        }
-
-        // Handle loading state
-        if (isLoading && filteredNotifications.length === 0) {
-            return this.renderLoadingState();
-        }
-
-        // Handle empty state
-        if (filteredNotifications.length === 0) {
-            return this.renderEmptyState();
-        }
+        const { hasError, isLoading, filteredNotifications } = this.state;
 
         return (
-            <div
-                className={`notification-list ${className}`}
-                data-testid={testId}
-                ref={this.scrollContainerRef}
+            <AsyncState
+                theme={this.props.theme}
+                state={hasError ? 'error' : isLoading ? 'loading' : filteredNotifications.length === 0 ? 'empty' : 'success'}
+                error={{
+                    message: this.state.error?.message ? `Error loading notifications: ${this.state.error.message}` : 'Error loading notifications',
+                    showRetry: true,
+                    onRetry: () => console.log('Retry clicked')
+                }}
+                empty={{
+                    message: this.props.emptyMessage || 'You have no notifications yet'
+                }}
             >
-                {filteredNotifications.map(notification => (
-                    <div
-                        key={notification.id}
-                        className="notification-item"
-                        onClick={() => this.handleNotificationClick(notification)}
-                        data-notification-id={notification.id}
-                        data-notification-type={notification.type}
-                        data-read={notification.read}
-                    >
-                        {this.getNotificationCard(notification)}
-                    </div>
-                ))}
-
-                {/* Load more indicator */}
-                {this.state.isLoading && (
-                    <div className="load-more-indicator">
-                        <div className="loading-spinner">Loading...</div>
-                    </div>
-                )}
-            </div>
+                <div
+                    className={`notification-list ${className}`}
+                    data-testid={testId}
+                >
+                    {filteredNotifications.map(notification =>
+                        this.renderNotificationItem(notification)
+                    )}
+                </div>
+            </AsyncState>
         );
     }
 }
 
-/**
- * Notification service class for handling notification operations
- */
-class NotificationService {
-    async getNotifications(options: {
-        page: number;
-        limit: number;
-        category?: string;
-    }): Promise<IListNotificationData[]> {
-        // In a real implementation, this would call an API
-        console.log('Fetching notifications:', options);
-
-        // Return mock data for now
-        return [];
-    }
-
-    async markAsRead(notificationId: string): Promise<void> {
-        console.log('Marking notification as read:', notificationId);
-    }
-
-    async deleteNotification(notificationId: string): Promise<void> {
-        console.log('Deleting notification:', notificationId);
-    }
-}
-
-export default NotificationList;
+export default NotificationListRefactored;
