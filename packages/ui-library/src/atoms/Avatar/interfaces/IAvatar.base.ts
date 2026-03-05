@@ -11,10 +11,10 @@
 import type { ReactNode } from 'react';
 import type { ComponentSize } from '../../../utils/types';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
+import type {
     IPureComponentProps
 } from '../../../shared/base/BaseClassComponent.types';
-import type { 
+import type {
     IDisplayConfig
 } from '../../../shared/interfaces/component-patterns';
 
@@ -42,7 +42,7 @@ export type AvatarFallback = 'initials' | 'icon' | 'placeholder';
  * - IDisplayConfig: value, label, description, placeholder, showLabel, showDescription, formatValue
  * - Component-specific: avatarVariant, avatarSize, src, alt, fallback, fallbackText, backgroundColor, textColor, borderColor, borderWidth
  */
-export interface IBaseAvatarProps extends 
+export interface IBaseAvatarProps extends
     IPureComponentProps,        // id, className, testId, children, theme, onClick, style, aria-label, role
     IDisplayConfig {            // value, label, description, placeholder, showLabel, showDescription, formatValue
     /** Avatar variant for visual styling */
@@ -83,6 +83,18 @@ export interface IBaseAvatarProps extends
 
     /** Status position */
     statusPosition?: 'top-right' | 'bottom-right' | 'top-left' | 'bottom-left';
+
+    /** Mouse enter handler */
+    onMouseEnter?: (event: React.MouseEvent<HTMLDivElement>) => void;
+
+    /** Mouse leave handler */
+    onMouseLeave?: (event: React.MouseEvent<HTMLDivElement>) => void;
+
+    /** Hover enter handler (from event handlers) */
+    onHoverEnter?: () => void;
+
+    /** Hover leave handler (from event handlers) */
+    onHoverLeave?: () => void;
 
     /** Override theme for proper typing */
     theme: ThemeTokens;
