@@ -16,4 +16,5 @@ export interface IPostStatsProps extends ISharedComponentProps {
     formatCount?: (count: number) => string;
     showZeros?: boolean;
     layout?: 'horizontal' | 'vertical';
+    useStatItem?: boolean; // NEW: Enable StatItem usage
 }

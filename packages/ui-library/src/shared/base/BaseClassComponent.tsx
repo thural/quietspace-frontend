@@ -1,209 +1,316 @@
 /**
- * Base Class Component - Enhanced for Pure Component Compatibility
- * 
- * Enhanced base component that supports both traditional class-based components
- * and pure presentational components with enterprise patterns.
- * 
+ * Base Class Components - Enhanced for Enterprise Maintainability
+ *
+ * Provides consistent patterns for class-based components in large-scale applications.
+ * Supports stateful components, pure components, safe state updates, error boundaries,
+ * and common lifecycle extension points.
+ *
  * @author QuietSpace UI Library
- * @version 3.0.0 - Pure Component Compatible
+ * @version 3.1.1 - Fixed lifecycle forwarding, removed unsafe theme getter, improved types
  */
-
 import * as React from 'react';
 import { Component, PureComponent, ReactNode } from 'react';
 
 /**
- * Base component props interface
+ * Base component props for all class-based components
+ *
+ * Provides common props for accessibility, testing, styling, and error handling.
+ *
+ * @interface IBaseComponentProps
+ * @since 3.0.0
+ * @public
  */
 export interface IBaseComponentProps {
+  /** CSS class name for styling */
   className?: string;
+  /** Child elements to render */
   children?: ReactNode;
+  /** Test ID for testing purposes */
   testId?: string;
+  /** HTML ID attribute */
   id?: string;
+  /** Click event handler */
   onClick?: (event: React.MouseEvent) => void;
+  /** Inline CSS styles */
   style?: React.CSSProperties;
+  /** ARIA label for accessibility */
+  'aria-label'?: string;
+  /** ARIA role for accessibility */
+  role?: string;
+  /** Opt-in to make this component an error boundary */
+  errorBoundary?: boolean;
 }
 
 /**
  * Base component state interface
+ *
+ * Provides common state properties for lifecycle management and error handling.
+ *
+ * @interface IBaseComponentState
+ * @since 3.0.0
+ * @public
  */
 export interface IBaseComponentState {
+  /** Whether component is mounted */
   mounted: boolean;
+  /** Whether component has encountered an error */
+  hasError?: boolean;
+  /** Error object if component has error */
+  error?: Error | null;
 }
 
 /**
- * Pure component props interface
+ * Props interface for pure components
+ *
+ * Extends base props with theme support for lightweight presentational components.
+ *
+ * @interface IPureComponentProps
+ * @extends IBaseComponentProps
+ * @since 3.0.0
+ * @public
  */
 export interface IPureComponentProps extends IBaseComponentProps {
+  /** Theme object for styling */
   theme?: any;
 }
 
 /**
- * Base Class Component
- * 
- * A base component class that provides common functionality
- * for all UI library components following enterprise patterns.
- * 
- * Enhanced to support pure component patterns while maintaining
- * backward compatibility with existing class-based components.
+ * Abstract base class for stateful class components
+ *
+ * Provides enterprise-grade patterns for class-based React components including
+ * lifecycle management, safe state updates, error boundary support, and common
+ * utility methods.
+ *
+ * @template P - Props type extending IBaseComponentProps
+ * @template S - State type extending IBaseComponentState
+ * @abstract
+ * @since 3.0.0
+ * @public
  */
-export abstract class BaseClassComponent<P extends IBaseComponentProps = IBaseComponentProps, S extends IBaseComponentState = IBaseComponentState> extends Component<P, S> {
+export abstract class BaseClassComponent<
+  P extends IBaseComponentProps = IBaseComponentProps,
+  S extends IBaseComponentState = IBaseComponentState
+> extends Component<P, S> {
+  private _isMounted = false;
+
   constructor(props: P) {
     super(props);
     this.state = {
       mounted: false,
-      ...this.getInitialState()
+      hasError: false,
+      error: null,
+      ...this.getInitialState(),
     } as S;
+
+    // Warn on deprecated lifecycle methods (helps legacy cleanup)
+    if (process.env.NODE_ENV !== 'production') {
+      const unsafeMethods = [
+        'UNSAFE_componentWillMount',
+        'UNSAFE_componentWillReceiveProps',
+        'UNSAFE_componentWillUpdate',
+      ];
+      for (const method of unsafeMethods) {
+        if (method in this) {
+          console.warn(
+            `[${this.constructor.name}] uses deprecated ${method}. ` +
+            'Migrate to modern patterns (componentDidMount, getDerivedStateFromProps, etc.)'
+          );
+        }
+      }
+    }
   }
 
   componentDidMount() {
+    this._isMounted = true;
     this.setState({ mounted: true });
     this.onMount();
   }
 
   componentWillUnmount() {
+    this._isMounted = false;
     this.setState({ mounted: false });
     this.onUnmount();
   }
 
-  /**
-   * Get initial state for the component
-   * Override this method to provide custom initial state
-   */
+  // ────────────────────────────────────────────────────────────────────────────────
+  // Protected lifecycle extension points (override when needed)
+  // ────────────────────────────────────────────────────────────────────────────────
+
   protected getInitialState(): Partial<S> {
     return {};
   }
 
-  /**
-   * Called when component mounts
-   * Override this method to perform setup actions
-   */
-  protected onMount(): void {
-    // Override in subclasses
+  protected onMount(): void { }
+
+  protected onUnmount(): void { }
+
+  protected componentDidUpdateImpl(
+    prevProps: Readonly<P>,
+    prevState: Readonly<S>,
+    snapshot?: any
+  ): void { }
+
+  protected shouldComponentUpdateImpl(
+    nextProps: Readonly<P>,
+    nextState: Readonly<S>
+  ): boolean {
+    return true;
   }
 
-  /**
-   * Called when component will unmount
-   * Override this method to perform cleanup actions
-   */
-  protected onUnmount(): void {
-    // Override in subclasses
+  getSnapshotBeforeUpdate?(
+    prevProps: Readonly<P>,
+    prevState: Readonly<S>
+  ): any;
+
+  // Forward React lifecycle methods to impl versions
+  public shouldComponentUpdate(nextProps: Readonly<P>, nextState: Readonly<S>): boolean {
+    return this.shouldComponentUpdateImpl(nextProps, nextState);
   }
 
-  /**
-   * Safe setState wrapper that checks if component is mounted
-   */
-  protected safeSetState(state: Partial<S> | ((prevState: Readonly<S>, props: Readonly<P>) => Partial<S> | S | Pick<S, keyof S> | null), callback?: () => void): void {
-    if (this.state.mounted) {
-      this.setState(state as any, callback);
+  public componentDidUpdate(prevProps: Readonly<P>, prevState: Readonly<S>, snapshot?: any): void {
+    this.componentDidUpdateImpl(prevProps, prevState, snapshot);
+  }
+
+  // ────────────────────────────────────────────────────────────────────────────────
+  // Safe state updates (prevents post-unmount setState errors)
+  // ────────────────────────────────────────────────────────────────────────────────
+
+  protected safeSetState(
+    updater: Partial<S> | ((prevState: Readonly<S>, props: Readonly<P>) => Partial<S> | S | null),
+    callback?: () => void
+  ): void {
+    if (!this._isMounted) {
+      if (process.env.NODE_ENV !== 'production') {
+        console.warn(
+          `[${this.constructor.name}] safeSetState called after unmount — update ignored.\n` +
+          'Common causes: async operations (fetch, setTimeout) completing after unmount.\n' +
+          'Solutions: use AbortController, cancel tokens, or check _isMounted manually.'
+        );
+      }
+      return;
     }
+    this.setState(updater as any, callback);
   }
 
+  // ────────────────────────────────────────────────────────────────────────────────
+  // Error Boundary support (opt-in via prop)
+  // ────────────────────────────────────────────────────────────────────────────────
+
+  static getDerivedStateFromError(error: Error): Partial<IBaseComponentState> {
+    return { hasError: true, error };
+  }
+
+  protected renderError?(error: Error): ReactNode;
+
+  // ────────────────────────────────────────────────────────────────────────────────
+  // Rendering
+  // ────────────────────────────────────────────────────────────────────────────────
+
   /**
-   * Render component content
-   * Must be implemented by subclasses
+   * Subclasses MUST implement this method.
+   * All JSX should live here — keeps render() clean and consistent.
    */
   protected abstract renderContent(): ReactNode;
 
   render(): ReactNode {
+    const { hasError, error } = this.state;
+
+    if (hasError && this.props.errorBoundary) {
+      return this.renderError?.(error!) ?? (
+        <div data-testid="error-fallback" role="alert">
+          Something went wrong. Please try again later.
+        </div>
+      );
+    }
+
     return this.renderContent();
+  }
+
+  // ────────────────────────────────────────────────────────────────────────────────
+  // Convenience getters (reduce boilerplate in subclasses)
+  // ────────────────────────────────────────────────────────────────────────────────
+
+  protected get testId(): string {
+    return this.props.testId ?? this.constructor.name.replace(/Component$/, '');
+  }
+
+  protected getAriaProps(extra: Record<string, any> = {}): Record<string, any> {
+    return {
+      'aria-label': this.props['aria-label'],
+      role: this.props.role,
+      ...extra,
+    };
   }
 }
 
 /**
- * Pure Component Base
- * 
- * Base class for pure presentational components that don't need
- * internal state management. Extends PureComponent for
- * performance optimization.
+ * Base class for pure (stateless) presentational components
  */
 export abstract class PureComponentBase<P extends IPureComponentProps = IPureComponentProps> extends PureComponent<P> {
   static displayName = 'PureComponentBase';
 
-  /**
-   * Render component content
-   * Must be implemented by subclasses
-   */
   protected abstract renderContent(): ReactNode;
 
   render(): ReactNode {
     return this.renderContent();
   }
+
+  protected get testId(): string {
+    return this.props.testId ?? this.constructor.name.replace(/Component$/, '');
+  }
+
+  protected getAriaProps(extra: Record<string, any> = {}): Record<string, any> {
+    return {
+      'aria-label': this.props['aria-label'],
+      role: this.props.role,
+      ...extra,
+    };
+  }
+
+  protected getTheme(): any {
+    return this.props.theme;
+  }
 }
 
 /**
- * Component Factory
- * 
- * Utility function to create components with appropriate base class
- * based on whether they need state management.
+ * Factory to create components with the appropriate base class
  */
 export function createComponent<P extends IBaseComponentProps>(
   hasState: boolean,
   renderContent: (props: P) => ReactNode
-) {
+): new (props: P) => BaseClassComponent<P> | PureComponentBase<P> {
   if (hasState) {
     return class extends BaseClassComponent<P> {
       protected renderContent(): ReactNode {
         return renderContent(this.props);
       }
     };
-  } else {
-    return class extends PureComponentBase<P> {
-      protected renderContent(): ReactNode {
-        return renderContent(this.props);
-      }
-    };
   }
-}
 
-/**
- * Theme-aware pure component helper
- * 
- * Helper function to create theme-aware pure components
- * with proper TypeScript typing and enterprise patterns.
- */
-export function createPureComponent<P extends IPureComponentProps>(
-  displayName: string,
-  renderContent: (props: P) => ReactNode
-) {
-  const component = class extends PureComponentBase<P> {
-    static displayName = displayName;
-
+  return class extends PureComponentBase<P> {
     protected renderContent(): ReactNode {
       return renderContent(this.props);
     }
   };
-
-  return component;
 }
 
 /**
- * Component type utilities
+ * Helper for creating named pure components
  */
-export type ComponentType<P = {}> =
-  | React.ComponentType<P>
-  | React.ComponentClass<P>
-  | React.ExoticComponent<P>;
-
-/**
- * HOC for pure components
- * 
- * Higher-order component wrapper for pure components
- * that need additional props injection.
- */
-export function withPureComponent<P extends IPureComponentProps>(
-  WrappedComponent: React.ComponentType<P>
-) {
-  const WithPureComponent = (props: P) => {
-    return <WrappedComponent {...props} />;
+export function createPureComponent<P extends IPureComponentProps>(
+  displayName: string,
+  renderContent: (props: P) => ReactNode
+): new (props: P) => PureComponentBase<P> {
+  return class extends PureComponentBase<P> {
+    static displayName = displayName;
+    protected renderContent(): ReactNode {
+      return renderContent(this.props);
+    }
   };
-
-  WithPureComponent.displayName = `withPureComponent(${WrappedComponent.displayName || WrappedComponent.name})`;
-
-  return WithPureComponent;
 }
 
-/**
- * Legacy compatibility exports
- */
+// ────────────────────────────────────────────────────────────────────────────────
+// Legacy / compatibility exports
+// ────────────────────────────────────────────────────────────────────────────────
 export { Component as ReactComponent };
 export { PureComponent as ReactPureComponent };

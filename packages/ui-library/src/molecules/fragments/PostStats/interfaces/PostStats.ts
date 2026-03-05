@@ -17,6 +17,7 @@ export interface IPostStatsProps extends ISharedComponentProps {
 
 export interface IPostStatsState {
     isMounted: boolean;
+    mounted: boolean; // Added for BaseClassComponent compatibility
     hasError: boolean;
     error: Error | null;
     stats: {

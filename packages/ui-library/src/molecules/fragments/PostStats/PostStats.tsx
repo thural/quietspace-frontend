@@ -1,6 +1,8 @@
 import React from 'react';
-import { BaseClassComponent } from "../../base/BaseClassComponent";
+import { BaseClassComponent } from "../../../shared/base/BaseClassComponent";
 import { IPostStatsProps, IPostStatsState } from './interfaces/PostStats';
+import { StatItem } from '../../stat';
+import type { StatItemVariant } from '../../stat/StatItem/interfaces';
 
 /**
  * Default count formatting function
@@ -86,17 +88,18 @@ class PostStats extends BaseClassComponent<IPostStatsProps, IPostStatsState> {
 
         this.state = {
             isMounted: false,
+            mounted: false, // Added for BaseClassComponent compatibility
             hasError: false,
             error: null,
             stats: this.postStatsService.extractStats(props.post, props.commentCount || 0)
         };
     }
 
-    override componentDidMount(): void {
+    componentDidMount(): void {
         this.setState({ isMounted: true });
     }
 
-    override componentDidUpdate(prevProps: IPostStatsProps): void {
+    componentDidUpdate(prevProps: IPostStatsProps): void {
         if (prevProps.post !== this.props.post ||
             prevProps.commentCount !== this.props.commentCount) {
             this.setState({
@@ -105,20 +108,41 @@ class PostStats extends BaseClassComponent<IPostStatsProps, IPostStatsState> {
         }
     }
 
-    override componentWillUnmount(): void {
+    componentWillUnmount(): void {
         this.setState({ isMounted: false });
     }
 
     /**
-     * Render individual stat item
+     * Render individual stat item using StatItem or custom implementation
+     * @param {string} label - Stat label
+     * @param {number} count - Stat value
+     * @param {string} icon - Stat icon
+     * @param {StatItemVariant} variant - Stat variant for different display styles
+     * @returns {React.ReactNode} Stat item component
      */
-    private renderStatItem = (label: string, count: number, icon?: string): React.ReactNode => {
+    private renderStatItem = (label: string, count: number, icon?: string, variant: StatItemVariant = 'default'): React.ReactNode => {
         const { showZeros = false, formatCount = defaultFormatCount } = this.props;
 
         if (!this.postStatsService.shouldShowStat(count, showZeros)) {
             return null;
         }
 
+        // Use StatItem if available, otherwise fall back to custom implementation
+        if (this.props.useStatItem) {
+            return (
+                <StatItem
+                    theme={this.props.theme}
+                    label={label}
+                    value={count}
+                    icon={icon}
+                    variant={variant}
+                    formatValue={(value: number | string) => formatCount(value)}
+                    showZeros={showZeros}
+                />
+            );
+        }
+
+        // Fallback to custom implementation for backward compatibility
         return (
             <div className="stat-item">
                 {icon && <span className="stat-icon">{icon}</span>}
@@ -131,7 +155,7 @@ class PostStats extends BaseClassComponent<IPostStatsProps, IPostStatsState> {
     /**
      * Render error state
      */
-    protected override renderError = (): React.ReactNode => {
+    protected renderError = (): React.ReactNode => {
         if (!this.state.hasError) return null;
 
         return (
@@ -144,7 +168,7 @@ class PostStats extends BaseClassComponent<IPostStatsProps, IPostStatsState> {
     /**
      * Main render method
      */
-    override render(): React.ReactNode {
+    render(): React.ReactNode {
         const {
             layout = 'horizontal',
             className,
