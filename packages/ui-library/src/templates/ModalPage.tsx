@@ -11,20 +11,18 @@
  * @version 6.0.0 - Enhanced Atomic Design
  */
 
-import * as React from 'react';
-import { PureComponent, forwardRef, ReactNode, RefObject } from 'react';
 import { css, cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../utils/types';
-import type { BaseComponentProps } from '../utils/types';
-import NotificationSystem from '../organisms/notification/NotificationSystem';
+import { forwardRef, PureComponent, ReactNode } from 'react';
 import type { INotificationConfig } from '../organisms/notification/NotificationSystem';
+import NotificationSystem from '../organisms/notification/NotificationSystem';
+import type { BaseComponentProps, ComponentSize } from '../utils/types';
 // Import atoms for atomic composition
 import Container from '../atoms/Container';
 import Text from '../atoms/Text';
-import Button from '../atoms/Button';
-import Image from '../atoms/Image';
-import StatusIndicator from '../atoms/StatusIndicator';
+// Import stat molecules for enhanced statistics display
+import StatItem from '../molecules/stat/StatItem';
+import type { StatItemVariant } from '../molecules/stat/StatItem/interfaces';
 
 /**
  * Modal page configuration interface
@@ -63,6 +61,17 @@ export interface IModalPageConfig {
   /** Whether to show notification queue indicator */
   showQueueIndicator?: boolean;
 
+  /** Whether to show statistics section */
+  showStats?: boolean;
+
+  /** Statistics to display */
+  stats?: Array<{
+    label: string;
+    value: number | string;
+    icon?: string;
+    variant?: StatItemVariant;
+  }>;
+
   /** Notification position */
   notificationPosition?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
@@ -71,6 +80,9 @@ export interface IModalPageConfig {
 
   /** Page padding */
   padding?: ComponentSize;
+
+  /** Base z-index for the modal */
+  baseZIndex?: number;
 
   /** Maximum width */
   maxWidth?: string | number;
@@ -102,7 +114,7 @@ export interface IModalPageProps extends Omit<BaseComponentProps, 'ref' | 'onCli
   maxNotifications?: number;
 
   /** Modal system handlers */
-  onModalAdd?: (modal: IModalConfig) => void;
+  onModalAdd?: (modal: IModalPageConfig) => void;
   onModalRemove?: (key: string) => void;
   onModalClearAll?: () => void;
 
@@ -386,6 +398,22 @@ class ModalPage extends PureComponent<IModalPageProps> {
                 )}
               </Container>
             )}
+          </Container>
+        )}
+
+        {/* Statistics Section */}
+        {config.showStats && config.stats && config.stats.length > 0 && (
+          <Container variant="default" className="modal-stats">
+            {config.stats.map((stat, index) => (
+              <StatItem
+                key={index}
+                theme={this.props.theme}
+                label={stat.label}
+                value={stat.value}
+                icon={stat.icon}
+                variant={stat.variant || 'compact'}
+              />
+            ))}
           </Container>
         )}
 

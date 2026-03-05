@@ -9,11 +9,10 @@
  * @version 1.0.0
  */
 
-import * as React from 'react';
 import type { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../../shared/base/BaseClassComponent';
+import type { IStatItemProps } from './interfaces';
 import { createStatItemStyles, getStatItemAnimationStyles } from './styles';
-import type { IStatItemProps, StatItemVariant } from './interfaces';
 
 /**
  * Stat Item Component State
@@ -154,7 +153,7 @@ export class StatItem extends BaseClassComponent<IStatItemProps, IStatItemState>
             ariaLabel
         } = this.props;
 
-        const theme = this.props.theme || {};
+        const theme = this.props.theme;
         const styles = createStatItemStyles(theme, variant);
         const animationStyles = getStatItemAnimationStyles();
 

@@ -8,24 +8,20 @@
  * @version 1.0.0
  */
 
-import * as React from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  ICenteredNavbarProps, 
+import * as React from 'react';
+import type {
+  ICenteredNavbarProps,
   IExtendedNavbarState,
-  NavbarItem,
-  ExtendedNavbarVariant,
-  ExtendedNavbarSize,
-  ExtendedNavbarPosition
-} from '../interfaces/ExtendedNavbars.types';
+  NavbarItem
+} from './interfaces/ExtendedNavbars.types';
 import {
   createExtendedNavbarStyles,
   createNavbarItemStyles,
   createNavbarLogoStyles
-} from '../styles/ExtendedNavbars.styles';
+} from './styles/ExtendedNavbars.styles';
 
 // Import atoms for composition
-import Text from '../../atoms/Text';
 
 /**
  * Centered Navbar Component
@@ -37,9 +33,9 @@ import Text from '../../atoms/Text';
 export class CenteredNavbar extends React.PureComponent<ICenteredNavbarProps, IExtendedNavbarState> {
   static defaultProps: Partial<ICenteredNavbarProps> = {
     variant: 'primary',
-    size = 'md',
-    position = 'fixed',
-    testId = 'centered-navbar'
+    size: 'md',
+    position: 'fixed',
+    testId: 'centered-navbar'
   };
 
   /**
@@ -87,7 +83,7 @@ export class CenteredNavbar extends React.PureComponent<ICenteredNavbarProps, IE
   private handleScroll = (): void => {
     const scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
     const isScrolled = scrollPosition > 50;
-    
+
     if (isScrolled !== this.state.isScrolled) {
       this.setState({ isScrolled });
     }
@@ -98,7 +94,7 @@ export class CenteredNavbar extends React.PureComponent<ICenteredNavbarProps, IE
    */
   private handleItemClick = (item: NavbarItem): void => {
     const { onItemClick } = this.props;
-    
+
     if (onItemClick) {
       onItemClick(item);
     }
@@ -112,7 +108,7 @@ export class CenteredNavbar extends React.PureComponent<ICenteredNavbarProps, IE
       console.warn('CenteredNavbar: items prop is required and cannot be empty');
       return false;
     }
-    
+
     return true;
   };
 
@@ -139,7 +135,7 @@ export class CenteredNavbar extends React.PureComponent<ICenteredNavbarProps, IE
   private splitItems = (): { left: NavbarItem[], right: NavbarItem[] } => {
     const { items } = this.props;
     const midPoint = Math.floor(items.length / 2);
-    
+
     return {
       left: items.slice(0, midPoint),
       right: items.slice(midPoint)
@@ -151,14 +147,14 @@ export class CenteredNavbar extends React.PureComponent<ICenteredNavbarProps, IE
    */
   private renderNavbarItem = (item: NavbarItem): React.ReactNode => {
     const { theme, variant } = this.props;
-    
+
     const itemStyles = createNavbarItemStyles(theme, {
       active: item.active,
       disabled: item.disabled,
       variant,
       type: 'centered'
     });
-    
+
     return (
       <button
         key={item.id}
@@ -239,23 +235,23 @@ export class CenteredNavbar extends React.PureComponent<ICenteredNavbarProps, IE
         role="navigation"
         aria-label="Centered navigation"
       >
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%',
           position: 'relative'
         }}>
           {/* Left Navigation */}
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
             gap: navbarTheme.spacing.md,
             flex: 1
           }}>
             {left.map(item => this.renderNavbarItem(item))}
           </div>
-          
+
           {/* Center Logo */}
           <div className={logoStyles}>
             {typeof logo === 'string' ? (
@@ -264,11 +260,11 @@ export class CenteredNavbar extends React.PureComponent<ICenteredNavbarProps, IE
               logo
             )}
           </div>
-          
+
           {/* Right Navigation */}
-          <div style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
             gap: navbarTheme.spacing.md,
             flex: 1,
             justifyContent: 'flex-end'

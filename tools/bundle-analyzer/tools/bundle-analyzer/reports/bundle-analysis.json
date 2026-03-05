@@ -1,0 +1,131 @@
+{
+  "totalESMSize": 0,
+  "totalCJSSize": 0,
+  "totalGZIPSize": 0,
+  "modules": [
+    {
+      "name": "core-contracts",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-logging",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-caching",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-dependency-injection",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-network",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-theming",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-websocket",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-authentication",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-data-service",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-error",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-state-management",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-auth-basic",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-auth-mfa",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-auth-providers",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    },
+    {
+      "name": "core-auth-security",
+      "esmSize": 0,
+      "cjsSize": 0,
+      "gzipSize": 0,
+      "buildTime": 0,
+      "status": "error"
+    }
+  ],
+  "recommendations": [
+    "✅ Bundle sizes are within acceptable limits"
+  ],
+  "timestamp": "2026-03-05T13:23:27.464Z"
+}

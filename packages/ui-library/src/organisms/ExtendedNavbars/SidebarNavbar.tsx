@@ -8,25 +8,21 @@
  * @version 1.0.0
  */
 
-import * as React from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  ISidebarNavbarProps, 
+import * as React from 'react';
+import type {
   IExtendedNavbarState,
-  NavbarItem,
-  ExtendedNavbarVariant,
-  ExtendedNavbarSize,
-  ExtendedNavbarPosition
-} from '../interfaces/ExtendedNavbars.types';
+  ISidebarNavbarProps,
+  NavbarItem
+} from './interfaces/ExtendedNavbars.types';
 import {
   createExtendedNavbarStyles,
   createNavbarItemStyles,
   createNavbarLogoStyles,
   createNavbarUserMenuStyles
-} from '../styles/ExtendedNavbars.styles';
+} from './styles/ExtendedNavbars.styles';
 
 // Import atoms for composition
-import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
 
 /**
@@ -61,11 +57,11 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
   /**
    * Component did update - handle prop changes
    */
-  public componentDidUpdate(prevProps: ISidebarNavbarProps): void => {
+  public componentDidUpdate(prevProps: ISidebarNavbarProps): void {
     if (prevProps.collapsed !== this.props.collapsed) {
       this.setState({ collapsed: this.props.collapsed || false });
     }
-  }
+  };
 
   /**
    * Handle collapse toggle
@@ -73,7 +69,7 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
   private handleCollapseToggle = (): void => {
     const newCollapsed = !this.state.collapsed;
     this.setState({ collapsed: newCollapsed });
-    
+
     if (this.props.onCollapseToggle) {
       this.props.onCollapseToggle(newCollapsed);
     }
@@ -84,7 +80,7 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
    */
   private handleItemClick = (item: NavbarItem): void => {
     const { onItemClick } = this.props;
-    
+
     if (onItemClick) {
       onItemClick(item);
     }
@@ -107,7 +103,7 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
       console.warn('SidebarNavbar: items prop is required and cannot be empty');
       return false;
     }
-    
+
     return true;
   };
 
@@ -134,7 +130,7 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
   private renderNavbarItem = (item: NavbarItem, level: number = 0): React.ReactNode => {
     const { theme, variant } = this.props;
     const { collapsed, activeDropdown } = this.state;
-    
+
     const hasChildren = item.children && item.children.length > 0;
     const isActive = activeDropdown === item.id;
     const itemStyles = createNavbarItemStyles(theme, {
@@ -143,7 +139,7 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
       variant,
       type: 'sidebar'
     });
-    
+
     return (
       <div key={item.id} style={{ marginLeft: `${level * 16}px` }}>
         <button
@@ -177,7 +173,7 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
             </span>
           )}
         </button>
-        
+
         {hasChildren && isActive && !collapsed && (
           <div style={{ marginTop: theme.spacing.xs }}>
             {item.children!.map(child => this.renderNavbarItem(child, level + 1))}
@@ -193,11 +189,11 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
   private renderUserMenu = (): React.ReactNode => {
     const { theme, user, variant } = this.props;
     const { collapsed } = this.state;
-    
+
     if (!user) return null;
-    
+
     const userMenuStyles = createNavbarUserMenuStyles(theme, { variant });
-    
+
     return (
       <div className={userMenuStyles}>
         <img
@@ -206,7 +202,7 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
           className="user-avatar"
           title={user.name}
         />
-        
+
         {!collapsed && (
           <div className="user-info">
             <div className="user-name">{user.name}</div>
@@ -290,15 +286,15 @@ export class SidebarNavbar extends React.PureComponent<ISidebarNavbarProps, IExt
             )}
           </div>
         )}
-        
+
         {/* Navigation Items */}
         <div style={{ flex: 1, overflowY: 'auto' }}>
           {items.map(item => this.renderNavbarItem(item))}
         </div>
-        
+
         {/* User Menu */}
         {user && this.renderUserMenu()}
-        
+
         {/* Collapse Toggle */}
         <div style={{ padding: navbarTheme.spacing.md }}>
           <Button

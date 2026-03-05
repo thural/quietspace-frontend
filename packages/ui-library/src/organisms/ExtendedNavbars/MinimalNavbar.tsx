@@ -8,24 +8,20 @@
  * @version 1.0.0
  */
 
-import * as React from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-  IMinimalNavbarProps, 
+import * as React from 'react';
+import type {
   IExtendedNavbarState,
-  NavbarItem,
-  ExtendedNavbarVariant,
-  ExtendedNavbarSize,
-  ExtendedNavbarPosition
-} from '../interfaces/ExtendedNavbars.types';
+  IMinimalNavbarProps,
+  NavbarItem
+} from './interfaces/ExtendedNavbars.types';
 import {
   createExtendedNavbarStyles,
   createNavbarItemStyles,
   createNavbarLogoStyles
-} from '../styles/ExtendedNavbars.styles';
+} from './styles/ExtendedNavbars.styles';
 
 // Import atoms for composition
-import Text from '../../atoms/Text';
 
 /**
  * Minimal Navbar Component
@@ -37,9 +33,9 @@ import Text from '../../atoms/Text';
 export class MinimalNavbar extends React.PureComponent<IMinimalNavbarProps, IExtendedNavbarState> {
   static defaultProps: Partial<IMinimalNavbarProps> = {
     variant: 'primary',
-    size = 'md',
-    position = 'fixed',
-    testId = 'minimal-navbar'
+    size: 'md',
+    position: 'fixed',
+    testId: 'minimal-navbar'
   };
 
   /**
@@ -87,7 +83,7 @@ export class MinimalNavbar extends React.PureComponent<IMinimalNavbarProps, IExt
   private handleScroll = (): void => {
     const scrollPosition = window.pageYOffset || document.documentElement.scrollTop;
     const isScrolled = scrollPosition > 50;
-    
+
     if (isScrolled !== this.state.isScrolled) {
       this.setState({ isScrolled });
     }
@@ -98,7 +94,7 @@ export class MinimalNavbar extends React.PureComponent<IMinimalNavbarProps, IExt
    */
   private handleActionClick = (item: NavbarItem): void => {
     const { onActionClick } = this.props;
-    
+
     if (onActionClick) {
       onActionClick(item);
     }
@@ -113,7 +109,7 @@ export class MinimalNavbar extends React.PureComponent<IMinimalNavbarProps, IExt
       console.warn('MinimalNavbar: either logo or actions prop is required');
       return false;
     }
-    
+
     return true;
   };
 
@@ -139,14 +135,14 @@ export class MinimalNavbar extends React.PureComponent<IMinimalNavbarProps, IExt
    */
   private renderActionItem = (item: NavbarItem): React.ReactNode => {
     const { theme, variant } = this.props;
-    
+
     const itemStyles = createNavbarItemStyles(theme, {
       active: item.active,
       disabled: item.disabled,
       variant,
       type: 'minimal'
     });
-    
+
     return (
       <button
         key={item.id}
@@ -157,11 +153,11 @@ export class MinimalNavbar extends React.PureComponent<IMinimalNavbarProps, IExt
           padding: theme.spacing.sm,
           borderRadius: theme.radius.full,
           background: theme.colors.background.secondary,
-          border: `1px solid ${theme.colors.border.primary}`,
+          border: `1px solid ${theme.colors.border.dark}`,
           color: theme.colors.text.primary
         }}
       >
-        {item.icon && <span>{item.icon}</span>
+        {item.icon && <span>{item.icon}</span>}
         {item.label && <span>{item.label}</span>}
       </button>
     );
@@ -219,9 +215,9 @@ export class MinimalNavbar extends React.PureComponent<IMinimalNavbarProps, IExt
         role="navigation"
         aria-label="Minimal navigation"
       >
-        <div style={{ 
-          display: 'flex', 
-          alignItems: 'center', 
+        <div style={{
+          display: 'flex',
+          alignItems: 'center',
           justifyContent: 'space-between',
           width: '100%'
         }}>
@@ -235,13 +231,13 @@ export class MinimalNavbar extends React.PureComponent<IMinimalNavbarProps, IExt
               )}
             </div>
           )}
-          
+
           {/* Actions */}
           {actions && actions.length > 0 && (
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: navbarTheme.spacing.sm 
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: navbarTheme.spacing.sm
             }}>
               {actions.map(item => this.renderActionItem(item))}
             </div>

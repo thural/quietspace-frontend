@@ -9,12 +9,11 @@
  * @version 1.0.0
  */
 
-import * as React from 'react';
 import type { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../../shared/base/BaseClassComponent';
 import StatItem from '../StatItem';
-import { createStatGroupStyles, createStatGroupBorderedStyles, getStatGroupHighlightedStyles, getStatGroupResponsiveStyles } from './styles/StatGroup.styles';
-import type { IStatGroupProps, StatGroupLayout, IStatConfig } from './interfaces';
+import type { IStatConfig, IStatGroupProps } from './interfaces';
+import { createStatGroupBorderedStyles, createStatGroupStyles, getStatGroupHighlightedStyles, getStatGroupResponsiveStyles } from './styles/StatGroup.styles';
 
 /**
  * Stat Group Component State
@@ -138,7 +137,7 @@ export class StatGroup extends BaseClassComponent<IStatGroupProps, IStatGroupSta
             ariaLabel
         } = this.props;
 
-        const theme = this.props.theme || {};
+        const theme = this.props.theme;
         const baseStyles = createStatGroupStyles(theme, layout);
         const borderedStyles = showBorders ? createStatGroupBorderedStyles(theme, layout) : '';
         const highlightedStyles = highlighted ? getStatGroupHighlightedStyles() : '';
