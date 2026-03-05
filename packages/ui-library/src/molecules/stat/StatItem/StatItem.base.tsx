@@ -6,46 +6,53 @@
  * Tree-shakable and performance-optimized.
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0 - Atomic Architecture
+ * @version 2.0.0 - Atomic Architecture with Generalized Interfaces
  */
 
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../../shared/base/BaseClassComponent';
+import type {
+    IThemedComponentProps,
+    IDisplayConfig,
+    IIconConfig,
+    ComponentVariant,
+    ComponentSize
+} from '../../../shared/interfaces/component-patterns';
+import type { StatItemVariant, ITrendConfig } from './interfaces';
 
 /**
  * Base Stat Item Props - Single Responsibility: Display Only
+ * Extends generalized interfaces with component-specific properties
  */
-export interface IBaseStatItemProps {
-    /** Theme tokens object - required for enterprise consistency */
-    theme: ThemeTokens;
+export interface IBaseStatItemProps extends
+    IThemedComponentProps,
+    IDisplayConfig,
+    IIconConfig {
+    /** Display variant for different contexts */
+    variant?: StatItemVariant;
 
-    /** Stat value to display */
-    value: number | string;
+    /** Whether to show zero values */
+    showZeros?: boolean;
 
-    /** Stat label text */
-    label: string;
+    /** Whether stat should be highlighted */
+    highlighted?: boolean;
 
-    /** Optional icon or element to display */
-    icon?: string | ReactNode;
+    /** Trend configuration for trend variant */
+    trendConfig?: ITrendConfig;
 
-    /** Display variant for basic contexts */
-    variant?: 'default' | 'compact' | 'large' | 'count';
-
+    // Component-specific extensions
     /** Custom CSS class name */
     className?: string;
 
     /** Test ID for testing */
     testId?: string;
 
-    /** Custom value formatting function */
-    formatValue?: (value: number | string) => string;
-
-    /** Whether to show zero values */
-    showZeros?: boolean;
-
     /** Accessibility label */
     ariaLabel?: string;
+
+    // Override theme type for proper typing
+    theme: ThemeTokens;
 }
 
 /**

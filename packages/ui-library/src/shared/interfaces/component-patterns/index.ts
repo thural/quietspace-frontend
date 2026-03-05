@@ -16,7 +16,14 @@ export type { IBaseComponentProps, IThemedComponentProps, IDisplayComponentProps
 export type { ILayoutConfig, IGridConfig, IFlexConfig } from './layout-patterns';
 
 // Interaction pattern interfaces
-export type { IInteractionConfig, IAnimationConfig, IEventHandlers } from './interaction-patterns';
+export type {
+  IInteractionConfig,
+  IAnimationConfig,
+  IEventHandlers,
+  IClickInteractionConfig,
+  IHoverInteractionConfig,
+  ITouchInteractionConfig
+} from './interaction-patterns';
 
 // State pattern interfaces
 export type { IStateConfig, ILoadingConfig, IValidationConfig } from './state-patterns';

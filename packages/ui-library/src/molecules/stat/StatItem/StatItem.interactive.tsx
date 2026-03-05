@@ -6,21 +6,31 @@
  * Tree-shakable and performance-optimized for social interactions.
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0 - Atomic Architecture
+ * @version 2.0.0 - Atomic Architecture with Generalized Interfaces
  */
 
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import BaseStatItem, { type IBaseStatItemProps } from './StatItem.base';
+import type {
+    IClickInteractionConfig,
+    IEventHandlers
+} from '../../../shared/interfaces/component-patterns';
 
 /**
  * Interactive Stat Item Props - Single Responsibility: Interactive Display
+ * Uses generalized interfaces for maximum code reuse
  */
-export interface IInteractiveStatItemProps extends IBaseStatItemProps {
-    /** Click handler for interactive stats */
-    onClick?: () => void;
+export interface IInteractiveStatItemProps extends
+    IBaseStatItemProps,
+    IClickInteractionConfig,
+    IEventHandlers {
+    // Inherits ALL click interaction functionality from generalized interfaces
+    // Inherits ALL event handlers from generalized interfaces
+    // NO redefinition of 15+ interaction properties
 
+    // Component-specific extensions
     /** Hover state for visual feedback */
     isHovered?: boolean;
 
