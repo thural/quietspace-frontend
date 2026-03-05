@@ -1,23 +1,17 @@
-import * as React from 'react';
-import type { ReactNode } from 'react';
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type {
-  IUserProfileProps,
-  IUserProfileState,
-  UserProfileUser,
-  UserProfileAction,
-  UserProfileSection
-} from './interfaces/IUserProfile';
+import React, { ReactNode } from 'react';
+import { StatGroup } from '../stat';
+import type { IStatConfig } from '../stat/StatGroup/interfaces';
+import { IUserProfileProps, IUserProfileState, UserProfileAction, UserProfileSection, UserProfileUser } from './interfaces/IUserProfile';
 import {
-  createUserProfileStyles,
   createResponsiveStyles,
-  createUserProfileAnimations
+  createUserProfileAnimations,
+  createUserProfileStyles
 } from './styles/UserProfile.styles';
 // Import atoms for atomic composition
 import Button from '../../atoms/Button';
-import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
 
 /**
  * UserProfile Component
@@ -381,7 +375,7 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
   };
 
   /**
-   * Render user stats
+   * Render user stats using StatGroup
    */
   private renderUserStats = (user: UserProfileUser): ReactNode => {
     const { statsRender } = this.props;
@@ -392,36 +386,39 @@ class UserProfile extends React.PureComponent<IUserProfileProps, IUserProfileSta
 
     if (!user.stats) return null;
 
+    const stats: IStatConfig[] = [
+      {
+        label: 'Followers',
+        value: user.stats.followers || 0,
+        variant: 'profile' as const
+      },
+      {
+        label: 'Following',
+        value: user.stats.following || 0,
+        variant: 'profile' as const
+      },
+      {
+        label: 'Posts',
+        value: user.stats.posts || 0,
+        variant: 'profile' as const
+      },
+      {
+        label: 'Likes',
+        value: user.stats.likes || 0,
+        variant: 'profile' as const
+      }
+    ];
+
     return (
-      <div className="user-profile-stats">
-        {user.stats.followers !== undefined && (
-          <div className="user-profile-stat">
-            <span className="user-profile-stat-value">{user.stats.followers.toLocaleString()}</span>
-            <span className="user-profile-stat-label">Followers</span>
-          </div>
-        )}
-
-        {user.stats.following !== undefined && (
-          <div className="user-profile-stat">
-            <span className="user-profile-stat-value">{user.stats.following.toLocaleString()}</span>
-            <span className="user-profile-stat-label">Following</span>
-          </div>
-        )}
-
-        {user.stats.posts !== undefined && (
-          <div className="user-profile-stat">
-            <span className="user-profile-stat-value">{user.stats.posts.toLocaleString()}</span>
-            <span className="user-profile-stat-label">Posts</span>
-          </div>
-        )}
-
-        {user.stats.likes !== undefined && (
-          <div className="user-profile-stat">
-            <span className="user-profile-stat-value">{user.stats.likes.toLocaleString()}</span>
-            <span className="user-profile-stat-label">Likes</span>
-          </div>
-        )}
-      </div>
+      <StatGroup
+        theme={this.props.theme}
+        stats={stats}
+        layout="horizontal"
+        spacing="md"
+        showBorders={true}
+        className="user-profile-stats"
+        testId="user-profile-stats"
+      />
     );
   };
 
