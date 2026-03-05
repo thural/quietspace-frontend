@@ -1,6 +1,8 @@
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import React, { PureComponent, ReactNode } from 'react';
+import { StatItem } from '../../stat';
+import type { StatItemVariant } from '../../stat/StatItem/interfaces';
 
 /**
  * Profile stats data interface
@@ -21,13 +23,13 @@ export interface IProfileStatsData {
 export interface IProfileStatsProps {
     /** Theme tokens object - required for enterprise consistency */
     theme: ThemeTokens;
-    
+
     /** Profile stats data */
     stats: IProfileStatsData;
-    
+
     /** Layout direction */
     layout?: 'horizontal' | 'vertical';
-    
+
     /** Stats to show */
     showFollowers?: boolean;
     showFollowing?: boolean;
@@ -36,20 +38,20 @@ export interface IProfileStatsProps {
     showShares?: boolean;
     showJoinDate?: boolean;
     showLastActive?: boolean;
-    
+
     /** Compact mode */
     compact?: boolean;
-    
+
     /** Spacing between stats */
     spacing?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-    
+
     /** Click handlers */
     onFollowersClick?: () => void;
     onFollowingClick?: () => void;
     onPostsClick?: () => void;
     onLikesClick?: () => void;
     onSharesClick?: () => void;
-    
+
     /** Custom stat component */
     StatComponent?: React.ComponentType<{
         label: string;
@@ -57,10 +59,10 @@ export interface IProfileStatsProps {
         icon?: string;
         onClick?: () => void;
     }>;
-    
+
     /** Additional CSS class name */
     className?: string;
-    
+
     /** Test ID for testing */
     testId?: string;
 }
@@ -102,7 +104,7 @@ const createProfileStatsStyles = (theme: ThemeTokens, props: IProfileStatsProps)
             border: 1px solid ${theme.colors.border.light};
             border-radius: ${theme.radius.lg};
         `,
-        
+
         statItem: css`
             display: flex;
             flex-direction: column;
@@ -127,13 +129,13 @@ const createProfileStatsStyles = (theme: ThemeTokens, props: IProfileStatsProps)
                 transform: translateY(0);
             }
         `,
-        
+
         statIcon: css`
             font-size: ${compact ? theme.typography.fontSize.lg : theme.typography.fontSize['2xl']};
             margin-bottom: ${theme.spacing.xs};
             opacity: 0.8;
         `,
-        
+
         statValue: css`
             font-size: ${compact ? theme.typography.fontSize.lg : theme.typography.fontSize.xl};
             font-weight: ${theme.typography.fontWeight.bold};
@@ -141,7 +143,7 @@ const createProfileStatsStyles = (theme: ThemeTokens, props: IProfileStatsProps)
             margin: 0;
             line-height: 1;
         `,
-        
+
         statLabel: css`
             font-size: ${compact ? theme.typography.fontSize.sm : theme.typography.fontSize.base};
             color: ${theme.colors.text.secondary};
@@ -251,14 +253,15 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
     };
 
     /**
-     * Renders individual stat item
+     * Renders individual stat item using StatItem component
      * @param {string} label - Stat label
      * @param {number | string} value - Stat value
      * @param {string} icon - Stat icon
      * @param {() => void} onClick - Click handler
+     * @param {StatItemVariant} variant - Stat variant for different display styles
      * @returns {ReactNode} Stat item component
      */
-    private renderStatItem = (label: string, value: number | string, icon?: string, onClick?: () => void): ReactNode => {
+    private renderStatItem = (label: string, value: number | string, icon?: string, onClick?: () => void, variant: StatItemVariant = 'default'): ReactNode => {
         const { StatComponent } = this.props;
         const { isHovered } = this.state;
         const styles = createProfileStatsStyles(this.props.theme, this.props);
@@ -275,17 +278,15 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
         }
 
         return (
-            <div
-                className={styles.statItem}
+            <StatItem
+                theme={this.props.theme}
+                label={label}
+                value={value}
+                icon={icon}
+                variant={variant}
                 onClick={onClick}
-                style={{
-                    transform: isHovered && onClick ? 'translateY(-2px)' : 'translateY(0)'
-                }}
-            >
-                {icon && <div className={styles.statIcon}>{icon}</div>}
-                <div className={styles.statValue}>{value}</div>
-                <div className={styles.statLabel}>{label}</div>
-            </div>
+                highlighted={isHovered && onClick ? true : false}
+            />
         );
     };
 
@@ -294,22 +295,22 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
      * @returns {ReactNode} Rendered component
      */
     public render(): ReactNode {
-        const { 
-            stats, 
-            showFollowers, 
-            showFollowing, 
-            showPosts, 
-            showLikes, 
-            showShares, 
-            showJoinDate, 
+        const {
+            stats,
+            showFollowers,
+            showFollowing,
+            showPosts,
+            showLikes,
+            showShares,
+            showJoinDate,
             showLastActive,
-            onFollowersClick, 
-            onFollowingClick, 
-            onPostsClick, 
-            onLikesClick, 
+            onFollowersClick,
+            onFollowingClick,
+            onPostsClick,
+            onLikesClick,
             onSharesClick,
-            className, 
-            testId 
+            className,
+            testId
         } = this.props;
         const { isHovered } = this.state;
         const styles = createProfileStatsStyles(this.props.theme, this.props);
@@ -326,7 +327,8 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
                         'Followers',
                         this.formatNumber(stats.followersCount),
                         '👥',
-                        onFollowersClick
+                        onFollowersClick,
+                        this.props.compact ? 'compact' : 'profile'
                     )
                 )}
 
@@ -335,7 +337,8 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
                         'Following',
                         this.formatNumber(stats.followingCount),
                         '👤',
-                        onFollowingClick
+                        onFollowingClick,
+                        this.props.compact ? 'compact' : 'profile'
                     )
                 )}
 
@@ -344,7 +347,8 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
                         'Posts',
                         this.formatNumber(stats.postsCount),
                         '📝',
-                        onPostsClick
+                        onPostsClick,
+                        this.props.compact ? 'compact' : 'profile'
                     )
                 )}
 
@@ -353,7 +357,8 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
                         'Likes',
                         this.formatNumber(stats.likesCount),
                         '❤️',
-                        onLikesClick
+                        onLikesClick,
+                        this.props.compact ? 'compact' : 'profile'
                     )
                 )}
 
@@ -362,7 +367,8 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
                         'Shares',
                         this.formatNumber(stats.sharesCount),
                         '🔗',
-                        onSharesClick
+                        onSharesClick,
+                        this.props.compact ? 'compact' : 'profile'
                     )
                 )}
 
@@ -371,7 +377,8 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
                         'Joined',
                         new Date(stats.joinDate).toLocaleDateString(),
                         '📅',
-                        undefined
+                        undefined,
+                        this.props.compact ? 'compact' : 'profile'
                     )
                 )}
 
@@ -380,7 +387,8 @@ class ProfileStats extends PureComponent<IProfileStatsProps, IProfileStatsState>
                         'Last Active',
                         new Date(stats.lastActive).toLocaleDateString(),
                         '⏰',
-                        undefined
+                        undefined,
+                        this.props.compact ? 'compact' : 'profile'
                     )
                 )}
             </div>
