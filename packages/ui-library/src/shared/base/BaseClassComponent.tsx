@@ -9,7 +9,7 @@
  * @version 3.1.1 - Fixed lifecycle forwarding, removed unsafe theme getter, improved types
  */
 import * as React from 'react';
-import { Component, PureComponent, ReactNode } from 'react';
+import { Component, PureComponent, ReactNode, MouseEvent, CSSProperties } from 'react';
 
 /**
  * Base component props for all class-based components
@@ -30,9 +30,9 @@ export interface IBaseComponentProps {
   /** HTML ID attribute */
   id?: string;
   /** Click event handler */
-  onClick?: (event: React.MouseEvent) => void;
+  onClick?: (event: MouseEvent) => void;
   /** Inline CSS styles */
-  style?: React.CSSProperties;
+  style?: CSSProperties;
   /** ARIA label for accessibility */
   'aria-label'?: string;
   /** ARIA role for accessibility */

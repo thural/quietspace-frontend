@@ -14,6 +14,8 @@
 - [♻️ DRY Composition Guide](./patterns/DRY_COMPOSITION_GUIDE.md) - Eliminate duplication
 
 ### 📋 **Development Guidelines**
+- [🎯 Component Design Principles](./guidelines/COMPONENT_DESIGN_PRINCIPLES.md) - Core design principles
+- [🏗️ BaseClassComponent Guide](./guidelines/BASE_CLASS_COMPONENT_GUIDE.md) - Complete base component usage
 - [🎯 Class-Based Component Guidelines](./guidelines/CLASS_BASED_COMPONENT_GUIDELINES.md) - Comprehensive class patterns
 - [🔧 Class-Based Service Guide](./guidelines/CLASS_BASED_SERVICE_GUIDE.md) - Service layer patterns
 - [🔐 Authentication Decoupling Guide](./guidelines/AUTHENTICATION_DECOUPLING_GUIDE.md) - Auth patterns
@@ -39,6 +41,7 @@ docs/ui-library/
 │   └── DRY_COMPOSITION_GUIDE.md    # DRY principles
 ├── 📋 guidelines/                  # Development guidelines
 │   ├── COMPONENT_DESIGN_PRINCIPLES.md # Core design principles
+│   ├── BASE_CLASS_COMPONENT_GUIDE.md # BaseClassComponent usage guide
 │   ├── CLASS_BASED_COMPONENT_GUIDELINES.md # Class components
 │   ├── CLASS_BASED_SERVICE_GUIDE.md # Service layer
 │   └── AUTHENTICATION_DECOUPLING_GUIDE.md # Authentication
@@ -56,12 +59,13 @@ docs/ui-library/
 
 ### **New Component Development**
 1. 📖 Read [Component Design Principles](./guidelines/COMPONENT_DESIGN_PRINCIPLES.md)
-2. 🧬 Choose atomic level from [Atomic Design Patterns](./patterns/ATOMIC_DESIGN_PATTERNS.md)
-3. 🏗️ Follow [Component Architecture](./architecture/COMPONENT_ARCHITECTURE.md)
-4. 🔧 Implement using [Class-Based Guidelines](./guidelines/CLASS_BASED_COMPONENT_GUIDELINES.md)
-5. 🔗 Apply [Decoupled Patterns](./patterns/DECOUPLED_COMPONENT_PATTERNS.md)
-6. ♻️ Ensure [DRY Compliance](./patterns/DRY_COMPOSITION_GUIDE.md)
-7. 🧪 Test with [Testing Strategies](./testing/TESTING_STRATEGIES.md)
+2. 🏗️ Follow [BaseClassComponent Guide](./guidelines/BASE_CLASS_COMPONENT_GUIDE.md) for base class usage and decision making
+3. 🧬 Choose atomic level from [Atomic Design Patterns](./patterns/ATOMIC_DESIGN_PATTERNS.md)
+4. 🏗️ Follow [Component Architecture](./architecture/COMPONENT_ARCHITECTURE.md)
+5. 🔧 Implement using [Class-Based Guidelines](./guidelines/CLASS_BASED_COMPONENT_GUIDELINES.md)
+6. 🔗 Apply [Decoupled Patterns](./patterns/DECOUPLED_COMPONENT_PATTERNS.md)
+7. ♻️ Ensure [DRY Compliance](./patterns/DRY_COMPOSITION_GUIDE.md)
+8. 🧪 Test with [Testing Strategies](./testing/TESTING_STRATEGIES.md)
 
 ### **Component Refactoring**
 1. 🔍 Review current [Component Architecture](./architecture/COMPONENT_ARCHITECTURE.md)
@@ -83,7 +87,7 @@ docs/ui-library/
 | **Design Consistency** | 95% | ✅ Excellent | [Design Principles](./guidelines/COMPONENT_DESIGN_PRINCIPLES.md) |
 | **Atomic Design** | 95% | ✅ Implemented | [Atomic Patterns](./patterns/ATOMIC_DESIGN_PATTERNS.md) |
 | **DRY Compliance** | 95% | ✅ Enterprise-Grade | [DRY Guide](./patterns/DRY_COMPOSITION_GUIDE.md) |
-| **Class Architecture** | 95% | ✅ Consistent | [Class Guidelines](./guidelines/CLASS_BASED_COMPONENT_GUIDELINES.md) |
+| **Base Class Usage** | 95% | ✅ Comprehensive | [BaseClassComponent Guide](./guidelines/BASE_CLASS_COMPONENT_GUIDE.md) |
 | **Performance** | 95% | ✅ Optimized | [Performance Guide](./testing/PERFORMANCE_OPTIMIZATION.md) |
 | **Test Coverage** | 95% | ✅ Comprehensive | [Testing Strategies](./testing/TESTING_STRATEGIES.md) |
 
@@ -103,6 +107,7 @@ docs/ui-library/
 
 ### 📋 **Guideline Documents**
 - **Component Design Principles**: Core principles, consistency standards, and implementation guidelines
+- **BaseClassComponent Guide**: Complete usage guide for BaseClassComponent and PureComponentBase with OOP best practices
 - **Class-Based Component Guidelines**: Comprehensive class component patterns, lifecycle management, and best practices
 - **Class-Based Service Guide**: Service layer patterns, data management, and business logic separation
 - **Authentication Decoupling Guide**: Authentication component patterns, security patterns, and user management
@@ -117,12 +122,22 @@ docs/ui-library/
 
 ### **Component Structure**
 ```typescript
+// Stateful Component
 export class Component extends BaseClassComponent<IProps, IState> {
   static displayName = 'Component';
   
   protected override getInitialState(): Partial<IState> {
     return { /* initial state */ };
   }
+  
+  protected override renderContent(): React.ReactNode {
+    return /* component JSX */;
+  }
+}
+
+// Pure Component
+export class PureComponent extends PureComponentBase<IProps> {
+  static displayName = 'PureComponent';
   
   protected override renderContent(): React.ReactNode {
     return /* component JSX */;
@@ -136,13 +151,21 @@ export class Component extends BaseClassComponent<IProps, IState> {
 - 🏗️ **Organisms**: Complex components (Header, Sidebar, FeedSection)
 - 📄 **Templates**: Page layouts (AuthLayout, DashboardLayout)
 
-### **DRY Compliance**
-- Use LoadingState molecule instead of StatusIndicator
-- Use ErrorState molecule for consistent error handling
-- Leverage FormField molecule for form composition
+### **Base Class Selection**
+- **BaseClassComponent**: For stateful components with lifecycle logic
+- **PureComponentBase**: For stateless presentational components  
+- **React.PureComponent**: For performance-critical pure components
+- **createComponent()**: For dynamic component creation
+- **createPureComponent()**: For named pure components
+
+### **Key Methods**
+- **safeSetState()**: Prevents post-unmount state updates
+- **testId**: Auto-generated test identifiers
+- **getAriaProps()**: Accessibility attributes
+- **renderContent()**: Main rendering method (abstract)
 
 ---
 
-*Last Updated: March 4, 2026*  
-*Version: 1.0.0*  
+*Last Updated: March 5, 2026*  
+*Version: 1.1.0*  
 *Status: ✅ Production Ready*

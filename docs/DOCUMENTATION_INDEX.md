@@ -361,6 +361,17 @@ This index provides a comprehensive guide to all documentation in the QuietSpace
 - **Style architecture** with theme integration
 - **Best practices** and implementation guidelines
 
+#### **[BaseClassComponent Guide](ui-library/guidelines/BASE_CLASS_COMPONENT_GUIDE.md)** ⭐ **NEW**
+- **Complete BaseClassComponent usage guide** for enterprise React applications
+- **Decision framework** for choosing between BaseClassComponent, PureComponentBase, and React.PureComponent
+- **OOP best practices** with inheritance, encapsulation, and polymorphism
+- **Stateful vs. Pure component patterns** with performance optimization
+- **Safe state management** with safeSetState and error boundary patterns
+- **Lifecycle management** with protected hooks and template methods
+- **Factory helpers** for dynamic component creation
+- **Migration checklist** for existing components
+- **Common pitfalls** and large codebase optimization strategies
+
 #### **[Class-Based Component Guidelines](ui-library/guidelines/CLASS_BASED_COMPONENT_GUIDELINES.md)**
 - **Comprehensive class-based React patterns** and best practices
 - **16 enterprise best practices** for component development
@@ -442,9 +453,10 @@ This index provides a comprehensive guide to all documentation in the QuietSpace
 ### **For New Developers**
 1. Read [UI Library Hub](ui-library/README.md) for component development overview
 2. Study [Component Design Principles](ui-library/guidelines/COMPONENT_DESIGN_PRINCIPLES.md) for design patterns
-3. Review [Atomic Design Patterns](ui-library/patterns/ATOMIC_DESIGN_PATTERNS.md) for component hierarchy
-4. Follow [Class-Based Component Guidelines](ui-library/guidelines/CLASS_BASED_COMPONENT_GUIDELINES.md) for React patterns
-5. Read [Java-Like TypeScript Guidelines](code-quality/TYPESCRIPT_GUIDELINES.md) for class-based development
+3. Review [BaseClassComponent Guide](ui-library/guidelines/BASE_CLASS_COMPONENT_GUIDE.md) for base class usage
+4. Follow [Atomic Design Patterns](ui-library/patterns/ATOMIC_DESIGN_PATTERNS.md) for component hierarchy
+5. Read [Class-Based Component Guidelines](ui-library/guidelines/CLASS_BASED_COMPONENT_GUIDELINES.md) for React patterns
+6. Study [Java-Like TypeScript Guidelines](code-quality/TYPESCRIPT_GUIDELINES.md) for class-based development
 
 ### **For Architects**
 1. Review [Architecture Guide](architecture/ARCHITECTURE_GUIDE.md) for system overview
@@ -461,9 +473,10 @@ This index provides a comprehensive guide to all documentation in the QuietSpace
 ### **For UI Component Developers**
 1. Start with [UI Library Hub](ui-library/README.md) for complete overview
 2. Use [UI Library Documentation Index](ui-library/INDEX.md) for quick navigation
-3. Follow [DRY Composition Guide](ui-library/patterns/DRY_COMPOSITION_GUIDE.md) for eliminating duplication
-4. Apply [Decoupled Component Patterns](ui-library/patterns/DECOUPLED_COMPONENT_PATTERNS.md) for architecture
-5. Ensure [Performance Optimization](ui-library/testing/PERFORMANCE_OPTIMIZATION.md) for quality
+3. Follow [BaseClassComponent Guide](ui-library/guidelines/BASE_CLASS_COMPONENT_GUIDE.md) for base class patterns
+4. Apply [DRY Composition Guide](ui-library/patterns/DRY_COMPOSITION_GUIDE.md) for eliminating duplication
+5. Use [Decoupled Component Patterns](ui-library/patterns/DECOUPLED_COMPONENT_PATTERNS.md) for architecture
+6. Ensure [Performance Optimization](ui-library/testing/PERFORMANCE_OPTIMIZATION.md) for quality
 
 ---
 
@@ -502,6 +515,6 @@ This index provides a comprehensive guide to all documentation in the QuietSpace
 
 ---
 
-*Last Updated: February 23, 2026*  
-*Version: 2.0 - Java-Like OOP Integration*  
+*Last Updated: March 5, 2026*  
+*Version: 2.1 - BaseClassComponent Guide Added*  
 *Scope: Complete Documentation Index with Java-Like Patterns*
