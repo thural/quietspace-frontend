@@ -1,27 +1,40 @@
 /**
- * Table Component Export - Enterprise Architecture
+ * Table Component Export - Revolutionary Atomic Architecture
  * 
- * Clean barrel export for Table component following
- * enterprise-grade class-based architecture patterns.
+ * Revolutionary barrel export for atomic Table components following
+ * enterprise-grade class-based architecture patterns with maximum code reuse.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-// Component export
+// Legacy component export for backward compatibility
 export { default } from './Table';
 
-// Interface exports
+// Revolutionary atomic components - Tree-shakable exports
+export { default as BaseTable } from './Table.base';
+export { default as InteractiveTable } from './Table.interactive';
+
+// Revolutionary atomic interfaces - Single Responsibility Principle
+export type {
+  IBaseTableProps,
+  TableColumn,
+  TableVariant,
+  TableSize,
+  ColumnAlignment,
+  SortDirection,
+  RowSelection,
+  TablePagination
+} from './interfaces/ITable.base';
+export type { IInteractiveTableProps } from './interfaces/ITable.interactive';
+
+// Legacy interface exports for backward compatibility
 export type {
   ITableProps,
   ITableStyleConfig,
   ITableState,
-  ITableColumn,
   ITableRow,
-  ITablePagination,
   ITableSelection,
-  TableVariant,
-  TableSize,
   TableSortDirection
 } from './interfaces';
 
