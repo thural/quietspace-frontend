@@ -1,29 +1,37 @@
 /**
- * Button Component Export - Enterprise Architecture
+ * Button Component Export - Revolutionary Atomic Architecture
  * 
- * Clean barrel export for consolidated Button component following
- * enterprise-grade class-based architecture patterns.
+ * Revolutionary barrel export for atomic Button components following
+ * enterprise-grade class-based architecture patterns with maximum code reuse.
  * 
  * @author QuietSpace UI Library
- * @version 2.0.0
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-// Component export
+// Legacy component export for backward compatibility
 export { default } from './Button';
 
-// Button variants
+// Revolutionary atomic components - Tree-shakable exports
+export { default as BaseButton } from './Button.base';
+export { default as InteractiveButton } from './Button.interactive';
+export { default as AnimatedButton } from './Button.animated';
+
+// Button variants (legacy)
 export { default as IconButton } from './IconButton';
 export { default as ButtonGroup } from './ButtonGroup';
 export { default as FloatingButton } from './FloatingButton';
 export { default as LoadingButton } from './LoadingButton';
 
-// Interface exports
+// Revolutionary atomic interfaces - Single Responsibility Principle
+export type { IBaseButtonProps, ButtonVariant, ButtonType } from './interfaces/IButton.base';
+export type { IInteractiveButtonProps } from './interfaces/IButton.interactive';
+export type { IAnimatedButtonProps } from './interfaces/IButton.animated';
+
+// Legacy interface exports for backward compatibility
 export type {
     IButtonProps,
     IButtonState,
     IButtonStyleConfig,
-    ButtonVariant,
-    ButtonType,
     IIconButtonProps,
     IButtonGroupItem,
     IButtonGroupProps,
