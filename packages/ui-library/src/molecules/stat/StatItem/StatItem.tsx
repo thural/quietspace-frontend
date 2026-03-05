@@ -9,6 +9,7 @@
  * @version 1.0.0
  */
 
+import * as React from 'react';
 import type { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../../shared/base/BaseClassComponent';
 import type { IStatItemProps } from './interfaces';
@@ -139,6 +140,28 @@ export class StatItem extends BaseClassComponent<IStatItemProps, IStatItemState>
     };
 
     /**
+     * Render trend indicator for trend variant
+     */
+    private renderTrendIndicator = (): ReactNode => {
+        const { variant, trend, trendValue, trendPercentage } = this.props;
+
+        if (variant !== 'trend' || !trend) {
+            return null;
+        }
+
+        const trendIcon = trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→';
+        const trendText = trendValue !== undefined ? `${trendValue > 0 ? '+' : ''}${trendValue}` : '';
+        const percentageText = trendPercentage !== undefined ? ` (${trendPercentage > 0 ? '+' : ''}${trendPercentage}%)` : '';
+
+        return (
+            <div className={`trend-indicator trend-${trend}`}>
+                <span>{trendIcon}</span>
+                <span>{trendText}{percentageText}</span>
+            </div>
+        );
+    };
+
+    /**
      * Main render method
      */
     protected override renderContent(): ReactNode {
@@ -150,7 +173,12 @@ export class StatItem extends BaseClassComponent<IStatItemProps, IStatItemState>
             className = '',
             testId,
             highlighted = false,
-            ariaLabel
+            ariaLabel,
+            isHovered = false,
+            isActive = false,
+            trend,
+            trendValue,
+            trendPercentage
         } = this.props;
 
         const theme = this.props.theme;
@@ -159,8 +187,11 @@ export class StatItem extends BaseClassComponent<IStatItemProps, IStatItemState>
 
         const containerClasses = [
             'stat-item',
+            `stat-item-${variant}`,
             className,
             highlighted ? 'highlighted' : '',
+            isHovered ? 'hovered' : '',
+            isActive ? 'active' : '',
             animationStyles
         ].filter(Boolean).join(' ');
 
@@ -169,12 +200,13 @@ export class StatItem extends BaseClassComponent<IStatItemProps, IStatItemState>
                 className={containerClasses}
                 onClick={this.handleClick}
                 data-testid={testId}
-                role="button"
+                role={this.props.onClick ? 'button' : 'region'}
                 aria-label={ariaLabel || `${label}: ${value}`}
                 tabIndex={this.props.onClick ? 0 : -1}
             >
                 {this.renderIcon()}
                 {this.renderStatContent()}
+                {this.renderTrendIndicator()}
             </div>
         );
     }

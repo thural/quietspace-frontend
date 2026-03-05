@@ -131,6 +131,118 @@ export const createStatItemStyles = (theme: ThemeTokens, variant: StatItemVarian
                 text-transform: uppercase;
                 letter-spacing: 0.5px;
             }
+        `,
+
+        // NEW: Interactive variant for clickable social actions
+        interactive: css`
+            cursor: pointer;
+            user-select: none;
+            padding: ${theme.spacing.sm} ${theme.spacing.md};
+            min-width: 80px;
+            justify-content: center;
+            border-radius: ${theme.radius.md};
+            background-color: ${theme.colors.background.secondary};
+            border: 1px solid ${theme.colors.border.light};
+            transition: all 0.15s ease-in-out;
+            
+            &:hover {
+                background-color: ${theme.colors.background.tertiary};
+                border-color: ${theme.colors.border.medium};
+                transform: translateY(-1px);
+                box-shadow: ${theme.shadows.md};
+            }
+            
+            &:active {
+                transform: translateY(0);
+                box-shadow: ${theme.shadows.sm};
+            }
+            
+            .stat-value {
+                font-size: ${theme.typography.fontSize.sm};
+                font-weight: ${theme.typography.fontWeight.medium};
+                color: ${theme.colors.text.primary};
+            }
+            
+            .stat-label {
+                font-size: ${theme.typography.fontSize.xs};
+                color: ${theme.colors.text.secondary};
+                margin-left: ${theme.spacing.xs};
+            }
+            
+            .stat-icon {
+                font-size: ${theme.typography.fontSize.sm};
+                margin-right: ${theme.spacing.xs};
+            }
+        `,
+
+        // NEW: Metadata variant for non-interactive displays
+        metadata: css`
+            cursor: default;
+            padding: ${theme.spacing.xs} ${theme.spacing.sm};
+            min-width: 60px;
+            gap: ${theme.spacing.xs};
+            background-color: transparent;
+            border: none;
+            
+            .stat-value {
+                font-size: ${theme.typography.fontSize.sm};
+                font-weight: ${theme.typography.fontWeight.medium};
+                color: ${theme.colors.text.secondary};
+            }
+            
+            .stat-label {
+                font-size: ${theme.typography.fontSize.xs};
+                color: ${theme.colors.text.secondary};
+                opacity: 0.8;
+            }
+            
+            &:hover {
+                background-color: ${theme.colors.background.secondary};
+            }
+        `,
+
+        // NEW: Trend variant for dashboard indicators
+        trend: css`
+            flex-direction: column;
+            align-items: flex-start;
+            padding: ${theme.spacing.md};
+            min-width: 120px;
+            background-color: ${theme.colors.background.primary};
+            border: 1px solid ${theme.colors.border.light};
+            border-radius: ${theme.radius.md};
+            
+            .stat-value {
+                font-size: ${theme.typography.fontSize['2xl']};
+                font-weight: ${theme.typography.fontWeight.bold};
+                color: ${theme.colors.text.primary};
+                line-height: 1;
+            }
+            
+            .stat-label {
+                font-size: ${theme.typography.fontSize.sm};
+                color: ${theme.colors.text.secondary};
+                margin-bottom: ${theme.spacing.xs};
+            }
+            
+            .trend-indicator {
+                display: flex;
+                align-items: center;
+                gap: ${theme.spacing.xs};
+                font-size: ${theme.typography.fontSize.xs};
+                font-weight: ${theme.typography.fontWeight.medium};
+                
+                &.trend-up {
+                    color: ${theme.colors.semantic?.success || '#28a745'};
+                }
+                
+                &.trend-down {
+                    color: ${theme.colors.semantic?.error || '#dc3545'};
+                }
+                
+                &.trend-neutral {
+                    color: ${theme.colors.text.secondary};
+                }
+            }
         `
     };
 

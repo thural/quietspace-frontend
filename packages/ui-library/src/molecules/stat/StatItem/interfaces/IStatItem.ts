@@ -22,7 +22,10 @@ export type StatItemVariant =
     | 'unread'
     | 'count'
     | 'notification'
-    | 'profile';
+    | 'profile'
+    | 'interactive'    // NEW: Clickable social actions
+    | 'metadata'      // NEW: Non-interactive metadata displays
+    | 'trend';        // NEW: Dashboard trend indicators
 
 /**
  * Props for StatItem component
@@ -63,4 +66,19 @@ export interface IStatItemProps {
 
     /** Accessibility label */
     ariaLabel?: string;
+
+    /** NEW: For interactive variant - hover state */
+    isHovered?: boolean;
+
+    /** NEW: For interactive variant - active/clicked state */
+    isActive?: boolean;
+
+    /** NEW: For trend variant - trend direction */
+    trend?: 'up' | 'down' | 'neutral';
+
+    /** NEW: For trend variant - trend change value */
+    trendValue?: number;
+
+    /** NEW: For trend variant - trend percentage */
+    trendPercentage?: number;
 }
