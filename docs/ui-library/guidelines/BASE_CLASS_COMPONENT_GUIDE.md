@@ -847,54 +847,43 @@ export class Component extends PureComponentBase<IProps> {
 }
 ```
 
-### Decision Flowchart
+
+
+
+### Simplified Decision Process
+
+**Step 1: Check for State**
+- **Yes** → Go to Step 2
+- **No** → Go to Step 3
+
+**Step 2: Check for Side Effects** (only if has state)
+- **Yes** → Use `BaseClassComponent`
+- **No** → Go to Step 3
+
+**Step 3: Check for Error Boundary Need**
+- **Yes** → Use `BaseClassComponent`
+- **No** → Go to Step 4
+
+**Step 4: Check Performance Criticality**
+- **Yes** → Use `React.PureComponent`
+- **No** → Use `PureComponentBase`
+
+### Quick Reference Decision Tree
 
 ```
-┌─────────────────┐
-│ New Component?  │
-└─────────┬───────┘
-          │
-    ┌─────▼─────┐
-    │ Has State? │
-    └─────┬─────┘
-          │ Yes
-    ┌─────▼─────┐
-    │ Has Side   │
-    │ Effects?   │
-    └─────┬─────┘
-          │ Yes
-    ┌─────▼─────┐
-    │BaseClass   │
-    │Component   │
-    └───────────┘
-          
-          │ No
-    ┌─────▼─────┐
-    │ Needs Error │
-    │ Boundary?  │
-    └─────┬─────┘
-          │ Yes
-    ┌─────▼─────┐
-    │BaseClass   │
-    │Component   │
-    └───────────┘
-          
-          │ No
-    ┌─────▼─────┐
-    │ Performance │
-    │ Critical?  │
-    └─────┬─────┘
-          │ Yes
-    ┌─────▼─────┐
-    │React.Pure  │
-    │Component   │
-    └───────────┘
-          
-          │ No
-    ┌─────▼─────┐
-    │PureComponent│
-    │Base        │
-    └───────────┘
+Has State?
+├─ Yes → Has Side Effects?
+│   ├─ Yes → BaseClassComponent
+│   └─ No → Needs Error Boundary?
+│       ├─ Yes → BaseClassComponent
+│       └─ No → Performance Critical?
+│           ├─ Yes → React.PureComponent
+│           └─ No → PureComponentBase
+└─ No → Needs Error Boundary?
+    ├─ Yes → BaseClassComponent
+    └─ No → Performance Critical?
+        ├─ Yes → React.PureComponent
+        └─ No → PureComponentBase
 ```
 
 ### Lifecycle Method Mapping
