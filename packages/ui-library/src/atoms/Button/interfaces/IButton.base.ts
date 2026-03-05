@@ -1,7 +1,7 @@
 /**
  * Base Button Component Interface
  * 
- * Revolutionary atomic interface with generalized patterns
+ * Revolutionary atomic interface with complete generalized patterns
  * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
@@ -15,7 +15,9 @@ import type {
     IPureComponentProps
 } from '../../../shared/base/BaseClassComponent.types';
 import type {
-    IDisplayConfig
+    IDisplayConfig,
+    IStateConfig,
+    IAccessibilityConfig
 } from '../../../shared/interfaces/component-patterns';
 
 /**
@@ -30,16 +32,20 @@ export type ButtonType = 'button' | 'submit' | 'reset';
 
 /**
  * Base Button Component Props - Single Responsibility: Display Only
- * Uses generalized interfaces for maximum code reuse
+ * Uses complete generalized interfaces for maximum code reuse
  * 
- * PERFECT: Extends generalized interfaces with component-specific properties
+ * REVOLUTIONARY: Extends complete generalized interfaces with component-specific properties
  * - IPureComponentProps: id, className, testId, children, theme, onClick, style, aria-label, role
  * - IDisplayConfig: value, label, description, placeholder, showLabel, showDescription, formatValue
- * - Component-specific: buttonVariant, size, fullWidth, rounded, outlined, gradient, type, disabled, hover handlers
+ * - IStateConfig: disabled, loading, error, success, warning, info
+ * - IAccessibilityConfig: ariaLabel, ariaDescribedBy, role, tabIndex
+ * - Component-specific: buttonVariant, size, fullWidth, rounded, outlined, gradient, type
  */
 export interface IBaseButtonProps extends
     IPureComponentProps,        // id, className, testId, children, theme, onClick, style, aria-label, role
-    IDisplayConfig {            // value, label, description, placeholder, showLabel, showDescription, formatValue
+    IDisplayConfig,            // value, label, description, placeholder, showLabel, showDescription, formatValue
+    IStateConfig,              // disabled, loading, error, success, warning, info
+    IAccessibilityConfig {     // ariaLabel, ariaDescribedBy, role, tabIndex
     /** Button variant for visual styling */
     buttonVariant?: ButtonVariant;
 
@@ -60,21 +66,6 @@ export interface IBaseButtonProps extends
 
     /** Button type attribute */
     type?: ButtonType;
-
-    /** Disabled state for button */
-    disabled?: boolean;
-
-    /** Mouse enter handler */
-    onMouseEnter?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-
-    /** Mouse leave handler */
-    onMouseLeave?: (event: React.MouseEvent<HTMLButtonElement>) => void;
-
-    /** Hover enter handler (from event handlers) */
-    onHoverEnter?: () => void;
-
-    /** Hover leave handler (from event handlers) */
-    onHoverLeave?: () => void;
 
     /** Override theme for proper typing */
     theme: ThemeTokens;

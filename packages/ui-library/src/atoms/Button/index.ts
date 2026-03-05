@@ -15,6 +15,8 @@ export { default } from './Button';
 export { default as BaseButton } from './Button.base';
 export { default as InteractiveButton } from './Button.interactive';
 export { default as AnimatedButton } from './Button.animated';
+export { default as ValidatedButton } from './Button.validated';
+export { default as DataButton } from './Button.data';
 
 // Button variants (legacy)
 export { default as IconButton } from './IconButton';
@@ -26,6 +28,8 @@ export { default as LoadingButton } from './LoadingButton';
 export type { IBaseButtonProps, ButtonVariant, ButtonType } from './interfaces/IButton.base';
 export type { IInteractiveButtonProps } from './interfaces/IButton.interactive';
 export type { IAnimatedButtonProps } from './interfaces/IButton.animated';
+export type { IValidatedButtonProps } from './interfaces/IButton.validated';
+export type { IDataButtonProps } from './interfaces/IButton.data';
 
 // Legacy interface exports for backward compatibility
 export type {

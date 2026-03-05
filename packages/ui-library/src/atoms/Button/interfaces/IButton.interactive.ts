@@ -1,7 +1,7 @@
 /**
  * Interactive Button Component Interface
  * 
- * Revolutionary atomic interface with generalized patterns
+ * Revolutionary atomic interface with complete generalized patterns
  * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
@@ -11,38 +11,36 @@
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type {
     IClickInteractionConfig,
-    IEventHandlers
+    IEventHandlers,
+    IInteractionConfig
 } from '../../../shared/interfaces/component-patterns';
 import type { IBaseButtonProps } from './IButton.base';
 
 /**
  * Interactive Button Component Props - Single Responsibility: Interactive Display
- * Uses generalized interfaces for maximum code reuse
+ * Uses complete generalized interfaces for maximum code reuse
  * 
- * PERFECT: Extends BaseButtonProps with interaction capabilities
- * - IBaseButtonProps: All display functionality including onClick, onMouseEnter, onMouseLeave
- * - IClickInteractionConfig: clickAnimation, preventDefault, stopPropagation, debounceMs, throttleMs
- * - Additional event handlers (excluding conflicting ones): onDoubleClick, onRightClick, onFocus, onBlur, onKeyDown, onKeyUp, onTouchStart, onTouchEnd, onTouchMove, onLongPress, onScroll, onResize
+ * REVOLUTIONARY: Extends BaseButtonProps with complete interaction capabilities
+ * - IBaseButtonProps: All display functionality including state and accessibility
+ * - IClickInteractionConfig: clickAnimation, clickAnimationConfig, preventDefault, stopPropagation, debounceMs, throttleMs
+ * - IInteractionConfig: enabled, disabled, isLoading, tooltip, keyboardShortcut
+ * - IEventHandlers: All event handlers (excluding conflicts with base)
  * - Component-specific: interactiveVariant
  */
 export interface IInteractiveButtonProps extends
     IBaseButtonProps,
-    IClickInteractionConfig {
+    IClickInteractionConfig,
+    IInteractionConfig {
     // Inherits ALL click interaction functionality from generalized interfaces
+    // Inherits ALL base interaction functionality from IInteractionConfig
     // Inherits ALL event handlers from IBaseButtonProps (onClick, onMouseEnter, onMouseLeave)
 
-    // Additional event handlers from IEventHandlers (excluding conflicts)
+    // Additional event handlers from IEventHandlers (excluding conflicts with base)
     /** Double click handler */
     onDoubleClick?: () => void;
 
     /** Right click handler */
     onRightClick?: (event: MouseEvent) => void;
-
-    /** Focus handler */
-    onFocus?: () => void;
-
-    /** Blur handler */
-    onBlur?: () => void;
 
     /** Key down handler */
     onKeyDown?: (event: KeyboardEvent) => void;

@@ -1,7 +1,7 @@
 /**
  * Base Input Component Interface
  * 
- * Revolutionary atomic interface with generalized patterns
+ * Revolutionary atomic interface with complete generalized patterns
  * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
@@ -16,7 +16,10 @@ import type {
     IPureComponentProps
 } from '../../../shared/base/BaseClassComponent.types';
 import type {
-    IDisplayConfig
+    IDisplayConfig,
+    IStateConfig,
+    IAccessibilityConfig,
+    IIconConfig
 } from '../../../shared/interfaces/component-patterns';
 
 /**
@@ -31,30 +34,27 @@ export type InputType = 'text' | 'email' | 'password' | 'number' | 'tel' | 'url'
 
 /**
  * Base Input Component Props - Single Responsibility: Display Only
- * Uses generalized interfaces for maximum code reuse
+ * Uses complete generalized interfaces for maximum code reuse
  * 
- * PERFECT: Extends generalized interfaces with component-specific properties
+ * REVOLUTIONARY: Extends complete generalized interfaces with component-specific properties
  * - IPureComponentProps: id, className, testId, children, theme, onClick, style, aria-label, role
  * - IDisplayConfig: value, description, placeholder, showLabel, showDescription, formatValue
- * - Component-specific: inputVariant, inputType, placeholder, value, defaultValue, name, required, readOnly, maxLength, minLength, pattern, autoComplete, autoFocus, multiline, rows, minHeight, inputLabel, startAdornment, endAdornment, icon config
+ * - IStateConfig: state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
+ * - IAccessibilityConfig: ariaLabel, ariaDescribedBy, role, tabIndex
+ * - IIconConfig: icon, position, size, color, showIcon, spacing, onIconClick
+ * - Component-specific: inputVariant, inputType, name, required, readOnly, maxLength, minLength, pattern, autoComplete, autoFocus, multiline, rows, minHeight, startAdornment, endAdornment
  */
 export interface IBaseInputProps extends
     IPureComponentProps,        // id, className, testId, children, theme, onClick, style, aria-label, role
-    IDisplayConfig {            // value, description, placeholder, showLabel, showDescription, formatValue
+    IDisplayConfig,            // value, description, placeholder, showLabel, showDescription, formatValue
+    IStateConfig,              // state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
+    IAccessibilityConfig,     // ariaLabel, ariaDescribedBy, role, tabIndex
+    IIconConfig {              // icon, position, size, color, showIcon, spacing, onIconClick
     /** Input variant for visual styling */
     inputVariant?: InputVariant;
 
     /** Input type attribute */
     inputType?: InputType;
-
-    /** Input placeholder text */
-    placeholder?: string;
-
-    /** Input value */
-    value?: string | number;
-
-    /** Input default value */
-    defaultValue?: string | number;
 
     /** Input name attribute */
     name?: string;
@@ -89,48 +89,11 @@ export interface IBaseInputProps extends
     /** Minimum height for input */
     minHeight?: string;
 
-    /** Input label (ReactNode for flexibility) */
-    inputLabel?: ReactNode;
-
-    // Icon configuration (from IIconConfig)
-    /** Icon source (string, component, or SVG) */
-    icon?: string | ReactNode;
-
-    /** Icon position */
-    iconPosition?: 'left' | 'right' | 'top' | 'bottom';
-
-    /** Icon size */
-    iconSize?: ComponentSize;
-
-    /** Icon color */
-    iconColor?: string;
-
-    /** Whether to show icon */
-    showIcon?: boolean;
-
-    /** Icon spacing from content */
-    iconSpacing?: ComponentSpacing;
-
-    /** Click handler for icon */
-    onIconClick?: () => void;
-
     /** Start adornment (icon or text before input) */
     startAdornment?: ReactNode;
 
     /** End adornment (icon or text after input) */
     endAdornment?: ReactNode;
-
-    /** Mouse enter handler */
-    onMouseEnter?: (event: React.MouseEvent<HTMLInputElement>) => void;
-
-    /** Mouse leave handler */
-    onMouseLeave?: (event: React.MouseEvent<HTMLInputElement>) => void;
-
-    /** Hover enter handler (from event handlers) */
-    onHoverEnter?: () => void;
-
-    /** Hover leave handler (from event handlers) */
-    onHoverLeave?: () => void;
 
     /** Override theme for proper typing */
     theme: ThemeTokens;
