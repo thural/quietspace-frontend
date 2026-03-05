@@ -8,13 +8,15 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-// Revolutionary atomic component - Tree-shakable export
+// Revolutionary atomic components - Tree-shakable exports
 export { default as BaseSpace } from './Space.base';
+export { default as InteractiveSpace } from './Space.interactive';
 
-// Revolutionary atomic interface - Single Responsibility Principle
-export type { 
-    IBaseSpaceProps, 
-    SpaceDirection, 
-    SpaceSize, 
-    SpaceAlignment 
+// Revolutionary atomic interfaces - Single Responsibility Principle
+export type {
+    IBaseSpaceProps,
+    SpaceDirection,
+    SpaceSize,
+    SpaceAlignment
 } from './interfaces/ISpace.base';
+export type { IInteractiveSpaceProps } from './interfaces/ISpace.interactive';

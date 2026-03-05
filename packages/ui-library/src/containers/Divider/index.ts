@@ -8,13 +8,15 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-// Revolutionary atomic component - Tree-shakable export
+// Revolutionary atomic components - Tree-shakable exports
 export { default as BaseDivider } from './Divider.base';
+export { default as InteractiveDivider } from './Divider.interactive';
 
-// Revolutionary atomic interface - Single Responsibility Principle
-export type { 
-    IBaseDividerProps, 
-    DividerOrientation, 
-    DividerVariant, 
-    DividerThickness 
+// Revolutionary atomic interfaces - Single Responsibility Principle
+export type {
+    IBaseDividerProps,
+    DividerOrientation,
+    DividerVariant,
+    DividerThickness
 } from './interfaces/IDivider.base';
+export type { IInteractiveDividerProps } from './interfaces/IDivider.interactive';

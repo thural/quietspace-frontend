@@ -8,15 +8,17 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-// Revolutionary atomic component - Tree-shakable export
+// Revolutionary atomic components - Tree-shakable exports
 export { default as BaseFlexContainer } from './FlexContainer.base';
+export { default as InteractiveFlexContainer } from './FlexContainer.interactive';
 
-// Revolutionary atomic interface - Single Responsibility Principle
-export type { 
-    IBaseFlexContainerProps, 
-    FlexDirection, 
-    FlexWrap, 
-    JustifyContent, 
-    AlignItems, 
-    AlignContent 
+// Revolutionary atomic interfaces - Single Responsibility Principle
+export type {
+    IBaseFlexContainerProps,
+    FlexDirection,
+    FlexWrap,
+    JustifyContent,
+    AlignItems,
+    AlignContent
 } from './interfaces/IFlexContainer.base';
+export type { IInteractiveFlexContainerProps } from './interfaces/IFlexContainer.interactive';
