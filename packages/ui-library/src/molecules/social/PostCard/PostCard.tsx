@@ -8,9 +8,11 @@
  * @version 2.0.0 - Pure Component Pattern
  */
 
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import type { ReactNode } from 'react';
 import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+import { InteractiveStatItem } from '../../stat/StatItem';
 
 /**
  * Post interface for component
@@ -59,7 +61,7 @@ export interface IPostCardProps {
   onBookmark?: () => void;
   /** Menu handler */
   onMenu?: () => void;
-  
+
   // Container-managed props
   /** Component mounted state from container */
   mounted?: boolean;
@@ -75,7 +77,7 @@ export interface IPostCardProps {
  * Renders post card UI without internal state management.
  * All business logic is handled by PostCardContainer.
  */
-class PostCard extends PureComponent<IPostCardProps> {
+export class PostCard extends React.PureComponent<IPostCardProps> {
 
   static defaultProps: Partial<IPostCardProps> = {
     isBaseCard: false,
@@ -91,7 +93,7 @@ class PostCard extends PureComponent<IPostCardProps> {
    */
   private formatTimestamp = (dateString?: string): string => {
     if (!dateString) return 'No date';
-    
+
     try {
       const date = new Date(dateString);
       return date.toLocaleString();
@@ -103,7 +105,7 @@ class PostCard extends PureComponent<IPostCardProps> {
   /**
    * Render component
    */
-  override render(): ReactNode {
+  public render(): ReactNode {
     const {
       post,
       isBaseCard = false,
@@ -189,7 +191,7 @@ class PostCard extends PureComponent<IPostCardProps> {
               {this.formatTimestamp(postData.createdAt)}
             </div>
           </div>
-          
+
           {!isMenuHidden && (
             <div className="post-menu">
               <button
@@ -216,62 +218,51 @@ class PostCard extends PureComponent<IPostCardProps> {
 
         {/* Post Actions */}
         <div className="post-actions">
-          <button
-            type="button"
-            className={cx('action-button', 'like-button', {
-              'liked': post.isLiked
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              onLike?.();
-            }}
-            aria-label={post.isLiked ? 'Unlike post' : 'Like post'}
-          >
-            <span className="action-icon">❤️</span>
-            <span className="action-count">{post.likes || 0}</span>
-          </button>
+          <InteractiveStatItem
+            theme={theme}
+            value={post.likes || 0}
+            label="Likes"
+            icon="❤️"
+            interactiveVariant="social"
+            onClick={() => onLike?.()}
+            ariaLabel={post.isLiked ? 'Unlike post' : 'Like post'}
+            isActive={post.isLiked}
+            testId="post-like-button"
+          />
 
-          <button
-            type="button"
-            className="action-button comment-button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onComment?.();
-            }}
-            aria-label="Comment on post"
-          >
-            <span className="action-icon">💬</span>
-            <span className="action-count">{post.comments || 0}</span>
-          </button>
+          <InteractiveStatItem
+            theme={theme}
+            value={post.comments || 0}
+            label="Comments"
+            icon="💬"
+            interactiveVariant="social"
+            onClick={() => onComment?.()}
+            ariaLabel="Comment on post"
+            testId="post-comment-button"
+          />
 
-          <button
-            type="button"
-            className="action-button share-button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onShare?.();
-            }}
-            aria-label="Share post"
-          >
-            <span className="action-icon">🔄</span>
-            <span className="action-count">{post.shares || 0}</span>
-          </button>
+          <InteractiveStatItem
+            theme={theme}
+            value={post.shares || 0}
+            label="Shares"
+            icon="🔄"
+            interactiveVariant="social"
+            onClick={() => onShare?.()}
+            ariaLabel="Share post"
+            testId="post-share-button"
+          />
 
-          <button
-            type="button"
-            className={cx('action-button', 'bookmark-button', {
-              'bookmarked': post.isBookmarked
-            })}
-            onClick={(e) => {
-              e.stopPropagation();
-              onBookmark?.();
-            }}
-            aria-label={post.isBookmarked ? 'Remove bookmark' : 'Bookmark post'}
-          >
-            <span className="action-icon">
-              {post.isBookmarked ? '🔖' : '📕'}
-            </span>
-          </button>
+          <InteractiveStatItem
+            theme={theme}
+            value={1}
+            label="Bookmark"
+            icon={post.isBookmarked ? '🔖' : '📕'}
+            interactiveVariant="social"
+            onClick={() => onBookmark?.()}
+            ariaLabel={post.isBookmarked ? 'Remove bookmark' : 'Bookmark post'}
+            isActive={post.isBookmarked}
+            testId="post-bookmark-button"
+          />
         </div>
 
         {/* Children */}

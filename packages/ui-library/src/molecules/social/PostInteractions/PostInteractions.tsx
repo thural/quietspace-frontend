@@ -1,6 +1,7 @@
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import React, { PureComponent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import * as React from 'react';
 
 /**
  * Post data interface
@@ -26,52 +27,52 @@ export interface IPostData {
 export interface IPostInteractionsProps {
     /** Theme tokens object - required for enterprise consistency */
     theme: ThemeTokens;
-    
+
     /** Post data */
     post: IPostData;
-    
+
     /** Comment count */
     commentCount?: number;
-    
+
     /** Whether user has commented */
     hasCommented?: boolean;
-    
+
     /** Like handler */
     handleLike?: () => void;
-    
+
     /** Dislike handler */
     handleDislike?: () => void;
-    
+
     /** Share form toggle handler */
     toggleShareForm?: () => void;
-    
+
     /** Comment form toggle handler */
     toggleCommentForm?: () => void;
-    
+
     /** Repost form toggle handler */
     toggleRepostForm?: () => void;
-    
+
     /** Layout direction */
     layout?: 'horizontal' | 'vertical';
-    
+
     /** Spacing between sections */
     spacing?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-    
+
     /** Show reaction group */
     showReactions?: boolean;
-    
+
     /** Show interaction actions */
     showActions?: boolean;
-    
+
     /** Show post stats */
     showStats?: boolean;
-    
+
     /** Additional CSS class name */
     className?: string;
-    
+
     /** Test ID for testing */
     testId?: string;
-    
+
     /** Custom reaction group component */
     ReactionGroupComponent?: React.ComponentType<{
         userReaction?: IPostData['userReaction'];
@@ -79,7 +80,7 @@ export interface IPostInteractionsProps {
         handleDislike?: () => void;
         layout?: 'horizontal' | 'vertical';
     }>;
-    
+
     /** Custom interaction actions component */
     InteractionActionsComponent?: React.ComponentType<{
         hasCommented?: boolean;
@@ -88,7 +89,7 @@ export interface IPostInteractionsProps {
         toggleRepostForm?: () => void;
         layout?: 'horizontal' | 'vertical';
     }>;
-    
+
     /** Custom post stats component */
     PostStatsComponent?: React.ComponentType<{
         post: IPostData;
@@ -133,7 +134,7 @@ const createPostInteractionsStyles = (theme: ThemeTokens, props: IPostInteractio
             border-radius: ${theme.radius.md};
             border: 1px solid ${theme.colors.border.light};
         `,
-        
+
         section: css`
             display: flex;
             align-items: center;
@@ -153,7 +154,7 @@ const createPostInteractionsStyles = (theme: ThemeTokens, props: IPostInteractio
  * @version 1.0.0
  * @since 2026-02-24
  */
-class PostInteractions extends PureComponent<IPostInteractionsProps, IPostInteractionsState> {
+class PostInteractions extends React.PureComponent<IPostInteractionsProps, IPostInteractionsState> {
 
     /**
      * Default props for component
@@ -226,13 +227,13 @@ class PostInteractions extends PureComponent<IPostInteractionsProps, IPostIntera
      * @returns {ReactNode} Reaction group component
      */
     private renderReactionGroup = (): ReactNode => {
-        const { 
-            post, 
-            handleLike, 
-            handleDislike, 
-            layout, 
+        const {
+            post,
+            handleLike,
+            handleDislike,
+            layout,
             showReactions,
-            ReactionGroupComponent 
+            ReactionGroupComponent
         } = this.props;
 
         if (!showReactions) return null;
@@ -307,14 +308,14 @@ class PostInteractions extends PureComponent<IPostInteractionsProps, IPostIntera
      * @returns {ReactNode} Interaction actions component
      */
     private renderInteractionActions = (): ReactNode => {
-        const { 
-            hasCommented, 
-            toggleCommentForm, 
-            toggleShareForm, 
-            toggleRepostForm, 
+        const {
+            hasCommented,
+            toggleCommentForm,
+            toggleShareForm,
+            toggleRepostForm,
             layout,
             showActions,
-            InteractionActionsComponent 
+            InteractionActionsComponent
         } = this.props;
 
         if (!showActions) return null;

@@ -8,9 +8,11 @@
  * @version 2.0.0 - Pure Component Pattern
  */
 
-import React, { PureComponent, ReactNode } from 'react';
+import * as React from 'react';
+import type { ReactNode } from 'react';
 import { cx } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
+import { MetadataStatItem } from '../../stat/StatItem';
 import {
   getTypeIcon,
   createResultItemStyles,
@@ -87,7 +89,7 @@ export interface IResultItemProps {
  * Renders search result item UI without internal state management.
  * All business logic is handled by ResultItemContainer.
  */
-class ResultItem extends PureComponent<IResultItemProps> {
+class ResultItem extends React.PureComponent<IResultItemProps> {
 
   static defaultProps: Partial<IResultItemProps> = {
     variant: 'default',
@@ -255,13 +257,31 @@ class ResultItem extends PureComponent<IResultItemProps> {
           </div>
         )}
         {metadata.views !== undefined && (
-          <span className="metadata-views">{metadata.views} views</span>
+          <MetadataStatItem
+            theme={theme}
+            value={metadata.views}
+            label="views"
+            metadataVariant="inline"
+            showSeparator={false}
+          />
         )}
         {metadata.likes !== undefined && (
-          <span className="metadata-likes">{metadata.likes} likes</span>
+          <MetadataStatItem
+            theme={theme}
+            value={metadata.likes}
+            label="likes"
+            metadataVariant="inline"
+            showSeparator={true}
+          />
         )}
         {metadata.comments !== undefined && (
-          <span className="metadata-comments">{metadata.comments} comments</span>
+          <MetadataStatItem
+            theme={theme}
+            value={metadata.comments}
+            label="comments"
+            metadataVariant="inline"
+            showSeparator={true}
+          />
         )}
         {metadata.size && (
           <span className="metadata-size">{metadata.size}</span>
