@@ -9,11 +9,11 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import * as React from 'react';
 import type { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../shared/base/BaseClassComponent';
-import type { IInteractiveMenuProps } from './interfaces/IMenu.interactive';
+import * as React from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import type { MenuItem } from './interfaces/IMenu.base';
+import type { IInteractiveMenuProps } from './interfaces/IMenu.interactive';
 
 /**
  * Interactive Menu Component State
