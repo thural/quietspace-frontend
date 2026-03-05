@@ -120,6 +120,18 @@ export interface IBaseInputProps extends
     /** End adornment (icon or text after input) */
     endAdornment?: ReactNode;
 
+    /** Mouse enter handler */
+    onMouseEnter?: (event: React.MouseEvent<HTMLInputElement>) => void;
+
+    /** Mouse leave handler */
+    onMouseLeave?: (event: React.MouseEvent<HTMLInputElement>) => void;
+
+    /** Hover enter handler (from event handlers) */
+    onHoverEnter?: () => void;
+
+    /** Hover leave handler (from event handlers) */
+    onHoverLeave?: () => void;
+
     /** Override theme for proper typing */
     theme: ThemeTokens;
 }
