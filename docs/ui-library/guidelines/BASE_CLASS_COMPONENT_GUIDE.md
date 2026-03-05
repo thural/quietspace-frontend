@@ -69,7 +69,7 @@ All components should extend one of the bases to inherit features. Structure you
 ### Example: Stateful Component (Counter)
 
 ```typescript
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from './BaseComponents';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from './BaseClassComponent';
 
 interface ICounterProps extends IBaseComponentProps {
   initialCount?: number;
@@ -118,7 +118,7 @@ export class Counter extends BaseClassComponent<ICounterProps, ICounterState> {
 ### Example: Pure Component (Static Label)
 
 ```typescript
-import { PureComponentBase, IPureComponentProps } from './BaseComponents';
+import { PureComponentBase, IPureComponentProps } from './BaseClassComponent';
 
 interface ILabelProps extends IPureComponentProps {
   text: string;
@@ -704,7 +704,7 @@ In 100+ component projects, this approach provides:
 
 #### Stateful Component Template
 ```typescript
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from './BaseComponents';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from './BaseClassComponent';
 
 interface IProps extends IBaseComponentProps {
   // Your props here
@@ -743,7 +743,7 @@ export class Component extends BaseClassComponent<IProps, IState> {
 
 #### Pure Component Template
 ```typescript
-import { PureComponentBase, IPureComponentProps } from './BaseComponents';
+import { PureComponentBase, IPureComponentProps } from './BaseClassComponent';
 
 interface IProps extends IPureComponentProps {
   // Your props here
@@ -789,7 +789,7 @@ export class Component extends PureComponentBase<IProps> {
 
 #### Stateful Component Template
 ```typescript
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from './BaseComponents';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from './BaseClassComponent';
 
 interface IProps extends IBaseComponentProps {
   // Your props here
@@ -828,7 +828,7 @@ export class Component extends BaseClassComponent<IProps, IState> {
 
 #### Pure Component Template
 ```typescript
-import { PureComponentBase, IPureComponentProps } from './BaseComponents';
+import { PureComponentBase, IPureComponentProps } from './BaseClassComponent';
 
 interface IProps extends IPureComponentProps {
   // Your props here
