@@ -1,7 +1,7 @@
 /**
  * Base Modal Component Interface
  * 
- * Revolutionary atomic interface with generalized patterns
+ * Revolutionary atomic interface with complete generalized patterns
  * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
@@ -16,7 +16,10 @@ import type {
     IPureComponentProps
 } from '../../../shared/base/BaseClassComponent.types';
 import type {
-    IDisplayConfig
+    IDisplayConfig,
+    IStateConfig,
+    IAccessibilityConfig,
+    IIconConfig
 } from '../../../shared/interfaces/component-patterns';
 
 /**
@@ -36,16 +39,22 @@ export type ModalPosition = 'center' | 'top' | 'bottom' | 'left' | 'right';
 
 /**
  * Base Modal Component Props - Single Responsibility: Display Only
- * Uses generalized interfaces for maximum code reuse
+ * Uses complete generalized interfaces for maximum code reuse
  * 
- * PERFECT: Extends generalized interfaces with component-specific properties
+ * REVOLUTIONARY: Extends complete generalized interfaces with component-specific properties
  * - IPureComponentProps: id, className, testId, children, theme, onClick, style, aria-label, role
  * - IDisplayConfig: value, label, description, placeholder, showLabel, showDescription, formatValue
- * - Component-specific: modalVariant, modalSize, modalPosition, title, subtitle, footer, header, closable, backdrop, backdropClosable, escapeClosable, icon config
+ * - IStateConfig: state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
+ * - IAccessibilityConfig: ariaLabel, ariaDescribedBy, role, tabIndex
+ * - IIconConfig: icon, position, size, color, showIcon, spacing, onIconClick
+ * - Component-specific: modalVariant, modalSize, modalPosition, title, subtitle, footer, header, closable, backdrop, backdropClosable, escapeClosable, open
  */
 export interface IBaseModalProps extends
     IPureComponentProps,        // id, className, testId, children, theme, onClick, style, aria-label, role
-    IDisplayConfig {            // value, label, description, placeholder, showLabel, showDescription, formatValue
+    IDisplayConfig,            // value, label, description, placeholder, showLabel, showDescription, formatValue
+    IStateConfig,              // state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
+    IAccessibilityConfig,     // ariaLabel, ariaDescribedBy, role, tabIndex
+    IIconConfig {              // icon, position, size, color, showIcon, spacing, onIconClick
     /** Modal variant for visual styling */
     modalVariant?: ModalVariant;
 
@@ -81,28 +90,6 @@ export interface IBaseModalProps extends
 
     /** Whether modal is open */
     open?: boolean;
-
-    // Icon configuration (from IIconConfig)
-    /** Icon source (string, component, or SVG) */
-    icon?: string | ReactNode;
-
-    /** Icon position */
-    iconPosition?: 'left' | 'right' | 'top' | 'bottom';
-
-    /** Icon size */
-    iconSize?: ComponentSize;
-
-    /** Icon color */
-    iconColor?: string;
-
-    /** Whether to show icon */
-    showIcon?: boolean;
-
-    /** Icon spacing from content */
-    iconSpacing?: ComponentSpacing;
-
-    /** Click handler for icon */
-    onIconClick?: () => void;
 
     /** Override theme for proper typing */
     theme: ThemeTokens;
