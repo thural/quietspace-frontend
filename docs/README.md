@@ -20,8 +20,6 @@ Welcome to the comprehensive documentation center for QuietSpace Frontend. This 
 ## 🚀 Quick Navigation
 
 ### 🏗️ **Component Architecture (NEW)**
-- **[Atomic Composition Architecture](atomic-composition-architecture.md)** ⭐ **LATEST** - Interface composition + class inheritance with 87.5% code reuse
-- **[Atomic Composition Patterns - Quick Reference](atomic-composition-patterns-quick-reference.md)** - Essential patterns and implementation examples
 - **[Revolutionary Enhanced Tree-Shakable Architecture](revolutionary-enhanced-tree-shakable-architecture.md)** - Three-tier component strategy
 - **[Simplified Compile-Time Architecture](simplified-compile-time-architecture.md)** - 100% compile-time composition
 - **[Extended Compile-Time Architecture](extended-compile-time-architecture.md)** - Advanced composition patterns
