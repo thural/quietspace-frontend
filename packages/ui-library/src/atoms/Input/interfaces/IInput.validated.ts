@@ -63,6 +63,27 @@ export interface IValidatedInputProps extends
     /** Whether to validate on input (real-time) */
     validateOnInput?: boolean;
 
+    /** Whether to validate on focus */
+    validateOnFocus?: boolean;
+
+    /** Whether to validate on blur */
+    validateOnBlur?: boolean;
+
+    /** Whether to validate on change */
+    validateOnChange?: boolean;
+
+    /** Validation start callback */
+    onValidationStart?: () => void;
+
+    /** Character count change callback */
+    onCharacterCountChange?: (count: number) => void;
+
+    /** Input event callback */
+    onInput?: (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+
+    /** Validation complete callback */
+    onValidationComplete?: (isValid: boolean, message: string, value: string | number) => void;
+
     /** Whether to validate on paste */
     validateOnPaste?: boolean;
 

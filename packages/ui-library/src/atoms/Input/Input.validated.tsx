@@ -1,178 +1,400 @@
 /**
- * Validated Input Component
+ * Validated Input Component - Validation Extension
  * 
- * Revolutionary atomic component with single responsibility for validated input display.
- * Uses BaseClassComponent for validation state management.
- * Tree-shakable and performance-optimized for enterprise applications.
+ * Following hybrid component architecture principles:
+ * - Extends BaseInput for universal functionality
+ * - Adds validation-specific state and behavior
+ * - Uses generic inheritance with zero type casting
+ * - Reuses base functionality through super calls
+ * - Perfect type safety throughout
+ * 
+ * Validation Features Added:
+ * - State: isValid, showValidation, validationMessage, isValidating
+ * - Logic: Real-time validation, character counting, error handling
+ * - UI: Validation messages, character counts, error states
+ * - Events: Validation callbacks, async validation support
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Revolutionary Atomic Architecture
+ * @version 4.0.0 - Final Hybrid Architecture
  */
 
-import * as React from 'react';
-import type { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../shared/base/BaseClassComponent';
+import React, { type ReactNode } from 'react';
+import { BaseInput, type IBaseInputState } from './Input.base';
 import type { IValidatedInputProps } from './interfaces/IInput.validated';
 
 /**
- * Validated Input Component State
+ * Validated Input Component State - Extension
+ * Following hybrid architecture: Extend base state with validation-specific features
  */
-interface IValidatedInputState extends IBaseComponentState {
-  /** Focus state for visual feedback */
-  isFocused?: boolean;
+export interface IValidatedInputState extends IBaseInputState {
+  /** Whether current input value is valid */
+  isValid: boolean;
 
-  /** Hover state for visual feedback */
-  isHovered?: boolean;
+  /** Whether to show validation state */
+  showValidation: boolean;
 
-  /** Current value for validation */
-  currentValue?: string;
+  /** Current validation message */
+  validationMessage: string;
 
-  /** Character count */
-  characterCount?: number;
+  /** Whether validation is in progress */
+  isValidating: boolean;
 
-  /** Validation state */
-  isValid?: boolean;
+  /** Current character count */
+  characterCount: number;
 
-  /** Show validation state */
-  showValidation?: boolean;
+  /** Whether async validation is in progress */
+  isAsyncValidating: boolean;
+
+  /** Validation attempt count */
+  validationAttempts: number;
 }
 
 /**
- * Validated Input Component - Single Responsibility: Validation Display
- * 
- * PERFECT: Uses BaseClassComponent for validation state functionality
- * - Has validation state (isValid, showValidation, currentValue, characterCount)
- * - Has side effects (validation logic, character counting)
- * - Follows proper base class component decision logic
+ * Validated Input Component - Validation Extension (Generic)
+ * Following hybrid architecture: Generic inheritance with zero type casting
  */
-export class ValidatedInput extends BaseClassComponent<IValidatedInputProps, IValidatedInputState> {
+export class ValidatedInput extends BaseInput<IValidatedInputProps, IValidatedInputState> {
   static displayName = 'ValidatedInput';
 
   /**
-   * Initialize component state following base class patterns
+   * Extended state initialization
+   * Following hybrid architecture: Merge with super.getInitialState()
    */
   protected getInitialState(): Partial<IValidatedInputState> {
     return {
-      isFocused: false,
-      isHovered: false,
-      currentValue: '',
-      characterCount: 0,
+      ...super.getInitialState(), // ✅ Reuse base state
       isValid: true,
       showValidation: false,
+      validationMessage: '',
+      isValidating: false,
+      characterCount: 0,
+      isAsyncValidating: false,
+      validationAttempts: 0
     };
   }
 
   /**
-   * Validate input value
+   * Validate input value with comprehensive validation logic
+   * Following hybrid architecture: Validation-specific logic only
    */
-  private validateValue = (value: string): boolean => {
+  private validateValue = async (value: string): Promise<{ isValid: boolean; message: string }> => {
     const {
       required,
       minLength,
       maxLength,
       pattern,
-      rules
-    } = this.props;
+      rules,
+      validator,
+      asyncValidation,
+      asyncValidator,
+      asyncValidationTimeout = 3000
+    } = this.props; // ✅ Properly typed!
 
-    // Required validation
-    if (required && !value.trim()) {
-      return false;
+    // Update validation state
+    this.setState({ isValidating: true, validationAttempts: this.state.validationAttempts + 1 }); // ✅ Automatically typed!
+
+    try {
+      // Required validation
+      if (required && !value.trim()) {
+        return { isValid: false, message: 'This field is required' };
+      }
+
+      // Min length validation
+      if (minLength && value.length < minLength) {
+        return { isValid: false, message: `Minimum ${minLength} characters required` };
+      }
+
+      // Max length validation
+      if (maxLength && value.length > maxLength) {
+        return { isValid: false, message: `Maximum ${maxLength} characters allowed` };
+      }
+
+      // Pattern validation
+      if (pattern && !new RegExp(pattern).test(value)) {
+        return { isValid: false, message: 'Invalid format' };
+      }
+
+      // Custom validation rules
+      if (rules) {
+        for (const rule of rules) {
+          const result = rule.validator(value);
+          if (!result) {
+            return { isValid: false, message: rule.message || 'Validation failed' };
+          }
+        }
+      }
+
+      // Custom validator function
+      if (validator) {
+        const result = validator(value);
+        if (typeof result === 'boolean') {
+          if (!result) {
+            return { isValid: false, message: 'Invalid input' };
+          }
+        } else if (typeof result === 'string') {
+          return { isValid: false, message: result };
+        }
+      }
+
+      // Async validation
+      if (asyncValidation && asyncValidator) {
+        this.setState({ isAsyncValidating: true }); // ✅ Automatically typed!
+
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          setTimeout(() => reject(new Error('Validation timeout')), asyncValidationTimeout);
+        });
+
+        try {
+          const asyncResult = await Promise.race([
+            asyncValidator(value),
+            timeoutPromise
+          ]);
+
+          this.setState({ isAsyncValidating: false }); // ✅ Automatically typed!
+
+          if (typeof asyncResult === 'boolean') {
+            if (!asyncResult) {
+              return { isValid: false, message: 'Validation failed' };
+            }
+          } else if (typeof asyncResult === 'string') {
+            return { isValid: false, message: asyncResult };
+          }
+        } catch (error) {
+          this.setState({ isAsyncValidating: false }); // ✅ Automatically typed!
+          return { isValid: false, message: 'Validation timeout or error' };
+        }
+      }
+
+      return { isValid: true, message: '' };
+
+    } finally {
+      this.setState({ isValidating: false }); // ✅ Automatically typed!
     }
-
-    // Min length validation
-    if (minLength && value.length < minLength) {
-      return false;
-    }
-
-    // Max length validation
-    if (maxLength && value.length > maxLength) {
-      return false;
-    }
-
-    // Pattern validation
-    if (pattern && !new RegExp(pattern).test(value)) {
-      return false;
-    }
-
-    // Custom validation rules
-    if (rules) {
-      return rules.every((rule: any) => rule.validator(value));
-    }
-
-    return true;
   };
 
   /**
-   * Handle focus event
+   * Handle focus event with validation
+   * Following hybrid architecture: Add validation logic before base focus
    */
-  private handleFocus = (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    this.safeSetState({ isFocused: true, showValidation: true });
-    this.props.onFocus?.(event);
+  protected handleFocus = (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    const { validateOnFocus, onValidationStart } = this.props; // ✅ Properly typed!
+
+    // Add validation logic before base focus
+    if (validateOnFocus) {
+      if (onValidationStart) {
+        onValidationStart();
+      }
+      this.performValidation(event.target.value);
+    }
+
+    // Reuse base focus handling - call public base method
+    this.baseHandleFocus(event); // ✅ Works with generic inheritance!
   };
 
   /**
-   * Handle blur event
+   * Handle blur event with validation
+   * Following hybrid architecture: Add validation logic before base blur
    */
-  private handleBlur = (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    this.safeSetState({ isFocused: false });
-    this.props.onBlur?.(event);
+  protected handleBlur = (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
+    const { validateOnBlur, onValidationStart } = this.props; // ✅ Properly typed!
+
+    // Add validation logic before base blur
+    if (validateOnBlur) {
+      if (onValidationStart) {
+        onValidationStart();
+      }
+      this.performValidation(event.target.value);
+    }
+
+    // Reuse base blur handling - call public base method
+    this.baseHandleBlur(event); // ✅ Works with generic inheritance!
   };
 
   /**
-   * Handle change event
+   * Handle change event with validation
+   * Following hybrid architecture: Add validation logic before base change
    */
-  private handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  protected handleChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
     const value = event.target.value;
-    const isValid = this.validateValue(value);
+    const {
+      validateOnChange,
+      validateOnInput,
+      showCharacterCount,
+      onValidationStart,
+      onCharacterCountChange
+    } = this.props; // ✅ Properly typed!
 
-    this.safeSetState({
-      currentValue: value,
-      characterCount: value.length,
-      isValid,
-      showValidation: true
-    });
+    // Update character count
+    const newCharacterCount = value.length;
+    this.setState({ characterCount: newCharacterCount }); // ✅ Automatically typed!
 
-    this.props.onChange?.(event);
+    // Call character count change callback
+    if (showCharacterCount && onCharacterCountChange) {
+      onCharacterCountChange(newCharacterCount);
+    }
+
+    // Add validation logic before base change
+    if (validateOnChange || validateOnInput) {
+      if (onValidationStart) {
+        onValidationStart();
+      }
+      this.performValidation(value);
+    }
+
+    // Reuse base change handling - call public base method
+    this.baseHandleChange(event); // ✅ Works with generic inheritance!
   };
 
   /**
-   * Handle input event
+   * Handle input event with real-time validation
+   * Following hybrid architecture: Real-time validation support
    */
-  private handleInput = (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  protected handleInput = (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>): void => {
     const target = event.target as HTMLInputElement | HTMLTextAreaElement;
     const value = target.value;
-    const isValid = this.validateValue(value);
+    const {
+      validateOnInput,
+      showCharacterCount,
+      onValidationStart,
+      onCharacterCountChange,
+      onInput
+    } = this.props; // ✅ Properly typed!
 
-    this.safeSetState({
-      currentValue: value,
-      characterCount: value.length,
-      isValid,
-      showValidation: true
-    });
+    // Update character count
+    const newCharacterCount = value.length;
+    this.setState({ characterCount: newCharacterCount }); // ✅ Automatically typed!
 
-    this.props.onInput?.(event);
+    // Call character count change callback
+    if (showCharacterCount && onCharacterCountChange) {
+      onCharacterCountChange(newCharacterCount);
+    }
+
+    // Real-time validation
+    if (validateOnInput) {
+      if (onValidationStart) {
+        onValidationStart();
+      }
+      this.performValidation(value);
+    }
+
+    // Call input callback
+    if (onInput) {
+      onInput(event);
+    }
   };
+
+  /**
+   * Perform validation with debouncing and callbacks
+   * Following hybrid architecture: Comprehensive validation logic
+   */
+  private performValidation = async (value: string): Promise<void> => {
+    const {
+      validationDebounce = 300,
+      onValidationSuccess,
+      onValidationError,
+      onValidationComplete,
+      formatValidationMessage
+    } = this.props; // ✅ Properly typed!
+
+    // Clear existing timeout
+    if (this.validationTimeout) {
+      clearTimeout(this.validationTimeout);
+    }
+
+    // Debounce validation
+    this.validationTimeout = setTimeout(async () => {
+      try {
+        const result = await this.validateValue(value);
+
+        // Update validation state
+        this.setState({
+          isValid: result.isValid,
+          showValidation: true,
+          validationMessage: formatValidationMessage
+            ? formatValidationMessage(result.message, value)
+            : result.message
+        }); // Automatically typed!
+
+        // Call validation callbacks
+        if (result.isValid && onValidationSuccess) {
+          onValidationSuccess();
+        }
+
+        if (!result.isValid && onValidationError) {
+          onValidationError(result.message);
+        }
+
+        if (onValidationComplete) {
+          onValidationComplete(result.isValid, result.message, value);
+        }
+
+      } catch (error) {
+        // Handle validation errors
+        const errorMessage = error instanceof Error ? error.message : 'Validation error';
+
+        this.setState({
+          isValid: false,
+          showValidation: true,
+          validationMessage: errorMessage
+        }); // Automatically typed!
+
+        if (onValidationError) {
+          onValidationError(errorMessage);
+        }
+      }
+    }, validationDebounce);
+  };
+
+  private validationTimeout: NodeJS.Timeout | null = null;
+
+  /**
+   * Component will unmount cleanup
+   * Following hybrid architecture: Proper cleanup
+   */
+  public componentWillUnmount(): void {
+    if (this.validationTimeout) {
+      clearTimeout(this.validationTimeout);
+      this.validationTimeout = null;
+    }
+    super.componentWillUnmount?.();
+  }
 
   /**
    * Render validation message
+   * Following hybrid architecture: Validation-specific UI
    */
   private renderValidationMessage = (): ReactNode => {
-    const { error, errorText, helperText } = this.props;
-    const { isValid, showValidation } = this.state;
+    const {
+      showErrorText = true,
+      errorText,
+      helperText,
+      showHelperText = true,
+      showValidationIcon,
+      validIcon,
+      invalidIcon
+    } = this.props; // ✅ Properly typed!
+
+    const { isValid, showValidation, validationMessage } = this.state; // ✅ Properly typed!
 
     if (!showValidation) return null;
 
-    if (error || !isValid) {
+    if (!isValid && showErrorText) {
       return (
         <div className="input-validation-message input-error">
-          {errorText || 'This field has an error'}
+          {showValidationIcon && invalidIcon && (
+            <span className="input-validation-icon">{invalidIcon}</span>
+          )}
+          {validationMessage || errorText || 'This field has an error'}
         </div>
       );
     }
 
-    if (helperText) {
+    if (isValid && showHelperText && helperText) {
       return (
         <div className="input-validation-message input-helper">
+          {showValidationIcon && validIcon && (
+            <span className="input-validation-icon">{validIcon}</span>
+          )}
           {helperText}
         </div>
       );
@@ -183,14 +405,20 @@ export class ValidatedInput extends BaseClassComponent<IValidatedInputProps, IVa
 
   /**
    * Render character count
+   * Following hybrid architecture: Character count UI
    */
   private renderCharacterCount = (): ReactNode => {
-    const { showCharacterCount, maxCharacterCount, maxLength } = this.props;
-    const { characterCount = 0 } = this.state;
+    const {
+      showCharacterCount = false,
+      maxCharacters,
+      maxLength
+    } = this.props; // ✅ Properly typed!
+
+    const { characterCount } = this.state; // ✅ Properly typed!
 
     if (!showCharacterCount) return null;
 
-    const maxCount = maxCharacterCount || maxLength;
+    const maxCount = maxCharacters || maxLength;
     const isOverLimit = maxCount && characterCount > maxCount;
 
     return (
@@ -201,171 +429,68 @@ export class ValidatedInput extends BaseClassComponent<IValidatedInputProps, IVa
   };
 
   /**
-   * Render validated input content following base class component patterns
+   * Render async validation indicator
+   * Following hybrid architecture: Async validation UI
+   */
+  private renderAsyncValidationIndicator = (): ReactNode => {
+    const {
+      showAsyncValidationLoading = false,
+      asyncValidationIndicator
+    } = this.props; // ✅ Properly typed!
+
+    const { isAsyncValidating } = this.state; // ✅ Properly typed!
+
+    if (!showAsyncValidationLoading || !isAsyncValidating) return null;
+
+    return (
+      <div className="input-async-validation-loading">
+        {asyncValidationIndicator || 'Validating...'}
+      </div>
+    );
+  };
+
+  /**
+   * Get base classes with validation styling
+   * Following hybrid architecture: Extend base classes with validation
+   */
+  protected getBaseClasses(): string {
+    const baseClasses = super.getBaseClasses(); // ✅ Reuse base classes
+    const { isValid, showValidation, isValidating } = this.state; // ✅ Properly typed!
+
+    const validationClasses = [
+      showValidation && !isValid && 'input-invalid',
+      showValidation && isValid && 'input-valid',
+      isValidating && 'input-validating'
+    ].filter(Boolean).join(' ');
+
+    return `${baseClasses} ${validationClasses}`.trim();
+  }
+
+  /**
+   * Render validated input content
+   * Following hybrid architecture: Reuse base render with validation additions
    */
   protected renderContent(): ReactNode {
-    const {
-      inputVariant = 'outlined',
-      inputType = 'text',
-      placeholder,
-      value,
-      defaultValue,
-      name,
-      required = false,
-      readOnly = false,
-      maxLength,
-      minLength,
-      pattern,
-      autoComplete,
-      autoFocus = false,
-      multiline = false,
-      rows = 3,
-      minHeight,
-      inputLabel,
-      icon,
-      iconPosition = 'left',
-      iconSize,
-      iconColor,
-      showIcon = false,
-      iconSpacing,
-      onIconClick,
-      startAdornment,
-      endAdornment,
-      className,
-      testId
-    } = this.props;
+    const baseRender = super.renderContent(); // ✅ Reuse base render
+    const { showValidationBorder, showValidationBackground } = this.props; // ✅ Properly typed!
+    const { isValid, showValidation } = this.state; // ✅ Properly typed!
 
-    const { isFocused, isHovered, isValid, showValidation } = this.state;
-
-    // Build input classes based on props and state
-    const inputClasses = [
-      'input',
-      `input-${inputVariant}`,
-      required && 'input-required',
-      readOnly && 'input-readonly',
-      multiline && 'input-multiline',
-      isFocused && 'input-focused',
-      isHovered && 'input-hovered',
-      showValidation && !isValid && 'input-error',
-      showValidation && isValid && 'input-success',
-      className
-    ].filter(Boolean).join(' ');
-
-    // Build container classes
+    // Build container classes with validation styling
     const containerClasses = [
-      'input-container',
-      `input-container-${inputVariant}`,
-      showIcon && `input-with-icon-${iconPosition}`,
-      (startAdornment || endAdornment) && 'input-with-adornment',
-      isFocused && 'input-container-focused',
-      showValidation && !isValid && 'input-container-error',
-      showValidation && isValid && 'input-container-success',
-      className
+      'input-validated-container',
+      showValidationBorder && showValidation && !isValid && 'input-validation-border-error',
+      showValidationBorder && showValidation && isValid && 'input-validation-border-success',
+      showValidationBackground && showValidation && !isValid && 'input-validation-background-error',
+      showValidationBackground && showValidation && isValid && 'input-validation-background-success'
     ].filter(Boolean).join(' ');
-
-    // Render icon if provided
-    const renderIcon = () => {
-      if (!showIcon || !icon) return null;
-
-      const iconClasses = [
-        'input-icon',
-        `input-icon-${iconPosition}`,
-        onIconClick && 'input-icon-clickable'
-      ].filter(Boolean).join(' ');
-
-      const iconStyle: React.CSSProperties = {
-        color: iconColor,
-        fontSize: iconSize ? `var(--font-size-${iconSize})` : undefined
-      };
-
-      return (
-        <span
-          className={iconClasses}
-          style={iconStyle}
-          onClick={onIconClick}
-        >
-          {typeof icon === 'string' ? <span>{icon}</span> : icon}
-        </span>
-      );
-    };
-
-    // Render adornments
-    const renderAdornment = (adornment: ReactNode, position: 'start' | 'end') => {
-      if (!adornment) return null;
-
-      return (
-        <span className={`input-adornment input-adornment-${position}`}>
-          {adornment}
-        </span>
-      );
-    };
-
-    // Render label if provided
-    const renderLabel = () => {
-      if (!inputLabel) return null;
-
-      return (
-        <label className="input-label" htmlFor={this.props.id}>
-          {inputLabel}
-          {required && <span className="input-required-indicator">*</span>}
-        </label>
-      );
-    };
-
-    // Input element props
-    const inputProps = {
-      type: inputType,
-      placeholder,
-      value,
-      defaultValue,
-      name,
-      required,
-      readOnly,
-      maxLength,
-      minLength,
-      pattern,
-      autoComplete,
-      autoFocus,
-      className: inputClasses,
-      style: minHeight ? { minHeight } : undefined,
-      'data-testid': testId || 'validated-input',
-      onFocus: this.handleFocus,
-      onBlur: this.handleBlur,
-      onChange: this.handleChange,
-      onInput: this.handleInput,
-      ...this.getAriaProps()
-    };
-
-    // Render input element
-    const renderInputElement = () => {
-      if (multiline) {
-        return (
-          <textarea
-            {...inputProps}
-            rows={rows}
-          />
-        );
-      }
-
-      return <input {...inputProps} />;
-    };
 
     return (
       <div className={containerClasses}>
-        {renderLabel()}
-
-        <div className="input-wrapper">
-          {iconPosition === 'left' && renderIcon()}
-          {renderAdornment(startAdornment, 'start')}
-
-          {renderInputElement()}
-
-          {renderAdornment(endAdornment, 'end')}
-          {iconPosition === 'right' && renderIcon()}
-        </div>
+        {baseRender}
 
         {this.renderValidationMessage()}
         {this.renderCharacterCount()}
+        {this.renderAsyncValidationIndicator()}
       </div>
     );
   }
