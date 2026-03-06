@@ -107,7 +107,7 @@ export class AnimatedButton extends BaseClassComponent<IAnimatedButtonProps, IAn
     // Start subtle hover animation
     this.startAnimation();
 
-    onHoverEnter?.();
+    onHoverEnter?.(event);
   };
 
   /**
@@ -116,7 +116,7 @@ export class AnimatedButton extends BaseClassComponent<IAnimatedButtonProps, IAn
   private handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>) => {
     const { onHoverLeave } = this.props;
 
-    onHoverLeave?.();
+    onHoverLeave?.(event);
   };
 
   /**

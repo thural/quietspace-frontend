@@ -55,7 +55,7 @@ export class InteractiveButton extends BaseClassComponent<IInteractiveButtonProp
    */
   private handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>) => {
     this.safeSetState({ isHovered: true });
-    this.props.onHoverEnter?.();
+    this.props.onHoverEnter?.(event);
   };
 
   /**
@@ -63,7 +63,7 @@ export class InteractiveButton extends BaseClassComponent<IInteractiveButtonProp
    */
   private handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>) => {
     this.safeSetState({ isHovered: false });
-    this.props.onHoverLeave?.();
+    this.props.onHoverLeave?.(event);
   };
 
   /**

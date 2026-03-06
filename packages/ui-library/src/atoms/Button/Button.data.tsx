@@ -1,277 +1,498 @@
 /**
- * Data Button Component
+ * Data Button Component - Layer 3 Specialized Component
  * 
- * Revolutionary atomic component with complete generalized patterns
- * for maximum code reuse and SOLID compliance.
+ * Combines Base + Animation + Interactive + Data + Retry features
+ * Perfect for data-heavy applications with smart retry logic
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Revolutionary Atomic Architecture
+ * @version 4.0.0 - Refined Balanced Architecture
  */
 
-import * as React from 'react';
-import type { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../shared/base/BaseClassComponent';
-import type { IDataButtonProps, IDataState, DataFetchCallback } from './interfaces/IButton.data';
+import React, { type ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
+import type { IBaseButtonProps } from './interfaces/IButton.base';
+import type { IInteractiveButtonProps } from './interfaces/IButton.interactive';
+import type { IAnimatedButtonProps } from './interfaces/IButton.animated';
+
+/**
+ * Data Button Component Props
+ * Combines Base + Animation + Interactive + Data features
+ */
+export interface IDataButtonProps extends
+  IBaseButtonProps,
+  IInteractiveButtonProps,
+  IAnimatedButtonProps {
+  /** Disable animation features (default: false) */
+  disableAnimation?: boolean;
+
+  /** Disable interactive features (default: false) */
+  disableInteractive?: boolean;
+
+  /** Data source URL */
+  dataSource?: string;
+
+  /** Callback when data is fetched successfully */
+  onDataFetch?: (data: any) => void;
+
+  /** Callback when data fetch fails */
+  onError?: (error: Error) => void;
+
+  /** Enable retry logic with default timer (default: false) */
+  enableRetry?: boolean;
+
+  /** Custom retry interval in ms (if present, auto-enables retry) */
+  retryInterval?: number;
+
+  /** Maximum number of retry attempts (default: 3) */
+  maxRetries?: number;
+
+  /** Callback when retry occurs */
+  onRetry?: (attempt: number) => void;
+
+  /** Validation callback (if present, enables validation) */
+  onValidation?: (data: any) => boolean | string;
+
+  /** Validation trigger timing */
+  validationTrigger?: 'before-fetch' | 'after-fetch' | 'both';
+}
 
 /**
  * Data Button Component State
  */
-interface IDataButtonState extends IBaseComponentState {
-  /** Internal loading state for button operations */
-  isInternalLoading?: boolean;
+export interface IDataButtonState extends IBaseComponentState {
+  /** Whether button is currently hovered */
+  isHovered?: boolean;
+
+  /** Whether button is currently active (pressed) */
+  isActive?: boolean;
+
+  /** Whether button was recently clicked */
+  isClicked?: boolean;
+
+  /** Whether data is currently loading */
+  isLoading?: boolean;
+
+  /** Whether button is currently animating */
+  isAnimating?: boolean;
+
+  /** Current animation type */
+  animationType?: string;
+
+  /** Advanced hover state tracking */
+  hoverDuration?: number;
+
+  /** Touch interaction state */
+  isTouched?: boolean;
+
+  /** Long press state */
+  isLongPressing?: boolean;
+
+  /** Fetched data */
+  data?: any;
+
+  /** Current error */
+  error?: Error | null;
+
+  /** Current retry attempt */
+  retryAttempt?: number;
+
+  /** Whether validation is in progress */
+  isValidating?: boolean;
+
+  /** Whether current data is valid */
+  isValid?: boolean;
+
+  /** Whether to show validation message */
+  showValidationMessage?: boolean;
+
+  /** Current validation message */
+  validationMessage?: string;
 }
 
 /**
- * Data Button Component - Single Responsibility: Data-Aware Interactive Display
- * Uses complete generalized interfaces for maximum code reuse
- * 
- * REVOLUTIONARY: Completely decoupled from data fetching logic
- * - Receives abstract callback functions from external services
- * - Displays data state provided by external services
- * - Maintains perfect separation of concerns
+ * Data Button Component - Base + Animation + Interactive + Data + Retry
  */
-export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButtonState> {
+export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, IDataButtonState> {
   static displayName = 'DataButton';
-
-  private refreshIntervalId: NodeJS.Timeout | null = null;
 
   /**
    * Get initial state
    */
   protected getInitialState(): Partial<IDataButtonState> {
     return {
-      isInternalLoading: false
+      isHovered: false,
+      isActive: false,
+      isClicked: false,
+      isLoading: false,
+      isAnimating: false,
+      animationType: undefined,
+      hoverDuration: 0,
+      isTouched: false,
+      isLongPressing: false,
+      data: null,
+      error: null,
+      retryAttempt: 0,
+      isValidating: false,
+      isValid: true,
+      showValidationMessage: false,
+      validationMessage: ''
     };
   }
 
   /**
-   * Component did mount
+   * Handle mouse enter with duration tracking
    */
-  public componentDidMount(): void {
-    if (this.props.fetchOnMount && this.props.onDataFetch) {
-      this.executeDataFetch();
-    }
+  private handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    const { disableInteractive } = this.props;
 
-    if (this.props.autoRefresh && this.props.refreshInterval) {
-      this.setupAutoRefresh();
-    }
-  }
+    if (disableInteractive) return;
 
-  /**
-   * Component did update
-   */
-  public componentDidUpdate(prevProps: IDataButtonProps): void {
-    if (prevProps.autoRefresh !== this.props.autoRefresh ||
-      prevProps.refreshInterval !== this.props.refreshInterval) {
-      this.clearAutoRefresh();
-      if (this.props.autoRefresh && this.props.refreshInterval) {
-        this.setupAutoRefresh();
-      }
-    }
-  }
+    this.setState({
+      isHovered: true,
+      hoverDuration: Date.now()
+    });
 
-  /**
-   * Component will unmount
-   */
-  public componentWillUnmount(): void {
-    this.clearAutoRefresh();
-  }
-
-  /**
-   * Setup auto refresh (triggers external callback)
-   */
-  private setupAutoRefresh = (): void => {
-    if (this.refreshIntervalId) {
-      clearInterval(this.refreshIntervalId);
-    }
-
-    this.refreshIntervalId = setInterval(() => {
-      if (this.props.onDataFetch) {
-        this.executeDataFetch();
-      }
-    }, this.props.refreshInterval);
+    console.log('Data button hovered');
   };
 
   /**
-   * Clear auto refresh
+   * Handle mouse leave with duration calculation
    */
-  private clearAutoRefresh = (): void => {
-    if (this.refreshIntervalId) {
-      clearInterval(this.refreshIntervalId);
-      this.refreshIntervalId = null;
-    }
+  private handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    const { disableInteractive } = this.props;
+
+    if (disableInteractive) return;
+
+    const hoverDuration = Date.now() - (this.state.hoverDuration || 0);
+
+    this.setState({
+      isHovered: false,
+      isActive: false
+    });
+
+    console.log('Data button hover ended');
   };
 
   /**
-   * Execute data fetch using abstract callback
+   * Handle mouse down
    */
-  private executeDataFetch = async (): Promise<void> => {
-    const {
-      onDataFetch,
-      onDataFetchStart,
-      onDataFetchComplete,
-      onDataSuccess,
-      onDataError,
-      onDataUpdate,
-      showDataLoading,
-      disableOnDataLoading
-    } = this.props;
+  private handleMouseDown = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    const { disableInteractive } = this.props;
 
-    if (!onDataFetch) {
+    if (disableInteractive) return;
+
+    this.setState({ isActive: true });
+  };
+
+  /**
+   * Handle mouse up
+   */
+  private handleMouseUp = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    const { disableInteractive } = this.props;
+
+    if (disableInteractive) return;
+
+    this.setState({ isActive: false });
+  };
+
+  /**
+   * Handle click with data fetching and retry logic
+   */
+  private handleClick = async (event: React.MouseEvent<HTMLButtonElement>): Promise<void> => {
+    const { onClick, disabled, enableRetry, retryInterval, maxRetries = 3, disableAnimation, disableInteractive } = this.props;
+
+    // Prevent clicks if disabled
+    if (disabled) {
       return;
     }
 
-    // Call fetch start callback
-    if (onDataFetchStart) {
-      onDataFetchStart();
+    // Interactive feature
+    if (!disableInteractive) {
+      this.setState({ isClicked: true });
+
+      // Reset clicked state after animation
+      setTimeout(() => {
+        this.setState({ isClicked: false });
+      }, 200);
     }
 
-    // Update internal loading state
-    if (showDataLoading) {
-      this.setState({ isInternalLoading: true });
+    // Animation feature
+    if (!disableAnimation) {
+      this.triggerAnimation('click');
     }
 
-    try {
-      // Execute abstract callback - completely decoupled
-      const result = await onDataFetch();
-
-      // Handle successful fetch
-      if (onDataSuccess && result !== undefined) {
-        onDataSuccess(result);
-      }
-
-      if (onDataUpdate && result !== undefined) {
-        onDataUpdate(result);
-      }
-
-    } catch (error) {
-      // Handle error from external service
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-
-      if (onDataError) {
-        onDataError(errorMessage);
-      }
-    } finally {
-      // Reset internal loading state
-      if (showDataLoading) {
-        this.setState({ isInternalLoading: false });
-      }
-
-      // Call complete callback
-      if (onDataFetchComplete) {
-        onDataFetchComplete();
+    // Validation before fetch if configured
+    if (this.props.onValidation && this.props.validationTrigger !== 'after-fetch') {
+      const isValid = await this.validateData();
+      if (!isValid) {
+        return; // Stop if validation fails
       }
     }
-  };
 
-  /**
-   * Handle click with optional data fetch
-   */
-  private handleClick = async (event: React.MouseEvent<HTMLButtonElement>): Promise<void> => {
-    const { onClick, fetchOnClick, onDataFetch } = this.props;
-
-    // Execute data fetch if configured
-    if (fetchOnClick && onDataFetch) {
-      await this.executeDataFetch();
+    // Data fetching with retry logic
+    if (this.props.dataSource) {
+      await this.fetchDataWithRetry();
     }
 
-    // Call original onClick
+    // Call click handler
     if (onClick) {
       onClick(event);
     }
   };
 
   /**
-   * Handle retry using external callback
+   * Handle double click
    */
-  private handleRetry = (): void => {
-    const { onRetry, onDataFetch } = this.props;
+  private handleDoubleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    const { onDoubleClick, disableInteractive } = this.props;
 
-    if (onRetry) {
-      onRetry();
-    } else if (onDataFetch) {
-      this.executeDataFetch();
+    if (disableInteractive) return;
+
+    if (onDoubleClick) {
+      onDoubleClick();
     }
   };
 
   /**
-   * Get current loading state
+   * Handle key down
    */
-  private getLoadingState = (): boolean => {
-    const { dataState, isLoading } = this.props;
-    const { isInternalLoading } = this.state;
+  private handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>): void => {
+    const { onKeyDown } = this.props;
 
-    return (
-      isLoading ||
-      isInternalLoading ||
-      (dataState?.isLoading ?? false)
-    );
-  };
-
-  /**
-   * Get current error state
-   */
-  private getErrorState = (): string | null => {
-    const { error } = this.props;
-    const { dataState } = this.props;
-
-    return error ?? dataState?.error ?? null;
-  };
-
-  /**
-   * Render loading indicator
-   */
-  private renderLoadingIndicator = (): ReactNode => {
-    const { dataLoadingIndicator = 'spinner' } = this.props;
-    const isLoading = this.getLoadingState();
-
-    if (!isLoading) {
-      return null;
+    if (onKeyDown) {
+      // For data button, we'll handle key events
+      console.log('Key pressed:', event.key);
     }
 
-    const indicators = {
-      spinner: '⟳',
-      dots: '...',
-      pulse: '◉',
-      skeleton: '▬',
-      custom: null
-    };
-
-    return (
-      <span className="button-loading-indicator">
-        {dataLoadingIndicator === 'custom' ? null : indicators[dataLoadingIndicator]}
-      </span>
-    );
+    // Handle Ctrl+Enter
+    if (event.ctrlKey && event.key === 'Enter') {
+      if (this.props.onValidation) {
+        this.validateData();
+      }
+    }
   };
 
   /**
-   * Render error message
+   * Handle touch start
    */
-  private renderErrorMessage = (): ReactNode => {
-    const error = this.getErrorState();
-    const { showRetryButton, showDataError, dataState } = this.props;
+  private handleTouchStart = (event: React.TouchEvent<HTMLButtonElement>): void => {
+    const { disableInteractive } = this.props;
 
-    if (!error || showDataError === false) {
-      return null;
+    if (disableInteractive) return;
+
+    this.setState({ isTouched: true });
+
+    // Start long press timer
+    setTimeout(() => {
+      if (this.state.isTouched) {
+        this.setState({ isLongPressing: true });
+        if (this.props.onLongPress) {
+          this.props.onLongPress();
+        }
+      }
+    }, 500);
+
+    console.log('Touch started on data button');
+  };
+
+  /**
+   * Handle touch end
+   */
+  private handleTouchEnd = (event: React.TouchEvent<HTMLButtonElement>): void => {
+    const { disableInteractive } = this.props;
+
+    if (disableInteractive) return;
+
+    this.setState({
+      isTouched: false,
+      isLongPressing: false
+    });
+
+    console.log('Touch ended on data button');
+  };
+
+  /**
+   * Animation trigger (only if not disabled)
+   */
+  private triggerAnimation = (type: string): void => {
+    const { disableAnimation, animationDuration = 300, onAnimationComplete } = this.props;
+
+    if (disableAnimation) return;
+
+    this.setState({
+      isAnimating: true,
+      animationType: type
+    });
+
+    setTimeout(() => {
+      this.setState({
+        isAnimating: false,
+        animationType: undefined
+      });
+
+      if (onAnimationComplete) {
+        onAnimationComplete();
+      }
+    }, animationDuration);
+  };
+
+  /**
+   * Smart retry logic with configurable interval
+   */
+  private fetchDataWithRetry = async (): Promise<void> => {
+    const { dataSource, enableRetry, retryInterval, maxRetries = 3 } = this.props;
+
+    if (!dataSource) return;
+
+    // Determine if retry is enabled
+    const retryEnabled = enableRetry || retryInterval !== undefined;
+    if (!retryEnabled) {
+      // Single fetch without retry
+      await this.fetchData();
+      return;
     }
 
-    const canRetry = showRetryButton &&
-      (dataState?.retryCount ?? 0) < (this.props.maxRetries ?? 3);
+    // Retry logic
+    let attempt = 0;
+    const interval = retryInterval || 2000; // Default 2 seconds
 
-    return (
-      <div className="button-error-message">
-        <span>{error}</span>
-        {canRetry && (
-          <button
-            className="button-retry-button"
-            onClick={this.handleRetry}
-            type="button"
-          >
-            Retry
-          </button>
-        )}
-      </div>
-    );
+    while (attempt < maxRetries) {
+      try {
+        await this.fetchData();
+        return; // Success, exit retry loop
+      } catch (error) {
+        attempt++;
+        this.setState({
+          retryAttempt: attempt,
+          error: error as Error
+        });
+
+        if (this.props.onRetry) {
+          this.props.onRetry(attempt);
+        }
+
+        if (attempt < maxRetries) {
+          // Wait before retry
+          await new Promise(resolve => setTimeout(resolve, interval));
+        }
+      }
+    }
+  };
+
+  /**
+   * Core data fetching
+   */
+  private fetchData = async (): Promise<void> => {
+    const { dataSource, onDataFetch, onError } = this.props;
+
+    if (!dataSource) throw new Error('No data source provided');
+
+    this.setState({ isLoading: true, error: null });
+
+    try {
+      const response = await fetch(dataSource);
+      const data = await response.json();
+
+      this.setState({ data, isLoading: false });
+
+      // Post-fetch validation if configured
+      if (this.props.onValidation && this.props.validationTrigger !== 'before-fetch') {
+        const isValid = await this.validateData();
+        if (!isValid && this.props.validationTrigger === 'both') {
+          throw new Error('Post-fetch validation failed');
+        }
+      }
+
+      if (onDataFetch) onDataFetch(data);
+    } catch (error) {
+      this.setState({ error: error as Error, isLoading: false });
+      if (onError) onError(error as Error);
+      throw error;
+    }
+  };
+
+  /**
+   * Validation logic (conditional based on callback presence)
+   */
+  private validateData = async (): Promise<boolean> => {
+    if (!this.props.onValidation) return true;
+
+    this.setState({ isValidating: true });
+
+    try {
+      const result = this.props.onValidation(this.state.data);
+
+      if (typeof result === 'boolean') {
+        this.setState({
+          isValid: result,
+          showValidationMessage: !result,
+          validationMessage: result ? '' : 'Invalid data',
+          isValidating: false
+        });
+        return result;
+      } else {
+        this.setState({
+          isValid: false,
+          showValidationMessage: true,
+          validationMessage: result,
+          isValidating: false
+        });
+        return false;
+      }
+    } catch (error) {
+      this.setState({
+        isValid: false,
+        showValidationMessage: true,
+        validationMessage: 'Validation error',
+        isValidating: false
+      });
+      return false;
+    }
+  };
+
+  /**
+   * Get button CSS classes
+   */
+  private getButtonClasses(): string {
+    const {
+      buttonVariant = 'primary',
+      size = 'md',
+      disabled = false,
+      className = '',
+      disableAnimation,
+      disableInteractive
+    } = this.props;
+
+    const {
+      isHovered,
+      isActive,
+      isClicked,
+      isLoading,
+      isAnimating,
+      isTouched,
+      isLongPressing,
+      isValid,
+      showValidationMessage
+    } = this.state;
+
+    const classes = [
+      'button',
+      `button-${buttonVariant}`,
+      `button-${size}`,
+      disabled && 'button-disabled',
+      !disableInteractive && isHovered && 'button-hovered',
+      !disableInteractive && isActive && 'button-active',
+      !disableInteractive && isClicked && 'button-clicked',
+      isLoading && 'button-loading',
+      !disableAnimation && isAnimating && 'button-animating',
+      !disableInteractive && isTouched && 'button-touched',
+      !disableInteractive && isLongPressing && 'button-long-pressing',
+      !isValid && showValidationMessage && 'button-invalid',
+      isValid && !showValidationMessage && 'button-valid',
+      className
+    ].filter(Boolean).join(' ');
+
+    return classes;
   };
 
   /**
@@ -280,57 +501,74 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
   protected renderContent(): ReactNode {
     const {
       children,
-      buttonVariant = 'primary',
-      size = 'md',
-      fullWidth = false,
-      rounded = false,
-      outlined = false,
-      gradient = false,
-      type = 'button',
       disabled = false,
-      className = '',
-      testId = '',
-      theme,
-      disableOnDataLoading,
-      dataState
+      testId = 'data-button',
+      ariaLabel,
+      disableAnimation,
+      disableInteractive
     } = this.props;
 
-    const isLoading = this.getLoadingState();
-    const hasError = !!this.getErrorState();
-    const isDisabled = disabled || (disableOnDataLoading && isLoading);
-
-    const buttonClasses = [
-      'button',
-      `button-${buttonVariant}`,
-      `button-${size}`,
-      fullWidth && 'button-full-width',
-      rounded && 'button-rounded',
-      outlined && 'button-outlined',
-      gradient && 'button-gradient',
-      isLoading && 'button-loading',
-      hasError && 'button-error',
-      dataState?.isAutoRefreshing && 'button-auto-refreshing',
-      className
-    ].filter(Boolean).join(' ');
+    const {
+      isLoading,
+      error,
+      data,
+      retryAttempt,
+      isValidating,
+      isValid,
+      showValidationMessage,
+      validationMessage,
+      isAnimating,
+      isTouched,
+      isLongPressing
+    } = this.state;
 
     return (
-      <div className="button-wrapper">
+      <div className="data-button-container" data-testid={testId}>
         <button
-          className={buttonClasses}
-          type={type}
-          disabled={isDisabled}
+          className={this.getButtonClasses()}
+          onMouseEnter={this.handleMouseEnter}
+          onMouseLeave={this.handleMouseLeave}
+          onMouseDown={this.handleMouseDown}
+          onMouseUp={this.handleMouseUp}
           onClick={this.handleClick}
-          data-testid={testId || 'data-button'}
-          aria-busy={isLoading}
-          aria-invalid={hasError}
+          onDoubleClick={this.handleDoubleClick}
+          onKeyDown={this.handleKeyDown}
+          onTouchStart={this.handleTouchStart}
+          onTouchEnd={this.handleTouchEnd}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          aria-busy={isLoading || isValidating}
+          aria-invalid={!isValid}
         >
           {children}
-          {this.renderLoadingIndicator()}
+          {isLoading && <span className="button-loading-spinner">⟳</span>}
+          {!disableAnimation && isAnimating && <span className="button-animation-indicator">✨</span>}
+          {(retryAttempt || 0) > 0 && <span className="button-retry-indicator">🔄</span>}
         </button>
-        {this.renderErrorMessage()}
+
+        {showValidationMessage && !isValid && validationMessage && (
+          <div className="button-validation-message">
+            {validationMessage}
+          </div>
+        )}
+
+        {!disableInteractive && isTouched && <div className="touch-indicator" />}
+        {!disableInteractive && isLongPressing && <div className="long-press-indicator" />}
+
+        {error && (
+          <div className="button-error-message">
+            Error: {error.message}
+          </div>
+        )}
+
+        {data && (
+          <div className="button-data-preview">
+            Data loaded: {JSON.stringify(data).substring(0, 50)}...
+          </div>
+        )}
       </div>
     );
   }
 }
 
-export default DataButton;
+export default DataButtonComponent;

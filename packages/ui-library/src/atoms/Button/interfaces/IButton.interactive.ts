@@ -69,4 +69,10 @@ export interface IInteractiveButtonProps extends
     // Component-specific extensions
     /** Interactive variant styling */
     interactiveVariant?: 'button' | 'link' | 'social';
+
+    /** Hover enter callback */
+    onHoverEnter?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+
+    /** Hover leave callback */
+    onHoverLeave?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }

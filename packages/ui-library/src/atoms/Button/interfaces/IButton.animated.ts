@@ -53,4 +53,10 @@ export interface IAnimatedButtonProps extends
 
     /** Whether to animate on click only */
     animateOnClick?: boolean;
+
+    /** Hover enter callback */
+    onHoverEnter?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+
+    /** Hover leave callback */
+    onHoverLeave?: (event: React.MouseEvent<HTMLButtonElement>) => void;
 }
