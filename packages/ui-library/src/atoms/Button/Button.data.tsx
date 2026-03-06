@@ -1,33 +1,36 @@
 /**
- * Data Button Component - Layer 3 Specialized Component
+ * Data Button Component - Hybrid Architecture Implementation
  * 
- * Combines Base + Animation + Interactive + Data + Retry features
- * Perfect for data-heavy applications with smart retry logic
+ * Following hybrid component architecture principles:
+ * - Extends BaseButton with Data + Retry capabilities
+ * - Inherits all universal functionality from BaseButton
+ * - Adds only data-specific logic and UI
+ * - Uses super calls to maximize code reuse
+ * 
+ * Inherited from BaseButton:
+ * - State: isDisabled, isHovered, isActive, isClicked, isLoading
+ * - Handlers: handleClick, handleMouseEnter, handleMouseLeave, handleKeyDown
+ * - CSS: getBaseClasses(), getAriaProps()
+ * - Render: renderContent() base implementation
+ * 
+ * Added by DataButton:
+ * - Data state: data, error, retryAttempt, isValidating, isValid, showValidationMessage, validationMessage
+ * - Data logic: fetchData(), fetchDataWithRetry(), validation logic
+ * - Data UI: loading indicators, error messages, retry indicators, validation messages
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Refined Balanced Architecture
+ * @version 4.0.0 - Hybrid Component Architecture
  */
 
 import React, { type ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
+import { BaseButton, IBaseButtonState } from './Button.base';
 import type { IBaseButtonProps } from './interfaces/IButton.base';
-import type { IInteractiveButtonProps } from './interfaces/IButton.interactive';
-import type { IAnimatedButtonProps } from './interfaces/IButton.animated';
 
 /**
- * Data Button Component Props
- * Combines Base + Animation + Interactive + Data features
+ * Data Button Component Props - Extends Base
+ * Following hybrid architecture: Extend IBaseButtonProps with data features
  */
-export interface IDataButtonProps extends
-  IBaseButtonProps,
-  IInteractiveButtonProps,
-  IAnimatedButtonProps {
-  /** Disable animation features (default: false) */
-  disableAnimation?: boolean;
-
-  /** Disable interactive features (default: false) */
-  disableInteractive?: boolean;
-
+export interface IDataButtonProps extends IBaseButtonProps {
   /** Data source URL */
   dataSource?: string;
 
@@ -57,36 +60,10 @@ export interface IDataButtonProps extends
 }
 
 /**
- * Data Button Component State
+ * Data Button Component State - Extends Base
+ * Following hybrid architecture: Extend IBaseButtonState with data state
  */
-export interface IDataButtonState extends IBaseComponentState {
-  /** Whether button is currently hovered */
-  isHovered?: boolean;
-
-  /** Whether button is currently active (pressed) */
-  isActive?: boolean;
-
-  /** Whether button was recently clicked */
-  isClicked?: boolean;
-
-  /** Whether data is currently loading */
-  isLoading?: boolean;
-
-  /** Whether button is currently animating */
-  isAnimating?: boolean;
-
-  /** Current animation type */
-  animationType?: string;
-
-  /** Advanced hover state tracking */
-  hoverDuration?: number;
-
-  /** Touch interaction state */
-  isTouched?: boolean;
-
-  /** Long press state */
-  isLongPressing?: boolean;
-
+export interface IDataButtonState extends IBaseButtonState {
   /** Fetched data */
   data?: any;
 
@@ -110,25 +87,19 @@ export interface IDataButtonState extends IBaseComponentState {
 }
 
 /**
- * Data Button Component - Base + Animation + Interactive + Data + Retry
+ * Data Button Component - Hybrid Architecture Implementation
+ * Following hybrid architecture: Extend BaseButton, not BaseClassComponent
  */
-export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, IDataButtonState> {
+export class DataButton extends BaseButton {
   static displayName = 'DataButton';
 
   /**
-   * Get initial state
+   * Extended state - inherits base + adds data
+   * Following hybrid architecture: Merge with super.getInitialState()
    */
   protected getInitialState(): Partial<IDataButtonState> {
     return {
-      isHovered: false,
-      isActive: false,
-      isClicked: false,
-      isLoading: false,
-      isAnimating: false,
-      animationType: undefined,
-      hoverDuration: 0,
-      isTouched: false,
-      isLongPressing: false,
+      ...super.getInitialState(), // Reuse base state
       data: null,
       error: null,
       retryAttempt: 0,
@@ -140,207 +111,39 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
   }
 
   /**
-   * Handle mouse enter with duration tracking
+   * Enhanced click handler - inherits base + adds data fetching
+   * Following hybrid architecture: Use super to reuse base logic
    */
-  private handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { disableInteractive } = this.props;
-
-    if (disableInteractive) return;
-
-    this.setState({
-      isHovered: true,
-      hoverDuration: Date.now()
-    });
-
-    console.log('Data button hovered');
-  };
-
-  /**
-   * Handle mouse leave with duration calculation
-   */
-  private handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { disableInteractive } = this.props;
-
-    if (disableInteractive) return;
-
-    const hoverDuration = Date.now() - (this.state.hoverDuration || 0);
-
-    this.setState({
-      isHovered: false,
-      isActive: false
-    });
-
-    console.log('Data button hover ended');
-  };
-
-  /**
-   * Handle mouse down
-   */
-  private handleMouseDown = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { disableInteractive } = this.props;
-
-    if (disableInteractive) return;
-
-    this.setState({ isActive: true });
-  };
-
-  /**
-   * Handle mouse up
-   */
-  private handleMouseUp = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { disableInteractive } = this.props;
-
-    if (disableInteractive) return;
-
-    this.setState({ isActive: false });
-  };
-
-  /**
-   * Handle click with data fetching and retry logic
-   */
-  private handleClick = async (event: React.MouseEvent<HTMLButtonElement>): Promise<void> => {
-    const { onClick, disabled, enableRetry, retryInterval, maxRetries = 3, disableAnimation, disableInteractive } = this.props;
-
-    // Prevent clicks if disabled
-    if (disabled) {
-      return;
-    }
-
-    // Interactive feature
-    if (!disableInteractive) {
-      this.setState({ isClicked: true });
-
-      // Reset clicked state after animation
-      setTimeout(() => {
-        this.setState({ isClicked: false });
-      }, 200);
-    }
-
-    // Animation feature
-    if (!disableAnimation) {
-      this.triggerAnimation('click');
-    }
-
-    // Validation before fetch if configured
-    if (this.props.onValidation && this.props.validationTrigger !== 'after-fetch') {
-      const isValid = await this.validateData();
-      if (!isValid) {
-        return; // Stop if validation fails
-      }
-    }
+  protected handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    const { dataSource, enableRetry, retryInterval, maxRetries = 3 } = this.props as IDataButtonProps;
 
     // Data fetching with retry logic
-    if (this.props.dataSource) {
-      await this.fetchDataWithRetry();
+    if (dataSource) {
+      this.fetchDataWithRetry();
     }
 
-    // Call click handler
+    // Reuse base click handling - implement base logic directly
+    const { disabled, onClick } = this.props;
+    const { isDisabled, isLoading } = this.state as IBaseButtonState;
+
+    // Universal disabled check
+    if (disabled || isDisabled || isLoading) return;
+
+    // Universal clicked state
+    this.setState({ isClicked: true } as any);
+    setTimeout(() => this.setState({ isClicked: false } as any), 200);
+
+    // Universal click handling
     if (onClick) {
       onClick(event);
     }
   };
 
   /**
-   * Handle double click
-   */
-  private handleDoubleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { onDoubleClick, disableInteractive } = this.props;
-
-    if (disableInteractive) return;
-
-    if (onDoubleClick) {
-      onDoubleClick();
-    }
-  };
-
-  /**
-   * Handle key down
-   */
-  private handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>): void => {
-    const { onKeyDown } = this.props;
-
-    if (onKeyDown) {
-      // For data button, we'll handle key events
-      console.log('Key pressed:', event.key);
-    }
-
-    // Handle Ctrl+Enter
-    if (event.ctrlKey && event.key === 'Enter') {
-      if (this.props.onValidation) {
-        this.validateData();
-      }
-    }
-  };
-
-  /**
-   * Handle touch start
-   */
-  private handleTouchStart = (event: React.TouchEvent<HTMLButtonElement>): void => {
-    const { disableInteractive } = this.props;
-
-    if (disableInteractive) return;
-
-    this.setState({ isTouched: true });
-
-    // Start long press timer
-    setTimeout(() => {
-      if (this.state.isTouched) {
-        this.setState({ isLongPressing: true });
-        if (this.props.onLongPress) {
-          this.props.onLongPress();
-        }
-      }
-    }, 500);
-
-    console.log('Touch started on data button');
-  };
-
-  /**
-   * Handle touch end
-   */
-  private handleTouchEnd = (event: React.TouchEvent<HTMLButtonElement>): void => {
-    const { disableInteractive } = this.props;
-
-    if (disableInteractive) return;
-
-    this.setState({
-      isTouched: false,
-      isLongPressing: false
-    });
-
-    console.log('Touch ended on data button');
-  };
-
-  /**
-   * Animation trigger (only if not disabled)
-   */
-  private triggerAnimation = (type: string): void => {
-    const { disableAnimation, animationDuration = 300, onAnimationComplete } = this.props;
-
-    if (disableAnimation) return;
-
-    this.setState({
-      isAnimating: true,
-      animationType: type
-    });
-
-    setTimeout(() => {
-      this.setState({
-        isAnimating: false,
-        animationType: undefined
-      });
-
-      if (onAnimationComplete) {
-        onAnimationComplete();
-      }
-    }, animationDuration);
-  };
-
-  /**
    * Smart retry logic with configurable interval
    */
   private fetchDataWithRetry = async (): Promise<void> => {
-    const { dataSource, enableRetry, retryInterval, maxRetries = 3 } = this.props;
+    const { dataSource, enableRetry, retryInterval, maxRetries = 3 } = this.props as IDataButtonProps;
 
     if (!dataSource) return;
 
@@ -365,10 +168,11 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
         this.setState({
           retryAttempt: attempt,
           error: error as Error
-        });
+        } as any);
 
-        if (this.props.onRetry) {
-          this.props.onRetry(attempt);
+        const dataProps = this.props as IDataButtonProps;
+        if (dataProps.onRetry) {
+          dataProps.onRetry(attempt);
         }
 
         if (attempt < maxRetries) {
@@ -383,29 +187,30 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
    * Core data fetching
    */
   private fetchData = async (): Promise<void> => {
-    const { dataSource, onDataFetch, onError } = this.props;
+    const { dataSource, onDataFetch, onError } = this.props as IDataButtonProps;
 
     if (!dataSource) throw new Error('No data source provided');
 
-    this.setState({ isLoading: true, error: null });
+    this.setState({ isLoading: true, error: null } as any);
 
     try {
       const response = await fetch(dataSource);
       const data = await response.json();
 
-      this.setState({ data, isLoading: false });
+      this.setState({ data, isLoading: false } as any);
 
       // Post-fetch validation if configured
-      if (this.props.onValidation && this.props.validationTrigger !== 'before-fetch') {
+      const dataProps = this.props as IDataButtonProps;
+      if (dataProps.onValidation && dataProps.validationTrigger !== 'before-fetch') {
         const isValid = await this.validateData();
-        if (!isValid && this.props.validationTrigger === 'both') {
+        if (!isValid && dataProps.validationTrigger === 'both') {
           throw new Error('Post-fetch validation failed');
         }
       }
 
       if (onDataFetch) onDataFetch(data);
     } catch (error) {
-      this.setState({ error: error as Error, isLoading: false });
+      this.setState({ error: error as Error, isLoading: false } as any);
       if (onError) onError(error as Error);
       throw error;
     }
@@ -415,12 +220,13 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
    * Validation logic (conditional based on callback presence)
    */
   private validateData = async (): Promise<boolean> => {
-    if (!this.props.onValidation) return true;
+    const dataProps = this.props as IDataButtonProps;
+    if (!dataProps.onValidation) return true;
 
-    this.setState({ isValidating: true });
+    this.setState({ isValidating: true } as any);
 
     try {
-      const result = this.props.onValidation(this.state.data);
+      const result = dataProps.onValidation((this.state as IDataButtonState).data);
 
       if (typeof result === 'boolean') {
         this.setState({
@@ -428,7 +234,7 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
           showValidationMessage: !result,
           validationMessage: result ? '' : 'Invalid data',
           isValidating: false
-        });
+        } as any);
         return result;
       } else {
         this.setState({
@@ -436,7 +242,7 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
           showValidationMessage: true,
           validationMessage: result,
           isValidating: false
-        });
+        } as any);
         return false;
       }
     } catch (error) {
@@ -445,69 +251,36 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
         showValidationMessage: true,
         validationMessage: 'Validation error',
         isValidating: false
-      });
+      } as any);
       return false;
     }
   };
 
   /**
-   * Get button CSS classes
+   * Enhanced CSS classes - inherits base + adds data state
+   * Following hybrid architecture: Override getBaseClasses to add data classes
    */
-  private getButtonClasses(): string {
-    const {
-      buttonVariant = 'primary',
-      size = 'md',
-      disabled = false,
-      className = '',
-      disableAnimation,
-      disableInteractive
-    } = this.props;
+  protected getBaseClasses(): string {
+    const baseClasses = super.getBaseClasses(); // Reuse base classes
+    const { data, error, retryAttempt, isValid, showValidationMessage } = this.state as IDataButtonState;
 
-    const {
-      isHovered,
-      isActive,
-      isClicked,
-      isLoading,
-      isAnimating,
-      isTouched,
-      isLongPressing,
-      isValid,
-      showValidationMessage
-    } = this.state;
-
-    const classes = [
-      'button',
-      `button-${buttonVariant}`,
-      `button-${size}`,
-      disabled && 'button-disabled',
-      !disableInteractive && isHovered && 'button-hovered',
-      !disableInteractive && isActive && 'button-active',
-      !disableInteractive && isClicked && 'button-clicked',
-      isLoading && 'button-loading',
-      !disableAnimation && isAnimating && 'button-animating',
-      !disableInteractive && isTouched && 'button-touched',
-      !disableInteractive && isLongPressing && 'button-long-pressing',
+    const dataClasses = [
+      data && 'button-has-data',
+      error && 'button-error',
+      (retryAttempt || 0) > 0 && 'button-retry-attempted',
       !isValid && showValidationMessage && 'button-invalid',
-      isValid && !showValidationMessage && 'button-valid',
-      className
+      isValid && !showValidationMessage && 'button-valid'
     ].filter(Boolean).join(' ');
 
-    return classes;
-  };
+    return `${baseClasses} ${dataClasses}`.trim();
+  }
 
   /**
-   * Render content
+   * Enhanced render - inherits base + adds data UI
+   * Following hybrid architecture: Override renderContent to add data UI
    */
   protected renderContent(): ReactNode {
-    const {
-      children,
-      disabled = false,
-      testId = 'data-button',
-      ariaLabel,
-      disableAnimation,
-      disableInteractive
-    } = this.props;
-
+    const baseRender = super.renderContent(); // Reuse base render
     const {
       isLoading,
       error,
@@ -516,44 +289,18 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
       isValidating,
       isValid,
       showValidationMessage,
-      validationMessage,
-      isAnimating,
-      isTouched,
-      isLongPressing
-    } = this.state;
+      validationMessage
+    } = this.state as IDataButtonState;
 
     return (
-      <div className="data-button-container" data-testid={testId}>
-        <button
-          className={this.getButtonClasses()}
-          onMouseEnter={this.handleMouseEnter}
-          onMouseLeave={this.handleMouseLeave}
-          onMouseDown={this.handleMouseDown}
-          onMouseUp={this.handleMouseUp}
-          onClick={this.handleClick}
-          onDoubleClick={this.handleDoubleClick}
-          onKeyDown={this.handleKeyDown}
-          onTouchStart={this.handleTouchStart}
-          onTouchEnd={this.handleTouchEnd}
-          disabled={disabled}
-          aria-label={ariaLabel}
-          aria-busy={isLoading || isValidating}
-          aria-invalid={!isValid}
-        >
-          {children}
-          {isLoading && <span className="button-loading-spinner">⟳</span>}
-          {!disableAnimation && isAnimating && <span className="button-animation-indicator">✨</span>}
-          {(retryAttempt || 0) > 0 && <span className="button-retry-indicator">🔄</span>}
-        </button>
+      <div className="data-button-wrapper">
+        {baseRender}
 
         {showValidationMessage && !isValid && validationMessage && (
           <div className="button-validation-message">
             {validationMessage}
           </div>
         )}
-
-        {!disableInteractive && isTouched && <div className="touch-indicator" />}
-        {!disableInteractive && isLongPressing && <div className="long-press-indicator" />}
 
         {error && (
           <div className="button-error-message">
@@ -566,9 +313,15 @@ export class DataButtonComponent extends BaseClassComponent<IDataButtonProps, ID
             Data loaded: {JSON.stringify(data).substring(0, 50)}...
           </div>
         )}
+
+        {(retryAttempt || 0) > 0 && (
+          <div className="button-retry-info">
+            Retry attempt: {retryAttempt}
+          </div>
+        )}
       </div>
     );
   }
 }
 
-export default DataButtonComponent;
+export default DataButton;

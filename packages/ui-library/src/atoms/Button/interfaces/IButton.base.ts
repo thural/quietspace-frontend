@@ -67,6 +67,9 @@ export interface IBaseButtonProps extends
     /** Button type attribute */
     type?: ButtonType;
 
+    /** Loading state for async operations */
+    loading?: boolean;
+
     /** Override theme for proper typing */
     theme: ThemeTokens;
 }
