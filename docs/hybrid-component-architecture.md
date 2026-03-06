@@ -440,158 +440,104 @@ const ProductionComponent = () => (
 
 ### **🏗️ Inheritance-Based Components - Full Implementation**
 
-#### **📐 BaseButton - Universal Foundation**
+#### **📐 BaseButton - Universal Foundation (Following Guide Pattern)**
 
 ```typescript
 /**
  * BaseButton - Universal Foundation for All Button Components
  * 
- * Provides universal implementation for:
- * - Basic rendering structure
- * - Common event handling
- * - Shared state management
- * - Accessibility defaults
- * - Base styling logic
+ * Following inheritance guide principles:
+ * - Keep BaseButton minimal with only universal features
+ * - Basic <button> render, shared state defaults, common event stubs
+ * - Protected methods for easy override/extension in children
+ * - Avoid atom-specific logic to prevent overrides/conflicts
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Hybrid Architecture
+ * @version 4.0.0 - Hybrid Architecture (Following Inheritance Guide)
  */
 
 import type { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
-import type { IBaseButtonProps } from './interfaces/IButton.base';
 
 /**
- * Base Button Component State
+ * Base Button Component Props - Universal Only
+ * Following guide: Only include universal props
  */
-export interface IButtonState extends IBaseComponentState {
-    /** Whether button is currently disabled */
-    isDisabled?: boolean;
+export interface IBaseButtonProps {
+    /** Button content */
+    children?: React.ReactNode;
     
-    /** Whether button is currently hovered */
-    isHovered?: boolean;
+    /** Whether button is disabled */
+    disabled?: boolean;
     
-    /** Whether button is currently active (pressed) */
-    isActive?: boolean;
+    /** Click handler - universal event */
+    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
     
-    /** Whether button was recently clicked */
-    isClicked?: boolean;
+    /** Additional universal props */
+    className?: string;
+    style?: React.CSSProperties;
+    testId?: string;
+    ariaLabel?: string;
+    type?: 'button' | 'submit' | 'reset';
 }
 
 /**
- * Base Button Component - Universal Foundation
+ * Base Button Component State - Universal Only
+ * Following guide: Only include universal state
+ */
+export interface IButtonState extends IBaseComponentState {
+    /** Universal disabled state - can be controlled internally */
+    isDisabled: boolean;
+}
+
+/**
+ * Base Button Component - Minimal Universal Foundation
+ * Following guide: Extend BaseClassComponent with minimal universal features
  */
 export class BaseButton extends BaseClassComponent<IBaseButtonProps, IButtonState> {
     static displayName = 'BaseButton';
 
     /**
      * Universal state initialization
-     * All button types inherit these base states
+     * Following guide: Shared state defaults
      */
     protected getInitialState(): Partial<IButtonState> {
         return {
-            isDisabled: this.props.disabled ?? false,
-            isHovered: false,
-            isActive: false,
-            isClicked: false
+            isDisabled: this.props.disabled ?? false, // Universal default
         };
     }
 
     /**
-     * Universal event handlers (protected for override)
-     * All buttons inherit consistent behavior
+     * Universal click handler - common event stub
+     * Following guide: Protected for easy override/extension
      */
     protected handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
         const { disabled, onClick } = this.props;
         const { isDisabled } = this.state;
 
+        // Universal disabled check
         if (disabled || isDisabled) return;
 
-        this.setState({ isClicked: true });
-
-        // Reset clicked state after animation
-        setTimeout(() => {
-            this.setState({ isClicked: false });
-        }, 200);
-
+        // Universal click handling
         if (onClick) {
             onClick(event);
         }
-    };
-
-    protected handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>): void => {
-        this.setState({ isHovered: true });
         
-        // Call hover handler if available
-        if (this.props.onMouseEnter) {
-            this.props.onMouseEnter(event);
-        }
-    };
-
-    protected handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>): void => {
-        this.setState({ isHovered: false, isActive: false });
-        
-        // Call hover handler if available
-        if (this.props.onMouseLeave) {
-            this.props.onMouseLeave(event);
-        }
-    };
-
-    protected handleMouseDown = (event: React.MouseEvent<HTMLButtonElement>): void => {
-        this.setState({ isActive: true });
-    };
-
-    protected handleMouseUp = (event: React.MouseEvent<HTMLButtonElement>): void => {
-        this.setState({ isActive: false });
-    };
-
-    protected handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>): void => {
-        const { onKeyDown } = this.props;
-        
-        if (onKeyDown) {
-            onKeyDown(event);
-        }
-        
-        // Handle Enter key for accessibility
-        if (event.key === 'Enter' && this.props.onClick) {
-            this.props.onClick(event as any);
-        }
+        // Add universal logging or accessibility here if needed
+        console.log('BaseButton clicked:', this.props.children);
     };
 
     /**
-     * Universal CSS classes (protected for override)
-     * Consistent base styling across all buttons
+     * Universal render method - basic <button> render
+     * Following guide: Shared rendering with universal ARIA, classes, etc.
+     * Protected for easy override/extension in children
      */
-    protected getBaseClasses(): string {
-        const { 
-            buttonVariant = 'primary',
-            size = 'md',
-            className = '',
-            disabled = false
-        } = this.props;
-        
-        const { isDisabled, isHovered, isActive, isClicked } = this.state;
-
-        return [
-            'button',
-            `button-${buttonVariant}`,
-            `button-${size}`,
-            (disabled || isDisabled) && 'button-disabled',
-            isHovered && 'button-hovered',
-            isActive && 'button-active',
-            isClicked && 'button-clicked',
-            className
-        ].filter(Boolean).join(' ');
-    };
-
-    /**
-     * Flexible base render (protected for override)
-     * Consistent HTML structure with accessibility
-     */
-    protected render() {
+    protected render(): ReactNode {
         const { 
             children,
             disabled,
+            className = '',
+            style,
             testId = 'base-button',
             ariaLabel,
             type = 'button'
@@ -599,17 +545,21 @@ export class BaseButton extends BaseClassComponent<IBaseButtonProps, IButtonStat
 
         const { isDisabled } = this.state;
 
+        // Universal CSS classes
+        const buttonClasses = [
+            'button',
+            'button-base',
+            (disabled || isDisabled) && 'button-disabled',
+            className
+        ].filter(Boolean).join(' ');
+
         return (
             <button
-                className={this.getBaseClasses()}
+                className={buttonClasses}
                 type={type}
                 disabled={disabled || isDisabled}
                 onClick={this.handleClick}
-                onMouseEnter={this.handleMouseEnter}
-                onMouseLeave={this.handleMouseLeave}
-                onMouseDown={this.handleMouseDown}
-                onMouseUp={this.handleMouseUp}
-                onKeyDown={this.handleKeyDown}
+                style={style}
                 data-testid={testId}
                 aria-label={ariaLabel}
                 aria-disabled={disabled || isDisabled}
@@ -623,60 +573,83 @@ export class BaseButton extends BaseClassComponent<IBaseButtonProps, IButtonStat
 export default BaseButton;
 ```
 
-#### **🔬 ValidatedButton - Extends BaseButton**
+#### **🔬 ValidatedButton - Extends BaseButton (Following Guide Pattern)**
 
 ```typescript
 /**
  * ValidatedButton - Extends BaseButton with Validation
  * 
- * Inherits all BaseButton functionality and adds:
- * - Validation logic
- * - Validation state
- * - Validation UI
- * - Validation event handling
+ * Following inheritance guide principles:
+ * - Extends BaseButton (not BaseClassComponent)
+ * - Props interface extends IBaseButtonProps
+ * - State interface extends IButtonState
+ * - Uses super calls to reuse base logic
+ * - Adds validation-specific functionality only
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Hybrid Architecture
+ * @version 4.0.0 - Hybrid Architecture (Following Inheritance Guide)
  */
 
 import type { ReactNode } from 'react';
 import { BaseButton, IButtonState } from './Button.base';
-import type { IBaseButtonProps } from './interfaces/IButton.base';
-import type { IValidatedButtonProps } from './interfaces/IButton.validated';
 
 /**
- * Validated Button Component State
+ * Validated Button Component Props - Extends Base
+ * Following guide: Extend IBaseButtonProps
+ */
+export interface IValidatedButtonProps extends IBaseButtonProps {
+    /** Whether to validate on click */
+    validateOnClick?: boolean;
+    
+    /** Whether field is required */
+    required?: boolean;
+    
+    /** Custom validator function */
+    validator?: (value: any) => boolean | string;
+    
+    /** Validation success callback */
+    onValidationSuccess?: () => void;
+    
+    /** Validation failure callback */
+    onValidationFailure?: (message: string) => void;
+}
+
+/**
+ * Validated Button Component State - Extends Base
+ * Following guide: Extend IButtonState
  */
 export interface IValidatedButtonState extends IButtonState {
     /** Whether input is currently valid */
-    isValid?: boolean;
+    isValid: boolean;
     
     /** Whether to show validation message */
-    showValidationMessage?: boolean;
+    showValidationMessage: boolean;
     
     /** Current validation message */
-    validationMessage?: string;
+    validationMessage: string;
     
     /** Whether validation is in progress */
-    isValidating?: boolean;
+    isValidating: boolean;
 }
 
 /**
  * Validated Button Component - Inheritance Example
+ * Following guide: Extend BaseButton, not BaseClassComponent
  */
 export class ValidatedButton extends BaseButton {
     static displayName = 'ValidatedButton';
     
-    // Explicitly declare props and state for clarity
-    props: IValidatedButtonProps & IBaseButtonProps;
+    // Following guide: Explicitly declare props and state for clarity
+    props: IValidatedButtonProps;
     state: IValidatedButtonState;
 
     /**
      * Extended state - inherits base + adds validation
+     * Following guide: Merge with super.getInitialState()
      */
     protected getInitialState(): Partial<IValidatedButtonState> {
         return {
-            ...super.getInitialState(), // ✅ Reuse base state
+            ...super.getInitialState(), // Reuse base state
             isValid: true,
             showValidationMessage: false,
             validationMessage: '',
@@ -686,6 +659,7 @@ export class ValidatedButton extends BaseButton {
 
     /**
      * Enhanced click handler - inherits base + adds validation
+     * Following guide: Use super to reuse base logic
      */
     protected handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
         const { validateOnClick } = this.props;
@@ -696,11 +670,12 @@ export class ValidatedButton extends BaseButton {
         }
         
         // Reuse base click handling
-        super.handleClick(event);
+        super.handleClick(event); // Reuse base logic
     };
 
     /**
      * Validation-specific logic
+     * Following guide: Add only validation-specific functionality
      */
     private validateInput = (): void => {
         const { validator, required, onValidationSuccess, onValidationFailure } = this.props;
@@ -776,9 +751,10 @@ export class ValidatedButton extends BaseButton {
 
     /**
      * Enhanced render - inherits base + adds validation UI
+     * Following guide: Override render if needed, add validation UI
      */
     protected render(): ReactNode {
-        const baseRender = super.render(); // ✅ Reuse base render
+        const baseRender = super.render(); // Reuse base render
         const { showValidationMessage, validationMessage, isValid, isValidating } = this.state;
 
         return (
@@ -802,57 +778,100 @@ export class ValidatedButton extends BaseButton {
 export default ValidatedButton;
 ```
 
-#### **🎯 InteractiveButton - Extends BaseButton**
+#### **🎯 InteractiveButton - Extends BaseButton (Following Guide Pattern)**
 
 ```typescript
 /**
  * InteractiveButton - Extends BaseButton with Interactions
  * 
- * Inherits all BaseButton functionality and adds:
- * - Advanced hover effects
- * - Keyboard interactions
- * - Touch support
- * - Animation states
+ * Following inheritance guide principles:
+ * - Extends BaseButton (not BaseClassComponent)
+ * - Props interface extends IBaseButtonProps
+ * - State interface extends IButtonState
+ * - Uses super calls to reuse base logic
+ * - Adds interaction-specific functionality only
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Hybrid Architecture
+ * @version 4.0.0 - Hybrid Architecture (Following Inheritance Guide)
  */
 
 import type { ReactNode } from 'react';
 import { BaseButton, IButtonState } from './Button.base';
-import type { IBaseButtonProps } from './interfaces/IButton.base';
-import type { IInteractiveButtonProps } from './interfaces/IButton.interactive';
 
 /**
- * Interactive Button Component State
+ * Interactive Button Component Props - Extends Base
+ * Following guide: Extend IBaseButtonProps
+ */
+export interface IInteractiveButtonProps extends IBaseButtonProps {
+    /** Whether button is hoverable */
+    hoverable?: boolean;
+    
+    /** Double click handler */
+    onDoubleClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    
+    /** Mouse enter handler */
+    onMouseEnter?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    
+    /** Mouse leave handler */
+    onMouseLeave?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    
+    /** Touch start handler */
+    onTouchStart?: (event: React.TouchEvent<HTMLButtonElement>) => void;
+    
+    /** Touch end handler */
+    onTouchEnd?: (event: React.TouchEvent<HTMLButtonElement>) => void;
+    
+    /** Long press handler */
+    onLongPress?: () => void;
+    
+    /** Hover start handler */
+    onHoverStart?: (event: React.MouseEvent<HTMLButtonElement>) => void;
+    
+    /** Hover end handler */
+    onHoverEnd?: (event: React.MouseEvent<HTMLButtonElement>, duration: number) => void;
+}
+
+/**
+ * Interactive Button Component State - Extends Base
+ * Following guide: Extend IButtonState
  */
 export interface IInteractiveButtonState extends IButtonState {
+    /** Whether button is currently hovered */
+    isHovered: boolean;
+    
+    /** Whether button is currently active (pressed) */
+    isActive: boolean;
+    
     /** Advanced hover state tracking */
-    hoverDuration?: number;
+    hoverDuration: number;
     
     /** Touch interaction state */
-    isTouched?: boolean;
+    isTouched: boolean;
     
     /** Long press state */
-    isLongPressing?: boolean;
+    isLongPressing: boolean;
 }
 
 /**
  * Interactive Button Component - Inheritance Example
+ * Following guide: Extend BaseButton, not BaseClassComponent
  */
 export class InteractiveButton extends BaseButton {
     static displayName = 'InteractiveButton';
     
-    // Explicitly declare props and state for clarity
-    props: IInteractiveButtonProps & IBaseButtonProps;
+    // Following guide: Explicitly declare props and state for clarity
+    props: IInteractiveButtonProps;
     state: IInteractiveButtonState;
 
     /**
      * Extended state - inherits base + adds interactions
+     * Following guide: Merge with super.getInitialState()
      */
     protected getInitialState(): Partial<IInteractiveButtonState> {
         return {
             ...super.getInitialState(), // ✅ Reuse base state
+            isHovered: false,
+            isActive: false,
             hoverDuration: 0,
             isTouched: false,
             isLongPressing: false
@@ -860,77 +879,127 @@ export class InteractiveButton extends BaseButton {
     }
 
     /**
-     * Enhanced hover handling
+     * Enhanced hover handling - inherits base + adds interactions
+     * Following guide: Use super to reuse base logic
      */
-    protected handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>): void => {
-        super.handleMouseEnter(event); // ✅ Reuse base hover
+    protected handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
+        const { onDoubleClick } = this.props;
+
+        // Check for double click
+        if (onDoubleClick && event.detail === 2) {
+            onDoubleClick(event);
+            return;
+        }
+
+        // Reuse base click handling
+        super.handleClick(event); // ✅ Reuse base logic
+    };
+
+    /**
+     * Enhanced mouse enter handling
+     * Following guide: Add interaction-specific logic
+     */
+    private handleMouseEnter = (event: React.MouseEvent<HTMLButtonElement>): void => {
+        this.setState({ 
+            isHovered: true,
+            hoverDuration: Date.now()
+        });
         
-        // Add interactive-specific logic
-        this.setState({ hoverDuration: Date.now() });
+        // Call hover handler if available
+        if (this.props.onMouseEnter) {
+            this.props.onMouseEnter(event);
+        }
         
+        // Call hover start handler if available
         if (this.props.onHoverStart) {
             this.props.onHoverStart(event);
         }
     };
 
-    protected handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>): void => {
-        super.handleMouseLeave(event); // ✅ Reuse base hover
-        
-        // Add interactive-specific logic
+    /**
+     * Enhanced mouse leave handling
+     */
+    private handleMouseLeave = (event: React.MouseEvent<HTMLButtonElement>): void => {
         const hoverDuration = Date.now() - (this.state.hoverDuration || 0);
         
+        this.setState({ 
+            isHovered: false, 
+            isActive: false 
+        });
+        
+        // Call hover handler if available
+        if (this.props.onMouseLeave) {
+            this.props.onMouseLeave(event);
+        }
+        
+        // Call hover end handler if available
         if (this.props.onHoverEnd) {
             this.props.onHoverEnd(event, hoverDuration);
         }
     };
 
     /**
-     * Touch support
+     * Touch support - interaction-specific logic
      */
-    protected handleTouchStart = (event: React.TouchEvent<HTMLButtonElement>): void => {
+    private handleTouchStart = (event: React.TouchEvent<HTMLButtonElement>): void => {
         this.setState({ isTouched: true });
         
+        // Start long press timer
+        setTimeout(() => {
+            if (this.state.isTouched) {
+                this.setState({ isLongPressing: true });
+                if (this.props.onLongPress) {
+                    this.props.onLongPress();
+                }
+            }
+        }, 500);
+        
+        // Call touch start handler if available
         if (this.props.onTouchStart) {
             this.props.onTouchStart(event);
         }
     };
 
-    protected handleTouchEnd = (event: React.TouchEvent<HTMLButtonElement>): void => {
-        this.setState({ isTouched: false });
+    /**
+     * Touch end handling
+     */
+    private handleTouchEnd = (event: React.TouchEvent<HTMLButtonElement>): void => {
+        this.setState({ 
+            isTouched: false,
+            isLongPressing: false 
+        });
         
+        // Call touch end handler if available
         if (this.props.onTouchEnd) {
             this.props.onTouchEnd(event);
         }
     };
 
     /**
-     * Long press detection
-     */
-    private handleLongPress = (): void => {
-        this.setState({ isLongPressing: true });
-        
-        if (this.props.onLongPress) {
-            this.props.onLongPress();
-        }
-    };
-
-    /**
      * Enhanced render - inherits base + adds interactions
+     * Following guide: Override render if needed, add interaction UI
      */
     protected render(): ReactNode {
         const baseRender = super.render(); // ✅ Reuse base render
         const { isTouched, isLongPressing } = this.state;
         const { hoverable = true } = this.props;
 
+        // If not hoverable, just return base render
+        if (!hoverable) {
+            return baseRender;
+        }
+
         return (
-            <div className="interactive-button-wrapper">
+            <div 
+                className="interactive-button-wrapper"
+                onMouseEnter={this.handleMouseEnter}
+                onMouseLeave={this.handleMouseLeave}
+                onTouchStart={this.handleTouchStart}
+                onTouchEnd={this.handleTouchEnd}
+            >
                 {baseRender}
-                {hoverable && isTouched && (
-                    <div className="touch-indicator" />
-                )}
-                {isLongPressing && (
-                    <div className="long-press-indicator" />
-                )}
+                {isTouched && <div className="touch-indicator" />}
+                {isLongPressing && <div className="long-press-indicator" />}
             </div>
         );
     }
