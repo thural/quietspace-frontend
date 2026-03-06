@@ -1,7 +1,6 @@
 /** @jsxFrag */
-import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
+import { PureComponent, ReactNode } from 'react';
 import type { ICardProps, ICardState } from './interfaces/ICard';
 import {
   createCardStyles,
@@ -9,9 +8,8 @@ import {
   createResponsiveStyles
 } from './styles/Card.styles';
 // Import atoms for atomic composition
-import Button from '../../atoms/Button';
-import Text from '../../atoms/Text';
 import Container from '../../atoms/Container';
+import Text from '../../atoms/Text';
 
 /**
  * Card Component
