@@ -1,7 +1,7 @@
 /**
  * Base Card Component Interface
  * 
- * Revolutionary atomic interface with generalized patterns
+ * Revolutionary atomic interface with complete generalized patterns
  * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
@@ -17,6 +17,8 @@ import type {
 } from '../../../shared/base/BaseClassComponent.types';
 import type {
     IDisplayConfig,
+    IStateConfig,
+    IAccessibilityConfig,
     IIconConfig
 } from '../../../shared/interfaces/component-patterns';
 
@@ -42,16 +44,22 @@ export type CardPadding = 'none' | 'sm' | 'md' | 'lg' | 'xl';
 
 /**
  * Base Card Component Props - Single Responsibility: Display Only
- * Uses generalized interfaces for maximum code reuse
+ * Uses complete generalized interfaces for maximum code reuse
  * 
- * PERFECT: Extends generalized interfaces with component-specific properties
+ * REVOLUTIONARY: Extends complete generalized interfaces with component-specific properties
  * - IPureComponentProps: id, className, testId, children, theme, onClick, style, aria-label, role
  * - IDisplayConfig: value, label, description, placeholder, showLabel, showDescription, formatValue
- * - Component-specific: cardVariant, title, subtitle, footer, header, image, imageAlt, imagePosition, radius, shadow, border, padding, icon config, mouse handlers
+ * - IStateConfig: state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
+ * - IAccessibilityConfig: ariaLabel, ariaDescribedBy, role, tabIndex
+ * - IIconConfig: icon, position, size, color, showIcon, spacing, onIconClick
+ * - Component-specific: cardVariant, title, subtitle, footer, header, image, imageAlt, imagePosition, radius, shadow, border, padding
  */
 export interface IBaseCardProps extends
     IPureComponentProps,        // id, className, testId, children, theme, onClick, style, aria-label, role
-    IDisplayConfig {            // value, label, description, placeholder, showLabel, showDescription, formatValue
+    IDisplayConfig,            // value, label, description, placeholder, showLabel, showDescription, formatValue
+    IStateConfig,              // state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
+    IAccessibilityConfig,     // ariaLabel, ariaDescribedBy, role, tabIndex
+    IIconConfig {              // icon, position, size, color, showIcon, spacing, onIconClick
     /** Card variant for visual styling */
     cardVariant?: CardVariant;
 
@@ -87,40 +95,6 @@ export interface IBaseCardProps extends
 
     /** Card padding */
     padding?: CardPadding;
-
-    // Icon configuration (from IIconConfig)
-    /** Icon source (string, component, or SVG) */
-    icon?: string | ReactNode;
-
-    /** Icon position */
-    iconPosition?: 'left' | 'right' | 'top' | 'bottom';
-
-    /** Icon size */
-    iconSize?: ComponentSize;
-
-    /** Icon color */
-    iconColor?: string;
-
-    /** Whether to show icon */
-    showIcon?: boolean;
-
-    /** Icon spacing from content */
-    iconSpacing?: ComponentSpacing;
-
-    /** Click handler for icon */
-    onIconClick?: () => void;
-
-    /** Mouse enter handler */
-    onMouseEnter?: (event: React.MouseEvent<HTMLDivElement>) => void;
-
-    /** Mouse leave handler */
-    onMouseLeave?: (event: React.MouseEvent<HTMLDivElement>) => void;
-
-    /** Hover enter handler (from event handlers) */
-    onHoverEnter?: () => void;
-
-    /** Hover leave handler (from event handlers) */
-    onHoverLeave?: () => void;
 
     /** Override theme for proper typing */
     theme: ThemeTokens;

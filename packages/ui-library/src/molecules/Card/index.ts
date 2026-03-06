@@ -15,6 +15,7 @@ export { default } from './Card';
 export { default as BaseCard } from './Card.base';
 export { default as InteractiveCard } from './Card.interactive';
 export { default as AnimatedCard } from './Card.animated';
+export { default as DataCard } from './Card.data';
 
 // Revolutionary atomic interfaces - Single Responsibility Principle
 export type {
@@ -26,6 +27,11 @@ export type {
 } from './interfaces/ICard.base';
 export type { IInteractiveCardProps } from './interfaces/ICard.interactive';
 export type { IAnimatedCardProps } from './interfaces/ICard.animated';
+export type {
+  IDataCardProps,
+  ICardDataState,
+  CardDataFetchCallback
+} from './interfaces/ICard.data';
 
 // Legacy interface exports for backward compatibility
 export type {
