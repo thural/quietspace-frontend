@@ -5,7 +5,7 @@
  * - Provides universal implementation for ALL button components
  * - Contains all features needed by every button type
  * - Uses BaseClassComponent for state management and inheritance
- * - Protected methods for easy extension in child components
+ * - Generic design for proper TypeScript inheritance support
  * 
  * Universal Features Provided:
  * - State Management: isDisabled, isHovered, isActive, isClicked, isLoading
@@ -44,24 +44,24 @@ export interface IBaseButtonState extends IBaseComponentState {
 }
 
 /**
- * Base Button Component - Universal Foundation
- * Following hybrid architecture: Extend BaseClassComponent with universal features
+ * Base Button Component - Universal Foundation (Generic)
+ * Following hybrid architecture: Generic design for proper TypeScript inheritance
  */
-export class BaseButton extends BaseClassComponent<IBaseButtonProps, IBaseButtonState> {
+export class BaseButton<T extends IBaseButtonProps = IBaseButtonProps, S extends IBaseButtonState = IBaseButtonState> extends BaseClassComponent<T, S> {
   static displayName = 'BaseButton';
 
   /**
    * Universal state initialization
    * Following hybrid architecture: Shared state defaults for ALL buttons
    */
-  protected getInitialState(): Partial<IBaseButtonState> {
+  protected getInitialState(): Partial<S> {
     return {
       isDisabled: this.props.disabled ?? false,
       isHovered: false,
       isActive: false,
       isClicked: false,
       isLoading: this.props.loading ?? false
-    };
+    } as Partial<S>;
   }
 
   /**
@@ -86,6 +86,14 @@ export class BaseButton extends BaseClassComponent<IBaseButtonProps, IBaseButton
 
     // Universal logging (can be removed in production)
     console.log('BaseButton clicked:', this.props.children);
+  };
+
+  /**
+   * Public method to access base click handler for inheritance
+   * Following hybrid architecture: Allow child components to call base implementation
+   */
+  public baseHandleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
+    this.handleClick(event);
   };
 
   /**

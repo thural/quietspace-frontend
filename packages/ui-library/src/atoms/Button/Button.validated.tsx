@@ -70,9 +70,9 @@ export interface IValidatedButtonState extends IBaseButtonState {
 
 /**
  * Validated Button Component - Hybrid Architecture Implementation
- * Following hybrid architecture: Extend BaseButton, not BaseClassComponent
+ * Following hybrid architecture: Extend BaseButton with proper generic typing
  */
-export class ValidatedButton extends BaseButton {
+export class ValidatedButton extends BaseButton<IValidatedButtonProps, IValidatedButtonState> {
   static displayName = 'ValidatedButton';
 
   /**
@@ -94,7 +94,7 @@ export class ValidatedButton extends BaseButton {
    * Following hybrid architecture: Use super to reuse base logic
    */
   protected handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { validateOnClick, onBeforeValidate } = this.props as IValidatedButtonProps;
+    const { validateOnClick, onBeforeValidate } = this.props; // 
 
     // Add before validation callback
     if (onBeforeValidate) {
@@ -109,21 +109,8 @@ export class ValidatedButton extends BaseButton {
       this.validateInput();
     }
 
-    // Reuse base click handling - implement base logic directly
-    const { disabled, onClick } = this.props;
-    const { isDisabled, isLoading } = this.state as IBaseButtonState;
-
-    // Universal disabled check
-    if (disabled || isDisabled || isLoading) return;
-
-    // Universal clicked state
-    this.setState({ isClicked: true } as any);
-    setTimeout(() => this.setState({ isClicked: false } as any), 200);
-
-    // Universal click handling
-    if (onClick) {
-      onClick(event);
-    }
+    // Reuse base click handling - call public base method
+    this.baseHandleClick(event); // 
   };
 
   /**
@@ -131,9 +118,9 @@ export class ValidatedButton extends BaseButton {
    * Following hybrid architecture: Add only validation-specific functionality
    */
   private validateInput = (): void => {
-    const { validator, required, onValidationSuccess, onValidationFailure } = this.props as IValidatedButtonProps;
+    const { validator, required, onValidationSuccess, onValidationFailure } = this.props; // 
 
-    this.setState({ isValidating: true } as any);
+    this.setState({ isValidating: true });
 
     try {
       // Check required validation
@@ -143,7 +130,7 @@ export class ValidatedButton extends BaseButton {
           showValidationMessage: true,
           validationMessage: 'This field is required',
           isValidating: false
-        } as any);
+        });
 
         if (onValidationFailure) {
           onValidationFailure('This field is required');
@@ -161,7 +148,7 @@ export class ValidatedButton extends BaseButton {
             showValidationMessage: !result,
             validationMessage: result ? '' : 'Invalid input',
             isValidating: false
-          } as any);
+          });
 
           if (result && onValidationSuccess) {
             onValidationSuccess();
@@ -175,7 +162,7 @@ export class ValidatedButton extends BaseButton {
             showValidationMessage: true,
             validationMessage: result,
             isValidating: false
-          } as any);
+          });
 
           if (onValidationFailure) {
             onValidationFailure(result);
@@ -190,7 +177,7 @@ export class ValidatedButton extends BaseButton {
         showValidationMessage: false,
         validationMessage: '',
         isValidating: false
-      } as any);
+      });
 
     } catch (error) {
       this.setState({
@@ -198,7 +185,7 @@ export class ValidatedButton extends BaseButton {
         showValidationMessage: true,
         validationMessage: 'Validation error',
         isValidating: false
-      } as any);
+      });
     }
   };
 
@@ -208,7 +195,7 @@ export class ValidatedButton extends BaseButton {
    */
   protected getBaseClasses(): string {
     const baseClasses = super.getBaseClasses(); // Reuse base classes
-    const { isValid, showValidationMessage, isValidating } = this.state as IValidatedButtonState;
+    const { isValid, showValidationMessage, isValidating } = this.state; // 
 
     const validationClasses = [
       !isValid && showValidationMessage && 'button-invalid',
@@ -225,7 +212,7 @@ export class ValidatedButton extends BaseButton {
    */
   protected renderContent(): ReactNode {
     const baseRender = super.renderContent(); // Reuse base render
-    const { showValidationMessage, validationMessage, isValid, isValidating } = this.state as IValidatedButtonState;
+    const { showValidationMessage, validationMessage, isValid, isValidating } = this.state; // 
 
     return (
       <div className="validated-button-wrapper">

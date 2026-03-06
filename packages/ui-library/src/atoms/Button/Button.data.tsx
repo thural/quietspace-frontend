@@ -88,9 +88,9 @@ export interface IDataButtonState extends IBaseButtonState {
 
 /**
  * Data Button Component - Hybrid Architecture Implementation
- * Following hybrid architecture: Extend BaseButton, not BaseClassComponent
+ * Following hybrid architecture: Extend BaseButton with proper generic typing
  */
-export class DataButton extends BaseButton {
+export class DataButton extends BaseButton<IDataButtonProps, IDataButtonState> {
   static displayName = 'DataButton';
 
   /**
@@ -115,35 +115,22 @@ export class DataButton extends BaseButton {
    * Following hybrid architecture: Use super to reuse base logic
    */
   protected handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { dataSource, enableRetry, retryInterval, maxRetries = 3 } = this.props as IDataButtonProps;
+    const { dataSource, enableRetry, retryInterval, maxRetries = 3 } = this.props; // No casting needed!
 
     // Data fetching with retry logic
     if (dataSource) {
       this.fetchDataWithRetry();
     }
 
-    // Reuse base click handling - implement base logic directly
-    const { disabled, onClick } = this.props;
-    const { isDisabled, isLoading } = this.state as IBaseButtonState;
-
-    // Universal disabled check
-    if (disabled || isDisabled || isLoading) return;
-
-    // Universal clicked state
-    this.setState({ isClicked: true } as any);
-    setTimeout(() => this.setState({ isClicked: false } as any), 200);
-
-    // Universal click handling
-    if (onClick) {
-      onClick(event);
-    }
+    // Reuse base click handling - call public base method
+    this.baseHandleClick(event); // Works with generic inheritance!
   };
 
   /**
    * Smart retry logic with configurable interval
    */
   private fetchDataWithRetry = async (): Promise<void> => {
-    const { dataSource, enableRetry, retryInterval, maxRetries = 3 } = this.props as IDataButtonProps;
+    const { dataSource, enableRetry, retryInterval, maxRetries = 3 } = this.props; // No casting needed!
 
     if (!dataSource) return;
 
@@ -168,11 +155,10 @@ export class DataButton extends BaseButton {
         this.setState({
           retryAttempt: attempt,
           error: error as Error
-        } as any);
+        });
 
-        const dataProps = this.props as IDataButtonProps;
-        if (dataProps.onRetry) {
-          dataProps.onRetry(attempt);
+        if (this.props.onRetry) { // No casting needed!
+          this.props.onRetry(attempt);
         }
 
         if (attempt < maxRetries) {
@@ -187,30 +173,29 @@ export class DataButton extends BaseButton {
    * Core data fetching
    */
   private fetchData = async (): Promise<void> => {
-    const { dataSource, onDataFetch, onError } = this.props as IDataButtonProps;
+    const { dataSource, onDataFetch, onError } = this.props; // No casting needed!
 
     if (!dataSource) throw new Error('No data source provided');
 
-    this.setState({ isLoading: true, error: null } as any);
+    this.setState({ isLoading: true, error: null });
 
     try {
       const response = await fetch(dataSource);
       const data = await response.json();
 
-      this.setState({ data, isLoading: false } as any);
+      this.setState({ data, isLoading: false });
 
       // Post-fetch validation if configured
-      const dataProps = this.props as IDataButtonProps;
-      if (dataProps.onValidation && dataProps.validationTrigger !== 'before-fetch') {
+      if (this.props.onValidation && this.props.validationTrigger !== 'before-fetch') {
         const isValid = await this.validateData();
-        if (!isValid && dataProps.validationTrigger === 'both') {
+        if (!isValid && this.props.validationTrigger === 'both') {
           throw new Error('Post-fetch validation failed');
         }
       }
 
       if (onDataFetch) onDataFetch(data);
     } catch (error) {
-      this.setState({ error: error as Error, isLoading: false } as any);
+      this.setState({ error: error as Error, isLoading: false });
       if (onError) onError(error as Error);
       throw error;
     }
@@ -220,13 +205,12 @@ export class DataButton extends BaseButton {
    * Validation logic (conditional based on callback presence)
    */
   private validateData = async (): Promise<boolean> => {
-    const dataProps = this.props as IDataButtonProps;
-    if (!dataProps.onValidation) return true;
+    if (!this.props.onValidation) return true; // No casting needed!
 
-    this.setState({ isValidating: true } as any);
+    this.setState({ isValidating: true });
 
     try {
-      const result = dataProps.onValidation((this.state as IDataButtonState).data);
+      const result = this.props.onValidation(this.state.data); // No casting needed!
 
       if (typeof result === 'boolean') {
         this.setState({
@@ -234,7 +218,7 @@ export class DataButton extends BaseButton {
           showValidationMessage: !result,
           validationMessage: result ? '' : 'Invalid data',
           isValidating: false
-        } as any);
+        });
         return result;
       } else {
         this.setState({
@@ -242,7 +226,7 @@ export class DataButton extends BaseButton {
           showValidationMessage: true,
           validationMessage: result,
           isValidating: false
-        } as any);
+        });
         return false;
       }
     } catch (error) {
@@ -251,7 +235,7 @@ export class DataButton extends BaseButton {
         showValidationMessage: true,
         validationMessage: 'Validation error',
         isValidating: false
-      } as any);
+      });
       return false;
     }
   };
@@ -262,7 +246,7 @@ export class DataButton extends BaseButton {
    */
   protected getBaseClasses(): string {
     const baseClasses = super.getBaseClasses(); // Reuse base classes
-    const { data, error, retryAttempt, isValid, showValidationMessage } = this.state as IDataButtonState;
+    const { data, error, retryAttempt, isValid, showValidationMessage } = this.state; // No casting needed!
 
     const dataClasses = [
       data && 'button-has-data',
@@ -290,7 +274,7 @@ export class DataButton extends BaseButton {
       isValid,
       showValidationMessage,
       validationMessage
-    } = this.state as IDataButtonState;
+    } = this.state; // No casting needed!
 
     return (
       <div className="data-button-wrapper">
