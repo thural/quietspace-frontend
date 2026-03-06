@@ -8,9 +8,8 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import * as React from 'react';
-import type { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../shared/base/BaseClassComponent';
+import type { MouseEvent, ReactNode } from 'react';
+import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import type { IValidatedButtonProps } from './interfaces/IButton.validated';
 
 /**
@@ -19,13 +18,13 @@ import type { IValidatedButtonProps } from './interfaces/IButton.validated';
 interface IValidatedButtonState extends IBaseComponentState {
   /** Validation state */
   isValid?: boolean;
-  
+
   /** Show validation message */
   showValidationMessage?: boolean;
-  
+
   /** Validation message */
   validationMessage?: string;
-  
+
   /** Is validating */
   isValidating?: boolean;
 }
@@ -54,7 +53,7 @@ export class ValidatedButton extends BaseClassComponent<IValidatedButtonProps, I
    */
   private validateButton = async (): Promise<boolean> => {
     const { validator, required, onBeforeValidate, onValidationFailure, onValidationSuccess } = this.props;
-    
+
     // Run before validation callback
     if (onBeforeValidate) {
       const canProceed = await onBeforeValidate();
@@ -121,14 +120,14 @@ export class ValidatedButton extends BaseClassComponent<IValidatedButtonProps, I
   /**
    * Handle click with validation
    */
-  private handleClick = async (event: React.MouseEvent<HTMLButtonElement>) => {
+  private handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     const { preventClickWhenInvalid, onClick } = this.props;
     const { isValid } = this.state;
 
     // Validate if needed
     if (this.props.validated !== false) {
       const isNowValid = await this.validateButton();
-      
+
       // Prevent click if invalid and configured to do so
       if (!isNowValid && preventClickWhenInvalid) {
         event.preventDefault();
@@ -182,10 +181,10 @@ export class ValidatedButton extends BaseClassComponent<IValidatedButtonProps, I
    * Render content
    */
   protected renderContent(): ReactNode {
-    const { 
-      children, 
-      buttonVariant = 'primary', 
-      size = 'md', 
+    const {
+      children,
+      buttonVariant = 'primary',
+      size = 'md',
       fullWidth = false,
       rounded = false,
       outlined = false,

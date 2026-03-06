@@ -1,63 +1,107 @@
 /**
  * Validated Input Component Interface
  * 
- * Revolutionary atomic interface with generalized patterns
+ * Revolutionary atomic interface with complete generalized patterns
  * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ReactNode } from 'react';
 import type {
     IValidationConfig
 } from '../../../shared/interfaces/component-patterns';
 import type { IBaseInputProps } from './IInput.base';
 
 /**
- * Validated Input Component Props - Single Responsibility: Validation Display
- * Uses generalized interfaces for maximum code reuse
+ * Validated Input Component Props - Single Responsibility: Validated Display
+ * Uses complete generalized interfaces for maximum code reuse
  * 
- * PERFECT: Extends BaseInputProps with validation capabilities
- * - IBaseInputProps: All display functionality including event handlers
- * - IValidationConfig: validation rules, error messages, validation state
- * - Component-specific: error, errorText, helperText, showCharacterCount
+ * REVOLUTIONARY: Extends BaseInputProps with validation capabilities
+ * - IBaseInputProps: All display functionality including state, accessibility, and icon config
+ * - IValidationConfig: enabled, required, rules, validator, validateOnChange, validateOnBlur, showErrors, errorMessage, onValidationSuccess, onValidationError
+ * - Component-specific: Input-specific validation extensions
  */
 export interface IValidatedInputProps extends
     IBaseInputProps,
     IValidationConfig {
-    // Inherits ALL validation functionality from generalized interfaces
-    // Inherits ALL display functionality from IBaseInputProps (including event handlers)
+    // Inherits ALL display functionality from IBaseInputProps
+    // Inherits ALL validation functionality from IValidationConfig
 
-    // Component-specific validation extensions
-    /** Whether input has error */
-    error?: boolean;
-
-    /** Error message to display */
-    errorText?: string;
-
-    /** Helper text to display */
-    helperText?: string;
-
+    // Input-specific validation extensions
     /** Whether to show character count */
     showCharacterCount?: boolean;
 
-    /** Maximum character count for display */
-    maxCharacterCount?: number;
+    /** Maximum character count */
+    maxCharacters?: number;
 
-    /** Current character count for display */
-    currentCharacterCount?: number;
+    /** Minimum character count */
+    minCharacters?: number;
 
-    // Additional event handlers for validation
-    /** Focus handler */
-    onFocus?: (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+    /** Whether to show validation status icon */
+    showValidationIcon?: boolean;
 
-    /** Blur handler */
-    onBlur?: (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+    /** Custom validation icon for valid state */
+    validIcon?: ReactNode;
 
-    /** Change handler */
-    onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+    /** Custom validation icon for invalid state */
+    invalidIcon?: ReactNode;
 
-    /** Input handler */
-    onInput?: (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+    /** Whether to show helper text */
+    showHelperText?: boolean;
+
+    /** Helper text content */
+    helperText?: string;
+
+    /** Whether to show error text */
+    showErrorText?: boolean;
+
+    /** Custom error text */
+    errorText?: string;
+
+    /** Whether to validate on input (real-time) */
+    validateOnInput?: boolean;
+
+    /** Whether to validate on paste */
+    validateOnPaste?: boolean;
+
+    /** Whether to show validation border */
+    showValidationBorder?: boolean;
+
+    /** Whether to show validation background */
+    showValidationBackground?: boolean;
+
+    /** Validation debounce time in milliseconds */
+    validationDebounce?: number;
+
+    /** Whether to prevent invalid input */
+    preventInvalidInput?: boolean;
+
+    /** Whether to auto-correct common errors */
+    autoCorrect?: boolean;
+
+    /** Whether to show suggestion for corrections */
+    showSuggestions?: boolean;
+
+    /** Validation suggestions array */
+    suggestions?: string[];
+
+    /** Custom validation message formatter */
+    formatValidationMessage?: (message: string, value: string | number) => string;
+
+    /** Whether to validate asynchronously */
+    asyncValidation?: boolean;
+
+    /** Async validation function */
+    asyncValidator?: (value: string | number) => Promise<boolean | string>;
+
+    /** Async validation timeout in milliseconds */
+    asyncValidationTimeout?: number;
+
+    /** Whether to show async validation loading */
+    showAsyncValidationLoading?: boolean;
+
+    /** Async validation loading indicator */
+    asyncValidationIndicator?: ReactNode;
 }

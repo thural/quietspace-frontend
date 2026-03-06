@@ -8,23 +8,48 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import type { ReactNode } from 'react';
-import type { ThemeTokens } from '@quiet-space/core-theming';
 import type {
-    IStateConfig,
-    ILoadingConfig
+    ILoadingConfig,
+    IStateConfig
 } from '../../../shared/interfaces/component-patterns';
 import type { IBaseButtonProps } from './IButton.base';
 
 /**
- * Data Button Component Props - Single Responsibility: Data-Driven Display
+ * Data state object provided by external service
+ * Completely decoupled from fetching logic
+ */
+export interface IDataState {
+    /** Current loading state */
+    isLoading?: boolean;
+
+    /** Error state from external service */
+    error?: string | null;
+
+    /** Data object from external service */
+    data?: any;
+
+    /** Retry count for retry logic */
+    retryCount?: number;
+
+    /** Whether auto-refresh is active */
+    isAutoRefreshing?: boolean;
+}
+
+/**
+ * Data fetching callback function signature
+ * Completely abstract - can be any function from any service
+ */
+export type DataFetchCallback = () => Promise<any> | void;
+
+/**
+ * Data Button Component Props - Single Responsibility: Data-Aware Display
  * Uses complete generalized interfaces for maximum code reuse
  * 
- * REVOLUTIONARY: Extends BaseButtonProps with data capabilities
+ * REVOLUTIONARY: Extends BaseButtonProps with abstract data capabilities
  * - IBaseButtonProps: All display functionality including state and accessibility
- * - IStateConfig: state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
- * - ILoadingConfig: isLoading, loadingText, loadingIndicator, showOverlay, disableInteractions, timeout, onLoadingStart, onLoadingEnd
- * - Component-specific: dataSource, autoRefresh, refreshInterval, onDataUpdate, data, dataError
+ * - IStateConfig: Additional state management for data display
+ * - ILoadingConfig: Loading behavior configuration
+ * - Component-specific: onDataFetch, dataState, data, autoRefresh, retry logic
  */
 export interface IDataButtonProps extends
     IBaseButtonProps,
@@ -33,67 +58,67 @@ export interface IDataButtonProps extends
     // Inherits ALL state functionality from generalized interfaces
     // Inherits ALL loading functionality from ILoadingConfig
 
-    // Component-specific data extensions
-    /** Data source URL or endpoint */
-    dataSource?: string;
+    // Component-specific data extensions (fully decoupled)
+    /** Data fetching callback - completely abstract function from external service */
+    onDataFetch?: DataFetchCallback;
 
-    /** Whether to auto-refresh data */
-    autoRefresh?: boolean;
+    /** Data state object provided by external service */
+    dataState?: IDataState;
 
-    /** Refresh interval in milliseconds */
-    refreshInterval?: number;
-
-    /** Data update callback */
-    onDataUpdate?: (data: any) => void;
-
-    /** Current data */
+    /** Optional data object for display purposes */
     data?: any;
 
-    /** Data error */
-    dataError?: string | null;
+    /** Whether to auto-refresh (external service handles timing) */
+    autoRefresh?: boolean;
 
-    /** Whether to fetch data on mount */
-    fetchOnMount?: boolean;
+    /** Auto-refresh interval in milliseconds (external service handles execution) */
+    refreshInterval?: number;
 
-    /** Data fetch method */
-    fetchMethod?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
+    /** Whether to retry on error (external service handles retry logic) */
+    retryOnError?: boolean;
 
-    /** Request headers */
-    headers?: Record<string, string>;
+    /** Maximum retry attempts (external service handles retry count) */
+    maxRetries?: number;
 
-    /** Request body */
-    body?: any;
+    /** Retry delay in milliseconds (external service handles retry timing) */
+    retryDelay?: number;
 
-    /** Data transformation function */
-    transformData?: (rawData: any) => any;
+    /** Whether to show retry button when error occurs */
+    showRetryButton?: boolean;
+
+    /** Retry callback - external service handles retry logic */
+    onRetry?: () => void;
+
+    /** Data update callback - called when external data changes */
+    onDataUpdate?: (data: any) => void;
+
+    /** Data success callback - called when fetch succeeds */
+    onDataSuccess?: (data: any) => void;
+
+    /** Data error callback - called when fetch fails */
+    onDataError?: (error: string) => void;
+
+    /** Data fetch start callback - called when fetch begins */
+    onDataFetchStart?: () => void;
+
+    /** Data fetch complete callback - called when fetch ends */
+    onDataFetchComplete?: () => void;
+
+    /** Whether to disable button during data loading */
+    disableOnDataLoading?: boolean;
 
     /** Whether to show loading state during data fetch */
     showDataLoading?: boolean;
 
-    /** Whether to disable button during data fetch */
-    disableOnDataLoading?: boolean;
+    /** Custom loading indicator for data operations */
+    dataLoadingIndicator?: 'spinner' | 'dots' | 'pulse' | 'skeleton' | 'custom';
 
-    /** Data fetch success callback */
-    onDataSuccess?: (data: any) => void;
+    /** Custom error message display */
+    showDataError?: boolean;
 
-    /** Data fetch error callback */
-    onDataError?: (error: Error) => void;
+    /** Whether to fetch data on button click */
+    fetchOnClick?: boolean;
 
-    /** Data fetch start callback */
-    onDataFetchStart?: () => void;
-
-    /** Data fetch complete callback */
-    onDataFetchComplete?: () => void;
-
-    /** Whether to retry on error */
-    retryOnError?: boolean;
-
-    /** Maximum retry attempts */
-    maxRetries?: number;
-
-    /** Retry delay in milliseconds */
-    retryDelay?: number;
-
-    /** Retry callback */
-    onRetry?: (attempt: number) => void;
+    /** Whether to fetch data on component mount */
+    fetchOnMount?: boolean;
 }

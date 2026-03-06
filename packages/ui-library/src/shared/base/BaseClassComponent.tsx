@@ -8,8 +8,7 @@
  * @author QuietSpace UI Library
  * @version 3.1.1 - Fixed lifecycle forwarding, removed unsafe theme getter, improved types
  */
-import * as React from 'react';
-import { Component, PureComponent, ReactNode, MouseEvent, CSSProperties } from 'react';
+import { Component, CSSProperties, MouseEvent, PureComponent, ReactNode } from 'react';
 
 /**
  * Base component props for all class-based components
@@ -518,5 +517,4 @@ export function createPureComponent<P extends IPureComponentProps>(
 // ────────────────────────────────────────────────────────────────────────────────
 // Legacy / compatibility exports
 // ────────────────────────────────────────────────────────────────────────────────
-export { Component as ReactComponent };
-export { PureComponent as ReactPureComponent };
+export { Component as ReactComponent, PureComponent as ReactPureComponent };

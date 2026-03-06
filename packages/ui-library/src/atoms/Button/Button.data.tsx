@@ -11,33 +11,28 @@
 import * as React from 'react';
 import type { ReactNode } from 'react';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../shared/base/BaseClassComponent';
-import type { IDataButtonProps } from './interfaces/IButton.data';
+import type { IDataButtonProps, IDataState, DataFetchCallback } from './interfaces/IButton.data';
 
 /**
  * Data Button Component State
  */
 interface IDataButtonState extends IBaseComponentState {
-  /** Current data */
-  data?: any;
-  
-  /** Loading state */
-  isLoading?: boolean;
-  
-  /** Data error state (different from base error) */
-  dataError?: string | null;
-  
-  /** Retry count */
-  retryCount?: number;
+  /** Internal loading state for button operations */
+  isInternalLoading?: boolean;
 }
 
 /**
- * Data Button Component - Single Responsibility: Data-Driven Interactive Display
+ * Data Button Component - Single Responsibility: Data-Aware Interactive Display
  * Uses complete generalized interfaces for maximum code reuse
+ * 
+ * REVOLUTIONARY: Completely decoupled from data fetching logic
+ * - Receives abstract callback functions from external services
+ * - Displays data state provided by external services
+ * - Maintains perfect separation of concerns
  */
 export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButtonState> {
   static displayName = 'DataButton';
 
-  private retryTimeoutId: NodeJS.Timeout | null = null;
   private refreshIntervalId: NodeJS.Timeout | null = null;
 
   /**
@@ -45,10 +40,7 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
    */
   protected getInitialState(): Partial<IDataButtonState> {
     return {
-      data: null,
-      isLoading: false,
-      dataError: null,
-      retryCount: 0
+      isInternalLoading: false
     };
   }
 
@@ -56,8 +48,8 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
    * Component did mount
    */
   public componentDidMount(): void {
-    if (this.props.fetchOnMount !== false) {
-      this.fetchData();
+    if (this.props.fetchOnMount && this.props.onDataFetch) {
+      this.executeDataFetch();
     }
 
     if (this.props.autoRefresh && this.props.refreshInterval) {
@@ -69,12 +61,8 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
    * Component did update
    */
   public componentDidUpdate(prevProps: IDataButtonProps): void {
-    if (prevProps.dataSource !== this.props.dataSource) {
-      this.fetchData();
-    }
-
-    if (prevProps.autoRefresh !== this.props.autoRefresh || 
-        prevProps.refreshInterval !== this.props.refreshInterval) {
+    if (prevProps.autoRefresh !== this.props.autoRefresh ||
+      prevProps.refreshInterval !== this.props.refreshInterval) {
       this.clearAutoRefresh();
       if (this.props.autoRefresh && this.props.refreshInterval) {
         this.setupAutoRefresh();
@@ -87,11 +75,10 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
    */
   public componentWillUnmount(): void {
     this.clearAutoRefresh();
-    this.clearRetryTimeout();
   }
 
   /**
-   * Setup auto refresh
+   * Setup auto refresh (triggers external callback)
    */
   private setupAutoRefresh = (): void => {
     if (this.refreshIntervalId) {
@@ -99,7 +86,9 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
     }
 
     this.refreshIntervalId = setInterval(() => {
-      this.fetchData();
+      if (this.props.onDataFetch) {
+        this.executeDataFetch();
+      }
     }, this.props.refreshInterval);
   };
 
@@ -114,38 +103,21 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
   };
 
   /**
-   * Clear retry timeout
+   * Execute data fetch using abstract callback
    */
-  private clearRetryTimeout = (): void => {
-    if (this.retryTimeoutId) {
-      clearTimeout(this.retryTimeoutId);
-      this.retryTimeoutId = null;
-    }
-  };
-
-  /**
-   * Fetch data
-   */
-  private fetchData = async (): Promise<void> => {
-    const { 
-      dataSource, 
-      fetchMethod = 'GET', 
-      headers = {}, 
-      body,
-      transformData,
-      showDataLoading,
-      disableOnDataLoading,
+  private executeDataFetch = async (): Promise<void> => {
+    const {
+      onDataFetch,
       onDataFetchStart,
+      onDataFetchComplete,
       onDataSuccess,
       onDataError,
-      onDataFetchComplete,
       onDataUpdate,
-      retryOnError = false,
-      maxRetries = 3,
-      retryDelay = 1000
+      showDataLoading,
+      disableOnDataLoading
     } = this.props;
 
-    if (!dataSource) {
+    if (!onDataFetch) {
       return;
     }
 
@@ -154,79 +126,37 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
       onDataFetchStart();
     }
 
-    // Update loading state
+    // Update internal loading state
     if (showDataLoading) {
-      this.setState({ isLoading: true, dataError: null });
-    }
-
-    // Disable button if configured
-    if (disableOnDataLoading) {
-      this.setState({ isLoading: true });
+      this.setState({ isInternalLoading: true });
     }
 
     try {
-      const fetchOptions: RequestInit = {
-        method: fetchMethod,
-        headers: {
-          'Content-Type': 'application/json',
-          ...headers
-        }
-      };
+      // Execute abstract callback - completely decoupled
+      const result = await onDataFetch();
 
-      if (body && (fetchMethod === 'POST' || fetchMethod === 'PUT' || fetchMethod === 'PATCH')) {
-        fetchOptions.body = typeof body === 'string' ? body : JSON.stringify(body);
+      // Handle successful fetch
+      if (onDataSuccess && result !== undefined) {
+        onDataSuccess(result);
       }
 
-      const response = await fetch(dataSource, fetchOptions);
-      
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      let rawData = await response.json();
-      
-      // Transform data if needed
-      const data = transformData ? transformData(rawData) : rawData;
-
-      // Update state
-      this.setState({
-        data,
-        isLoading: false,
-        dataError: null,
-        retryCount: 0
-      });
-
-      // Call callbacks
-      if (onDataSuccess) {
-        onDataSuccess(data);
-      }
-      if (onDataUpdate) {
-        onDataUpdate(data);
+      if (onDataUpdate && result !== undefined) {
+        onDataUpdate(result);
       }
 
     } catch (error) {
+      // Handle error from external service
       const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-      
-      this.setState({
-        dataError: errorMessage,
-        isLoading: false,
-        data: null
-      });
 
-      // Call error callback
       if (onDataError) {
-        onDataError(error as Error);
-      }
-
-      // Retry logic
-      if (retryOnError && this.state.retryCount! < maxRetries) {
-        this.clearRetryTimeout();
-        this.retryTimeoutId = setTimeout(() => {
-          this.setState({ retryCount: this.state.retryCount! + 1 });
-          this.fetchData();
-        }, retryDelay);
+        onDataError(errorMessage);
       }
     } finally {
+      // Reset internal loading state
+      if (showDataLoading) {
+        this.setState({ isInternalLoading: false });
+      }
+
       // Call complete callback
       if (onDataFetchComplete) {
         onDataFetchComplete();
@@ -235,14 +165,14 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
   };
 
   /**
-   * Handle click with data fetch
+   * Handle click with optional data fetch
    */
   private handleClick = async (event: React.MouseEvent<HTMLButtonElement>): Promise<void> => {
-    const { onClick } = this.props;
+    const { onClick, fetchOnClick, onDataFetch } = this.props;
 
-    // Fetch data if data source is provided
-    if (this.props.dataSource) {
-      await this.fetchData();
+    // Execute data fetch if configured
+    if (fetchOnClick && onDataFetch) {
+      await this.executeDataFetch();
     }
 
     // Call original onClick
@@ -252,29 +182,64 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
   };
 
   /**
-   * Handle retry
+   * Handle retry using external callback
    */
   private handleRetry = (): void => {
-    this.setState({ retryCount: 0 });
-    this.fetchData();
+    const { onRetry, onDataFetch } = this.props;
+
+    if (onRetry) {
+      onRetry();
+    } else if (onDataFetch) {
+      this.executeDataFetch();
+    }
+  };
+
+  /**
+   * Get current loading state
+   */
+  private getLoadingState = (): boolean => {
+    const { dataState, isLoading } = this.props;
+    const { isInternalLoading } = this.state;
+
+    return (
+      isLoading ||
+      isInternalLoading ||
+      (dataState?.isLoading ?? false)
+    );
+  };
+
+  /**
+   * Get current error state
+   */
+  private getErrorState = (): string | null => {
+    const { error } = this.props;
+    const { dataState } = this.props;
+
+    return error ?? dataState?.error ?? null;
   };
 
   /**
    * Render loading indicator
    */
   private renderLoadingIndicator = (): ReactNode => {
-    const { isLoading, loadingIndicator = 'spinner' } = this.props;
+    const { dataLoadingIndicator = 'spinner' } = this.props;
+    const isLoading = this.getLoadingState();
 
     if (!isLoading) {
       return null;
     }
 
+    const indicators = {
+      spinner: '⟳',
+      dots: '...',
+      pulse: '◉',
+      skeleton: '▬',
+      custom: null
+    };
+
     return (
       <span className="button-loading-indicator">
-        {loadingIndicator === 'spinner' && '⟳'}
-        {loadingIndicator === 'dots' && '...'}
-        {loadingIndicator === 'pulse' && '◉'}
-        {loadingIndicator === 'skeleton' && '▬'}
+        {dataLoadingIndicator === 'custom' ? null : indicators[dataLoadingIndicator]}
       </span>
     );
   };
@@ -283,19 +248,22 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
    * Render error message
    */
   private renderErrorMessage = (): ReactNode => {
-    const { dataError } = this.state;
-    const { retryOnError, maxRetries = 3 } = this.props;
+    const error = this.getErrorState();
+    const { showRetryButton, showDataError, dataState } = this.props;
 
-    if (!dataError) {
+    if (!error || showDataError === false) {
       return null;
     }
 
+    const canRetry = showRetryButton &&
+      (dataState?.retryCount ?? 0) < (this.props.maxRetries ?? 3);
+
     return (
       <div className="button-error-message">
-        <span>{dataError}</span>
-        {retryOnError && this.state.retryCount! < maxRetries && (
-          <button 
-            className="button-retry-button" 
+        <span>{error}</span>
+        {canRetry && (
+          <button
+            className="button-retry-button"
             onClick={this.handleRetry}
             type="button"
           >
@@ -310,10 +278,10 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
    * Render content
    */
   protected renderContent(): ReactNode {
-    const { 
-      children, 
-      buttonVariant = 'primary', 
-      size = 'md', 
+    const {
+      children,
+      buttonVariant = 'primary',
+      size = 'md',
       fullWidth = false,
       rounded = false,
       outlined = false,
@@ -323,11 +291,12 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
       className = '',
       testId = '',
       theme,
-      disableOnDataLoading
+      disableOnDataLoading,
+      dataState
     } = this.props;
 
-    const { isLoading, dataError } = this.state;
-
+    const isLoading = this.getLoadingState();
+    const hasError = !!this.getErrorState();
     const isDisabled = disabled || (disableOnDataLoading && isLoading);
 
     const buttonClasses = [
@@ -339,7 +308,8 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
       outlined && 'button-outlined',
       gradient && 'button-gradient',
       isLoading && 'button-loading',
-      dataError && 'button-error',
+      hasError && 'button-error',
+      dataState?.isAutoRefreshing && 'button-auto-refreshing',
       className
     ].filter(Boolean).join(' ');
 
@@ -351,6 +321,8 @@ export class DataButton extends BaseClassComponent<IDataButtonProps, IDataButton
           disabled={isDisabled}
           onClick={this.handleClick}
           data-testid={testId || 'data-button'}
+          aria-busy={isLoading}
+          aria-invalid={hasError}
         >
           {children}
           {this.renderLoadingIndicator()}

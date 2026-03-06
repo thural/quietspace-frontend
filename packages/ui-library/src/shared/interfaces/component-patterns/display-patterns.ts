@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-import type { ReactNode } from 'react';
+import type { ReactNode, MouseEvent } from 'react';
 import type { ComponentSize, ComponentSpacing, ComponentVariant } from './utility-types';
 
 /**
@@ -33,8 +33,8 @@ export interface IIconConfig {
   /** Icon spacing from content */
   spacing?: ComponentSpacing;
 
-  /** Click handler for icon */
-  onClick?: () => void;
+  /** Click event handler - using React.MouseEvent for consistency */
+  onClick?: (event: React.MouseEvent) => void;
 }
 
 /**

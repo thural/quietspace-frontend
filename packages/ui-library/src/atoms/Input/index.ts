@@ -13,19 +13,23 @@ export { default as Input } from './Input';
 
 // Revolutionary atomic components - Tree-shakable exports
 export { default as BaseInput } from './Input.base';
+export { default as DataInput } from './Input.data';
 export { default as InteractiveInput } from './Input.interactive';
 export { default as ValidatedInput } from './Input.validated';
 
 // Input variants (legacy)
-export { default as NumberInput } from './NumberInput';
 export { default as EnhancedFileInput } from './EnhancedFileInput';
+export { default as NumberInput } from './NumberInput';
 
 // Revolutionary atomic interfaces - Single Responsibility Principle
 export type {
-    IBaseInputProps,
-    InputVariant,
-    InputType
+    IBaseInputProps, InputType, InputVariant
 } from './interfaces/IInput.base';
+export type {
+    IDataInputProps,
+    IInputDataState,
+    InputDataFetchCallback
+} from './interfaces/IInput.data';
 export type { IInteractiveInputProps } from './interfaces/IInput.interactive';
 export type { IValidatedInputProps } from './interfaces/IInput.validated';
 
@@ -39,10 +43,7 @@ export type {
 
 // Style exports
 export {
-    createInputStyles,
-    createBaseInputStyles,
-    createVariantStyles,
-    createSizeStyles,
-    createStateStyles,
-    createContainerStyles
+    createBaseInputStyles, createContainerStyles, createInputStyles, createSizeStyles,
+    createStateStyles, createVariantStyles
 } from './styles';
+

@@ -1,85 +1,76 @@
 /**
  * Interactive Input Component Interface
  * 
- * Revolutionary atomic interface with generalized patterns
+ * Revolutionary atomic interface with complete generalized patterns
  * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { 
-    IEventHandlers
+import type {
+    IInteractionConfig
 } from '../../../shared/interfaces/component-patterns';
 import type { IBaseInputProps } from './IInput.base';
 
 /**
  * Interactive Input Component Props - Single Responsibility: Interactive Display
- * Uses generalized interfaces for maximum code reuse
+ * Uses complete generalized interfaces for maximum code reuse
  * 
- * PERFECT: Extends BaseInputProps with interaction capabilities
- * - IBaseInputProps: All display functionality including onClick
- * - Additional event handlers (excluding conflicting ones): onDoubleClick, onRightClick, onFocus, onBlur, onKeyDown, onKeyUp, onTouchStart, onTouchEnd, onTouchMove, onLongPress, onScroll, onResize
- * - Component-specific: specific input event handlers
+ * REVOLUTIONARY: Extends BaseInputProps with interaction capabilities
+ * - IBaseInputProps: All display functionality including state, accessibility, and icon config
+ * - IInteractionConfig: enabled, disabled, isLoading, tooltip, keyboardShortcut
+ * - Component-specific: Input-specific event handlers and convenience methods
  */
-export interface IInteractiveInputProps extends 
-    IBaseInputProps {
-    // Inherits ALL display functionality from IBaseInputProps (including onClick)
-    
-    // Additional event handlers from IEventHandlers (excluding conflicts)
-    /** Double click handler */
-    onDoubleClick?: () => void;
-    
-    /** Right click handler */
-    onRightClick?: (event: MouseEvent) => void;
-    
-    /** Focus handler */
-    onFocus?: (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
-    /** Blur handler */
-    onBlur?: (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
-    /** Key down handler */
-    onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
-    /** Key up handler */
-    onKeyUp?: (event: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
-    /** Touch start handler (mobile) */
-    onTouchStart?: (event: React.TouchEvent<HTMLInputElement>) => void;
-    
-    /** Touch end handler (mobile) */
-    onTouchEnd?: (event: React.TouchEvent<HTMLInputElement>) => void;
-    
-    /** Touch move handler (mobile) */
-    onTouchMove?: (event: React.TouchEvent<HTMLInputElement>) => void;
-    
-    /** Long press handler for mobile */
-    onLongPress?: () => void;
-    
-    /** Scroll handler */
-    onScroll?: (event: Event) => void;
-    
-    /** Resize handler */
-    onResize?: (event: UIEvent) => void;
-    
-    // Input-specific event handlers
+export interface IInteractiveInputProps extends
+    IBaseInputProps,
+    IInteractionConfig {
+    // Inherits ALL display functionality from IBaseInputProps
+    // Inherits ALL interaction functionality from IInteractionConfig
+
+    // Input-specific event handlers (excluding conflicts with generalized interfaces)
     /** Change handler */
     onChange?: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
+
     /** Input handler */
     onInput?: (event: React.FormEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
+
     /** Select handler */
     onSelect?: (event: React.SyntheticEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
+
     /** Paste handler */
     onPaste?: (event: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
+
     /** Cut handler */
     onCut?: (event: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
-    
+
     /** Copy handler */
     onCopy?: (event: React.ClipboardEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+
+    /** Value change handler (convenience) */
+    onValueChange?: (value: string | number) => void;
+
+    /** Focus change handler (convenience) */
+    onFocusChange?: (focused: boolean) => void;
+
+    /** Input validation handler */
+    onValidate?: (value: string | number) => boolean | string;
+
+    /** Input format handler */
+    onFormat?: (value: string | number) => string | number;
+
+    /** Input transform handler */
+    onTransform?: (value: string | number) => string | number;
+
+    /** Character count change handler */
+    onCharacterCountChange?: (count: number) => void;
+
+    /** Input submit handler (Ctrl+Enter) */
+    onSubmit?: (value: string | number) => void;
+
+    /** Input clear handler */
+    onClear?: () => void;
+
+    /** Input reset handler */
+    onReset?: () => void;
 }

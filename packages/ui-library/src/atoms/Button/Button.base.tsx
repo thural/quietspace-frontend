@@ -9,7 +9,6 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import * as React from 'react';
 import type { ReactNode } from 'react';
 import { PureComponentBase } from '../../shared/base/BaseClassComponent';
 import type { IBaseButtonProps } from './interfaces/IButton.base';
