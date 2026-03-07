@@ -15,13 +15,25 @@ import type {
 } from '../../../shared/base/BaseClassComponent.types';
 import type {
     IDisplayConfig,
-    IStateConfig
+    IStateConfig,
+    IIconConfig
 } from '../../../shared/interfaces/component-patterns';
 
 /**
  * CheckBox size types
  */
 export type CheckBoxSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+
+/**
+ * CheckBox style configuration
+ */
+export interface ICheckBoxStyleConfig {
+    size?: CheckBoxSize;
+    disabled?: boolean;
+    error?: boolean;
+    focused?: boolean;
+    checked?: boolean;
+}
 
 /**
  * Base CheckBox Component Props - Single Responsibility: CheckBox Display Only
@@ -31,15 +43,17 @@ export type CheckBoxSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
  * - IPureComponentProps: id, className, testId, children, theme, onClick, style, aria-label, role
  * - IDisplayConfig: value, description, placeholder, showLabel, showDescription, formatValue
  * - IStateConfig: state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
- * - Component-specific: value, checked, size
+ * - IIconConfig: icon, position, size, color, onClick
+ * - Component-specific: value, checked, checkBoxSize, label
  */
 export interface IBaseCheckBoxProps extends
     IPureComponentProps,        // id, className, testId, children, theme, onClick, style, aria-label, role
     IDisplayConfig,            // value, description, placeholder, showLabel, showDescription, formatValue
-    IStateConfig {              // state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
-    // Inherits ALL display and state functionality from generalized interfaces
+    IStateConfig,              // state, active, disabled, readonly, visible, error, success, warning, info, onStateChange
+    IIconConfig {              // icon, position, size, color, onClick
+    // Inherits ALL display, state, and icon functionality from generalized interfaces
 
-    // Component-specific properties
+    // Component-specific properties (extracted from duplicate files)
     /** The value to be returned when checked */
     value?: string;
 
@@ -48,4 +62,16 @@ export interface IBaseCheckBoxProps extends
 
     /** Size variant of checkbox */
     checkBoxSize?: CheckBoxSize;
+
+    /** Checkbox label (from Pure CheckBox) */
+    label?: string;
+
+    /** Component mounted state (from Pure CheckBox) */
+    mounted?: boolean;
+
+    /** Focus state from container (from Pure CheckBox) */
+    isFocused?: boolean;
+
+    /** Style configuration for advanced styling */
+    styleConfig?: ICheckBoxStyleConfig;
 }
