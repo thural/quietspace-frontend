@@ -1,36 +1,28 @@
 /**
- * Badge Component Export - Revolutionary Atomic Architecture
+ * Badge Component Export - Hybrid Component Architecture
  * 
- * Revolutionary barrel export for atomic Badge components following
- * enterprise-grade class-based architecture patterns with maximum code reuse.
+ * Hybrid barrel export combining inheritance-based development with 
+ * composition-based production optimization for maximum benefits.
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Revolutionary Atomic Architecture
+ * @version 4.0.0 - Hybrid Component Architecture
  */
 
-// Legacy component export for backward compatibility
-export { default as Badge } from './Badge';
-
-// Revolutionary atomic components - Tree-shakable exports
+// 🏗️ Hybrid Architecture Components - Inheritance-based for Development
 export { default as BaseBadge } from './Badge.base';
 export { default as InteractiveBadge } from './Badge.interactive';
 
-// Revolutionary atomic interfaces - Single Responsibility Principle
-export type {
-  IBaseBadgeProps,
-  BadgeVariant,
-  BadgeSize,
-  BadgePosition
-} from './interfaces/IBadge.base';
-export type { IInteractiveBadgeProps } from './interfaces/IBadge.interactive';
+// 📦 Production Components - Composition-based for Performance
+export { default as Badge } from './Badge.unified';
 
-// Legacy interface exports for backward compatibility
-export type {
-  IBadgeProps,
-  IBadgeStyleConfig,
-  IBadgeState,
-  BadgeShape
-} from './interfaces';
+// 🏗️ Hybrid Architecture Interfaces - Development Components
+export type { IBaseBadgeState } from './Badge.base';
+export type { IBaseBadgeProps } from './interfaces/IBadge.base';
+export type { IInteractiveBadgeProps } from './interfaces/IBadge.interactive';
+export type { IInteractiveBadgeState } from './Badge.interactive';
+
+// 📦 Production Interfaces - Performance Components
+export type { IBadgeProps, IBadgeState } from './Badge.unified';
 
 // Style exports
 export type {
