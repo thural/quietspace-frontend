@@ -10,6 +10,7 @@
 
 import type { IBaseContainerProps } from './IContainer.base';
 import type { IEventHandlers } from '../../../shared/interfaces/component-patterns';
+import type { MouseEvent, FocusEvent, KeyboardEvent } from 'react';
 
 /**
  * Interactive Container Component Props - Single Responsibility: Interactive Display
@@ -23,14 +24,9 @@ import type { IEventHandlers } from '../../../shared/interfaces/component-patter
 export interface IInteractiveContainerProps extends
     IBaseContainerProps {
     // Inherits ALL display functionality from IBaseContainerProps
-    // Override onClick to avoid conflicts with IPureComponentProps
-    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
-    // Add additional event handlers
+    // Add additional event handlers (avoid conflicts with base interface)
     onMouseEnter?: (event: React.MouseEvent<HTMLDivElement>) => void;
     onMouseLeave?: (event: React.MouseEvent<HTMLDivElement>) => void;
-    onFocus?: (event: React.FocusEvent<HTMLDivElement>) => void;
-    onKeyDown?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
-
     // Component-specific: Additional interaction-specific properties
     /** Whether container is interactive (clickable) */
     interactive?: boolean;
@@ -40,4 +36,8 @@ export interface IInteractiveContainerProps extends
     onDragStart?: (event: React.DragEvent<HTMLDivElement>) => void;
     /** Drag end handler */
     onDragEnd?: (event: React.DragEvent<HTMLDivElement>) => void;
+    /** Animation complete callback */
+    onAnimationComplete?: () => void;
+    /** Animation start callback */
+    onAnimationStart?: () => void;
 }
