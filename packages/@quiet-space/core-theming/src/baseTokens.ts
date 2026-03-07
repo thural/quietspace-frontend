@@ -81,6 +81,8 @@ export const baseSize = {
 };
 
 export const baseAnimation = {
+    /** Global animation control flag */
+    animationsEnabled: true,
     duration: {
         fast: '150ms',
         normal: '300ms',

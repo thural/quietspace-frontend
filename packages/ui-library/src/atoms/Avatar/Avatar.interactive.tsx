@@ -134,14 +134,15 @@ export class InteractiveAvatar extends BaseAvatar<IInteractiveAvatarProps, IInte
         const {
             clickable = true,
             clickAnimation = 'scale',
+            theme,
             preventDefault = false,
-            stopPropagation = false,
-            debounceMs,
-            throttleMs,
-            onDoubleClick,
-            onRightClick
+            stopPropagation = false
         } = this.props; // ✅ Properly typed!
         const { isPressed } = this.state; // ✅ Properly typed!
+
+        // ✅ GLOBAL ANIMATION CONTROL
+        const animationsEnabled = (theme?.animation as any)?.animationsEnabled ?? true; // Default to enabled
+        const shouldAnimate = animationsEnabled && clickAnimation !== 'none';
 
         // Reset pressed state
         this.setState({ isPressed: false }); // ✅ Automatically typed!
@@ -159,7 +160,7 @@ export class InteractiveAvatar extends BaseAvatar<IInteractiveAvatarProps, IInte
             }
 
             // Apply click animation
-            if (clickAnimation !== 'none') {
+            if (shouldAnimate) {
                 this.setState({ isActive: true }); // ✅ Automatically typed!
                 setTimeout(() => this.setState({ isActive: false }), 200);
             }

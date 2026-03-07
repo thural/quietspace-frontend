@@ -6,6 +6,9 @@
  */
 
 export interface AnimationTokens {
+    /** Global animation control flag */
+    animationsEnabled?: boolean;
+
     duration: {
         fast: string;
         normal: string;

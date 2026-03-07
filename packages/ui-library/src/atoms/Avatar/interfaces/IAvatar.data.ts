@@ -15,6 +15,7 @@ import type {
     IClickInteractionConfig
 } from '../../../shared/interfaces/component-patterns';
 import type { IBaseAvatarProps } from './IAvatar.base';
+import type { IBaseAvatarState } from '../Avatar.base';
 
 /**
  * Avatar data state object provided by external service
@@ -82,8 +83,14 @@ export interface IDataAvatarProps extends
     /** Data update callback */
     onDataUpdate?: (data: any) => void;
 
+    /** Data state change callback */
+    onDataStateChange?: (dataState: IAvatarDataState) => void;
+
     /** Retry callback */
     onRetry?: () => void;
+
+    /** Error callback */
+    onError?: (error: string) => void;
 
     // External data state - Enterprise Pattern
     /** External data state object */
@@ -163,7 +170,7 @@ export interface IDataAvatarProps extends
  * Data Avatar Component State - Extension
  * Following hybrid architecture: Extend base state with data-specific features
  */
-export interface IDataAvatarState {
+export interface IDataAvatarState extends IBaseAvatarState {
     /** Whether data fetching is in progress */
     isDataLoading: boolean;
 

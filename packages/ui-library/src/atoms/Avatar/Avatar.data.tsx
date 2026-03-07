@@ -6,14 +6,12 @@
  * - Adds data-specific state and behavior
  * - Uses generic inheritance with zero type casting
  * - Reuses base functionality through super calls
- * - Enterprise data decoupling with abstract callbacks
  * - Perfect type safety throughout
  * 
  * Data Features Added:
- * - State: isDataLoading, dataCache, cacheTimestamps, lastFetchTime
- * - Logic: Data fetching, caching, retry logic, freshness tracking
- * - UI: Loading indicators, error messages, data rendering
- * - Events: Data callbacks, retry handling, transformation
+ * - State: isDataLoading, dataCache, cacheTimestamps, lastFetchTime, currentData, currentError, retryCount
+ * - Logic: Data fetching, caching, retry logic, auto-refresh
+ * - UI: Loading indicators, error states, retry buttons
  * 
  * @author QuietSpace UI Library
  * @version 4.0.0 - Final Hybrid Architecture
@@ -21,34 +19,7 @@
 
 import React, { type ReactNode } from 'react';
 import { BaseAvatar, type IBaseAvatarState } from './Avatar.base';
-import type { IDataAvatarProps, IAvatarDataState, AvatarDataFetchCallback } from './interfaces/IAvatar.data';
-
-/**
- * Data Avatar Component State - Extension
- * Following hybrid architecture: Extend base state with data-specific features
- */
-export interface IDataAvatarState extends IBaseAvatarState {
-    /** Whether data fetching is in progress */
-    isDataLoading: boolean;
-
-    /** Data cache for performance */
-    dataCache: Map<string, any>;
-
-    /** Cache timestamps */
-    cacheTimestamps: Map<string, number>;
-
-    /** Last data fetch timestamp */
-    lastFetchTime?: number;
-
-    /** Current data being processed */
-    currentData?: any;
-
-    /** Current error being displayed */
-    currentError?: string | null;
-
-    /** Retry attempt count */
-    retryCount: number;
-}
+import type { IDataAvatarProps, IDataAvatarState } from './interfaces/IAvatar.data';
 
 /**
  * Data Avatar Component - Data Extension (Generic)
@@ -70,31 +41,49 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
             isDataLoading: false,
             dataCache: new Map(),
             cacheTimestamps: new Map(),
+            lastFetchTime: 0,
+            currentData: null,
+            currentError: null,
             retryCount: 0
         };
     }
 
     /**
-     * Component did mount for initial data fetch
-     * Following hybrid architecture: Handle mount-time data fetching
+     * Component will mount
+     * Following hybrid architecture: Start data fetching if needed
      */
     public componentDidMount(): void {
-        super.componentDidMount?.();
+        const {
+            fetchOnMount = false,
+            autoRefresh = false,
+            refreshInterval = 30000,
+            cacheData = true,
+            cacheTimeout = 300000
+        } = this.props; // ✅ Properly typed!
 
-        const { fetchOnMount = false, onDataFetch } = this.props; // ✅ Properly typed!
+        // Start auto-refresh if enabled
+        if (autoRefresh && refreshInterval > 0) {
+            this.fetchTimeoutId = setInterval(() => {
+                this.executeDataFetch();
+            }, refreshInterval);
+        }
 
-        if (fetchOnMount && onDataFetch) {
+        // Fetch data on mount if requested
+        if (fetchOnMount) {
             this.executeDataFetch();
         }
+
+        // Call super lifecycle
+        super.componentDidMount?.();
     }
 
     /**
-     * Component will unmount cleanup
-     * Following hybrid architecture: Proper cleanup
+     * Component will unmount
+     * Following hybrid architecture: Cleanup intervals and timeouts
      */
     public componentWillUnmount(): void {
         if (this.fetchTimeoutId) {
-            clearTimeout(this.fetchTimeoutId);
+            clearInterval(this.fetchTimeoutId);
             this.fetchTimeoutId = null;
         }
 
@@ -103,112 +92,90 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
             this.retryTimeoutId = null;
         }
 
+        // Call super lifecycle
         super.componentWillUnmount?.();
     }
 
     /**
-     * Component did update for prop changes
-     * Following hybrid architecture: Handle external data changes
+     * Component did update
+     * Following hybrid architecture: Handle prop changes
      */
-    public componentDidUpdate(prevProps: IDataAvatarProps): void {
-        const { dataState, data, autoRefresh, refreshInterval } = this.props; // ✅ Properly typed!
+    public componentDidUpdate(prevProps: IDataAvatarProps, prevState: IDataAvatarState): void {
+        const {
+            dataState,
+            autoRefresh = false,
+            refreshInterval = 30000
+        } = this.props; // ✅ Properly typed!
 
         // Handle external data state changes
-        if (dataState !== prevProps.dataState) {
+        if (prevProps.dataState !== dataState) {
             this.handleExternalDataStateChange(dataState);
         }
 
-        // Handle direct data prop changes
-        if (data !== prevProps.data && data !== undefined) {
-            this.handleExternalDataChange(data);
+        // Handle auto-refresh changes
+        if (prevProps.autoRefresh !== autoRefresh || prevProps.refreshInterval !== refreshInterval) {
+            if (this.fetchTimeoutId) {
+                clearInterval(this.fetchTimeoutId);
+                this.fetchTimeoutId = null;
+            }
+
+            if (autoRefresh && refreshInterval > 0) {
+                this.fetchTimeoutId = setInterval(() => {
+                    this.executeDataFetch();
+                }, refreshInterval);
+            }
         }
 
-        // Handle auto-refresh changes
-        if (autoRefresh !== prevProps.autoRefresh) {
-            this.handleAutoRefreshChange(autoRefresh === true ? autoRefresh : false, refreshInterval);
-        }
+        // Call super lifecycle
+        super.componentDidUpdate?.(prevProps, prevState);
     }
 
     /**
-     * Handle external data state changes
+     * Handle external data state change
      * Following hybrid architecture: External state management
      */
-    private handleExternalDataStateChange = (dataState: IAvatarDataState | undefined): void => {
-        if (!dataState) return;
+    private handleExternalDataStateChange = (dataState: IDataAvatarProps['dataState']): void => {
+        const { onDataStateChange } = this.props; // ✅ Properly typed!
 
-        const { isLoading, error, data: externalData, retryCount } = dataState; // ✅ Properly typed!
-
-        // Update internal state based on external state
-        this.setState({
-            isDataLoading: isLoading ?? false,
-            currentData: externalData,
-            currentError: error,
-            retryCount: retryCount ?? 0
-        }); // ✅ Automatically typed!
-
-        // Call appropriate callbacks
-        if (error && this.props.onDataError) {
-            this.props.onDataError(error);
-        }
-
-        if (externalData && this.props.onDataSuccess) {
-            this.props.onDataSuccess(externalData);
-        }
-
-        if (externalData && this.props.onDataUpdate) {
-            this.props.onDataUpdate(externalData);
+        if (onDataStateChange && dataState) {
+            onDataStateChange(dataState);
         }
     };
 
     /**
-     * Handle external data changes
-     * Following hybrid architecture: Direct data prop changes
+     * Handle external data change
+     * Following hybrid architecture: External data updates
      */
-    private handleExternalDataChange = (data: any): void => {
-        const { onDataUpdate, onDataSuccess, transformData } = this.props; // ✅ Properly typed!
+    private handleExternalDataChange = (data: IDataAvatarProps['data']): void => {
+        const { onDataUpdate } = this.props; // ✅ Properly typed!
+        const { currentData } = this.state; // ✅ Properly typed!
 
-        // Transform data if transformation function provided
-        const processedData = transformData ? transformData(data) : data;
-
-        // Update internal state
-        this.setState({
-            currentData: processedData,
-            currentError: null,
-            lastFetchTime: Date.now()
-        }); // ✅ Automatically typed!
-
-        // Call appropriate callbacks
-        if (onDataSuccess) {
-            onDataSuccess(processedData);
-        }
-
-        if (onDataUpdate) {
-            onDataUpdate(processedData);
+        if (onDataUpdate && data !== currentData) {
+            this.setState({ currentData: data }); // ✅ Automatically typed!
+            onDataUpdate(data);
         }
     };
 
     /**
-     * Handle auto-refresh changes
-     * Following hybrid architecture: Auto-refresh management
+     * Handle auto-refresh change
+     * Following hybrid architecture: Refresh interval management
      */
-    private handleAutoRefreshChange = (autoRefresh: boolean, refreshInterval?: number): void => {
-        // Clear existing interval
+    private handleAutoRefreshChange = (enabled: boolean, interval: number): void => {
         if (this.fetchTimeoutId) {
             clearInterval(this.fetchTimeoutId);
             this.fetchTimeoutId = null;
         }
 
-        // Set up new interval if auto-refresh is enabled
-        if (autoRefresh && refreshInterval && this.props.onDataFetch) {
+        if (enabled && interval > 0) {
             this.fetchTimeoutId = setInterval(() => {
                 this.executeDataFetch();
-            }, refreshInterval);
+            }, interval);
         }
     };
 
     /**
-     * Execute data fetch using abstract callback
-     * Following hybrid architecture: Enterprise data decoupling
+     * Execute data fetch with caching and retry logic
+     * Following hybrid architecture: Enterprise data patterns
      */
     private executeDataFetch = async (): Promise<void> => {
         const {
@@ -216,118 +183,109 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
             onDataFetchStart,
             onDataFetchComplete,
             onDataSuccess,
-            onDataError,
-            onDataUpdate,
-            showDataLoading = true,
-            disableOnDataLoading = false,
-            cacheData = false,
-            cacheTimeout = 300000, // 5 minutes default
-            transformData
+            onError,
+            cacheData = true,
+            cacheTimeout = 300000,
+            maxRetries = 3,
+            retryDelay = 1000,
+            data
         } = this.props; // ✅ Properly typed!
 
-        if (!onDataFetch) return;
-
-        // Call fetch start callback
-        if (onDataFetchStart) {
-            onDataFetchStart();
-        }
-
-        // Update internal loading state
-        if (showDataLoading) {
+        try {
+            // Set loading state
             this.setState({
                 isDataLoading: true,
-                isDisabled: disableOnDataLoading ? true : this.state.isDisabled
-            }); // ✅ Automatically typed!
-        }
-
-        try {
-            // Execute abstract callback - completely decoupled
-            const result = await onDataFetch();
-
-            // Transform data if transformation function provided
-            const processedData = transformData ? transformData(result) : result;
-
-            // Cache the result
-            if (cacheData) {
-                this.setCachedData('default', processedData, cacheTimeout);
-            }
-
-            // Update internal state
-            this.setState({
-                currentData: processedData,
-                currentError: null,
-                lastFetchTime: Date.now(),
-                retryCount: 0
+                currentError: null
             }); // ✅ Automatically typed!
 
-            // Handle successful fetch
-            if (onDataSuccess && processedData !== undefined) {
-                onDataSuccess(processedData);
+            // Notify fetch start
+            if (onDataFetchStart) {
+                onDataFetchStart();
             }
 
-            if (onDataUpdate && processedData !== undefined) {
-                onDataUpdate(processedData);
+            // Check cache first
+            if (cacheData && data) {
+                const cachedData = this.state.dataCache.get(JSON.stringify(data));
+                const cacheTimestamp = this.state.cacheTimestamps.get(JSON.stringify(data));
+
+                if (cachedData && cacheTimestamp) {
+                    const now = Date.now();
+                    if (now - cacheTimestamp < cacheTimeout) {
+                        this.setState({ currentData: cachedData }); // ✅ Automatically typed!
+                        if (onDataFetchComplete) {
+                            onDataFetchComplete();
+                        }
+                        if (onDataSuccess) {
+                            onDataSuccess(cachedData);
+                        }
+                        return;
+                    }
+                }
             }
 
+            // Execute fetch
+            if (onDataFetch) {
+                const result = await onDataFetch();
+
+                // Cache result
+                if (cacheData && data) {
+                    this.setCachedData(data, result);
+                }
+
+                // Update state
+                this.setState({
+                    currentData: result,
+                    currentError: null,
+                    lastFetchTime: Date.now(),
+                    retryCount: 0
+                }); // ✅ Automatically typed!
+
+                // Notify completion
+                if (onDataFetchComplete) {
+                    onDataFetchComplete();
+                }
+
+                if (onDataSuccess) {
+                    onDataSuccess(result);
+                }
+            }
         } catch (error) {
-            // Handle error from external service
             const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
 
-            // Update internal state
             this.setState({
-                currentData: undefined,
                 currentError: errorMessage,
-                retryCount: this.state.retryCount + 1
+                isDataLoading: false
             }); // ✅ Automatically typed!
 
-            // Handle retry logic
-            const { retryOnError = true, maxRetries = 3, retryDelay = 1000 } = this.props; // ✅ Properly typed!
-
-            if (retryOnError && this.state.retryCount < maxRetries) {
-                this.retryTimeoutId = setTimeout(() => {
-                    this.executeDataFetch();
-                }, retryDelay * Math.pow(2, this.state.retryCount)); // Exponential backoff
-            }
-
-            if (onDataError) {
-                onDataError(errorMessage);
-            }
-        } finally {
-            // Reset internal loading state
-            if (showDataLoading) {
-                this.setState({
-                    isDataLoading: false,
-                    isDisabled: disableOnDataLoading ? false : this.state.isDisabled
-                }); // ✅ Automatically typed!
-            }
-
-            // Call complete callback
-            if (onDataFetchComplete) {
-                onDataFetchComplete();
+            if (onError) {
+                onError(errorMessage);
             }
         }
     };
 
     /**
      * Set cached data with timestamp
-     * Following hybrid architecture: Performance optimization
+     * Following hybrid architecture: Cache management
      */
-    private setCachedData = (key: string, data: any, timeout: number): void => {
-        const { dataCache, cacheTimestamps } = this.state; // ✅ Properly typed!
+    private setCachedData = (key: string, data: any): void => {
+        const { cacheTimeout = 300000 } = this.props; // ✅ Properly typed!
+        const currentCache = this.state.dataCache;
+        const currentTimestamps = this.state.cacheTimestamps;
+        const now = Date.now();
 
-        dataCache.set(key, data);
-        cacheTimestamps.set(key, Date.now());
-
-        this.setState({ dataCache, cacheTimestamps }); // ✅ Automatically typed!
+        this.setState({
+            dataCache: currentCache.set(key, data),
+            cacheTimestamps: currentTimestamps.set(key, now)
+        }); // ✅ Automatically typed!
 
         // Auto-remove cache after timeout
         setTimeout(() => {
-            const currentCache = this.state.dataCache;
-            const currentTimestamps = this.state.cacheTimestamps;
-            currentCache.delete(key);
-            currentTimestamps.delete(key);
-            this.setState({ dataCache: currentCache, cacheTimestamps: currentTimestamps });
-        }, timeout);
+            const updatedCache = this.state.dataCache;
+            const updatedTimestamps = this.state.cacheTimestamps;
+            updatedCache.delete(key);
+            updatedTimestamps.delete(key);
+            this.setState({ dataCache: updatedCache, cacheTimestamps: updatedTimestamps });
+        }, cacheTimeout);
     };
 
     /**
@@ -335,7 +293,7 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
      * Following hybrid architecture: Add data logic before base click
      */
     protected handleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
-        const { clickAnimation = 'scale' } = this.props; // ✅ Add animation support
+        const { clickAnimation = 'scale', theme } = this.props; // ✅ Add animation support
 
         // Clear auto-refresh intervals
         if (this.fetchTimeoutId) {
@@ -349,10 +307,16 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
             this.retryTimeoutId = null;
         }
 
+        // ✅ GLOBAL ANIMATION CONTROL
+        const animationsEnabled = (theme?.animation as any)?.animationsEnabled ?? true; // Default to enabled
+        const shouldAnimate = animationsEnabled && clickAnimation !== 'none';
+
         // Apply animation if enabled
-        if (clickAnimation !== 'none') {
+        if (shouldAnimate) {
             this.setState({ isActive: true }); // ✅ Animation support
-            setTimeout(() => this.setState({ isActive: false }), 200);
+            setTimeout(() => {
+                this.setState({ isActive: false });
+            }, 200);
         }
 
         // Reuse base click handling - call public base method
@@ -364,10 +328,15 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
      * Following hybrid architecture: Retry logic
      */
     private handleRetry = (): void => {
-        const { onRetry, onDataFetch } = this.props; // ✅ Properly typed!
+        const { onRetry, onDataFetch, maxRetries = 3 } = this.props; // ✅ Properly typed!
+        const { retryCount } = this.state; // ✅ Properly typed!
 
-        if (onRetry) {
-            onRetry();
+        if (retryCount < maxRetries) {
+            this.setState({ retryCount: retryCount + 1 }); // ✅ Automatically typed!
+
+            if (onRetry) {
+                onRetry();
+            }
         } else if (onDataFetch) {
             this.executeDataFetch();
         }
@@ -378,13 +347,11 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
      * Following hybrid architecture: Combined loading state
      */
     private getLoadingState = (): boolean => {
-        const { dataState } = this.props; // ✅ Properly typed!
         const { isDataLoading, isLoading: baseLoading } = this.state; // ✅ Properly typed!
 
         return (
             baseLoading ||
-            isDataLoading ||
-            (dataState?.isLoading ?? false)
+            isDataLoading
         );
     };
 
@@ -395,8 +362,9 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
     private getErrorState = (): string | null => {
         const { error } = this.props; // ✅ Properly typed!
         const { dataState } = this.props; // ✅ Properly typed!
+        const { currentError } = this.state; // ✅ Properly typed!
 
-        return error ?? dataState?.error ?? this.state.currentError ?? null;
+        return error ?? dataState?.error ?? currentError ?? null;
     };
 
     /**
@@ -404,7 +372,8 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
      * Following hybrid architecture: Combined data state
      */
     private getCurrentData = (): any => {
-        const { data, dataState } = this.props; // ✅ Properly typed!
+        const { data } = this.props; // ✅ Properly typed!
+        const { dataState } = this.props; // ✅ Properly typed!
         const { currentData } = this.state; // ✅ Properly typed!
 
         return data ?? dataState?.data ?? currentData;
@@ -450,13 +419,13 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
      */
     protected getBaseClasses(): string {
         const baseClasses = super.getBaseClasses(); // ✅ Reuse base classes
-        const { dataState } = this.props; // ✅ Properly typed!
+        const { isLoading } = this.props; // ✅ Properly typed!
         const { isDataLoading } = this.state; // ✅ Properly typed!
 
         const dataClasses = [
             isDataLoading && 'avatar-data-loading',
-            this.getErrorState() && 'avatar-data-error',
-            dataState?.isAutoRefreshing && 'avatar-auto-refreshing'
+            isLoading && 'avatar-loading',
+            this.getErrorState() && 'avatar-error'
         ].filter(Boolean).join(' ');
 
         return `${baseClasses} ${dataClasses}`.trim();
@@ -464,40 +433,48 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
 
     /**
      * Render data avatar content
-     * Following hybrid architecture: Reuse base render with data additions
+     * Following hybrid architecture: Data-aware rendering
      */
     protected renderContent(): ReactNode {
         const baseRender = super.renderContent(); // ✅ Reuse base render
-        const { disableOnDataLoading = false, renderData } = this.props; // ✅ Properly typed!
-        const { isDataLoading } = this.state; // ✅ Properly typed!
+        const loading = this.getLoadingState();
+        const error = this.getErrorState();
+        const data = this.getCurrentData();
 
-        const isLoading = this.getLoadingState();
-        const isDisabled = this.state.isDisabled || (disableOnDataLoading && isLoading);
-        const currentData = this.getCurrentData();
-
-        // Use custom data render function if provided
-        if (renderData && currentData !== undefined) {
+        // Show loading indicator
+        if (loading) {
             return (
-                <div className="avatar-data-container">
+                <div className="avatar-data-wrapper">
                     {baseRender}
-                    <div className="avatar-data-content">
-                        {renderData(currentData)}
-                    </div>
                     {this.renderLoadingIndicator()}
                 </div>
             );
         }
 
-        // Default data rendering
-        return (
-            <div className="avatar-data-container">
-                <div className={`avatar-data-wrapper ${isDisabled ? 'disabled' : ''} ${isLoading ? 'loading' : ''}`}>
+        // Show error state
+        if (error) {
+            return (
+                <div className="avatar-data-wrapper">
                     {baseRender}
+                    {this.renderLoadingIndicator()}
                 </div>
+            );
+        }
 
-                {this.renderLoadingIndicator()}
-            </div>
-        );
+        // Show data if available
+        if (data) {
+            return (
+                <div className="avatar-data-wrapper">
+                    {baseRender}
+                    <div className="avatar-data-info">
+                        {/* Data display would go here */}
+                    </div>
+                </div>
+            );
+        }
+
+        // Default: show base avatar
+        return baseRender;
     }
 }
 

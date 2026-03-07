@@ -108,11 +108,16 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
             clickable = true,
             clickAnimation = 'scale',
             preventDefault = false,
-            stopPropagation = false
+            stopPropagation = false,
+            theme
         } = this.props;
         const { isDisabled, isLoading } = this.state;
 
         if (!clickable || isDisabled || isLoading) return;
+
+        // ✅ GLOBAL ANIMATION CONTROL
+        const animationsEnabled = (theme?.animation as any)?.animationsEnabled ?? true; // Default to enabled
+        const shouldAnimate = animationsEnabled && clickAnimation !== 'none';
 
         // Handle event modifiers
         if (preventDefault) {
@@ -123,8 +128,12 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
         }
 
         // Update active state
-        this.setState({ isActive: true }); // ✅ Automatically typed!
-        setTimeout(() => this.setState({ isActive: false }), 200);
+        if (shouldAnimate) {
+            this.setState({ isActive: true }); // ✅ Automatically typed!
+            setTimeout(() => {
+                this.setState({ isActive: false });
+            }, 200);
+        }
 
         // Handle click
         if (onClick) {
@@ -354,7 +363,8 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
             hoverable = true,
             selectable = false,
             selected = false,
-            clickAnimation = 'scale'
+            clickAnimation = 'scale',
+            theme
         } = this.props;
 
         const {
@@ -366,6 +376,10 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
             isPressed,
             isFocused
         } = this.state;
+
+        // ✅ GLOBAL ANIMATION CONTROL
+        const animationsEnabled = (theme?.animation as any)?.animationsEnabled ?? true; // Default to enabled
+        const shouldApplyAnimationClasses = animationsEnabled && clickAnimation !== 'none';
 
         const classes = [
             'avatar',
@@ -384,7 +398,8 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
             hoverable && 'avatar-hoverable',
             selectable && 'avatar-selectable',
             selected && 'avatar-selected',
-            clickAnimation !== 'none' && `avatar-animation-${clickAnimation}`,
+            // ✅ Only apply animation classes if globally enabled
+            shouldApplyAnimationClasses && (clickAnimation as any) !== 'none' && `avatar-animation-${clickAnimation}`,
             className
         ].filter(Boolean).join(' ');
 
