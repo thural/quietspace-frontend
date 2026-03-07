@@ -27,8 +27,10 @@
     "validate:all": "bun run validate:typescript && bun run validate:imports",
     "validate:target": "bun scripts/validateTargetFiles.ts"
   },
+  "dependencies": {
+    "@emotion/css": "^11.13.5"
+  },
   "peerDependencies": {
-    "@emotion/css": "^11.13.5",
     "@quiet-space/core-authentication": "file:../@quiet-space/core-authentication",
     "@quiet-space/core-authentication/essentials": "file:../@quiet-space/core-authentication",
     "@quiet-space/core-authentication/totp": "file:../@quiet-space/core-authentication",

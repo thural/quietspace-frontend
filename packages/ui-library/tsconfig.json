@@ -34,9 +34,7 @@
         "types": [
             "node",
             "react",
-            "react-dom",
-            "@emotion/react",
-            "@emotion/styled"
+            "react-dom"
         ],
         "typeRoots": [
             "./node_modules/@types",

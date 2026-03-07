@@ -29,7 +29,7 @@ export default defineConfig({
   },
   plugins: [
     react({
-      jsxImportSource: '@emotion/react',
+      jsxImportSource: '@emotion/css',
       babel: {
         plugins: [
           ['@babel/plugin-proposal-decorators', { legacy: true }],
