@@ -21,7 +21,7 @@ import { DefaultPropsFactory } from '../props/DefaultPropsFactory';
  */
 export interface IBaseEnterpriseProps {
   /** Theme tokens for styling */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 
   /** Component variant */
   variant?: string;

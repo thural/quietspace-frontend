@@ -143,5 +143,5 @@ export interface IInputProps {
  * @deprecated Use IInputProps instead
  */
 export interface InputProps extends Omit<IInputProps, 'theme'> {
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }

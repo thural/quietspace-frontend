@@ -88,7 +88,7 @@ export interface IBadgeStyleConfig {
   /** Whether to show zero count */
   showZero?: boolean;
   /** Custom theme tokens override */
-  theme?: Partial<ThemeTokens>;
+  theme: Partial<ThemeTokens>;
   /** Responsive breakpoints */
   responsive?: {
     mobile?: Partial<IBadgeStyleConfig>;

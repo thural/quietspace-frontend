@@ -9,7 +9,7 @@ export interface ICalendarWeekProps {
   /** Array of dates for the week */
   dates: Date[];
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Click handler for day selection */

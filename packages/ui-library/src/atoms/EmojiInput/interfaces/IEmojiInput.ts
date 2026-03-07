@@ -18,5 +18,5 @@ export interface IEmojiInputProps extends GenericWrapperWithRef {
   size?: 'sm' | 'md' | 'lg';
   placeholder?: string;
   disabled?: boolean;
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }

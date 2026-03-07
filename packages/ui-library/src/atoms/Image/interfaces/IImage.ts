@@ -118,7 +118,7 @@ export interface IImageProps {
   /** Unique identifier for the image */
   id?: string;
   /** Theme tokens object for styling */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** CSS class name */
   className?: string;
   /** Test ID for testing */

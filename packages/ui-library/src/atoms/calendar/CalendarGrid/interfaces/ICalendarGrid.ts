@@ -9,7 +9,7 @@ export interface ICalendarGridProps {
   /** The current month being displayed */
   currentMonth: Date;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Click handler for day selection */

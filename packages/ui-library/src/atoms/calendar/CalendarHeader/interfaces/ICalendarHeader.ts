@@ -8,7 +8,7 @@ export interface ICalendarHeaderProps {
   /** The current month being displayed */
   currentMonth: Date;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Click handler for previous month */

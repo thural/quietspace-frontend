@@ -12,5 +12,5 @@ export interface ILoaderProps extends BaseComponentProps {
     size?: string | ComponentSize;
     color?: string;
     borderWidth?: string;
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }

@@ -104,7 +104,7 @@ export interface IButtonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     /** Unique identifier for the button */
     id?: string;
     /** Theme tokens object for styling */
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
     /** Click handler for button */
     onClick?: (event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
     /** Focus handler for button */

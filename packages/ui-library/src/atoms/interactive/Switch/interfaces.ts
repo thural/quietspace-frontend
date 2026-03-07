@@ -38,7 +38,7 @@ export interface ISwitchProps extends BaseComponentProps {
     /** Switch size */
     size?: SwitchSize;
     /** Theme object for token access */
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }
 
 /**

@@ -16,7 +16,7 @@ export interface ISharedComponentProps extends IBaseComponentProps {
     id?: string;
     style?: React.CSSProperties;
     testId?: string;
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }
 
 /**

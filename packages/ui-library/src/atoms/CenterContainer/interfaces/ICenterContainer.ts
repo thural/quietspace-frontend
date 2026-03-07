@@ -16,7 +16,7 @@ import { ReactNode } from 'react';
  */
 export interface BaseComponentProps {
   /** Theme object for styling */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */

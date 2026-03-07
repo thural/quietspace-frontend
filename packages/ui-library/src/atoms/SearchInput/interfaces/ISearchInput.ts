@@ -28,7 +28,7 @@ export interface ISearchInputProps extends IBaseComponentProps {
   showSuggestions?: boolean;
   autoFocus?: boolean;
   clearOnSelect?: boolean;
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

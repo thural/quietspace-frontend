@@ -198,13 +198,13 @@ export const createContainerOverflowStyles = (overflow: ContainerOverflow): stri
 
 // Legacy exports for backward compatibility
 /** @deprecated Use createContainerBaseStyles instead */
-export const containerBaseStyles = (theme?: ThemeTokens) => css`
+export const containerBaseStyles = (theme: ThemeTokens) => css`
   box-sizing: border-box;
   font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, -apple-system, sans-serif'};
 `;
 
 /** @deprecated Use createContainerVariantStyles instead */
-export const containerVariantStyles = (theme?: ThemeTokens, variant?: ContainerVariant) => {
+export const containerVariantStyles = (theme: ThemeTokens, variant?: ContainerVariant) => {
   // Legacy implementation with fallbacks
   const variants = {
     centered: css`display: flex; align-items: center; justify-content: center; margin: 0 auto;`,
@@ -216,7 +216,7 @@ export const containerVariantStyles = (theme?: ThemeTokens, variant?: ContainerV
 };
 
 /** @deprecated Use createContainerSizeStyles instead */
-export const containerSizeStyles = (theme?: ThemeTokens, size?: ContainerSize) => {
+export const containerSizeStyles = (theme: ThemeTokens, size?: ContainerSize) => {
   const sizes = {
     xs: css`max-width: 480px;`,
     sm: css`max-width: 640px;`,
@@ -228,14 +228,14 @@ export const containerSizeStyles = (theme?: ThemeTokens, size?: ContainerSize) =
 };
 
 /** @deprecated Use createContainerSpacingStyles instead */
-export const containerSpacingStyles = (theme?: ThemeTokens, padding?: string | any) => {
+export const containerSpacingStyles = (theme: ThemeTokens, padding?: string | any) => {
   if (!padding) return css``;
   if (typeof padding === 'string') return css`padding: ${padding};`;
   return css`padding: ${theme?.spacing?.[padding] || '1rem'};`;
 };
 
 /** @deprecated Use createContainerMarginStyles instead */
-export const containerMarginStyles = (theme?: ThemeTokens, margin?: string | any) => {
+export const containerMarginStyles = (theme: ThemeTokens, margin?: string | any) => {
   if (!margin) return css``;
   if (typeof margin === 'string') return css`margin: ${margin};`;
   return css`margin: ${theme?.spacing?.[margin] || '1rem'};`;
@@ -248,7 +248,7 @@ export const containerAlignmentStyles = (verticalAlign?: string, horizontalAlign
 `;
 
 /** @deprecated Use createContainerResponsiveStyles instead */
-export const containerResponsiveStyles = (theme?: ThemeTokens, variant?: ContainerVariant) => {
+export const containerResponsiveStyles = (theme: ThemeTokens, variant?: ContainerVariant) => {
   if (variant === 'constrained') {
     return css`
       @media (max-width: 768px) { padding-left: 1rem; padding-right: 1rem; }
@@ -266,7 +266,7 @@ export const containerDimensionStyles = (fullHeight?: boolean, maxWidth?: string
 `;
 
 /** @deprecated Use createContainerAppearanceStyles instead */
-export const containerAppearanceStyles = (theme?: ThemeTokens, backgroundColor?: string, borderRadius?: string, boxShadow?: string) => css`
+export const containerAppearanceStyles = (theme: ThemeTokens, backgroundColor?: string, borderRadius?: string, boxShadow?: string) => css`
   ${backgroundColor ? `background-color: ${backgroundColor};` : ''}
   ${borderRadius ? `border-radius: ${borderRadius};` : ''}
   ${boxShadow ? `box-shadow: ${boxShadow};` : ''}

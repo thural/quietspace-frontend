@@ -111,7 +111,7 @@ export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     /** Unique identifier for the avatar */
     id?: string;
     /** Theme tokens object for styling */
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
     /** Whether the avatar image has an error */
     hasError?: boolean;
     /** Error handler for image loading failures */

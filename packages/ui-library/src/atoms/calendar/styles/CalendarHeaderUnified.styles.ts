@@ -17,7 +17,7 @@ import type { ComponentSize } from '../../../utils/types';
  * @returns Style object with all CSS classes
  */
 export const createCalendarHeaderStyles = (
-  theme?: ThemeTokens,
+  theme: ThemeTokens,
   size: ComponentSize = 'md'
 ): {
   container: string;

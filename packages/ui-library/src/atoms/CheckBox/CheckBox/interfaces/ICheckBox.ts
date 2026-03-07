@@ -17,7 +17,7 @@ export interface ICheckBoxProps {
   /** Whether the checkbox is in error state */
   error?: boolean;
   /** Theme object for styling */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

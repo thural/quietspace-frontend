@@ -10,7 +10,7 @@ export interface IDateRangeDisplayProps {
   /** The end date of the range */
   endDate?: Date | null;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Click handler for the display */

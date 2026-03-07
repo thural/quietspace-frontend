@@ -8,7 +8,7 @@ export interface IDateInputProps {
   /** The current selected date */
   value?: Date | null;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler for date selection */

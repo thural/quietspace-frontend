@@ -18,7 +18,7 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
  * @returns CSS class name for container styling
  */
 export const createSwitchContainerStyles = (
-  theme?: ThemeTokens,
+  theme: ThemeTokens,
   size: 'sm' | 'md' | 'lg' = 'md',
   disabled?: boolean,
   focused?: boolean
@@ -136,7 +136,7 @@ export const createSwitchContainerStyles = (
  * @returns CSS styles object
  */
 export const createSwitchSliderStyles = (
-  theme?: ThemeTokens,
+  theme: ThemeTokens,
   size: 'sm' | 'md' | 'lg' = 'md'
 ): React.CSSProperties => {
   const switchSize = {
@@ -170,7 +170,7 @@ export const createSwitchSliderStyles = (
  * @returns CSS class name for label styling
  */
 export const createSwitchLabelStyles = (
-  theme?: ThemeTokens,
+  theme: ThemeTokens,
   disabled?: boolean
 ): string => {
   return css`

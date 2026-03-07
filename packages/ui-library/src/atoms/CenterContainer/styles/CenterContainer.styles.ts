@@ -41,7 +41,7 @@ export const centerContainerResponsiveStyles = (theme: ThemeTokens): string => c
  * @param {ThemeTokens} theme - Theme tokens object
  * @returns {string} CSS string for styling
  */
-export const centerContainerVariantStyles = (variant?: string, theme?: ThemeTokens): string => {
+export const centerContainerVariantStyles = (variant?: string, theme: ThemeTokens): string => {
   const variants = {
     default: css``,
     fullscreen: css`

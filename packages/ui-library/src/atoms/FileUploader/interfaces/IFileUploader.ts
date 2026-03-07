@@ -18,7 +18,7 @@ export interface IFileUploaderProps extends IBaseComponentProps {
   /** Show file preview */
   showPreview?: boolean;
   /** Theme object for styling */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

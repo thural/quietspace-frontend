@@ -21,7 +21,7 @@ export type InputType = 'text' | 'email' | 'password' | 'number' | 'tel' | 'url'
  */
 export interface IInputProps {
   /** Theme tokens */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 
   /** Input type */
   type?: InputType;
