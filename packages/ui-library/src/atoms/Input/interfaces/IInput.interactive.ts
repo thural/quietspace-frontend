@@ -1,7 +1,7 @@
 /**
  * Interactive Input Component Interface
  * 
- * Revolutionary atomic interface with complete generalized patterns
+ * Revolutionary atomic interface with optimized enterprise patterns
  * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
@@ -9,24 +9,39 @@
  */
 
 import type {
-    IInteractionConfig
+    IInteractionConfig,
+    IAnalyticsConfig,
+    IFormIntegrationConfig,
+    IPublicAPI,
+    IInputAnalyticsData,
+    IEnterpriseConfig,
+    IEnterpriseComponentEnhancement
 } from '../../../shared/interfaces/component-patterns';
 import type { IBaseInputProps } from './IInput.base';
 
 /**
  * Interactive Input Component Props - Single Responsibility: Interactive Display
- * Uses complete generalized interfaces for maximum code reuse
+ * Uses optimized enterprise patterns for maximum code reuse
  * 
- * REVOLUTIONARY: Extends BaseInputProps with interaction capabilities
+ * REVOLUTIONARY: Extends BaseInputProps with standard enterprise capabilities
  * - IBaseInputProps: All display functionality including state, accessibility, and icon config
  * - IInteractionConfig: enabled, disabled, isLoading, tooltip, keyboardShortcut
+ * - IAnalyticsConfig<IInputAnalyticsData>: Standard analytics tracking (non-enterprise)
+ * - IFormIntegrationConfig<string | number>: Form integration for input state
  * - Component-specific: Input-specific event handlers and convenience methods
  */
 export interface IInteractiveInputProps extends
     IBaseInputProps,
-    IInteractionConfig {
+    IInteractionConfig,
+    IEnterpriseConfig<string | number, IInputAnalyticsData> {
     // Inherits ALL display functionality from IBaseInputProps
     // Inherits ALL interaction functionality from IInteractionConfig
+    // Inherits ALL standard enterprise functionality from IEnterpriseConfig
+    // Analytics: onAnalytics(action, IInputAnalyticsData)
+    // Form Integration: onFormChange(name, value), name
+
+    // Public API methods for external control
+    publicAPI?: IPublicAPI<string | number>;
 
     // Input-specific event handlers (excluding conflicts with generalized interfaces)
     /** Change handler */
