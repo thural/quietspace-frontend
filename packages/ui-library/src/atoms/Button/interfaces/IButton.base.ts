@@ -15,6 +15,7 @@ import type {
 import type {
     IDisplayConfig,
     IStateConfig,
+    ILoadingConfig,
     IAccessibilityConfig,
     IIconConfig
 } from '../../../shared/interfaces/component-patterns';
@@ -49,7 +50,8 @@ export type ButtonShape = 'default' | 'pill' | 'square' | 'rounded';
 export interface IBaseButtonProps extends
     IPureComponentProps,        // id, className, testId, children, theme, onClick, style, aria-label, role
     IDisplayConfig,            // value, label, description, placeholder, showLabel, showDescription, formatValue
-    IStateConfig,              // disabled, loading, error, success, warning, info, onStateChange
+    IStateConfig,              // disabled, state, active, readonly, visible, error, success, warning, info, onStateChange
+    ILoadingConfig,            // isLoading, loadingText, loadingIndicator, showOverlay, disableInteractions, timeout, onLoadingStart, onLoadingEnd
     IAccessibilityConfig,     // ariaLabel, ariaDescribedBy, role, tabIndex
     IIconConfig {              // icon, position, size, color, showIcon, spacing, onIconClick
     // Component-specific extensions only

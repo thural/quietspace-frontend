@@ -60,7 +60,7 @@ export class BaseButton<T extends IBaseButtonProps = IBaseButtonProps, S extends
       isHovered: false,
       isActive: false,
       isClicked: false,
-      isLoading: this.props.loading ?? false
+      isLoading: this.props.isLoading ?? false
     } as Partial<S>;
   }
 
@@ -69,11 +69,11 @@ export class BaseButton<T extends IBaseButtonProps = IBaseButtonProps, S extends
    * Following hybrid architecture: Protected for easy override/extension
    */
   protected handleClick = (event: React.MouseEvent<HTMLButtonElement>): void => {
-    const { disabled, onClick } = this.props;
-    const { isDisabled, isLoading } = this.state;
+    const { disabled, onClick, isLoading } = this.props;
+    const { isDisabled, isLoading: internalLoading } = this.state;
 
     // Universal disabled check
-    if (disabled || isDisabled || isLoading) return;
+    if (disabled || isDisabled || internalLoading || isLoading) return;
 
     // Universal clicked state
     this.setState({ isClicked: true });
@@ -84,8 +84,10 @@ export class BaseButton<T extends IBaseButtonProps = IBaseButtonProps, S extends
       onClick(event);
     }
 
-    // Universal logging (can be removed in production)
-    console.log('BaseButton clicked:', this.props.children);
+    // Development logging only (removed in production)
+    if (process.env.NODE_ENV === 'development') {
+      console.log('BaseButton clicked:', this.props.children);
+    }
   };
 
   /**
