@@ -1,433 +1,541 @@
 /**
- * Data Card Component
+ * Data Card Component - Data Extension
  * 
- * Revolutionary atomic component with complete generalized patterns
- * for maximum code reuse and SOLID compliance.
+ * Following hybrid component architecture principles:
+ * - Extends BaseCard for universal functionality
+ * - Adds data-specific state and behavior
+ * - Uses generic inheritance with zero type casting
+ * - Reuses base functionality through super calls
+ * - Enterprise data decoupling with abstract callbacks
+ * - Perfect type safety throughout
+ * 
+ * Data Features Added:
+ * - State: isDataLoading, dataCache, cacheTimestamps, lastFetchTime
+ * - Logic: Data fetching, caching, retry logic, freshness tracking
+ * - UI: Loading indicators, error messages, freshness indicators
+ * - Events: Data callbacks, retry handling, transformation
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Revolutionary Atomic Architecture
+ * @version 4.0.0 - Final Hybrid Architecture
  */
 
-import type { ReactNode } from 'react';
-import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
+import React, { type ReactNode } from 'react';
+import { BaseCard, type IBaseCardState } from './Card.base';
 import type { IDataCardProps, ICardDataState, CardDataFetchCallback } from './interfaces/ICard.data';
 
 /**
- * Data Card Component State
+ * Data Card Component State - Extension
+ * Following hybrid architecture: Extend base state with data-specific features
  */
-interface IDataCardState extends IBaseComponentState {
-  /** Internal loading state for card operations */
-  isInternalLoading?: boolean;
+export interface IDataCardState extends IBaseCardState {
+    /** Whether data fetching is in progress */
+    isDataLoading: boolean;
+
+    /** Data cache for performance */
+    dataCache: Map<string, any>;
+
+    /** Cache timestamps */
+    cacheTimestamps: Map<string, number>;
+
+    /** Last data fetch timestamp */
+    lastFetchTime?: number;
+
+    /** Current data being processed */
+    currentData?: any;
+
+    /** Current error being displayed */
+    currentError?: string | null;
+
+    /** Retry attempt count */
+    retryCount: number;
 }
 
 /**
- * Data Card Component - Single Responsibility: Data-Aware Display
- * Uses complete generalized interfaces for maximum code reuse
- * 
- * REVOLUTIONARY: Completely decoupled from data fetching logic
- * - Receives abstract callback functions from external services
- * - Displays data state provided by external services
- * - Maintains perfect separation of concerns
+ * Data Card Component - Data Extension (Generic)
+ * Following hybrid architecture: Generic inheritance with zero type casting
  */
-export class DataCard extends BaseClassComponent<IDataCardProps, IDataCardState> {
-  static displayName = 'DataCard';
+export class DataCard extends BaseCard<IDataCardProps, IDataCardState> {
+    static displayName = 'DataCard';
 
-  private refreshIntervalId: NodeJS.Timeout | null = null;
+    private fetchTimeoutId: NodeJS.Timeout | null = null;
+    private retryTimeoutId: NodeJS.Timeout | null = null;
 
-  /**
-   * Get initial state
-   */
-  protected getInitialState(): Partial<IDataCardState> {
-    return {
-      isInternalLoading: false
-    };
-  }
-
-  /**
-   * Component did mount
-   */
-  public componentDidMount(): void {
-    if (this.props.fetchOnMount && this.props.onDataFetch) {
-      this.executeDataFetch();
+    /**
+     * Extended state initialization
+     * Following hybrid architecture: Merge with super.getInitialState()
+     */
+    protected getInitialState(): Partial<IDataCardState> {
+        return {
+            ...super.getInitialState(), // ✅ Reuse base state
+            isDataLoading: false,
+            dataCache: new Map(),
+            cacheTimestamps: new Map(),
+            retryCount: 0
+        };
     }
 
-    if (this.props.autoRefresh && this.props.refreshInterval) {
-      this.setupAutoRefresh();
-    }
-  }
+    /**
+     * Component did mount for initial data fetch
+     * Following hybrid architecture: Handle mount-time data fetching
+     */
+    public componentDidMount(): void {
+        super.componentDidMount?.();
 
-  /**
-   * Component did update
-   */
-  public componentDidUpdate(prevProps: IDataCardProps): void {
-    if (prevProps.autoRefresh !== this.props.autoRefresh ||
-      prevProps.refreshInterval !== this.props.refreshInterval) {
-      this.clearAutoRefresh();
-      if (this.props.autoRefresh && this.props.refreshInterval) {
-        this.setupAutoRefresh();
-      }
-    }
-  }
+        const { fetchOnMount = false, onDataFetch } = this.props; // ✅ Properly typed!
 
-  /**
-   * Component will unmount
-   */
-  public componentWillUnmount(): void {
-    this.clearAutoRefresh();
-  }
-
-  /**
-   * Setup auto refresh (triggers external callback)
-   */
-  private setupAutoRefresh = (): void => {
-    if (this.refreshIntervalId) {
-      clearInterval(this.refreshIntervalId);
+        if (fetchOnMount === true && onDataFetch) {
+            this.executeDataFetch();
+        }
     }
 
-    this.refreshIntervalId = setInterval(() => {
-      if (this.props.onDataFetch) {
-        this.executeDataFetch();
-      }
-    }, this.props.refreshInterval);
-  };
+    /**
+     * Component will unmount cleanup
+     * Following hybrid architecture: Proper cleanup
+     */
+    public componentWillUnmount(): void {
+        if (this.fetchTimeoutId) {
+            clearTimeout(this.fetchTimeoutId);
+            this.fetchTimeoutId = null;
+        }
 
-  /**
-   * Clear auto refresh
-   */
-  private clearAutoRefresh = (): void => {
-    if (this.refreshIntervalId) {
-      clearInterval(this.refreshIntervalId);
-      this.refreshIntervalId = null;
-    }
-  };
+        if (this.retryTimeoutId) {
+            clearTimeout(this.retryTimeoutId);
+            this.retryTimeoutId = null;
+        }
 
-  /**
-   * Execute data fetch using abstract callback
-   */
-  private executeDataFetch = async (): Promise<void> => {
-    const {
-      onDataFetch,
-      onDataFetchStart,
-      onDataFetchComplete,
-      onDataSuccess,
-      onDataError,
-      onDataUpdate,
-      showDataLoading,
-      disableOnDataLoading,
-      transformData
-    } = this.props;
-
-    if (!onDataFetch) {
-      return;
+        super.componentWillUnmount?.();
     }
 
-    // Call fetch start callback
-    if (onDataFetchStart) {
-      onDataFetchStart();
+    /**
+     * Component did update for prop changes
+     * Following hybrid architecture: Handle external data changes
+     */
+    public componentDidUpdate(prevProps: IDataCardProps, prevState: IDataCardState): void {
+        const { dataState, data, autoRefresh, refreshInterval } = this.props; // ✅ Properly typed!
+
+        // Handle external data state changes
+        if (dataState !== prevProps.dataState) {
+            this.handleExternalDataStateChange(dataState);
+        }
+
+        // Handle direct data prop changes
+        if (data !== prevProps.data && data !== undefined) {
+            this.handleExternalDataChange(data);
+        }
+
+        // Handle auto-refresh changes
+        if (autoRefresh !== prevProps.autoRefresh) {
+            this.handleAutoRefreshChange(autoRefresh === true ? autoRefresh : false, refreshInterval);
+        }
     }
 
-    // Update internal loading state
-    if (showDataLoading) {
-      this.setState({ isInternalLoading: true });
-    }
+    /**
+     * Handle external data state changes
+     * Following hybrid architecture: External state management
+     */
+    private handleExternalDataStateChange = (dataState: ICardDataState | undefined): void => {
+        if (!dataState) return;
 
-    try {
-      // Execute abstract callback - completely decoupled
-      const result = await onDataFetch();
+        const { isLoading, error, data: externalData, retryCount } = dataState; // ✅ Properly typed!
 
-      // Transform data if needed
-      const data = transformData ? transformData(result) : result;
+        // Update internal state based on external state
+        this.setState({
+            isDataLoading: isLoading ?? false,
+            currentData: externalData,
+            currentError: error,
+            retryCount: retryCount ?? 0
+        }); // ✅ Automatically typed!
 
-      // Handle successful fetch
-      if (onDataSuccess && data !== undefined) {
-        onDataSuccess(data);
-      }
+        // Call appropriate callbacks
+        if (error && this.props.onDataError) {
+            this.props.onDataError(error);
+        }
 
-      if (onDataUpdate && data !== undefined) {
-        onDataUpdate(data);
-      }
+        if (externalData && this.props.onDataSuccess) {
+            this.props.onDataSuccess(externalData);
+        }
 
-    } catch (error) {
-      // Handle error from external service
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
-
-      if (onDataError) {
-        onDataError(errorMessage);
-      }
-    } finally {
-      // Reset internal loading state
-      if (showDataLoading) {
-        this.setState({ isInternalLoading: false });
-      }
-
-      // Call complete callback
-      if (onDataFetchComplete) {
-        onDataFetchComplete();
-      }
-    }
-  };
-
-  /**
-   * Handle click with optional data fetch
-   */
-  private handleClick = async (event: React.MouseEvent<HTMLDivElement>): Promise<void> => {
-    const { onClick, fetchOnClick, onDataFetch } = this.props;
-
-    // Execute data fetch if configured
-    if (fetchOnClick && onDataFetch) {
-      await this.executeDataFetch();
-    }
-
-    // Call original onClick
-    if (onClick) {
-      onClick(event);
-    }
-  };
-
-  /**
-   * Handle hover with optional data fetch
-   */
-  private handleMouseEnter = async (event: React.MouseEvent<HTMLDivElement>): Promise<void> => {
-    const { fetchOnHover, onDataFetch } = this.props;
-
-    // Execute data fetch if configured
-    if (fetchOnHover && onDataFetch) {
-      await this.executeDataFetch();
-    }
-
-    // Note: onCardHoverEnter is not available in IDataCardProps
-    // Users should extend with InteractiveCard for full hover functionality
-  };
-
-  /**
-   * Handle retry using external callback
-   */
-  private handleRetry = (): void => {
-    const { onRetry, onDataFetch } = this.props;
-
-    if (onRetry) {
-      onRetry();
-    } else if (onDataFetch) {
-      this.executeDataFetch();
-    }
-  };
-
-  /**
-   * Get current loading state
-   */
-  private getLoadingState = (): boolean => {
-    const { dataState, isLoading } = this.props;
-    const { isInternalLoading } = this.state;
-
-    return (
-      isLoading ||
-      isInternalLoading ||
-      (dataState?.isLoading ?? false)
-    );
-  };
-
-  /**
-   * Get current error state
-   */
-  private getErrorState = (): string | null => {
-    const { error } = this.props;
-    const { dataState } = this.props;
-
-    return error ?? dataState?.error ?? null;
-  };
-
-  /**
-   * Render loading indicator
-   */
-  private renderLoadingIndicator = (): ReactNode => {
-    const { dataLoadingIndicator = 'spinner', renderLoading } = this.props;
-    const isLoading = this.getLoadingState();
-
-    if (!isLoading) {
-      return null;
-    }
-
-    // Use custom loading renderer if provided
-    if (renderLoading) {
-      return renderLoading();
-    }
-
-    const indicators = {
-      spinner: '⟳',
-      skeleton: '▬▬▬',
-      pulse: '◉◉◉',
-      overlay: null
+        if (externalData && this.props.onDataUpdate) {
+            this.props.onDataUpdate(externalData);
+        }
     };
 
-    return (
-      <div className="card-loading-overlay">
-        <div className="card-loading-indicator">
-          {dataLoadingIndicator === 'custom' ? null : indicators[dataLoadingIndicator]}
-        </div>
-      </div>
-    );
-  };
+    /**
+     * Handle external data changes
+     * Following hybrid architecture: Direct data prop changes
+     */
+    private handleExternalDataChange = (data: any): void => {
+        const { onDataUpdate, onDataSuccess, transformData } = this.props; // ✅ Properly typed!
 
-  /**
-   * Render error message
-   */
-  private renderErrorMessage = (): ReactNode => {
-    const error = this.getErrorState();
-    const { showRetryButton, showDataError, dataState, renderError } = this.props;
+        // Transform data if transformation function provided
+        const processedData = transformData ? transformData(data) : data;
 
-    if (!error || showDataError === false) {
-      return null;
+        // Update internal state
+        this.setState({
+            currentData: processedData,
+            currentError: null,
+            lastFetchTime: Date.now()
+        }); // ✅ Automatically typed!
+
+        // Call appropriate callbacks
+        if (onDataSuccess) {
+            onDataSuccess(processedData);
+        }
+
+        if (onDataUpdate) {
+            onDataUpdate(processedData);
+        }
+    };
+
+    /**
+     * Handle auto-refresh changes
+     * Following hybrid architecture: Auto-refresh management
+     */
+    private handleAutoRefreshChange = (autoRefresh: boolean, refreshInterval?: number): void => {
+        // Clear existing interval
+        if (this.fetchTimeoutId) {
+            clearInterval(this.fetchTimeoutId);
+            this.fetchTimeoutId = null;
+        }
+
+        // Set up new interval if auto-refresh is enabled
+        if (autoRefresh && refreshInterval && this.props.onDataFetch) {
+            this.fetchTimeoutId = setInterval(() => {
+                this.executeDataFetch();
+            }, refreshInterval);
+        }
+    };
+
+    /**
+     * Execute data fetch using abstract callback
+     * Following hybrid architecture: Enterprise data decoupling
+     */
+    private executeDataFetch = async (): Promise<void> => {
+        const {
+            onDataFetch,
+            onDataFetchStart,
+            onDataFetchComplete,
+            onDataSuccess,
+            onDataError,
+            onDataUpdate,
+            showDataLoading = true,
+            disableOnDataLoading = false,
+            cacheData = false,
+            cacheTimeout = 300000, // 5 minutes default
+            transformData
+        } = this.props; // ✅ Properly typed!
+
+        if (!onDataFetch) return;
+
+        // Call fetch start callback
+        if (onDataFetchStart) {
+            onDataFetchStart();
+        }
+
+        // Update internal loading state
+        if (showDataLoading) {
+            this.setState({
+                isDataLoading: true,
+                isDisabled: disableOnDataLoading ? true : this.state.isDisabled
+            }); // ✅ Automatically typed!
+        }
+
+        try {
+            // Execute abstract callback - completely decoupled
+            const result = await onDataFetch();
+
+            // Transform data if transformation function provided
+            const processedData = transformData ? transformData(result) : result;
+
+            // Cache the result
+            if (cacheData) {
+                this.setCachedData('default', processedData, cacheTimeout);
+            }
+
+            // Update internal state
+            this.setState({
+                currentData: processedData,
+                currentError: null,
+                lastFetchTime: Date.now(),
+                retryCount: 0
+            }); // ✅ Automatically typed!
+
+            // Handle successful fetch
+            if (onDataSuccess && processedData !== undefined) {
+                onDataSuccess(processedData);
+            }
+
+            if (onDataUpdate && processedData !== undefined) {
+                onDataUpdate(processedData);
+            }
+
+        } catch (error) {
+            // Handle error from external service
+            const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+
+            // Update internal state
+            this.setState({
+                currentData: undefined,
+                currentError: errorMessage,
+                retryCount: this.state.retryCount + 1
+            }); // ✅ Automatically typed!
+
+            // Handle retry logic
+            const { retryOnError = true, maxRetries = 3, retryDelay = 1000 } = this.props; // ✅ Properly typed!
+
+            if (retryOnError && this.state.retryCount < maxRetries) {
+                this.retryTimeoutId = setTimeout(() => {
+                    this.executeDataFetch();
+                }, retryDelay * Math.pow(2, this.state.retryCount)); // Exponential backoff
+            }
+
+            if (onDataError) {
+                onDataError(errorMessage);
+            }
+        } finally {
+            // Reset internal loading state
+            if (showDataLoading) {
+                this.setState({
+                    isDataLoading: false,
+                    isDisabled: disableOnDataLoading ? false : this.state.isDisabled
+                }); // ✅ Automatically typed!
+            }
+
+            // Call complete callback
+            if (onDataFetchComplete) {
+                onDataFetchComplete();
+            }
+        }
+    };
+
+    /**
+     * Set cached data with timestamp
+     * Following hybrid architecture: Performance optimization
+     */
+    private setCachedData = (key: string, data: any, timeout: number): void => {
+        const { dataCache, cacheTimestamps } = this.state; // ✅ Properly typed!
+
+        dataCache.set(key, data);
+        cacheTimestamps.set(key, Date.now());
+
+        this.setState({ dataCache, cacheTimestamps }); // ✅ Automatically typed!
+
+        // Auto-remove cache after timeout
+        setTimeout(() => {
+            const currentCache = this.state.dataCache;
+            const currentTimestamps = this.state.cacheTimestamps;
+            currentCache.delete(key);
+            currentTimestamps.delete(key);
+            this.setState({ dataCache: currentCache, cacheTimestamps: currentTimestamps });
+        }, timeout);
+    };
+
+    /**
+     * Handle click event with data fetching
+     * Following hybrid architecture: Add data logic before base click
+     */
+    protected handleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
+        const { fetchOnClick = false, onDataFetch } = this.props; // ✅ Properly typed!
+
+        // Fetch data on click if configured
+        if (fetchOnClick && onDataFetch) {
+            this.executeDataFetch();
+        }
+
+        // Reuse base click handling - call public base method
+        this.baseHandleClick(event); // ✅ Works with generic inheritance!
+    };
+
+    /**
+     * Handle mouse enter with data fetching
+     * Following hybrid architecture: Add data logic before base mouse enter
+     */
+    protected handleMouseEnter = (event: React.MouseEvent<HTMLDivElement>): void => {
+        const { fetchOnHover = false, onDataFetch } = this.props; // ✅ Properly typed!
+
+        // Fetch data on hover if configured
+        if (fetchOnHover && onDataFetch) {
+            this.executeDataFetch();
+        }
+
+        // Reuse base mouse enter handling - call public base method
+        this.baseHandleMouseEnter(event); // ✅ Works with generic inheritance!
+    };
+
+    /**
+     * Handle retry using external callback
+     * Following hybrid architecture: Retry logic
+     */
+    private handleRetry = (): void => {
+        const { onRetry, onDataFetch } = this.props; // ✅ Properly typed!
+
+        if (onRetry) {
+            onRetry();
+        } else if (onDataFetch) {
+            this.executeDataFetch();
+        }
+    };
+
+    /**
+     * Get current loading state
+     * Following hybrid architecture: Combined loading state
+     */
+    private getLoadingState = (): boolean => {
+        const { dataState, isLoading } = this.props; // ✅ Properly typed!
+        const { isDataLoading, isLoading: baseLoading } = this.state; // ✅ Properly typed!
+
+        return (
+            isLoading ||
+            baseLoading ||
+            isDataLoading ||
+            (dataState?.isLoading ?? false)
+        );
+    };
+
+    /**
+     * Get current error state
+     * Following hybrid architecture: Combined error state
+     */
+    private getErrorState = (): string | null => {
+        const { error } = this.props; // ✅ Properly typed!
+        const { dataState } = this.props; // ✅ Properly typed!
+
+        return error ?? dataState?.error ?? this.state.currentError ?? null;
+    };
+
+    /**
+     * Get current data state
+     * Following hybrid architecture: Combined data state
+     */
+    private getCurrentData = (): any => {
+        const { data, dataState } = this.props; // ✅ Properly typed!
+        const { currentData } = this.state; // ✅ Properly typed!
+
+        return data ?? dataState?.data ?? currentData;
+    };
+
+    /**
+     * Render loading indicator
+     * Following hybrid architecture: Loading UI
+     */
+    private renderLoadingIndicator = (): ReactNode => {
+        const { dataLoadingIndicator = 'spinner', renderLoading } = this.props; // ✅ Properly typed!
+        const isLoading = this.getLoadingState();
+
+        if (!isLoading) return null;
+
+        // Use custom render function if provided
+        if (renderLoading) {
+            return renderLoading();
+        }
+
+        // Default loading indicators
+        const indicators: Record<string, ReactNode> = {
+            spinner: <div className="card-loading-spinner">⟳</div>,
+            skeleton: <div className="card-loading-skeleton">▬▬▬</div>,
+            pulse: <div className="card-loading-pulse">◉</div>,
+            overlay: (
+                <div className="card-loading-overlay">
+                    <div className="card-loading-spinner">⟳</div>
+                </div>
+            ),
+            custom: null
+        };
+
+        return indicators[dataLoadingIndicator] || null;
+    };
+
+    /**
+     * Render error message
+     * Following hybrid architecture: Error UI
+     */
+    private renderErrorMessage = (): ReactNode => {
+        const error = this.getErrorState();
+        const { showRetryButton = true, showDataError = true, renderError } = this.props; // ✅ Properly typed!
+        const { retryCount } = this.state; // ✅ Properly typed!
+
+        if (!error || showDataError === false) return null;
+
+        // Use custom render function if provided
+        if (renderError) {
+            return renderError(error);
+        }
+
+        const canRetry = showRetryButton && retryCount < (this.props.maxRetries ?? 3);
+
+        return (
+            <div className="card-error-message">
+                <span>{error}</span>
+                {canRetry && (
+                    <button
+                        className="card-retry-button"
+                        onClick={this.handleRetry}
+                        type="button"
+                    >
+                        Retry
+                    </button>
+                )}
+            </div>
+        );
+    };
+
+    /**
+     * Get base classes with data styling
+     * Following hybrid architecture: Extend base classes with data
+     */
+    protected getBaseClasses(): string {
+        const baseClasses = super.getBaseClasses(); // ✅ Reuse base classes
+        const { dataState } = this.props; // ✅ Properly typed!
+        const { isDataLoading } = this.state; // ✅ Properly typed!
+
+        const dataClasses = [
+            isDataLoading && 'card-data-loading',
+            this.getErrorState() && 'card-data-error',
+            dataState?.isAutoRefreshing && 'card-auto-refreshing'
+        ].filter(Boolean).join(' ');
+
+        return `${baseClasses} ${dataClasses}`.trim();
     }
 
-    // Use custom error renderer if provided
-    if (renderError) {
-      return renderError(error);
+    /**
+     * Render data card content
+     * Following hybrid architecture: Reuse base render with data additions
+     */
+    protected renderContent(): ReactNode {
+        const baseRender = super.renderContent(); // ✅ Reuse base render
+        const { disableOnDataLoading = false, renderData } = this.props; // ✅ Properly typed!
+        const { isDataLoading } = this.state; // ✅ Properly typed!
+
+        const isLoading = this.getLoadingState();
+        const isDisabled = this.state.isDisabled || (disableOnDataLoading && isLoading);
+        const currentData = this.getCurrentData();
+
+        // Use custom data render function if provided
+        if (renderData && currentData !== undefined) {
+            return (
+                <div className="card-data-container">
+                    {baseRender}
+                    <div className="card-data-content">
+                        {renderData(currentData)}
+                    </div>
+                    {this.renderLoadingIndicator()}
+                    {this.renderErrorMessage()}
+                </div>
+            );
+        }
+
+        // Default data rendering
+        return (
+            <div className="card-data-container">
+                <div className={`card-data-wrapper ${isDisabled ? 'disabled' : ''} ${isLoading ? 'loading' : ''}`}>
+                    {baseRender}
+                </div>
+
+                {this.renderLoadingIndicator()}
+                {this.renderErrorMessage()}
+            </div>
+        );
     }
-
-    const canRetry = showRetryButton &&
-      (dataState?.retryCount ?? 0) < (this.props.maxRetries ?? 3);
-
-    return (
-      <div className="card-error-message">
-        <span>{error}</span>
-        {canRetry && (
-          <button
-            className="card-retry-button"
-            onClick={this.handleRetry}
-            type="button"
-          >
-            Retry
-          </button>
-        )}
-      </div>
-    );
-  };
-
-  /**
-   * Render data content
-   */
-  private renderDataContent = (): ReactNode => {
-    const { data, renderData, children } = this.props;
-
-    // Use custom data renderer if provided
-    if (renderData && data !== undefined) {
-      return renderData(data);
-    }
-
-    // Default rendering
-    return children;
-  };
-
-  /**
-   * Render content
-   */
-  protected renderContent(): ReactNode {
-    const {
-      cardVariant = 'default',
-      title,
-      subtitle,
-      footer,
-      header,
-      image,
-      imageAlt,
-      imagePosition = 'top',
-      radius = 'md',
-      shadow = false,
-      border = false,
-      padding = 'md',
-      disabled = false,
-      className = '',
-      testId = '',
-      theme,
-      disableOnDataLoading,
-      dataState,
-      animateDataChanges,
-      dataChangeAnimationDuration = 300
-    } = this.props;
-
-    const isLoading = this.getLoadingState();
-    const hasError = !!this.getErrorState();
-    const isDisabled = disabled || (disableOnDataLoading && isLoading);
-
-    const cardClasses = [
-      'card',
-      `card-${cardVariant}`,
-      `card-radius-${radius}`,
-      shadow && 'card-shadow',
-      border && 'card-border',
-      `card-padding-${padding}`,
-      isLoading && 'card-loading',
-      hasError && 'card-error',
-      dataState?.isAutoRefreshing && 'card-auto-refreshing',
-      animateDataChanges && 'card-animate-changes',
-      isDisabled && 'card-disabled',
-      className
-    ].filter(Boolean).join(' ');
-
-    const contentClasses = [
-      'card-content',
-      animateDataChanges && 'card-content-animate'
-    ].filter(Boolean).join(' ');
-
-    const animationStyle = animateDataChanges ? {
-      transitionDuration: `${dataChangeAnimationDuration}ms`
-    } : undefined;
-
-    return (
-      <div
-        className={cardClasses}
-        onClick={this.handleClick}
-        onMouseEnter={this.handleMouseEnter}
-        data-testid={testId || 'data-card'}
-        aria-busy={isLoading}
-        aria-invalid={hasError}
-      >
-        {/* Image */}
-        {image && imagePosition === 'top' && (
-          <div className="card-image card-image-top">
-            <img src={image} alt={imageAlt || ''} />
-          </div>
-        )}
-
-        {/* Header */}
-        {(header || title || subtitle) && (
-          <div className="card-header">
-            {header || (
-              <>
-                {title && <div className="card-title">{title}</div>}
-                {subtitle && <div className="card-subtitle">{subtitle}</div>}
-              </>
-            )}
-          </div>
-        )}
-
-        {/* Content */}
-        <div className={contentClasses} style={animationStyle}>
-          {this.renderDataContent()}
-        </div>
-
-        {/* Footer */}
-        {footer && (
-          <div className="card-footer">
-            {footer}
-          </div>
-        )}
-
-        {/* Image Bottom */}
-        {image && imagePosition === 'bottom' && (
-          <div className="card-image card-image-bottom">
-            <img src={image} alt={imageAlt || ''} />
-          </div>
-        )}
-
-        {/* Loading Overlay */}
-        {this.renderLoadingIndicator()}
-
-        {/* Error Message */}
-        {this.renderErrorMessage()}
-      </div>
-    );
-  }
 }
 
 export default DataCard;
