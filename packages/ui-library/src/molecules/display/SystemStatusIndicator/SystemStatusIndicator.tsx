@@ -54,7 +54,7 @@ export interface ISystemStatusIndicatorProps {
   className?: string;
   testId?: string;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   onItemClick?: (item: ISystemStatusItem) => void;
   refreshInterval?: number;
   onRefresh?: () => void;

@@ -50,7 +50,7 @@ export interface IUserQueryItemProps extends BaseComponentProps {
     /** Click handler */
     onClick?: (user: IUserInformation, event: MouseEvent<HTMLDivElement>) => void;
     /** Theme object for token access */
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }
 
 /**

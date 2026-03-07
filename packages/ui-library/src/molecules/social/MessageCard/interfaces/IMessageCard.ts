@@ -55,7 +55,7 @@ export interface IMessageCardProps extends IBaseComponentProps {
   /** Message variant */
   variant?: MessageVariant;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

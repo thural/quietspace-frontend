@@ -41,7 +41,7 @@ export interface IDateRangePickerProps {
   /** Selected date range */
   value?: IDateRange;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */
@@ -131,7 +131,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
 
   constructor(props: IDateRangePickerProps) {
     super(props);
-    
+
     this.state = {
       isOpen: false,
       isFocused: false,
@@ -152,27 +152,27 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
    */
   private validateDateRange = (range: IDateRange): string | null => {
     const { required, minDate, maxDate, allowSameDay = false } = this.props;
-    
+
     if (required && (!range.startDate && !range.endDate)) {
       return 'Date range is required';
     }
-    
+
     if (range.startDate && range.endDate && range.startDate > range.endDate) {
       return 'Start date must be before end date';
     }
-    
+
     if (!allowSameDay && range.startDate && range.endDate && range.startDate.getTime() === range.endDate.getTime()) {
       return 'Start and end dates must be different';
     }
-    
+
     if (minDate && range.startDate && range.startDate < minDate) {
       return 'Start date is before minimum allowed date';
     }
-    
+
     if (maxDate && range.endDate && range.endDate > maxDate) {
       return 'End date is after maximum allowed date';
     }
-    
+
     return null;
   };
 
@@ -182,22 +182,22 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
   private handleStartDateChange = (startDate: Date | null): void => {
     const { onChange, allowSameDay = false } = this.props;
     const { selectedRange } = this.state;
-    
+
     const newRange: IDateRange = {
       startDate,
       endDate: selectedRange.endDate
     };
-    
+
     // Auto-adjust end date if needed
     if (startDate && selectedRange.endDate && startDate > selectedRange.endDate) {
       newRange.endDate = allowSameDay ? startDate : null;
     }
-    
-    this.setState({ 
+
+    this.setState({
       selectedRange: newRange,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newRange);
     }
@@ -209,22 +209,22 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
   private handleEndDateChange = (endDate: Date | null): void => {
     const { onChange, allowSameDay = false } = this.props;
     const { selectedRange } = this.state;
-    
+
     const newRange: IDateRange = {
       startDate: selectedRange.startDate,
       endDate
     };
-    
+
     // Auto-adjust start date if needed
     if (endDate && selectedRange.startDate && selectedRange.startDate > endDate) {
       newRange.startDate = allowSameDay ? endDate : null;
     }
-    
-    this.setState({ 
+
+    this.setState({
       selectedRange: newRange,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newRange);
     }
@@ -236,7 +236,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
   private handleCalendarSelect = (date: Date): void => {
     const { activeInput, onChange } = this.props;
     const { selectedRange } = this.state;
-    
+
     if (activeInput === 'start') {
       this.handleStartDateChange(date);
     } else if (activeInput === 'end') {
@@ -256,12 +256,12 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
    */
   private handlePresetSelect = (preset: IDateRangePreset): void => {
     const { onChange } = this.props;
-    
-    this.setState({ 
+
+    this.setState({
       selectedRange: preset.range,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(preset.range);
     }
@@ -272,17 +272,17 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
    */
   private handleClear = (): void => {
     const { onChange } = this.props;
-    
+
     const emptyRange: IDateRange = {
       startDate: null,
       endDate: null
     };
-    
-    this.setState({ 
+
+    this.setState({
       selectedRange: emptyRange,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(emptyRange);
     }
@@ -293,9 +293,9 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
    */
   private handleContainerFocus = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onFocus } = this.props;
-    
+
     this.setState({ isFocused: true, isOpen: true });
-    
+
     if (onFocus) {
       onFocus(event);
     }
@@ -306,13 +306,13 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
    */
   private handleContainerBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onBlur } = this.props;
-    
+
     this.setState({ isFocused: false });
-    
+
     if (onBlur) {
       onBlur(event);
     }
-    
+
     // Close calendar after a short delay
     setTimeout(() => {
       this.setState({ isOpen: false, activeInput: null });
@@ -339,13 +339,13 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
   private getContainerStyles = (): React.CSSProperties => {
     const { theme, size = 'md', hasError, disabled } = this.props;
     const { isFocused, isHovered } = this.state;
-    
+
     const sizeStyles = {
       sm: { gap: '0.5rem', fontSize: '0.875rem' },
       md: { gap: '0.75rem', fontSize: '1rem' },
       lg: { gap: '1rem', fontSize: '1.125rem' }
     };
-    
+
     const styles: React.CSSProperties = {
       display: 'flex',
       flexDirection: 'column',
@@ -354,25 +354,25 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
       transition: theme ? getTransition(theme, 'fast') : 'all 0.15s ease-in-out',
       outline: 'none'
     };
-    
+
     if (isFocused) {
       styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'primary.200') : '#bbdefb'}`;
     } else if (isHovered) {
       styles.boxShadow = `0 2px 4px rgba(0, 0, 0.1)`;
     }
-    
+
     if (disabled) {
       styles.opacity = '0.6';
       styles.pointerEvents = 'none';
     }
-    
+
     if (hasError) {
       styles.borderColor = theme ? getColor(theme, 'error.500') : '#f44336';
       if (isFocused) {
         styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'error.200') : '#ffcdd2'}`;
       }
     }
-    
+
     return styles;
   };
 
@@ -381,7 +381,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
    */
   private getDateInputsStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       display: 'flex',
       gap: theme ? getSpacing(theme, 'sm') : '0.5rem',
@@ -396,7 +396,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
   private getCalendarStyles = (): React.CSSProperties => {
     const { theme } = this.props;
     const { isOpen } = this.state;
-    
+
     return {
       position: 'absolute',
       top: '100%',
@@ -418,7 +418,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
    */
   private getPresetsStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       display: 'flex',
       flexDirection: 'column',
@@ -434,9 +434,9 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
   private getPresetButtonStyles = (preset: IDateRangePreset): React.CSSProperties => {
     const { theme } = this.props;
     const { selectedRange } = this.state;
-    
+
     const isSelected = selectedRange.startDate === preset.range.startDate && selectedRange.endDate === preset.range.endDate;
-    
+
     return {
       padding: theme ? `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}` : '0.25rem 0.5rem',
       borderRadius: theme ? getRadius(theme, 'sm') : '0.25rem',
@@ -457,12 +457,12 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
    */
   private getAriaLabel = (): string => {
     const { ariaLabel, required } = this.props;
-    
+
     if (ariaLabel) return ariaLabel;
-    
+
     let label = 'Date range picker';
     if (required) label += ' (required)';
-    
+
     return label;
   };
 
@@ -472,22 +472,22 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
   private getRangeDisplay = (): string => {
     const { selectedRange } = this.state;
     const { rangeFormatter } = this.props;
-    
+
     if (rangeFormatter) {
       return rangeFormatter(selectedRange);
     }
-    
+
     if (!selectedRange.startDate && !selectedRange.endDate) {
       return 'Select date range';
     }
-    
+
     const start = selectedRange.startDate?.toLocaleDateString();
     const end = selectedRange.endDate?.toLocaleDateString();
-    
+
     if (start && end) {
       return `${start} - ${end}`;
     }
-    
+
     return start || end || '';
   };
 
@@ -521,10 +521,10 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
       testId,
       size
     } = this.props;
-    
+
     const { isOpen, selectedRange } = this.state;
     const validationError = this.validateDateRange(selectedRange);
-    
+
     return (
       <div
         ref={this.containerRef}
@@ -564,14 +564,14 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
               size={size}
             />
           )}
-          
-          <span style={{ 
+
+          <span style={{
             color: theme ? getColor(theme, 'text.secondary') : '#666666',
             margin: '0 0.5rem'
           }}>
             →
           </span>
-          
+
           {endDateRenderer ? (
             endDateRenderer({
               value: selectedRange.endDate,
@@ -596,7 +596,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
               size={size}
             />
           )}
-          
+
           {clearable && (selectedRange.startDate || selectedRange.endDate) && (
             <button
               type="button"
@@ -615,7 +615,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
             </button>
           )}
         </div>
-        
+
         {/* Range Display */}
         <div style={{
           fontSize: theme ? getTypography(theme, 'fontSize.sm') : '0.875rem',
@@ -625,7 +625,7 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
         }}>
           {this.getRangeDisplay()}
         </div>
-        
+
         {/* Presets */}
         {showPresets && presets.length > 0 && (
           <div style={this.getPresetsStyles()}>
@@ -646,24 +646,24 @@ class DateRangePicker extends PureComponent<IDateRangePickerProps, IDateRangePic
             )}
           </div>
         )}
-        
+
         {/* Calendar */}
         {showCalendar && isOpen && (
           <div style={this.getCalendarStyles()}>
             {headerRenderer ? (
               headerRenderer({
                 currentMonth: selectedRange.startDate || new Date(),
-                onNavigate: () => {},
+                onNavigate: () => { },
                 theme
               })
             ) : (
               <CalendarHeader
                 currentMonth={selectedRange.startDate || new Date()}
-                onNavigate={() => {}}
+                onNavigate={() => { }}
                 theme={theme}
               />
             )}
-            
+
             {calendarRenderer ? (
               calendarRenderer({
                 selectedDates: [selectedRange.startDate, selectedRange.endDate].filter(Boolean) as Date[],

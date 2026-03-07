@@ -5,7 +5,7 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface BaseComponentProps {
   /** Theme object for styling */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */

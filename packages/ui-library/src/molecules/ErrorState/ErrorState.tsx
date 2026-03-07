@@ -25,7 +25,7 @@ import StatusIndicator from '../../atoms/StatusIndicator';
  */
 export interface IErrorStateProps {
   /** Theme tokens */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Error message to display */
   message: string;
   /** Error title */

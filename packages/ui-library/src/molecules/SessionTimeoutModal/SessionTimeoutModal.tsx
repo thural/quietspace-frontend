@@ -20,7 +20,7 @@ export interface ISessionTimeoutModalProps {
   /** Number of remaining extensions */
   remainingExtensions?: number;
   /** Theme tokens */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Event handlers */
   onExtend?: () => void;
   onDismiss?: () => void;

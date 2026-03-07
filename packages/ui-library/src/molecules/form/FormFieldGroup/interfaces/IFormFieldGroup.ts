@@ -20,7 +20,7 @@ export interface IFormFieldGroupProps {
   /** Custom error message */
   errorMessage?: string;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Field content (input, select, etc.) */

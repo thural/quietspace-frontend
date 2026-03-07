@@ -27,7 +27,7 @@ export interface ITimePickerProps {
   /** Selected time value */
   value?: ITimeValue;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */

@@ -50,7 +50,7 @@ export interface IChartProps {
   /** Interactive mode */
   interactive?: boolean;
   /** Theme tokens object - required for enterprise consistency */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** X axis configuration */
@@ -65,7 +65,7 @@ export interface IChartProps {
   onSelectionChange?: (points: IChartDataPoint[]) => void;
   /** Hover change handler */
   onHoverChange?: (point: IChartDataPoint | null) => void;
-  
+
   // Container-managed props
   /** Mounted state from container */
   mounted?: boolean;
@@ -150,8 +150,8 @@ class Chart extends PureComponent<IChartProps> {
     }
 
     return (
-      <div 
-        className={createChartContainerStyles(dimensions.width, dimensions.height)} 
+      <div
+        className={createChartContainerStyles(dimensions.width, dimensions.height)}
         data-testid={testId}
         ref={onContainerRef}
       >

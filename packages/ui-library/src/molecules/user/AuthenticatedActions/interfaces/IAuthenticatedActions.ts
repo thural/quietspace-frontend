@@ -43,7 +43,7 @@ export interface IAuthenticatedActionsProps extends IBaseComponentProps {
   disabled?: boolean;
 
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 
   /** Additional CSS class name */
   className?: string;

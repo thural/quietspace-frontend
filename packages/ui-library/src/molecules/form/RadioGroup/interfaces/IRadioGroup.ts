@@ -40,7 +40,7 @@ export interface IRadioGroupProps {
   /** Available options */
   options: IRadioOption[];
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */

@@ -6,7 +6,7 @@ import { css } from '@emotion/css';
 import { getSpacing, getColor, getRadius, getBorderWidth } from '../../utils';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 
-const modalContainerStyles = (theme?: ThemeTokens) => css`
+const modalContainerStyles = (theme: ThemeTokens) => css`
   gap: ${getSpacing(theme, 'md')};
   top: 50%;
   left: 50%;
@@ -34,7 +34,7 @@ const modalContainerStyles = (theme?: ThemeTokens) => css`
   }
 `;
 
-const modalOverlayStyles = (theme?: ThemeTokens) => css`
+const modalOverlayStyles = (theme: ThemeTokens) => css`
   position: fixed;
   top: 0;
   left: 0;

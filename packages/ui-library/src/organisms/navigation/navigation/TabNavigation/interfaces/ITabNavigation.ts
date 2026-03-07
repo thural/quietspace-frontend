@@ -55,7 +55,7 @@ export interface ITabNavigationProps extends IBaseComponentProps {
   /** Additional CSS class for content container */
   contentClassName?: string;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

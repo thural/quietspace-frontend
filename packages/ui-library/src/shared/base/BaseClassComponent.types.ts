@@ -52,5 +52,5 @@ export interface IBaseComponentState {
  */
 export interface IPureComponentProps extends IBaseComponentProps {
   /** Theme object for styling */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }

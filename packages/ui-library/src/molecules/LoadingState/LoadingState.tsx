@@ -25,7 +25,7 @@ import { Animation } from '../Animation';
  */
 export interface ILoadingStateProps {
   /** Theme tokens */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Loading message to display */
   message?: string;
   /** Loading variant */

@@ -16,7 +16,7 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const conditionalWrapperStyles = (theme?: ThemeTokens) => css`
+export const conditionalWrapperStyles = (theme: ThemeTokens) => css`
   display: contents;
   
   // Ensure proper accessibility when conditionally rendered

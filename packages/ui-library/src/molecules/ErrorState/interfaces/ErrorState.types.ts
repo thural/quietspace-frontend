@@ -15,7 +15,7 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
  */
 export interface IErrorStateProps {
   /** Theme tokens */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Error message to display */
   message: string;
   /** Error title */

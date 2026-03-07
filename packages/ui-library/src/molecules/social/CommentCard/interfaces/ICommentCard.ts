@@ -45,7 +45,7 @@ export interface ICommentCardProps extends IBaseComponentProps {
   /** Comment variant */
   variant?: CommentVariant;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

@@ -44,7 +44,7 @@ export interface IPostCardProps {
   /** Child components to render inside the card */
   children?: ReactNode;
   /** Theme tokens object - required for enterprise consistency */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Additional CSS classes */

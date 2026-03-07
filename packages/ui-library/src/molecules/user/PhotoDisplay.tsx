@@ -32,7 +32,7 @@ export interface IPhotoDisplayProps {
   /** Additional CSS class */
   className?: string;
   /** Theme object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

@@ -92,7 +92,7 @@ export interface INotificationProps extends BaseComponentProps {
   animateOut?: boolean;
 
   /** Theme tokens */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

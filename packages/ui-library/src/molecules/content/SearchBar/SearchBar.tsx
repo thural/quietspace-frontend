@@ -52,7 +52,7 @@ export interface ISearchBarProps {
   /** Loading state */
   loading?: boolean;
   /** Theme object (required) */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Additional CSS classes */
@@ -63,7 +63,7 @@ export interface ISearchBarProps {
   onBlur?: () => void;
   /** Input ref callback */
   inputRef?: RefObject<HTMLInputElement>;
-  
+
   // Container-managed props
   /** Component mounted state from container */
   mounted?: boolean;
@@ -110,7 +110,7 @@ class SearchBar extends PureComponent<ISearchBarProps> {
     e.preventDefault();
     const { onSearch, internalValue, value } = this.props;
     const searchValue = internalValue || value || '';
-    
+
     if (onSearch && searchValue.trim()) {
       onSearch(searchValue.trim());
     }
@@ -121,7 +121,7 @@ class SearchBar extends PureComponent<ISearchBarProps> {
    */
   private handleInputChange = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const { onChange, disabled } = this.props;
-    
+
     if (!disabled && onChange) {
       onChange(e.target.value);
     }
@@ -132,7 +132,7 @@ class SearchBar extends PureComponent<ISearchBarProps> {
    */
   private handleInputFocus = (): void => {
     const { onFocus, disabled } = this.props;
-    
+
     if (!disabled && onFocus) {
       onFocus();
     }
@@ -143,7 +143,7 @@ class SearchBar extends PureComponent<ISearchBarProps> {
    */
   private handleInputBlur = (): void => {
     const { onBlur, disabled } = this.props;
-    
+
     if (!disabled && onBlur) {
       onBlur();
     }
@@ -154,7 +154,7 @@ class SearchBar extends PureComponent<ISearchBarProps> {
    */
   private handleClearClick = (): void => {
     const { onClear, disabled } = this.props;
-    
+
     if (!disabled && onClear) {
       onClear();
     }
@@ -165,7 +165,7 @@ class SearchBar extends PureComponent<ISearchBarProps> {
    */
   private handleMicrophoneClick = (): void => {
     const { onMicrophone, disabled } = this.props;
-    
+
     if (!disabled && onMicrophone) {
       onMicrophone();
     }
@@ -176,7 +176,7 @@ class SearchBar extends PureComponent<ISearchBarProps> {
    */
   private setInputRef = (ref: HTMLInputElement | null): void => {
     const { onInputRef } = this.props;
-    
+
     if (onInputRef) {
       onInputRef(ref);
     }

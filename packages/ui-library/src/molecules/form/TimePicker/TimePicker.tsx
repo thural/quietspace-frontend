@@ -30,7 +30,7 @@ export interface ITimePickerProps {
   /** Selected time value */
   value?: ITimeValue;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */
@@ -108,7 +108,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
 
   constructor(props: ITimePickerProps) {
     super(props);
-    
+
     this.state = {
       isFocused: false,
       isHovered: false,
@@ -131,11 +131,11 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private generateHours = (): number[] => {
     const { format = '24h' } = this.props;
-    
+
     if (format === '12h') {
       return Array.from({ length: 12 }, (_, i) => i + 1);
     }
-    
+
     return Array.from({ length: 24 }, (_, i) => i);
   };
 
@@ -144,12 +144,12 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private generateMinutes = (): number[] => {
     const { minuteStep = 1 } = this.props;
-    
+
     const minutes = [];
     for (let i = 0; i < 60; i += minuteStep) {
       minutes.push(i);
     }
-    
+
     return minutes;
   };
 
@@ -158,12 +158,12 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private generateSeconds = (): number[] => {
     const { secondStep = 1 } = this.props;
-    
+
     const seconds = [];
     for (let i = 0; i < 60; i += secondStep) {
       seconds.push(i);
     }
-    
+
     return seconds;
   };
 
@@ -172,26 +172,26 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private validateTime = (time: ITimeValue): string | null => {
     const { required, minTime, maxTime, showSeconds = false, showPeriod = false } = this.props;
-    
+
     if (required && (!time.hours && !time.minutes && (!showSeconds || !time.seconds))) {
       return 'Time is required';
     }
-    
+
     // Validate hours
     if (time.hours < 0 || time.hours > 23) {
       return 'Hours must be between 0 and 23';
     }
-    
+
     // Validate minutes
     if (time.minutes < 0 || time.minutes > 59) {
       return 'Minutes must be between 0 and 59';
     }
-    
+
     // Validate seconds
     if (showSeconds && (time.seconds < 0 || time.seconds > 59)) {
       return 'Seconds must be between 0 and 59';
     }
-    
+
     // Validate minimum time
     if (minTime) {
       const currentTime = time.hours * 3600 + time.minutes * 60 + (time.seconds || 0);
@@ -200,7 +200,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
         return 'Time is before minimum allowed time';
       }
     }
-    
+
     // Validate maximum time
     if (maxTime) {
       const currentTime = time.hours * 3600 + time.minutes * 60 + (time.seconds || 0);
@@ -209,7 +209,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
         return 'Time is after maximum allowed time';
       }
     }
-    
+
     return null;
   };
 
@@ -219,17 +219,17 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
   private handleHoursChange = (hours: number): void => {
     const { onChange } = this.props;
     const { selectedTime } = this.state;
-    
+
     const newTime: ITimeValue = {
       ...selectedTime,
       hours
     };
-    
-    this.setState({ 
+
+    this.setState({
       selectedTime: newTime,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newTime);
     }
@@ -241,17 +241,17 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
   private handleMinutesChange = (minutes: number): void => {
     const { onChange } = this.props;
     const { selectedTime } = this.state;
-    
+
     const newTime: ITimeValue = {
       ...selectedTime,
       minutes
     };
-    
-    this.setState({ 
+
+    this.setState({
       selectedTime: newTime,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newTime);
     }
@@ -263,17 +263,17 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
   private handleSecondsChange = (seconds: number): void => {
     const { onChange } = this.props;
     const { selectedTime } = this.state;
-    
+
     const newTime: ITimeValue = {
       ...selectedTime,
       seconds
     };
-    
-    this.setState({ 
+
+    this.setState({
       selectedTime: newTime,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newTime);
     }
@@ -285,17 +285,17 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
   private handlePeriodChange = (period: 'AM' | 'PM'): void => {
     const { onChange } = this.props;
     const { selectedTime } = this.state;
-    
+
     const newTime: ITimeValue = {
       ...selectedTime,
       period
     };
-    
-    this.setState({ 
+
+    this.setState({
       selectedTime: newTime,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newTime);
     }
@@ -306,9 +306,9 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private handleContainerFocus = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onFocus } = this.props;
-    
+
     this.setState({ isFocused: true, isOpen: true });
-    
+
     if (onFocus) {
       onFocus(event);
     }
@@ -319,13 +319,13 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private handleContainerBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onBlur } = this.props;
-    
+
     this.setState({ isFocused: false });
-    
+
     if (onBlur) {
       onBlur(event);
     }
-    
+
     // Close dropdown after a short delay
     setTimeout(() => {
       this.setState({ isOpen: false, activeSelector: null });
@@ -351,10 +351,10 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private handleToggle = (): void => {
     const { disabled } = this.props;
-    
+
     if (disabled) return;
-    
-    this.setState(prevState => ({ 
+
+    this.setState(prevState => ({
       isOpen: !prevState.isOpen,
       activeSelector: prevState.isOpen ? null : 'hours'
     }));
@@ -373,13 +373,13 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
   private getContainerStyles = (): React.CSSProperties => {
     const { theme, size = 'md', hasError, disabled } = this.props;
     const { isFocused, isHovered } = this.state;
-    
+
     const sizeStyles = {
       sm: { minWidth: '12rem', fontSize: '0.875rem' },
       md: { minWidth: '16rem', fontSize: '1rem' },
       lg: { minWidth: '20rem', fontSize: '1.125rem' }
     };
-    
+
     const styles: React.CSSProperties = {
       position: 'relative',
       minWidth: sizeStyles[size].minWidth,
@@ -392,28 +392,28 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
       transition: theme ? getTransition(theme, 'fast') : 'all 0.15s ease-in-out',
       outline: 'none'
     };
-    
+
     if (isFocused) {
       styles.borderColor = theme ? getColor(theme, 'primary.500') : '#2196f3';
       styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'primary.200') : '#bbdefb'}`;
     } else if (isHovered) {
       styles.borderColor = theme ? getColor(theme, 'neutral.400') : '#b0b0b0';
     }
-    
+
     if (hasError) {
       styles.borderColor = theme ? getColor(theme, 'error.500') : '#f44336';
       if (isFocused) {
         styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'error.200') : '#ffcdd2'}`;
       }
     }
-    
+
     if (disabled) {
       styles.backgroundColor = theme ? getColor(theme, 'neutral.100') : '#f5f5f5';
       styles.borderColor = theme ? getColor(theme, 'neutral.200') : '#e0e0e0';
       styles.color = theme ? getColor(theme, 'text.tertiary') : '#999999';
       styles.opacity = '0.6';
     }
-    
+
     return styles;
   };
 
@@ -423,7 +423,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
   private getTimeDisplayStyles = (): React.CSSProperties => {
     const { theme } = this.props;
     const { selectedTime } = this.state;
-    
+
     return {
       padding: theme ? getSpacing(theme, 'sm') : '0.5rem',
       display: 'flex',
@@ -442,7 +442,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
   private getDropdownStyles = (): React.CSSProperties => {
     const { theme } = this.props;
     const { isOpen } = this.state;
-    
+
     return {
       position: 'absolute',
       top: '100%',
@@ -465,7 +465,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private getSelectorStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       display: 'flex',
       padding: theme ? getSpacing(theme, 'sm') : '0.5rem',
@@ -478,7 +478,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private getSelectorOptionsStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       display: 'flex',
       flex: 1,
@@ -491,7 +491,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private getIndividualSelectorStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       flex: 1,
       display: 'flex',
@@ -506,7 +506,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private getOptionListStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       maxHeight: '8rem',
       overflowY: 'auto',
@@ -520,7 +520,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private getOptionStyles = (isSelected: boolean): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       padding: theme ? `${getSpacing(theme, 'xs')} ${getSpacing(theme, 'sm')}` : '0.25rem 0.5rem',
       borderRadius: theme ? getRadius(theme, 'sm') : '0.25rem',
@@ -539,12 +539,12 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
    */
   private getAriaLabel = (): string => {
     const { ariaLabel, required } = this.props;
-    
+
     if (ariaLabel) return ariaLabel;
-    
+
     let label = 'Time picker';
     if (required) label += ' (required)';
-    
+
     return label;
   };
 
@@ -554,29 +554,29 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
   private formatTimeDisplay = (): string => {
     const { selectedTime } = this.state;
     const { format = '24h', showSeconds = false, showPeriod = false } = this.props;
-    
+
     let hours = selectedTime.hours;
     let period = selectedTime.period || 'AM';
-    
+
     // Convert to 12-hour format if needed
     if (format === '12h') {
       period = hours >= 12 ? 'PM' : 'AM';
       hours = hours % 12 || 12;
     }
-    
+
     const hoursStr = hours.toString().padStart(2, '0');
     const minutesStr = selectedTime.minutes.toString().padStart(2, '0');
     const secondsStr = selectedTime.seconds.toString().padStart(2, '0');
-    
+
     let timeString = `${hoursStr}:${minutesStr}`;
     if (showSeconds) {
       timeString += `:${secondsStr}`;
     }
-    
+
     if (showPeriod) {
       timeString += ` ${period}`;
     }
-    
+
     return timeString;
   };
 
@@ -607,15 +607,15 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
       testId,
       size
     } = this.props;
-    
+
     const { isOpen, selectedTime, activeSelector } = this.state;
     const validationError = this.validateTime(selectedTime);
-    
+
     const hours = this.generateHours();
     const minutes = this.generateMinutes();
     const seconds = showSeconds ? this.generateSeconds() : [];
     const periods = showPeriod ? ['AM', 'PM'] : [];
-    
+
     return (
       <div
         ref={this.containerRef}
@@ -631,7 +631,7 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
       >
         {/* Time Display */}
         <div style={this.getTimeDisplayStyles()} onClick={this.handleToggle}>
-          <span style={{ 
+          <span style={{
             color: theme ? getColor(theme, 'text.primary') : '#1a1a1a',
             fontWeight: theme ? getTypography(theme, 'fontWeight.medium') : '500'
           }}>
@@ -654,14 +654,14 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </div>
-        
+
         {/* Dropdown */}
         {isOpen && (
           <div style={this.getDropdownStyles()}>
             {/* Hours Selector */}
             <div style={this.getSelectorStyles()}>
               <div style={this.getIndividualSelectorStyles()}>
-                <div style={{ 
+                <div style={{
                   color: theme ? getColor(theme, 'text.secondary') : '#666666',
                   fontSize: theme ? getTypography(theme, 'fontSize.sm') : '0.875rem',
                   marginBottom: theme ? getSpacing(theme, 'xs') : '0.25rem'
@@ -685,11 +685,11 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
                 </div>
               </div>
             </div>
-            
+
             {/* Minutes Selector */}
             <div style={this.getSelectorStyles()}>
               <div style={this.getIndividualSelectorStyles()}>
-                <div style={{ 
+                <div style={{
                   color: theme ? getColor(theme, 'text.secondary') : '#666666',
                   fontSize: theme ? getTypography(theme, 'fontSize.sm') : '0.875rem',
                   marginBottom: theme ? getSpacing(theme, 'xs') : '0.25rem'
@@ -713,12 +713,12 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
                 </div>
               </div>
             </div>
-            
+
             {/* Seconds Selector */}
             {showSeconds && (
               <div style={this.getSelectorStyles()}>
                 <div style={this.getIndividualSelectorStyles()}>
-                  <div style={{ 
+                  <div style={{
                     color: theme ? getColor(theme, 'text.secondary') : '#666666',
                     fontSize: theme ? getTypography(theme, 'fontSize.sm') : '0.875rem',
                     marginBottom: theme ? getSpacing(theme, 'xs') : '0.25rem'
@@ -743,12 +743,12 @@ class TimePicker extends PureComponent<ITimePickerProps, ITimePickerState> {
                 </div>
               </div>
             )}
-            
+
             {/* Period Selector */}
             {showPeriod && (
               <div style={this.getSelectorStyles()}>
                 <div style={this.getIndividualSelectorStyles()}>
-                  <div style={{ 
+                  <div style={{
                     color: theme ? getColor(theme, 'text.secondary') : '#666666',
                     fontSize: theme ? getTypography(theme, 'fontSize.sm') : '0.875rem',
                     marginBottom: theme ? getSpacing(theme, 'xs') : '0.25rem'

@@ -55,10 +55,10 @@ export interface IFilterTabsProps {
   /** Whether to show badges on tabs */
   showBadge?: boolean;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
-  
+
   // Container-managed props
   /** Component mounted state from container */
   mounted?: boolean;
@@ -95,11 +95,11 @@ class FilterTabs extends PureComponent<IFilterTabsProps> {
    */
   private handleTabClick = (tabId: string): void => {
     const { disabled, onTabChange } = this.props;
-    
+
     if (disabled) {
       return;
     }
-    
+
     if (onTabChange) {
       onTabChange(tabId);
     }
@@ -110,7 +110,7 @@ class FilterTabs extends PureComponent<IFilterTabsProps> {
    */
   private handleKeyDown = (e: React.KeyboardEvent, tabId: string): void => {
     const { onKeyDown } = this.props;
-    
+
     if (onKeyDown) {
       onKeyDown(e, tabId);
     }
@@ -125,7 +125,7 @@ class FilterTabs extends PureComponent<IFilterTabsProps> {
       pills: 'filter-tabs--pills',
       underline: 'filter-tabs--underline'
     };
-    
+
     return variants[variant as keyof typeof variants] || variants.default;
   };
 
@@ -138,7 +138,7 @@ class FilterTabs extends PureComponent<IFilterTabsProps> {
       md: 'filter-tabs--md',
       lg: 'filter-tabs--lg'
     };
-    
+
     return sizes[size as keyof typeof sizes] || sizes.md;
   };
 

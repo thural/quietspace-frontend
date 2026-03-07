@@ -178,7 +178,7 @@ export interface IDataTableProps<T = any> extends BaseComponentProps {
   /** Test ID for testing */
   testId?: string;
   /** Theme object for token access */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Search handler */
   onSearch?: (query: string) => void;
   /** Filter change handler */

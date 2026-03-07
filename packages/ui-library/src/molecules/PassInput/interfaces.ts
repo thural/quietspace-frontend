@@ -39,7 +39,7 @@ export interface IPassInputProps extends GenericWrapper {
     /** Additional className for styling */
     className?: string;
     /** Theme object for token access */
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }
 
 /**

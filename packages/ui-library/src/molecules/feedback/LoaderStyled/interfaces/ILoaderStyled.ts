@@ -12,7 +12,7 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 export interface ILoaderStyledProps extends IBaseComponentProps {
   color?: string;
   size?: number | string;
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

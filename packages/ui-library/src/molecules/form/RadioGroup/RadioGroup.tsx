@@ -43,7 +43,7 @@ export interface IRadioGroupProps {
   /** Available options */
   options: IRadioOption[];
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */
@@ -145,23 +145,23 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
    */
   private validateRadioGroup = async (trigger: 'change' | 'blur' | 'mount'): Promise<string | null> => {
     const { validationRules = [], customValidator, validateOnChange = true, validateOnBlur = true } = this.props;
-    
+
     // Skip validation if conditions don't match
     if ((trigger === 'change' && !validateOnChange) || (trigger === 'blur' && !validateOnBlur)) {
       return null;
     }
 
     const selectedValue = this.getSelectedValue();
-    
+
     try {
       // Check built-in validation rules
       for (const rule of validationRules) {
         const error = await this.validateRule(selectedValue, rule);
         if (error) {
-          this.setState({ 
-            validationError: error, 
-            isValid: false, 
-            hasBeenValidated: true 
+          this.setState({
+            validationError: error,
+            isValid: false,
+            hasBeenValidated: true
           });
           return error;
         }
@@ -171,29 +171,29 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
       if (customValidator) {
         const customError = await customValidator(selectedValue);
         if (customError) {
-          this.setState({ 
-            validationError: customError, 
-            isValid: false, 
-            hasBeenValidated: true 
+          this.setState({
+            validationError: customError,
+            isValid: false,
+            hasBeenValidated: true
           });
           return customError;
         }
       }
 
       // No errors found
-      this.setState({ 
-        validationError: null, 
-        isValid: true, 
-        hasBeenValidated: true 
+      this.setState({
+        validationError: null,
+        isValid: true,
+        hasBeenValidated: true
       });
       return null;
 
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Validation failed';
-      this.setState({ 
-        validationError: errorMessage, 
-        isValid: false, 
-        hasBeenValidated: true 
+      this.setState({
+        validationError: errorMessage,
+        isValid: false,
+        hasBeenValidated: true
       });
       return errorMessage;
     }
@@ -208,13 +208,13 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
     switch (type) {
       case 'required':
         return selectedValue === null || selectedValue === undefined || selectedValue === '' ? message : null;
-      
+
       case 'custom':
         if (validator) {
           return await validator(selectedValue);
         }
         return null;
-      
+
       default:
         return null;
     }
@@ -225,17 +225,17 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
    */
   private handleRadioChange = (option: IRadioOption, checked: boolean): void => {
     const { onChange, disabled } = this.props;
-    
+
     if (disabled || option.disabled || !checked) return;
-    
+
     const newValue = option.value;
-    
+
     this.setState({ hasBeenValidated: false });
-    
+
     if (onChange) {
       onChange(newValue);
     }
-    
+
     // Trigger validation
     if (this.props.validateOnChange !== false) {
       this.validateRadioGroup('change');
@@ -247,9 +247,9 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
    */
   private handleGroupFocus = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onFocus } = this.props;
-    
+
     this.setState({ isFocused: true });
-    
+
     if (onFocus) {
       onFocus(event);
     }
@@ -260,13 +260,13 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
    */
   private handleGroupBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onBlur, validateOnBlur = true } = this.props;
-    
+
     this.setState({ isFocused: false });
-    
+
     if (onBlur) {
       onBlur(event);
     }
-    
+
     // Trigger validation
     if (validateOnBlur) {
       this.validateRadioGroup('blur');
@@ -293,12 +293,12 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
   private handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
     const { options, disabled } = this.props;
     const selectedValue = this.getSelectedValue();
-    
+
     if (disabled) return;
-    
+
     const enabledOptions = options.filter(option => !option.disabled);
     const currentIndex = enabledOptions.findIndex(option => option.value === selectedValue);
-    
+
     switch (event.key) {
       case 'ArrowDown':
       case 'ArrowRight':
@@ -307,7 +307,7 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
           this.handleRadioChange(enabledOptions[currentIndex + 1], true);
         }
         break;
-        
+
       case 'ArrowUp':
       case 'ArrowLeft':
         event.preventDefault();
@@ -315,14 +315,14 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
           this.handleRadioChange(enabledOptions[currentIndex - 1], true);
         }
         break;
-        
+
       case 'Home':
         event.preventDefault();
         if (enabledOptions.length > 0) {
           this.handleRadioChange(enabledOptions[0], true);
         }
         break;
-        
+
       case 'End':
         event.preventDefault();
         if (enabledOptions.length > 0) {
@@ -338,13 +338,13 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
   private getGroupStyles = (): React.CSSProperties => {
     const { theme, size = 'md', hasError, disabled } = this.props;
     const { isFocused, isHovered } = this.state;
-    
+
     const sizeStyles = {
       sm: { gap: '0.5rem', fontSize: '0.875rem' },
       md: { gap: '0.75rem', fontSize: '1rem' },
       lg: { gap: '1rem', fontSize: '1.125rem' }
     };
-    
+
     const styles: React.CSSProperties = {
       display: 'flex',
       flexDirection: this.props.horizontal ? 'row' : 'column',
@@ -353,25 +353,25 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
       transition: theme ? getTransition(theme, 'fast') : 'all 0.15s ease-in-out',
       outline: 'none'
     };
-    
+
     if (isFocused) {
       styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'primary.200') : '#bbdefb'}`;
     } else if (isHovered) {
       styles.boxShadow = `0 2px 4px rgba(0, 0, 0.1)`;
     }
-    
+
     if (disabled) {
       styles.opacity = '0.6';
       styles.pointerEvents = 'none';
     }
-    
+
     if (hasError) {
       styles.borderColor = theme ? getColor(theme, 'error.500') : '#f44336';
       if (isFocused) {
         styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'error.200') : '#ffcdd2'}`;
       }
     }
-    
+
     return styles;
   };
 
@@ -381,13 +381,13 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
   private getRadioStyles = (option: IRadioOption): React.CSSProperties => {
     const { theme, size = 'md' } = this.props;
     const isChecked = this.isOptionSelected(option);
-    
+
     const sizeStyles = {
       sm: { width: '1rem', height: '1rem', fontSize: '0.875rem' },
       md: { width: '1.25rem', height: '1.25rem', fontSize: '1rem' },
       lg: { width: '1.5rem', height: '1.5rem', fontSize: '1.125rem' }
     };
-    
+
     return {
       display: 'flex',
       alignItems: 'center',
@@ -403,13 +403,13 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
    */
   private getInputStyles = (isChecked: boolean): React.CSSProperties => {
     const { theme, size = 'md' } = this.props;
-    
+
     const sizeStyles = {
       sm: { width: '0.875rem', height: '0.875rem' },
       md: { width: '1.125rem', height: '1.125rem' },
       lg: { width: '1.375rem', height: '1.375rem' }
     };
-    
+
     return {
       width: sizeStyles[size].width,
       height: sizeStyles[size].height,
@@ -431,13 +431,13 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
    */
   private getInnerCircleStyles = (isChecked: boolean): React.CSSProperties => {
     const { theme, size = 'md' } = this.props;
-    
+
     const sizeStyles = {
       sm: { width: '0.375rem', height: '0.375rem' },
       md: { width: '0.5rem', height: '0.5rem' },
       lg: { width: '0.625rem', height: '0.625rem' }
     };
-    
+
     return {
       width: sizeStyles[size].width,
       height: sizeStyles[size].height,
@@ -457,13 +457,13 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
    */
   private getLabelStyles = (): React.CSSProperties => {
     const { theme, size = 'md' } = this.props;
-    
+
     const sizeStyles = {
       sm: { fontSize: '0.875rem' },
       md: { fontSize: '1rem' },
       lg: { fontSize: '1.125rem' }
     };
-    
+
     return {
       fontSize: theme ? getTypography(theme, 'fontSize.md') : sizeStyles[size].fontSize,
       fontWeight: theme ? getTypography(theme, 'fontWeight.normal') : '400',
@@ -479,12 +479,12 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
    */
   private getAriaLabel = (): string => {
     const { ariaLabel, label, required } = this.props;
-    
+
     if (ariaLabel) return ariaLabel;
-    
+
     let groupLabel = label || 'Radio group';
     if (required) groupLabel += ' (required)';
-    
+
     return groupLabel;
   };
 
@@ -494,7 +494,7 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
   private getErrorMessage = (): string | null => {
     const { errorMessage, hasError } = this.props;
     const { validationError, hasBeenValidated } = this.state;
-    
+
     if (hasError && errorMessage) return errorMessage;
     if (validationError && hasBeenValidated) return validationError;
     return null;
@@ -521,9 +521,9 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
       testId,
       size
     } = this.props;
-    
+
     const errorMessage = this.getErrorMessage();
-    
+
     return (
       <FormFieldGroup
         label={label}
@@ -564,7 +564,7 @@ class RadioGroup extends PureComponent<IRadioGroupProps, IRadioGroupState> {
             /* Radio Options */
             options.map((option) => {
               const isChecked = this.isOptionSelected(option);
-              
+
               return radioRenderer ? (
                 radioRenderer(option, isChecked, (checked) => this.handleRadioChange(option, checked))
               ) : (

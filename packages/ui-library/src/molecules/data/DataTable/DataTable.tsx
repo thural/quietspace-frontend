@@ -62,7 +62,7 @@ export interface IDataTableProps extends Omit<BaseComponentProps, 'onClick'> {
   loading?: boolean;
 
   /** Theme tokens */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

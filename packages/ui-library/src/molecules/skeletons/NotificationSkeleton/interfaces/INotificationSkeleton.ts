@@ -38,7 +38,7 @@ export interface INotificationSkeletonProps extends Omit<IBaseComponentProps, 'r
   /** Custom className for content skeleton */
   contentClassName?: string;
   /** Theme object for token access */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Custom skeleton renderer */

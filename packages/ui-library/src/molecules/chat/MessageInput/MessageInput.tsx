@@ -66,7 +66,7 @@ export interface IMessageInputProps {
   /** Current character count */
   characterCount?: number;
   /** Theme tokens object - required for enterprise consistency */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Additional CSS class name */

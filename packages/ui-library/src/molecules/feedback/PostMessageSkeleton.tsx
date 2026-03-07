@@ -6,7 +6,7 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 
 interface IPostMessageSkeletonProps {
     style?: React.CSSProperties;
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }
 
 class PostMessageSkeleton extends PureComponent<IPostMessageSkeletonProps> {

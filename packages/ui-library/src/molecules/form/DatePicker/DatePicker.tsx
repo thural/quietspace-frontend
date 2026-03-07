@@ -32,7 +32,7 @@ export interface IDatePickerProps {
   /** Selected date(s) */
   value?: Date | Date[] | IDateRange;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */
@@ -114,13 +114,13 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
 
   constructor(props: IDatePickerProps) {
     super(props);
-    
+
     this.state = {
       isOpen: false,
       isFocused: false,
       isHovered: false,
-      selectedValue: props.value || (props.mode === 'range' ? { startDate: null, endDate: null } : 
-                    props.mode === 'multiple' ? [] : null),
+      selectedValue: props.value || (props.mode === 'range' ? { startDate: null, endDate: null } :
+        props.mode === 'multiple' ? [] : null),
       validationError: null,
       isValid: true,
       hasBeenValidated: false
@@ -132,7 +132,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
    */
   private validateDateValue = (value: Date | Date[] | IDateRange): string | null => {
     const { required, minDate, maxDate, mode = 'single', allowSameDay = false } = this.props;
-    
+
     if (required) {
       if (mode === 'single' && !value) {
         return 'Date is required';
@@ -144,7 +144,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
         return 'At least one date must be selected';
       }
     }
-    
+
     if (mode === 'range' && value && typeof value === 'object' && 'startDate' in value) {
       const range = value as IDateRange;
       if (range.startDate && range.endDate && range.startDate > range.endDate) {
@@ -154,7 +154,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
         return 'Start and end dates must be different';
       }
     }
-    
+
     // Validate minimum date
     if (minDate) {
       if (mode === 'single' && value && value < minDate) {
@@ -175,7 +175,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
         }
       }
     }
-    
+
     // Validate maximum date
     if (maxDate) {
       if (mode === 'single' && value && value > maxDate) {
@@ -196,7 +196,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
         }
       }
     }
-    
+
     return null;
   };
 
@@ -205,9 +205,9 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
    */
   private handleDateChange = (date: Date | null): void => {
     const { onChange, mode = 'single' } = this.props;
-    
+
     let newValue: Date | Date[] | IDateRange;
-    
+
     if (mode === 'single') {
       newValue = date;
     } else if (mode === 'range') {
@@ -229,12 +229,12 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
         newValue = currentDates;
       }
     }
-    
-    this.setState({ 
+
+    this.setState({
       selectedValue: newValue,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newValue);
     }
@@ -245,7 +245,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
    */
   private handleCalendarSelect = (date: Date): void => {
     const { mode = 'single' } = this.props;
-    
+
     if (mode === 'single') {
       this.handleDateChange(date);
     } else if (mode === 'range') {
@@ -268,9 +268,9 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
    */
   private handleClear = (): void => {
     const { onChange, mode = 'single' } = this.props;
-    
+
     let newValue: Date | Date[] | IDateRange;
-    
+
     if (mode === 'single') {
       newValue = null;
     } else if (mode === 'range') {
@@ -278,12 +278,12 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
     } else if (mode === 'multiple') {
       newValue = [];
     }
-    
-    this.setState({ 
+
+    this.setState({
       selectedValue: newValue,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newValue);
     }
@@ -294,9 +294,9 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
    */
   private handleContainerFocus = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onFocus } = this.props;
-    
+
     this.setState({ isFocused: true, isOpen: true });
-    
+
     if (onFocus) {
       onFocus(event);
     }
@@ -307,13 +307,13 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
    */
   private handleContainerBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onBlur } = this.props;
-    
+
     this.setState({ isFocused: false });
-    
+
     if (onBlur) {
       onBlur(event);
     }
-    
+
     // Close calendar after a short delay
     setTimeout(() => {
       this.setState({ isOpen: false });
@@ -340,13 +340,13 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
   private getContainerStyles = (): React.CSSProperties => {
     const { theme, size = 'md', hasError, disabled } = this.props;
     const { isFocused, isHovered } = this.state;
-    
+
     const sizeStyles = {
       sm: { gap: '0.5rem', fontSize: '0.875rem' },
       md: { gap: '0.75rem', fontSize: '1rem' },
       lg: { gap: '1rem', fontSize: '1.125rem' }
     };
-    
+
     const styles: React.CSSProperties = {
       display: 'flex',
       flexDirection: 'column',
@@ -355,25 +355,25 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
       transition: theme ? getTransition(theme, 'fast') : 'all 0.15s ease-in-out',
       outline: 'none'
     };
-    
+
     if (isFocused) {
       styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'primary.200') : '#bbdefb'}`;
     } else if (isHovered) {
       styles.boxShadow = `0 2px 4px rgba(0, 0, 0.1)`;
     }
-    
+
     if (disabled) {
       styles.opacity = '0.6';
       styles.pointerEvents = 'none';
     }
-    
+
     if (hasError) {
       styles.borderColor = theme ? getColor(theme, 'error.500') : '#f44336';
       if (isFocused) {
         styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'error.200') : '#ffcdd2'}`;
       }
     }
-    
+
     return styles;
   };
 
@@ -383,7 +383,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
   private getCalendarStyles = (): React.CSSProperties => {
     const { theme } = this.props;
     const { isOpen } = this.state;
-    
+
     return {
       position: 'absolute',
       top: '100%',
@@ -405,7 +405,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
    */
   private getClearButtonStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       background: 'none',
       border: 'none',
@@ -423,14 +423,14 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
    */
   private getAriaLabel = (): string => {
     const { ariaLabel, required, mode = 'single' } = this.props;
-    
+
     if (ariaLabel) return ariaLabel;
-    
+
     let label = 'Date picker';
     if (required) label += ' (required)';
     if (mode === 'range') label += ' (range mode)';
     if (mode === 'multiple') label += ' (multiple selection)';
-    
+
     return label;
   };
 
@@ -440,7 +440,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
   private getSelectedDates = (): Date[] => {
     const { mode = 'single' } = this.props;
     const { selectedValue } = this.state;
-    
+
     if (mode === 'single') {
       return selectedValue ? [selectedValue as Date] : [];
     } else if (mode === 'range') {
@@ -449,7 +449,7 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
     } else if (mode === 'multiple') {
       return selectedValue as Date[];
     }
-    
+
     return [];
   };
 
@@ -482,11 +482,11 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
       testId,
       size
     } = this.props;
-    
+
     const { isOpen, selectedValue } = this.state;
     const validationError = this.validateDateValue(selectedValue);
     const selectedDates = this.getSelectedDates();
-    
+
     return (
       <div
         ref={this.containerRef}
@@ -524,24 +524,24 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
             size={size}
           />
         )}
-        
+
         {/* Calendar */}
         {showCalendar && isOpen && (
           <div style={this.getCalendarStyles()}>
             {headerRenderer ? (
               headerRenderer({
                 currentMonth: selectedDates[0] || new Date(),
-                onNavigate: () => {},
+                onNavigate: () => { },
                 theme
               })
             ) : (
               <CalendarHeader
                 currentMonth={selectedDates[0] || new Date()}
-                onNavigate={() => {}}
+                onNavigate={() => { }}
                 theme={theme}
               />
             )}
-            
+
             {calendarRenderer ? (
               calendarRenderer({
                 selectedDates,
@@ -555,13 +555,13 @@ class DatePicker extends PureComponent<IDatePickerProps, IDatePickerState> {
                 selectedDates={selectedDates}
                 onDateSelect={this.handleCalendarSelect}
                 minDate,
-                maxDate,
-                theme={theme}
+              maxDate,
+              theme = { theme }
               />
             )}
           </div>
         )}
-        
+
         {/* Clear Button */}
         {clearable && selectedValue && (
           <button

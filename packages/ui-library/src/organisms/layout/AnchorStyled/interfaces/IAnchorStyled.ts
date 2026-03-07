@@ -13,7 +13,7 @@ export interface IAnchorStyledProps extends IBaseComponentProps, GenericWrapperW
   href?: string;
   target?: string;
   label?: string;
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

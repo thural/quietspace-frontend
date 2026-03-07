@@ -60,15 +60,15 @@ export interface IUserQueryItemProps extends IBaseComponentProps {
   /** User data to be displayed in item */
   data: UserResponse;
 
-  /** Whether to display the follow toggle button */
+  /** Whether to display a follow toggle button */
   hasFollowToggle?: boolean;
 
   /** Optional function to handle item click events */
   handleItemClick?: MouseEventFn;
 
-  /** Optional children to render alongside the user info */
+  /** Optional children to render alongside with user info */
   children?: ReactNode;
 
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }

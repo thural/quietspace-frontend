@@ -29,7 +29,7 @@ export interface IInputWithValidationProps {
   /** Input value */
   value?: string;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */

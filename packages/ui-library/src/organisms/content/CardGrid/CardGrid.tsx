@@ -118,7 +118,7 @@ export interface ICardGridProps extends Omit<BaseComponentProps, 'onClick'> {
   hasMore?: boolean;
 
   /** Theme tokens */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

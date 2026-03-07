@@ -113,7 +113,7 @@ export interface IAsyncStateProps extends Omit<IBaseComponentProps, 'ref' | 'id'
   /** Children to render for success state */
   children?: ReactNode;
   /** Theme object for token access */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Custom state renderer */

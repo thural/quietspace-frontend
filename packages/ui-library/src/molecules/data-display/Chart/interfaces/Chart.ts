@@ -119,7 +119,7 @@ export interface IChartProps<T = any> extends IBaseComponentProps {
   width?: number;
   height?: number;
   /** Theme object for token access */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Chart title */

@@ -37,7 +37,7 @@ export interface IDateTimePickerProps {
   /** Selected date time value */
   value?: IDateTimeValue;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */

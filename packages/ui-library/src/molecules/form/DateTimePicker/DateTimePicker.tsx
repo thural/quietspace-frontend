@@ -44,7 +44,7 @@ export interface IDateTimePickerProps {
   /** Selected date time value */
   value?: IDateTimeValue;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */
@@ -136,7 +136,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
 
   constructor(props: IDateTimePickerProps) {
     super(props);
-    
+
     this.state = {
       isFocused: false,
       isHovered: false,
@@ -160,33 +160,33 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private validateDateTime = (dateTime: IDateTimeValue): string | null => {
     const { required, minDateTime, maxDateTime } = this.props;
-    
+
     if (required && (!dateTime.date && (!dateTime.time || dateTime.time.hours === 0 && dateTime.time.minutes === 0 && dateTime.time.seconds === 0))) {
       return 'Date time is required';
     }
-    
+
     if (dateTime.date && minDateTime) {
       const combinedDateTime = new Date(dateTime.date);
       combinedDateTime.setHours(dateTime.time?.hours || 0);
       combinedDateTime.setMinutes(dateTime.time?.minutes || 0);
       combinedDateTime.setSeconds(dateTime.time?.seconds || 0);
-      
+
       if (combinedDateTime < minDateTime) {
         return 'Date time is before minimum allowed';
       }
     }
-    
+
     if (dateTime.date && maxDateTime) {
       const combinedDateTime = new Date(dateTime.date);
       combinedDateTime.setHours(dateTime.time?.hours || 0);
       combinedDateTime.setMinutes(dateTime.time?.minutes || 0);
       combinedDateTime.setSeconds(dateTime.time?.seconds || 0);
-      
+
       if (combinedDateTime > maxDateTime) {
         return 'Date time is after maximum allowed';
       }
     }
-    
+
     return null;
   };
 
@@ -196,17 +196,17 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
   private handleDateChange = (date: Date | null): void => {
     const { onChange } = this.props;
     const { selectedDateTime } = this.state;
-    
+
     const newDateTime: IDateTimeValue = {
       ...selectedDateTime,
       date
     };
-    
-    this.setState({ 
+
+    this.setState({
       selectedDateTime: newDateTime,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newDateTime);
     }
@@ -218,17 +218,17 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
   private handleTimeChange = (time: any): void => {
     const { onChange } = this.props;
     const { selectedDateTime } = this.state;
-    
+
     const newDateTime: IDateTimeValue = {
       ...selectedDateTime,
       time
     };
-    
-    this.setState({ 
+
+    this.setState({
       selectedDateTime: newDateTime,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(newDateTime);
     }
@@ -239,7 +239,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private handleTimezoneChange = (timezone: string): void => {
     const { onTimezoneChange } = this.props;
-    
+
     if (onTimezoneChange) {
       onTimezoneChange(timezone);
     }
@@ -250,7 +250,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private handleClear = (): void => {
     const { onChange } = this.props;
-    
+
     const emptyDateTime: IDateTimeValue = {
       date: null,
       time: {
@@ -260,12 +260,12 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
         period: 'AM'
       }
     };
-    
-    this.setState({ 
+
+    this.setState({
       selectedDateTime: emptyDateTime,
-      hasBeenValidated: false 
+      hasBeenValidated: false
     });
-    
+
     if (onChange) {
       onChange(emptyDateTime);
     }
@@ -276,9 +276,9 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private handleContainerFocus = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onFocus } = this.props;
-    
+
     this.setState({ isFocused: true });
-    
+
     if (onFocus) {
       onFocus(event);
     }
@@ -289,9 +289,9 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private handleContainerBlur = (event: React.FocusEvent<HTMLDivElement>): void => {
     const { onBlur } = this.props;
-    
+
     this.setState({ isFocused: false });
-    
+
     if (onBlur) {
       onBlur(event);
     }
@@ -317,13 +317,13 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
   private getContainerStyles = (): React.CSSProperties => {
     const { theme, size = 'md', hasError, disabled } = this.props;
     const { isFocused, isHovered } = this.state;
-    
+
     const sizeStyles = {
       sm: { gap: '0.5rem', fontSize: '0.875rem' },
       md: { gap: '0.75rem', fontSize: '1rem' },
       lg: { gap: '1rem', fontSize: '1.125rem' }
     };
-    
+
     const styles: React.CSSProperties = {
       display: 'flex',
       flexDirection: 'column',
@@ -332,25 +332,25 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
       transition: theme ? getTransition(theme, 'fast') : 'all 0.15s ease-in-out',
       outline: 'none'
     };
-    
+
     if (isFocused) {
       styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'primary.200') : '#bbdefb'}`;
     } else if (isHovered) {
       styles.boxShadow = `0 2px 4px rgba(0, 0, 0.1)`;
     }
-    
+
     if (disabled) {
       styles.opacity = '0.6';
       styles.pointerEvents = 'none';
     }
-    
+
     if (hasError) {
       styles.borderColor = theme ? getColor(theme, 'error.500') : '#f44336';
       if (isFocused) {
         styles.boxShadow = `0 0 0 2px ${theme ? getColor(theme, 'error.200') : '#ffcdd2'}`;
       }
     }
-    
+
     return styles;
   };
 
@@ -359,7 +359,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private getDateTimeContainerStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       display: 'flex',
       gap: theme ? getSpacing(theme, 'sm') : '0.5rem',
@@ -373,7 +373,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private getTimezoneContainerStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       display: 'flex',
       flexDirection: 'column',
@@ -391,7 +391,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private getClearButtonStyles = (): React.CSSProperties => {
     const { theme } = this.props;
-    
+
     return {
       background: 'none',
       border: 'none',
@@ -409,12 +409,12 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
    */
   private getAriaLabel = (): string => {
     const { ariaLabel, required } = this.props;
-    
+
     if (ariaLabel) return ariaLabel;
-    
+
     let label = 'Date time picker';
     if (required) label += ' (required)';
-    
+
     return label;
   };
 
@@ -424,19 +424,19 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
   private getDateTimeDisplay = (): string => {
     const { selectedDateTime } = this.state;
     const { dateTimeFormatter } = this.props;
-    
+
     if (dateTimeFormatter) {
       return dateTimeFormatter(selectedDateTime);
     }
-    
+
     if (!selectedDateTime.date && (!selectedDateTime.time || selectedDateTime.time.hours === 0 && selectedDateTime.time.minutes === 0)) {
       return 'Select date and time';
     }
-    
+
     const dateStr = selectedDateTime.date?.toLocaleDateString() || '';
-    const timeStr = selectedDateTime.time ? 
+    const timeStr = selectedDateTime.time ?
       `${selectedDateTime.time.hours.toString().padStart(2, '0')}:${selectedDateTime.time.minutes.toString().padStart(2, '0')}` : '';
-    
+
     return dateStr && timeStr ? `${dateStr} ${timeStr}` : dateStr || timeStr || '';
   };
 
@@ -474,10 +474,10 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
       testId,
       size
     } = this.props;
-    
+
     const { selectedDateTime } = this.state;
     const validationError = this.validateDateTime(selectedDateTime);
-    
+
     return (
       <div
         ref={this.containerRef}
@@ -518,7 +518,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
               />
             )
           )}
-          
+
           {/* Time Picker */}
           {showTimePicker && (
             timeRenderer ? (
@@ -548,11 +548,11 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
             )
           )}
         </div>
-        
+
         {/* Timezone Selector */}
         {timezones.length > 0 && (
           <div style={this.getTimezoneContainerStyles()}>
-            <div style={{ 
+            <div style={{
               color: theme ? getColor(theme, 'text.secondary') : '#666666',
               fontSize: theme ? getTypography(theme, 'fontSize.sm') : '0.875rem',
               fontWeight: theme ? getTypography(theme, 'fontWeight.medium') : '500'
@@ -584,7 +584,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
             )}
           </div>
         )}
-        
+
         {/* Date Time Display */}
         <div style={{
           fontSize: theme ? getTypography(theme, 'fontSize.sm') : '0.875rem',
@@ -594,7 +594,7 @@ class DateTimePicker extends PureComponent<IDateTimePickerProps, IDateTimePicker
         }}>
           {this.getDateTimeDisplay()}
         </div>
-        
+
         {/* Clear Button */}
         {clearable && (selectedDateTime.date || (selectedDateTime.time && (selectedDateTime.time.hours > 0 || selectedDateTime.time.minutes > 0 || selectedDateTime.time.seconds > 0))) && (
           <button

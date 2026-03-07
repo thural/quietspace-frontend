@@ -85,7 +85,7 @@ export interface IEnterpriseNotificationCenterProps extends IBaseComponentProps 
     onError?: (error: Error) => void;
     maxNotifications?: number;
     realTimeUpdates?: boolean;
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
 }
 
 /**

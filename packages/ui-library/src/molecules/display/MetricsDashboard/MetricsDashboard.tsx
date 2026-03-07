@@ -73,7 +73,7 @@ export interface IMetricsDashboardProps {
   className?: string;
   testId?: string;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 
   // Container-managed props
   /** Component mounted state from container */

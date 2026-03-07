@@ -42,7 +42,7 @@ export interface ILoadingSpinnerProps extends BaseComponentProps {
   visible?: boolean;
   customSize?: string;
   customColor?: string;
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

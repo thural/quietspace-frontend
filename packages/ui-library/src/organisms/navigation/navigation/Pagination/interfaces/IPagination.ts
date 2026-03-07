@@ -67,5 +67,5 @@ export interface IPaginationProps extends IBaseComponentProps {
   /** Disabled state */
   disabled?: boolean;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }

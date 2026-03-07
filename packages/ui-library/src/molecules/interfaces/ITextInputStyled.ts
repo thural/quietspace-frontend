@@ -11,7 +11,7 @@ export interface GenericWrapper {
   id?: string;
   onClick?: (event: React.MouseEvent) => void;
   style?: React.CSSProperties;
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
 }
 
 /**

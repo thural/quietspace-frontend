@@ -23,7 +23,7 @@ export interface IDatePickerProps {
   /** Selected date(s) */
   value?: Date | Date[] | IDateRange;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */

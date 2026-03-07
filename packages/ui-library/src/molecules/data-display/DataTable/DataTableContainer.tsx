@@ -45,7 +45,7 @@ export interface IDataTableContainerProps<T = any> extends Omit<IDataTableProps<
   /** Pagination configuration */
   pagination?: IDataTablePagination | false;
   /** Theme object for token access */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
 }

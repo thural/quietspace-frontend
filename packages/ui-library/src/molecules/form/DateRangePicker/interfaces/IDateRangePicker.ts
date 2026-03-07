@@ -32,7 +32,7 @@ export interface IDateRangePickerProps {
   /** Selected date range */
   value?: IDateRange;
   /** Theme tokens object */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Custom CSS class name */
   className?: string;
   /** Change handler */

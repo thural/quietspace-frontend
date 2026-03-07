@@ -54,7 +54,7 @@ export interface INotificationCardProps {
   /** Whether to show action buttons */
   showActions?: boolean;
   /** Theme object for token access */
-  theme?: ThemeTokens;
+  theme: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Additional CSS classes */

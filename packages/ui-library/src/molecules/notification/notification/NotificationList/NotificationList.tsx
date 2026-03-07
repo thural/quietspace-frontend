@@ -28,7 +28,7 @@ interface INotificationListProps {
     hasError?: boolean;
     error?: Error | null;
     emptyMessage?: string;
-    theme?: ThemeTokens;
+    theme: ThemeTokens;
     className?: string;
     testId?: string;
 }

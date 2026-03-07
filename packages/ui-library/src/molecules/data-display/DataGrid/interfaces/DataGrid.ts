@@ -175,7 +175,7 @@ export interface IDataGridProps<T = any> extends BaseComponentProps {
   /** Test ID for testing */
   testId?: string;
   /** Theme object for token access (required for enterprise consistency) */
-  theme?: import('@quiet-space/core-theming').ThemeTokens;
+  theme: import('@quiet-space/core-theming').ThemeTokens;
   /** Column widths */
   columnWidths?: Record<string, number>;
   /** Column resize handler */
