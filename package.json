@@ -37,6 +37,8 @@
     "lint:fix": "bun --cwd packages/main-app run lint:fix",
     "format": "bun --cwd packages/main-app run format",
     "type-check": "tsc --project tsconfig.typecheck.json",
+    "type-check:core": "tsc --project tsconfig.core-only.json",
+    "type-check:ui": "tsc --project packages/ui-library/tsconfig.json",
     "validate:all": "bun --cwd packages/main-app run validate:all",
     "generate-licenses": "bun --cwd packages/main-app run generate-licenses",
     "preview": "bun --cwd packages/main-app run preview",

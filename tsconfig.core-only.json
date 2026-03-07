@@ -1,0 +1,32 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["packages/@quiet-space/*/src/**/*"],
+  "exclude": [
+    "node_modules", 
+    "dist", 
+    "**/*.test.ts", 
+    "**/*.spec.ts"
+  ],
+  "references": [
+    { "path": "./packages/@quiet-space/core-contracts" },
+    { "path": "./packages/@quiet-space/core-error" },
+    { "path": "./packages/@quiet-space/core-logging" },
+    { "path": "./packages/@quiet-space/core-caching" },
+    { "path": "./packages/@quiet-space/core-dependency-injection" },
+    { "path": "./packages/@quiet-space/core-network" },
+    { "path": "./packages/@quiet-space/core-theming" },
+    { "path": "./packages/@quiet-space/core-websocket" },
+    { "path": "./packages/@quiet-space/core-authentication" },
+    { "path": "./packages/@quiet-space/core-data-service" },
+    { "path": "./packages/@quiet-space/core-state-management" },
+    { "path": "./packages/@quiet-space/core-auth-basic" },
+    { "path": "./packages/@quiet-space/core-auth-mfa" },
+    { "path": "./packages/@quiet-space/core-auth-providers" },
+    { "path": "./packages/@quiet-space/core-auth-security" },
+    { "path": "./packages/@quiet-space/core-lazy-loading" },
+    { "path": "./packages/ui-library" }
+  ]
+}

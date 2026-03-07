@@ -39,7 +39,8 @@
     "node_modules",
     "dist",
     "**/*.test.ts",
-    "**/*.spec.ts"
+    "**/*.spec.ts",
+    "packages/main-app/**/*"
   ],
   "references": [
     {
@@ -92,9 +93,6 @@
     },
     {
       "path": "./packages/ui-library"
-    },
-    {
-      "path": "./packages/main-app"
     }
   ]
 }
