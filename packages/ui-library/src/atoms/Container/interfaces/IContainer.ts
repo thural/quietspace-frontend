@@ -1,68 +1,39 @@
 /**
- * Container Component Interface
- *
- * Defines the contract for the Container component with enterprise-grade
- * layout functionality including variants, spacing, and responsive design.
- *
+ * Unified Container Component Interface
+ * 
+ * Revolutionary atomic interface with complete generalized patterns
+ * for maximum code reuse and SOLID compliance.
+ * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import * as React from 'react';
-import { BaseComponentProps } from '../../../utils/types';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { IBaseContainerProps } from './IContainer.base';
+import type { IInteractiveContainerProps } from './IContainer.interactive';
 
 /**
- * Layout props interface
+ * Unified Container Component Props - Complete Capabilities
+ * Combines all atomic interfaces for maximum functionality
+ * 
+ * REVOLUTIONARY: Complete container with all capabilities
+ * - IBaseContainerProps: All display functionality
+ * - IInteractiveContainerProps: All interaction functionality
+ * 
+ * Tree-shakable: Import only needed atomic interfaces
  */
-export interface LayoutProps {
-  /** Component size */
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+export interface IContainerProps extends
+  IBaseContainerProps,
+  IInteractiveContainerProps {
+  // Inherits ALL functionality from atomic interfaces:
+  // - Display: variant, size, padding, margin, maxWidth, minWidth, fullHeight, verticalAlign, horizontalAlign, overflow, backgroundColor, borderRadius, boxShadow, as
+  // - Accessibility: ariaLabel, ariaDescribedBy, role, tabIndex
+  // - Interaction: All event handlers from generalized interfaces
+  // - Component-specific: Additional container-specific properties
 }
 
 /**
- * Container component props interface
+ * Legacy ContainerProps interface for backward compatibility
+ * @deprecated Use IContainerProps instead
  */
-export interface IContainerProps extends BaseComponentProps, LayoutProps {
-  /** Children */
-  children?: React.ReactNode;
-  /** Container ID */
-  id?: string;
-  /** Test ID for testing */
-  testId?: string;
-  /** Click handler */
-  onClick?: (event: React.MouseEvent) => void;
-  /** Container style */
-  style?: React.CSSProperties;
-  /** Container variant for different layout behaviors */
-  variant?: 'default' | 'centered' | 'fluid' | 'constrained';
-  /** Container size for responsive design */
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  /** Container padding */
-  padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
-  /** Container margin */
-  margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string;
-  /** Ref forwarded to container element */
-  ref?: React.RefObject<HTMLDivElement>;
-  /** Maximum width for constrained variant */
-  maxWidth?: string;
-  /** Minimum width */
-  minWidth?: string;
-  /** Full height */
-  fullHeight?: boolean;
-  /** Vertical alignment */
-  verticalAlign?: 'top' | 'center' | 'bottom' | 'stretch';
-  /** Horizontal alignment */
-  horizontalAlign?: 'left' | 'center' | 'right' | 'stretch';
-  /** Enable overflow handling */
-  overflow?: 'visible' | 'hidden' | 'scroll' | 'auto';
-  /** Background color */
-  backgroundColor?: string;
-  /** Border radius */
-  borderRadius?: string;
-  /** Box shadow */
-  boxShadow?: string;
-  /** Custom CSS class */
-  containerClassName?: string;
-  /** Render as different HTML element for semantic HTML */
-  as?: React.ElementType;
-}
+export interface ContainerProps extends IContainerProps { }

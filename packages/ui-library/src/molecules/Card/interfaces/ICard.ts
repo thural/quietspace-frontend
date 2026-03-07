@@ -1,144 +1,49 @@
 /**
- * Card Component Interface
+ * Unified Card Component Interface
  * 
- * Enterprise-grade interface for card component
- * with theme integration and responsive design.
+ * Revolutionary atomic interface with complete generalized patterns
+ * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import type { ReactNode } from 'react';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { ComponentSize } from '../../../utils/types';
+import type { IBaseCardProps } from './ICard.base';
+import type { IInteractiveCardProps } from './ICard.interactive';
+import type { IAnimatedCardProps } from './ICard.animated';
+import type { IDataCardProps } from './ICard.data';
 
 /**
- * Card variant types
+ * Unified Card Component Props - Complete Capabilities
+ * Combines all atomic interfaces for maximum functionality
+ * 
+ * REVOLUTIONARY: Complete card with all capabilities
+ * - IBaseCardProps: All display functionality
+ * - IInteractiveCardProps: All interaction functionality
+ * - IAnimatedCardProps: All animation functionality
+ * - IDataCardProps: All data functionality
+ * 
+ * Tree-shakable: Import only needed atomic interfaces
  */
-export type CardVariant = 'default' | 'outlined' | 'elevated' | 'filled' | 'ghost';
-
-/**
- * Card component props interface
- */
-export interface ICardProps {
-  /** Theme object for token access (required for enterprise consistency) */
-  theme: ThemeTokens;
-  /** Component size for responsive design */
-  size?: ComponentSize;
-  /** Card variant for visual styling */
-  variant?: CardVariant;
-  /** Card title */
-  title?: string | ReactNode;
-  /** Card subtitle */
-  subtitle?: string | ReactNode;
-  /** Card content */
-  children?: ReactNode;
-  /** Card footer content */
-  footer?: ReactNode;
-  /** Card header content (overrides title/subtitle) */
-  header?: ReactNode;
-  /** Card image */
-  image?: string;
-  /** Card image alt text */
-  imageAlt?: string;
-  /** Card image position */
-  imagePosition?: 'top' | 'bottom' | 'left' | 'right' | 'background';
-  /** Card hover effect */
-  hoverable?: boolean;
-  /** Card clickable */
-  clickable?: boolean;
-  /** Card selected state */
-  selected?: boolean;
-  /** Card disabled state */
-  disabled?: boolean;
-  /** Card loading state */
-  loading?: boolean;
-  /** Card border radius */
-  radius?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
-  /** Card shadow */
-  shadow?: boolean;
-  /** Card border */
-  border?: boolean;
-  /** Card padding */
-  padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
-  /** Card background color */
-  backgroundColor?: string;
-  /** Card text color */
-  textColor?: string;
-  /** Card click handler */
-  onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
-  /** Card mouse enter handler */
-  onMouseEnter?: (event: React.MouseEvent<HTMLDivElement>) => void;
-  /** Card mouse leave handler */
-  onMouseLeave?: (event: React.MouseEvent<HTMLDivElement>) => void;
-  /** Additional CSS class name */
-  className?: string;
-  /** Test ID for testing purposes */
-  testId?: string;
-  /** Card width */
-  width?: string | number;
-  /** Card height */
-  height?: string | number;
-  /** Card minimum height */
-  minHeight?: string | number;
-  /** Card maximum height */
-  maxHeight?: string | number;
-  /** Custom card ID */
-  id?: string;
-  /** Card title (tooltip) */
-  tooltip?: string;
-  /** Card aria label for accessibility */
-  ariaLabel?: string;
-  /** Card aria described by */
-  ariaDescribedBy?: string;
-  /** Whether card should auto focus */
-  autoFocus?: boolean;
-  /** Card tabindex */
-  tabIndex?: number;
-  /** Card role */
-  role?: string;
+export interface ICardProps extends
+  IBaseCardProps,
+  IInteractiveCardProps,
+  IAnimatedCardProps,
+  IDataCardProps {
+  // Inherits ALL functionality from atomic interfaces:
+  // - Display: cardVariant, title, subtitle, footer, header, image, imageAlt, imagePosition, radius, shadow, border, padding
+  // - State: state, active, disabled, readonly, visible, error, success, warning, info
+  // - Accessibility: ariaLabel, ariaDescribedBy, role, tabIndex
+  // - Icons: icon, position, size, color, showIcon, spacing, onIconClick
+  // - Interaction: hoverable, clickable, selectable, selected, draggable, all event handlers
+  // - Animation: duration, easing, delay, repeat, animationVariant, animate
+  // - Data: onDataFetch, dataState, data, autoRefresh, retry logic
+  // - Component-specific: interactionAnimation, interactionFeedback, etc.
 }
 
 /**
- * Card style configuration interface
+ * Legacy CardProps interface for backward compatibility
+ * @deprecated Use ICardProps instead
  */
-export interface ICardStyleConfig {
-  /** Component size */
-  size?: ComponentSize;
-  /** Card variant */
-  variant?: CardVariant;
-  /** Hoverable modifier */
-  hoverable?: boolean;
-  /** Clickable modifier */
-  clickable?: boolean;
-  /** Selected modifier */
-  selected?: boolean;
-  /** Disabled modifier */
-  disabled?: boolean;
-  /** Loading modifier */
-  loading?: boolean;
-  /** Radius modifier */
-  radius?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full';
-  /** Shadow modifier */
-  shadow?: boolean;
-  /** Border modifier */
-  border?: boolean;
-  /** Padding modifier */
-  padding?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
-}
-
-/**
- * Card component state interface
- */
-export interface ICardState {
-  /** Whether card is hovered */
-  isHovered: boolean;
-  /** Whether card is focused */
-  isFocused: boolean;
-  /** Whether card is active (pressed) */
-  isActive: boolean;
-  /** Whether card is loading */
-  isLoading: boolean;
-}
-
-export default ICardProps;
+export interface CardProps extends ICardProps { }

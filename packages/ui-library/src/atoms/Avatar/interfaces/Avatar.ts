@@ -1,18 +1,44 @@
 /**
- * Consolidated Avatar Component Interfaces
+ * Unified Avatar Component Interface
  * 
- * Unified TypeScript interfaces for the Avatar component that consolidates
- * all features from atoms/Avatar, components/Avatar, and components/display/Avatar
- * implementations with comprehensive JSDoc documentation.
+ * Revolutionary atomic interface with complete generalized patterns
+ * for maximum code reuse and SOLID compliance.
  * 
  * @author QuietSpace UI Library
- * @version 3.0.0
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import { ThemeTokens } from "@quiet-space/core-theming";
-import { BaseComponentProps } from "../../../types";
-import type { ComponentSize } from "../../../utils/types";
-import type { RefObject, ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import type { ComponentSize } from '../../../utils/types';
+import type { ReactNode } from 'react';
+import type { IBaseAvatarProps } from './IAvatar.base';
+import type { IInteractiveAvatarProps } from './IAvatar.interactive';
+import type { IDataAvatarProps } from './IAvatar.data';
+
+/**
+ * Unified Avatar Component Props - Complete Capabilities
+ * Combines all atomic interfaces for maximum functionality
+ * 
+ * REVOLUTIONARY: Complete avatar with all capabilities
+ * - IBaseAvatarProps: All display functionality
+ * - IInteractiveAvatarProps: All interaction functionality
+ * - IDataAvatarProps: All data functionality
+ * 
+ * Note: IAnimatedAvatarProps will be added when created
+ * 
+ * Tree-shakable: Import only needed atomic interfaces
+ */
+export interface IAvatarProps extends
+    IBaseAvatarProps,
+    IInteractiveAvatarProps,
+    IDataAvatarProps {
+    // Inherits ALL functionality from atomic interfaces:
+    // - Display: avatarVariant, avatarSize, src, alt, fallback, fallbackText, backgroundColor, textColor, borderColor, borderWidth, showStatus, statusColor, statusPosition
+    // - Accessibility: ariaLabel, ariaDescribedBy, role, tabIndex
+    // - Interaction: All event handlers from generalized interfaces
+    // - Data: onDataFetch, dataState, data, autoRefresh, retry logic
+    // - Component-specific: Additional avatar-specific properties
+}
 
 /**
  * Avatar variant options for different visual styles
@@ -84,87 +110,6 @@ export interface User {
  * Avatar status indicator options
  */
 export type AvatarStatus = 'online' | 'away' | 'offline' | 'busy';
-
-/**
- * Consolidated Avatar component props interface
- * 
- * Merges all features from atoms/Avatar, components/Avatar, components/display/Avatar,
- * and components/user/UserAvatar implementations with enterprise-grade TypeScript support.
- */
-export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
-    /** Image source URL for avatar */
-    src?: string;
-    /** Alt text for accessibility and fallback content */
-    alt?: string;
-    /** Avatar size using ComponentSize enum or pixel value */
-    size?: AvatarSize;
-    /** Avatar visual variant (circle, square, rounded) */
-    variant?: AvatarVariant;
-    /** Custom border radius override */
-    radius?: string;
-    /** Custom background color for placeholder */
-    color?: string;
-    /** Custom fallback content (overrides initials) */
-    children?: ReactNode;
-    /** React ref for DOM element access */
-    ref?: RefObject<HTMLDivElement>;
-    /** Unique identifier for the avatar */
-    id?: string;
-    /** Theme tokens object for styling */
-    theme: ThemeTokens;
-    /** Whether the avatar image has an error */
-    hasError?: boolean;
-    /** Error handler for image loading failures */
-    onError?: (event: React.SyntheticEvent<HTMLImageElement, Event>) => void;
-    /** Loading handler for image loading */
-    onLoad?: (event: React.SyntheticEvent<HTMLImageElement, Event>) => void;
-    /** Style configuration options */
-    styleConfig?: IAvatarStyleConfig;
-    /** Whether to show initials when no image */
-    showInitials?: boolean;
-    /** Maximum number of initials to display */
-    maxInitials?: number;
-    /** Custom initials text (overrides alt text) */
-    initials?: string;
-    /** Whether avatar is clickable */
-    clickable?: boolean;
-    /** Click handler for avatar */
-    onClick?: (event: React.MouseEvent<HTMLDivElement>) => void;
-    /** Focus handler for avatar */
-    onFocus?: (event: React.FocusEvent<HTMLDivElement>) => void;
-    /** Blur handler for avatar */
-    onBlur?: (event: React.FocusEvent<HTMLDivElement>) => void;
-    /** Keyboard handler for avatar */
-    onKeyDown?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
-    /** ARIA label for accessibility */
-    ariaLabel?: string;
-    /** Whether avatar is disabled */
-    disabled?: boolean;
-    /** Custom CSS class names */
-    className?: string;
-    /** Test ID for testing purposes */
-    testId?: string;
-
-    // UserAvatar integration features
-    /** User entity containing avatar data and display information */
-    user?: User;
-    /** Avatar status indicator */
-    status?: AvatarStatus;
-    /** Whether to show status indicator */
-    showStatus?: boolean;
-    /** Whether to enable responsive sizing for mobile devices */
-    responsive?: boolean;
-    /** Component mounted state from container */
-    mounted?: boolean;
-    /** Image loading status from container */
-    imageLoading?: boolean;
-    /** Image load error status from container */
-    imageError?: boolean;
-    /** Image load handler from container */
-    onImageLoad?: () => void;
-    /** Image error handler from container */
-    onImageError?: () => void;
-}
 
 /**
  * Avatar component theme tokens interface
