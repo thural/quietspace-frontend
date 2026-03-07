@@ -335,6 +335,8 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
      * Following hybrid architecture: Add data logic before base click
      */
     protected handleClick = (event: React.MouseEvent<HTMLDivElement>): void => {
+        const { clickAnimation = 'scale' } = this.props; // ✅ Add animation support
+
         // Clear auto-refresh intervals
         if (this.fetchTimeoutId) {
             clearInterval(this.fetchTimeoutId);
@@ -345,6 +347,12 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
         if (this.retryTimeoutId) {
             clearTimeout(this.retryTimeoutId);
             this.retryTimeoutId = null;
+        }
+
+        // Apply animation if enabled
+        if (clickAnimation !== 'none') {
+            this.setState({ isActive: true }); // ✅ Animation support
+            setTimeout(() => this.setState({ isActive: false }), 200);
         }
 
         // Reuse base click handling - call public base method
