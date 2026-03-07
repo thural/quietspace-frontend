@@ -24,19 +24,47 @@ import type { IBaseButtonProps } from './IButton.base';
  * - IBaseButtonProps: All display functionality including state and accessibility
  * - IClickInteractionConfig: clickAnimation, preventDefault, stopPropagation, debounceMs, throttleMs
  * - IInteractionConfig: enabled, disabled, isLoading, tooltip, keyboardShortcut
- * - IEventHandlers: All event handlers (excluding conflicts with base)
  * - Component-specific: interactiveVariant
  */
 export interface IInteractiveButtonProps extends
     IBaseButtonProps,
     IClickInteractionConfig,
-    IInteractionConfig,
-    IEventHandlers {
+    IInteractionConfig {
     // Inherits ALL click interaction functionality from generalized interfaces
     // Inherits ALL base interaction functionality from IInteractionConfig
-    // Inherits ALL event handlers from IEventHandlers (excluding conflicts)
 
     // Component-specific extensions
     /** Interactive variant for different interaction patterns */
     interactiveVariant?: 'button' | 'toggle' | 'menu' | 'dropdown';
+
+    // Additional event handlers from IEventHandlers (excluding conflicts with base)
+    /** Double click handler */
+    onDoubleClick?: () => void;
+
+    /** Right click handler */
+    onRightClick?: (event: MouseEvent) => void;
+
+    /** Key down handler */
+    onKeyDown?: (event: KeyboardEvent) => void;
+
+    /** Key up handler */
+    onKeyUp?: (event: KeyboardEvent) => void;
+
+    /** Touch start handler */
+    onTouchStart?: (event: TouchEvent) => void;
+
+    /** Touch end handler */
+    onTouchEnd?: (event: TouchEvent) => void;
+
+    /** Touch move handler */
+    onTouchMove?: (event: TouchEvent) => void;
+
+    /** Long press handler */
+    onLongPress?: () => void;
+
+    /** Scroll handler */
+    onScroll?: (event: Event) => void;
+
+    /** Resize handler */
+    onResize?: (event: UIEvent) => void;
 }
