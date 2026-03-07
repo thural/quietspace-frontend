@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { DataGridContainer } from './DataGridContainer';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Sample data for testing
 const sampleData = Array.from({ length: 100 }, (_, index) => ({
@@ -81,7 +82,7 @@ export const DataGridPaginationTest: React.FC = () => {
 
       <h3>Complete Pagination Features</h3>
       <DataGridContainer
-        theme={sampleTheme as any}
+        theme={sampleTheme as ThemeTokens}
         dataSource={sampleData}
         columns={columns}
         rowKey="id"
@@ -97,7 +98,7 @@ export const DataGridPaginationTest: React.FC = () => {
 
       <h3>Minimal Pagination</h3>
       <DataGridContainer
-        theme={sampleTheme as any}
+        theme={sampleTheme as ThemeTokens}
         dataSource={sampleData.slice(0, 25)}
         columns={columns}
         rowKey="id"
@@ -110,7 +111,7 @@ export const DataGridPaginationTest: React.FC = () => {
 
       <h3>No Pagination</h3>
       <DataGridContainer
-        theme={sampleTheme as any}
+        theme={sampleTheme as ThemeTokens}
         dataSource={sampleData.slice(0, 5)}
         columns={columns}
         rowKey="id"

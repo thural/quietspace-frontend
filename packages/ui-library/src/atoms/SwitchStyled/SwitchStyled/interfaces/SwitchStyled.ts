@@ -4,7 +4,8 @@
  * Type definitions for the SwitchStyled component.
  */
 
-import { IBaseComponentProps } from '../../base/BaseClassComponent';
+import { IBaseComponentProps } from '../../../../shared/base/BaseClassComponent';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface ISwitchStyledProps extends IBaseComponentProps {
   checked?: boolean;
@@ -14,7 +15,6 @@ export interface ISwitchStyledProps extends IBaseComponentProps {
   labelPosition?: 'left' | 'right';
   onChange?: ((checked: boolean) => void) | React.ChangeEventHandler<HTMLInputElement>;
   className?: string;
-  theme?: any;
 
   // Enhanced props for Switch compatibility
   name?: string;

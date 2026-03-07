@@ -1,4 +1,5 @@
 import { IBaseComponentProps } from "../shared/base/BaseClassComponent";
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base interface for all shared UI components
@@ -8,14 +9,14 @@ import { IBaseComponentProps } from "../shared/base/BaseClassComponent";
  * @property {string} [id] - Unique identifier for component
  * @property {React.CSSProperties} [style] - Inline styles
  * @property {string} [testId] - Test identifier for testing purposes
- * @property {any} [theme] - Theme tokens object
+ * @property {ThemeTokens} [theme] - Theme tokens object
  */
 export interface ISharedComponentProps extends IBaseComponentProps {
     className?: string;
     id?: string;
     style?: React.CSSProperties;
     testId?: string;
-    theme?: any;
+    theme?: ThemeTokens;
 }
 
 /**

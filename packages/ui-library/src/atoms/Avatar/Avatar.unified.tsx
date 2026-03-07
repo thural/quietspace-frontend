@@ -116,7 +116,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
         if (!clickable || isDisabled || isLoading) return;
 
         // ✅ GLOBAL ANIMATION CONTROL
-        const animationsEnabled = (theme?.animation as any)?.animationsEnabled ?? true; // Default to enabled
+        const animationsEnabled = (theme?.animation as { animationsEnabled?: boolean })?.animationsEnabled ?? true; // Default to enabled
         const shouldAnimate = animationsEnabled && clickAnimation !== 'none';
 
         // Handle event modifiers
@@ -378,7 +378,7 @@ export class Avatar extends BaseClassComponent<IAvatarProps, IAvatarState> {
         } = this.state;
 
         // ✅ GLOBAL ANIMATION CONTROL
-        const animationsEnabled = (theme?.animation as any)?.animationsEnabled ?? true; // Default to enabled
+        const animationsEnabled = (theme?.animation as { animationsEnabled?: boolean })?.animationsEnabled ?? true; // Default to enabled
         const shouldApplyAnimationClasses = animationsEnabled && clickAnimation !== 'none';
 
         const classes = [

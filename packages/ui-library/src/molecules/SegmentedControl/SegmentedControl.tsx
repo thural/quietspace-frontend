@@ -85,7 +85,7 @@ class SegmentedControl extends PureComponent<ISegmentedControlProps, ISegmentedC
     const { theme, size = 'md', color } = this.props;
     const activeValue = this.getActiveValue();
 
-    return createSegmentedButtonStyles(theme, item.value === activeValue, color as any, size as any);
+    return createSegmentedButtonStyles(theme, item.value === activeValue, color as ComponentSize, size as ComponentSize);
   };
 
   render(): ReactNode {

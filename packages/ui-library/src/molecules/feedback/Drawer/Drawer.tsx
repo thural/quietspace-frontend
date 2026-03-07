@@ -1,5 +1,6 @@
 
 import { PureComponent, ReactNode } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { IDrawerProps } from './interfaces';
 import {
   drawerOverlayStyles,
@@ -100,7 +101,7 @@ class Drawer extends PureComponent<IDrawerProps> {
   /**
    * Render drawer header
    */
-  private renderHeader = (theme: any) => {
+  private renderHeader = (theme: ThemeTokens) => {
     const { title, closable, header, headerClassName } = this.props;
 
     if (!title && !header && !closable) {
@@ -133,7 +134,7 @@ class Drawer extends PureComponent<IDrawerProps> {
   /**
    * Render drawer footer
    */
-  private renderFooter = (theme: any) => {
+  private renderFooter = (theme: ThemeTokens) => {
     const { footer, footerClassName } = this.props;
 
     if (!footer) {
@@ -150,7 +151,7 @@ class Drawer extends PureComponent<IDrawerProps> {
   /**
    * Render drawer content
    */
-  private renderContent = (theme: any) => {
+  private renderContent = (theme: ThemeTokens) => {
     const { children, bodyClassName } = this.props;
 
     return (

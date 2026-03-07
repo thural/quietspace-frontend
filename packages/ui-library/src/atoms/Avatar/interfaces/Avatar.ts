@@ -9,6 +9,7 @@
  * @version 3.0.0
  */
 
+import { ThemeTokens } from "@quiet-space/core-theming";
 import { BaseComponentProps } from "../../../types";
 import type { ComponentSize } from "../../../utils/types";
 import type { RefObject, ReactNode } from 'react';
@@ -110,7 +111,7 @@ export interface IAvatarProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     /** Unique identifier for the avatar */
     id?: string;
     /** Theme tokens object for styling */
-    theme?: any;
+    theme?: ThemeTokens;
     /** Whether the avatar image has an error */
     hasError?: boolean;
     /** Error handler for image loading failures */

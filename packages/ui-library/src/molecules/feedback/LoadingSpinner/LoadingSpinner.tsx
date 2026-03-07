@@ -1,6 +1,7 @@
 
 import { PureComponent, ReactNode } from 'react';
 import { ILoadingSpinnerProps } from './interfaces';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import {
   loadingSpinnerContainerStyles,
   loadingSpinnerStyles,
@@ -44,7 +45,7 @@ class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
    */
   override componentDidMount() {
     const { visible, onLoadingStart } = this.props;
-    
+
     if (visible && onLoadingStart) {
       onLoadingStart();
     }
@@ -55,11 +56,11 @@ class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
    */
   override componentDidUpdate(prevProps: ILoadingSpinnerProps) {
     const { visible, onLoadingComplete } = this.props;
-    
+
     if (prevProps.visible && !visible && onLoadingComplete) {
       onLoadingComplete();
     }
-    
+
     if (!prevProps.visible && visible && this.props.onLoadingStart) {
       this.props.onLoadingStart();
     }
@@ -68,7 +69,7 @@ class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
   /**
    * Render spinner dots (for dots animation)
    */
-  private renderDots = (theme?: any) => {
+  private renderDots = (theme?: ThemeTokens) => {
     return (
       <div css={loadingSpinnerDotsContainerStyles(theme)}>
         {[0, 1, 2].map((index) => (
@@ -88,7 +89,7 @@ class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
   /**
    * Render spinner element
    */
-  private renderSpinner = (theme?: any) => {
+  private renderSpinner = (theme?: ThemeTokens) => {
     const { animation, customSize, customColor, duration, size, color } = this.props;
 
     if (animation === 'dots') {
@@ -111,7 +112,7 @@ class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
   /**
    * Render label
    */
-  private renderLabel = (theme?: any) => {
+  private renderLabel = (theme?: ThemeTokens) => {
     const { showLabel, label, labelClassName } = this.props;
 
     if (!showLabel && !label) {

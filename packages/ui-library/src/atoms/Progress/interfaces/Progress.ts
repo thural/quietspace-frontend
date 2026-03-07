@@ -4,12 +4,14 @@
  * Type definitions for the Progress component with various states.
  */
 
+import { ThemeTokens } from "@quiet-space/core-theming";
+
 /**
  * Base component props interface
  */
 export interface BaseComponentProps {
   /** Theme object for styling */
-  theme?: any;
+  theme?: ThemeTokens;
   /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */

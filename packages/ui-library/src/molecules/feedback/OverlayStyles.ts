@@ -1,9 +1,10 @@
 
 import { css } from '@emotion/css';
 import { getSpacing, getColor, getRadius, getShadow, getTransition, getTypography } from '../utils';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Enterprise Emotion CSS for overlay styling
-export const overlayWrapperStyles = (theme?: any) => css`
+export const overlayWrapperStyles = (theme?: ThemeTokens) => css`
   position: fixed;
   top: 0;
   left: 0;
@@ -12,7 +13,7 @@ export const overlayWrapperStyles = (theme?: any) => css`
   z-index: 1000;
 `;
 
-export const overlayBackdropStyles = (theme?: any) => css`
+export const overlayBackdropStyles = (theme?: ThemeTokens) => css`
   position: fixed;
   top: 0;
   left: 0;
@@ -29,7 +30,7 @@ export const overlayBackdropStyles = (theme?: any) => css`
   }
 `;
 
-export const overlayContentStyles = (theme?: any) => css`
+export const overlayContentStyles = (theme?: ThemeTokens) => css`
   position: fixed;
   top: 50%;
   left: 50%;
@@ -51,7 +52,7 @@ export const overlayContentStyles = (theme?: any) => css`
   }
 `;
 
-export const overlayCloseButtonStyles = (theme?: any) => css`
+export const overlayCloseButtonStyles = (theme?: ThemeTokens) => css`
   position: absolute;
   top: ${getSpacing(theme, 'sm')};
   right: ${getSpacing(theme, 'sm')};

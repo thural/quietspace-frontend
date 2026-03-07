@@ -5,6 +5,7 @@
  */
 
 import { BaseComponentProps } from "../../../types";
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 export interface IImageProps extends BaseComponentProps {
     src?: string;
@@ -14,5 +15,4 @@ export interface IImageProps extends BaseComponentProps {
     radius?: string;
     objectFit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
     lazy?: boolean;
-    theme?: any;
 }

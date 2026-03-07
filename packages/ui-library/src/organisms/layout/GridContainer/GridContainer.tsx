@@ -1,5 +1,6 @@
 import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { IGridContainerProps } from './interfaces';
 import {
   createGridContainerBaseStyles,
@@ -24,7 +25,7 @@ export class GridContainer extends PureComponent<IGridContainerProps> {
   /**
    * Get container styles based on props and theme tokens
    */
-  private getContainerStyles = (theme: any) => {
+  private getContainerStyles = (theme: ThemeTokens) => {
     const { columns = 1, gap } = this.props;
 
     return css`

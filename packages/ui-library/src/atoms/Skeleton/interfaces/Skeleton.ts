@@ -16,5 +16,4 @@ export interface ISkeletonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   visible?: boolean;
   ref?: React.RefObject<HTMLDivElement>;
   id?: string;
-  theme?: any;
 }

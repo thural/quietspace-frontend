@@ -15,6 +15,7 @@
  */
 
 import React, { Component, ReactNode, ErrorInfo } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type {
@@ -423,7 +424,7 @@ interface IEnterpriseNotificationCenterState {
  */
 class EnterpriseNotificationCenter extends Component<IEnterpriseNotificationCenterProps, IEnterpriseNotificationCenterState> {
   // 1. Private properties
-  private theme: any;
+  private theme: ThemeTokens;
   private refreshTimer: number | null = null;
   private searchTimer: number | null = null;
 

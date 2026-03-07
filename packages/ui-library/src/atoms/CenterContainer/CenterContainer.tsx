@@ -1,6 +1,7 @@
 
 import { ReactNode } from 'react';
 import { css } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
 import { ICenterContainerProps } from './interfaces';
 import {
@@ -41,7 +42,7 @@ export class CenterContainer extends BaseClassComponent<ICenterContainerProps, I
     /**
      * Get container styles based on props and theme tokens
      */
-    private getContainerStyles = (theme: any) => {
+    private getContainerStyles = (theme: ThemeTokens) => {
         const { variant = 'default' } = this.props;
 
         return `

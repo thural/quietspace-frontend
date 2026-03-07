@@ -1,3 +1,4 @@
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
@@ -27,7 +28,7 @@ export interface ISearchInputProps extends IBaseComponentProps {
   showSuggestions?: boolean;
   autoFocus?: boolean;
   clearOnSelect?: boolean;
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**

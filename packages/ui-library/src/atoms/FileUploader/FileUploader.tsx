@@ -92,14 +92,14 @@ export class FileUploader extends BaseClassComponent<IFileUploaderExtendedProps,
       <div css={FileUploaderContainer(theme)} className={className} data-testid={testId}>
         <input
           type="file"
-          css={createFileInputStyles(theme as any)}
+          css={createFileInputStyles(theme as ThemeTokens)}
           onChange={this.handleFileChange}
           accept={accept}
           multiple={multiple}
         />
 
         <button
-          css={createUploadButtonStyles(theme as any, !file || status === 'uploading')}
+          css={createUploadButtonStyles(theme as ThemeTokens, !file || status === 'uploading')}
           onClick={this.handleFileUpload}
           disabled={!file || status === 'uploading'}
         >

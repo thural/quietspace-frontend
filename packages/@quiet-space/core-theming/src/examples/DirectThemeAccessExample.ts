@@ -9,7 +9,7 @@ import { css } from '@emotion/css';
 import type { ThemeTokens } from '../tokens';
 
 // BEFORE (Old pattern with fallbacks - DEPRECATED)
-export const OldComponentStyles = (theme?: any) => css`
+export const OldComponentStyles = (theme?: ThemeTokens) => css`
   /* Spacing - with fallbacks */
   padding: ${theme?.spacing?.md || '12px'};
   margin: ${theme?.spacing?.lg || '16px'};

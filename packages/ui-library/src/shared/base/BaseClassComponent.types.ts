@@ -7,6 +7,7 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
+import { ThemeTokens } from '@quiet-space/core-theming';
 import type { ReactNode } from 'react';
 import type { MouseEvent, CSSProperties } from 'react';
 
@@ -51,5 +52,5 @@ export interface IBaseComponentState {
  */
 export interface IPureComponentProps extends IBaseComponentProps {
   /** Theme object for styling */
-  theme?: any;
+  theme?: ThemeTokens;
 }

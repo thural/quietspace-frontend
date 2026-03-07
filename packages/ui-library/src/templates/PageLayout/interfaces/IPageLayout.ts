@@ -1,11 +1,12 @@
 import { ReactNode } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base component props interface
  */
 export interface BaseComponentProps {
   /** Theme object for styling */
-  theme?: any;
+  theme?: ThemeTokens;
   /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */

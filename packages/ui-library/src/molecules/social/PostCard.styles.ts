@@ -358,7 +358,7 @@ export const createPostCardStyles = (
 /**
  * @deprecated Use createPostCardContainerStyles instead
  */
-export const PostCardContainer = (theme: ThemeTokens, props: any) => css`
+export const PostCardContainer = (theme: ThemeTokens, props: Record<string, any>) => css`
   padding: 0;
   position: relative;
   font-size: ${theme.typography.fontSize.base};

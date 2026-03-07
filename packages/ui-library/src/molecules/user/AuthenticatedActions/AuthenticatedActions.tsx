@@ -8,7 +8,8 @@
  * @version 1.0.0
  */
 
-import { Component } from 'react';
+import React from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent } from '../../base/BaseClassComponent';
 import { IAuthenticatedActionsProps, IAuthenticatedActionsState } from './interfaces/IAuthenticatedActions';
 import {
@@ -95,7 +96,7 @@ export class AuthenticatedActions extends BaseClassComponent<IAuthenticatedActio
    * Render action button with loading state
    */
   private renderActionButton = (
-    theme: any,
+    theme: ThemeTokens,
     action: string,
     icon: React.ReactNode,
     label: string,

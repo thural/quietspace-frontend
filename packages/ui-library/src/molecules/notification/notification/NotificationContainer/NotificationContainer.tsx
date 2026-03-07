@@ -1,4 +1,5 @@
 import React, { Component, ReactNode } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent, IBaseComponentState } from '../../../utils';
 import { INotificationContainerProps, INotificationContainerState, INotificationTab, INotificationData } from './interfaces/INotificationContainer';
 import Container from '../../layout/Container';
@@ -224,7 +225,7 @@ class NotificationContainer extends BaseClassComponent<INotificationContainerPro
     /**
      * Render control panel
      */
-    private renderControlPanel = (theme: any): ReactNode => {
+    private renderControlPanel = (theme: ThemeTokens): ReactNode => {
         const { tabs, showSegmentedControl = true } = this.props;
         const { activeTab, isRefreshing } = this.state;
 

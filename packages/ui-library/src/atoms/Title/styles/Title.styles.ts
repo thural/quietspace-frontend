@@ -149,15 +149,15 @@ export const createColorStyles = (theme: ThemeTokens, color?: string) => {
   // Handle color tokens like "text.primary", "primary", etc.
   if (color.includes('.')) {
     const [category, shade] = color.split('.');
-    const colorValue = (theme.colors as any)[category]?.[shade];
+    const colorValue = (theme.colors as Record<string, Record<string, string>>)[category]?.[shade];
     if (colorValue) {
       return css`color: ${colorValue};`;
     }
   }
 
   // Handle direct color tokens
-  if ((theme.colors as any)[color]) {
-    return css`color: ${(theme.colors as any)[color]};`;
+  if ((theme.colors as Record<string, Record<string, string>>)[color]) {
+    return css`color: ${(theme.colors as Record<string, Record<string, string>>)[color]};`;
   }
 
   // Handle direct color values

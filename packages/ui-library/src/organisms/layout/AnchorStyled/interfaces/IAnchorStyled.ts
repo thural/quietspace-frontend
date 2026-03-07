@@ -4,6 +4,7 @@
 
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { GenericWrapperWithRef } from "@shared-types/sharedComponentTypes";
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Anchor Styled Props
@@ -12,7 +13,7 @@ export interface IAnchorStyledProps extends IBaseComponentProps, GenericWrapperW
   href?: string;
   target?: string;
   label?: string;
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**

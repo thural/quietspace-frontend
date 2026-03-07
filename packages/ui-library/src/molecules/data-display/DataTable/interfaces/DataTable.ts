@@ -1,5 +1,6 @@
 import { BaseComponentProps } from '../../../types';
 import { IBaseComponentState } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * DataTable Component Interfaces
@@ -177,7 +178,7 @@ export interface IDataTableProps<T = any> extends BaseComponentProps {
   /** Test ID for testing */
   testId?: string;
   /** Theme object for token access */
-  theme?: any;
+  theme?: ThemeTokens;
   /** Search handler */
   onSearch?: (query: string) => void;
   /** Filter change handler */

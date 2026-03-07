@@ -1,9 +1,11 @@
 /**
  * Base component props interface
  */
+import { ThemeTokens } from '@quiet-space/core-theming';
+
 export interface BaseComponentProps {
   /** Theme object for styling */
-  theme?: any;
+  theme?: ThemeTokens;
   /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */

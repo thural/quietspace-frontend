@@ -8,6 +8,7 @@
 import React from 'react';
 import { NotificationSkeleton } from '../../../skeletons/NotificationSkeleton';
 import { AsyncState } from '../../../AsyncState';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Mock interfaces for demonstration
 interface INotificationData {
@@ -27,7 +28,7 @@ interface INotificationListProps {
     hasError?: boolean;
     error?: Error | null;
     emptyMessage?: string;
-    theme?: any;
+    theme?: ThemeTokens;
     className?: string;
     testId?: string;
 }

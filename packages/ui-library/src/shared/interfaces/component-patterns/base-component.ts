@@ -9,6 +9,7 @@
  */
 
 import type { ReactNode } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base component props - fundamental properties for any component
@@ -16,13 +17,13 @@ import type { ReactNode } from 'react';
 export interface IBaseComponentProps {
   /** Unique identifier for the component */
   id?: string;
-  
+
   /** Custom CSS class name */
   className?: string;
-  
+
   /** Test ID for testing purposes */
   testId?: string;
-  
+
   /** Component children */
   children?: ReactNode;
 }
@@ -32,7 +33,7 @@ export interface IBaseComponentProps {
  */
 export interface IThemedComponentProps extends IBaseComponentProps {
   /** Theme tokens object - required for enterprise consistency */
-  theme: any; // Using any to avoid circular dependency with ThemeTokens
+  theme: ThemeTokens;
 }
 
 /**
@@ -41,10 +42,10 @@ export interface IThemedComponentProps extends IBaseComponentProps {
 export interface IDisplayComponentProps extends IThemedComponentProps {
   /** Primary value to display */
   value?: number | string;
-  
+
   /** Label text */
   label?: string;
-  
+
   /** Description text */
   description?: string;
 }
@@ -55,13 +56,13 @@ export interface IDisplayComponentProps extends IThemedComponentProps {
 export interface IInteractiveComponentProps extends IBaseComponentProps {
   /** Click handler */
   onClick?: () => void;
-  
+
   /** Whether component is disabled */
   disabled?: boolean;
-  
+
   /** Whether component is in loading state */
   isLoading?: boolean;
-  
+
   /** Tooltip text */
   tooltip?: string;
 }

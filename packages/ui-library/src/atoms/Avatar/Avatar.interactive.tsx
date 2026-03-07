@@ -141,7 +141,7 @@ export class InteractiveAvatar extends BaseAvatar<IInteractiveAvatarProps, IInte
         const { isPressed } = this.state; // ✅ Properly typed!
 
         // ✅ GLOBAL ANIMATION CONTROL
-        const animationsEnabled = (theme?.animation as any)?.animationsEnabled ?? true; // Default to enabled
+        const animationsEnabled = (theme?.animation as { animationsEnabled?: boolean })?.animationsEnabled ?? true; // Default to enabled
         const shouldAnimate = animationsEnabled && clickAnimation !== 'none';
 
         // Reset pressed state

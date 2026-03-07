@@ -4,6 +4,7 @@
 
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { ReactNode } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * LoaderStyled Props
@@ -11,7 +12,7 @@ import { ReactNode } from 'react';
 export interface ILoaderStyledProps extends IBaseComponentProps {
   color?: string;
   size?: number | string;
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**

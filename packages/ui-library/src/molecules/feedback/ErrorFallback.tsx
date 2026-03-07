@@ -1,11 +1,12 @@
 
 import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseComponentProps } from '../types';
 import { getColor, getSpacing, getTypography, getRadius, getBorderWidth, getShadow, getTransition } from '../../utils';
 
 // Emotion CSS utility functions
-const createErrorFallbackContainerStyles = (theme: any) => css`
+const createErrorFallbackContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -14,7 +15,7 @@ const createErrorFallbackContainerStyles = (theme: any) => css`
   font-family: ${theme?.typography?.fontFamily?.sans?.join(', ') || 'system-ui, sans-serif'};
 `;
 
-const createErrorCardStyles = (theme: any) => css`
+const createErrorCardStyles = (theme: ThemeTokens) => css`
   max-width: 28rem;
   width: 100%;
   padding: ${getSpacing(theme, 'xl')};
@@ -27,38 +28,38 @@ const createErrorContentStyles = () => css`
   text-align: center;
 `;
 
-const createErrorIconContainerStyles = (theme: any) => css`
+const createErrorIconContainerStyles = (theme: ThemeTokens) => css`
   margin-bottom: ${getSpacing(theme, 'lg')};
 `;
 
-const createErrorIconStyles = (theme: any) => css`
+const createErrorIconStyles = (theme: ThemeTokens) => css`
   width: ${getSpacing(theme, 64)};
   height: ${getSpacing(theme, 64)};
   margin: 0 auto;
   color: ${getColor(theme, 'semantic.error')};
 `;
 
-const createErrorTitleStyles = (theme: any) => css`
+const createErrorTitleStyles = (theme: ThemeTokens) => css`
   font-size: ${getTypography(theme, 'fontSize.xl')};
   font-weight: ${theme?.typography?.fontWeight?.semibold || '600'};
   color: ${getColor(theme, 'text.primary')};
   margin-bottom: ${getSpacing(theme, 'sm')};
 `;
 
-const createErrorMessageStyles = (theme: any) => css`
+const createErrorMessageStyles = (theme: ThemeTokens) => css`
   font-size: ${getTypography(theme, 'fontSize.base')};
   color: ${getColor(theme, 'text.secondary')};
   margin-bottom: ${getSpacing(theme, 'xl')};
   line-height: ${theme?.typography?.lineHeight?.relaxed || '1.625'};
 `;
 
-const createActionButtonsContainerStyles = (theme: any) => css`
+const createActionButtonsContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
   gap: ${getSpacing(theme, 'md')};
 `;
 
-const createStyledButtonStyles = (theme: any, variant: 'primary' | 'secondary' = 'primary') => css`
+const createStyledButtonStyles = (theme: ThemeTokens, variant: 'primary' | 'secondary' = 'primary') => css`
   width: 100%;
   padding: ${getSpacing(theme, 'md')} ${getSpacing(theme, 'lg')};
   border: ${getBorderWidth(theme, 'md')} solid ${variant === 'primary'
@@ -158,9 +159,9 @@ class ErrorFallback extends PureComponent<IErrorFallbackProps> {
 
         if (variant === 'auth') {
             return (
-                <div css={createActionButtonsContainerStyles(theme || {} as any)}>
+                <div css={createActionButtonsContainerStyles(theme || {} as ThemeTokens)}>
                     <button
-                        css={createStyledButtonStyles(theme || {} as any, 'secondary')}
+                        css={createStyledButtonStyles(theme || {} as ThemeTokens, 'secondary')}
                         onClick={this.handleGoToSignIn}
                     >
                         Go to Sign In
@@ -172,7 +173,7 @@ class ErrorFallback extends PureComponent<IErrorFallbackProps> {
         return (
             <div css={createActionButtonsContainerStyles(theme || {} as any)}>
                 <button
-                    css={createStyledButtonStyles(theme || {} as any, 'primary')}
+                    css={createStyledButtonStyles(theme || {} as ThemeTokens, 'primary')}
                     onClick={onRetry || this.handleRetry}
                 >
                     Try Again
@@ -192,19 +193,19 @@ class ErrorFallback extends PureComponent<IErrorFallbackProps> {
 
         return (
             <div
-                css={createErrorFallbackContainerStyles(theme || {} as any)}
+                css={createErrorFallbackContainerStyles(theme || {} as ThemeTokens)}
                 className={className}
                 data-testid={testId}
             >
-                <div css={createErrorCardStyles(theme || {} as any)}>
+                <div css={createErrorCardStyles(theme || {} as ThemeTokens)}>
                     <div css={createErrorContentStyles()}>
-                        <div css={createErrorIconContainerStyles(theme || {} as any)}>
+                        <div css={createErrorIconContainerStyles(theme || {} as ThemeTokens)}>
                             {this.renderErrorIcon()}
                         </div>
-                        <div css={createErrorTitleStyles(theme || {} as any)}>
+                        <div css={createErrorTitleStyles(theme || {} as ThemeTokens)}>
                             {variant === 'auth' ? 'Authentication Error' : 'Something went wrong'}
                         </div>
-                        <div css={createErrorMessageStyles(theme || {} as any)}>
+                        <div css={createErrorMessageStyles(theme || {} as ThemeTokens)}>
                             {error}
                         </div>
                         {this.renderActionButtons()}

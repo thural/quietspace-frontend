@@ -7,6 +7,7 @@
 
 import React from 'react';
 import { DataGridContainer } from './DataGridContainer';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Enhanced sample data with more complex structure
 const enhancedSampleData = Array.from({ length: 50 }, (_, index) => ({
@@ -87,10 +88,10 @@ const enhancedColumns = [
         padding: '4px 8px',
         borderRadius: '12px',
         fontSize: '12px',
-        backgroundColor: 
+        backgroundColor:
           value === 'Admin' ? '#ff4d4f' :
-          value === 'Moderator' ? '#52c41a' :
-          value === 'User' ? '#1890ff' : '#d9d9d9',
+            value === 'Moderator' ? '#52c41a' :
+              value === 'User' ? '#1890ff' : '#d9d9d9',
         color: 'white'
       }}>
         {value}
@@ -120,19 +121,18 @@ const enhancedColumns = [
         borderRadius: '4px',
         fontSize: '11px',
         fontWeight: 'bold',
-        backgroundColor: 
+        backgroundColor:
           value === 'Active' ? '#f6ffed' :
-          value === 'Inactive' ? '#fff2e8' :
-          value === 'Pending' ? '#e6f7ff' : '#fff1f0',
-        color: 
+            value === 'Inactive' ? '#fff2e8' :
+              value === 'Pending' ? '#e6f7ff' : '#fff1f0',
+        color:
           value === 'Active' ? '#52c41a' :
-          value === 'Inactive' ? '#fa8c16' :
-          value === 'Pending' ? '#1890ff' : '#ff4d4f',
-        border: `1px solid ${
-          value === 'Active' ? '#b7eb8f' :
-          value === 'Inactive' ? '#ffd591' :
-          value === 'Pending' ? '#91d5ff' : '#ffccc7'
-        }`
+            value === 'Inactive' ? '#fa8c16' :
+              value === 'Pending' ? '#1890ff' : '#ff4d4f',
+        border: `1px solid ${value === 'Active' ? '#b7eb8f' :
+            value === 'Inactive' ? '#ffd591' :
+              value === 'Pending' ? '#91d5ff' : '#ffccc7'
+          }`
       }}>
         {value}
       </span>
@@ -297,9 +297,9 @@ export const DataGridAdvancedFeaturesTest: React.FC = () => {
 
   const handleCellEdit = (rowKey: string | number, field: string, newValue: any) => {
     console.log(`Cell edited: row ${rowKey}, field ${field}, new value ${newValue}`);
-    
-    setData(prevData => 
-      prevData.map(item => 
+
+    setData(prevData =>
+      prevData.map(item =>
         item.id === rowKey ? { ...item, [field]: newValue } : item
       )
     );
@@ -308,7 +308,7 @@ export const DataGridAdvancedFeaturesTest: React.FC = () => {
   return (
     <div style={{ padding: '20px' }}>
       <h2>DataGrid Advanced Features Test</h2>
-      
+
       <h3>Complete Feature Demonstration</h3>
       <p style={{ color: '#666', marginBottom: '20px' }}>
         This demonstrates all implemented features:
@@ -324,10 +324,10 @@ export const DataGridAdvancedFeaturesTest: React.FC = () => {
         <li><strong>Validation:</strong> Input validation during editing</li>
         <li><strong>Keyboard Navigation:</strong> Enter to save, Escape to cancel</li>
       </ul>
-      
+
       <div style={{ marginBottom: '40px' }}>
         <DataGridContainer
-          theme={sampleTheme as any}
+          theme={sampleTheme as ThemeTokens}
           dataSource={data}
           columns={enhancedColumns}
           rowKey="id"
@@ -344,7 +344,7 @@ export const DataGridAdvancedFeaturesTest: React.FC = () => {
       </div>
 
       <h3>Feature Implementation Status</h3>
-      
+
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' }}>
         <div>
           <h4>✅ IDataGridColumn Features Implemented:</h4>
@@ -363,7 +363,7 @@ export const DataGridAdvancedFeaturesTest: React.FC = () => {
             <li><code>fixed</code> - Fixed positioning ✅</li>
           </ul>
         </div>
-        
+
         <div>
           <h4>✅ IDataGridSort Features Implemented:</h4>
           <ul style={{ lineHeight: '1.6' }}>

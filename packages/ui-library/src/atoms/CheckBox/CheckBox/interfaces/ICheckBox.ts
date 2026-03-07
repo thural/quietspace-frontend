@@ -1,5 +1,6 @@
 import { ChangeEvent } from 'react';
 import { ResId } from '@/shared/api/models/commonNative';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * CheckBox component props interface
@@ -16,7 +17,7 @@ export interface ICheckBoxProps {
   /** Whether the checkbox is in error state */
   error?: boolean;
   /** Theme object for styling */
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**

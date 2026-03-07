@@ -14,11 +14,13 @@
  * - Theme integration
  */
 
+import React from 'react';
 import { Container, Button, Text, Avatar } from '@/shared/ui/components';
 import { useTheme } from '@/core/theme';
 import { useEnterpriseWebSocket } from '@/core/websocket/hooks/useEnterpriseWebSocket';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from "../../base/BaseClassComponent";
 import { ReactNode } from "react";
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Notification type enum
@@ -89,7 +91,7 @@ interface IRealTimeNotificationManagerState extends IBaseComponentState {
     notifications: INotification[];
     unreadCount: number;
     websocketHook: any;
-    theme: any;
+    theme: ThemeTokens;
     isWebSocketConnected: boolean;
     soundEnabled: boolean;
     desktopEnabled: boolean;

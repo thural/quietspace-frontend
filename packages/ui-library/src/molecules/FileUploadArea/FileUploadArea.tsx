@@ -2,6 +2,7 @@
 /** @jsxFrag */
 import { PureComponent, ReactNode, createRef } from 'react';
 import { css } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import Container from '../../atoms/Container';
 import Text from '../../atoms/Text';
 import Button from '../../atoms/Button';
@@ -117,7 +118,7 @@ export class FileUploadArea extends PureComponent<IFileUploadAreaProps> {
             variant="primary"
             size="md"
             className={this.getButtonStyles()}
-            theme={{} as any}
+            theme={{} as ThemeTokens}
           >
             {isUploading ? 'Uploading...' : buttonText}
           </Button>

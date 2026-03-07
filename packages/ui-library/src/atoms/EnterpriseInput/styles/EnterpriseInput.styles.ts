@@ -172,10 +172,10 @@ export const createIconStyles = (theme: ThemeTokens, position: 'left' | 'right' 
 
 // Legacy exports for backward compatibility
 /** @deprecated Use createInputContainerStyles instead */
-export const InputContainer = (theme: any) => css`position: relative; display: flex; flex-direction: column;`;
+export const InputContainer = (theme: ThemeTokens) => css`position: relative; display: flex; flex-direction: column;`;
 
 /** @deprecated Use createInputStyles instead */
-export const InputStyles = (theme: any, variant: ComponentVariant = 'default', size: ComponentSize = 'md', state: ComponentState = 'default', hasError: boolean = false) => css`
+export const InputStyles = (theme: ThemeTokens, variant: ComponentVariant = 'default', size: ComponentSize = 'md', state: ComponentState = 'default', hasError: boolean = false) => css`
   border-radius: ${theme?.radius?.md || '6px'};
   border: 1px solid ${(() => {
     if (hasError) return theme?.colors?.semantic?.error || '#dc3545';
@@ -189,14 +189,14 @@ export const InputStyles = (theme: any, variant: ComponentVariant = 'default', s
 `;
 
 /** @deprecated Use createLabelStyles instead */
-export const LabelStyles = (theme: any, required: boolean = false) => css`
+export const LabelStyles = (theme: ThemeTokens, required: boolean = false) => css`
   font-size: ${theme?.typography?.fontSize?.sm || '14px'};
   color: ${theme?.colors?.text?.primary || '#000'};
   ${required && css`&::after { content: ' *'; color: ${theme?.colors?.semantic?.error || '#dc3545'}; }`}
 `;
 
 /** @deprecated Use createHelperTextStyles instead */
-export const HelperTextStyles = (theme: any, state: ComponentState = 'default') => css`
+export const HelperTextStyles = (theme: ThemeTokens, state: ComponentState = 'default') => css`
   font-size: ${theme?.typography?.fontSize?.xs || '12px'};
   ${state === 'error' ? css`color: ${theme?.colors?.semantic?.error || '#dc3545'};` :
     state === 'success' ? css`color: ${theme?.colors?.semantic?.success || '#28a745'};` :
@@ -205,7 +205,7 @@ export const HelperTextStyles = (theme: any, state: ComponentState = 'default') 
 `;
 
 /** @deprecated Use createIconStyles instead */
-export const IconStyles = (theme: any, position: 'left' | 'right' = 'left') => css`
+export const IconStyles = (theme: ThemeTokens, position: 'left' | 'right' = 'left') => css`
   position: absolute;
   ${position === 'left' ? 'left: 12px;' : 'right: 12px;'}
   top: 50%;

@@ -8,6 +8,7 @@
  */
 
 import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generates styles for conditional wrapper
@@ -15,7 +16,7 @@ import { css } from '@emotion/css';
  * @param theme - Enhanced theme object
  * @returns CSS object for styled component
  */
-export const conditionalWrapperStyles = (theme?: any) => css`
+export const conditionalWrapperStyles = (theme?: ThemeTokens) => css`
   display: contents;
   
   // Ensure proper accessibility when conditionally rendered

@@ -199,7 +199,7 @@ export const textWeightStyles = (weight?: string): string => {
 export const textColorStyles = (theme: ThemeTokens, color?: string): string => {
   if (!color) return css``;
 
-  return css`color: ${theme.colors[color as keyof typeof theme.colors] as any};`;
+  return css`color: ${theme.colors[color as keyof typeof theme.colors]};`;
 };
 
 /**

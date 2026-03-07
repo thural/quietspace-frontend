@@ -1,4 +1,5 @@
 import { ChangeEvent } from 'react';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Generic wrapper interface for components
@@ -10,7 +11,7 @@ export interface GenericWrapper {
   id?: string;
   onClick?: (event: React.MouseEvent) => void;
   style?: React.CSSProperties;
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**

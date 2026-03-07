@@ -10,6 +10,7 @@
 
 import { ReactNode } from 'react';
 import { BaseComponentProps, UIComponentSize } from '../../../utils/types';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base component props interface
@@ -31,6 +32,4 @@ export interface ISkeletonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
   ref?: React.RefObject<HTMLDivElement>;
   /** Unique identifier */
   id?: string;
-  /** Theme object for token access */
-  theme?: any;
 }

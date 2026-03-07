@@ -4,6 +4,7 @@
  * Type definitions for the EmojiInput component with emoji support.
  */
 
+import { ThemeTokens } from "@quiet-space/core-theming";
 import { GenericWrapperWithRef } from "@shared-types/sharedComponentTypes";
 
 export interface IEmojiInputProps extends GenericWrapperWithRef {
@@ -17,5 +18,5 @@ export interface IEmojiInputProps extends GenericWrapperWithRef {
   size?: 'sm' | 'md' | 'lg';
   placeholder?: string;
   disabled?: boolean;
-  theme?: any;
+  theme?: ThemeTokens;
 }

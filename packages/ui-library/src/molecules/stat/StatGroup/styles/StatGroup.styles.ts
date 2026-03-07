@@ -34,7 +34,7 @@ export const createAdvancedGridStyles = (theme: ThemeTokens, gridConfig?: IStatG
         responsive
     } = gridConfig;
 
-    const gapValue = (theme.spacing as any)[gap] || theme.spacing.md;
+    const gapValue = (theme.spacing as Record<string, string>)[gap] || theme.spacing.md;
 
     let gridTemplate = '';
     if (typeof columns === 'number') {

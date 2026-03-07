@@ -8,27 +8,31 @@
  * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-import type { ReactNode } from 'react';
 import type { ComponentSize } from '../../../utils/types';
-import type { ThemeTokens } from '@quiet-space/core-theming';
 import type {
     IPureComponentProps
 } from '../../../shared/base/BaseClassComponent.types';
 import type {
     IDisplayConfig,
     IStateConfig,
-    IAccessibilityConfig
+    IAccessibilityConfig,
+    IIconConfig
 } from '../../../shared/interfaces/component-patterns';
 
 /**
- * Button variant type for visual styling
+ * Button variant options for different visual styles
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'success' | 'warning' | 'danger' | 'info' | 'light' | 'dark' | 'ghost' | 'outline' | 'tertiary';
+export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'danger' | 'warning' | 'success' | 'info' | 'outline' | 'ghost';
 
 /**
  * Button type for HTML button element
  */
 export type ButtonType = 'button' | 'submit' | 'reset';
+
+/**
+ * Button shape options
+ */
+export type ButtonShape = 'default' | 'pill' | 'square' | 'rounded';
 
 /**
  * Base Button Component Props - Single Responsibility: Display Only
@@ -37,39 +41,39 @@ export type ButtonType = 'button' | 'submit' | 'reset';
  * REVOLUTIONARY: Extends complete generalized interfaces with component-specific properties
  * - IPureComponentProps: id, className, testId, children, theme, onClick, style, aria-label, role
  * - IDisplayConfig: value, label, description, placeholder, showLabel, showDescription, formatValue
- * - IStateConfig: disabled, loading, error, success, warning, info
+ * - IStateConfig: disabled, loading, error, success, warning, info, onStateChange
  * - IAccessibilityConfig: ariaLabel, ariaDescribedBy, role, tabIndex
+ * - IIconConfig: icon, position, size, color, showIcon, spacing, onIconClick
  * - Component-specific: buttonVariant, size, fullWidth, rounded, outlined, gradient, type
  */
 export interface IBaseButtonProps extends
     IPureComponentProps,        // id, className, testId, children, theme, onClick, style, aria-label, role
     IDisplayConfig,            // value, label, description, placeholder, showLabel, showDescription, formatValue
-    IStateConfig,              // disabled, loading, error, success, warning, info
-    IAccessibilityConfig {     // ariaLabel, ariaDescribedBy, role, tabIndex
+    IStateConfig,              // disabled, loading, error, success, warning, info, onStateChange
+    IAccessibilityConfig,     // ariaLabel, ariaDescribedBy, role, tabIndex
+    IIconConfig {              // icon, position, size, color, showIcon, spacing, onIconClick
+    // Component-specific extensions only
     /** Button variant for visual styling */
     buttonVariant?: ButtonVariant;
 
-    /** Button size for spacing and typography */
+    /** Button size using ComponentSize enum */
     size?: ComponentSize;
 
-    /** Full width button modifier */
+    /** Whether button takes full width of container */
     fullWidth?: boolean;
 
-    /** Rounded button modifier (pill shape) */
+    /** Whether button has rounded corners */
     rounded?: boolean;
 
-    /** Outlined button modifier (no background) */
+    /** Whether button has outlined style */
     outlined?: boolean;
 
-    /** Gradient button modifier */
+    /** Whether button has gradient background */
     gradient?: boolean;
 
-    /** Button type attribute */
+    /** Button type for form submission */
     type?: ButtonType;
 
-    /** Loading state for async operations */
-    loading?: boolean;
-
-    /** Override theme for proper typing */
-    theme: ThemeTokens;
+    /** Button shape variant */
+    shape?: ButtonShape;
 }

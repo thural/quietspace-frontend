@@ -126,7 +126,7 @@ export class Text extends PureComponent<ITextProps, ITextState> {
 
     if (color.includes('.')) {
       const [category, shade] = color.split('.');
-      const colorValue = (theme.colors as any)?.[category]?.[shade];
+      const colorValue = (theme.colors as Record<string, Record<string, string>>)?.[category]?.[shade];
       return colorValue ? css`color: ${colorValue};` : '';
     }
     return css`color: ${color};`;

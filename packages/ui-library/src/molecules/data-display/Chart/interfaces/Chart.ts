@@ -5,6 +5,7 @@
  */
 
 import { IBaseComponentProps, IBaseComponentState } from '../../../base/BaseClassComponent';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Chart data point interface
@@ -118,7 +119,7 @@ export interface IChartProps<T = any> extends IBaseComponentProps {
   width?: number;
   height?: number;
   /** Theme object for token access */
-  theme?: any;
+  theme?: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Chart title */

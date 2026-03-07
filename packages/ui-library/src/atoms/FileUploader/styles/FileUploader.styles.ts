@@ -121,7 +121,7 @@ export const createUploadButtonStyles = (theme: ThemeTokens, disabled: boolean):
 
 // Legacy exports for backward compatibility
 /** @deprecated Use createFileUploaderContainerStyles instead */
-export const FileUploaderContainer = (theme: any) => css`
+export const FileUploaderContainer = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
   gap: ${theme?.spacing?.md || '12px'};
@@ -132,7 +132,7 @@ export const FileUploaderContainer = (theme: any) => css`
 `;
 
 /** @deprecated Use createFileUploaderInfoStyles instead */
-export const FileInfoStyles = (theme: any) => css`
+export const FileInfoStyles = (theme: ThemeTokens) => css`
   padding: ${theme?.spacing?.sm || '8px'};
   background: ${theme?.colors?.background?.secondary || '#f8f9fa'};
   border-radius: ${theme?.radius?.sm || '4px'};
@@ -141,7 +141,7 @@ export const FileInfoStyles = (theme: any) => css`
 `;
 
 /** @deprecated Use createFileUploaderStatusStyles instead */
-export const StatusStyles = (theme: any, status: FileUploaderStatus) => css`
+export const StatusStyles = (theme: ThemeTokens, status: FileUploaderStatus) => css`
   padding: ${theme?.spacing?.sm || '8px'};
   border-radius: ${theme?.radius?.sm || '4px'};
   font-size: ${theme?.typography?.fontSize?.sm || '14px'};
@@ -168,7 +168,7 @@ export const StatusStyles = (theme: any, status: FileUploaderStatus) => css`
 
 // Legacy exports for backward compatibility
 /** @deprecated Use createFileUploaderContainerStyles instead */
-export const FileUploaderContainer = (theme: any) => css`
+export const FileUploaderContainer = (theme: ThemeTokens) => css`
   display: flex;
   flex-direction: column;
   gap: ${theme?.spacing?.md || '12px'};
@@ -179,7 +179,7 @@ export const FileUploaderContainer = (theme: any) => css`
 `;
 
 /** @deprecated Use createFileUploaderInfoStyles instead */
-export const FileInfoStyles = (theme: any) => css`
+export const FileInfoStyles = (theme: ThemeTokens) => css`
   padding: ${theme?.spacing?.sm || '8px'};
   background: ${theme?.colors?.background?.secondary || '#f8f9fa'};
   border-radius: ${theme?.radius?.sm || '4px'};
@@ -188,7 +188,7 @@ export const FileInfoStyles = (theme: any) => css`
 `;
 
 /** @deprecated Use createFileUploaderStatusStyles instead */
-export const StatusStyles = (theme: any, status: FileUploaderStatus) => css`
+export const StatusStyles = (theme: ThemeTokens, status: FileUploaderStatus) => css`
   padding: ${theme?.spacing?.sm || '8px'};
   border-radius: ${theme?.radius?.sm || '4px'};
   font-size: ${theme?.typography?.fontSize?.sm || '14px'};

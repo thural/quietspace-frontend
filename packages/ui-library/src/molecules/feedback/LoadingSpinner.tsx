@@ -1,6 +1,7 @@
 
 import React, { PureComponent, ReactNode } from 'react';
 import { css, keyframes } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseComponentProps } from '../types';
 import { ComponentSize } from '../../utils/types';
 import { getSpacing, getColor, getBorderWidth, getTransition } from '../../utils';
@@ -11,7 +12,7 @@ const spinKeyframes = keyframes`
   100% { transform: rotate(360deg); }
 `;
 
-const createLoadingSpinnerContainerStyles = (theme: any) => css`
+const createLoadingSpinnerContainerStyles = (theme: ThemeTokens) => css`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -19,7 +20,7 @@ const createLoadingSpinnerContainerStyles = (theme: any) => css`
 `;
 
 const createSpinnerElementStyles = (
-  theme: any,
+  theme: ThemeTokens,
   size: string,
   color: string
 ) => css`
@@ -41,7 +42,7 @@ export interface ILoadingSpinnerProps extends BaseComponentProps {
   visible?: boolean;
   customSize?: string;
   customColor?: string;
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**
@@ -82,7 +83,7 @@ export class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
   /**
    * Get size in pixels based on prop
    */
-  private getSizePixels = (theme: any): string => {
+  private getSizePixels = (theme: ThemeTokens): string => {
     const { size, customSize } = this.props;
 
     if (customSize) {
@@ -99,7 +100,7 @@ export class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
   /**
    * Get color based on prop using theme tokens
    */
-  private getColor = (theme: any): string => {
+  private getColor = (theme: ThemeTokens): string => {
     const { color, customColor } = this.props;
 
     if (customColor) {

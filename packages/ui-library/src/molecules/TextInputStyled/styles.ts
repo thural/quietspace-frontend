@@ -1,11 +1,12 @@
 
 import { css } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { getSpacing, getColor, getBorderWidth, getRadius } from '../../utils';
 
 /**
  * TextInputStyles function
  */
-export const TextInputStyles = (theme: any) => css`
+export const TextInputStyles = (theme: ThemeTokens) => css`
   width: 100%;
   padding: ${getSpacing(theme, 'md')};
   font-size: ${theme?.typography?.fontSize?.base || '16px'};

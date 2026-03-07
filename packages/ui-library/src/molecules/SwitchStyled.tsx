@@ -1,11 +1,12 @@
 
 import React, { ReactNode } from 'react';
 import { css } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 import { getSpacing, getColor, getTypography, getRadius, getTransition } from '../../utils';
 
 // Enterprise Emotion CSS for enhanced switch styling
-const switchStyledContainerStyles = (theme?: any, size?: 'md' | 'sm' | 'lg', disabled?: boolean) => css`
+const switchStyledContainerStyles = (theme?: ThemeTokens, size?: 'md' | 'sm' | 'lg', disabled?: boolean) => css`
   display: flex;
   align-items: center;
   gap: ${getSpacing(theme, 'sm')};
@@ -83,7 +84,7 @@ interface ISwitchStyledProps extends IBaseComponentProps {
   labelPosition?: 'left' | 'right';
   onChange?: ((checked: boolean) => void) | React.ChangeEventHandler<HTMLInputElement>;
   className?: string;
-  theme?: any;
+  theme?: ThemeTokens;
 
   // Enhanced props for Switch compatibility
   name?: string;

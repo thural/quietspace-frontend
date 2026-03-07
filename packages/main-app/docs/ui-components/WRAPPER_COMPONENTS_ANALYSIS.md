@@ -233,7 +233,7 @@ import {
   getTransition 
 } from '../utils';
 
-const themedStyles = (theme?: any, props?: any) => css`
+const themedStyles = (theme?: ThemeTokens, props?: any) => css`
   padding: ${getSpacing(theme, 'md')};
   background: ${getColor(theme, 'background.primary')};
   border-radius: ${getRadius(theme, 'md')};

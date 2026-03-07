@@ -9,6 +9,7 @@
  * @version 3.0.0
  */
 
+import { ThemeTokens } from "@quiet-space/core-theming";
 import { BaseComponentProps } from "../../../types";
 import type { ComponentSize, ComponentVariant } from "../../../utils/types";
 import type { RefObject, ReactNode } from 'react';
@@ -103,7 +104,7 @@ export interface IButtonProps extends Omit<BaseComponentProps, 'ref' | 'id'> {
     /** Unique identifier for the button */
     id?: string;
     /** Theme tokens object for styling */
-    theme?: any;
+    theme?: ThemeTokens;
     /** Click handler for button */
     onClick?: (event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
     /** Focus handler for button */

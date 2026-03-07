@@ -1,3 +1,4 @@
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
 
 /**
@@ -17,7 +18,7 @@ export interface IFileUploaderProps extends IBaseComponentProps {
   /** Show file preview */
   showPreview?: boolean;
   /** Theme object for styling */
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**

@@ -308,7 +308,7 @@ export class DataAvatar extends BaseAvatar<IDataAvatarProps, IDataAvatarState> {
         }
 
         // ✅ GLOBAL ANIMATION CONTROL
-        const animationsEnabled = (theme?.animation as any)?.animationsEnabled ?? true; // Default to enabled
+        const animationsEnabled = (theme?.animation as { animationsEnabled?: boolean })?.animationsEnabled ?? true; // Default to enabled
         const shouldAnimate = animationsEnabled && clickAnimation !== 'none';
 
         // Apply animation if enabled

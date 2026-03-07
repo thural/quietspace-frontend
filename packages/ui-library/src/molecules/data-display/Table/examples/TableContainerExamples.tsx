@@ -10,6 +10,7 @@
  */
 
 import React from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { TableContainer } from '../TableContainer';
 import type { ITableColumn } from '../interfaces';
 
@@ -55,8 +56,10 @@ const sampleUsers: IUser[] = [
   }
 ];
 
+import { ThemeTokens } from '@quiet-space/core-theming';
+
 // Example 1: Basic Enhanced Table
-export const BasicEnhancedTable: React.FC<{ theme: any }> = ({ theme }) => {
+export const BasicEnhancedTable: React.FC<{ theme: ThemeTokens }> = ({ theme }) => {
   const columns: ITableColumn<IUser>[] = [
     {
       key: 'name',
@@ -129,7 +132,7 @@ export const BasicEnhancedTable: React.FC<{ theme: any }> = ({ theme }) => {
 };
 
 // Example 2: Advanced Table with Radio Selection and Conditional Disabling
-export const AdvancedTableWithRadioSelection: React.FC<{ theme: any }> = ({ theme }) => {
+export const AdvancedTableWithRadioSelection: React.FC<{ theme: ThemeTokens }> = ({ theme }) => {
   const columns: ITableColumn<IUser>[] = [
     {
       key: 'name',
@@ -205,7 +208,7 @@ export const AdvancedTableWithRadioSelection: React.FC<{ theme: any }> = ({ them
 };
 
 // Example 3: Table with State Management Controls
-export const TableWithStateControls: React.FC<{ theme: any }> = ({ theme }) => {
+export const TableWithStateControls: React.FC<{ theme: ThemeTokens }> = ({ theme }) => {
   const tableRef = React.useRef<TableContainer<IUser>>(null);
 
   const handleResetState = () => {
@@ -263,7 +266,7 @@ export const TableWithStateControls: React.FC<{ theme: any }> = ({ theme }) => {
 };
 
 // Example 4: Minimal Table with Basic Features
-export const MinimalTable: React.FC<{ theme: any }> = ({ theme }) => {
+export const MinimalTable: React.FC<{ theme: ThemeTokens }> = ({ theme }) => {
   const columns: ITableColumn<IUser>[] = [
     {
       key: 'name',
@@ -298,7 +301,7 @@ export const MinimalTable: React.FC<{ theme: any }> = ({ theme }) => {
 };
 
 // Example 5: Table with Custom Selection Handler
-export const TableWithCustomSelection: React.FC<{ theme: any }> = ({ theme }) => {
+export const TableWithCustomSelection: React.FC<{ theme: ThemeTokens }> = ({ theme }) => {
   const handleSelectionChange = (selectedRowKeys: (string | number)[], selectedRows: IUser[]) => {
     console.log('Selected Keys:', selectedRowKeys);
     console.log('Selected Rows:', selectedRows);

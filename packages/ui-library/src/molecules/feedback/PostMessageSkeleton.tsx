@@ -2,10 +2,11 @@ import { Skeleton } from "@/shared/ui/components";
 import { Container } from '@/shared/ui/components/layout/Container';
 import { PureComponent, ReactNode } from 'react';
 import { getSkeletonStyles, getComponentSize, getSpacing, getRadius } from '../../utils';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 interface IPostMessageSkeletonProps {
     style?: React.CSSProperties;
-    theme?: any;
+    theme?: ThemeTokens;
 }
 
 class PostMessageSkeleton extends PureComponent<IPostMessageSkeletonProps> {
@@ -18,14 +19,14 @@ class PostMessageSkeleton extends PureComponent<IPostMessageSkeletonProps> {
                 ...(theme && getSkeletonStyles(theme))
             }}>
                 <Skeleton
-                    width={theme ? getComponentSize(theme || {} as any, 'avatar', 'md') : '40px'}
-                    height={theme ? getComponentSize(theme || {} as any, 'avatar', 'md') : '40px'}
+                    width={theme ? getComponentSize(theme || {} as ThemeTokens, 'avatar', 'md') : '40px'}
+                    height={theme ? getComponentSize(theme || {} as ThemeTokens, 'avatar', 'md') : '40px'}
                     radius="round"
-                    style={{ marginBottom: theme ? getSpacing(theme || {} as any, 'md') : '16px' }}
+                    style={{ marginBottom: theme ? getSpacing(theme || {} as ThemeTokens, 'md') : '16px' }}
                 />
-                <Skeleton height={8} radius={theme ? getRadius(theme || {} as any, 'sm') : '4px'} />
-                <Skeleton height={8} style={{ marginTop: theme ? getSpacing(theme || {} as any, 'xs') : '8px' }} radius={theme ? getRadius(theme || {} as any, 'sm') : '4px'} />
-                <Skeleton height={8} style={{ marginTop: theme ? getSpacing(theme || {} as any, 'xs') : '8px', width: '70%' }} radius={theme ? getRadius(theme || {} as any, 'sm') : '4px'} />
+                <Skeleton height={8} radius={theme ? getRadius(theme || {} as ThemeTokens, 'sm') : '4px'} />
+                <Skeleton height={8} style={{ marginTop: theme ? getSpacing(theme || {} as ThemeTokens, 'xs') : '8px' }} radius={theme ? getRadius(theme || {} as ThemeTokens, 'sm') : '4px'} />
+                <Skeleton height={8} style={{ marginTop: theme ? getSpacing(theme || {} as ThemeTokens, 'xs') : '8px', width: '70%' }} radius={theme ? getRadius(theme || {} as ThemeTokens, 'sm') : '4px'} />
             </Container>
         );
     }

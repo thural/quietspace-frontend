@@ -9,6 +9,7 @@
  */
 
 import type { ReactNode } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import type {
     IStateConfig,
     ILoadingConfig,
@@ -163,7 +164,7 @@ export interface IDataAvatarProps extends
     renderError?: (error: string) => ReactNode;
 
     // Override theme for proper typing
-    theme: any;
+    theme: ThemeTokens;
 }
 
 /**

@@ -12,6 +12,7 @@
 
 import React from 'react';
 import { BaseClassComponent, IBaseComponentState } from '../../shared/base/BaseClassComponent';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Input variants
@@ -33,7 +34,7 @@ export type InputState = 'default' | 'error' | 'success' | 'warning';
  */
 export interface BaseComponentProps {
   /** Theme object for styling */
-  theme?: any;
+  theme?: ThemeTokens;
   /** Additional CSS class name */
   className?: string;
   /** Test ID for testing */

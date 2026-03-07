@@ -10,6 +10,7 @@
 
 import { ReactNode } from 'react';
 import { IBaseComponentProps } from '../../../shared/base/BaseClassComponent';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Async State types
@@ -112,7 +113,7 @@ export interface IAsyncStateProps extends Omit<IBaseComponentProps, 'ref' | 'id'
   /** Children to render for success state */
   children?: ReactNode;
   /** Theme object for token access */
-  theme?: any;
+  theme?: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Custom state renderer */

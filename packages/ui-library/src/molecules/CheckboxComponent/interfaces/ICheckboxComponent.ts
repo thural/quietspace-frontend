@@ -1,4 +1,4 @@
-import { IBaseComponentProps, IBaseComponentState } from '../../base/BaseClassComponent';
+import { IBaseComponentProps, IBaseComponentState } from '../../../shared/base/BaseClassComponent';
 
 interface ICheckboxProps extends IBaseComponentProps {
   checked?: boolean;
@@ -7,7 +7,6 @@ interface ICheckboxProps extends IBaseComponentProps {
   label?: string;
   onChange?: (checked: boolean) => void;
   className?: string;
-  theme?: any;
 
   // Enhanced props for CheckBox compatibility
   value?: string | number;

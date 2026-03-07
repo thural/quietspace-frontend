@@ -1,4 +1,5 @@
 import React, { PureComponent, ReactNode } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { CloseButtonStyled } from "../../utility";
 import Conditional from "../../utility/Conditional";
 import FormStyled from "../../utility/FormStyled";
@@ -36,7 +37,7 @@ interface ICreatePostFormPresentationalProps {
     disabled?: boolean;
     loading?: boolean;
     testId?: string;
-    theme: any;
+    theme: ThemeTokens;
     toggleForm: () => void;
     userId?: string;
 }

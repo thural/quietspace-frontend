@@ -12,6 +12,7 @@
 
 import React from 'react';
 import { DataGridContainer } from './DataGridContainer';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 // Enhanced sample data
 const sampleData = Array.from({ length: 20 }, (_, index) => ({
@@ -207,8 +208,8 @@ export const DataGridUnusedPropsTest: React.FC = () => {
   // Column visibility toggle handler
   const handleColumnVisibilityToggle = (columnKey: string) => {
     console.log(`Toggle visibility for column ${columnKey}`);
-    setHiddenColumns(prev => 
-      prev.includes(columnKey) 
+    setHiddenColumns(prev =>
+      prev.includes(columnKey)
         ? prev.filter(key => key !== columnKey)
         : [...prev, columnKey]
     );
@@ -223,8 +224,8 @@ export const DataGridUnusedPropsTest: React.FC = () => {
   // Cell edit handler
   const handleCellEdit = (rowKey: string | number, field: string, newValue: any) => {
     console.log(`Cell edited: row ${rowKey}, field ${field}, new value ${newValue}`);
-    setData(prevData => 
-      prevData.map(item => 
+    setData(prevData =>
+      prevData.map(item =>
         item.id === rowKey ? { ...item, [field]: newValue } : item
       )
     );
@@ -257,9 +258,9 @@ export const DataGridUnusedPropsTest: React.FC = () => {
   return (
     <div style={{ padding: '20px' }}>
       <h2>DataGrid Unused Props Implementation Test</h2>
-      
+
       <h3>✅ All Previously Unused Props Now Implemented:</h3>
-      
+
       <div style={{ marginBottom: '20px', padding: '16px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
         <h4>Implemented Features:</h4>
         <ul style={{ lineHeight: '1.6' }}>
@@ -303,7 +304,7 @@ export const DataGridUnusedPropsTest: React.FC = () => {
       </div>
 
       <DataGridContainer
-        theme={sampleTheme as any}
+        theme={sampleTheme as ThemeTokens}
         dataSource={getFilteredData()}
         columns={getVisibleColumns()}
         rowKey="id"
@@ -315,7 +316,7 @@ export const DataGridUnusedPropsTest: React.FC = () => {
         selectionType="checkbox"
         dataGridId="test-unused-props"
         persistState={true}
-        
+
         // Newly implemented props
         columnWidths={columnWidths}
         onColumnResize={handleColumnResize}
@@ -335,7 +336,7 @@ export const DataGridUnusedPropsTest: React.FC = () => {
       />
 
       <h3>📋 Usage Examples:</h3>
-      
+
       <div style={{ backgroundColor: '#f8f9fa', padding: '16px', borderRadius: '8px', marginBottom: '20px' }}>
         <h4>1. Column Resizing:</h4>
         <pre>{`// Enable column resizing
@@ -411,7 +412,7 @@ const columns = [{
       </div>
 
       <h3>🎯 Implementation Summary:</h3>
-      
+
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
         <div>
           <h4>✅ Props Implemented:</h4>
@@ -424,7 +425,7 @@ const columns = [{
             <li><code>rowSelection</code> - Alternative selection prop</li>
           </ul>
         </div>
-        
+
         <div>
           <h4>🔧 Technical Features:</h4>
           <ul style={{ lineHeight: '1.6' }}>

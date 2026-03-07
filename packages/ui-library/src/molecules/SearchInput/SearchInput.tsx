@@ -512,7 +512,7 @@ class SearchInput extends PureComponent<ISearchInputProps, ISearchInputState> {
   /**
    * Render suggestions dropdown
    */
-  private rendersuggestionsDropdown = (theme: any): React.ReactNode => {
+  private rendersuggestionsDropdown = (theme: ThemeTokens): React.ReactNode => {
     const { suggestions, isLoading, errorMessage, selectedIndex, isDropdownOpen } = this.state;
 
     if (!isDropdownOpen) {

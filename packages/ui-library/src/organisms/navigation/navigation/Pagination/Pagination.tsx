@@ -154,7 +154,7 @@ class Pagination extends PureComponent<IPaginationProps & {
     onPageChange: (page: number) => void
   ): ReactNode => {
     const isFirst = currentPage === 1;
-    const buttonStyles = paginationButtonStyles(theme, size as any, isFirst || disabled, false);
+    const buttonStyles = paginationButtonStyles(theme, size as 'small' | 'medium' | 'large', isFirst || disabled, false);
 
     return (
       <button
@@ -165,7 +165,7 @@ class Pagination extends PureComponent<IPaginationProps & {
         title="Go to first page"
         type="button"
       >
-        <span className={paginationIconStyles(theme, size as any)}>«</span>
+        <span className={paginationIconStyles(theme, size as 'xs' | 'sm' | 'md' | 'lg')}>«</span>
       </button>
     );
   };
@@ -193,7 +193,7 @@ class Pagination extends PureComponent<IPaginationProps & {
         title="Go to last page"
         type="button"
       >
-        <span className={paginationIconStyles(theme, size as any)}>»</span>
+        <span className={paginationIconStyles(theme, size as 'xs' | 'sm' | 'md' | 'lg')}>»</span>
       </button>
     );
   };
@@ -209,7 +209,7 @@ class Pagination extends PureComponent<IPaginationProps & {
     onPageChange: (page: number) => void
   ): ReactNode => {
     const isFirst = currentPage === 1;
-    const buttonStyles = paginationButtonStyles(theme, size as any, isFirst || disabled, false);
+    const buttonStyles = paginationButtonStyles(theme, size as 'small' | 'medium' | 'large', isFirst || disabled, false);
 
     return (
       <button
@@ -220,7 +220,7 @@ class Pagination extends PureComponent<IPaginationProps & {
         title="Go to previous page"
         type="button"
       >
-        <span className={paginationIconStyles(theme, size as any)}>‹</span>
+        <span className={paginationIconStyles(theme, size as 'small' | 'medium' | 'large')}>‹</span>
       </button>
     );
   };

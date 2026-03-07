@@ -10,6 +10,7 @@
 
 import { ReactNode } from 'react';
 import { IBaseComponentProps } from '../../../../shared/base/BaseClassComponent';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Notification Skeleton variant types
@@ -37,7 +38,7 @@ export interface INotificationSkeletonProps extends Omit<IBaseComponentProps, 'r
   /** Custom className for content skeleton */
   contentClassName?: string;
   /** Theme object for token access */
-  theme?: any;
+  theme?: ThemeTokens;
   /** Test ID for testing */
   testId?: string;
   /** Custom skeleton renderer */

@@ -1,4 +1,5 @@
 import React, { PureComponent, ReactNode } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Extended props for EditPostForm presentational component
@@ -27,7 +28,7 @@ interface IEditPostFormPresentationalProps {
     minHeight?: string;
     placeholder?: string;
     showTitle?: boolean;
-    theme: any;
+    theme: ThemeTokens;
     testId?: string;
 }
 

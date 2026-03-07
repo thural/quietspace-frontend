@@ -1,5 +1,6 @@
 import React, { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
+import { ThemeTokens } from '@quiet-space/core-theming';
 import { IInfinateScrollContainerProps, IInfinateScrollContainerState } from './interfaces';
 import {
   infinateScrollContainerBaseStyles,
@@ -116,7 +117,7 @@ export class InfinateScrollContainer extends PureComponent<IInfinateScrollContai
   /**
    * Get container styles based on props and theme tokens
    */
-  private getContainerStyles = (theme?: any) => {
+  private getContainerStyles = (theme?: ThemeTokens) => {
     return css`
       ${infinateScrollContainerBaseStyles(theme)}
       ${infinateScrollResponsiveStyles(theme)}
@@ -126,14 +127,14 @@ export class InfinateScrollContainer extends PureComponent<IInfinateScrollContai
   /**
    * Get scroll trigger styles
    */
-  private getScrollTriggerStyles = (theme?: any) => {
+  private getScrollTriggerStyles = (theme?: ThemeTokens) => {
     return scrollTriggerStyles(theme);
   };
 
   /**
    * Get loading container styles
    */
-  private getLoadingContainerStyles = (theme?: any) => {
+  private getLoadingContainerStyles = (theme?: ThemeTokens) => {
     return loadingContainerStyles(theme);
   };
 

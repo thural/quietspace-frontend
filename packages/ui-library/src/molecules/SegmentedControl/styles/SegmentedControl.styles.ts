@@ -57,7 +57,7 @@ export const createSegmentedButtonStyles = (
     if (disabled) return theme.colors.background.tertiary;
     if (active) {
       const [category, shade] = color.split('.');
-      return (theme.colors as any)[category]?.[shade] || theme.colors.brand[500];
+      return (theme.colors as Record<string, Record<string, string>>)[category]?.[shade] || theme.colors.brand[500];
     }
     return 'transparent';
   })()};

@@ -9,6 +9,7 @@
  * @version 3.1.1 - Fixed lifecycle forwarding, removed unsafe theme getter, improved types
  */
 import { Component, CSSProperties, MouseEvent, PureComponent, ReactNode } from 'react';
+import { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Base component props for all class-based components
@@ -70,7 +71,7 @@ export interface IBaseComponentState {
  */
 export interface IPureComponentProps extends IBaseComponentProps {
   /** Theme object for styling */
-  theme?: any;
+  theme?: ThemeTokens;
 }
 
 /**
