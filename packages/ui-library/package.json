@@ -58,7 +58,8 @@
   },
   "engines": {
     "bun": ">=1.0.0",
-    "node": ">=24.14.0"
+    "node": ">=24.14.0",
+    "npm": ">=11.0.0"
   },
   "devDependencies": {
     "@storybook/addon-docs": "^10.2.9",
