@@ -11,10 +11,6 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite build --watch"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "engines": {
     "bun": ">=1.0.0",
@@ -23,30 +19,18 @@
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3",
-    "vite": "^7.3.1",
+    "vite": "^8.0.0",
     "vite-plugin-dts": "^4.5.4",
     "react": "^19.2.4",
     "@types/react": "^19.0.0",
     "@types/node": "^25.3.0"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     }
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "license": "UNLICENSED",
   "peerDependencies": {
@@ -60,13 +44,5 @@
     "@quiet-space/core-data-service": "workspace:*",
     "@quiet-space/core-error": "workspace:*",
     "@quiet-space/core-state-management": "workspace:*"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   }
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
 }

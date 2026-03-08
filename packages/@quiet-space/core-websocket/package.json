@@ -17,54 +17,30 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "dependencies": {
     "@quiet-space/core-contracts": "file:../core-contracts",
     "@quiet-space/core-dependency-injection": "file:../core-dependency-injection",
     "sockjs-client": "^1.6.1",
     "stompjs": "^2.3.3"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "devDependencies": {
     "@types/sockjs-client": "^1.5.4",
     "@types/stompjs": "^2.3.10",
     "typescript": "^5.9.3",
-    "vite": "^7.3.1",
+    "vite": "^8.0.0",
     "vite-plugin-dts": "^4.5.4"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.esm.js",
       "require": "./dist/index.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     }
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "keywords": [
     "websocket",
@@ -75,8 +51,4 @@
   ],
   "author": "thural",
   "license": "UNLICENSED"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
 }
