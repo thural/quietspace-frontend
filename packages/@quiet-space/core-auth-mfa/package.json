@@ -14,7 +14,7 @@
     "clean": "rimraf dist"
   },
   "engines": {
-    "bun": ">=1.0.0",
+    "bun": "1.3.10",
     "node": ">=24.14.0"
   },
   "dependencies": {},
