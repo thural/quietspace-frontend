@@ -8,15 +8,9 @@
 interface PlatformPluginOptions {
   include: string[];
   exclude: string[];
-  platforms: {
-    web: Record<string, Record<string, string>>;
-    windows: Record<string, Record<string, string>>;
-    macos: Record<string, Record<string, string>>;
-    linux: Record<string, Record<string, string>>;
-    ios: Record<string, Record<string, string>>;
-    android: Record<string, Record<string, string>>;
-  };
-  currentPlatform: 'web' | 'windows' | 'macos' | 'linux' | 'ios' | 'android';
+  platform: 'web' | 'windows' | 'macos' | 'linux' | 'ios' | 'android';
+  featurePatterns: Record<string, Record<string, string>>;
+  outputDir: string;
 }
 
 export class PlatformAwareFeatureDetectionPlugin {
@@ -36,19 +30,19 @@ export class PlatformAwareFeatureDetectionPlugin {
           }
         });
       });
-      
+
       compilation.hooks.optimizeCodeGeneration.tap('PlatformAwareDetection', () => {
         this.generateComponentFeatureFlags(compilation);
       });
     });
   }
-  
+
   // 🎯 PLATFORM-SPECIFIC ANALYSIS
   private analyzeComponent(module: any) {
     const source = module.source();
     const componentPath = module.resource;
     const componentName = this.getComponentName(componentPath).toLowerCase();
-    const patterns = this.options.platforms[this.options.currentPlatform][componentName] || {};
+    const patterns = this.options.featurePatterns[componentName] || {};
 
     const features = new Set<string>();
     for (const [feature, patternStr] of Object.entries(patterns)) {
@@ -60,15 +54,15 @@ export class PlatformAwareFeatureDetectionPlugin {
 
     this.componentFeatures.set(componentPath, features);
   }
-  
+
   // 🎯 PLATFORM-SPECIFIC FLAG GENERATION
   private generateComponentFeatureFlags(compilation: any) {
     this.componentFeatures.forEach((features, componentPath) => {
       const componentName = this.getComponentName(componentPath).toUpperCase();
-      const platform = this.options.currentPlatform.toUpperCase();
+      const platform = this.options.platform.toUpperCase();
       const featureFlags: Record<string, boolean> = {};
 
-      const patterns = this.options.platforms[this.options.currentPlatform][componentName.toLowerCase()] || {};
+      const patterns = this.options.featurePatterns[componentName.toLowerCase()] || {};
       for (const feature of Object.keys(patterns)) {
         const flagSuffix = feature.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase();
         featureFlags[`ENABLE_${platform}_${componentName}_${flagSuffix}`] = features.has(feature);
@@ -77,7 +71,7 @@ export class PlatformAwareFeatureDetectionPlugin {
       this.injectComponentFeatureFlags(compilation, featureFlags);
     });
   }
-  
+
   // 🎯 DYNAMIC COMPONENT NAME EXTRACTION
   private getComponentName(resource: string): string {
     const match = resource.match(/\/([^\/]+)\.(shared|web|windows|macos|linux|ios|android)\.tsx?$/);
@@ -90,7 +84,7 @@ export class PlatformAwareFeatureDetectionPlugin {
     }
     return (isBase ? 'BASE' + name : name);
   }
-  
+
   // 🎯 PLATFORM-AWARE FILE DETECTION
   private isComponentFile(resource: string): boolean {
     if (!resource) return false;

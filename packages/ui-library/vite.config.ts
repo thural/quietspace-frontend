@@ -5,7 +5,7 @@ import dts from 'vite-plugin-dts';
 import { PlatformAwareFeatureDetectionPlugin } from './vite/plugins/platform-aware-feature-detection';
 
 // 🎯 PLATFORM-SPECIFIC FEATURE PATTERNS
-const webFeaturePatterns = {
+const webFeaturePatterns: Record<string, string> = {
   analytics: 'onAnalytics=',
   formIntegration: 'onFormChange=',
   validation: 'onValidation=',
@@ -15,7 +15,7 @@ const webFeaturePatterns = {
   webNavigation: 'onNavigate='
 };
 
-const windowsFeaturePatterns = {
+const windowsFeaturePatterns: Record<string, string> = {
   analytics: 'onAnalytics=',
   formIntegration: 'onFormChange=',
   validation: 'onValidation=',
@@ -26,7 +26,7 @@ const windowsFeaturePatterns = {
   systemIntegration: 'onSystemEvent='
 };
 
-const macosFeaturePatterns = {
+const macosFeaturePatterns: Record<string, string> = {
   analytics: 'onAnalytics=',
   formIntegration: 'onFormChange=',
   validation: 'onValidation=',
@@ -37,7 +37,7 @@ const macosFeaturePatterns = {
   systemIntegration: 'onSystemEvent='
 };
 
-const linuxFeaturePatterns = {
+const linuxFeaturePatterns: Record<string, string> = {
   analytics: 'onAnalytics=',
   formIntegration: 'onFormChange=',
   validation: 'onValidation=',
@@ -48,134 +48,155 @@ const linuxFeaturePatterns = {
   systemIntegration: 'onSystemEvent='
 };
 
-const iosFeaturePatterns = {
+const iosFeaturePatterns: Record<string, string> = {
   analytics: 'onAnalytics=',
   formIntegration: 'onFormChange=',
   validation: 'onValidation=',
   focusManagement: 'enableFocusManagement=',
   publicAPI: 'publicAPI=',
   iosSpecific: 'onIOSPress=',
-  hapticFeedback: 'onHapticFeedback='
+  hapticFeedback: 'hapticFeedback=',
+  systemIntegration: 'onSystemEvent='
 };
 
-const androidFeaturePatterns = {
+const androidFeaturePatterns: Record<string, string> = {
   analytics: 'onAnalytics=',
   formIntegration: 'onFormChange=',
   validation: 'onValidation=',
   focusManagement: 'enableFocusManagement=',
   publicAPI: 'publicAPI=',
   androidSpecific: 'onAndroidPress=',
-  materialDesign: 'onMaterialEvent='
+  materialDesign: 'materialDesign=',
+  systemIntegration: 'onSystemEvent='
 };
 
-export default defineConfig(({ mode }) => {
-  const platform = process.env.PLATFORM || 'web'; // 'web' | 'windows' | 'macos' | 'linux' | 'ios' | 'android'
+// 🎯 PLATFORM CONFIGURATION
+const platform = process.env.PLATFORM || 'web';
 
-  const platformPatterns = {
-    web: webFeaturePatterns,
-    windows: windowsFeaturePatterns,
-    macos: macosFeaturePatterns,
-    linux: linuxFeaturePatterns,
-    ios: iosFeaturePatterns,
-    android: androidFeaturePatterns
-  };
+const platformPatterns: Record<string, Record<string, string>> = {
+  web: webFeaturePatterns,
+  windows: windowsFeaturePatterns,
+  macos: macosFeaturePatterns,
+  linux: linuxFeaturePatterns,
+  ios: iosFeaturePatterns,
+  android: androidFeaturePatterns
+};
 
-  return {
-    plugins: [
-      react(),
-      new PlatformAwareFeatureDetectionPlugin({
-        include: ['src/**/*.{ts,tsx,js,jsx}'],
-        exclude: ['node_modules/**/*', 'dist/**/*'],
-        platforms: platformPatterns,
-        currentPlatform: platform
-      }),
-      dts({
-        include: ['src/**/*'],
-        exclude: ['src/**/*.test.tsx', 'src/**/*.stories.tsx'],
-        insertTypesEntry: true,
-        rollupTypes: true
-      })
-    ],
-    optimizeDeps: {
-      include: ['react', 'react-dom', 'react-native', 'react-native-web'],
-      force: true
-    },
-    build: {
-      lib: {
-        entry: {
-          // 🎯 PLATFORM-SPECIFIC ENTRY POINTS
-          index: resolve(__dirname, `src/index.${platform}.ts`)
-        },
-        name: 'QuietSpaceUILibrary',
-        fileName: (format, entryName) => {
-          // 🎯 PLATFORM-SPECIFIC OUTPUT NAMING
-          return `${entryName}-${platform}.${format}.js`;
-        },
-        formats: ['es', 'cjs']
-      },
-      // 🚀 VITE 8 + ROLLDOWN OPTIMIZATIONS
-      target: 'esnext',
-      minify: 'esbuild',
-      sourcemap: true,
-      rollupOptions: {
-        external: [
-          'react',
-          'react-dom',
-          'react-native',
-          'react-native-web',
-          '@emotion/css',
-          '@quiet-space/core-theming',
-          '@shared/ui/components',
-          '@shared/components/base/BaseClassComponent',
-          '@/core/modules/theming',
-          '@/shared/components'
-        ],
-        output: {
-          globals: {
-            'react': 'React',
-            'react-dom': 'ReactDOM',
-            'react-native': 'ReactNative',
-            '@emotion/css': 'emotionCss'
-          },
-          // 🎯 PLATFORM-SPECIFIC CHUNKS
-          manualChunks: {
-            [`BaseButton-${platform}`]: [`src/components/Button/BaseButton.shared`],
-            [`Button-${platform}`]: [`src/components/Button/Button.${platform}`],
-            [`BaseInput-${platform}`]: [`src/components/Input/BaseInput.shared`],
-            [`Input-${platform}`]: [`src/components/Input/Input.${platform}`]
-          },
-          assetFileNames: (assetInfo) => {
-            if (assetInfo.name === 'style.css') return `index-${platform}.css`;
-            return `${assetInfo.name}-${platform}` || `asset-${platform}`;
-          }
-        }
-      },
-      sourcemap: true,
-      minify: 'esbuild',
-      target: 'esnext',
-      cssCodeSplit: true
-    },
-    // � VITE 8 + ROLLDOWN OPTIMIZATIONS
-    optimizeDeps: {
-      include: ['react', 'react-dom', 'react-native', 'react-native-web'],
-      force: true
-    },
-    // � COMPILE-TIME PLATFORM CONSTANTS
-    define: {
-      'process.env.PLATFORM': JSON.stringify(platform),
-      'IS_WEB_BUILD': JSON.stringify(platform === 'web'),
-      'IS_WINDOWS_BUILD': JSON.stringify(platform === 'windows'),
-      'IS_MACOS_BUILD': JSON.stringify(platform === 'macos'),
-      'IS_LINUX_BUILD': JSON.stringify(platform === 'linux'),
-      'IS_IOS_BUILD': JSON.stringify(platform === 'ios'),
-      'IS_ANDROID_BUILD': JSON.stringify(platform === 'android'),
-      'PLATFORM_NAME': JSON.stringify(platform.toUpperCase()),
-      'PLATFORM_SUFFIX': JSON.stringify(`.${platform}`)
-    },
-    resolve: {
-      alias: {
-        '@': resolve(__dirname, 'src')
+const currentPlatformPatterns = platformPatterns[platform] || webFeaturePatterns;
+
+// 🎯 GET DIRECTORY NAME
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = resolve(__filename, '..');
+
+// 🎯 VITE CONFIGURATION
+export default defineConfig({
+  plugins: [
+    react({
+      jsxImportSource: '@emotion/react',
+      babel: {
+        plugins: ['@emotion/babel-plugin']
       }
+    }),
+    dts({
+      insertTypesEntry: true,
+      rollupTypes: true
+    }),
+    new PlatformAwareFeatureDetectionPlugin({
+      platform,
+      featurePatterns: currentPlatformPatterns,
+      outputDir: `dist/${platform}`
+    })
+  ],
+
+  // 🎯 BUILD CONFIGURATION
+  build: {
+    lib: {
+      entry: resolve(__dirname, `src/index.${platform}.ts`),
+      name: 'QuietSpaceUILibrary',
+      formats: ['es', 'cjs'],
+      fileName: (format: string, entryName: string) => {
+        return `${entryName}.${format === 'es' ? 'esm' : 'cjs'}.js`;
+      }
+    },
+    rollupOptions: {
+      external: [
+        'react',
+        'react-dom',
+        'react-native',
+        'react-native-web',
+        '@emotion/css'
+      ],
+      output: {
+        globals: {
+          'react': 'React',
+          'react-dom': 'ReactDOM',
+          'react-native': 'ReactNative',
+          'react-native-web': 'ReactNativeWeb',
+          '@emotion/css': 'emotionCSS'
+        },
+        manualChunks: {
+          'button': ['src/components/Button'],
+          'input': ['src/components/Input'],
+          'card': ['src/components/Card'],
+          'modal': ['src/components/Modal'],
+          'shared': ['src/shared']
+        },
+        assetFileNames: (assetInfo: any) => {
+          return `assets/${platform}/[name].[hash][extname]`;
+        }
+      }
+    },
+    sourcemap: true,
+    minify: 'esbuild',
+    target: 'esnext'
+  },
+
+  // 🎯 OPTIMIZATION
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'react-native',
+      'react-native-web',
+      '@emotion/css'
+    ],
+    exclude: ['@quiet-space/core-*']
+  },
+
+  // 🎯 RESOLUTION
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src'),
+      '@/components': resolve(__dirname, 'src/components'),
+      '@/shared': resolve(__dirname, 'src/shared'),
+      '@/utils': resolve(__dirname, 'src/utils')
     }
-  };
+  },
+
+  // 🎯 COMPILER OPTIONS
+  define: {
+    'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV || 'development'),
+    'process.env.PLATFORM': JSON.stringify(platform),
+    'IS_WEB_BUILD': platform === 'web',
+    'IS_WINDOWS_BUILD': platform === 'windows',
+    'IS_MACOS_BUILD': platform === 'macos',
+    'IS_LINUX_BUILD': platform === 'linux',
+    'IS_IOS_BUILD': platform === 'ios',
+    'IS_ANDROID_BUILD': platform === 'android',
+    'IS_DESKTOP_BUILD': ['windows', 'macos', 'linux'].includes(platform),
+    'IS_MOBILE_BUILD': ['ios', 'android'].includes(platform)
+  },
+
+  // 🎯 DEVELOPMENT SERVER
+  server: {
+    port: 5000,
+    open: false,
+    cors: true
+  },
+
+  // 🎯 PREVIEW SERVER
+  preview: {
+    port: 5001,
+    open: false
+  }
 });
