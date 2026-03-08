@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
 import dts from 'vite-plugin-dts';
 import { PlatformAwareFeatureDetectionPlugin } from './vite/plugins/platform-aware-feature-detection';
+import { fileURLToPath } from 'url';
 
 // 🎯 PLATFORM-SPECIFIC FEATURE PATTERNS
 const webFeaturePatterns: Record<string, string> = {
@@ -98,6 +99,7 @@ export default defineConfig({
       }
     }),
     dts({
+      outDir: `dist/${platform}/types`,
       insertTypesEntry: true,
       rollupTypes: true
     }),
@@ -110,6 +112,7 @@ export default defineConfig({
 
   // 🎯 BUILD CONFIGURATION
   build: {
+    outDir: `dist/${platform}`,
     lib: {
       entry: resolve(__dirname, `src/index.${platform}.ts`),
       name: 'QuietSpaceUILibrary',
@@ -124,7 +127,8 @@ export default defineConfig({
         'react-dom',
         'react-native',
         'react-native-web',
-        '@emotion/css'
+        '@emotion/css',
+        /@quiet-space\/core-.*/
       ],
       output: {
         globals: {
