@@ -72,7 +72,8 @@ const androidFeaturePatterns: Record<string, string> = {
 };
 
 // 🎯 PLATFORM CONFIGURATION
-const platform = process.env.PLATFORM || 'web';
+type Platform = 'web' | 'windows' | 'macos' | 'linux' | 'ios' | 'android';
+const platform = (process.env.PLATFORM || 'web') as Platform;
 
 const platformPatterns: Record<string, Record<string, string>> = {
   web: webFeaturePatterns,
