@@ -52,10 +52,10 @@
   },
   "devDependencies": {
     "@microsoft/api-extractor": "^7.57.3",
-    "@typescript-eslint/eslint-plugin": "^8.7.0",
-    "@typescript-eslint/parser": "^8.7.0",
-    "eslint": "^10.0.1",
-    "prettier": "^3.4.2"
+    "@typescript-eslint/eslint-plugin": "^8.56.1",
+    "@typescript-eslint/parser": "^8.56.1",
+    "eslint": "^10.0.3",
+    "prettier": "^3.8.1"
   },
   "engines": {
     "bun": ">=1.0.0",

@@ -17,141 +17,81 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "dependencies": {
     "zod": "^4.3.6",
     "zod-validation-error": "^5.0.0"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "devDependencies": {
     "rollup-plugin-visualizer": "^7.0.0",
     "typescript": "^5.9.3",
-    "vite": "^7.3.1",
+    "vite": "^8.0.0",
     "vite-plugin-dts": "^4.5.4"
+  },
   "engines": {
     "bun": ">=1.0.0",
     "node": ">=24.14.0"
-  },
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./basic": {
       "types": "./dist/basic.d.ts",
       "import": "./dist/basic.es.js",
       "require": "./dist/basic.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./mfa": {
       "types": "./dist/mfa.d.ts",
       "import": "./dist/mfa.es.js",
       "require": "./dist/mfa.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./providers": {
       "types": "./dist/providers.d.ts",
       "import": "./dist/providers.es.js",
       "require": "./dist/providers.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./security": {
       "types": "./dist/security.d.ts",
       "import": "./dist/security.es.js",
       "require": "./dist/security.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./workflows": {
       "types": "./dist/workflows.d.ts",
       "import": "./dist/workflows.es.js",
       "require": "./dist/workflows.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./essentials": {
       "types": "./dist/essentials.d.ts",
       "import": "./dist/essentials.es.js",
       "require": "./dist/essentials.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./orchestrator": {
       "types": "./dist/orchestrator.d.ts",
       "import": "./dist/orchestrator.es.js",
       "require": "./dist/orchestrator.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./jwt-provider": {
       "types": "./dist/jwt-provider.d.ts",
       "import": "./dist/jwt-provider.es.js",
       "require": "./dist/jwt-provider.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./totp": {
       "types": "./dist/totp.d.ts",
       "import": "./dist/totp.es.js",
       "require": "./dist/totp.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     },
     "./rate-limiter": {
       "types": "./dist/rate-limiter.d.ts",
       "import": "./dist/rate-limiter.es.js",
       "require": "./dist/rate-limiter.cjs.js"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
     }
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
   },
   "keywords": [
     "authentication",
@@ -164,8 +104,4 @@
   ],
   "author": "thural",
   "license": "UNLICENSED"
-  "engines": {
-    "bun": ">=1.0.0",
-    "node": ">=24.14.0"
-  },
 }
