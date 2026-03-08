@@ -12,19 +12,43 @@
     "build": "vite build",
     "dev": "vite build --watch",
     "clean": "rimraf dist"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
+  },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
   },
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3",
     "vite": "^7.3.1",
     "vite-plugin-dts": "^4.5.4"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     }
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "license": "UNLICENSED"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
 }

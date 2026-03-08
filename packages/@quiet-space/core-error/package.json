@@ -17,48 +17,92 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
+  },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
   },
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3",
     "vite": "^7.3.1",
     "vite-plugin-dts": "^4.5.4"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./types": {
       "types": "./dist/error.types.d.ts",
       "import": "./dist/error.types.es.js",
       "require": "./dist/error.types.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./classes": {
       "types": "./dist/error.classes.d.ts",
       "import": "./dist/error.classes.es.js",
       "require": "./dist/error.classes.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./handlers": {
       "types": "./dist/error.handlers.d.ts",
       "import": "./dist/error.handlers.es.js",
       "require": "./dist/error.handlers.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./messages": {
       "types": "./dist/error.messages.d.ts",
       "import": "./dist/error.messages.es.js",
       "require": "./dist/error.messages.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./factories": {
       "types": "./dist/error.factories.d.ts",
       "import": "./dist/error.factories.es.js",
       "require": "./dist/error.factories.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     }
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "keywords": [
     "error-handling",
@@ -68,4 +112,8 @@
   ],
   "author": "thural",
   "license": "UNLICENSED"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
 }

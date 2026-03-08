@@ -31,6 +31,10 @@
       "require": "./dist/index.cjs.js"
     }
   },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thural/QuietSpace-Frontend.git"

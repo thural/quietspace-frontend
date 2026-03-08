@@ -13,39 +13,79 @@
     "build": "vite build",
     "dev": "vite build --watch",
     "clean": "rimraf dist"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
+  },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
   },
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3",
     "unplugin-dts": "^1.0.0-beta.6",
     "vite": "^7.3.1"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./oauth": {
       "types": "./dist/oauth.d.ts",
       "import": "./dist/oauth.es.js",
       "require": "./dist/oauth.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./social": {
       "types": "./dist/social.d.ts",
       "import": "./dist/social.es.js",
       "require": "./dist/social.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./enterprise": {
       "types": "./dist/enterprise.d.ts",
       "import": "./dist/enterprise.es.js",
       "require": "./dist/enterprise.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./lazy": {
       "types": "./dist/lazy.d.ts",
       "import": "./dist/lazy.es.js",
       "require": "./dist/lazy.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     }
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "license": "UNLICENSED"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
 }

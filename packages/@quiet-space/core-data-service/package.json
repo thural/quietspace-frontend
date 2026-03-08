@@ -17,38 +17,74 @@
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts",
     "lint:fix": "eslint src --ext .ts --fix"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
+  },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
   },
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3",
     "vite": "^7.3.1",
     "vite-plugin-dts": "^4.5.4"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./repository": {
       "types": "./dist/repository.d.ts",
       "import": "./dist/repository.es.js",
       "require": "./dist/repository.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./query": {
       "types": "./dist/query.d.ts",
       "import": "./dist/query.es.js",
       "require": "./dist/query.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./sync": {
       "types": "./dist/sync.d.ts",
       "import": "./dist/sync.es.js",
       "require": "./dist/sync.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     }
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/thural/QuietSpace-Frontend.git"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "keywords": [
     "data-service",
@@ -59,4 +95,8 @@
   ],
   "author": "thural",
   "license": "UNLICENSED"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
 }

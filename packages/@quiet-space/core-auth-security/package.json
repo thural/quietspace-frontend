@@ -13,39 +13,79 @@
     "build": "vite build",
     "dev": "vite build --watch",
     "clean": "rimraf dist"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
+  },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
   },
   "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3",
     "unplugin-dts": "^1.0.0-beta.6",
     "vite": "^7.3.1"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.es.js",
       "require": "./dist/index.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./rate-limiter": {
       "types": "./dist/rate-limiter.d.ts",
       "import": "./dist/rate-limiter.es.js",
       "require": "./dist/rate-limiter.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./encryption": {
       "types": "./dist/encryption.d.ts",
       "import": "./dist/encryption.es.js",
       "require": "./dist/encryption.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./audit": {
       "types": "./dist/audit.d.ts",
       "import": "./dist/audit.es.js",
       "require": "./dist/audit.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     },
     "./lazy": {
       "types": "./dist/lazy.d.ts",
       "import": "./dist/lazy.es.js",
       "require": "./dist/lazy.cjs.js"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
     }
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   },
   "license": "UNLICENSED"
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
 }

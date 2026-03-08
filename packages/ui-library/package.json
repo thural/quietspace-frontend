@@ -14,29 +14,51 @@
   "scripts": {
     "build": "vite build",
     "build:watch": "vite build --watch",
+    "build:web": "PLATFORM=web vite build",
+    "build:windows": "PLATFORM=windows vite build",
+    "build:macos": "PLATFORM=macos vite build",
+    "build:linux": "PLATFORM=linux vite build",
+    "build:ios": "PLATFORM=ios vite build",
+    "build:android": "PLATFORM=android vite build",
+    "build:desktop": "vite build:windows && vite build:macos && vite build:linux",
+    "build:mobile": "vite build:ios && vite build:android",
+    "build:all": "vite build:web && vite build:desktop && vite build:mobile",
+    "dev": "vite dev",
+    "dev:web": "PLATFORM=web vite dev",
+    "dev:windows": "PLATFORM=windows vite dev",
+    "dev:macos": "PLATFORM=macos vite dev",
+    "dev:linux": "PLATFORM=linux vite dev",
+    "dev:ios": "PLATFORM=ios vite dev",
+    "dev:android": "PLATFORM=android vite dev",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
     "type-check": "tsc --noEmit",
     "lint": "eslint src --ext .ts,.tsx",
     "lint:fix": "eslint src --ext .ts,.tsx --fix",
-    "catalog:generate": "bun scripts/generateCatalog.ts",
-    "catalog:validate": "bun -e \"import('./src/utils/componentDiscovery').then(m => new m.ComponentDiscovery().validateStructure())\"",
-    "imports:validate": "bun scripts/validateImports.ts",
-    "validate": "bun run imports:validate && bun run catalog:validate",
+    "catalog:generate": "node scripts/generateCatalog.ts",
+    "catalog:validate": "node -e \"import('./src/utils/componentDiscovery').then(m => new m.ComponentDiscovery().validateStructure())\"",
+    "imports:validate": "node scripts/validateImports.ts",
+    "validate": "node run imports:validate && node run catalog:validate",
     "validate:typescript": "tsc --noEmit",
-    "validate:all": "bun run validate:typescript && bun run validate:imports",
-    "validate:target": "bun scripts/validateTargetFiles.ts"
+    "validate:all": "node run validate:typescript && node run validate:imports",
+    "validate:target": "node scripts/validateTargetFiles.ts"
   },
   "dependencies": {
-    "@emotion/css": "^11.13.5"
+    "@emotion/css": "^11.13.5",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-native": "^0.84.1",
+    "react-native-web": "^0.20.0"
   },
   "peerDependencies": {
     "@quiet-space/core-authentication": "file:../@quiet-space/core-authentication",
-    "@quiet-space/core-authentication/essentials": "file:../@quiet-space/core-authentication",
-    "@quiet-space/core-authentication/totp": "file:../@quiet-space/core-authentication",
     "@quiet-space/core-theming": "file:../@quiet-space/core-theming",
     "react": "^19.2.4",
     "react-dom": "^19.2.4"
+  },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
   },
   "devDependencies": {
     "@storybook/addon-docs": "^10.2.9",
@@ -45,37 +67,118 @@
     "@storybook/test": "^8.6.15",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
+    "@types/react-native": "^0.84.0",
     "eslint": "^10.0.1",
     "storybook": "^10.2.9",
     "typescript": "^5.9.3",
-    "vite": "^7.3.1",
+    "vite": "^8.0.0",
     "vite-plugin-dts": "^4.5.4"
   },
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.esm.js",
-      "require": "./dist/index.cjs.js"
+      "web": {
+        "types": "./dist/web/index.d.ts",
+        "import": "./dist/web/index.esm.js",
+        "require": "./dist/web/index.cjs.js"
+      },
+      "windows": {
+        "types": "./dist/windows/index.d.ts",
+        "import": "./dist/windows/index.esm.js",
+        "require": "./dist/windows/index.cjs.js"
+      },
+      "macos": {
+        "types": "./dist/macos/index.d.ts",
+        "import": "./dist/macos/index.esm.js",
+        "require": "./dist/macos/index.cjs.js"
+      },
+      "linux": {
+        "types": "./dist/linux/index.d.ts",
+        "import": "./dist/linux/index.esm.js",
+        "require": "./dist/linux/index.cjs.js"
+      },
+      "ios": {
+        "types": "./dist/ios/index.d.ts",
+        "import": "./dist/ios/index.esm.js",
+        "require": "./dist/ios/index.cjs.js"
+      },
+      "android": {
+        "types": "./dist/android/index.d.ts",
+        "import": "./dist/android/index.esm.js",
+        "require": "./dist/android/index.cjs.js"
+      },
+      "types": "./dist/web/index.d.ts",
+      "import": "./dist/web/index.esm.js",
+      "require": "./dist/web/index.cjs.js"
     },
     "./atoms": {
-      "types": "./dist/atoms.d.ts",
-      "import": "./dist/atoms.esm.js",
-      "require": "./dist/atoms.cjs.js"
+      "web": {
+        "types": "./dist/web/atoms.d.ts",
+        "import": "./dist/web/atoms.esm.js",
+        "require": "./dist/web/atoms.cjs.js"
+      },
+      "windows": {
+        "types": "./dist/windows/atoms.d.ts",
+        "import": "./dist/windows/atoms.esm.js",
+        "require": "./dist/windows/atoms.cjs.js"
+      },
+      "macos": {
+        "types": "./dist/macos/atoms.d.ts",
+        "import": "./dist/macos/atoms.esm.js",
+        "require": "./dist/macos/atoms.cjs.js"
+      },
+      "linux": {
+        "types": "./dist/linux/atoms.d.ts",
+        "import": "./dist/linux/atoms.esm.js",
+        "require": "./dist/linux/atoms.cjs.js"
+      },
+      "ios": {
+        "types": "./dist/ios/atoms.d.ts",
+        "import": "./dist/ios/atoms.esm.js",
+        "require": "./dist/ios/atoms.cjs.js"
+      },
+      "android": {
+        "types": "./dist/android/atoms.d.ts",
+        "import": "./dist/android/atoms.esm.js",
+        "require": "./dist/android/atoms.cjs.js"
+      },
+      "types": "./dist/web/atoms.d.ts",
+      "import": "./dist/web/atoms.esm.js",
+      "require": "./dist/web/atoms.cjs.js"
     },
-    "./molecules": {
-      "types": "./dist/molecules.d.ts",
-      "import": "./dist/molecules.esm.js",
-      "require": "./dist/molecules.cjs.js"
-    },
-    "./organisms": {
-      "types": "./dist/organisms.d.ts",
-      "import": "./dist/organisms.esm.js",
-      "require": "./dist/organisms.cjs.js"
-    },
-    "./templates": {
-      "types": "./dist/templates.d.ts",
-      "import": "./dist/templates.esm.js",
-      "require": "./dist/templates.cjs.js"
+    "./Button": {
+      "web": {
+        "types": "./dist/web/components/Button/Button.web.d.ts",
+        "import": "./dist/web/components/Button/Button.web.esm.js",
+        "require": "./dist/web/components/Button/Button.web.cjs.js"
+      },
+      "windows": {
+        "types": "./dist/windows/components/Button/Button.windows.d.ts",
+        "import": "./dist/windows/components/Button/Button.windows.esm.js",
+        "require": "./dist/windows/components/Button/Button.windows.cjs.js"
+      },
+      "macos": {
+        "types": "./dist/macos/components/Button/Button.macos.d.ts",
+        "import": "./dist/macos/components/Button/Button.macos.esm.js",
+        "require": "./dist/macos/components/Button/Button.macos.cjs.js"
+      },
+      "linux": {
+        "types": "./dist/linux/components/Button/Button.linux.d.ts",
+        "import": "./dist/linux/components/Button/Button.linux.esm.js",
+        "require": "./dist/linux/components/Button/Button.linux.cjs.js"
+      },
+      "ios": {
+        "types": "./dist/ios/components/Button/Button.ios.d.ts",
+        "import": "./dist/ios/components/Button/Button.ios.esm.js",
+        "require": "./dist/ios/components/Button/Button.ios.cjs.js"
+      },
+      "android": {
+        "types": "./dist/android/components/Button/Button.android.d.ts",
+        "import": "./dist/android/components/Button/Button.android.esm.js",
+        "require": "./dist/android/components/Button/Button.android.cjs.js"
+      },
+      "types": "./dist/web/components/Button/Button.web.d.ts",
+      "import": "./dist/web/components/Button/Button.web.esm.js",
+      "require": "./dist/web/components/Button/Button.web.cjs.js"
     },
     "./styles": {
       "types": "./dist/styles.d.ts",

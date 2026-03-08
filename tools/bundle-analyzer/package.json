@@ -17,6 +17,10 @@
   "devDependencies": {
     "@types/node": "^25.3.0"
   },
+  "engines": {
+    "bun": ">=1.0.0",
+    "node": ">=24.14.0"
+  },
   "files": [
     "dist",
     "reports"
