@@ -322,7 +322,7 @@ When contributing to the core authentication system:
 
 ## 📄 **License**
 
-MIT License - see LICENSE file for details.
+Proprietary software - see main project LICENSE.md file for details.
 - `createTestAuth()` - Test authentication system
 
 ### IAuthOrchestrator

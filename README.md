@@ -406,7 +406,7 @@ All documentation has been consolidated into a well-organized structure to elimi
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is proprietary software - see the LICENSE.md file for details.
 
 ## Acknowledgments
 
