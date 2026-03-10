@@ -162,9 +162,9 @@ export abstract class BaseClassComponent<
 
   /**
    * Required: Provide initial state specific to component
-   * Forces subclasses to implement proper state initialization
+   * Forces subclasses to implement proper state initialization with full type safety
    * 
-   * @returns {Partial<S>} Initial state
+   * @returns {Partial<S>} Initial state (partial state)
    * @abstract
    * @protected
    */
@@ -218,7 +218,8 @@ export abstract class BaseClassComponent<
   }
 
   /**
-   * Optional shouldComponentUpdate with default behavior
+   * Optional shouldComponentUpdate with default shallow comparison
+   * Provides easy performance tuning without forcing manual implementation
    * Can be overridden for custom update logic
    * 
    * @param {Readonly<P>} nextProps - Next props
@@ -226,9 +227,24 @@ export abstract class BaseClassComponent<
    * @returns {boolean} Whether component should update
    */
   shouldComponentUpdate(nextProps: Readonly<P>, nextState: Readonly<S>): boolean {
-    // Default shallow comparison (PureComponent behavior)
-    // Override for custom logic if needed
-    return true;
+    // Default: shallow compare props & state (like PureComponent)
+    // Check props
+    const currentKeys = Object.keys(this.props);
+    const nextKeys = Object.keys(nextProps);
+    if (currentKeys.length !== nextKeys.length) return true;
+    for (const key of currentKeys) {
+      if ((this.props as any)[key] !== (nextProps as any)[key]) return true;
+    }
+
+    // Check state
+    const currentStateKeys = Object.keys(this.state);
+    const nextStateKeys = Object.keys(nextState);
+    if (currentStateKeys.length !== nextStateKeys.length) return true;
+    for (const key of currentStateKeys) {
+      if ((this.state as any)[key] !== (nextState as any)[key]) return true;
+    }
+
+    return false;
   }
 
   // ────────────────────────────────────────────────────────────────────────────────
@@ -289,17 +305,22 @@ export abstract class BaseClassComponent<
   // ────────────────────────────────────────────────────────────────────────────────
 
   /**
-   * Add subscription to cleanup list
+   * Add subscription to cleanup list with type safety
+   * Prevents adding non-functions by mistake
    * 
    * @param {() => void} unsubscribe - Unsubscribe function
    * @protected
    */
   protected addSubscription(unsubscribe: () => void): void {
+    if (typeof unsubscribe !== 'function') {
+      console.warn('Invalid subscription added (not a function)');
+      return;
+    }
     this.subscriptions.push(unsubscribe);
   }
 
   /**
-   * Add timer to cleanup list
+   * Add timer to cleanup list with type safety
    * 
    * @param {number | NodeJS.Timeout} timer - Timer reference
    * @protected
@@ -355,18 +376,24 @@ export abstract class BaseClassComponent<
   }
 
   /**
-   * Enhanced error fallback with better UX and customization options
+   * Enhanced error fallback with customizable rendering
+   * Allows complete override of error display via customErrorRenderer
    * 
-   * @param {Error} error - The error that occurred
    * @returns {ReactNode} Error fallback UI
    * @since 3.1.1
    * @protected
    */
-  protected renderDefaultError(error: Error): ReactNode {
-    const { errorInfo } = this.state;
+  protected renderError(): ReactNode {
+    const { error, errorInfo } = this.state;
 
+    // Allow subclasses to provide completely custom error rendering
+    if (this.customErrorRenderer) {
+      return this.customErrorRenderer(error ?? null, errorInfo ?? null);
+    }
+
+    // Default error fallback with better UX
     return (
-      <div className="error-boundary-fallback" data-testid="error-fallback" role="alert">
+      <div className="error-boundary-fallback" role="alert" data-testid="error-fallback">
         <h2>Something went wrong in {this.constructor.name}</h2>
         <details>
           <summary>Details</summary>
@@ -425,8 +452,7 @@ export abstract class BaseClassComponent<
     const { className, testId } = this.props;
 
     if (hasError) {
-      return this.customErrorRenderer?.(this.state.error ?? null, this.state.errorInfo ?? null) ??
-        this.renderDefaultError(this.state.error!);
+      return this.renderError();
     }
 
     return (
