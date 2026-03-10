@@ -256,15 +256,15 @@ Merges ARIA props for accessibility.
 **OOP Benefit**: Reduces boilerplate via inherited methods.  
 **React Benefit**: Enforces testing/a11y standards.
 
-### Theming (Pure Components)
+### Theming (All Components)
 
-Access `this.props.theme` or override `getTheme()` in `PureComponentBase` subclasses.
+Access `this.props.theme` directly in all components. The `ThemeTokens` object should be passed through props from the parent component or theme provider.
 
 #### Example: Themed Component
 
 ```typescript
 protected renderContent(): ReactNode {
-  const theme = this.getTheme();
+  const { theme } = this.props;
   return (
     <div style={{ 
       backgroundColor: theme?.colors?.primary,
@@ -779,7 +779,6 @@ export class Component extends PureComponentBase<IProps> {
 | `safeSetState()` | Safe state updates | `this.safeSetState({ count: 1 })` |
 | `testId` (getter) | Auto-generated test ID | `data-testid={this.testId}` |
 | `getAriaProps()` | ARIA attributes | `{...this.getAriaProps()}` |
-| `getTheme()` | Theme access (pure only) | `const theme = this.getTheme()` |
 
 ---
 
@@ -904,7 +903,6 @@ Has State?
 | `testId` (getter) | Auto-generated test ID | `data-testid={this.testId}` |
 | `getAriaProps()` | ARIA attributes | `{...this.getAriaProps()}` |
 | `renderContent()` | Main rendering method | `protected renderContent(): ReactNode` |
-| `getTheme()` | Theme access (pure only) | `const theme = this.getTheme()` |
 
 ---
 
