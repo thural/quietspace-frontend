@@ -236,14 +236,6 @@ export abstract class BaseClassComponent<
   // ────────────────────────────────────────────────────────────────────────────────
 
   /**
-   * Optional: Get DI container if needed
-   * 
-   * @returns {Container | undefined} DI container instance
-   * @protected
-   */
-  protected getContainer?(): Container;
-
-  /**
    * Optional: Mount-specific logic
    * 
    * @protected
@@ -475,8 +467,8 @@ export abstract class PureComponentBase<
 }
 
 /**
- * DI-aware component class with optional dependency injection
- * Extends BaseClassComponent with optional DI container support
+ * DI-aware component class with mandatory dependency injection
+ * Extends BaseClassComponent with required DI container for strict SOLID compliance
  * 
  * @template P - Props type extending IBaseComponentProps
  * @template S - State type extending IBaseComponentState
@@ -488,28 +480,24 @@ export abstract class DiAwareClassComponent<
   S extends IBaseComponentState = IBaseComponentState
 > extends BaseClassComponent<P, S> {
   /**
-   * Optional: Get DI container if needed
+   * Required: DI container instance
+   * Enforces dependency inversion principle - subclasses must provide container
    * 
-   * @returns {Container | undefined} DI container instance
+   * @abstract
    * @protected
    */
-  protected getContainer?(): Container;
+  protected abstract readonly container: Container;
 
   /**
-   * Get service from DI container
+   * Get service from DI container with type safety
    * 
    * @template T - Service type
    * @param {string | symbol} token - Service token
    * @returns {T} Service instance
-   * @throws {Error} If container not available or service not found
    * @protected
    */
   protected getService<T>(token: string | symbol): T {
-    const container = this.getContainer?.();
-    if (!container) {
-      throw new Error(`DI container not available for service: ${String(token)}`);
-    }
-    return container.get<T>(token);
+    return this.container.get<T>(token);
   }
 
   /**
@@ -523,7 +511,7 @@ export abstract class DiAwareClassComponent<
    */
   protected getServiceSafe<T>(token: string | symbol, fallback: T): T {
     try {
-      return this.getService<T>(token);
+      return this.container.get<T>(token as any);
     } catch {
       return fallback;
     }
@@ -577,36 +565,91 @@ export abstract class QueryClassComponent<
 
   /**
    * Initialize custom query system integration
+   * Enhanced with better error handling and service resolution
    * 
    * @private
    */
   private initializeQuerySystem(): void {
     try {
-      // Get query client from DI container
-      this.queryClient = this.getService('QueryClient');
-      this.queryCache = this.getService('QueryCache');
-      this.performanceMonitor = this.getService('PerformanceMonitor');
+      // Get query services from DI container with fallbacks
+      this.queryClient = this.getServiceSafe('QueryClient', null);
+      this.queryCache = this.getServiceSafe('QueryCache', null);
+      this.performanceMonitor = this.getServiceSafe('PerformanceMonitor', null);
+
+      if (!this.queryClient || !this.queryCache || !this.performanceMonitor) {
+        console.warn('Query system not fully available - some features may be limited');
+      }
     } catch (error) {
-      console.warn('Query system not available:', error);
+      console.warn('Query system initialization failed:', error);
     }
   }
 
   /**
+   * Get query data from cache with type safety
+   * 
+   * @template T - Data type
+   * @param {string | string[]} queryKey - Query key
+   * @returns {T | null} Cached data or null
+   * @protected
+   */
+  protected getQueryData<T>(queryKey: string | string[]): T | null {
+    if (!this.queryCache) return null;
+
+    const key = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
+    return this.queryCache.get(key);
+  }
+
+  /**
+   * Set query data in cache with type safety
+   * 
+   * @template T - Data type
+   * @param {string | string[]} queryKey - Query key
+   * @param {T} data - Data to cache
+   * @param {{ cache?: boolean; staleTime?: number; cacheTime?: number }} [options] - Cache options
+   * @returns {void}
+   * @protected
+   */
+  protected setQueryData<T>(queryKey: string | string[], data: T, options?: { cache?: boolean; staleTime?: number; cacheTime?: number }): void {
+    if (!this.queryCache) return;
+
+    const key = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
+    this.queryCache.set(key, data, options);
+  }
+
+  /**
+   * Check if cache entry is valid with type safety
+   * 
+   * @param {any} cached - Cached data
+   * @param {{ cache?: boolean; staleTime?: number; cacheTime?: number }} [options] - Validation options
+   * @returns {boolean} Whether cache is valid
+   * @private
+   */
+  private isCacheValid(cached: any, options?: { cache?: boolean; staleTime?: number; cacheTime?: number }): boolean {
+    if (!cached || !cached.timestamp) return false;
+
+    const now = Date.now();
+    const staleTime = options?.staleTime ?? 5 * 60 * 1000;
+
+    return now < cached.timestamp + staleTime;
+  }
+
+  /**
    * Execute query with enhanced type safety and error handling
-   * Enhanced with comprehensive error handling from UI-Library
+   * Enhanced with comprehensive error handling and better performance tracking
    * 
    * @template T - Data type
    * @param {string | string[]} queryKey - Query key
    * @param {() => Promise<T>} fetcher - Data fetching function
-   * @param {QueryOptions} [options] - Query options with type safety
+   * @param {{ cache?: boolean; staleTime?: number; cacheTime?: number }} [options] - Query options with type safety
    * @returns {Promise<T>} Query result
    * @protected
    */
   protected async executeQuery<T>(
     queryKey: string | string[],
     fetcher: () => Promise<T>,
-    options?: QueryOptions
+    options?: { cache?: boolean; staleTime?: number; cacheTime?: number }
   ): Promise<T> {
+    // Fallback to direct fetch if query system not available
     if (!this.queryClient || !this.performanceMonitor) {
       return fetcher();
     }
@@ -615,6 +658,16 @@ export abstract class QueryClassComponent<
     const trackingId = this.performanceMonitor.startQuery(key);
 
     try {
+      // Cache check with type safety
+      if (options?.cache !== false) {
+        const cached = this.getQueryData<T>(queryKey);
+        if (cached && this.isCacheValid(cached, options)) {
+          this.performanceMonitor.endQuery(trackingId, true, undefined, 'cache_hit');
+          return cached;
+        }
+      }
+
+      // Update loading state
       this.safeSetState({
         queryState: {
           isLoading: true,
@@ -626,6 +679,15 @@ export abstract class QueryClassComponent<
 
       const result = await fetcher();
 
+      // Cache result with type safety
+      if (options?.cache !== false) {
+        this.setQueryData(queryKey, result, {
+          staleTime: options?.staleTime ?? 5 * 60 * 1000,
+          cacheTime: options?.cacheTime ?? 10 * 60 * 1000
+        });
+      }
+
+      // Update success state
       this.safeSetState({
         queryState: {
           isLoading: false,
@@ -640,6 +702,7 @@ export abstract class QueryClassComponent<
     } catch (error) {
       const err = error instanceof Error ? error : new Error(String(error));
 
+      // Update error state
       this.safeSetState({
         queryState: {
           isLoading: false,
@@ -654,7 +717,6 @@ export abstract class QueryClassComponent<
     }
   }
 }
-
 // ────────────────────────────────────────────────────────────────────────────────
 // Factory functions and utilities
 // ────────────────────────────────────────────────────────────────────────────────
