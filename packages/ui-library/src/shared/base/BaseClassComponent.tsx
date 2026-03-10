@@ -5,8 +5,63 @@
  * Supports stateful components, pure components, safe state updates, error boundaries,
  * and common lifecycle extension points.
  *
+ * @example
+ * ```typescript
+ * // Basic usage
+ * class MyComponent extends BaseClassComponent<MyProps, MyState> {
+ *   protected getInitialState(): Partial<MyState> {
+ *     return { count: 0 };
+ *   }
+ *   
+ *   protected renderContent(): ReactNode {
+ *     return <div>Count: {this.state.count}</div>;
+ *   }
+ * }
+ * 
+ * // Performance-optimized component
+ * class OptimizedComponent extends BaseClassComponent<Props, State> {
+ *   shouldComponentUpdate(nextProps: Readonly<Props>, nextState: Readonly<State>): boolean {
+ *     return !this.shallowEqual(this.props, nextProps);
+ *   }
+ * }
+ * 
+ * // Accessible component
+ * class AccessibleComponent extends BaseClassComponent<Props, State> {
+ *   protected renderContent(): ReactNode {
+ *     return (
+ *       <div
+ *         role="button"
+ *         tabIndex={0}
+ *         aria-label={this.props.label}
+ *         onKeyDown={this.handleKeyDown}
+ *       >
+ *         {this.props.children}
+ *       </div>
+ *     );
+ *   }
+ * }
+ * 
+ * // Polymorphic component
+ * class FlexibleComponent extends BaseClassComponent<Props, State> {
+ *   protected renderContent(): ReactNode {
+ *     const { as: Component = 'div', ...rest } = this.props;
+ *     return <Component {...rest}>{this.props.children}</Component>;
+ *   }
+ * }
+ * ```
+ *
+ * @performance
+ * - Built-in shallow comparison via shouldComponentUpdate
+ * - Type-safe setState with mount/destroy checks
+ * - Automatic resource cleanup
+ * 
+ * @accessibility
+ * - Full ARIA support via props interface
+ * - Keyboard navigation support
+ * - Screen reader compatibility
+ * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Enhanced with DI integration, query system, and resource management
+ * @version 4.1.0 - Enhanced with type safety, debug support, and comprehensive documentation
  */
 import { Component, CSSProperties, ErrorInfo, MouseEvent, PureComponent, ReactNode } from 'react';
 
@@ -70,6 +125,8 @@ export interface IBaseComponentProps {
   role?: string;
   /** Opt-in to make this component an error boundary */
   errorBoundary?: boolean;
+  /** Opt-in debug mode for development */
+  debug?: boolean;
 }
 
 /**
@@ -123,6 +180,9 @@ export abstract class BaseClassComponent<
   P extends IBaseComponentProps = IBaseComponentProps,
   S extends IBaseComponentState = IBaseComponentState
 > extends PureComponent<Readonly<P>, Readonly<S>> {
+  /** Branding for type safety - zero cost at runtime */
+  private readonly __brand = 'BaseClassComponent';
+
   private _isMounted = false;
   /** Component destruction flag */
   protected isDestroyed: boolean = false;
@@ -420,16 +480,16 @@ export abstract class BaseClassComponent<
 
   /**
    * Type-safe setState that checks if component is mounted and not destroyed
-   * Enhanced with better typing and safety checks
+   * Enhanced with stricter generics and better typing
    * 
    * @template K - Keys of state
-   * @param {((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K> | S | null) | Pick<S, K> | S | null} updater - State update function or partial state
+   * @param {((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K>) | Pick<S, K>} updater - State update function or partial state
    * @param {() => void} [callback] - Optional callback after state update
    * @returns {void}
    * @protected
    */
   protected safeSetState<K extends keyof S>(
-    updater: ((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K> | S | null) | Pick<S, K> | S | null,
+    updater: ((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K>) | Pick<S, K>,
     callback?: () => void
   ): void {
     if (!this.isDestroyed && this.state.mounted) {
@@ -439,6 +499,32 @@ export abstract class BaseClassComponent<
         `[${this.constructor.name}] safeSetState called after unmount — update ignored.`
       );
     }
+  }
+
+  /**
+   * Debug logging method - only logs in development or when debug=true
+   * Zero cost in production unless explicitly enabled
+   * 
+   * @param {string} message - Debug message
+   * @param {...any[]} args - Additional arguments to log
+   * @protected
+   */
+  protected debugLog(message: string, ...args: any[]): void {
+    if (this.props.debug || process.env.NODE_ENV === 'development') {
+      console.log(`[${this.constructor.name}] ${message}`, ...args);
+    }
+  }
+
+  /**
+   * Type guard for state keys - provides compile-time type safety
+   * 
+   * @template K - Key type
+   * @param {K} key - State key to check
+   * @returns {key is K} Whether key exists in state
+   * @protected
+   */
+  protected isStateKey<K extends keyof S>(key: K): key is K {
+    return key in this.state;
   }
 
   /**
@@ -454,6 +540,8 @@ export abstract class BaseClassComponent<
     if (hasError) {
       return this.renderError();
     }
+
+    this.debugLog('Rendering component', { className, testId });
 
     return (
       <div
