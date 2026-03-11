@@ -6,12 +6,10 @@
  */
 
 import { ThemeSystem } from './ThemeSystem';
-// import { Container } from '../dependency-injection/container/Container';
-// import { TYPES } from '../dependency-injection/types';
 
 import type { ThemeConfig } from './composer';
-import type { ThemeTokens } from './tokens';
 import type { EnhancedTheme } from './ThemeSystem';
+import type { ThemeTokens } from './tokens';
 
 /**
  * Creates a theme with default configuration

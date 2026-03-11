@@ -11,6 +11,37 @@ import type { ThemeTokens } from './tokens';
  * Internal enhanced theme interface
  */
 export interface EnhancedTheme extends ThemeTokens {
+    // Computed values storage
+    computed?: {
+        spacing?: any;
+        typography?: any;
+        colors?: any;
+        shadows?: any;
+    };
+
+    // Utility functions storage
+    utilities?: {
+        getSpacing: (key: keyof ThemeTokens['spacing']) => string;
+        getColor: (path: string) => string;
+        getTypography: (key: keyof ThemeTokens['typography']) => any;
+        getBreakpoint: (key: keyof ThemeTokens['breakpoints']) => string;
+        getShadow: (key: keyof ThemeTokens['shadows']) => string;
+        getRadius: (key: keyof ThemeTokens['radius']) => string;
+        getBorderWidth: (key: keyof ThemeTokens['border']) => string;
+        getAnimation: (key: keyof ThemeTokens['animation']) => string;
+        getTransition: (properties: string, duration?: string, easing?: string) => string;
+        getContrastColor: (color: string) => string;
+        lightenColor: (color: string, amount: number) => string;
+        darkenColor: (color: string, amount: number) => string;
+        validateColor: (color: string) => string;
+    };
+
+    // Accessibility features
+    accessibility?: {
+        contrast: any;
+        ratios: any;
+    };
+
     // Computed helper methods
     getSpacing: (key: keyof ThemeTokens['spacing']) => string;
     getColor: (path: string) => string;
@@ -18,8 +49,8 @@ export interface EnhancedTheme extends ThemeTokens {
     getBreakpoint: (key: keyof ThemeTokens['breakpoints']) => string;
 
     // Backward compatibility
-    primary: ThemeTokens['colors']['brand'];
-    secondary: ThemeTokens['colors']['neutral'];
+    primary: string;
+    secondary: string;
     success: string;
     warning: string;
     error: string;

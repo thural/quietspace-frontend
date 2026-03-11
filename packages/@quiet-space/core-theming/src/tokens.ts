@@ -44,4 +44,8 @@ export interface ThemeTokens {
   border: BorderTokens;
   size: SizeTokens;
   animation: AnimationTokens;
+  accessibility?: {
+    contrast: any;
+    ratios: any;
+  };
 }

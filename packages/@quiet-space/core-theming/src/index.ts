@@ -15,24 +15,23 @@ export {
 // Provider components - REMOVED (moved to main-app)
 // ThemeProvider and EnhancedThemeProvider are now in packages/main-app/src/core/providers/theme/
 
-// Hooks for React integration
-// export {
-//     useEnhancedTheme,
-//     useThemeSwitch,
-//     useThemeTokens,
-//     useTheme
-// } from './public';
-
-// Type exports for public API - REMOVED (moved to main-app)
-// ThemeProviderProps, ThemeContextValue are now in packages/main-app/src/core/providers/theme/
-
 // Essential utilities - Clean API (removed utility functions for direct access)
 // The following utility functions have been removed in favor of direct theme access:
 // getColor, getSpacing, getTypography, getRadius, getBorderWidth
 // Use THEME_DEFAULTS and direct theme property access instead
 
-// Component style utilities - NEW: Consolidated from UI library
-export * from './componentStyles';
+// Hooks for React integration
+// export {
+//     useEnhancedTheme,
+// } from './public';
+
+// Type exports for public API - REMOVED (moved to main-app)
+// ThemeProviderProps, ThemeContextValue are now in packages/main-app/src/core/providers/theme/
+
+// Component style utilities - MOVED to main-app
+// Component style utilities are now in packages/main-app/src/core/utils/componentStyles.ts
+// getColor, getSpacing, getTypography, getRadius, getBorderWidth
+// Use THEME_DEFAULTS and direct theme property access instead
 
 // Legacy theme utilities - Backward compatibility wrapper functions
 export {
@@ -104,6 +103,134 @@ export {
   type AccessibilityReport
 } from './accessibility/ThemeAccessibilityComputer';
 
+// DIP-compliant dependency injection modules
+export {
+  ThemeComposer,
+  IThemeComposer,
+  themeComposer
+} from './composition/ThemeComposer';
+
+export {
+  IColorUtilsFactory,
+  ColorUtilsFactory,
+  InjectableColorUtils,
+  colorUtilsFactory
+} from './shared/services/ColorUtilsFactory';
+
+export {
+  ITokenProvider,
+  DefaultTokenProvider,
+  ConfigurableTokenProvider,
+  ITokenProviderFactory,
+  TokenProviderFactory,
+  tokenProviderFactory
+} from './providers/TokenProvider';
+
+// SoC Improvement Services
+export {
+  IInternalTokenProvider,
+  IInternalEnhancementProvider,
+  IInternalErrorProvider
+} from './internal/interfaces/IInternalTokenProvider';
+
+export {
+  InternalTokenProvider,
+  InternalEnhancementProvider,
+  InternalErrorProvider,
+  InternalProviderFactory
+} from './internal/providers/InternalTokenProvider';
+
+export {
+  withPerformance,
+  withErrorHandling,
+  withCaching,
+  PerformanceOptions,
+  ErrorHandlingOptions,
+  CachingOptions,
+  ServiceDecorators,
+  DecoratorUtils
+} from './shared/decorators/ServiceDecorators';
+
+// DRY Enhancement Services
+export {
+  IErrorHandler,
+  ErrorHandler,
+  errorHandler
+} from './shared/services/ErrorHandler';
+
+export {
+  IValidationService,
+  ValidationService,
+  createValidationService
+} from './shared/services/ValidationService';
+
+export {
+  withPerformanceMonitoring,
+  MonitorPerformance,
+  PerformanceUtils,
+  wrapWithPerformance
+} from './shared/services/PerformanceDecorator';
+
+export {
+  ITokenAccessor,
+  TokenAccessor,
+  tokenAccessor,
+  createTokenAccessor
+} from './shared/services/TokenAccessor';
+
+export {
+  ISingletonFactory,
+  SingletonFactory,
+  Singleton,
+  singletonMethod,
+  memoize,
+  lazy,
+  singletonFactory,
+  SingletonUtils
+} from './shared/patterns/SingletonFactory';
+
+// Focused Services (SOLID Enhancement)
+export {
+  IThemeCreationService,
+  IThemeRegistrationService,
+  IPluginManagementService,
+  IThemeValidationService,
+  IPerformanceMonitoringService,
+  IErrorRecoveryService,
+  ICachingService,
+  IHealthCheckService,
+  PerformanceMetrics,
+  OperationMetrics,
+  ErrorMetrics,
+  ErrorContext,
+  RecoveryResult,
+  RecoveryStrategy,
+  CacheMetrics,
+  HealthCheckResult,
+  HealthCheck
+} from './services/ThemeServiceInterfaces';
+
+export {
+  ThemeCreationService
+} from './services/ThemeCreationService';
+
+export {
+  PerformanceMonitoringService
+} from './services/PerformanceMonitoringService';
+
+export {
+  ErrorRecoveryService
+} from './services/ErrorRecoveryService';
+
+export {
+  EnhancedValidationService,
+  ValidationConfiguration
+} from './services/EnhancedValidationService';
+
+export {
+  RefactoredThemeSystem
+} from './RefactoredThemeSystem';
+
 // Direct theme access exports
 export { THEME_DEFAULTS } from './constants/themeDefaults';
 export type { OptionalTheme } from './constants/themeDefaults';
@@ -172,12 +299,6 @@ export {
   createDefaultTheme,
   createCustomTheme
 } from './factory';
-
-// Composer functions - Clean API (SRP-compliant)
-export {
-  ThemeComposer,
-  themeComposer
-} from './composition/ThemeComposer';
 
 // Variant functions - Clean API
 export {

@@ -1,14 +1,16 @@
 /**
  * Theme Enhancement Service
  *
- * Provides theme enhancement and computed value logic with dependency injection support.
- * Now uses separated computation utilities for better SoC compliance.
+ * Provides theme enhancement with computed values and utility methods.
+ * Uses dependency injection for better testability and flexibility.
+ * Now delegates computation logic to dedicated computer classes.
  */
 
+import type { ComposedTheme, EnhancedTheme } from '../../internal/types';
 import type { ThemeTokens } from '../../tokens';
-import type { EnhancedTheme, ComposedTheme } from '../../internal/types';
-import { IColorUtils, colorUtils } from './ColorUtils';
-import { SpacingComputer, TypographyComputer, ColorComputer, ShadowComputer, AnimationComputer } from '../../computation/ThemeComputers';
+import { SpacingComputer, TypographyComputer, ColorComputer, ShadowComputer } from '../../computation/ThemeComputers';
+import { IColorUtils } from './ColorUtils';
+import { IColorUtilsFactory, colorUtilsFactory } from './ColorUtilsFactory';
 
 /**
  * Theme Enhancement Service Interface
@@ -29,33 +31,42 @@ export interface IEnhancementService {
 export class EnhancementService implements IEnhancementService {
     private readonly colorUtils: IColorUtils;
 
-    constructor(colorUtilsInstance: IColorUtils = colorUtils) {
-        this.colorUtils = colorUtilsInstance;
+    constructor(colorUtilsFactoryParam?: IColorUtilsFactory) {
+        const factory = colorUtilsFactoryParam || colorUtilsFactory;
+        this.colorUtils = factory.createColorUtils();
     }
 
     /**
      * Enhance theme with additional features
      */
     enhance(theme: ComposedTheme): EnhancedTheme {
-        const enhanced = { ...theme } as EnhancedTheme;
-
-        // Add computed values using dedicated computers
-        enhanced.computed = {
-            spacing: SpacingComputer.computeScale(theme.tokens.spacing || {}),
-            typography: TypographyComputer.computeScale(theme.tokens.typography || {}),
-            colors: ColorComputer.computeVariations(theme.tokens.colors || {}),
-            shadows: ShadowComputer.computeVariations(theme.tokens.shadows || {}),
-            animations: {
-                durations: AnimationComputer.computeDurations(theme.tokens.animation || {}),
-                transitions: AnimationComputer.computeTransitions(theme.tokens.animation || {})
-            }
-        };
-
-        // Add accessibility features
-        enhanced.accessibility = {
-            contrastRatio: this.computeContrastRatios(theme.tokens.colors || {}),
-            fontSizeScale: TypographyComputer.computeScaleRatios(theme.tokens.typography || {}),
-            spacingScale: SpacingComputer.computeRatios(theme.tokens.spacing || {})
+        // Create enhanced theme by spreading tokens and adding methods
+        const enhanced: EnhancedTheme = {
+            ...theme.tokens,
+            // Computed values using dedicated computers
+            computed: {
+                spacing: SpacingComputer.computeScale(theme.tokens.spacing || {}),
+                typography: TypographyComputer.computeScale(theme.tokens.typography || {}),
+                colors: ColorComputer.computeVariations(theme.tokens.colors || {}),
+                shadows: ShadowComputer.computeVariations(theme.tokens.shadows || {})
+            },
+            // Accessibility features
+            accessibility: {
+                contrast: this.computeContrastRatios(theme.tokens.colors || {}),
+                ratios: {}
+            },
+            // Computed helper methods
+            getSpacing: (key: keyof ThemeTokens['spacing']) => theme.tokens.spacing?.[key] || '16px',
+            getColor: (path: string) => this.getColor(theme.tokens, path),
+            getTypography: (key: keyof ThemeTokens['typography']) => theme.tokens.typography?.[key] || {},
+            getBreakpoint: (key: keyof ThemeTokens['breakpoints']) => theme.tokens.breakpoints?.[key] || 'md',
+            // Backward compatibility
+            primary: theme.tokens.colors?.brand?.[500] as string || '#000',
+            secondary: theme.tokens.colors?.neutral?.[500] as string || '#666',
+            success: theme.tokens.colors?.semantic?.success || '#10b981',
+            warning: theme.tokens.colors?.semantic?.warning || '#f59e0b',
+            error: theme.tokens.colors?.semantic?.error || '#ef4444',
+            info: theme.tokens.colors?.semantic?.info || '#3b82f6'
         };
 
         return enhanced;
@@ -69,12 +80,23 @@ export class EnhancementService implements IEnhancementService {
 
         // Add utility functions
         withUtilities.utilities = {
-            getColor: (path: string) => this.getColor(theme.tokens, path),
-            getSpacing: (key: keyof ThemeTokens['spacing']) => theme.tokens.spacing?.[key] || '16px',
-            getTypography: (path: string) => this.getTypography(theme.tokens, path),
-            getShadow: (key: keyof ThemeTokens['shadows']) => theme.tokens.shadows?.[key] || 'none',
+            getColor: (path: string) => this.getColor(theme, path),
+            getSpacing: (key: keyof ThemeTokens['spacing']) => theme.spacing?.[key] || '16px',
+            getTypography: (path: string) => this.getTypography(theme, path),
+            getShadow: (key: keyof ThemeTokens['shadows']) => theme.shadows?.[key] || 'none',
+            getRadius: (key: keyof ThemeTokens['radius']) => theme.radius?.[key] || '4px',
+            getBorderWidth: (key: keyof ThemeTokens['border']) => theme.border?.[key] || '1px',
+            getAnimation: (key: keyof ThemeTokens['animation']) => {
+                const value = theme.animation?.[key];
+                return typeof value === 'string' ? value : 'ease';
+            },
+            getBreakpoint: (key: keyof ThemeTokens['breakpoints']) => theme.breakpoints?.[key] || 'md',
             getTransition: (properties: string, duration?: string, easing?: string) =>
-                this.getTransition(theme.tokens, properties, duration, easing)
+                this.getTransition(theme, properties, duration, easing),
+            getContrastColor: (color: string) => this.colorUtils.getContrastColor(color),
+            lightenColor: (color: string, amount: number) => this.colorUtils.lightenColor(color, amount),
+            darkenColor: (color: string, amount: number) => this.colorUtils.darkenColor(color, amount),
+            validateColor: (color: string) => this.colorUtils.validateColor(color) ? 'valid' : 'invalid'
         };
 
         return withUtilities;
@@ -91,26 +113,26 @@ export class EnhancementService implements IEnhancementService {
             withComputed.computed = {};
         }
 
-        withComputed.computed.spacing = SpacingComputer.computeScale(theme.tokens.spacing || {});
-        withComputed.computed.typography = TypographyComputer.computeScale(theme.tokens.typography || {});
-        withComputed.computed.colors = ColorComputer.computeVariations(theme.tokens.colors || {});
-        withComputed.computed.shadows = ShadowComputer.computeVariations(theme.tokens.shadows || {});
+        withComputed.computed.spacing = SpacingComputer.computeScale(theme.spacing || {});
+        withComputed.computed.typography = TypographyComputer.computeScale(theme.typography || {});
+        withComputed.computed.colors = ColorComputer.computeVariations(theme.colors || {});
+        withComputed.computed.shadows = ShadowComputer.computeVariations(theme.shadows || {});
 
         return withComputed;
     }
 
     /**
-     * Get color value with fallback
+     * Get color value from theme tokens with fallback
      */
     private getColor(tokens: ThemeTokens, path: string): string {
-        const parts = path.split('.');
+        const keys = path.split('.');
         let current: any = tokens.colors;
 
-        for (const part of parts) {
-            if (current && typeof current === 'object' && part in current) {
-                current = current[part];
+        for (const key of keys) {
+            if (current && typeof current === 'object' && key in current) {
+                current = current[key];
             } else {
-                return '#000000'; // Fallback
+                return '#000000'; // Fallback color
             }
         }
 
@@ -118,17 +140,17 @@ export class EnhancementService implements IEnhancementService {
     }
 
     /**
-     * Get typography value with fallback
+     * Get typography value from theme tokens with fallback
      */
     private getTypography(tokens: ThemeTokens, path: string): string {
-        const parts = path.split('.');
+        const keys = path.split('.');
         let current: any = tokens.typography;
 
-        for (const part of parts) {
-            if (current && typeof current === 'object' && part in current) {
-                current = current[part];
+        for (const key of keys) {
+            if (current && typeof current === 'object' && key in current) {
+                current = current[key];
             } else {
-                return '16px'; // Fallback
+                return '16px'; // Fallback typography
             }
         }
 
@@ -145,6 +167,7 @@ export class EnhancementService implements IEnhancementService {
     }
 
     /**
+     * Compute contrast ratios for color pairs
      * Compute contrast ratios for accessibility
      */
     private computeContrastRatios(colors: ThemeTokens['colors']): Record<string, number> {
@@ -153,15 +176,15 @@ export class EnhancementService implements IEnhancementService {
         // Compute contrast between common color pairs
         if (colors.background && colors.text) {
             ratios.backgroundText = this.colorUtils.calculateContrast(
-                colors.background as string,
-                colors.text as string
+                (colors.background as any).primary || '#ffffff',
+                (colors.text as any).primary || '#000000'
             );
         }
 
         if (colors.primary && colors.background) {
             ratios.primaryBackground = this.colorUtils.calculateContrast(
-                colors.primary as string,
-                colors.background as string
+                colors.primary,
+                (colors.background as any).primary || '#ffffff'
             );
         }
 

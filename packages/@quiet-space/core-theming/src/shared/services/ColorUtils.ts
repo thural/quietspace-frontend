@@ -39,6 +39,7 @@ export interface IColorUtils {
     rgbToHex(rgb: RGBColor): string;
     getRelativeLuminance(color: string): number;
     getContrastRatio(color1: string, color2: string): number;
+    calculateContrast(color1: string, color2: string): number;
 }
 
 /**
@@ -202,6 +203,13 @@ export class ColorUtils implements IColorUtils {
         const darker = Math.min(lum1, lum2);
 
         return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    /**
+     * Calculate contrast (alias for getContrastRatio)
+     */
+    public calculateContrast(color1: string, color2: string): number {
+        return this.getContrastRatio(color1, color2);
     }
 
     /**

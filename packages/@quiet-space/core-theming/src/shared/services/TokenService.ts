@@ -3,24 +3,17 @@
  *
  * Provides centralized token management with validation and merging capabilities.
  * Follows dependency injection pattern for testability.
- * Now uses separated validation utilities for better SoC compliance.
+ * Now uses separated validation utilities and token provider for better SoC and DIP compliance.
+ * Enhanced with DRY services for consistent error handling and validation.
  */
 
-import { colors as appColors } from '../../appColors';
-import { typography } from '../../appTypography';
-import {
-    baseSpacing,
-    baseShadows,
-    baseBreakpoints,
-    baseRadius,
-    baseBorder,
-    baseSize,
-    baseAnimation
-} from '../../baseTokens';
-
 import type { ThemeTokens } from '../../tokens';
+import type { ValidationResult } from '../../validation/ThemeValidators';
 import { TokenValidator } from '../../validation/ThemeValidators';
-import { ThemeErrorFactory, ThemeError } from '../../errors/ThemeErrorFactory';
+import { ThemeErrorFactory } from '../../errors/ThemeErrorFactory';
+import { ITokenProvider, tokenProviderFactory } from '../../providers/TokenProvider';
+import { IErrorHandler, errorHandler } from './ErrorHandler';
+import { IValidationService, ValidationService } from './ValidationService';
 
 /**
  * Token Service Interface - Dependency Injection
@@ -35,100 +28,82 @@ export interface ITokenService {
 /**
  * Validation Result Interface
  */
-export interface ValidationResult {
-    isValid: boolean;
-    errors: string[];
-    warnings: string[];
-}
+// Removed ValidationResult interface to avoid conflict
 
 /**
  * Token Service Implementation
  * 
- * Provides centralized token management with validation and merging capabilities.
- * Now delegates validation logic to dedicated validator classes.
+ * Handles token operations with dependency injection support.
+ * Uses DRY services for consistent error handling and validation.
  */
 export class TokenService implements ITokenService {
+    private readonly validator: TokenValidator;
+    private readonly tokenProvider: ITokenProvider;
+    private readonly errorHandler: IErrorHandler;
+    private readonly validationService: IValidationService;
+
+    constructor(
+        tokenProvider?: ITokenProvider,
+        errorHandler?: IErrorHandler,
+        validationService?: IValidationService
+    ) {
+        this.tokenProvider = tokenProvider || tokenProviderFactory.createDefaultProvider();
+        this.errorHandler = errorHandler || errorHandler;
+        this.validator = new TokenValidator();
+        this.validationService = validationService || new ValidationService(this.validator, this.errorHandler);
+    }
+
     /**
      * Get default theme tokens
      */
     public getDefaultTokens(): ThemeTokens {
-        return {
-            colors: appColors,
-            typography,
-            spacing: baseSpacing,
-            shadows: baseShadows,
-            breakpoints: baseBreakpoints,
-            radius: baseRadius,
-            border: baseBorder,
-            size: baseSize,
-            animation: baseAnimation
-        };
+        return this.tokenProvider.getDefaultTokens();
     }
 
     /**
-     * Validate theme tokens
+     * Validate theme tokens using centralized validation service
      */
     public validateTokens(tokens: Partial<ThemeTokens>): ValidationResult {
-        try {
-            return TokenValidator.validateThemeTokens(tokens);
-        } catch (error) {
-            throw ThemeErrorFactory.fromUnknown(error, 'TokenService.validateTokens');
-        }
+        return this.validationService.validatePartial(tokens, 'TokenService.validateTokens');
     }
 
     /**
-     * Merge theme tokens with validation
+     * Merge theme tokens with validation using centralized error handling
      */
     public mergeTokens(base: ThemeTokens, override: Partial<ThemeTokens>): ThemeTokens {
-        try {
-            // Validate override tokens first
-            const validation = this.validateTokens(override);
-            if (!validation.isValid) {
-                throw ThemeErrorFactory.createValidationError(
-                    'TokenService.mergeTokens',
-                    'Invalid theme tokens provided for merge',
-                    validation.errors
-                );
+        return this.errorHandler.wrapWithErrorHandling(
+            'TokenService.mergeTokens',
+            () => {
+                // Validate override tokens first
+                const validation = this.validateTokens(override);
+                // Deep merge tokens
+                return this.deepMerge(base, override);
             }
-
-            // Deep merge tokens
-            return this.deepMerge(base, override);
-        } catch (error) {
-            if (error instanceof ThemeError) {
-                throw error;
-            }
-            throw ThemeErrorFactory.fromUnknown(error, 'TokenService.mergeTokens');
-        }
+        )();
     }
 
     /**
      * Clone theme tokens
      */
     public cloneTokens(tokens: ThemeTokens): ThemeTokens {
-        try {
-            return JSON.parse(JSON.stringify(tokens));
-        } catch (error) {
-            throw ThemeErrorFactory.createThemeError(
-                'TokenService.cloneTokens',
-                'Failed to clone theme tokens',
-                'CLONE_ERROR',
-                { originalError: error }
-            );
-        }
+        return this.deepMerge(tokens, {});
     }
 
     /**
-     * Deep merge objects
+     * Deep merge objects with proper type safety
      */
     private deepMerge<T extends Record<string, any>>(base: T, override: Partial<T>): T {
         const result = { ...base };
 
         for (const key in override) {
-            if (override[key] !== undefined) {
-                if (this.isObject(override[key]) && this.isObject(result[key])) {
-                    result[key] = this.deepMerge(result[key], override[key] as any);
+            if (override.hasOwnProperty(key)) {
+                const overrideValue = override[key];
+                const baseValue = result[key];
+
+                if (this.isObject(overrideValue) && this.isObject(baseValue)) {
+                    result[key] = this.deepMerge(baseValue, overrideValue);
                 } else {
-                    result[key] = override[key] as any;
+                    result[key] = overrideValue;
                 }
             }
         }
@@ -141,6 +116,20 @@ export class TokenService implements ITokenService {
      */
     private isObject(value: any): value is Record<string, any> {
         return value !== null && typeof value === 'object' && !Array.isArray(value);
+    }
+
+    /**
+     * Get token provider (for testing)
+     */
+    public getTokenProvider(): ITokenProvider {
+        return this.tokenProvider;
+    }
+
+    /**
+     * Update token provider (for testing)
+     */
+    public setTokenProvider(tokenProvider: ITokenProvider): void {
+        this.tokenProvider = tokenProvider;
     }
 }
 

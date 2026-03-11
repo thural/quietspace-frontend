@@ -1,8 +1,8 @@
 /**
- * Provider-Specific Type Definitions.
- *
- * Types specifically for theme provider and context functionality.
- * Separated from core theme tokens for better modularity.
+ * Theme Provider Types
+ * 
+ * Type definitions for theme provider components.
+ * Moved to main-app for better organization.
  */
 
 import type { ThemeTokens } from '../tokens';

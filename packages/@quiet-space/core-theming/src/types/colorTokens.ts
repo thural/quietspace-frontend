@@ -6,6 +6,9 @@
  */
 
 export interface ColorTokens {
+    // Primary brand color (backward compatibility)
+    primary: string;
+
     // Brand Colors
     brand: {
         50: string;
