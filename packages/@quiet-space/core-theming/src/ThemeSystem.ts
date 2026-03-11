@@ -9,6 +9,9 @@
 import { IThemeComposer, themeComposer } from './composition/ThemeComposer';
 import { IThemeEnhancer, themeEnhancer } from './internal/enhancement/ThemeEnhancer';
 import { IThemeFactory, themeFactory } from './internal/factories/ThemeFactory';
+import { IThemeRegistry, themeRegistry } from './registry/ThemeRegistry';
+import { IThemeValidator, themeValidator } from './validation/ThemeValidator';
+import { TokenValidator } from './validation/ThemeValidators';
 import {
     ThemePluginManager,
     PluginFactory,
@@ -58,6 +61,8 @@ export class ThemeSystem implements IThemeSystem {
     private readonly themeComposer: IThemeComposer;
     private readonly themeEnhancer: IThemeEnhancer;
     private readonly themeFactory: IThemeFactory;
+    private readonly themeRegistry: IThemeRegistry;
+    private readonly themeValidator: IThemeValidator;
     private readonly pluginManager: IPluginManager;
     private readonly errorFactory: IThemeErrorFactory;
     private readonly cache: ISmartCache<any>;
@@ -66,12 +71,16 @@ export class ThemeSystem implements IThemeSystem {
         themeComposerInstance: IThemeComposer = themeComposer,
         themeEnhancerInstance: IThemeEnhancer = themeEnhancer,
         themeFactoryInstance: IThemeFactory = themeFactory,
+        themeRegistryInstance: IThemeRegistry = themeRegistry,
+        themeValidatorInstance: IThemeValidator = themeValidator,
         errorFactoryInstance: IThemeErrorFactory = themeErrorFactory,
         cacheInstance: ISmartCache<any> = themeCache
     ) {
         this.themeComposer = themeComposerInstance;
         this.themeEnhancer = themeEnhancerInstance;
         this.themeFactory = themeFactoryInstance;
+        this.themeRegistry = themeRegistryInstance;
+        this.themeValidator = themeValidatorInstance;
         this.errorFactory = errorFactoryInstance;
         this.cache = cacheInstance;
 
@@ -139,7 +148,7 @@ export class ThemeSystem implements IThemeSystem {
      */
     public registerTheme(name: string, config: Partial<ThemeTokens>): void {
         try {
-            this.themeComposer.register(name, config);
+            this.themeRegistry.register(name, config);
         } catch (error) {
             if (error instanceof Error && error.name.startsWith('Theme')) {
                 throw error;
@@ -157,7 +166,7 @@ export class ThemeSystem implements IThemeSystem {
      * Get available theme variants
      */
     public getAvailableVariants(): string[] {
-        return this.themeComposer.getRegisteredVariants();
+        return this.themeRegistry.list();
     }
 
     /**
@@ -274,7 +283,6 @@ export class ThemeSystem implements IThemeSystem {
      */
     public clearCache(): void {
         this.cache.clear();
-        this.themeComposer.clearCache();
     }
 
     /**
@@ -282,7 +290,8 @@ export class ThemeSystem implements IThemeSystem {
      */
     public async validateTheme(theme: Partial<ThemeTokens>): Promise<boolean> {
         try {
-            return await this.themeComposer.validateTheme(theme);
+            const result = TokenValidator.validateThemeTokens(theme);
+            return result.isValid;
         } catch (error) {
             console.error('Theme validation error:', error);
             return false;

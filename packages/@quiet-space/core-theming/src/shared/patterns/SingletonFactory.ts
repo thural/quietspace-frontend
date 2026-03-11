@@ -26,7 +26,7 @@ export class SingletonFactory implements ISingletonFactory {
     private static instance: SingletonFactory;
     private instances = new Map<any, any>();
 
-    private constructor() {}
+    private constructor() { }
 
     /**
      * Get singleton factory instance
@@ -107,7 +107,7 @@ export function Singleton<T extends new (...args: any[]) => any>(constructor: T)
             if (!this._instance) {
                 this._instance = new constructor() as InstanceType<T>;
             }
-            return this._instance;
+            return this._instance!;
         }
 
         static clearInstance(): void {
@@ -130,11 +130,11 @@ export function singletonMethod() {
 
         descriptor.value = function (...args: any[]) {
             const key = `${target.constructor.name}.${propertyKey}`;
-            
+
             if (!instances.has(key)) {
                 instances.set(key, originalMethod.apply(this, args));
             }
-            
+
             return instances.get(key);
         };
 
@@ -146,17 +146,17 @@ export function singletonMethod() {
  * Memoization decorator for method results
  */
 export function memoize() {
-    return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
+    return function (_target: any, _propertyKey: string, descriptor: PropertyDescriptor) {
         const originalMethod = descriptor.value;
         const cache = new Map<string, any>();
 
         descriptor.value = function (...args: any[]) {
             const key = JSON.stringify(args);
-            
+
             if (cache.has(key)) {
                 return cache.get(key);
             }
-            
+
             const result = originalMethod.apply(this, args);
             cache.set(key, result);
             return result;
@@ -203,7 +203,7 @@ export const SingletonUtils = {
      */
     createSimpleSingleton<T extends new (...args: any[]) => any>(constructor: T): () => InstanceType<T> {
         let instance: InstanceType<T> | null = null;
-        
+
         return (): InstanceType<T> => {
             if (instance === null) {
                 instance = new constructor();
@@ -221,7 +221,7 @@ export const SingletonUtils = {
         isSet: () => boolean;
     } {
         let instance: InstanceType<T> | null = null;
-        
+
         return {
             getInstance: (): InstanceType<T> => {
                 if (instance === null) {
@@ -244,10 +244,16 @@ export const SingletonUtils = {
     createParameterizedSingleton<T extends new (...args: any[]) => any>(constructor: T) {
         let instance: InstanceType<T> | null = null;
         let lastArgs: any[] | null = null;
-        
+
+        const argsEqual = (args1: any[] | null, args2: any[]): boolean => {
+            if (args1 === null || args2 === null) return false;
+            if (args1.length !== args2.length) return false;
+            return args1.every((arg, index) => arg === args2[index]);
+        };
+
         return {
             getInstance: (...args: Parameters<T>): InstanceType<T> => {
-                if (instance === null || !this.argsEqual(lastArgs, args)) {
+                if (instance === null || !argsEqual(lastArgs, args)) {
                     instance = new constructor(...args);
                     lastArgs = args;
                 }

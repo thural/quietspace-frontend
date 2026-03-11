@@ -31,7 +31,7 @@ export interface IErrorHandler {
 export class ErrorHandler implements IErrorHandler {
     private static instance: ErrorHandler;
 
-    private constructor() {}
+    private constructor() { }
 
     /**
      * Get singleton instance
@@ -58,7 +58,7 @@ export class ErrorHandler implements IErrorHandler {
      * Handle composition errors consistently
      */
     public handleCompositionError(context: string, message: string, details?: any): never {
-        throw ThemeErrorFactory.createCompositionError(
+        throw ThemeErrorFactory.createThemeCompositionError(
             message,
             context,
             details
@@ -81,15 +81,17 @@ export class ErrorHandler implements IErrorHandler {
      */
     public handleError(context: string, error: unknown, fallback?: any): never {
         if (error instanceof Error) {
-            throw ThemeErrorFactory.createError(
-                error.message,
+            throw ThemeErrorFactory.createThemeError(
                 context,
+                error.message,
+                undefined,
                 error
             );
         }
-        throw ThemeErrorFactory.createError(
-            'Unknown error occurred',
+        throw ThemeErrorFactory.createThemeError(
             context,
+            'Unknown error occurred',
+            undefined,
             error
         );
     }

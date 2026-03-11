@@ -98,7 +98,7 @@ export class TypographyComputer {
         const scale: Record<string, number> = {};
 
         if (typography.fontSize) {
-            const base = typography.fontSize.md || '16px';
+            const base = typography.fontSize.base || '16px';
             const baseValue = parseInt(base.replace('px', ''));
 
             for (const [key, value] of Object.entries(typography.fontSize)) {

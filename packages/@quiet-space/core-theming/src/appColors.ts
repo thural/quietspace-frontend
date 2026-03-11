@@ -6,6 +6,9 @@
  */
 
 export const colors = {
+    // Primary brand color (backward compatibility)
+    primary: '#0ea5e9', // Main primary color - matches brand.500
+
     // Brand Colors
     brand: {
         50: '#f0f9ff',

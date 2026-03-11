@@ -30,7 +30,7 @@ export const getThemeProperty = <T extends keyof ThemeTokens>(
   category: T,
   property: keyof ThemeTokens[T]
 ): ThemeTokens[T][keyof ThemeTokens[T]] | undefined => {
-  return theme?.[category]?.[property] as ThemeTokens[T][keyof ThemeTokens[T]];
+  return theme?.[category]?.[property] as any;
 };
 
 // Type-safe nested property accessor for deep paths
@@ -58,7 +58,7 @@ export const getThemePropertySafe = <T extends keyof ThemeTokens>(
   property: keyof ThemeTokens[T],
   fallback: ThemeTokens[T][keyof ThemeTokens[T]]
 ): ThemeTokens[T][keyof ThemeTokens[T]] => {
-  return theme?.[category]?.[property] ?? fallback;
+  return (theme?.[category]?.[property] ?? fallback) as any;
 };
 
 // Theme validation helpers
@@ -90,7 +90,7 @@ export const hasThemeProperty = <T extends keyof ThemeTokens>(
   category: T,
   property: keyof ThemeTokens[T]
 ): boolean => {
-  return !!(theme?.[category]?.[property]);
+  return !!(theme?.[category]?.[property] as any);
 };
 
 // Theme property type checker
@@ -99,7 +99,7 @@ export const getThemePropertyType = <T extends keyof ThemeTokens>(
   category: T,
   property: keyof ThemeTokens[T]
 ): string | null => {
-  const value = theme?.[category]?.[property];
+  const value = theme?.[category]?.[property] as any;
   return value !== undefined ? typeof value : null;
 };
 

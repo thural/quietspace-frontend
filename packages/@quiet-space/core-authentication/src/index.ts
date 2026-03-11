@@ -125,6 +125,11 @@ export {
     AuthValidator
 } from './enterprise/AuthValidator';
 
+// Submodule exports for other auth packages
+export * from './providers';
+export * from './security';
+export * from './services';
+
 
 export type {
     IAuthRepository,

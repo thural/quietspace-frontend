@@ -29,7 +29,7 @@ export class ThemeMerger implements IThemeMerger {
      * Merge theme tokens with override
      */
     public merge(base: ThemeTokens, override: Partial<ThemeTokens>): ThemeTokens {
-        return this.deepMerge(base, override);
+        return this.deepMerge(base as Record<string, any>, override as Record<string, any>) as ThemeTokens;
     }
 
     /**
@@ -67,7 +67,7 @@ export class ThemeMerger implements IThemeMerger {
             return obj.map(item => this.clone(item)) as unknown as T;
         }
 
-        return this.deepMerge({} as T, obj);
+        return this.deepMerge({} as Record<string, any>, obj as Record<string, any>) as T;
     }
 
     /**
@@ -81,15 +81,17 @@ export class ThemeMerger implements IThemeMerger {
      * Merge multiple theme tokens
      */
     public mergeMultiple(base: ThemeTokens, ...overrides: Partial<ThemeTokens>[]): ThemeTokens {
-        return overrides.reduce((result, override) => this.merge(result, override), base);
+        return overrides.reduce((result, override) =>
+            this.merge(result, override as ThemeTokens), base
+        );
     }
 
     /**
      * Merge with conflict resolution strategy
      */
     public mergeWithStrategy(
-        base: ThemeTokens, 
-        override: Partial<ThemeTokens>, 
+        base: ThemeTokens,
+        override: Partial<ThemeTokens>,
         strategy: 'override' | 'preserve' | 'merge' = 'override'
     ): ThemeTokens {
         switch (strategy) {

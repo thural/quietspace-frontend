@@ -116,14 +116,14 @@ export class InternalErrorProvider implements IInternalErrorProvider {
      * Create composition error
      */
     public createCompositionError(message: string, context: string, details?: any): never {
-        throw this.errorFactory.createCompositionError(message, context, details);
+        throw this.errorFactory.createThemeCompositionError(message, context, details);
     }
 
     /**
      * Create generic error
      */
     public createError(message: string, context: string, details?: any): never {
-        throw this.errorFactory.createError(message, context, details);
+        throw this.errorFactory.createThemeError(message, context, details);
     }
 }
 

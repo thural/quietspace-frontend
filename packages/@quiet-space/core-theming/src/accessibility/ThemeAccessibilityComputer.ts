@@ -47,8 +47,7 @@ export class ThemeAccessibilityComputer implements IThemeAccessibilityComputer {
      * Compute accessibility features for theme
      */
     public computeAccessibilityFeatures(theme: ThemeTokens): AccessibilityTokens {
-        const extensions = new AccessibilityThemeExtensions();
-        return extensions.computeAccessibilityTokens(theme);
+        return AccessibilityThemeExtensions.generateAccessibilityTokens(theme.colors as unknown as Record<string, string>);
     }
 
     /**
@@ -61,7 +60,7 @@ export class ThemeAccessibilityComputer implements IThemeAccessibilityComputer {
 
         // Compute common color pair contrasts
         const colorPairs = this.getColorPairs(colors);
-        
+
         for (const [pairName, [color1, color2]] of Object.entries(colorPairs)) {
             ratios[pairName] = this.calculateContrast(color1, color2);
         }
@@ -142,7 +141,7 @@ export class ThemeAccessibilityComputer implements IThemeAccessibilityComputer {
     private calculateAccessibilityScore(results: ContrastResult[]): number {
         if (results.length === 0) return 100;
 
-        const passingCount = results.filter(result => result.passes).length;
+        const passingCount = results.filter(result => result.passesAA).length;
         return Math.round((passingCount / results.length) * 100);
     }
 
@@ -162,8 +161,8 @@ export class ThemeAccessibilityComputer implements IThemeAccessibilityComputer {
     private generateRecommendations(results: ContrastResult[]): string[] {
         const recommendations: string[] = [];
 
-        const failingResults = results.filter(result => !result.passes);
-        
+        const failingResults = results.filter(result => !result.passesAA);
+
         if (failingResults.length > 0) {
             recommendations.push('Improve color contrast for better readability');
             recommendations.push('Consider using darker text on light backgrounds');
@@ -202,8 +201,8 @@ export class ThemeAccessibilityComputer implements IThemeAccessibilityComputer {
 
         // Add specific suggestions based on failing pairs
         report.issues.forEach(issue => {
-            if (!issue.passes) {
-                suggestions.push(`Improve contrast for ${issue.colorPair}: ${issue.ratio.toFixed(2)}:1`);
+            if (!issue.passesAA) {
+                suggestions.push(`Improve contrast for colors: ${issue.ratio.toFixed(2)}:1`);
             }
         });
 

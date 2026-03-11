@@ -321,6 +321,13 @@ export class InjectableColorUtils implements IColorUtils {
     public getCacheSize(): number {
         return this.cache.size;
     }
+
+    /**
+     * Calculate contrast between two colors
+     */
+    public calculateContrast(color1: string, color2: string): number {
+        return this.getContrastRatio(color1, color2);
+    }
 }
 
 /**

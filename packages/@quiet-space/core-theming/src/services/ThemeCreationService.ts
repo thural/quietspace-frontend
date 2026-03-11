@@ -15,7 +15,7 @@ import type { IThemeComposer } from '../composition/ThemeComposer';
 import type { IThemeEnhancer } from '../internal/enhancement/ThemeEnhancer';
 import type { IPluginManager } from '../plugins/ThemePluginArchitecture';
 import type { IThemeRegistry } from '../registry/ThemeRegistry';
-import { withPerformance, withErrorHandling, withCaching } from '../shared/decorators/ServiceDecorators';
+// import { withPerformance, withErrorHandling, withCaching } from '../shared/decorators/ServiceDecorators';
 
 /**
  * Pure Theme Creation Service
@@ -35,18 +35,20 @@ export class ThemeCreationService implements IThemeCreationService {
      * Create theme with pure logic only
      * Performance and error handling handled by decorators
      */
-    @withPerformance({ operationName: 'ThemeCreationService.createTheme' })
-    @withErrorHandling({ context: 'ThemeCreationService.createTheme' })
-    @withCaching({ ttl: 300000 }) // 5 minutes cache
+    // @ServiceDecorators.themeService({
+    //     operationName: 'ThemeCreationService.createTheme',
+    //     context: 'ThemeCreationService.createTheme'
+    // })
+    // @withCaching({ ttl: 300000 }) // 5 minutes cache
     public createTheme(variant: string, overrides?: Partial<ThemeTokens>): EnhancedTheme | null {
         // Pure creation logic - no cross-cutting concerns
-        const baseConfig = this.themeRegistry.getVariant(variant);
+        const baseConfig = this.themeRegistry.get(variant);
         if (!baseConfig) {
             return null;
         }
 
         // Compose base theme
-        const composed = this.themeComposer.compose(baseConfig, overrides);
+        const composed = this.themeComposer.compose(variant, overrides);
 
         // Enhance with utilities and computed values
         const enhanced = this.themeEnhancer.enhance(composed);
@@ -60,9 +62,9 @@ export class ThemeCreationService implements IThemeCreationService {
     /**
      * Create theme variant with pure logic only
      */
-    @withPerformance({ operationName: 'ThemeCreationService.createVariant' })
-    @withErrorHandling({ context: 'ThemeCreationService.createVariant' })
-    @withCaching({ ttl: 600000 }) // 10 minutes cache
+    // @withPerformance({ operationName: 'ThemeCreationService.createVariant' })
+    // @withErrorHandling({ context: 'ThemeCreationService.createVariant' })
+    // @withCaching({ ttl: 600000 }) // 10 minutes cache
     public createVariant(name: string, base: EnhancedTheme, overrides?: Partial<ThemeTokens>): EnhancedTheme | null {
         // Pure variant creation logic
         const variantConfig = {
@@ -76,11 +78,11 @@ export class ThemeCreationService implements IThemeCreationService {
             }
         } as ComposedTheme;
 
-        const composed = this.themeComposer.compose(variantConfig);
+        const composed = this.themeComposer.compose(name);
         const enhanced = this.themeEnhancer.enhance(composed);
 
         // Register variant
-        this.themeRegistry.registerVariant(name, enhanced);
+        this.themeRegistry.register(name, enhanced);
 
         return enhanced;
     }
@@ -89,6 +91,6 @@ export class ThemeCreationService implements IThemeCreationService {
      * Get available theme variants
      */
     public getAvailableVariants(): string[] {
-        return this.themeRegistry.listVariants();
+        return this.themeRegistry.list();
     }
 }

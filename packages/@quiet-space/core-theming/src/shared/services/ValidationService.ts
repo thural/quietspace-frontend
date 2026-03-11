@@ -37,7 +37,7 @@ export class ValidationService implements IValidationService {
      */
     public validateAndHandle(tokens: ThemeTokens, context: string): ValidationResult {
         const validation = this.validator.validateTheme(tokens);
-        this.errorhandler.handleValidation(context, validation);
+        this.errorhandler.handleValidationError(context, 'Theme validation failed', validation.errors);
         return validation;
     }
 
@@ -109,7 +109,7 @@ export class ValidationService implements IValidationService {
             typography: {
                 fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], serif: ['Georgia', 'serif'], mono: ['JetBrains Mono', 'monospace'] },
                 fontSize: { xs: '0.75rem', sm: '0.875rem', base: '1rem', lg: '1.125rem', xl: '1.25rem', '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem', '5xl': '3rem', '6xl': '3.75rem' },
-                fontWeight: { thin: '100', light: '300', normal: '400', medium: '500', semibold: '600', bold: '700', extrabold: '800', black: '900' },
+                fontWeight: { thin: '100', extralight: '200', light: '300', normal: '400', medium: '500', semibold: '600', bold: '700', extrabold: '800', black: '900' },
                 lineHeight: { none: '1', tight: '1.25', snug: '1.375', normal: '1.5', relaxed: '1.625', loose: '2' }
             },
             spacing: { xs: '0.25rem', sm: '0.5rem', md: '1rem', lg: '1.5rem', xl: '2rem', '2xl': '3rem', '3xl': '4rem', '4xl': '5rem', '5xl': '6rem', '6xl': '8rem' },

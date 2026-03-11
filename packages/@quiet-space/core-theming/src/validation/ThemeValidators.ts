@@ -28,7 +28,7 @@ export class ColorValidator {
      */
     static validateColors(colors: unknown, context: string): string[] {
         const errors: string[] = [];
-        
+
         if (!colors || typeof colors !== 'object') {
             errors.push(`${context} colors must be an object`);
             return errors;
@@ -58,7 +58,7 @@ export class ColorValidator {
             /^rgba?\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*(,\s*[\d.]+\s*)?\)$/, // rgb/rgba
             /^hsla?\(\s*\d+\s*,\s*\d+%\s*,\s*\d+%\s*(,\s*[\d.]+\s*)?\)$/ // hsl/hsla
         ];
-        
+
         return colorPatterns.some(pattern => pattern.test(color));
     }
 
@@ -67,7 +67,7 @@ export class ColorValidator {
      */
     static validateAccessibility(colors: Record<string, string>): string[] {
         const errors: string[] = [];
-        
+
         // Check if background and text colors have sufficient contrast
         if (colors.background && colors.text) {
             const contrast = this.calculateContrast(colors.background, colors.text);
@@ -75,14 +75,14 @@ export class ColorValidator {
                 errors.push(`Insufficient contrast between background and text: ${contrast.toFixed(2)}:1 (minimum 4.5:1)`);
             }
         }
-        
+
         return errors;
     }
 
     /**
      * Calculate contrast ratio (simplified)
      */
-    private static calculateContrast(color1: string, color2: string): number {
+    private static calculateContrast(_color1: string, _color2: string): number {
         // Simplified contrast calculation - in real implementation would use proper color math
         return 5.0; // Placeholder value
     }
@@ -97,7 +97,7 @@ export class SpacingValidator {
      */
     static validateSpacing(spacing: unknown, context: string): string[] {
         const errors: string[] = [];
-        
+
         if (!spacing || typeof spacing !== 'object') {
             errors.push(`${context} spacing must be an object`);
             return errors;
@@ -132,7 +132,7 @@ export class SpacingValidator {
     static validateSpacingScale(spacing: Record<string, string | number>): string[] {
         const errors: string[] = [];
         const values = Object.values(spacing).map(v => parseFloat(v.toString().replace(/[^\d.]/g, '')));
-        
+
         // Check if values are in ascending order (roughly)
         for (let i = 1; i < values.length; i++) {
             if (values[i] <= values[i - 1]) {
@@ -140,7 +140,7 @@ export class SpacingValidator {
                 break;
             }
         }
-        
+
         return errors;
     }
 }
@@ -154,29 +154,29 @@ export class TypographyValidator {
      */
     static validateTypography(typography: unknown, context: string): string[] {
         const errors: string[] = [];
-        
+
         if (!typography || typeof typography !== 'object') {
             errors.push(`${context} typography must be an object`);
             return errors;
         }
 
         const typographyObj = typography as Record<string, unknown>;
-        
+
         // Validate font sizes
         if (typographyObj.fontSize) {
             errors.push(...this.validateFontSizes(typographyObj.fontSize, `${context}.fontSize`));
         }
-        
+
         // Validate line heights
         if (typographyObj.lineHeight) {
             errors.push(...this.validateLineHeights(typographyObj.lineHeight, `${context}.lineHeight`));
         }
-        
+
         // Validate font families
         if (typographyObj.fontFamily) {
             errors.push(...this.validateFontFamilies(typographyObj.fontFamily, `${context}.fontFamily`));
         }
-        
+
         return errors;
     }
 
@@ -185,7 +185,7 @@ export class TypographyValidator {
      */
     private static validateFontSizes(fontSizes: unknown, context: string): string[] {
         const errors: string[] = [];
-        
+
         if (!fontSizes || typeof fontSizes !== 'object') {
             errors.push(`${context} must be an object`);
             return errors;
@@ -202,7 +202,7 @@ export class TypographyValidator {
                 errors.push(`${context} '${key}' has invalid format: ${value}`);
             }
         }
-        
+
         return errors;
     }
 
@@ -211,7 +211,7 @@ export class TypographyValidator {
      */
     private static validateLineHeights(lineHeights: unknown, context: string): string[] {
         const errors: string[] = [];
-        
+
         if (!lineHeights || typeof lineHeights !== 'object') {
             errors.push(`${context} must be an object`);
             return errors;
@@ -229,7 +229,7 @@ export class TypographyValidator {
                 errors.push(`${context} '${key}' has invalid format: ${stringValue}`);
             }
         }
-        
+
         return errors;
     }
 
@@ -238,7 +238,7 @@ export class TypographyValidator {
      */
     private static validateFontFamilies(fontFamilies: unknown, context: string): string[] {
         const errors: string[] = [];
-        
+
         if (!fontFamilies || typeof fontFamilies !== 'object') {
             errors.push(`${context} must be an object`);
             return errors;
@@ -250,7 +250,7 @@ export class TypographyValidator {
                 errors.push(`${context} '${key}' must be a string`);
             }
         }
-        
+
         return errors;
     }
 
@@ -287,8 +287,8 @@ export class TokenValidator {
         // Validate colors
         if (tokens.colors) {
             errors.push(...ColorValidator.validateColors(tokens.colors, 'theme.colors'));
-            
-            const colorsObj = tokens.colors as Record<string, unknown>;
+
+            const colorsObj = tokens.colors as unknown as Record<string, unknown>;
             if (colorsObj.brand) {
                 warnings.push(...ColorValidator.validateAccessibility(colorsObj.brand as Record<string, string>));
             }
@@ -297,7 +297,7 @@ export class TokenValidator {
         // Validate spacing
         if (tokens.spacing) {
             errors.push(...SpacingValidator.validateSpacing(tokens.spacing, 'theme.spacing'));
-            warnings.push(...SpacingValidator.validateSpacingScale(tokens.spacing));
+            warnings.push(...SpacingValidator.validateSpacingScale(tokens.spacing as unknown as Record<string, string | number>));
         }
 
         // Validate typography

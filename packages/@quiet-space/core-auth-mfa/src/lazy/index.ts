@@ -99,7 +99,8 @@ export function createLazyMFAOrchestrator(options: LazyLoadOptions = {}) {
         const loader = async () => {
             try {
                 const module = await import('../orchestrator');
-
+                const loadTime = Date.now() - startTime;
+                console.log(`MFA orchestrator loaded in ${loadTime}ms`);
                 return module;
             } catch (error) {
                 throw new Error(`Failed to load MFA orchestrator: ${error instanceof Error ? error.message : 'Unknown error'}`);

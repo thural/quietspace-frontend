@@ -10,9 +10,9 @@
 import type { ThemeTokens } from '../../tokens';
 import type { ValidationResult } from '../../validation/ThemeValidators';
 import { TokenValidator } from '../../validation/ThemeValidators';
-import { ThemeErrorFactory } from '../../errors/ThemeErrorFactory';
+// import { ThemeErrorFactory } from '../../errors/ThemeErrorFactory';
 import { ITokenProvider, tokenProviderFactory } from '../../providers/TokenProvider';
-import { IErrorHandler, errorHandler } from './ErrorHandler';
+import { IErrorHandler, ErrorHandler } from './ErrorHandler';
 import { IValidationService, ValidationService } from './ValidationService';
 
 /**
@@ -48,8 +48,8 @@ export class TokenService implements ITokenService {
         validationService?: IValidationService
     ) {
         this.tokenProvider = tokenProvider || tokenProviderFactory.createDefaultProvider();
-        this.errorHandler = errorHandler || errorHandler;
-        this.validator = new TokenValidator();
+        this.errorHandler = errorHandler || ErrorHandler.getInstance();
+        this.validator = new ThemeValidator();
         this.validationService = validationService || new ValidationService(this.validator, this.errorHandler);
     }
 
