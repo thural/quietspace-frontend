@@ -1,0 +1,37 @@
+{
+  "extends": "@nx/workspace/presets/npm.json",
+  "plugins": [
+    {
+      "plugin": "@nx/react-native/plugin",
+      "options": {
+        "buildTargetName": "build-rsd",
+        "startTargetName": "start-rsd",
+        "newArchEnabled": true,
+        "unistyles": true
+      }
+    },
+    {
+      "plugin": "@nx/vite/plugin",
+      "options": {
+        "buildTargetName": "build-rsd",
+        "configurations": {
+          "web": { "platform": "web" },
+          "mobile": { "platform": "native" },
+          "desktop": { "platform": "tauri" }
+        }
+      }
+    }
+  ],
+  "targetDefaults": {
+    "build": {
+      "cache": true,
+      "dependsOn": ["^build"],
+      "assets": [
+        { "glob": "**/*.rsd.tsx", "input": "packages/ui-library/src" },
+        { "glob": "**/*.styles.ts", "input": "packages/ui-library/src" },
+        { "glob": "**/*.web.tsx", "input": "packages/ui-library/src" },
+        { "glob": "**/*.native.tsx", "input": "packages/ui-library/src" }
+      ]
+    }
+  }
+}
