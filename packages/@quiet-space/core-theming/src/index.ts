@@ -34,6 +34,21 @@ export {
 // Component style utilities - NEW: Consolidated from UI library
 export * from './componentStyles';
 
+// Legacy theme utilities - Backward compatibility wrapper functions
+export {
+  getSpacingValue,
+  getColorValue,
+  getTypographyValue,
+  getRadiusValue,
+  getShadowValue,
+  getTransitionValue,
+  getBorderWidthValue,
+  getZIndexValue,
+  validateTheme,
+  getThemeMetadata,
+  createThemeHelper
+} from './utils/ThemeUtilities';
+
 // Direct theme access exports
 export { THEME_DEFAULTS } from './constants/themeDefaults';
 export type { OptionalTheme } from './constants/themeDefaults';

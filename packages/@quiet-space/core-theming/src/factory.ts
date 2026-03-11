@@ -69,14 +69,7 @@ export function createCustomTheme(config: ThemeConfig): EnhancedTheme {
  * @returns Enhanced theme instance
  */
 export function createTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme {
-    try {
-        const themeSystem = ThemeSystem.getInstance();
-        return themeSystem.createTheme('default', overrides);
-    } catch {
-        // Fallback to mock theme for testing
-        console.warn('ThemeSystem not available, using mock theme for default theme');
-        return createMockTheme(overrides);
-    }
+    return createThemedVariant('default', overrides);
 }
 
 /**
@@ -86,14 +79,7 @@ export function createTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme {
  * @returns Enhanced theme instance
  */
 export function createDarkTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme {
-    try {
-        const themeSystem = ThemeSystem.getInstance();
-        return themeSystem.createTheme('dark', overrides);
-    } catch {
-        // Fallback to mock theme for testing
-        console.warn('ThemeSystem not available, using mock theme for dark theme');
-        return createMockTheme(overrides);
-    }
+    return createThemedVariant('dark', overrides);
 }
 
 /**
@@ -103,14 +89,7 @@ export function createDarkTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme
  * @returns Enhanced theme instance
  */
 export function createLightTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme {
-    try {
-        const themeSystem = ThemeSystem.getInstance();
-        return themeSystem.createTheme('light', overrides);
-    } catch {
-        // Fallback to mock theme for testing
-        console.warn('ThemeSystem not available, using mock theme for light theme');
-        return createMockTheme(overrides);
-    }
+    return createThemedVariant('light', overrides);
 }
 
 /**
@@ -120,14 +99,7 @@ export function createLightTheme(overrides?: Partial<ThemeTokens>): EnhancedThem
  * @returns Enhanced theme instance
  */
 export function createHighContrastTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme {
-    try {
-        const themeSystem = ThemeSystem.getInstance();
-        return themeSystem.createTheme('highContrast', overrides);
-    } catch {
-        // Fallback to mock theme for testing
-        console.warn('ThemeSystem not available, using mock theme for high contrast theme');
-        return createMockTheme(overrides);
-    }
+    return createThemedVariant('highContrast', overrides);
 }
 
 /**
@@ -137,18 +109,11 @@ export function createHighContrastTheme(overrides?: Partial<ThemeTokens>): Enhan
  * @returns Enhanced theme instance
  */
 export function createCompactTheme(overrides?: Partial<ThemeTokens>): EnhancedTheme {
-    try {
-        const themeSystem = ThemeSystem.getInstance();
-        return themeSystem.createTheme('compact', overrides);
-    } catch {
-        // Fallback to mock theme for testing
-        console.warn('ThemeSystem not available, using mock theme for compact theme');
-        return createMockTheme(overrides);
-    }
+    return createThemedVariant('compact', overrides);
 }
 
 /**
- * Creates a theme for a specific component
+ * Creates a component-specific theme
  *
  * @param component - Component name
  * @param overrides - Optional theme token overrides
@@ -160,10 +125,29 @@ export function createComponentTheme(
 ): EnhancedTheme {
     try {
         const themeSystem = ThemeSystem.getInstance();
-        return themeSystem.createTheme(component, overrides);
+        return themeSystem.createTheme(`component-${component}`, overrides);
     } catch {
         // Fallback to mock theme for testing
-        console.warn(`ThemeSystem not available, using mock theme for component: ${component}`);
+        const themeName = `component-${component}`;
+        console.warn(`ThemeSystem not available, using mock theme for ${themeName}`);
+        return createMockTheme(overrides);
+    }
+}
+
+/**
+ * Creates a themed variant
+ *
+ * @param variant - Theme variant name
+ * @param overrides - Optional theme token overrides
+ * @returns Enhanced theme instance
+ */
+function createThemedVariant(variant: string, overrides?: Partial<ThemeTokens>): EnhancedTheme {
+    try {
+        const themeSystem = ThemeSystem.getInstance();
+        return themeSystem.createTheme(variant, overrides);
+    } catch {
+        // Fallback to mock theme for testing
+        console.warn(`ThemeSystem not available, using mock theme for variant: ${variant}`);
         return createMockTheme(overrides);
     }
 }

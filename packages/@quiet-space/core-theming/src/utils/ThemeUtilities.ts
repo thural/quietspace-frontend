@@ -7,31 +7,37 @@
 
 import type { ThemeTokens } from '../tokens';
 import { ThemeTokenHelper } from '../helpers/ThemeTokenHelper';
+import { spacingKeyMapping, radiusKeyMapping, borderWidthKeyMapping, shadowKeyMapping, THEME_FALLBACKS } from './keyMappings';
+
+// Memoized helper cache to prevent duplicate instantiations
+const helperCache = new WeakMap<ThemeTokens, ThemeTokenHelper>();
+
+/**
+ * Get or create a memoized theme helper instance
+ */
+function getOrCreateHelper(theme: ThemeTokens): ThemeTokenHelper {
+    let helper = helperCache.get(theme);
+    if (!helper) {
+        helper = new ThemeTokenHelper(theme);
+        helperCache.set(theme, helper);
+    }
+    return helper;
+}
 
 /**
  * Create a theme helper instance
  */
 export function createThemeHelper(theme: ThemeTokens): ThemeTokenHelper {
-    return new ThemeTokenHelper(theme);
+    return getOrCreateHelper(theme);
 }
 
 /**
  * Get spacing value - wrapper for backward compatibility
  */
 export function getSpacingValue(theme: ThemeTokens | undefined, key: string): string {
-    if (!theme) return '0px';
-    const helper = new ThemeTokenHelper(theme);
-
-    // Map common spacing keys to actual theme structure
-    const spacingMap: Record<string, keyof ThemeTokens['spacing']> = {
-        'xs': 'xs',
-        'sm': 'sm',
-        'md': 'md',
-        'lg': 'lg',
-        'xl': 'xl'
-    };
-
-    const themeKey = spacingMap[key] ?? 'md';
+    if (!theme) return THEME_FALLBACKS.spacing;
+    const helper = getOrCreateHelper(theme);
+    const themeKey = spacingKeyMapping(key);
     return helper.getSpacing(themeKey);
 }
 
@@ -39,8 +45,8 @@ export function getSpacingValue(theme: ThemeTokens | undefined, key: string): st
  * Get color value - wrapper for backward compatibility
  */
 export function getColorValue(theme: ThemeTokens | undefined, path: string): string {
-    if (!theme) return '#000000';
-    const helper = new ThemeTokenHelper(theme);
+    if (!theme) return THEME_FALLBACKS.color;
+    const helper = getOrCreateHelper(theme);
     return helper.getColor(path);
 }
 
@@ -48,8 +54,8 @@ export function getColorValue(theme: ThemeTokens | undefined, path: string): str
  * Get typography value - wrapper for backward compatibility
  */
 export function getTypographyValue(theme: ThemeTokens | undefined, path: string): string {
-    if (!theme) return '16px';
-    const helper = new ThemeTokenHelper(theme);
+    if (!theme) return THEME_FALLBACKS.typography;
+    const helper = getOrCreateHelper(theme);
     return helper.getTypography(path);
 }
 
@@ -57,19 +63,9 @@ export function getTypographyValue(theme: ThemeTokens | undefined, path: string)
  * Get radius value - wrapper for backward compatibility
  */
 export function getRadiusValue(theme: ThemeTokens | undefined, key: string): string {
-    if (!theme) return '4px';
-    const helper = new ThemeTokenHelper(theme);
-
-    // Map common radius keys to actual theme structure
-    const radiusMap: Record<string, keyof ThemeTokens['radius']> = {
-        'xs': 'sm',
-        'sm': 'md',
-        'md': 'lg',
-        'lg': 'xl',
-        'xl': 'full'
-    };
-
-    const themeKey = radiusMap[key] ?? 'md';
+    if (!theme) return THEME_FALLBACKS.radius;
+    const helper = getOrCreateHelper(theme);
+    const themeKey = radiusKeyMapping(key);
     return helper.getRadius(themeKey);
 }
 
@@ -77,17 +73,18 @@ export function getRadiusValue(theme: ThemeTokens | undefined, key: string): str
  * Get shadow value - wrapper for backward compatibility
  */
 export function getShadowValue(theme: ThemeTokens | undefined, key: string): string {
-    if (!theme) return 'none';
-    const helper = new ThemeTokenHelper(theme);
-    return helper.getShadow(key as keyof ThemeTokens['shadows']);
+    if (!theme) return THEME_FALLBACKS.shadow;
+    const helper = getOrCreateHelper(theme);
+    const themeKey = shadowKeyMapping(key);
+    return helper.getShadow(themeKey);
 }
 
 /**
  * Get transition value - wrapper for backward compatibility
  */
 export function getTransitionValue(theme: ThemeTokens | undefined, properties: string, duration?: string, easing?: string): string {
-    if (!theme) return `${properties} 200ms ease-in-out`;
-    const helper = new ThemeTokenHelper(theme);
+    if (!theme) return THEME_FALLBACKS.transition;
+    const helper = getOrCreateHelper(theme);
     return helper.getTransition(properties, duration, easing);
 }
 
@@ -95,19 +92,9 @@ export function getTransitionValue(theme: ThemeTokens | undefined, properties: s
  * Get border width value - wrapper for backward compatibility
  */
 export function getBorderWidthValue(theme: ThemeTokens | undefined, key: string): string {
-    if (!theme) return '1px';
-    const helper = new ThemeTokenHelper(theme);
-
-    // Map common border keys to actual theme structure
-    const borderMap: Record<string, keyof ThemeTokens['border']> = {
-        'xs': 'hairline',
-        'sm': 'xs',
-        'md': 'sm',
-        'lg': 'md',
-        'xl': 'lg'
-    };
-
-    const themeKey = borderMap[key] ?? 'sm';
+    if (!theme) return THEME_FALLBACKS.borderWidth;
+    const helper = getOrCreateHelper(theme);
+    const themeKey = borderWidthKeyMapping(key);
     return helper.getBorderWidth(themeKey);
 }
 
@@ -116,7 +103,7 @@ export function getBorderWidthValue(theme: ThemeTokens | undefined, key: string)
  */
 export function getZIndexValue(theme: ThemeTokens | undefined, value: number): number {
     if (!theme) return value;
-    const helper = new ThemeTokenHelper(theme);
+    const helper = getOrCreateHelper(theme);
     return helper.getZIndex(value);
 }
 
@@ -124,7 +111,7 @@ export function getZIndexValue(theme: ThemeTokens | undefined, value: number): n
  * Theme validation utility
  */
 export function validateTheme(theme: ThemeTokens): boolean {
-    const helper = new ThemeTokenHelper(theme);
+    const helper = getOrCreateHelper(theme);
     return helper.isValid();
 }
 
@@ -132,6 +119,6 @@ export function validateTheme(theme: ThemeTokens): boolean {
  * Theme metadata utility
  */
 export function getThemeMetadata(theme: ThemeTokens | undefined) {
-    const helper = new ThemeTokenHelper(theme || {} as ThemeTokens);
+    const helper = getOrCreateHelper(theme || {} as ThemeTokens);
     return helper.getMetadata();
 }
