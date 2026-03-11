@@ -1,13 +1,167 @@
 /**
- * Web Button Component
- * 
- * React DOM implementation for web platform.
- * Extends BaseButton with web-specific features and optimizations.
+ * Button Web Implementation
+ *
+ * Web-specific button using RSD with enhanced web features.
+ * Direct RSD usage for web (no compat needed).
+ * Uses css.create() for optimal web performance with pseudo-classes.
  */
 
-import React from 'react';
-import BaseButton, { IBaseButtonProps } from './BaseButton.shared';
-import { featureGuard } from '@/shared/decorators/featureGuard';
+import { css, html } from 'react-strict-dom';
+import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../shared/base/BaseClassComponent';
+import { webStyles } from './styles/Button.web.styles';
+
+/**
+ * Button component props interface (same as RSD version)
+ */
+export interface IButtonProps extends IBaseComponentProps {
+    children: React.ReactNode;
+    variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
+    size?: 'sm' | 'md' | 'lg';
+    disabled?: boolean;
+    onPress?: () => void;
+    className?: string;
+    testId?: string;
+}
+
+/**
+ * Button component state interface (same as RSD version)
+ */
+export interface IButtonState extends IBaseComponentState {
+    isPressed: boolean;
+    isHovered: boolean;
+    isFocused: boolean;
+}
+
+/**
+ * Web Button Component
+ *
+ * Direct RSD usage for web with enhanced web-specific features.
+ * Uses css.create() with pseudo-classes for optimal web performance.
+ * Maintains the same props interface as other platform versions.
+ */
+export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
+    static displayName = 'Button';
+
+    /**
+     * Get initial state for the button component
+     */
+    protected getInitialState(): Partial<IButtonState> {
+        return {
+            isPressed: false,
+            isHovered: false,
+            isFocused: false,
+        };
+    }
+
+    /**
+     * Handle button press
+     */
+    private handlePress = (): void => {
+        const { onPress, disabled } = this.props;
+        const { isPressed } = this.state;
+
+        if (onPress && !disabled && !isPressed) {
+            this.safeSetState({ isPressed: true });
+            onPress();
+
+            // Reset pressed state after animation
+            setTimeout(() => {
+                this.safeSetState({ isPressed: false });
+            }, 150);
+        }
+    };
+
+    /**
+     * Handle mouse enter
+     */
+    private handleMouseEnter = (): void => {
+        this.safeSetState({ isHovered: true });
+    };
+
+    /**
+     * Handle mouse leave
+     */
+    private handleMouseLeave = (): void => {
+        this.safeSetState({ isHovered: false, isFocused: false });
+    };
+
+    /**
+     * Handle focus
+     */
+    private handleFocus = (): void => {
+        this.safeSetState({ isFocused: true });
+    };
+
+    /**
+     * Handle blur
+     */
+    private handleBlur = (): void => {
+        this.safeSetState({ isFocused: false });
+    };
+
+    /**
+     * Get button styles based on props and state
+     */
+    private getButtonStyles = () => {
+        const { variant = 'primary', size = 'md', disabled } = this.props;
+        const { isPressed, isHovered, isFocused } = this.state;
+
+        return [
+            webStyles.base,
+            webStyles[variant],
+            webStyles[size],
+            disabled && webStyles.disabled,
+            isPressed && webStyles.pressed,
+            isFocused && webStyles.focused,
+        ];
+    };
+
+    /**
+     * Get button classes for CSS class-based styling
+     */
+    private getButtonClasses = (): string => {
+        const { variant = 'primary', size = 'md', disabled } = this.props;
+        const { isPressed, isHovered, isFocused } = this.state;
+
+        const classes = [
+            'button',
+            `button--${variant}`,
+            `button--${size}`,
+            disabled && 'button--disabled',
+            isPressed && 'button--pressed',
+            isHovered && 'button--hovered',
+            isFocused && 'button--focused',
+        ].filter(Boolean);
+
+        return classes.join(' ');
+    };
+
+    /**
+     * Render the button content with web optimizations
+     */
+    protected renderContent(): React.ReactNode {
+        const { children, disabled, onPress, className } = this.props;
+
+        return (
+            <html.button
+                style={this.getButtonStyles()}
+                className={`${this.getButtonClasses()} ${className || ''}`.trim()}
+                disabled={disabled}
+                onClick={this.handlePress}
+                onMouseEnter={this.handleMouseEnter}
+                onMouseLeave={this.handleMouseLeave}
+                onFocus={this.handleFocus}
+                onBlur={this.handleBlur}
+                data-variant={this.props.variant}
+                data-size={this.props.size}
+                data-testid={this.testId}
+                {...this.getAriaProps()}
+            >
+                {children}
+            </html.button>
+        );
+    }
+}
 
 // 🎯 WEB-SPECIFIC INTERFACE
 export interface IWebButtonProps extends IBaseButtonProps {
@@ -17,27 +171,27 @@ export interface IWebButtonProps extends IBaseButtonProps {
     target?: '_blank' | '_self' | '_parent' | '_top';
     rel?: string;
     download?: string;
-    
+
     // Web-specific features
     onWebClick?: (event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
     onNavigate?: (url: string) => void;
-    
+
     // Web-specific accessibility
     ariaLabel?: string;
     ariaDescribedBy?: string;
     ariaExpanded?: boolean;
     ariaPressed?: boolean;
-    
+
     // Form integration
     form?: string;
     formAction?: string;
     formMethod?: 'get' | 'post';
     formEncType?: string;
     formNoValidate?: boolean;
-    
+
     // Analytics (auto-detected feature)
     onAnalytics?: (action: string, data: any) => void;
-    
+
     // Public API (auto-detected feature)
     publicAPI?: any;
 }
@@ -46,20 +200,20 @@ export class WebButton extends BaseButton {
     private elementRef: HTMLButtonElement | HTMLAnchorElement | null = null;
 
     // 🚨 WEB-SPECIFIC FEATURES (compile-time elimination)
-    
+
     @featureGuard('webSpecific')
     private handleWebClick(event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) {
         // Web-specific click handling
         if (this.props.onWebClick) {
             this.props.onWebClick(event);
         }
-        
+
         // Web navigation handling
         if (this.props.href && this.props.onNavigate) {
             event.preventDefault();
             this.props.onNavigate(this.props.href);
         }
-        
+
         // Analytics tracking
         if (this.props.onAnalytics) {
             this.props.onAnalytics('click', {
@@ -74,7 +228,7 @@ export class WebButton extends BaseButton {
             });
         }
     }
-    
+
     @featureGuard('webNavigation')
     private handleNavigation() {
         // Web-specific navigation logic
@@ -87,7 +241,7 @@ export class WebButton extends BaseButton {
             }
         }
     }
-    
+
     @featureGuard('publicAPI')
     private createWebPublicAPI() {
         return {
@@ -106,7 +260,7 @@ export class WebButton extends BaseButton {
             }
         };
     }
-    
+
     // 🎯 PLATFORM-SPECIFIC IMPLEMENTATION
     protected renderPlatformButton(): React.ReactNode {
         const {
@@ -134,10 +288,10 @@ export class WebButton extends BaseButton {
             accessibilityHint,
             accessibilityRole
         } = this.props as IWebButtonProps;
-        
+
         const buttonClasses = this.getButtonClasses();
         const buttonStyles = this.getButtonStyles();
-        
+
         // Web accessibility props
         const accessibilityProps = {
             'aria-label': ariaLabel || accessibilityLabel,
@@ -148,7 +302,7 @@ export class WebButton extends BaseButton {
             'aria-busy': this.state.isLoading,
             role: accessibilityRole || 'button'
         };
-        
+
         // Render as link if href is provided
         if (href) {
             return (
@@ -169,7 +323,7 @@ export class WebButton extends BaseButton {
                 </a>
             );
         }
-        
+
         // Render as button
         return (
             <button

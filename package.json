@@ -4,6 +4,7 @@
   "description": "QuietSpace monorepo with main application and UI library",
   "private": true,
   "workspaces": [
+    "apps/*",
     "packages/*",
     "packages/@quiet-space/*",
     "tools/*"
@@ -43,16 +44,33 @@
     "lazy:build": "npm --cwd packages/@quiet-space/core-lazy-loading run build",
     "lazy:example": "cd packages/@quiet-space/core-lazy-loading && node dist/example.js"
   },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0",
+    "@tauri-apps/cli": "^2.0.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-native": "^0.84.0",
+    "react-native-nitro-modules": "latest",
+    "react-strict-dom": "^0.0.55"
+  },
   "devDependencies": {
+    "@babel/core": "^7.26.0",
     "@microsoft/api-extractor": "^7.57.3",
+    "@rnx-kit/metro-config": "^2.2.4",
+    "@stylexjs/babel-plugin": "^0.8.0",
     "@typescript-eslint/eslint-plugin": "^8.56.1",
     "@typescript-eslint/parser": "^8.56.1",
     "eslint": "^10.0.3",
-    "prettier": "^3.8.1"
+    "metro": "^0.81.0",
+    "nx": "^22.5.4",
+    "prettier": "^3.8.1",
+    "react-native-unistyles": "^3.1.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1"
   },
   "engines": {
     "node": ">=24.14.0",
     "npm": ">=11.0.0"
   },
-  "packageManager": "npm@11.0.0"
+  "packageManager": "yarn@4.5.3"
 }

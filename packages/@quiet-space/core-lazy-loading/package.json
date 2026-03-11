@@ -13,17 +13,15 @@
     "dev": "vite build --watch"
   },
   "engines": {
-    
     "node": ">=24.14.0"
   },
-  "dependencies": {},
   "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "react": "^19.2.4",
     "typescript": "^5.9.3",
     "vite": "^8.0.0-beta.0",
-    "vite-plugin-dts": "^4.5.4",
-    "react": "^19.2.4",
-    "@types/react": "^19.0.0",
-    "@types/node": "^24.0.0"
+    "vite-plugin-dts": "^4.5.4"
   },
   "exports": {
     ".": {
@@ -38,11 +36,11 @@
     "@quiet-space/core-auth-mfa": "workspace:*",
     "@quiet-space/core-auth-providers": "workspace:*",
     "@quiet-space/core-auth-security": "workspace:*",
-    "@quiet-space/core-theming": "workspace:*",
-    "@quiet-space/core-network": "workspace:*",
-    "@quiet-space/core-websocket": "workspace:*",
     "@quiet-space/core-data-service": "workspace:*",
     "@quiet-space/core-error": "workspace:*",
-    "@quiet-space/core-state-management": "workspace:*"
+    "@quiet-space/core-network": "workspace:*",
+    "@quiet-space/core-state-management": "workspace:*",
+    "@quiet-space/core-theming": "workspace:*",
+    "@quiet-space/core-websocket": "workspace:*"
   }
 }

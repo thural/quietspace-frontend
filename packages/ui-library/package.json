@@ -51,8 +51,8 @@
     "react-native-web": "^0.20.0"
   },
   "peerDependencies": {
-    "@quiet-space/core-authentication": "file:../@quiet-space/core-authentication",
-    "@quiet-space/core-theming": "file:../@quiet-space/core-theming",
+    "@quiet-space/core-authentication": "workspace:*",
+    "@quiet-space/core-theming": "workspace:*",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-native-web": "^0.20.0"
