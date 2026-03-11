@@ -2,11 +2,13 @@
  * Theme Enhancement Service
  *
  * Provides theme enhancement and computed value logic with dependency injection support.
+ * Now uses separated computation utilities for better SoC compliance.
  */
 
 import type { ThemeTokens } from '../../tokens';
 import type { EnhancedTheme, ComposedTheme } from '../../internal/types';
 import { IColorUtils, colorUtils } from './ColorUtils';
+import { SpacingComputer, TypographyComputer, ColorComputer, ShadowComputer, AnimationComputer } from '../../computation/ThemeComputers';
 
 /**
  * Theme Enhancement Service Interface
@@ -22,6 +24,7 @@ export interface IEnhancementService {
  * 
  * Handles theme enhancement with computed values and utility methods.
  * Uses dependency injection for better testability and flexibility.
+ * Now delegates computation logic to dedicated computer classes.
  */
 export class EnhancementService implements IEnhancementService {
     private readonly colorUtils: IColorUtils;
@@ -31,213 +34,138 @@ export class EnhancementService implements IEnhancementService {
     }
 
     /**
-     * Enhance a composed theme with computed values and utilities
+     * Enhance theme with additional features
      */
-    public enhance(theme: ComposedTheme): EnhancedTheme {
-        // Start with theme tokens and required methods
-        let enhancedTheme: any = {
-            ...theme.tokens,
-            // Basic getter methods
-            getSpacing: (key: keyof ThemeTokens['spacing']) => theme.tokens.spacing[key],
-            getColor: (path: string) => this.getNestedValue(theme.tokens.colors, path),
-            getTypography: (key: keyof ThemeTokens['typography']) => theme.tokens.typography[key],
-            getBreakpoint: (key: keyof ThemeTokens['breakpoints']) => theme.tokens.breakpoints[key]
+    enhance(theme: ComposedTheme): EnhancedTheme {
+        const enhanced = { ...theme } as EnhancedTheme;
+
+        // Add computed values using dedicated computers
+        enhanced.computed = {
+            spacing: SpacingComputer.computeScale(theme.tokens.spacing || {}),
+            typography: TypographyComputer.computeScale(theme.tokens.typography || {}),
+            colors: ColorComputer.computeVariations(theme.tokens.colors || {}),
+            shadows: ShadowComputer.computeVariations(theme.tokens.shadows || {}),
+            animations: {
+                durations: AnimationComputer.computeDurations(theme.tokens.animation || {}),
+                transitions: AnimationComputer.computeTransitions(theme.tokens.animation || {})
+            }
         };
 
-        // Add computed values
-        enhancedTheme = this.addComputedValues(enhancedTheme);
+        // Add accessibility features
+        enhanced.accessibility = {
+            contrastRatio: this.computeContrastRatios(theme.tokens.colors || {}),
+            fontSizeScale: TypographyComputer.computeScaleRatios(theme.tokens.typography || {}),
+            spacingScale: SpacingComputer.computeRatios(theme.tokens.spacing || {})
+        };
 
-        // Add utility methods
-        enhancedTheme = this.addUtilities(enhancedTheme);
-
-        return enhancedTheme as EnhancedTheme;
+        return enhanced;
     }
 
     /**
-     * Add utility methods to theme
+     * Add utility functions to theme
      */
-    public addUtilities(theme: EnhancedTheme): EnhancedTheme {
-        return {
-            ...theme,
-            // Color utilities
-            getContrastColor: (backgroundColor: string) =>
-                this.colorUtils.getContrastColor(backgroundColor),
-            getLightColor: (color: string, amount: number) =>
-                this.colorUtils.lightenColor(color, amount),
-            getDarkColor: (color: string, amount: number) =>
-                this.colorUtils.darkenColor(color, amount),
+    addUtilities(theme: EnhancedTheme): EnhancedTheme {
+        const withUtilities = { ...theme };
 
-            // Validation utilities
-            validateColor: (color: string) =>
-                this.colorUtils.validateColor(color),
+        // Add utility functions
+        withUtilities.utilities = {
+            getColor: (path: string) => this.getColor(theme.tokens, path),
+            getSpacing: (key: keyof ThemeTokens['spacing']) => theme.tokens.spacing?.[key] || '16px',
+            getTypography: (path: string) => this.getTypography(theme.tokens, path),
+            getShadow: (key: keyof ThemeTokens['shadows']) => theme.tokens.shadows?.[key] || 'none',
+            getTransition: (properties: string, duration?: string, easing?: string) =>
+                this.getTransition(theme.tokens, properties, duration, easing)
+        };
 
-            // Contrast utilities
-            getContrastRatio: (color1: string, color2: string) =>
-                this.colorUtils.getContrastRatio(color1, color2),
-
-            // Spacing utilities
-            getSpacingValue: (key: keyof ThemeTokens['spacing']) =>
-                this.parseSpacingValue(theme.spacing[key]),
-
-            // Typography utilities
-            getFontSize: (key: keyof ThemeTokens['typography']['fontSize']) =>
-                theme.typography.fontSize[key],
-
-            // Breakpoint utilities
-            getBreakpointValue: (key: keyof ThemeTokens['breakpoints']) =>
-                this.parseBreakpointValue(theme.breakpoints[key])
-        } as EnhancedTheme;
+        return withUtilities;
     }
 
     /**
      * Add computed values to theme
      */
-    public addComputedValues(theme: EnhancedTheme): EnhancedTheme {
-        return {
-            ...theme,
-            // Computed spacing values
-            spacingScale: this.computeSpacingScale(theme.spacing),
+    addComputedValues(theme: EnhancedTheme): EnhancedTheme {
+        const withComputed = { ...theme };
 
-            // Computed typography scale
-            typographyScale: this.computeTypographyScale(theme.typography),
-
-            // Computed color variations
-            colorVariations: this.computeColorVariations(theme.colors),
-
-            // Computed shadow variations
-            shadowVariations: this.computeShadowVariations(theme.shadows),
-
-            // Computed animation durations
-            animationDurations: this.computeAnimationDurations(theme.animation)
-        } as EnhancedTheme;
-    }
-
-    /**
-     * Get nested value from object path
-     */
-    private getNestedValue(obj: unknown, path: string): string {
-        try {
-            const result = path.split('.').reduce((current: unknown, key: string) => {
-                if (current && typeof current === 'object' && key in current) {
-                    return (current as Record<string, unknown>)[key];
-                }
-                return undefined;
-            }, obj);
-
-            return typeof result === 'string' ? result : String(result || '');
-        } catch {
-            return '';
-        }
-    }
-
-    /**
-     * Parse spacing value to ensure it's a valid CSS value
-     */
-    private parseSpacingValue(value: string): string {
-        if (!value) return '0px';
-
-        // If already has units, return as-is
-        if (typeof value === 'string' && (value.includes('px') || value.includes('rem') || value.includes('em'))) {
-            return value;
+        // Use computation utilities for computed values
+        if (!withComputed.computed) {
+            withComputed.computed = {};
         }
 
-        // Assume pixel value if no units
-        return `${value}px`;
+        withComputed.computed.spacing = SpacingComputer.computeScale(theme.tokens.spacing || {});
+        withComputed.computed.typography = TypographyComputer.computeScale(theme.tokens.typography || {});
+        withComputed.computed.colors = ColorComputer.computeVariations(theme.tokens.colors || {});
+        withComputed.computed.shadows = ShadowComputer.computeVariations(theme.tokens.shadows || {});
+
+        return withComputed;
     }
 
     /**
-     * Parse breakpoint value to ensure it's a valid media query
+     * Get color value with fallback
      */
-    private parseBreakpointValue(value: string): string {
-        if (!value) return '0px';
+    private getColor(tokens: ThemeTokens, path: string): string {
+        const parts = path.split('.');
+        let current: any = tokens.colors;
 
-        // If already includes media query syntax, return as-is
-        if (value.includes('px') || value.includes('rem') || value.includes('em')) {
-            return value;
-        }
-
-        // Assume pixel value
-        return `${value}px`;
-    }
-
-    /**
-     * Compute spacing scale
-     */
-    private computeSpacingScale(spacing: ThemeTokens['spacing']): Record<string, string> {
-        const scale: Record<string, string> = {};
-
-        for (const [key, value] of Object.entries(spacing)) {
-            scale[key] = this.parseSpacingValue(value);
-        }
-
-        return scale;
-    }
-
-    /**
-     * Compute typography scale
-     */
-    private computeTypographyScale(typography: ThemeTokens['typography']): Record<string, string> {
-        const scale: Record<string, string> = {};
-
-        if (typography.fontSize) {
-            for (const [key, value] of Object.entries(typography.fontSize)) {
-                scale[key] = value;
+        for (const part of parts) {
+            if (current && typeof current === 'object' && part in current) {
+                current = current[part];
+            } else {
+                return '#000000'; // Fallback
             }
         }
 
-        return scale;
+        return typeof current === 'string' ? current : '#000000';
     }
 
     /**
-     * Compute color variations
+     * Get typography value with fallback
      */
-    private computeColorVariations(colors: ThemeTokens['colors']): Record<string, Record<string, string>> {
-        const variations: Record<string, Record<string, string>> = {};
+    private getTypography(tokens: ThemeTokens, path: string): string {
+        const parts = path.split('.');
+        let current: any = tokens.typography;
 
-        // Generate variations for brand colors
-        if (colors.brand) {
-            variations.brand = {};
-            for (const [key, value] of Object.entries(colors.brand)) {
-                variations.brand[key] = value;
-                variations.brand[`${key}Light`] = this.colorUtils.lightenColor(value, 10);
-                variations.brand[`${key}Dark`] = this.colorUtils.darkenColor(value, 10);
+        for (const part of parts) {
+            if (current && typeof current === 'object' && part in current) {
+                current = current[part];
+            } else {
+                return '16px'; // Fallback
             }
         }
 
-        return variations;
+        return typeof current === 'string' ? current : '16px';
     }
 
     /**
-     * Compute shadow variations
+     * Get transition value with fallback
      */
-    private computeShadowVariations(shadows: ThemeTokens['shadows']): Record<string, string> {
-        const variations: Record<string, string> = {};
-
-        for (const [key, value] of Object.entries(shadows)) {
-            variations[key] = value;
-
-            // Create colored variations if brand color is available
-            if (key === 'md') {
-                variations.brand = value.replace('rgba(0, 0, 0', 'rgba(14, 165, 233'); // brand.500
-            }
-        }
-
-        return variations;
+    private getTransition(tokens: ThemeTokens, properties: string, duration?: string, easing?: string): string {
+        const animDuration = duration || tokens.animation?.duration?.normal || '200ms';
+        const animEasing = easing || tokens.animation?.easing?.ease || 'ease-in-out';
+        return `${properties} ${animDuration} ${animEasing}`;
     }
 
     /**
-     * Compute animation durations
+     * Compute contrast ratios for accessibility
      */
-    private computeAnimationDurations(animation: ThemeTokens['animation']): Record<string, string> {
-        const durations: Record<string, string> = {};
+    private computeContrastRatios(colors: ThemeTokens['colors']): Record<string, number> {
+        const ratios: Record<string, number> = {};
 
-        if (animation.duration) {
-            for (const [key, value] of Object.entries(animation.duration)) {
-                durations[key] = value;
-            }
+        // Compute contrast between common color pairs
+        if (colors.background && colors.text) {
+            ratios.backgroundText = this.colorUtils.calculateContrast(
+                colors.background as string,
+                colors.text as string
+            );
         }
 
-        return durations;
+        if (colors.primary && colors.background) {
+            ratios.primaryBackground = this.colorUtils.calculateContrast(
+                colors.primary as string,
+                colors.background as string
+            );
+        }
+
+        return ratios;
     }
 }
 

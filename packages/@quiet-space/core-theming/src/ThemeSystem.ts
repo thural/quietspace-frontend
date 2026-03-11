@@ -6,7 +6,7 @@
  * Enhanced with plugin architecture support.
  */
 
-import { IThemeComposer, themeComposer } from './internal/composition/ThemeComposer';
+import { IThemeComposer, themeComposer } from './composition/ThemeComposer';
 import { IThemeEnhancer, themeEnhancer } from './internal/enhancement/ThemeEnhancer';
 import { IThemeFactory, themeFactory } from './internal/factories/ThemeFactory';
 import {

@@ -49,6 +49,61 @@ export {
   createThemeHelper
 } from './utils/ThemeUtilities';
 
+// SoC-compliant computation utilities
+export {
+  SpacingComputer,
+  TypographyComputer,
+  ColorComputer,
+  ShadowComputer,
+  AnimationComputer
+} from './computation/ThemeComputers';
+
+// SoC-compliant validation utilities
+export {
+  ColorValidator,
+  SpacingValidator,
+  TypographyValidator,
+  TokenValidator,
+  type ValidationResult
+} from './validation/ThemeValidators';
+
+// SoC-compliant validation utilities (new SRP-focused)
+export {
+  ThemeValidator as SRPThemeValidator,
+  type IThemeValidator
+} from './validation/ThemeValidator';
+
+// SoC-compliant error factory
+export {
+  ThemeError,
+  ValidationError,
+  ThemeCreationError,
+  ThemeCompositionError,
+  TokenError,
+  ThemeErrorFactory,
+  ThemeErrorCode
+} from './errors/ThemeErrorFactory';
+
+// SRP-compliant focused modules
+export {
+  ThemeRegistry,
+  IThemeRegistry,
+  themeRegistry
+} from './registry/ThemeRegistry';
+
+export {
+  ThemeMerger,
+  IThemeMerger,
+  themeMerger
+} from './merger/ThemeMerger';
+
+export {
+  ThemeAccessibilityComputer,
+  IThemeAccessibilityComputer,
+  themeAccessibilityComputer,
+  type AccessibilityReport
+} from './accessibility/ThemeAccessibilityComputer';
+
 // Direct theme access exports
 export { THEME_DEFAULTS } from './constants/themeDefaults';
 export type { OptionalTheme } from './constants/themeDefaults';
@@ -118,11 +173,11 @@ export {
   createCustomTheme
 } from './factory';
 
-// Composer functions - Clean API
+// Composer functions - Clean API (SRP-compliant)
 export {
   ThemeComposer,
   themeComposer
-} from './composer';
+} from './composition/ThemeComposer';
 
 // Variant functions - Clean API
 export {
