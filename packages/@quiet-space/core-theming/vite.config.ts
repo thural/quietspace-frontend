@@ -10,6 +10,7 @@ export default defineConfig({
         'index': resolve(__dirname, 'src/index.ts'),
         'essentials': resolve(__dirname, 'src/essentials/index.ts'),
         'variants': resolve(__dirname, 'src/variants/index.ts'),
+        'componentStyles': resolve(__dirname, 'src/componentStyles/index.ts'),
       },
       name: 'CoreTheming',
       fileName: (format, entryName) => `${entryName}.${format}.js`,

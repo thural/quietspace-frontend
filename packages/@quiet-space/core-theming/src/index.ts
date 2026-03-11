@@ -31,6 +31,9 @@ export {
 // getColor, getSpacing, getTypography, getRadius, getBorderWidth
 // Use THEME_DEFAULTS and direct theme property access instead
 
+// Component style utilities - NEW: Consolidated from UI library
+export * from './componentStyles';
+
 // Direct theme access exports
 export { THEME_DEFAULTS } from './constants/themeDefaults';
 export type { OptionalTheme } from './constants/themeDefaults';
