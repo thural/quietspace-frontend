@@ -65,7 +65,7 @@ export class SmartCache<T> implements ISmartCache<T> {
     private readonly cache = new Map<string, CacheEntry<T>>();
     private readonly config: CacheConfig;
     private metrics: CacheMetrics;
-    private cleanupTimer?: NodeJS.Timeout;
+    private cleanupTimer?: number;
 
     constructor(config: Partial<CacheConfig> = {}) {
         this.config = {

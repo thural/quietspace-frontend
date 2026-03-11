@@ -6,6 +6,7 @@
  */
 
 import type { ThemeTokens } from '../tokens';
+import type { AnimationTokens } from './animationTokens';
 import { THEME_DEFAULTS, OptionalTheme } from '../constants/themeDefaults';
 
 // Helper type for deep optional theme access
@@ -137,8 +138,12 @@ export const createThemeAccessor = (theme: OptionalTheme) => ({
     theme?.size?.[category]?.[property] ?? THEME_DEFAULTS.size[category][property],
 
   // Animation helpers
-  animation: <T extends keyof ThemeTokens['animation']>(category: T, property: keyof ThemeTokens['animation'][T]) =>
-    theme?.animation?.[category]?.[property] ?? THEME_DEFAULTS.animation[category][property]
+  animation: {
+    duration: (property: keyof AnimationTokens['duration']) =>
+      (theme: ThemeTokens) => theme?.animation?.duration?.[property] ?? THEME_DEFAULTS.animation.duration[property],
+    easing: (property: keyof AnimationTokens['easing']) =>
+      (theme: ThemeTokens) => theme?.animation?.easing?.[property] ?? THEME_DEFAULTS.animation.easing[property]
+  },
 });
 
 // Theme merge helper for partial overrides

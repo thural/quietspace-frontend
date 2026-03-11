@@ -15,25 +15,12 @@ import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { BaseComponentProps, ComponentVariant } from '../../../utils/types';
 import type { ButtonAnimation, ButtonShape } from '../interfaces/Button';
+import { getTransition } from '@quiet-space/core-theming';
 
 /**
  * Component size type
  */
 export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-
-/**
- * Get transition value from theme
- * @param {ThemeTokens} theme - Theme tokens object
- * @param {string} properties - CSS properties to transition
- * @param {string} duration - Optional duration override
- * @param {string} easing - Optional easing override
- * @returns {string} Transition string
- */
-const getTransition = (theme: ThemeTokens, properties: string, duration?: string, easing?: string): string => {
-    const durationValue = duration || theme.animation.duration.fast;
-    const easingValue = easing || theme.animation.easing.ease;
-    return `${properties} ${durationValue} ${easingValue}`;
-};
 
 /**
  * Get focus styles

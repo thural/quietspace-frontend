@@ -98,9 +98,9 @@ export class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
   };
 
   /**
-   * Get color based on prop using theme tokens
+   * Get spinner color based on prop using theme tokens
    */
-  private getColor = (theme: ThemeTokens): string => {
+  private getSpinnerColor = (theme: ThemeTokens): string => {
     const { color, customColor } = this.props;
 
     if (customColor) {
@@ -149,7 +149,7 @@ export class LoadingSpinner extends PureComponent<ILoadingSpinnerProps> {
     }
 
     const size = this.getSizePixels(theme);
-    const color = this.getColor(theme);
+    const color = this.getSpinnerColor(theme);
 
     return (
       <div className={`${createLoadingSpinnerContainerStyles(theme)} ${className}`} data-testid={testId || 'loading-spinner'}>
