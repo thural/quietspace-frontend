@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Internal Token System.
  *
  * Re-exports existing token system for internal use.

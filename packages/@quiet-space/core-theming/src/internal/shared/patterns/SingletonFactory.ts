@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Generic Singleton Factory
  *
  * Provides centralized singleton pattern implementation across the theme system.

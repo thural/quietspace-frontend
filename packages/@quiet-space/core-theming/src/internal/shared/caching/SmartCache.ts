@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Smart Caching System
  *
  * Provides intelligent caching with TTL and performance monitoring.

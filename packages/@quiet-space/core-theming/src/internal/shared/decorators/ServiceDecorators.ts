@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Service Decorators
  *
  * Provides decorators for cross-cutting concerns to improve SoC.

@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Theme Validation System
  *
  * Provides comprehensive theme validation with dependency injection support.

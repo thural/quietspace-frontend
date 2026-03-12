@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Enhancement Interfaces
  *
  * Interfaces for theme enhancement system with pluggable computers.

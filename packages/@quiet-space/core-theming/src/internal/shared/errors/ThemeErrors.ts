@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Theme System Error Handling
  *
  * Provides structured error handling for theme system with comprehensive error types and recovery strategies.

@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Theme Event Bus
  *
  * Provides event-driven communication between layers to reduce direct coupling.

@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Internal Type Definitions.
  *
  * Internal types for theme system modules.

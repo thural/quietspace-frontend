@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Internal Token Provider Implementation
  *
  * Internal implementation of token operations.

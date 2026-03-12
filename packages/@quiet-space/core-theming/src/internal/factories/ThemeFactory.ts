@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Internal Theme Factory
  *
  * Factory for creating theme instances with proper encapsulation.

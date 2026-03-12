@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Internal Theme Composer
  *
  * Handles theme composition and inheritance logic with caching and validation.

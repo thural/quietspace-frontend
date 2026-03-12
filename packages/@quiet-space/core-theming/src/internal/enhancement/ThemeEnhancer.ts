@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Internal Theme Enhancer
  *
  * Handles theme enhancement and computed value logic.

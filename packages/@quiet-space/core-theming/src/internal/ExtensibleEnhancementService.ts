@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Extensible Theme Enhancement Service
  *
  * Registry-based enhancement system with pluggable computers.
