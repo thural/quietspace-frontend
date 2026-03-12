@@ -66,7 +66,7 @@ export function withPerformance<T extends any[], R>(
 
             try {
                 const result = originalMethod.apply(this, args);
-                
+
                 if (result && typeof result === 'object' && 'then' in result) {
                     // Handle async operations
                     return (result as Promise<R>).finally(() => {
@@ -113,15 +113,15 @@ export function withErrorHandling<T extends any[], R>(
                     }
                     errorHandler.handleError(context, error);
                 }
-                
+
                 if (options.logErrors !== false) {
                     console.error(`Error in ${context}:`, error);
                 }
-                
+
                 if (options.rethrow !== false) {
                     throw error;
                 }
-                
+
                 return options.fallback;
             }
         };
@@ -153,7 +153,7 @@ export function withCaching<T extends any[], R>(
             }
 
             // Generate cache key
-            const cacheKey = options.keyGenerator 
+            const cacheKey = options.keyGenerator
                 ? options.keyGenerator(...args)
                 : `${target.constructor.name}.${propertyKey}.${JSON.stringify(args)}`;
 
@@ -166,7 +166,7 @@ export function withCaching<T extends any[], R>(
             // Execute and cache result
             const result = originalMethod.apply(this, args);
             cache.set(cacheKey, result, options.ttl);
-            
+
             return result;
         };
 
@@ -182,33 +182,33 @@ export class ServiceDecorators {
      * Theme service decorator with performance and error handling
      */
     public static themeService(options: { operationName?: string; context?: string } = {}) {
-        return function <T extends { new (...args: any[]): {} }>(constructor: T) {
+        return function <T extends { new(...args: any[]): {} }>(constructor: T) {
             return class extends constructor {
                 constructor(...args: any[]) {
                     super(...args);
-                    
+
                     // Apply decorators to all methods
                     const prototype = constructor.prototype;
                     const propertyNames = Object.getOwnPropertyNames(prototype);
-                    
+
                     for (const propertyName of propertyNames) {
                         const descriptor = Object.getOwnPropertyDescriptor(prototype, propertyName);
-                        
+
                         if (descriptor && typeof descriptor.value === 'function' && propertyName !== 'constructor') {
                             const originalMethod = descriptor.value;
-                            
+
                             // Apply performance monitoring
                             descriptor.value = withPerformance({
                                 operationName: `${constructor.name}.${propertyName}`,
                                 ...options
-                            })(target, propertyName, { value: originalMethod }).value;
-                            
+                            })(this, propertyName, { value: originalMethod }).value;
+
                             // Apply error handling
                             descriptor.value = withErrorHandling({
                                 context: `${constructor.name}.${propertyName}`,
                                 ...options
-                            })(target, propertyName, descriptor).value;
-                            
+                            })(this, propertyName, { value: originalMethod }).value;
+
                             Object.defineProperty(prototype, propertyName, descriptor);
                         }
                     }
@@ -221,20 +221,20 @@ export class ServiceDecorators {
      * Read-only service decorator with caching
      */
     public static readOnlyService(options: CachingOptions = {}) {
-        return function <T extends { new (...args: any[]): {} }>(constructor: T) {
+        return function <T extends { new(...args: any[]): {} }>(constructor: T) {
             return class extends constructor {
                 constructor(...args: any[]) {
                     super(...args);
-                    
+
                     // Apply caching to all methods
                     const prototype = constructor.prototype;
                     const propertyNames = Object.getOwnPropertyNames(prototype);
-                    
+
                     for (const propertyName of propertyNames) {
                         const descriptor = Object.getOwnPropertyDescriptor(prototype, propertyName);
-                        
+
                         if (descriptor && typeof descriptor.value === 'function' && propertyName !== 'constructor') {
-                            descriptor.value = withCaching(options)(target, propertyName, descriptor).value;
+                            descriptor.value = withCaching(options)(this, propertyName, descriptor).value;
                             Object.defineProperty(prototype, propertyName, descriptor);
                         }
                     }
@@ -252,7 +252,7 @@ export const DecoratorUtils = {
      * Create performance decorator with custom service
      */
     createPerformanceDecorator: (performanceService: IPerformanceMonitoringService) => {
-        return <T extends any[], R>(options: PerformanceOptions | string) => 
+        return <T extends any[], R>(options: PerformanceOptions | string) =>
             withPerformance<T, R>(options, performanceService);
     },
 
@@ -260,7 +260,7 @@ export const DecoratorUtils = {
      * Create error handling decorator with custom handler
      */
     createErrorDecorator: (errorHandler: IErrorHandler) => {
-        return <T extends any[], R>(options: ErrorHandlingOptions = {}) => 
+        return <T extends any[], R>(options: ErrorHandlingOptions = {}) =>
             withErrorHandling<T, R>(options, errorHandler);
     },
 
@@ -268,7 +268,7 @@ export const DecoratorUtils = {
      * Create caching decorator with custom cache
      */
     createCachingDecorator: (cache: ISmartCache) => {
-        return <T extends any[], R>(options: CachingOptions = {}) => 
+        return <T extends any[], R>(options: CachingOptions = {}) =>
             withCaching<T, R>(options, cache);
     }
 };

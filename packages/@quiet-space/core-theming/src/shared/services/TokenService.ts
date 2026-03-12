@@ -9,7 +9,7 @@
 
 import type { ThemeTokens } from '../../tokens';
 import type { ValidationResult } from '../../validation/ThemeValidators';
-import { TokenValidator } from '../../validation/ThemeValidators';
+import { ThemeValidator } from '../../validation/ThemeValidator';
 // import { ThemeErrorFactory } from '../../errors/ThemeErrorFactory';
 import { ITokenProvider, tokenProviderFactory } from '../../providers/TokenProvider';
 import { IErrorHandler, ErrorHandler } from './ErrorHandler';
@@ -37,8 +37,7 @@ export interface ITokenService {
  * Uses DRY services for consistent error handling and validation.
  */
 export class TokenService implements ITokenService {
-    private readonly validator: TokenValidator;
-    private readonly tokenProvider: ITokenProvider;
+    private tokenProvider: ITokenProvider;
     private readonly errorHandler: IErrorHandler;
     private readonly validationService: IValidationService;
 
@@ -49,8 +48,7 @@ export class TokenService implements ITokenService {
     ) {
         this.tokenProvider = tokenProvider || tokenProviderFactory.createDefaultProvider();
         this.errorHandler = errorHandler || ErrorHandler.getInstance();
-        this.validator = new ThemeValidator();
-        this.validationService = validationService || new ValidationService(this.validator, this.errorHandler);
+        this.validationService = validationService || new ValidationService(new ThemeValidator(), this.errorHandler);
     }
 
     /**
@@ -64,7 +62,7 @@ export class TokenService implements ITokenService {
      * Validate theme tokens using centralized validation service
      */
     public validateTokens(tokens: Partial<ThemeTokens>): ValidationResult {
-        return this.validationService.validatePartial(tokens, 'TokenService.validateTokens');
+        return this.validationService.validateAndHandle(tokens as ThemeTokens, 'TokenService.validateTokens');
     }
 
     /**
@@ -75,7 +73,7 @@ export class TokenService implements ITokenService {
             'TokenService.mergeTokens',
             () => {
                 // Validate override tokens first
-                const validation = this.validateTokens(override);
+                this.validateTokens(override);
                 // Deep merge tokens
                 return this.deepMerge(base, override);
             }
@@ -93,7 +91,7 @@ export class TokenService implements ITokenService {
      * Deep merge objects with proper type safety
      */
     private deepMerge<T extends Record<string, any>>(base: T, override: Partial<T>): T {
-        const result = { ...base };
+        const result = { ...base } as any;
 
         for (const key in override) {
             if (override.hasOwnProperty(key)) {
@@ -101,14 +99,14 @@ export class TokenService implements ITokenService {
                 const baseValue = result[key];
 
                 if (this.isObject(overrideValue) && this.isObject(baseValue)) {
-                    result[key] = this.deepMerge(baseValue, overrideValue);
+                    result[key] = this.deepMerge(baseValue as any, overrideValue as any);
                 } else {
                     result[key] = overrideValue;
                 }
             }
         }
 
-        return result;
+        return result as T;
     }
 
     /**
