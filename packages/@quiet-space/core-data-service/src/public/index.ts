@@ -1,0 +1,77 @@
+/**
+ * Data Service Module Public API
+ *
+ * Clean public interface for data service system following Black Box pattern.
+ * Only essential exports are exposed - internal implementation hidden.
+ */
+
+// React hooks for data operations - REMOVED (moved to main-app)
+// React hooks are now in packages/main-app/src/core/hooks/data/
+export type {
+  IBaseDataService,
+  ICacheConfig,
+  WebSocketUpdateStrategy,
+  IDataServiceFactoryOptions,
+  IDataServiceQueryOptions,
+  IDataServiceMutationOptions,
+  IDataServiceInfiniteQueryOptions,
+  IDataRepository,
+  IDataState,
+  IDataStateManager
+} from './interfaces';
+
+export type {
+  ICacheManager,
+  IUpdateStrategy,
+  IWebSocketManager,
+  IQueryExecutor
+} from './services';
+
+// Factory functions - Clean API for service creation
+export {
+  createDataService,
+  createDefaultDataService,
+  createDataServiceWithCache,
+  createDataServiceWithServices,
+  createDataServiceWithFullConfig,
+  createDataServices,
+  createDataServicesWithIndividualConfig,
+  createDataServiceForEnvironment
+} from './factory';
+
+// Service classes - For advanced usage
+export {
+  CacheManager,
+  UpdateStrategy,
+  WebSocketManager,
+  QueryExecutor,
+  DataStateManager
+} from './services';
+
+// Base class for extension
+export { BaseDataService } from './BaseDataService';
+
+// Re-exports for convenience
+export type { ICacheProvider } from '@quiet-space/core-caching';
+export type { IWebSocketService } from '@quiet-space/core-websocket';
+
+// Module information
+export const DATA_SERVICE_VERSION = '2.0.0';
+
+export const DATA_SERVICE_INFO = {
+  name: 'Data Service Module',
+  version: DATA_SERVICE_VERSION,
+  description: 'Intelligent data coordination service with caching, WebSocket integration, and optimistic updates',
+  features: [
+    'Cache-first data fetching',
+    'Real-time WebSocket integration',
+    'Optimistic updates with rollback',
+    'Intelligent cache invalidation',
+    'Multiple cache strategies',
+    'Dependency injection support',
+    'TypeScript support',
+    'Single Responsibility Principle',
+    'Black Box architecture'
+  ],
+  architecture: '7-layer: Component → Hook → DI → Service → Data → Cache/Repository/WebSocket'
+} as const;

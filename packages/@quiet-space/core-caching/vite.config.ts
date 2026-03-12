@@ -13,9 +13,9 @@ export default defineConfig({
     lib: {
       entry: {
         'index': resolve(__dirname, 'src/index.ts'),
-        'memory': resolve(__dirname, 'src/memory/index.ts'),
-        'persistent': resolve(__dirname, 'src/persistent/index.ts'),
-        'distributed': resolve(__dirname, 'src/distributed/index.ts'),
+        'memory': resolve(__dirname, 'src/internal/memory/index.ts'),
+        'persistent': resolve(__dirname, 'src/internal/persistent/index.ts'),
+        'distributed': resolve(__dirname, 'src/internal/distributed/index.ts'),
       },
       name: 'CoreCache',
       formats: ['es', 'cjs'],
