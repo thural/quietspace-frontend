@@ -2,64 +2,65 @@
  * Button Native Styles
  *
  * Decoupled styling using StyleSheet.create() from react-native-unistyles.
- * Follows the styling boundary rule: only StyleSheet.create() in .native.tsx files.
- * Uses numeric values for optimal native performance.
+ * Follows styling boundary rule: only StyleSheet.create() in .native.tsx files.
+ * Uses library-agnostic token system with numeric values for optimal native performance.
  */
 
 import { StyleSheet } from 'react-native-unistyles';
+import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
 
 /**
  * Native button styles using StyleSheet.create()
  * 
- * Note: Uses numeric values for spacing and sizes for optimal RN performance.
+ * Note: Uses numeric values from our token system for spacing and sizes.
  * No pseudo-classes - these are handled by TouchableOpacity activeOpacity.
- * Theme integration happens through Unistyles theme context.
+ * Token values are injected as numeric equivalents for RN performance.
  */
 export const nativeStyles = StyleSheet.create((theme) => ({
   // Base button styles
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 4,
+    borderRadius: RadiusTokens.smNumeric,           // ← numeric from token system
     flexDirection: 'row',
     minHeight: 36,
   },
 
-  // Variant styles
+  // Variant styles using ColorTokens
   primary: {
-    backgroundColor: '#007bff',
+    backgroundColor: ColorTokens.primary,
   },
 
   secondary: {
-    backgroundColor: '#6c757d',
+    backgroundColor: ColorTokens.secondary,
   },
 
   outline: {
     backgroundColor: 'transparent',
     borderWidth: 1,
-    borderColor: '#007bff',
+    borderColor: ColorTokens.primary,
   },
 
   ghost: {
     backgroundColor: 'transparent',
   },
 
-  // Size styles (using numeric values for RN performance)
+  // Size styles using numeric token values
   sm: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    paddingHorizontal: SpacingTokens.smNumeric,   // ← numeric from token system
+    paddingVertical: SpacingTokens.xsNumeric,
     minHeight: 28,
   },
 
   md: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingHorizontal: SpacingTokens.mdNumeric,
+    paddingVertical: SpacingTokens.smNumeric,
     minHeight: 36,
   },
 
   lg: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
+    paddingHorizontal: SpacingTokens.lgNumeric,
+    paddingVertical: SpacingTokens.mdNumeric,
     minHeight: 44,
   },
 
@@ -72,10 +73,10 @@ export const nativeStyles = StyleSheet.create((theme) => ({
     opacity: 0.8,
   },
 
-  // Text styles
+  // Text styles using TypographyTokens
   text: {
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: TypographyTokens.fontSizeMdNumeric,  // ← numeric from token system
+    fontWeight: TypographyTokens.fontWeightMedium,
     textAlign: 'center',
   },
 
@@ -88,11 +89,11 @@ export const nativeStyles = StyleSheet.create((theme) => ({
   },
 
   outlineText: {
-    color: '#007bff',
+    color: ColorTokens.primary,
   },
 
   ghostText: {
-    color: '#6c757d',
+    color: ColorTokens.textSecondary,
   },
 }));
 
@@ -103,9 +104,9 @@ export const nativeStyles = StyleSheet.create((theme) => ({
 export const dynamicNativeStyles = StyleSheet.create((theme) => ({
   customBackgroundColor: (color: string) => ({ backgroundColor: color }),
   customTextColor: (color: string) => ({ color: color }),
-  customPadding: (padding: number) => ({ 
-    paddingHorizontal: padding, 
-    paddingVertical: Math.floor(padding / 2) 
+  customPadding: (padding: number) => ({
+    paddingHorizontal: padding,
+    paddingVertical: Math.floor(padding / 2)
   }),
   customBorderRadius: (radius: number) => ({ borderRadius: radius }),
   withOpacity: (opacity: number) => ({ opacity: opacity }),

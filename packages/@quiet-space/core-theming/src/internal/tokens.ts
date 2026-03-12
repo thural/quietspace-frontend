@@ -6,7 +6,7 @@
  */
 
 // Re-export from existing token system
-export type { ThemeTokens } from '../tokens';
+export type { ThemeTokens } from '../public/tokens';
 export type {
     ColorTokens,
     TypographyTokens,
@@ -15,4 +15,4 @@ export type {
     BreakpointTokens,
     RadiusTokens,
     AnimationTokens
-} from '../tokens';
+} from '../public/tokens';

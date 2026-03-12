@@ -8,8 +8,8 @@
  * @version 1.0.0
  */
 
-import { colors } from '../appColors';
-import { typography } from '../appTypography';
+import { colors } from '../public/appColors';
+import { typography } from '../public/appTypography';
 import {
     baseSpacing,
     baseShadows,
@@ -18,15 +18,15 @@ import {
     baseBorder,
     baseSize,
     baseAnimation
-} from '../baseTokens';
+} from '../public/baseTokens';
 
-import type { ThemeTokens } from '../tokens';
-import type { ComposedTheme } from '../internal/types';
-import type { IThemeAccessibilityComputer } from '../accessibility/ThemeAccessibilityComputer';
-import { IThemeRegistry, themeRegistry } from '../registry/ThemeRegistry';
-import { IThemeMerger, themeMerger } from '../merger/ThemeMerger';
-import { IThemeValidator, themeValidator } from '../validation/ThemeValidator';
-import { ThemeErrorFactory } from '../errors/ThemeErrorFactory';
+import type { ThemeTokens } from '../public/tokens';
+import type { ComposedTheme } from '../public/internal/types';
+import type { IThemeAccessibilityComputer } from '../public/accessibility/ThemeAccessibilityComputer';
+import { IThemeRegistry, themeRegistry } from '../public/registry/ThemeRegistry';
+import { IThemeMerger, themeMerger } from '../public/merger/ThemeMerger';
+import { IThemeValidator, themeValidator } from '../public/validation/ThemeValidator';
+import { ThemeErrorFactory } from '../public/errors/ThemeErrorFactory';
 
 /**
  * Theme Composer Interface

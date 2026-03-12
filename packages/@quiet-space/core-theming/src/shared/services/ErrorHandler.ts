@@ -8,8 +8,8 @@
  * @version 1.0.0
  */
 
-import type { ValidationResult } from '../../validation/ThemeValidators';
-import { ThemeErrorFactory } from '../../errors/ThemeErrorFactory';
+import type { ValidationResult } from '../public/../validation/ThemeValidators';
+import { ThemeErrorFactory } from '../public/../errors/ThemeErrorFactory';
 
 /**
  * Error Handler Interface

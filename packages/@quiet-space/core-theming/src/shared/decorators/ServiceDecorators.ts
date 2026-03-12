@@ -10,9 +10,9 @@
 
 import type {
     IPerformanceMonitoringService
-} from '../../services/ThemeServiceInterfaces';
-import type { ISmartCache } from '../caching/SmartCache';
-import type { IErrorHandler } from '../services/ErrorHandler';
+} from '../public/../services/ThemeServiceInterfaces';
+import type { ISmartCache } from '../public/caching/SmartCache';
+import type { IErrorHandler } from '../public/services/ErrorHandler';
 
 /**
  * Performance monitoring decorator options

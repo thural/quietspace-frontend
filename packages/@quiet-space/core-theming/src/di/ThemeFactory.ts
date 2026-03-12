@@ -7,21 +7,11 @@
 
 import { themeContainer, THEME_TOKENS } from './ThemeContainer';
 
-import type { IThemeComposer } from '../internal/composition/ThemeComposer';
-import type { IThemeEnhancer } from '../internal/enhancement/ThemeEnhancer';
-import type { ThemeTokens } from '../internal/tokens';
-import type { EnhancedTheme } from '../internal/types';
-
-
-
-/**
- * Theme factory interface
- */
-export interface IThemeFactory {
-    createTheme(variant: string, overrides?: Partial<ThemeTokens>): EnhancedTheme;
-    createVariant(name: string, base: EnhancedTheme, overrides?: Partial<ThemeTokens>): EnhancedTheme;
-    getAvailableVariants(): string[];
-}
+import type { IThemeComposer } from '../public/public/internal/composition/ThemeComposer';
+import type { IThemeEnhancer } from '../public/public/internal/enhancement/ThemeEnhancer';
+import type { ThemeTokens } from '../public/public/tokens';
+import type { EnhancedTheme } from '../public/public/internal/types';
+import type { IThemeFactory } from './IThemeFactory';
 
 /**
  * Theme factory implementation with dependency injection

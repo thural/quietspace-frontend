@@ -4,8 +4,8 @@
  * Provides comprehensive theme validation with dependency injection support.
  */
 
-import type { ThemeTokens } from '../../tokens';
-import type { EnhancedTheme, ComposedTheme } from '../../internal/types';
+import type { ThemeTokens } from '../public/../tokens';
+import type { EnhancedTheme, ComposedTheme } from '../public/../internal/types';
 
 /**
  * Validation Rule Interface

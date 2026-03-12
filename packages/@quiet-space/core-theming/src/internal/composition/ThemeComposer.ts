@@ -5,12 +5,12 @@
  * Provides clean API for theme registration and composition operations.
  */
 
-import type { ThemeTokens } from '../tokens';
-import type { ThemeConfig, ComposedTheme } from '../types';
+import type { ThemeTokens } from '../public/tokens';
+import type { ThemeConfig, ComposedTheme } from '../public/types';
 
-import { ITokenService, tokenService } from '../../shared/services/TokenService';
-import { IThemeErrorFactory, themeErrorFactory } from '../../shared/errors/ThemeErrors';
-import { ISmartCache, themeCache } from '../../shared/caching/SmartCache';
+import { ITokenService, tokenService } from '../public/../public/shared/services/TokenService';
+import { IThemeErrorFactory, themeErrorFactory } from '../public/../public/shared/errors/ThemeErrors';
+import { ISmartCache, themeCache } from '../public/../public/shared/caching/SmartCache';
 
 /**
  * Theme Composer Interface

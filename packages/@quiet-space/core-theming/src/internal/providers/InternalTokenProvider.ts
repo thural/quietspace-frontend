@@ -8,12 +8,12 @@
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../../tokens';
-import type { ValidationResult } from '../../validation/ThemeValidators';
-import type { IInternalTokenProvider, IInternalEnhancementProvider, IInternalErrorProvider } from '../interfaces/IInternalTokenProvider';
-import type { IEnhancementService } from '../../shared/services/EnhancementService';
-import { ITokenService, tokenService } from '../../shared/services/TokenService';
-import { ThemeErrorFactory } from '../../errors/ThemeErrorFactory';
+import type { ThemeTokens } from '../public/../public/tokens';
+import type { ValidationResult } from '../public/../public/validation/ThemeValidators';
+import type { IInternalTokenProvider, IInternalEnhancementProvider, IInternalErrorProvider } from '../public/interfaces/IInternalTokenProvider';
+import type { IEnhancementService } from '../public/../public/shared/services/EnhancementService';
+import { ITokenService, tokenService } from '../public/../public/shared/services/TokenService';
+import { ThemeErrorFactory } from '../public/../public/errors/ThemeErrorFactory';
 
 /**
  * Internal Token Provider

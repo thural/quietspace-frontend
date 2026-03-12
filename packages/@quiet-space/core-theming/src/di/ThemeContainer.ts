@@ -5,9 +5,9 @@
  * Enables loose coupling and easier testing.
  */
 
-import { ThemeComposer } from '../internal/composition/ThemeComposer';
-import { ThemeEnhancer } from '../internal/enhancement/ThemeEnhancer';
-import { ThemeFactory } from '../internal/factories/ThemeFactory';
+import { ThemeComposer } from '../public/public/internal/composition/ThemeComposer';
+import { ThemeEnhancer } from '../public/public/internal/enhancement/ThemeEnhancer';
+import { ThemeFactory } from '../public/public/internal/factories/ThemeFactory';
 
 /**
  * Theme dependency identifiers

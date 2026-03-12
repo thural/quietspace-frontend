@@ -7,7 +7,7 @@
 
 import * as React from 'react';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { themeSystem } from '@quiet-space/core-theming';
+import { themeSystem, createMockTheme } from '@quiet-space/core-theming';
 import type { ThemeProviderProps, ThemeContextValue } from '@quiet-space/core-theming/types/ProviderTypes';
 
 /**
@@ -27,12 +27,20 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   overrides
 }) => {
   const [currentVariant, setCurrentVariant] = useState(defaultVariant);
-  const [theme, setTheme] = useState(() => themeSystem.createTheme(defaultVariant, overrides));
+  const [theme, setTheme] = useState(() => {
+    // Initialize with default theme synchronously
+    return themeSystem.createTheme('default', overrides) || createMockTheme(overrides);
+  });
 
   // Update theme when variant or overrides change
   useEffect(() => {
-    const newTheme = themeSystem.createTheme(currentVariant, overrides);
-    setTheme(newTheme);
+    const updateTheme = async () => {
+      const newTheme = await themeSystem.createTheme(currentVariant, overrides);
+      if (newTheme) {
+        setTheme(newTheme);
+      }
+    };
+    updateTheme();
   }, [currentVariant, overrides]);
 
   // Set variant function

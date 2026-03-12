@@ -5,7 +5,7 @@
  * Uses dependency injection for better testability and flexibility.
  */
 
-import type { ComposedTheme } from '../../internal/types';
+import type { ComposedTheme } from '../public/../internal/types';
 
 /**
  * Cache Entry Interface

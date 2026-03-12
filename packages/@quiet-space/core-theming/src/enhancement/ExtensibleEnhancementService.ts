@@ -8,101 +8,17 @@
  * @version 1.0.0
  */
 
-import type { ComposedTheme, EnhancedTheme } from '../internal/types';
-import type { ThemeTokens } from '../tokens';
-import { IColorUtils } from '../shared/services/ColorUtils';
+import type { ComposedTheme, EnhancedTheme } from '../public/internal/types';
+import type { ThemeTokens } from '../public/tokens';
+import { IColorUtils } from '../public/shared/services/ColorUtils';
 import {
     ISpacingComputer,
     ITypographyComputer,
     IColorComputer,
     IShadowComputer,
     IAnimationComputer
-} from '../interfaces/ComputerInterfaces';
-
-/**
- * Enhancement Computer Interface
- */
-export interface IEnhancementComputer {
-    /**
-     * Computer name for identification
-     */
-    name: string;
-
-    /**
-     * Computer version for compatibility
-     */
-    version: string;
-
-    /**
-     * Computer category for organization
-     */
-    category: 'spacing' | 'typography' | 'colors' | 'shadows' | 'animations' | 'accessibility' | 'custom';
-
-    /**
-     * Compute enhancement from theme tokens
-     */
-    compute(tokens: ThemeTokens): any;
-
-    /**
-     * Check if computer should run for given context
-     */
-    shouldRun(context: EnhancementContext): boolean;
-}
-
-/**
- * Enhancement Context Interface
- */
-export interface EnhancementContext {
-    /**
-     * Theme variant being enhanced
-     */
-    variant?: string;
-
-    /**
-     * Enhancement mode
-     */
-    mode: 'basic' | 'full' | 'performance';
-
-    /**
-     * Enabled categories
-     */
-    enabledCategories: string[];
-
-    /**
-     * Custom enhancement options
-     */
-    options: Record<string, any>;
-}
-
-/**
- * Enhancement Computer Registry Interface
- */
-export interface IEnhancementComputerRegistry {
-    /**
-     * Register an enhancement computer
-     */
-    register(computer: IEnhancementComputer): void;
-
-    /**
-     * Unregister an enhancement computer
-     */
-    unregister(name: string): boolean;
-
-    /**
-     * Get computer by name
-     */
-    getComputer(name: string): IEnhancementComputer | undefined;
-
-    /**
-     * Get all computers
-     */
-    getAllComputers(): IEnhancementComputer[];
-
-    /**
-     * Get computers by category
-     */
-    getComputersByCategory(category: string): IEnhancementComputer[];
-}
+} from '../public/interfaces/ComputerInterfaces';
+import type { IEnhancementComputer, EnhancementContext, IEnhancementComputerRegistry } from './IEnhancementInterfaces';
 
 /**
  * Enhancement Computer Registry Implementation

@@ -15,7 +15,7 @@
 
 import { css, html } from 'react-strict-dom';
 import { BaseClassComponent, IBaseComponentProps, IBaseComponentState } from '../../shared/base/BaseClassComponent';
-import { createThemeStyles, createDynamicStyles, ThemeTokens } from './styles/Button.rsd.styles';
+import { styles, dynamicStyles, createThemeStyles, createDynamicStyles } from './styles/Button.rsd.styles';
 
 /**
  * Button component props interface
@@ -25,8 +25,8 @@ export interface IButtonProps extends IBaseComponentProps {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost';
   size?: 'sm' | 'md' | 'lg';
   disabled?: boolean;
+  fullWidth?: boolean;
   onPress?: () => void;
-  theme?: ThemeTokens;
   className?: string;
   testId?: string;
 }
@@ -111,92 +111,13 @@ export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
   };
 
   /**
-   * Get theme-aware styles
-   * Uses ThemeTokens from props or falls back to default theme
-   */
-  private getThemeStyles = () => {
-    const { theme } = this.props;
-
-    // If theme is provided, use theme-aware styles
-    if (theme) {
-      return createThemeStyles(theme);
-    }
-
-    // Fallback to default styles (could be enhanced with a default theme)
-    return css.create({
-      base: {
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: '4px',
-        border: 'none',
-        cursor: 'pointer',
-        fontFamily: 'inherit',
-        fontSize: '14px',
-        fontWeight: '500',
-        lineHeight: '1.2',
-        textDecoration: 'none',
-        transition: 'all 0.15s ease',
-        outline: 'none',
-        userSelect: 'none',
-      },
-      primary: {
-        backgroundColor: '#007bff',
-        color: '#ffffff',
-      },
-      secondary: {
-        backgroundColor: '#6c757d',
-        color: '#ffffff',
-      },
-      outline: {
-        backgroundColor: 'transparent',
-        color: '#007bff',
-        border: '1px solid #007bff',
-      },
-      ghost: {
-        backgroundColor: 'transparent',
-        color: '#6c757d',
-      },
-      sm: {
-        padding: '4px 8px',
-        fontSize: '12px',
-        minHeight: '28px',
-      },
-      md: {
-        padding: '8px 16px',
-        fontSize: '14px',
-        minHeight: '36px',
-      },
-      lg: {
-        padding: '12px 24px',
-        fontSize: '16px',
-        minHeight: '44px',
-      },
-      disabled: {
-        opacity: '0.5',
-        cursor: 'not-allowed',
-      },
-      pressed: {
-        opacity: '0.8',
-        transform: 'scale(0.98)',
-      },
-      focused: {
-        outlineWidth: '2px',
-        outlineStyle: 'solid',
-        outlineColor: '#007bff',
-        outlineOffset: '2px',
-      },
-    });
-  };
-
-  /**
-   * Get button styles based on props, state, and theme
+   * Get button styles based on props and state
    */
   private getButtonStyles = () => {
-    const { variant = 'primary', size = 'md', disabled } = this.props;
+    const { variant = 'primary', size = 'md', disabled, fullWidth } = this.props;
     const { isPressed, isFocused } = this.state;
 
-    const themeStyles = this.getThemeStyles();
+    const themeStyles = createThemeStyles();
 
     return [
       themeStyles.base,
@@ -205,6 +126,7 @@ export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
       disabled && themeStyles.disabled,
       isPressed && themeStyles.pressed,
       isFocused && themeStyles.focused,
+      fullWidth && themeStyles.fullWidth,
     ];
   };
 
@@ -212,25 +134,11 @@ export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
    * Get dynamic styles for runtime customization
    */
   private getDynamicStyles = () => {
-    const { theme } = this.props;
-
-    if (theme) {
-      return createDynamicStyles(theme);
-    }
-
-    // Fallback dynamic styles
-    return css.create({
-      customBackgroundColor: (color: string) => ({ backgroundColor: color }),
-      customTextColor: (color: string) => ({ color: color }),
-      customPadding: (padding: string) => ({ padding: padding }),
-      customBorderRadius: (radius: string) => ({ borderRadius: radius }),
-      withOpacity: (opacity: number) => ({ opacity: opacity }),
-      withTransform: (transform: string) => ({ transform: transform }),
-    });
+    return createDynamicStyles();
   };
 
   /**
-   * Render the button content
+   * Render button content
    */
   protected renderContent(): React.ReactNode {
     const { children, disabled, onPress } = this.props;
@@ -244,8 +152,9 @@ export class Button extends BaseClassComponent<IButtonProps, IButtonState> {
         onMouseLeave={this.handleMouseLeave}
         onFocus={this.handleFocus}
         onBlur={this.handleBlur}
-        data-testid={this.testId}
-        {...this.getAriaProps()}
+        data-testid={this.props.testId || this.testId}
+        aria-label={this.props['aria-label']}
+        role={this.props.role as any}
       >
         {children}
       </html.button>

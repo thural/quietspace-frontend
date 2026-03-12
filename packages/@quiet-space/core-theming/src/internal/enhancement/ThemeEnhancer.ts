@@ -5,10 +5,10 @@
  * Separated from composition and factory concerns.
  */
 
-import type { EnhancedTheme, ComposedTheme } from '../types';
+import type { EnhancedTheme, ComposedTheme } from '../public/types';
 
-import { IEnhancementService, enhancementService } from '../../shared/services/EnhancementService';
-import { IThemeErrorFactory, themeErrorFactory } from '../../shared/errors/ThemeErrors';
+import { IEnhancementService, enhancementService } from '../public/../public/shared/services/EnhancementService';
+import { IThemeErrorFactory, themeErrorFactory } from '../public/../public/shared/errors/ThemeErrors';
 
 /**
  * Theme Enhancer Interface

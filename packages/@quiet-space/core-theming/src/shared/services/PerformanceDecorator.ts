@@ -10,7 +10,7 @@
 
 import type {
     IPerformanceMonitoringService
-} from '../../services/ThemeServiceInterfaces';
+} from '../public/../services/ThemeServiceInterfaces';
 
 /**
  * Performance monitoring decorator options

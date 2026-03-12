@@ -9,24 +9,24 @@
 export {
   themeSystem,
   ThemeSystem
-} from '../ThemeSystem';
+} from '../public/ThemeSystem';
 
 // Essential theme defaults
-export { THEME_DEFAULTS } from '../constants/themeDefaults';
-export type { OptionalTheme } from '../constants/themeDefaults';
+export { THEME_DEFAULTS } from '../public/constants/themeDefaults';
+export type { OptionalTheme } from '../public/constants/themeDefaults';
 
 // Essential theme helpers
 export type {
   ThemePath,
   DeepPartial
-} from '../types/themeHelpers';
+} from '../public/types/themeHelpers';
 export {
   getThemeProperty,
   getNestedThemeProperty,
   getThemePropertySafe,
   hasValidTheme,
   mergeWithDefaults
-} from '../types/themeHelpers';
+} from '../public/types/themeHelpers';
 
 // Essential theme tokens
 export type {
@@ -34,7 +34,7 @@ export type {
   ColorTokens,
   TypographyTokens,
   SpacingTokens
-} from '../tokens';
+} from '../public/tokens';
 
 // Essential interfaces
 export type {
@@ -42,10 +42,10 @@ export type {
   Shadow,
   Breakpoint,
   Radius
-} from '../interfaces/index';
+} from '../public/interfaces/index';
 
 // Essential factory functions
 export {
   createTheme,
   createDefaultTheme
-} from '../factory';
+} from '../public/factory';

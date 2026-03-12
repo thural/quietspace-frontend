@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../../tokens';
+import type { ThemeTokens } from '../public/../tokens';
 
 /**
  * Token Accessor Interface

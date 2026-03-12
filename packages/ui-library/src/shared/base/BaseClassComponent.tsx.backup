@@ -1,0 +1,1013 @@
+/**
+ * Base Class Components - Enhanced for Enterprise Maintainability
+ *
+ * Provides consistent patterns for class-based components in large-scale applications.
+ * Supports stateful components, pure components, safe state updates, error boundaries,
+ * and common lifecycle extension points.
+ *
+ * @author QuietSpace UI Library
+ * @version 4.0.0 - Enhanced with DI integration, query system, and resource management
+ */
+import { Component, CSSProperties, ErrorInfo, MouseEvent, PureComponent, ReactNode } from 'react';
+
+// Forward declaration for ThemeTokens to avoid import errors
+interface ThemeTokens {
+  colors: Record<string, any>;
+  spacing: Record<string, any>;
+  typography: Record<string, any>;
+  shadows: Record<string, any>;
+}
+
+/** Forward declaration for Container to avoid import errors */
+interface Container {
+  get<T>(token: string | symbol): T;
+}
+
+/**
+ * Query options interface for better type safety
+ */
+export interface QueryOptions {
+  cache?: boolean;
+  staleTime?: number;
+  cacheTime?: number;
+}
+
+/**
+ * Query state interface for type safety
+ */
+export interface QueryState<T = any> {
+  isLoading: boolean;
+  isFetching: boolean;
+  error: Error | null;
+  data: T | null;
+}
+
+/**
+ * Base component props for all class-based components
+ *
+ * Provides common props for accessibility, testing, styling, and error handling.
+ *
+ * @interface IBaseComponentProps
+ * @since 3.0.0
+ * @public
+ */
+export interface IBaseComponentProps {
+  /** CSS class name for styling */
+  className?: string;
+  /** Child elements to render */
+  children?: ReactNode;
+  /** Test ID for testing purposes */
+  testId?: string;
+  /** HTML ID attribute */
+  id?: string;
+  /** Click event handler */
+  onClick?: (event: MouseEvent) => void;
+  /** Inline CSS styles */
+  style?: CSSProperties;
+  /** ARIA label for accessibility */
+  'aria-label'?: string;
+  /** ARIA role for accessibility */
+  role?: string;
+  /** Opt-in to make this component an error boundary */
+  errorBoundary?: boolean;
+}
+
+/**
+ * Base component state interface
+ *
+ * Provides common state properties for lifecycle management and error handling.
+ *
+ * @interface IBaseComponentState
+ * @since 3.0.0
+ * @public
+ */
+export interface IBaseComponentState {
+  /** Whether component is mounted */
+  mounted: boolean;
+  /** Whether component has encountered an error */
+  hasError?: boolean;
+  /** Error object if component has error */
+  error?: Error | null;
+  /** Error info from componentDidCatch */
+  errorInfo?: ErrorInfo | null;
+  /** Component destruction state */
+  isDestroyed?: boolean;
+}
+
+/**
+ * Props interface for pure components
+ *
+ * Extends base props with theme support for lightweight presentational components.
+ *
+ * @interface IPureComponentProps
+ * @extends IBaseComponentProps
+ * @since 3.0.0
+ * @public
+ */
+export interface IPureComponentProps extends IBaseComponentProps {
+  /** Theme object for styling */
+  theme?: ThemeTokens;
+}
+
+/**
+ * Abstract base class for stateful class components
+ *
+ * Provides enterprise-grade patterns for class-based React components including
+ * lifecycle management, safe state updates, error boundary support, and common
+ * utility methods.
+ *
+ * @template P - Props type extending IBaseComponentProps
+ * @template S - State type extending IBaseComponentState
+ * @abstract
+ * @since 3.0.0
+ * @public
+ */
+export abstract class BaseClassComponent<
+  P extends IBaseComponentProps = IBaseComponentProps,
+  S extends IBaseComponentState = IBaseComponentState
+> extends PureComponent<Readonly<P>, Readonly<S>> {
+  private _isMounted = false;
+  /** Component destruction flag */
+  protected isDestroyed: boolean = false;
+  /** Subscription cleanup list */
+  protected subscriptions: Array<() => void> = [];
+  /** Timer cleanup list */
+  protected timers: Array<number | NodeJS.Timeout> = [];
+
+  constructor(props: P) {
+    super(props);
+    this.state = {
+      mounted: false,
+      hasError: false,
+      error: null,
+      errorInfo: null,
+      isDestroyed: false,
+      ...this.getInitialState(),
+    } as S;
+
+    // Warn on deprecated lifecycle methods (helps legacy cleanup)
+    if (process.env.NODE_ENV !== 'production') {
+      const unsafeMethods = [
+        'UNSAFE_componentWillMount',
+        'UNSAFE_componentWillReceiveProps',
+        'UNSAFE_componentWillUpdate',
+      ];
+      for (const method of unsafeMethods) {
+        if (method in this) {
+          console.warn(
+            `[${this.constructor.name}] uses deprecated ${method}. ` +
+            'Migrate to modern patterns (componentDidMount, getDerivedStateFromProps, etc.)'
+          );
+        }
+      }
+    }
+  }
+
+  /**
+   * Required: Provide initial state specific to component
+   * Forces subclasses to implement proper state initialization
+   * 
+   * @returns {Partial<S>} Initial state
+   * @abstract
+   * @protected
+   */
+  protected abstract getInitialState(): Partial<S>;
+
+  /**
+   * Required: Render the main component content
+   * Forces subclasses to implement proper rendering
+   * 
+   * @returns {ReactNode} Component content
+   * @abstract
+   * @protected
+   */
+  protected abstract renderContent(): ReactNode;
+
+  componentDidMount() {
+    this._isMounted = true;
+    this.setState({ mounted: true });
+    this.onMount?.();
+  }
+
+  componentWillUnmount() {
+    this._isMounted = false;
+    this.isDestroyed = true;
+    this.setState({ mounted: false, isDestroyed: true });
+    this.cleanup();
+    this.onUnmount?.();
+  }
+
+  /**
+   * React error boundary: Catches errors in child components
+   * 
+   * @param {Error} error - The error that was thrown
+   * @param {ErrorInfo} errorInfo - Additional error information
+   * @returns {void}
+   * @since 3.1.1
+   * @public
+   */
+  public componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
+    console.error(`${this.constructor.name} error:`, { error, errorInfo });
+    this.setState({
+      hasError: true,
+      error,
+      errorInfo
+    });
+    this.onError?.(error, errorInfo);
+  }
+
+  /**
+   * Optional shouldComponentUpdate with default behavior
+   * Can be overridden for custom update logic
+   * 
+   * @param {Readonly<P>} nextProps - Next props
+   * @param {Readonly<S>} nextState - Next state
+   * @returns {boolean} Whether component should update
+   */
+  shouldComponentUpdate(nextProps: Readonly<P>, nextState: Readonly<S>): boolean {
+    // Default shallow comparison (PureComponent behavior)
+    // Override for custom logic if needed
+    return true;
+  }
+
+  // ────────────────────────────────────────────────────────────────────────────────
+  // Optional lifecycle methods (implementation)
+  // ────────────────────────────────────────────────────────────────────────────────
+
+  /**
+   * Optional: Get DI container if needed
+   * 
+   * @returns {Container | undefined} DI container instance
+   * @protected
+   */
+  protected getContainer?(): Container;
+
+  /**
+   * Optional: Mount-specific logic
+   * 
+   * @protected
+   */
+  protected onMount(): void {
+    // Default implementation - can be overridden
+  }
+
+  /**
+   * Optional: Update-specific logic
+   * 
+   * @param {Readonly<P>} prevProps - Previous props
+   * @param {Readonly<S>} prevState - Previous state
+   * @protected
+   */
+  protected onUpdate?(_prevProps: Readonly<P>, _prevState: Readonly<S>): void;
+
+  /**
+   * Optional: Unmount-specific logic
+   * 
+   * @protected
+   */
+  protected onUnmount(): void {
+    // Default implementation - can be overridden
+  }
+
+  /**
+   * Optional: Error-specific logic
+   * 
+   * @param {Error} error - The error that occurred
+   * @param {ErrorInfo} errorInfo - Additional error information
+   * @protected
+   */
+  protected onError(_error: Error, _errorInfo: ErrorInfo): void {
+    // Default implementation - can be overridden
+  }
+
+  /**
+   * Optional: Custom error renderer
+   * Allows complete override of error display
+   * 
+   * @param {Error | null} error - The error that occurred
+   * @param {ErrorInfo | null} errorInfo - Additional error information
+   * @returns {ReactNode} Custom error UI
+   * @protected
+   */
+  protected customErrorRenderer?(error: Error | null, errorInfo: ErrorInfo | null): ReactNode;
+  * @param { ErrorInfo } errorInfo - Additional error information
+    * @returns { void}
+   * @since 3.1.1
+  * @protected
+  */
+  protected onError(_error: Error, _errorInfo: ErrorInfo): void {
+  // Override in subclasses
+}
+
+  /**
+   * React lifecycle: Called after component updates
+   * 
+   * Forwards to protected componentDidUpdateImpl extension method.
+   * 
+   * @param {Readonly<P>} prevProps - Previous props
+   * @param {Readonly<S>} prevState - Previous state
+   * @param {any} snapshot - Snapshot from getSnapshotBeforeUpdate
+   * @returns {void}
+   * @since 3.0.0
+   * @public
+   */
+  public componentDidUpdate(prevProps: Readonly<P>, prevState: Readonly<S>, snapshot ?: any): void {
+  this.componentDidUpdateImpl(prevProps, prevState, snapshot);
+  this.onUpdate?.(prevProps, prevState);
+}
+
+  // ────────────────────────────────────────────────────────────────────────────────
+  // Safe state updates (prevents post-unmount setState errors)
+  // ────────────────────────────────────────────────────────────────────────────────
+
+  /**
+   * Type-safe setState that checks if component is mounted and not destroyed
+   * Enhanced with better typing and safety checks
+   * 
+   * @template K - Keys of state
+   * @param {((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K> | S | null) | Pick<S, K> | S | null} updater - State update function or partial state
+   * @param {() => void} [callback] - Optional callback after state update
+   * @returns {void}
+   * @since 3.0.0
+   * @protected
+   */
+  protected safeSetState<K extends keyof S>(
+  updater: ((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K> | S | null) | Pick<S, K> | S | null,
+  callback ?: () => void
+  ): void {
+  if(!this._isMounted || this.isDestroyed) {
+  if (process.env.NODE_ENV !== 'production') {
+    console.warn(
+      `[${this.constructor.name}] safeSetState called after unmount — update ignored.\n` +
+      'Common causes: async operations (fetch, setTimeout) completing after unmount.\n' +
+      'Solutions: use AbortController, cancel tokens, or check _isMounted manually.'
+    );
+  }
+  return;
+
+  /**
+   * Add subscription to cleanup list
+   * 
+   * Automatically manages subscription cleanup on unmount.
+   * 
+   * @param {() => void} unsubscribe - Unsubscribe function
+   * @returns {void}
+   * @since 3.1.1
+   * @protected
+   */
+  protected addSubscription(unsubscribe: () => void): void {
+    this.subscriptions.push(unsubscribe);
+  }
+
+  /**
+   * Add timer to cleanup list
+   * 
+   * Automatically manages timer cleanup on unmount.
+   * 
+   * @param {number | NodeJS.Timeout} timer - Timer handle
+   * @returns {void}
+   * @since 3.1.1
+   * @protected
+   */
+  protected addTimer(timer: number | NodeJS.Timeout): void {
+    this.timers.push(timer);
+  }
+
+  /**
+   * Cleanup all subscriptions and timers
+   * 
+   * Called automatically during unmount to prevent memory leaks.
+   * 
+   * @returns {void}
+   * @since 3.1.1
+   * @protected
+   */
+  protected cleanup(): void {
+    // Cleanup subscriptions
+    this.subscriptions.forEach(unsubscribe => {
+      try {
+        unsubscribe();
+      } catch (error) {
+        console.error('Error cleaning up subscription:', error);
+      }
+    });
+    this.subscriptions = [];
+
+    // Cleanup timers
+    this.timers.forEach(timer => {
+      try {
+        clearTimeout(timer);
+      } catch (error) {
+        console.error('Error cleaning up timer:', error);
+      }
+    });
+    this.timers = [];
+  }
+
+  /**
+   * Type-safe setState that checks if component is mounted and not destroyed
+   * 
+   * Enhanced with better typing and safety checks.
+   * 
+   * @template K - Keys of state
+   * @param {((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K> | S | null) | Pick<S, K> | S | null} updater - State update function or partial state
+   * @param {() => void} [callback] - Optional callback after state update
+   * @returns {void}
+   * @protected
+   */
+  protected safeSetState<K extends keyof S>(
+    updater: ((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K> | S | null) | Pick<S, K> | S | null,
+    callback ?: () => void
+  ): void {
+    if(!this.isDestroyed && this.state.mounted) {
+    this.setState(updater as any, callback);
+  } else if (process.env.NODE_ENV !== 'production') {
+    console.warn(
+      `[${this.constructor.name}] safeSetState called after unmount — update ignored.`
+    );
+  }
+}
+
+  /**
+   * Render the component
+   * 
+   * @returns {ReactNode} Rendered component
+   * @public
+   */
+  public render(): ReactNode {
+  const { hasError } = this.state;
+  const { className, testId } = this.props;
+
+  if (hasError) {
+    return this.renderError?.(this.state.error!) ?? this.renderDefaultError(this.state.error!);
+  }
+
+  return (
+    <div
+      className={className}
+      data-testid={testId}
+      data-component={this.constructor.name}
+    >
+      {this.renderContent()}
+    </div>
+  );
+}
+
+  /**
+   * Renders error fallback UI
+   * 
+   * Override this method to provide custom error rendering.
+   * 
+   * @param {Error} error - The error that occurred
+   * @returns {ReactNode} Error fallback UI
+   * @since 3.0.0
+   * @protected
+   */
+  protected renderError ? (error: Error): ReactNode;
+
+  /**
+   * Enhanced error fallback with better UX and customization options
+   * 
+   * @param {Error} error - The error that occurred
+   * @returns {ReactNode} Error fallback UI
+   * @since 3.1.1
+   * @protected
+   */
+  protected renderDefaultError(error: Error): ReactNode {
+  const { errorInfo } = this.state;
+
+  return (
+    <div className="error-boundary-fallback" data-testid="error-fallback" role="alert">
+      <h2>Something went wrong in {this.constructor.name}</h2>
+      <details>
+        <summary>Details</summary>
+        <pre>{error?.message}</pre>
+        {process.env.NODE_ENV !== 'production' && (
+          <pre>{errorInfo?.componentStack}</pre>
+        )}
+      </details>
+      <button
+        onClick={() => window.location.reload()}
+        data-testid="error-reload-button"
+      >
+        Reload Page
+      </button>
+      <button
+        onClick={() => this.setState({ hasError: false, error: null, errorInfo: null })}
+        data-testid="error-retry-button"
+      >
+        Try Again
+      </button>
+    </div>
+  );
+
+  /**
+   * Main render method
+   * 
+   * Handles error boundary logic and delegates to renderContent().
+   * 
+   * @returns {ReactNode} Rendered component or error fallback
+   * @since 3.0.0
+   * @protected
+   */
+  render(): ReactNode {
+    const { hasError, error } = this.state;
+
+    if (hasError && this.props.errorBoundary) {
+      return this.renderError?.(error!) ?? this.renderDefaultError(error!);
+    }
+
+    return this.renderContent();
+  }
+
+}
+
+/**
+ * Base class for pure (stateless) presentational components
+ * 
+ * Uses React.PureComponent for optimal performance in components that
+ * only depend on props and don't have internal state.
+ * 
+ * @template P - Props type extending IPureComponentProps
+ * @abstract
+ * @since 3.0.0
+ * @public
+ */
+export abstract class PureComponentBase<P extends IPureComponentProps = IPureComponentProps> extends PureComponent<P> {
+  static displayName = 'PureComponentBase';
+
+  /**
+   * Renders the component content
+   * 
+   * Subclasses MUST implement this method with their JSX content.
+   * 
+   * @returns {ReactNode} Component content to render
+   * @abstract
+   * @since 3.0.0
+   * @protected
+   */
+  protected abstract renderContent(): ReactNode;
+
+  /**
+   * Main render method
+   * 
+   * Delegates directly to renderContent() for consistency.
+   * 
+   * @returns {ReactNode} Rendered component
+   * @since 3.0.0
+   * @protected
+   */
+  render(): ReactNode {
+    return this.renderContent();
+  }
+
+  /**
+   * Gets the test ID for the component
+   * 
+   * Returns the testId prop or derives it from component class name.
+   * 
+   * @returns {string} Test ID for testing
+   * @since 3.0.0
+   * @protected
+   */
+  protected get testId(): string {
+    return this.props.testId ?? this.constructor.name.replace(/Component$/, '');
+  }
+
+  /**
+   * Gets ARIA props for accessibility
+   * 
+   * Returns common ARIA attributes from props with optional extras.
+   * 
+   * @param {Record<string, any>} [extra={}] - Additional ARIA attributes
+   * @returns {Record<string, any>} ARIA attributes object
+   * @since 3.0.0
+   * @protected
+   */
+  protected getAriaProps(extra: Record<string, any> = {}): Record<string, any> {
+    return {
+      'aria-label': this.props['aria-label'],
+      role: this.props.role,
+      ...extra,
+    };
+  }
+
+  /**
+   * Gets the theme object from props
+   * 
+   * Returns theme prop for styling.
+   * 
+   * @returns {any} Theme object
+   * @since 3.0.0
+   * @protected
+   */
+  protected getTheme(): any {
+    return this.props.theme;
+  }
+}
+
+/**
+ * Factory function to create components with appropriate base class
+ * 
+ * Creates either a stateful BaseClassComponent or stateless PureComponentBase
+ * based on the hasState parameter.
+ * 
+ * @template P - Props type extending IBaseComponentProps
+ * @param {boolean} hasState - Whether component should have state management
+ * @param {(props: P) => ReactNode} renderContent - Function that renders component content
+ * @returns {new (props: P) => BaseClassComponent<P> | PureComponentBase<P>} Component class
+ * @since 3.0.0
+ * @public
+ */
+export function createComponent<P extends IBaseComponentProps>(
+  hasState: boolean,
+  renderContent: (props: P) => ReactNode
+): new (props: P) => BaseClassComponent<P> | PureComponentBase<P> {
+  if (hasState) {
+    return class extends BaseClassComponent<P> {
+      protected renderContent(): ReactNode {
+        return renderContent(this.props);
+      }
+    };
+  }
+
+  return class extends PureComponentBase<P> {
+    protected renderContent(): ReactNode {
+      return renderContent(this.props);
+    }
+  };
+}
+
+/**
+ * Helper function for creating named pure components
+ * 
+ * Creates a PureComponentBase with a specific display name for debugging.
+ * 
+ * @template P - Props type extending IPureComponentProps
+ * @param {string} displayName - Display name for debugging
+ * @param {(props: P) => ReactNode} renderContent - Function that renders component content
+ * @returns {new (props: P) => PureComponentBase<P>} Named pure component class
+ * @since 3.0.0
+ * @public
+ */
+export function createPureComponent<P extends IPureComponentProps>(
+  displayName: string,
+  renderContent: (props: P) => ReactNode
+): new (props: P) => PureComponentBase<P> {
+  return class extends PureComponentBase<P> {
+    static displayName = displayName;
+    protected renderContent(): ReactNode {
+      return renderContent(this.props);
+    }
+  };
+}
+
+// ────────────────────────────────────────────────────────────────────────────────
+// Legacy / compatibility exports
+// ────────────────────────────────────────────────────────────────────────────────
+export { Component as ReactComponent, PureComponent as ReactPureComponent };
+
+// Legacy exports for backward compatibility
+export { DiAwareClassComponent as ContainerClassComponent };
+
+// ────────────────────────────────────────────────────────────────────────────────
+// Convenience getters (reduce boilerplate in subclasses)
+// ────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Mixin class for convenience getters
+ * Can be used by components that want access to these utilities
+ */
+export abstract class BaseClassComponentWithGetters<
+  P extends IBaseComponentProps = IBaseComponentProps,
+  S extends IBaseComponentState = IBaseComponentState
+> extends BaseClassComponent<P, S> {
+  /**
+   * Gets the test ID for the component
+   * 
+   * Returns the testId prop or derives it from component class name.
+   * 
+   * @returns {string} Test ID for testing
+   * @since 4.0.0
+   * @protected
+   */
+  protected get testId(): string {
+    return this.props.testId ?? this.constructor.name.replace(/Component$/, '');
+  }
+
+  /**
+   * Gets ARIA props for accessibility
+   * 
+   * Returns common ARIA attributes from props with optional extras.
+   * 
+   * @param {Record<string, any>} [extra={}] - Additional ARIA attributes
+   * @returns {Record<string, any>} ARIA attributes object
+   * @since 4.0.0
+   * @protected
+   */
+  protected getAriaProps(extra: Record<string, any> = {}): Record<string, any> {
+    return {
+      'aria-label': this.props['aria-label'],
+      role: this.props.role,
+      ...extra,
+    };
+  }
+}
+
+// ────────────────────────────────────────────────────────────────────────────────
+// Extended Component Classes (from main-app version with enterprise enhancements)
+// ────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * DI-aware component class with mandatory dependency injection
+ * Extends BaseClassComponent with required DI container
+ * 
+ * @template P - Props type extending IBaseComponentProps
+ * @template S - State type extending IBaseComponentState
+ * @abstract
+ * @since 4.0.0
+ * @public
+ */
+export abstract class DiAwareClassComponent<
+  P extends IBaseComponentProps = IBaseComponentProps,
+  S extends IBaseComponentState = IBaseComponentState
+> extends BaseClassComponent<P, S> {
+  /** Required DI container - enforces SOLID dependency inversion */
+  protected abstract readonly container: Container;
+
+  /**
+   * Get DI container instance
+   * 
+   * @returns {Container} The DI container
+   * @since 4.0.0
+   * @protected
+   */
+  protected getContainer(): Container {
+    return this.container;
+  }
+
+  /**
+   * Get service from DI container with type safety
+   * 
+   * @template T - Service type
+   * @param {string | symbol} token - Service token
+   * @returns {T} Service instance
+   * @since 4.0.0
+   * @protected
+   */
+  protected getService<T>(token: string | symbol): T {
+    return this.container.get<T>(token);
+  }
+
+  /**
+   * Get service from DI container with fallback
+   * 
+   * @template T - Service type
+   * @param {string | symbol} token - Service token
+   * @param {T} fallback - Fallback value if service not found
+   * @returns {T} Service instance or fallback
+   * @since 4.0.0
+   * @protected
+   */
+  protected getServiceSafe<T>(token: string | symbol, fallback: T): T {
+    try {
+      return this.container.get<T>(token as any);
+    } catch {
+      return fallback;
+    }
+  }
+}
+
+/**
+ * Query-aware component class with enhanced type safety and enterprise features
+ * Extends DiAwareClassComponent with advanced query management
+ * 
+ * @template P - Props type extending IBaseComponentProps
+ * @template S - State type extending IBaseComponentState
+ * @abstract
+ * @since 4.0.0
+ * @public
+ */
+export abstract class QueryClassComponent<
+  P extends IBaseComponentProps = IBaseComponentProps,
+  S extends IBaseComponentState = IBaseComponentState
+> extends DiAwareClassComponent<P, S> {
+  /** Query client instance */
+  protected queryClient: any;
+  /** Query cache instance */
+  protected queryCache: any;
+  /** Performance monitor instance */
+  protected performanceMonitor: any;
+
+  /**
+   * Required: Provide initial state with query state
+   * 
+   * @returns {Partial<S>} Initial state with query properties
+   * @since 4.0.0
+   * @protected
+   */
+  protected getInitialState(): Partial<S> {
+    return {
+      queryState: {
+        isLoading: false,
+        isFetching: false,
+        error: null,
+        data: null
+      }
+    } as unknown as Partial<S>;
+  }
+
+  /**
+   * Initialize query system on mount
+   * 
+   * @returns {void}
+   * @since 4.0.0
+   * @protected
+   */
+  protected onMount(): void {
+    super.onMount?.();
+    this.initializeQuerySystem();
+  }
+
+  /**
+   * Initialize custom query system integration
+   * 
+   * @returns {void}
+   * @since 4.0.0
+   * @private
+   */
+  private initializeQuerySystem(): void {
+    try {
+      // Get query client from DI container
+      this.queryClient = this.getService('QueryClient');
+      this.queryCache = this.getService('QueryCache');
+      this.performanceMonitor = this.getService('PerformanceMonitor');
+    } catch (error) {
+      console.warn('Query system not available:', error);
+    }
+  }
+
+  /**
+   * Get query data from cache with type safety
+   * 
+   * @template T - Data type
+   * @param {string | string[]} queryKey - Query key
+   * @returns {T | null} Cached data or null
+   * @since 4.0.0
+   * @protected
+   */
+  protected getQueryData<T>(queryKey: string | string[]): T | null {
+    if (!this.queryCache) return null;
+
+    const key = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
+    return this.queryCache.get(key);
+  }
+
+  /**
+   * Set query data in cache with type safety
+   * 
+   * @template T - Data type
+   * @param {string | string[]} queryKey - Query key
+   * @param {T} data - Data to cache
+   * @param {QueryOptions} [options] - Cache options
+   * @returns {void}
+   * @since 4.0.0
+   * @protected
+   */
+  protected setQueryData<T>(queryKey: string | string[], data: T, options?: QueryOptions): void {
+    if (!this.queryCache) return;
+
+    const key = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
+    this.queryCache.set(key, data, options);
+  }
+
+  /**
+   * Invalidate query cache
+   * 
+   * @param {string | string[]} queryKey - Query key to invalidate
+   * @returns {void}
+   * @since 4.0.0
+   * @protected
+   */
+  protected invalidateQuery(queryKey: string | string[]): void {
+    if (!this.queryCache) return;
+
+    const key = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
+    this.queryCache.invalidate(key);
+  }
+
+  /**
+   * Subscribe to query changes with type safety
+   * 
+   * @template T - Data type
+   * @param {string | string[]} queryKey - Query key
+   * @param {(data: T) => void} callback - Callback for data changes
+   * @returns {(() => void) | null} Unsubscribe function or null
+   * @since 4.0.0
+   * @protected
+   */
+  protected subscribeToQuery<T>(queryKey: string | string[], callback: (data: T) => void): (() => void) | null {
+    if (!this.queryCache) return null;
+
+    const key = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
+    return this.queryCache.subscribe(key, callback) || (() => { });
+  }
+
+  /**
+   * Execute query with enhanced type safety and error handling
+   * 
+   * @template T - Data type
+   * @param {string | string[]} queryKey - Query key
+   * @param {() => Promise<T>} fetcher - Data fetching function
+   * @param {QueryOptions} [options] - Query options with type safety
+   * @returns {Promise<T>} Query result
+   * @since 4.0.0
+   * @protected
+   */
+  protected async executeQuery<T>(
+    queryKey: string | string[],
+    fetcher: () => Promise<T>,
+    options?: QueryOptions
+  ): Promise<T> {
+    if (!this.queryClient || !this.performanceMonitor) {
+      return fetcher();
+    }
+
+    const key = Array.isArray(queryKey) ? queryKey.join(':') : queryKey;
+    const trackingId = this.performanceMonitor.startQuery(key);
+
+    try {
+      // Cache check with type safety
+      if (options?.cache !== false) {
+        const cached = this.getQueryData<T>(queryKey);
+        if (cached && this.isCacheValid(cached, options)) {
+          this.performanceMonitor.endQuery(trackingId, true, undefined, 'cache_hit');
+          return cached;
+        }
+      }
+
+      this.safeSetState({
+        queryState: {
+          isLoading: true,
+          isFetching: true,
+          error: null,
+          data: null
+        }
+      } as unknown as Pick<S, keyof S>);
+
+      const result = await fetcher();
+
+      // Cache result with type safety
+      if (options?.cache !== false) {
+        this.setQueryData(queryKey, result, {
+          staleTime: options?.staleTime ?? 5 * 60 * 1000,
+          cacheTime: options?.cacheTime ?? 10 * 60 * 1000
+        });
+      }
+
+      this.safeSetState({
+        queryState: {
+          isLoading: false,
+          isFetching: false,
+          error: null,
+          data: result
+        }
+      } as unknown as Pick<S, keyof S>);
+
+      this.performanceMonitor.endQuery(trackingId, true);
+      return result;
+    } catch (error) {
+      const err = error instanceof Error ? error : new Error(String(error));
+
+      this.safeSetState({
+        queryState: {
+          isLoading: false,
+          isFetching: false,
+          error: err,
+          data: null
+        }
+      } as unknown as Pick<S, keyof S>);
+
+      this.performanceMonitor.endQuery(trackingId, false, err);
+      throw err;
+    }
+  }
+
+  /**
+   * Check if cache entry is valid with type safety
+   * 
+   * @param {any} cached - Cached data
+   * @param {QueryOptions} [options] - Validation options
+   * @returns {boolean} Whether cache is valid
+   * @since 4.0.0
+   * @private
+   */
+  private isCacheValid(cached: any, options?: QueryOptions): boolean {
+    if (!cached || !cached.timestamp) return false;
+
+    const now = Date.now();
+    const staleTime = options?.staleTime ?? 5 * 60 * 1000;
+
+    return now < cached.timestamp + staleTime;
+  }
+}

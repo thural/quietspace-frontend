@@ -5,12 +5,12 @@
  * Handles theme creation logic separated from composition.
  */
 
-import type { ThemeTokens } from '../tokens';
-import type { EnhancedTheme, ThemeConfig } from '../types';
+import type { ThemeTokens } from '../public/tokens';
+import type { EnhancedTheme, ThemeConfig } from '../public/types';
 
-import { ITokenService, tokenService } from '../../shared/services/TokenService';
-import { IEnhancementService, enhancementService } from '../../shared/services/EnhancementService';
-import { IThemeErrorFactory, themeErrorFactory } from '../../shared/errors/ThemeErrors';
+import { ITokenService, tokenService } from '../public/../public/shared/services/TokenService';
+import { IEnhancementService, enhancementService } from '../public/../public/shared/services/EnhancementService';
+import { IThemeErrorFactory, themeErrorFactory } from '../public/../public/shared/errors/ThemeErrors';
 
 /**
  * Theme Factory Interface

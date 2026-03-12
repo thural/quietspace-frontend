@@ -7,7 +7,7 @@
 
 import * as React from 'react';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { themeSystem } from '@quiet-space/core-theming';
+import { themeSystem, createMockTheme } from '@quiet-space/core-theming';
 import type { ThemeProviderProps, ThemeContextValue, EnhancedTheme } from '@quiet-space/core-theming/types/ProviderTypes';
 
 /**
@@ -38,7 +38,10 @@ export const EnhancedThemeProvider: React.FC<ThemeProviderProps> = ({
   overrides
 }) => {
   const [currentVariant, setCurrentVariant] = useState(defaultVariant);
-  const [theme, setTheme] = useState(() => themeSystem.createTheme(defaultVariant, overrides));
+  const [theme, setTheme] = useState(() => {
+    // Initialize with default theme synchronously using fallback
+    return createMockTheme(overrides);
+  });
   const [systemPreference, setSystemPreference] = useState('light');
   const [isSystemTheme, setIsSystemTheme] = useState(false);
   const [themeHistory, setThemeHistory] = useState([defaultVariant]);
@@ -87,18 +90,14 @@ export const EnhancedThemeProvider: React.FC<ThemeProviderProps> = ({
 
   // Update theme when variant or overrides change
   useEffect(() => {
-    const newTheme = themeSystem.createTheme(currentVariant, overrides);
-    setTheme(newTheme);
-
-    // Save to localStorage
-    if (typeof window !== 'undefined' && window.localStorage) {
-      localStorage.setItem('enhanced-theme', currentVariant);
-      localStorage.setItem('enhanced-theme-system', isSystemTheme.toString());
-    }
-
-    // Update history
-    setThemeHistory(prev => [...prev, currentVariant].slice(-10));
-  }, [currentVariant, overrides, isSystemTheme]);
+    const updateTheme = async () => {
+      const newTheme = await themeSystem.createTheme(currentVariant, overrides);
+      if (newTheme) {
+        setTheme(newTheme);
+      }
+    };
+    updateTheme();
+  }, [currentVariant, overrides]);
 
   // Set variant function with persistence
   const setVariant = (variant: string) => {

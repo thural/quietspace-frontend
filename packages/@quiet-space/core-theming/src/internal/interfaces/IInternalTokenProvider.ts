@@ -4,12 +4,13 @@
  * Internal abstraction for token operations to reduce cross-layer dependencies.
  * Provides only the essential token operations needed by internal components.
  * 
+ * @internal
  * @author QuietSpace Core Theming
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../../tokens';
-import type { ValidationResult } from '../../validation/ThemeValidators';
+import type { ThemeTokens } from '../public/../public/public/tokens';
+import type { ValidationResult } from '../public/../public/public/validation/ThemeValidators';
 
 /**
  * Internal Token Provider Interface
@@ -22,17 +23,17 @@ export interface IInternalTokenProvider {
      * Get default theme tokens
      */
     getDefaultTokens(): ThemeTokens;
-    
+
     /**
      * Validate theme tokens
      */
     validateTokens(tokens: Partial<ThemeTokens>): ValidationResult;
-    
+
     /**
      * Merge theme tokens
      */
     mergeTokens(base: ThemeTokens, override: Partial<ThemeTokens>): ThemeTokens;
-    
+
     /**
      * Clone theme tokens
      */
@@ -50,12 +51,12 @@ export interface IInternalEnhancementProvider {
      * Enhance theme with additional features
      */
     enhance(theme: any): any;
-    
+
     /**
      * Add utilities to theme
      */
     addUtilities(theme: any): any;
-    
+
     /**
      * Add computed values to theme
      */
@@ -73,12 +74,12 @@ export interface IInternalErrorProvider {
      * Create validation error
      */
     createValidationError(context: string, message: string, errors: any[]): never;
-    
+
     /**
      * Create composition error
      */
     createCompositionError(message: string, context: string, details?: any): never;
-    
+
     /**
      * Create generic error
      */

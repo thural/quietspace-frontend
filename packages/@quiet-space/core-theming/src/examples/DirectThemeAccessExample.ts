@@ -4,7 +4,7 @@
  * This example demonstrates the clean pattern for accessing theme values
  * without fallbacks, since theme object is always guaranteed.
  */
-import type { ThemeTokens } from '../tokens';
+import type { ThemeTokens } from '../public/tokens';
 
 // BEFORE (Old pattern with fallbacks - DEPRECATED)
 export const OldComponentStyles = (theme?: ThemeTokens) => ({

@@ -8,9 +8,9 @@
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../../tokens';
-import type { ValidationResult } from '../../validation/ThemeValidators';
-import type { IThemeValidator } from '../../validation/ThemeValidator';
+import type { ThemeTokens } from '../public/../tokens';
+import type { ValidationResult } from '../public/../validation/ThemeValidators';
+import type { IThemeValidator } from '../public/../validation/ThemeValidator';
 import { IErrorHandler, errorHandler } from './ErrorHandler';
 
 /**
