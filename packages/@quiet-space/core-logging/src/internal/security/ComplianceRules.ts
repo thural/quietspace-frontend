@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Compliance Rules
  * 
  * Implements GDPR/CCPA compliance rules for logging.

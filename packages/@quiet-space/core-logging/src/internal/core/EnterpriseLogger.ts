@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Enterprise Logger
  * 
  * Main logger implementation with SLF4J-style parameterized logging

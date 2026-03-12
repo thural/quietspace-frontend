@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Base Layout Class
  * 
  * Abstract base class for all layout implementations.

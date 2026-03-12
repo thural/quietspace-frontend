@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Performance Utilities
  * 
  * Performance measurement and monitoring utilities for logging.

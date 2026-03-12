@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * JSON Layout
  * 
  * Layout that formats log entries as structured JSON.

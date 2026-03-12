@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Data Sanitizer
  * 
  * Provides automatic PII detection and masking for logging security.

@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Monitoring Module Index
  * 
  * Centralized exports for logging monitoring and analytics features.

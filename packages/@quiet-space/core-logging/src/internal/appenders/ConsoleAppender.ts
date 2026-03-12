@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Console Appender
  * 
  * Appender that outputs log entries to the browser console.

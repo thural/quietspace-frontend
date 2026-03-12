@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Logger Registry
  * 
  * Registry for managing logger instances and providing centralized
