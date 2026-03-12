@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Main Error Handler
  * 
  * Central error handling service that coordinates error classification,

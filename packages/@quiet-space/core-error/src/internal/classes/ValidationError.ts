@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Validation Error Classes
  * 
  * Error classes for validation-related issues with enhanced functionality.

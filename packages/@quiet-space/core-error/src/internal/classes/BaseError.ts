@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Base Error Class
  * 
  * Foundation class for all error types in the QuietSpace Frontend.

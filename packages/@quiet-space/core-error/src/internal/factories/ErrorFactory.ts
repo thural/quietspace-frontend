@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Error Factory
  * 
  * Centralized factory for creating error instances with proper classification

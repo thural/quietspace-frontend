@@ -4,6 +4,11 @@
  */
 
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Error Module Classes Index
  * 
  * Centralized exports for all error classes.
