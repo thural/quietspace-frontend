@@ -4,13 +4,16 @@
  * Registry-based enhancement system with pluggable computers.
  * Enables adding enhancement computers without modifying core service.
  * 
+ * @internal
+ * Internal use only - not part of public API
+ * 
  * @author QuietSpace Core Theming
  * @version 1.0.0
  */
 
-import type { ComposedTheme, EnhancedTheme } from '../public/internal/types';
+import type { ComposedTheme, EnhancedTheme } from '../public/types/ProviderTypes';
 import type { ThemeTokens } from '../public/tokens';
-import { IColorUtils } from '../public/shared/services/ColorUtils';
+import { IColorUtils } from '../shared/services/ColorUtils';
 import {
     ISpacingComputer,
     ITypographyComputer,

@@ -1,3 +1,8 @@
+//**
+ * @internal
+ * Internal use only - not part of public API
+ */
+/
 /**
  * Token Service
  *
@@ -7,11 +12,10 @@
  * Enhanced with DRY services for consistent error handling and validation.
  */
 
-import type { ThemeTokens } from '../public/../tokens';
-import type { ValidationResult } from '../public/../validation/ThemeValidators';
-import { ThemeValidator } from '../public/../validation/ThemeValidator';
-// import { ThemeErrorFactory } from '../public/../errors/ThemeErrorFactory';
-import { ITokenProvider, tokenProviderFactory } from '../public/../providers/TokenProvider';
+import type { ThemeTokens } from '../../public/tokens';
+import type { ValidationResult } from '../../public/validation/ThemeValidators';
+import { ThemeValidator } from '../../public/validation/ThemeValidator';
+import { ITokenProvider, tokenProviderFactory } from '../../public/providers/TokenProvider';
 import { IErrorHandler, ErrorHandler } from './ErrorHandler';
 import { IValidationService, ValidationService } from './ValidationService';
 

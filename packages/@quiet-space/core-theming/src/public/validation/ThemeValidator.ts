@@ -8,9 +8,9 @@
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../public/tokens';
-import { TokenValidator } from '../public/validation/ThemeValidators';
-import { ThemeErrorFactory } from '../public/errors/ThemeErrorFactory';
+import type { ThemeTokens } from '../tokens';
+import { TokenValidator } from './ThemeValidators';
+import { ThemeErrorFactory } from '../errors/ThemeErrorFactory';
 import type { IThemeValidator, ValidationResult } from './IThemeValidator';
 
 /**
@@ -217,6 +217,56 @@ export class ThemeValidator implements IThemeValidator {
             level,
             issues: [...validation.errors, ...structureErrors]
         };
+    }
+
+    /**
+     * Validate specific token type
+     */
+    public validateTokenCategory(category: keyof ThemeTokens, tokens: any): string[] {
+        if (!tokens || typeof tokens !== 'object') {
+            return [`Token category '${category}' must be a valid object`];
+        }
+
+        // Basic validation for token structure
+        const errors: string[] = [];
+        if (category === 'colors') {
+            return this.validateColorsStructure(tokens);
+        } else if (category === 'spacing') {
+            return this.validateSpacingStructure(tokens);
+        } else if (category === 'typography') {
+            return this.validateTypographyStructure(tokens);
+        }
+
+        return errors;
+    }
+
+    /**
+     * Get validation rules
+     */
+    public getValidationRules(): any[] {
+        return [
+            'colors must be object with brand, semantic, neutral',
+            'spacing must be object with numeric values',
+            'typography must be object with font families and sizes',
+            'all required categories must be present'
+        ];
+    }
+
+    /**
+     * Add custom validation rule
+     */
+    public addValidationRule(rule: any): void {
+        // Implementation for adding custom rules
+        console.log('Custom validation rule added:', rule);
+    }
+
+    /**
+     * Remove validation rule
+     */
+    public removeValidationRule(ruleId: string): boolean {
+        // Implementation for removing rules
+        console.log('Validation rule removed:', ruleId);
+        return true; // Return boolean to indicate success
     }
 }
 

@@ -1,3 +1,8 @@
+//**
+ * @internal
+ * Internal use only - not part of public API
+ */
+/
 /**
  * Centralized Error Handler
  *
@@ -8,8 +13,8 @@
  * @version 1.0.0
  */
 
-import type { ValidationResult } from '../public/../validation/ThemeValidators';
-import { ThemeErrorFactory } from '../public/../errors/ThemeErrorFactory';
+import type { ValidationResult } from '../../public/validation/ThemeValidators';
+import { ThemeErrorFactory } from '../../public/errors/ThemeErrorFactory';
 
 /**
  * Error Handler Interface

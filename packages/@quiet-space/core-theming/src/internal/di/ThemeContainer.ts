@@ -1,3 +1,8 @@
+//**
+ * @internal
+ * Internal use only - not part of public API
+ */
+/
 /**
  * Theme System Dependency Injection Container.
  *
@@ -5,9 +10,8 @@
  * Enables loose coupling and easier testing.
  */
 
-import { ThemeComposer } from '../public/public/internal/composition/ThemeComposer';
-import { ThemeEnhancer } from '../public/public/internal/enhancement/ThemeEnhancer';
-import { ThemeFactory } from '../public/public/internal/factories/ThemeFactory';
+import { ThemeComposer } from '../public/composer';
+import { ThemeFactory } from './ThemeFactory';
 
 /**
  * Theme dependency identifiers
@@ -98,7 +102,6 @@ export class ThemeContainer {
         // Register factories
         this.register(THEME_TOKENS.THEME_FACTORY, () => new ThemeFactory());
         this.register(THEME_TOKENS.THEME_COMPOSER, () => new ThemeComposer());
-        this.register(THEME_TOKENS.THEME_ENHANCER, () => new ThemeEnhancer());
     }
 }
 

@@ -1,3 +1,8 @@
+//**
+ * @internal
+ * Internal use only - not part of public API
+ */
+/
 /**
  * Theme System Factory with Dependency Injection.
  *
@@ -7,10 +12,9 @@
 
 import { themeContainer, THEME_TOKENS } from './ThemeContainer';
 
-import type { IThemeComposer } from '../public/public/internal/composition/ThemeComposer';
-import type { IThemeEnhancer } from '../public/public/internal/enhancement/ThemeEnhancer';
-import type { ThemeTokens } from '../public/public/tokens';
-import type { EnhancedTheme } from '../public/public/internal/types';
+import type { ISimpleThemeComposer } from '../public/interfaces/ComposerInterfaces';
+import type { ThemeTokens } from '../public/tokens';
+import type { EnhancedTheme } from '../public/types/ProviderTypes';
 import type { IThemeFactory } from './IThemeFactory';
 
 /**
@@ -21,11 +25,20 @@ export class ThemeFactory implements IThemeFactory {
      * Create a theme with variant and optional overrides
      */
     public createTheme(variant: string, overrides?: Partial<ThemeTokens>): EnhancedTheme {
-        const composer = themeContainer.resolve<IThemeComposer>(THEME_TOKENS.THEME_COMPOSER);
-        const enhancer = themeContainer.resolve<IThemeEnhancer>(THEME_TOKENS.THEME_ENHANCER);
-
+        const composer = themeContainer.resolve<ISimpleThemeComposer>(THEME_TOKENS.THEME_COMPOSER);
         const composedTheme = composer.compose(variant, overrides);
-        return enhancer.enhance(composedTheme);
+
+        // Apply enhancement manually since we don't have IThemeEnhancer
+        return {
+            ...composedTheme.tokens,
+            getSpacing: (key: keyof typeof composedTheme.tokens.spacing) => composedTheme.tokens.spacing[key],
+            getColor: (path: string) => {
+                const keys = path.split('.');
+                return keys.reduce((obj: unknown, key) => (obj as Record<string, unknown>)?.[key], composedTheme.tokens.colors);
+            },
+            getTypography: (key: keyof typeof composedTheme.tokens.typography) => composedTheme.tokens.typography[key],
+            getBreakpoint: (key: keyof typeof composedTheme.tokens.breakpoints) => composedTheme.tokens.breakpoints[key],
+        } as EnhancedTheme;
     }
 
     /**
@@ -40,8 +53,8 @@ export class ThemeFactory implements IThemeFactory {
      * Get available theme variants
      */
     public getAvailableVariants(): string[] {
-        const composer = themeContainer.resolve<IThemeComposer>(THEME_TOKENS.THEME_COMPOSER);
-        return composer.getRegisteredVariants();
+        const composer = themeContainer.resolve<ISimpleThemeComposer>(THEME_TOKENS.THEME_COMPOSER);
+        return composer.getAvailableVariants();
     }
 }
 

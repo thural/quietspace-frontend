@@ -5,9 +5,9 @@
  * Provides type-safe helpers and common patterns for theme usage.
  */
 
-import type { ThemeTokens } from '../public/tokens';
+import type { ThemeTokens } from '../tokens';
 import type { AnimationTokens } from './animationTokens';
-import { THEME_DEFAULTS, OptionalTheme } from '../public/constants/themeDefaults';
+import { THEME_DEFAULTS } from "../constants/themeDefaults";
 
 // Helper type for deep optional theme access
 export type DeepPartial<T> = {

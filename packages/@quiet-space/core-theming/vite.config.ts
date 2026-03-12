@@ -3,14 +3,16 @@ import dts from 'vite-plugin-dts';
 import { resolve } from 'path';
 
 export default defineConfig({
-  plugins: [dts({ include: ['src'] })],
+  plugins: [dts({
+    include: ['src/public/**/*'],  // Only public types
+    exclude: ['src/internal/**/*'] // Exclude internal
+  })],
   build: {
     lib: {
       entry: {
-        'index': resolve(__dirname, 'src/index.ts'),
-        'essentials': resolve(__dirname, 'src/essentials/index.ts'),
-        'variants': resolve(__dirname, 'src/variants/index.ts'),
-        'componentStyles': resolve(__dirname, 'src/componentStyles/index.ts'),
+        'index': resolve(__dirname, 'src/public/index.ts'),  // Only build public
+        'variants': resolve(__dirname, 'src/public/variants/index.ts'),
+        'componentStyles': resolve(__dirname, 'src/public/componentStyles/index.ts'),
       },
       name: 'CoreTheming',
       fileName: (format, entryName) => `${entryName}.${format}.js`,

@@ -1,3 +1,8 @@
+//**
+ * @internal
+ * Internal use only - not part of public API
+ */
+/
 /**
  * Validation Service Wrapper
  *
@@ -8,9 +13,9 @@
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../public/../tokens';
-import type { ValidationResult } from '../public/../validation/ThemeValidators';
-import type { IThemeValidator } from '../public/../validation/ThemeValidator';
+import type { ThemeTokens } from '../../public/tokens';
+import type { ValidationResult } from '../../public/validation/ThemeValidators';
+import type { IThemeValidator } from '../../public/validation/IThemeValidator';
 import { IErrorHandler, errorHandler } from './ErrorHandler';
 
 /**

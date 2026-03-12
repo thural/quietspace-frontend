@@ -19,7 +19,16 @@
     "sourceMap": true,
     "composite": true,
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    "baseUrl": "./src",
+    "paths": {
+      "@quiet-space/core-theming": [
+        "./public/index.ts"
+      ],
+      "@quiet-space/core-theming/internal/*": [
+        "./internal/*"
+      ]
+    }
   },
   "include": [
     "src/**/*"

@@ -41,7 +41,10 @@
       "types": "./dist/variants.d.ts",
       "import": "./dist/variants.esm.js",
       "require": "./dist/variants.cjs.js"
-    }
+    },
+    "./internal/*": null,
+    "./shared/*": null,
+    "./di/*": null
   },
   "repository": {
     "type": "git",

@@ -1,3 +1,8 @@
+//**
+ * @internal
+ * Internal use only - not part of public API
+ */
+/
 /**
  * Theme Enhancement Service
  *
@@ -6,9 +11,9 @@
  * Now delegates computation logic to dedicated computer classes.
  */
 
-import type { ComposedTheme, EnhancedTheme } from '../public/../internal/types';
-import type { ThemeTokens } from '../public/../tokens';
-import { SpacingComputer, TypographyComputer, ColorComputer, ShadowComputer } from '../public/../computation/ThemeComputers';
+import type { ComposedTheme, EnhancedTheme } from '../../public/internal/types';
+import type { ThemeTokens } from '../../public/tokens';
+import { SpacingComputer, TypographyComputer, ColorComputer, ShadowComputer } from '../../public/computation/ThemeComputers';
 import { IColorUtils } from './ColorUtils';
 import { IColorUtilsFactory, colorUtilsFactory } from './ColorUtilsFactory';
 

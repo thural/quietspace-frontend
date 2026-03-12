@@ -13,7 +13,7 @@ import {
 
 import type {
     ThemeTokens
-} from './tokens';
+} from './public/tokens';
 
 // Define ThemeConfig interface since it's not exported elsewhere
 interface ThemeConfig {

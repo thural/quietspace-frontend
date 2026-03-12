@@ -1,3 +1,8 @@
+//**
+ * @internal
+ * Internal use only - not part of public API
+ */
+/
 /**
  * Performance Monitoring Decorator
  *
@@ -10,7 +15,7 @@
 
 import type {
     IPerformanceMonitoringService
-} from '../public/../services/ThemeServiceInterfaces';
+} from '../../public/services/ThemeServiceInterfaces';
 
 /**
  * Performance monitoring decorator options

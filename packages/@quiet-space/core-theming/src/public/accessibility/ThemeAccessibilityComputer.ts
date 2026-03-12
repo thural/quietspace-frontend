@@ -8,13 +8,9 @@
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../public/tokens';
-import {
-    AccessibilityThemeExtensions,
-    AccessibilityTestingUtils,
-    type AccessibilityTokens,
-    type ContrastResult
-} from '../public/accessibility/AccessibilityFeatures';
+import type { ThemeTokens } from '../tokens';
+import { AccessibilityThemeExtensions, AccessibilityTestingUtils } from "./AccessibilityFeatures";
+import type { AccessibilityTokens, ContrastResult } from "./AccessibilityFeatures";
 
 /**
  * Theme Accessibility Computer Interface

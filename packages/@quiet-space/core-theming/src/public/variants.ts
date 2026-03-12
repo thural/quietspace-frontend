@@ -5,8 +5,8 @@
  * Supports light, dark, and custom themes with composition.
  */
 
-import { colors } from './appColors';
-import { typography } from './appTypography';
+import { colors } from "./appColors";
+import { typography } from "./appTypography";
 import {
   baseShadows,
   baseSpacing,

@@ -1,15 +1,18 @@
 /**
- * Enhancement Computer Interface
+ * Enhancement Interfaces
  *
- * Interface for theme enhancement computers.
- * Provides extensible theme enhancement capabilities.
+ * Interfaces for theme enhancement system with pluggable computers.
+ * Provides clean separation between enhancement logic and theme core.
+ * 
+ * @internal
+ * Internal use only - not part of public API
  * 
  * @author QuietSpace Core Theming
  * @version 1.0.0
  */
 
 import type { ThemeTokens } from '../public/tokens';
-import type { EnhancedTheme } from '../public/internal/types';
+import type { EnhancedTheme } from '../public/types/ProviderTypes';
 
 /**
  * Enhancement Computer Interface

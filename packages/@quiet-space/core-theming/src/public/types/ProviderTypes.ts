@@ -5,7 +5,7 @@
  * Moved to main-app for better organization.
  */
 
-import type { ThemeTokens } from '../public/tokens';
+import type { ThemeTokens } from '../tokens';
 
 /**
  * Enhanced theme interface with computed values

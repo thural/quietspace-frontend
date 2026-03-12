@@ -8,9 +8,9 @@
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../public/tokens';
-import type { IValidationRule, ValidationContext } from '../public/validation/ExtensibleThemeValidator';
-import { ExtensibleThemeValidator } from '../public/validation/ExtensibleThemeValidator';
+import type { ThemeTokens } from '../tokens';
+import type { IValidationRule, ValidationContext } from '../validation/ExtensibleThemeValidator';
+import { ExtensibleThemeValidator } from "../validation/ExtensibleThemeValidator";
 import type { IThemeValidationService } from './ThemeServiceInterfaces';
 
 /**

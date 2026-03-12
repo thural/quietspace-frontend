@@ -5,8 +5,8 @@
  * across the application instead of duplicate implementations.
  */
 
-import type { ThemeTokens } from '../public/tokens';
-import { ThemeTokenHelper } from '../public/helpers/ThemeTokenHelper';
+import type { ThemeTokens } from '../tokens';
+import { ThemeTokenHelper } from "../helpers/ThemeTokenHelper";
 import { spacingKeyMapping, radiusKeyMapping, borderWidthKeyMapping, shadowKeyMapping, THEME_FALLBACKS } from './keyMappings';
 
 // Memoized helper cache to prevent duplicate instantiations

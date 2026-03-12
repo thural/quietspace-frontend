@@ -2,7 +2,7 @@
  * Theme System Public API
  *
  * Clean public interface for theme system following Black Box pattern.
- * Only interfaces, factory functions, and essential utilities are exported.
+ * Re-exports from public/ directory to provide clean external API.
  * Implementation details and internal modules are properly hidden.
  */
 
@@ -13,9 +13,6 @@ export {
 
 // Core interfaces - Dedicated interface exports
 export type { IThemeSystem } from './IThemeSystem';
-export type { IThemeRegistry } from './registry/IThemeRegistry';
-export type { IThemeValidator } from './validation/IThemeValidator';
-export type { IThemeFactory } from '../public/di/IThemeFactory';
 
 // Service interfaces - Dedicated service interface exports
 export type { IThemeCreationService } from './services/IThemeCreationService';
@@ -184,9 +181,11 @@ export {
 // DIP-compliant dependency injection modules
 export {
   ThemeComposer,
-  IThemeComposer,
   themeComposer
-} from './composition/ThemeComposer';
+} from './composer';
+export type {
+  IThemeComposer
+} from './interfaces/ComposerInterfaces';
 
 // Module information
 export const THEME_MODULE_VERSION = '1.0.0';
