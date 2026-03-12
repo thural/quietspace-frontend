@@ -1,12 +1,17 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Error Factory
  * 
  * Centralized factory for creating error instances with proper classification
  * and consistent configuration.
  */
 
-import { IError, IErrorContext, IErrorFactory } from '../types/index';
-import { ErrorCategory, ErrorSeverity, ErrorRecoveryStrategy } from '../types/index';
+import { IError, IErrorContext, IErrorFactory } from '../../public/types/index';
+import { ErrorCategory, ErrorSeverity, ErrorRecoveryStrategy } from '../../public/types/index';
 
 // Import all error classes
 import {

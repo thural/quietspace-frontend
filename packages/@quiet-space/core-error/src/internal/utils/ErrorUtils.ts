@@ -1,10 +1,15 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Error Utilities
  * 
  * Utility functions for common error handling operations.
  */
 
-import { IError, IErrorContext, ErrorSeverity, ErrorCategory, ErrorRecoveryStrategy } from '../types/index';
+import { IError, IErrorContext, ErrorSeverity, ErrorCategory, ErrorRecoveryStrategy } from '../../public/types/index';
 
 /**
  * Check if error is critical

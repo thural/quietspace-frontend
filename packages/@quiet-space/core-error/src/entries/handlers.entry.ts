@@ -6,7 +6,7 @@
  */
 
 // Error handlers
-export * from '../handlers/index';
+export * from '../internal/handlers/index';
 
 // Error utilities
-export { getErrorStatistics as getErrorStatisticsUtils } from '../utils/index';
+export { getErrorStatistics as getErrorStatisticsUtils } from '../internal/utils/index';

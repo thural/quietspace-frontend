@@ -6,10 +6,10 @@
  */
 
 // Types and interfaces
-export * from '../types/index';
+export * from '../public/types/index';
 
 // Error severity and category enums
-export { ErrorSeverity, ErrorCategory } from '../messages/StandardErrorMessages';
+export { ErrorSeverity, ErrorCategory } from '../internal/messages/StandardErrorMessages';
 
 // Error context interface
-export type { ErrorContext } from '../messages/StandardErrorMessages';
+export type { ErrorContext } from '../internal/messages/StandardErrorMessages';

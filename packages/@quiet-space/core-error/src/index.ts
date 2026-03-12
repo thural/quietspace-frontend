@@ -1,35 +1,8 @@
 /**
  * Error Module Index
- *
- * Centralized error handling system for all core modules.
- * Provides clean exports for all error handling functionality.
+ * 
+ * Re-exports from public API to maintain backward compatibility.
+ * Internal implementation details are completely hidden.
  */
 
-// Types and interfaces
-export * from './types/index';
-
-// Error classes
-export * from './classes/index';
-
-// Error handlers
-export * from './handlers/index';
-
-// Error factories
-export * from './factories/index';
-
-// Error utilities
-export { getErrorStatistics as getErrorStatisticsUtils } from './utils/index';
-
-// Error constants
-export * from './constants/index';
-
-// Error messages
-export {
-    ErrorMessageGenerator,
-    initializeStandardErrorMessages,
-    getErrorMessage,
-    generateErrorMessage,
-    createStandardError,
-    StandardErrorMessages
-} from './messages/StandardErrorMessages';
-export type { ErrorMessageTemplate, ErrorSeverity, ErrorCategory, ErrorContext } from './messages/StandardErrorMessages';
+export * from './public/index';

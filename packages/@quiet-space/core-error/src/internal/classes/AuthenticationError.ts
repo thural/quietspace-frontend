@@ -1,11 +1,16 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Authentication Error Classes
  * 
  * Error classes for authentication and authorization related issues.
  */
 
 import { BaseError } from './BaseError';
-import { ErrorCategory, ErrorSeverity, ErrorRecoveryStrategy } from '../types/index';
+import { ErrorCategory, ErrorSeverity, ErrorRecoveryStrategy } from '../../public/types/index';
 
 /**
  * Base authentication error class

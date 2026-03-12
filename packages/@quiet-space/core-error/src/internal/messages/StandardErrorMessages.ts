@@ -1,4 +1,9 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Standardized Error Messages
  *
  * Provides consistent error messages across all core modules.

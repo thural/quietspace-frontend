@@ -6,4 +6,4 @@
  */
 
 // Error classes
-export * from '../classes/index';
+export * from '../internal/classes/index';

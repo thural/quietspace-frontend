@@ -13,9 +13,9 @@ export {
     generateErrorMessage,
     createStandardError,
     StandardErrorMessages
-} from '../messages/StandardErrorMessages';
+} from '../internal/messages/StandardErrorMessages';
 
-export type { ErrorMessageTemplate, ErrorSeverity, ErrorCategory, ErrorContext } from '../messages/StandardErrorMessages';
+export type { ErrorMessageTemplate, ErrorSeverity, ErrorCategory, ErrorContext } from '../internal/messages/StandardErrorMessages';
 
 // Error constants
-export * from '../constants/index';
+export * from '../public/constants/index';

@@ -6,4 +6,4 @@
  */
 
 // Error factories
-export * from '../factories/index';
+export * from '../internal/factories/index';

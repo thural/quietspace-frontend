@@ -1,12 +1,17 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Main Error Handler
  * 
  * Central error handling service that coordinates error classification,
  * reporting, and recovery strategies.
  */
 
-import { IError, IErrorContext, IErrorClassification, IErrorStatistics, IErrorEvent, ErrorEventType, IErrorHandler } from '../types';
-import { ErrorSeverity, ErrorCategory, ErrorRecoveryStrategy } from '../types';
+import { IError, IErrorContext, IErrorClassification, IErrorStatistics, IErrorEvent, ErrorEventType, IErrorHandler } from '../../public/types';
+import { ErrorSeverity, ErrorCategory, ErrorRecoveryStrategy } from '../../public/types';
 import { IErrorClassificationService } from '../types/ErrorClassification';
 
 /**

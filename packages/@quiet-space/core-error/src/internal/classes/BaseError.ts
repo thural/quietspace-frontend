@@ -1,12 +1,17 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Base Error Class
  * 
  * Foundation class for all error types in the QuietSpace Frontend.
  * Implements the IError interface and provides common error functionality.
  */
 
-import { IError, IErrorContext } from '../types/index';
-import { ErrorSeverity, ErrorCategory, ErrorRecoveryStrategy } from '../types/index';
+import { IError, IErrorContext } from '../../public/types/index';
+import { ErrorSeverity, ErrorCategory, ErrorRecoveryStrategy } from '../../public/types/index';
 
 /**
  * Simple UUID generator for error IDs

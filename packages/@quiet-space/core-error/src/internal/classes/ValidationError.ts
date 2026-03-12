@@ -1,11 +1,16 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Validation Error Classes
  * 
  * Error classes for validation-related issues with enhanced functionality.
  */
 
 import { BaseError } from './BaseError';
-import { ErrorCategory, ErrorSeverity, ErrorRecoveryStrategy } from '../types/index';
+import { ErrorCategory, ErrorSeverity, ErrorRecoveryStrategy } from '../../public/types/index';
 
 /**
  * Base validation error class

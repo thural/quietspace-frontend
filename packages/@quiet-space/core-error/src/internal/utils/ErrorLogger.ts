@@ -1,10 +1,15 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * Error Logger
  * 
  * Simple logging utility for error handling.
  */
 
-import { IError, IErrorContext, IErrorLogEntry } from '../types';
+import { IError, IErrorContext, IErrorLogEntry } from '../../public/types';
 
 /**
  * Simple error logger implementation

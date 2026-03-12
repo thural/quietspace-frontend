@@ -1,11 +1,16 @@
 /**
+ * @internal
+ * Internal use only - not part of public API
+ */
+
+/**
  * System Error Classes
  * 
  * Error classes for system and infrastructure related issues.
  */
 
 import { BaseError } from './BaseError';
-import { ErrorCategory, ErrorSeverity, ErrorRecoveryStrategy } from '../types/index';
+import { ErrorCategory, ErrorSeverity, ErrorRecoveryStrategy } from '../../public/types/index';
 
 /**
  * Base system error class
