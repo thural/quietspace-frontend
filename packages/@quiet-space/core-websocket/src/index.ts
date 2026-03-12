@@ -1,48 +1,11 @@
 /**
- * WebSocket Module Index.
- *
- * Main entry point for the WebSocket enterprise module.
- * Exports only public interfaces and types (Black Box Pattern).
- * Internal implementation is completely encapsulated.
+ * WebSocket Module Index
+ * 
+ * Re-exports from public API to maintain backward compatibility.
+ * Internal implementation details are completely hidden.
  */
 
-// Core WebSocket interfaces - Public API Only (Black Box Pattern)
-export type {
-  IWebSocketService,
-  IWebSocketManager,
-  WebSocketConfig,
-  WebSocketMessage,
-  WebSocketState,
-  WebSocketConnectionInfo,
-  WebSocketStatus
-} from './types';
-
-// Services - Public API Only (Black Box Pattern)
-export type {
-  ConnectionMetrics,
-  WebSocketEventListener
-} from './services/EnterpriseWebSocketService';
-
-// Message Router - Public API Only (Black Box Pattern)
-export type {
-  FeatureMessageStats,
-  MessageHandler,
-  MessageRoute,
-  MessageTransformer,
-  MessageValidator,
-  RoutingMetrics
-} from './services/MessageRouter';
-
-// Contract-based factory functions - Dependency inversion support
-export {
-  createContractBasedWebSocketService,
-  createWebSocketServiceFromDI,
-  type ContractBasedWebSocketConfig
-} from './factory/ContractBasedWebSocketFactory';
-
-// Default export for convenience
-import { createContractBasedWebSocketService } from './factory/ContractBasedWebSocketFactory';
-export default createContractBasedWebSocketService;
+export * from './public/index';
 
 // Module information
 export const WEBSOCKET_MODULE_VERSION = '1.0.0';
