@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Core Authentication - Providers Features Bundle
  *
  * Provides authentication provider functionality including:

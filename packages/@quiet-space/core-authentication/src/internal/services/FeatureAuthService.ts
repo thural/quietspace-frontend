@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Feature Authentication Service
  *
  * Provides DI-based authentication services for feature modules.

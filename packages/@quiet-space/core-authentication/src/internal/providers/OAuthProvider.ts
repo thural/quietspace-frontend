@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * OAuth Authentication Provider
  *
  * Implements OAuth 2.0 authentication for multiple providers:

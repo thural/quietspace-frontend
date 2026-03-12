@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Core Authentication - Security Features Bundle
  *
  * Provides security functionality including:

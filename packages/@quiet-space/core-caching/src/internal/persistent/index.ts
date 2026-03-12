@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Persistent Cache Bundle
  *
  * Provides persistent caching services with storage backends.

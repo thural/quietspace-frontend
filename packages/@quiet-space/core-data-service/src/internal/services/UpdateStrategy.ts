@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Update Strategy Implementation
  *
  * Implements different strategies for updating data from WebSocket messages

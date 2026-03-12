@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Repository Bundle
  *
  * Provides data repository services with CRUD operations.

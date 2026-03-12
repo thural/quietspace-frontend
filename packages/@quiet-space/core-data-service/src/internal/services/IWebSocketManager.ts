@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * WebSocket Manager Interface
  *
  * Single responsibility: WebSocket connection and message handling

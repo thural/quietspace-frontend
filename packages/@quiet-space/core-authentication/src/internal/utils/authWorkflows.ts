@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Workflow Utilities
  *
  * Provides utility functions that replace composite interface convenience

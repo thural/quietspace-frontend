@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * SMS Service Implementation (Mock)
  *
  * Implements SMS verification authentication with

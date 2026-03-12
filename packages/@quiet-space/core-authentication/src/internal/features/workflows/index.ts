@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Core Authentication - Workflows Features Bundle
  *
  * Provides authentication workflow functionality including:

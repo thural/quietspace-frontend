@@ -3,11 +3,6 @@
  * Internal use only - not part of public API
  */
 
-//**
- * @internal
- * Internal use only - not part of public API
- */
-/
 /**
  * Theme System Factory with Dependency Injection.
  *

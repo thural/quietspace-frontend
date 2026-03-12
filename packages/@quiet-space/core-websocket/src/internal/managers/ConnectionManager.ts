@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * WebSocket Connection Manager.
  *
  * Manages connection pooling, health monitoring, and automatic failover

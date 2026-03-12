@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Core Authentication - MFA Features Bundle
  *
  * Provides multi-factor authentication functionality including:

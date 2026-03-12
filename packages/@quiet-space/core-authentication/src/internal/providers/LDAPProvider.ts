@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * LDAP Authentication Provider
  *
  * Implements LDAP v3 protocol authentication for enterprise directory services

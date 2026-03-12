@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * In-memory authentication metrics collector
  *
  * Implements performance monitoring for authentication operations

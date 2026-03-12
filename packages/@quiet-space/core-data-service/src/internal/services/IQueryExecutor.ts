@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Query Executor Interface
  *
  * Single responsibility: Query execution and coordination

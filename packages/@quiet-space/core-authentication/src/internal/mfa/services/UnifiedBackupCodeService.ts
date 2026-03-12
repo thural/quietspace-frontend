@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Unified Backup Code Service
  *
  * Implements MFAMethod interface for backup code authentication

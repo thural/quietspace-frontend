@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Cache Eviction Strategy Component
  * 
  * Handles eviction logic for cache entries.

@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Rate Limiting
  *
  * Provides comprehensive rate limiting and security features for authentication endpoints.

@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Core Authentication - JWT Provider Bundle
  *
  * Provides JWT authentication provider functionality:

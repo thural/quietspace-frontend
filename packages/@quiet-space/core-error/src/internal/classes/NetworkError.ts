@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Network Error Classes
  * 
  * Consolidated network error handling from the existing NetworkErrors.ts module.

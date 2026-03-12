@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Cache Error Handler Component
  * 
  * Provides centralized error handling for cache operations.

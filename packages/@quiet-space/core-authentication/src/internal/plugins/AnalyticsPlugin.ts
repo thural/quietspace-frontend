@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Analytics Plugin for Authentication
  *
  * Provides basic analytics tracking for authentication events.

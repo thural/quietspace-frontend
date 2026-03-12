@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * MFA Types Definition
  *
  * Defines shared types for multi-factor authentication system.

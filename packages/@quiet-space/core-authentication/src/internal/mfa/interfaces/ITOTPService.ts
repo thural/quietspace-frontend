@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * TOTP Service Interface
  *
  * Defines contract for Time-based One-Time Password authentication.

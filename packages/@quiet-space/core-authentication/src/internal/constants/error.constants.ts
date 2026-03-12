@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Error Constants
  *
  * Error messages, codes, and error handling constants for the authentication system.

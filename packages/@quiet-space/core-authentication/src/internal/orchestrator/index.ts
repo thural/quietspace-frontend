@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Core Authentication - Orchestrator Bundle
  *
  * Provides main authentication orchestration functionality:

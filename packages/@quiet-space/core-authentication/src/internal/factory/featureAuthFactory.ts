@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Feature Authentication Factory
  *
  * Provides factory functions for creating feature authentication services.

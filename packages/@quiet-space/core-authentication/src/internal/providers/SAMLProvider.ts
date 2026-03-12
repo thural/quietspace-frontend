@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * SAML Authentication Provider
  *
  * Implements SAML 2.0 Web SSO profile authentication for enterprise SSO

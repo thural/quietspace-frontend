@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Enterprise Token Refresh Manager
  *
  * Provides centralized token refresh management using the enterprise auth module.

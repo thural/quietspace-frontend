@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Logger Factory
  * 
  * Factory for creating logger instances with proper configuration

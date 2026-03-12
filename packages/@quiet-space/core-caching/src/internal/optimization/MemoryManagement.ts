@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Memory Management Optimization
  *
  * Provides comprehensive memory optimization features for cache providers.

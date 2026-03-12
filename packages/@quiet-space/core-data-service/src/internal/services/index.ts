@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Data Service Services Index
  *
  * Exports all service interfaces and implementations

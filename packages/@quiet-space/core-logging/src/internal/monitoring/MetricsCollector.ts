@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Metrics Collector
  * 
  * Collects and aggregates metrics from the logging system.

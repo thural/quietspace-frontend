@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Session-Based Authentication Provider
  *
  * Implements cookie-based session management with server-side validation

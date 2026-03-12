@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Enterprise Session Timeout Manager
  *
  * Provides intelligent session timeout management with:

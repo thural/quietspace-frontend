@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Validation Constants
  *
  * Validation rules, schemas, and validation-related constants for the authentication system.

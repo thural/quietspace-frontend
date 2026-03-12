@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Enhanced Error Types for Network Module
  *
  * Provides specific error types for better error handling and user experience.

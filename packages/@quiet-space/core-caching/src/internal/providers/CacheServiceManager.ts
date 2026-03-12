@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Cache Service Manager - Multi-cache management.
  * 
  * Manages multiple cache instances for different features with

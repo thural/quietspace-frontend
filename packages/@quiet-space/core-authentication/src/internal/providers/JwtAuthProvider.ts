@@ -3,11 +3,6 @@
  * Internal use only - not part of public API
  */
 
-/**
- * @internal
- * Internal use only - not part of public API
- */
-
 import { AuthProviderType } from '../types/auth.domain.types';
 
 import type { AuthCredentials, AuthResult, AuthSession } from '../types/auth.domain.types';

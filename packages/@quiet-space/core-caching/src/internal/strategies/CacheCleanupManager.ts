@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Cache Cleanup Manager Component
  * 
  * Handles cleanup operations for expired cache entries.

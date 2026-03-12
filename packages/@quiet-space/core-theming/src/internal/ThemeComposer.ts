@@ -3,12 +3,8 @@
  * Internal use only - not part of public API
  */
 
-//**
- * @internal
- * Internal use only - not part of public API
- */
-/
 /**
+ * Theme Composer
  * Theme Composer
  *
  * Composes themes from variants and overrides.

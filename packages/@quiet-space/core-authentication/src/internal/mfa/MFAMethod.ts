@@ -4,7 +4,7 @@
  */
 
 /**
-Skipping duplicate @internal
+ * MFA Method Interface
  * Internal use only - not part of public API
  */
 

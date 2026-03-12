@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * HTTP Client Bundle
  *
  * Provides HTTP client services with REST API support.

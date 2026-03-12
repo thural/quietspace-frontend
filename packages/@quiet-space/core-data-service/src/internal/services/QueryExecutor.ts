@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Query Executor Implementation
  *
  * Coordinates query execution with cache and WebSocket services

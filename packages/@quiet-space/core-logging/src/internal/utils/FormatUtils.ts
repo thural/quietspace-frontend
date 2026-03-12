@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Format Utilities
  * 
  * Message formatting and template utilities for logging.

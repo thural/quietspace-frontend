@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Main MFA Service Interface
  *
  * Defines the contract for multi-factor authentication orchestration.

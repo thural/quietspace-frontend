@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * DI-based API Client Factory
  *
  * Creates API clients with DI-based authentication instead of direct store access.

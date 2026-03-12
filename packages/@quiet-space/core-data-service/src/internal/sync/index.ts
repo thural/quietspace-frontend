@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Sync Bundle
  *
  * Provides synchronization services for data operations.

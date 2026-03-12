@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Contract-based API Client Factory
  * 
  * Creates API clients using dependency inversion contracts.

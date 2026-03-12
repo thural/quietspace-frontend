@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Core Authentication - Essentials Bundle
  *
  * Provides essential authentication functionality without providers:

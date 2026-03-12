@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Cache Statistics Component
  * 
  * Handles statistics tracking for cache operations.

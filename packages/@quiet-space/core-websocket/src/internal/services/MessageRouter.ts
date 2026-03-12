@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * WebSocket Message Router Service.
  *
  * Handles feature-based message routing, validation, and transformation

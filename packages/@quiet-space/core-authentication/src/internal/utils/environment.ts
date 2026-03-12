@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Environment Detection Utility
  * 
  * Provides browser environment detection and safe access to browser APIs

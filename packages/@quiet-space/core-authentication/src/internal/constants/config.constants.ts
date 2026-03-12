@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Configuration Constants
  *
  * Default configuration values and settings for the authentication system.

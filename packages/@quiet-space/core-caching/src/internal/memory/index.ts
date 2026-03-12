@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Memory Cache Bundle
  *
  * Provides in-memory caching services with LRU eviction and TTL support.

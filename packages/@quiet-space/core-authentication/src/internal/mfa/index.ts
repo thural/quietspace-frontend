@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * MFA Module Index
  *
  * Exports all MFA-related components with clean public API.

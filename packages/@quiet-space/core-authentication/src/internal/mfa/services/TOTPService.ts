@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * TOTP Service Implementation (Mock)
  *
  * Implements Time-based One-Time Password authentication with

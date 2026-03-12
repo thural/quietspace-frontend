@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Data Service Configuration
  *
  * Centralized configuration for cache strategies and settings

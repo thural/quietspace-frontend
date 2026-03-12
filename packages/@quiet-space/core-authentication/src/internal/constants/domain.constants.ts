@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Domain Constants
  *
  * Domain enums, types, and basic constants for the authentication system.

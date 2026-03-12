@@ -4,7 +4,7 @@
  */
 
 /**
-Skipping duplicate @internal
+ * Simplified MFA Orchestrator
  * Internal use only - not part of public API
  */
 

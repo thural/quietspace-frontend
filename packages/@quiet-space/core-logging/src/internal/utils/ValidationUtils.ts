@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Validation Utilities
  * 
  * Input validation and sanitization utilities for logging.

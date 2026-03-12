@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Services Module Index
  *
  * Exports all authentication service implementations with clean public API.

@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Enterprise Multi-Factor Authentication (MFA) Service
  *
  * Provides comprehensive MFA support with:

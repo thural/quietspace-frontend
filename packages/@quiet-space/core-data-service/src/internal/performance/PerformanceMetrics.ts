@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Performance Metrics for Data Service
  *
  * Provides comprehensive performance monitoring and metrics collection

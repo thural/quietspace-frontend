@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Update Strategy Interface
  *
  * Single responsibility: Data update strategies for WebSocket messages

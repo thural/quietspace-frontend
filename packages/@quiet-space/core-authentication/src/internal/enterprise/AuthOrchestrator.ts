@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Orchestrator Implementation
  *
  * Implements high-level authentication orchestration with clean

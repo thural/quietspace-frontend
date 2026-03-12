@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Enterprise WebSocket Service.
  *
  * Centralized WebSocket management following enterprise architecture patterns.

@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Base Authentication Provider
  *
  * Provides common functionality for all authentication providers

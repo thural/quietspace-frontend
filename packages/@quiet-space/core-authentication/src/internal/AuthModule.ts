@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Enterprise Authentication Module
  *
  * Provides enterprise-grade authentication with:

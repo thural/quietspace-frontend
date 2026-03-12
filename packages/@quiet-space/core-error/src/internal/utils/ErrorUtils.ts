@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Error Utilities
  * 
  * Utility functions for common error handling operations.

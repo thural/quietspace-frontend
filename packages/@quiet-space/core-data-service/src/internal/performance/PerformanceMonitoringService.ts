@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Performance Monitoring Service
  *
  * Service for monitoring data service performance and providing metrics.

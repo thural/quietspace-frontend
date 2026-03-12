@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * API Client Configuration
  *
  * DEPRECATED: This file uses direct store access and should be replaced

@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Log Analytics
  * 
  * Advanced analytics and monitoring capabilities for the logging system.

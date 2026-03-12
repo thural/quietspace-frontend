@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Retry Bundle
  *
  * Provides retry logic and strategies for HTTP requests.

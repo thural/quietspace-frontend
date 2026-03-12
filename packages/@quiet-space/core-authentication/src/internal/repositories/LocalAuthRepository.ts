@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Local authentication repository implementation
  *
  * Implements data access layer for authentication

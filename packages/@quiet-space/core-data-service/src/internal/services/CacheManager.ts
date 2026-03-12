@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Cache Manager Implementation
  *
  * Implements cache operations with intelligent key management

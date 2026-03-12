@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * WebSocket DI Container.
  *
  * Dependency injection container for WebSocket services following

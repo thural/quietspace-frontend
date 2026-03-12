@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Remote Appender
  * 
  * Appender that sends log entries to a remote endpoint via HTTP.

@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Network DI Container
  *
  * Provides dependency injection configuration for network services.

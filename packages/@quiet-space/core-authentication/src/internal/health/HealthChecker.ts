@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Health Check System
  *
  * Provides provider health monitoring, automatic fallback, and circuit breaker patterns

@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Unified SMS Service
  *
  * Implements MFAMethod interface for SMS authentication

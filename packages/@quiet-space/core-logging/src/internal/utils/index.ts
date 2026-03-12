@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Logging Utilities Index
  * 
  * Centralized exports for logging utility functions.

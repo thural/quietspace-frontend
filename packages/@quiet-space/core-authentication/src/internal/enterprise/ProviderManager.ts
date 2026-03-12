@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Provider Manager Implementation
  *
  * Implements provider lifecycle management with registration,

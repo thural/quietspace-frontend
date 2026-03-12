@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * REST Client Implementation
  *
  * Internal implementation of the IApiClient interface specialized for REST APIs.

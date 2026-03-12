@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * WebSocket Constants.
  *
  * Centralized constants for WebSocket operations.

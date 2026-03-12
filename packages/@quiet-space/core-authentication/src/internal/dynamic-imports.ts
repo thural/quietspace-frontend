@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Dynamic Import Utilities for Core Authentication
  *
  * Provides lazy loading functions for authentication modules.

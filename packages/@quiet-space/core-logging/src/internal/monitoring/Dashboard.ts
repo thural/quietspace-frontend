@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Logging Dashboard
  * 
  * Real-time dashboard for monitoring logging system health and metrics.

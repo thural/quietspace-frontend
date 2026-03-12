@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Advanced Token Rotation Manager
  *
  * Provides enterprise-grade token rotation and refresh strategies with:

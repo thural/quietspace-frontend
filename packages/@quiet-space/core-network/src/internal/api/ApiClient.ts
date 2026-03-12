@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * API Client Implementation
  *
  * Internal implementation of the IApiClient interface.

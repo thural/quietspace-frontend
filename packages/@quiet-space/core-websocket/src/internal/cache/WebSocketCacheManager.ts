@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * WebSocket Cache Manager.
  *
  * Integrates WebSocket communications with the enterprise cache system

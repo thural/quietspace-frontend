@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * SMS Service Interface
  *
  * Defines contract for SMS verification authentication.

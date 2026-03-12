@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Validator Implementation
  *
  * Implements comprehensive validation for credentials, tokens,

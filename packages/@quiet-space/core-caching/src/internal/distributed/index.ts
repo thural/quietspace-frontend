@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Distributed Cache Bundle
  *
  * Provides distributed caching services with cluster support.

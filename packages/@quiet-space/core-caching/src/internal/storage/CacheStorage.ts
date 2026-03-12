@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Cache Storage Component
  * 
  * Handles pure storage operations for cache entries.

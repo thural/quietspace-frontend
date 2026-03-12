@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Retry Strategy Pattern for Network Module
  *
  * Provides flexible retry strategies for different network scenarios.

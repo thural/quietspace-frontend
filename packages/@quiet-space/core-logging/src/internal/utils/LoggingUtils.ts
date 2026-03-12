@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Logging Utilities
  * 
  * Common utility functions for logging operations.

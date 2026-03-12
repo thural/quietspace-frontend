@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * MFA Factory
  *
  * Factory functions for creating MFA services with proper

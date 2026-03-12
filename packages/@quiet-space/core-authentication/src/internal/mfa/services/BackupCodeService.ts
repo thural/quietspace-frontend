@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Backup Code Service Implementation
  *
  * Implements backup code authentication with secure generation

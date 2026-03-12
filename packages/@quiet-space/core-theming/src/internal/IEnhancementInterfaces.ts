@@ -9,8 +9,6 @@
  * Interfaces for theme enhancement system with pluggable computers.
  * Provides clean separation between enhancement logic and theme core.
  * 
- * @internal
- * Internal use only - not part of public API
  * 
  * @author QuietSpace Core Theming
  * @version 1.0.0

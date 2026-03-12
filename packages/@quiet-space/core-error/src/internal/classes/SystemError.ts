@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * System Error Classes
  * 
  * Error classes for system and infrastructure related issues.

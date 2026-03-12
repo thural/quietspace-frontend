@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Error Classes
  * 
  * Error classes for authentication and authorization related issues.

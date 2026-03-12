@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Core Authentication - Rate Limiter Bundle
  *
  * Provides rate limiting functionality for authentication:

@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Console authentication logger
  *
  * Implements logging interface for authentication events

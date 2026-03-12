@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Security Plugin for Authentication
  *
  * Integrates with the existing EnterpriseSecurityService to enhance security.

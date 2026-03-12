@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Security Filters
  * 
  * Provides configurable security filters for logging data protection.

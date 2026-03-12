@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Data Service Module - Data State Manager Implementation
  *
  * Provides state management capabilities for data services

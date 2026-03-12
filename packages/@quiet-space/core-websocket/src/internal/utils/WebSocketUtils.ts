@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * WebSocket Utilities.
  *
  * Utility functions and helpers for WebSocket operations.

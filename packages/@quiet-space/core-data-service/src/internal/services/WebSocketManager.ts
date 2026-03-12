@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * WebSocket Manager Implementation
  *
  * Handles WebSocket connections and real-time data updates

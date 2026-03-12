@@ -1,6 +1,4 @@
 /**
- * @internal
- * Internal use only - not part of public API
  */
 
 /**
@@ -9,8 +7,6 @@
  * Registry-based enhancement system with pluggable computers.
  * Enables adding enhancement computers without modifying core service.
  * 
- * @internal
- * Internal use only - not part of public API
  * 
  * @author QuietSpace Core Theming
  * @version 1.0.0

@@ -1,14 +1,4 @@
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-//**
- * @internal
- * Internal use only - not part of public API
- */
-/
-/**
  * Theme Enhancement Service
  *
  * Provides theme enhancement with computed values and utility methods.

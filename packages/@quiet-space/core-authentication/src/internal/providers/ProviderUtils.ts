@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authentication Provider Utilities
  *
  * Provides common utility functions for authentication providers

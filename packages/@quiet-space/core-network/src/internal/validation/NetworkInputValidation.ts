@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Network Input Validation
  *
  * Provides comprehensive input validation and sanitization for network requests.

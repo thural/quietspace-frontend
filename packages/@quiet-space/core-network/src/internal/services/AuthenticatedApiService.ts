@@ -4,11 +4,6 @@
  */
 
 /**
- * @internal
- * Internal use only - not part of public API
- */
-
-/**
  * Authenticated API Service
  *
  * Provides a singleton API client with automatic authentication management.

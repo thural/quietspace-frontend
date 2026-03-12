@@ -4,7 +4,7 @@
  */
 
 /**
-Skipping duplicate @internal
+ * TOTP Bundle
  * Internal use only - not part of public API
  */
 
