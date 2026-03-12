@@ -11,8 +11,8 @@
 import type { ThemeTokens } from '../../tokens';
 import type { ValidationResult } from '../../validation/ThemeValidators';
 import type { IInternalTokenProvider, IInternalEnhancementProvider, IInternalErrorProvider } from '../interfaces/IInternalTokenProvider';
+import type { IEnhancementService } from '../../shared/services/EnhancementService';
 import { ITokenService, tokenService } from '../../shared/services/TokenService';
-import { IEnhancementService, enhancementService } from '../../shared/services/EnhancementService';
 import { ThemeErrorFactory } from '../../errors/ThemeErrorFactory';
 
 /**
@@ -24,8 +24,8 @@ import { ThemeErrorFactory } from '../../errors/ThemeErrorFactory';
 export class InternalTokenProvider implements IInternalTokenProvider {
     private readonly tokenService: ITokenService;
 
-    constructor(tokenService?: ITokenService) {
-        this.tokenService = tokenService || tokenService;
+    constructor(_tokenService?: ITokenService) {
+        this.tokenService = _tokenService || tokenService;
     }
 
     /**
@@ -66,8 +66,8 @@ export class InternalTokenProvider implements IInternalTokenProvider {
 export class InternalEnhancementProvider implements IInternalEnhancementProvider {
     private readonly enhancementService: IEnhancementService;
 
-    constructor(enhancementService?: IEnhancementService) {
-        this.enhancementService = enhancementService || enhancementService;
+    constructor(enhancementService: IEnhancementService) {
+        this.enhancementService = enhancementService;
     }
 
     /**
@@ -141,7 +141,7 @@ export class InternalProviderFactory {
     /**
      * Create internal enhancement provider
      */
-    public static createEnhancementProvider(enhancementService?: IEnhancementService): IInternalEnhancementProvider {
+    public static createEnhancementProvider(enhancementService: IEnhancementService): IInternalEnhancementProvider {
         return new InternalEnhancementProvider(enhancementService);
     }
 

@@ -9,13 +9,13 @@
  */
 
 import type { ThemeTokens } from '../tokens';
-import type { EnhancedTheme, ComposedTheme } from '../internal/types';
+import type { EnhancedTheme } from '../internal/types';
 import type { IThemeCreationService } from './ThemeServiceInterfaces';
 import type { IThemeComposer } from '../composition/ThemeComposer';
 import type { IThemeEnhancer } from '../internal/enhancement/ThemeEnhancer';
 import type { IPluginManager } from '../plugins/ThemePluginArchitecture';
 import type { IThemeRegistry } from '../registry/ThemeRegistry';
-// import { withPerformance, withErrorHandling, withCaching } from '../shared/decorators/ServiceDecorators';
+
 
 /**
  * Pure Theme Creation Service
@@ -56,7 +56,7 @@ export class ThemeCreationService implements IThemeCreationService {
         // Apply plugin transformations
         const pluginEnhanced = this.pluginManager.applyPlugins(enhanced);
 
-        return pluginEnhanced;
+        return pluginEnhanced as EnhancedTheme;
     }
 
     /**
@@ -65,24 +65,13 @@ export class ThemeCreationService implements IThemeCreationService {
     // @withPerformance({ operationName: 'ThemeCreationService.createVariant' })
     // @withErrorHandling({ context: 'ThemeCreationService.createVariant' })
     // @withCaching({ ttl: 600000 }) // 10 minutes cache
-    public createVariant(name: string, base: EnhancedTheme, overrides?: Partial<ThemeTokens>): EnhancedTheme | null {
+    public createVariant(_name: string, _base: EnhancedTheme, _overrides?: Partial<ThemeTokens>): EnhancedTheme | null {
         // Pure variant creation logic
-        const variantConfig = {
-            name,
-            version: '1.0.0',
-            tokens: { ...base, ...overrides },
-            metadata: {
-                createdAt: new Date(),
-                updatedAt: new Date(),
-                extends: [name || 'base']
-            }
-        } as ComposedTheme;
-
-        const composed = this.themeComposer.compose(name);
+        const composed = this.themeComposer.compose(_name);
         const enhanced = this.themeEnhancer.enhance(composed);
 
         // Register variant
-        this.themeRegistry.register(name, enhanced);
+        this.themeRegistry.register(_name, enhanced);
 
         return enhanced;
     }

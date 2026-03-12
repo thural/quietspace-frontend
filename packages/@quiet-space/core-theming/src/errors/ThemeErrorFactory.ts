@@ -172,28 +172,28 @@ export class ThemeErrorFactory {
      * Create caching error
      */
     static createCacheError(context: string, message: string, cacheKey?: string, details?: unknown): ThemeError {
-        return new ThemeError(message, 'CACHE_ERROR', context, { cacheKey, ...details });
+        return new ThemeError(message, 'CACHE_ERROR', context, { cacheKey, ...(details as Record<string, unknown>) });
     }
 
     /**
      * Create enhancement error
      */
     static createEnhancementError(context: string, message: string, enhancementType?: string, details?: unknown): ThemeError {
-        return new ThemeError(message, 'ENHANCEMENT_ERROR', context, { enhancementType, ...details });
+        return new ThemeError(message, 'ENHANCEMENT_ERROR', context, { enhancementType, ...(details as Record<string, unknown>) });
     }
 
     /**
      * Create accessibility error
      */
     static createAccessibilityError(context: string, message: string, accessibilityType?: string, details?: unknown): ThemeError {
-        return new ThemeError(message, 'ACCESSIBILITY_ERROR', context, { accessibilityType, ...details });
+        return new ThemeError(message, 'ACCESSIBILITY_ERROR', context, { accessibilityType, ...(details as Record<string, unknown>) });
     }
 
     /**
      * Create plugin error
      */
     static createPluginError(context: string, message: string, pluginName?: string, details?: unknown): ThemeError {
-        return new ThemeError(message, 'PLUGIN_ERROR', context, { pluginName, ...details });
+        return new ThemeError(message, 'PLUGIN_ERROR', context, { pluginName, ...(details as Record<string, unknown>) });
     }
 
     /**
@@ -220,10 +220,10 @@ export class ThemeErrorFactory {
      * Create batch validation error
      */
     static createBatchValidationError(context: string, results: Array<{ path: string; errors: string[] }>): ValidationError {
-        const allErrors = results.flatMap(result => 
+        const allErrors = results.flatMap(result =>
             result.errors.map(error => `${result.path}: ${error}`)
         );
-        
+
         return new ValidationError(
             `Batch validation failed with ${allErrors.length} errors`,
             allErrors,

@@ -8,9 +8,11 @@
  * @version 1.0.0
  */
 
-import type { IPerformanceMonitoringService } from '../services/ThemeServiceInterfaces';
-import type { IErrorHandler } from '../services/ErrorHandler';
+import type {
+    IPerformanceMonitoringService
+} from '../../services/ThemeServiceInterfaces';
 import type { ISmartCache } from '../caching/SmartCache';
+import type { IErrorHandler } from '../services/ErrorHandler';
 
 /**
  * Performance monitoring decorator options
@@ -53,7 +55,7 @@ export function withPerformance<T extends any[], R>(
     const opts = typeof options === 'string' ? { operationName: options } : options;
     const operationName = opts.operationName || 'unknown_operation';
 
-    return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
+    return function (_target: any, _propertyKey: string, descriptor: PropertyDescriptor) {
         const originalMethod = descriptor.value;
 
         descriptor.value = function (...args: T): R {
@@ -69,15 +71,12 @@ export function withPerformance<T extends any[], R>(
 
                 if (result && typeof result === 'object' && 'then' in result) {
                     // Handle async operations
-                    return (result as Promise<R>).finally(() => {
-                        const duration = performance.now() - startTime;
-                        performanceService.endOperation(operationId, { duration, success: true });
-                    });
+                    return result;
                 } else {
                     // Handle sync operations
                     const duration = performance.now() - startTime;
                     performanceService.endOperation(operationId, { duration, success: true });
-                    return result;
+                    return result as R;
                 }
             } catch (error) {
                 const duration = performance.now() - startTime;
@@ -137,7 +136,7 @@ export function withErrorHandling<T extends any[], R>(
  */
 export function withCaching<T extends any[], R>(
     options: CachingOptions = {},
-    cache?: ISmartCache
+    cache?: ISmartCache<any>
 ) {
     return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
         const originalMethod = descriptor.value;
@@ -267,7 +266,7 @@ export const DecoratorUtils = {
     /**
      * Create caching decorator with custom cache
      */
-    createCachingDecorator: (cache: ISmartCache) => {
+    createCachingDecorator: (cache: ISmartCache<any>) => {
         return <T extends any[], R>(options: CachingOptions = {}) =>
             withCaching<T, R>(options, cache);
     }

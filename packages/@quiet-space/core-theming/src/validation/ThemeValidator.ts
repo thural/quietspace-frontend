@@ -189,7 +189,7 @@ export class ThemeValidator implements IThemeValidator {
         // Simple check for common default patterns
         const defaultPatterns = ['#000', '#fff', '16px', '1rem'];
         const themeString = JSON.stringify(theme);
-        
+
         return defaultPatterns.some(pattern => themeString.includes(pattern));
     }
 
@@ -198,7 +198,7 @@ export class ThemeValidator implements IThemeValidator {
      */
     private hasAccessibilityFeatures(theme: ThemeTokens): boolean {
         // Check for accessibility-related properties
-        return !!(theme.colors?.contrast || theme.accessibility);
+        return !!(theme.accessibility);
     }
 
     /**
@@ -214,7 +214,7 @@ export class ThemeValidator implements IThemeValidator {
         const totalIssues = validation.errors.length + structureErrors.length;
 
         const score = Math.max(0, 100 - (totalIssues * 10));
-        
+
         let level: 'EXCELLENT' | 'GOOD' | 'FAIR' | 'POOR';
         if (score >= 90) level = 'EXCELLENT';
         else if (score >= 75) level = 'GOOD';

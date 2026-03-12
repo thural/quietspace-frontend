@@ -13,7 +13,6 @@ import {
     AccessibilityThemeExtensions,
     AccessibilityTestingUtils,
     type AccessibilityTokens,
-    type AccessibilityConfig,
     type ContrastResult
 } from '../accessibility/AccessibilityFeatures';
 
@@ -72,8 +71,12 @@ export class ThemeAccessibilityComputer implements IThemeAccessibilityComputer {
      * Validate theme accessibility
      */
     public validateAccessibility(theme: ThemeTokens): ContrastResult[] {
-        const testingUtils = new AccessibilityTestingUtils();
-        return testingUtils.validateThemeAccessibility(theme);
+        const colorPairs = this.getColorPairs(theme.colors);
+        const results = AccessibilityTestingUtils.testColorContrast(
+            theme.colors as unknown as Record<string, string>,
+            colorPairs as any
+        );
+        return results.map((r: any) => r.result);
     }
 
     /**
@@ -129,7 +132,7 @@ export class ThemeAccessibilityComputer implements IThemeAccessibilityComputer {
     /**
      * Calculate contrast ratio between two colors
      */
-    private calculateContrast(color1: string, color2: string): number {
+    private calculateContrast(_color1: string, _color2: string): number {
         // Simplified contrast calculation - in real implementation would use proper color math
         // This is a placeholder that returns a reasonable default
         return 4.5; // WCAG AA standard minimum

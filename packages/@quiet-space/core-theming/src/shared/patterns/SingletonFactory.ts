@@ -170,7 +170,8 @@ export function memoize() {
  * Lazy initialization decorator
  */
 export function lazy<T extends new (...args: any[]) => any>() {
-    return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
+    return function (_target: any, _propertyKey: string, descriptor: PropertyDescriptor) {
+        // TODO: Implement lazy initialization for properties
         let instance: T | null = null;
 
         const getter = function (this: any) {
@@ -190,6 +191,15 @@ export function lazy<T extends new (...args: any[]) => any>() {
 }
 
 /**
+ * Singleton Factory Utilities
+ * 
+ * Focused on basic singleton patterns for service management.
+ * 
+ * @author QuietSpace Core Theming
+ * @version 1.0.0
+ */
+
+/**
  * Export singleton factory instance
  */
 export const singletonFactory = SingletonFactory.getInstance();
@@ -206,9 +216,9 @@ export const SingletonUtils = {
 
         return (): InstanceType<T> => {
             if (instance === null) {
-                instance = new constructor();
+                instance = new constructor() as InstanceType<T>;
             }
-            return instance;
+            return instance!;
         };
     },
 
@@ -225,9 +235,9 @@ export const SingletonUtils = {
         return {
             getInstance: (): InstanceType<T> => {
                 if (instance === null) {
-                    instance = new constructor();
+                    instance = new constructor() as InstanceType<T>;
                 }
-                return instance;
+                return instance!;
             },
             reset: (): void => {
                 instance = null;
@@ -252,7 +262,7 @@ export const SingletonUtils = {
         };
 
         return {
-            getInstance: (...args: Parameters<T>): InstanceType<T> => {
+            getInstance: (...args: any[]): any => {
                 if (instance === null || !argsEqual(lastArgs, args)) {
                     instance = new constructor(...args);
                     lastArgs = args;

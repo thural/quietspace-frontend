@@ -22,10 +22,10 @@ import {
 
 import type { ThemeTokens } from '../tokens';
 import type { ComposedTheme } from '../internal/types';
+import type { IThemeAccessibilityComputer } from '../accessibility/ThemeAccessibilityComputer';
 import { IThemeRegistry, themeRegistry } from '../registry/ThemeRegistry';
 import { IThemeMerger, themeMerger } from '../merger/ThemeMerger';
 import { IThemeValidator, themeValidator } from '../validation/ThemeValidator';
-import { IThemeAccessibilityComputer, themeAccessibilityComputer } from '../accessibility/ThemeAccessibilityComputer';
 import { ThemeErrorFactory } from '../errors/ThemeErrorFactory';
 
 /**
@@ -49,18 +49,15 @@ export class ThemeComposer implements IThemeComposer {
     private readonly registry: IThemeRegistry;
     private readonly merger: IThemeMerger;
     private readonly validator: IThemeValidator;
-    private readonly accessibilityComputer: IThemeAccessibilityComputer;
 
     constructor(
         registry: IThemeRegistry = themeRegistry,
         merger: IThemeMerger = themeMerger,
-        validator: IThemeValidator = themeValidator,
-        accessibilityComputer: IThemeAccessibilityComputer = themeAccessibilityComputer
+        validator: IThemeValidator = themeValidator
     ) {
         this.registry = registry;
         this.merger = merger;
         this.validator = validator;
-        this.accessibilityComputer = accessibilityComputer;
 
         // Initialize with default themes
         this.initializeDefaultThemes();
@@ -73,9 +70,9 @@ export class ThemeComposer implements IThemeComposer {
         try {
             // Get base theme
             const baseTheme = this.getBaseTheme(variant);
-            
+
             // Apply overrides
-            const mergedTheme = overrides 
+            const mergedTheme = overrides
                 ? this.merger.merge(baseTheme, overrides)
                 : baseTheme;
 
@@ -97,8 +94,7 @@ export class ThemeComposer implements IThemeComposer {
                 metadata: {
                     createdAt: new Date(),
                     updatedAt: new Date(),
-                    extends: [variant],
-                    overrides: overrides ? Object.keys(overrides) : []
+                    extends: [variant]
                 }
             };
 
@@ -205,25 +201,25 @@ export class ThemeComposer implements IThemeComposer {
      */
     private getDarkTheme(): ThemeTokens {
         const base = this.getDefaultTheme();
-        
+
         // Simple dark theme overrides
         const darkOverrides: Partial<ThemeTokens> = {
             colors: {
+                primary: base.colors.primary,
                 brand: base.colors.brand,
                 semantic: {
                     ...base.colors.semantic,
-                    background: '#1a1a1a',
-                    surface: '#2a2a2a',
-                    text: '#ffffff',
-                    textSecondary: '#cccccc'
+                    success: base.colors.semantic.success,
+                    warning: base.colors.semantic.warning,
+                    error: base.colors.semantic.error,
+                    info: base.colors.semantic.info
                 },
                 neutral: {
-                    ...base.colors.neutral,
-                    background: '#000000',
-                    surface: '#1a1a1a',
-                    text: '#ffffff',
-                    textSecondary: '#999999'
-                }
+                    ...base.colors.neutral
+                },
+                background: base.colors.background,
+                text: base.colors.text,
+                border: base.colors.border
             }
         };
 

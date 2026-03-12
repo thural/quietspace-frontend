@@ -9,7 +9,6 @@
  */
 
 import type { ThemeTokens } from '../tokens';
-import type { ThemeConfig } from '../composer';
 
 /**
  * Theme Registry Interface

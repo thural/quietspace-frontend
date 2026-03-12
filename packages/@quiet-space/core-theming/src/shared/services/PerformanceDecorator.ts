@@ -8,7 +8,9 @@
  * @version 1.0.0
  */
 
-import type { IPerformanceMonitoringService } from '../services/ThemeServiceInterfaces';
+import type {
+    IPerformanceMonitoringService
+} from '../../services/ThemeServiceInterfaces';
 
 /**
  * Performance monitoring decorator options
@@ -42,31 +44,30 @@ export function withPerformanceMonitoring<T extends any[], R>(
         return (target: any, propertyKey: string, descriptor: PropertyDescriptor) => {
             const originalMethod = descriptor.value;
             const operationName = options.operationName || `${target.constructor.name}.${propertyKey}`;
-            
+
             descriptor.value = createPerformanceWrapper(
+                originalMethod,
                 { ...options, operationName },
-                performanceService,
-                originalMethod
+                performanceService
             );
             return descriptor;
         };
     }
 
     // Direct function call
-    return createPerformanceWrapper(options, performanceService, fn);
+    return createPerformanceWrapper(fn, options, performanceService);
 }
 
 /**
  * Create performance wrapper function
  */
 function createPerformanceWrapper<T extends any[], R>(
+    fn: (...args: T) => R,
     options: PerformanceOptions,
-    performanceService?: IPerformanceMonitoringService,
-    fn: (...args: T) => R
+    performanceService?: IPerformanceMonitoringService
 ): (...args: T) => R {
     const operationName = options.operationName || 'unknown_operation';
     const includeMetadata = options.includeMetadata !== false;
-    const logSlowOperations = options.logSlowOperations ?? true;
     const slowThreshold = options.slowOperationThreshold ?? 100;
 
     return (...args: T): R => {
@@ -77,14 +78,14 @@ function createPerformanceWrapper<T extends any[], R>(
 
         const operationId = performanceService.startOperation(operationName);
         const startTime = performance.now();
-        
+
         try {
             const result = fn(...args);
-            
+
             // Handle synchronous operations
             if (result && typeof result === 'object' && 'then' in result) {
                 // Handle async operations
-                return (result as Promise<R>).finally(() => {
+                return (result as unknown as Promise<R>).finally(() => {
                     const duration = performance.now() - startTime;
                     finishOperation(operationId, duration, includeMetadata, performanceService);
                 });
@@ -149,18 +150,18 @@ export function wrapWithPerformance<T extends any[], R>(
  * Performance monitoring class decorator
  */
 export function MonitorPerformance(options: PerformanceOptions = {}) {
-    return function <T extends { new (...args: any[]): {} }>(constructor: T) {
+    return function <T extends { new(...args: any[]): {} }>(constructor: T) {
         return class extends constructor {
             constructor(...args: any[]) {
                 super(...args);
-                
+
                 // Wrap all methods with performance monitoring
                 const prototype = constructor.prototype;
                 const propertyNames = Object.getOwnPropertyNames(prototype);
-                
+
                 for (const propertyName of propertyNames) {
                     const descriptor = Object.getOwnPropertyDescriptor(prototype, propertyName);
-                    
+
                     if (descriptor && typeof descriptor.value === 'function' && propertyName !== 'constructor') {
                         const originalMethod = descriptor.value;
                         descriptor.value = withPerformanceMonitoring(
@@ -220,7 +221,7 @@ export class PerformanceUtils {
     ): Promise<{ result: T; duration: number }> {
         const timer = this.createTimer(operationName, performanceService);
         timer.start();
-        
+
         try {
             const result = await fn();
             const duration = timer.end();

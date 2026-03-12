@@ -110,21 +110,31 @@ export class ValidationService implements IValidationService {
                 fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'], serif: ['Georgia', 'serif'], mono: ['JetBrains Mono', 'monospace'] },
                 fontSize: { xs: '0.75rem', sm: '0.875rem', base: '1rem', lg: '1.125rem', xl: '1.25rem', '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem', '5xl': '3rem', '6xl': '3.75rem' },
                 fontWeight: { thin: '100', extralight: '200', light: '300', normal: '400', medium: '500', semibold: '600', bold: '700', extrabold: '800', black: '900' },
-                lineHeight: { none: '1', tight: '1.25', snug: '1.375', normal: '1.5', relaxed: '1.625', loose: '2' }
+                lineHeight: { tight: '1.25', snug: '1.375', normal: '1.5', relaxed: '1.625', loose: '2' },
+                letterSpacing: { tighter: '-0.025em', tight: '-0.0125em', normal: '0', wide: '0.0125em', wider: '0.025em', widest: '0.05em' }
             },
-            spacing: { xs: '0.25rem', sm: '0.5rem', md: '1rem', lg: '1.5rem', xl: '2rem', '2xl': '3rem', '3xl': '4rem', '4xl': '5rem', '5xl': '6rem', '6xl': '8rem' },
+            spacing: { xxs: '0.125rem', xs: '0.25rem', sm: '0.5rem', md: '1rem', lg: '1.5rem', xl: '2rem', xxl: '3rem', '3xl': '4rem', '4xl': '5rem', '5xl': '6rem', '6xl': '8rem' },
             shadows: {
                 sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-                base: '0 1px 3px 0 rgba(0, 0, 0, 0.1)',
                 md: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                 lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
-                xl: '0 20px 25px -5px rgba(0, 0, 0, 0.1)'
+                xl: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
+                '2xl': '0 25px 50px -10px rgba(0, 0, 0, 0.1)',
+                inner: 'inset 0 2px 4px rgba(0, 0, 0.05)'
             },
             breakpoints: { xs: '0', sm: '640px', md: '768px', lg: '1024px', xl: '1280px', '2xl': '1536px' },
-            radius: { none: '0', sm: '0.125rem', md: '0.25rem', lg: '0.5rem', xl: '1rem', '2xl': '1.5rem', '3xl': '2rem', full: '9999px' },
-            border: { light: '1px solid #e5e7eb', medium: '1px solid #d1d5db', dark: '1px solid #9ca3af' },
+            radius: { none: '0', sm: '0.125rem', md: '0.25rem', lg: '0.5rem', xl: '1rem', full: '9999px', round: '50%' },
+            border: { none: 'none', hairline: '1px solid #e5e7eb', xs: '1px solid #e5e7eb', sm: '1px solid #d1d5db', md: '1px solid #9ca3af', lg: '2px solid #9ca3af', xl: '3px solid #6b7280', '2xl': '4px solid #4b5563' },
             size: {
-                xs: '0.75rem', sm: '1rem', md: '1.25rem', lg: '1.5rem', xl: '2rem', '2xl': '2.5rem', '3xl': '3rem', '4xl': '4rem', '5xl': '5rem', '6xl': '6rem'
+                skeleton: { minWidth: '2.5rem', height: '1rem' },
+                avatar: { xs: '1.5rem', sm: '2rem', md: '2.5rem', lg: '3rem' },
+                messageCard: { maxWidth: '32rem' },
+                modal: {
+                    small: { maxWidth: '20rem', width: '100%' },
+                    medium: { maxWidth: '32rem', width: '100%' },
+                    large: { maxWidth: '48rem', width: '100%' },
+                    fullscreen: { maxWidth: '100vw', width: '100vw', height: '100vh' }
+                }
             },
             animation: {
                 animationsEnabled: true,

@@ -79,7 +79,7 @@ export class ErrorHandler implements IErrorHandler {
     /**
      * Handle generic errors consistently
      */
-    public handleError(context: string, error: unknown, fallback?: any): never {
+    public handleError(context: string, error: unknown): never {
         if (error instanceof Error) {
             throw ThemeErrorFactory.createThemeError(
                 context,

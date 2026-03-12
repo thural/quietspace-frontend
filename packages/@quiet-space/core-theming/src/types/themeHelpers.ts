@@ -30,7 +30,7 @@ export const getThemeProperty = <T extends keyof ThemeTokens>(
   category: T,
   property: keyof ThemeTokens[T]
 ): ThemeTokens[T][keyof ThemeTokens[T]] | undefined => {
-  return theme?.[category]?.[property] as any;
+  return (theme?.[category] as any)?.[property] as any;
 };
 
 // Type-safe nested property accessor for deep paths
@@ -58,7 +58,7 @@ export const getThemePropertySafe = <T extends keyof ThemeTokens>(
   property: keyof ThemeTokens[T],
   fallback: ThemeTokens[T][keyof ThemeTokens[T]]
 ): ThemeTokens[T][keyof ThemeTokens[T]] => {
-  return (theme?.[category]?.[property] ?? fallback) as any;
+  return ((theme?.[category] as any)?.[property] ?? fallback) as any;
 };
 
 // Theme validation helpers
@@ -90,7 +90,7 @@ export const hasThemeProperty = <T extends keyof ThemeTokens>(
   category: T,
   property: keyof ThemeTokens[T]
 ): boolean => {
-  return !!(theme?.[category]?.[property] as any);
+  return !!((theme?.[category] as any)?.[property] as any);
 };
 
 // Theme property type checker
@@ -99,7 +99,7 @@ export const getThemePropertyType = <T extends keyof ThemeTokens>(
   category: T,
   property: keyof ThemeTokens[T]
 ): string | null => {
-  const value = theme?.[category]?.[property] as any;
+  const value = (theme?.[category] as any)?.[property] as any;
   return value !== undefined ? typeof value : null;
 };
 
@@ -111,31 +111,31 @@ export const createThemeAccessor = (theme: OptionalTheme) => ({
 
   // Color helpers  
   color: (path: keyof ThemeTokens['colors']) =>
-    theme?.colors?.[path] ?? THEME_DEFAULTS.colors[path],
+    (theme?.colors as any)?.[path] ?? (THEME_DEFAULTS.colors as any)[path],
 
   // Typography helpers
   typography: (path: keyof ThemeTokens['typography']) =>
-    theme?.typography?.[path] ?? THEME_DEFAULTS.typography[path],
+    (theme?.typography as any)?.[path] ?? (THEME_DEFAULTS.typography as any)[path],
 
   // Radius helpers
   radius: (key: keyof ThemeTokens['radius']) =>
-    theme?.radius?.[key] ?? THEME_DEFAULTS.radius[key],
+    (theme?.radius as any)?.[key] ?? (THEME_DEFAULTS.radius as any)[key],
 
   // Border helpers
   border: (key: keyof ThemeTokens['border']) =>
-    theme?.border?.[key] ?? THEME_DEFAULTS.border[key],
+    (theme?.border as any)?.[key] ?? (THEME_DEFAULTS.border as any)[key],
 
   // Shadow helpers
   shadow: (key: keyof ThemeTokens['shadows']) =>
-    theme?.shadows?.[key] ?? THEME_DEFAULTS.shadows[key],
+    (theme?.shadows as any)?.[key] ?? (THEME_DEFAULTS.shadows as any)[key],
 
   // Breakpoint helpers
   breakpoint: (key: keyof ThemeTokens['breakpoints']) =>
-    theme?.breakpoints?.[key] ?? THEME_DEFAULTS.breakpoints[key],
+    (theme?.breakpoints as any)?.[key] ?? (THEME_DEFAULTS.breakpoints as any)[key],
 
   // Size helpers
-  size: <T extends keyof ThemeTokens['size']>(category: T, property: keyof ThemeTokens['size'][T]) =>
-    theme?.size?.[category]?.[property] ?? THEME_DEFAULTS.size[category][property],
+  size: (key: keyof ThemeTokens['size']) =>
+    (theme?.size as any)?.[key] ?? (THEME_DEFAULTS.size as any)[key],
 
   // Animation helpers
   animation: {

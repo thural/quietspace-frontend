@@ -10,7 +10,6 @@ import { IThemeComposer, themeComposer } from './composition/ThemeComposer';
 import { IThemeEnhancer, themeEnhancer } from './internal/enhancement/ThemeEnhancer';
 import { IThemeFactory, themeFactory } from './internal/factories/ThemeFactory';
 import { IThemeRegistry, themeRegistry } from './registry/ThemeRegistry';
-import { IThemeValidator, themeValidator } from './validation/ThemeValidator';
 import { TokenValidator } from './validation/ThemeValidators';
 import {
     ThemePluginManager,
@@ -62,7 +61,6 @@ export class ThemeSystem implements IThemeSystem {
     private readonly themeEnhancer: IThemeEnhancer;
     private readonly themeFactory: IThemeFactory;
     private readonly themeRegistry: IThemeRegistry;
-    private readonly themeValidator: IThemeValidator;
     private readonly pluginManager: IPluginManager;
     private readonly errorFactory: IThemeErrorFactory;
     private readonly cache: ISmartCache<any>;
@@ -72,7 +70,6 @@ export class ThemeSystem implements IThemeSystem {
         themeEnhancerInstance: IThemeEnhancer = themeEnhancer,
         themeFactoryInstance: IThemeFactory = themeFactory,
         themeRegistryInstance: IThemeRegistry = themeRegistry,
-        themeValidatorInstance: IThemeValidator = themeValidator,
         errorFactoryInstance: IThemeErrorFactory = themeErrorFactory,
         cacheInstance: ISmartCache<any> = themeCache
     ) {
@@ -80,7 +77,6 @@ export class ThemeSystem implements IThemeSystem {
         this.themeEnhancer = themeEnhancerInstance;
         this.themeFactory = themeFactoryInstance;
         this.themeRegistry = themeRegistryInstance;
-        this.themeValidator = themeValidatorInstance;
         this.errorFactory = errorFactoryInstance;
         this.cache = cacheInstance;
 

@@ -8,11 +8,11 @@
  * @version 1.0.0
  */
 
-import type { 
-    IErrorRecoveryService, 
-    RecoveryResult, 
-    RecoveryStrategy, 
-    ErrorContext 
+import type {
+    IErrorRecoveryService,
+    RecoveryResult,
+    RecoveryStrategy,
+    ErrorContext
 } from './ThemeServiceInterfaces';
 import type { IThemeErrorFactory } from '../shared/errors/ThemeErrors';
 
@@ -26,7 +26,7 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
     private autoRecoveryEnabled: boolean = true;
     private maxRetryAttempts: number = 3;
 
-    constructor(private readonly errorFactory?: IThemeErrorFactory) {
+    constructor() {
         this.registerDefaultStrategies();
     }
 
@@ -102,8 +102,8 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
      * Attempt recovery with retry logic
      */
     private async attemptRecoveryWithRetry(
-        strategy: RecoveryStrategy, 
-        error: Error, 
+        strategy: RecoveryStrategy,
+        error: Error,
         context: ErrorContext
     ): Promise<RecoveryResult> {
         let lastError: Error | null = null;
@@ -119,7 +119,7 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
                 };
             } catch (recoveryError) {
                 lastError = recoveryError instanceof Error ? recoveryError : new Error('Unknown recovery error');
-                
+
                 if (attempt < this.maxRetryAttempts) {
                     // Wait before retry (exponential backoff)
                     const delay = Math.pow(2, attempt - 1) * 1000; // 1s, 2s, 4s
@@ -143,23 +143,23 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
         if (error.name.startsWith('Theme')) {
             return error.name.replace('Theme', '').toLowerCase();
         }
-        
+
         if (error.message.includes('not found')) {
             return 'notfound';
         }
-        
+
         if (error.message.includes('validation')) {
             return 'validation';
         }
-        
+
         if (error.message.includes('composition')) {
             return 'composition';
         }
-        
+
         if (error.message.includes('enhancement')) {
             return 'enhancement';
         }
-        
+
         return 'unknown';
     }
 
@@ -172,7 +172,7 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
             name: 'ThemeNotFoundRecovery',
             canHandle: (error: Error) => error.message.includes('not found'),
             priority: 1,
-            recover: async (error: Error, context: ErrorContext) => {
+            recover: async (_error: Error, context: ErrorContext) => {
                 // Try to find similar theme names
                 const availableVariants = this.getAvailableVariants(context);
                 if (availableVariants.length > 0) {
@@ -190,7 +190,7 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
             name: 'ValidationErrorRecovery',
             canHandle: (error: Error) => error.message.includes('validation'),
             priority: 2,
-            recover: async (error: Error, context: ErrorContext) => {
+            recover: async (error: Error, _context: ErrorContext) => {
                 // Try to fix common validation issues
                 const fixes = this.suggestValidationFixes(error);
                 if (fixes.length > 0) {
@@ -208,7 +208,7 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
             name: 'CompositionErrorRecovery',
             canHandle: (error: Error) => error.message.includes('composition'),
             priority: 3,
-            recover: async (error: Error, context: ErrorContext) => {
+            recover: async (_error: Error, _context: ErrorContext) => {
                 // Try to create theme with default settings
                 return {
                     fallbackTheme: 'default',
@@ -222,7 +222,7 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
             name: 'EnhancementErrorRecovery',
             canHandle: (error: Error) => error.message.includes('enhancement'),
             priority: 4,
-            recover: async (error: Error, context: ErrorContext) => {
+            recover: async (_error: Error, _context: ErrorContext) => {
                 // Try to enhance without problematic features
                 return {
                     minimalEnhancement: true,
@@ -235,7 +235,7 @@ export class ErrorRecoveryService implements IErrorRecoveryService {
     /**
      * Get available theme variants from context
      */
-    private getAvailableVariants(context: ErrorContext): string[] {
+    private getAvailableVariants(_context: ErrorContext): string[] {
         // This would be injected or available from a theme registry
         // For now, return common variants
         return ['default', 'dark', 'light', 'highContrast'];

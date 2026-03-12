@@ -29,7 +29,6 @@ import { EnhancedValidationService } from './services/EnhancedValidationService'
 
 // Import existing dependencies
 import { IThemePlugin, ThemePluginManager } from './plugins/ThemePluginArchitecture';
-import { ThemeErrorFactory } from './shared/errors/ThemeErrors';
 
 /**
  * Refactored Theme System Interface
@@ -97,7 +96,6 @@ export class RefactoredThemeSystem implements IRefactoredThemeSystem {
 
     // Legacy compatibility
     private readonly pluginManager: ThemePluginManager;
-    private readonly _errorFactory: ThemeErrorFactory;
 
     private constructor(
         themeCreationService?: IThemeCreationService,
@@ -125,7 +123,6 @@ export class RefactoredThemeSystem implements IRefactoredThemeSystem {
             allowExternalResources: false,
             autoLoadPlugins: false
         }, this);
-        this._errorFactory = ThemeErrorFactory.getInstance();
     }
 
     /**
@@ -318,12 +315,9 @@ export class RefactoredThemeSystem implements IRefactoredThemeSystem {
         // This would create the service with proper dependencies
         // For now, return a basic implementation
         return new ThemeCreationService(
-            // Dependencies would be injected here
-            {} as any,
-            {} as any,
-            {} as any,
-            {} as any,
-            {} as any,
+            this.pluginManager,
+            this.pluginManager,
+            this.pluginManager,
             this.performanceService
         );
     }

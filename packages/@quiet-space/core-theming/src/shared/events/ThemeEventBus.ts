@@ -65,7 +65,7 @@ export class ThemeEventBus implements IThemeEventBus {
     private eventHistory: IThemeEvent[] = [];
     private maxHistorySize: number = 100;
 
-    private constructor() {}
+    private constructor() { }
 
     /**
      * Get singleton instance
@@ -84,9 +84,9 @@ export class ThemeEventBus implements IThemeEventBus {
         if (!this.handlers.has(eventType)) {
             this.handlers.set(eventType, new Set());
         }
-        
+
         this.handlers.get(eventType)!.add(handler);
-        
+
         // Return unsubscribe function
         return () => this.unsubscribe(eventType, handler);
     }
@@ -196,7 +196,7 @@ export class ThemeEventBus implements IThemeEventBus {
                     console.error(`Error in async event handler for ${event.type}:`, error);
                 }
             });
-            
+
             await Promise.allSettled(promises);
         }
     }
@@ -206,7 +206,7 @@ export class ThemeEventBus implements IThemeEventBus {
      */
     private addToHistory(event: IThemeEvent): void {
         this.eventHistory.push(event);
-        
+
         // Limit history size
         if (this.eventHistory.length > this.maxHistorySize) {
             this.eventHistory.shift();
@@ -224,11 +224,11 @@ export function EventPublisher(eventType: ThemeEventType, source?: string) {
 
         descriptor.value = function (...args: any[]) {
             const result = originalMethod.apply(this, args);
-            
+
             // Publish event after method execution
             const eventBus = ThemeEventBus.getInstance();
             eventBus.publish(eventType, result, eventSource);
-            
+
             return result;
         };
 
@@ -237,28 +237,14 @@ export function EventPublisher(eventType: ThemeEventType, source?: string) {
 }
 
 /**
- * Event subscriber decorator for automatic event handling
+ * Theme Event Bus Implementation
+ * 
+ * Simple event system for theme-related events.
+ * Focused on basic publish/subscribe functionality.
+ * 
+ * @author QuietSpace Core Theming
+ * @version 1.0.0
  */
-export function EventSubscriber(eventType: ThemeEventType) {
-    return function (target: any, propertyKey: string, descriptor: PropertyDescriptor) {
-        const originalMethod = descriptor.value;
-        
-        // Subscribe to events when class is instantiated
-        const originalConstructor = target.constructor;
-        target.constructor = function (...args: any[]) {
-            const instance = new originalConstructor(...args);
-            
-            const eventBus = ThemeEventBus.getInstance();
-            eventBus.subscribe(eventType, (event) => {
-                originalMethod.call(instance, event);
-            });
-            
-            return instance;
-        };
-
-        return descriptor;
-    };
-}
 
 /**
  * Export singleton instance
