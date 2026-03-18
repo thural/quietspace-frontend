@@ -10,7 +10,7 @@
 
 import type { ThemeTokens } from '../public/tokens';
 import type { ValidationResult } from '../public/validation/ThemeValidators';
-import { ThemeErrorFactory } from '../public/errors/ThemeErrorFactory';
+import { ThemeErrorFactory } from '../errors/ThemeErrorFactory';
 
 /**
  * Validation Rule Interface
