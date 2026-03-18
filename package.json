@@ -43,7 +43,6 @@
     "bundle:watch": "cd tools/bundle-analyzer && npm run build && npm run analyze",
     "lazy:build": "npm --cwd packages/@quiet-space/core-lazy-loading run build",
     "lazy:example": "cd packages/@quiet-space/core-lazy-loading && node dist/example.js",
-    // 🚀 RSD Multiplatform Build Scripts
     "rsd:build:web": "RSD_BUILD=true PLATFORM=web npm --cwd packages/@quiet-space/ui-library run build",
     "rsd:build:desktop": "RSD_BUILD=true PLATFORM=windows npm --cwd packages/@quiet-space/ui-library run build",
     "rsd:build:mobile": "RSD_BUILD=true PLATFORM=ios npm --cwd packages/@quiet-space/ui-library run build",

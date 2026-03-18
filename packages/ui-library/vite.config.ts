@@ -99,23 +99,28 @@ export default defineConfig({
     react({
       jsxImportSource: isRsdBuild ? undefined : '@emotion/react',
       babel: {
-        presets: isRsdBuild ? ['react-strict-dom/babel'] : undefined,
         plugins: [
           '@emotion/babel-plugin',
           ['@babel/plugin-transform-class-properties', { loose: true }]
         ]
       }
     }),
-    dts({
-      outDir: `dist/${platform}/types`,
-      insertTypesEntry: true,
-      rollupTypes: true
-    }),
-    new PlatformAwareFeatureDetectionPlugin({
-      platform,
-      featurePatterns: currentPlatformPatterns,
-      outputDir: `dist/${platform}`
-    })
+    // Only include DTS for non-RSD builds
+    ...(isRsdBuild ? [] : [
+      dts({
+        outDir: `dist/${platform}/types`,
+        insertTypesEntry: true,
+        rollupTypes: true
+      })
+    ]),
+    // Only include platform plugin for non-RSD builds
+    ...(isRsdBuild ? [] : [
+      new PlatformAwareFeatureDetectionPlugin({
+        platform,
+        featurePatterns: currentPlatformPatterns,
+        outputDir: `dist/${platform}`
+      })
+    ])
   ],
 
   // 🎯 BUILD CONFIGURATION
@@ -123,7 +128,7 @@ export default defineConfig({
     outDir: `dist/${platform}`,
     lib: {
       entry: isRsdBuild
-        ? resolve(__dirname, `src/index.rsd.ts`)
+        ? resolve(__dirname, `src/index.rsd.minimal.ts`)
         : resolve(__dirname, `src/index.${platform}.ts`),
       name: 'QuietSpaceUILibrary',
       formats: ['es', 'cjs'],
