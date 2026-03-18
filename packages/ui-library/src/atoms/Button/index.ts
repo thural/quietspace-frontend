@@ -3,9 +3,10 @@
  * 
  * Hybrid barrel export combining inheritance-based development with 
  * composition-based production optimization for maximum benefits.
+ * Now includes RSD multiplatform support.
  * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Hybrid Component Architecture
+ * @version 4.0.0 - Hybrid Component Architecture + RSD Multiplatform
  */
 
 // Legacy component export for backward compatibility
@@ -18,6 +19,9 @@ export { default as DataButton } from './Button.data';
 
 // 📦 Production Components - Composition-based for Performance
 export { default as Button } from './Button.unified';
+
+// 🚀 RSD Multiplatform Components - Universal API
+export { default as RsdButton, type IButtonProps as IRsdButtonProps, type IButtonState as IRsdButtonState } from './Button.rsd';
 
 // Combined components - Common feature combinations
 export { default as InteractiveValidatedButton } from './Button.interactive-validated';

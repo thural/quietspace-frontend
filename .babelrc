@@ -1,22 +1,43 @@
 {
   "presets": [
-    ["@babel/preset-env", {
-      "targets": {
-        "browsers": ["last 2 versions", "not dead"]
+    [
+      "@babel/preset-env",
+      {
+        "targets": {
+          "browsers": [
+            "last 2 versions",
+            "not dead"
+          ]
+        }
       }
-    }],
-    ["@babel/preset-react", {
-      "runtime": "automatic"
-    }]
+    ],
+    [
+      "@babel/preset-react",
+      {
+        "runtime": "automatic"
+      }
+    ],
+    [
+      "react-strict-dom/babel"
+    ]
   ],
   "plugins": [
-    ["babel-plugin-styled-components", {
-      "displayName": true,
-      "fileName": false,
-      "pure": true,
-      "ssr": false,
-      "transpileTemplateLiterals": true,
-      "minify": true
-    }]
+    [
+      "babel-plugin-styled-components",
+      {
+        "displayName": true,
+        "fileName": false,
+        "pure": true,
+        "ssr": false,
+        "transpileTemplateLiterals": true,
+        "minify": true
+      }
+    ],
+    [
+      "@babel/plugin-transform-class-properties",
+      {
+        "loose": true
+      }
+    ]
   ]
 }

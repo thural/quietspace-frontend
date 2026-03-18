@@ -4,8 +4,11 @@
  * Revolutionary unified component with most commonly used features
  * for optimal bundle size and developer experience.
  * 
+ * For RSD multiplatform support, use RsdButton from the same package.
+ * RsdButton provides universal component API across web, mobile, and desktop.
+ * 
  * @author QuietSpace UI Library
- * @version 4.0.0 - Revolutionary Enhanced Tree-Shakable Architecture
+ * @version 4.0.0 - Revolutionary Enhanced Tree-Shakable Architecture + RSD Multiplatform
  */
 
 import type { ReactNode } from 'react';

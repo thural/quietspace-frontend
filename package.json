@@ -42,7 +42,18 @@
     "bundle:analyze": "cd tools/bundle-analyzer && ./scripts/monitor.sh",
     "bundle:watch": "cd tools/bundle-analyzer && npm run build && npm run analyze",
     "lazy:build": "npm --cwd packages/@quiet-space/core-lazy-loading run build",
-    "lazy:example": "cd packages/@quiet-space/core-lazy-loading && node dist/example.js"
+    "lazy:example": "cd packages/@quiet-space/core-lazy-loading && node dist/example.js",
+    // 🚀 RSD Multiplatform Build Scripts
+    "rsd:build:web": "RSD_BUILD=true PLATFORM=web npm --cwd packages/@quiet-space/ui-library run build",
+    "rsd:build:desktop": "RSD_BUILD=true PLATFORM=windows npm --cwd packages/@quiet-space/ui-library run build",
+    "rsd:build:mobile": "RSD_BUILD=true PLATFORM=ios npm --cwd packages/@quiet-space/ui-library run build",
+    "rsd:build:all": "npm run rsd:build:web && npm run rsd:build:desktop && npm run rsd:build:mobile",
+    "rsd:dev:web": "RSD_BUILD=true PLATFORM=web npm --cwd packages/@quiet-space/ui-library run dev",
+    "rsd:dev:desktop": "RSD_BUILD=true PLATFORM=windows npm --cwd packages/@quiet-space/ui-library run dev",
+    "rsd:dev:mobile": "RSD_BUILD=true PLATFORM=ios npm --cwd packages/@quiet-space/ui-library run dev",
+    "rsd:serve:web": "cd packages/@quiet-space/ui-library/dist/web && npx http-server . -p 5000 -c-1",
+    "rsd:serve:desktop": "cd packages/@quiet-space/ui-library/dist/windows && npx http-server . -p 5001 -c-1",
+    "rsd:serve:mobile": "cd packages/@quiet-space/ui-library/dist/ios && npx http-server . -p 5002 -c-1"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.0.0",

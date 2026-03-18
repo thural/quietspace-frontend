@@ -86,6 +86,9 @@ const platformPatterns: Record<string, Record<string, string>> = {
 
 const currentPlatformPatterns = platformPatterns[platform] || webFeaturePatterns;
 
+// 🎯 RSD BUILD DETECTION
+const isRsdBuild = process.env.RSD_BUILD === 'true';
+
 // 🎯 GET DIRECTORY NAME
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = resolve(__filename, '..');
@@ -94,9 +97,13 @@ const __dirname = resolve(__filename, '..');
 export default defineConfig({
   plugins: [
     react({
-      jsxImportSource: '@emotion/react',
+      jsxImportSource: isRsdBuild ? undefined : '@emotion/react',
       babel: {
-        plugins: ['@emotion/babel-plugin']
+        presets: isRsdBuild ? ['react-strict-dom/babel'] : undefined,
+        plugins: [
+          '@emotion/babel-plugin',
+          ['@babel/plugin-transform-class-properties', { loose: true }]
+        ]
       }
     }),
     dts({
@@ -115,11 +122,14 @@ export default defineConfig({
   build: {
     outDir: `dist/${platform}`,
     lib: {
-      entry: resolve(__dirname, `src/index.${platform}.ts`),
+      entry: isRsdBuild
+        ? resolve(__dirname, `src/index.rsd.ts`)
+        : resolve(__dirname, `src/index.${platform}.ts`),
       name: 'QuietSpaceUILibrary',
       formats: ['es', 'cjs'],
       fileName: (format: string, entryName: string) => {
-        return `${entryName}.${format === 'es' ? 'esm' : 'cjs'}.js`;
+        const rsdPrefix = isRsdBuild ? 'rsd.' : '';
+        return `${rsdPrefix}${entryName}.${format === 'es' ? 'esm' : 'cjs'}.js`;
       }
     },
     rollupOptions: {
@@ -128,7 +138,9 @@ export default defineConfig({
         'react-dom',
         'react-native',
         'react-native-web',
+        'react-strict-dom',
         '@emotion/css',
+        'react-native-unistyles',
         /@quiet-space\/core-.*/
       ],
       output: {
@@ -137,17 +149,26 @@ export default defineConfig({
           'react-dom': 'ReactDOM',
           'react-native': 'ReactNative',
           'react-native-web': 'ReactNativeWeb',
-          '@emotion/css': 'emotionCSS'
+          'react-strict-dom': 'ReactStrictDOM',
+          '@emotion/css': 'emotionCSS',
+          'react-native-unistyles': 'ReactNativeUnistyles'
         },
-        manualChunks: {
-          'button': ['src/components/Button'],
-          'input': ['src/components/Input'],
-          'card': ['src/components/Card'],
-          'modal': ['src/components/Modal'],
-          'shared': ['src/shared']
-        },
+        manualChunks: isRsdBuild ? ((id: string) => {
+          if (id.includes('Button.rsd')) return 'rsd-button';
+          if (id.includes('BaseClassComponent') || id.includes('tokens')) return 'rsd-shared';
+          if (id.includes('react') || id.includes('react-dom') || id.includes('react-strict-dom')) return 'react-vendor';
+          return 'vendor';
+        }) : ((id: string) => {
+          if (id.includes('Button')) return 'button';
+          if (id.includes('Input')) return 'input';
+          if (id.includes('Card')) return 'card';
+          if (id.includes('Modal')) return 'modal';
+          if (id.includes('shared')) return 'shared';
+          return 'vendor';
+        }),
         assetFileNames: (assetInfo: any) => {
-          return `assets/${platform}/[name].[hash][extname]`;
+          const rsdPrefix = isRsdBuild ? 'rsd.' : '';
+          return `assets/${platform}/${rsdPrefix}[name].[hash][extname]`;
         }
       }
     },
@@ -158,7 +179,12 @@ export default defineConfig({
 
   // 🎯 OPTIMIZATION
   optimizeDeps: {
-    include: [
+    include: isRsdBuild ? [
+      'react',
+      'react-dom',
+      'react-strict-dom',
+      'react-native-unistyles'
+    ] : [
       'react',
       'react-dom',
       'react-native',

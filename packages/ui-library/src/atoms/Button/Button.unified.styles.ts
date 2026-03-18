@@ -1,8 +1,27 @@
+/**
+ * Button Unified Styles
+ * 
+ * Legacy Emotion CSS styles for backward compatibility.
+ * RSD styles are in separate Button.rsd.styles.ts file.
+ * 
+ * @author QuietSpace UI Library
+ * @version 4.0.0 - Hybrid Architecture + RSD Multiplatform
+ */
+
 /** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import type { ComponentSize } from '../../utils/types';
-import type { IButtonStyleConfig, ButtonVariant } from './interfaces/IButton.unified';
+
+// Define types locally since they're not exported from interfaces
+export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export interface IButtonStyleConfig {
+  variant?: ButtonVariant;
+  size?: ComponentSize;
+  fullWidth?: boolean;
+  disabled?: boolean;
+  loading?: boolean;
+}
 
 /**
  * Type for CSS class names (string return type from @emotion/css)
