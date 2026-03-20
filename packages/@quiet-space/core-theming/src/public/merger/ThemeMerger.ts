@@ -8,7 +8,7 @@
  * @version 1.0.0
  */
 
-import type { ThemeTokens } from '../public/tokens';
+import type { ThemeTokens } from '../tokens';
 
 /**
  * Theme Merger Interface
@@ -82,8 +82,8 @@ export class ThemeMerger implements IThemeMerger {
      */
     public mergeMultiple(base: ThemeTokens, ...overrides: Partial<ThemeTokens>[]): ThemeTokens {
         return overrides.reduce((result, override) =>
-            this.merge(result, override as ThemeTokens), base
-        );
+            this.merge(result as Record<string, any>, override as Record<string, any>) as ThemeTokens
+            , base);
     }
 
     /**

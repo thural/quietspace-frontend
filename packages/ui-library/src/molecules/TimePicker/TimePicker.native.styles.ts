@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * TimePicker Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for time picker components
  * using React Native + Unistyles for native performance.
  */
-export const timePickerNativeStyles = StyleSheet.create({
+export const timePickerNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base time picker container styles
    */
@@ -39,11 +39,11 @@ export const timePickerNativeStyles = StyleSheet.create({
     alignItems: 'center' as any,
     justifyContent: 'space-between' as any,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
-    borderRadius: RadiusTokens.md,
-    backgroundColor: ColorTokens.background,
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.background,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
     minHeight: 44,
   },
 
@@ -52,10 +52,10 @@ export const timePickerNativeStyles = StyleSheet.create({
    */
   timePickerInput: {
     flex: 1,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
     backgroundColor: 'transparent',
     borderWidth: 0,
     padding: 0,
@@ -65,7 +65,7 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Time picker placeholder styles
    */
   timePickerPlaceholder: {
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     fontStyle: 'italic' as any,
   },
 
@@ -76,7 +76,7 @@ export const timePickerNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    marginLeft: SpacingTokens.sm,
+    marginLeft: theme.spacing.sm,
   },
 
   /**
@@ -85,7 +85,7 @@ export const timePickerNativeStyles = StyleSheet.create({
   timePickerIcon: {
     width: 20,
     height: 20,
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
   },
 
   /**
@@ -98,8 +98,8 @@ export const timePickerNativeStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: ColorTokens.surface,
-    marginLeft: SpacingTokens.sm,
+    backgroundColor: theme.colors.surface,
+    marginLeft: theme.spacing.sm,
   },
 
   /**
@@ -121,9 +121,9 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Time picker clock container styles
    */
   timePickerClockContainer: {
-    backgroundColor: ColorTokens.background,
-    borderRadius: RadiusTokens.lg,
-    padding: SpacingTokens.md,
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.md,
     maxWidth: '90%',
     maxHeight: '80%',
     minWidth: 320,
@@ -142,19 +142,19 @@ export const timePickerNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'space-between' as any,
-    marginBottom: SpacingTokens.md,
-    paddingBottom: SpacingTokens.sm,
+    marginBottom: theme.spacing.md,
+    paddingBottom: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: ColorTokens.border,
+    borderBottomColor: theme.colors.border,
   },
 
   /**
    * Clock title styles
    */
   clockTitle: {
-    fontSize: TypographyTokens.bodyLarge.fontSize,
-    fontWeight: TypographyTokens.bodyLarge.fontWeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.bodyLarge.fontSize,
+    fontWeight: theme.typography.bodyLarge.fontWeight,
+    color: theme.colors.textPrimary,
     textAlign: 'center' as any,
   },
 
@@ -168,7 +168,7 @@ export const timePickerNativeStyles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: ColorTokens.surface,
+    backgroundColor: theme.colors.surface,
   },
 
   /**
@@ -179,7 +179,7 @@ export const timePickerNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    marginBottom: SpacingTokens.lg,
+    marginBottom: theme.spacing.lg,
   },
 
   /**
@@ -196,10 +196,10 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Clock time value styles
    */
   clockTimeValue: {
-    fontSize: TypographyTokens.h2.fontSize,
-    fontWeight: TypographyTokens.h2.fontWeight,
-    color: ColorTokens.textPrimary,
-    lineHeight: TypographyTokens.h2.lineHeight,
+    fontSize: theme.typography.h2.fontSize,
+    fontWeight: theme.typography.h2.fontWeight,
+    color: theme.colors.textPrimary,
+    lineHeight: theme.typography.h2.lineHeight,
     minWidth: 80,
     textAlign: 'center' as any,
   },
@@ -208,10 +208,10 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Clock time label styles
    */
   clockTimeLabel: {
-    fontSize: TypographyTokens.caption.fontSize,
-    fontWeight: TypographyTokens.caption.fontWeight,
-    color: ColorTokens.textSecondary,
-    marginTop: SpacingTokens.xs,
+    fontSize: theme.typography.caption.fontSize,
+    fontWeight: theme.typography.caption.fontWeight,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.xs,
     textTransform: 'uppercase' as any,
   },
 
@@ -219,10 +219,10 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Clock separator styles
    */
   clockSeparator: {
-    fontSize: TypographyTokens.h2.fontSize,
-    fontWeight: TypographyTokens.h2.fontWeight,
-    color: ColorTokens.textPrimary,
-    marginHorizontal: SpacingTokens.sm,
+    fontSize: theme.typography.h2.fontSize,
+    fontWeight: theme.typography.h2.fontWeight,
+    color: theme.colors.textPrimary,
+    marginHorizontal: theme.spacing.sm,
     alignSelf: 'center' as any,
   },
 
@@ -234,44 +234,44 @@ export const timePickerNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    marginBottom: SpacingTokens.lg,
-    gap: SpacingTokens.sm,
+    marginBottom: theme.spacing.lg,
+    gap: theme.spacing.sm,
   },
 
   /**
    * Clock period button styles
    */
   clockPeriodButton: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.surface,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
   },
 
   /**
    * Clock period button active styles
    */
   clockPeriodButtonActive: {
-    backgroundColor: ColorTokens.primary,
-    borderColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
    * Clock period text styles
    */
   clockPeriodText: {
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    color: theme.colors.textPrimary,
   },
 
   /**
    * Clock period text active styles
    */
   clockPeriodTextActive: {
-    color: ColorTokens.textPrimary,
+    color: theme.colors.textPrimary,
   },
 
   /**
@@ -283,7 +283,7 @@ export const timePickerNativeStyles = StyleSheet.create({
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
     height: 200,
-    marginBottom: SpacingTokens.lg,
+    marginBottom: theme.spacing.lg,
   },
 
   /**
@@ -307,10 +307,10 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Clock wheel item styles
    */
   clockWheelItem: {
-    paddingVertical: SpacingTokens.sm,
-    paddingHorizontal: SpacingTokens.md,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.md,
     marginVertical: 2,
-    borderRadius: RadiusTokens.sm,
+    borderRadius: theme.radius.sm,
     backgroundColor: 'transparent',
   },
 
@@ -318,16 +318,16 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Clock wheel item selected styles
    */
   clockWheelItemSelected: {
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
   },
 
   /**
    * Clock wheel item text styles
    */
   clockWheelItemText: {
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    color: theme.colors.textPrimary,
     textAlign: 'center' as any,
   },
 
@@ -335,8 +335,8 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Clock wheel item text selected styles
    */
   clockWheelItemTextSelected: {
-    color: ColorTokens.textPrimary,
-    fontWeight: TypographyTokens.bodyLarge.fontWeight,
+    color: theme.colors.textPrimary,
+    fontWeight: theme.typography.bodyLarge.fontWeight,
   },
 
   /**
@@ -347,90 +347,90 @@ export const timePickerNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'space-between' as any,
-    marginTop: SpacingTokens.md,
-    paddingTop: SpacingTokens.sm,
+    marginTop: theme.spacing.md,
+    paddingTop: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: ColorTokens.border,
+    borderTopColor: theme.colors.border,
   },
 
   /**
    * Clock now button styles
    */
   clockNowButton: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.textPrimary,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
   },
 
   /**
    * Clock confirm button styles
    */
   clockConfirmButton: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.success,
-    color: ColorTokens.textPrimary,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.success,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
   },
 
   /**
    * Size variants
    */
   timePickerXs: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.xs,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
     minHeight: 32,
-    fontSize: TypographyTokens.caption.fontSize,
+    fontSize: theme.typography.caption.fontSize,
   },
 
   timePickerSm: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.sm,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.sm,
     minHeight: 36,
-    fontSize: TypographyTokens.bodySmall.fontSize,
+    fontSize: theme.typography.bodySmall.fontSize,
   },
 
   timePickerLg: {
-    paddingHorizontal: SpacingTokens.lg,
-    paddingVertical: SpacingTokens.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
     minHeight: 52,
-    fontSize: TypographyTokens.bodyLarge.fontSize,
+    fontSize: theme.typography.bodyLarge.fontSize,
   },
 
   timePickerXl: {
-    paddingHorizontal: SpacingTokens.xl,
-    paddingVertical: SpacingTokens.lg,
+    paddingHorizontal: theme.spacing.xl,
+    paddingVertical: theme.spacing.lg,
     minHeight: 60,
-    fontSize: TypographyTokens.h4.fontSize,
+    fontSize: theme.typography.h4.fontSize,
   },
 
   /**
    * Variant styles
    */
   timePickerDefault: {
-    backgroundColor: ColorTokens.surface,
-    borderColor: ColorTokens.border,
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
   },
 
   timePickerPrimary: {
-    backgroundColor: ColorTokens.primaryHover,
-    borderColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primaryHover,
+    borderColor: theme.colors.primary,
   },
 
   timePickerSecondary: {
-    backgroundColor: ColorTokens.surface,
-    borderColor: ColorTokens.border,
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
   },
 
   timePickerOutline: {
     backgroundColor: 'transparent',
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
     borderWidth: 2,
   },
 
@@ -444,18 +444,18 @@ export const timePickerNativeStyles = StyleSheet.create({
    * State styles
    */
   timePickerFocused: {
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
     borderWidth: 2,
   },
 
   timePickerDisabled: {
-    backgroundColor: ColorTokens.textSecondary,
-    borderColor: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.textSecondary,
+    borderColor: theme.colors.textSecondary,
     opacity: 0.6,
   },
 
   timePickerError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
     borderWidth: 2,
   },
 
@@ -479,7 +479,7 @@ export const timePickerNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
   },
 
   /**
@@ -492,8 +492,8 @@ export const timePickerNativeStyles = StyleSheet.create({
     right: -2,
     bottom: -2,
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.md,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
     pointerEvents: 'none' as any,
   },
 
@@ -530,10 +530,10 @@ export const timePickerNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   timePickerErrorFallback: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.textPrimary,
-    padding: SpacingTokens.md,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.textPrimary,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -550,38 +550,38 @@ export const getTimePickerSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' =
   switch (size) {
     case 'xs':
       return {
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.xs,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.xs,
         minHeight: 32,
-        fontSize: TypographyTokens.caption.fontSize,
+        fontSize: theme.typography.caption.fontSize,
       };
     case 'sm':
       return {
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.sm,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
         minHeight: 36,
-        fontSize: TypographyTokens.bodySmall.fontSize,
+        fontSize: theme.typography.bodySmall.fontSize,
       };
     case 'lg':
       return {
-        paddingHorizontal: SpacingTokens.lg,
-        paddingVertical: SpacingTokens.md,
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.md,
         minHeight: 52,
-        fontSize: TypographyTokens.bodyLarge.fontSize,
+        fontSize: theme.typography.bodyLarge.fontSize,
       };
     case 'xl':
       return {
-        paddingHorizontal: SpacingTokens.xl,
-        paddingVertical: SpacingTokens.lg,
+        paddingHorizontal: theme.spacing.xl,
+        paddingVertical: theme.spacing.lg,
         minHeight: 60,
-        fontSize: TypographyTokens.h4.fontSize,
+        fontSize: theme.typography.h4.fontSize,
       };
     default:
       return {
-        paddingHorizontal: SpacingTokens.md,
-        paddingVertical: SpacingTokens.sm,
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
         minHeight: 44,
-        fontSize: TypographyTokens.body.fontSize,
+        fontSize: theme.typography.body.fontSize,
       };
   }
 };
@@ -593,18 +593,18 @@ export const getTimePickerVariantStyles = (variant: 'default' | 'primary' | 'sec
   switch (variant) {
     case 'primary':
       return {
-        backgroundColor: ColorTokens.primaryHover,
-        borderColor: ColorTokens.primary,
+        backgroundColor: theme.colors.primaryHover,
+        borderColor: theme.colors.primary,
       };
     case 'secondary':
       return {
-        backgroundColor: ColorTokens.surface,
-        borderColor: ColorTokens.border,
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
       };
     case 'outline':
       return {
         backgroundColor: 'transparent',
-        borderColor: ColorTokens.border,
+        borderColor: theme.colors.border,
         borderWidth: 2,
       };
     case 'ghost':
@@ -615,8 +615,8 @@ export const getTimePickerVariantStyles = (variant: 'default' | 'primary' | 'sec
       };
     default:
       return {
-        backgroundColor: ColorTokens.background,
-        borderColor: ColorTokens.border,
+        backgroundColor: theme.colors.background,
+        borderColor: theme.colors.border,
       };
   }
 };
@@ -628,18 +628,18 @@ export const getTimePickerStateStyles = (focused?: boolean, disabled?: boolean, 
   const styles: any = {};
 
   if (focused) {
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
     styles.borderWidth = 2;
   }
 
   if (disabled) {
-    styles.backgroundColor = ColorTokens.textSecondary;
-    styles.borderColor = ColorTokens.textSecondary;
+    styles.backgroundColor = theme.colors.textSecondary;
+    styles.borderColor = theme.colors.textSecondary;
     styles.opacity = 0.6;
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 2;
   }
 
@@ -678,7 +678,7 @@ export const getClockWheelItemTextStyles = (selected: boolean = false, disabled:
   if (disabled) {
     return {
       ...baseStyles,
-      color: ColorTokens.textSecondary,
+      color: theme.colors.textSecondary,
     };
   }
 
@@ -724,7 +724,7 @@ export const getClockPeriodTextStyles = (active: boolean = false, disabled: bool
   if (disabled) {
     return {
       ...baseStyles,
-      color: ColorTokens.textSecondary,
+      color: theme.colors.textSecondary,
     };
   }
 

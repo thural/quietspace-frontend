@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Divider Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for divider components
  * using React Native + Unistyles for native performance.
  */
-export const dividerNativeStyles = StyleSheet.create({
+export const dividerNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base divider styles
    */
@@ -83,7 +83,7 @@ export const dividerNativeStyles = StyleSheet.create({
    */
   dividerSizeSm: {
     marginHorizontal: 0,
-    marginVertical: SpacingTokens.sm,
+    marginVertical: theme.spacing.sm,
   },
 
   /**
@@ -91,7 +91,7 @@ export const dividerNativeStyles = StyleSheet.create({
    */
   dividerSizeMd: {
     marginHorizontal: 0,
-    marginVertical: SpacingTokens.md,
+    marginVertical: theme.spacing.md,
   },
 
   /**
@@ -99,7 +99,7 @@ export const dividerNativeStyles = StyleSheet.create({
    */
   dividerSizeLg: {
     marginHorizontal: 0,
-    marginVertical: SpacingTokens.lg,
+    marginVertical: theme.spacing.lg,
   },
 
   /**
@@ -186,8 +186,8 @@ export const dividerNativeStyles = StyleSheet.create({
    * Label styles
    */
   dividerLabel: {
-    padding: SpacingTokens.md,
-    backgroundColor: ColorTokens.background,
+    padding: theme.spacing.md,
+    backgroundColor: theme.colors.background,
     zIndex: 1,
   },
 
@@ -195,8 +195,8 @@ export const dividerNativeStyles = StyleSheet.create({
    * Label text styles
    */
   dividerLabelText: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    color: theme.colors.textSecondary,
     fontWeight: '500',
   },
 
@@ -233,14 +233,14 @@ export const dividerNativeStyles = StyleSheet.create({
    */
   dividerFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
    * Error state styles
    */
   dividerError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
   },
 
   /**
@@ -319,20 +319,20 @@ export const getDividerVariantStyles = (variant: 'solid' | 'dashed' | 'dotted' |
 /**
  * Get size styles
  */
-export const getDividerSizeStyles = (size: 'sm' | 'md' | 'lg' = 'md', orientation: 'horizontal' | 'vertical' = 'horizontal') => {
+export const getDividerSizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md', orientation: 'horizontal' | 'vertical' = 'horizontal') => {
   switch (size) {
     case 'sm':
-      return orientation === 'horizontal' 
-        ? { marginVertical: SpacingTokens.sm, marginHorizontal: 0 }
-        : { marginHorizontal: SpacingTokens.sm, marginVertical: 0 };
+      return orientation === 'horizontal'
+        ? { marginVertical: theme.spacing.sm, marginHorizontal: 0 }
+        : { marginHorizontal: theme.spacing.sm, marginVertical: 0 };
     case 'md':
-      return orientation === 'horizontal' 
-        ? { marginVertical: SpacingTokens.md, marginHorizontal: 0 }
-        : { marginHorizontal: SpacingTokens.md, marginVertical: 0 };
+      return orientation === 'horizontal'
+        ? { marginVertical: theme.spacing.md, marginHorizontal: 0 }
+        : { marginHorizontal: theme.spacing.md, marginVertical: 0 };
     case 'lg':
-      return orientation === 'horizontal' 
-        ? { marginVertical: SpacingTokens.lg, marginHorizontal: 0 }
-        : { marginHorizontal: SpacingTokens.lg, marginVertical: 0 };
+      return orientation === 'horizontal'
+        ? { marginVertical: theme.spacing.lg, marginHorizontal: 0 }
+        : { marginHorizontal: theme.spacing.lg, marginVertical: 0 };
     default:
       return {};
   }
@@ -431,7 +431,7 @@ export const getDividerLabelContainerStyles = (orientation: 'horizontal' | 'vert
 
   if (orientation === 'horizontal') {
     styles.flexDirection = 'row' as any;
-    
+
     switch (labelPosition) {
       case 'left':
         styles.justifyContent = 'flex-start' as any;
@@ -446,7 +446,7 @@ export const getDividerLabelContainerStyles = (orientation: 'horizontal' | 'vert
   } else {
     styles.flexDirection = 'column' as any;
     styles.height = '100%';
-    
+
     switch (labelPosition) {
       case 'top':
         styles.justifyContent = 'flex-start' as any;
@@ -466,14 +466,14 @@ export const getDividerLabelContainerStyles = (orientation: 'horizontal' | 'vert
 /**
  * Get label styles
  */
-export const getDividerLabelStyles = (orientation: 'horizontal' | 'vertical' = 'horizontal', labelSpacing?: string | number) => {
-  const spacing = labelSpacing || SpacingTokens.md;
+export const getDividerLabelStyles = (theme: ThemeTokens, orientation: 'horizontal' | 'vertical' = 'horizontal', labelSpacing?: string | number) => {
+  const spacing = labelSpacing || theme.spacing.md;
 
   const styles: any = {
-    padding: orientation === 'horizontal' 
-      ? `0 ${spacing}` 
+    padding: orientation === 'horizontal'
+      ? `0 ${spacing}`
       : `${spacing} 0`,
-    backgroundColor: ColorTokens.background,
+    backgroundColor: theme.colors.background,
     zIndex: 1,
   };
 
@@ -483,10 +483,10 @@ export const getDividerLabelStyles = (orientation: 'horizontal' | 'vertical' = '
 /**
  * Get label text styles
  */
-export const getDividerLabelTextStyles = (orientation: 'horizontal' | 'vertical' = 'horizontal') => {
+export const getDividerLabelTextStyles = (theme: ThemeTokens, orientation: 'horizontal' | 'vertical' = 'horizontal') => {
   const styles: any = {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    color: theme.colors.textSecondary,
     fontWeight: '500',
   };
 
@@ -520,7 +520,7 @@ export const getDividerLineStyles = (hasLabel: boolean = false, orientation: 'ho
 /**
  * Get state styles
  */
-export const getDividerStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getDividerStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -529,7 +529,7 @@ export const getDividerStateStyles = (hovered?: boolean, focused?: boolean, disa
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
   }
 
   if (disabled) {
@@ -537,7 +537,7 @@ export const getDividerStateStyles = (hovered?: boolean, focused?: boolean, disa
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
   }
 
   return styles;
@@ -546,11 +546,11 @@ export const getDividerStateStyles = (hovered?: boolean, focused?: boolean, disa
 /**
  * Get responsive divider styles
  */
-export const getResponsiveDividerStyles = (screenWidth: number) => {
+export const getResponsiveDividerStyles = (theme: ThemeTokens, screenWidth: number) => {
   // Adjust divider styles based on screen width
   if (screenWidth < 768) {
     return {
-      marginVertical: SpacingTokens.sm,
+      marginVertical: theme.spacing.sm,
       marginHorizontal: 0,
     };
   }

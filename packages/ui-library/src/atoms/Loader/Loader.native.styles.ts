@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Loader Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for loader components
  * using React Native + Unistyles for native performance.
  */
-export const loaderNativeStyles = StyleSheet.create({
+export const loaderNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base loader container styles
    */
@@ -25,7 +25,7 @@ export const loaderNativeStyles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: SpacingTokens.md,
+    padding: theme.spacing.md,
   },
 
   /**
@@ -58,17 +58,17 @@ export const loaderNativeStyles = StyleSheet.create({
   loaderInline: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: SpacingTokens.sm,
+    padding: theme.spacing.sm,
   },
 
   /**
    * Loader background styles
    */
   loaderWithBackground: {
-    backgroundColor: ColorTokens.surface,
-    borderRadius: RadiusTokens.md,
-    padding: SpacingTokens.lg,
-    shadowColor: ColorTokens.shadow,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.lg,
+    shadowColor: theme.colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -139,7 +139,7 @@ export const loaderNativeStyles = StyleSheet.create({
     height: 24,
     borderRadius: 12,
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
     borderTopColor: 'transparent',
     borderRightColor: 'transparent',
   },
@@ -151,7 +151,7 @@ export const loaderNativeStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   /**
@@ -161,7 +161,7 @@ export const loaderNativeStyles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
   },
 
   /**
@@ -186,7 +186,7 @@ export const loaderNativeStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SpacingTokens.xs / 2,
+    gap: theme.spacing.xs / 2,
   },
 
   /**
@@ -195,7 +195,7 @@ export const loaderNativeStyles = StyleSheet.create({
   bar: {
     width: 3,
     height: 20,
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
     borderRadius: 1.5,
   },
 
@@ -229,7 +229,7 @@ export const loaderNativeStyles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
   },
 
   /**
@@ -239,7 +239,7 @@ export const loaderNativeStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: SpacingTokens.xs / 2,
+    gap: theme.spacing.xs / 2,
   },
 
   /**
@@ -248,7 +248,7 @@ export const loaderNativeStyles = StyleSheet.create({
   wave: {
     width: 4,
     height: 20,
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
     borderRadius: 2,
   },
 
@@ -281,7 +281,7 @@ export const loaderNativeStyles = StyleSheet.create({
   progressContainer: {
     width: 200,
     height: 4,
-    backgroundColor: ColorTokens.border,
+    backgroundColor: theme.colors.border,
     borderRadius: 2,
     overflow: 'hidden',
   },
@@ -291,7 +291,7 @@ export const loaderNativeStyles = StyleSheet.create({
    */
   progressBar: {
     height: '100%',
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
     borderRadius: 2,
   },
 
@@ -299,10 +299,10 @@ export const loaderNativeStyles = StyleSheet.create({
    * Loader text styles
    */
   loaderText: {
-    marginTop: SpacingTokens.sm,
-    fontSize: TypographyTokens.fontSizeSm,
+    marginTop: theme.spacing.sm,
+    fontSize: theme.typography.fontSizeSm,
     fontWeight: '500',
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
 
@@ -311,47 +311,47 @@ export const loaderNativeStyles = StyleSheet.create({
    */
   loaderTextInline: {
     marginTop: 0,
-    marginLeft: SpacingTokens.sm,
+    marginLeft: theme.spacing.sm,
   },
 
   /**
    * Color variants - primary
    */
   loaderPrimary: {
-    borderColor: ColorTokens.primary,
-    backgroundColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
+    backgroundColor: theme.colors.primary,
   },
 
   /**
    * Color variants - secondary
    */
   loaderSecondary: {
-    borderColor: ColorTokens.secondary,
-    backgroundColor: ColorTokens.secondary,
+    borderColor: theme.colors.secondary,
+    backgroundColor: theme.colors.secondary,
   },
 
   /**
    * Color variants - success
    */
   loaderSuccess: {
-    borderColor: ColorTokens.success,
-    backgroundColor: ColorTokens.success,
+    borderColor: theme.colors.success,
+    backgroundColor: theme.colors.success,
   },
 
   /**
    * Color variants - warning
    */
   loaderWarning: {
-    borderColor: ColorTokens.warning,
-    backgroundColor: ColorTokens.warning,
+    borderColor: theme.colors.warning,
+    backgroundColor: theme.colors.warning,
   },
 
   /**
    * Color variants - error
    */
   loaderError: {
-    borderColor: ColorTokens.danger,
-    backgroundColor: ColorTokens.danger,
+    borderColor: theme.colors.danger,
+    backgroundColor: theme.colors.danger,
   },
 
   /**
@@ -394,7 +394,7 @@ export const loaderNativeStyles = StyleSheet.create({
    */
   loaderFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
   },
 });
 
@@ -445,13 +445,13 @@ export const getLoaderSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2x
 /**
  * Get loader color styles
  */
-export const getLoaderColorStyles = (color: 'primary' | 'secondary' | 'success' | 'warning' | 'error' = 'primary') => {
+export const getLoaderColorStyles = (theme: ThemeTokens, color: 'primary' | 'secondary' | 'success' | 'warning' | 'error' = 'primary') => {
   const colorMap = {
-    primary: ColorTokens.primary,
-    secondary: ColorTokens.secondary,
-    success: ColorTokens.success,
-    warning: ColorTokens.warning,
-    error: ColorTokens.danger,
+    primary: theme.colors.primary,
+    secondary: theme.colors.secondary,
+    success: theme.colors.success,
+    warning: theme.colors.warning,
+    error: theme.colors.danger,
   };
 
   return {
@@ -506,7 +506,7 @@ export const getLoaderPositioningStyles = (centered?: boolean, fullscreen?: bool
     return {
       flexDirection: 'row',
       alignItems: 'center',
-      padding: SpacingTokens.sm,
+      padding: theme.spacing.sm,
     };
   }
 
@@ -516,14 +516,14 @@ export const getLoaderPositioningStyles = (centered?: boolean, fullscreen?: bool
 /**
  * Get loader background styles
  */
-export const getLoaderBackgroundStyles = (background?: boolean) => {
+export const getLoaderBackgroundStyles = (theme: ThemeTokens, background?: boolean) => {
   if (!background) return {};
 
   return {
-    backgroundColor: ColorTokens.surface,
-    borderRadius: RadiusTokens.md,
-    padding: SpacingTokens.lg,
-    shadowColor: ColorTokens.shadow,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.lg,
+    shadowColor: theme.colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -551,14 +551,14 @@ export const getLoaderVariantStyles = (variant: 'spinner' | 'dots' | 'bars' | 'p
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: SpacingTokens.xs,
+        gap: theme.spacing.xs,
       };
     case 'bars':
       return {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: SpacingTokens.xs / 2,
+        gap: theme.spacing.xs / 2,
       };
     case 'pulse':
       return {
@@ -571,13 +571,13 @@ export const getLoaderVariantStyles = (variant: 'spinner' | 'dots' | 'bars' | 'p
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: SpacingTokens.xs / 2,
+        gap: theme.spacing.xs / 2,
       };
     case 'progress':
       return {
         width: 200,
         height: 4,
-        backgroundColor: ColorTokens.border,
+        backgroundColor: theme.colors.border,
         borderRadius: 2,
         overflow: 'hidden',
       };
@@ -589,13 +589,13 @@ export const getLoaderVariantStyles = (variant: 'spinner' | 'dots' | 'bars' | 'p
 /**
  * Get loader text styles
  */
-export const getLoaderTextStyles = (inline?: boolean) => {
+export const getLoaderTextStyles = (theme: ThemeTokens, inline?: boolean) => {
   return {
-    marginTop: inline ? 0 : SpacingTokens.sm,
-    marginLeft: inline ? SpacingTokens.sm : 0,
-    fontSize: TypographyTokens.fontSizeSm,
+    marginTop: inline ? 0 : theme.spacing.sm,
+    marginLeft: inline ? theme.spacing.sm : 0,
+    fontSize: theme.typography.fontSizeSm,
     fontWeight: '500',
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   };
 };
@@ -615,10 +615,10 @@ export const getCustomColorStyles = (color?: string) => {
 /**
  * Get progress bar styles
  */
-export const getProgressBarStyles = (percent?: number) => {
+export const getProgressBarStyles = (theme: ThemeTokens, percent?: number) => {
   return {
     height: '100%',
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
     borderRadius: 2,
     width: percent ? `${percent}%` : '0%',
   };

@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../../quiet-space/core-theming/src/public/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Checkbox Native Styles
@@ -17,29 +17,29 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for checkbox components
  * using React Native + Unistyles for native performance.
  */
-export const checkboxNativeStyles = StyleSheet.create({
+export const checkboxNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base checkbox container styles
    */
   checkboxContainer: {
-    display: 'flex' as any,
-    flexDirection: 'row' as any,
-    alignItems: 'flex-start' as any,
-    justifyContent: 'flex-start' as any,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
     width: '100%',
-    position: 'relative' as any,
+    position: 'relative',
   },
 
   /**
    * Checkbox wrapper styles
    */
   checkboxWrapper: {
-    position: 'relative' as any,
-    display: 'flex' as any,
-    flexDirection: 'row' as any,
-    alignItems: 'center' as any,
-    justifyContent: 'flex-start' as any,
-    paddingVertical: SpacingTokens.xs,
+    position: 'relative',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    paddingVertical: theme.spacing.xs,
   },
 
   /**
@@ -49,27 +49,27 @@ export const checkboxNativeStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderWidth: 2,
-    borderColor: ColorTokens.border.light,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.neutral[100],
-    display: 'flex' as any,
-    alignItems: 'center' as any,
-    justifyContent: 'center' as any,
+    borderColor: theme.spacing.border,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surface,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   /**
    * Checkbox input checked styles
    */
   checkboxInputChecked: {
-    backgroundColor: ColorTokens.brand[500],
-    borderColor: ColorTokens.brand[500],
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
    * Checkbox input focused styles
    */
   checkboxInputFocused: {
-    borderColor: ColorTokens.brand[500],
+    borderColor: theme.colors.border.light,
     borderWidth: 2,
   },
 
@@ -77,8 +77,8 @@ export const checkboxNativeStyles = StyleSheet.create({
    * Checkbox input disabled styles
    */
   checkboxInputDisabled: {
-    backgroundColor: ColorTokens.neutral[500],
-    borderColor: ColorTokens.neutral[500],
+    backgroundColor: theme.colors.neutral[500],
+    borderColor: theme.colors.neutral[500],
     opacity: 0.6,
   },
 
@@ -86,7 +86,7 @@ export const checkboxNativeStyles = StyleSheet.create({
    * Checkbox input error styles
    */
   checkboxInputError: {
-    borderColor: ColorTokens.semantic.error,
+    borderColor: theme.colors.semantic.error,
     borderWidth: 2,
   },
 
@@ -94,9 +94,9 @@ export const checkboxNativeStyles = StyleSheet.create({
    * Checkbox checkmark styles
    */
   checkboxCheckmark: {
-    color: ColorTokens.text.primary,
+    color: theme.colors.text.primary,
     fontSize: 12,
-    fontWeight: TypographyTokens.fontWeight.bold,
+    fontWeight: theme.typography.fontWeight.bold,
     lineHeight: 12,
   },
 
@@ -104,19 +104,19 @@ export const checkboxNativeStyles = StyleSheet.create({
    * Checkbox label styles
    */
   checkboxLabel: {
-    fontSize: TypographyTokens.fontSize.md,
-    fontWeight: TypographyTokens.fontWeight.bold,
-    lineHeight: TypographyTokens.lineHeight.normal,
-    color: ColorTokens.text.primary,
-    marginLeft: SpacingTokens.sm,
+    fontSize: theme.typography.fontSize.md,
+    fontWeight: theme.typography.fontWeight.normal,
+    color: theme.colors.text.primary,
+    marginLeft: theme.spacing.sm,
     flex: 1,
+    lineHeight: theme.typography.lineHeight.normal,
   },
 
   /**
    * Checkbox label disabled styles
    */
   checkboxLabelDisabled: {
-    color: ColorTokens.neutral[500],
+    color: theme.colors.text.secondary,
     opacity: 0.6,
   },
 
@@ -124,42 +124,42 @@ export const checkboxNativeStyles = StyleSheet.create({
    * Checkbox label focused styles
    */
   checkboxLabelFocused: {
-    color: ColorTokens.brand[500],
+    color: theme.colors.primary,
   },
 
   /**
    * Checkbox label error styles
    */
   checkboxLabelError: {
-    color: ColorTokens.semantic.error,
+    color: theme.colors.semantic.error,
   },
 
   /**
    * Size variants
    */
   checkboxXs: {
-    paddingHorizontal: SpacingTokens.xs,
-    paddingVertical: SpacingTokens.xs,
+    paddingHorizontal: theme.spacing.xs,
+    paddingVertical: theme.spacing.xs,
   },
 
   checkboxSm: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.sm,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.sm,
   },
 
   checkboxMd: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
   },
 
   checkboxLg: {
-    paddingHorizontal: SpacingTokens.lg,
-    paddingVertical: SpacingTokens.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
   },
 
   checkboxXl: {
-    paddingHorizontal: SpacingTokens.xl,
-    paddingVertical: SpacingTokens.lg,
+    paddingHorizontal: theme.spacing.xl,
+    paddingVertical: theme.spacing.lg,
   },
 
   /**
@@ -222,23 +222,23 @@ export const checkboxNativeStyles = StyleSheet.create({
    * Label size variants
    */
   checkboxLabelXs: {
-    fontSize: TypographyTokens.fontSize.xs,
+    fontSize: theme.typography.fontSizeXs,
   },
 
   checkboxLabelSm: {
-    fontSize: TypographyTokens.fontSize.sm,
+    fontSize: theme.typography.fontSizeSm,
   },
 
   checkboxLabelMd: {
-    fontSize: TypographyTokens.fontSize.md,
+    fontSize: theme.typography.fontSizeMd,
   },
 
   checkboxLabelLg: {
-    fontSize: TypographyTokens.fontSize.lg,
+    fontSize: theme.typography.fontSizeLg,
   },
 
   checkboxLabelXl: {
-    fontSize: TypographyTokens.fontSize.xl,
+    fontSize: theme.typography.fontSizeXl,
   },
 
   /**
@@ -300,12 +300,12 @@ export const checkboxNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    paddingVertical: SpacingTokens.md,
+    paddingVertical: theme.spacing.md,
   },
 
   checkboxLoadingText: {
-    fontSize: TypographyTokens.fontSize.sm,
-    color: ColorTokens.neutral[500],
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
     fontStyle: 'italic',
   },
 
@@ -313,178 +313,180 @@ export const checkboxNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   checkboxErrorFallback: {
-    backgroundColor: ColorTokens.semantic.error,
-    color: ColorTokens.text.primary,
-    padding: SpacingTokens.md,
-    borderRadius: RadiusTokens.md,
-    alignItems: 'center' as any,
-    justifyContent: 'center' as any,
+    backgroundColor: theme.colors.danger,
+    color: theme.colors.textPrimary,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   /**
    * Screen reader only styles
    */
   checkboxSrOnly: {
-    position: 'absolute' as any,
+    position: 'absolute',
     width: 1,
     height: 1,
-    padding: 0,
-    margin: -1,
-    overflow: 'hidden',
-    clip: 'rect(0, 0, 0, 0)',
-    whiteSpace: 'nowrap' as any,
-    borderWidth: 0,
-  },
-});
 
-/**
- * Dynamic style generators for responsive checkbox styling
- */
+    /**
+     * Dynamic style generators for responsive checkbox styling
+     */
 
-/**
- * Get container styles based on size and state
- */
-export const getCheckboxContainerStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', disabled?: boolean) => {
-  const sizeStyles = checkboxNativeStyles[`checkbox${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof checkboxNativeStyles];
+    /**
+     * Get container styles based on size and state
+     */
+    export const getCheckboxContainerStyles = (
+      theme: ThemeTokens,
+      size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
+      disabled?: boolean
+    ) => {
+      const sizeStyles = checkboxNativeStyles(theme)[`checkbox${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof ReturnType<typeof checkboxNativeStyles>];
 
-  return {
-    ...checkboxNativeStyles.checkboxContainer,
-    ...sizeStyles,
-    opacity: disabled ? 0.6 : 1,
-  };
-};
+      return {
+        ...checkboxNativeStyles(theme).checkboxContainer,
+        ...sizeStyles,
+        opacity: disabled ? 0.6 : 1,
+      };
+    };
 
-/**
- * Get wrapper styles
- */
-export const getCheckboxWrapperStyles = () => {
-  return checkboxNativeStyles.checkboxWrapper;
-};
+    /**
+     * Get wrapper styles
+     */
+    export const getCheckboxWrapperStyles = (theme: ThemeTokens) => {
+      return checkboxNativeStyles(theme).checkboxWrapper;
+    };
 
-/**
- * Get input styles based on variant, size, and state
- */
-export const getCheckboxInputStyles = (
-  variant: 'default' | 'primary' | 'secondary' = 'default',
-  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
-  checked?: boolean,
-  focused?: boolean,
-  disabled?: boolean,
-  hasError?: boolean
-) => {
-  const baseStyles = checkboxNativeStyles.checkboxInput;
-  const sizeStyles = checkboxNativeStyles[`checkboxInput${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof checkboxNativeStyles];
-  const variantStyles = checkboxNativeStyles[`checkbox${variant.charAt(0).toUpperCase() + variant.slice(1)}` as keyof typeof checkboxNativeStyles];
+    /**
+     * Get input styles based on variant, size, and state
+     */
+    export const getCheckboxInputStyles = (
+      theme: ThemeTokens,
+      variant: 'default' | 'primary' | 'secondary' = 'default',
+      size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
+      checked?: boolean,
+      focused?: boolean,
+      disabled?: boolean,
+      hasError?: boolean
+    ) => {
+      const baseStyles = checkboxNativeStyles(theme).checkboxInput;
+      const sizeStyles = checkboxNativeStyles(theme)[`checkboxInput${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof ReturnType<typeof checkboxNativeStyles>];
+      const variantStyles = checkboxNativeStyles(theme)[`checkbox${variant.charAt(0).toUpperCase() + variant.slice(1)}` as keyof ReturnType<typeof checkboxNativeStyles>>;
 
-  const styles: any = {
-    ...baseStyles,
-    ...sizeStyles,
-    ...variantStyles,
-  };
+      const styles: any = {
+        ...baseStyles,
+        ...sizeStyles,
+        ...variantStyles,
+      };
 
-  if (checked) {
-    styles.backgroundColor = ColorTokens.primary;
-    styles.borderColor = ColorTokens.primary;
-  }
+      if (checked) {
+        styles.backgroundColor = theme.colors.primary;
+        styles.borderColor = theme.colors.primary;
+      }
 
-  if (focused) {
-    styles.borderColor = ColorTokens.primary;
-    styles.borderWidth = 2;
-  }
+      if (focused) {
+        styles.borderColor = theme.colors.primary;
+        styles.borderWidth = 2;
+      }
 
-  if (disabled) {
-    styles.backgroundColor = ColorTokens.textSecondary;
-    styles.borderColor = ColorTokens.textSecondary;
-    styles.opacity = 0.6;
-  }
+      if (disabled) {
+        styles.backgroundColor = theme.colors.textSecondary;
+        styles.borderColor = theme.colors.textSecondary;
+        styles.opacity = 0.6;
+      }
 
-  if (hasError) {
-    styles.borderColor = ColorTokens.danger;
-    styles.borderWidth = 2;
-  }
+      if (hasError) {
+        styles.borderColor = theme.colors.danger;
+        styles.borderWidth = 2;
+      }
 
-  return styles;
-};
+      return styles;
+    };
 
-/**
- * Get checkmark styles based on size and state
- */
-export const getCheckboxCheckmarkStyles = (
-  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
-  checked?: boolean,
-  disabled?: boolean
-) => {
-  const baseStyles = checkboxNativeStyles.checkboxCheckmark;
-  const sizeStyles = checkboxNativeStyles[`checkboxCheckmark${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof checkboxNativeStyles];
+    /**
+    * Get checkmark styles based on size and state
+    */
+    export const getCheckboxCheckmarkStyles = (
+      theme: ThemeTokens,
+      size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
+      checked?: boolean,
+      disabled?: boolean
+    ) => {
+      const baseStyles = checkboxNativeStyles(theme).checkboxCheckmark;
+      const sizeStyles = checkboxNativeStyles(theme)[`checkboxCheckmark${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof ReturnType<typeof checkboxNativeStyles>>;
 
-  const styles: any = {
-    ...baseStyles,
-    ...sizeStyles,
-  };
+      const styles: any = {
+        ...baseStyles,
+        ...sizeStyles,
+      };
 
-  if (!checked) {
-    styles.display = 'none';
-  }
+      if (!checked) {
+        styles.display = 'none';
+      }
+      if (!checked) {
+        styles.display = 'none';
+      }
 
-  if (disabled) {
-    styles.color = ColorTokens.textSecondary;
-  }
+      if (disabled) {
+        styles.color = theme.colors.textSecondary;
+      }
 
-  return styles;
-};
+      return styles;
+    };
 
-/**
- * Get label styles based on size and state
- */
-export const getCheckboxLabelStyles = (
-  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
-  focused?: boolean,
-  disabled?: boolean,
-  hasError?: boolean
-) => {
-  const baseStyles = checkboxNativeStyles.checkboxLabel;
-  const sizeStyles = checkboxNativeStyles[`checkboxLabel${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof checkboxNativeStyles];
+    /**
+     * Get label styles based on size and state
+     */
+    export const getCheckboxLabelStyles = (
+      theme: ThemeTokens,
+      size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
+      focused?: boolean,
+      disabled?: boolean,
+      hasError?: boolean
+    ) => {
+      const baseStyles = checkboxNativeStyles(theme).checkboxLabel;
+      const sizeStyles = checkboxNativeStyles(theme)[`checkboxLabel${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof ReturnType<typeof checkboxNativeStyles>>;
 
-  const styles: any = {
-    ...baseStyles,
-    ...sizeStyles,
-  };
+      const styles: any = {
+        ...baseStyles,
+        ...sizeStyles,
+      };
 
-  if (focused) {
-    styles.color = ColorTokens.primary;
-  }
+      if (focused) {
+        styles.color = theme.colors.primary;
+      }
 
-  if (disabled) {
-    styles.color = ColorTokens.textSecondary;
-    styles.opacity = 0.6;
-  }
+      if (disabled) {
+        styles.color = theme.colors.textSecondary;
+        styles.opacity = 0.6;
+      }
 
-  if (hasError) {
-    styles.color = ColorTokens.danger;
-  }
+      if (hasError) {
+        styles.color = theme.colors.danger;
+      }
 
-  return styles;
-};
+      return styles;
+    };
 
-/**
- * Get state styles for checkbox
- */
-export const getCheckboxStateStyles = (focused?: boolean, disabled?: boolean, hasError?: boolean) => {
-  const styles: any = {};
+    /**
+     * Get state styles for checkbox
+     */
+    export const getCheckboxStateStyles = (focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+      const styles: any = {};
 
-  if (focused) {
-    styles.borderColor = ColorTokens.primary;
-    styles.borderWidth = 2;
-  }
+      if (focused) {
+        styles.borderColor = theme.colors.primary;
+        styles.borderWidth = 2;
+      }
 
-  if (disabled) {
-    styles.opacity = 0.6;
-  }
+      if (disabled) {
+        styles.opacity = 0.6;
+      }
 
-  if (hasError) {
-    styles.borderColor = ColorTokens.danger;
-    styles.borderWidth = 2;
-  }
+      if (hasError) {
+        styles.borderColor = theme.colors.danger;
+        styles.borderWidth = 2;
+      }
 
-  return styles;
-};
+      return styles;
+    };

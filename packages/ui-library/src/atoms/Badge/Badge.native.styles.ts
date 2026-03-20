@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Badge Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for badge components
  * using React Native + Unistyles for native performance.
  */
-export const badgeNativeStyles = StyleSheet.create({
+export const badgeNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base badge container styles
    */
@@ -25,12 +25,12 @@ export const badgeNativeStyles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: SpacingTokens.xs,
-    paddingVertical: SpacingTokens.xs / 2,
-    borderRadius: RadiusTokens.full,
-    backgroundColor: ColorTokens.surface,
+    paddingHorizontal: theme.spacing.xs,
+    paddingVertical: theme.spacing.xs / 2,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
     minWidth: 20,
     height: 20,
   },
@@ -39,64 +39,64 @@ export const badgeNativeStyles = StyleSheet.create({
    * Badge variant styles - default
    */
   badgeDefault: {
-    backgroundColor: ColorTokens.surface,
-    borderColor: ColorTokens.border,
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
   },
 
   /**
    * Badge variant styles - primary
    */
   badgePrimary: {
-    backgroundColor: ColorTokens.primary,
-    borderColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
    * Badge variant styles - secondary
    */
   badgeSecondary: {
-    backgroundColor: ColorTokens.secondary,
-    borderColor: ColorTokens.secondary,
+    backgroundColor: theme.colors.secondary,
+    borderColor: theme.colors.secondary,
   },
 
   /**
    * Badge variant styles - success
    */
   badgeSuccess: {
-    backgroundColor: ColorTokens.success,
-    borderColor: ColorTokens.success,
+    backgroundColor: theme.colors.success,
+    borderColor: theme.colors.success,
   },
 
   /**
    * Badge variant styles - warning
    */
   badgeWarning: {
-    backgroundColor: ColorTokens.warning,
-    borderColor: ColorTokens.warning,
+    backgroundColor: theme.colors.warning,
+    borderColor: theme.colors.warning,
   },
 
   /**
    * Badge variant styles - error
    */
   badgeError: {
-    backgroundColor: ColorTokens.danger,
-    borderColor: ColorTokens.danger,
+    backgroundColor: theme.colors.danger,
+    borderColor: theme.colors.danger,
   },
 
   /**
    * Badge variant styles - info
    */
   badgeInfo: {
-    backgroundColor: ColorTokens.info,
-    borderColor: ColorTokens.info,
+    backgroundColor: theme.colors.info,
+    borderColor: theme.colors.info,
   },
 
   /**
    * Badge size styles - extra small
    */
   badgeXs: {
-    paddingHorizontal: SpacingTokens.xs / 2,
-    paddingVertical: SpacingTokens.xs / 4,
+    paddingHorizontal: theme.spacing.xs / 2,
+    paddingVertical: theme.spacing.xs / 4,
     minWidth: 16,
     height: 16,
   },
@@ -105,8 +105,8 @@ export const badgeNativeStyles = StyleSheet.create({
    * Badge size styles - small
    */
   badgeSm: {
-    paddingHorizontal: SpacingTokens.xs,
-    paddingVertical: SpacingTokens.xs / 2,
+    paddingHorizontal: theme.spacing.xs,
+    paddingVertical: theme.spacing.xs / 2,
     minWidth: 20,
     height: 20,
   },
@@ -115,8 +115,8 @@ export const badgeNativeStyles = StyleSheet.create({
    * Badge size styles - medium
    */
   badgeMd: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.xs,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
     minWidth: 24,
     height: 24,
   },
@@ -125,8 +125,8 @@ export const badgeNativeStyles = StyleSheet.create({
    * Badge size styles - large
    */
   badgeLg: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
     minWidth: 28,
     height: 28,
   },
@@ -135,102 +135,102 @@ export const badgeNativeStyles = StyleSheet.create({
    * Badge shape styles - pill
    */
   badgePill: {
-    borderRadius: RadiusTokens.full,
+    borderRadius: theme.radius.full,
   },
 
   /**
    * Badge shape styles - square
    */
   badgeSquare: {
-    borderRadius: RadiusTokens.xs,
+    borderRadius: theme.radius.xs,
   },
 
   /**
    * Badge shape styles - rounded
    */
   badgeRounded: {
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
   },
 
   /**
    * Badge text styles
    */
   badgeText: {
-    fontSize: TypographyTokens.fontSizeXs,
+    fontSize: theme.typography.fontSizeXs,
     fontWeight: '600',
-    color: ColorTokens.textPrimary,
+    color: theme.colors.textPrimary,
     textAlign: 'center',
-    lineHeight: TypographyTokens.lineHeightSm,
+    lineHeight: theme.typography.lineHeightSm,
   },
 
   /**
    * Badge text styles - extra small
    */
   badgeTextXs: {
-    fontSize: TypographyTokens.fontSizeXs - 2,
+    fontSize: theme.typography.fontSizeXs - 2,
   },
 
   /**
    * Badge text styles - small
    */
   badgeTextSm: {
-    fontSize: TypographyTokens.fontSizeXs - 1,
+    fontSize: theme.typography.fontSizeXs - 1,
   },
 
   /**
    * Badge text styles - medium
    */
   badgeTextMd: {
-    fontSize: TypographyTokens.fontSizeXs,
+    fontSize: theme.typography.fontSizeXs,
   },
 
   /**
    * Badge text styles - large
    */
   badgeTextLg: {
-    fontSize: TypographyTokens.fontSizeSm,
+    fontSize: theme.typography.fontSizeSm,
   },
 
   /**
    * Badge text styles for variants
    */
   badgeTextPrimary: {
-    color: ColorTokens.background,
+    color: theme.colors.background,
   },
 
   /**
    * Badge text styles for variants
    */
   badgeTextSecondary: {
-    color: ColorTokens.background,
+    color: theme.colors.background,
   },
 
   /**
    * Badge text styles for variants
    */
   badgeTextSuccess: {
-    color: ColorTokens.background,
+    color: theme.colors.background,
   },
 
   /**
    * Badge text styles for variants
    */
   badgeTextWarning: {
-    color: ColorTokens.background,
+    color: theme.colors.background,
   },
 
   /**
    * Badge text styles for variants
    */
   badgeTextError: {
-    color: ColorTokens.background,
+    color: theme.colors.background,
   },
 
   /**
    * Badge text styles for variants
    */
   badgeTextInfo: {
-    color: ColorTokens.background,
+    color: theme.colors.background,
   },
 
   /**
@@ -280,7 +280,7 @@ export const badgeNativeStyles = StyleSheet.create({
    */
   badgeOutlinePrimary: {
     backgroundColor: 'transparent',
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
@@ -288,7 +288,7 @@ export const badgeNativeStyles = StyleSheet.create({
    */
   badgeOutlineSecondary: {
     backgroundColor: 'transparent',
-    borderColor: ColorTokens.secondary,
+    borderColor: theme.colors.secondary,
   },
 
   /**
@@ -296,7 +296,7 @@ export const badgeNativeStyles = StyleSheet.create({
    */
   badgeOutlineSuccess: {
     backgroundColor: 'transparent',
-    borderColor: ColorTokens.success,
+    borderColor: theme.colors.success,
   },
 
   /**
@@ -304,7 +304,7 @@ export const badgeNativeStyles = StyleSheet.create({
    */
   badgeOutlineWarning: {
     backgroundColor: 'transparent',
-    borderColor: ColorTokens.warning,
+    borderColor: theme.colors.warning,
   },
 
   /**
@@ -312,7 +312,7 @@ export const badgeNativeStyles = StyleSheet.create({
    */
   badgeOutlineError: {
     backgroundColor: 'transparent',
-    borderColor: ColorTokens.danger,
+    borderColor: theme.colors.danger,
   },
 
   /**
@@ -320,7 +320,7 @@ export const badgeNativeStyles = StyleSheet.create({
    */
   badgeOutlineInfo: {
     backgroundColor: 'transparent',
-    borderColor: ColorTokens.info,
+    borderColor: theme.colors.info,
   },
 
   /**
@@ -421,7 +421,7 @@ export const badgeNativeStyles = StyleSheet.create({
    */
   badgeFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
@@ -429,8 +429,8 @@ export const badgeNativeStyles = StyleSheet.create({
    */
   badgeSelected: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    shadowColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.3,
     shadowRadius: 4,
@@ -459,33 +459,33 @@ export const badgeNativeStyles = StyleSheet.create({
 /**
  * Get badge size styles
  */
-export const getBadgeSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' = 'md') => {
+export const getBadgeSizeStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' = 'md') => {
   switch (size) {
     case 'xs':
       return {
-        paddingHorizontal: SpacingTokens.xs / 2,
-        paddingVertical: SpacingTokens.xs / 4,
+        paddingHorizontal: theme.spacing.xs / 2,
+        paddingVertical: theme.spacing.xs / 4,
         minWidth: 16,
         height: 16,
       };
     case 'sm':
       return {
-        paddingHorizontal: SpacingTokens.xs,
-        paddingVertical: SpacingTokens.xs / 2,
+        paddingHorizontal: theme.spacing.xs,
+        paddingVertical: theme.spacing.xs / 2,
         minWidth: 20,
         height: 20,
       };
     case 'md':
       return {
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.xs,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.xs,
         minWidth: 24,
         height: 24,
       };
     case 'lg':
       return {
-        paddingHorizontal: SpacingTokens.md,
-        paddingVertical: SpacingTokens.sm,
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
         minWidth: 28,
         height: 28,
       };
@@ -497,42 +497,42 @@ export const getBadgeSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' = 'md') => {
 /**
  * Get badge variant styles
  */
-export const getBadgeVariantStyles = (variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
+export const getBadgeVariantStyles = (theme: ThemeTokens, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
   const variantColors = {
     default: {
-      backgroundColor: ColorTokens.surface,
-      borderColor: ColorTokens.border,
-      color: ColorTokens.textPrimary,
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+      color: theme.colors.textPrimary,
     },
     primary: {
-      backgroundColor: ColorTokens.primary,
-      borderColor: ColorTokens.primary,
-      color: ColorTokens.background,
+      backgroundColor: theme.colors.primary,
+      borderColor: theme.colors.primary,
+      color: theme.colors.background,
     },
     secondary: {
-      backgroundColor: ColorTokens.secondary,
-      borderColor: ColorTokens.secondary,
-      color: ColorTokens.background,
+      backgroundColor: theme.colors.secondary,
+      borderColor: theme.colors.secondary,
+      color: theme.colors.background,
     },
     success: {
-      backgroundColor: ColorTokens.success,
-      borderColor: ColorTokens.success,
-      color: ColorTokens.background,
+      backgroundColor: theme.colors.success,
+      borderColor: theme.colors.success,
+      color: theme.colors.background,
     },
     warning: {
-      backgroundColor: ColorTokens.warning,
-      borderColor: ColorTokens.warning,
-      color: ColorTokens.background,
+      backgroundColor: theme.colors.warning,
+      borderColor: theme.colors.warning,
+      color: theme.colors.background,
     },
     error: {
-      backgroundColor: ColorTokens.danger,
-      borderColor: ColorTokens.danger,
-      color: ColorTokens.background,
+      backgroundColor: theme.colors.danger,
+      borderColor: theme.colors.danger,
+      color: theme.colors.background,
     },
     info: {
-      backgroundColor: ColorTokens.info,
-      borderColor: ColorTokens.info,
-      color: ColorTokens.background,
+      backgroundColor: theme.colors.info,
+      borderColor: theme.colors.info,
+      color: theme.colors.background,
     },
   };
 
@@ -542,7 +542,7 @@ export const getBadgeVariantStyles = (variant: 'default' | 'primary' | 'secondar
 /**
  * Get badge shape styles
  */
-export const getBadgeShapeStyles = (shape: 'pill' | 'square' | 'rounded' = 'pill') => {
+export const getBadgeShapeStyles = (theme: ThemeTokens, shape: 'pill' | 'square' | 'rounded' = 'pill') => {
   switch (shape) {
     case 'pill':
       return {
@@ -550,11 +550,11 @@ export const getBadgeShapeStyles = (shape: 'pill' | 'square' | 'rounded' = 'pill
       };
     case 'square':
       return {
-        borderRadius: RadiusTokens.xs,
+        borderRadius: theme.radius.xs,
       };
     case 'rounded':
       return {
-        borderRadius: RadiusTokens.md,
+        borderRadius: theme.radius.md,
       };
     default:
       return {};
@@ -564,7 +564,7 @@ export const getBadgeShapeStyles = (shape: 'pill' | 'square' | 'rounded' = 'pill
 /**
  * Get badge state styles
  */
-export const getBadgeStateStyles = (state: 'default' | 'loading' | 'disabled' | 'hovered' | 'pressed' | 'focused' | 'selected' = 'default') => {
+export const getBadgeStateStyles = (theme: ThemeTokens, state: 'default' | 'loading' | 'disabled' | 'hovered' | 'pressed' | 'focused' | 'selected' = 'default') => {
   switch (state) {
     case 'loading':
       return {
@@ -587,13 +587,13 @@ export const getBadgeStateStyles = (state: 'default' | 'loading' | 'disabled' | 
     case 'focused':
       return {
         borderWidth: 2,
-        borderColor: ColorTokens.primary,
+        borderColor: theme.colors.primary,
       };
     case 'selected':
       return {
         borderWidth: 2,
-        borderColor: ColorTokens.primary,
-        shadowColor: ColorTokens.primary,
+        borderColor: theme.colors.primary,
+        shadowColor: theme.colors.primary,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.3,
         shadowRadius: 4,
@@ -607,22 +607,22 @@ export const getBadgeStateStyles = (state: 'default' | 'loading' | 'disabled' | 
 /**
  * Get badge text styles
  */
-export const getBadgeTextStyles = (size: 'xs' | 'sm' | 'md' | 'lg' = 'md', variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
+export const getBadgeTextStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' = 'md', variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
   const fontSizes = {
-    xs: TypographyTokens.fontSizeXs - 2,
-    sm: TypographyTokens.fontSizeXs - 1,
-    md: TypographyTokens.fontSizeXs,
-    lg: TypographyTokens.fontSizeSm,
+    xs: theme.typography.fontSizeXs - 2,
+    sm: theme.typography.fontSizeXs - 1,
+    md: theme.typography.fontSizeXs,
+    lg: theme.typography.fontSizeSm,
   };
 
   const textColors = {
-    default: ColorTokens.textPrimary,
-    primary: ColorTokens.background,
-    secondary: ColorTokens.background,
-    success: ColorTokens.background,
-    warning: ColorTokens.background,
-    error: ColorTokens.background,
-    info: ColorTokens.background,
+    default: theme.colors.textPrimary,
+    primary: theme.colors.background,
+    secondary: theme.colors.background,
+    success: theme.colors.background,
+    warning: theme.colors.background,
+    error: theme.colors.background,
+    info: theme.colors.background,
   };
 
   return {
@@ -630,7 +630,7 @@ export const getBadgeTextStyles = (size: 'xs' | 'sm' | 'md' | 'lg' = 'md', varia
     fontWeight: '600',
     color: textColors[variant],
     textAlign: 'center',
-    lineHeight: TypographyTokens.lineHeightSm,
+    lineHeight: theme.typography.lineHeightSm,
   };
 };
 
@@ -672,17 +672,17 @@ export const getBadgePositionedStyles = (positioned?: boolean, position: 'top-ri
 /**
  * Get badge outline styles
  */
-export const getBadgeOutlineStyles = (outline?: boolean, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
+export const getBadgeOutlineStyles = (theme: ThemeTokens, outline?: boolean, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
   if (!outline) return {};
 
   const outlineColors = {
-    default: ColorTokens.border,
-    primary: ColorTokens.primary,
-    secondary: ColorTokens.secondary,
-    success: ColorTokens.success,
-    warning: ColorTokens.warning,
-    error: ColorTokens.danger,
-    info: ColorTokens.info,
+    default: theme.colors.border,
+    primary: theme.colors.primary,
+    secondary: theme.colors.secondary,
+    success: theme.colors.success,
+    warning: theme.colors.warning,
+    error: theme.colors.danger,
+    info: theme.colors.info,
   };
 
   return {

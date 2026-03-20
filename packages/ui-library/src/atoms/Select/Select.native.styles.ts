@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Select Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for select components
  * using React Native + Unistyles for native performance.
  */
-export const selectNativeStyles = StyleSheet.create({
+export const selectNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base select container styles
    */
@@ -44,15 +44,15 @@ export const selectNativeStyles = StyleSheet.create({
    */
   selectInput: {
     borderWidth: 1,
-    borderColor: ColorTokens.border,
-    borderRadius: RadiusTokens.md,
-    backgroundColor: ColorTokens.background,
-    color: ColorTokens.textPrimary,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.background,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
     minHeight: 44,
     textAlign: 'left' as any,
   },
@@ -61,11 +61,11 @@ export const selectNativeStyles = StyleSheet.create({
    * Select input xs size
    */
   selectInputXs: {
-    fontSize: TypographyTokens.caption.fontSize,
-    fontWeight: TypographyTokens.caption.fontWeight,
-    lineHeight: TypographyTokens.caption.lineHeight,
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.xs,
+    fontSize: theme.typography.caption.fontSize,
+    fontWeight: theme.typography.caption.fontWeight,
+    lineHeight: theme.typography.caption.lineHeight,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
     minHeight: 32,
   },
 
@@ -73,11 +73,11 @@ export const selectNativeStyles = StyleSheet.create({
    * Select input sm size
    */
   selectInputSm: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.sm,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.sm,
     minHeight: 36,
   },
 
@@ -85,11 +85,11 @@ export const selectNativeStyles = StyleSheet.create({
    * Select input lg size
    */
   selectInputLg: {
-    fontSize: TypographyTokens.bodyLarge.fontSize,
-    fontWeight: TypographyTokens.bodyLarge.fontWeight,
-    lineHeight: TypographyTokens.bodyLarge.lineHeight,
-    paddingHorizontal: SpacingTokens.lg,
-    paddingVertical: SpacingTokens.md,
+    fontSize: theme.typography.bodyLarge.fontSize,
+    fontWeight: theme.typography.bodyLarge.fontWeight,
+    lineHeight: theme.typography.bodyLarge.lineHeight,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
     minHeight: 52,
   },
 
@@ -97,11 +97,11 @@ export const selectNativeStyles = StyleSheet.create({
    * Select input xl size
    */
   selectInputXl: {
-    fontSize: TypographyTokens.h4.fontSize,
-    fontWeight: TypographyTokens.h4.fontWeight,
-    lineHeight: TypographyTokens.h4.lineHeight,
-    paddingHorizontal: SpacingTokens.xl,
-    paddingVertical: SpacingTokens.lg,
+    fontSize: theme.typography.h4.fontSize,
+    fontWeight: theme.typography.h4.fontWeight,
+    lineHeight: theme.typography.h4.lineHeight,
+    paddingHorizontal: theme.spacing.xl,
+    paddingVertical: theme.spacing.lg,
     minHeight: 60,
   },
 
@@ -109,7 +109,7 @@ export const selectNativeStyles = StyleSheet.create({
    * Select input focused state
    */
   selectInputFocused: {
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
     borderWidth: 2,
   },
 
@@ -117,9 +117,9 @@ export const selectNativeStyles = StyleSheet.create({
    * Select input disabled state
    */
   selectInputDisabled: {
-    backgroundColor: ColorTokens.disabled,
-    borderColor: ColorTokens.disabled,
-    color: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.disabled,
+    borderColor: theme.colors.disabled,
+    color: theme.colors.textSecondary,
     opacity: 0.6,
   },
 
@@ -127,7 +127,7 @@ export const selectNativeStyles = StyleSheet.create({
    * Select input error state
    */
   selectInputError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
     borderWidth: 2,
   },
 
@@ -136,7 +136,7 @@ export const selectNativeStyles = StyleSheet.create({
    */
   selectArrow: {
     position: 'absolute' as any,
-    right: SpacingTokens.md,
+    right: theme.spacing.md,
     top: '50%',
     transform: [{ translateY: -50 }],
     width: 0,
@@ -148,7 +148,7 @@ export const selectNativeStyles = StyleSheet.create({
     borderBottomWidth: 0,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: ColorTokens.textSecondary,
+    borderTopColor: theme.colors.textSecondary,
     transition: 'all 0.2s ease-in-out',
   },
 
@@ -192,7 +192,7 @@ export const selectNativeStyles = StyleSheet.create({
    * Select arrow disabled state
    */
   selectArrowDisabled: {
-    borderTopColor: ColorTokens.disabled,
+    borderTopColor: theme.colors.disabled,
     opacity: 0.6,
   },
 
@@ -211,11 +211,11 @@ export const selectNativeStyles = StyleSheet.create({
     top: '100%',
     left: 0,
     right: 0,
-    backgroundColor: ColorTokens.background,
+    backgroundColor: theme.colors.background,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
-    borderRadius: RadiusTokens.md,
-    shadowColor: ColorTokens.shadow,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    shadowColor: theme.colors.shadow,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -242,12 +242,12 @@ export const selectNativeStyles = StyleSheet.create({
    * Select option styles
    */
   selectOption: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
     backgroundColor: 'transparent',
     transition: 'all 0.2s ease-in-out',
   },
@@ -256,7 +256,7 @@ export const selectNativeStyles = StyleSheet.create({
    * Select option disabled state
    */
   selectOptionDisabled: {
-    color: ColorTokens.disabled,
+    color: theme.colors.disabled,
     opacity: 0.6,
   },
 
@@ -264,26 +264,26 @@ export const selectNativeStyles = StyleSheet.create({
    * Select option selected state
    */
   selectOptionSelected: {
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.white,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.white,
   },
 
   /**
    * Select option hover state
    */
   selectOptionHover: {
-    backgroundColor: ColorTokens.backgroundHover,
+    backgroundColor: theme.colors.backgroundHover,
   },
 
   /**
    * Select helper text styles
    */
   selectHelperText: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
-    color: ColorTokens.textSecondary,
-    marginTop: SpacingTokens.xs,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.xs,
     textAlign: 'left' as any,
   },
 
@@ -291,7 +291,7 @@ export const selectNativeStyles = StyleSheet.create({
    * Select helper text error state
    */
   selectHelperTextError: {
-    color: ColorTokens.error,
+    color: theme.colors.error,
   },
 
   /**
@@ -310,8 +310,8 @@ export const selectNativeStyles = StyleSheet.create({
   selectLoadingPlaceholder: {
     width: '100%',
     height: 44,
-    backgroundColor: ColorTokens.disabled,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.disabled,
+    borderRadius: theme.radius.md,
   },
 
   /**
@@ -324,8 +324,8 @@ export const selectNativeStyles = StyleSheet.create({
     right: -2,
     bottom: -2,
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.md,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
     pointerEvents: 'none' as any,
   },
 
@@ -362,10 +362,10 @@ export const selectNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   selectErrorFallback: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.white,
-    padding: SpacingTokens.sm,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -382,47 +382,47 @@ export const getSelectSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md
   switch (size) {
     case 'xs':
       return {
-        fontSize: TypographyTokens.caption.fontSize,
-        fontWeight: TypographyTokens.caption.fontWeight,
-        lineHeight: TypographyTokens.caption.lineHeight,
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.xs,
+        fontSize: theme.typography.caption.fontSize,
+        fontWeight: theme.typography.caption.fontWeight,
+        lineHeight: theme.typography.caption.lineHeight,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.xs,
         minHeight: 32,
       };
     case 'sm':
       return {
-        fontSize: TypographyTokens.bodySmall.fontSize,
-        fontWeight: TypographyTokens.bodySmall.fontWeight,
-        lineHeight: TypographyTokens.bodySmall.lineHeight,
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.sm,
+        fontSize: theme.typography.bodySmall.fontSize,
+        fontWeight: theme.typography.bodySmall.fontWeight,
+        lineHeight: theme.typography.bodySmall.lineHeight,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
         minHeight: 36,
       };
     case 'lg':
       return {
-        fontSize: TypographyTokens.bodyLarge.fontSize,
-        fontWeight: TypographyTokens.bodyLarge.fontWeight,
-        lineHeight: TypographyTokens.bodyLarge.lineHeight,
-        paddingHorizontal: SpacingTokens.lg,
-        paddingVertical: SpacingTokens.md,
+        fontSize: theme.typography.bodyLarge.fontSize,
+        fontWeight: theme.typography.bodyLarge.fontWeight,
+        lineHeight: theme.typography.bodyLarge.lineHeight,
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.md,
         minHeight: 52,
       };
     case 'xl':
       return {
-        fontSize: TypographyTokens.h4.fontSize,
-        fontWeight: TypographyTokens.h4.fontWeight,
-        lineHeight: TypographyTokens.h4.lineHeight,
-        paddingHorizontal: SpacingTokens.xl,
-        paddingVertical: SpacingTokens.lg,
+        fontSize: theme.typography.h4.fontSize,
+        fontWeight: theme.typography.h4.fontWeight,
+        lineHeight: theme.typography.h4.lineHeight,
+        paddingHorizontal: theme.spacing.xl,
+        paddingVertical: theme.spacing.lg,
         minHeight: 60,
       };
     default:
       return {
-        fontSize: TypographyTokens.body.fontSize,
-        fontWeight: TypographyTokens.body.fontWeight,
-        lineHeight: TypographyTokens.body.lineHeight,
-        paddingHorizontal: SpacingTokens.md,
-        paddingVertical: SpacingTokens.sm,
+        fontSize: theme.typography.body.fontSize,
+        fontWeight: theme.typography.body.fontWeight,
+        lineHeight: theme.typography.body.lineHeight,
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
         minHeight: 44,
       };
   }
@@ -473,22 +473,22 @@ export const getSelectInputStateStyles = (focused: boolean = false, disabled: bo
   const styles: any = {};
 
   if (focused) {
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
     styles.borderWidth = 2;
   } else {
-    styles.borderColor = ColorTokens.border;
+    styles.borderColor = theme.colors.border;
     styles.borderWidth = 1;
   }
 
   if (disabled) {
-    styles.backgroundColor = ColorTokens.disabled;
-    styles.borderColor = ColorTokens.disabled;
-    styles.color = ColorTokens.textSecondary;
+    styles.backgroundColor = theme.colors.disabled;
+    styles.borderColor = theme.colors.disabled;
+    styles.color = theme.colors.textSecondary;
     styles.opacity = 0.6;
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 2;
   }
 
@@ -502,10 +502,10 @@ export const getSelectArrowStateStyles = (disabled: boolean = false, isOpen: boo
   const styles: any = {};
 
   if (disabled) {
-    styles.borderTopColor = ColorTokens.disabled;
+    styles.borderTopColor = theme.colors.disabled;
     styles.opacity = 0.6;
   } else {
-    styles.borderTopColor = ColorTokens.textSecondary;
+    styles.borderTopColor = theme.colors.textSecondary;
   }
 
   if (isOpen) {
@@ -524,14 +524,14 @@ export const getSelectOptionStateStyles = (selected: boolean = false, disabled: 
   const styles: any = {};
 
   if (disabled) {
-    styles.color = ColorTokens.disabled;
+    styles.color = theme.colors.disabled;
     styles.opacity = 0.6;
   } else if (selected) {
-    styles.backgroundColor = ColorTokens.primary;
-    styles.color = ColorTokens.white;
+    styles.backgroundColor = theme.colors.primary;
+    styles.color = theme.colors.white;
   } else {
     styles.backgroundColor = 'transparent';
-    styles.color = ColorTokens.textPrimary;
+    styles.color = theme.colors.textPrimary;
   }
 
   return styles;
@@ -549,7 +549,7 @@ export const getSelectStateStyles = (hovered?: boolean, focused?: boolean, disab
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
   }
 
   if (disabled) {
@@ -557,7 +557,7 @@ export const getSelectStateStyles = (hovered?: boolean, focused?: boolean, disab
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 2;
   }
 
@@ -635,7 +635,7 @@ export const getSelectOptionStyles = (selected: boolean = false, disabled: boole
  */
 export const getSelectHelperTextStyles = (hasError: boolean = false) => {
   const baseStyles = selectNativeStyles.selectHelperText;
-  const stateStyles = hasError ? { color: ColorTokens.error } : {};
+  const stateStyles = hasError ? { color: theme.colors.error } : {};
 
   return {
     ...baseStyles,

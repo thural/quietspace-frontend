@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Modal Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for modal components
  * using React Native + Unistyles for native performance.
  */
-export const modalNativeStyles = StyleSheet.create({
+export const modalNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Modal overlay styles
    */
@@ -44,9 +44,9 @@ export const modalNativeStyles = StyleSheet.create({
    * Modal container styles
    */
   modalContainer: {
-    backgroundColor: ColorTokens.background,
-    borderRadius: RadiusTokens.lg,
-    padding: SpacingTokens.lg,
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.lg,
     maxWidth: '90%',
     maxHeight: '90%',
     minWidth: 280,
@@ -109,10 +109,10 @@ export const modalNativeStyles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    borderRadius: RadiusTokens.lg,
+    borderRadius: theme.radius.lg,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
-    padding: SpacingTokens.lg,
+    padding: theme.spacing.lg,
     maxHeight: '80%',
   },
 
@@ -120,8 +120,8 @@ export const modalNativeStyles = StyleSheet.create({
    * Modal container styles - popover
    */
   modalContainerPopover: {
-    borderRadius: RadiusTokens.md,
-    padding: SpacingTokens.md,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
     maxWidth: 300,
     minWidth: 200,
   },
@@ -130,8 +130,8 @@ export const modalNativeStyles = StyleSheet.create({
    * Modal container styles - tooltip
    */
   modalContainerTooltip: {
-    borderRadius: RadiusTokens.sm,
-    padding: SpacingTokens.sm,
+    borderRadius: theme.radius.sm,
+    padding: theme.spacing.sm,
     maxWidth: 250,
     minWidth: 150,
   },
@@ -143,10 +143,10 @@ export const modalNativeStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
-    marginBottom: SpacingTokens.md,
-    paddingBottom: SpacingTokens.md,
+    marginBottom: theme.spacing.md,
+    paddingBottom: theme.spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: ColorTokens.border,
+    borderBottomColor: theme.colors.border,
   },
 
   /**
@@ -160,18 +160,18 @@ export const modalNativeStyles = StyleSheet.create({
    * Modal title styles
    */
   modalTitle: {
-    fontSize: TypographyTokens.fontSizeLg,
+    fontSize: theme.typography.fontSizeLg,
     fontWeight: '600',
-    color: ColorTokens.textPrimary,
-    marginBottom: SpacingTokens.xs,
+    color: theme.colors.textPrimary,
+    marginBottom: theme.spacing.xs,
   },
 
   /**
    * Modal subtitle styles
    */
   modalSubtitle: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
     lineHeight: 20,
   },
 
@@ -180,7 +180,7 @@ export const modalNativeStyles = StyleSheet.create({
    */
   modalContent: {
     flex: 1,
-    marginBottom: SpacingTokens.md,
+    marginBottom: theme.spacing.md,
   },
 
   /**
@@ -197,9 +197,9 @@ export const modalNativeStyles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingTop: SpacingTokens.md,
+    paddingTop: theme.spacing.md,
     borderTopWidth: 1,
-    borderTopColor: ColorTokens.border,
+    borderTopColor: theme.colors.border,
   },
 
   /**
@@ -208,8 +208,8 @@ export const modalNativeStyles = StyleSheet.create({
   closeButton: {
     backgroundColor: 'transparent',
     borderWidth: 0,
-    padding: SpacingTokens.sm,
-    borderRadius: RadiusTokens.sm,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 32,
@@ -220,8 +220,8 @@ export const modalNativeStyles = StyleSheet.create({
    * Close button text styles
    */
   closeButtonText: {
-    fontSize: TypographyTokens.fontSizeXl,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.fontSizeXl,
+    color: theme.colors.textSecondary,
     fontWeight: '300',
     lineHeight: 20,
   },
@@ -238,7 +238,7 @@ export const modalNativeStyles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: RadiusTokens.lg,
+    borderRadius: theme.radius.lg,
     zIndex: 1,
   },
 
@@ -246,15 +246,15 @@ export const modalNativeStyles = StyleSheet.create({
    * Loading indicator styles
    */
   loadingIndicator: {
-    marginBottom: SpacingTokens.sm,
+    marginBottom: theme.spacing.sm,
   },
 
   /**
    * Loading text styles
    */
   loadingText: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
 
@@ -268,7 +268,7 @@ export const modalNativeStyles = StyleSheet.create({
     right: 0,
     bottom: 0,
     backgroundColor: 'rgba(255, 255, 255, 0.5)',
-    borderRadius: RadiusTokens.lg,
+    borderRadius: theme.radius.lg,
     zIndex: 1,
   },
 
@@ -303,7 +303,7 @@ export const modalNativeStyles = StyleSheet.create({
    * State styles
    */
   modalHovered: {
-    shadowColor: ColorTokens.primary,
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.4,
     shadowRadius: 24,
@@ -316,7 +316,7 @@ export const modalNativeStyles = StyleSheet.create({
 
   modalFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
   },
 
   modalDisabled: {
@@ -325,60 +325,62 @@ export const modalNativeStyles = StyleSheet.create({
 
   modalError: {
     borderWidth: 1,
-    borderColor: ColorTokens.danger,
+    borderColor: theme.colors.danger,
   },
 
   modalSuccess: {
     borderWidth: 1,
-    borderColor: ColorTokens.success,
+    borderColor: theme.colors.success,
   },
 
   modalWarning: {
     borderWidth: 1,
-    borderColor: ColorTokens.warning,
+    borderColor: theme.colors.warning,
   },
 
   modalInfo: {
     borderWidth: 1,
-    borderColor: ColorTokens.info,
+    borderColor: theme.colors.info,
   },
 });
 
 /**
  * Dynamic style generators for responsive modal styling
- */
-
-/**
  * Get modal size styles
  */
-export const getModalSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'full' = 'md') => {
+export const getModalSizeStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'fullscreen' = 'md') => {
   switch (size) {
     case 'xs':
       return {
-        maxWidth: 240,
-        minWidth: 200,
+        maxWidth: '80%',
+        maxHeight: '80%',
+        padding: theme.spacing.md,
       };
     case 'sm':
       return {
-        maxWidth: 320,
-        minWidth: 280,
+        maxWidth: '85%',
+        maxHeight: '85%',
+        padding: theme.spacing.lg,
       };
     case 'md':
       return {
-        maxWidth: 480,
-        minWidth: 320,
+        maxWidth: '90%',
+        maxHeight: '90%',
+        padding: theme.spacing.lg,
       };
     case 'lg':
       return {
-        maxWidth: 640,
-        minWidth: 480,
+        maxWidth: '95%',
+        maxHeight: '95%',
+        padding: theme.spacing.xl,
       };
     case 'xl':
       return {
-        maxWidth: 800,
-        minWidth: 640,
+        maxWidth: '98%',
+        maxHeight: '98%',
+        padding: theme.spacing.xl,
       };
-    case 'full':
+    case 'fullscreen':
       return {
         width: '100%',
         height: '100%',
@@ -395,13 +397,21 @@ export const getModalSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'ful
 /**
  * Get modal variant styles
  */
-export const getModalVariantStyles = (variant: 'default' | 'fullscreen' | 'drawer' | 'popover' | 'tooltip' = 'default') => {
+export const getModalVariantStyles = (theme: ThemeTokens, variant: 'default' | 'drawer' | 'popover' | 'tooltip' = 'default') => {
   switch (variant) {
-    case 'fullscreen':
+    case 'default':
       return {
-        backgroundColor: 'rgba(0, 0, 0, 0.9)',
-        borderRadius: 0,
-        padding: 0,
+        backgroundColor: theme.colors.background,
+        borderRadius: theme.radius.lg,
+        padding: theme.spacing.lg,
+        maxWidth: '90%',
+        maxHeight: '90%',
+        minWidth: 280,
+        shadowColor: '#000000',
+        shadowOffset: { width: 0, height: 10 },
+        shadowOpacity: 0.3,
+        shadowRadius: 20,
+        elevation: 10,
       };
     case 'drawer':
       return {
@@ -409,16 +419,16 @@ export const getModalVariantStyles = (variant: 'default' | 'fullscreen' | 'drawe
         bottom: 0,
         left: 0,
         right: 0,
-        borderRadius: RadiusTokens.lg,
+        borderRadius: theme.radius.lg,
         borderBottomLeftRadius: 0,
         borderBottomRightRadius: 0,
-        padding: SpacingTokens.lg,
+        padding: theme.spacing.lg,
         maxHeight: '80%',
       };
     case 'popover':
       return {
-        borderRadius: RadiusTokens.md,
-        padding: SpacingTokens.md,
+        borderRadius: theme.radius.md,
+        padding: theme.spacing.md,
         maxWidth: 300,
         minWidth: 200,
         shadowColor: '#000000',
@@ -429,11 +439,11 @@ export const getModalVariantStyles = (variant: 'default' | 'fullscreen' | 'drawe
       };
     case 'tooltip':
       return {
-        borderRadius: RadiusTokens.sm,
-        padding: SpacingTokens.sm,
+        borderRadius: theme.radius.sm,
+        padding: theme.spacing.sm,
         maxWidth: 250,
         minWidth: 150,
-        backgroundColor: ColorTokens.textPrimary,
+        backgroundColor: theme.colors.textPrimary,
         shadowColor: '#000000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.15,
@@ -448,7 +458,7 @@ export const getModalVariantStyles = (variant: 'default' | 'fullscreen' | 'drawe
 /**
  * Get modal state styles
  */
-export const getModalStateStyles = (state: 'default' | 'loading' | 'disabled' | 'error' | 'success' | 'warning' | 'info' = 'default') => {
+export const getModalStateStyles = (theme: ThemeTokens, state: 'default' | 'loading' | 'disabled' | 'error' | 'success' | 'warning' | 'info' = 'default') => {
   switch (state) {
     case 'loading':
       return {
@@ -461,22 +471,22 @@ export const getModalStateStyles = (state: 'default' | 'loading' | 'disabled' | 
     case 'error':
       return {
         borderWidth: 1,
-        borderColor: ColorTokens.danger,
+        borderColor: theme.colors.danger,
       };
     case 'success':
       return {
         borderWidth: 1,
-        borderColor: ColorTokens.success,
+        borderColor: theme.colors.success,
       };
     case 'warning':
       return {
         borderWidth: 1,
-        borderColor: ColorTokens.warning,
+        borderColor: theme.colors.warning,
       };
     case 'info':
       return {
         borderWidth: 1,
-        borderColor: ColorTokens.info,
+        borderColor: theme.colors.info,
       };
     default:
       return {};
@@ -486,35 +496,35 @@ export const getModalStateStyles = (state: 'default' | 'loading' | 'disabled' | 
 /**
  * Get modal position styles
  */
-export const getModalPositionStyles = (position: 'center' | 'top' | 'bottom' | 'left' | 'right' = 'center') => {
+export const getModalPositionStyles = (theme: ThemeTokens, position: 'center' | 'top' | 'bottom' | 'left' | 'right' = 'center') => {
   switch (position) {
     case 'top':
       return {
         position: 'absolute' as any,
-        top: SpacingTokens.lg,
-        left: SpacingTokens.lg,
-        right: SpacingTokens.lg,
+        top: theme.spacing.lg,
+        left: theme.spacing.lg,
+        right: theme.spacing.lg,
       };
     case 'bottom':
       return {
         position: 'absolute' as any,
-        bottom: SpacingTokens.lg,
-        left: SpacingTokens.lg,
-        right: SpacingTokens.lg,
+        bottom: theme.spacing.lg,
+        left: theme.spacing.lg,
+        right: theme.spacing.lg,
       };
     case 'left':
       return {
         position: 'absolute' as any,
-        left: SpacingTokens.lg,
-        top: SpacingTokens.lg,
-        bottom: SpacingTokens.lg,
+        left: theme.spacing.lg,
+        top: theme.spacing.lg,
+        bottom: theme.spacing.lg,
       };
     case 'right':
       return {
         position: 'absolute' as any,
-        right: SpacingTokens.lg,
-        top: SpacingTokens.lg,
-        bottom: SpacingTokens.lg,
+        right: theme.spacing.lg,
+        top: theme.spacing.lg,
+        bottom: theme.spacing.lg,
       };
     default:
       return {
@@ -563,7 +573,7 @@ export const getModalAnimationStyles = (animation: 'fadeIn' | 'fadeOut' | 'slide
  */
 export const getModalDimensionStyles = (width?: string | number, height?: string | number) => {
   const styles: any = {};
-  
+
   if (width) {
     if (typeof width === 'number') {
       styles.width = width;
@@ -575,7 +585,7 @@ export const getModalDimensionStyles = (width?: string | number, height?: string
       }
     }
   }
-  
+
   if (height) {
     if (typeof height === 'number') {
       styles.height = height;
@@ -587,7 +597,7 @@ export const getModalDimensionStyles = (width?: string | number, height?: string
       }
     }
   }
-  
+
   return styles;
 };
 

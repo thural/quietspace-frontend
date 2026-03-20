@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Avatar Native Styles
@@ -17,13 +17,13 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for avatar components
  * using React Native + Unistyles for native performance.
  */
-export const avatarNativeStyles = StyleSheet.create({
+export const avatarNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base avatar container styles
    */
   avatarContainer: {
-    backgroundColor: ColorTokens.surface,
-    borderRadius: RadiusTokens.full,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.full,
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
@@ -34,28 +34,28 @@ export const avatarNativeStyles = StyleSheet.create({
    * Avatar container styles - circle variant
    */
   avatarCircle: {
-    borderRadius: RadiusTokens.full,
+    borderRadius: theme.radius.full,
   },
 
   /**
    * Avatar container styles - square variant
    */
   avatarSquare: {
-    borderRadius: RadiusTokens.sm,
+    borderRadius: theme.radius.sm,
   },
 
   /**
    * Avatar container styles - rounded variant
    */
   avatarRounded: {
-    borderRadius: RadiusTokens.lg,
+    borderRadius: theme.radius.lg,
   },
 
   /**
    * Avatar container styles - hexagon variant
    */
   avatarHexagon: {
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
     transform: [{ rotate: '45deg' }],
   },
 
@@ -130,9 +130,9 @@ export const avatarNativeStyles = StyleSheet.create({
    * Avatar fallback text styles
    */
   avatarFallbackText: {
-    fontSize: TypographyTokens.fontSizeSm,
+    fontSize: theme.typography.fontSizeSm,
     fontWeight: '600',
-    color: ColorTokens.textPrimary,
+    color: theme.colors.textPrimary,
     textAlign: 'center',
   },
 
@@ -140,42 +140,42 @@ export const avatarNativeStyles = StyleSheet.create({
    * Avatar fallback text styles - extra small
    */
   avatarFallbackTextXs: {
-    fontSize: TypographyTokens.fontSizeXs,
+    fontSize: theme.typography.fontSizeXs,
   },
 
   /**
    * Avatar fallback text styles - small
    */
   avatarFallbackTextSm: {
-    fontSize: TypographyTokens.fontSizeSm,
+    fontSize: theme.typography.fontSizeSm,
   },
 
   /**
    * Avatar fallback text styles - medium
    */
   avatarFallbackTextMd: {
-    fontSize: TypographyTokens.fontSizeMd,
+    fontSize: theme.typography.fontSizeMd,
   },
 
   /**
    * Avatar fallback text styles - large
    */
   avatarFallbackTextLg: {
-    fontSize: TypographyTokens.fontSizeLg,
+    fontSize: theme.typography.fontSizeLg,
   },
 
   /**
    * Avatar fallback text styles - extra large
    */
   avatarFallbackTextXl: {
-    fontSize: TypographyTokens.fontSizeXl,
+    fontSize: theme.typography.fontSizeXl,
   },
 
   /**
    * Avatar fallback text styles - 2x extra large
    */
   avatarFallbackText2Xl: {
-    fontSize: TypographyTokens.fontSizeXl,
+    fontSize: theme.typography.fontSizeXl,
   },
 
   /**
@@ -185,37 +185,37 @@ export const avatarNativeStyles = StyleSheet.create({
     position: 'absolute',
     width: 12,
     height: 12,
-    borderRadius: RadiusTokens.full,
+    borderRadius: theme.radius.full,
     borderWidth: 2,
-    borderColor: ColorTokens.background,
+    borderColor: theme.colors.background,
   },
 
   /**
    * Status indicator styles - online
    */
   statusOnline: {
-    backgroundColor: ColorTokens.success,
+    backgroundColor: theme.colors.success,
   },
 
   /**
    * Status indicator styles - offline
    */
   statusOffline: {
-    backgroundColor: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.textSecondary,
   },
 
   /**
    * Status indicator styles - away
    */
   statusAway: {
-    backgroundColor: ColorTokens.warning,
+    backgroundColor: theme.colors.warning,
   },
 
   /**
    * Status indicator styles - busy
    */
   statusBusy: {
-    backgroundColor: ColorTokens.danger,
+    backgroundColor: theme.colors.danger,
   },
 
   /**
@@ -257,24 +257,24 @@ export const avatarNativeStyles = StyleSheet.create({
     position: 'absolute',
     top: -4,
     right: -4,
-    backgroundColor: ColorTokens.danger,
-    borderRadius: RadiusTokens.full,
+    backgroundColor: theme.colors.danger,
+    borderRadius: theme.radius.full,
     minWidth: 20,
     height: 20,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 6,
     borderWidth: 2,
-    borderColor: ColorTokens.background,
+    borderColor: theme.colors.background,
   },
 
   /**
    * Badge text styles
    */
   badgeText: {
-    fontSize: TypographyTokens.fontSizeXs,
+    fontSize: theme.typography.fontSizeXs,
     fontWeight: '600',
-    color: ColorTokens.background,
+    color: theme.colors.background,
     textAlign: 'center',
     lineHeight: 16,
   },
@@ -284,7 +284,7 @@ export const avatarNativeStyles = StyleSheet.create({
    */
   avatarBordered: {
     borderWidth: 2,
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
   },
 
   /**
@@ -323,16 +323,16 @@ export const avatarNativeStyles = StyleSheet.create({
    * Gradient styles
    */
   avatarGradient: {
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
   },
 
   /**
    * Placeholder styles
    */
   avatarPlaceholder: {
-    backgroundColor: ColorTokens.surface,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
     borderStyle: 'dashed',
   },
 
@@ -348,22 +348,22 @@ export const avatarNativeStyles = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: RadiusTokens.full,
+    borderRadius: theme.radius.full,
   },
 
   /**
    * Loading indicator styles
    */
   loadingIndicator: {
-    marginBottom: SpacingTokens.xs,
+    marginBottom: theme.spacing.xs,
   },
 
   /**
    * Loading text styles
    */
   loadingText: {
-    fontSize: TypographyTokens.fontSizeXs,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.fontSizeXs,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
 
@@ -386,7 +386,7 @@ export const avatarNativeStyles = StyleSheet.create({
    */
   avatarHovered: {
     opacity: 0.8,
-    shadowColor: ColorTokens.primary,
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -406,7 +406,7 @@ export const avatarNativeStyles = StyleSheet.create({
    */
   avatarFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
@@ -414,8 +414,8 @@ export const avatarNativeStyles = StyleSheet.create({
    */
   avatarSelected: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    shadowColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -478,7 +478,7 @@ export const getAvatarSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2x
 /**
  * Get avatar variant styles
  */
-export const getAvatarVariantStyles = (variant: 'circle' | 'square' | 'rounded' | 'hexagon' = 'circle') => {
+export const getAvatarVariantStyles = (theme: ThemeTokens, variant: 'circle' | 'square' | 'rounded' | 'hexagon' = 'circle') => {
   switch (variant) {
     case 'circle':
       return {
@@ -486,15 +486,15 @@ export const getAvatarVariantStyles = (variant: 'circle' | 'square' | 'rounded' 
       };
     case 'square':
       return {
-        borderRadius: RadiusTokens.sm,
+        borderRadius: theme.radius.sm,
       };
     case 'rounded':
       return {
-        borderRadius: RadiusTokens.lg,
+        borderRadius: theme.radius.lg,
       };
     case 'hexagon':
       return {
-        borderRadius: RadiusTokens.md,
+        borderRadius: theme.radius.md,
         transform: [{ rotate: '45deg' }],
       };
     default:
@@ -505,7 +505,7 @@ export const getAvatarVariantStyles = (variant: 'circle' | 'square' | 'rounded' 
 /**
  * Get avatar state styles
  */
-export const getAvatarStateStyles = (state: 'default' | 'loading' | 'disabled' | 'hovered' | 'pressed' | 'focused' | 'selected' = 'default') => {
+export const getAvatarStateStyles = (theme: ThemeTokens, state: 'default' | 'loading' | 'disabled' | 'hovered' | 'pressed' | 'focused' | 'selected' = 'default') => {
   switch (state) {
     case 'loading':
       return {
@@ -518,7 +518,7 @@ export const getAvatarStateStyles = (state: 'default' | 'loading' | 'disabled' |
     case 'hovered':
       return {
         opacity: 0.8,
-        shadowColor: ColorTokens.primary,
+        shadowColor: theme.colors.primary,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.2,
         shadowRadius: 8,
@@ -532,13 +532,13 @@ export const getAvatarStateStyles = (state: 'default' | 'loading' | 'disabled' |
     case 'focused':
       return {
         borderWidth: 2,
-        borderColor: ColorTokens.primary,
+        borderColor: theme.colors.primary,
       };
     case 'selected':
       return {
         borderWidth: 2,
-        borderColor: ColorTokens.primary,
-        shadowColor: ColorTokens.primary,
+        borderColor: theme.colors.primary,
+        shadowColor: theme.colors.primary,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.3,
         shadowRadius: 8,
@@ -552,14 +552,14 @@ export const getAvatarStateStyles = (state: 'default' | 'loading' | 'disabled' |
 /**
  * Get status indicator styles
  */
-export const getStatusIndicatorStyles = (status: 'online' | 'offline' | 'away' | 'busy' | undefined, position: 'top-right' | 'bottom-right' | 'top-left' | 'bottom-left' = 'top-right') => {
+export const getStatusIndicatorStyles = (theme: ThemeTokens, status: 'online' | 'offline' | 'away' | 'busy' | undefined, position: 'top-right' | 'bottom-right' | 'top-left' | 'bottom-left' = 'top-right') => {
   if (!status) return {};
 
   const statusColors = {
-    online: ColorTokens.success,
-    offline: ColorTokens.textSecondary,
-    away: ColorTokens.warning,
-    busy: ColorTokens.danger,
+    online: theme.colors.success,
+    offline: theme.colors.textSecondary,
+    away: theme.colors.warning,
+    busy: theme.colors.danger,
   };
 
   const positionStyles = {
@@ -570,13 +570,13 @@ export const getStatusIndicatorStyles = (status: 'online' | 'offline' | 'away' |
   };
 
   return {
-    position: 'absolute' as any,
+    position: 'absolute',
     width: 12,
     height: 12,
     borderRadius: 9999,
     backgroundColor: statusColors[status],
     borderWidth: 2,
-    borderColor: ColorTokens.background,
+    borderColor: theme.colors.background,
     ...positionStyles[position],
   };
 };
@@ -584,14 +584,14 @@ export const getStatusIndicatorStyles = (status: 'online' | 'offline' | 'away' |
 /**
  * Get badge styles
  */
-export const getBadgeStyles = (count?: number) => {
+export const getBadgeStyles = (theme: ThemeTokens, count?: number) => {
   if (!count) return {};
 
   return {
     position: 'absolute' as any,
     top: -4,
     right: -4,
-    backgroundColor: ColorTokens.danger,
+    backgroundColor: theme.colors.danger,
     borderRadius: 9999,
     minWidth: 20,
     height: 20,
@@ -599,27 +599,27 @@ export const getBadgeStyles = (count?: number) => {
     alignItems: 'center' as any,
     paddingHorizontal: 6,
     borderWidth: 2,
-    borderColor: ColorTokens.background,
+    borderColor: theme.colors.background,
   };
 };
 
 /**
  * Get fallback text styles
  */
-export const getFallbackTextStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' = 'md') => {
+export const getFallbackTextStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '2xl' = 'md') => {
   const fontSizes = {
-    xs: TypographyTokens.fontSizeXs,
-    sm: TypographyTokens.fontSizeSm,
-    md: TypographyTokens.fontSizeMd,
-    lg: TypographyTokens.fontSizeLg,
-    xl: TypographyTokens.fontSizeXl,
-    '2xl': TypographyTokens.fontSizeXl,
+    xs: theme.typography.fontSizeXs,
+    sm: theme.typography.fontSizeSm,
+    md: theme.typography.fontSizeMd,
+    lg: theme.typography.fontSizeLg,
+    xl: theme.typography.fontSizeXl,
+    '2xl': theme.typography.fontSizeXl,
   };
 
   return {
     fontSize: fontSizes[size],
     fontWeight: '600',
-    color: ColorTokens.textPrimary,
+    color: theme.colors.textPrimary,
     textAlign: 'center',
   };
 };
@@ -627,7 +627,7 @@ export const getFallbackTextStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | '
 /**
  * Get border styles
  */
-export const getBorderStyles = (bordered?: boolean, borderWidth?: 'thin' | 'medium' | 'thick') => {
+export const getBorderStyles = (theme: ThemeTokens, bordered?: boolean, borderWidth?: 'thin' | 'medium' | 'thick') => {
   if (!bordered) return {};
 
   const borderValues = {
@@ -638,7 +638,7 @@ export const getBorderStyles = (bordered?: boolean, borderWidth?: 'thin' | 'medi
 
   return {
     borderWidth: borderValues[borderWidth || 'medium'],
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
   };
 };
 

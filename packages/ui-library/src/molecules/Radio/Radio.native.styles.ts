@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Radio Native Styles
@@ -17,17 +17,17 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '@qui
  * Comprehensive styling system for radio components
  * using React Native + Unistyles for native performance.
  */
-export const radioNativeStyles = StyleSheet.create({
+export const radioNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base radio container styles
    */
   radioContainer: {
-    display: 'flex' as any,
-    flexDirection: 'row' as any,
-    alignItems: 'flex-start' as any,
-    justifyContent: 'flex-start' as any,
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
     width: '100%',
-    position: 'relative' as any,
+    position: 'relative',
   },
 
   /**
@@ -39,7 +39,7 @@ export const radioNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'flex-start' as any,
-    paddingVertical: SpacingTokens.xs,
+    paddingVertical: theme.spacing.xs,
   },
 
   /**
@@ -49,9 +49,9 @@ export const radioNativeStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderWidth: 2,
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
     borderRadius: 10, // Circular for radio
-    backgroundColor: ColorTokens.surface,
+    backgroundColor: theme.colors.surface,
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
@@ -61,15 +61,15 @@ export const radioNativeStyles = StyleSheet.create({
    * Radio input checked styles
    */
   radioInputChecked: {
-    backgroundColor: ColorTokens.primary,
-    borderColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
    * Radio input focused styles
    */
   radioInputFocused: {
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
     borderWidth: 2,
   },
 
@@ -77,8 +77,8 @@ export const radioNativeStyles = StyleSheet.create({
    * Radio input disabled styles
    */
   radioInputDisabled: {
-    backgroundColor: ColorTokens.textSecondary,
-    borderColor: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.textSecondary,
+    borderColor: theme.colors.textSecondary,
     opacity: 0.6,
   },
 
@@ -86,7 +86,7 @@ export const radioNativeStyles = StyleSheet.create({
    * Radio input error styles
    */
   radioInputError: {
-    borderColor: ColorTokens.danger,
+    borderColor: theme.colors.danger,
     borderWidth: 2,
   },
 
@@ -97,26 +97,26 @@ export const radioNativeStyles = StyleSheet.create({
     width: 8,
     height: 8,
     borderRadius: 4,
-    backgroundColor: ColorTokens.textPrimary,
+    backgroundColor: theme.colors.textPrimary,
   },
 
   /**
    * Radio label styles
    */
   radioLabel: {
-    fontSize: TypographyTokens.fontSizeMd,
-    fontWeight: TypographyTokens.fontWeightNormal,
-    color: ColorTokens.textPrimary,
-    marginLeft: SpacingTokens.sm,
+    fontSize: theme.typography.fontSizeMd,
+    fontWeight: theme.typography.fontWeightNormal,
+    color: theme.colors.textPrimary,
+    marginLeft: theme.spacing.sm,
     flex: 1,
-    lineHeight: TypographyTokens.lineHeightNormal,
+    lineHeight: theme.typography.lineHeightNormal,
   },
 
   /**
    * Radio label disabled styles
    */
   radioLabelDisabled: {
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     opacity: 0.6,
   },
 
@@ -124,75 +124,75 @@ export const radioNativeStyles = StyleSheet.create({
    * Radio label focused styles
    */
   radioLabelFocused: {
-    color: ColorTokens.primary,
+    color: theme.colors.primary,
   },
 
   /**
    * Radio label error styles
    */
   radioLabelError: {
-    color: ColorTokens.danger,
+    color: theme.colors.danger,
   },
 
   /**
    * Radio description styles
    */
   radioDescription: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
-    marginTop: SpacingTokens.xs,
-    marginLeft: SpacingTokens.sm,
-    lineHeight: TypographyTokens.lineHeightNormal,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.xs,
+    marginLeft: theme.spacing.sm,
+    lineHeight: theme.typography.lineHeightNormal,
   },
 
   /**
    * Radio helper text styles
    */
   radioHelperText: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
-    marginTop: SpacingTokens.xs,
-    marginLeft: SpacingTokens.sm,
-    lineHeight: TypographyTokens.lineHeightNormal,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.xs,
+    marginLeft: theme.spacing.sm,
+    lineHeight: theme.typography.lineHeightNormal,
   },
 
   /**
    * Radio error text styles
    */
   radioErrorText: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.danger,
-    marginTop: SpacingTokens.xs,
-    marginLeft: SpacingTokens.sm,
-    lineHeight: TypographyTokens.lineHeightNormal,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.danger,
+    marginTop: theme.spacing.xs,
+    marginLeft: theme.spacing.sm,
+    lineHeight: theme.typography.lineHeightNormal,
   },
 
   /**
    * Size variants
    */
   radioXs: {
-    paddingHorizontal: SpacingTokens.xs,
-    paddingVertical: SpacingTokens.xs,
+    paddingHorizontal: theme.spacing.xs,
+    paddingVertical: theme.spacing.xs,
   },
 
   radioSm: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.sm,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.sm,
   },
 
   radioMd: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
   },
 
   radioLg: {
-    paddingHorizontal: SpacingTokens.lg,
-    paddingVertical: SpacingTokens.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
   },
 
   radioXl: {
-    paddingHorizontal: SpacingTokens.xl,
-    paddingVertical: SpacingTokens.lg,
+    paddingHorizontal: theme.spacing.xl,
+    paddingVertical: theme.spacing.lg,
   },
 
   /**
@@ -265,23 +265,23 @@ export const radioNativeStyles = StyleSheet.create({
    * Label size variants
    */
   radioLabelXs: {
-    fontSize: TypographyTokens.fontSizeXs,
+    fontSize: theme.typography.fontSizeXs,
   },
 
   radioLabelSm: {
-    fontSize: TypographyTokens.fontSizeSm,
+    fontSize: theme.typography.fontSizeSm,
   },
 
   radioLabelMd: {
-    fontSize: TypographyTokens.fontSizeMd,
+    fontSize: theme.typography.fontSizeMd,
   },
 
   radioLabelLg: {
-    fontSize: TypographyTokens.fontSizeLg,
+    fontSize: theme.typography.fontSizeLg,
   },
 
   radioLabelXl: {
-    fontSize: TypographyTokens.fontSizeXl,
+    fontSize: theme.typography.fontSizeXl,
   },
 
   /**
@@ -362,12 +362,12 @@ export const radioNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    paddingVertical: SpacingTokens.md,
+    paddingVertical: theme.spacing.md,
   },
 
   radioLoadingText: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
     fontStyle: 'italic',
   },
 
@@ -375,9 +375,9 @@ export const radioNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   radioErrorFallback: {
-    backgroundColor: ColorTokens.danger,
-    color: ColorTokens.textPrimary,
-    padding: SpacingTokens.md,
+    backgroundColor: theme.colors.danger,
+    color: theme.colors.textPrimary,
+    padding: theme.spacing.md,
     borderRadius: RadiusTokens.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
@@ -405,7 +405,7 @@ export const radioNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    marginRight: SpacingTokens.xs,
+    marginRight: theme.spacing.xs,
   },
 
   /**
@@ -413,21 +413,21 @@ export const radioNativeStyles = StyleSheet.create({
    */
   radioIcon: {
     fontSize: 16,
-    color: ColorTokens.textPrimary,
+    color: theme.colors.textPrimary,
   },
 
   /**
    * Icon checked styles
    */
   radioIconChecked: {
-    color: ColorTokens.primary,
+    color: theme.colors.primary,
   },
 
   /**
    * Icon disabled styles
    */
   radioIconDisabled: {
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     opacity: 0.6,
   },
 });
@@ -485,23 +485,23 @@ export const getRadioInputStyles = (
   };
 
   if (checked) {
-    styles.backgroundColor = ColorTokens.primary;
-    styles.borderColor = ColorTokens.primary;
+    styles.backgroundColor = theme.colors.primary;
+    styles.borderColor = theme.colors.primary;
   }
 
   if (focused) {
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
     styles.borderWidth = 2;
   }
 
   if (disabled) {
-    styles.backgroundColor = ColorTokens.textSecondary;
-    styles.borderColor = ColorTokens.textSecondary;
+    styles.backgroundColor = theme.colors.textSecondary;
+    styles.borderColor = theme.colors.textSecondary;
     styles.opacity = 0.6;
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.danger;
+    styles.borderColor = theme.colors.danger;
     styles.borderWidth = 2;
   }
 
@@ -529,7 +529,7 @@ export const getRadioDotStyles = (
   }
 
   if (disabled) {
-    styles.backgroundColor = ColorTokens.textSecondary;
+    styles.backgroundColor = theme.colors.textSecondary;
   }
 
   return styles;
@@ -553,16 +553,16 @@ export const getRadioLabelStyles = (
   };
 
   if (focused) {
-    styles.color = ColorTokens.primary;
+    styles.color = theme.colors.primary;
   }
 
   if (disabled) {
-    styles.color = ColorTokens.textSecondary;
+    styles.color = theme.colors.textSecondary;
     styles.opacity = 0.6;
   }
 
   if (hasError) {
-    styles.color = ColorTokens.danger;
+    styles.color = theme.colors.danger;
   }
 
   return styles;
@@ -577,7 +577,7 @@ export const getRadioDescriptionStyles = (disabled?: boolean) => {
   };
 
   if (disabled) {
-    styles.color = ColorTokens.textSecondary;
+    styles.color = theme.colors.textSecondary;
     styles.opacity = 0.6;
   }
 
@@ -605,7 +605,7 @@ export const getRadioStateStyles = (focused?: boolean, disabled?: boolean, hasEr
   const styles: any = {};
 
   if (focused) {
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
     styles.borderWidth = 2;
   }
 
@@ -614,7 +614,7 @@ export const getRadioStateStyles = (focused?: boolean, disabled?: boolean, hasEr
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.danger;
+    styles.borderColor = theme.colors.danger;
     styles.borderWidth = 2;
   }
 

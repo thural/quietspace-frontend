@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * DatePicker Native Styles
@@ -17,17 +17,17 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for date picker components
  * using React Native + Unistyles for native performance.
  */
-export const datePickerNativeStyles = StyleSheet.create({
+export const datePickerNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base date picker container styles
    */
   datePickerContainer: {
-    display: 'flex' as any,
-    flexDirection: 'column' as any,
-    alignItems: 'flex-start' as any,
-    justifyContent: 'flex-start' as any,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
     width: '100%',
-    position: 'relative' as any,
+    position: 'relative',
   },
 
   /**
@@ -39,11 +39,11 @@ export const datePickerNativeStyles = StyleSheet.create({
     alignItems: 'center' as any,
     justifyContent: 'space-between' as any,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
-    borderRadius: RadiusTokens.md,
-    backgroundColor: ColorTokens.surface,
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surface,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
     minHeight: 44,
   },
 
@@ -52,10 +52,10 @@ export const datePickerNativeStyles = StyleSheet.create({
    */
   datePickerInput: {
     flex: 1,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
     backgroundColor: 'transparent',
     borderWidth: 0,
     padding: 0,
@@ -65,7 +65,7 @@ export const datePickerNativeStyles = StyleSheet.create({
    * Date picker placeholder styles
    */
   datePickerPlaceholder: {
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     fontStyle: 'italic' as any,
   },
 
@@ -76,7 +76,7 @@ export const datePickerNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    marginLeft: SpacingTokens.sm,
+    marginLeft: theme.spacing.sm,
   },
 
   /**
@@ -85,7 +85,7 @@ export const datePickerNativeStyles = StyleSheet.create({
   datePickerIcon: {
     width: 20,
     height: 20,
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
   },
 
   /**
@@ -98,8 +98,8 @@ export const datePickerNativeStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: ColorTokens.surface,
-    marginLeft: SpacingTokens.sm,
+    backgroundColor: theme.colors.surface,
+    marginLeft: theme.spacing.sm,
   },
 
   /**
@@ -121,9 +121,9 @@ export const datePickerNativeStyles = StyleSheet.create({
    * Date picker calendar container styles
    */
   datePickerCalendarContainer: {
-    backgroundColor: ColorTokens.surface,
-    borderRadius: RadiusTokens.lg,
-    padding: SpacingTokens.md,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: theme.spacing.md,
     maxWidth: '90%',
     maxHeight: '80%',
     minWidth: 320,
@@ -142,10 +142,10 @@ export const datePickerNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'space-between' as any,
-    marginBottom: SpacingTokens.md,
-    paddingBottom: SpacingTokens.sm,
+    marginBottom: theme.spacing.md,
+    paddingBottom: theme.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: ColorTokens.border,
+    borderBottomColor: theme.colors.border,
   },
 
   /**
@@ -156,7 +156,7 @@ export const datePickerNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    gap: SpacingTokens.md,
+    gap: theme.spacing.md,
   },
 
   /**
@@ -169,16 +169,16 @@ export const datePickerNativeStyles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: ColorTokens.surface,
+    backgroundColor: theme.colors.surface,
   },
 
   /**
    * Calendar title styles
    */
   calendarTitle: {
-    fontSize: TypographyTokens.bodyLarge.fontSize,
-    fontWeight: TypographyTokens.bodyLarge.fontWeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.bodyLarge.fontSize,
+    fontWeight: theme.typography.bodyLarge.fontWeight,
+    color: theme.colors.textPrimary,
     textAlign: 'center' as any,
   },
 
@@ -188,7 +188,7 @@ export const datePickerNativeStyles = StyleSheet.create({
   calendarWeekHeader: {
     display: 'flex' as any,
     flexDirection: 'row' as any,
-    marginBottom: SpacingTokens.sm,
+    marginBottom: theme.spacing.sm,
   },
 
   /**
@@ -196,11 +196,11 @@ export const datePickerNativeStyles = StyleSheet.create({
    */
   calendarWeekDay: {
     flex: 1,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    color: theme.colors.textSecondary,
     textAlign: 'center' as any,
-    paddingVertical: SpacingTokens.xs,
+    paddingVertical: theme.spacing.xs,
   },
 
   /**
@@ -209,7 +209,7 @@ export const datePickerNativeStyles = StyleSheet.create({
   calendarDaysGrid: {
     display: 'flex' as any,
     flexDirection: 'column' as any,
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   /**
@@ -218,7 +218,7 @@ export const datePickerNativeStyles = StyleSheet.create({
   calendarWeekRow: {
     display: 'flex' as any,
     flexDirection: 'row' as any,
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   /**
@@ -230,10 +230,10 @@ export const datePickerNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    borderRadius: RadiusTokens.sm,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    color: ColorTokens.textPrimary,
+    borderRadius: theme.radius.sm,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    color: theme.colors.textPrimary,
     backgroundColor: 'transparent',
   },
 
@@ -241,8 +241,8 @@ export const datePickerNativeStyles = StyleSheet.create({
    * Calendar day selected styles
    */
   calendarDaySelected: {
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.textPrimary,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.textPrimary,
   },
 
   /**
@@ -250,15 +250,15 @@ export const datePickerNativeStyles = StyleSheet.create({
    */
   calendarDayToday: {
     borderWidth: 1,
-    borderColor: ColorTokens.primary,
-    color: ColorTokens.primary,
+    borderColor: theme.colors.primary,
+    color: theme.colors.primary,
   },
 
   /**
    * Calendar day disabled styles
    */
   calendarDayDisabled: {
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     opacity: 0.5,
   },
 
@@ -266,28 +266,28 @@ export const datePickerNativeStyles = StyleSheet.create({
    * Calendar day range start styles
    */
   calendarDayRangeStart: {
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.textPrimary,
-    borderTopLeftRadius: RadiusTokens.sm,
-    borderBottomLeftRadius: RadiusTokens.sm,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.textPrimary,
+    borderTopLeftRadius: theme.radius.sm,
+    borderBottomLeftRadius: theme.radius.sm,
   },
 
   /**
    * Calendar day range end styles
    */
   calendarDayRangeEnd: {
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.textPrimary,
-    borderTopRightRadius: RadiusTokens.sm,
-    borderBottomRightRadius: RadiusTokens.sm,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.textPrimary,
+    borderTopRightRadius: theme.radius.sm,
+    borderBottomRightRadius: theme.radius.sm,
   },
 
   /**
    * Calendar day range middle styles
    */
   calendarDayRangeMiddle: {
-    backgroundColor: ColorTokens.primaryHover,
-    color: ColorTokens.textPrimary,
+    backgroundColor: theme.colors.primaryHover,
+    color: theme.colors.textPrimary,
   },
 
   /**
@@ -298,90 +298,90 @@ export const datePickerNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'space-between' as any,
-    marginTop: SpacingTokens.md,
-    paddingTop: SpacingTokens.sm,
+    marginTop: theme.spacing.md,
+    paddingTop: theme.spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: ColorTokens.border,
+    borderTopColor: theme.colors.border,
   },
 
   /**
    * Calendar today button styles
    */
   calendarTodayButton: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.textPrimary,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
   },
 
   /**
    * Calendar close button styles
    */
   calendarCloseButton: {
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.surface,
-    color: ColorTokens.textPrimary,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
+    paddingHorizontal: theme.spacing.md,
+    paddingVertical: theme.spacing.sm,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
   },
 
   /**
    * Size variants
    */
   datePickerXs: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.xs,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.xs,
     minHeight: 32,
-    fontSize: TypographyTokens.caption.fontSize,
+    fontSize: theme.typography.caption.fontSize,
   },
 
   datePickerSm: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.sm,
+    paddingHorizontal: theme.spacing.sm,
+    paddingVertical: theme.spacing.sm,
     minHeight: 36,
-    fontSize: TypographyTokens.bodySmall.fontSize,
+    fontSize: theme.typography.bodySmall.fontSize,
   },
 
   datePickerLg: {
-    paddingHorizontal: SpacingTokens.lg,
-    paddingVertical: SpacingTokens.md,
+    paddingHorizontal: theme.spacing.lg,
+    paddingVertical: theme.spacing.md,
     minHeight: 52,
-    fontSize: TypographyTokens.bodyLarge.fontSize,
+    fontSize: theme.typography.bodyLarge.fontSize,
   },
 
   datePickerXl: {
-    paddingHorizontal: SpacingTokens.xl,
-    paddingVertical: SpacingTokens.lg,
+    paddingHorizontal: theme.spacing.xl,
+    paddingVertical: theme.spacing.lg,
     minHeight: 60,
-    fontSize: TypographyTokens.h4.fontSize,
+    fontSize: theme.typography.h4.fontSize,
   },
 
   /**
    * Variant styles
    */
   datePickerDefault: {
-    backgroundColor: ColorTokens.surface,
-    borderColor: ColorTokens.border,
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
   },
 
   datePickerPrimary: {
-    backgroundColor: ColorTokens.primaryHover,
-    borderColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primaryHover,
+    borderColor: theme.colors.primary,
   },
 
   datePickerSecondary: {
-    backgroundColor: ColorTokens.surface,
-    borderColor: ColorTokens.border,
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
   },
 
   datePickerOutline: {
     backgroundColor: 'transparent',
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
     borderWidth: 2,
   },
 
@@ -395,18 +395,18 @@ export const datePickerNativeStyles = StyleSheet.create({
    * State styles
    */
   datePickerFocused: {
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
     borderWidth: 2,
   },
 
   datePickerDisabled: {
-    backgroundColor: ColorTokens.textSecondary,
-    borderColor: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.textSecondary,
+    borderColor: theme.colors.textSecondary,
     opacity: 0.6,
   },
 
   datePickerError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
     borderWidth: 2,
   },
 
@@ -430,7 +430,7 @@ export const datePickerNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
   },
 
   /**
@@ -443,8 +443,8 @@ export const datePickerNativeStyles = StyleSheet.create({
     right: -2,
     bottom: -2,
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.md,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
     pointerEvents: 'none' as any,
   },
 
@@ -481,10 +481,10 @@ export const datePickerNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   datePickerErrorFallback: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.textPrimary,
-    padding: SpacingTokens.md,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.textPrimary,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -501,38 +501,38 @@ export const getDatePickerSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' =
   switch (size) {
     case 'xs':
       return {
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.xs,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.xs,
         minHeight: 32,
-        fontSize: TypographyTokens.caption.fontSize,
+        fontSize: theme.typography.caption.fontSize,
       };
     case 'sm':
       return {
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.sm,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
         minHeight: 36,
-        fontSize: TypographyTokens.bodySmall.fontSize,
+        fontSize: theme.typography.bodySmall.fontSize,
       };
     case 'lg':
       return {
-        paddingHorizontal: SpacingTokens.lg,
-        paddingVertical: SpacingTokens.md,
+        paddingHorizontal: theme.spacing.lg,
+        paddingVertical: theme.spacing.md,
         minHeight: 52,
-        fontSize: TypographyTokens.bodyLarge.fontSize,
+        fontSize: theme.typography.bodyLarge.fontSize,
       };
     case 'xl':
       return {
-        paddingHorizontal: SpacingTokens.xl,
-        paddingVertical: SpacingTokens.lg,
+        paddingHorizontal: theme.spacing.xl,
+        paddingVertical: theme.spacing.lg,
         minHeight: 60,
-        fontSize: TypographyTokens.h4.fontSize,
+        fontSize: theme.typography.h4.fontSize,
       };
     default:
       return {
-        paddingHorizontal: SpacingTokens.md,
-        paddingVertical: SpacingTokens.sm,
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
         minHeight: 44,
-        fontSize: TypographyTokens.body.fontSize,
+        fontSize: theme.typography.body.fontSize,
       };
   }
 };
@@ -544,18 +544,18 @@ export const getDatePickerVariantStyles = (variant: 'default' | 'primary' | 'sec
   switch (variant) {
     case 'primary':
       return {
-        backgroundColor: ColorTokens.primaryHover,
-        borderColor: ColorTokens.primary,
+        backgroundColor: theme.colors.primaryHover,
+        borderColor: theme.colors.primary,
       };
     case 'secondary':
       return {
-        backgroundColor: ColorTokens.surface,
-        borderColor: ColorTokens.border,
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
       };
     case 'outline':
       return {
         backgroundColor: 'transparent',
-        borderColor: ColorTokens.border,
+        borderColor: theme.colors.border,
         borderWidth: 2,
       };
     case 'ghost':
@@ -566,8 +566,8 @@ export const getDatePickerVariantStyles = (variant: 'default' | 'primary' | 'sec
       };
     default:
       return {
-        backgroundColor: ColorTokens.surface,
-        borderColor: ColorTokens.border,
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.border,
       };
   }
 };
@@ -579,18 +579,18 @@ export const getDatePickerStateStyles = (focused?: boolean, disabled?: boolean, 
   const styles: any = {};
 
   if (focused) {
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
     styles.borderWidth = 2;
   }
 
   if (disabled) {
-    styles.backgroundColor = ColorTokens.disabled;
-    styles.borderColor = ColorTokens.disabled;
+    styles.backgroundColor = theme.colors.disabled;
+    styles.borderColor = theme.colors.disabled;
     styles.opacity = 0.6;
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 2;
   }
 
@@ -626,10 +626,10 @@ export const getCalendarDayStyles = (
 
   // Check if today
   if (date.toDateString() === today.toDateString()) {
-    styles.borderRadius = RadiusTokens.sm;
+    styles.borderRadius = theme.radius.sm;
     styles.borderWidth = 1;
-    styles.borderColor = ColorTokens.primary;
-    styles.color = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
+    styles.color = theme.colors.primary;
   }
 
   // Check if selected (single)

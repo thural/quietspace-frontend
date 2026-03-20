@@ -8,7 +8,8 @@
  * @version 4.0.0 - Native Multiplatform Architecture
  */
 
-import { UnistylesRuntime, createStyleSheet } from 'react-native-unistyles';
+import { StyleSheet } from 'react-native-unistyles';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Input Native Styles
@@ -16,7 +17,7 @@ import { UnistylesRuntime, createStyleSheet } from 'react-native-unistyles';
  * Comprehensive styling system for input components
  * using React Native + Unistyles for native performance.
  */
-export const inputNativeStyles = createStyleSheet((theme) => ({
+export const inputNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base input container styles
    */
@@ -813,7 +814,7 @@ export const getInputStateStyles = (state: 'default' | 'focused' | 'error' | 'su
  */
 export const getPlatformSpecificStyles = () => {
   const { select } = UnistylesRuntime;
-  
+
   if (select('web')) {
     return {
       input: inputNativeStyles.web,
@@ -822,19 +823,19 @@ export const getPlatformSpecificStyles = () => {
       active: inputNativeStyles.activeStyles,
     };
   }
-  
+
   if (select('ios')) {
     return {
       input: inputNativeStyles.ios,
     };
   }
-  
+
   if (select('android')) {
     return {
       input: inputNativeStyles.android,
     };
   }
-  
+
   return {};
 };
 
@@ -843,15 +844,15 @@ export const getPlatformSpecificStyles = () => {
  */
 export const getAccessibilityStyles = (highContrast: boolean, largeText: boolean) => {
   const styles: any = {};
-  
+
   if (highContrast) {
     Object.assign(styles, inputNativeStyles.highContrastMode);
   }
-  
+
   if (largeText) {
     Object.assign(styles, inputNativeStyles.largeText);
   }
-  
+
   return styles;
 };
 

@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../@quiet-space/core-theming/src/public/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Slider Native Styles
@@ -17,17 +17,17 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for slider components
  * using React Native + Unistyles for native performance.
  */
-export const sliderNativeStyles = StyleSheet.create({
+export const sliderNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base slider container styles
    */
   sliderContainer: {
-    display: 'flex' as any,
-    flexDirection: 'column' as any,
-    alignItems: 'flex-start' as any,
-    justifyContent: 'flex-start' as any,
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
     width: '100%',
-    position: 'relative' as any,
+    position: 'relative',
   },
 
   /**
@@ -63,8 +63,8 @@ export const sliderNativeStyles = StyleSheet.create({
    */
   sliderTrack: {
     position: 'absolute' as any,
-    backgroundColor: ColorTokens.border,
-    borderRadius: RadiusTokens.sm,
+    backgroundColor: theme.colors.border,
+    borderRadius: theme.radius.sm,
   },
 
   /**
@@ -94,8 +94,8 @@ export const sliderNativeStyles = StyleSheet.create({
    */
   sliderTrackFilled: {
     position: 'absolute' as any,
-    backgroundColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.sm,
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.radius.sm,
   },
 
   /**
@@ -123,10 +123,10 @@ export const sliderNativeStyles = StyleSheet.create({
    */
   sliderHandle: {
     position: 'absolute' as any,
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.sm,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.sm,
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
@@ -170,7 +170,7 @@ export const sliderNativeStyles = StyleSheet.create({
    * Handle focused styles
    */
   sliderHandleFocused: {
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
     borderWidth: 3,
   },
 
@@ -178,8 +178,8 @@ export const sliderNativeStyles = StyleSheet.create({
    * Handle disabled styles
    */
   sliderHandleDisabled: {
-    backgroundColor: ColorTokens.textSecondary,
-    borderColor: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.textSecondary,
+    borderColor: theme.colors.textSecondary,
     opacity: 0.6,
   },
 
@@ -219,7 +219,7 @@ export const sliderNativeStyles = StyleSheet.create({
    * Mark tick styles
    */
   sliderMarkTick: {
-    backgroundColor: ColorTokens.border,
+    backgroundColor: theme.colors.border,
   },
 
   /**
@@ -245,14 +245,14 @@ export const sliderNativeStyles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: ColorTokens.border,
+    backgroundColor: theme.colors.border,
   },
 
   /**
    * Mark line styles
    */
   sliderMarkLine: {
-    backgroundColor: ColorTokens.border,
+    backgroundColor: theme.colors.border,
   },
 
   /**
@@ -275,8 +275,8 @@ export const sliderNativeStyles = StyleSheet.create({
    * Mark label styles
    */
   sliderMarkLabel: {
-    fontSize: TypographyTokens.fontSizeXs,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.fontSizeXs,
+    color: theme.colors.textSecondary,
     textAlign: 'center' as any,
   },
 
@@ -302,9 +302,9 @@ export const sliderNativeStyles = StyleSheet.create({
    * Slider value styles
    */
   sliderValue: {
-    fontSize: TypographyTokens.fontSizeSm,
-    fontWeight: TypographyTokens.fontWeightMedium,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.fontSizeSm,
+    fontWeight: theme.typography.fontWeightMedium,
+    color: theme.colors.textPrimary,
     textAlign: 'center' as any,
   },
 
@@ -312,14 +312,14 @@ export const sliderNativeStyles = StyleSheet.create({
    * Horizontal value styles
    */
   sliderValueHorizontal: {
-    marginTop: SpacingTokens.xs,
+    marginTop: theme.spacing.xs,
   },
 
   /**
    * Vertical value styles
    */
   sliderValueVertical: {
-    marginLeft: SpacingTokens.xs,
+    marginLeft: theme.spacing.xs,
   },
 
   /**
@@ -327,13 +327,13 @@ export const sliderNativeStyles = StyleSheet.create({
    */
   sliderValueTooltip: {
     position: 'absolute' as any,
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.textPrimary,
-    paddingHorizontal: SpacingTokens.xs,
-    paddingVertical: SpacingTokens.xs / 2,
-    borderRadius: RadiusTokens.sm,
-    fontSize: TypographyTokens.fontSizeXs,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.textPrimary,
+    paddingHorizontal: theme.spacing.xs,
+    paddingVertical: theme.spacing.xs / 2,
+    borderRadius: theme.radius.sm,
+    fontSize: theme.typography.fontSizeXs,
+    fontWeight: theme.typography.fontWeightMedium,
     textAlign: 'center' as any,
   },
 
@@ -498,12 +498,12 @@ export const sliderNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    paddingVertical: SpacingTokens.md,
+    paddingVertical: theme.spacing.md,
   },
 
   sliderLoadingText: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
     fontStyle: 'italic',
   },
 
@@ -511,10 +511,10 @@ export const sliderNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   sliderErrorFallback: {
-    backgroundColor: ColorTokens.danger,
-    color: ColorTokens.textPrimary,
-    padding: SpacingTokens.md,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.danger,
+    color: theme.colors.textPrimary,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -540,16 +540,16 @@ export const sliderNativeStyles = StyleSheet.create({
   volumeSliderContainer: {
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm,
   },
 
   volumeIcon: {
     fontSize: 20,
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
   },
 
   volumeIconMuted: {
-    color: ColorTokens.danger,
+    color: theme.colors.danger,
   },
 
   /**
@@ -557,7 +557,7 @@ export const sliderNativeStyles = StyleSheet.create({
    */
   priceSliderContainer: {
     flexDirection: 'column' as any,
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm,
   },
 
   priceRange: {
@@ -567,14 +567,14 @@ export const sliderNativeStyles = StyleSheet.create({
   },
 
   priceValue: {
-    fontSize: TypographyTokens.fontSizeMd,
-    fontWeight: TypographyTokens.fontWeightMedium,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.fontSizeMd,
+    fontWeight: theme.typography.fontWeightMedium,
+    color: theme.colors.textPrimary,
   },
 
   priceCurrency: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
   },
 });
 
@@ -657,22 +657,22 @@ export const getSliderTrackFilledStyles = (
   // Apply variant colors
   switch (variant) {
     case 'primary':
-      styles.backgroundColor = ColorTokens.primary;
+      styles.backgroundColor = theme.colors.primary;
       break;
     case 'secondary':
-      styles.backgroundColor = ColorTokens.textSecondary;
+      styles.backgroundColor = theme.colors.textSecondary;
       break;
     case 'success':
-      styles.backgroundColor = ColorTokens.success;
+      styles.backgroundColor = theme.colors.success;
       break;
     case 'warning':
-      styles.backgroundColor = ColorTokens.warning;
+      styles.backgroundColor = theme.colors.warning;
       break;
     case 'danger':
-      styles.backgroundColor = ColorTokens.danger;
+      styles.backgroundColor = theme.colors.danger;
       break;
     default:
-      styles.backgroundColor = ColorTokens.primary;
+      styles.backgroundColor = theme.colors.primary;
   }
 
   // Apply size based on orientation
@@ -708,28 +708,28 @@ export const getSliderHandleStyles = (
   // Apply variant colors
   switch (variant) {
     case 'primary':
-      styles.backgroundColor = ColorTokens.primary;
-      styles.borderColor = ColorTokens.primary;
+      styles.backgroundColor = theme.colors.primary;
+      styles.borderColor = theme.colors.primary;
       break;
     case 'secondary':
-      styles.backgroundColor = ColorTokens.textSecondary;
-      styles.borderColor = ColorTokens.textSecondary;
+      styles.backgroundColor = theme.colors.textSecondary;
+      styles.borderColor = theme.colors.textSecondary;
       break;
     case 'success':
-      styles.backgroundColor = ColorTokens.success;
-      styles.borderColor = ColorTokens.success;
+      styles.backgroundColor = theme.colors.success;
+      styles.borderColor = theme.colors.success;
       break;
     case 'warning':
-      styles.backgroundColor = ColorTokens.warning;
-      styles.borderColor = ColorTokens.warning;
+      styles.backgroundColor = theme.colors.warning;
+      styles.borderColor = theme.colors.warning;
       break;
     case 'danger':
-      styles.backgroundColor = ColorTokens.danger;
-      styles.borderColor = ColorTokens.danger;
+      styles.backgroundColor = theme.colors.danger;
+      styles.borderColor = theme.colors.danger;
       break;
     default:
-      styles.backgroundColor = ColorTokens.primary;
-      styles.borderColor = ColorTokens.primary;
+      styles.backgroundColor = theme.colors.primary;
+      styles.borderColor = theme.colors.primary;
   }
 
   if (focused) {
@@ -737,8 +737,8 @@ export const getSliderHandleStyles = (
   }
 
   if (disabled) {
-    styles.backgroundColor = ColorTokens.textSecondary;
-    styles.borderColor = ColorTokens.textSecondary;
+    styles.backgroundColor = theme.colors.textSecondary;
+    styles.borderColor = theme.colors.textSecondary;
     styles.opacity = 0.6;
   }
 

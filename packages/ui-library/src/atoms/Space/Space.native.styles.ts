@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Space Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for space components
  * using React Native + Unistyles for native performance.
  */
-export const spaceNativeStyles = StyleSheet.create({
+export const spaceNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base space container styles
    */
@@ -161,15 +161,15 @@ export const spaceNativeStyles = StyleSheet.create({
    */
   spaceFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.sm,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.sm,
   },
 
   /**
    * Error state styles
    */
   spaceError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
     borderWidth: 1,
   },
 
@@ -199,8 +199,8 @@ export const spaceNativeStyles = StyleSheet.create({
    * Split text styles
    */
   spaceSplitText: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    color: theme.colors.textSecondary,
     textAlign: 'center',
   },
 });
@@ -305,7 +305,7 @@ export const getSpaceJustifyStyles = (justify: 'start' | 'center' | 'end' | 'bet
 /**
  * Get spacing value
  */
-export const getSpaceSpacingValue = (size?: number | string): string => {
+export const getSpaceSpacingValue = (theme: ThemeTokens, size?: number | string): string => {
   if (typeof size === 'number') {
     return `${size}px`;
   }
@@ -313,23 +313,23 @@ export const getSpaceSpacingValue = (size?: number | string): string => {
   // Handle theme spacing tokens
   switch (size) {
     case 'xs':
-      return `${SpacingTokens.xs}px`;
+      return `${theme.spacing.xs}px`;
     case 'sm':
-      return `${SpacingTokens.sm}px`;
+      return `${theme.spacing.sm}px`;
     case 'md':
-      return `${SpacingTokens.md}px`;
+      return `${theme.spacing.md}px`;
     case 'lg':
-      return `${SpacingTokens.lg}px`;
+      return `${theme.spacing.lg}px`;
     case 'xl':
-      return `${SpacingTokens.xl}px`;
+      return `${theme.spacing.xl}px`;
     case '2xl':
-      return `${SpacingTokens.xxl}px`;
+      return `${theme.spacing.xxl}px`;
     case '3xl':
-      return `${SpacingTokens.xxxl}px`;
+      return `${theme.spacing.xxxl}px`;
     case '4xl':
-      return `${SpacingTokens.xxxxl}px`;
+      return `${theme.spacing.xxxxl}px`;
     default:
-      return `${size || SpacingTokens.md}px`;
+      return `${size || theme.spacing.md}px`;
   }
 };
 
@@ -337,30 +337,37 @@ export const getSpaceSpacingValue = (size?: number | string): string => {
  * Get item spacing styles
  */
 export const getSpaceItemStyles = (
+  theme: ThemeTokens,
   index: number,
   totalItems: number,
   direction: 'horizontal' | 'vertical' | 'both' = 'horizontal',
-  size?: number | string
-) => {
-  const spacingValue = getSpaceSpacingValue(size);
+  size?: number | string,
+  split?: boolean
+): any => {
   const styles: any = {};
 
-  // Direction-based margin handling
-  if (direction === 'horizontal') {
-    if (index > 0) {
-      styles.marginLeft = spacingValue;
+  if (split && index > 0 && index < totalItems - 1) {
+    styles.marginLeft = getSpaceSpacingValue(theme, size);
+    if (direction === 'vertical') {
+      styles.marginTop = getSpaceSpacingValue(theme, size);
     }
-  } else if (direction === 'vertical') {
-    if (index > 0) {
-      styles.marginTop = spacingValue;
+  } else if (split && index === 0) {
+    if (direction === 'vertical') {
+      styles.marginTop = getSpaceSpacingValue(theme, size);
     }
-  } else {
-    // both - add margin on both sides except first and last
-    if (index > 0) {
-      styles.marginLeft = spacingValue;
+  } else if (split && index === totalItems - 1) {
+    styles.marginLeft = getSpaceSpacingValue(theme, size);
+    if (direction === 'vertical') {
+      styles.marginTop = getSpaceSpacingValue(theme, size);
     }
-    if (index < totalItems - 1) {
-      styles.marginRight = spacingValue;
+  } else if (!split && index > 0) {
+    if (direction === 'horizontal') {
+      styles.marginLeft = getSpaceSpacingValue(theme, size);
+    } else if (direction === 'vertical') {
+      styles.marginTop = getSpaceSpacingValue(theme, size);
+    } else {
+      styles.marginLeft = getSpaceSpacingValue(theme, size);
+      styles.marginTop = getSpaceSpacingValue(theme, size);
     }
   }
 
@@ -370,8 +377,8 @@ export const getSpaceItemStyles = (
 /**
  * Get split item styles
  */
-export const getSpaceSplitItemStyles = (direction: 'horizontal' | 'vertical' | 'both' = 'horizontal', size?: number | string) => {
-  const spacingValue = getSpaceSpacingValue(size);
+export const getSpaceSplitItemStyles = (theme: ThemeTokens, direction: 'horizontal' | 'vertical' | 'both' = 'horizontal', size?: number | string) => {
+  const spacingValue = getSpaceSpacingValue(theme, size);
   const styles: any = {
     display: 'flex' as any,
     alignItems: 'center',
@@ -390,14 +397,15 @@ export const getSpaceSplitItemStyles = (direction: 'horizontal' | 'vertical' | '
  * Get container styles
  */
 export const getSpaceContainerStyles = (
+  theme: ThemeTokens,
   direction: 'horizontal' | 'vertical' | 'both' = 'horizontal',
   wrap: boolean = false,
   align: 'start' | 'center' | 'end' | 'stretch' | 'baseline' = 'center',
   justify: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly' = 'start'
 ) => {
-  const directionStyles = getSpaceDirectionStyles(direction);
-  const alignStyles = getSpaceAlignStyles(align);
-  const justifyStyles = getSpaceJustifyStyles(justify);
+  const directionStyles = getSpaceDirectionStyles(theme, direction);
+  const alignStyles = getSpaceAlignStyles(theme, align);
+  const justifyStyles = getSpaceJustifyStyles(theme, justify);
 
   const styles: any = {
     display: 'flex' as any,
@@ -417,7 +425,7 @@ export const getSpaceContainerStyles = (
 /**
  * Get state styles
  */
-export const getSpaceStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getSpaceStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -426,8 +434,8 @@ export const getSpaceStateStyles = (hovered?: boolean, focused?: boolean, disabl
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
-    styles.borderRadius = RadiusTokens.sm;
+    styles.borderColor = theme.colors.primary;
+    styles.borderRadius = theme.radius.sm;
   }
 
   if (disabled) {
@@ -435,7 +443,7 @@ export const getSpaceStateStyles = (hovered?: boolean, focused?: boolean, disabl
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 1;
   }
 
@@ -445,17 +453,17 @@ export const getSpaceStateStyles = (hovered?: boolean, focused?: boolean, disabl
 /**
  * Get responsive space styles
  */
-export const getResponsiveSpaceStyles = (screenWidth: number) => {
+export const getResponsiveSpaceStyles = (theme: ThemeTokens, screenWidth: number) => {
   // Adjust space styles based on screen width
   if (screenWidth < 768) {
     return {
-      paddingHorizontal: SpacingTokens.sm,
-      paddingVertical: SpacingTokens.sm,
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.sm,
     };
   } else if (screenWidth < 1024) {
     return {
-      paddingHorizontal: SpacingTokens.md,
-      paddingVertical: SpacingTokens.md,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.md,
     };
   }
 
@@ -465,10 +473,10 @@ export const getResponsiveSpaceStyles = (screenWidth: number) => {
 /**
  * Get split text styles
  */
-export const getSpaceSplitTextStyles = () => {
+export const getSpaceSplitTextStyles = (theme: ThemeTokens) => {
   return {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    color: theme.colors.textSecondary,
     textAlign: 'center' as any,
   };
 };
@@ -491,7 +499,7 @@ export const getSpaceWrapStyles = (wrap: boolean = false) => {
  */
 export const getSpaceBothDirectionStyles = (size?: number | string) => {
   const spacingValue = getSpaceSpacingValue(size);
-  
+
   return {
     flexDirection: 'row' as any,
     flexWrap: 'wrap' as any,

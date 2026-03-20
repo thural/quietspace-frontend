@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Switch Native Styles
@@ -17,25 +17,25 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '@qui
  * Comprehensive styling system for switch components
  * using React Native + Unistyles for native performance.
  */
-export const switchNativeStyles = StyleSheet.create({
+export const switchNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base switch container styles
    */
   switchContainer: {
-    display: 'flex' as any,
-    flexDirection: 'row' as any,
+    display: 'flex',
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'flex-start' as any,
+    justifyContent: 'flex-start',
   },
 
   /**
    * Switch label styles
    */
   switchLabel: {
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
     textAlign: 'left' as any,
   },
 
@@ -43,18 +43,18 @@ export const switchNativeStyles = StyleSheet.create({
    * Small label styles
    */
   switchLabelSm: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
   },
 
   /**
    * Large label styles
    */
   switchLabelLg: {
-    fontSize: TypographyTokens.bodyLarge.fontSize,
-    fontWeight: TypographyTokens.bodyLarge.fontWeight,
-    lineHeight: TypographyTokens.bodyLarge.lineHeight,
+    fontSize: theme.typography.bodyLarge.fontSize,
+    fontWeight: theme.typography.bodyLarge.fontWeight,
+    lineHeight: theme.typography.bodyLarge.lineHeight,
   },
 
   /**
@@ -103,7 +103,7 @@ export const switchNativeStyles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: ColorTokens.border,
+    backgroundColor: theme.colors.border,
     transition: 'all 0.2s ease-in-out',
     borderRadius: 24,
   },
@@ -126,14 +126,14 @@ export const switchNativeStyles = StyleSheet.create({
    * Checked slider styles
    */
   switchSliderChecked: {
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
   },
 
   /**
    * Disabled slider styles
    */
   switchSliderDisabled: {
-    backgroundColor: ColorTokens.disabled,
+    backgroundColor: theme.colors.disabled,
     cursor: 'not-allowed' as any,
     opacity: 0.6,
   },
@@ -148,7 +148,7 @@ export const switchNativeStyles = StyleSheet.create({
     width: 18,
     left: 3,
     bottom: 3,
-    backgroundColor: ColorTokens.white,
+    backgroundColor: theme.colors.white,
     transition: 'all 0.2s ease-in-out',
     borderRadius: 50,
   },
@@ -213,15 +213,15 @@ export const switchNativeStyles = StyleSheet.create({
    */
   switchFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.sm,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.sm,
   },
 
   /**
    * Error state styles
    */
   switchError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
     borderWidth: 1,
   },
 
@@ -236,10 +236,10 @@ export const switchNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   switchErrorFallback: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.white,
-    padding: SpacingTokens.sm,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -279,21 +279,21 @@ export const getSwitchLabelSizeStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
   switch (size) {
     case 'sm':
       return {
-        fontSize: TypographyTokens.bodySmall.fontSize,
-        fontWeight: TypographyTokens.bodySmall.fontWeight,
-        lineHeight: TypographyTokens.bodySmall.lineHeight,
+        fontSize: theme.typography.bodySmall.fontSize,
+        fontWeight: theme.typography.bodySmall.fontWeight,
+        lineHeight: theme.typography.bodySmall.lineHeight,
       };
     case 'lg':
       return {
-        fontSize: TypographyTokens.bodyLarge.fontSize,
-        fontWeight: TypographyTokens.bodyLarge.fontWeight,
-        lineHeight: TypographyTokens.bodyLarge.lineHeight,
+        fontSize: theme.typography.bodyLarge.fontSize,
+        fontWeight: theme.typography.bodyLarge.fontWeight,
+        lineHeight: theme.typography.bodyLarge.lineHeight,
       };
     default:
       return {
-        fontSize: TypographyTokens.body.fontSize,
-        fontWeight: TypographyTokens.body.fontWeight,
-        lineHeight: TypographyTokens.body.lineHeight,
+        fontSize: theme.typography.body.fontSize,
+        fontWeight: theme.typography.body.fontWeight,
+        lineHeight: theme.typography.body.lineHeight,
       };
   }
 };
@@ -376,13 +376,13 @@ export const getSwitchSliderStateStyles = (checked: boolean = false, disabled: b
   const styles: any = {};
 
   if (checked) {
-    styles.backgroundColor = ColorTokens.primary;
+    styles.backgroundColor = theme.colors.primary;
   } else {
-    styles.backgroundColor = ColorTokens.border;
+    styles.backgroundColor = theme.colors.border;
   }
 
   if (disabled) {
-    styles.backgroundColor = ColorTokens.disabled;
+    styles.backgroundColor = theme.colors.disabled;
     styles.opacity = 0.6;
   }
 
@@ -401,8 +401,8 @@ export const getSwitchStateStyles = (hovered?: boolean, focused?: boolean, disab
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
-    styles.borderRadius = RadiusTokens.sm;
+    styles.borderColor = theme.colors.primary;
+    styles.borderRadius = theme.radius.sm;
   }
 
   if (disabled) {
@@ -410,7 +410,7 @@ export const getSwitchStateStyles = (hovered?: boolean, focused?: boolean, disab
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 1;
   }
 

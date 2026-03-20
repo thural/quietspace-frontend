@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Container Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for container components
  * using React Native + Unistyles for native performance.
  */
-export const containerNativeStyles = StyleSheet.create({
+export const containerNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base container styles
    */
@@ -102,70 +102,70 @@ export const containerNativeStyles = StyleSheet.create({
    * Container padding styles - extra small
    */
   containerPaddingXs: {
-    padding: SpacingTokens.xs,
+    padding: theme.spacing.xs,
   },
 
   /**
    * Container padding styles - small
    */
   containerPaddingSm: {
-    padding: SpacingTokens.sm,
+    padding: theme.spacing.sm,
   },
 
   /**
    * Container padding styles - medium
    */
   containerPaddingMd: {
-    padding: SpacingTokens.md,
+    padding: theme.spacing.md,
   },
 
   /**
    * Container padding styles - large
    */
   containerPaddingLg: {
-    padding: SpacingTokens.lg,
+    padding: theme.spacing.lg,
   },
 
   /**
    * Container padding styles - extra large
    */
   containerPaddingXl: {
-    padding: SpacingTokens.xl,
+    padding: theme.spacing.xl,
   },
 
   /**
    * Container margin styles - extra small
    */
   containerMarginXs: {
-    margin: SpacingTokens.xs,
+    margin: theme.spacing.xs,
   },
 
   /**
    * Container margin styles - small
    */
   containerMarginSm: {
-    margin: SpacingTokens.sm,
+    margin: theme.spacing.sm,
   },
 
   /**
    * Container margin styles - medium
    */
   containerMarginMd: {
-    margin: SpacingTokens.md,
+    margin: theme.spacing.md,
   },
 
   /**
    * Container margin styles - large
    */
   containerMarginLg: {
-    margin: SpacingTokens.lg,
+    margin: theme.spacing.lg,
   },
 
   /**
    * Container margin styles - extra large
    */
   containerMarginXl: {
-    margin: SpacingTokens.xl,
+    margin: theme.spacing.xl,
   },
 
   /**
@@ -286,7 +286,7 @@ export const containerNativeStyles = StyleSheet.create({
    */
   containerFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
@@ -307,11 +307,11 @@ export const containerNativeStyles = StyleSheet.create({
    * Error state styles
    */
   containerError: {
-    backgroundColor: ColorTokens.errorBackground,
+    backgroundColor: theme.colors.errorBackground,
     borderWidth: 1,
-    borderColor: ColorTokens.error,
-    borderRadius: RadiusTokens.md,
-    padding: SpacingTokens.md,
+    borderColor: theme.colors.error,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
   },
 
   /**
@@ -340,19 +340,19 @@ export const containerNativeStyles = StyleSheet.create({
    * Background color variants
    */
   containerBackgroundPrimary: {
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
   },
 
   containerBackgroundSecondary: {
-    backgroundColor: ColorTokens.secondary,
+    backgroundColor: theme.colors.secondary,
   },
 
   containerBackgroundSurface: {
-    backgroundColor: ColorTokens.surface,
+    backgroundColor: theme.colors.surface,
   },
 
   containerBackgroundMuted: {
-    backgroundColor: ColorTokens.backgroundMuted,
+    backgroundColor: theme.colors.backgroundMuted,
   },
 
   /**
@@ -363,19 +363,19 @@ export const containerNativeStyles = StyleSheet.create({
   },
 
   containerBorderRadiusSm: {
-    borderRadius: RadiusTokens.sm,
+    borderRadius: theme.radius.sm,
   },
 
   containerBorderRadiusMd: {
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
   },
 
   containerBorderRadiusLg: {
-    borderRadius: RadiusTokens.lg,
+    borderRadius: theme.radius.lg,
   },
 
   containerBorderRadiusXl: {
-    borderRadius: RadiusTokens.xl,
+    borderRadius: theme.radius.xl,
   },
 
   containerBorderRadiusFull: {
@@ -394,7 +394,7 @@ export const containerNativeStyles = StyleSheet.create({
   },
 
   containerShadowSm: {
-    shadowColor: ColorTokens.shadow,
+    shadowColor: theme.colors.shadow,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.1,
     shadowRadius: 2,
@@ -402,7 +402,7 @@ export const containerNativeStyles = StyleSheet.create({
   },
 
   containerShadowMd: {
-    shadowColor: ColorTokens.shadow,
+    shadowColor: theme.colors.shadow,
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
@@ -410,7 +410,7 @@ export const containerNativeStyles = StyleSheet.create({
   },
 
   containerShadowLg: {
-    shadowColor: ColorTokens.shadow,
+    shadowColor: theme.colors.shadow,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
@@ -418,7 +418,7 @@ export const containerNativeStyles = StyleSheet.create({
   },
 
   containerShadowXl: {
-    shadowColor: ColorTokens.shadow,
+    shadowColor: theme.colors.shadow,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.25,
     shadowRadius: 16,
@@ -493,7 +493,7 @@ export const getContainerSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 
 /**
  * Get container padding styles
  */
-export const getContainerPaddingStyles = (padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
+export const getContainerPaddingStyles = (theme: ThemeTokens, padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
   if (!padding) return {};
 
   if (typeof padding === 'string') {
@@ -501,23 +501,23 @@ export const getContainerPaddingStyles = (padding?: 'xs' | 'sm' | 'md' | 'lg' | 
     switch (padding) {
       case 'xs':
         return {
-          padding: SpacingTokens.xs,
+          padding: theme.spacing.xs,
         };
       case 'sm':
         return {
-          padding: SpacingTokens.sm,
+          padding: theme.spacing.sm,
         };
       case 'md':
         return {
-          padding: SpacingTokens.md,
+          padding: theme.spacing.md,
         };
       case 'lg':
         return {
-          padding: SpacingTokens.lg,
+          padding: theme.spacing.lg,
         };
       case 'xl':
         return {
-          padding: SpacingTokens.xl,
+          padding: theme.spacing.xl,
         };
       default:
         return {
@@ -532,7 +532,7 @@ export const getContainerPaddingStyles = (padding?: 'xs' | 'sm' | 'md' | 'lg' | 
 /**
  * Get container margin styles
  */
-export const getContainerMarginStyles = (margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
+export const getContainerMarginStyles = (theme: ThemeTokens, margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
   if (!margin) return {};
 
   if (typeof margin === 'string') {
@@ -540,23 +540,23 @@ export const getContainerMarginStyles = (margin?: 'xs' | 'sm' | 'md' | 'lg' | 'x
     switch (margin) {
       case 'xs':
         return {
-          margin: SpacingTokens.xs,
+          margin: theme.spacing.xs,
         };
       case 'sm':
         return {
-          margin: SpacingTokens.sm,
+          margin: theme.spacing.sm,
         };
       case 'md':
         return {
-          margin: SpacingTokens.md,
+          margin: theme.spacing.md,
         };
       case 'lg':
         return {
-          margin: SpacingTokens.lg,
+          margin: theme.spacing.lg,
         };
       case 'xl':
         return {
-          margin: SpacingTokens.xl,
+          margin: theme.spacing.xl,
         };
       case 'none':
         return {
@@ -649,7 +649,7 @@ export const getContainerDimensionStyles = (maxWidth?: string, minWidth?: string
 /**
  * Get container state styles
  */
-export const getContainerStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, loading?: boolean, hasError?: boolean) => {
+export const getContainerStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, loading?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -658,7 +658,7 @@ export const getContainerStateStyles = (hovered?: boolean, focused?: boolean, di
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
   }
 
   if (disabled) {
@@ -670,11 +670,11 @@ export const getContainerStateStyles = (hovered?: boolean, focused?: boolean, di
   }
 
   if (hasError) {
-    styles.backgroundColor = ColorTokens.errorBackground;
+    styles.backgroundColor = theme.colors.errorBackground;
     styles.borderWidth = 1;
-    styles.borderColor = ColorTokens.error;
-    styles.borderRadius = RadiusTokens.md;
-    styles.padding = SpacingTokens.md;
+    styles.borderColor = theme.colors.error;
+    styles.borderRadius = theme.radius.md;
+    styles.padding = theme.spacing.md;
   }
 
   return styles;
@@ -683,26 +683,26 @@ export const getContainerStateStyles = (hovered?: boolean, focused?: boolean, di
 /**
  * Get container background styles
  */
-export const getContainerBackgroundStyles = (backgroundColor?: string) => {
+export const getContainerBackgroundStyles = (theme: ThemeTokens, backgroundColor?: string) => {
   if (!backgroundColor) return {};
 
   // Handle predefined color strings
   switch (backgroundColor) {
     case 'primary':
       return {
-        backgroundColor: ColorTokens.primary,
+        backgroundColor: theme.colors.primary,
       };
     case 'secondary':
       return {
-        backgroundColor: ColorTokens.secondary,
+        backgroundColor: theme.colors.secondary,
       };
     case 'surface':
       return {
-        backgroundColor: ColorTokens.surface,
+        backgroundColor: theme.colors.surface,
       };
     case 'muted':
       return {
-        backgroundColor: ColorTokens.backgroundMuted,
+        backgroundColor: theme.colors.backgroundMuted,
       };
     default:
       return {
@@ -714,7 +714,7 @@ export const getContainerBackgroundStyles = (backgroundColor?: string) => {
 /**
  * Get container border styles
  */
-export const getContainerBorderStyles = (borderRadius?: string) => {
+export const getContainerBorderStyles = (theme: ThemeTokens, borderRadius?: 'none' | 'sm' | 'md' | 'lg' | 'xl' | 'full' | string) => {
   if (!borderRadius) return {};
 
   // Handle predefined radius strings
@@ -725,19 +725,19 @@ export const getContainerBorderStyles = (borderRadius?: string) => {
       };
     case 'sm':
       return {
-        borderRadius: RadiusTokens.sm,
+        borderRadius: theme.radius.sm,
       };
     case 'md':
       return {
-        borderRadius: RadiusTokens.md,
+        borderRadius: theme.radius.md,
       };
     case 'lg':
       return {
-        borderRadius: RadiusTokens.lg,
+        borderRadius: theme.radius.lg,
       };
     case 'xl':
       return {
-        borderRadius: RadiusTokens.xl,
+        borderRadius: theme.radius.xl,
       };
     case 'full':
       return {
@@ -753,10 +753,9 @@ export const getContainerBorderStyles = (borderRadius?: string) => {
 /**
  * Get container shadow styles
  */
-export const getContainerShadowStyles = (boxShadow?: string) => {
+export const getContainerShadowStyles = (theme: ThemeTokens, boxShadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl') => {
   if (!boxShadow) return {};
 
-  // Handle predefined shadow strings
   switch (boxShadow) {
     case 'none':
       return {
@@ -768,7 +767,7 @@ export const getContainerShadowStyles = (boxShadow?: string) => {
       };
     case 'sm':
       return {
-        shadowColor: ColorTokens.shadow,
+        shadowColor: theme.colors.shadow,
         shadowOffset: { width: 0, height: 1 },
         shadowOpacity: 0.1,
         shadowRadius: 2,
@@ -776,7 +775,7 @@ export const getContainerShadowStyles = (boxShadow?: string) => {
       };
     case 'md':
       return {
-        shadowColor: ColorTokens.shadow,
+        shadowColor: theme.colors.shadow,
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.15,
         shadowRadius: 4,
@@ -784,7 +783,7 @@ export const getContainerShadowStyles = (boxShadow?: string) => {
       };
     case 'lg':
       return {
-        shadowColor: ColorTokens.shadow,
+        shadowColor: theme.colors.shadow,
         shadowOffset: { width: 0, height: 4 },
         shadowOpacity: 0.2,
         shadowRadius: 8,
@@ -792,7 +791,7 @@ export const getContainerShadowStyles = (boxShadow?: string) => {
       };
     case 'xl':
       return {
-        shadowColor: ColorTokens.shadow,
+        shadowColor: theme.colors.shadow,
         shadowOffset: { width: 0, height: 8 },
         shadowOpacity: 0.25,
         shadowRadius: 16,
@@ -823,12 +822,12 @@ export const getContainerInteractiveStyles = (interactive?: boolean, draggable?:
 /**
  * Get responsive container styles
  */
-export const getResponsiveContainerStyles = (screenWidth: number) => {
+export const getResponsiveContainerStyles = (theme: ThemeTokens, screenWidth: number) => {
   // Adjust container styles based on screen width
   if (screenWidth < 768) {
     return {
-      padding: SpacingTokens.sm,
-      margin: SpacingTokens.xs,
+      padding: theme.spacing.sm,
+      margin: theme.spacing.xs,
     };
   }
 
