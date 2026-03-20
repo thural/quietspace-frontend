@@ -1,8 +1,10 @@
 /**
- * Minimal RSD Entry Point for Testing
+ * RSD UI Library Minimal Entry Point
  * 
- * Only includes the RSD Button component to avoid
- * TypeScript errors from existing codebase
+ * Minimal React Strict DOM (RSD) exports for optimized bundle size.
+ * 
+ * @author QuietSpace UI Library
+ * @version 4.0.0 - RSD Multiplatform Architecture
  */
 
 // 🚀 RSD Multiplatform Components
@@ -10,7 +12,6 @@ export { Button as RsdButton, type IButtonProps as IRsdButtonProps, type IButton
 
 // 🎯 RSD Shared Infrastructure
 export { BaseClassComponent, type IBaseComponentProps, type IBaseComponentState } from './shared/base/BaseClassComponent';
-export { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from './shared/themes/tokens';
 
 // 📦 Default export for convenience
 export { Button as default } from './atoms/Button/Button.rsd';
