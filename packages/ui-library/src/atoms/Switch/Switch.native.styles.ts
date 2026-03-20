@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '@quiet-space/core-theming';
 
 /**
  * Switch Native Styles

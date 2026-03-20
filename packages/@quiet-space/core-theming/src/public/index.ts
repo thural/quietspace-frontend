@@ -22,6 +22,8 @@ export type { IPerformanceMonitoringService } from './services/IPerformanceMonit
 export type { IErrorRecoveryService } from './services/IErrorRecoveryService';
 export type { ICachingService } from './services/ICachingService';
 export type { IHealthCheckService } from './services/IHealthCheckService';
+export type { IThemeMerger } from './merger/ThemeMerger';
+export type { IThemeAccessibilityComputer } from './accessibility/ThemeAccessibilityComputer';
 
 // Enhancement interfaces - Dedicated enhancement interface exports
 export type { IEnhancementComputer, EnhancementContext, IEnhancementComputerRegistry } from './enhancement/IEnhancementInterfaces';
