@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Progress Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for progress components
  * using React Native + Unistyles for native performance.
  */
-export const progressNativeStyles = StyleSheet.create({
+export const progressNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base progress container styles
    */
@@ -33,8 +33,8 @@ export const progressNativeStyles = StyleSheet.create({
    */
   progressBarContainer: {
     position: 'relative' as any,
-    backgroundColor: ColorTokens.backgroundLight,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.backgroundLight,
+    borderRadius: theme.radius.md,
     overflow: 'hidden' as any,
     width: '100%',
     height: 8,
@@ -73,8 +73,8 @@ export const progressNativeStyles = StyleSheet.create({
    */
   progressBar: {
     height: '100%',
-    backgroundColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
     transition: 'width 0.3s ease-in-out',
   },
 
@@ -110,35 +110,35 @@ export const progressNativeStyles = StyleSheet.create({
    * Progress bar success variant
    */
   progressBarSuccess: {
-    backgroundColor: ColorTokens.success,
+    backgroundColor: theme.colors.success,
   },
 
   /**
    * Progress bar error variant
    */
   progressBarError: {
-    backgroundColor: ColorTokens.error,
+    backgroundColor: theme.colors.error,
   },
 
   /**
    * Progress bar warning variant
    */
   progressBarWarning: {
-    backgroundColor: ColorTokens.warning,
+    backgroundColor: theme.colors.warning,
   },
 
   /**
    * Progress bar info variant
    */
   progressBarInfo: {
-    backgroundColor: ColorTokens.info,
+    backgroundColor: theme.colors.info,
   },
 
   /**
    * Progress bar secondary variant
    */
   progressBarSecondary: {
-    backgroundColor: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.textSecondary,
   },
 
   /**
@@ -174,18 +174,18 @@ export const progressNativeStyles = StyleSheet.create({
    * Progress round shape
    */
   progressRound: {
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
   },
 
   /**
    * Progress text styles
    */
   progressText: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
-    color: ColorTokens.textPrimary,
-    marginTop: SpacingTokens.xs,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
+    color: theme.colors.textPrimary,
+    marginTop: theme.spacing.xs,
     textAlign: 'left' as any,
   },
 
@@ -193,11 +193,11 @@ export const progressNativeStyles = StyleSheet.create({
    * Progress label styles
    */
   progressLabel: {
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
-    marginTop: SpacingTokens.sm,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
+    marginTop: theme.spacing.sm,
     textAlign: 'left' as any,
   },
 
@@ -205,11 +205,11 @@ export const progressNativeStyles = StyleSheet.create({
    * Progress description styles
    */
   progressDescription: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
-    color: ColorTokens.textSecondary,
-    marginTop: SpacingTokens.xs,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.xs,
     textAlign: 'left' as any,
   },
 
@@ -242,10 +242,10 @@ export const progressNativeStyles = StyleSheet.create({
    */
   progressCircularText: {
     position: 'absolute' as any,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
     textAlign: 'center' as any,
   },
 
@@ -264,10 +264,10 @@ export const progressNativeStyles = StyleSheet.create({
    */
   progressDashboardText: {
     position: 'absolute' as any,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
     textAlign: 'center' as any,
   },
 
@@ -301,33 +301,33 @@ export const progressNativeStyles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: ColorTokens.backgroundLight,
+    backgroundColor: theme.colors.backgroundLight,
     borderWidth: 2,
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
     display: 'flex' as any,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    color: theme.colors.textSecondary,
   },
 
   /**
    * Progress step circle active state
    */
   progressStepCircleActive: {
-    backgroundColor: ColorTokens.primary,
-    borderColor: ColorTokens.primary,
-    color: ColorTokens.white,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
+    color: theme.colors.white,
   },
 
   /**
    * Progress step circle completed state
    */
   progressStepCircleCompleted: {
-    backgroundColor: ColorTokens.success,
-    borderColor: ColorTokens.success,
-    color: ColorTokens.white,
+    backgroundColor: theme.colors.success,
+    borderColor: theme.colors.success,
+    color: theme.colors.white,
   },
 
   /**
@@ -339,25 +339,25 @@ export const progressNativeStyles = StyleSheet.create({
     left: 24,
     right: -24,
     height: 2,
-    backgroundColor: ColorTokens.border,
+    backgroundColor: theme.colors.border,
   },
 
   /**
    * Progress step line completed state
    */
   progressStepLineCompleted: {
-    backgroundColor: ColorTokens.success,
+    backgroundColor: theme.colors.success,
   },
 
   /**
    * Progress step label styles
    */
   progressStepLabel: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
-    color: ColorTokens.textSecondary,
-    marginTop: SpacingTokens.sm,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.sm,
     textAlign: 'center' as any,
   },
 
@@ -366,8 +366,8 @@ export const progressNativeStyles = StyleSheet.create({
    */
   progressIcon: {
     position: 'absolute' as any,
-    top: SpacingTokens.sm,
-    right: SpacingTokens.sm,
+    top: theme.spacing.sm,
+    right: theme.spacing.sm,
   },
 
   /**
@@ -380,8 +380,8 @@ export const progressNativeStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: ColorTokens.success,
-    color: ColorTokens.white,
+    backgroundColor: theme.colors.success,
+    color: theme.colors.white,
   },
 
   /**
@@ -394,8 +394,8 @@ export const progressNativeStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.white,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
   },
 
   /**
@@ -408,8 +408,8 @@ export const progressNativeStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.white,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.white,
   },
 
   /**
@@ -428,8 +428,8 @@ export const progressNativeStyles = StyleSheet.create({
   progressLoadingPlaceholder: {
     width: '100%',
     height: 8,
-    backgroundColor: ColorTokens.disabled,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.disabled,
+    borderRadius: theme.radius.md,
   },
 
   /**
@@ -442,8 +442,8 @@ export const progressNativeStyles = StyleSheet.create({
     right: -2,
     bottom: -2,
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.md,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
     pointerEvents: 'none' as any,
   },
 
@@ -480,10 +480,10 @@ export const progressNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   progressErrorFallback: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.white,
-    padding: SpacingTokens.sm,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -524,31 +524,31 @@ export const getProgressSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = '
 /**
  * Get variant styles
  */
-export const getProgressVariantStyles = (variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
+export const getProgressVariantStyles = (theme: ThemeTokens, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
   switch (variant) {
     case 'success':
       return {
-        backgroundColor: ColorTokens.success,
+        backgroundColor: theme.colors.success,
       };
     case 'error':
       return {
-        backgroundColor: ColorTokens.error,
+        backgroundColor: theme.colors.error,
       };
     case 'warning':
       return {
-        backgroundColor: ColorTokens.warning,
+        backgroundColor: theme.colors.warning,
       };
     case 'info':
       return {
-        backgroundColor: ColorTokens.info,
+        backgroundColor: theme.colors.info,
       };
     case 'secondary':
       return {
-        backgroundColor: ColorTokens.textSecondary,
+        backgroundColor: theme.colors.textSecondary,
       };
     default:
       return {
-        backgroundColor: ColorTokens.primary,
+        backgroundColor: theme.colors.primary,
       };
   }
 };
@@ -556,7 +556,7 @@ export const getProgressVariantStyles = (variant: 'default' | 'primary' | 'secon
 /**
  * Get shape styles
  */
-export const getProgressShapeStyles = (shape: 'square' | 'round' = 'round') => {
+export const getProgressShapeStyles = (theme: ThemeTokens, shape: 'square' | 'round' = 'round') => {
   switch (shape) {
     case 'square':
       return {
@@ -564,7 +564,7 @@ export const getProgressShapeStyles = (shape: 'square' | 'round' = 'round') => {
       };
     default:
       return {
-        borderRadius: RadiusTokens.md,
+        borderRadius: theme.radius.md,
       };
   }
 };
@@ -572,29 +572,29 @@ export const getProgressShapeStyles = (shape: 'square' | 'round' = 'round') => {
 /**
  * Get progress color
  */
-export const getProgressColor = (variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default', hasError: boolean = false) => {
-  if (hasError) return ColorTokens.error;
+export const getProgressColor = (theme: ThemeTokens, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default', hasError: boolean = false) => {
+  if (hasError) return theme.colors.error;
 
   switch (variant) {
     case 'success':
-      return ColorTokens.success;
+      return theme.colors.success;
     case 'error':
-      return ColorTokens.error;
+      return theme.colors.error;
     case 'warning':
-      return ColorTokens.warning;
+      return theme.colors.warning;
     case 'info':
-      return ColorTokens.info;
+      return theme.colors.info;
     case 'secondary':
-      return ColorTokens.textSecondary;
+      return theme.colors.textSecondary;
     default:
-      return ColorTokens.primary;
+      return theme.colors.primary;
   }
 };
 
 /**
  * Get state styles
  */
-export const getProgressStateStyles = (disabled?: boolean, hasError?: boolean) => {
+export const getProgressStateStyles = (theme: ThemeTokens, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (disabled) {
@@ -602,7 +602,7 @@ export const getProgressStateStyles = (disabled?: boolean, hasError?: boolean) =
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
   }
 
   return styles;
@@ -611,7 +611,7 @@ export const getProgressStateStyles = (disabled?: boolean, hasError?: boolean) =
 /**
  * Get container styles
  */
-export const getProgressContainerStyles = (disabled: boolean = false) => {
+export const getProgressContainerStyles = (theme: ThemeTokens, disabled: boolean = false) => {
   return {
     ...progressNativeStyles.progressContainer,
     ...(disabled ? { opacity: 0.6 } : {}),
@@ -662,7 +662,7 @@ export const getProgressBarStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'm
 /**
  * Get circular progress styles
  */
-export const getCircularProgressStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', strokeWidth: number = 8, trailColor?: string, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default', hasError: boolean = false, percent: number = 0) => {
+export const getCircularProgressStyles = (theme: ThemeTokens, percent: number = 0, size: number = 120, strokeWidth: number = 8, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default', hasError: boolean = false, trailColor?: string) => {
   const radius = size === 'xs' ? 16 : size === 'sm' ? 24 : size === 'lg' ? 40 : size === 'xl' ? 48 : 32;
   const normalizedRadius = radius - strokeWidth / 2;
   const circumference = normalizedRadius * 2 * Math.PI;
@@ -674,8 +674,8 @@ export const getCircularProgressStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
     circumference,
     strokeDashoffset,
     strokeWidth,
-    trailColor: trailColor || ColorTokens.backgroundLight,
-    strokeColor: getProgressColor(variant, hasError),
+    trailColor: trailColor || theme.colors.backgroundLight,
+    strokeColor: getProgressColor(theme, variant, hasError),
   };
 };
 

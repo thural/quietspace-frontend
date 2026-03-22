@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Skeleton Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for skeleton components
  * using React Native + Unistyles for native performance.
  */
-export const skeletonNativeStyles = StyleSheet.create({
+export const skeletonNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base skeleton container styles
    */
@@ -26,7 +26,7 @@ export const skeletonNativeStyles = StyleSheet.create({
     flexDirection: 'column' as any,
     alignItems: 'flex-start' as any,
     justifyContent: 'flex-start' as any,
-    backgroundColor: ColorTokens.backgroundLight,
+    backgroundColor: theme.colors.backgroundLight,
     overflow: 'hidden' as any,
   },
 
@@ -34,9 +34,9 @@ export const skeletonNativeStyles = StyleSheet.create({
    * Skeleton text styles
    */
   skeletonText: {
-    height: TypographyTokens.body.lineHeight,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.backgroundLight,
+    height: theme.typography.body.lineHeight,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
@@ -44,23 +44,23 @@ export const skeletonNativeStyles = StyleSheet.create({
    */
   skeletonCircular: {
     borderRadius: 9999,
-    backgroundColor: ColorTokens.backgroundLight,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
    * Skeleton rectangular styles
    */
   skeletonRectangular: {
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.backgroundLight,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
    * Skeleton rounded styles
    */
   skeletonRounded: {
-    borderRadius: RadiusTokens.md,
-    backgroundColor: ColorTokens.backgroundLight,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
@@ -68,7 +68,7 @@ export const skeletonNativeStyles = StyleSheet.create({
    */
   skeletonSquare: {
     borderRadius: 0,
-    backgroundColor: ColorTokens.backgroundLight,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
@@ -76,7 +76,7 @@ export const skeletonNativeStyles = StyleSheet.create({
    */
   skeletonPill: {
     borderRadius: 9999,
-    backgroundColor: ColorTokens.backgroundLight,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
@@ -84,23 +84,23 @@ export const skeletonNativeStyles = StyleSheet.create({
    */
   skeletonAvatar: {
     borderRadius: 9999,
-    backgroundColor: ColorTokens.backgroundLight,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
    * Skeleton image styles
    */
   skeletonImage: {
-    borderRadius: RadiusTokens.md,
-    backgroundColor: ColorTokens.backgroundLight,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
    * Skeleton button styles
    */
   skeletonButton: {
-    borderRadius: RadiusTokens.md,
-    backgroundColor: ColorTokens.backgroundLight,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.backgroundLight,
     height: 44,
   },
 
@@ -108,20 +108,20 @@ export const skeletonNativeStyles = StyleSheet.create({
    * Skeleton input styles
    */
   skeletonInput: {
-    borderRadius: RadiusTokens.md,
-    backgroundColor: ColorTokens.backgroundLight,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.backgroundLight,
     height: 44,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
   },
 
   /**
    * Skeleton card styles
    */
   skeletonCard: {
-    borderRadius: RadiusTokens.lg,
-    backgroundColor: ColorTokens.backgroundLight,
-    padding: SpacingTokens.md,
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.backgroundLight,
+    padding: theme.spacing.md,
   },
 
   /**
@@ -130,7 +130,7 @@ export const skeletonNativeStyles = StyleSheet.create({
   skeletonList: {
     display: 'flex' as any,
     flexDirection: 'column' as any,
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm,
   },
 
   /**
@@ -139,7 +139,7 @@ export const skeletonNativeStyles = StyleSheet.create({
   skeletonTable: {
     display: 'flex' as any,
     flexDirection: 'column' as any,
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   /**
@@ -169,31 +169,31 @@ export const skeletonNativeStyles = StyleSheet.create({
    * Variant styles
    */
   skeletonDefault: {
-    backgroundColor: ColorTokens.backgroundLight,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   skeletonPrimary: {
-    backgroundColor: ColorTokens.primaryLight,
+    backgroundColor: theme.colors.primaryLight,
   },
 
   skeletonSecondary: {
-    backgroundColor: ColorTokens.textSecondaryLight,
+    backgroundColor: theme.colors.textSecondaryLight,
   },
 
   skeletonSuccess: {
-    backgroundColor: ColorTokens.successLight,
+    backgroundColor: theme.colors.successLight,
   },
 
   skeletonWarning: {
-    backgroundColor: ColorTokens.warningLight,
+    backgroundColor: theme.colors.warningLight,
   },
 
   skeletonError: {
-    backgroundColor: ColorTokens.errorLight,
+    backgroundColor: theme.colors.errorLight,
   },
 
   skeletonInfo: {
-    backgroundColor: ColorTokens.infoLight,
+    backgroundColor: theme.colors.infoLight,
   },
 
   /**
@@ -248,34 +248,34 @@ export const skeletonNativeStyles = StyleSheet.create({
   },
 
   skeletonError: {
-    backgroundColor: ColorTokens.errorLight,
+    backgroundColor: theme.colors.errorLight,
   },
 
   skeletonSuccess: {
-    backgroundColor: ColorTokens.successLight,
+    backgroundColor: theme.colors.successLight,
   },
 
   /**
    * Text skeleton specific styles
    */
   skeletonTextXs: {
-    height: TypographyTokens.caption.lineHeight,
+    height: theme.typography.caption.lineHeight,
   },
 
   skeletonTextSm: {
-    height: TypographyTokens.bodySmall.lineHeight,
+    height: theme.typography.bodySmall.lineHeight,
   },
 
   skeletonTextMd: {
-    height: TypographyTokens.body.lineHeight,
+    height: theme.typography.body.lineHeight,
   },
 
   skeletonTextLg: {
-    height: TypographyTokens.bodyLarge.lineHeight,
+    height: theme.typography.bodyLarge.lineHeight,
   },
 
   skeletonTextXl: {
-    height: TypographyTokens.h4.lineHeight,
+    height: theme.typography.h4.lineHeight,
   },
 
   /**
@@ -284,13 +284,13 @@ export const skeletonNativeStyles = StyleSheet.create({
   skeletonParagraph: {
     display: 'flex' as any,
     flexDirection: 'column' as any,
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   skeletonParagraphLine: {
-    height: TypographyTokens.body.lineHeight,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.backgroundLight,
+    height: theme.typography.body.lineHeight,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   skeletonParagraphLineLast: {
@@ -298,10 +298,10 @@ export const skeletonNativeStyles = StyleSheet.create({
   },
 
   skeletonTitle: {
-    height: TypographyTokens.h3.lineHeight,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.backgroundLight,
-    marginBottom: SpacingTokens.sm,
+    height: theme.typography.h3.lineHeight,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.backgroundLight,
+    marginBottom: theme.spacing.sm,
   },
 
   /**
@@ -311,7 +311,7 @@ export const skeletonNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm,
   },
 
   skeletonAvatarText: {
@@ -325,13 +325,13 @@ export const skeletonNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
-    marginBottom: SpacingTokens.md,
+    marginBottom: theme.spacing.md,
   },
 
   skeletonCardContent: {
     display: 'flex' as any,
     flexDirection: 'column' as any,
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm,
   },
 
   /**
@@ -341,8 +341,8 @@ export const skeletonNativeStyles = StyleSheet.create({
     display: 'flex' as any,
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
-    gap: SpacingTokens.sm,
-    padding: SpacingTokens.sm,
+    gap: theme.spacing.sm,
+    padding: theme.spacing.sm,
   },
 
   /**
@@ -351,14 +351,14 @@ export const skeletonNativeStyles = StyleSheet.create({
   skeletonTableRow: {
     display: 'flex' as any,
     flexDirection: 'row' as any,
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   skeletonTableCell: {
     flex: 1,
-    height: TypographyTokens.body.lineHeight,
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.backgroundLight,
+    height: theme.typography.body.lineHeight,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.backgroundLight,
   },
 
   /**
@@ -394,8 +394,8 @@ export const skeletonNativeStyles = StyleSheet.create({
     right: -2,
     bottom: -2,
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.md,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.md,
     pointerEvents: 'none' as any,
   },
 
@@ -432,10 +432,10 @@ export const skeletonNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   skeletonErrorFallback: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.white,
-    padding: SpacingTokens.sm,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    padding: theme.spacing.sm,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -476,35 +476,35 @@ export const getSkeletonSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = '
 /**
  * Get variant styles
  */
-export const getSkeletonVariantStyles = (variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
+export const getSkeletonVariantStyles = (theme: ThemeTokens, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
   switch (variant) {
     case 'primary':
       return {
-        backgroundColor: ColorTokens.primaryLight,
+        backgroundColor: theme.colors.primaryLight,
       };
     case 'secondary':
       return {
-        backgroundColor: ColorTokens.textSecondaryLight,
+        backgroundColor: theme.colors.textSecondaryLight,
       };
     case 'success':
       return {
-        backgroundColor: ColorTokens.successLight,
+        backgroundColor: theme.colors.successLight,
       };
     case 'warning':
       return {
-        backgroundColor: ColorTokens.warningLight,
+        backgroundColor: theme.colors.warningLight,
       };
     case 'error':
       return {
-        backgroundColor: ColorTokens.errorLight,
+        backgroundColor: theme.colors.errorLight,
       };
     case 'info':
       return {
-        backgroundColor: ColorTokens.infoLight,
+        backgroundColor: theme.colors.infoLight,
       };
     default:
       return {
-        backgroundColor: ColorTokens.backgroundLight,
+        backgroundColor: theme.colors.backgroundLight,
       };
   }
 };
@@ -512,12 +512,12 @@ export const getSkeletonVariantStyles = (variant: 'default' | 'primary' | 'secon
 /**
  * Get shape styles
  */
-export const getSkeletonShapeStyles = (shape: 'text' | 'rectangular' | 'circular' | 'rounded' | 'square' | 'pill' | 'avatar' | 'image' | 'button' | 'input' | 'card' | 'list' | 'table' | 'circle' | 'rect' = 'rectangular') => {
+export const getSkeletonShapeStyles = (theme: ThemeTokens, shape: 'text' | 'rectangular' | 'circular' | 'rounded' | 'square' | 'pill' | 'avatar' | 'image' | 'button' | 'input' | 'card' | 'list' | 'table' | 'circle' | 'rect' = 'rectangular') => {
   switch (shape) {
     case 'text':
       return {
-        height: TypographyTokens.body.lineHeight,
-        borderRadius: RadiusTokens.sm,
+        height: theme.typography.body.lineHeight,
+        borderRadius: theme.radius.sm,
       };
     case 'circular':
     case 'circle':
@@ -526,7 +526,7 @@ export const getSkeletonShapeStyles = (shape: 'text' | 'rectangular' | 'circular
       };
     case 'rounded':
       return {
-        borderRadius: RadiusTokens.md,
+        borderRadius: theme.radius.md,
       };
     case 'square':
       return {
@@ -542,40 +542,40 @@ export const getSkeletonShapeStyles = (shape: 'text' | 'rectangular' | 'circular
       };
     case 'image':
       return {
-        borderRadius: RadiusTokens.md,
+        borderRadius: theme.radius.md,
       };
     case 'button':
       return {
-        borderRadius: RadiusTokens.md,
+        borderRadius: theme.radius.md,
         height: 44,
       };
     case 'input':
       return {
-        borderRadius: RadiusTokens.md,
+        borderRadius: theme.radius.md,
         height: 44,
         borderWidth: 1,
-        borderColor: ColorTokens.border,
+        borderColor: theme.colors.border,
       };
     case 'card':
       return {
-        borderRadius: RadiusTokens.lg,
-        padding: SpacingTokens.md,
+        borderRadius: theme.radius.lg,
+        padding: theme.spacing.md,
       };
     case 'list':
       return {
         display: 'flex' as any,
         flexDirection: 'column' as any,
-        gap: SpacingTokens.sm,
+        gap: theme.spacing.sm,
       };
     case 'table':
       return {
         display: 'flex' as any,
         flexDirection: 'column' as any,
-        gap: SpacingTokens.xs,
+        gap: theme.spacing.xs,
       };
     default:
       return {
-        borderRadius: RadiusTokens.sm,
+        borderRadius: theme.radius.sm,
       };
   }
 };
@@ -603,7 +603,7 @@ export const getSkeletonAnimationStyles = (animation: 'pulse' | 'wave' | 'fade' 
 /**
  * Get state styles
  */
-export const getSkeletonStateStyles = (loadingState: 'loading' | 'ready' | 'error' | 'success' = 'loading') => {
+export const getSkeletonStateStyles = (theme: ThemeTokens, loadingState: 'loading' | 'ready' | 'error' | 'success' = 'loading') => {
   switch (loadingState) {
     case 'ready':
       return {
@@ -612,11 +612,11 @@ export const getSkeletonStateStyles = (loadingState: 'loading' | 'ready' | 'erro
       };
     case 'error':
       return {
-        backgroundColor: ColorTokens.errorLight,
+        backgroundColor: theme.colors.errorLight,
       };
     case 'success':
       return {
-        backgroundColor: ColorTokens.successLight,
+        backgroundColor: theme.colors.successLight,
       };
     default:
       return {
@@ -638,27 +638,27 @@ export const getSkeletonContainerStyles = (disabled: boolean = false) => {
 /**
  * Get text size styles
  */
-export const getSkeletonTextSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
+export const getSkeletonTextSizeStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
   switch (size) {
     case 'xs':
       return {
-        height: TypographyTokens.caption.lineHeight,
+        height: theme.typography.caption.lineHeight,
       };
     case 'sm':
       return {
-        height: TypographyTokens.bodySmall.lineHeight,
+        height: theme.typography.bodySmall.lineHeight,
       };
     case 'lg':
       return {
-        height: TypographyTokens.bodyLarge.lineHeight,
+        height: theme.typography.bodyLarge.lineHeight,
       };
     case 'xl':
       return {
-        height: TypographyTokens.h4.lineHeight,
+        height: theme.typography.h4.lineHeight,
       };
     default:
       return {
-        height: TypographyTokens.body.lineHeight,
+        height: theme.typography.body.lineHeight,
       };
   }
 };
@@ -666,16 +666,19 @@ export const getSkeletonTextSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl'
 /**
  * Get dimension styles
  */
-export const getSkeletonDimensionStyles = (width?: number | string, height?: number | string) => {
+export const getSkeletonDimensionStyles = (theme: ThemeTokens, width?: number | string, height?: number | string) => {
   const styles: any = {};
-  
+
   if (width) {
     styles.width = typeof width === 'number' ? width : width;
   }
-  
+
   if (height) {
     styles.height = typeof height === 'number' ? height : height;
   }
-  
+  if (height) {
+    styles.height = typeof height === 'number' ? height : height;
+  }
+
   return styles;
 };
