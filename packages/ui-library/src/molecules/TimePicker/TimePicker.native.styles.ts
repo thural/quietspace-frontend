@@ -546,7 +546,7 @@ export const timePickerNativeStyles = (theme: ThemeTokens) => StyleSheet.create(
 /**
  * Get size styles
  */
-export const getTimePickerSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
+export const getTimePickerSizeStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
   switch (size) {
     case 'xs':
       return {
@@ -589,7 +589,7 @@ export const getTimePickerSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' =
 /**
  * Get variant styles
  */
-export const getTimePickerVariantStyles = (variant: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' = 'default') => {
+export const getTimePickerVariantStyles = (theme: ThemeTokens, variant: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' = 'default') => {
   switch (variant) {
     case 'primary':
       return {
@@ -624,7 +624,7 @@ export const getTimePickerVariantStyles = (variant: 'default' | 'primary' | 'sec
 /**
  * Get state styles
  */
-export const getTimePickerStateStyles = (focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getTimePickerStateStyles = (theme: ThemeTokens, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (focused) {
@@ -649,8 +649,9 @@ export const getTimePickerStateStyles = (focused?: boolean, disabled?: boolean, 
 /**
  * Get clock wheel item styles
  */
-export const getClockWheelItemStyles = (selected: boolean = false, disabled: boolean = false) => {
-  const baseStyles = timePickerNativeStyles.clockWheelItem;
+export const getClockWheelItemStyles = (theme: ThemeTokens, selected: boolean = false, disabled: boolean = false) => {
+  const styles = timePickerNativeStyles(theme);
+  const baseStyles = styles.clockWheelItem;
 
   if (disabled) {
     return {
@@ -662,7 +663,7 @@ export const getClockWheelItemStyles = (selected: boolean = false, disabled: boo
   if (selected) {
     return {
       ...baseStyles,
-      ...timePickerNativeStyles.clockWheelItemSelected,
+      ...styles.clockWheelItemSelected,
     };
   }
 
@@ -672,8 +673,9 @@ export const getClockWheelItemStyles = (selected: boolean = false, disabled: boo
 /**
  * Get clock wheel item text styles
  */
-export const getClockWheelItemTextStyles = (selected: boolean = false, disabled: boolean = false) => {
-  const baseStyles = timePickerNativeStyles.clockWheelItemText;
+export const getClockWheelItemTextStyles = (theme: ThemeTokens, selected: boolean = false, disabled: boolean = false) => {
+  const styles = timePickerNativeStyles(theme);
+  const baseStyles = styles.clockWheelItemText;
 
   if (disabled) {
     return {
@@ -685,7 +687,7 @@ export const getClockWheelItemTextStyles = (selected: boolean = false, disabled:
   if (selected) {
     return {
       ...baseStyles,
-      ...timePickerNativeStyles.clockWheelItemTextSelected,
+      ...styles.clockWheelItemTextSelected,
     };
   }
 
@@ -695,8 +697,9 @@ export const getClockWheelItemTextStyles = (selected: boolean = false, disabled:
 /**
  * Get clock period button styles
  */
-export const getClockPeriodButtonStyles = (active: boolean = false, disabled: boolean = false) => {
-  const baseStyles = timePickerNativeStyles.clockPeriodButton;
+export const getClockPeriodButtonStyles = (theme: ThemeTokens, active: boolean = false, disabled: boolean = false) => {
+  const styles = timePickerNativeStyles(theme);
+  const baseStyles = styles.clockPeriodButton;
 
   if (disabled) {
     return {
@@ -708,7 +711,7 @@ export const getClockPeriodButtonStyles = (active: boolean = false, disabled: bo
   if (active) {
     return {
       ...baseStyles,
-      ...timePickerNativeStyles.clockPeriodButtonActive,
+      ...styles.clockPeriodButtonActive,
     };
   }
 
@@ -718,8 +721,9 @@ export const getClockPeriodButtonStyles = (active: boolean = false, disabled: bo
 /**
  * Get clock period text styles
  */
-export const getClockPeriodTextStyles = (active: boolean = false, disabled: boolean = false) => {
-  const baseStyles = timePickerNativeStyles.clockPeriodText;
+export const getClockPeriodTextStyles = (theme: ThemeTokens, active: boolean = false, disabled: boolean = false) => {
+  const styles = timePickerNativeStyles(theme);
+  const baseStyles = styles.clockPeriodText;
 
   if (disabled) {
     return {
@@ -731,7 +735,7 @@ export const getClockPeriodTextStyles = (active: boolean = false, disabled: bool
   if (active) {
     return {
       ...baseStyles,
-      ...timePickerNativeStyles.clockPeriodTextActive,
+      ...styles.clockPeriodTextActive,
     };
   }
 
@@ -741,9 +745,10 @@ export const getClockPeriodTextStyles = (active: boolean = false, disabled: bool
 /**
  * Get container styles
  */
-export const getTimePickerContainerStyles = (disabled: boolean = false) => {
+export const getTimePickerContainerStyles = (theme: ThemeTokens, disabled: boolean = false) => {
+  const styles = timePickerNativeStyles(theme);
   return {
-    ...timePickerNativeStyles.timePickerContainer,
+    ...styles.timePickerContainer,
     ...(disabled ? { opacity: 0.6 } : {}),
   };
 };
@@ -752,16 +757,17 @@ export const getTimePickerContainerStyles = (disabled: boolean = false) => {
  * Get wrapper styles
  */
 export const getTimePickerWrapperStyles = (
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
   variant: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' = 'default',
   focused: boolean = false,
   disabled: boolean = false,
   hasError: boolean = false
 ) => {
-  const baseStyles = timePickerNativeStyles.timePickerWrapper;
-  const sizeStyles = getTimePickerSizeStyles(size);
-  const variantStyles = getTimePickerVariantStyles(variant);
-  const stateStyles = getTimePickerStateStyles(focused, disabled, hasError);
+  const baseStyles = timePickerNativeStyles(theme).timePickerWrapper;
+  const sizeStyles = getTimePickerSizeStyles(theme, size);
+  const variantStyles = getTimePickerVariantStyles(theme, variant);
+  const stateStyles = getTimePickerStateStyles(theme, focused, disabled, hasError);
 
   return {
     ...baseStyles,
@@ -774,8 +780,9 @@ export const getTimePickerWrapperStyles = (
 /**
  * Get clock container styles
  */
-export const getTimePickerClockContainerStyles = () => {
-  return timePickerNativeStyles.timePickerClockContainer;
+export const getTimePickerClockContainerStyles = (theme: ThemeTokens) => {
+  const styles = timePickerNativeStyles(theme);
+  return styles.timePickerClockContainer;
 };
 
 /**

@@ -497,7 +497,7 @@ export const datePickerNativeStyles = (theme: ThemeTokens) => StyleSheet.create(
 /**
  * Get size styles
  */
-export const getDatePickerSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
+export const getDatePickerSizeStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
   switch (size) {
     case 'xs':
       return {
@@ -540,7 +540,7 @@ export const getDatePickerSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' =
 /**
  * Get variant styles
  */
-export const getDatePickerVariantStyles = (variant: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' = 'default') => {
+export const getDatePickerVariantStyles = (theme: ThemeTokens, variant: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' = 'default') => {
   switch (variant) {
     case 'primary':
       return {
@@ -575,7 +575,7 @@ export const getDatePickerVariantStyles = (variant: 'default' | 'primary' | 'sec
 /**
  * Get state styles
  */
-export const getDatePickerStateStyles = (focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getDatePickerStateStyles = (theme: ThemeTokens, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (focused) {
@@ -601,6 +601,7 @@ export const getDatePickerStateStyles = (focused?: boolean, disabled?: boolean, 
  * Get calendar day styles
  */
 export const getCalendarDayStyles = (
+  theme: ThemeTokens,
   date: Date,
   selectedDate: Date | [Date, Date] | null,
   today: Date,
@@ -608,8 +609,9 @@ export const getCalendarDayStyles = (
   maxDate?: Date,
   disabledDates?: Date[]
 ) => {
-  const styles: any = {
-    ...datePickerNativeStyles.calendarDay,
+  const styles = datePickerNativeStyles(theme);
+  return {
+    ...styles.calendarDay,
   };
 
   // Check if disabled
@@ -620,7 +622,7 @@ export const getCalendarDayStyles = (
   if (isDisabled) {
     return {
       ...styles,
-      ...datePickerNativeStyles.calendarDayDisabled,
+      ...styles.calendarDayDisabled,
     };
   }
 
@@ -636,7 +638,7 @@ export const getCalendarDayStyles = (
   if (selectedDate && !(selectedDate instanceof Array) && date.toDateString() === selectedDate.toDateString()) {
     return {
       ...styles,
-      ...datePickerNativeStyles.calendarDaySelected,
+      ...styles.calendarDaySelected,
     };
   }
 
@@ -647,21 +649,21 @@ export const getCalendarDayStyles = (
     if (startDate && date.toDateString() === startDate.toDateString()) {
       return {
         ...styles,
-        ...datePickerNativeStyles.calendarDayRangeStart,
+        ...styles.calendarDayRangeStart,
       };
     }
 
     if (endDate && date.toDateString() === endDate.toDateString()) {
       return {
         ...styles,
-        ...datePickerNativeStyles.calendarDayRangeEnd,
+        ...styles.calendarDayRangeEnd,
       };
     }
 
     if (startDate && endDate && date > startDate && date < endDate) {
       return {
         ...styles,
-        ...datePickerNativeStyles.calendarDayRangeMiddle,
+        ...styles.calendarDayRangeMiddle,
       };
     }
   }
@@ -672,9 +674,10 @@ export const getCalendarDayStyles = (
 /**
  * Get container styles
  */
-export const getDatePickerContainerStyles = (disabled: boolean = false) => {
+export const getDatePickerContainerStyles = (theme: ThemeTokens, disabled: boolean = false) => {
+  const styles = datePickerNativeStyles(theme);
   return {
-    ...datePickerNativeStyles.datePickerContainer,
+    ...styles.datePickerContainer,
     ...(disabled ? { opacity: 0.6 } : {}),
   };
 };
@@ -683,16 +686,17 @@ export const getDatePickerContainerStyles = (disabled: boolean = false) => {
  * Get wrapper styles
  */
 export const getDatePickerWrapperStyles = (
+  theme: ThemeTokens,
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
   variant: 'default' | 'primary' | 'secondary' | 'outline' | 'ghost' = 'default',
   focused: boolean = false,
   disabled: boolean = false,
   hasError: boolean = false
 ) => {
-  const baseStyles = datePickerNativeStyles.datePickerWrapper;
-  const sizeStyles = getDatePickerSizeStyles(size);
-  const variantStyles = getDatePickerVariantStyles(variant);
-  const stateStyles = getDatePickerStateStyles(focused, disabled, hasError);
+  const baseStyles = datePickerNativeStyles(theme).datePickerWrapper;
+  const sizeStyles = getDatePickerSizeStyles(theme, size);
+  const variantStyles = getDatePickerVariantStyles(theme, variant);
+  const stateStyles = getDatePickerStateStyles(theme, focused, disabled, hasError);
 
   return {
     ...baseStyles,
@@ -705,6 +709,7 @@ export const getDatePickerWrapperStyles = (
 /**
  * Get calendar container styles
  */
-export const getDatePickerCalendarContainerStyles = () => {
-  return datePickerNativeStyles.datePickerCalendarContainer;
+export const getDatePickerCalendarContainerStyles = (theme: ThemeTokens) => {
+  const styles = datePickerNativeStyles(theme);
+  return styles.datePickerCalendarContainer;
 };

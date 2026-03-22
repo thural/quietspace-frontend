@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Tooltip Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for tooltip components
  * using React Native + Unistyles for native performance.
  */
-export const tooltipNativeStyles = StyleSheet.create({
+export const tooltipNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base tooltip container styles
    */
@@ -33,9 +33,9 @@ export const tooltipNativeStyles = StyleSheet.create({
    */
   tooltipPopup: {
     position: 'absolute' as any,
-    backgroundColor: ColorTokens.background,
-    borderRadius: RadiusTokens.md,
-    shadowColor: ColorTokens.shadow,
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.md,
+    shadowColor: theme.colors.shadow,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -43,7 +43,7 @@ export const tooltipNativeStyles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 8,
-    padding: SpacingTokens.sm,
+    padding: theme.spacing.sm,
     maxWidth: 300,
     minWidth: 100,
     opacity: 0,
@@ -71,11 +71,11 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Default tooltip content styles
    */
   tooltipContentDefault: {
-    backgroundColor: ColorTokens.background,
-    color: ColorTokens.textPrimary,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    backgroundColor: theme.colors.background,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
     textAlign: 'center' as any,
   },
 
@@ -83,11 +83,11 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Primary tooltip content styles
    */
   tooltipContentPrimary: {
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.white,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.white,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
     textAlign: 'center' as any,
   },
 
@@ -95,11 +95,11 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Secondary tooltip content styles
    */
   tooltipContentSecondary: {
-    backgroundColor: ColorTokens.secondary,
-    color: ColorTokens.white,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    backgroundColor: theme.colors.secondary,
+    color: theme.colors.white,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
     textAlign: 'center' as any,
   },
 
@@ -107,11 +107,11 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Success tooltip content styles
    */
   tooltipContentSuccess: {
-    backgroundColor: ColorTokens.success,
-    color: ColorTokens.white,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    backgroundColor: theme.colors.success,
+    color: theme.colors.white,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
     textAlign: 'center' as any,
   },
 
@@ -119,11 +119,11 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Warning tooltip content styles
    */
   tooltipContentWarning: {
-    backgroundColor: ColorTokens.warning,
-    color: ColorTokens.white,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    backgroundColor: theme.colors.warning,
+    color: theme.colors.white,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
     textAlign: 'center' as any,
   },
 
@@ -131,11 +131,11 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Error tooltip content styles
    */
   tooltipContentError: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.white,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
     textAlign: 'center' as any,
   },
 
@@ -143,11 +143,11 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Info tooltip content styles
    */
   tooltipContentInfo: {
-    backgroundColor: ColorTokens.info,
-    color: ColorTokens.white,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    backgroundColor: theme.colors.info,
+    color: theme.colors.white,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
     textAlign: 'center' as any,
   },
 
@@ -155,50 +155,50 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Size xs tooltip content styles
    */
   tooltipContentXs: {
-    padding: SpacingTokens.xs,
-    fontSize: TypographyTokens.caption.fontSize,
-    fontWeight: TypographyTokens.caption.fontWeight,
-    lineHeight: TypographyTokens.caption.lineHeight,
+    padding: theme.spacing.xs,
+    fontSize: theme.typography.caption.fontSize,
+    fontWeight: theme.typography.caption.fontWeight,
+    lineHeight: theme.typography.caption.lineHeight,
   },
 
   /**
    * Size sm tooltip content styles
    */
   tooltipContentSm: {
-    padding: SpacingTokens.sm,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
+    padding: theme.spacing.sm,
+    fontSize: theme.typography.bodySmall.fontSize,
+    fontWeight: theme.typography.bodySmall.fontWeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
   },
 
   /**
    * Size md tooltip content styles
    */
   tooltipContentMd: {
-    padding: SpacingTokens.md,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
+    padding: theme.spacing.md,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: theme.typography.body.fontWeight,
+    lineHeight: theme.typography.body.lineHeight,
   },
 
   /**
    * Size lg tooltip content styles
    */
   tooltipContentLg: {
-    padding: SpacingTokens.lg,
-    fontSize: TypographyTokens.bodyLarge.fontSize,
-    fontWeight: TypographyTokens.bodyLarge.fontWeight,
-    lineHeight: TypographyTokens.bodyLarge.lineHeight,
+    padding: theme.spacing.lg,
+    fontSize: theme.typography.bodyLarge.fontSize,
+    fontWeight: theme.typography.bodyLarge.fontWeight,
+    lineHeight: theme.typography.bodyLarge.lineHeight,
   },
 
   /**
    * Size xl tooltip content styles
    */
   tooltipContentXl: {
-    padding: SpacingTokens.xl,
-    fontSize: TypographyTokens.h4.fontSize,
-    fontWeight: TypographyTokens.h4.fontWeight,
-    lineHeight: TypographyTokens.h4.lineHeight,
+    padding: theme.spacing.xl,
+    fontSize: theme.typography.h4.fontSize,
+    fontWeight: theme.typography.h4.fontWeight,
+    lineHeight: theme.typography.h4.lineHeight,
   },
 
   /**
@@ -222,7 +222,7 @@ export const tooltipNativeStyles = StyleSheet.create({
     borderBottomWidth: 0,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: ColorTokens.background,
+    borderTopColor: theme.colors.background,
   },
 
   /**
@@ -235,7 +235,7 @@ export const tooltipNativeStyles = StyleSheet.create({
     borderBottomWidth: 0,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: ColorTokens.background,
+    borderTopColor: theme.colors.background,
     top: -6,
   },
 
@@ -249,7 +249,7 @@ export const tooltipNativeStyles = StyleSheet.create({
     borderBottomWidth: 6,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderBottomColor: ColorTokens.background,
+    borderBottomColor: theme.colors.background,
     bottom: -6,
   },
 
@@ -263,7 +263,7 @@ export const tooltipNativeStyles = StyleSheet.create({
     borderBottomWidth: 6,
     borderTopColor: 'transparent',
     borderBottomColor: 'transparent',
-    borderRightColor: ColorTokens.background,
+    borderRightColor: theme.colors.background,
     left: -6,
   },
 
@@ -277,7 +277,7 @@ export const tooltipNativeStyles = StyleSheet.create({
     borderBottomWidth: 6,
     borderTopColor: 'transparent',
     borderBottomColor: 'transparent',
-    borderLeftColor: ColorTokens.background,
+    borderLeftColor: theme.colors.background,
     right: -6,
   },
 
@@ -285,60 +285,60 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Primary arrow styles
    */
   tooltipArrowPrimary: {
-    borderTopColor: ColorTokens.primary,
-    borderBottomColor: ColorTokens.primary,
-    borderLeftColor: ColorTokens.primary,
-    borderRightColor: ColorTokens.primary,
+    borderTopColor: theme.colors.primary,
+    borderBottomColor: theme.colors.primary,
+    borderLeftColor: theme.colors.primary,
+    borderRightColor: theme.colors.primary,
   },
 
   /**
    * Secondary arrow styles
    */
   tooltipArrowSecondary: {
-    borderTopColor: ColorTokens.secondary,
-    borderBottomColor: ColorTokens.secondary,
-    borderLeftColor: ColorTokens.secondary,
-    borderRightColor: ColorTokens.secondary,
+    borderTopColor: theme.colors.secondary,
+    borderBottomColor: theme.colors.secondary,
+    borderLeftColor: theme.colors.secondary,
+    borderRightColor: theme.colors.secondary,
   },
 
   /**
    * Success arrow styles
    */
   tooltipArrowSuccess: {
-    borderTopColor: ColorTokens.success,
-    borderBottomColor: ColorTokens.success,
-    borderLeftColor: ColorTokens.success,
-    borderRightColor: ColorTokens.success,
+    borderTopColor: theme.colors.success,
+    borderBottomColor: theme.colors.success,
+    borderLeftColor: theme.colors.success,
+    borderRightColor: theme.colors.success,
   },
 
   /**
    * Warning arrow styles
    */
   tooltipArrowWarning: {
-    borderTopColor: ColorTokens.warning,
-    borderBottomColor: ColorTokens.warning,
-    borderLeftColor: ColorTokens.warning,
-    borderRightColor: ColorTokens.warning,
+    borderTopColor: theme.colors.warning,
+    borderBottomColor: theme.colors.warning,
+    borderLeftColor: theme.colors.warning,
+    borderRightColor: theme.colors.warning,
   },
 
   /**
    * Error arrow styles
    */
   tooltipArrowError: {
-    borderTopColor: ColorTokens.error,
-    borderBottomColor: ColorTokens.error,
-    borderLeftColor: ColorTokens.error,
-    borderRightColor: ColorTokens.error,
+    borderTopColor: theme.colors.error,
+    borderBottomColor: theme.colors.error,
+    borderLeftColor: theme.colors.error,
+    borderRightColor: theme.colors.error,
   },
 
   /**
    * Info arrow styles
    */
   tooltipArrowInfo: {
-    borderTopColor: ColorTokens.info,
-    borderBottomColor: ColorTokens.info,
-    borderLeftColor: ColorTokens.info,
-    borderRightColor: ColorTokens.info,
+    borderTopColor: theme.colors.info,
+    borderBottomColor: theme.colors.info,
+    borderLeftColor: theme.colors.info,
+    borderRightColor: theme.colors.info,
   },
 
   /**
@@ -360,15 +360,15 @@ export const tooltipNativeStyles = StyleSheet.create({
    */
   tooltipFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.sm,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.sm,
   },
 
   /**
    * Error state styles
    */
   tooltipError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
     borderWidth: 1,
   },
 
@@ -391,10 +391,10 @@ export const tooltipNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   tooltipErrorFallback: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.white,
-    padding: SpacingTokens.md,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    padding: theme.spacing.md,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -409,7 +409,7 @@ export const tooltipNativeStyles = StyleSheet.create({
  */
 export const getTooltipPlacementStyles = (placement: 'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'left' | 'left-top' | 'left-bottom' | 'right' | 'right-top' | 'right-bottom' = 'top', offset: [number, number] = [0, 0]) => {
   const [xOffset, yOffset] = offset;
-  
+
   const baseStyles: any = {
     position: 'absolute' as any,
   };
@@ -499,42 +499,42 @@ export const getTooltipPlacementStyles = (placement: 'top' | 'top-left' | 'top-r
 /**
  * Get variant styles
  */
-export const getTooltipVariantStyles = (variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
+export const getTooltipVariantStyles = (theme: ThemeTokens, variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
   switch (variant) {
     case 'primary':
       return {
-        backgroundColor: ColorTokens.primary,
-        color: ColorTokens.white,
+        backgroundColor: theme.colors.primary,
+        color: theme.colors.white,
       };
     case 'secondary':
       return {
-        backgroundColor: ColorTokens.secondary,
-        color: ColorTokens.white,
+        backgroundColor: theme.colors.secondary,
+        color: theme.colors.white,
       };
     case 'success':
       return {
-        backgroundColor: ColorTokens.success,
-        color: ColorTokens.white,
+        backgroundColor: theme.colors.success,
+        color: theme.colors.white,
       };
     case 'warning':
       return {
-        backgroundColor: ColorTokens.warning,
-        color: ColorTokens.white,
+        backgroundColor: theme.colors.warning,
+        color: theme.colors.white,
       };
     case 'error':
       return {
-        backgroundColor: ColorTokens.error,
-        color: ColorTokens.white,
+        backgroundColor: theme.colors.error,
+        color: theme.colors.white,
       };
     case 'info':
       return {
-        backgroundColor: ColorTokens.info,
-        color: ColorTokens.white,
+        backgroundColor: theme.colors.info,
+        color: theme.colors.white,
       };
     default:
       return {
-        backgroundColor: ColorTokens.background,
-        color: ColorTokens.textPrimary,
+        backgroundColor: theme.colors.background,
+        color: theme.colors.textPrimary,
       };
   }
 };
@@ -542,42 +542,42 @@ export const getTooltipVariantStyles = (variant: 'default' | 'primary' | 'second
 /**
  * Get size styles
  */
-export const getTooltipSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
+export const getTooltipSizeStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
   switch (size) {
     case 'xs':
       return {
-        padding: SpacingTokens.xs,
-        fontSize: TypographyTokens.caption.fontSize,
-        fontWeight: TypographyTokens.caption.fontWeight,
-        lineHeight: TypographyTokens.caption.lineHeight,
+        padding: theme.spacing.xs,
+        fontSize: theme.typography.caption.fontSize,
+        fontWeight: theme.typography.caption.fontWeight,
+        lineHeight: theme.typography.caption.lineHeight,
       };
     case 'sm':
       return {
-        padding: SpacingTokens.sm,
-        fontSize: TypographyTokens.bodySmall.fontSize,
-        fontWeight: TypographyTokens.bodySmall.fontWeight,
-        lineHeight: TypographyTokens.bodySmall.lineHeight,
+        padding: theme.spacing.sm,
+        fontSize: theme.typography.bodySmall.fontSize,
+        fontWeight: theme.typography.bodySmall.fontWeight,
+        lineHeight: theme.typography.bodySmall.lineHeight,
       };
     case 'lg':
       return {
-        padding: SpacingTokens.lg,
-        fontSize: TypographyTokens.bodyLarge.fontSize,
-        fontWeight: TypographyTokens.bodyLarge.fontWeight,
-        lineHeight: TypographyTokens.bodyLarge.lineHeight,
+        padding: theme.spacing.lg,
+        fontSize: theme.typography.bodyLarge.fontSize,
+        fontWeight: theme.typography.bodyLarge.fontWeight,
+        lineHeight: theme.typography.bodyLarge.lineHeight,
       };
     case 'xl':
       return {
-        padding: SpacingTokens.xl,
-        fontSize: TypographyTokens.h4.fontSize,
-        fontWeight: TypographyTokens.h4.fontWeight,
-        lineHeight: TypographyTokens.h4.lineHeight,
+        padding: theme.spacing.xl,
+        fontSize: theme.typography.h4.fontSize,
+        fontWeight: theme.typography.h4.fontWeight,
+        lineHeight: theme.typography.h4.lineHeight,
       };
     default:
       return {
-        padding: SpacingTokens.md,
-        fontSize: TypographyTokens.body.fontSize,
-        fontWeight: TypographyTokens.body.fontWeight,
-        lineHeight: TypographyTokens.body.lineHeight,
+        padding: theme.spacing.md,
+        fontSize: theme.typography.body.fontSize,
+        fontWeight: theme.typography.body.fontWeight,
+        lineHeight: theme.typography.body.lineHeight,
       };
   }
 };
@@ -585,7 +585,7 @@ export const getTooltipSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'm
 /**
  * Get arrow styles
  */
-export const getTooltipArrowStyles = (placement: 'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'left' | 'left-top' | 'left-bottom' | 'right' | 'right-top' | 'right-bottom' = 'top', variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
+export const getTooltipArrowStyles = (theme: ThemeTokens, placement: 'top' | 'top-left' | 'top-right' | 'bottom' | 'bottom-left' | 'bottom-right' | 'left' | 'left-top' | 'left-bottom' | 'right' | 'right-top' | 'right-bottom' = 'top', variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'error' | 'info' = 'default') => {
   const baseArrowStyles: any = {
     position: 'absolute' as any,
     width: 0,
@@ -594,7 +594,7 @@ export const getTooltipArrowStyles = (placement: 'top' | 'top-left' | 'top-right
     borderStyle: 'solid' as any,
   };
 
-  const variantColor = getTooltipVariantStyles(variant).backgroundColor;
+  const variantColor = getTooltipVariantStyles(theme, variant).backgroundColor;
 
   switch (placement) {
     case 'top':
@@ -661,7 +661,7 @@ export const getTooltipArrowStyles = (placement: 'top' | 'top-left' | 'top-right
 /**
  * Get state styles
  */
-export const getTooltipStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getTooltipStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -670,8 +670,8 @@ export const getTooltipStateStyles = (hovered?: boolean, focused?: boolean, disa
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
-    styles.borderRadius = RadiusTokens.sm;
+    styles.borderColor = theme.colors.primary;
+    styles.borderRadius = theme.radius.sm;
   }
 
   if (disabled) {
@@ -679,7 +679,7 @@ export const getTooltipStateStyles = (hovered?: boolean, focused?: boolean, disa
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 1;
   }
 
@@ -689,7 +689,7 @@ export const getTooltipStateStyles = (hovered?: boolean, focused?: boolean, disa
 /**
  * Get mobile styles
  */
-export const getTooltipMobileStyles = (mobile: boolean = false) => {
+export const getTooltipMobileStyles = (theme: ThemeTokens, mobile: boolean = false) => {
   if (mobile) {
     return {
       maxWidth: 250,

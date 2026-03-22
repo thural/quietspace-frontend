@@ -252,7 +252,7 @@ export const switchNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
 /**
  * Get size styles
  */
-export const getSwitchSizeStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
+export const getSwitchSizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => {
   switch (size) {
     case 'sm':
       return {
@@ -275,7 +275,7 @@ export const getSwitchSizeStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
 /**
  * Get label size styles
  */
-export const getSwitchLabelSizeStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
+export const getSwitchLabelSizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => {
   switch (size) {
     case 'sm':
       return {
@@ -301,7 +301,7 @@ export const getSwitchLabelSizeStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
 /**
  * Get slider radius styles
  */
-export const getSwitchSliderRadiusStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
+export const getSwitchSliderRadiusStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => {
   switch (size) {
     case 'sm':
       return {
@@ -321,7 +321,7 @@ export const getSwitchSliderRadiusStyles = (size: 'sm' | 'md' | 'lg' = 'md') => 
 /**
  * Get thumb size styles
  */
-export const getSwitchThumbSizeStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
+export const getSwitchThumbSizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => {
   switch (size) {
     case 'sm':
       return {
@@ -350,7 +350,7 @@ export const getSwitchThumbSizeStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
 /**
  * Get thumb transform styles
  */
-export const getSwitchThumbTransformStyles = (checked: boolean = false, size: 'sm' | 'md' | 'lg' = 'md') => {
+export const getSwitchThumbTransformStyles = (theme: ThemeTokens, checked: boolean = false, size: 'sm' | 'md' | 'lg' = 'md') => {
   if (!checked) return {};
 
   switch (size) {
@@ -372,7 +372,7 @@ export const getSwitchThumbTransformStyles = (checked: boolean = false, size: 's
 /**
  * Get slider state styles
  */
-export const getSwitchSliderStateStyles = (checked: boolean = false, disabled: boolean = false) => {
+export const getSwitchSliderStateStyles = (theme: ThemeTokens, checked: boolean = false, disabled: boolean = false) => {
   const styles: any = {};
 
   if (checked) {
@@ -392,7 +392,7 @@ export const getSwitchSliderStateStyles = (checked: boolean = false, disabled: b
 /**
  * Get state styles
  */
-export const getSwitchStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getSwitchStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -420,19 +420,21 @@ export const getSwitchStateStyles = (hovered?: boolean, focused?: boolean, disab
 /**
  * Get container styles
  */
-export const getSwitchContainerStyles = (disabled: boolean = false) => {
+export const getSwitchContainerStyles = (theme: ThemeTokens, disabled: boolean = false) => {
+  const styles = switchNativeStyles(theme);
   return {
-    ...switchNativeStyles.switchContainer,
-    ...(disabled ? switchNativeStyles.switchDisabled : {}),
+    ...styles.switchContainer,
+    ...(disabled ? styles.switchDisabled : {}),
   };
 };
 
 /**
  * Get label styles
  */
-export const getSwitchLabelStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
-  const baseStyles = switchNativeStyles.switchLabel;
-  const sizeStyles = getSwitchLabelSizeStyles(size);
+export const getSwitchLabelStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => {
+  const styles = switchNativeStyles(theme);
+  const baseStyles = styles.switchLabel;
+  const sizeStyles = getSwitchLabelSizeStyles(theme, size);
 
   return {
     ...baseStyles,
@@ -443,9 +445,10 @@ export const getSwitchLabelStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
 /**
  * Get input wrapper styles
  */
-export const getSwitchInputWrapperStyles = (size: 'sm' | 'md' | 'lg' = 'md') => {
-  const baseStyles = switchNativeStyles.switchInput;
-  const sizeStyles = getSwitchSizeStyles(size);
+export const getSwitchInputWrapperStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' = 'md') => {
+  const styles = switchNativeStyles(theme);
+  const baseStyles = styles.switchInput;
+  const sizeStyles = getSwitchSizeStyles(theme, size);
 
   return {
     ...baseStyles,
@@ -456,10 +459,11 @@ export const getSwitchInputWrapperStyles = (size: 'sm' | 'md' | 'lg' = 'md') => 
 /**
  * Get slider styles
  */
-export const getSwitchSliderStyles = (checked: boolean = false, disabled: boolean = false, size: 'sm' | 'md' | 'lg' = 'md') => {
-  const baseStyles = switchNativeStyles.switchSlider;
-  const sizeStyles = getSwitchSliderRadiusStyles(size);
-  const stateStyles = getSwitchSliderStateStyles(checked, disabled);
+export const getSwitchSliderStyles = (theme: ThemeTokens, checked: boolean = false, disabled: boolean = false, size: 'sm' | 'md' | 'lg' = 'md') => {
+  const styles = switchNativeStyles(theme);
+  const baseStyles = styles.switchSlider;
+  const sizeStyles = getSwitchSliderRadiusStyles(theme, size);
+  const stateStyles = getSwitchSliderStateStyles(theme, checked, disabled);
 
   return {
     ...baseStyles,
@@ -471,10 +475,11 @@ export const getSwitchSliderStyles = (checked: boolean = false, disabled: boolea
 /**
  * Get thumb styles
  */
-export const getSwitchThumbStyles = (checked: boolean = false, size: 'sm' | 'md' | 'lg' = 'md') => {
-  const baseStyles = switchNativeStyles.switchSliderBefore;
-  const sizeStyles = getSwitchThumbSizeStyles(size);
-  const transformStyles = getSwitchThumbTransformStyles(checked, size);
+export const getSwitchThumbStyles = (theme: ThemeTokens, checked: boolean = false, size: 'sm' | 'md' | 'lg' = 'md') => {
+  const styles = switchNativeStyles(theme);
+  const baseStyles = styles.switchSliderBefore;
+  const sizeStyles = getSwitchThumbSizeStyles(theme, size);
+  const transformStyles = getSwitchThumbTransformStyles(theme, checked, size);
 
   return {
     ...baseStyles,

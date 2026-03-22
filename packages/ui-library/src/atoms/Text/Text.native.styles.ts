@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Text Native Styles
@@ -17,16 +17,16 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for text components
  * using React Native + Unistyles for native performance.
  */
-export const textNativeStyles = StyleSheet.create({
+export const textNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base text styles
    */
   textBase: {
-    color: ColorTokens.textPrimary,
-    fontFamily: TypographyTokens.fontFamilyPrimary,
-    fontSize: TypographyTokens.fontSizeMd,
+    color: theme.colors.textPrimary,
+    fontFamily: theme.typography.fontFamilyPrimary,
+    fontSize: theme.typography.fontSizeMd,
     fontWeight: '400',
-    lineHeight: TypographyTokens.lineHeightMd,
+    lineHeight: theme.typography.lineHeightMd,
     letterSpacing: 0,
     margin: 0,
     padding: 0,
@@ -36,9 +36,9 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - h1
    */
   textH1: {
-    fontSize: TypographyTokens.fontSize3xl,
+    fontSize: theme.typography.fontSize3xl,
     fontWeight: '700',
-    lineHeight: TypographyTokens.lineHeightTight,
+    lineHeight: theme.typography.lineHeightTight,
     letterSpacing: -0.5,
   },
 
@@ -46,9 +46,9 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - h2
    */
   textH2: {
-    fontSize: TypographyTokens.fontSize2xl,
+    fontSize: theme.typography.fontSize2xl,
     fontWeight: '600',
-    lineHeight: TypographyTokens.lineHeightTight,
+    lineHeight: theme.typography.lineHeightTight,
     letterSpacing: -0.25,
   },
 
@@ -56,9 +56,9 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - h3
    */
   textH3: {
-    fontSize: Typography.fontSizeXl,
+    fontSize: theme.typography.fontSizeXl,
     fontWeight: '600',
-    lineHeight: TypographyTokens.lineHeightMd,
+    lineHeight: theme.typography.lineHeightMd,
     letterSpacing: -0.25,
   },
 
@@ -66,9 +66,9 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - h4
    */
   textH4: {
-    fontSize: TypographyTokens.fontSizeLg,
+    fontSize: theme.typography.fontSizeLg,
     fontWeight: '500',
-    lineHeight: TypographyTokens.lineHeightMd,
+    lineHeight: theme.typography.lineHeightMd,
     letterSpacing: 0,
   },
 
@@ -76,9 +76,9 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - h5
    */
   textH5: {
-    fontSize: TypographyTokens.fontSizeMd,
+    fontSize: theme.typography.fontSizeMd,
     fontWeight: '500',
-    lineHeight: TypographyTokens.lineHeightMd,
+    lineHeight: theme.typography.lineHeightMd,
     letterSpacing: 0,
   },
 
@@ -86,9 +86,9 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - h6
    */
   textH6: {
-    fontSize: TypographyTokens.fontSizeMd,
+    fontSize: theme.typography.fontSizeMd,
     fontWeight: '700',
-    lineHeight: TypographyTokens.lineHeightMd,
+    lineHeight: theme.typography.lineHeightMd,
     letterSpacing: 0,
   },
 
@@ -96,9 +96,9 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - body1
    */
   textBody1: {
-    fontSize: TypographyTokens.fontSizeMd,
+    fontSize: theme.typography.fontSizeMd,
     fontWeight: '400',
-    lineHeight: TypographyTokens.lineHeightMd,
+    lineHeight: theme.typography.lineHeightMd,
     letterSpacing: 0,
   },
 
@@ -106,9 +106,9 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - body2
    */
   textBody2: {
-    fontSize: TypographyTokens.fontSizeSm,
+    fontSize: theme.typography.fontSizeSm,
     fontWeight: '400',
-    lineHeight: TypographyTokens.lineHeightRelaxed,
+    lineHeight: theme.typography.lineHeightRelaxed,
     letterSpacing: 0,
   },
 
@@ -116,23 +116,23 @@ export const textNativeStyles = StyleSheet.create({
    * Typography variant styles - caption
    */
   textCaption: {
-    fontSize: TypographyTokens.fontSizeXs,
+    fontSize: theme.typography.fontSizeXs,
     fontWeight: '400',
-    lineHeight: TypographyTokens.lineHeightMd,
+    lineHeight: theme.typography.lineHeightMd,
     letterSpacing: 0.25,
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
   },
 
   /**
    * Typography variant styles - overline
    */
   textOverline: {
-    fontSize: TypographyTokens.fontSizeXs,
+    fontSize: theme.typography.fontSizeXs,
     fontWeight: '500',
-    lineHeight: TypographyTokens.lineHeightMd,
+    lineHeight: theme.typography.lineHeightMd,
     letterSpacing: 0.1,
     textTransform: 'uppercase',
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
   },
 
   /**
@@ -301,7 +301,7 @@ export const textNativeStyles = StyleSheet.create({
    */
   textFocused: {
     textDecorationLine: 'underline',
-    textDecorationColor: ColorTokens.primary,
+    textDecorationColor: theme.colors.primary,
   },
 
   /**
@@ -322,49 +322,49 @@ export const textNativeStyles = StyleSheet.create({
    * Color variant styles - primary
    */
   textPrimary: {
-    color: ColorTokens.primary,
+    color: theme.colors.primary,
   },
 
   /**
    * Color variant styles - secondary
    */
   textSecondary: {
-    color: ColorTokens.secondary,
+    color: theme.colors.secondary,
   },
 
   /**
    * Color variant styles - success
    */
   textSuccess: {
-    color: ColorTokens.success,
+    color: theme.colors.success,
   },
 
   /**
    * Color variant styles - warning
    */
   textWarning: {
-    color: ColorTokens.warning,
+    color: theme.colors.warning,
   },
 
   /**
    * Color variant styles - error
    */
   textError: {
-    color: ColorTokens.danger,
+    color: theme.colors.danger,
   },
 
   /**
    * Color variant styles - info
    */
   textInfo: {
-    color: ColorTokens.info,
+    color: theme.colors.info,
   },
 
   /**
    * Color variant styles - muted
    */
   textMuted: {
-    color: ColorTokens.textMuted,
+    color: theme.colors.textMuted,
   },
 
   /**
@@ -382,80 +382,80 @@ export const textNativeStyles = StyleSheet.create({
 /**
  * Get text variant styles
  */
-export const getTextVariantStyles = (variant: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body1' | 'body2' | 'caption' | 'overline' = 'body1') => {
+export const getTextVariantStyles = (theme: ThemeTokens, variant: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body1' | 'body2' | 'caption' | 'overline' = 'body1') => {
   switch (variant) {
     case 'h1':
       return {
-        fontSize: TypographyTokens.fontSize3xl,
+        fontSize: theme.typography.fontSize3xl,
         fontWeight: '700',
-        lineHeight: TypographyTokens.lineHeightTight,
+        lineHeight: theme.typography.lineHeightTight,
         letterSpacing: -0.5,
       };
     case 'h2':
       return {
-        fontSize: TypographyTokens.fontSize2xl,
+        fontSize: theme.typography.fontSize2xl,
         fontWeight: '600',
-        lineHeight: TypographyTokens.lineHeightTight,
+        lineHeight: theme.typography.lineHeightTight,
         letterSpacing: -0.25,
       };
     case 'h3':
       return {
-        fontSize: TypographyTokens.fontSizeXl,
+        fontSize: theme.typography.fontSizeXl,
         fontWeight: '600',
-        lineHeight: TypographyTokens.lineHeightMd,
+        lineHeight: theme.typography.lineHeightMd,
         letterSpacing: -0.25,
       };
     case 'h4':
       return {
-        fontSize: TypographyTokens.fontSizeLg,
+        fontSize: theme.typography.fontSizeLg,
         fontWeight: '500',
-        lineHeight: TypographyTokens.lineHeightMd,
+        lineHeight: theme.typography.lineHeightMd,
         letterSpacing: 0,
       };
     case 'h5':
       return {
-        fontSize: TypographyTokens.fontSizeMd,
+        fontSize: theme.typography.fontSizeMd,
         fontWeight: '500',
-        lineHeight: TypographyTokens.lineHeightMd,
+        lineHeight: theme.typography.lineHeightMd,
         letterSpacing: 0,
       };
     case 'h6':
       return {
-        fontSize: TypographyTokens.fontSizeMd,
+        fontSize: theme.typography.fontSizeMd,
         fontWeight: '700',
-        lineHeight: TypographyTokens.lineHeightMd,
+        lineHeight: theme.typography.lineHeightMd,
         letterSpacing: 0,
       };
     case 'body2':
       return {
-        fontSize: TypographyTokens.fontSizeSm,
+        fontSize: theme.typography.fontSizeSm,
         fontWeight: '400',
-        lineHeight: TypographyTokens.lineHeightRelaxed,
+        lineHeight: theme.typography.lineHeightRelaxed,
         letterSpacing: 0,
       };
     case 'caption':
       return {
-        fontSize: TypographyTokens.fontSizeXs,
+        fontSize: theme.typography.fontSizeXs,
         fontWeight: '400',
-        lineHeight: TypographyTokens.lineHeightMd,
+        lineHeight: theme.typography.lineHeightMd,
         letterSpacing: 0.25,
-        color: ColorTokens.textSecondary,
+        color: theme.colors.textSecondary,
       };
     case 'overline':
       return {
-        fontSize: TypographyTokens.fontSizeXs,
+        fontSize: theme.typography.fontSizeXs,
         fontWeight: '500',
-        lineHeight: TypographyTokens.lineHeightMd,
+        lineHeight: theme.typography.lineHeightMd,
         letterSpacing: 0.1,
         textTransform: 'uppercase',
-        color: ColorTokens.textSecondary,
+        color: theme.colors.textSecondary,
       };
     case 'body1':
     default:
       return {
-        fontSize: TypographyTokens.fontSizeMd,
+        fontSize: theme.typography.fontSizeMd,
         fontWeight: '400',
-        lineHeight: TypographyTokens.lineHeightMd,
+        lineHeight: theme.typography.lineHeightMd,
         letterSpacing: 0,
       };
   }
@@ -464,7 +464,7 @@ export const getTextVariantStyles = (variant: 'h1' | 'h2' | 'h3' | 'h4' | 'h5' |
 /**
  * Get font weight styles
  */
-export const getFontWeightStyles = (weight: 'thin' | 'light' | 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black' = 'normal') => {
+export const getFontWeightStyles = (theme: ThemeTokens, weight: 'thin' | 'light' | 'normal' | 'medium' | 'semibold' | 'bold' | 'extrabold' | 'black' = 'normal') => {
   switch (weight) {
     case 'thin':
       return { fontWeight: '100' };
@@ -517,7 +517,7 @@ export const getTextDecorationStyles = (textDecoration: 'none' | 'underline' | '
 /**
  * Get text size styles
  */
-export const getTextSizeStyles = (size?: string | number) => {
+export const getFontSizeStyles = (theme: ThemeTokens, size?: number | string) => {
   if (!size) return {};
 
   if (typeof size === 'number') {
@@ -530,31 +530,31 @@ export const getTextSizeStyles = (size?: string | number) => {
   switch (size) {
     case 'xs':
       return {
-        fontSize: TypographyTokens.fontSizeXs,
+        fontSize: theme.typography.fontSizeXs,
       };
     case 'sm':
       return {
-        fontSize: TypographyTokens.fontSizeSm,
+        fontSize: theme.typography.fontSizeSm,
       };
     case 'md':
       return {
-        fontSize: TypographyTokens.fontSizeMd,
+        fontSize: theme.typography.fontSizeMd,
       };
     case 'lg':
       return {
-        fontSize: TypographyTokens.fontSizeLg,
+        fontSize: theme.typography.fontSizeLg,
       };
     case 'xl':
       return {
-        fontSize: TypographyTokens.fontSizeXl,
+        fontSize: theme.typography.fontSizeXl,
       };
     case '2xl':
       return {
-        fontSize: TypographyTokens.fontSize2xl,
+        fontSize: theme.typography.fontSize2xl,
       };
     case '3xl':
       return {
-        fontSize: TypographyTokens.fontSize3xl,
+        fontSize: theme.typography.fontSize3xl,
       };
     default:
       return {
@@ -566,7 +566,7 @@ export const getTextSizeStyles = (size?: string | number) => {
 /**
  * Get line height styles
  */
-export const getLineHeightStyles = (lineHeight?: string | number) => {
+export const getLineHeightStyles = (theme: ThemeTokens, lineHeight?: number | string) => {
   if (!lineHeight) return {};
 
   if (typeof lineHeight === 'number') {
@@ -579,15 +579,15 @@ export const getLineHeightStyles = (lineHeight?: string | number) => {
   switch (lineHeight) {
     case 'tight':
       return {
-        lineHeight: TypographyTokens.lineHeightTight,
+        lineHeight: theme.typography.lineHeightTight,
       };
     case 'normal':
       return {
-        lineHeight: TypographyTokens.lineHeightMd,
+        lineHeight: theme.typography.lineHeightMd,
       };
     case 'relaxed':
       return {
-        lineHeight: TypographyTokens.lineHeightRelaxed,
+        lineHeight: theme.typography.lineHeightRelaxed,
       };
     default:
       return {
@@ -599,7 +599,7 @@ export const getLineHeightStyles = (lineHeight?: string | number) => {
 /**
  * Get letter spacing styles
  */
-export const getLetterSpacingStyles = (letterSpacing?: string | number) => {
+export const getLetterSpacingStyles = (theme: ThemeTokens, letterSpacing?: number | string) => {
   if (!letterSpacing) return {};
 
   if (typeof letterSpacing === 'number') {
@@ -621,7 +621,7 @@ export const getTextTruncationStyles = (truncate?: 'end' | 'start' | boolean, li
 
   if (truncate) {
     styles.overflow = 'hidden';
-    
+
     if (typeof truncate === 'string') {
       // React Native doesn't support text-overflow directly
       // We'll handle truncation at the component level
@@ -642,7 +642,7 @@ export const getTextTruncationStyles = (truncate?: 'end' | 'start' | boolean, li
 /**
  * Get text state styles
  */
-export const getTextStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, loading?: boolean) => {
+export const getTextStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, loading?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -651,7 +651,7 @@ export const getTextStateStyles = (hovered?: boolean, focused?: boolean, disable
 
   if (focused) {
     styles.textDecorationLine = 'underline';
-    styles.textDecorationColor = ColorTokens.primary;
+    styles.textDecorationColor = theme.colors.primary;
   }
 
   if (disabled) {
@@ -668,43 +668,43 @@ export const getTextStateStyles = (hovered?: boolean, focused?: boolean, disable
 /**
  * Get color styles
  */
-export const getColorStyles = (color?: string) => {
+export const getColorStyles = (theme: ThemeTokens, color?: string) => {
   if (!color) return {};
 
   // Handle predefined color strings
   switch (color) {
     case 'primary':
       return {
-        color: ColorTokens.primary,
+        color: theme.colors.primary,
       };
     case 'secondary':
       return {
-        color: ColorTokens.secondary,
+        color: theme.colors.secondary,
       };
     case 'success':
       return {
-        color: ColorTokens.success,
+        color: theme.colors.success,
       };
     case 'warning':
       return {
-        color: ColorTokens.warning,
+        color: theme.colors.warning,
       };
     case 'error':
       return {
-        color: ColorTokens.danger,
+        color: theme.colors.danger,
       };
     case 'info':
       return {
-        color: ColorTokens.info,
+        color: theme.colors.info,
       };
     case 'muted':
       return {
-        color: ColorTokens.textMuted,
+        color: theme.colors.textMuted,
       };
     case 'text':
     default:
       return {
-        color: ColorTokens.textPrimary,
+        color: theme.colors.textPrimary,
       };
   }
 };
@@ -712,11 +712,11 @@ export const getColorStyles = (color?: string) => {
 /**
  * Get responsive text styles
  */
-export const getResponsiveTextStyles = (screenWidth: number) => {
+export const getResponsiveTextStyles = (theme: ThemeTokens, screenWidth: number) => {
   // Adjust font sizes based on screen width
   if (screenWidth < 768) {
     return {
-      fontSize: TypographyTokens.fontSizeSm,
+      fontSize: theme.typography.fontSizeSm,
     };
   }
 
@@ -726,22 +726,22 @@ export const getResponsiveTextStyles = (screenWidth: number) => {
 /**
  * Get font family styles
  */
-export const getFontFamilyStyles = (fontFamily?: string) => {
+export const getFontFamilyStyles = (theme: ThemeTokens, fontFamily?: string) => {
   if (!fontFamily) return {};
 
   // Handle predefined font family strings
   switch (fontFamily) {
     case 'primary':
       return {
-        fontFamily: TypographyTokens.fontFamilyPrimary,
+        fontFamily: theme.typography.fontFamilyPrimary,
       };
     case 'secondary':
       return {
-        fontFamily: TypographyTokens.fontFamilySecondary,
+        fontFamily: theme.typography.fontFamilySecondary,
       };
     case 'mono':
       return {
-        fontFamily: TypographyTokens.fontFamilyMono,
+        fontFamily: theme.typography.fontFamilyMono,
       };
     default:
       return {
