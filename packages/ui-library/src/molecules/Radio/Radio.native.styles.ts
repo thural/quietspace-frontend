@@ -378,7 +378,7 @@ export const radioNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
     backgroundColor: theme.colors.danger,
     color: theme.colors.textPrimary,
     padding: theme.spacing.md,
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -439,11 +439,12 @@ export const radioNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
 /**
  * Get container styles based on size and state
  */
-export const getRadioContainerStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', disabled?: boolean) => {
-  const sizeStyles = radioNativeStyles[`radio${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof radioNativeStyles];
+export const getRadioContainerStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', disabled?: boolean) => {
+  const styles = radioNativeStyles(theme);
+  const sizeStyles = styles[`radio${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof styles];
 
   return {
-    ...radioNativeStyles.radioContainer,
+    ...styles.radioContainer,
     ...sizeStyles,
     opacity: disabled ? 0.6 : 1,
   };
@@ -452,13 +453,14 @@ export const getRadioContainerStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' =
 /**
  * Get wrapper styles based on label position
  */
-export const getRadioWrapperStyles = (labelPosition: 'left' | 'right' = 'right') => {
+export const getRadioWrapperStyles = (theme: ThemeTokens, labelPosition: 'left' | 'right' = 'right') => {
+  const styles = radioNativeStyles(theme);
   const positionStyles = labelPosition === 'left'
-    ? radioNativeStyles.radioLabelLeft
-    : radioNativeStyles.radioLabelRight;
+    ? styles.radioLabelLeft
+    : styles.radioLabelRight;
 
   return {
-    ...radioNativeStyles.radioWrapper,
+    ...styles.radioWrapper,
     ...positionStyles,
   };
 };
@@ -467,6 +469,7 @@ export const getRadioWrapperStyles = (labelPosition: 'left' | 'right' = 'right')
  * Get input styles based on variant, size, and state
  */
 export const getRadioInputStyles = (
+  theme: ThemeTokens,
   variant: 'default' | 'primary' | 'success' | 'warning' | 'error' = 'default',
   size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
   checked?: boolean,
@@ -474,20 +477,143 @@ export const getRadioInputStyles = (
   disabled?: boolean,
   hasError?: boolean
 ) => {
-  const baseStyles = radioNativeStyles.radioInput;
-  const sizeStyles = radioNativeStyles[`radioInput${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof radioNativeStyles];
-  const variantStyles = radioNativeStyles[`radio${variant.charAt(0).toUpperCase() + variant.slice(1)}` as keyof typeof radioNativeStyles];
+  const styles = radioNativeStyles(theme);
+  const baseStyles = styles.radioInput;
+  const sizeStyles = styles[`radioInput${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof styles];
+  const variantStyles = styles[`radio${variant.charAt(0).toUpperCase() + variant.slice(1)}` as keyof typeof styles];
 
-  const styles: any = {
+  const stylesResult: any = {
     ...baseStyles,
     ...sizeStyles,
     ...variantStyles,
   };
 
   if (checked) {
-    styles.backgroundColor = theme.colors.primary;
-    styles.borderColor = theme.colors.primary;
+    stylesResult.backgroundColor = theme.colors.primary;
+    stylesResult.borderColor = theme.colors.primary;
   }
+
+  if (focused) {
+    stylesResult.borderColor = theme.colors.primary;
+    stylesResult.borderWidth = 2;
+  }
+
+  if (disabled) {
+    stylesResult.backgroundColor = theme.colors.disabled;
+    stylesResult.borderColor = theme.colors.disabled;
+    stylesResult.opacity = 0.6;
+  }
+
+  if (hasError) {
+    stylesResult.borderColor = theme.colors.error;
+    stylesResult.borderWidth = 2;
+  }
+
+  return stylesResult;
+};
+
+/**
+ * Get radio dot styles based on size and state
+ */
+export const getRadioDotStyles = (
+  theme: ThemeTokens,
+  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
+  checked?: boolean,
+  disabled?: boolean
+) => {
+  const styles = radioNativeStyles(theme);
+  const baseStyles = styles.radioDot;
+  const sizeStyles = styles[`radioDot${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof styles];
+
+  const stylesResult: any = {
+    ...baseStyles,
+    ...sizeStyles,
+  };
+
+  if (!checked) {
+    stylesResult.display = 'none';
+  }
+
+  if (disabled) {
+    stylesResult.backgroundColor = theme.colors.textSecondary;
+  }
+
+  return stylesResult;
+};
+
+/**
+ * Get label styles based on size and state
+ */
+export const getRadioLabelStyles = (
+  theme: ThemeTokens,
+  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
+  focused?: boolean,
+  disabled?: boolean,
+  hasError?: boolean
+) => {
+  const styles = radioNativeStyles(theme);
+  const baseStyles = styles.radioLabel;
+  const sizeStyles = styles[`radioLabel${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof styles];
+
+  const stylesResult: any = {
+    ...baseStyles,
+    ...sizeStyles,
+  };
+
+  if (focused) {
+    stylesResult.color = theme.colors.primary;
+  }
+
+  if (disabled) {
+    stylesResult.color = theme.colors.textSecondary;
+    stylesResult.opacity = 0.6;
+  }
+
+  if (hasError) {
+    stylesResult.color = theme.colors.error;
+  }
+
+  return stylesResult;
+};
+
+/**
+ * Get description styles
+ */
+export const getRadioDescriptionStyles = (theme: ThemeTokens, disabled?: boolean) => {
+  const styles = radioNativeStyles(theme);
+  const stylesResult: any = {
+    ...styles.radioDescription,
+  };
+
+  if (disabled) {
+    stylesResult.color = theme.colors.textSecondary;
+    stylesResult.opacity = 0.6;
+  }
+
+  return stylesResult;
+};
+
+/**
+ * Get helper text styles
+ */
+export const getRadioHelperTextStyles = (theme: ThemeTokens) => {
+  const styles = radioNativeStyles(theme);
+  return styles.radioHelperText;
+};
+
+/**
+ * Get error text styles
+ */
+export const getRadioErrorTextStyles = (theme: ThemeTokens) => {
+  const styles = radioNativeStyles(theme);
+  return styles.radioErrorText;
+};
+
+/**
+ * Get state styles for radio
+ */
+export const getRadioStateStyles = (theme: ThemeTokens, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+  const styles: any = {};
 
   if (focused) {
     styles.borderColor = theme.colors.primary;
@@ -495,27 +621,20 @@ export const getRadioInputStyles = (
   }
 
   if (disabled) {
-    styles.backgroundColor = theme.colors.textSecondary;
-    styles.borderColor = theme.colors.textSecondary;
     styles.opacity = 0.6;
   }
 
   if (hasError) {
-    styles.borderColor = theme.colors.danger;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 2;
   }
 
   return styles;
 };
-
-/**
- * Get radio dot styles based on size and state
- */
-export const getRadioDotStyles = (
-  size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
-  checked?: boolean,
-  disabled?: boolean
-) => {
+size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md',
+  checked ?: boolean,
+  disabled ?: boolean
+  ) => {
   const baseStyles = radioNativeStyles.radioDot;
   const sizeStyles = radioNativeStyles[`radioDot${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof radioNativeStyles];
 

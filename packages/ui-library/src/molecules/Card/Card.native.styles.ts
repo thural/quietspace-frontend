@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Card Native Styles
@@ -17,16 +17,16 @@ import { ColorTokens, SpacingTokens, RadiusTokens } from '../../../shared/themes
  * Comprehensive styling system for card components
  * using React Native + Unistyles for native performance.
  */
-export const cardNativeStyles = StyleSheet.create({
+export const cardNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base card container styles
    */
   cardContainer: {
-    backgroundColor: ColorTokens.background,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.md,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
-    padding: SpacingTokens.md,
+    borderColor: theme.colors.border,
+    padding: theme.spacing.md,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
@@ -798,31 +798,32 @@ export const cardNativeStyles = StyleSheet.create({
 /**
  * Dynamic style generator for card sizes
  */
-export const getCardSizeStyles = (size: 'sm' | 'md' | 'lg' | 'xl') => {
+export const getCardSizeStyles = (theme: ThemeTokens, size: 'sm' | 'md' | 'lg' | 'xl') => {
+  const styles = cardNativeStyles(theme);
   switch (size) {
     case 'sm':
       return {
-        container: cardNativeStyles.cardSm,
+        container: styles.cardSm,
         title: { fontSize: 16 },
       };
     case 'md':
       return {
-        container: cardNativeStyles.cardMd,
+        container: styles.cardMd,
         title: { fontSize: 18 },
       };
     case 'lg':
       return {
-        container: cardNativeStyles.cardLg,
+        container: styles.cardLg,
         title: { fontSize: 20 },
       };
     case 'xl':
       return {
-        container: cardNativeStyles.cardXl,
+        container: styles.cardXl,
         title: { fontSize: 22 },
       };
     default:
       return {
-        container: cardNativeStyles.cardMd,
+        container: styles.cardMd,
         title: { fontSize: 18 },
       };
   }
@@ -831,10 +832,11 @@ export const getCardSizeStyles = (size: 'sm' | 'md' | 'lg' | 'xl') => {
 /**
  * Dynamic style generator for card variants
  */
-export const getCardVariantStyles = (variant: 'default' | 'outlined' | 'filled' | 'elevated') => {
+export const getCardVariantStyles = (theme: ThemeTokens, variant: 'default' | 'outlined' | 'filled' | 'elevated') => {
+  const styles = cardNativeStyles(theme);
   switch (variant) {
     case 'outlined':
-      return cardNativeStyles.cardOutlined;
+      return styles.cardOutlined;
     case 'filled':
       return cardNativeStyles.cardFilled;
     case 'elevated':
@@ -847,10 +849,11 @@ export const getCardVariantStyles = (variant: 'default' | 'outlined' | 'filled' 
 /**
  * Dynamic style generator for card states
  */
-export const getCardStateStyles = (state: 'default' | 'hovered' | 'pressed' | 'selected' | 'disabled' | 'loading') => {
+export const getCardStateStyles = (theme: ThemeTokens, state: 'default' | 'hovered' | 'pressed' | 'selected' | 'disabled' | 'loading') => {
+  const styles = cardNativeStyles(theme);
   switch (state) {
     case 'hovered':
-      return cardNativeStyles.cardHovered;
+      return styles.cardHovered;
     case 'pressed':
       return cardNativeStyles.cardPressed;
     case 'selected':

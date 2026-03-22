@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Dropdown Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for dropdown components
  * using React Native + Unistyles for native performance.
  */
-export const dropdownNativeStyles = StyleSheet.create({
+export const dropdownNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base dropdown container styles
    */
@@ -38,11 +38,11 @@ export const dropdownNativeStyles = StyleSheet.create({
     alignItems: 'center' as any,
     justifyContent: 'space-between' as any,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
-    borderRadius: RadiusTokens.md,
-    backgroundColor: ColorTokens.background,
-    paddingHorizontal: SpacingTokens.md,
-    paddingVertical: SpacingTokens.sm,
+    borderColor: theme.colors.border,
+    borderRadius: theme.colors.radius.md,
+    backgroundColor: theme.colors.background,
+    paddingHorizontal: theme.colors.spacing.md,
+    paddingVertical: theme.colors.spacing.sm,
     minHeight: 44,
     cursor: 'pointer' as any,
   },
@@ -51,40 +51,40 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown trigger xs size
    */
   dropdownTriggerXs: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.xs,
+    paddingHorizontal: theme.colors.spacing.sm,
+    paddingVertical: theme.colors.spacing.xs,
     minHeight: 32,
-    fontSize: TypographyTokens.caption.fontSize,
+    fontSize: theme.colors.typography.caption.fontSize,
   },
 
   /**
    * Dropdown trigger sm size
    */
   dropdownTriggerSm: {
-    paddingHorizontal: SpacingTokens.sm,
-    paddingVertical: SpacingTokens.sm,
+    paddingHorizontal: theme.colors.spacing.sm,
+    paddingVertical: theme.colors.spacing.sm,
     minHeight: 36,
-    fontSize: TypographyTokens.bodySmall.fontSize,
+    fontSize: theme.colors.typography.bodySmall.fontSize,
   },
 
   /**
    * Dropdown trigger lg size
    */
   dropdownTriggerLg: {
-    paddingHorizontal: SpacingTokens.lg,
-    paddingVertical: SpacingTokens.md,
+    paddingHorizontal: theme.colors.spacing.lg,
+    paddingVertical: theme.colors.spacing.md,
     minHeight: 52,
-    fontSize: TypographyTokens.bodyLarge.fontSize,
+    fontSize: theme.colors.typography.bodyLarge.fontSize,
   },
 
   /**
    * Dropdown trigger xl size
    */
   dropdownTriggerXl: {
-    paddingHorizontal: SpacingTokens.xl,
-    paddingVertical: SpacingTokens.lg,
+    paddingHorizontal: theme.colors.spacing.xl,
+    paddingVertical: theme.colors.spacing.lg,
     minHeight: 60,
-    fontSize: TypographyTokens.h4.fontSize,
+    fontSize: theme.colors.typography.h4.fontSize,
   },
 
   /**
@@ -99,7 +99,7 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown trigger filled variant
    */
   dropdownTriggerFilled: {
-    backgroundColor: ColorTokens.backgroundLight,
+    backgroundColor: theme.colors.backgroundLight,
     borderWidth: 1,
   },
 
@@ -117,7 +117,7 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown trigger focused state
    */
   dropdownTriggerFocused: {
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
     borderWidth: 2,
   },
 
@@ -125,9 +125,9 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown trigger disabled state
    */
   dropdownTriggerDisabled: {
-    backgroundColor: ColorTokens.disabled,
-    borderColor: ColorTokens.disabled,
-    color: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.disabled,
+    borderColor: theme.colors.disabled,
+    color: theme.colors.textSecondary,
     opacity: 0.6,
     cursor: 'not-allowed' as any,
   },
@@ -136,7 +136,7 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown trigger error state
    */
   dropdownTriggerError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
     borderWidth: 2,
   },
 
@@ -145,10 +145,10 @@ export const dropdownNativeStyles = StyleSheet.create({
    */
   dropdownTriggerText: {
     flex: 1,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.colors.typography.body.fontSize,
+    fontWeight: theme.colors.typography.body.fontWeight,
+    lineHeight: theme.colors.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
     textAlign: 'left' as any,
   },
 
@@ -156,7 +156,7 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown trigger placeholder styles
    */
   dropdownTriggerPlaceholder: {
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     fontStyle: 'italic' as any,
   },
 
@@ -170,11 +170,11 @@ export const dropdownNativeStyles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: ColorTokens.backgroundLight,
-    color: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.backgroundLight,
+    color: theme.colors.textSecondary,
     fontSize: 16,
     fontWeight: 'bold',
-    marginLeft: SpacingTokens.sm,
+    marginLeft: theme.colors.spacing.sm,
     cursor: 'pointer' as any,
   },
 
@@ -191,8 +191,8 @@ export const dropdownNativeStyles = StyleSheet.create({
     borderBottomWidth: 0,
     borderLeftColor: 'transparent',
     borderRightColor: 'transparent',
-    borderTopColor: ColorTokens.textSecondary,
-    marginLeft: SpacingTokens.sm,
+    borderTopColor: theme.colors.textSecondary,
+    marginLeft: theme.colors.spacing.sm,
     transition: 'all 0.2s ease-in-out',
   },
 
@@ -236,7 +236,7 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown arrow disabled state
    */
   dropdownArrowDisabled: {
-    borderTopColor: ColorTokens.disabled,
+    borderTopColor: theme.colors.disabled,
     opacity: 0.6,
   },
 
@@ -254,11 +254,11 @@ export const dropdownNativeStyles = StyleSheet.create({
     position: 'absolute' as any,
     top: '100%',
     left: 0,
-    backgroundColor: ColorTokens.background,
+    backgroundColor: theme.colors.background,
     borderWidth: 1,
-    borderColor: ColorTokens.border,
-    borderRadius: RadiusTokens.md,
-    shadowColor: ColorTokens.shadow,
+    borderColor: theme.colors.border,
+    borderRadius: theme.colors.radius.md,
+    shadowColor: theme.colors.shadow,
     shadowOffset: {
       width: 0,
       height: 2,
@@ -331,11 +331,11 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown search styles
    */
   dropdownSearch: {
-    padding: SpacingTokens.sm,
+    padding: theme.colors.spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: ColorTokens.border,
-    fontSize: TypographyTokens.body.fontSize,
-    color: ColorTokens.textPrimary,
+    borderBottomColor: theme.colors.border,
+    fontSize: theme.colors.typography.body.fontSize,
+    color: theme.colors.textPrimary,
   },
 
   /**
@@ -346,11 +346,11 @@ export const dropdownNativeStyles = StyleSheet.create({
     flexDirection: 'row' as any,
     alignItems: 'center' as any,
     justifyContent: 'flex-start' as any,
-    padding: SpacingTokens.sm,
-    fontSize: TypographyTokens.body.fontSize,
-    fontWeight: TypographyTokens.body.fontWeight,
-    lineHeight: TypographyTokens.body.lineHeight,
-    color: ColorTokens.textPrimary,
+    padding: theme.colors.spacing.sm,
+    fontSize: theme.colors.typography.body.fontSize,
+    fontWeight: theme.colors.typography.body.fontWeight,
+    lineHeight: theme.colors.typography.body.lineHeight,
+    color: theme.colors.textPrimary,
     backgroundColor: 'transparent',
     transition: 'all 0.2s ease-in-out',
     cursor: 'pointer' as any,
@@ -360,7 +360,7 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown option disabled state
    */
   dropdownOptionDisabled: {
-    color: ColorTokens.disabled,
+    color: theme.colors.disabled,
     opacity: 0.6,
     cursor: 'not-allowed' as any,
   },
@@ -369,8 +369,8 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown option selected state
    */
   dropdownOptionSelected: {
-    backgroundColor: ColorTokens.primary,
-    color: ColorTokens.white,
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.white,
   },
 
   /**
@@ -380,18 +380,18 @@ export const dropdownNativeStyles = StyleSheet.create({
     width: 16,
     height: 16,
     borderWidth: 2,
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
     borderRadius: 2,
-    backgroundColor: ColorTokens.background,
-    marginRight: SpacingTokens.sm,
+    backgroundColor: theme.colors.background,
+    marginRight: theme.colors.spacing.sm,
   },
 
   /**
    * Dropdown option checkbox checked state
    */
   dropdownOptionCheckboxChecked: {
-    backgroundColor: ColorTokens.primary,
-    borderColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
@@ -400,7 +400,7 @@ export const dropdownNativeStyles = StyleSheet.create({
   dropdownOptionCheckboxCheckmark: {
     width: 8,
     height: 8,
-    backgroundColor: ColorTokens.white,
+    backgroundColor: theme.colors.white,
     borderRadius: 1,
   },
 
@@ -408,7 +408,7 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown option icon styles
    */
   dropdownOptionIcon: {
-    marginRight: SpacingTokens.sm,
+    marginRight: theme.colors.spacing.sm,
   },
 
   /**
@@ -422,10 +422,10 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown option description styles
    */
   dropdownOptionDescription: {
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
-    color: ColorTokens.textSecondary,
+    fontSize: theme.colors.typography.bodySmall.fontSize,
+    fontWeight: theme.colors.typography.bodySmall.fontWeight,
+    lineHeight: theme.colors.typography.bodySmall.lineHeight,
+    color: theme.colors.textSecondary,
     marginTop: 2,
   },
 
@@ -433,7 +433,7 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown option description selected state
    */
   dropdownOptionDescriptionSelected: {
-    color: ColorTokens.white,
+    color: theme.colors.white,
     opacity: 0.9,
   },
 
@@ -441,14 +441,14 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Dropdown group styles
    */
   dropdownGroup: {
-    padding: SpacingTokens.sm,
-    fontSize: TypographyTokens.bodySmall.fontSize,
-    fontWeight: TypographyTokens.bodySmall.fontWeight,
-    lineHeight: TypographyTokens.bodySmall.lineHeight,
-    color: ColorTokens.textSecondary,
-    backgroundColor: ColorTokens.backgroundLight,
+    padding: theme.colors.spacing.sm,
+    fontSize: theme.colors.typography.bodySmall.fontSize,
+    fontWeight: theme.colors.typography.bodySmall.fontWeight,
+    lineHeight: theme.colors.typography.bodySmall.lineHeight,
+    color: theme.colors.textSecondary,
+    backgroundColor: theme.colors.backgroundLight,
     borderBottomWidth: 1,
-    borderBottomColor: ColorTokens.border,
+    borderBottomColor: theme.colors.border,
   },
 
   /**
@@ -467,8 +467,8 @@ export const dropdownNativeStyles = StyleSheet.create({
   dropdownLoadingPlaceholder: {
     width: '100%',
     height: 44,
-    backgroundColor: ColorTokens.disabled,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.disabled,
+    borderRadius: theme.colors.radius.md,
   },
 
   /**
@@ -481,8 +481,8 @@ export const dropdownNativeStyles = StyleSheet.create({
     right: -2,
     bottom: -2,
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.md,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.colors.radius.md,
     pointerEvents: 'none' as any,
   },
 
@@ -519,10 +519,10 @@ export const dropdownNativeStyles = StyleSheet.create({
    * Error fallback styles
    */
   dropdownErrorFallback: {
-    backgroundColor: ColorTokens.error,
-    color: ColorTokens.white,
-    padding: SpacingTokens.sm,
-    borderRadius: RadiusTokens.md,
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    padding: theme.colors.spacing.sm,
+    borderRadius: theme.colors.radius.md,
     alignItems: 'center' as any,
     justifyContent: 'center' as any,
   },
@@ -535,42 +535,42 @@ export const dropdownNativeStyles = StyleSheet.create({
 /**
  * Get size styles
  */
-export const getDropdownSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
+export const getDropdownSizeStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
   switch (size) {
     case 'xs':
       return {
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.xs,
+        paddingHorizontal: theme.colors.spacing.sm,
+        paddingVertical: theme.colors.spacing.xs,
         minHeight: 32,
-        fontSize: TypographyTokens.caption.fontSize,
+        fontSize: theme.colors.typography.caption.fontSize,
       };
     case 'sm':
       return {
-        paddingHorizontal: SpacingTokens.sm,
-        paddingVertical: SpacingTokens.sm,
+        paddingHorizontal: theme.colors.spacing.sm,
+        paddingVertical: theme.colors.spacing.sm,
         minHeight: 36,
-        fontSize: TypographyTokens.bodySmall.fontSize,
+        fontSize: theme.colors.typography.bodySmall.fontSize,
       };
     case 'lg':
       return {
-        paddingHorizontal: SpacingTokens.lg,
-        paddingVertical: SpacingTokens.md,
+        paddingHorizontal: theme.colors.spacing.lg,
+        paddingVertical: theme.colors.spacing.md,
         minHeight: 52,
-        fontSize: TypographyTokens.bodyLarge.fontSize,
+        fontSize: theme.colors.typography.bodyLarge.fontSize,
       };
     case 'xl':
       return {
-        paddingHorizontal: SpacingTokens.xl,
-        paddingVertical: SpacingTokens.lg,
+        paddingHorizontal: theme.colors.spacing.xl,
+        paddingVertical: theme.colors.spacing.lg,
         minHeight: 60,
-        fontSize: TypographyTokens.h4.fontSize,
+        fontSize: theme.colors.typography.h4.fontSize,
       };
     default:
       return {
-        paddingHorizontal: SpacingTokens.md,
-        paddingVertical: SpacingTokens.sm,
+        paddingHorizontal: theme.colors.spacing.md,
+        paddingVertical: theme.colors.spacing.sm,
         minHeight: 44,
-        fontSize: TypographyTokens.body.fontSize,
+        fontSize: theme.colors.typography.body.fontSize,
       };
   }
 };
@@ -578,7 +578,7 @@ export const getDropdownSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = '
 /**
  * Get variant styles
  */
-export const getDropdownVariantStyles = (variant: 'default' | 'outlined' | 'filled' | 'minimal' = 'default') => {
+export const getDropdownVariantStyles = (theme: ThemeTokens, variant: 'default' | 'outlined' | 'filled' | 'minimal' = 'default') => {
   switch (variant) {
     case 'outlined':
       return {
@@ -587,7 +587,7 @@ export const getDropdownVariantStyles = (variant: 'default' | 'outlined' | 'fill
       };
     case 'filled':
       return {
-        backgroundColor: ColorTokens.backgroundLight,
+        backgroundColor: theme.colors.backgroundLight,
         borderWidth: 1,
       };
     case 'minimal':
@@ -599,8 +599,37 @@ export const getDropdownVariantStyles = (variant: 'default' | 'outlined' | 'fill
       };
     default:
       return {
-        backgroundColor: ColorTokens.background,
+        backgroundColor: theme.colors.background,
         borderWidth: 1,
+      };
+  }
+};
+
+export const getDropdownArrowSizeStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md') => {
+  switch (size) {
+    case 'xs':
+      return {
+        borderLeftWidth: 4,
+        borderRightWidth: 4,
+        borderTopWidth: 4,
+      };
+    case 'lg':
+      return {
+        borderLeftWidth: 7,
+        borderRightWidth: 7,
+        borderTopWidth: 7,
+      };
+    case 'xl':
+      return {
+        borderLeftWidth: 8,
+        borderRightWidth: 8,
+        borderTopWidth: 8,
+      };
+    default:
+      return {
+        borderLeftWidth: 6,
+        borderRightWidth: 6,
+        borderTopWidth: 6,
       };
   }
 };
@@ -608,7 +637,7 @@ export const getDropdownVariantStyles = (variant: 'default' | 'outlined' | 'fill
 /**
  * Get position styles
  */
-export const getDropdownPositionStyles = (position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right' | 'center' = 'bottom-left') => {
+export const getDropdownPositionStyles = (theme: ThemeTokens, position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right' | 'center' = 'bottom-left') => {
   switch (position) {
     case 'bottom-left':
       return {
@@ -689,26 +718,26 @@ export const getDropdownArrowSizeStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl
 /**
  * Get trigger state styles
  */
-export const getDropdownTriggerStateStyles = (focused: boolean = false, disabled: boolean = false, hasError: boolean = false) => {
+export const getDropdownTriggerStateStyles = (theme: ThemeTokens, focused: boolean = false, disabled: boolean = false, hasError: boolean = false) => {
   const styles: any = {};
 
   if (focused) {
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
     styles.borderWidth = 2;
   } else {
-    styles.borderColor = ColorTokens.border;
+    styles.borderColor = theme.colors.border;
     styles.borderWidth = 1;
   }
 
   if (disabled) {
-    styles.backgroundColor = ColorTokens.disabled;
-    styles.borderColor = ColorTokens.disabled;
-    styles.color = ColorTokens.textSecondary;
+    styles.backgroundColor = theme.colors.disabled;
+    styles.borderColor = theme.colors.disabled;
+    styles.color = theme.colors.textSecondary;
     styles.opacity = 0.6;
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 2;
   }
 
@@ -718,14 +747,14 @@ export const getDropdownTriggerStateStyles = (focused: boolean = false, disabled
 /**
  * Get arrow state styles
  */
-export const getDropdownArrowStateStyles = (disabled: boolean = false, isOpen: boolean = false) => {
+export const getDropdownArrowStateStyles = (theme: ThemeTokens, disabled: boolean = false, isOpen: boolean = false) => {
   const styles: any = {};
 
   if (disabled) {
-    styles.borderTopColor = ColorTokens.disabled;
+    styles.borderTopColor = theme.colors.disabled;
     styles.opacity = 0.6;
   } else {
-    styles.borderTopColor = ColorTokens.textSecondary;
+    styles.borderTopColor = theme.colors.textSecondary;
   }
 
   if (isOpen) {
@@ -738,18 +767,18 @@ export const getDropdownArrowStateStyles = (disabled: boolean = false, isOpen: b
 /**
  * Get option state styles
  */
-export const getDropdownOptionStateStyles = (selected: boolean = false, disabled: boolean = false) => {
+export const getDropdownOptionStateStyles = (theme: ThemeTokens, selected: boolean = false, disabled: boolean = false) => {
   const styles: any = {};
 
   if (disabled) {
-    styles.color = ColorTokens.disabled;
+    styles.color = theme.colors.disabled;
     styles.opacity = 0.6;
   } else if (selected) {
-    styles.backgroundColor = ColorTokens.primary;
-    styles.color = ColorTokens.white;
+    styles.backgroundColor = theme.colors.primary;
+    styles.color = theme.colors.white;
   } else {
     styles.backgroundColor = 'transparent';
-    styles.color = ColorTokens.textPrimary;
+    styles.color = theme.colors.textPrimary;
   }
 
   return styles;
@@ -758,7 +787,7 @@ export const getDropdownOptionStateStyles = (selected: boolean = false, disabled
 /**
  * Get state styles
  */
-export const getDropdownStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getDropdownStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -767,7 +796,7 @@ export const getDropdownStateStyles = (hovered?: boolean, focused?: boolean, dis
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
   }
 
   if (disabled) {
@@ -775,7 +804,7 @@ export const getDropdownStateStyles = (hovered?: boolean, focused?: boolean, dis
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 2;
   }
 
@@ -785,21 +814,23 @@ export const getDropdownStateStyles = (hovered?: boolean, focused?: boolean, dis
 /**
  * Get container styles
  */
-export const getDropdownContainerStyles = (disabled: boolean = false) => {
+export const getDropdownContainerStyles = (theme: ThemeTokens, disabled: boolean = false) => {
+  const styles = dropdownNativeStyles(theme);
   return {
-    ...dropdownNativeStyles.dropdownContainer,
-    ...(disabled ? { opacity: 0.6 } : {}),
+    ...styles.dropdownContainer,
+    ...(disabled ? styles.dropdownTriggerDisabled : {}),
   };
 };
 
 /**
  * Get trigger styles
  */
-export const getDropdownTriggerStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', variant: 'default' | 'outlined' | 'filled' | 'minimal' = 'default', focused: boolean = false, disabled: boolean = false, hasError: boolean = false) => {
-  const baseStyles = dropdownNativeStyles.dropdownTrigger;
-  const sizeStyles = getDropdownSizeStyles(size);
-  const variantStyles = getDropdownVariantStyles(variant);
-  const stateStyles = getDropdownTriggerStateStyles(focused, disabled, hasError);
+export const getDropdownTriggerStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', variant: 'default' | 'outlined' | 'filled' | 'minimal' = 'default', focused: boolean = false, disabled: boolean = false, hasError: boolean = false) => {
+  const styles = dropdownNativeStyles(theme);
+  const baseStyles = styles.dropdownTrigger;
+  const sizeStyles = getDropdownSizeStyles(theme, size);
+  const variantStyles = getDropdownVariantStyles(theme, variant);
+  const stateStyles = getDropdownTriggerStateStyles(theme, focused, disabled, hasError);
 
   return {
     ...baseStyles,
@@ -812,10 +843,11 @@ export const getDropdownTriggerStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' 
 /**
  * Get arrow styles
  */
-export const getDropdownArrowStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', disabled: boolean = false, isOpen: boolean = false) => {
-  const baseStyles = dropdownNativeStyles.dropdownArrow;
-  const sizeStyles = getDropdownArrowSizeStyles(size);
-  const stateStyles = getDropdownArrowStateStyles(disabled, isOpen);
+export const getDropdownArrowStyles = (theme: ThemeTokens, size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 'md', disabled: boolean = false, isOpen: boolean = false) => {
+  const styles = dropdownNativeStyles(theme);
+  const baseStyles = styles.dropdownArrow;
+  const sizeStyles = getDropdownArrowSizeStyles(theme, size);
+  const stateStyles = getDropdownArrowStateStyles(theme, disabled, isOpen);
 
   return {
     ...baseStyles,
@@ -827,10 +859,11 @@ export const getDropdownArrowStyles = (size: 'xs' | 'sm' | 'md' | 'lg' | 'xl' = 
 /**
  * Get menu styles
  */
-export const getDropdownMenuStyles = (position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right' | 'center' = 'bottom-left', isOpen: boolean = false) => {
-  const baseStyles = dropdownNativeStyles.dropdownMenu;
-  const positionStyles = getDropdownPositionStyles(position);
-  const stateStyles = isOpen ? dropdownNativeStyles.dropdownMenuOpen : {};
+export const getDropdownMenuStyles = (theme: ThemeTokens, position: 'bottom-left' | 'bottom-right' | 'top-left' | 'top-right' | 'center' = 'bottom-left', isOpen: boolean = false) => {
+  const styles = dropdownNativeStyles(theme);
+  const baseStyles = styles.dropdownMenu;
+  const positionStyles = getDropdownPositionStyles(theme, position);
+  const stateStyles = isOpen ? styles.dropdownMenuOpen : {};
 
   return {
     ...baseStyles,
@@ -842,9 +875,10 @@ export const getDropdownMenuStyles = (position: 'bottom-left' | 'bottom-right' |
 /**
  * Get option styles
  */
-export const getDropdownOptionStyles = (selected: boolean = false, disabled: boolean = false) => {
-  const baseStyles = dropdownNativeStyles.dropdownOption;
-  const stateStyles = getDropdownOptionStateStyles(selected, disabled);
+export const getDropdownOptionStyles = (theme: ThemeTokens, selected: boolean = false, disabled: boolean = false) => {
+  const styles = dropdownNativeStyles(theme);
+  const baseStyles = styles.dropdownOption;
+  const stateStyles = getDropdownOptionStateStyles(theme, selected, disabled);
 
   return {
     ...baseStyles,

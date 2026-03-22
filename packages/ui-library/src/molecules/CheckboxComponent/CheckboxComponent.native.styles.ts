@@ -471,7 +471,7 @@ export const checkboxNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
     /**
      * Get state styles for checkbox
      */
-    export const getCheckboxStateStyles = (focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+    export const getCheckboxStateStyles = (theme: ThemeTokens, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
       const styles: any = {};
 
       if (focused) {
