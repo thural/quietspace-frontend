@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * FlexContainer Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for flex container components
  * using React Native + Unistyles for native performance.
  */
-export const flexContainerNativeStyles = StyleSheet.create({
+export const flexContainerNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base flex container styles
    */
@@ -168,105 +168,105 @@ export const flexContainerNativeStyles = StyleSheet.create({
    * Gap styles - extra small
    */
   flexGapXs: {
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   /**
    * Gap styles - small
    */
   flexGapSm: {
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm,
   },
 
   /**
    * Gap styles - medium
    */
   flexGapMd: {
-    gap: SpacingTokens.md,
+    gap: theme.spacing.md,
   },
 
   /**
    * Gap styles - large
    */
   flexGapLg: {
-    gap: SpacingTokens.lg,
+    gap: theme.spacing.lg,
   },
 
   /**
    * Gap styles - extra large
    */
   flexGapXl: {
-    gap: SpacingTokens.xl,
+    gap: theme.spacing.xl,
   },
 
   /**
    * Padding styles - extra small
    */
   flexPaddingXs: {
-    padding: SpacingTokens.xs,
+    padding: theme.spacing.xs,
   },
 
   /**
    * Padding styles - small
    */
   flexPaddingSm: {
-    padding: SpacingTokens.sm,
+    padding: theme.spacing.sm,
   },
 
   /**
    * Padding styles - medium
    */
   flexPaddingMd: {
-    padding: SpacingTokens.md,
+    padding: theme.spacing.md,
   },
 
   /**
    * Padding styles - large
    */
   flexPaddingLg: {
-    padding: SpacingTokens.lg,
+    padding: theme.spacing.lg,
   },
 
   /**
    * Padding styles - extra large
    */
   flexPaddingXl: {
-    padding: SpacingTokens.xl,
+    padding: theme.spacing.xl,
   },
 
   /**
    * Margin styles - extra small
    */
   flexMarginXs: {
-    margin: SpacingTokens.xs,
+    margin: theme.spacing.xs,
   },
 
   /**
    * Margin styles - small
    */
   flexMarginSm: {
-    margin: SpacingTokens.sm,
+    margin: theme.spacing.sm,
   },
 
   /**
    * Margin styles - medium
    */
   flexMarginMd: {
-    margin: SpacingTokens.md,
+    margin: theme.spacing.md,
   },
 
   /**
    * Margin styles - large
    */
   flexMarginLg: {
-    margin: SpacingTokens.lg,
+    margin: theme.spacing.lg,
   },
 
   /**
    * Margin styles - extra large
    */
   flexMarginXl: {
-    margin: SpacingTokens.xl,
+    margin: theme.spacing.xl,
   },
 
   /**
@@ -288,7 +288,7 @@ export const flexContainerNativeStyles = StyleSheet.create({
    */
   flexContainerFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
   },
 
   /**
@@ -302,11 +302,11 @@ export const flexContainerNativeStyles = StyleSheet.create({
    * Error state styles
    */
   flexContainerError: {
-    backgroundColor: ColorTokens.errorBackground,
+    backgroundColor: theme.colors.errorBackground,
     borderWidth: 1,
-    borderColor: ColorTokens.error,
-    borderRadius: RadiusTokens.md,
-    padding: SpacingTokens.md,
+    borderColor: theme.colors.error,
+    borderRadius: theme.radius.md,
+    padding: theme.spacing.md,
   },
 
   /**
@@ -519,7 +519,7 @@ export const getFlexOrderStyles = (order?: number) => {
 /**
  * Get gap styles
  */
-export const getFlexGapStyles = (gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
+export const getFlexGapStyles = (theme: ThemeTokens, gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
   if (!gap) return {};
 
   if (typeof gap === 'string') {
@@ -527,23 +527,23 @@ export const getFlexGapStyles = (gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string
     switch (gap) {
       case 'xs':
         return {
-          gap: SpacingTokens.xs,
+          gap: theme.spacing.xs,
         };
       case 'sm':
         return {
-          gap: SpacingTokens.sm,
+          gap: theme.spacing.sm,
         };
       case 'md':
         return {
-          gap: SpacingTokens.md,
+          gap: theme.spacing.md,
         };
       case 'lg':
         return {
-          gap: SpacingTokens.lg,
+          gap: theme.spacing.lg,
         };
       case 'xl':
         return {
-          gap: SpacingTokens.xl,
+          gap: theme.spacing.xl,
         };
       default:
         return {
@@ -558,7 +558,7 @@ export const getFlexGapStyles = (gap?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string
 /**
  * Get padding styles
  */
-export const getFlexPaddingStyles = (padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
+export const getFlexPaddingStyles = (theme: ThemeTokens, padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
   if (!padding) return {};
 
   if (typeof padding === 'string') {
@@ -566,23 +566,23 @@ export const getFlexPaddingStyles = (padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' 
     switch (padding) {
       case 'xs':
         return {
-          padding: SpacingTokens.xs,
+          padding: theme.spacing.xs,
         };
       case 'sm':
         return {
-          padding: SpacingTokens.sm,
+          padding: theme.spacing.sm,
         };
       case 'md':
         return {
-          padding: SpacingTokens.md,
+          padding: theme.spacing.md,
         };
       case 'lg':
         return {
-          padding: SpacingTokens.lg,
+          padding: theme.spacing.lg,
         };
       case 'xl':
         return {
-          padding: SpacingTokens.xl,
+          padding: theme.spacing.xl,
         };
       default:
         return {
@@ -597,7 +597,7 @@ export const getFlexPaddingStyles = (padding?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' 
 /**
  * Get margin styles
  */
-export const getFlexMarginStyles = (margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
+export const getFlexMarginStyles = (theme: ThemeTokens, margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | string) => {
   if (!margin) return {};
 
   if (typeof margin === 'string') {
@@ -605,23 +605,23 @@ export const getFlexMarginStyles = (margin?: 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 
     switch (margin) {
       case 'xs':
         return {
-          margin: SpacingTokens.xs,
+          margin: theme.spacing.xs,
         };
       case 'sm':
         return {
-          margin: SpacingTokens.sm,
+          margin: theme.spacing.sm,
         };
       case 'md':
         return {
-          margin: SpacingTokens.md,
+          margin: theme.spacing.md,
         };
       case 'lg':
         return {
-          margin: SpacingTokens.lg,
+          margin: theme.spacing.lg,
         };
       case 'xl':
         return {
-          margin: SpacingTokens.xl,
+          margin: theme.spacing.xl,
         };
       default:
         return {
@@ -653,7 +653,7 @@ export const getFlexHeightStyles = (minHeight?: string | number, maxHeight?: str
 /**
  * Get flex state styles
  */
-export const getFlexStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getFlexStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -662,7 +662,7 @@ export const getFlexStateStyles = (hovered?: boolean, focused?: boolean, disable
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
+    styles.borderColor = theme.colors.primary;
   }
 
   if (disabled) {
@@ -670,11 +670,11 @@ export const getFlexStateStyles = (hovered?: boolean, focused?: boolean, disable
   }
 
   if (hasError) {
-    styles.backgroundColor = ColorTokens.errorBackground;
+    styles.backgroundColor = theme.colors.errorBackground;
     styles.borderWidth = 1;
-    styles.borderColor = ColorTokens.error;
-    styles.borderRadius = RadiusTokens.md;
-    styles.padding = SpacingTokens.md;
+    styles.borderColor = theme.colors.error;
+    styles.borderRadius = theme.radius.md;
+    styles.padding = theme.spacing.md;
   }
 
   return styles;
@@ -683,13 +683,13 @@ export const getFlexStateStyles = (hovered?: boolean, focused?: boolean, disable
 /**
  * Get responsive flex container styles
  */
-export const getResponsiveFlexContainerStyles = (screenWidth: number) => {
+export const getResponsiveFlexContainerStyles = (theme: ThemeTokens, screenWidth: number) => {
   // Adjust flex container styles based on screen width
   if (screenWidth < 768) {
     return {
-      padding: SpacingTokens.sm,
-      margin: SpacingTokens.xs,
-      gap: SpacingTokens.sm,
+      padding: theme.spacing.sm,
+      margin: theme.spacing.xs,
+      gap: theme.spacing.sm,
     };
   }
 

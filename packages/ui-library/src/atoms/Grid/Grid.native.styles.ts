@@ -9,7 +9,7 @@
  */
 
 import { StyleSheet } from 'react-native-unistyles';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Grid Native Styles
@@ -17,7 +17,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * Comprehensive styling system for grid components
  * using React Native + Unistyles for native performance.
  */
-export const gridNativeStyles = StyleSheet.create({
+export const gridNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
   /**
    * Base grid container styles
    */
@@ -188,42 +188,42 @@ export const gridNativeStyles = StyleSheet.create({
    * Gap xs styles
    */
   gridGapXs: {
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   /**
    * Gap sm styles
    */
   gridGapSm: {
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm,
   },
 
   /**
    * Gap md styles
    */
   gridGapMd: {
-    gap: SpacingTokens.md,
+    gap: theme.spacing.md,
   },
 
   /**
    * Gap lg styles
    */
   gridGapLg: {
-    gap: SpacingTokens.lg,
+    gap: theme.spacing.lg,
   },
 
   /**
    * Gap xl styles
    */
   gridGapXl: {
-    gap: SpacingTokens.xl,
+    gap: theme.spacing.xl,
   },
 
   /**
    * Gap xxl styles
    */
   gridGapXxl: {
-    gap: SpacingTokens.xxl,
+    gap: theme.spacing.xxl,
   },
 
   /**
@@ -245,15 +245,15 @@ export const gridNativeStyles = StyleSheet.create({
    */
   gridFocused: {
     borderWidth: 2,
-    borderColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.sm,
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.sm,
   },
 
   /**
    * Error state styles
    */
   gridError: {
-    borderColor: ColorTokens.error,
+    borderColor: theme.colors.error,
     borderWidth: 1,
   },
 
@@ -408,7 +408,7 @@ export const getGridJustifyStyles = (justify: 'start' | 'center' | 'end' | 'spac
 /**
  * Get gap styles
  */
-export const getGridGapStyles = (gap: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'md') => {
+export const getGridGapStyles = (theme: ThemeTokens, gap: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'md') => {
   switch (gap) {
     case 'none':
       return {
@@ -416,27 +416,27 @@ export const getGridGapStyles = (gap: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' 
       };
     case 'xs':
       return {
-        gap: SpacingTokens.xs,
+        gap: theme.spacing.xs,
       };
     case 'sm':
       return {
-        gap: SpacingTokens.sm,
+        gap: theme.spacing.sm,
       };
     case 'md':
       return {
-        gap: SpacingTokens.md,
+        gap: theme.spacing.md,
       };
     case 'lg':
       return {
-        gap: SpacingTokens.lg,
+        gap: theme.spacing.lg,
       };
     case 'xl':
       return {
-        gap: SpacingTokens.xl,
+        gap: theme.spacing.xl,
       };
     case 'xxl':
       return {
-        gap: SpacingTokens.xxl,
+        gap: theme.spacing.xxl,
       };
     default:
       return {};
@@ -449,7 +449,7 @@ export const getGridGapStyles = (gap: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' 
 export const getResponsiveColumnsStyles = (columns: number = 12, screenWidth: number = 375) => {
   // Calculate responsive columns based on screen width
   let responsiveColumns = columns;
-  
+
   if (screenWidth < 480) { // xs
     responsiveColumns = Math.min(columns, 2);
   } else if (screenWidth < 768) { // sm
@@ -519,12 +519,13 @@ export const getGridContainerStyles = (
  * Get grid item styles
  */
 export const getGridItemStyles = (
+  theme: ThemeTokens,
   columns: number = 12,
   itemIndex: number = 0,
   gap: 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'xxl' = 'md'
 ) => {
-  const gapValue = gap === 'none' ? 0 : SpacingTokens[gap as keyof typeof SpacingTokens] || SpacingTokens.md;
-  
+  const gapValue = gap === 'none' ? 0 : theme.spacing[gap as keyof typeof theme.spacing] || theme.spacing.md;
+
   // Calculate item width based on columns (simplified flexbox approach)
   const itemWidth = `calc(${100 / columns}% - ${gapValue}px)`;
 
@@ -542,7 +543,7 @@ export const getGridItemStyles = (
 /**
  * Get state styles
  */
-export const getGridStateStyles = (hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
+export const getGridStateStyles = (theme: ThemeTokens, hovered?: boolean, focused?: boolean, disabled?: boolean, hasError?: boolean) => {
   const styles: any = {};
 
   if (hovered) {
@@ -551,8 +552,8 @@ export const getGridStateStyles = (hovered?: boolean, focused?: boolean, disable
 
   if (focused) {
     styles.borderWidth = 2;
-    styles.borderColor = ColorTokens.primary;
-    styles.borderRadius = RadiusTokens.sm;
+    styles.borderColor = theme.colors.primary;
+    styles.borderRadius = theme.radius.sm;
   }
 
   if (disabled) {
@@ -560,7 +561,7 @@ export const getGridStateStyles = (hovered?: boolean, focused?: boolean, disable
   }
 
   if (hasError) {
-    styles.borderColor = ColorTokens.error;
+    styles.borderColor = theme.colors.error;
     styles.borderWidth = 1;
   }
 
@@ -570,12 +571,12 @@ export const getGridStateStyles = (hovered?: boolean, focused?: boolean, disable
 /**
  * Get responsive grid styles
  */
-export const getResponsiveGridStyles = (screenWidth: number, responsive: any = null) => {
+export const getResponsiveGridStyles = (theme: ThemeTokens, screenWidth: number, responsive: any = null) => {
   if (!responsive) return {};
 
   // Get responsive configuration
   const responsiveConfig = typeof responsive === 'object' ? responsive : {};
-  
+
   // Determine current breakpoint
   let currentBreakpoint = 'md';
   if (screenWidth < 480) currentBreakpoint = 'xs';

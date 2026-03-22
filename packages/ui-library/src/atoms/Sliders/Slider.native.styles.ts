@@ -586,17 +586,19 @@ export const sliderNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
  * Get container styles based on orientation and size
  */
 export const getSliderContainerStyles = (
+  theme: ThemeTokens,
   orientation: 'horizontal' | 'vertical' = 'horizontal',
   size: 'sm' | 'md' | 'lg' = 'md',
   disabled?: boolean
 ) => {
+  const styles = sliderNativeStyles(theme);
   const orientationStyles = orientation === 'horizontal'
-    ? sliderNativeStyles.sliderHorizontal
-    : sliderNativeStyles.sliderVertical;
-  const sizeStyles = sliderNativeStyles[`slider${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof sliderNativeStyles];
+    ? styles.sliderHorizontal
+    : styles.sliderVertical;
+  const sizeStyles = styles[`slider${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof styles];
 
   return {
-    ...sliderNativeStyles.sliderContainer,
+    ...styles.sliderContainer,
     ...orientationStyles,
     ...sizeStyles,
     opacity: disabled ? 0.6 : 1,
@@ -606,13 +608,14 @@ export const getSliderContainerStyles = (
 /**
  * Get wrapper styles based on orientation
  */
-export const getSliderWrapperStyles = (orientation: 'horizontal' | 'vertical' = 'horizontal') => {
+export const getSliderWrapperStyles = (theme: ThemeTokens, orientation: 'horizontal' | 'vertical' = 'horizontal') => {
+  const styles = sliderNativeStyles(theme);
   const orientationStyles = orientation === 'horizontal'
-    ? sliderNativeStyles.sliderHorizontal
-    : sliderNativeStyles.sliderVertical;
+    ? styles.sliderHorizontal
+    : styles.sliderVertical;
 
   return {
-    ...sliderNativeStyles.sliderWrapper,
+    ...styles.sliderWrapper,
     ...orientationStyles,
   };
 };
@@ -621,17 +624,19 @@ export const getSliderWrapperStyles = (orientation: 'horizontal' | 'vertical' = 
  * Get track styles based on orientation and size
  */
 export const getSliderTrackStyles = (
+  theme: ThemeTokens,
   orientation: 'horizontal' | 'vertical' = 'horizontal',
   size: 'sm' | 'md' | 'lg' = 'md',
   variant: 'default' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger' = 'default'
 ) => {
+  const styles = sliderNativeStyles(theme);
   const orientationStyles = orientation === 'horizontal'
-    ? sliderNativeStyles.sliderTrackHorizontal
-    : sliderNativeStyles.sliderTrackVertical;
-  const sizeStyles = sliderNativeStyles[`sliderTrack${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof sliderNativeStyles];
+    ? styles.sliderTrackHorizontal
+    : styles.sliderTrackVertical;
+  const sizeStyles = styles[`sliderTrack${size.charAt(0).toUpperCase() + size.slice(1)}` as keyof typeof styles];
 
   return {
-    ...sliderNativeStyles.sliderTrack,
+    ...styles.sliderTrack,
     ...orientationStyles,
     ...sizeStyles,
   };
