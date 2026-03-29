@@ -11,7 +11,7 @@
 
 /** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core/theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { FeedLayout } from '../interfaces/IPureFeedContainer';
 
 /**
@@ -22,11 +22,11 @@ import { FeedLayout } from '../interfaces/IPureFeedContainer';
  * @param {FeedLayout} params.layout - Layout variant
  * @returns {string} CSS string for styling
  */
-export const createFeedContainerStyles = ({ 
-  theme, 
-  layout = 'default' 
-}: { 
-  theme: ThemeTokens; 
+export const createFeedContainerStyles = ({
+  theme,
+  layout = 'default'
+}: {
+  theme: ThemeTokens;
   layout?: FeedLayout;
 }): string => css`
   display: flex;

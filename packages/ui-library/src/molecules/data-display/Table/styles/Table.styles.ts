@@ -4,6 +4,8 @@ import { css } from '@emotion/css';
 /**
  * Creates table container styles using theme tokens
  * @param {'small' | 'middle' | 'large'} size - Table size
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming'
  * @param {boolean} bordered - Whether table has border
  * @param {string} className - Additional CSS class name
  * @returns {string} CSS string for table container styling
@@ -174,7 +176,7 @@ export const createCellStyles = (
  * Creates selection column styles using theme tokens
  * @returns {string} CSS string for selection column styling
  */
-export const createSelectionColumnStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     width: 3rem;
     text-align: center;
     
@@ -187,7 +189,7 @@ export const createSelectionColumnStyles = (): string => css`
  * Creates resize handle styles using theme tokens
  * @returns {string} CSS string for resize handle styling
  */
-export const createResizeHandleStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     position: absolute;
     top: 0;
     right: 0;
@@ -310,7 +312,7 @@ export const createPaginationStyles = (
  * Creates loading overlay styles using theme tokens
  * @returns {string} CSS string for loading overlay styling
  */
-export const createLoadingOverlayStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     position: absolute;
     top: 0;
     left: 0;
@@ -341,7 +343,7 @@ export const createLoadingOverlayStyles = (): string => css`
  * Creates empty state styles using theme tokens
  * @returns {string} CSS string for empty state styling
  */
-export const createEmptyStateStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -371,7 +373,7 @@ export const createEmptyStateStyles = (): string => css`
  * Creates expanded row styles using theme tokens
  * @returns {string} CSS string for expanded row styling
  */
-export const createExpandedRowStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     background-color: #fefce8;
     border-bottom: 1px solid #e5e7eb;
     

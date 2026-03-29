@@ -4,6 +4,8 @@ import { css } from '@emotion/css';
 /**
  * Creates chart container styles using theme tokens
  * @param {number | string} width - Chart width
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming'
  * @param {number | string} height - Chart height
  * @param {boolean} responsive - Whether chart is responsive
  * @param {string} className - Additional CSS class name
@@ -44,7 +46,7 @@ export const createChartContainerStyles = (
  * Creates chart canvas styles
  * @returns {string} CSS string for chart canvas styling
  */
-export const createChartCanvasStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     width: 100%;
     height: 100%;
     display: block;
@@ -54,7 +56,7 @@ export const createChartCanvasStyles = (): string => css`
  * Creates chart loading overlay styles
  * @returns {string} CSS string for loading overlay styling
  */
-export const createLoadingOverlayStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     position: absolute;
     top: 0;
     left: 0;
@@ -85,7 +87,7 @@ export const createLoadingOverlayStyles = (): string => css`
  * Creates chart error styles
  * @returns {string} CSS string for chart error styling
  */
-export const createChartErrorStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     position: absolute;
     top: 0;
     left: 0;
@@ -123,7 +125,7 @@ export const createChartErrorStyles = (): string => css`
  * Creates chart tooltip styles
  * @returns {string} CSS string for tooltip styling
  */
-export const createTooltipStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     position: absolute;
     background-color: rgba(0, 0, 0, 0.8);
     color: #ffffff;
@@ -212,7 +214,7 @@ export const createLegendStyles = (
  * Creates chart grid styles
  * @returns {string} CSS string for grid styling
  */
-export const createGridStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     stroke: #e5e7eb;
     stroke-width: 1;
     stroke-dasharray: 2, 2;
@@ -223,7 +225,7 @@ export const createGridStyles = (): string => css`
  * Creates chart axis styles
  * @returns {string} CSS string for axis styling
  */
-export const createAxisStyles = (): string => css`
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS): string => css`
     stroke: #6b7280;
     stroke-width: 1;
     
