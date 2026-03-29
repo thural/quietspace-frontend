@@ -1,0 +1,14 @@
+[
+  {
+    "label": "Compile Inersia (Intel LLVM)",
+    "command": "icpx -O3 -march=native -qmkl src/main.cpp -o build/inersia_bin",
+  },
+  {
+    "label": "Stream Llama Logs",
+    "command": "journalctl -u llama-inersia -f -o cat",
+  },
+  {
+    "label": "Verify Directory Nesting",
+    "command": "tree -L 3",
+  },
+]

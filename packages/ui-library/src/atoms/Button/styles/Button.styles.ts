@@ -1,358 +1,422 @@
-/**
- * Button Component Styles - Enterprise Emotion CSS
- * 
- * Theme-integrated styling for Button component following
- * enterprise patterns with responsive design and accessibility.
- * 
- * Refactored to use clean theme access without fallbacks and
- * framework-agnostic @emotion/css dependency.
- * 
- * @author QuietSpace UI Library
- * @version 2.0.0
- */
-
+/** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { BaseComponentProps, ComponentVariant } from '../../../utils/types';
-import type { ButtonAnimation, ButtonShape } from '../interfaces/Button';
-import { getTransition } from '@quiet-space/core-theming';
+import type { ComponentSize } from '../../utils/types';
+import type { IButtonStyleConfig } from './interfaces';
 
 /**
- * Component size type
+ * Type for CSS class names (string return type from @emotion/css)
  */
-export type ComponentSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+type CSSClassName = string;
 
 /**
- * Get focus styles
+ * Creates base button styles using theme tokens
  * @param {ThemeTokens} theme - Theme tokens object
- * @param {string} color - Focus color
- * @returns {string} Focus styles
+ * @returns {string} CSS string for base button styling
  */
-const getFocusStyles = (theme: ThemeTokens, color: string): string => css`
-    outline: 2px solid ${color};
+export const createBaseButtonStyles = (theme: ThemeTokens): string => css`
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: ${theme.radius.md};
+  font-family: ${(theme.typography.fontFamily.sans as string[]).join(', ')};
+  font-weight: ${theme.typography.fontWeight.medium};
+  cursor: pointer;
+  transition: all ${theme.animation.duration.fast} ${theme.animation.easing.ease};
+  outline: none;
+  text-decoration: none;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  
+  &:focus-visible {
+    outline: 2px solid ${theme.colors.brand[300]};
     outline-offset: 2px;
+  }
+  
+  /* Active state */
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: ${theme.shadows.sm};
+  }
 `;
 
 /**
- * Get button variant styles
- * @param {ComponentVariant} variant - Button variant
+ * Creates variant-specific button styles
  * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} Variant styles
+ * @param {string} variant - Button variant
+ * @param {IButtonStyleConfig} config - Style configuration
+ * @returns {string} CSS string for variant styling
  */
-const getButtonVariantStyles = (variant: ComponentVariant, theme: ThemeTokens): string => {
-    const variantStyles = {
-        primary: css`
-            background-color: ${theme.colors.brand[500]};
-            color: ${theme.colors.text.inverse};
-        `,
-        secondary: css`
-            background-color: ${theme.colors.background.secondary};
-            color: ${theme.colors.text.primary};
-        `,
-        success: css`
-            background-color: ${theme.colors.semantic.success};
-            color: ${theme.colors.text.inverse};
-        `,
-        warning: css`
-            background-color: ${theme.colors.semantic.warning};
-            color: ${theme.colors.text.inverse};
-        `,
-        danger: css`
-            background-color: ${theme.colors.semantic.error};
-            color: ${theme.colors.text.inverse};
-        `,
-        info: css`
-            background-color: ${theme.colors.semantic.info};
-            color: ${theme.colors.text.inverse};
-        `,
-        light: css`
-            background-color: ${theme.colors.background.tertiary};
-            color: ${theme.colors.text.primary};
-        `,
-        dark: css`
-            background-color: ${theme.colors.text.primary};
-            color: ${theme.colors.text.inverse};
-        `
-    };
-
-    return variantStyles[variant] || variantStyles.primary;
-};
-
-/**
- * Get size styles
- * @param {ComponentSize} size - Component size
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} Size styles
- */
-const getSizeStyles = (size: ComponentSize, theme: ThemeTokens): string => {
-    const sizeStyles = {
-        xs: css`
-            padding: ${theme.spacing.xs} ${theme.spacing.sm};
-            font-size: ${theme.typography.fontSize.xs};
-        `,
-        sm: css`
-            padding: ${theme.spacing.sm} ${theme.spacing.md};
-            font-size: ${theme.typography.fontSize.sm};
-        `,
-        md: css`
-            padding: ${theme.spacing.md} ${theme.spacing.lg};
-            font-size: ${theme.typography.fontSize.base};
-        `,
-        lg: css`
-            padding: ${theme.spacing.lg} ${theme.spacing.xl};
-            font-size: ${theme.typography.fontSize.lg};
-        `,
-        xl: css`
-            padding: ${theme.spacing.xl} ${theme.spacing['3xl']};
-            font-size: ${theme.typography.fontSize.xl};
-        `
-    };
-
-    return sizeStyles[size] || sizeStyles.md;
-};
-
-/**
- * Create button styles using theme tokens
- * @param {ThemeTokens} theme - Theme tokens object
- * @param {ComponentVariant} variant - Button variant
- * @param {ComponentSize} size - Button size
- * @param {Object} options - Additional options
- * @returns {string} CSS string for button styling
- */
-export const createButtonStyles = (
-    theme: ThemeTokens,
-    variant: ComponentVariant = 'primary',
-    size: ComponentSize = 'md',
-    options?: {
-        fullWidth?: boolean;
-        rounded?: boolean;
-        outlined?: boolean;
-        gradient?: boolean;
-        disabled?: boolean;
-    }
+export const createVariantStyles = (
+  theme: ThemeTokens,
+  variant?: string,
+  config?: IButtonStyleConfig
 ): string => {
-    const baseStyles = css`
-        box-sizing: border-box;
-        border: none;
-        cursor: pointer;
-        font-family: inherit;
-        ${getTransition(theme, 'all', 'fast', 'ease')};
-        outline: none;
-        border-radius: ${theme.radius.md};
-        
-        ${options?.disabled && css`
-            opacity: 0.6;
-            cursor: not-allowed;
-        `}
-        
-        &:focus:not(:disabled) {
-            ${getFocusStyles(theme, theme.colors.brand[500])}
-        }
-        
-        ${getButtonVariantStyles(variant, theme)}
-        ${getSizeStyles(size, theme)}
-        
-        ${options?.fullWidth && css`
-            width: 100%;
-        `}
-        
-        ${options?.rounded && css`
-            border-radius: 9999px;
-        `}
-        
-        ${options?.outlined && css`
-            background: transparent;
-            border: ${theme.border.sm} solid ${theme.colors.brand[500]};
-            color: ${theme.colors.brand[500]};
-        `}
-        
-        ${options?.gradient && css`
-            background: linear-gradient(45deg, ${theme.colors.brand[500]}, ${theme.colors.brand[600]});
-            color: ${theme.colors.text.inverse};
-            border: none;
-        `}
+  const { outlined = false, gradient = false } = config || {};
+
+  const variantStyles: Record<string, string> = {
+    primary: css`
+      background-color: ${gradient
+        ? `linear-gradient(135deg, ${theme.colors.brand[500]}, ${theme.colors.brand[600]})`
+        : theme.colors.brand[500]};
+      color: ${theme.colors.text.inverse};
+      
+      ${outlined && css`
+        background-color: transparent;
+        border: 2px solid ${theme.colors.brand[500]};
+        color: ${theme.colors.brand[500]};
         
         &:hover:not(:disabled) {
-            transform: translateY(-1px);
-            box-shadow: ${theme.shadows.sm};
+          background-color: ${theme.colors.brand[50]};
+          color: ${theme.colors.brand[500]};
         }
+      `}
+      
+      &:hover:not(:disabled) {
+        ${outlined
+        ? css`
+            background-color: ${theme.colors.brand[500]};
+            color: ${theme.colors.text.inverse};
+          `
+        : css`
+            background-color: ${gradient
+            ? `linear-gradient(135deg, ${theme.colors.brand[600]}, ${theme.colors.brand[700]})`
+            : theme.colors.brand[600]};
+          `}
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `,
+
+    secondary: css`
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
+      border: 1px solid ${theme.colors.border.medium};
+      
+      ${outlined && css`
+        background-color: transparent;
+        border: 2px solid ${theme.colors.text.primary};
+        color: ${theme.colors.text.primary};
+      `}
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.background.tertiary};
+        border-color: ${theme.colors.border.dark};
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `,
+
+    success: css`
+      background-color: ${theme.colors.semantic.success};
+      color: ${theme.colors.text.inverse};
+      
+      ${outlined && css`
+        background-color: transparent;
+        border: 2px solid ${theme.colors.semantic.success};
+        color: ${theme.colors.semantic.success};
         
-        &:active:not(:disabled) {
-            transform: translateY(0);
+        &:hover:not(:disabled) {
+          background-color: ${theme.colors.semantic.success};
+          color: ${theme.colors.text.inverse};
         }
-    `;
+      `}
+      
+      &:hover:not(:disabled) {
+        ${outlined
+        ? css`filter: brightness(0.9);`
+        : css`background-color: #059669;`
+      }
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `,
 
-    return baseStyles;
+    warning: css`
+      background-color: ${theme.colors.semantic.warning};
+      color: ${theme.colors.text.primary};
+      
+      ${outlined && css`
+        background-color: transparent;
+        border: 2px solid ${theme.colors.semantic.warning};
+        color: ${theme.colors.semantic.warning};
+        
+        &:hover:not(:disabled) {
+          background-color: ${theme.colors.semantic.warning};
+          color: ${theme.colors.text.inverse};
+        }
+      `}
+      
+      &:hover:not(:disabled) {
+        ${outlined
+        ? css`
+            background-color: ${theme.colors.semantic.warning};
+            color: ${theme.colors.text.inverse};
+          `
+        : css`background-color: #d97706;`
+      }
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `,
+
+    danger: css`
+      background-color: ${theme.colors.semantic.error};
+      color: ${theme.colors.text.inverse};
+      
+      ${outlined && css`
+        background-color: transparent;
+        border: 2px solid ${theme.colors.semantic.error};
+        color: ${theme.colors.semantic.error};
+        
+        &:hover:not(:disabled) {
+          background-color: ${theme.colors.semantic.error};
+          color: ${theme.colors.text.inverse};
+        }
+      `}
+      
+      &:hover:not(:disabled) {
+        ${outlined
+        ? css`filter: brightness(0.9);`
+        : css`background-color: #dc2626;`
+      }
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `,
+
+    info: css`
+      background-color: ${theme.colors.semantic.info};
+      color: ${theme.colors.text.inverse};
+      
+      ${outlined && css`
+        background-color: transparent;
+        border: 2px solid ${theme.colors.semantic.info};
+        color: ${theme.colors.semantic.info};
+        
+        &:hover:not(:disabled) {
+          background-color: ${theme.colors.semantic.info};
+          color: ${theme.colors.text.inverse};
+        }
+      `}
+      
+      &:hover:not(:disabled) {
+        ${outlined
+        ? css`filter: brightness(0.9);`
+        : css`background-color: #0891b2;`
+      }
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `,
+
+    light: css`
+      background-color: ${theme.colors.background.secondary};
+      color: ${theme.colors.text.primary};
+      border: 1px solid ${theme.colors.border.light};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.background.tertiary};
+        border-color: ${theme.colors.border.medium};
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `,
+
+    dark: css`
+      background-color: ${theme.colors.neutral[800]};
+      color: ${theme.colors.text.inverse};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.neutral[900]};
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `,
+
+    ghost: css`
+      background-color: transparent;
+      color: ${theme.colors.text.primary};
+      border: 1px solid ${theme.colors.border.medium};
+      
+      &:hover:not(:disabled) {
+        background-color: ${theme.colors.background.secondary};
+        color: ${theme.colors.text.primary};
+        transform: translateY(-1px);
+        box-shadow: ${theme.shadows.md};
+      }
+    `
+  };
+
+  return variantStyles[variant || 'primary'] || variantStyles.primary;
 };
 
 /**
- * Get button animation styles
- * @param {ButtonAnimation} animation - Animation type
+ * Creates size-specific button styles
  * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} Animation styles
- */
-export const getButtonAnimationStyles = (animation: ButtonAnimation, theme: ThemeTokens): string => {
-    const animationStyles = {
-        none: '',
-        scale: css`
-            &:hover:not(:disabled) {
-                transform: scale(1.05);
-            }
-            &:active:not(:disabled) {
-                transform: scale(0.95);
-            }
-        `,
-        slide: css`
-            &:hover:not(:disabled) {
-                transform: translateY(-2px);
-            }
-            &:active:not(:disabled) {
-                transform: translateY(0);
-            }
-        `,
-        fade: css`
-            &:hover:not(:disabled) {
-                opacity: 0.8;
-            }
-            &:active:not(:disabled) {
-                opacity: 0.6;
-            }
-        `,
-        bounce: css`
-            &:hover:not(:disabled) {
-                animation: bounce 0.6s ease-in-out;
-            }
-            @keyframes bounce {
-                0%, 20%, 53%, 80%, 100% {
-                    transform: translateY(0);
-                }
-                40%, 43% {
-                    transform: translateY(-8px);
-                }
-                70% {
-                    transform: translateY(-4px);
-                }
-                90% {
-                    transform: translateY(-2px);
-                }
-            }
-        `
-    };
-
-    return animationStyles[animation] || animationStyles.none;
-};
-
-/**
- * Get button shape styles
- * @param {ButtonShape} shape - Button shape
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} Shape styles
- */
-export const getButtonShapeStyles = (shape: ButtonShape, theme: ThemeTokens): string => {
-    const shapeStyles = {
-        default: css`
-            border-radius: ${theme.radius.md};
-        `,
-        pill: css`
-            border-radius: 9999px;
-        `,
-        square: css`
-            border-radius: 0;
-        `,
-        rounded: css`
-            border-radius: ${theme.radius.lg};
-        `
-    };
-
-    return shapeStyles[shape] || shapeStyles.default;
-};
-
-/**
- * Get button elevation styles
- * @param {'none' | 'sm' | 'md' | 'lg'} elevation - Elevation level
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} Elevation styles
- */
-export const getButtonElevationStyles = (elevation: 'none' | 'sm' | 'md' | 'lg', theme: ThemeTokens): string => {
-    const elevationStyles = {
-        none: '',
-        sm: css`box-shadow: ${theme.shadows.sm};`,
-        md: css`box-shadow: ${theme.shadows.md};`,
-        lg: css`box-shadow: ${theme.shadows.lg};`
-    };
-
-    return elevationStyles[elevation] || elevationStyles.none;
-};
-
-/**
- * Get loading spinner styles
- * @param {ThemeTokens} theme - Theme tokens object
- * @returns {string} Loading spinner styles
- */
-export const getLoadingSpinnerStyles = (theme: ThemeTokens): string => css`
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border: 2px solid ${theme.colors.text.inverse};
-    border-top-color: transparent;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
-`;
-
-/**
- * Create comprehensive button styles with all interactive features
- * @param {ThemeTokens} theme - Theme tokens object
- * @param {ComponentVariant} variant - Button variant
  * @param {ComponentSize} size - Button size
- * @param {Object} options - Style options
- * @returns {string} Complete button styles
+ * @returns {string} CSS string for size styling
  */
-export const createInteractiveButtonStyles = (
-    theme: ThemeTokens,
-    variant: ComponentVariant = 'primary',
-    size: ComponentSize = 'md',
-    options: {
-        fullWidth?: boolean;
-        rounded?: boolean;
-        outlined?: boolean;
-        gradient?: boolean;
-        disabled?: boolean;
-        loading?: boolean;
-        animation?: ButtonAnimation;
-        shape?: ButtonShape;
-        elevation?: 'none' | 'sm' | 'md' | 'lg';
-        active?: boolean;
-    } = {}
-): string => {
-    const baseStyles = createButtonStyles(theme, variant, size, options);
-    const animationStyles = options.animation ? getButtonAnimationStyles(options.animation, theme) : '';
-    const shapeStyles = options.shape ? getButtonShapeStyles(options.shape, theme) : '';
-    const elevationStyles = options.elevation ? getButtonElevationStyles(options.elevation, theme) : '';
-    const activeStyles = options.active ? css`
-        transform: scale(0.98);
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
-    ` : '';
+export const createSizeStyles = (theme: ThemeTokens, size?: ComponentSize): string => {
+  const paddingMap = {
+    xs: `${theme.spacing.xs} ${theme.spacing.sm}`,
+    sm: `${theme.spacing.sm} ${theme.spacing.md}`,
+    md: `${theme.spacing.md} ${theme.spacing.lg}`,
+    lg: `${theme.spacing.lg} ${theme.spacing.xl}`,
+    xl: `${theme.spacing.xl} ${theme.spacing.xxl}`
+  };
 
-    return css`
-        ${baseStyles}
-        ${animationStyles}
-        ${shapeStyles}
-        ${elevationStyles}
-        ${activeStyles}
-        
-        ${options.loading && css`
-            pointer-events: none;
-            opacity: 0.7;
-            
-            .button-loading-spinner {
-                ${getLoadingSpinnerStyles(theme)}
-                margin-right: 8px;
-            }
-        `}
-    `;
+  const fontSizeMap = {
+    xs: theme.typography.fontSize.xs,
+    sm: theme.typography.fontSize.sm,
+    md: theme.typography.fontSize.base,
+    lg: theme.typography.fontSize.lg,
+    xl: theme.typography.fontSize.xl
+  };
+
+  const minHeightMap = {
+    xs: '1.5rem',
+    sm: '2rem',
+    md: '2.5rem',
+    lg: '3rem',
+    xl: '3.5rem'
+  };
+
+  return css`
+    padding: ${paddingMap[size || 'md'] || paddingMap.md};
+    font-size: ${fontSizeMap[size || 'md'] || fontSizeMap.md};
+    min-height: ${minHeightMap[size || 'md'] || minHeightMap.md};
+  `;
 };
 
+/**
+ * Creates modifier-specific button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {IButtonStyleConfig} config - Style configuration
+ * @returns {string} CSS string for modifier styling
+ */
+export const createModifierStyles = (theme: ThemeTokens, config: IButtonStyleConfig): string => {
+  const modifiers: string[] = [];
+  const { fullWidth, rounded, loading, disabled, isPressed, hasFocus } = config;
+
+  // Full width modifier
+  if (fullWidth) {
+    modifiers.push(css`width: 100 %; `);
+  }
+
+  // Rounded modifier
+  if (rounded) {
+    modifiers.push(css`border - radius: 9999px; `);
+  }
+
+  // Loading modifier
+  if (loading) {
+    modifiers.push(css`
+position: relative;
+pointer - events: none;
+      
+      &::after {
+  content: '';
+  position: absolute;
+  width: 1em;
+  height: 1em;
+  margin: auto;
+  border: 2px solid transparent;
+  border - top - color: currentColor;
+  border - radius: 50 %;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+        to {
+    transform: rotate(360deg);
+  }
+}
+`);
+  }
+
+  // Interactive states
+  if (!disabled) {
+    if (isPressed) {
+      modifiers.push(css`transform: scale(0.98); `);
+    } else if (hasFocus) {
+      modifiers.push(css`transform: scale(1.02); `);
+    }
+  }
+
+  return modifiers.join(' ');
+};
+
+/**
+ * Creates responsive button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {ComponentSize} size - Button size
+ * @returns {string} CSS string for responsive styling
+ */
+export const createResponsiveStyles = (theme: ThemeTokens, size?: ComponentSize): string => {
+  const responsiveSizeMap: Record<string, string> = {
+    xs: css`
+      padding: ${theme.spacing.xs} ${theme.spacing.xs};
+      font-size: ${theme.typography.fontSize.xs};
+    `,
+
+    sm: css`
+      padding: ${theme.spacing.xs} ${theme.spacing.sm};
+      font-size: ${theme.typography.fontSize.sm};
+    `,
+
+    md: css`
+      padding: ${theme.spacing.sm} ${theme.spacing.md};
+      font-size: ${theme.typography.fontSize.sm};
+    `,
+
+    lg: css`
+      padding: ${theme.spacing.md} ${theme.spacing.lg};
+      font-size: ${theme.typography.fontSize.base};
+    `,
+
+    xl: css`
+      padding: ${theme.spacing.lg} ${theme.spacing.lg};
+      font-size: ${theme.typography.fontSize.base};
+    `
+  };
+
+  return css`
+    @media (max-width: ${theme.breakpoints.sm}) {
+      ${responsiveSizeMap[size || 'md'] || responsiveSizeMap.md}
+    }
+  `;
+};
+
+/**
+ * Creates comprehensive button styles
+ * @param {ThemeTokens} theme - Theme tokens object
+ * @param {string} variant - Button variant
+ * @param {ComponentSize} size - Button size
+ * @param {IButtonStyleConfig} config - Style configuration
+ * @returns {string} Complete CSS string for button styling
+ */
+export const createButtonStyles = (
+  theme: ThemeTokens,
+  variant: string,
+  size: ComponentSize,
+  config: IButtonStyleConfig
+): string => {
+  return css`
+    ${createBaseButtonStyles(theme)};
+    ${createVariantStyles(theme, variant, config)};
+    ${createSizeStyles(theme, size)};
+    ${createModifierStyles(theme, config)};
+    ${createResponsiveStyles(theme, size)};
+`;
+};
