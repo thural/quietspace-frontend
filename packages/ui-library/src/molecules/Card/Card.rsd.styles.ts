@@ -1,118 +1,112 @@
 /**
- * Card RSD Styles
+ * Card Consolidated RSD Styles
  *
- * RSD styling using css.create() from react-strict-dom.
- * Uses library-agnostic token system for consistent theming.
- * Follows styling boundary rule: only css.create() in .rsd.tsx files.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
+ * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } import type { ThemeTokens } from '@quiet-space/core-theming'
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * RSD card styles using css.create()
- * 
- * Note: Token values are plain strings/numbers injected from our token system.
- * No css.defineVars, no CSS variables - compiled to static CSS.
- * Pseudo-states (:hover, :focus, :active) are native to css.create.
+ * Create consolidated RSD styles for Card component
+ * Merges universal patterns from native and RSD implementations
  */
 export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
-  // Base card styles
-  base: {
+  // Base card container styles (consolidated from native + RSD)
+  cardContainer: {
     display: 'block',
     backgroundColor: theme.colors.background,
-    border: '1px solid transparent',
     borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    borderColor: theme.colors.border,
     padding: theme.spacing.md + "px",
+    boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)',
     transition: 'all 0.2s ease',
     position: 'relative',
     overflow: 'hidden',
+    boxSizing: 'border-box',
   },
 
-  // Card variants
-  default: {
-    border: `1px solid ${theme.colors.border}`,
-    backgroundColor: theme.colors.background,
+  // Card variant styles (consolidated from native + RSD)
+  cardElevated: {
+    boxShadow: '0 4px 8px rgba(0, 0, 0, 0.15)',
     '&:hover': {
-      borderColor: theme.colors.primary,
-      boxShadow: `0 4px 12px ${theme.colors.shadow}20`,
-    },
-  },
-
-  outlined: {
-    border: `2px solid ${theme.colors.border}`,
-    backgroundColor: 'transparent',
-    '&:hover': {
-      borderColor: theme.colors.primary,
-      backgroundColor: theme.colors.primaryHover,
-    },
-  },
-
-  elevated: {
-    border: '1px solid transparent',
-    backgroundColor: theme.colors.background,
-    boxShadow: `0 2px 8px ${theme.colors.shadow}15`,
-    '&:hover': {
-      boxShadow: `0 8px 24px ${theme.colors.shadow}25`,
+      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
       transform: 'translateY(-2px)',
     },
   },
 
-  filled: {
-    border: '1px solid transparent',
-    backgroundColor: theme.colors.surface,
-    '&:hover': {
-      backgroundColor: theme.colors.primaryHover,
-    },
-  },
-
-  ghost: {
-    border: 'none',
+  cardOutlined: {
     backgroundColor: 'transparent',
+    borderWidth: 2,
+    borderColor: theme.colors.border,
+    boxShadow: 'none',
     '&:hover': {
-      backgroundColor: theme.colors.primaryHover,
+      borderColor: theme.colors.primary,
+      backgroundColor: theme.colors.primary + '05',
     },
   },
 
-  // Card sizes
-  sm: {
-    padding: theme.spacing.sm + "px",
-    borderRadius: theme.radius.sm,
+  cardFilled: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 0,
+    '&:hover': {
+      backgroundColor: theme.colors.primary + '10',
+    },
   },
 
-  md: {
-    padding: theme.spacing.md + "px",
-    borderRadius: theme.radius.md,
+  cardGhost: {
+    backgroundColor: 'transparent',
+    border: 'none',
+    boxShadow: 'none',
+    '&:hover': {
+      backgroundColor: theme.colors.surface,
+    },
   },
 
-  lg: {
-    padding: theme.spacing.lg + "px",
-    borderRadius: theme.radius.lg,
+  // Card state styles (consolidated from native + RSD)
+  cardHovered: {
+    boxShadow: '0 6px 12px rgba(0, 0, 0, 0.2)',
+    transform: 'translateY(-2px)',
+    '&:hover': {
+      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+    },
   },
 
-  // Card states
-  disabled: {
-    opacity: 0.5,
+  cardPressed: {
+    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+    transform: 'translateY(1px)',
+  },
+
+  cardSelected: {
+    borderColor: theme.colors.primary,
+    borderWidth: 2,
+    backgroundColor: theme.colors.primary + '10',
+    boxShadow: `0 0 0 2px ${theme.colors.primary}30`,
+  },
+
+  cardDisabled: {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
+    opacity: 0.6,
     cursor: 'not-allowed',
     pointerEvents: 'none',
   },
 
-  selected: {
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.primaryHover,
-    boxShadow: `0 0 0 2px ${theme.colors.primary}30`,
-  },
-
-  loading: {
+  cardLoading: {
     opacity: 0.7,
     pointerEvents: 'none',
   },
 
-  // Interactive states
+  // Interactive states (from native + RSD)
   clickable: {
     cursor: 'pointer',
     '&:active': {
@@ -123,11 +117,112 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
   hoverable: {
     '&:hover': {
       transform: 'translateY(-1px)',
-      boxShadow: `0 4px 12px ${theme.colors.shadow}20`,
+      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
     },
   },
 
-  // Card sections
+  // Size variants (consolidated from native + RSD)
+  cardSm: {
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.sm,
+  },
+
+  cardMd: {
+    padding: theme.spacing.md + "px",
+    borderRadius: theme.radius.md,
+  },
+
+  cardLg: {
+    padding: theme.spacing.lg + "px",
+    borderRadius: theme.radius.lg,
+  },
+
+  cardXl: {
+    padding: theme.spacing.xl + "px",
+    borderRadius: theme.radius.xl,
+  },
+
+  // Radius variants (from native)
+  radiusNone: {
+    borderRadius: '0',
+  },
+
+  radiusSm: {
+    borderRadius: theme.radius.sm,
+  },
+
+  radiusMd: {
+    borderRadius: theme.radius.md,
+  },
+
+  radiusLg: {
+    borderRadius: theme.radius.lg,
+  },
+
+  radiusXl: {
+    borderRadius: theme.radius.xl,
+  },
+
+  radiusFull: {
+    borderRadius: theme.radius.full,
+  },
+
+  // Shadow variants (from native + RSD)
+  shadowNone: {
+    boxShadow: 'none',
+  },
+
+  shadowSm: {
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+  },
+
+  shadowMd: {
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+  },
+
+  shadowLg: {
+    boxShadow: '0 10px 15px rgba(0, 0, 0, 0.1)',
+  },
+
+  // Border variants (from RSD)
+  borderNone: {
+    border: 'none',
+  },
+
+  borderSm: {
+    borderWidth: '1px',
+  },
+
+  borderMd: {
+    borderWidth: '2px',
+  },
+
+  borderLg: {
+    borderWidth: '3px',
+  },
+
+  // Padding variants (from RSD)
+  paddingNone: {
+    padding: '0',
+  },
+
+  paddingSm: {
+    padding: theme.spacing.sm + "px",
+  },
+
+  paddingMd: {
+    padding: theme.spacing.md + "px",
+  },
+
+  paddingLg: {
+    padding: theme.spacing.lg + "px",
+  },
+
+  paddingXl: {
+    padding: theme.spacing.xl + "px",
+  },
+
+  // Card sections (from RSD)
   header: {
     marginBottom: theme.spacing.sm + "px",
     paddingBottom: theme.spacing.sm + "px",
@@ -136,9 +231,9 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
 
   title: {
     fontSize: theme.typography.fontSizeLg,
-    fontWeight: theme.typography.fontWeightSemiBold,
+    fontWeight: theme.typography.fontWeightSemibold,
     color: theme.colors.textPrimary,
-    margin: '0 0 ' + theme.spacing.xs + "px" + ' 0',
+    margin: `0 0 ${theme.spacing.xs + "px"} 0`,
   },
 
   subtitle: {
@@ -160,7 +255,7 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
     alignItems: 'center',
   },
 
-  // Image styles
+  // Image styles (from RSD)
   imageContainer: {
     position: 'relative',
     overflow: 'hidden',
@@ -205,118 +300,60 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
     opacity: '0.1',
   },
 
-  // Overlay content
+  // Overlay content (from RSD)
   overlay: {
     position: 'absolute',
     top: '0',
     left: '0',
     right: '0',
     bottom: '0',
-    backgroundColor: theme.colors.overlay,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: '1',
   },
 
-  // Badge styles
+  // Badge styles (from RSD)
   badge: {
     position: 'absolute',
     top: theme.spacing.sm + "px",
     right: theme.spacing.sm + "px",
     backgroundColor: theme.colors.primary,
-    color: theme.colors.white,
+    color: '#ffffff',
     padding: `${theme.spacing.xs + "px"} ${theme.spacing.sm + "px"}`,
     borderRadius: theme.radius.full,
     fontSize: theme.typography.fontSizeXs,
     fontWeight: theme.typography.fontWeightMedium,
   },
 
-  // Actions
+  // Actions (from RSD)
   actions: {
     display: 'flex',
     gap: theme.spacing.sm + "px",
     justifyContent: 'flex-end',
   },
 
-  // Custom radius options
-  radiusNone: {
-    borderRadius: '0',
+  // Responsive styles (from native)
+  responsive: {
+    '@media (max-width: 640px)': {
+      padding: theme.spacing.sm + "px",
+      fontSize: theme.typography.fontSizeSm,
+    },
   },
 
-  radiusSm: {
-    borderRadius: theme.radius.sm,
+  // Accessibility styles (from native)
+  highContrast: {
+    borderWidth: 2,
+    borderColor: theme.colors.textPrimary,
   },
 
-  radiusMd: {
-    borderRadius: theme.radius.md,
-  },
-
-  radiusLg: {
-    borderRadius: theme.radius.lg,
-  },
-
-  radiusXl: {
-    borderRadius: theme.radius.xl,
-  },
-
-  radiusFull: {
-    borderRadius: theme.radius.full,
-  },
-
-  // Shadow options
-  shadowNone: {
-    boxShadow: 'none',
-  },
-
-  shadowSm: {
-    boxShadow: `0 1px 3px ${theme.colors.shadow}10`,
-  },
-
-  shadowMd: {
-    boxShadow: `0 4px 6px ${theme.colors.shadow}10`,
-  },
-
-  shadowLg: {
-    boxShadow: `0 10px 15px ${theme.colors.shadow}10`,
-  },
-
-  // Border options
-  borderNone: {
-    border: 'none',
-  },
-
-  borderSm: {
-    borderWidth: '1px',
-  },
-
-  borderMd: {
-    borderWidth: '2px',
-  },
-
-  borderLg: {
-    borderWidth: '3px',
-  },
-
-  // Padding options
-  paddingNone: {
-    padding: '0',
-  },
-
-  paddingSm: {
-    padding: theme.spacing.sm + "px",
-  },
-
-  paddingMd: {
-    padding: theme.spacing.md + "px",
-  },
-
-  paddingLg: {
-    padding: theme.spacing.lg + "px",
-  },
-
-  paddingXl: {
-    padding: theme.spacing.xl + "px",
+  // Dark mode support (from RSD)
+  darkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+    },
   },
 });
 
