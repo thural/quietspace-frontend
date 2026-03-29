@@ -100,8 +100,9 @@ export default defineConfig({
       jsxImportSource: isRsdBuild ? undefined : '@emotion/react',
       babel: {
         plugins: [
-          '@emotion/babel-plugin',
-          ['@babel/plugin-transform-class-properties', { loose: true }]
+          ['@babel/plugin-proposal-decorators', { version: 'legacy' }],
+          ['@babel/plugin-transform-class-properties', { loose: true }],
+          '@emotion/babel-plugin'
         ]
       }
     }),
@@ -113,14 +114,14 @@ export default defineConfig({
         rollupTypes: true
       })
     ]),
-    // Only include platform plugin for non-RSD builds
-    ...(isRsdBuild ? [] : [
-      new PlatformAwareFeatureDetectionPlugin({
-        platform,
-        featurePatterns: currentPlatformPatterns,
-        outputDir: `dist/${platform}`
-      })
-    ])
+    // Temporarily disabled platform plugin due to Vite compatibility issues
+    // ...(isRsdBuild ? [] : [
+    //   new PlatformAwareFeatureDetectionPlugin({
+    //     platform,
+    //     featurePatterns: currentPlatformPatterns,
+    //     outputDir: `dist/${platform}`
+    //   })
+    // ])
   ],
 
   // 🎯 BUILD CONFIGURATION

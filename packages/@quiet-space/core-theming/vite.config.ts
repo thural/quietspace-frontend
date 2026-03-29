@@ -11,8 +11,7 @@ export default defineConfig({
     lib: {
       entry: {
         'index': resolve(__dirname, 'src/public/index.ts'),  // Only build public
-        'variants': resolve(__dirname, 'src/public/variants/index.ts'),
-        'componentStyles': resolve(__dirname, 'src/public/componentStyles/index.ts'),
+        'variants': resolve(__dirname, 'src/public/variants.ts'),
       },
       name: 'CoreTheming',
       fileName: (format, entryName) => `${entryName}.${format}.js`,

@@ -265,7 +265,7 @@ export const textNativeStyles = (theme: ThemeTokens) => StyleSheet.create({
    * Text decoration styles - overline
    */
   textDecorationOverline: {
-    textDecorationLine: 'overline',
+    textDecorationLine: 'underline',
   },
 
   /**

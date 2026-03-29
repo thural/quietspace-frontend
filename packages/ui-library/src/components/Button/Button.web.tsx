@@ -200,8 +200,8 @@ export class WebButton extends BaseButton {
     private elementRef: HTMLButtonElement | HTMLAnchorElement | null = null;
 
     // 🚨 WEB-SPECIFIC FEATURES (compile-time elimination)
-
-    @featureGuard('webSpecific')
+    // TODO: Re-enable decorator after Babel configuration
+    // @featureGuard('webSpecific')
     private handleWebClick(event: React.MouseEvent<HTMLButtonElement | HTMLAnchorElement>) {
         // Web-specific click handling
         if (this.props.onWebClick) {
