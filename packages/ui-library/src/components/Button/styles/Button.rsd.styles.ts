@@ -9,6 +9,8 @@
 import { css } from 'react-strict-dom';
 import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../../shared/themes/tokens';
 
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming'
 /**
  * Base button styles using css.create()
  * 
@@ -48,7 +50,7 @@ export const styles = css.create({
       ':focus': ColorTokens.primaryHover,
       '@media (prefers-color-scheme: dark)': ColorTokens.primaryDark,
     },
-    color: '#ffffff',
+    color: theme.colors.textPrimary,
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)',
   },
 
@@ -59,7 +61,7 @@ export const styles = css.create({
       ':active': ColorTokens.secondaryHover,
       ':focus': ColorTokens.secondaryHover,
     },
-    color: '#ffffff',
+    color: theme.colors.textPrimary,
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)',
   },
 

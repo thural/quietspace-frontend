@@ -10,7 +10,8 @@
  */
 
 import { css } from 'react-strict-dom';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../shared/themes/tokens';
+import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } import type { ThemeTokens } from '@quiet-space/core-theming'
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * RSD modal styles using css.create()
@@ -19,7 +20,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * No css.defineVars, no CSS variables - compiled to static CSS.
  * Pseudo-states (:hover, :focus, :active) are native to css.create.
  */
-export const createRsdStyles = () => css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
   // Modal overlay (backdrop)
   overlay: {
     position: 'fixed',
@@ -32,14 +33,14 @@ export const createRsdStyles = () => css.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: '1000',
-    padding: SpacingTokens.md,
+    padding: theme.spacing.md + "px",
   },
 
   // Base modal container
   base: {
-    backgroundColor: ColorTokens.background,
-    border: '1px solid ' + ColorTokens.border,
-    borderRadius: RadiusTokens.lg,
+    backgroundColor: theme.colors.background,
+    border: '1px solid ' + theme.colors.border,
+    borderRadius: theme.radius.lg,
     boxShadow: `0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.15)`,
     maxHeight: '90vh',
     overflow: 'auto',
@@ -76,15 +77,15 @@ export const createRsdStyles = () => css.create({
     width: 'auto',
     minWidth: '200px',
     maxWidth: '300px',
-    padding: SpacingTokens.sm,
+    padding: theme.spacing.sm + "px",
   },
 
   tooltip: {
     width: 'auto',
     minWidth: '100px',
     maxWidth: '250px',
-    padding: SpacingTokens.xs + ' ' + SpacingTokens.sm,
-    fontSize: TypographyTokens.fontSizeSm,
+    padding: theme.spacing.xs + "px" + ' ' + theme.spacing.sm + "px",
+    fontSize: theme.typography.fontSizeSm,
   },
 
   // Modal sizes
@@ -117,51 +118,51 @@ export const createRsdStyles = () => css.create({
 
   // Modal sections
   header: {
-    padding: SpacingTokens.lg,
-    borderBottom: '1px solid ' + ColorTokens.border,
+    padding: theme.spacing.lg + "px",
+    borderBottom: '1px solid ' + theme.colors.border,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
 
   title: {
-    fontSize: TypographyTokens.fontSizeXl,
-    fontWeight: TypographyTokens.fontWeightSemibold,
-    color: ColorTokens.textPrimary,
+    fontSize: theme.typography.fontSizeXl,
+    fontWeight: theme.typography.fontWeightSemibold,
+    color: theme.colors.textPrimary,
     margin: '0',
     flex: '1',
   },
 
   subtitle: {
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
-    margin: SpacingTokens.xs + ' 0 0 0',
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
+    margin: theme.spacing.xs + "px" + ' 0 0 0',
   },
 
   content: {
-    padding: SpacingTokens.lg,
+    padding: theme.spacing.lg + "px",
     maxHeight: '60vh',
     overflow: 'auto',
   },
 
   footer: {
-    padding: SpacingTokens.lg,
-    borderTop: '1px solid ' + ColorTokens.border,
+    padding: theme.spacing.lg + "px",
+    borderTop: '1px solid ' + theme.colors.border,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm + "px",
   },
 
   // Close button
   closeButton: {
     background: 'none',
     border: 'none',
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     cursor: 'pointer',
-    padding: SpacingTokens.sm,
-    borderRadius: RadiusTokens.sm,
-    fontSize: TypographyTokens.fontSizeLg,
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.sm,
+    fontSize: theme.typography.fontSizeLg,
     lineHeight: '1',
     display: 'flex',
     alignItems: 'center',
@@ -169,11 +170,11 @@ export const createRsdStyles = () => css.create({
     minWidth: '32px',
     minHeight: '32px',
     '&:hover': {
-      backgroundColor: ColorTokens.primaryHover,
-      color: ColorTokens.textPrimary,
+      backgroundColor: theme.colors.primaryHover,
+      color: theme.colors.textPrimary,
     },
     '&:focus': {
-      outline: '2px solid ' + ColorTokens.primary,
+      outline: '2px solid ' + theme.colors.primary,
       outlineOffset: '2px',
     },
   },
@@ -181,7 +182,7 @@ export const createRsdStyles = () => css.create({
   // Actions
   actions: {
     display: 'flex',
-    gap: SpacingTokens.sm,
+    gap: theme.spacing.sm + "px",
     justifyContent: 'flex-end',
   },
 
@@ -242,23 +243,23 @@ export const createRsdStyles = () => css.create({
   },
 
   radiusSm: {
-    borderRadius: RadiusTokens.sm,
+    borderRadius: theme.radius.sm,
   },
 
   radiusMd: {
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
   },
 
   radiusLg: {
-    borderRadius: RadiusTokens.lg,
+    borderRadius: theme.radius.lg,
   },
 
   radiusXl: {
-    borderRadius: RadiusTokens.xl,
+    borderRadius: theme.radius.xl,
   },
 
   radiusFull: {
-    borderRadius: RadiusTokens.full,
+    borderRadius: theme.radius.full,
   },
 
   // Shadow options
@@ -285,22 +286,22 @@ export const createRsdStyles = () => css.create({
   // Positioning
   top: {
     alignItems: 'flex-start',
-    paddingTop: SpacingTokens.xl,
+    paddingTop: theme.spacing.xl + "px",
   },
 
   bottom: {
     alignItems: 'flex-end',
-    paddingBottom: SpacingTokens.xl,
+    paddingBottom: theme.spacing.xl + "px",
   },
 
   left: {
     justifyContent: 'flex-start',
-    paddingLeft: SpacingTokens.xl,
+    paddingLeft: theme.spacing.xl + "px",
   },
 
   right: {
     justifyContent: 'flex-end',
-    paddingRight: SpacingTokens.xl,
+    paddingRight: theme.spacing.xl + "px",
   },
 
   // Responsive adjustments

@@ -7,6 +7,8 @@
  */
 
 import { css } from 'react-strict-dom';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Web button styles using css.create()
@@ -17,13 +19,13 @@ import { css } from 'react-strict-dom';
  * - CSS transitions and transforms
  * - Web-specific accessibility features
  */
-export const webStyles = css.create({
+export const createWebStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
   // Base button styles
   base: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
     border: 'none',
     cursor: 'pointer',
     fontFamily: 'inherit',
