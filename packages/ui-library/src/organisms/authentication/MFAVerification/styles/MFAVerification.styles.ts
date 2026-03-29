@@ -11,7 +11,7 @@
 
 /** @jsxImportSource @emotion/css */
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming/src/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Main container styles for MFA verification

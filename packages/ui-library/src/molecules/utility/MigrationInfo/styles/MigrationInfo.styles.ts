@@ -4,6 +4,8 @@
  */
 
 import { css } from '@emotion/css';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming'
 
 /**
  * Base migration info container styles
