@@ -9,6 +9,8 @@
  */
 
 import { css } from 'react-strict-dom';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming'
 
 /**
  * Switch RSD Styles
@@ -16,7 +18,7 @@ import { css } from 'react-strict-dom';
  * Comprehensive styling system for switch components
  * using React Strict DOM css.create for universal compatibility.
  */
-export const switchStyles = {
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
   /**
    * Base switch container styles
    */
@@ -32,7 +34,7 @@ export const switchStyles = {
   switchLabel: css.create({
     fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
     fontSize: '14px',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     userSelect: 'none',
   }),
 
@@ -65,9 +67,9 @@ export const switchStyles = {
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: '#cccccc',
+    backgroundColor: theme.colors.background,
     transition: 'all 0.2s ease',
-    borderRadius: '20px',
+    borderRadius: theme.radius.sm,
   }),
 
   /**
@@ -80,7 +82,7 @@ export const switchStyles = {
     width: '16px',
     left: '2px',
     bottom: '2px',
-    backgroundColor: '#ffffff',
+    backgroundColor: theme.colors.background,
     transition: 'all 0.2s ease',
     borderRadius: '50%',
   }),
@@ -89,7 +91,7 @@ export const switchStyles = {
    * Switch slider styles - checked state
    */
   switchSliderChecked: css.create({
-    backgroundColor: '#28a745',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
@@ -110,7 +112,7 @@ export const switchStyles = {
    * Switch slider styles - disabled state
    */
   switchSliderDisabled: css.create({
-    backgroundColor: '#e9ecef',
+    backgroundColor: theme.colors.background,
     opacity: 0.6,
     cursor: 'not-allowed',
   }),
@@ -124,7 +126,7 @@ export const switchStyles = {
   }),
 
   switchSliderSm: css.create({
-    borderRadius: '16px',
+    borderRadius: theme.radius.sm,
   }),
 
   switchSliderBeforeSm: css.create({
@@ -147,7 +149,7 @@ export const switchStyles = {
   }),
 
   switchSliderLg: css.create({
-    borderRadius: '24px',
+    borderRadius: theme.radius.sm,
   }),
 
   switchSliderBeforeLg: css.create({

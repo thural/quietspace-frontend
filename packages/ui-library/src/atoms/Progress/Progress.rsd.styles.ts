@@ -9,6 +9,8 @@
  */
 
 import { css } from 'react-strict-dom';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming'
 
 /**
  * Progress RSD Styles
@@ -16,7 +18,7 @@ import { css } from 'react-strict-dom';
  * Comprehensive styling system for progress components
  * using React Strict DOM css.create for universal compatibility.
  */
-export const progressStyles = {
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
   /**
    * Base progress container styles
    */
@@ -46,8 +48,8 @@ export const progressStyles = {
     position: 'relative',
     width: '100%',
     height: '8px',
-    backgroundColor: '#f0f0f0',
-    borderRadius: '4px',
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.sm,
     overflow: 'hidden',
   }),
 
@@ -57,8 +59,8 @@ export const progressStyles = {
   progressBar: css.create({
     position: 'relative',
     height: '100%',
-    backgroundColor: '#007acc',
-    borderRadius: '4px',
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.sm,
     transition: 'width 0.3s ease',
     minWidth: '2px',
   }),
@@ -67,35 +69,35 @@ export const progressStyles = {
    * Progress bar styles - success state
    */
   progressBarSuccess: css.create({
-    backgroundColor: '#28a745',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
    * Progress bar styles - error state
    */
   progressBarError: css.create({
-    backgroundColor: '#dc3545',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
    * Progress bar styles - warning state
    */
   progressBarWarning: css.create({
-    backgroundColor: '#ffc107',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
    * Progress bar styles - info state
    */
   progressBarInfo: css.create({
-    backgroundColor: '#17a2b8',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
    * Progress bar styles - secondary state
    */
   progressBarSecondary: css.create({
-    backgroundColor: '#6c757d',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
@@ -203,7 +205,7 @@ export const progressStyles = {
     position: 'absolute',
     fontSize: '14px',
     fontWeight: '600',
-    color: '#333333',
+    color: theme.colors.textPrimary,
   }),
 
   /**
@@ -223,7 +225,7 @@ export const progressStyles = {
     position: 'absolute',
     fontSize: '16px',
     fontWeight: '600',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     textAlign: 'center',
   }),
 
@@ -265,14 +267,14 @@ export const progressStyles = {
     width: '24px',
     height: '24px',
     borderRadius: '50%',
-    backgroundColor: '#f0f0f0',
+    backgroundColor: theme.colors.background,
     border: '2px solid #e0e0e0',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: '12px',
     fontWeight: '600',
-    color: '#666666',
+    color: theme.colors.textPrimary,
     transition: 'all 0.3s ease',
   }),
 
@@ -280,18 +282,18 @@ export const progressStyles = {
    * Step indicator circle styles - active state
    */
   progressStepCircleActive: css.create({
-    backgroundColor: '#007acc',
+    backgroundColor: theme.colors.background,
     borderColor: '#007acc',
-    color: '#ffffff',
+    color: theme.colors.textPrimary,
   }),
 
   /**
    * Step indicator circle styles - completed state
    */
   progressStepCircleCompleted: css.create({
-    backgroundColor: '#28a745',
+    backgroundColor: theme.colors.background,
     borderColor: '#28a745',
-    color: '#ffffff',
+    color: theme.colors.textPrimary,
   }),
 
   /**
@@ -300,7 +302,7 @@ export const progressStyles = {
   progressStepLine: css.create({
     flex: 1,
     height: '2px',
-    backgroundColor: '#e0e0e0',
+    backgroundColor: theme.colors.background,
     transition: 'all 0.3s ease',
   }),
 
@@ -308,7 +310,7 @@ export const progressStyles = {
    * Step indicator line styles - completed state
    */
   progressStepLineCompleted: css.create({
-    backgroundColor: '#28a745',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
@@ -316,7 +318,7 @@ export const progressStyles = {
    */
   progressStepLabel: css.create({
     fontSize: '12px',
-    color: '#666666',
+    color: theme.colors.textPrimary,
     textAlign: 'center',
     marginTop: '4px',
   }),
@@ -327,7 +329,7 @@ export const progressStyles = {
   progressText: css.create({
     fontSize: '14px',
     fontWeight: '500',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     textAlign: 'center',
   }),
 
@@ -365,7 +367,7 @@ export const progressStyles = {
   progressLabel: css.create({
     fontSize: '14px',
     fontWeight: '500',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     marginBottom: '4px',
   }),
 
@@ -374,7 +376,7 @@ export const progressStyles = {
    */
   progressDescription: css.create({
     fontSize: '12px',
-    color: '#666666',
+    color: theme.colors.textPrimary,
     marginTop: '4px',
   }),
 
@@ -393,35 +395,35 @@ export const progressStyles = {
    * Success icon styles
    */
   progressSuccessIcon: css.create({
-    color: '#28a745',
+    color: theme.colors.textPrimary,
   }),
 
   /**
    * Error icon styles
    */
   progressErrorIcon: css.create({
-    color: '#dc3545',
+    color: theme.colors.textPrimary,
   }),
 
   /**
    * Warning icon styles
    */
   progressWarningIcon: css.create({
-    color: '#ffc107',
+    color: theme.colors.textPrimary,
   }),
 
   /**
    * Info icon styles
    */
   progressInfoIcon: css.create({
-    color: '#17a2b8',
+    color: theme.colors.textPrimary,
   }),
 
   /**
    * Active icon styles
    */
   progressActiveIcon: css.create({
-    color: '#007acc',
+    color: theme.colors.textPrimary,
     animation: 'progressPulse 1.5s ease-in-out infinite',
   }),
 
@@ -438,8 +440,8 @@ export const progressStyles = {
   progressLoadingPlaceholder: css.create({
     width: '100%',
     height: '8px',
-    backgroundColor: '#f0f0f0',
-    borderRadius: '4px',
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.sm,
     position: 'relative',
     overflow: 'hidden',
   }),
@@ -460,8 +462,8 @@ export const progressStyles = {
     bottom: '0',
     left: '0',
     width: '100%',
-    backgroundColor: '#007acc',
-    borderRadius: '4px',
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.sm,
     transition: 'height 0.3s ease',
     minHeight: '2px',
   }),
@@ -484,7 +486,7 @@ export const progressStyles = {
    * Round shape styles
    */
   progressRound: css.create({
-    borderRadius: '8px',
+    borderRadius: theme.radius.sm,
   }),
 
   /**
@@ -578,7 +580,7 @@ export const progressStyles = {
     right: '-2px',
     bottom: '-2px',
     border: '2px solid #007acc',
-    borderRadius: '8px',
+    borderRadius: theme.radius.sm,
     pointerEvents: 'none',
     opacity: 0,
     transition: 'opacity 0.2s ease',

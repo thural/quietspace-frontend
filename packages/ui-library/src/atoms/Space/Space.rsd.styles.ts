@@ -10,17 +10,13 @@
  */
 
 import { css } from 'react-strict-dom';
-import { 
-  ColorTokens, 
-  TypographyTokens, 
-  SpacingTokens, 
-  RadiusTokens 
-} from '../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Create RSD styles for Space component
  */
-export function createRsdStyles() {
+export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
   return css.create({
     // Base space styles
     base: {
@@ -98,31 +94,31 @@ export function createRsdStyles() {
 
     // Spacing sizes
     sizeXs: {
-      gap: SpacingTokens.xs,
+      gap: theme.spacing.xs + "px",
     },
 
     sizeSm: {
-      gap: SpacingTokens.sm,
+      gap: theme.spacing.sm + "px",
     },
 
     sizeMd: {
-      gap: SpacingTokens.md,
+      gap: theme.spacing.md + "px",
     },
 
     sizeLg: {
-      gap: SpacingTokens.lg,
+      gap: theme.spacing.lg + "px",
     },
 
     sizeXl: {
-      gap: SpacingTokens.xl,
+      gap: theme.spacing.xl + "px",
     },
 
     size2xl: {
-      gap: SpacingTokens.xxl,
+      gap: theme.spacing.xxl + "px",
     },
 
     size3xl: {
-      gap: SpacingTokens.xxxl,
+      gap: theme.spacing.xxl + "px",
     },
 
     size4xl: {
@@ -135,16 +131,16 @@ export function createRsdStyles() {
     },
 
     itemHorizontal: {
-      marginLeft: SpacingTokens.md,
+      marginLeft: theme.spacing.md + "px",
     },
 
     itemVertical: {
-      marginTop: SpacingTokens.md,
+      marginTop: theme.spacing.md + "px",
     },
 
     itemBoth: {
-      marginLeft: SpacingTokens.md,
-      marginRight: SpacingTokens.md,
+      marginLeft: theme.spacing.md + "px",
+      marginRight: theme.spacing.md + "px",
     },
 
     // Split styles
@@ -153,11 +149,11 @@ export function createRsdStyles() {
     },
 
     splitHorizontal: {
-      marginLeft: SpacingTokens.md,
+      marginLeft: theme.spacing.md + "px",
     },
 
     splitVertical: {
-      marginTop: SpacingTokens.md,
+      marginTop: theme.spacing.md + "px",
     },
 
     // Interactive states
@@ -171,23 +167,23 @@ export function createRsdStyles() {
     },
 
     focus: {
-      outline: `2px solid ${ColorTokens.primary}`,
+      outline: `2px solid ${theme.colors.primary}`,
       outlineOffset: '2px',
-      borderRadius: RadiusTokens.sm,
+      borderRadius: theme.radius.sm,
     },
 
     // Error state
     error: {
       backgroundColor: '#fee',
-      border: `1px solid ${ColorTokens.danger}`,
-      borderRadius: RadiusTokens.sm,
-      padding: SpacingTokens.md,
+      border: `1px solid ${theme.colors.danger}`,
+      borderRadius: theme.radius.sm,
+      padding: theme.spacing.md + "px",
     },
 
     // Responsive styles
     responsive: {
       '@media (max-width: 640px)': {
-        gap: SpacingTokens.sm,
+        gap: theme.spacing.sm + "px",
       },
     },
 

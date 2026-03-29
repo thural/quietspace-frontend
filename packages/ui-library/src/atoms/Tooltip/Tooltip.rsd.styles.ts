@@ -9,13 +9,8 @@
  */
 
 import { css } from 'react-strict-dom';
-import type { 
-  ColorTokens, 
-  TypographyTokens, 
-  SpacingTokens, 
-  RadiusTokens,
-  ShadowTokens 
-} from '../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 import type { TooltipVariant, TooltipSize, TooltipPlacement } from './interfaces/ITooltip.base';
 
 /**

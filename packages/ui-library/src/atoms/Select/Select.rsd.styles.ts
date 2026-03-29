@@ -9,6 +9,8 @@
  */
 
 import { css } from 'react-strict-dom';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Select RSD Styles
@@ -16,7 +18,7 @@ import { css } from 'react-strict-dom';
  * Comprehensive styling system for select components
  * using React Strict DOM css.create for universal compatibility.
  */
-export const selectStyles = {
+export const createSelectStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
   /**
    * Base select container styles
    */
@@ -45,12 +47,12 @@ export const selectStyles = {
     width: '100%',
     height: '40px',
     padding: '8px 32px 8px 12px',
-    border: '1px solid #cccccc',
-    borderRadius: '6px',
-    backgroundColor: '#ffffff',
+    border: '1px solid ' + theme.colors.border,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.background,
     fontSize: '14px',
     lineHeight: '1.4',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     cursor: 'pointer',
     appearance: 'none',
     transition: 'all 0.2s ease',
@@ -61,7 +63,7 @@ export const selectStyles = {
    * Select input styles - focused state
    */
   selectInputFocused: css.create({
-    borderColor: '#007acc',
+    borderColor: theme.colors.primary,
     boxShadow: '0 0 0 3px rgba(0, 122, 204, 0.2)',
   }),
 
@@ -188,9 +190,9 @@ export const selectStyles = {
     left: '0',
     right: '0',
     zIndex: 1000,
-    backgroundColor: '#ffffff',
-    border: '1px solid #cccccc',
-    borderRadius: '6px',
+    backgroundColor: theme.colors.background,
+    border: '1px solid ' + theme.colors.border,
+    borderRadius: theme.radius.md,
     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
     maxHeight: '200px',
     overflowY: 'auto',
@@ -212,7 +214,7 @@ export const selectStyles = {
     padding: '8px 12px',
     fontSize: '14px',
     lineHeight: '1.4',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     cursor: 'pointer',
     border: 'none',
     backgroundColor: 'transparent',
@@ -268,7 +270,7 @@ export const selectStyles = {
   selectLabel: css.create({
     fontSize: '14px',
     lineHeight: '1.4',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     fontWeight: '500',
     marginBottom: '4px',
     display: 'block',
@@ -296,7 +298,7 @@ export const selectStyles = {
     width: '100%',
     height: '40px',
     border: '1px solid #e9ecef',
-    borderRadius: '6px',
+    borderRadius: theme.radius.md,
     backgroundColor: '#f8f9fa',
     position: 'relative',
     overflow: 'hidden',
@@ -327,7 +329,7 @@ export const selectStyles = {
    * Hover state styles
    */
   selectHover: css.create({
-    borderColor: '#007acc',
+    borderColor: theme.colors.primary,
   }),
 
   /**

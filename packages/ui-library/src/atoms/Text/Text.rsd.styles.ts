@@ -10,106 +10,102 @@
  */
 
 import { css } from 'react-strict-dom';
-import {
-  ColorTokens,
-  TypographyTokens,
-  SpacingTokens,
-  RadiusTokens
-} from '../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Create RSD styles for Text component
  */
-export function createRsdStyles() {
+export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
   return css.create({
     // Base text styles
     base: {
       display: 'block',
       margin: 0,
       boxSizing: 'border-box',
-      color: ColorTokens.textPrimary,
-      fontFamily: TypographyTokens.fontFamilySans,
-      lineHeight: TypographyTokens.lineHeightNormal,
+      color: theme.colors.textPrimary,
+      fontFamily: theme.typography.fontFamilyPrimary,
+      lineHeight: theme.typography.lineHeightNormal,
       transition: 'color 0.2s ease, opacity 0.2s ease',
     },
 
     // Typography variants
     h1: {
-      fontSize: TypographyTokens.fontSize2xl,
-      fontWeight: TypographyTokens.fontWeightBold,
-      lineHeight: TypographyTokens.lineHeightTight,
+      fontSize: theme.typography.fontSize2xl,
+      fontWeight: theme.typography.fontWeightBold,
+      lineHeight: theme.typography.lineHeightTight,
       letterSpacing: '-0.025em',
     },
 
     h2: {
-      fontSize: TypographyTokens.fontSizeXl,
-      fontWeight: TypographyTokens.fontWeightSemibold,
-      lineHeight: TypographyTokens.lineHeightTight,
+      fontSize: theme.typography.fontSizeXl,
+      fontWeight: theme.typography.fontWeightSemibold,
+      lineHeight: theme.typography.lineHeightTight,
       letterSpacing: '-0.025em',
     },
 
     h3: {
-      fontSize: TypographyTokens.fontSizeLg,
-      fontWeight: TypographyTokens.fontWeightSemibold,
-      lineHeight: TypographyTokens.lineHeightNormal,
+      fontSize: theme.typography.fontSizeLg,
+      fontWeight: theme.typography.fontWeightSemibold,
+      lineHeight: theme.typography.lineHeightNormal,
       letterSpacing: '-0.025em',
     },
 
     h4: {
-      fontSize: TypographyTokens.fontSizeBase,
-      fontWeight: TypographyTokens.fontWeightMedium,
-      lineHeight: TypographyTokens.lineHeightNormal,
+      fontSize: theme.typography.fontSizeMd,
+      fontWeight: theme.typography.fontWeightMedium,
+      lineHeight: theme.typography.lineHeightNormal,
     },
 
     h5: {
-      fontSize: TypographyTokens.fontSizeSm,
-      fontWeight: TypographyTokens.fontWeightMedium,
-      lineHeight: TypographyTokens.lineHeightNormal,
+      fontSize: theme.typography.fontSizeSm,
+      fontWeight: theme.typography.fontWeightMedium,
+      lineHeight: theme.typography.lineHeightNormal,
     },
 
     h6: {
-      fontSize: TypographyTokens.fontSizeSm,
-      fontWeight: TypographyTokens.fontWeightBold,
-      lineHeight: TypographyTokens.lineHeightNormal,
+      fontSize: theme.typography.fontSizeSm,
+      fontWeight: theme.typography.fontWeightBold,
+      lineHeight: theme.typography.lineHeightNormal,
     },
 
     body1: {
-      fontSize: TypographyTokens.fontSizeBase,
-      fontWeight: TypographyTokens.fontWeightNormal,
-      lineHeight: TypographyTokens.lineHeightNormal,
+      fontSize: theme.typography.fontSizeMd,
+      fontWeight: theme.typography.fontWeightNormal,
+      lineHeight: theme.typography.lineHeightNormal,
     },
 
     body2: {
-      fontSize: TypographyTokens.fontSizeSm,
-      fontWeight: TypographyTokens.fontWeightNormal,
-      lineHeight: TypographyTokens.lineHeightRelaxed,
+      fontSize: theme.typography.fontSizeSm,
+      fontWeight: theme.typography.fontWeightNormal,
+      lineHeight: theme.typography.lineHeightRelaxed,
     },
 
     caption: {
-      fontSize: TypographyTokens.fontSizeXs,
-      fontWeight: TypographyTokens.fontWeightNormal,
-      lineHeight: TypographyTokens.lineHeightNormal,
-      color: ColorTokens.textSecondary,
+      fontSize: theme.typography.fontSizeXs,
+      fontWeight: theme.typography.fontWeightNormal,
+      lineHeight: theme.typography.lineHeightNormal,
+      color: theme.colors.textSecondary,
     },
 
-    overline: {
-      fontSize: TypographyTokens.fontSizeXs,
-      fontWeight: TypographyTokens.fontWeightMedium,
-      lineHeight: TypographyTokens.lineHeightNormal,
+    overlineVariant: {
+      fontSize: theme.typography.fontSizeXs,
+      fontWeight: theme.typography.fontWeightMedium,
+      lineHeight: theme.typography.lineHeightNormal,
       textTransform: 'uppercase',
       letterSpacing: '0.1em',
-      color: ColorTokens.textSecondary,
+      color: theme.colors.textSecondary,
     },
 
     // Font weights
-    thin: { fontWeight: TypographyTokens.fontWeightThin },
-    light: { fontWeight: TypographyTokens.fontWeightLight },
-    normal: { fontWeight: TypographyTokens.fontWeightNormal },
-    medium: { fontWeight: TypographyTokens.fontWeightMedium },
-    semibold: { fontWeight: TypographyTokens.fontWeightSemibold },
-    bold: { fontWeight: TypographyTokens.fontWeightBold },
-    extrabold: { fontWeight: TypographyTokens.fontWeightExtraBold },
-    black: { fontWeight: TypographyTokens.fontWeightBlack },
+    thin: { fontWeight: theme.typography.fontWeightLight },
+    light: { fontWeight: theme.typography.fontWeightLight },
+    normalWeight: { fontWeight: theme.typography.fontWeightNormal },
+    medium: { fontWeight: theme.typography.fontWeightMedium },
+    semibold: { fontWeight: theme.typography.fontWeightSemibold },
+    bold: { fontWeight: theme.typography.fontWeightBold },
+    extrabold: { fontWeight: theme.typography.fontWeightBold },
+    black: { fontWeight: theme.typography.fontWeightBold },
 
     // Text alignment
     left: { textAlign: 'left' },
@@ -118,37 +114,37 @@ export function createRsdStyles() {
     justify: { textAlign: 'justify' },
 
     // Text transformation
-    none: { textTransform: 'none' },
+    noneTransform: { textTransform: 'none' },
     capitalize: { textTransform: 'capitalize' },
     uppercase: { textTransform: 'uppercase' },
     lowercase: { textTransform: 'lowercase' },
 
     // Text decoration
     underline: { textDecoration: 'underline' },
-    overline: { textDecoration: 'overline' },
+    overlineDecoration: { textDecoration: 'overline' },
     lineThrough: { textDecoration: 'line-through' },
 
     // Text colors
-    primary: { color: ColorTokens.textPrimary },
-    secondary: { color: ColorTokens.textSecondary },
-    tertiary: { color: ColorTokens.textTertiary },
-    inverse: { color: ColorTokens.textInverse },
-    success: { color: ColorTokens.textSuccess },
-    warning: { color: ColorTokens.textWarning },
-    error: { color: ColorTokens.textError },
-    info: { color: ColorTokens.textInfo },
+    primary: { color: theme.colors.textPrimary },
+    secondary: { color: theme.colors.textSecondary },
+    tertiary: { color: theme.colors.textSecondary },
+    inverse: { color: theme.colors.white },
+    success: { color: theme.colors.success },
+    warning: { color: theme.colors.warning },
+    error: { color: theme.colors.error },
+    info: { color: theme.colors.info },
 
-    // Brand colors for text
-    brand50: { color: ColorTokens.brand50 },
-    brand100: { color: ColorTokens.brand100 },
-    brand200: { color: ColorTokens.brand200 },
-    brand300: { color: ColorTokens.brand300 },
-    brand400: { color: ColorTokens.brand400 },
-    brand500: { color: ColorTokens.brand500 },
-    brand600: { color: ColorTokens.brand600 },
-    brand700: { color: ColorTokens.brand700 },
-    brand800: { color: ColorTokens.brand800 },
-    brand900: { color: ColorTokens.brand900 },
+    // Brand colors (using theme colors)
+    brand50: { color: theme.colors.neutral },
+    brand100: { color: theme.colors.neutral },
+    brand200: { color: theme.colors.neutral },
+    brand300: { color: theme.colors.neutral },
+    brand400: { color: theme.colors.primary },
+    brand500: { color: theme.colors.primary },
+    brand600: { color: theme.colors.primary },
+    brand700: { color: theme.colors.primary },
+    brand800: { color: theme.colors.primary },
+    brand900: { color: theme.colors.primary },
 
     // Truncation
     truncate: {
@@ -171,9 +167,9 @@ export function createRsdStyles() {
     },
 
     focus: {
-      outline: `2px solid ${ColorTokens.brand500}`,
+      outline: `2px solid ${theme.colors.primary}`,
       outlineOffset: '2px',
-      borderRadius: RadiusTokens.sm,
+      borderRadius: theme.radius.sm,
     },
 
     active: {
@@ -194,57 +190,58 @@ export function createRsdStyles() {
 
     // Semantic text styles
     muted: {
-      color: ColorTokens.textSecondary,
+      color: theme.colors.textSecondary,
       fontStyle: 'italic',
-    },
-
-    highlight: {
-      backgroundColor: ColorTokens.brand100,
-      padding: `${SpacingTokens.xs} ${SpacingTokens.sm}`,
-      borderRadius: RadiusTokens.sm,
     },
 
     code: {
-      fontFamily: TypographyTokens.fontFamilyMono,
-      backgroundColor: ColorTokens.gray100,
-      padding: `${SpacingTokens.xs} ${SpacingTokens.sm}`,
-      borderRadius: RadiusTokens.sm,
-      fontSize: TypographyTokens.fontSizeSm,
+      fontFamily: theme.typography.fontFamilyMono,
+      backgroundColor: theme.colors.neutral,
+      padding: `${theme.spacing.xs}px ${theme.spacing.sm}px`,
+      borderRadius: theme.radius.sm,
     },
 
-    quote: {
+    pre: {
+      fontFamily: theme.typography.fontFamilyMono,
+      backgroundColor: theme.colors.neutral,
+      padding: `${theme.spacing.xs}px ${theme.spacing.sm}px`,
+      borderRadius: theme.radius.sm,
+      fontSize: theme.typography.fontSizeSm,
+    },
+
+    blockquote: {
+      borderLeft: `4px solid ${theme.colors.primary}`,
+      paddingLeft: theme.spacing.md,
       fontStyle: 'italic',
-      borderLeft: `4px solid ${ColorTokens.brand300}`,
-      paddingLeft: SpacingTokens.md,
-      marginLeft: 0,
-      color: ColorTokens.textSecondary,
+      color: theme.colors.textSecondary,
     },
 
     // Size variants
-    xs: { fontSize: TypographyTokens.fontSizeXs },
-    sm: { fontSize: TypographyTokens.fontSizeSm },
-    base: { fontSize: TypographyTokens.fontSizeBase },
-    lg: { fontSize: TypographyTokens.fontSizeLg },
-    xl: { fontSize: TypographyTokens.fontSizeXl },
-    '2xl': { fontSize: TypographyTokens.fontSize2xl },
-    '3xl': { fontSize: '2.25rem' },
-    '4xl': { fontSize: '3rem' },
-    '5xl': { fontSize: '4rem' },
-    '6xl': { fontSize: '5rem' },
+    xs: { fontSize: theme.typography.fontSizeXs },
+    sm: { fontSize: theme.typography.fontSizeSm },
+    md: { fontSize: theme.typography.fontSizeMd },
+    lg: { fontSize: theme.typography.fontSizeLg },
+    xl: { fontSize: theme.typography.fontSizeXl },
+    '2xl': { fontSize: theme.typography.fontSize2xl },
+
+    // Line height variants
+    tightLineHeight: { lineHeight: theme.typography.lineHeightTight },
+    normalLineHeight: { lineHeight: theme.typography.lineHeightNormal },
+    relaxedLineHeight: { lineHeight: theme.typography.lineHeightRelaxed },
 
     // Letter spacing
-    tight: { letterSpacing: '-0.05em' },
-    normal: { letterSpacing: '0' },
+    tightSpacing: { letterSpacing: '-0.05em' },
+    normalSpacing: { letterSpacing: '0' },
     wide: { letterSpacing: '0.05em' },
     wider: { letterSpacing: '0.1em' },
     widest: { letterSpacing: '0.15em' },
 
-    // Line height
-    none: { lineHeight: '1' },
-    tight: { lineHeight: TypographyTokens.lineHeightTight },
+    // Explicit line heights
+    noneLineHeight: { lineHeight: '1' },
+    tightExplicit: { lineHeight: theme.typography.lineHeightTight },
     snug: { lineHeight: '1.375' },
-    normal: { lineHeight: TypographyTokens.lineHeightNormal },
-    relaxed: { lineHeight: TypographyTokens.lineHeightRelaxed },
+    normalExplicit: { lineHeight: theme.typography.lineHeightNormal },
+    relaxedExplicit: { lineHeight: theme.typography.lineHeightRelaxed },
     loose: { lineHeight: '2' },
   });
 }

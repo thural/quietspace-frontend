@@ -10,7 +10,8 @@
  */
 
 import { css } from 'react-strict-dom';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../shared/themes/tokens';
+import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } import type { ThemeTokens } from '@quiet-space/core-theming'
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * RSD button styles using css.create()
@@ -19,13 +20,13 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * No css.defineVars, no CSS variables - compiled to static CSS.
  * Pseudo-states (:hover, :focus, :active) are native to css.create.
  */
-export const createRsdStyles = () => css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
   // Base button styles
   base: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: RadiusTokens.sm,
+    borderRadius: theme.radius.sm,
     border: 'none',
     cursor: 'pointer',
     fontFamily: 'inherit',
@@ -36,8 +37,8 @@ export const createRsdStyles = () => css.create({
     WebkitUserSelect: 'none',
     MozUserSelect: 'none',
     msUserSelect: 'none',
-    fontSize: TypographyTokens.fontSizeMd,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    fontSize: theme.typography.fontSizeMd,
+    fontWeight: theme.typography.fontWeightMedium,
     lineHeight: '1.2',
     boxSizing: 'border-box',
     position: 'relative',
@@ -49,11 +50,11 @@ export const createRsdStyles = () => css.create({
   // Variant styles using ColorTokens
   primary: {
     backgroundColor: {
-      default: ColorTokens.primary,
-      ':hover': ColorTokens.primaryHover,
-      ':active': ColorTokens.primaryHover,
-      ':focus': ColorTokens.primaryHover,
-      '@media (prefers-color-scheme: dark)': ColorTokens.primaryDark,
+      default: theme.colors.primary,
+      ':hover': theme.colors.primaryHover,
+      ':active': theme.colors.primaryHover,
+      ':focus': theme.colors.primaryHover,
+      '@media (prefers-color-scheme: dark)': theme.colors.primaryDark,
     },
     color: '#ffffff',
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)',
@@ -61,10 +62,10 @@ export const createRsdStyles = () => css.create({
 
   secondary: {
     backgroundColor: {
-      default: ColorTokens.secondary,
-      ':hover': ColorTokens.secondaryHover,
-      ':active': ColorTokens.secondaryHover,
-      ':focus': ColorTokens.secondaryHover,
+      default: theme.colors.secondary,
+      ':hover': theme.colors.secondaryHover,
+      ':active': theme.colors.secondaryHover,
+      ':focus': theme.colors.secondaryHover,
     },
     color: '#ffffff',
     boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24)',
@@ -73,54 +74,54 @@ export const createRsdStyles = () => css.create({
   outline: {
     backgroundColor: {
       default: 'transparent',
-      ':hover': ColorTokens.primary,
-      ':active': ColorTokens.primaryHover,
-      ':focus': ColorTokens.primary,
+      ':hover': theme.colors.primary,
+      ':active': theme.colors.primaryHover,
+      ':focus': theme.colors.primary,
     },
     color: {
-      default: ColorTokens.primary,
+      default: theme.colors.primary,
       ':hover': '#ffffff',
       ':active': '#ffffff',
       ':focus': '#ffffff',
     },
-    border: `1px solid ${ColorTokens.primary}`,
+    border: `1px solid ${theme.colors.primary}`,
     boxShadow: 'none',
   },
 
   ghost: {
     backgroundColor: {
       default: 'transparent',
-      ':hover': ColorTokens.surface,
-      ':active': ColorTokens.border,
-      ':focus': ColorTokens.surface,
+      ':hover': theme.colors.surface,
+      ':active': theme.colors.border,
+      ':focus': theme.colors.surface,
     },
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     border: '1px solid transparent',
     boxShadow: 'none',
   },
 
   // Size styles using SpacingTokens and TypographyTokens
   sm: {
-    paddingBlock: SpacingTokens.xs,
-    paddingInline: SpacingTokens.sm,
-    fontSize: TypographyTokens.fontSizeSm,
-    lineHeight: TypographyTokens.lineHeightTight,
+    paddingBlock: theme.spacing.xs + "px",
+    paddingInline: theme.spacing.sm + "px",
+    fontSize: theme.typography.fontSizeSm,
+    lineHeight: theme.typography.lineHeightTight,
     minHeight: '28px',
   },
 
   md: {
-    paddingBlock: SpacingTokens.sm,
-    paddingInline: SpacingTokens.md,
-    fontSize: TypographyTokens.fontSizeMd,
-    lineHeight: TypographyTokens.lineHeightNormal,
+    paddingBlock: theme.spacing.sm + "px",
+    paddingInline: theme.spacing.md + "px",
+    fontSize: theme.typography.fontSizeMd,
+    lineHeight: theme.typography.lineHeightNormal,
     minHeight: '36px',
   },
 
   lg: {
-    paddingBlock: SpacingTokens.md,
-    paddingInline: SpacingTokens.lg,
-    fontSize: TypographyTokens.fontSizeLg,
-    lineHeight: TypographyTokens.lineHeightRelaxed,
+    paddingBlock: theme.spacing.md + "px",
+    paddingInline: theme.spacing.lg + "px",
+    fontSize: theme.typography.fontSizeLg,
+    lineHeight: theme.typography.lineHeightRelaxed,
     minHeight: '44px',
   },
 
@@ -143,8 +144,8 @@ export const createRsdStyles = () => css.create({
   focused: {
     outlineWidth: '2px',
     outlineStyle: 'solid',
-    outlineColor: ColorTokens.primary,
-    outlineOffset: SpacingTokens.xs,
+    outlineColor: theme.colors.primary,
+    outlineOffset: theme.spacing.xs + "px",
   },
 
   fullWidth: {
@@ -168,11 +169,11 @@ export const createRsdStyles = () => css.create({
   },
 
   outlineText: {
-    color: ColorTokens.primary,
+    color: theme.colors.primary,
   },
 
   ghostText: {
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
   },
 });
 

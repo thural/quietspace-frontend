@@ -9,6 +9,8 @@
  */
 
 import { css } from 'react-strict-dom';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Skeleton RSD Styles
@@ -16,7 +18,10 @@ import { css } from 'react-strict-dom';
  * Comprehensive styling system for skeleton components
  * using React Strict DOM css.create for universal compatibility.
  */
-export const skeletonStyles = {
+/**
+ * Create skeleton styles with theme support
+ */
+export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
   /**
    * Base skeleton container styles
    */
@@ -24,8 +29,8 @@ export const skeletonStyles = {
     display: 'inline-block',
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: '#f0f0f0',
-    borderRadius: '4px',
+    backgroundColor: theme.colors.neutral,
+    borderRadius: theme.radius.sm,
   }),
 
   /**
@@ -35,14 +40,14 @@ export const skeletonStyles = {
     height: '1em',
     width: '100%',
     marginBottom: '0.5em',
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
   }),
 
   /**
    * Skeleton container styles - circular shape
    */
   skeletonCircular: css.create({
-    borderRadius: '50%',
+    borderRadius: theme.radius.full,
     flexShrink: 0,
   }),
 
@@ -50,7 +55,7 @@ export const skeletonStyles = {
    * Skeleton container styles - rectangular shape
    */
   skeletonRectangular: css.create({
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
   }),
 
   /**
@@ -78,7 +83,7 @@ export const skeletonStyles = {
    * Skeleton container styles - avatar shape
    */
   skeletonAvatar: css.create({
-    borderRadius: '50%',
+    borderRadius: theme.radius.full,
     width: '40px',
     height: '40px',
     flexShrink: 0,
@@ -88,7 +93,7 @@ export const skeletonStyles = {
    * Skeleton container styles - image shape
    */
   skeletonImage: css.create({
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
     aspectRatio: '16/9',
   }),
 
@@ -105,7 +110,7 @@ export const skeletonStyles = {
    * Skeleton container styles - input shape
    */
   skeletonInput: css.create({
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
     height: '40px',
     width: '100%',
   }),
@@ -143,7 +148,7 @@ export const skeletonStyles = {
    * Skeleton container styles - circle shape (alias for circular)
    */
   skeletonCircle: css.create({
-    borderRadius: '50%',
+    borderRadius: theme.radius.full,
     flexShrink: 0,
   }),
 
@@ -151,7 +156,7 @@ export const skeletonStyles = {
    * Skeleton container styles - rect shape (alias for rectangular)
    */
   skeletonRect: css.create({
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
   }),
 
   /**
@@ -333,7 +338,7 @@ export const skeletonStyles = {
   skeletonParagraphLine: css.create({
     height: '1em',
     backgroundColor: '#f0f0f0',
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
   }),
 
   /**
@@ -350,7 +355,7 @@ export const skeletonStyles = {
     height: '1.25em',
     width: '40%',
     backgroundColor: '#f0f0f0',
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
     marginBottom: '0.75em',
   }),
 
@@ -420,7 +425,7 @@ export const skeletonStyles = {
     flex: 1,
     height: '1em',
     backgroundColor: '#f0f0f0',
-    borderRadius: '4px',
+    borderRadius: theme.radius.sm,
   }),
 
   /**

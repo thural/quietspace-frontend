@@ -15,7 +15,8 @@ import {
   TypographyTokens,
   SpacingTokens,
   RadiusTokens
-} from '../../shared/themes/tokens';
+} import type { ThemeTokens } from '@quiet-space/core-theming'
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Create RSD styles for Divider component
@@ -68,15 +69,15 @@ export function createRsdStyles() {
 
     // Size variants
     sizeSm: {
-      margin: SpacingTokens.sm,
+      margin: theme.spacing.sm + "px",
     },
 
     sizeMd: {
-      margin: SpacingTokens.md,
+      margin: theme.spacing.md + "px",
     },
 
     sizeLg: {
-      margin: SpacingTokens.lg,
+      margin: theme.spacing.lg + "px",
     },
 
     // Thickness variants
@@ -98,35 +99,35 @@ export function createRsdStyles() {
 
     // Color variants
     primary: {
-      borderColor: ColorTokens.primary,
+      borderColor: theme.colors.primary,
     },
 
     secondary: {
-      borderColor: ColorTokens.secondary,
+      borderColor: theme.colors.secondary,
     },
 
     success: {
-      borderColor: ColorTokens.success,
+      borderColor: theme.colors.success,
     },
 
     warning: {
-      borderColor: ColorTokens.warning,
+      borderColor: theme.colors.warning,
     },
 
     info: {
-      borderColor: ColorTokens.info,
+      borderColor: theme.colors.info,
     },
 
     light: {
-      borderColor: ColorTokens.border,
+      borderColor: theme.colors.border,
     },
 
     medium: {
-      borderColor: ColorTokens.border,
+      borderColor: theme.colors.border,
     },
 
     dark: {
-      borderColor: ColorTokens.border,
+      borderColor: theme.colors.border,
     },
 
     // Container styles
@@ -184,21 +185,21 @@ export function createRsdStyles() {
 
     // Label styles
     label: {
-      padding: SpacingTokens.sm,
-      backgroundColor: ColorTokens.background,
+      padding: theme.spacing.sm + "px",
+      backgroundColor: theme.colors.background,
       zIndex: 1,
-      fontSize: TypographyTokens.fontSizeSm,
-      color: ColorTokens.textSecondary,
-      fontWeight: TypographyTokens.fontWeightMedium,
+      fontSize: theme.typography.fontSizeSm,
+      color: theme.colors.textSecondary,
+      fontWeight: theme.typography.fontWeightMedium,
       whiteSpace: 'nowrap',
     },
 
     labelHorizontal: {
-      padding: `0 ${SpacingTokens.md}`,
+      padding: `0 ${theme.spacing.md + "px"}`,
     },
 
     labelVertical: {
-      padding: `${SpacingTokens.md} 0`,
+      padding: `${theme.spacing.md + "px"} 0`,
       writingMode: 'vertical-rl',
     },
 
@@ -238,23 +239,23 @@ export function createRsdStyles() {
     },
 
     focus: {
-      outline: `2px solid ${ColorTokens.primary}`,
+      outline: `2px solid ${theme.colors.primary}`,
       outlineOffset: '2px',
-      borderRadius: RadiusTokens.sm,
+      borderRadius: theme.radius.sm,
     },
 
     // Error state
     errorState: {
       backgroundColor: '#fee',
-      border: `1px solid ${ColorTokens.danger}`,
-      borderRadius: RadiusTokens.sm,
-      padding: SpacingTokens.md,
+      border: `1px solid ${theme.colors.danger}`,
+      borderRadius: theme.radius.sm,
+      padding: theme.spacing.md + "px",
     },
 
     // Responsive styles
     responsive: {
       '@media (max-width: 640px)': {
-        margin: SpacingTokens.sm,
+        margin: theme.spacing.sm + "px",
         borderWidth: '1px',
       },
     },
@@ -297,28 +298,28 @@ export function createRsdStyles() {
     },
 
     spacingXs: {
-      margin: SpacingTokens.xs,
-      padding: SpacingTokens.xs,
+      margin: theme.spacing.xs + "px",
+      padding: theme.spacing.xs + "px",
     },
 
     spacingSm: {
-      margin: SpacingTokens.sm,
-      padding: SpacingTokens.sm,
+      margin: theme.spacing.sm + "px",
+      padding: theme.spacing.sm + "px",
     },
 
     spacingMd: {
-      margin: SpacingTokens.md,
-      padding: SpacingTokens.md,
+      margin: theme.spacing.md + "px",
+      padding: theme.spacing.md + "px",
     },
 
     spacingLg: {
-      margin: SpacingTokens.lg,
-      padding: SpacingTokens.lg,
+      margin: theme.spacing.lg + "px",
+      padding: theme.spacing.lg + "px",
     },
 
     spacingXl: {
-      margin: SpacingTokens.xl,
-      padding: SpacingTokens.xl,
+      margin: theme.spacing.xl + "px",
+      padding: theme.spacing.xl + "px",
     },
 
     // Border utilities
@@ -328,17 +329,17 @@ export function createRsdStyles() {
 
     borderLight: {
       borderWidth: '1px',
-      borderColor: ColorTokens.border,
+      borderColor: theme.colors.border,
     },
 
     borderMedium: {
       borderWidth: '1px',
-      borderColor: ColorTokens.border,
+      borderColor: theme.colors.border,
     },
 
     borderDark: {
       borderWidth: '1px',
-      borderColor: ColorTokens.border,
+      borderColor: theme.colors.border,
     },
 
     borderDashed: {
@@ -359,23 +360,23 @@ export function createRsdStyles() {
     },
 
     backgroundWhite: {
-      backgroundColor: ColorTokens.background,
+      backgroundColor: theme.colors.background,
     },
 
     backgroundPrimary: {
-      backgroundColor: ColorTokens.primary,
+      backgroundColor: theme.colors.primary,
     },
 
     backgroundSecondary: {
-      backgroundColor: ColorTokens.secondary,
+      backgroundColor: theme.colors.secondary,
     },
 
     backgroundLight: {
-      backgroundColor: ColorTokens.surface,
+      backgroundColor: theme.colors.surface,
     },
 
     backgroundDark: {
-      backgroundColor: ColorTokens.surfaceDark,
+      backgroundColor: theme.colors.surfaceDark,
     },
 
     // Text utilities

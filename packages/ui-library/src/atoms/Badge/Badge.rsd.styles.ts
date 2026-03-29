@@ -10,7 +10,8 @@
  */
 
 import { css } from 'react-strict-dom';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * RSD badge styles using css.create()
@@ -19,16 +20,16 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * No css.defineVars, no CSS variables - compiled to static CSS.
  * Pseudo-states (:hover, :focus, :active) are native to css.create.
  */
-export const createRsdStyles = () => css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
   // Base badge styles
   base: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: `${SpacingTokens.xs} ${SpacingTokens.sm}`,
-    borderRadius: RadiusTokens.full,
-    fontSize: TypographyTokens.fontSizeSm,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    padding: `${theme.spacing.xs} ${theme.spacing.sm}`,
+    borderRadius: theme.radius.full,
+    fontSize: theme.typography.fontSizeSm,
+    fontWeight: theme.typography.fontWeightMedium,
     lineHeight: '1',
     textTransform: 'uppercase',
     letterSpacing: '0.025em',
@@ -41,98 +42,98 @@ export const createRsdStyles = () => css.create({
 
   // Badge variants
   default: {
-    backgroundColor: ColorTokens.surface,
-    color: ColorTokens.textSecondary,
-    borderColor: ColorTokens.border,
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.textSecondary,
+    borderColor: theme.colors.border,
     '&:hover': {
-      backgroundColor: ColorTokens.primaryHover,
-      color: ColorTokens.textPrimary,
+      backgroundColor: theme.colors.primary,
+      color: theme.colors.textPrimary,
     },
   },
 
   primary: {
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
     color: '#ffffff',
-    borderColor: ColorTokens.primary,
+    borderColor: theme.colors.primary,
     '&:hover': {
-      backgroundColor: ColorTokens.primaryHover,
+      backgroundColor: theme.colors.primary,
     },
   },
 
   secondary: {
-    backgroundColor: ColorTokens.secondary,
+    backgroundColor: theme.colors.secondary,
     color: '#ffffff',
-    borderColor: ColorTokens.secondary,
+    borderColor: theme.colors.secondary,
     '&:hover': {
-      backgroundColor: ColorTokens.secondaryHover,
+      backgroundColor: theme.colors.secondary,
     },
   },
 
   success: {
-    backgroundColor: ColorTokens.success,
+    backgroundColor: theme.colors.success,
     color: '#ffffff',
-    borderColor: ColorTokens.success,
+    borderColor: theme.colors.success,
     '&:hover': {
-      backgroundColor: ColorTokens.successHover,
+      backgroundColor: theme.colors.success,
     },
   },
 
   warning: {
-    backgroundColor: ColorTokens.warning,
-    color: ColorTokens.textPrimary,
-    borderColor: ColorTokens.warning,
+    backgroundColor: theme.colors.warning,
+    color: theme.colors.textPrimary,
+    borderColor: theme.colors.warning,
     '&:hover': {
-      backgroundColor: ColorTokens.warningHover,
+      backgroundColor: theme.colors.warning,
     },
   },
 
   error: {
-    backgroundColor: ColorTokens.danger,
+    backgroundColor: theme.colors.danger,
     color: '#ffffff',
-    borderColor: ColorTokens.danger,
+    borderColor: theme.colors.danger,
     '&:hover': {
-      backgroundColor: ColorTokens.dangerHover,
+      backgroundColor: theme.colors.error,
     },
   },
 
   info: {
-    backgroundColor: ColorTokens.info,
+    backgroundColor: theme.colors.info,
     color: '#ffffff',
-    borderColor: ColorTokens.info,
+    borderColor: theme.colors.info,
     '&:hover': {
-      backgroundColor: ColorTokens.infoHover,
+      backgroundColor: theme.colors.info,
     },
   },
 
   // Badge sizes
   xs: {
-    padding: `${SpacingTokens.xs / 2} ${SpacingTokens.xs}`,
-    fontSize: TypographyTokens.fontSizeXs,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    padding: `${theme.spacing.xs / 2} ${theme.spacing.xs}`,
+    fontSize: theme.typography.fontSizeXs,
+    fontWeight: theme.typography.fontWeightMedium,
     minWidth: '16px',
     height: '16px',
   },
 
   sm: {
-    padding: `${SpacingTokens.xs} ${SpacingTokens.sm}`,
-    fontSize: TypographyTokens.fontSizeXs,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    padding: `${theme.spacing.xs} ${theme.spacing.sm}`,
+    fontSize: theme.typography.fontSizeXs,
+    fontWeight: theme.typography.fontWeightMedium,
     minWidth: '20px',
     height: '20px',
   },
 
   md: {
-    padding: `${SpacingTokens.xs} ${SpacingTokens.sm}`,
-    fontSize: TypographyTokens.fontSizeSm,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    padding: `${theme.spacing.xs} ${theme.spacing.sm}`,
+    fontSize: theme.typography.fontSizeSm,
+    fontWeight: theme.typography.fontWeightMedium,
     minWidth: '24px',
     height: '24px',
   },
 
   lg: {
-    padding: `${SpacingTokens.sm} ${SpacingTokens.md}`,
-    fontSize: TypographyTokens.fontSizeMd,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    padding: `${theme.spacing.sm} ${theme.spacing.md}`,
+    fontSize: theme.typography.fontSizeMd,
+    fontWeight: theme.typography.fontWeightMedium,
     minWidth: '32px',
     height: '32px',
   },
@@ -162,22 +163,22 @@ export const createRsdStyles = () => css.create({
 
   // Badge shapes
   pill: {
-    borderRadius: RadiusTokens.full,
+    borderRadius: theme.radius.full,
   },
 
   square: {
-    borderRadius: RadiusTokens.sm,
+    borderRadius: theme.radius.sm,
   },
 
   rounded: {
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
   },
 
   // Badge with dot indicator
   dot: {
     width: '8px',
     height: '8px',
-    borderRadius: RadiusTokens.full,
+    borderRadius: theme.radius.full,
     padding: '0',
     minWidth: 'auto',
   },
@@ -187,8 +188,8 @@ export const createRsdStyles = () => css.create({
     minWidth: '20px',
     height: '20px',
     padding: '0 6px',
-    fontSize: TypographyTokens.fontSizeXs,
-    fontWeight: TypographyTokens.fontWeightBold,
+    fontSize: theme.typography.fontSizeXs,
+    fontWeight: theme.typography.fontWeightBold,
   },
 
   // Badge positioned (for avatars, etc.)
@@ -201,7 +202,7 @@ export const createRsdStyles = () => css.create({
 
   // Badge with icon
   withIcon: {
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   // Badge outline variants
@@ -212,60 +213,60 @@ export const createRsdStyles = () => css.create({
 
   outlinePrimary: {
     backgroundColor: 'transparent',
-    color: ColorTokens.primary,
-    borderColor: ColorTokens.primary,
+    color: theme.colors.primary,
+    borderColor: theme.colors.primary,
     '&:hover': {
-      backgroundColor: ColorTokens.primary,
+      backgroundColor: theme.colors.primary,
       color: '#ffffff',
     },
   },
 
   outlineSecondary: {
     backgroundColor: 'transparent',
-    color: ColorTokens.secondary,
-    borderColor: ColorTokens.secondary,
+    color: theme.colors.secondary,
+    borderColor: theme.colors.secondary,
     '&:hover': {
-      backgroundColor: ColorTokens.secondary,
+      backgroundColor: theme.colors.secondary,
       color: '#ffffff',
     },
   },
 
   outlineSuccess: {
     backgroundColor: 'transparent',
-    color: ColorTokens.success,
-    borderColor: ColorTokens.success,
+    color: theme.colors.success,
+    borderColor: theme.colors.success,
     '&:hover': {
-      backgroundColor: ColorTokens.success,
+      backgroundColor: theme.colors.success,
       color: '#ffffff',
     },
   },
 
   outlineWarning: {
     backgroundColor: 'transparent',
-    color: ColorTokens.warning,
-    borderColor: ColorTokens.warning,
+    color: theme.colors.warning,
+    borderColor: theme.colors.warning,
     '&:hover': {
-      backgroundColor: ColorTokens.warning,
-      color: ColorTokens.textPrimary,
+      backgroundColor: theme.colors.warning,
+      color: theme.colors.textPrimary,
     },
   },
 
   outlineError: {
     backgroundColor: 'transparent',
-    color: ColorTokens.danger,
-    borderColor: ColorTokens.danger,
+    color: theme.colors.danger,
+    borderColor: theme.colors.danger,
     '&:hover': {
-      backgroundColor: ColorTokens.danger,
+      backgroundColor: theme.colors.danger,
       color: '#ffffff',
     },
   },
 
   outlineInfo: {
     backgroundColor: 'transparent',
-    color: ColorTokens.info,
-    borderColor: ColorTokens.info,
+    color: theme.colors.info,
+    borderColor: theme.colors.info,
     '&:hover': {
-      backgroundColor: ColorTokens.info,
+      backgroundColor: theme.colors.info,
       color: '#ffffff',
     },
   },
@@ -278,56 +279,56 @@ export const createRsdStyles = () => css.create({
 
   ghostPrimary: {
     backgroundColor: 'transparent',
-    color: ColorTokens.primary,
+    color: theme.colors.primary,
     '&:hover': {
-      backgroundColor: ColorTokens.primaryHover + '20',
+      backgroundColor: theme.colors.primary + '20',
     },
   },
 
   ghostSecondary: {
     backgroundColor: 'transparent',
-    color: ColorTokens.secondary,
+    color: theme.colors.secondary,
     '&:hover': {
-      backgroundColor: ColorTokens.secondaryHover + '20',
+      backgroundColor: theme.colors.secondary + '20',
     },
   },
 
   ghostSuccess: {
     backgroundColor: 'transparent',
-    color: ColorTokens.success,
+    color: theme.colors.success,
     '&:hover': {
-      backgroundColor: ColorTokens.successHover + '20',
+      backgroundColor: theme.colors.success + '20',
     },
   },
 
   ghostWarning: {
     backgroundColor: 'transparent',
-    color: ColorTokens.warning,
+    color: theme.colors.warning,
     '&:hover': {
-      backgroundColor: ColorTokens.warningHover + '20',
+      backgroundColor: theme.colors.warning + '20',
     },
   },
 
   ghostError: {
     backgroundColor: 'transparent',
-    color: ColorTokens.danger,
+    color: theme.colors.danger,
     '&:hover': {
-      backgroundColor: ColorTokens.dangerHover + '20',
+      backgroundColor: theme.colors.error + '20',
     },
   },
 
   ghostInfo: {
     backgroundColor: 'transparent',
-    color: ColorTokens.info,
+    color: theme.colors.info,
     '&:hover': {
-      backgroundColor: ColorTokens.infoHover + '20',
+      backgroundColor: theme.colors.info + '20',
     },
   },
 
   // Focus styles
   focusable: {
     '&:focus': {
-      outline: '2px solid ' + ColorTokens.primary,
+      outline: '2px solid ' + theme.colors.primary,
       outlineOffset: '2px',
     },
   },
@@ -339,22 +340,22 @@ export const createRsdStyles = () => css.create({
 
   // Badge with custom colors
   customColor: {
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
     color: '#ffffff',
   },
 
   // Responsive adjustments
   responsive: {
     '@media (max-width: 768px)': {
-      fontSize: TypographyTokens.fontSizeXs,
-      padding: `${SpacingTokens.xs / 2} ${SpacingTokens.xs}`,
+      fontSize: theme.typography.fontSizeXs,
+      padding: `${theme.spacing.xs / 2} ${theme.spacing.xs}`,
     },
   },
 
   // Badge group styles
   group: {
     display: 'flex',
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
     flexWrap: 'wrap',
   },
 
@@ -362,7 +363,7 @@ export const createRsdStyles = () => css.create({
   stack: {
     display: 'flex',
     '& > *': {
-      marginLeft: `-${SpacingTokens.xs}`,
+      marginLeft: `-${theme.spacing.xs}`,
       '&:first-child': {
         marginLeft: '0',
       },

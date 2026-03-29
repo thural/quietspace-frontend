@@ -10,17 +10,13 @@
  */
 
 import { css } from 'react-strict-dom';
-import { 
-  ColorTokens, 
-  TypographyTokens, 
-  SpacingTokens, 
-  RadiusTokens 
-} from '../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Create RSD styles for FlexContainer component
  */
-export function createRsdStyles() {
+export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
   return css.create({
     // Base flex container styles
     base: {
@@ -138,23 +134,23 @@ export function createRsdStyles() {
 
     // Gap variants
     gapXs: {
-      gap: SpacingTokens.xs,
+      gap: theme.spacing.xs,
     },
 
     gapSm: {
-      gap: SpacingTokens.sm,
+      gap: theme.spacing.sm,
     },
 
     gapMd: {
-      gap: SpacingTokens.md,
+      gap: theme.spacing.md,
     },
 
     gapLg: {
-      gap: SpacingTokens.lg,
+      gap: theme.spacing.lg,
     },
 
     gapXl: {
-      gap: SpacingTokens.xl,
+      gap: theme.spacing.xl,
     },
 
     gapNone: {
@@ -163,23 +159,23 @@ export function createRsdStyles() {
 
     // Padding variants
     paddingXs: {
-      padding: SpacingTokens.xs,
+      padding: theme.spacing.xs,
     },
 
     paddingSm: {
-      padding: SpacingTokens.sm,
+      padding: theme.spacing.sm,
     },
 
     paddingMd: {
-      padding: SpacingTokens.md,
+      padding: theme.spacing.md,
     },
 
     paddingLg: {
-      padding: SpacingTokens.lg,
+      padding: theme.spacing.lg,
     },
 
     paddingXl: {
-      padding: SpacingTokens.xl,
+      padding: theme.spacing.xl,
     },
 
     paddingNone: {
@@ -188,23 +184,23 @@ export function createRsdStyles() {
 
     // Margin variants
     marginXs: {
-      margin: SpacingTokens.xs,
+      margin: theme.spacing.xs,
     },
 
     marginSm: {
-      margin: SpacingTokens.sm,
+      margin: theme.spacing.sm,
     },
 
     marginMd: {
-      margin: SpacingTokens.md,
+      margin: theme.spacing.md,
     },
 
     marginLg: {
-      margin: SpacingTokens.lg,
+      margin: theme.spacing.lg,
     },
 
     marginXl: {
-      margin: SpacingTokens.xl,
+      margin: theme.spacing.xl,
     },
 
     marginNone: {
@@ -307,25 +303,25 @@ export function createRsdStyles() {
     },
 
     focus: {
-      outline: `2px solid ${ColorTokens.primary}`,
+      outline: `2px solid ${theme.colors.primary}`,
       outlineOffset: '2px',
-      borderRadius: RadiusTokens.sm,
+      borderRadius: theme.radius.sm,
     },
 
     // Error state
     error: {
       backgroundColor: '#fee',
       border: `1px solid #fcc`,
-      borderRadius: RadiusTokens.sm,
-      padding: SpacingTokens.md,
+      borderRadius: theme.radius.sm,
+      padding: theme.spacing.md,
     },
 
     // Responsive styles
     responsive: {
       '@media (max-width: 640px)': {
         flexDirection: 'column',
-        gap: SpacingTokens.sm,
-        padding: SpacingTokens.sm,
+        gap: theme.spacing.sm,
+        padding: theme.spacing.sm,
       },
     },
 
@@ -476,7 +472,7 @@ export function createRsdStyles() {
 
     // Border utilities
     border: {
-      border: `1px solid ${ColorTokens.border}`,
+      border: `1px solid ${theme.colors.border}`,
     },
 
     borderNone: {
@@ -484,23 +480,23 @@ export function createRsdStyles() {
     },
 
     borderRadius: {
-      borderRadius: RadiusTokens.md,
+      borderRadius: theme.radius.md,
     },
 
     borderRadiusSm: {
-      borderRadius: RadiusTokens.sm,
+      borderRadius: theme.radius.sm,
     },
 
     borderRadiusLg: {
-      borderRadius: RadiusTokens.lg,
+      borderRadius: theme.radius.lg,
     },
 
     borderRadiusXl: {
-      borderRadius: RadiusTokens.xl,
+      borderRadius: theme.radius.xl,
     },
 
     borderRadiusFull: {
-      borderRadius: RadiusTokens.full,
+      borderRadius: theme.radius.full,
     },
 
     // Shadow utilities
@@ -530,19 +526,19 @@ export function createRsdStyles() {
     },
 
     backgroundWhite: {
-      backgroundColor: ColorTokens.background,
+      backgroundColor: theme.colors.background,
     },
 
     backgroundGray: {
-      backgroundColor: ColorTokens.surface,
+      backgroundColor: theme.colors.surface,
     },
 
     backgroundPrimary: {
-      backgroundColor: ColorTokens.primary,
+      backgroundColor: theme.colors.primary,
     },
 
     backgroundSecondary: {
-      backgroundColor: ColorTokens.secondary,
+      backgroundColor: theme.colors.secondary,
     },
 
     // Text utilities

@@ -9,6 +9,8 @@
  */
 
 import { css } from 'react-strict-dom';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming'
 
 /**
  * CheckBox RSD Styles
@@ -16,7 +18,7 @@ import { css } from 'react-strict-dom';
  * Comprehensive styling system for checkbox components
  * using React Strict DOM css.create for universal compatibility.
  */
-export const checkBoxStyles = {
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
   /**
    * Base checkbox container styles
    */
@@ -57,8 +59,8 @@ export const checkBoxStyles = {
     width: '20px',
     height: '20px',
     border: '2px solid #cccccc',
-    borderRadius: '4px',
-    backgroundColor: '#ffffff',
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
     transition: 'all 0.2s ease',
     flexShrink: 0,
   }),
@@ -67,7 +69,7 @@ export const checkBoxStyles = {
    * Checkbox visual styles - checked state
    */
   checkBoxVisualChecked: css.create({
-    backgroundColor: '#007acc',
+    backgroundColor: theme.colors.background,
     borderColor: '#007acc',
   }),
 
@@ -99,7 +101,7 @@ export const checkBoxStyles = {
   checkBoxLabel: css.create({
     fontSize: '14px',
     lineHeight: '1.4',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     cursor: 'pointer',
     userSelect: 'none',
   }),
@@ -116,7 +118,7 @@ export const checkBoxStyles = {
    * Checkbox visual styles - disabled state
    */
   checkBoxVisualDisabled: css.create({
-    backgroundColor: '#f8f9fa',
+    backgroundColor: theme.colors.background,
     borderColor: '#e9ecef',
     cursor: 'not-allowed',
   }),
@@ -126,7 +128,7 @@ export const checkBoxStyles = {
    */
   checkBoxVisualError: css.create({
     borderColor: '#dc3545',
-    backgroundColor: '#f8d7da',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
@@ -144,7 +146,7 @@ export const checkBoxStyles = {
   checkBoxVisualSm: css.create({
     width: '16px',
     height: '16px',
-    borderRadius: '3px',
+    borderRadius: theme.radius.sm,
   }),
 
   checkBoxCheckmarkSm: css.create({
@@ -164,7 +166,7 @@ export const checkBoxStyles = {
   checkBoxVisualLg: css.create({
     width: '24px',
     height: '24px',
-    borderRadius: '5px',
+    borderRadius: theme.radius.sm,
   }),
 
   checkBoxCheckmarkLg: css.create({
@@ -184,7 +186,7 @@ export const checkBoxStyles = {
   checkBoxVisualXs: css.create({
     width: '14px',
     height: '14px',
-    borderRadius: '2px',
+    borderRadius: theme.radius.sm,
   }),
 
   checkBoxCheckmarkXs: css.create({
@@ -204,7 +206,7 @@ export const checkBoxStyles = {
   checkBoxVisualXl: css.create({
     width: '28px',
     height: '28px',
-    borderRadius: '6px',
+    borderRadius: theme.radius.sm,
   }),
 
   checkBoxCheckmarkXl: css.create({
@@ -224,11 +226,11 @@ export const checkBoxStyles = {
   checkBoxError: css.create({
     marginTop: '4px',
     padding: '4px 8px',
-    backgroundColor: '#f8d7da',
-    color: '#721c24',
+    backgroundColor: theme.colors.background,
+    color: theme.colors.textPrimary,
     fontSize: '12px',
-    borderRadius: '4px',
-    border: '1px solid #f5c6cb',
+    borderRadius: theme.radius.sm,
+    border: '1px solid ' + theme.colors.border,
   }),
 
   /**
@@ -241,7 +243,7 @@ export const checkBoxStyles = {
     right: '-4px',
     bottom: '-4px',
     border: '2px solid #007acc',
-    borderRadius: '6px',
+    borderRadius: theme.radius.sm,
     pointerEvents: 'none',
     opacity: 0,
     transition: 'opacity 0.2s ease',
@@ -268,8 +270,8 @@ export const checkBoxStyles = {
     width: '20px',
     height: '20px',
     border: '2px solid #e9ecef',
-    borderRadius: '4px',
-    backgroundColor: '#f8f9fa',
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
     position: 'relative',
     overflow: 'hidden',
   }),

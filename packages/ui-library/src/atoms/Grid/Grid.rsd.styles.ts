@@ -10,17 +10,13 @@
  */
 
 import { css } from 'react-strict-dom';
-import { 
-  ColorTokens, 
-  TypographyTokens, 
-  SpacingTokens, 
-  RadiusTokens 
-} from '../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Create RSD styles for Grid component
  */
-export function createRsdStyles() {
+export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
   return css.create({
     // Base grid styles
     base: {
@@ -159,27 +155,27 @@ export function createRsdStyles() {
     },
 
     gapXs: {
-      gap: SpacingTokens.xs,
+      gap: theme.spacing.xs,
     },
 
     gapSm: {
-      gap: SpacingTokens.sm,
+      gap: theme.spacing.sm,
     },
 
     gapMd: {
-      gap: SpacingTokens.md,
+      gap: theme.spacing.md,
     },
 
     gapLg: {
-      gap: SpacingTokens.lg,
+      gap: theme.spacing.lg,
     },
 
     gapXl: {
-      gap: SpacingTokens.xl,
+      gap: theme.spacing.xl,
     },
 
     gapXxl: {
-      gap: SpacingTokens.xxl,
+      gap: theme.spacing.xxl,
     },
 
     // Auto rows for minimum item height
@@ -232,45 +228,45 @@ export function createRsdStyles() {
     },
 
     focus: {
-      outline: `2px solid ${ColorTokens.primary}`,
+      outline: `2px solid ${theme.colors.primary}`,
       outlineOffset: '2px',
-      borderRadius: RadiusTokens.sm,
+      borderRadius: theme.radius.sm,
     },
 
     // Error state
     error: {
       backgroundColor: '#fee',
-      border: `1px solid ${ColorTokens.danger}`,
-      borderRadius: RadiusTokens.sm,
-      padding: SpacingTokens.md,
+      border: `1px solid ${theme.colors.danger}`,
+      borderRadius: theme.radius.sm,
+      padding: theme.spacing.md,
     },
 
     // Responsive styles
     responsive: {
       '@media (max-width: 640px)': {
         gridTemplateColumns: 'repeat(1, 1fr)',
-        gap: SpacingTokens.sm,
+        gap: theme.spacing.sm,
       },
     },
 
     responsiveSm: {
       '@media (max-width: 768px)': {
         gridTemplateColumns: 'repeat(2, 1fr)',
-        gap: SpacingTokens.sm,
+        gap: theme.spacing.sm,
       },
     },
 
     responsiveMd: {
       '@media (max-width: 1024px)': {
         gridTemplateColumns: 'repeat(3, 1fr)',
-        gap: SpacingTokens.md,
+        gap: theme.spacing.md,
       },
     },
 
     responsiveLg: {
       '@media (max-width: 1280px)': {
         gridTemplateColumns: 'repeat(4, 1fr)',
-        gap: SpacingTokens.md,
+        gap: theme.spacing.md,
       },
     },
 

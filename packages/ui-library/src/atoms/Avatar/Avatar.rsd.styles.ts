@@ -10,7 +10,8 @@
  */
 
 import { css } from 'react-strict-dom';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * RSD avatar styles using css.create()
@@ -19,7 +20,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * No css.defineVars, no CSS variables - compiled to static CSS.
  * Pseudo-states (:hover, :focus, :active) are native to css.create.
  */
-export const createRsdStyles = () => css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
   // Base avatar styles
   base: {
     display: 'inline-flex',
@@ -27,9 +28,9 @@ export const createRsdStyles = () => css.create({
     justifyContent: 'center',
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: ColorTokens.surface,
-    color: ColorTokens.textPrimary,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.textPrimary,
+    fontWeight: theme.typography.fontWeightMedium,
     textTransform: 'uppercase',
     transition: 'all 0.2s ease',
     border: '2px solid transparent',
@@ -37,19 +38,19 @@ export const createRsdStyles = () => css.create({
 
   // Avatar variants
   circle: {
-    borderRadius: RadiusTokens.full,
+    borderRadius: theme.radius.full,
   },
 
   square: {
-    borderRadius: RadiusTokens.none,
+    borderRadius: theme.radius.none,
   },
 
   rounded: {
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
   },
 
   hexagon: {
-    borderRadius: RadiusTokens.md,
+    borderRadius: theme.radius.md,
     clipPath: 'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)',
   },
 
@@ -57,42 +58,42 @@ export const createRsdStyles = () => css.create({
   xs: {
     width: '24px',
     height: '24px',
-    fontSize: TypographyTokens.fontSizeXs,
+    fontSize: theme.typography.fontSizeXs,
     lineHeight: '24px',
   },
 
   sm: {
     width: '32px',
     height: '32px',
-    fontSize: TypographyTokens.fontSizeSm,
+    fontSize: theme.typography.fontSizeSm,
     lineHeight: '32px',
   },
 
   md: {
     width: '40px',
     height: '40px',
-    fontSize: TypographyTokens.fontSizeMd,
+    fontSize: theme.typography.fontSizeMd,
     lineHeight: '40px',
   },
 
   lg: {
     width: '48px',
     height: '48px',
-    fontSize: TypographyTokens.fontSizeLg,
+    fontSize: theme.typography.fontSizeLg,
     lineHeight: '48px',
   },
 
   xl: {
     width: '64px',
     height: '64px',
-    fontSize: TypographyTokens.fontSizeXl,
+    fontSize: theme.typography.fontSizeXl,
     lineHeight: '64px',
   },
 
   '2xl': {
     width: '80px',
     height: '80px',
-    fontSize: TypographyTokens.fontSize2xl,
+    fontSize: theme.typography.fontSize2xl,
     lineHeight: '80px',
   },
 
@@ -132,7 +133,7 @@ export const createRsdStyles = () => css.create({
 
   // Fallback text styles (when no image)
   fallback: {
-    backgroundColor: ColorTokens.primary,
+    backgroundColor: theme.colors.primary,
     color: '#ffffff',
   },
 
@@ -143,25 +144,25 @@ export const createRsdStyles = () => css.create({
     right: '0',
     width: '25%',
     height: '25%',
-    borderRadius: RadiusTokens.full,
-    border: '2px solid ' + ColorTokens.background,
+    borderRadius: theme.radius.full,
+    border: '2px solid ' + theme.colors.background,
   },
 
   // Status colors
   statusOnline: {
-    backgroundColor: ColorTokens.success,
+    backgroundColor: theme.colors.success,
   },
 
   statusOffline: {
-    backgroundColor: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.textSecondary,
   },
 
   statusAway: {
-    backgroundColor: ColorTokens.warning,
+    backgroundColor: theme.colors.warning,
   },
 
   statusBusy: {
-    backgroundColor: ColorTokens.danger,
+    backgroundColor: theme.colors.danger,
   },
 
   // Badge styles
@@ -169,31 +170,31 @@ export const createRsdStyles = () => css.create({
     position: 'absolute',
     top: '-2px',
     right: '-2px',
-    backgroundColor: ColorTokens.danger,
+    backgroundColor: theme.colors.danger,
     color: '#ffffff',
-    borderRadius: RadiusTokens.full,
-    fontSize: TypographyTokens.fontSizeXs,
-    fontWeight: TypographyTokens.fontWeightMedium,
+    borderRadius: theme.radius.full,
+    fontSize: theme.typography.fontSizeXs,
+    fontWeight: theme.typography.fontWeightMedium,
     minWidth: '16px',
     height: '16px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     padding: '0 4px',
-    border: '2px solid ' + ColorTokens.background,
+    border: '2px solid ' + theme.colors.background,
   },
 
   // Group avatar styles
   group: {
     display: 'flex',
     alignItems: 'center',
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
   },
 
   groupStack: {
     display: 'flex',
     '& > *': {
-      marginLeft: `-${SpacingTokens.xs}`,
+      marginLeft: `-${theme.spacing.xs}`,
       '&:first-child': {
         marginLeft: '0',
       },
@@ -202,7 +203,7 @@ export const createRsdStyles = () => css.create({
 
   // Avatar with border
   bordered: {
-    borderColor: ColorTokens.border,
+    borderColor: theme.colors.border,
   },
 
   // Avatar with shadow
@@ -212,13 +213,13 @@ export const createRsdStyles = () => css.create({
 
   // Avatar with gradient background
   gradient: {
-    background: `linear-gradient(135deg, ${ColorTokens.primary}, ${ColorTokens.secondary})`,
+    background: `linear-gradient(135deg, ${theme.colors.primary}, ${theme.colors.secondary})`,
   },
 
   // Avatar placeholder styles
   placeholder: {
-    backgroundColor: ColorTokens.surface,
-    color: ColorTokens.textSecondary,
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.textSecondary,
   },
 
   // Avatar with custom border width
@@ -237,7 +238,7 @@ export const createRsdStyles = () => css.create({
   // Focus styles
   focusable: {
     '&:focus': {
-      outline: '2px solid ' + ColorTokens.primary,
+      outline: '2px solid ' + theme.colors.primary,
       outlineOffset: '2px',
     },
   },
@@ -257,7 +258,7 @@ export const createRsdStyles = () => css.create({
 
   // Icon placeholder
   iconPlaceholder: {
-    color: ColorTokens.textSecondary,
+    color: theme.colors.textSecondary,
     fontSize: '50%',
   },
 
@@ -266,7 +267,7 @@ export const createRsdStyles = () => css.create({
     '@media (max-width: 768px)': {
       width: '32px',
       height: '32px',
-      fontSize: TypographyTokens.fontSizeSm,
+      fontSize: theme.typography.fontSizeSm,
       lineHeight: '32px',
     },
   },

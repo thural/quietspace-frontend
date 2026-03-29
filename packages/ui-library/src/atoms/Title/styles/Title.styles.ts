@@ -9,7 +9,7 @@
  */
 
 import { css } from '@emotion/css';
-import { ThemeTokens } from '@quiet-space/core-theming';
+import type { ThemeTokens } from '@quiet-space/core-theming';
 
 /**
  * Title style configuration interface

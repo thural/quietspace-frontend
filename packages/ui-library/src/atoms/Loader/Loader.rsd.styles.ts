@@ -10,7 +10,8 @@
  */
 
 import { css } from 'react-strict-dom';
-import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../../shared/themes/tokens';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * RSD loader styles using css.create()
@@ -19,7 +20,7 @@ import { ColorTokens, SpacingTokens, RadiusTokens, TypographyTokens } from '../.
  * No css.defineVars, no CSS variables - compiled to static CSS.
  * Pseudo-states (:hover, :focus, :active) are native to css.create.
  */
-export const createRsdStyles = () => css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
   // Base loader container
   container: {
     display: 'inline-flex',
@@ -32,24 +33,24 @@ export const createRsdStyles = () => css.create({
   // Base spinner styles
   spinner: {
     display: 'inline-block',
-    border: '2px solid ' + ColorTokens.border,
-    borderTop: '2px solid ' + ColorTokens.primary,
-    borderRadius: RadiusTokens.full,
+    border: '2px solid ' + theme.colors.border,
+    borderTop: '2px solid ' + theme.colors.primary,
+    borderRadius: theme.radius.full,
     animation: 'spin 1s linear infinite',
   },
 
   // Dots loader styles
   dotsContainer: {
     display: 'flex',
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
     alignItems: 'center',
   },
 
   dot: {
     width: '8px',
     height: '8px',
-    borderRadius: RadiusTokens.full,
-    backgroundColor: ColorTokens.primary,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.primary,
     animation: 'dots 1.4s ease-in-out infinite both',
   },
 
@@ -68,15 +69,15 @@ export const createRsdStyles = () => css.create({
   // Bars loader styles
   barsContainer: {
     display: 'flex',
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
     alignItems: 'center',
   },
 
   bar: {
     width: '4px',
     height: '20px',
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.primary,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.primary,
     animation: 'bars 1.2s ease-in-out infinite',
   },
 
@@ -105,23 +106,23 @@ export const createRsdStyles = () => css.create({
     display: 'inline-block',
     width: '40px',
     height: '40px',
-    borderRadius: RadiusTokens.full,
-    backgroundColor: ColorTokens.primary,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.primary,
     animation: 'pulse 1.5s ease-in-out infinite',
   },
 
   // Wave loader styles
   waveContainer: {
     display: 'flex',
-    gap: SpacingTokens.xs,
+    gap: theme.spacing.xs,
     alignItems: 'flex-end',
   },
 
   wave: {
     width: '6px',
     height: '20px',
-    borderRadius: RadiusTokens.sm,
-    backgroundColor: ColorTokens.primary,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.primary,
     animation: 'wave 1.2s ease-in-out infinite',
   },
 
@@ -149,15 +150,15 @@ export const createRsdStyles = () => css.create({
   progressContainer: {
     width: '100px',
     height: '4px',
-    backgroundColor: ColorTokens.border,
-    borderRadius: RadiusTokens.sm,
+    backgroundColor: theme.colors.border,
+    borderRadius: theme.radius.sm,
     overflow: 'hidden',
   },
 
   progressBar: {
     height: '100%',
-    backgroundColor: ColorTokens.primary,
-    borderRadius: RadiusTokens.sm,
+    backgroundColor: theme.colors.primary,
+    borderRadius: theme.radius.sm,
     animation: 'progress 2s ease-in-out infinite',
   },
 
@@ -319,106 +320,106 @@ export const createRsdStyles = () => css.create({
   // Loader colors
   primary: {
     '& .spinner': {
-      borderTopColor: ColorTokens.primary,
+      borderTopColor: theme.colors.primary,
     },
     '& .dot': {
-      backgroundColor: ColorTokens.primary,
+      backgroundColor: theme.colors.primary,
     },
     '& .bar': {
-      backgroundColor: ColorTokens.primary,
+      backgroundColor: theme.colors.primary,
     },
     '& .pulse': {
-      backgroundColor: ColorTokens.primary,
+      backgroundColor: theme.colors.primary,
     },
     '& .wave': {
-      backgroundColor: ColorTokens.primary,
+      backgroundColor: theme.colors.primary,
     },
     '& .progressBar': {
-      backgroundColor: ColorTokens.primary,
+      backgroundColor: theme.colors.primary,
     },
   },
 
   secondary: {
     '& .spinner': {
-      borderTopColor: ColorTokens.secondary,
+      borderTopColor: theme.colors.secondary,
     },
     '& .dot': {
-      backgroundColor: ColorTokens.secondary,
+      backgroundColor: theme.colors.secondary,
     },
     '& .bar': {
-      backgroundColor: ColorTokens.secondary,
+      backgroundColor: theme.colors.secondary,
     },
     '& .pulse': {
-      backgroundColor: ColorTokens.secondary,
+      backgroundColor: theme.colors.secondary,
     },
     '& .wave': {
-      backgroundColor: ColorTokens.secondary,
+      backgroundColor: theme.colors.secondary,
     },
     '& .progressBar': {
-      backgroundColor: ColorTokens.secondary,
+      backgroundColor: theme.colors.secondary,
     },
   },
 
   success: {
     '& .spinner': {
-      borderTopColor: ColorTokens.success,
+      borderTopColor: theme.colors.success,
     },
     '& .dot': {
-      backgroundColor: ColorTokens.success,
+      backgroundColor: theme.colors.success,
     },
     '& .bar': {
-      backgroundColor: ColorTokens.success,
+      backgroundColor: theme.colors.success,
     },
     '& .pulse': {
-      backgroundColor: ColorTokens.success,
+      backgroundColor: theme.colors.success,
     },
     '& .wave': {
-      backgroundColor: ColorTokens.success,
+      backgroundColor: theme.colors.success,
     },
     '& .progressBar': {
-      backgroundColor: ColorTokens.success,
+      backgroundColor: theme.colors.success,
     },
   },
 
   warning: {
     '& .spinner': {
-      borderTopColor: ColorTokens.warning,
+      borderTopColor: theme.colors.warning,
     },
     '& .dot': {
-      backgroundColor: ColorTokens.warning,
+      backgroundColor: theme.colors.warning,
     },
     '& .bar': {
-      backgroundColor: ColorTokens.warning,
+      backgroundColor: theme.colors.warning,
     },
     '& .pulse': {
-      backgroundColor: ColorTokens.warning,
+      backgroundColor: theme.colors.warning,
     },
     '& .wave': {
-      backgroundColor: ColorTokens.warning,
+      backgroundColor: theme.colors.warning,
     },
     '& .progressBar': {
-      backgroundColor: ColorTokens.warning,
+      backgroundColor: theme.colors.warning,
     },
   },
 
   error: {
     '& .spinner': {
-      borderTopColor: ColorTokens.danger,
+      borderTopColor: theme.colors.error,
     },
     '& .dot': {
-      backgroundColor: ColorTokens.danger,
+      backgroundColor: theme.colors.error,
     },
     '& .bar': {
-      backgroundColor: ColorTokens.danger,
+      backgroundColor: theme.colors.error,
     },
     '& .pulse': {
-      backgroundColor: ColorTokens.danger,
+      backgroundColor: theme.colors.error,
     },
     '& .wave': {
-      backgroundColor: ColorTokens.danger,
+      backgroundColor: theme.colors.error,
     },
     '& .progressBar': {
-      backgroundColor: ColorTokens.danger,
+      backgroundColor: theme.colors.error,
     },
   },
 
@@ -488,9 +489,9 @@ export const createRsdStyles = () => css.create({
 
   // Loader text
   text: {
-    marginLeft: SpacingTokens.sm,
-    fontSize: TypographyTokens.fontSizeSm,
-    color: ColorTokens.textSecondary,
+    marginLeft: theme.spacing.sm,
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
     whiteSpace: 'nowrap',
   },
 

@@ -9,6 +9,8 @@
  */
 
 import { css } from 'react-strict-dom';
+import type { ThemeTokens } from '@quiet-space/core-theming';
+import { THEME_DEFAULTS } from '@quiet-space/core-theming'
 
 /**
  * Dropdown RSD Styles
@@ -16,7 +18,7 @@ import { css } from 'react-strict-dom';
  * Comprehensive styling system for dropdown components
  * using React Strict DOM css.create for universal compatibility.
  */
-export const dropdownStyles = {
+export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
   /**
    * Base dropdown container styles
    */
@@ -37,12 +39,12 @@ export const dropdownStyles = {
     width: '100%',
     height: '40px',
     padding: '8px 12px',
-    border: '1px solid #cccccc',
-    borderRadius: '6px',
-    backgroundColor: '#ffffff',
+    border: '1px solid ' + theme.colors.border,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
     fontSize: '14px',
     lineHeight: '1.4',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     cursor: 'pointer',
     transition: 'all 0.2s ease',
     outline: 'none',
@@ -60,9 +62,9 @@ export const dropdownStyles = {
    * Dropdown trigger styles - disabled state
    */
   dropdownTriggerDisabled: css.create({
-    backgroundColor: '#f8f9fa',
+    backgroundColor: theme.colors.background,
     borderColor: '#e9ecef',
-    color: '#6c757d',
+    color: theme.colors.textPrimary,
     cursor: 'not-allowed',
     opacity: 0.6,
   }),
@@ -72,7 +74,7 @@ export const dropdownStyles = {
    */
   dropdownTriggerError: css.create({
     borderColor: '#dc3545',
-    backgroundColor: '#f8d7da',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
@@ -87,7 +89,7 @@ export const dropdownStyles = {
    * Dropdown trigger styles - filled variant
    */
   dropdownTriggerFilled: css.create({
-    backgroundColor: '#f8f9fa',
+    backgroundColor: theme.colors.background,
     borderColor: 'transparent',
   }),
 
@@ -115,7 +117,7 @@ export const dropdownStyles = {
    * Dropdown trigger placeholder text
    */
   dropdownTriggerPlaceholder: css.create({
-    color: '#6c757d',
+    color: theme.colors.textPrimary,
   }),
 
   /**
@@ -212,9 +214,9 @@ export const dropdownStyles = {
   dropdownMenu: css.create({
     position: 'absolute',
     zIndex: 1000,
-    backgroundColor: '#ffffff',
-    border: '1px solid #cccccc',
-    borderRadius: '6px',
+    backgroundColor: theme.colors.background,
+    border: '1px solid ' + theme.colors.border,
+    borderRadius: theme.radius.sm,
     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
     minWidth: '100%',
     maxHeight: '200px',
@@ -269,7 +271,7 @@ export const dropdownStyles = {
     padding: '8px 12px',
     fontSize: '14px',
     lineHeight: '1.4',
-    color: '#333333',
+    color: theme.colors.textPrimary,
     cursor: 'pointer',
     border: 'none',
     backgroundColor: 'transparent',
@@ -285,22 +287,22 @@ export const dropdownStyles = {
    * Dropdown option styles - hover state
    */
   dropdownOptionHover: css.create({
-    backgroundColor: '#f8f9fa',
+    backgroundColor: theme.colors.background,
   }),
 
   /**
    * Dropdown option styles - selected state
    */
   dropdownOptionSelected: css.create({
-    backgroundColor: '#007acc',
-    color: '#ffffff',
+    backgroundColor: theme.colors.background,
+    color: theme.colors.textPrimary,
   }),
 
   /**
    * Dropdown option styles - disabled state
    */
   dropdownOptionDisabled: css.create({
-    color: '#6c757d',
+    color: theme.colors.textPrimary,
     cursor: 'not-allowed',
     opacity: 0.6,
   }),
@@ -317,7 +319,7 @@ export const dropdownStyles = {
    */
   dropdownOptionDescription: css.create({
     fontSize: '12px',
-    color: '#6c757d',
+    color: theme.colors.textPrimary,
     marginTop: '2px',
   }),
 
@@ -343,8 +345,8 @@ export const dropdownStyles = {
   dropdownOptionCheckbox: css.create({
     width: '16px',
     height: '16px',
-    border: '1px solid #cccccc',
-    borderRadius: '2px',
+    border: '1px solid ' + theme.colors.border,
+    borderRadius: theme.radius.sm,
     marginRight: '8px',
     display: 'flex',
     alignItems: 'center',
@@ -356,7 +358,7 @@ export const dropdownStyles = {
    * Dropdown option checkbox styles - checked state
    */
   dropdownOptionCheckboxChecked: css.create({
-    backgroundColor: '#007acc',
+    backgroundColor: theme.colors.background,
     borderColor: '#007acc',
   }),
 
@@ -378,7 +380,7 @@ export const dropdownStyles = {
     padding: '8px 12px 4px 12px',
     fontSize: '12px',
     fontWeight: '600',
-    color: '#6c757d',
+    color: theme.colors.textPrimary,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
     borderBottom: '1px solid #e9ecef',
@@ -403,10 +405,10 @@ export const dropdownStyles = {
   dropdownClearButton: css.create({
     background: 'none',
     border: 'none',
-    color: '#6c757d',
+    color: theme.colors.textPrimary,
     cursor: 'pointer',
     padding: '4px',
-    borderRadius: '2px',
+    borderRadius: theme.radius.sm,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -418,7 +420,7 @@ export const dropdownStyles = {
    * Dropdown clear button styles - hover state
    */
   dropdownClearButtonHover: css.create({
-    color: '#dc3545',
+    color: theme.colors.textPrimary,
   }),
 
   /**
@@ -434,9 +436,9 @@ export const dropdownStyles = {
   dropdownLoadingPlaceholder: css.create({
     width: '100%',
     height: '40px',
-    border: '1px solid #e9ecef',
-    borderRadius: '6px',
-    backgroundColor: '#f8f9fa',
+    border: '1px solid ' + theme.colors.border,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
     position: 'relative',
     overflow: 'hidden',
   }),
@@ -514,7 +516,7 @@ export const dropdownStyles = {
     right: '-2px',
     bottom: '-2px',
     border: '2px solid #007acc',
-    borderRadius: '8px',
+    borderRadius: theme.radius.sm,
     pointerEvents: 'none',
     opacity: 0,
     transition: 'opacity 0.2s ease',

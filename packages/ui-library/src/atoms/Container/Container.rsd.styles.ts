@@ -15,7 +15,8 @@ import {
   TypographyTokens, 
   SpacingTokens, 
   RadiusTokens 
-} from '../../shared/themes/tokens';
+} import type { ThemeTokens } from '@quiet-space/core-theming'
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
  * Create RSD styles for Container component
@@ -75,23 +76,23 @@ export function createRsdStyles() {
 
     // Padding sizes
     paddingXs: {
-      padding: SpacingTokens.xs,
+      padding: theme.spacing.xs + "px",
     },
 
     paddingSm: {
-      padding: SpacingTokens.sm,
+      padding: theme.spacing.sm + "px",
     },
 
     paddingMd: {
-      padding: SpacingTokens.md,
+      padding: theme.spacing.md + "px",
     },
 
     paddingLg: {
-      padding: SpacingTokens.lg,
+      padding: theme.spacing.lg + "px",
     },
 
     paddingXl: {
-      padding: SpacingTokens.xl,
+      padding: theme.spacing.xl + "px",
     },
 
     paddingNone: {
@@ -100,23 +101,23 @@ export function createRsdStyles() {
 
     // Margin sizes
     marginXs: {
-      margin: SpacingTokens.xs,
+      margin: theme.spacing.xs + "px",
     },
 
     marginSm: {
-      margin: SpacingTokens.sm,
+      margin: theme.spacing.sm + "px",
     },
 
     marginMd: {
-      margin: SpacingTokens.md,
+      margin: theme.spacing.md + "px",
     },
 
     marginLg: {
-      margin: SpacingTokens.lg,
+      margin: theme.spacing.lg + "px",
     },
 
     marginXl: {
-      margin: SpacingTokens.xl,
+      margin: theme.spacing.xl + "px",
     },
 
     marginNone: {
@@ -204,26 +205,26 @@ export function createRsdStyles() {
     },
 
     focus: {
-      outline: `2px solid ${ColorTokens.primary}`,
+      outline: `2px solid ${theme.colors.primary}`,
       outlineOffset: '2px',
-      borderRadius: RadiusTokens.sm,
+      borderRadius: theme.radius.sm,
     },
 
     // Error state
     error: {
       backgroundColor: '#fee',
       border: `1px solid #fcc`,
-      borderRadius: RadiusTokens.sm,
-      padding: SpacingTokens.md,
+      borderRadius: theme.radius.sm,
+      padding: theme.spacing.md + "px",
     },
 
     // Background colors
     backgroundPrimary: {
-      backgroundColor: ColorTokens.background,
+      backgroundColor: theme.colors.background,
     },
 
     backgroundSurface: {
-      backgroundColor: ColorTokens.surface,
+      backgroundColor: theme.colors.surface,
     },
 
     backgroundTransparent: {
@@ -232,27 +233,27 @@ export function createRsdStyles() {
 
     // Border radius variants
     radiusNone: {
-      borderRadius: RadiusTokens.none,
+      borderRadius: theme.radius.none,
     },
 
     radiusSm: {
-      borderRadius: RadiusTokens.sm,
+      borderRadius: theme.radius.sm,
     },
 
     radiusMd: {
-      borderRadius: RadiusTokens.md,
+      borderRadius: theme.radius.md,
     },
 
     radiusLg: {
-      borderRadius: RadiusTokens.lg,
+      borderRadius: theme.radius.lg,
     },
 
     radiusXl: {
-      borderRadius: RadiusTokens.xl,
+      borderRadius: theme.radius.xl,
     },
 
     radiusFull: {
-      borderRadius: RadiusTokens.full,
+      borderRadius: theme.radius.full,
     },
 
     // Shadow variants
@@ -289,8 +290,8 @@ export function createRsdStyles() {
     // Responsive styles
     responsive: {
       '@media (max-width: 640px)': {
-        padding: SpacingTokens.sm,
-        margin: SpacingTokens.xs,
+        padding: theme.spacing.sm + "px",
+        margin: theme.spacing.xs + "px",
       },
     },
 
@@ -299,24 +300,24 @@ export function createRsdStyles() {
       display: 'block',
       maxWidth: '65ch',
       margin: '0 auto',
-      padding: SpacingTokens.lg,
+      padding: theme.spacing.lg + "px",
     },
 
     section: {
       display: 'block',
-      padding: SpacingTokens.xl,
+      padding: theme.spacing.xl + "px",
     },
 
     header: {
       display: 'block',
-      padding: SpacingTokens.lg,
-      borderBottom: `1px solid ${ColorTokens.border}`,
+      padding: theme.spacing.lg + "px",
+      borderBottom: `1px solid ${theme.colors.border}`,
     },
 
     footer: {
       display: 'block',
-      padding: SpacingTokens.lg,
-      borderTop: `1px solid ${ColorTokens.border}`,
+      padding: theme.spacing.lg + "px",
+      borderTop: `1px solid ${theme.colors.border}`,
     },
 
     main: {
@@ -327,12 +328,12 @@ export function createRsdStyles() {
     aside: {
       display: 'block',
       width: '300px',
-      padding: SpacingTokens.md,
+      padding: theme.spacing.md + "px",
     },
 
     nav: {
       display: 'block',
-      padding: SpacingTokens.md,
+      padding: theme.spacing.md + "px",
     },
 
     // Layout utilities
