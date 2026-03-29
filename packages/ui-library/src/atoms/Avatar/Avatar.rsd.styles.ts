@@ -1,12 +1,13 @@
 /**
- * Avatar RSD Styles
+ * Avatar Consolidated RSD Styles
  *
- * RSD styling using css.create() from react-strict-dom.
- * Uses library-agnostic token system for consistent theming.
- * Follows styling boundary rule: only css.create() in .rsd.tsx files.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
+ * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
@@ -14,15 +15,12 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * RSD avatar styles using css.create()
- * 
- * Note: Token values are plain strings/numbers injected from our token system.
- * No css.defineVars, no CSS variables - compiled to static CSS.
- * Pseudo-states (:hover, :focus, :active) are native to css.create.
+ * Create consolidated RSD styles for Avatar component
+ * Merges universal patterns from native and RSD implementations
  */
 export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
-  // Base avatar styles
-  base: {
+  // Base avatar container styles (consolidated from native + RSD)
+  avatarContainer: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
@@ -32,97 +30,75 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
     color: theme.colors.textPrimary,
     fontWeight: theme.typography.fontWeightMedium,
     textTransform: 'uppercase',
-    transition: 'all 0.2s ease',
+    transition: 'all 0.2s ease-in-out',
     border: '2px solid transparent',
-  },
-
-  // Avatar variants
-  circle: {
     borderRadius: theme.radius.full,
   },
 
-  square: {
-    borderRadius: theme.radius.none,
+  // Avatar variant styles (consolidated from native + RSD)
+  avatarCircle: {
+    borderRadius: theme.radius.full,
   },
 
-  rounded: {
-    borderRadius: theme.radius.md,
+  avatarSquare: {
+    borderRadius: theme.radius.sm,
   },
 
-  hexagon: {
+  avatarRounded: {
+    borderRadius: theme.radius.lg,
+  },
+
+  avatarHexagon: {
     borderRadius: theme.radius.md,
+    transform: 'rotate(45deg)',
     clipPath: 'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)',
   },
 
-  // Avatar sizes
-  xs: {
+  // Avatar size styles (consolidated from native + RSD)
+  avatarXs: {
     width: '24px',
     height: '24px',
     fontSize: theme.typography.fontSizeXs,
     lineHeight: '24px',
   },
 
-  sm: {
+  avatarSm: {
     width: '32px',
     height: '32px',
     fontSize: theme.typography.fontSizeSm,
     lineHeight: '32px',
   },
 
-  md: {
-    width: '40px',
-    height: '40px',
-    fontSize: theme.typography.fontSizeMd,
-    lineHeight: '40px',
-  },
-
-  lg: {
+  avatarMd: {
     width: '48px',
     height: '48px',
-    fontSize: theme.typography.fontSizeLg,
+    fontSize: theme.typography.fontSizeMd,
     lineHeight: '48px',
   },
 
-  xl: {
+  avatarLg: {
     width: '64px',
     height: '64px',
-    fontSize: theme.typography.fontSizeXl,
+    fontSize: theme.typography.fontSizeLg,
     lineHeight: '64px',
   },
 
-  '2xl': {
+  avatarXl: {
     width: '80px',
     height: '80px',
-    fontSize: theme.typography.fontSize2xl,
+    fontSize: theme.typography.fontSizeXl,
     lineHeight: '80px',
   },
 
-  // Avatar states
-  disabled: {
-    opacity: 0.5,
-    cursor: 'not-allowed',
-    pointerEvents: 'none',
+  avatar2Xl: {
+    width: '96px',
+    height: '96px',
+    fontSize: theme.typography.fontSize2xl,
+    lineHeight: '96px',
   },
 
-  loading: {
-    opacity: 0.7,
-    pointerEvents: 'none',
-  },
-
-  // Interactive states
-  clickable: {
-    cursor: 'pointer',
-    '&:hover': {
-      transform: 'scale(1.05)',
-      boxShadow: `0 4px 12px rgba(0, 0, 0, 0.15)`,
-    },
-    '&:active': {
-      transform: 'scale(0.95)',
-    },
-  },
-
-  // Image styles
-  image: {
+  // Avatar image styles (consolidated from native + RSD)
+  avatarImage: {
     width: '100%',
     height: '100%',
     objectFit: 'cover',
@@ -131,14 +107,76 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
     left: '0',
   },
 
-  // Fallback text styles (when no image)
-  fallback: {
+  // Avatar fallback styles (consolidated from native + RSD)
+  avatarFallback: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    width: '100%',
+    height: '100%',
     backgroundColor: theme.colors.primary,
     color: '#ffffff',
   },
 
-  // Status indicator
-  status: {
+  // Avatar fallback text styles (consolidated from native + RSD)
+  avatarFallbackText: {
+    fontSize: theme.typography.fontSizeSm,
+    fontWeight: theme.typography.fontWeightSemibold,
+    color: theme.colors.textPrimary,
+    textAlign: 'center',
+  },
+
+  avatarFallbackTextXs: {
+    fontSize: theme.typography.fontSizeXs,
+  },
+
+  avatarFallbackTextSm: {
+    fontSize: theme.typography.fontSizeSm,
+  },
+
+  avatarFallbackTextMd: {
+    fontSize: theme.typography.fontSizeMd,
+  },
+
+  avatarFallbackTextLg: {
+    fontSize: theme.typography.fontSizeLg,
+  },
+
+  avatarFallbackTextXl: {
+    fontSize: theme.typography.fontSizeXl,
+  },
+
+  avatarFallbackText2Xl: {
+    fontSize: theme.typography.fontSize2xl,
+  },
+
+  // Avatar states (from RSD)
+  avatarDisabled: {
+    opacity: '0.5',
+    cursor: 'not-allowed',
+    pointerEvents: 'none',
+  },
+
+  avatarLoading: {
+    opacity: '0.7',
+    pointerEvents: 'none',
+  },
+
+  // Interactive states (from RSD)
+  avatarClickable: {
+    cursor: 'pointer',
+  },
+
+  avatarClickableHover: {
+    transform: 'scale(1.05)',
+    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+  },
+
+  avatarClickableActive: {
+    transform: 'scale(0.95)',
+  },
+
+  // Status indicator styles (consolidated from native + RSD)
+  statusIndicator: {
     position: 'absolute',
     bottom: '0',
     right: '0',
@@ -148,7 +186,7 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
     border: '2px solid ' + theme.colors.background,
   },
 
-  // Status colors
+  // Status colors (consolidated from native + RSD)
   statusOnline: {
     backgroundColor: theme.colors.success,
   },
@@ -162,15 +200,15 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
   },
 
   statusBusy: {
-    backgroundColor: theme.colors.danger,
+    backgroundColor: theme.colors.error,
   },
 
-  // Badge styles
-  badge: {
+  // Badge styles (from RSD)
+  avatarBadge: {
     position: 'absolute',
     top: '-2px',
     right: '-2px',
-    backgroundColor: theme.colors.danger,
+    backgroundColor: theme.colors.error,
     color: '#ffffff',
     borderRadius: theme.radius.full,
     fontSize: theme.typography.fontSizeXs,
@@ -184,67 +222,70 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
     border: '2px solid ' + theme.colors.background,
   },
 
-  // Group avatar styles
-  group: {
+  // Group avatar styles (from RSD)
+  avatarGroup: {
     display: 'flex',
     alignItems: 'center',
-    gap: theme.spacing.xs,
+    gap: theme.spacing.xs + "px",
   },
 
-  groupStack: {
+  avatarGroupStack: {
     display: 'flex',
-    '& > *': {
-      marginLeft: `-${theme.spacing.xs}`,
-      '&:first-child': {
-        marginLeft: '0',
-      },
-    },
   },
 
-  // Avatar with border
-  bordered: {
+  avatarGroupStackItem: {
+    marginLeft: `-${theme.spacing.xs}px`,
+  },
+
+  avatarGroupStackItemFirst: {
+    marginLeft: '0',
+  },
+
+  // Avatar with border (from RSD)
+  avatarBordered: {
     borderColor: theme.colors.border,
   },
 
-  // Avatar with shadow
-  shadowed: {
-    boxShadow: `0 2px 8px rgba(0, 0, 0, 0.1)`,
+  // Avatar with shadow (from RSD)
+  avatarShadowed: {
+    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
   },
 
-  // Avatar with gradient background
-  gradient: {
+  // Avatar with gradient background (from RSD)
+  avatarGradient: {
     background: `linear-gradient(135deg, ${theme.colors.primary}, ${theme.colors.secondary})`,
   },
 
-  // Avatar placeholder styles
-  placeholder: {
+  // Avatar placeholder styles (from RSD)
+  avatarPlaceholder: {
     backgroundColor: theme.colors.surface,
     color: theme.colors.textSecondary,
   },
 
-  // Avatar with custom border width
-  borderThin: {
+  // Avatar with custom border width (from RSD)
+  avatarBorderThin: {
     borderWidth: '1px',
   },
 
-  borderMedium: {
+  avatarBorderMedium: {
     borderWidth: '2px',
   },
 
-  borderThick: {
+  avatarBorderThick: {
     borderWidth: '3px',
   },
 
-  // Focus styles
-  focusable: {
-    '&:focus': {
-      outline: '2px solid ' + theme.colors.primary,
-      outlineOffset: '2px',
-    },
+  // Focus styles (from RSD)
+  avatarFocusable: {
   },
 
-  // Loading overlay
-  loadingOverlay: {
+  avatarFocusableFocus: {
+    outline: '2px solid ' + theme.colors.primary,
+    outlineOffset: '2px',
+  },
+
+  // Loading overlay (from RSD)
+  avatarLoadingOverlay: {
     position: 'absolute',
     top: '0',
     left: '0',
@@ -256,14 +297,14 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
     justifyContent: 'center',
   },
 
-  // Icon placeholder
-  iconPlaceholder: {
+  // Icon placeholder (from RSD)
+  avatarIconPlaceholder: {
     color: theme.colors.textSecondary,
     fontSize: '50%',
   },
 
-  // Responsive adjustments
-  responsive: {
+  // Responsive adjustments (from RSD)
+  avatarResponsive: {
     '@media (max-width: 768px)': {
       width: '32px',
       height: '32px',
@@ -271,12 +312,20 @@ export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.crea
       lineHeight: '32px',
     },
   },
+
+  // Dark mode support (from RSD)
+  darkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+    },
+  },
 });
 
 /**
- * Dynamic styles for RSD Avatar component
+ * Create dynamic styles for Avatar component
  */
-export const createRsdDynamicStyles = () => css.create({
+export const createRsdDynamicStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
   // Custom background color
   withBackgroundColor: (color: string) => ({
     backgroundColor: color,

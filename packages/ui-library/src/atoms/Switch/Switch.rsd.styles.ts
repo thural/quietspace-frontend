@@ -1,199 +1,185 @@
 /**
- * Switch RSD Styles
+ * Switch Consolidated RSD Styles
  *
- * React Strict DOM styles for Switch component using css.create.
- * Provides comprehensive styling for all switch variants and states.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
+ * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming'
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * Switch RSD Styles
- * 
- * Comprehensive styling system for switch components
- * using React Strict DOM css.create for universal compatibility.
+ * Create consolidated RSD styles for Switch component
+ * Merges universal patterns from native and RSD implementations
  */
-export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
-  /**
-   * Base switch container styles
-   */
-  switchContainer: css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Base switch container styles (consolidated from native + RSD)
+  switchContainer: {
     display: 'flex',
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: '12px',
-  }),
+    justifyContent: 'flex-start',
+    gap: theme.spacing.md + "px",
+  },
 
-  /**
-   * Switch label styles
-   */
-  switchLabel: css.create({
-    fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    fontSize: '14px',
+  // Switch label styles (consolidated from native + RSD)
+  switchLabel: {
+    fontFamily: theme.typography.fontFamilyPrimary,
+    fontSize: theme.typography.fontSizeMd,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightNormal,
     color: theme.colors.textPrimary,
+    textAlign: 'left',
     userSelect: 'none',
-  }),
+  },
 
-  /**
-   * Switch input wrapper styles
-   */
-  switchInput: css.create({
+  switchLabelSm: {
+    fontSize: theme.typography.fontSizeSm,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightTight,
+  },
+
+  switchLabelLg: {
+    fontSize: theme.typography.fontSizeLg,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightRelaxed,
+  },
+
+  // Switch input wrapper styles (consolidated from native + RSD)
+  switchInput: {
     position: 'relative',
     display: 'inline-block',
+    width: '50px',
+    height: '24px',
+  },
+
+  switchInputSm: {
     width: '40px',
     height: '20px',
-  }),
+  },
 
-  /**
-   * Hidden checkbox input styles
-   */
-  switchCheckbox: css.create({
+  switchInputLg: {
+    width: '60px',
+    height: '28px',
+  },
+
+  // Hidden checkbox input styles (from native + RSD)
+  switchCheckbox: {
     opacity: 0,
     width: 0,
     height: 0,
-  }),
+    position: 'absolute',
+  },
 
-  /**
-   * Switch slider (track) styles - default state
-   */
-  switchSlider: css.create({
+  // Switch slider (track) styles (consolidated from native + RSD)
+  switchSlider: {
     position: 'absolute',
     cursor: 'pointer',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: theme.colors.background,
-    transition: 'all 0.2s ease',
-    borderRadius: theme.radius.sm,
-  }),
+    top: '0',
+    left: '0',
+    right: '0',
+    bottom: '0',
+    backgroundColor: theme.colors.border,
+    transition: 'all 0.2s ease-in-out',
+    borderRadius: '24px',
+  },
 
-  /**
-   * Switch slider thumb (handle) styles
-   */
-  switchSliderBefore: css.create({
+  switchSliderSm: {
+    borderRadius: '20px',
+  },
+
+  switchSliderLg: {
+    borderRadius: '28px',
+  },
+
+  // Switch slider states (consolidated from native + RSD)
+  switchSliderChecked: {
+    backgroundColor: theme.colors.primary,
+  },
+
+  switchSliderDisabled: {
+    backgroundColor: theme.colors.border,
+    cursor: 'not-allowed',
+    opacity: 0.6,
+  },
+
+  switchSliderFocus: {
+    boxShadow: `0 0 0 3px ${theme.colors.primary}30`,
+  },
+
+  // Switch slider thumb (handle) styles (consolidated from native + RSD)
+  switchSliderThumb: {
     position: 'absolute',
     content: '""',
-    height: '16px',
-    width: '16px',
-    left: '2px',
-    bottom: '2px',
-    backgroundColor: theme.colors.background,
-    transition: 'all 0.2s ease',
-    borderRadius: '50%',
-  }),
-
-  /**
-   * Switch slider styles - checked state
-   */
-  switchSliderChecked: css.create({
-    backgroundColor: theme.colors.background,
-  }),
-
-  /**
-   * Switch slider thumb styles - checked state
-   */
-  switchSliderBeforeChecked: css.create({
-    transform: 'translateX(20px)',
-  }),
-
-  /**
-   * Switch slider styles - focus state
-   */
-  switchSliderFocus: css.create({
-    boxShadow: '0 0 0 3px rgba(40, 167, 69, 0.2)',
-  }),
-
-  /**
-   * Switch slider styles - disabled state
-   */
-  switchSliderDisabled: css.create({
-    backgroundColor: theme.colors.background,
-    opacity: 0.6,
-    cursor: 'not-allowed',
-  }),
-
-  /**
-   * Small size variants
-   */
-  switchInputSm: css.create({
-    width: '32px',
-    height: '16px',
-  }),
-
-  switchSliderSm: css.create({
-    borderRadius: theme.radius.sm,
-  }),
-
-  switchSliderBeforeSm: css.create({
-    height: '12px',
-    width: '12px',
-    left: '2px',
-    bottom: '2px',
-  }),
-
-  switchSliderBeforeCheckedSm: css.create({
-    transform: 'translateX(16px)',
-  }),
-
-  /**
-   * Large size variants
-   */
-  switchInputLg: css.create({
-    width: '48px',
-    height: '24px',
-  }),
-
-  switchSliderLg: css.create({
-    borderRadius: theme.radius.sm,
-  }),
-
-  switchSliderBeforeLg: css.create({
     height: '18px',
     width: '18px',
     left: '3px',
     bottom: '3px',
-  }),
+    backgroundColor: '#ffffff',
+    transition: 'all 0.2s ease-in-out',
+    borderRadius: '50%',
+  },
 
-  switchSliderBeforeCheckedLg: css.create({
-    transform: 'translateX(24px)',
-  }),
+  switchSliderThumbSm: {
+    height: '14px',
+    width: '14px',
+    left: '3px',
+    bottom: '3px',
+  },
 
-  /**
-   * Label size variants
-   */
-  switchLabelSm: css.create({
-    fontSize: '12px',
-  }),
+  switchSliderThumbLg: {
+    height: '22px',
+    width: '22px',
+    left: '3px',
+    bottom: '3px',
+  },
 
-  switchLabelLg: css.create({
-    fontSize: '16px',
-  }),
+  // Switch slider thumb states (consolidated from native + RSD)
+  switchSliderThumbChecked: {
+    transform: 'translateX(26px)',
+  },
 
-  /**
-   * Mobile responsive styles
-   */
-  switchMobile: css.create({
+  switchSliderThumbCheckedSm: {
+    transform: 'translateX(20px)',
+  },
+
+  switchSliderThumbCheckedLg: {
+    transform: 'translateX(32px)',
+  },
+
+  // Interactive states (from RSD)
+  switchHover: {
+    transform: 'scale(1.02)',
+    transition: 'transform 0.2s ease-out',
+  },
+
+  switchActive: {
+    transform: 'scale(0.98)',
+    transition: 'transform 0.1s ease-out',
+  },
+
+  // Mobile responsive styles (from RSD)
+  switchMobile: {
     minWidth: '44px',
     minHeight: '44px',
-  }),
+  },
 
-  switchSliderMobile: css.create({
+  switchSliderMobile: {
     minHeight: '24px',
-  }),
+  },
 
-  switchSliderBeforeMobile: css.create({
+  switchSliderThumbMobile: {
     minHeight: '20px',
     minWidth: '20px',
-  }),
+  },
 
-  /**
-   * Animation keyframes
-   */
+  // Animation keyframes (from RSD)
   switchAnimation: css.keyframes({
     '0%': {
       transform: 'scale(1)',
@@ -206,19 +192,17 @@ export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     },
   }),
 
-  /**
-   * Switch hover state
-   */
-  switchHover: css.create({
-    transform: 'scale(1.02)',
-    transition: 'transform 0.2s ease-out',
-  }),
+  // Accessibility styles (from native)
+  highContrast: {
+    borderWidth: '2px',
+    borderColor: theme.colors.textPrimary,
+  },
 
-  /**
-   * Switch active state
-   */
-  switchActive: css.create({
-    transform: 'scale(0.98)',
-    transition: 'transform 0.1s ease-out',
-  }),
-};
+  // Dark mode support (from RSD)
+  darkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+    },
+  },
+});

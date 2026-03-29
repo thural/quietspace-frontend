@@ -1,516 +1,744 @@
 /**
- * Divider RSD Styles
+ * Divider Consolidated RSD Styles
  *
- * React Strict DOM styles using css.create with library-agnostic tokens.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
  * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
- * Uses ColorTokens, TypographyTokens, SpacingTokens, RadiusTokens from core theming.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
-import {
-  ColorTokens,
-  TypographyTokens,
-  SpacingTokens,
-  RadiusTokens
-} import type { ThemeTokens } from '@quiet-space/core-theming'
+import type { ThemeTokens } from '@quiet-space/core-theming';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * Create RSD styles for Divider component
+ * Create consolidated RSD styles for Divider component
+ * Merges universal patterns from native and RSD implementations
  */
-export function createRsdStyles() {
-  return css.create({
-    // Base divider styles
-    base: {
-      backgroundColor: 'transparent',
-      outline: 'none',
-      flexShrink: 0,
-      transition: 'all 0.2s ease',
-    },
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Base divider styles (consolidated from native + RSD)
+  dividerBase: {
+    backgroundColor: 'transparent',
+    outline: 'none',
+    flexShrink: 0,
+    transition: 'all 0.2s ease',
+  },
 
-    // Orientation variants
-    horizontal: {
+  // Orientation variants (consolidated from native + RSD)
+  dividerHorizontal: {
+    width: '100%',
+    height: 0,
+    borderTopWidth: '1px',
+    borderBottomWidth: '0',
+    borderLeftWidth: '0',
+    borderRightWidth: '0',
+  },
+
+  dividerVertical: {
+    width: 0,
+    height: '100%',
+    borderTopWidth: '0',
+    borderBottomWidth: '0',
+    borderLeftWidth: '1px',
+    borderRightWidth: '0',
+  },
+
+  // Variant styles (consolidated from native + RSD)
+  dividerVariantSolid: {
+    borderStyle: 'solid',
+  },
+
+  dividerVariantDashed: {
+    borderStyle: 'dashed',
+  },
+
+  dividerVariantDotted: {
+    borderStyle: 'dotted',
+  },
+
+  dividerVariantDouble: {
+    borderStyle: 'double',
+  },
+
+  // Size variants (consolidated from native + RSD)
+  dividerSizeSm: {
+    marginHorizontal: '0',
+    marginVertical: theme.spacing.sm + "px",
+  },
+
+  dividerSizeMd: {
+    marginHorizontal: '0',
+    marginVertical: theme.spacing.md + "px",
+  },
+
+  dividerSizeLg: {
+    marginHorizontal: '0',
+    marginVertical: theme.spacing.lg + "px",
+  },
+
+  // Container styles for labeled dividers (consolidated from native + RSD)
+  dividerContainer: {
+    display: 'flex',
+    alignItems: 'center',
+  },
+
+  dividerContainerHorizontal: {
+    width: '100%',
+    height: 'auto',
+  },
+
+  dividerContainerVertical: {
+    width: 'auto',
+    height: '100%',
+  },
+
+  // Label container styles (consolidated from native + RSD)
+  dividerLabelContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    width: '100%',
+  },
+
+  dividerLabelContainerHorizontal: {
+    flexDirection: 'row',
+  },
+
+  dividerLabelContainerVertical: {
+    flexDirection: 'column',
+    height: '100%',
+  },
+
+  // Label position styles (consolidated from native + RSD)
+  dividerLabelPositionLeft: {
+    justifyContent: 'flex-start',
+  },
+
+  dividerLabelPositionCenter: {
+    justifyContent: 'center',
+  },
+
+  dividerLabelPositionRight: {
+    justifyContent: 'flex-end',
+  },
+
+  dividerLabelPositionTop: {
+    justifyContent: 'flex-start',
+  },
+
+  dividerLabelPositionBottom: {
+    justifyContent: 'flex-end',
+  },
+
+  // Label styles (consolidated from native + RSD)
+  dividerLabel: {
+    padding: theme.spacing.md + "px",
+    backgroundColor: theme.colors.background,
+    zIndex: '1',
+    fontSize: theme.typography.fontSizeSm + "px",
+    color: theme.colors.textSecondary,
+    fontWeight: theme.typography.fontWeightMedium,
+    whiteSpace: 'nowrap',
+  },
+
+  dividerLabelTextVertical: {
+    writingMode: 'vertical-rl',
+  },
+
+  // Line styles (consolidated from native + RSD)
+  dividerLine: {
+    flex: '1',
+  },
+
+  // Interactive states (consolidated from native + RSD)
+  dividerInteractive: {
+    cursor: 'pointer',
+    transition: 'opacity 0.2s ease',
+  },
+
+  dividerHovered: {
+    opacity: '0.8',
+  },
+
+  dividerFocused: {
+    borderWidth: '2px',
+    borderColor: theme.colors.primary,
+  },
+
+  dividerError: {
+    borderColor: theme.colors.error,
+  },
+
+  dividerDisabled: {
+    opacity: '0.5',
+  },
+
+  // Thickness variants (consolidated from native + RSD)
+  dividerThickness1: {
+    borderWidth: '1px',
+  },
+
+  dividerThickness2: {
+    borderWidth: '2px',
+  },
+
+  dividerThickness3: {
+    borderWidth: '3px',
+  },
+
+  dividerThickness4: {
+    borderWidth: '4px',
+  },
+
+  // Color variants (consolidated from native + RSD)
+  dividerPrimary: {
+    borderColor: theme.colors.primary,
+  },
+
+  dividerSecondary: {
+    borderColor: theme.colors.secondary,
+  },
+
+  dividerSuccess: {
+    borderColor: theme.colors.success,
+  },
+
+  dividerWarning: {
+    borderColor: theme.colors.warning,
+  },
+
+  dividerInfo: {
+    borderColor: theme.colors.info,
+  },
+
+  dividerLight: {
+    borderColor: theme.colors.border,
+  },
+
+  dividerMedium: {
+    borderColor: theme.colors.border,
+  },
+
+  dividerDark: {
+    borderColor: theme.colors.border,
+  },
+
+  // Responsive styles (consolidated from native + RSD)
+  dividerResponsive: {
+    maxWidth: '100%',
+    '@media (max-width: 640px)': {
+      marginVertical: theme.spacing.sm + "px",
+      marginHorizontal: '0',
+      borderWidth: '1px',
+    },
+  },
+
+  // Text utilities (consolidated from native + RSD)
+  dividerTextLeft: {
+    textAlign: 'left',
+  },
+
+  dividerTextCenter: {
+    textAlign: 'center',
+  },
+
+  dividerTextRight: {
+    textAlign: 'right',
+  },
+
+  dividerTextJustify: {
+    textAlign: 'justify',
+  },
+
+  // Display utilities (consolidated from native + RSD)
+  dividerBlock: {
+    display: 'block',
+  },
+
+  dividerInline: {
+    display: 'inline',
+  },
+
+  dividerInlineBlock: {
+    display: 'inline-block',
+  },
+
+  dividerFlex: {
+    display: 'flex',
+  },
+
+  dividerInlineFlex: {
+    display: 'inline-flex',
+  },
+
+  dividerHidden: {
+    display: 'none',
+  },
+
+  // Position utilities (consolidated from native + RSD)
+  dividerRelative: {
+    position: 'relative',
+  },
+
+  dividerAbsolute: {
+    position: 'absolute',
+  },
+
+  dividerFixed: {
+    position: 'fixed',
+  },
+
+  dividerSticky: {
+    position: 'sticky',
+  },
+
+  dividerStatic: {
+    position: 'static',
+  },
+
+  // Overflow utilities (consolidated from native + RSD)
+  dividerOverflowVisible: {
+    overflow: 'visible',
+  },
+
+  dividerOverflowHidden: {
+    overflow: 'hidden',
+  },
+
+  dividerOverflowScroll: {
+    overflow: 'scroll',
+  },
+
+  dividerOverflowAuto: {
+    overflow: 'auto',
+  },
+
+  // Opacity utilities (consolidated from native + RSD)
+  dividerOpacity0: {
+    opacity: '0',
+  },
+
+  dividerOpacity25: {
+    opacity: '0.25',
+  },
+
+  dividerOpacity50: {
+    opacity: '0.5',
+  },
+
+  dividerOpacity75: {
+    opacity: '0.75',
+  },
+
+  dividerOpacity100: {
+    opacity: '1',
+  },
+
+  // Z-index utilities (consolidated from native + RSD)
+  dividerZIndexAuto: {
+    zIndex: 'auto',
+  },
+
+  dividerZIndex1: {
+    zIndex: '1',
+  },
+
+  dividerZIndex10: {
+    zIndex: '10',
+  },
+
+  dividerZIndex100: {
+    zIndex: '100',
+  },
+
+  dividerZIndex1000: {
+    zIndex: '1000',
+  },
+
+  // Length utilities (consolidated from native + RSD)
+  dividerLengthAuto: {
+    width: 'auto',
+    height: 'auto',
+  },
+
+  dividerLengthFull: {
+    width: '100%',
+    height: '100%',
+  },
+
+  dividerLengthScreen: {
+    width: '100vw',
+    height: '100vh',
+  },
+
+  dividerLength50: {
+    width: '50%',
+    height: '50%',
+  },
+
+  dividerLength33: {
+    width: '33.333%',
+    height: '33.333%',
+  },
+
+  dividerLength25: {
+    width: '25%',
+    height: '25%',
+  },
+
+  // Spacing utilities (consolidated from native + RSD)
+  dividerSpacingNone: {
+    margin: '0',
+    padding: '0',
+  },
+
+  dividerSpacingXs: {
+    margin: theme.spacing.xs + "px",
+    padding: theme.spacing.xs + "px",
+  },
+
+  dividerSpacingSm: {
+    margin: theme.spacing.sm + "px",
+    padding: theme.spacing.sm + "px",
+  },
+
+  dividerSpacingMd: {
+    margin: theme.spacing.md + "px",
+    padding: theme.spacing.md + "px",
+  },
+
+  dividerSpacingLg: {
+    margin: theme.spacing.lg + "px",
+    padding: theme.spacing.lg + "px",
+  },
+
+  dividerSpacingXl: {
+    margin: theme.spacing.xl + "px",
+    padding: theme.spacing.xl + "px",
+  },
+
+  // Border utilities (consolidated from native + RSD)
+  dividerBorderNone: {
+    border: 'none',
+  },
+
+  dividerBorderLight: {
+    borderWidth: '1px',
+    borderColor: theme.colors.border,
+  },
+
+  dividerBorderMedium: {
+    borderWidth: '1px',
+    borderColor: theme.colors.border,
+  },
+
+  dividerBorderDark: {
+    borderWidth: '1px',
+    borderColor: theme.colors.border,
+  },
+
+  // Background utilities (consolidated from native + RSD)
+  dividerBackgroundTransparent: {
+    backgroundColor: 'transparent',
+  },
+
+  dividerBackgroundWhite: {
+    backgroundColor: theme.colors.background,
+  },
+
+  dividerBackgroundPrimary: {
+    backgroundColor: theme.colors.primary,
+  },
+
+  dividerBackgroundSecondary: {
+    backgroundColor: theme.colors.secondary,
+  },
+
+  dividerBackgroundLight: {
+    backgroundColor: theme.colors.surface,
+  },
+
+  dividerBackgroundDark: {
+    backgroundColor: theme.colors.surface,
+  },
+
+  // Dark mode support (consolidated from native + RSD)
+  dividerDarkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.surface,
+      color: theme.colors.textPrimary,
+    },
+  },
+});
+
+/**
+ * Create dynamic styles for Divider component
+ */
+export const createRsdDynamicStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Custom orientation
+  withOrientation: (orientation: 'horizontal' | 'vertical' = 'horizontal') => ({
+    ...(orientation === 'horizontal' ? {
       width: '100%',
       height: 0,
       borderTopWidth: '1px',
       borderBottomWidth: '0',
       borderLeftWidth: '0',
       borderRightWidth: '0',
-    },
-
-    vertical: {
+    } : {
       width: 0,
       height: '100%',
       borderTopWidth: '0',
       borderBottomWidth: '0',
       borderLeftWidth: '1px',
       borderRightWidth: '0',
-    },
+    }),
+  }),
 
-    // Variant styles
-    solid: {
-      borderStyle: 'solid',
-    },
+  // Custom variant
+  withVariant: (variant: 'solid' | 'dashed' | 'dotted' | 'double' = 'solid') => ({
+    borderStyle: variant,
+  }),
 
-    dashed: {
-      borderStyle: 'dashed',
-    },
+  // Custom size
+  withSize: (size: 'sm' | 'md' | 'lg' = 'md', orientation: 'horizontal' | 'vertical' = 'horizontal') => ({
+    ...(orientation === 'horizontal' ? {
+      marginVertical: theme.spacing[size] + "px",
+      marginHorizontal: '0',
+    } : {
+      marginHorizontal: theme.spacing[size] + "px",
+      marginVertical: '0',
+    }),
+  }),
 
-    dotted: {
-      borderStyle: 'dotted',
-    },
+  // Custom thickness
+  withThickness: (thickness: number, orientation: 'horizontal' | 'vertical' = 'horizontal') => ({
+    ...(orientation === 'horizontal' ? {
+      borderTopWidth: `${thickness}px`,
+    } : {
+      borderLeftWidth: `${thickness}px`,
+    }),
+  }),
 
-    double: {
-      borderStyle: 'double',
-    },
+  // Custom color
+  withColor: (color: string) => ({
+    borderColor: color,
+  }),
 
-    // Size variants
-    sizeSm: {
-      margin: theme.spacing.sm + "px",
-    },
+  // Custom length
+  withLength: (length: string | number, orientation: 'horizontal' | 'vertical' = 'horizontal') => ({
+    ...(typeof length === 'number' ? {
+      ...(orientation === 'horizontal' ? {
+        width: `${length}px`,
+      } : {
+        height: `${length}px`,
+      }),
+    } : {
+      ...(orientation === 'horizontal' ? {
+        width: length,
+      } : {
+        height: length,
+      }),
+    }),
+  }),
 
-    sizeMd: {
-      margin: theme.spacing.md + "px",
-    },
-
-    sizeLg: {
-      margin: theme.spacing.lg + "px",
-    },
-
-    // Thickness variants
-    thickness1: {
-      borderWidth: '1px',
-    },
-
-    thickness2: {
-      borderWidth: '2px',
-    },
-
-    thickness3: {
-      borderWidth: '3px',
-    },
-
-    thickness4: {
-      borderWidth: '4px',
-    },
-
-    // Color variants
-    primary: {
-      borderColor: theme.colors.primary,
-    },
-
-    secondary: {
-      borderColor: theme.colors.secondary,
-    },
-
-    success: {
-      borderColor: theme.colors.success,
-    },
-
-    warning: {
-      borderColor: theme.colors.warning,
-    },
-
-    info: {
-      borderColor: theme.colors.info,
-    },
-
-    light: {
-      borderColor: theme.colors.border,
-    },
-
-    medium: {
-      borderColor: theme.colors.border,
-    },
-
-    dark: {
-      borderColor: theme.colors.border,
-    },
-
-    // Container styles
-    container: {
+  // Custom container styles
+  withContainer: (orientation: 'horizontal' | 'vertical' = 'horizontal', length?: string | number) => {
+    const baseStyles = {
       display: 'flex',
       alignItems: 'center',
-    },
+    };
 
-    containerHorizontal: {
-      width: '100%',
-      height: 'auto',
-    },
+    if (orientation === 'horizontal') {
+      return {
+        ...baseStyles,
+        width: '100%',
+        height: 'auto',
+        ...(length && typeof length === 'number' ? { width: `${length}px` } : {}),
+        ...(length && typeof length === 'string' ? { width: length } : {}),
+      };
+    } else {
+      return {
+        ...baseStyles,
+        width: 'auto',
+        height: '100%',
+        ...(length && typeof length === 'number' ? { height: `${length}px` } : {}),
+        ...(length && typeof length === 'string' ? { height: length } : {}),
+      };
+    }
+  },
 
-    containerVertical: {
-      width: 'auto',
-      height: '100%',
-    },
-
-    // Label container styles
-    labelContainer: {
+  // Custom label container
+  withLabelContainer: (orientation: 'horizontal' | 'vertical' = 'horizontal', labelPosition: 'center' | 'left' | 'right' | 'top' | 'bottom' = 'center') => {
+    const baseStyles = {
       display: 'flex',
       alignItems: 'center',
       width: '100%',
-    },
+    };
 
-    labelContainerHorizontal: {
-      flexDirection: 'row',
-    },
+    if (orientation === 'horizontal') {
+      return {
+        ...baseStyles,
+        flexDirection: 'row',
+        ...(labelPosition === 'left' && { justifyContent: 'flex-start' }),
+        ...(labelPosition === 'center' && { justifyContent: 'center' }),
+        ...(labelPosition === 'right' && { justifyContent: 'flex-end' }),
+      };
+    } else {
+      return {
+        ...baseStyles,
+        flexDirection: 'column',
+        height: '100%',
+        ...(labelPosition === 'top' && { justifyContent: 'flex-start' }),
+        ...(labelPosition === 'center' && { justifyContent: 'center' }),
+        ...(labelPosition === 'bottom' && { justifyContent: 'flex-end' }),
+      };
+    }
+  },
 
-    labelContainerVertical: {
-      flexDirection: 'column',
-      height: '100%',
-    },
+  // Custom label styles
+  withLabel: (orientation: 'horizontal' | 'vertical' = 'horizontal', labelSpacing?: string | number) => {
+    const spacing = labelSpacing || theme.spacing.md;
 
-    // Label positioning
-    labelLeft: {
-      justifyContent: 'flex-start',
-    },
-
-    labelCenter: {
-      justifyContent: 'center',
-    },
-
-    labelRight: {
-      justifyContent: 'flex-end',
-    },
-
-    labelTop: {
-      justifyContent: 'flex-start',
-    },
-
-    labelBottom: {
-      justifyContent: 'flex-end',
-    },
-
-    // Label styles
-    label: {
-      padding: theme.spacing.sm + "px",
+    return {
+      padding: orientation === 'horizontal' ? `0 ${spacing}px` : `${spacing}px 0`,
       backgroundColor: theme.colors.background,
-      zIndex: 1,
-      fontSize: theme.typography.fontSizeSm,
+      zIndex: '1',
+      fontSize: theme.typography.fontSizeSm + "px",
       color: theme.colors.textSecondary,
       fontWeight: theme.typography.fontWeightMedium,
       whiteSpace: 'nowrap',
-    },
+      ...(orientation === 'vertical' && { writingMode: 'vertical-rl' }),
+    };
+  },
 
-    labelHorizontal: {
-      padding: `0 ${theme.spacing.md + "px"}`,
-    },
+  // Custom line styles
+  withLine: (hasLabel: boolean = false, orientation: 'horizontal' | 'vertical' = 'horizontal', labelPosition: 'center' | 'left' | 'right' | 'top' | 'bottom' = 'center') => {
+    const baseStyles = {
+      flex: hasLabel ? '1' : 'none',
+    };
 
-    labelVertical: {
-      padding: `${theme.spacing.md + "px"} 0`,
-      writingMode: 'vertical-rl',
-    },
+    // Adjust margins for label positioning
+    if (hasLabel && orientation === 'horizontal') {
+      if (labelPosition === 'left') {
+        return { ...baseStyles, marginLeft: '0' };
+      } else if (labelPosition === 'right') {
+        return { ...baseStyles, marginRight: '0' };
+      }
+    }
 
-    // Line styles
-    line: {
-      flex: 1,
-    },
+    return baseStyles;
+  },
 
-    lineWithLabel: {
-      flex: 1,
-    },
+  // Custom state styles
+  withState: (state: 'hover' | 'focus' | 'error' | 'disabled') => {
+    switch (state) {
+      case 'hover':
+        return {
+          opacity: '0.8',
+        };
+      case 'focus':
+        return {
+          borderWidth: '2px',
+          borderColor: theme.colors.primary,
+        };
+      case 'error':
+        return {
+          borderColor: theme.colors.error,
+        };
+      case 'disabled':
+        return {
+          opacity: '0.5',
+        };
+      default:
+        return {};
+    }
+  },
 
-    lineLeft: {
-      marginLeft: 0,
-    },
+  // Custom spacing
+  withSpacing: (spacing: string | number) => ({
+    margin: typeof spacing === 'number' ? `${spacing}px` : spacing,
+    padding: typeof spacing === 'number' ? `${spacing}px` : spacing,
+  }),
 
-    lineRight: {
-      marginRight: 0,
-    },
+  // Custom border
+  withBorder: (borderWidth: number, borderColor?: string) => ({
+    borderWidth: `${borderWidth}px`,
+    ...(borderColor && { borderColor }),
+  }),
 
-    lineTop: {
-      marginTop: 0,
-    },
+  // Custom background
+  withBackground: (backgroundColor: string) => ({
+    backgroundColor,
+  }),
 
-    lineBottom: {
-      marginBottom: 0,
-    },
+  // Custom opacity
+  withOpacity: (opacity: number) => ({
+    opacity: opacity.toString(),
+  }),
 
-    // Interactive states
-    interactive: {
-      cursor: 'pointer',
-      transition: 'opacity 0.2s ease',
-    },
+  // Custom z-index
+  withZIndex: (zIndex: number) => ({
+    zIndex: zIndex.toString(),
+  }),
 
-    hover: {
-      opacity: 0.8,
-    },
+  // Custom position
+  withPosition: (position: 'static' | 'relative' | 'absolute' | 'fixed' | 'sticky') => ({
+    position,
+  }),
 
-    focus: {
-      outline: `2px solid ${theme.colors.primary}`,
-      outlineOffset: '2px',
-      borderRadius: theme.radius.sm,
-    },
+  // Custom overflow
+  withOverflow: (overflow: 'visible' | 'hidden' | 'scroll' | 'auto') => ({
+    overflow,
+  }),
 
-    // Error state
-    errorState: {
-      backgroundColor: '#fee',
-      border: `1px solid ${theme.colors.danger}`,
-      borderRadius: theme.radius.sm,
-      padding: theme.spacing.md + "px",
-    },
+  // Custom display
+  withDisplay: (display: 'block' | 'inline' | 'inline-block' | 'flex' | 'inline-flex' | 'none') => ({
+    display,
+  }),
 
-    // Responsive styles
-    responsive: {
-      '@media (max-width: 640px)': {
-        margin: theme.spacing.sm + "px",
+  // Responsive breakpoint styles
+  withResponsiveBreakpoints: (breakpoints: {
+    xs?: number;
+    sm?: number;
+    md?: number;
+    lg?: number;
+  }) => {
+    const responsiveStyles: any = {};
+
+    if (breakpoints.xs !== undefined) {
+      responsiveStyles['@media (max-width: 480px)'] = {
+        marginVertical: theme.spacing.sm + "px",
+        marginHorizontal: '0',
         borderWidth: '1px',
-      },
-    },
+      };
+    }
 
-    // Length utilities
-    lengthAuto: {
-      width: 'auto',
-      height: 'auto',
-    },
+    if (breakpoints.sm !== undefined) {
+      responsiveStyles['@media (max-width: 768px)'] = {
+        marginVertical: theme.spacing.sm + "px",
+        marginHorizontal: '0',
+        borderWidth: '1px',
+      };
+    }
 
-    lengthFull: {
-      width: '100%',
-      height: '100%',
-    },
+    if (breakpoints.md !== undefined) {
+      responsiveStyles['@media (max-width: 1024px)'] = {
+        marginVertical: theme.spacing.md + "px",
+        marginHorizontal: '0',
+        borderWidth: '1px',
+      };
+    }
 
-    lengthScreen: {
-      width: '100vw',
-      height: '100vh',
-    },
+    if (breakpoints.lg !== undefined) {
+      responsiveStyles['@media (max-width: 1280px)'] = {
+        marginVertical: theme.spacing.lg + "px",
+        marginHorizontal: '0',
+        borderWidth: '1px',
+      };
+    }
 
-    length50: {
-      width: '50%',
-      height: '50%',
-    },
-
-    length33: {
-      width: '33.333%',
-      height: '33.333%',
-    },
-
-    length25: {
-      width: '25%',
-      height: '25%',
-    },
-
-    // Spacing utilities
-    spacingNone: {
-      margin: '0',
-      padding: '0',
-    },
-
-    spacingXs: {
-      margin: theme.spacing.xs + "px",
-      padding: theme.spacing.xs + "px",
-    },
-
-    spacingSm: {
-      margin: theme.spacing.sm + "px",
-      padding: theme.spacing.sm + "px",
-    },
-
-    spacingMd: {
-      margin: theme.spacing.md + "px",
-      padding: theme.spacing.md + "px",
-    },
-
-    spacingLg: {
-      margin: theme.spacing.lg + "px",
-      padding: theme.spacing.lg + "px",
-    },
-
-    spacingXl: {
-      margin: theme.spacing.xl + "px",
-      padding: theme.spacing.xl + "px",
-    },
-
-    // Border utilities
-    borderNone: {
-      border: 'none',
-    },
-
-    borderLight: {
-      borderWidth: '1px',
-      borderColor: theme.colors.border,
-    },
-
-    borderMedium: {
-      borderWidth: '1px',
-      borderColor: theme.colors.border,
-    },
-
-    borderDark: {
-      borderWidth: '1px',
-      borderColor: theme.colors.border,
-    },
-
-    borderDashed: {
-      borderStyle: 'dashed',
-    },
-
-    borderDotted: {
-      borderStyle: 'dotted',
-    },
-
-    borderDouble: {
-      borderStyle: 'double',
-    },
-
-    // Background utilities
-    backgroundTransparent: {
-      backgroundColor: 'transparent',
-    },
-
-    backgroundWhite: {
-      backgroundColor: theme.colors.background,
-    },
-
-    backgroundPrimary: {
-      backgroundColor: theme.colors.primary,
-    },
-
-    backgroundSecondary: {
-      backgroundColor: theme.colors.secondary,
-    },
-
-    backgroundLight: {
-      backgroundColor: theme.colors.surface,
-    },
-
-    backgroundDark: {
-      backgroundColor: theme.colors.surfaceDark,
-    },
-
-    // Text utilities
-    textLeft: {
-      textAlign: 'left',
-    },
-
-    textCenter: {
-      textAlign: 'center',
-    },
-
-    textRight: {
-      textAlign: 'right',
-    },
-
-    textJustify: {
-      textAlign: 'justify',
-    },
-
-    // Display utilities
-    block: {
-      display: 'block',
-    },
-
-    inline: {
-      display: 'inline',
-    },
-
-    inlineBlock: {
-      display: 'inline-block',
-    },
-
-    flex: {
-      display: 'flex',
-    },
-
-    inlineFlex: {
-      display: 'inline-flex',
-    },
-
-    hidden: {
-      display: 'none',
-    },
-
-    // Position utilities
-    relative: {
-      position: 'relative',
-    },
-
-    absolute: {
-      position: 'absolute',
-    },
-
-    fixed: {
-      position: 'fixed',
-    },
-
-    sticky: {
-      position: 'sticky',
-    },
-
-    static: {
-      position: 'static',
-    },
-
-    // Overflow utilities
-    overflowVisible: {
-      overflow: 'visible',
-    },
-
-    overflowHidden: {
-      overflow: 'hidden',
-    },
-
-    overflowScroll: {
-      overflow: 'scroll',
-    },
-
-    overflowAuto: {
-      overflow: 'auto',
-    },
-
-    // Opacity utilities
-    opacity0: {
-      opacity: 0,
-    },
-
-    opacity25: {
-      opacity: 0.25,
-    },
-
-    opacity50: {
-      opacity: 0.5,
-    },
-
-    opacity75: {
-      opacity: 0.75,
-    },
-
-    opacity100: {
-      opacity: 1,
-    },
-
-    // Z-index utilities
-    zIndexAuto: {
-      zIndex: 'auto',
-    },
-
-    zIndex1: {
-      zIndex: 1,
-    },
-
-    zIndex10: {
-      zIndex: 10,
-    },
-
-    zIndex100: {
-      zIndex: 100,
-    },
-
-    zIndex1000: {
-      zIndex: 1000,
-    },
-  });
-}
-
-/**
- * Create dynamic styles for Divider component
- */
-export function createRsdDynamicStyles() {
-  return css.create({
-    // Dynamic styles based on props
-    dynamic: {
-      // Will be used for dynamic style calculations
-    },
-  });
-}
+    return responsiveStyles;
+  },
+});

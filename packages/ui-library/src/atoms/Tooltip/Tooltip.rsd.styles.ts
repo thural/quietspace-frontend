@@ -1,357 +1,510 @@
 /**
- * Tooltip RSD Styles
+ * Tooltip Consolidated RSD Styles
  *
- * React Strict DOM styles for Tooltip component using css.create.
- * Provides comprehensive styling for all tooltip variants and states.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
+ * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
 import type { ThemeTokens } from '@quiet-space/core-theming';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
-import type { TooltipVariant, TooltipSize, TooltipPlacement } from './interfaces/ITooltip.base';
 
 /**
- * Tooltip RSD Styles
- * 
- * Comprehensive styling system for tooltip components
- * using React Strict DOM css.create for universal compatibility.
+ * Create consolidated RSD styles for Tooltip component
+ * Merges universal patterns from native and RSD implementations
  */
-export const tooltipStyles = {
-  /**
-   * Base tooltip container styles
-   */
-  tooltipContainer: css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Base tooltip container styles (consolidated from native + RSD)
+  tooltipContainer: {
     position: 'relative',
-    display: 'inline-block',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     cursor: 'pointer',
-  }),
+  },
 
-  /**
-   * Tooltip popup container styles
-   */
-  tooltipPopup: css.create({
+  // Tooltip popup container styles (consolidated from native + RSD)
+  tooltipPopup: {
     position: 'absolute',
     zIndex: 1000,
-    opacity: 0,
-    visibility: 'hidden',
-    transition: 'opacity 0.2s ease-in-out, visibility 0.2s ease-in-out',
-    pointerEvents: 'none',
-  }),
-
-  /**
-   * Tooltip content styles - default variant
-   */
-  tooltipContentDefault: css.create({
-    backgroundColor: '#333333',
-    color: '#ffffff',
-    padding: '8px 16px',
-    fontSize: '14px',
-    lineHeight: '1.4',
-    fontWeight: '400',
-    borderRadius: '6px',
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.md,
     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    maxWidth: '250px',
-    wordWrap: 'break-word',
-    textAlign: 'left',
-    position: 'relative',
-  }),
-
-  /**
-   * Tooltip content styles - primary variant
-   */
-  tooltipContentPrimary: css.create({
-    backgroundColor: '#007acc',
-    color: '#ffffff',
-    padding: '8px 16px',
-    fontSize: '14px',
-    lineHeight: '1.4',
-    fontWeight: '400',
-    borderRadius: '6px',
-    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    maxWidth: '250px',
-    wordWrap: 'break-word',
-    textAlign: 'left',
-    position: 'relative',
-  }),
-
-  /**
-   * Tooltip content styles - secondary variant
-   */
-  tooltipContentSecondary: css.create({
-    backgroundColor: '#6c757d',
-    color: '#ffffff',
-    padding: '8px 16px',
-    fontSize: '14px',
-    lineHeight: '1.4',
-    fontWeight: '400',
-    borderRadius: '6px',
-    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    maxWidth: '250px',
-    wordWrap: 'break-word',
-    textAlign: 'left',
-    position: 'relative',
-  }),
-
-  /**
-   * Tooltip content styles - success variant
-   */
-  tooltipContentSuccess: css.create({
-    backgroundColor: '#28a745',
-    color: '#ffffff',
-    padding: '8px 16px',
-    fontSize: '14px',
-    lineHeight: '1.4',
-    fontWeight: '400',
-    borderRadius: '6px',
-    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    maxWidth: '250px',
-    wordWrap: 'break-word',
-    textAlign: 'left',
-    position: 'relative',
-  }),
-
-  /**
-   * Tooltip content styles - warning variant
-   */
-  tooltipContentWarning: css.create({
-    backgroundColor: '#ffc107',
-    color: '#333333',
-    padding: '8px 16px',
-    fontSize: '14px',
-    lineHeight: '1.4',
-    fontWeight: '400',
-    borderRadius: '6px',
-    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    maxWidth: '250px',
-    wordWrap: 'break-word',
-    textAlign: 'left',
-    position: 'relative',
-  }),
-
-  /**
-   * Tooltip content styles - error variant
-   */
-  tooltipContentError: css.create({
-    backgroundColor: '#dc3545',
-    color: '#ffffff',
-    padding: '8px 16px',
-    fontSize: '14px',
-    lineHeight: '1.4',
-    fontWeight: '400',
-    borderRadius: '6px',
-    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    maxWidth: '250px',
-    wordWrap: 'break-word',
-    textAlign: 'left',
-    position: 'relative',
-  }),
-
-  /**
-   * Tooltip content styles - info variant
-   */
-  tooltipContentInfo: css.create({
-    backgroundColor: '#17a2b8',
-    color: '#ffffff',
-    padding: '8px 16px',
-    fontSize: '14px',
-    lineHeight: '1.4',
-    fontWeight: '400',
-    borderRadius: '6px',
-    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    maxWidth: '250px',
-    wordWrap: 'break-word',
-    textAlign: 'left',
-    position: 'relative',
-  }),
-
-  /**
-   * Tooltip content styles - size variants
-   */
-  tooltipContentXs: css.create({
-    padding: '4px 8px',
-    fontSize: '11px',
-    maxWidth: '150px',
-  }),
-
-  tooltipContentSm: css.create({
-    padding: '6px 12px',
-    fontSize: '12px',
-    maxWidth: '200px',
-  }),
-
-  tooltipContentMd: css.create({
-    padding: '8px 16px',
-    fontSize: '14px',
-    maxWidth: '250px',
-  }),
-
-  tooltipContentLg: css.create({
-    padding: '12px 20px',
-    fontSize: '16px',
+    padding: theme.spacing.sm + "px",
     maxWidth: '300px',
-  }),
+    minWidth: '100px',
+    opacity: 0,
+    transform: 'scale(0.8)',
+    transition: 'opacity 0.2s ease-in-out, transform 0.2s ease-in-out',
+    pointerEvents: 'none',
+  },
 
-  tooltipContentXl: css.create({
-    padding: '16px 24px',
-    fontSize: '18px',
+  // Visible tooltip popup styles (consolidated from native + RSD)
+  tooltipVisible: {
+    opacity: 1,
+    transform: 'scale(1)',
+    pointerEvents: 'auto',
+  },
+
+  // Tooltip content container styles (consolidated from native + RSD)
+  tooltipContent: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexDirection: 'column',
+  },
+
+  // Variant styles (consolidated from native + RSD)
+  tooltipContentDefault: {
+    backgroundColor: theme.colors.background,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.fontSizeSm + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    textAlign: 'center',
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.md,
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    maxWidth: '250px',
+    wordWrap: 'break-word',
+  },
+
+  tooltipContentPrimary: {
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.white,
+    fontSize: theme.typography.fontSizeSm + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    textAlign: 'center',
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.md,
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    maxWidth: '250px',
+    wordWrap: 'break-word',
+  },
+
+  tooltipContentSecondary: {
+    backgroundColor: theme.colors.secondary,
+    color: theme.colors.white,
+    fontSize: theme.typography.fontSizeSm + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    textAlign: 'center',
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.md,
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    maxWidth: '250px',
+    wordWrap: 'break-word',
+  },
+
+  tooltipContentSuccess: {
+    backgroundColor: theme.colors.success,
+    color: theme.colors.white,
+    fontSize: theme.typography.fontSizeSm + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    textAlign: 'center',
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.md,
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    maxWidth: '250px',
+    wordWrap: 'break-word',
+  },
+
+  tooltipContentWarning: {
+    backgroundColor: theme.colors.warning,
+    color: theme.colors.textPrimary,
+    fontSize: theme.typography.fontSizeSm + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    textAlign: 'center',
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.md,
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    maxWidth: '250px',
+    wordWrap: 'break-word',
+  },
+
+  tooltipContentError: {
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    fontSize: theme.typography.fontSizeSm + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    textAlign: 'center',
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.md,
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    maxWidth: '250px',
+    wordWrap: 'break-word',
+  },
+
+  tooltipContentInfo: {
+    backgroundColor: theme.colors.info,
+    color: theme.colors.white,
+    fontSize: theme.typography.fontSizeSm + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    textAlign: 'center',
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.md,
+    boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
+    maxWidth: '250px',
+    wordWrap: 'break-word',
+  },
+
+  // Size variants (consolidated from native + RSD)
+  tooltipContentXs: {
+    padding: theme.spacing.xs + "px",
+    fontSize: theme.typography.fontSizeXs + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    maxWidth: '150px',
+  },
+
+  tooltipContentSm: {
+    padding: theme.spacing.sm + "px",
+    fontSize: theme.typography.fontSizeSm + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    maxWidth: '200px',
+  },
+
+  tooltipContentMd: {
+    padding: theme.spacing.md + "px",
+    fontSize: theme.typography.fontSizeMd + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    maxWidth: '250px',
+  },
+
+  tooltipContentLg: {
+    padding: theme.spacing.lg + "px",
+    fontSize: theme.typography.fontSizeLg + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
+    maxWidth: '300px',
+  },
+
+  tooltipContentXl: {
+    padding: theme.spacing.xl + "px",
+    fontSize: theme.typography.fontSizeXl + "px",
+    fontWeight: theme.typography.fontWeightNormal,
+    lineHeight: theme.typography.lineHeightMd + "px",
     maxWidth: '350px',
-  }),
+  },
 
-  /**
-   * Tooltip arrow styles - default variant
-   */
-  tooltipArrowDefault: css.create({
+  // Arrow styles (consolidated from native + RSD)
+  tooltipArrow: {
     position: 'absolute',
     width: 0,
     height: 0,
+    backgroundColor: 'transparent',
     borderStyle: 'solid',
     borderWidth: '6px',
     borderColor: 'transparent',
-  }),
+  },
 
-  /**
-   * Tooltip arrow styles - top placement
-   */
-  tooltipArrowTop: css.create({
+  // Arrow placement styles (consolidated from native + RSD)
+  tooltipArrowTop: {
     bottom: '-6px',
     left: '50%',
     transform: 'translateX(-50%)',
-    borderTopColor: '#333333',
-  }),
+    borderTopColor: theme.colors.background,
+  },
 
-  /**
-   * Tooltip arrow styles - bottom placement
-   */
-  tooltipArrowBottom: css.create({
+  tooltipArrowBottom: {
     top: '-6px',
     left: '50%',
     transform: 'translateX(-50%)',
-    borderBottomColor: '#333333',
-  }),
+    borderBottomColor: theme.colors.background,
+  },
 
-  /**
-   * Tooltip arrow styles - left placement
-   */
-  tooltipArrowLeft: css.create({
+  tooltipArrowLeft: {
     right: '-6px',
     top: '50%',
     transform: 'translateY(-50%)',
-    borderLeftColor: '#333333',
-  }),
+    borderLeftColor: theme.colors.background,
+  },
 
-  /**
-   * Tooltip arrow styles - right placement
-   */
-  tooltipArrowRight: css.create({
+  tooltipArrowRight: {
     left: '-6px',
     top: '50%',
     transform: 'translateY(-50%)',
-    borderRightColor: '#333333',
-  }),
+    borderRightColor: theme.colors.background,
+  },
 
-  /**
-   * Tooltip arrow styles - primary variant
-   */
-  tooltipArrowPrimary: css.create({
-    borderTopColor: '#007acc',
-    borderBottomColor: '#007acc',
-    borderLeftColor: '#007acc',
-    borderRightColor: '#007acc',
-  }),
+  // Arrow variant styles (consolidated from native + RSD)
+  tooltipArrowPrimary: {
+    borderTopColor: theme.colors.primary,
+    borderBottomColor: theme.colors.primary,
+    borderLeftColor: theme.colors.primary,
+    borderRightColor: theme.colors.primary,
+  },
 
-  /**
-   * Tooltip arrow styles - secondary variant
-   */
-  tooltipArrowSecondary: css.create({
-    borderTopColor: '#6c757d',
-    borderBottomColor: '#6c757d',
-    borderLeftColor: '#6c757d',
-    borderRightColor: '#6c757d',
-  }),
+  tooltipArrowSecondary: {
+    borderTopColor: theme.colors.secondary,
+    borderBottomColor: theme.colors.secondary,
+    borderLeftColor: theme.colors.secondary,
+    borderRightColor: theme.colors.secondary,
+  },
 
-  /**
-   * Tooltip arrow styles - success variant
-   */
-  tooltipArrowSuccess: css.create({
-    borderTopColor: '#28a745',
-    borderBottomColor: '#28a745',
-    borderLeftColor: '#28a745',
-    borderRightColor: '#28a745',
-  }),
+  tooltipArrowSuccess: {
+    borderTopColor: theme.colors.success,
+    borderBottomColor: theme.colors.success,
+    borderLeftColor: theme.colors.success,
+    borderRightColor: theme.colors.success,
+  },
 
-  /**
-   * Tooltip arrow styles - warning variant
-   */
-  tooltipArrowWarning: css.create({
-    borderTopColor: '#ffc107',
-    borderBottomColor: '#ffc107',
-    borderLeftColor: '#ffc107',
-    borderRightColor: '#ffc107',
-  }),
+  tooltipArrowWarning: {
+    borderTopColor: theme.colors.warning,
+    borderBottomColor: theme.colors.warning,
+    borderLeftColor: theme.colors.warning,
+    borderRightColor: theme.colors.warning,
+  },
 
-  /**
-   * Tooltip arrow styles - error variant
-   */
-  tooltipArrowError: css.create({
-    borderTopColor: '#dc3545',
-    borderBottomColor: '#dc3545',
-    borderLeftColor: '#dc3545',
-    borderRightColor: '#dc3545',
-  }),
+  tooltipArrowError: {
+    borderTopColor: theme.colors.error,
+    borderBottomColor: theme.colors.error,
+    borderLeftColor: theme.colors.error,
+    borderRightColor: theme.colors.error,
+  },
 
-  /**
-   * Tooltip arrow styles - info variant
-   */
-  tooltipArrowInfo: css.create({
-    borderTopColor: '#17a2b8',
-    borderBottomColor: '#17a2b8',
-    borderLeftColor: '#17a2b8',
-    borderRightColor: '#17a2b8',
-  }),
+  tooltipArrowInfo: {
+    borderTopColor: theme.colors.info,
+    borderBottomColor: theme.colors.info,
+    borderLeftColor: theme.colors.info,
+    borderRightColor: theme.colors.info,
+  },
 
-  /**
-   * Tooltip visible state
-   */
-  tooltipVisible: css.create({
-    opacity: 1,
-    visibility: 'visible',
-    pointerEvents: 'auto',
-  }),
+  // State styles (consolidated from native + RSD)
+  tooltipInteractive: {
+    cursor: 'pointer',
+  },
 
-  /**
-   * Tooltip disabled state
-   */
-  tooltipDisabled: css.create({
+  tooltipHovered: {
+    opacity: 0.8,
+  },
+
+  tooltipFocused: {
+    borderWidth: '2px',
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.sm,
+    outline: '2px solid ' + theme.colors.primary,
+    outlineOffset: '2px',
+  },
+
+  tooltipError: {
+    borderColor: theme.colors.error,
+    borderWidth: '1px',
+  },
+
+  tooltipDisabled: {
     opacity: 0.5,
     pointerEvents: 'none',
     cursor: 'not-allowed',
+  },
+
+  // Mobile responsive styles (consolidated from native + RSD)
+  tooltipMobile: {
+    maxWidth: '250px',
+    minWidth: '80px',
+    fontSize: theme.typography.fontSizeMd + "px",
+    padding: theme.spacing.md + "px " + theme.spacing.lg + "px",
+  },
+
+  // Error fallback styles (consolidated from native + RSD)
+  tooltipErrorFallback: {
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    padding: theme.spacing.md + "px",
+    borderRadius: theme.radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    display: 'flex',
+  },
+
+  // Placement styles (consolidated from native + RSD)
+  tooltipPlacementTop: {
+    bottom: '100%',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    marginBottom: theme.spacing.xs + "px",
+  },
+
+  tooltipPlacementBottom: {
+    top: '100%',
+    left: '50%',
+    transform: 'translateX(-50%)',
+    marginTop: theme.spacing.xs + "px",
+  },
+
+  tooltipPlacementLeft: {
+    right: '100%',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    marginRight: theme.spacing.xs + "px",
+  },
+
+  tooltipPlacementRight: {
+    left: '100%',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    marginLeft: theme.spacing.xs + "px",
+  },
+
+  // Animation styles (consolidated from native + RSD)
+  tooltipFadeIn: {
+    animation: 'tooltipFadeIn 0.2s ease-out',
+  },
+
+  tooltipFadeOut: {
+    animation: 'tooltipFadeOut 0.2s ease-out',
+  },
+
+  tooltipScaleIn: {
+    animation: 'tooltipScaleIn 0.2s ease-out',
+  },
+
+  tooltipScaleOut: {
+    animation: 'tooltipScaleOut 0.2s ease-out',
+  },
+
+  // Animation keyframes (consolidated from native + RSD)
+  '@keyframes tooltipFadeIn': {
+    '0%': {
+      opacity: 0,
+    },
+    '100%': {
+      opacity: 1,
+    },
+  },
+
+  '@keyframes tooltipFadeOut': {
+    '0%': {
+      opacity: 1,
+    },
+    '100%': {
+      opacity: 0,
+    },
+  },
+
+  '@keyframes tooltipScaleIn': {
+    '0%': {
+      opacity: 0,
+      transform: 'scale(0.8)',
+    },
+    '100%': {
+      opacity: 1,
+      transform: 'scale(1)',
+    },
+  },
+
+  '@keyframes tooltipScaleOut': {
+    '0%': {
+      opacity: 1,
+      transform: 'scale(1)',
+    },
+    '100%': {
+      opacity: 0,
+      transform: 'scale(0.8)',
+    },
+  },
+
+  // Dark mode support (consolidated from native + RSD)
+  darkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.background,
+      color: theme.colors.textPrimary,
+    },
+  },
+});
+
+/**
+ * Create dynamic styles for Tooltip component
+ */
+export const createRsdDynamicStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Custom placement
+  withPlacement: (placement: string, offset: [number, number] = [0, 0]) => {
+    const [xOffset, yOffset] = offset;
+
+    switch (placement) {
+      case 'top':
+        return {
+          bottom: '100%',
+          left: '50%',
+          transform: `translateX(-50%) translateY(${-yOffset}px)`,
+          marginBottom: theme.spacing.xs + "px",
+        };
+      case 'bottom':
+        return {
+          top: '100%',
+          left: '50%',
+          transform: `translateX(-50%) translateY(${yOffset}px)`,
+          marginTop: theme.spacing.xs + "px",
+        };
+      case 'left':
+        return {
+          right: '100%',
+          top: '50%',
+          transform: `translateY(-50%) translateX(${-xOffset}px)`,
+          marginRight: theme.spacing.xs + "px",
+        };
+      case 'right':
+        return {
+          left: '100%',
+          top: '50%',
+          transform: `translateY(-50%) translateX(${xOffset}px)`,
+          marginLeft: theme.spacing.xs + "px",
+        };
+      default:
+        return {};
+    }
+  },
+
+  // Custom width
+  withWidth: (width: string | number) => ({
+    width: typeof width === 'number' ? `${width}px` : width,
+    maxWidth: typeof width === 'number' ? `${width}px` : width,
   }),
 
-  /**
-   * Tooltip hover state
-   */
-  tooltipHover: css.create({
-    transform: 'scale(1.02)',
-    transition: 'transform 0.2s ease-out',
+  // Custom background color
+  withBackgroundColor: (color: string) => ({
+    backgroundColor: color,
   }),
 
-  /**
-   * Tooltip focus state
-   */
-  tooltipFocus: css.create({
-    outline: '2px solid #007acc',
-    outlineOffset: '2px',
+  // Custom text color
+  withTextColor: (color: string) => ({
+    color: color,
   }),
 
-  /**
-   * Tooltip mobile styles
-   */
-  tooltipMobile: css.create({
-    fontSize: '16px',
-    padding: '12px 20px',
-    maxWidth: '280px',
+  // Custom border radius
+  withBorderRadius: (radius: string | number) => ({
+    borderRadius: typeof radius === 'number' ? `${radius}px` : radius,
   }),
-};
+
+  // Custom padding
+  withPadding: (padding: string | number) => ({
+    padding: typeof padding === 'number' ? `${padding}px` : padding,
+  }),
+
+  // Custom font size
+  withFontSize: (size: string | number) => ({
+    fontSize: typeof size === 'number' ? `${size}px` : size,
+  }),
+
+  // Custom shadow
+  withShadow: (shadow: string) => ({
+    boxShadow: shadow,
+  }),
+
+  // Custom z-index
+  withZIndex: (zIndex: number) => ({
+    zIndex: zIndex,
+  }),
+});

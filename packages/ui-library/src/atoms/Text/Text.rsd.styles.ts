@@ -1,12 +1,13 @@
 /**
- * Text RSD Styles
+ * Text Consolidated RSD Styles
  *
- * React Strict DOM styles using css.create with library-agnostic tokens.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
  * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
  * Uses ColorTokens, TypographyTokens, SpacingTokens, RadiusTokens from core theming.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
@@ -14,117 +15,130 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * Create RSD styles for Text component
+ * Create consolidated RSD styles for Text component
+ * Merges universal patterns from native and RSD implementations
  */
 export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
   return css.create({
-    // Base text styles
+    // Base text styles (consolidated from native + RSD)
     base: {
       display: 'block',
       margin: 0,
+      padding: 0,
       boxSizing: 'border-box',
       color: theme.colors.textPrimary,
       fontFamily: theme.typography.fontFamilyPrimary,
-      lineHeight: theme.typography.lineHeightNormal,
+      fontSize: theme.typography.fontSizeMd,
+      fontWeight: '400',
+      lineHeight: theme.typography.lineHeightMd,
+      letterSpacing: 0,
       transition: 'color 0.2s ease, opacity 0.2s ease',
     },
 
-    // Typography variants
+    // Typography variants (consolidated from native + RSD)
     h1: {
-      fontSize: theme.typography.fontSize2xl,
-      fontWeight: theme.typography.fontWeightBold,
+      fontSize: theme.typography.fontSize3xl,
+      fontWeight: '700',
       lineHeight: theme.typography.lineHeightTight,
-      letterSpacing: '-0.025em',
+      letterSpacing: '-0.5px',
     },
 
     h2: {
-      fontSize: theme.typography.fontSizeXl,
-      fontWeight: theme.typography.fontWeightSemibold,
+      fontSize: theme.typography.fontSize2xl,
+      fontWeight: '600',
       lineHeight: theme.typography.lineHeightTight,
-      letterSpacing: '-0.025em',
+      letterSpacing: '-0.25px',
     },
 
     h3: {
-      fontSize: theme.typography.fontSizeLg,
-      fontWeight: theme.typography.fontWeightSemibold,
-      lineHeight: theme.typography.lineHeightNormal,
-      letterSpacing: '-0.025em',
+      fontSize: theme.typography.fontSizeXl,
+      fontWeight: '600',
+      lineHeight: theme.typography.lineHeightMd,
+      letterSpacing: '-0.25px',
     },
 
     h4: {
-      fontSize: theme.typography.fontSizeMd,
-      fontWeight: theme.typography.fontWeightMedium,
-      lineHeight: theme.typography.lineHeightNormal,
+      fontSize: theme.typography.fontSizeLg,
+      fontWeight: '500',
+      lineHeight: theme.typography.lineHeightMd,
+      letterSpacing: 0,
     },
 
     h5: {
-      fontSize: theme.typography.fontSizeSm,
-      fontWeight: theme.typography.fontWeightMedium,
-      lineHeight: theme.typography.lineHeightNormal,
+      fontSize: theme.typography.fontSizeMd,
+      fontWeight: '500',
+      lineHeight: theme.typography.lineHeightMd,
+      letterSpacing: 0,
     },
 
     h6: {
-      fontSize: theme.typography.fontSizeSm,
-      fontWeight: theme.typography.fontWeightBold,
-      lineHeight: theme.typography.lineHeightNormal,
+      fontSize: theme.typography.fontSizeMd,
+      fontWeight: '700',
+      lineHeight: theme.typography.lineHeightMd,
+      letterSpacing: 0,
     },
 
+    // Body text variants (from native)
     body1: {
       fontSize: theme.typography.fontSizeMd,
-      fontWeight: theme.typography.fontWeightNormal,
-      lineHeight: theme.typography.lineHeightNormal,
+      fontWeight: '400',
+      lineHeight: theme.typography.lineHeightMd,
+      letterSpacing: 0,
     },
 
     body2: {
       fontSize: theme.typography.fontSizeSm,
-      fontWeight: theme.typography.fontWeightNormal,
+      fontWeight: '400',
       lineHeight: theme.typography.lineHeightRelaxed,
+      letterSpacing: 0,
     },
 
+    // Small text variants (from native)
     caption: {
       fontSize: theme.typography.fontSizeXs,
-      fontWeight: theme.typography.fontWeightNormal,
-      lineHeight: theme.typography.lineHeightNormal,
+      fontWeight: '400',
+      lineHeight: theme.typography.lineHeightMd,
+      letterSpacing: '0.25px',
       color: theme.colors.textSecondary,
     },
 
     overlineVariant: {
       fontSize: theme.typography.fontSizeXs,
-      fontWeight: theme.typography.fontWeightMedium,
-      lineHeight: theme.typography.lineHeightNormal,
+      fontWeight: '500',
+      lineHeight: theme.typography.lineHeightMd,
+      letterSpacing: '0.1px',
       textTransform: 'uppercase',
-      letterSpacing: '0.1em',
       color: theme.colors.textSecondary,
     },
 
-    // Font weights
-    thin: { fontWeight: theme.typography.fontWeightLight },
-    light: { fontWeight: theme.typography.fontWeightLight },
-    normalWeight: { fontWeight: theme.typography.fontWeightNormal },
-    medium: { fontWeight: theme.typography.fontWeightMedium },
-    semibold: { fontWeight: theme.typography.fontWeightSemibold },
-    bold: { fontWeight: theme.typography.fontWeightBold },
-    extrabold: { fontWeight: theme.typography.fontWeightBold },
-    black: { fontWeight: theme.typography.fontWeightBold },
+    // Font weight variants (from native)
+    thin: { fontWeight: '100' },
+    light: { fontWeight: '300' },
+    normalWeight: { fontWeight: '400' },
+    medium: { fontWeight: '500' },
+    semibold: { fontWeight: '600' },
+    bold: { fontWeight: '700' },
+    extrabold: { fontWeight: '800' },
+    black: { fontWeight: '900' },
 
-    // Text alignment
+    // Text alignment (from native)
     left: { textAlign: 'left' },
     center: { textAlign: 'center' },
     right: { textAlign: 'right' },
     justify: { textAlign: 'justify' },
 
-    // Text transformation
+    // Text transformation (from native)
     noneTransform: { textTransform: 'none' },
     capitalize: { textTransform: 'capitalize' },
     uppercase: { textTransform: 'uppercase' },
     lowercase: { textTransform: 'lowercase' },
 
-    // Text decoration
+    // Text decoration (from native)
     underline: { textDecoration: 'underline' },
     overlineDecoration: { textDecoration: 'overline' },
     lineThrough: { textDecoration: 'line-through' },
 
-    // Text colors
+    // Text colors (consolidated from both)
     primary: { color: theme.colors.textPrimary },
     secondary: { color: theme.colors.textSecondary },
     tertiary: { color: theme.colors.textSecondary },
@@ -133,49 +147,17 @@ export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
     warning: { color: theme.colors.warning },
     error: { color: theme.colors.error },
     info: { color: theme.colors.info },
+    muted: { color: theme.colors.textMuted },
 
-    // Brand colors (using theme colors)
-    brand50: { color: theme.colors.neutral },
-    brand100: { color: theme.colors.neutral },
-    brand200: { color: theme.colors.neutral },
-    brand300: { color: theme.colors.neutral },
-    brand400: { color: theme.colors.primary },
-    brand500: { color: theme.colors.primary },
-    brand600: { color: theme.colors.primary },
-    brand700: { color: theme.colors.primary },
-    brand800: { color: theme.colors.primary },
-    brand900: { color: theme.colors.primary },
+    // Size variants (from RSD)
+    xs: { fontSize: theme.typography.fontSizeXs },
+    sm: { fontSize: theme.typography.fontSizeSm },
+    md: { fontSize: theme.typography.fontSizeMd },
+    lg: { fontSize: theme.typography.fontSizeLg },
+    xl: { fontSize: theme.typography.fontSizeXl },
+    '2xl': { fontSize: theme.typography.fontSize2xl },
 
-    // Truncation
-    truncate: {
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-    },
-
-    // Line clamping
-    lineClamp: {
-      display: '-webkit-box',
-      WebkitBoxOrient: 'vertical',
-      overflow: 'hidden',
-    },
-
-    // Interactive states
-    hover: {
-      opacity: 0.8,
-      cursor: 'pointer',
-    },
-
-    focus: {
-      outline: `2px solid ${theme.colors.primary}`,
-      outlineOffset: '2px',
-      borderRadius: theme.radius.sm,
-    },
-
-    active: {
-      opacity: 0.7,
-    },
-
+    // State variants
     disabled: {
       opacity: 0.5,
       cursor: 'not-allowed',
@@ -189,11 +171,13 @@ export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
     },
 
     // Semantic text styles
-    muted: {
+    mutedStyle: {
       color: theme.colors.textSecondary,
       fontStyle: 'italic',
+      opacity: 0.7,
     },
 
+    // Code styles
     code: {
       fontFamily: theme.typography.fontFamilyMono,
       backgroundColor: theme.colors.neutral,
@@ -215,14 +199,6 @@ export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
       fontStyle: 'italic',
       color: theme.colors.textSecondary,
     },
-
-    // Size variants
-    xs: { fontSize: theme.typography.fontSizeXs },
-    sm: { fontSize: theme.typography.fontSizeSm },
-    md: { fontSize: theme.typography.fontSizeMd },
-    lg: { fontSize: theme.typography.fontSizeLg },
-    xl: { fontSize: theme.typography.fontSizeXl },
-    '2xl': { fontSize: theme.typography.fontSize2xl },
 
     // Line height variants
     tightLineHeight: { lineHeight: theme.typography.lineHeightTight },

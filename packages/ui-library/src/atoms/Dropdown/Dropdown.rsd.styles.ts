@@ -1,276 +1,269 @@
 /**
- * Dropdown RSD Styles
+ * Dropdown Consolidated RSD Styles
  *
- * React Strict DOM styles for Dropdown component using css.create.
- * Provides comprehensive styling for all dropdown variants and states.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
+ * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
 import type { ThemeTokens } from '@quiet-space/core-theming';
-import { THEME_DEFAULTS } from '@quiet-space/core-theming'
+import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * Dropdown RSD Styles
- * 
- * Comprehensive styling system for dropdown components
- * using React Strict DOM css.create for universal compatibility.
+ * Create consolidated RSD styles for Dropdown component
+ * Merges universal patterns from native and RSD implementations
  */
-export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
-  /**
-   * Base dropdown container styles
-   */
-  dropdownContainer: css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Base dropdown container styles (consolidated from native + RSD)
+  dropdownContainer: {
     position: 'relative',
     display: 'inline-block',
     width: '100%',
-  }),
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+  },
 
-  /**
-   * Dropdown trigger styles
-   */
-  dropdownTrigger: css.create({
+  // Dropdown trigger styles (consolidated from native + RSD)
+  dropdownTrigger: {
     position: 'relative',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
-    height: '40px',
-    padding: '8px 12px',
-    border: '1px solid ' + theme.colors.border,
-    borderRadius: theme.radius.sm,
+    height: '44px',
+    padding: theme.spacing.sm + "px " + theme.spacing.md + "px",
+    border: `1px solid ${theme.colors.border}`,
+    borderRadius: theme.radius.md,
     backgroundColor: theme.colors.background,
-    fontSize: '14px',
-    lineHeight: '1.4',
+    fontSize: theme.typography.fontSizeMd,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightNormal,
     color: theme.colors.textPrimary,
     cursor: 'pointer',
-    transition: 'all 0.2s ease',
+    transition: 'all 0.2s ease-in-out',
     outline: 'none',
-  }),
+    textAlign: 'left',
+  },
 
-  /**
-   * Dropdown trigger styles - focused state
-   */
-  dropdownTriggerFocused: css.create({
-    borderColor: '#007acc',
-    boxShadow: '0 0 0 3px rgba(0, 122, 204, 0.2)',
-  }),
+  // Dropdown trigger size variants (consolidated from native + RSD)
+  dropdownTriggerXs: {
+    padding: theme.spacing.xs + "px " + theme.spacing.sm + "px",
+    minHeight: '32px',
+    fontSize: theme.typography.fontSizeXs,
+    fontWeight: theme.typography.fontWeightMedium,
+  },
 
-  /**
-   * Dropdown trigger styles - disabled state
-   */
-  dropdownTriggerDisabled: css.create({
-    backgroundColor: theme.colors.background,
-    borderColor: '#e9ecef',
-    color: theme.colors.textPrimary,
-    cursor: 'not-allowed',
-    opacity: 0.6,
-  }),
+  dropdownTriggerSm: {
+    padding: theme.spacing.sm + "px " + theme.spacing.sm + "px",
+    minHeight: '36px',
+    fontSize: theme.typography.fontSizeSm,
+    fontWeight: theme.typography.fontWeightMedium,
+  },
 
-  /**
-   * Dropdown trigger styles - error state
-   */
-  dropdownTriggerError: css.create({
-    borderColor: '#dc3545',
-    backgroundColor: theme.colors.background,
-  }),
+  dropdownTriggerLg: {
+    padding: theme.spacing.md + "px " + theme.spacing.lg + "px",
+    minHeight: '52px',
+    fontSize: theme.typography.fontSizeLg,
+    fontWeight: theme.typography.fontWeightMedium,
+  },
 
-  /**
-   * Dropdown trigger styles - outlined variant
-   */
-  dropdownTriggerOutlined: css.create({
+  dropdownTriggerXl: {
+    padding: theme.spacing.lg + "px " + theme.spacing.xl + "px",
+    minHeight: '60px',
+    fontSize: theme.typography.fontSizeXl,
+    fontWeight: theme.typography.fontWeightMedium,
+  },
+
+  // Dropdown trigger variants (consolidated from native + RSD)
+  dropdownTriggerOutlined: {
     backgroundColor: 'transparent',
     borderWidth: '2px',
-  }),
+  },
 
-  /**
-   * Dropdown trigger styles - filled variant
-   */
-  dropdownTriggerFilled: css.create({
-    backgroundColor: theme.colors.background,
+  dropdownTriggerFilled: {
+    backgroundColor: theme.colors.surface,
     borderColor: 'transparent',
-  }),
+  },
 
-  /**
-   * Dropdown trigger styles - minimal variant
-   */
-  dropdownTriggerMinimal: css.create({
+  dropdownTriggerMinimal: {
     border: 'none',
     backgroundColor: 'transparent',
     padding: '0',
     height: 'auto',
-  }),
+  },
 
-  /**
-   * Dropdown trigger text styles
-   */
-  dropdownTriggerText: css.create({
+  // Dropdown trigger states (consolidated from native + RSD)
+  dropdownTriggerFocused: {
+    borderColor: theme.colors.primary,
+    borderWidth: '2px',
+    boxShadow: `0 0 0 3px ${theme.colors.primary}30`,
+  },
+
+  dropdownTriggerDisabled: {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
+    color: theme.colors.textSecondary,
+    cursor: 'not-allowed',
+    opacity: 0.6,
+  },
+
+  dropdownTriggerError: {
+    borderColor: theme.colors.error,
+    borderWidth: '2px',
+  },
+
+  // Dropdown trigger text styles (consolidated from native + RSD)
+  dropdownTriggerText: {
     flex: 1,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
-  }),
-
-  /**
-   * Dropdown trigger placeholder text
-   */
-  dropdownTriggerPlaceholder: css.create({
+    fontSize: theme.typography.fontSizeMd,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightNormal,
     color: theme.colors.textPrimary,
-  }),
+    textAlign: 'left',
+  },
 
-  /**
-   * Dropdown arrow styles
-   */
-  dropdownArrow: css.create({
+  dropdownTriggerPlaceholder: {
+    color: theme.colors.textSecondary,
+    fontStyle: 'italic',
+  },
+
+  // Dropdown arrow styles (consolidated from native + RSD)
+  dropdownArrow: {
     width: '0',
     height: '0',
-    borderLeft: '4px solid transparent',
-    borderRight: '4px solid transparent',
-    borderTop: '4px solid #333333',
-    marginLeft: '8px',
-    transition: 'transform 0.2s ease',
-    flexShrink: 0,
-  }),
-
-  /**
-   * Dropdown arrow styles - open state
-   */
-  dropdownArrowOpen: css.create({
-    transform: 'rotate(180deg)',
-  }),
-
-  /**
-   * Dropdown arrow styles - disabled state
-   */
-  dropdownArrowDisabled: css.create({
-    borderTopColor: '#6c757d',
-  }),
-
-  /**
-   * Small size variants
-   */
-  dropdownTriggerSm: css.create({
-    height: '32px',
-    padding: '6px 10px',
-    fontSize: '12px',
-  }),
-
-  dropdownArrowSm: css.create({
-    borderLeftWidth: '3px',
-    borderRightWidth: '3px',
-    borderTopWidth: '3px',
-  }),
-
-  /**
-   * Large size variants
-   */
-  dropdownTriggerLg: css.create({
-    height: '48px',
-    padding: '10px 14px',
-    fontSize: '16px',
-  }),
-
-  dropdownArrowLg: css.create({
-    borderLeftWidth: '5px',
-    borderRightWidth: '5px',
-    borderTopWidth: '5px',
-  }),
-
-  /**
-   * Extra small size variants
-   */
-  dropdownTriggerXs: css.create({
-    height: '28px',
-    padding: '4px 8px',
-    fontSize: '11px',
-  }),
-
-  dropdownArrowXs: css.create({
-    borderLeftWidth: '2px',
-    borderRightWidth: '2px',
-    borderTopWidth: '2px',
-  }),
-
-  /**
-   * Extra large size variants
-   */
-  dropdownTriggerXl: css.create({
-    height: '56px',
-    padding: '12px 16px',
-    fontSize: '18px',
-  }),
-
-  dropdownArrowXl: css.create({
+    borderStyle: 'solid',
     borderLeftWidth: '6px',
     borderRightWidth: '6px',
     borderTopWidth: '6px',
-  }),
+    borderBottomWidth: '0',
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderTopColor: theme.colors.textSecondary,
+    marginLeft: theme.spacing.sm + "px",
+    transition: 'transform 0.2s ease-in-out',
+    flexShrink: 0,
+  },
 
-  /**
-   * Dropdown menu styles
-   */
-  dropdownMenu: css.create({
+  // Dropdown arrow size variants (from RSD)
+  dropdownArrowXs: {
+    borderLeftWidth: '2px',
+    borderRightWidth: '2px',
+    borderTopWidth: '2px',
+  },
+
+  dropdownArrowSm: {
+    borderLeftWidth: '3px',
+    borderRightWidth: '3px',
+    borderTopWidth: '3px',
+  },
+
+  dropdownArrowLg: {
+    borderLeftWidth: '5px',
+    borderRightWidth: '5px',
+    borderTopWidth: '5px',
+  },
+
+  dropdownArrowXl: {
+    borderLeftWidth: '6px',
+    borderRightWidth: '6px',
+    borderTopWidth: '6px',
+  },
+
+  // Dropdown arrow states (consolidated from native + RSD)
+  dropdownArrowOpen: {
+    transform: 'rotate(180deg)',
+  },
+
+  dropdownArrowDisabled: {
+    borderTopColor: theme.colors.textSecondary,
+  },
+
+  // Dropdown clear button styles (consolidated from native + RSD)
+  dropdownClearButton: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '20px',
+    height: '20px',
+    borderRadius: '10px',
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.textSecondary,
+    fontSize: '16px',
+    fontWeight: 'bold',
+    marginLeft: theme.spacing.sm + "px",
+    cursor: 'pointer',
+    background: 'none',
+    border: 'none',
+    padding: '4px',
+    transition: 'color 0.2s ease',
+  },
+
+  dropdownClearButtonHover: {
+    color: theme.colors.textPrimary,
+  },
+
+  // Dropdown menu styles (from RSD)
+  dropdownMenu: {
     position: 'absolute',
-    zIndex: 1000,
+    zIndex: '1000',
     backgroundColor: theme.colors.background,
-    border: '1px solid ' + theme.colors.border,
-    borderRadius: theme.radius.sm,
+    border: `1px solid ${theme.colors.border}`,
+    borderRadius: theme.radius.md,
     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
     minWidth: '100%',
     maxHeight: '200px',
     overflowY: 'auto',
     display: 'none',
-  }),
+  },
 
-  /**
-   * Dropdown menu styles - open state
-   */
-  dropdownMenuOpen: css.create({
+  dropdownMenuOpen: {
     display: 'block',
-  }),
+  },
 
-  /**
-   * Dropdown menu styles - positioned variants
-   */
-  dropdownMenuBottomLeft: css.create({
+  // Dropdown menu positioning variants (from RSD)
+  dropdownMenuBottomLeft: {
     top: '100%',
     left: '0',
-    marginTop: '4px',
-  }),
+    marginTop: theme.spacing.xs + "px",
+  },
 
-  dropdownMenuBottomRight: css.create({
+  dropdownMenuBottomRight: {
     top: '100%',
     right: '0',
-    marginTop: '4px',
-  }),
+    marginTop: theme.spacing.xs + "px",
+  },
 
-  dropdownMenuTopLeft: css.create({
+  dropdownMenuTopLeft: {
     bottom: '100%',
     left: '0',
-    marginBottom: '4px',
-  }),
+    marginBottom: theme.spacing.xs + "px",
+  },
 
-  dropdownMenuTopRight: css.create({
+  dropdownMenuTopRight: {
     bottom: '100%',
     right: '0',
-    marginBottom: '4px',
-  }),
+    marginBottom: theme.spacing.xs + "px",
+  },
 
-  dropdownMenuCenter: css.create({
+  dropdownMenuCenter: {
     top: '50%',
     left: '50%',
     transform: 'translate(-50%, -50%)',
-  }),
+  },
 
-  /**
-   * Dropdown option styles
-   */
-  dropdownOption: css.create({
-    padding: '8px 12px',
-    fontSize: '14px',
-    lineHeight: '1.4',
+  // Dropdown option styles (from RSD)
+  dropdownOption: {
+    padding: theme.spacing.sm + "px " + theme.spacing.md + "px",
+    fontSize: theme.typography.fontSizeMd,
+    lineHeight: theme.typography.lineHeightNormal,
     color: theme.colors.textPrimary,
     cursor: 'pointer',
     border: 'none',
@@ -280,172 +273,112 @@ export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     transition: 'background-color 0.2s ease',
     display: 'flex',
     alignItems: 'center',
-    gap: '8px',
-  }),
+    gap: theme.spacing.sm + "px",
+  },
 
-  /**
-   * Dropdown option styles - hover state
-   */
-  dropdownOptionHover: css.create({
-    backgroundColor: theme.colors.background,
-  }),
+  dropdownOptionHover: {
+    backgroundColor: theme.colors.surface,
+  },
 
-  /**
-   * Dropdown option styles - selected state
-   */
-  dropdownOptionSelected: css.create({
-    backgroundColor: theme.colors.background,
-    color: theme.colors.textPrimary,
-  }),
+  dropdownOptionSelected: {
+    backgroundColor: theme.colors.primary,
+    color: '#ffffff',
+  },
 
-  /**
-   * Dropdown option styles - disabled state
-   */
-  dropdownOptionDisabled: css.create({
-    color: theme.colors.textPrimary,
+  dropdownOptionDisabled: {
+    color: theme.colors.textSecondary,
     cursor: 'not-allowed',
     opacity: 0.6,
-  }),
+  },
 
-  /**
-   * Dropdown option text styles
-   */
-  dropdownOptionText: css.create({
+  // Dropdown option content styles (from RSD)
+  dropdownOptionText: {
     flex: 1,
-  }),
+  },
 
-  /**
-   * Dropdown option description styles
-   */
-  dropdownOptionDescription: css.create({
-    fontSize: '12px',
-    color: theme.colors.textPrimary,
+  dropdownOptionDescription: {
+    fontSize: theme.typography.fontSizeSm,
+    color: theme.colors.textSecondary,
     marginTop: '2px',
-  }),
+  },
 
-  /**
-   * Dropdown option description styles - selected state
-   */
-  dropdownOptionDescriptionSelected: css.create({
+  dropdownOptionDescriptionSelected: {
     color: 'rgba(255, 255, 255, 0.8)',
-  }),
+  },
 
-  /**
-   * Dropdown option icon styles
-   */
-  dropdownOptionIcon: css.create({
+  dropdownOptionIcon: {
     width: '16px',
     height: '16px',
     flexShrink: 0,
-  }),
+  },
 
-  /**
-   * Dropdown option checkbox styles (for multiple selection)
-   */
-  dropdownOptionCheckbox: css.create({
+  // Dropdown option checkbox styles (from RSD)
+  dropdownOptionCheckbox: {
     width: '16px',
     height: '16px',
-    border: '1px solid ' + theme.colors.border,
+    border: `1px solid ${theme.colors.border}`,
     borderRadius: theme.radius.sm,
-    marginRight: '8px',
+    marginRight: theme.spacing.sm + "px",
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-  }),
+  },
 
-  /**
-   * Dropdown option checkbox styles - checked state
-   */
-  dropdownOptionCheckboxChecked: css.create({
-    backgroundColor: theme.colors.background,
-    borderColor: '#007acc',
-  }),
+  dropdownOptionCheckboxChecked: {
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
+  },
 
-  /**
-   * Dropdown option checkbox checkmark
-   */
-  dropdownOptionCheckboxCheckmark: css.create({
+  dropdownOptionCheckboxCheckmark: {
     width: '8px',
     height: '8px',
     border: 'solid #ffffff',
     borderWidth: '0 2px 2px 0',
     transform: 'rotate(45deg)',
-  }),
+  },
 
-  /**
-   * Dropdown group styles
-   */
-  dropdownGroup: css.create({
-    padding: '8px 12px 4px 12px',
-    fontSize: '12px',
-    fontWeight: '600',
-    color: theme.colors.textPrimary,
+  // Dropdown group styles (from RSD)
+  dropdownGroup: {
+    padding: theme.spacing.sm + "px " + theme.spacing.md + "px 4px " + theme.spacing.md + "px",
+    fontSize: theme.typography.fontSizeSm,
+    fontWeight: theme.typography.fontWeightSemibold,
+    color: theme.colors.textSecondary,
     textTransform: 'uppercase',
     letterSpacing: '0.5px',
-    borderBottom: '1px solid #e9ecef',
+    borderBottom: `1px solid ${theme.colors.border}`,
     marginBottom: '4px',
-  }),
+  },
 
-  /**
-   * Dropdown search input styles
-   */
-  dropdownSearch: css.create({
+  // Dropdown search input styles (from RSD)
+  dropdownSearch: {
     width: '100%',
-    padding: '8px 12px',
+    padding: theme.spacing.sm + "px " + theme.spacing.md + "px",
     border: 'none',
-    borderBottom: '1px solid #e9ecef',
-    fontSize: '14px',
+    borderBottom: `1px solid ${theme.colors.border}`,
+    fontSize: theme.typography.fontSizeMd,
     outline: 'none',
-  }),
+  },
 
-  /**
-   * Dropdown clear button styles
-   */
-  dropdownClearButton: css.create({
-    background: 'none',
-    border: 'none',
-    color: theme.colors.textPrimary,
-    cursor: 'pointer',
-    padding: '4px',
-    borderRadius: theme.radius.sm,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: '4px',
-    transition: 'color 0.2s ease',
-  }),
-
-  /**
-   * Dropdown clear button styles - hover state
-   */
-  dropdownClearButtonHover: css.create({
-    color: theme.colors.textPrimary,
-  }),
-
-  /**
-   * Loading state styles
-   */
-  dropdownLoading: css.create({
+  // Loading state styles (from RSD)
+  dropdownLoading: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: '40px',
-  }),
+  },
 
-  dropdownLoadingPlaceholder: css.create({
+  dropdownLoadingPlaceholder: {
     width: '100%',
     height: '40px',
-    border: '1px solid ' + theme.colors.border,
+    border: `1px solid ${theme.colors.border}`,
     borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.background,
+    backgroundColor: theme.colors.surface,
     position: 'relative',
     overflow: 'hidden',
-  }),
+  },
 
-  /**
-   * Animation keyframes
-   */
+  // Animation keyframes (from RSD)
   dropdownAnimation: css.keyframes({
     '0%': {
       opacity: 0,
@@ -457,75 +390,66 @@ export const createStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     },
   }),
 
-  /**
-   * Animation styles
-   */
-  dropdownAnimated: css.create({
+  // Animation styles (from RSD)
+  dropdownAnimated: {
     animation: 'dropdownAnimation 0.2s ease-out',
-  }),
+  },
 
-  /**
-   * Hover state styles
-   */
-  dropdownHover: css.create({
-    borderColor: '#007acc',
-  }),
+  // Interactive states (from RSD)
+  dropdownHover: {
+    borderColor: theme.colors.primary,
+  },
 
-  /**
-   * Active state styles
-   */
-  dropdownActive: css.create({
-    borderColor: '#0056b3',
-    boxShadow: '0 0 0 3px rgba(0, 122, 204, 0.3)',
-  }),
+  dropdownActive: {
+    borderColor: theme.colors.primary,
+    boxShadow: `0 0 0 3px ${theme.colors.primary}40`,
+  },
 
-  /**
-   * Mobile responsive styles
-   */
-  dropdownMobile: css.create({
+  // Mobile responsive styles (from RSD)
+  dropdownMobile: {
     minHeight: '44px',
-  }),
+  },
 
-  dropdownTriggerMobile: css.create({
+  dropdownTriggerMobile: {
     minHeight: '44px',
-    fontSize: '16px',
-  }),
+    fontSize: theme.typography.fontSizeMd,
+  },
 
-  /**
-   * Screen reader only styles
-   */
-  dropdownSrOnly: css.create({
+  // Accessibility styles (from RSD)
+  dropdownSrOnly: {
     position: 'absolute',
     width: '1px',
     height: '1px',
-    padding: 0,
+    padding: '0',
     margin: '-1px',
     overflow: 'hidden',
     clip: 'rect(0, 0, 0, 0)',
     whiteSpace: 'nowrap',
-    border: 0,
-  }),
+    border: '0',
+  },
 
-  /**
-   * Focus indicator styles
-   */
-  dropdownFocusIndicator: css.create({
+  dropdownFocusIndicator: {
     position: 'absolute',
     top: '-2px',
     left: '-2px',
     right: '-2px',
     bottom: '-2px',
-    border: '2px solid #007acc',
+    border: `2px solid ${theme.colors.primary}`,
     borderRadius: theme.radius.sm,
     pointerEvents: 'none',
     opacity: 0,
     transition: 'opacity 0.2s ease',
-  }),
+  },
 
-  /**
-   * Focus indicator styles - visible state
-   */
-  dropdownFocusIndicatorVisible: css.create({
+  dropdownFocusIndicatorVisible: {
     opacity: 1,
-  }),
-};
+  },
+
+  // Dark mode support (from RSD)
+  darkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+    },
+  },
+});

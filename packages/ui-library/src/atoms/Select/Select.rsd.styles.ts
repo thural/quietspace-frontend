@@ -1,11 +1,13 @@
 /**
- * Select RSD Styles
+ * Select Consolidated RSD Styles
  *
- * React Strict DOM styles for Select component using css.create.
- * Provides comprehensive styling for all select variants and states.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
+ * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
@@ -13,207 +15,184 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * Select RSD Styles
- * 
- * Comprehensive styling system for select components
- * using React Strict DOM css.create for universal compatibility.
+ * Create consolidated RSD styles for Select component
+ * Merges universal patterns from native and RSD implementations
  */
-export const createSelectStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
-  /**
-   * Base select container styles
-   */
-  selectContainer: css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Base select container styles (consolidated from native + RSD)
+  selectContainer: {
     position: 'relative',
     width: '100%',
     display: 'flex',
     flexDirection: 'column',
-    gap: '4px',
-  }),
+    gap: theme.spacing.xs + "px",
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
+  },
 
-  /**
-   * Select wrapper styles
-   */
-  selectWrapper: css.create({
+  // Select wrapper styles (consolidated from native + RSD)
+  selectWrapper: {
     position: 'relative',
     display: 'inline-flex',
     alignItems: 'center',
     width: '100%',
-  }),
+    justifyContent: 'space-between',
+  },
 
-  /**
-   * Select input styles
-   */
-  selectInput: css.create({
+  // Select input styles (consolidated from native + RSD)
+  selectInput: {
     width: '100%',
-    height: '40px',
-    padding: '8px 32px 8px 12px',
-    border: '1px solid ' + theme.colors.border,
+    height: '44px',
+    padding: theme.spacing.sm + "px " + theme.spacing.lg + "px " + theme.spacing.sm + "px " + theme.spacing.md + "px",
+    border: `1px solid ${theme.colors.border}`,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.background,
-    fontSize: '14px',
-    lineHeight: '1.4',
+    fontSize: theme.typography.fontSizeMd,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightNormal,
     color: theme.colors.textPrimary,
     cursor: 'pointer',
     appearance: 'none',
-    transition: 'all 0.2s ease',
+    transition: 'all 0.2s ease-in-out',
     outline: 'none',
-  }),
+    textAlign: 'left',
+    minHeight: '44px',
+  },
 
-  /**
-   * Select input styles - focused state
-   */
-  selectInputFocused: css.create({
+  // Select input size variants (consolidated from native + RSD)
+  selectInputXs: {
+    fontSize: theme.typography.fontSizeXs,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightTight,
+    padding: theme.spacing.xs + "px " + theme.spacing.lg + "px " + theme.spacing.xs + "px " + theme.spacing.sm + "px",
+    minHeight: '32px',
+  },
+
+  selectInputSm: {
+    fontSize: theme.typography.fontSizeSm,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightTight,
+    padding: theme.spacing.sm + "px " + theme.spacing.lg + "px " + theme.spacing.sm + "px " + theme.spacing.sm + "px",
+    minHeight: '36px',
+  },
+
+  selectInputLg: {
+    fontSize: theme.typography.fontSizeLg,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightRelaxed,
+    padding: theme.spacing.md + "px " + theme.spacing.xl + "px " + theme.spacing.md + "px " + theme.spacing.lg + "px",
+    minHeight: '52px',
+  },
+
+  selectInputXl: {
+    fontSize: theme.typography.fontSizeXl,
+    fontWeight: theme.typography.fontWeightMedium,
+    lineHeight: theme.typography.lineHeightRelaxed,
+    padding: theme.spacing.lg + "px " + theme.spacing.xl + "px " + theme.spacing.lg + "px " + theme.spacing.xl + "px",
+    minHeight: '60px',
+  },
+
+  // Select input states (consolidated from native + RSD)
+  selectInputFocused: {
     borderColor: theme.colors.primary,
-    boxShadow: '0 0 0 3px rgba(0, 122, 204, 0.2)',
-  }),
+    borderWidth: '2px',
+    boxShadow: `0 0 0 3px ${theme.colors.primary}30`,
+  },
 
-  /**
-   * Select input styles - disabled state
-   */
-  selectInputDisabled: css.create({
-    backgroundColor: '#f8f9fa',
-    borderColor: '#e9ecef',
-    color: '#6c757d',
+  selectInputDisabled: {
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.border,
+    color: theme.colors.textSecondary,
     cursor: 'not-allowed',
     opacity: 0.6,
-  }),
+  },
 
-  /**
-   * Select input styles - error state
-   */
-  selectInputError: css.create({
-    borderColor: '#dc3545',
-    backgroundColor: '#f8d7da',
-  }),
+  selectInputError: {
+    borderColor: theme.colors.error,
+    borderWidth: '2px',
+  },
 
-  /**
-   * Select arrow styles
-   */
-  selectArrow: css.create({
+  // Select arrow styles (consolidated from native + RSD)
+  selectArrow: {
     position: 'absolute',
-    right: '12px',
+    right: theme.spacing.md + "px",
     top: '50%',
     transform: 'translateY(-50%)',
     width: '0',
     height: '0',
-    borderLeft: '4px solid transparent',
-    borderRight: '4px solid transparent',
-    borderTop: '4px solid #333333',
-    pointerEvents: 'none',
-    transition: 'transform 0.2s ease',
-  }),
-
-  /**
-   * Select arrow styles - disabled state
-   */
-  selectArrowDisabled: css.create({
-    borderTopColor: '#6c757d',
-  }),
-
-  /**
-   * Select arrow styles - open state
-   */
-  selectArrowOpen: css.create({
-    transform: 'translateY(-50%) rotate(180deg)',
-  }),
-
-  /**
-   * Small size variants
-   */
-  selectInputSm: css.create({
-    height: '32px',
-    padding: '6px 28px 6px 10px',
-    fontSize: '12px',
-  }),
-
-  selectArrowSm: css.create({
-    right: '10px',
-    borderLeftWidth: '3px',
-    borderRightWidth: '3px',
-    borderTopWidth: '3px',
-  }),
-
-  /**
-   * Large size variants
-   */
-  selectInputLg: css.create({
-    height: '48px',
-    padding: '10px 36px 10px 14px',
-    fontSize: '16px',
-  }),
-
-  selectArrowLg: css.create({
-    right: '14px',
-    borderLeftWidth: '5px',
-    borderRightWidth: '5px',
-    borderTopWidth: '5px',
-  }),
-
-  /**
-   * Extra small size variants
-   */
-  selectInputXs: css.create({
-    height: '28px',
-    padding: '4px 24px 4px 8px',
-    fontSize: '11px',
-  }),
-
-  selectArrowXs: css.create({
-    right: '8px',
-    borderLeftWidth: '2px',
-    borderRightWidth: '2px',
-    borderTopWidth: '2px',
-  }),
-
-  /**
-   * Extra large size variants
-   */
-  selectInputXl: css.create({
-    height: '56px',
-    padding: '12px 40px 12px 16px',
-    fontSize: '18px',
-  }),
-
-  selectArrowXl: css.create({
-    right: '16px',
+    borderStyle: 'solid',
     borderLeftWidth: '6px',
     borderRightWidth: '6px',
     borderTopWidth: '6px',
-  }),
+    borderBottomWidth: '0',
+    borderLeftColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderTopColor: theme.colors.textSecondary,
+    pointerEvents: 'none',
+    transition: 'transform 0.2s ease-in-out',
+  },
 
-  /**
-   * Dropdown container styles
-   */
-  selectDropdown: css.create({
+  // Select arrow size variants (from native + RSD)
+  selectArrowXs: {
+    borderLeftWidth: '4px',
+    borderRightWidth: '4px',
+    borderTopWidth: '4px',
+  },
+
+  selectArrowSm: {
+    borderLeftWidth: '5px',
+    borderRightWidth: '5px',
+    borderTopWidth: '5px',
+  },
+
+  selectArrowLg: {
+    borderLeftWidth: '7px',
+    borderRightWidth: '7px',
+    borderTopWidth: '7px',
+  },
+
+  selectArrowXl: {
+    borderLeftWidth: '8px',
+    borderRightWidth: '8px',
+    borderTopWidth: '8px',
+  },
+
+  // Select arrow states (consolidated from native + RSD)
+  selectArrowDisabled: {
+    borderTopColor: theme.colors.textSecondary,
+    opacity: 0.6,
+  },
+
+  selectArrowOpen: {
+    transform: 'translateY(-50%) rotate(180deg)',
+  },
+
+  // Dropdown container styles (from RSD)
+  selectDropdown: {
     position: 'absolute',
     top: '100%',
     left: '0',
     right: '0',
-    zIndex: 1000,
+    zIndex: '1000',
     backgroundColor: theme.colors.background,
-    border: '1px solid ' + theme.colors.border,
+    border: `1px solid ${theme.colors.border}`,
     borderRadius: theme.radius.md,
     boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)',
     maxHeight: '200px',
     overflowY: 'auto',
-    marginTop: '4px',
+    marginTop: theme.spacing.xs + "px",
     display: 'none',
-  }),
+  },
 
-  /**
-   * Dropdown container styles - open state
-   */
-  selectDropdownOpen: css.create({
+  selectDropdownOpen: {
     display: 'block',
-  }),
+  },
 
-  /**
-   * Dropdown option styles
-   */
-  selectOption: css.create({
-    padding: '8px 12px',
-    fontSize: '14px',
-    lineHeight: '1.4',
+  // Dropdown option styles (from RSD)
+  selectOption: {
+    padding: theme.spacing.sm + "px " + theme.spacing.md + "px",
+    fontSize: theme.typography.fontSizeMd,
+    lineHeight: theme.typography.lineHeightNormal,
     color: theme.colors.textPrimary,
     cursor: 'pointer',
     border: 'none',
@@ -221,92 +200,69 @@ export const createSelectStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     width: '100%',
     textAlign: 'left',
     transition: 'background-color 0.2s ease',
-  }),
+  },
 
-  /**
-   * Dropdown option styles - hover state
-   */
-  selectOptionHover: css.create({
-    backgroundColor: '#f8f9fa',
-  }),
+  selectOptionHover: {
+    backgroundColor: theme.colors.surface,
+  },
 
-  /**
-   * Dropdown option styles - selected state
-   */
-  selectOptionSelected: css.create({
-    backgroundColor: '#007acc',
+  selectOptionSelected: {
+    backgroundColor: theme.colors.primary,
     color: '#ffffff',
-  }),
+  },
 
-  /**
-   * Dropdown option styles - disabled state
-   */
-  selectOptionDisabled: css.create({
-    color: '#6c757d',
+  selectOptionDisabled: {
+    color: theme.colors.textSecondary,
     cursor: 'not-allowed',
     opacity: 0.6,
-  }),
+  },
 
-  /**
-   * Helper text styles
-   */
-  selectHelperText: css.create({
-    fontSize: '12px',
-    lineHeight: '1.4',
-    color: '#6c757d',
-    marginTop: '4px',
-  }),
+  // Helper text styles (from RSD)
+  selectHelperText: {
+    fontSize: theme.typography.fontSizeSm,
+    lineHeight: theme.typography.lineHeightNormal,
+    color: theme.colors.textSecondary,
+    marginTop: theme.spacing.xs + "px",
+  },
 
-  /**
-   * Helper text styles - error state
-   */
-  selectHelperTextError: css.create({
-    color: '#dc3545',
-  }),
+  selectHelperTextError: {
+    color: theme.colors.error,
+  },
 
-  /**
-   * Label styles
-   */
-  selectLabel: css.create({
-    fontSize: '14px',
-    lineHeight: '1.4',
+  // Label styles (from RSD)
+  selectLabel: {
+    fontSize: theme.typography.fontSizeMd,
+    lineHeight: theme.typography.lineHeightNormal,
     color: theme.colors.textPrimary,
-    fontWeight: '500',
-    marginBottom: '4px',
+    fontWeight: theme.typography.fontWeightMedium,
+    marginBottom: theme.spacing.xs + "px",
     display: 'block',
-  }),
+  },
 
-  /**
-   * Label styles - required indicator
-   */
-  selectLabelRequired: css.create({
-    color: '#dc3545',
-    marginLeft: '4px',
-  }),
+  selectLabelRequired: {
+    color: theme.colors.error,
+    marginLeft: theme.spacing.xs + "px",
+  },
 
-  /**
-   * Loading state styles
-   */
-  selectLoading: css.create({
+  // Loading state styles (from RSD)
+  selectLoading: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: '40px',
-  }),
+  },
 
-  selectLoadingPlaceholder: css.create({
+  selectLoadingPlaceholder: {
     width: '100%',
     height: '40px',
-    border: '1px solid #e9ecef',
+    border: `1px solid ${theme.colors.border}`,
     borderRadius: theme.radius.md,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: theme.colors.surface,
     position: 'relative',
     overflow: 'hidden',
-  }),
+  },
 
-  /**
-   * Animation keyframes
-   */
+  // Animation keyframes (from RSD)
   selectAnimation: css.keyframes({
     '0%': {
       opacity: 0,
@@ -318,75 +274,66 @@ export const createSelectStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     },
   }),
 
-  /**
-   * Animation styles
-   */
-  selectAnimated: css.create({
+  // Animation styles (from RSD)
+  selectAnimated: {
     animation: 'selectAnimation 0.2s ease-out',
-  }),
+  },
 
-  /**
-   * Hover state styles
-   */
-  selectHover: css.create({
+  // Interactive states (from RSD)
+  selectHover: {
     borderColor: theme.colors.primary,
-  }),
+  },
 
-  /**
-   * Active state styles
-   */
-  selectActive: css.create({
-    borderColor: '#0056b3',
-    boxShadow: '0 0 0 3px rgba(0, 122, 204, 0.3)',
-  }),
+  selectActive: {
+    borderColor: theme.colors.primary,
+    boxShadow: `0 0 0 3px ${theme.colors.primary}40`,
+  },
 
-  /**
-   * Mobile responsive styles
-   */
-  selectMobile: css.create({
+  // Mobile responsive styles (from RSD)
+  selectMobile: {
     minHeight: '44px',
-  }),
+  },
 
-  selectInputMobile: css.create({
+  selectInputMobile: {
     minHeight: '44px',
-    fontSize: '16px',
-  }),
+    fontSize: theme.typography.fontSizeMd,
+  },
 
-  /**
-   * Screen reader only styles
-   */
-  selectSrOnly: css.create({
+  // Accessibility styles (from RSD)
+  selectSrOnly: {
     position: 'absolute',
     width: '1px',
     height: '1px',
-    padding: 0,
+    padding: '0',
     margin: '-1px',
     overflow: 'hidden',
     clip: 'rect(0, 0, 0, 0)',
     whiteSpace: 'nowrap',
-    border: 0,
-  }),
+    border: '0',
+  },
 
-  /**
-   * Focus indicator styles
-   */
-  selectFocusIndicator: css.create({
+  selectFocusIndicator: {
     position: 'absolute',
     top: '-2px',
     left: '-2px',
     right: '-2px',
     bottom: '-2px',
-    border: '2px solid #007acc',
-    borderRadius: '8px',
+    border: `2px solid ${theme.colors.primary}`,
+    borderRadius: theme.radius.md,
     pointerEvents: 'none',
     opacity: 0,
     transition: 'opacity 0.2s ease',
-  }),
+  },
 
-  /**
-   * Focus indicator styles - visible state
-   */
-  selectFocusIndicatorVisible: css.create({
+  selectFocusIndicatorVisible: {
     opacity: 1,
-  }),
-};
+  },
+
+  // Dark mode support (from RSD)
+  darkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.surface,
+      borderColor: theme.colors.border,
+    },
+  },
+});

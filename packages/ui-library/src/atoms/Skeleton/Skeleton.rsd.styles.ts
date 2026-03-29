@@ -1,11 +1,13 @@
 /**
- * Skeleton RSD Styles
+ * Skeleton Consolidated RSD Styles
  *
- * React Strict DOM styles for Skeleton component using css.create.
- * Provides comprehensive styling for all skeleton variants and animations.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
+ * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
@@ -13,457 +15,339 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * Skeleton RSD Styles
- * 
- * Comprehensive styling system for skeleton components
- * using React Strict DOM css.create for universal compatibility.
+ * Create consolidated RSD styles for Skeleton component
+ * Merges universal patterns from native and RSD implementations
  */
-/**
- * Create skeleton styles with theme support
- */
-export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
-  /**
-   * Base skeleton container styles
-   */
-  skeletonContainer: css.create({
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Base skeleton container styles (consolidated from native + RSD)
+  skeletonContainer: {
     display: 'inline-block',
     position: 'relative',
     overflow: 'hidden',
-    backgroundColor: theme.colors.neutral,
+    backgroundColor: theme.colors.background,
     borderRadius: theme.radius.sm,
-  }),
+  },
 
-  /**
-   * Skeleton container styles - text shape
-   */
-  skeletonText: css.create({
-    height: '1em',
-    width: '100%',
-    marginBottom: '0.5em',
+  // Skeleton shape styles (consolidated from native + RSD)
+  skeletonText: {
+    height: theme.typography.lineHeightMd + "px",
     borderRadius: theme.radius.sm,
-  }),
+    backgroundColor: theme.colors.background,
+  },
 
-  /**
-   * Skeleton container styles - circular shape
-   */
-  skeletonCircular: css.create({
+  skeletonCircular: {
     borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.background,
     flexShrink: 0,
-  }),
+  },
 
-  /**
-   * Skeleton container styles - rectangular shape
-   */
-  skeletonRectangular: css.create({
-    borderRadius: theme.radius.sm,
-  }),
-
-  /**
-   * Skeleton container styles - rounded shape
-   */
-  skeletonRounded: css.create({
-    borderRadius: '8px',
-  }),
-
-  /**
-   * Skeleton container styles - square shape
-   */
-  skeletonSquare: css.create({
-    borderRadius: '0',
-  }),
-
-  /**
-   * Skeleton container styles - pill shape
-   */
-  skeletonPill: css.create({
-    borderRadius: '9999px',
-  }),
-
-  /**
-   * Skeleton container styles - avatar shape
-   */
-  skeletonAvatar: css.create({
+  skeletonCircle: {
     borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.background,
+    flexShrink: 0,
+  },
+
+  skeletonRectangular: {
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+  },
+
+  skeletonRect: {
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+  },
+
+  skeletonRounded: {
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.background,
+  },
+
+  skeletonSquare: {
+    borderRadius: '0',
+    backgroundColor: theme.colors.background,
+  },
+
+  skeletonPill: {
+    borderRadius: '9999px',
+    backgroundColor: theme.colors.background,
+  },
+
+  skeletonAvatar: {
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.background,
     width: '40px',
     height: '40px',
     flexShrink: 0,
-  }),
+  },
 
-  /**
-   * Skeleton container styles - image shape
-   */
-  skeletonImage: css.create({
-    borderRadius: theme.radius.sm,
+  skeletonImage: {
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.background,
     aspectRatio: '16/9',
-  }),
+  },
 
-  /**
-   * Skeleton container styles - button shape
-   */
-  skeletonButton: css.create({
-    borderRadius: '6px',
-    height: '40px',
-    width: '120px',
-  }),
+  skeletonButton: {
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.background,
+    height: '44px',
+  },
 
-  /**
-   * Skeleton container styles - input shape
-   */
-  skeletonInput: css.create({
-    borderRadius: theme.radius.sm,
-    height: '40px',
-    width: '100%',
-  }),
+  skeletonInput: {
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.background,
+    height: '44px',
+    borderWidth: '1px',
+    borderColor: theme.colors.border,
+  },
 
-  /**
-   * Skeleton container styles - card shape
-   */
-  skeletonCard: css.create({
-    borderRadius: '8px',
-    padding: '16px',
-    width: '100%',
-  }),
+  skeletonCard: {
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.background,
+    padding: theme.spacing.md + "px",
+  },
 
-  /**
-   * Skeleton container styles - list shape
-   */
-  skeletonList: css.create({
-    width: '100%',
+  skeletonList: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '12px',
-  }),
+    gap: theme.spacing.sm + "px",
+  },
 
-  /**
-   * Skeleton container styles - table shape
-   */
-  skeletonTable: css.create({
-    width: '100%',
+  skeletonTable: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '8px',
-  }),
+    gap: theme.spacing.xs + "px",
+  },
 
-  /**
-   * Skeleton container styles - circle shape (alias for circular)
-   */
-  skeletonCircle: css.create({
-    borderRadius: theme.radius.full,
-    flexShrink: 0,
-  }),
-
-  /**
-   * Skeleton container styles - rect shape (alias for rectangular)
-   */
-  skeletonRect: css.create({
-    borderRadius: theme.radius.sm,
-  }),
-
-  /**
-   * Size variants
-   */
-  skeletonXs: css.create({
+  // Size variants (consolidated from native + RSD)
+  skeletonXs: {
     width: '20px',
     height: '20px',
-  }),
+    minHeight: '16px',
+  },
 
-  skeletonSm: css.create({
+  skeletonSm: {
     width: '32px',
     height: '32px',
-  }),
+    minHeight: '24px',
+  },
 
-  skeletonMd: css.create({
+  skeletonMd: {
     width: '48px',
     height: '48px',
-  }),
+    minHeight: '32px',
+  },
 
-  skeletonLg: css.create({
+  skeletonLg: {
     width: '64px',
     height: '64px',
-  }),
+    minHeight: '48px',
+  },
 
-  skeletonXl: css.create({
+  skeletonXl: {
     width: '80px',
     height: '80px',
-  }),
+    minHeight: '64px',
+  },
 
-  /**
-   * Text size variants
-   */
-  skeletonTextXs: css.create({
+  // Text size variants (consolidated from native + RSD)
+  skeletonTextXs: {
     height: '0.75em',
-  }),
+  },
 
-  skeletonTextSm: css.create({
+  skeletonTextSm: {
     height: '0.875em',
-  }),
+  },
 
-  skeletonTextMd: css.create({
+  skeletonTextMd: {
     height: '1em',
-  }),
+  },
 
-  skeletonTextLg: css.create({
+  skeletonTextLg: {
     height: '1.125em',
-  }),
+  },
 
-  skeletonTextXl: css.create({
+  skeletonTextXl: {
     height: '1.25em',
-  }),
+  },
 
-  /**
-   * Animation styles - pulse
-   */
-  skeletonPulse: css.create({
+  // Variant styles (consolidated from native + RSD)
+  skeletonDefault: {
+    backgroundColor: theme.colors.background,
+  },
+
+  skeletonPrimary: {
+    backgroundColor: theme.colors.primary,
+  },
+
+  skeletonSecondary: {
+    backgroundColor: theme.colors.textSecondary,
+  },
+
+  skeletonSuccess: {
+    backgroundColor: theme.colors.success,
+  },
+
+  skeletonWarning: {
+    backgroundColor: theme.colors.warning,
+  },
+
+  skeletonError: {
+    backgroundColor: theme.colors.error,
+  },
+
+  skeletonInfo: {
+    backgroundColor: theme.colors.info,
+  },
+
+  // Animation styles (consolidated from native + RSD)
+  skeletonPulse: {
     animation: 'skeletonPulse 1.5s ease-in-out infinite',
-  }),
-
-  /**
-   * Animation styles - wave
-   */
-  skeletonWave: css.create({
-    animation: 'skeletonWave 1.6s linear infinite',
-  }),
-
-  /**
-   * Animation styles - fade
-   */
-  skeletonFade: css.create({
-    animation: 'skeletonFade 1.5s ease-in-out infinite',
-  }),
-
-  /**
-   * Animation styles - shimmer
-   */
-  skeletonShimmer: css.create({
-    animation: 'skeletonShimmer 2s linear infinite',
-  }),
-
-  /**
-   * Animation styles - blink
-   */
-  skeletonBlink: css.create({
-    animation: 'skeletonBlink 1.5s ease-in-out infinite',
-  }),
-
-  /**
-   * Animation styles - slide
-   */
-  skeletonSlide: css.create({
-    animation: 'skeletonSlide 1.5s ease-in-out infinite',
-  }),
-
-  /**
-   * Animation styles - rotate
-   */
-  skeletonRotate: css.create({
-    animation: 'skeletonRotate 2s linear infinite',
-  }),
-
-  /**
-   * Animation styles - scale
-   */
-  skeletonScale: css.create({
-    animation: 'skeletonScale 1.5s ease-in-out infinite',
-  }),
-
-  /**
-   * Animation styles - none
-   */
-  skeletonNone: css.create({
-    animation: 'none',
-  }),
-
-  /**
-   * Variant styles - default
-   */
-  skeletonDefault: css.create({
-    backgroundColor: '#f0f0f0',
-  }),
-
-  /**
-   * Variant styles - primary
-   */
-  skeletonPrimary: css.create({
-    backgroundColor: '#e3f2fd',
-  }),
-
-  /**
-   * Variant styles - secondary
-   */
-  skeletonSecondary: css.create({
-    backgroundColor: '#f5f5f5',
-  }),
-
-  /**
-   * Variant styles - success
-   */
-  skeletonSuccess: css.create({
-    backgroundColor: '#e8f5e8',
-  }),
-
-  /**
-   * Variant styles - warning
-   */
-  skeletonWarning: css.create({
-    backgroundColor: '#fff3e0',
-  }),
-
-  /**
-   * Variant styles - error
-   */
-  skeletonError: css.create({
-    backgroundColor: '#ffebee',
-  }),
-
-  /**
-   * Variant styles - info
-   */
-  skeletonInfo: css.create({
-    backgroundColor: '#e0f2f1',
-  }),
-
-  /**
-   * Paragraph skeleton container
-   */
-  skeletonParagraph: css.create({
-    width: '100%',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.5em',
-  }),
-
-  /**
-   * Paragraph line skeleton
-   */
-  skeletonParagraphLine: css.create({
-    height: '1em',
-    backgroundColor: '#f0f0f0',
-    borderRadius: theme.radius.sm,
-  }),
-
-  /**
-   * Paragraph line - last line (shorter)
-   */
-  skeletonParagraphLineLast: css.create({
-    width: '60%',
-  }),
-
-  /**
-   * Title skeleton
-   */
-  skeletonTitle: css.create({
-    height: '1.25em',
-    width: '40%',
-    backgroundColor: '#f0f0f0',
-    borderRadius: theme.radius.sm,
-    marginBottom: '0.75em',
-  }),
-
-  /**
-   * Avatar with text container
-   */
-  skeletonAvatarWithText: css.create({
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    width: '100%',
-  }),
-
-  /**
-   * Avatar text content
-   */
-  skeletonAvatarText: css.create({
-    flex: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.5em',
-  }),
-
-  /**
-   * Card skeleton header
-   */
-  skeletonCardHeader: css.create({
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    marginBottom: '16px',
-  }),
-
-  /**
-   * Card skeleton content
-   */
-  skeletonCardContent: css.create({
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.75em',
-  }),
-
-  /**
-   * List skeleton item
-   */
-  skeletonListItem: css.create({
-    display: 'flex',
-    alignItems: 'center',
-    gap: '12px',
-    padding: '8px 0',
-  }),
-
-  /**
-   * Table skeleton row
-   */
-  skeletonTableRow: css.create({
-    display: 'flex',
-    gap: '16px',
-    padding: '8px 0',
-    borderBottom: '1px solid #f0f0f0',
-  }),
-
-  /**
-   * Table skeleton cell
-   */
-  skeletonTableCell: css.create({
-    flex: 1,
-    height: '1em',
-    backgroundColor: '#f0f0f0',
-    borderRadius: theme.radius.sm,
-  }),
-
-  /**
-   * Loading state styles
-   */
-  skeletonLoading: css.create({
     opacity: 1,
-    transition: 'opacity 0.3s ease',
-  }),
+  },
 
-  /**
-   * Ready state styles
-   */
-  skeletonReady: css.create({
+  skeletonWave: {
+    animation: 'skeletonWave 1.6s linear infinite',
+    opacity: 1,
+  },
+
+  skeletonFade: {
+    animation: 'skeletonFade 1.5s ease-in-out infinite',
+    opacity: 0.8,
+  },
+
+  skeletonShimmer: {
+    animation: 'skeletonShimmer 2s linear infinite',
+    opacity: 1,
+  },
+
+  skeletonBlink: {
+    animation: 'skeletonBlink 1.5s ease-in-out infinite',
+    opacity: 1,
+  },
+
+  skeletonSlide: {
+    animation: 'skeletonSlide 1.5s ease-in-out infinite',
+    opacity: 1,
+  },
+
+  skeletonRotate: {
+    animation: 'skeletonRotate 2s linear infinite',
+    opacity: 1,
+  },
+
+  skeletonScale: {
+    animation: 'skeletonScale 1.5s ease-in-out infinite',
+    opacity: 1,
+  },
+
+  skeletonNone: {
+    animation: 'none',
+    opacity: 1,
+  },
+
+  // State styles (consolidated from native + RSD)
+  skeletonLoading: {
+    opacity: 1,
+  },
+
+  skeletonReady: {
     opacity: 0,
+    display: 'none',
     pointerEvents: 'none',
-  }),
+  },
 
-  /**
-   * Error state styles
-   */
-  skeletonError: css.create({
-    backgroundColor: '#ffebee',
-    border: '1px solid #ffcdd2',
-  }),
+  skeletonErrorState: {
+    backgroundColor: theme.colors.error,
+  },
 
-  /**
-   * Success state styles
-   */
-  skeletonSuccess: css.create({
-    backgroundColor: '#e8f5e8',
-    border: '1px solid #c8e6c9',
-  }),
+  skeletonSuccessState: {
+    backgroundColor: theme.colors.success,
+  },
 
-  /**
-   * Shimmer overlay
-   */
-  skeletonShimmerOverlay: css.create({
+  // Paragraph skeleton styles (consolidated from native + RSD)
+  skeletonParagraph: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing.xs + "px",
+    width: '100%',
+  },
+
+  skeletonParagraphLine: {
+    height: theme.typography.lineHeightMd + "px",
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+  },
+
+  skeletonParagraphLineLast: {
+    width: '60%',
+  },
+
+  skeletonTitle: {
+    height: theme.typography.lineHeightMd + "px",
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+    marginBottom: theme.spacing.sm + "px",
+    width: '40%',
+  },
+
+  // Avatar with text styles (consolidated from native + RSD)
+  skeletonAvatarWithText: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm + "px",
+    width: '100%',
+  },
+
+  skeletonAvatarText: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing.xs + "px",
+  },
+
+  // Card skeleton styles (consolidated from native + RSD)
+  skeletonCardHeader: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm + "px",
+    marginBottom: theme.spacing.md + "px",
+  },
+
+  skeletonCardContent: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: theme.spacing.sm + "px",
+  },
+
+  // List skeleton styles (consolidated from native + RSD)
+  skeletonListItem: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm + "px",
+    padding: theme.spacing.sm + "px 0",
+  },
+
+  // Table skeleton styles (consolidated from native + RSD)
+  skeletonTableRow: {
+    display: 'flex',
+    flexDirection: 'row',
+    gap: theme.spacing.xs + "px",
+    padding: theme.spacing.sm + "px 0",
+    borderBottom: '1px solid ' + theme.colors.border,
+  },
+
+  skeletonTableCell: {
+    flex: 1,
+    height: theme.typography.lineHeightMd + "px",
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.background,
+  },
+
+  // Shimmer overlay styles (consolidated from native + RSD)
+  skeletonShimmerOverlay: {
     position: 'absolute',
     top: 0,
     left: 0,
@@ -471,20 +355,36 @@ export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     bottom: 0,
     background: 'linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent)',
     transform: 'translateX(-100%)',
-  }),
+  },
 
-  /**
-   * Mobile responsive styles
-   */
-  skeletonMobile: css.create({
-    minWidth: '44px',
+  // Loading state styles (consolidated from native + RSD)
+  skeletonLoadingState: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
     minHeight: '44px',
-  }),
+  },
 
-  /**
-   * Screen reader only styles
-   */
-  skeletonSrOnly: css.create({
+  // Focus indicator styles (consolidated from native + RSD)
+  skeletonFocusIndicator: {
+    position: 'absolute',
+    top: '-2px',
+    left: '-2px',
+    right: '-2px',
+    bottom: '-2px',
+    border: '2px solid ' + theme.colors.primary,
+    borderRadius: theme.radius.md,
+    pointerEvents: 'none',
+    opacity: 0,
+    transition: 'opacity 0.2s ease',
+  },
+
+  skeletonFocusIndicatorVisible: {
+    opacity: 1,
+  },
+
+  // Screen reader only styles (consolidated from native + RSD)
+  skeletonSrOnly: {
     position: 'absolute',
     width: '1px',
     height: '1px',
@@ -494,35 +394,35 @@ export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     clip: 'rect(0, 0, 0, 0)',
     whiteSpace: 'nowrap',
     border: 0,
-  }),
+  },
 
-  /**
-   * Focus indicator styles
-   */
-  skeletonFocusIndicator: css.create({
-    position: 'absolute',
-    top: '-2px',
-    left: '-2px',
-    right: '-2px',
-    bottom: '-2px',
-    border: '2px solid #007acc',
-    borderRadius: '8px',
-    pointerEvents: 'none',
-    opacity: 0,
-    transition: 'opacity 0.2s ease',
-  }),
+  // Interactive skeleton styles (consolidated from native + RSD)
+  skeletonInteractive: {
+    cursor: 'pointer',
+  },
 
-  /**
-   * Focus indicator styles - visible state
-   */
-  skeletonFocusIndicatorVisible: css.create({
-    opacity: 1,
-  }),
+  skeletonHovered: {
+    opacity: 0.8,
+  },
 
-  /**
-   * Animation keyframes
-   */
-  skeletonPulseKeyframes: css.keyframes({
+  // Error fallback styles (consolidated from native + RSD)
+  skeletonErrorFallback: {
+    backgroundColor: theme.colors.error,
+    color: theme.colors.white,
+    padding: theme.spacing.sm + "px",
+    borderRadius: theme.radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  // Mobile responsive styles (consolidated from native + RSD)
+  skeletonMobile: {
+    minWidth: '44px',
+    minHeight: '44px',
+  },
+
+  // Animation keyframes (consolidated from native + RSD)
+  '@keyframes skeletonPulse': {
     '0%': {
       opacity: 1,
     },
@@ -532,18 +432,18 @@ export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     '100%': {
       opacity: 1,
     },
-  }),
+  },
 
-  skeletonWaveKeyframes: css.keyframes({
+  '@keyframes skeletonWave': {
     '0%': {
       transform: 'translateX(-100%)',
     },
     '100%': {
       transform: 'translateX(100%)',
     },
-  }),
+  },
 
-  skeletonFadeKeyframes: css.keyframes({
+  '@keyframes skeletonFade': {
     '0%': {
       opacity: 0.3,
     },
@@ -553,18 +453,18 @@ export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     '100%': {
       opacity: 0.3,
     },
-  }),
+  },
 
-  skeletonShimmerKeyframes: css.keyframes({
+  '@keyframes skeletonShimmer': {
     '0%': {
       transform: 'translateX(-100%)',
     },
     '100%': {
       transform: 'translateX(100%)',
     },
-  }),
+  },
 
-  skeletonBlinkKeyframes: css.keyframes({
+  '@keyframes skeletonBlink': {
     '0%': {
       opacity: 1,
     },
@@ -574,9 +474,9 @@ export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     '100%': {
       opacity: 1,
     },
-  }),
+  },
 
-  skeletonSlideKeyframes: css.keyframes({
+  '@keyframes skeletonSlide': {
     '0%': {
       transform: 'translateY(0)',
     },
@@ -586,18 +486,18 @@ export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     '100%': {
       transform: 'translateY(0)',
     },
-  }),
+  },
 
-  skeletonRotateKeyframes: css.keyframes({
+  '@keyframes skeletonRotate': {
     '0%': {
       transform: 'rotate(0deg)',
     },
     '100%': {
       transform: 'rotate(360deg)',
     },
-  }),
+  },
 
-  skeletonScaleKeyframes: css.keyframes({
+  '@keyframes skeletonScale': {
     '0%': {
       transform: 'scale(1)',
     },
@@ -607,5 +507,62 @@ export const createSkeletonStyles = (theme: ThemeTokens = THEME_DEFAULTS) => ({
     '100%': {
       transform: 'scale(1)',
     },
+  },
+
+  // Dark mode support (consolidated from native + RSD)
+  darkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.background,
+    },
+  },
+});
+
+/**
+ * Create dynamic styles for Skeleton component
+ */
+export const createRsdDynamicStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Custom width
+  withWidth: (width: string | number) => ({
+    width: typeof width === 'number' ? `${width}px` : width,
   }),
-};
+
+  // Custom height
+  withHeight: (height: string | number) => ({
+    height: typeof height === 'number' ? `${height}px` : height,
+  }),
+
+  // Custom min-height
+  withMinHeight: (minHeight: string | number) => ({
+    minHeight: typeof minHeight === 'number' ? `${minHeight}px` : minHeight,
+  }),
+
+  // Custom background color
+  withBackgroundColor: (color: string) => ({
+    backgroundColor: color,
+  }),
+
+  // Custom border radius
+  withBorderRadius: (radius: string | number) => ({
+    borderRadius: typeof radius === 'number' ? `${radius}px` : radius,
+  }),
+
+  // Custom animation duration
+  withAnimationDuration: (duration: string) => ({
+    animationDuration: duration,
+  }),
+
+  // Custom animation delay
+  withAnimationDelay: (delay: string) => ({
+    animationDelay: delay,
+  }),
+
+  // Custom opacity
+  withOpacity: (opacity: number) => ({
+    opacity: opacity,
+  }),
+
+  // Custom transform
+  withTransform: (transform: string) => ({
+    transform: transform,
+  }),
+});

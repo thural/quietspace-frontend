@@ -1,12 +1,13 @@
 /**
- * Space RSD Styles
+ * Space Consolidated RSD Styles
  *
- * React Strict DOM styles using css.create with library-agnostic tokens.
+ * Consolidated React Strict DOM styles using css.create with library-agnostic tokens.
+ * Merges universal styles from both native and RSD implementations.
  * Follows RSD boundary rules: no CSS variables, compiled to static CSS.
- * Uses ColorTokens, TypographyTokens, SpacingTokens, RadiusTokens from core theming.
+ * Uses ThemeTokens from core theming for universal styling.
  *
  * @author QuietSpace UI Library
- * @version 4.0.0 - RSD Multiplatform Architecture
+ * @version 4.0.0 - Consolidated Multiplatform Architecture
  */
 
 import { css } from 'react-strict-dom';
@@ -14,294 +15,477 @@ import type { ThemeTokens } from '@quiet-space/core-theming';
 import { THEME_DEFAULTS } from '@quiet-space/core-theming';
 
 /**
- * Create RSD styles for Space component
+ * Create consolidated RSD styles for Space component
+ * Merges universal patterns from native and RSD implementations
  */
-export function createRsdStyles(theme: ThemeTokens = THEME_DEFAULTS) {
-  return css.create({
-    // Base space styles
-    base: {
-      display: 'flex',
-      transition: 'all 0.2s ease',
-    },
+export const createRsdStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Base space container styles (consolidated from native + RSD)
+  spaceContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    transition: 'all 0.2s ease',
+  },
 
-    // Direction variants
-    horizontal: {
-      flexDirection: 'row',
-    },
+  // Direction variants (consolidated from native + RSD)
+  spaceHorizontal: {
+    flexDirection: 'row',
+  },
 
-    vertical: {
-      flexDirection: 'column',
-    },
+  spaceVertical: {
+    flexDirection: 'column',
+  },
 
-    both: {
-      flexDirection: 'row',
-    },
+  spaceBoth: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+  },
 
-    // Align variants
-    alignStart: {
-      alignItems: 'flex-start',
-    },
+  // Align variants (consolidated from native + RSD)
+  spaceAlignStart: {
+    alignItems: 'flex-start',
+  },
 
-    alignCenter: {
-      alignItems: 'center',
-    },
+  spaceAlignCenter: {
+    alignItems: 'center',
+  },
 
-    alignEnd: {
-      alignItems: 'flex-end',
-    },
+  spaceAlignEnd: {
+    alignItems: 'flex-end',
+  },
 
-    alignStretch: {
-      alignItems: 'stretch',
-    },
+  spaceAlignStretch: {
+    alignItems: 'stretch',
+  },
 
-    alignBaseline: {
-      alignItems: 'baseline',
-    },
+  spaceAlignBaseline: {
+    alignItems: 'baseline',
+  },
 
-    // Justify variants
-    justifyStart: {
-      justifyContent: 'flex-start',
-    },
+  // Justify variants (consolidated from native + RSD)
+  spaceJustifyStart: {
+    justifyContent: 'flex-start',
+  },
 
-    justifyCenter: {
-      justifyContent: 'center',
-    },
+  spaceJustifyCenter: {
+    justifyContent: 'center',
+  },
 
-    justifyEnd: {
-      justifyContent: 'flex-end',
-    },
+  spaceJustifyEnd: {
+    justifyContent: 'flex-end',
+  },
 
-    justifyBetween: {
-      justifyContent: 'space-between',
-    },
+  spaceJustifyBetween: {
+    justifyContent: 'space-between',
+  },
 
-    justifyAround: {
-      justifyContent: 'space-around',
-    },
+  spaceJustifyAround: {
+    justifyContent: 'space-around',
+  },
 
-    justifyEvenly: {
-      justifyContent: 'space-evenly',
-    },
+  spaceJustifyEvenly: {
+    justifyContent: 'space-evenly',
+  },
 
-    // Wrap variant
-    wrap: {
-      flexWrap: 'wrap',
-    },
+  // Space item wrapper styles (consolidated from native + RSD)
+  spaceItem: {
+    display: 'flex',
+    alignItems: 'center',
+  },
 
-    nowrap: {
-      flexWrap: 'nowrap',
-    },
+  // Wrap variants (consolidated from native + RSD)
+  spaceWrap: {
+    flexWrap: 'wrap',
+  },
 
-    // Spacing sizes
-    sizeXs: {
-      gap: theme.spacing.xs + "px",
-    },
+  spaceNowrap: {
+    flexWrap: 'nowrap',
+  },
 
-    sizeSm: {
-      gap: theme.spacing.sm + "px",
-    },
+  // Interactive states (consolidated from native + RSD)
+  spaceInteractive: {
+    cursor: 'pointer',
+    transition: 'opacity 0.2s ease',
+  },
 
-    sizeMd: {
-      gap: theme.spacing.md + "px",
-    },
+  spaceHovered: {
+    opacity: '0.8',
+  },
 
-    sizeLg: {
-      gap: theme.spacing.lg + "px",
-    },
+  spaceFocused: {
+    borderWidth: '2px',
+    borderColor: theme.colors.primary,
+    borderRadius: theme.radius.sm + "px",
+  },
 
-    sizeXl: {
-      gap: theme.spacing.xl + "px",
-    },
+  spaceError: {
+    borderColor: theme.colors.error,
+    borderWidth: '1px',
+  },
 
-    size2xl: {
-      gap: theme.spacing.xxl + "px",
-    },
+  spaceDisabled: {
+    opacity: '0.5',
+  },
 
-    size3xl: {
-      gap: theme.spacing.xxl + "px",
-    },
+  // Responsive styles (consolidated from native + RSD)
+  spaceResponsive: {
+    maxWidth: '100%',
+  },
 
-    size4xl: {
-      gap: '80px',
-    },
+  // Split item styles (consolidated from native + RSD)
+  spaceSplitItem: {
+    display: 'flex',
+    alignItems: 'center',
+  },
 
-    // Item styles
-    item: {
-      flexShrink: 0,
-    },
+  // Split text styles (consolidated from native + RSD)
+  spaceSplitText: {
+    fontSize: theme.typography.fontSizeSm + "px",
+    color: theme.colors.textSecondary,
+    textAlign: 'center',
+  },
 
-    itemHorizontal: {
-      marginLeft: theme.spacing.md + "px",
-    },
+  // Spacing sizes (consolidated from native + RSD)
+  spaceSizeXs: {
+    gap: theme.spacing.xs + "px",
+  },
 
-    itemVertical: {
-      marginTop: theme.spacing.md + "px",
-    },
+  spaceSizeSm: {
+    gap: theme.spacing.sm + "px",
+  },
 
-    itemBoth: {
-      marginLeft: theme.spacing.md + "px",
-      marginRight: theme.spacing.md + "px",
-    },
+  spaceSizeMd: {
+    gap: theme.spacing.md + "px",
+  },
 
-    // Split styles
-    split: {
-      flexShrink: 0,
-    },
+  spaceSizeLg: {
+    gap: theme.spacing.lg + "px",
+  },
 
-    splitHorizontal: {
-      marginLeft: theme.spacing.md + "px",
-    },
+  spaceSizeXl: {
+    gap: theme.spacing.xl + "px",
+  },
 
-    splitVertical: {
-      marginTop: theme.spacing.md + "px",
-    },
+  spaceSize2xl: {
+    gap: theme.spacing.xxl + "px",
+  },
 
-    // Interactive states
-    interactive: {
-      cursor: 'pointer',
-      transition: 'opacity 0.2s ease',
-    },
+  spaceSize3xl: {
+    gap: theme.spacing.xxl + "px",
+  },
 
-    hover: {
-      opacity: 0.8,
-    },
+  spaceSize4xl: {
+    gap: '80px',
+  },
 
-    focus: {
-      outline: `2px solid ${theme.colors.primary}`,
-      outlineOffset: '2px',
-      borderRadius: theme.radius.sm,
-    },
+  // Item spacing styles (consolidated from native + RSD)
+  spaceItemHorizontal: {
+    marginLeft: theme.spacing.md + "px",
+  },
 
-    // Error state
-    error: {
-      backgroundColor: '#fee',
-      border: `1px solid ${theme.colors.danger}`,
-      borderRadius: theme.radius.sm,
-      padding: theme.spacing.md + "px",
-    },
+  spaceItemVertical: {
+    marginTop: theme.spacing.md + "px",
+  },
 
-    // Responsive styles
-    responsive: {
-      '@media (max-width: 640px)': {
-        gap: theme.spacing.sm + "px",
-      },
-    },
+  spaceItemBoth: {
+    marginLeft: theme.spacing.md + "px",
+    marginRight: theme.spacing.md + "px",
+  },
 
-    // Layout utilities
-    block: {
-      display: 'block',
-    },
+  // Split item styles (consolidated from native + RSD)
+  spaceSplitHorizontal: {
+    marginLeft: theme.spacing.md + "px",
+  },
 
-    inline: {
-      display: 'inline',
-    },
+  spaceSplitVertical: {
+    marginTop: theme.spacing.md + "px",
+  },
 
-    inlineBlock: {
-      display: 'inline-block',
-    },
+  // Layout utilities (consolidated from native + RSD)
+  spaceBlock: {
+    display: 'block',
+  },
 
-    flex: {
-      display: 'flex',
-    },
+  spaceInline: {
+    display: 'inline',
+  },
 
-    inlineFlex: {
-      display: 'inline-flex',
-    },
+  spaceInlineBlock: {
+    display: 'inline-block',
+  },
 
-    hidden: {
-      display: 'none',
-    },
+  spaceFlex: {
+    display: 'flex',
+  },
 
-    // Position utilities
-    relative: {
-      position: 'relative',
-    },
+  spaceInlineFlex: {
+    display: 'inline-flex',
+  },
 
-    absolute: {
-      position: 'absolute',
-    },
+  spaceHidden: {
+    display: 'none',
+  },
 
-    fixed: {
-      position: 'fixed',
-    },
+  // Position utilities (consolidated from native + RSD)
+  spaceRelative: {
+    position: 'relative',
+  },
 
-    sticky: {
-      position: 'sticky',
-    },
+  spaceAbsolute: {
+    position: 'absolute',
+  },
 
-    static: {
-      position: 'static',
-    },
+  spaceFixed: {
+    position: 'fixed',
+  },
 
-    // Overflow utilities
-    overflowVisible: {
-      overflow: 'visible',
-    },
+  spaceSticky: {
+    position: 'sticky',
+  },
 
-    overflowHidden: {
-      overflow: 'hidden',
-    },
+  spaceStatic: {
+    position: 'static',
+  },
 
-    overflowScroll: {
-      overflow: 'scroll',
-    },
+  // Overflow utilities (consolidated from native + RSD)
+  spaceOverflowVisible: {
+    overflow: 'visible',
+  },
 
-    overflowAuto: {
-      overflow: 'auto',
-    },
+  spaceOverflowHidden: {
+    overflow: 'hidden',
+  },
 
-    // Opacity utilities
-    opacity0: {
-      opacity: 0,
-    },
+  spaceOverflowScroll: {
+    overflow: 'scroll',
+  },
 
-    opacity25: {
-      opacity: 0.25,
-    },
+  spaceOverflowAuto: {
+    overflow: 'auto',
+  },
 
-    opacity50: {
-      opacity: 0.5,
-    },
+  // Opacity utilities (consolidated from native + RSD)
+  spaceOpacity0: {
+    opacity: '0',
+  },
 
-    opacity75: {
-      opacity: 0.75,
-    },
+  spaceOpacity25: {
+    opacity: '0.25',
+  },
 
-    opacity100: {
-      opacity: 1,
-    },
+  spaceOpacity50: {
+    opacity: '0.5',
+  },
 
-    // Z-index utilities
-    zIndexAuto: {
-      zIndex: 'auto',
-    },
+  spaceOpacity75: {
+    opacity: '0.75',
+  },
 
-    zIndex1: {
-      zIndex: 1,
-    },
+  spaceOpacity100: {
+    opacity: '1',
+  },
 
-    zIndex10: {
-      zIndex: 10,
-    },
+  // Z-index utilities (consolidated from native + RSD)
+  spaceZIndexAuto: {
+    zIndex: 'auto',
+  },
 
-    zIndex100: {
-      zIndex: 100,
-    },
+  spaceZIndex1: {
+    zIndex: '1',
+  },
 
-    zIndex1000: {
-      zIndex: 1000,
+  spaceZIndex10: {
+    zIndex: '10',
+  },
+
+  spaceZIndex100: {
+    zIndex: '100',
+  },
+
+  spaceZIndex1000: {
+    zIndex: '1000',
+  },
+
+  // Dark mode support (consolidated from native + RSD)
+  spaceDarkMode: {
+    '@media (prefers-color-scheme: dark)': {
+      backgroundColor: theme.colors.surface,
+      color: theme.colors.textPrimary,
     },
-  });
-}
+  },
+});
 
 /**
  * Create dynamic styles for Space component
  */
-export function createRsdDynamicStyles() {
-  return css.create({
-    // Dynamic styles based on props
-    dynamic: {
-      // Will be used for dynamic style calculations
-    },
-  });
-}
+export const createRsdDynamicStyles = (theme: ThemeTokens = THEME_DEFAULTS) => css.create({
+  // Custom direction
+  withDirection: (direction: 'horizontal' | 'vertical' | 'both' = 'horizontal') => ({
+    ...(direction === 'horizontal' ? {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+    } : direction === 'vertical' ? {
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+    } : {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      justifyContent: 'flex-start',
+    }),
+  }),
+
+  // Custom align
+  withAlign: (align: 'start' | 'center' | 'end' | 'stretch' | 'baseline' = 'center') => ({
+    ...(align === 'start' ? { alignItems: 'flex-start' } : {}),
+    ...(align === 'center' ? { alignItems: 'center' } : {}),
+    ...(align === 'end' ? { alignItems: 'flex-end' } : {}),
+    ...(align === 'stretch' ? { alignItems: 'stretch' } : {}),
+    ...(align === 'baseline' ? { alignItems: 'baseline' } : {}),
+  }),
+
+  // Custom justify
+  withJustify: (justify: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly' = 'start') => ({
+    ...(justify === 'start' ? { justifyContent: 'flex-start' } : {}),
+    ...(justify === 'center' ? { justifyContent: 'center' } : {}),
+    ...(justify === 'end' ? { justifyContent: 'flex-end' } : {}),
+    ...(justify === 'between' ? { justifyContent: 'space-between' } : {}),
+    ...(justify === 'around' ? { justifyContent: 'space-around' } : {}),
+    ...(justify === 'evenly' ? { justifyContent: 'space-evenly' } : {}),
+  }),
+
+  // Custom size
+  withSize: (size: number | string) => ({
+    gap: typeof size === 'number' ? `${size}px` : size,
+  }),
+
+  // Custom wrap
+  withWrap: (wrap: boolean) => ({
+    flexWrap: wrap ? 'wrap' : 'nowrap',
+  }),
+
+  // Custom item spacing
+  withItemSpacing: (index: number = 0, total: number = 1, direction: 'horizontal' | 'vertical' = 'horizontal', size: number | string = theme.spacing.md) => {
+    const spacingValue = typeof size === 'number' ? `${size}px` : size;
+    const isFirst = index === 0;
+    const isLast = index === total - 1;
+
+    if (direction === 'horizontal') {
+      return {
+        marginLeft: isFirst ? '0' : spacingValue,
+        marginRight: isLast ? '0' : spacingValue,
+      };
+    } else {
+      return {
+        marginTop: isFirst ? '0' : spacingValue,
+        marginBottom: isLast ? '0' : spacingValue,
+      };
+    }
+  },
+
+  // Custom split spacing
+  withSplitSpacing: (direction: 'horizontal' | 'vertical' = 'horizontal', size: number | string = theme.spacing.md) => {
+    const spacingValue = typeof size === 'number' ? `${size}px` : size;
+
+    return {
+      display: 'flex',
+      alignItems: 'center',
+      ...(direction === 'horizontal' ? {
+        marginLeft: spacingValue,
+      } : {
+        marginTop: spacingValue,
+      }),
+    };
+  },
+
+  // Custom state styles
+  withState: (state: 'hover' | 'focus' | 'error' | 'disabled') => {
+    switch (state) {
+      case 'hover':
+        return {
+          opacity: '0.8',
+        };
+      case 'focus':
+        return {
+          borderWidth: '2px',
+          borderColor: theme.colors.primary,
+          borderRadius: theme.radius.sm + "px",
+        };
+      case 'error':
+        return {
+          borderColor: theme.colors.error,
+          borderWidth: '1px',
+        };
+      case 'disabled':
+        return {
+          opacity: '0.5',
+        };
+      default:
+        return {};
+    }
+  },
+
+  // Custom display
+  withDisplay: (display: 'block' | 'inline' | 'inline-block' | 'flex' | 'inline-flex' | 'none') => ({
+    display,
+  }),
+
+  // Custom position
+  withPosition: (position: 'static' | 'relative' | 'absolute' | 'fixed' | 'sticky') => ({
+    position,
+  }),
+
+  // Custom overflow
+  withOverflow: (overflow: 'visible' | 'hidden' | 'scroll' | 'auto') => ({
+    overflow,
+  }),
+
+  // Custom opacity
+  withOpacity: (opacity: number) => ({
+    opacity: opacity.toString(),
+  }),
+
+  // Custom z-index
+  withZIndex: (zIndex: number) => ({
+    zIndex: zIndex.toString(),
+  }),
+
+  // Responsive breakpoint styles
+  withResponsiveBreakpoints: (breakpoints: {
+    xs?: number;
+    sm?: number;
+    md?: number;
+    lg?: number;
+  }) => {
+    const responsiveStyles: any = {};
+
+    if (breakpoints.xs !== undefined) {
+      responsiveStyles['@media (max-width: 480px)'] = {
+        gap: theme.spacing.sm + "px",
+      };
+    }
+
+    if (breakpoints.sm !== undefined) {
+      responsiveStyles['@media (max-width: 768px)'] = {
+        gap: theme.spacing.sm + "px",
+      };
+    }
+
+    if (breakpoints.md !== undefined) {
+      responsiveStyles['@media (max-width: 1024px)'] = {
+        gap: theme.spacing.md + "px",
+      };
+    }
+
+    if (breakpoints.lg !== undefined) {
+      responsiveStyles['@media (max-width: 1280px)'] = {
+        gap: theme.spacing.lg + "px",
+      };
+    }
+
+    return responsiveStyles;
+  },
+});
