@@ -1,29 +1,52 @@
-import * as React from 'react';
-import type { ReactNode } from 'react';
+/** @jsx jsx */
+import { PureComponent, ReactNode } from 'react';
 import { css } from '@emotion/css';
-import type { ThemeTokens } from '@quiet-space/core-theming';
-import type { IDropdownProps, IDropdownState, IDropdownOption, IDropdownGroup } from './interfaces/IDropdown';
-import {
-  createDropdownStyles,
-  createResponsiveStyles,
-  createDropdownAnimations
-} from './styles/Dropdown.styles';
-// Import atoms for atomic composition
-import Button from '../../atoms/Button';
-import Text from '../../atoms/Text';
-import Container from '../../atoms/Container';
+
+import type { IDropdownProps, IDropdownOption, IDropdownGroup } from './interfaces/IDropdown';
 
 /**
- * Dropdown Component
+ * Dropdown component state
+ */
+interface IDropdownState {
+  isMounted: boolean;
+  isOpen: boolean;
+  isFocused: boolean;
+  isPressed: boolean;
+  searchTerm: string;
+  filteredOptions: IDropdownOption[];
+  selectedOptions: IDropdownOption[];
+  highlightedIndex: number;
+  internalValue: string | number | (string | number)[];
+}
+
+/**
+ * Unified Dropdown Component
  * 
- * Enterprise-grade dropdown component with theme integration
- * and responsive design. Follows class-based architecture
- * with proper error boundaries and lifecycle management.
+ * Revolutionary atomic dropdown component with all capabilities
+ * for maximum flexibility and reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
-class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
+export class Dropdown extends PureComponent<IDropdownProps, IDropdownState> {
+  // State for dropdown management
+  public state = {
+    isMounted: false,
+    isOpen: false,
+    isFocused: false,
+    isPressed: false,
+    searchTerm: '',
+    filteredOptions: [],
+    selectedOptions: [],
+    highlightedIndex: -1,
+    internalValue: ''
+  };
+
+  private dropdownRef = React.createRef<HTMLDivElement>();
+  private triggerRef = React.createRef<HTMLDivElement>();
+  private menuRef = React.createRef<HTMLDivElement>();
+  private searchInputRef = React.createRef<HTMLInputElement>();
+
   static defaultProps: Partial<IDropdownProps> = {
     variant: 'default',
     size: 'md',
@@ -43,17 +66,11 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
     clearText: 'Clear',
     selectAllText: 'Select all',
     showSelectAll: false,
-    ariaLive: 'polite'
+    keyboardNavigation: true
   };
-
-  private dropdownRef = React.createRef<HTMLDivElement>();
-  private triggerRef = React.createRef<HTMLDivElement>();
-  private menuRef = React.createRef<HTMLDivElement>();
-  private searchInputRef = React.createRef<HTMLInputElement>();
 
   constructor(props: IDropdownProps) {
     super(props);
-
     this.state = {
       isMounted: false,
       isOpen: false,
@@ -303,80 +320,50 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
   };
 
   /**
-   * Render trigger content
+   * Handle keyboard navigation
    */
-  private renderTriggerContent = (): ReactNode => {
-    const { placeholder, multi, triggerRender } = this.props;
-    const { selectedOptions } = this.state;
+  private handleKeyDown = (event: React.KeyboardEvent): void => {
+    const { isOpen, highlightedIndex, filteredOptions } = this.state;
+    const { keyboardNavigation } = this.props;
 
-    if (triggerRender) {
-      return triggerRender(selectedOptions, this.state.isOpen);
+    if (!keyboardNavigation || !isOpen) return;
+
+    switch (event.key) {
+      case 'ArrowDown':
+        event.preventDefault();
+        this.highlightNextOption(highlightedIndex, filteredOptions);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        this.highlightPreviousOption(highlightedIndex, filteredOptions);
+        break;
+      case 'Enter':
+        event.preventDefault();
+        if (highlightedIndex >= 0 && highlightedIndex < filteredOptions.length) {
+          this.handleOptionClick(filteredOptions[highlightedIndex]);
+        }
+        break;
+      case 'Escape':
+        event.preventDefault();
+        this.closeDropdown();
+        break;
     }
-
-    if (selectedOptions.length === 0) {
-      return <Text className="dropdown-placeholder">{placeholder || 'Select...'}</Text>;
-    }
-
-    if (multi) {
-      return (
-        <Container variant="default" className="dropdown-multi-value">
-          {selectedOptions.map(option => (
-            <Container key={option.value} variant="default" className="dropdown-multi-item">
-              <Text variant="body2">{option.label}</Text>
-              <Button
-                variant="ghost"
-                size="xs"
-                theme={this.props.theme}
-                className="dropdown-multi-item-remove"
-                onClick={(e) => this.handleOptionClick(option)}
-              >
-                ×
-              </Button>
-            </Container>
-          ))}
-        </Container>
-      );
-    }
-
-    return <Text className="dropdown-value">{selectedOptions[0].label}</Text>;
   };
 
   /**
-   * Render error state
+   * Highlight next option
    */
-  private renderError = (error: Error): ReactNode => {
-    const { theme } = this.props;
+  private highlightNextOption = (currentIndex: number, options: IDropdownOption[]): void => {
+    const nextIndex = currentIndex < options.length - 1 ? currentIndex + 1 : 0;
+    this.setState({ highlightedIndex: nextIndex });
+  };
 
-    return (
-      <Container variant="default" className={css`
-        padding: ${theme.spacing.lg};
-        background: ${theme.colors.semantic.error};
-        color: ${theme.colors.text.inverse};
-        border-radius: ${theme.radius.md};
-        text-align: center;
-      `}>
-        <Text variant="h4" className={css`
-          font-size: ${theme.typography.fontSize.lg};
-          font-weight: ${theme.typography.fontWeight.semibold};
-          margin-bottom: ${theme.spacing.sm};
-        `}>
-          🚨 Dropdown Error
-        </Text>
-
-        <Text variant="body2" className={css`margin: 0 0 ${theme.spacing.md} 0; font-size: ${theme.typography.fontSize.base};`}>
-          {error.message}
-        </Text>
-
-        <Button
-          variant="primary"
-          size="sm"
-          theme={theme}
-          onClick={() => window.location.reload()}
-        >
-          <Text variant="body2">🔄 Reload</Text>
-        </Button>
-      </Container>
-    );
+  /**
+   * Highlight previous option
+   */
+  private highlightPreviousOption = (currentIndex: number, options: IDropdownOption[]): void => {
+    const prevIndex = currentIndex > 0 ? currentIndex - 1 : options.length - 1;
+    this.setState({ highlightedIndex: prevIndex });
   };
 
   public override render(): ReactNode {
@@ -408,10 +395,19 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
       ariaLabel,
       ariaDescribedBy,
       ariaExpanded,
-      ariaLive = 'polite'
+      ariaLive = 'polite',
+      triggerRender,
+      optionRender,
+      groupRender,
+      onOpen,
+      onClose,
+      onChange,
+      onSearch,
+      onClear,
+      onSelectAll
     } = this.props;
 
-    const { isMounted, isOpen, isFocused, searchTerm, filteredOptions, selectedOptions } = this.state;
+    const { isMounted, isOpen, isFocused, searchTerm, filteredOptions, selectedOptions, highlightedIndex } = this.state;
 
     if (!isMounted) {
       return null;
@@ -419,161 +415,394 @@ class Dropdown extends React.PureComponent<IDropdownProps, IDropdownState> {
 
     const hasValue = selectedOptions.length > 0;
 
-    const dropdownStyles = createDropdownStyles(theme, {
-      variant,
-      size,
-      disabled,
-      loading,
-      open: isOpen,
-      multi,
-      searchable,
-      hasValue,
-      position
-    });
-    const responsiveStyles = createResponsiveStyles(theme);
-    const animations = createDropdownAnimations();
-
     return (
-      <div className={css`${dropdownStyles} ${responsiveStyles} ${animations}`}>
-        <div ref={this.dropdownRef} className={css`dropdown-container ${className || ''}`}>
-          <div ref={this.triggerRef} className="dropdown-trigger-wrapper">
-            <Button
-              variant="ghost"
-              size={size}
-              theme={theme}
-              className="dropdown-trigger"
-              onClick={this.handleTriggerClick}
-              onFocus={this.handleTriggerFocus}
-              onBlur={this.handleTriggerBlur}
-              disabled={disabled || loading || readOnly}
-              data-testid={testId}
-              id={id}
-              aria-label={ariaLabel}
-              aria-describedby={ariaDescribedBy}
-              aria-expanded={ariaExpanded !== undefined ? ariaExpanded : isOpen}
-              aria-haspopup="listbox"
-              aria-live={ariaLive}
-            >
-              <Container variant="default" className="dropdown-trigger-content">
-                {this.renderTriggerContent()}
-              </Container>
-
-              <Container variant="default" className="dropdown-trigger-icons">
-                {clearable && hasValue && (
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    theme={theme}
-                    className="dropdown-clear"
-                    onClick={this.handleClear}
-                  >
-                    ×
-                  </Button>
-                )}
-
-                {loading && (
-                  <Text variant="body2" className="dropdown-loading">⟳</Text>
-                )}
-
-                {showArrow && (
-                  <Text variant="body2" className={`dropdown-arrow ${isOpen ? 'open' : ''}`}>
-                    ▼
-                  </Text>
-                )}
-              </Container>
-            </Button>
+      <div
+        className={css`
+          position: relative;
+          display: inline-block;
+          width: 100%;
+          ${className || ''}
+        `}
+        data-testid={testId}
+        data-component="Dropdown"
+        data-variant={variant}
+        data-size={size}
+        data-open={isOpen}
+        data-multi={multi}
+        data-disabled={disabled}
+        data-loading={loading}
+        id={id}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
+        aria-expanded={ariaExpanded !== undefined ? ariaExpanded : isOpen}
+        aria-haspopup="listbox"
+        aria-live={ariaLive}
+        onKeyDown={this.handleKeyDown}
+      >
+        {/* Trigger Section */}
+        <div
+          ref={this.triggerRef}
+          className={css`
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: ${theme.spacing.sm};
+            padding: ${this.getTriggerPadding(size, theme)};
+            background: ${this.getTriggerBackground(disabled, loading, theme)};
+            border: 1px solid ${this.getTriggerBorder(disabled, theme)};
+            border-radius: ${theme.radius.md};
+            cursor: ${disabled || loading || readOnly ? 'not-allowed' : 'pointer'};
+            transition: all 0.2s ease;
+            
+            &:hover {
+              background: ${disabled || loading || readOnly ? 'none' : theme.colors.backgroundSecondary};
+            }
+            
+            &:focus-visible {
+              outline: 2px solid ${theme.colors.brand500};
+              outline-offset: 2px;
+            }
+          `}
+          onClick={this.handleTriggerClick}
+          onFocus={this.handleTriggerFocus}
+          onBlur={this.handleTriggerBlur}
+          data-testid="dropdown-trigger"
+        >
+          {/* Trigger Content */}
+          <div className={css`
+            flex: 1;
+            min-width: 0;
+          `}>
+            {triggerRender ? (
+              triggerRender(selectedOptions, isOpen)
+            ) : hasValue ? (
+              multi ? (
+                <div className={css`
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: ${theme.spacing.xs};
+                `}>
+                  {selectedOptions.map(option => (
+                    <div
+                      key={option.value}
+                      className={css`
+                        display: flex;
+                        align-items: center;
+                        gap: ${theme.spacing.xs};
+                        padding: ${theme.spacing.xs} ${theme.spacing.sm};
+                        background: ${theme.colors.backgroundSecondary};
+                        border-radius: ${theme.radius.sm};
+                        font-size: ${theme.typography.fontSize.sm};
+                      `}
+                    >
+                      <span>{option.label}</span>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          this.handleOptionClick(option);
+                        }}
+                        className={css`
+                          background: none;
+                          border: none;
+                          color: ${theme.colors.textSecondary};
+                          cursor: pointer;
+                          padding: 0;
+                          font-size: ${theme.typography.fontSize.sm};
+                          
+                          &:hover {
+                            color: ${theme.colors.textPrimary};
+                          }
+                        `}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <span className={css`
+                  color: ${theme.colors.textPrimary};
+                  font-size: ${theme.typography.fontSize.base};
+                `}>
+                  {selectedOptions[0]?.label}
+                </span>
+              )
+            ) : (
+              <span className={css`
+                color: ${theme.colors.textMuted};
+                font-size: ${theme.typography.fontSize.base};
+              `}>
+                {this.props.placeholder || 'Select...'}
+              </span>
+            )}
           </div>
 
-          {isOpen && (
-            <div
-              ref={this.menuRef}
-              className="dropdown-menu"
-              style={{
-                maxHeight: maxHeight || undefined,
-                maxWidth: maxWidth || undefined
-              }}
-              role="listbox"
-              aria-orientation="vertical"
-            >
-              {searchable && (
-                <Container variant="default" className="dropdown-search">
-                  <input
-                    ref={this.searchInputRef}
-                    type="text"
-                    className="dropdown-search-input"
-                    placeholder={searchPlaceholder}
-                    value={searchTerm}
-                    onChange={this.handleSearchChange}
-                    autoFocus
-                  />
-                </Container>
-              )}
+          {/* Trigger Icons */}
+          <div className={css`
+            display: flex;
+            align-items: center;
+            gap: ${theme.spacing.xs};
+          `}>
+            {clearable && hasValue && (
+              <button
+                onClick={this.handleClear}
+                className={css`
+                  background: none;
+                  border: none;
+                  color: ${theme.colors.textSecondary};
+                  cursor: pointer;
+                  padding: ${theme.spacing.xs};
+                  font-size: ${theme.typography.fontSize.sm};
+                  border-radius: ${theme.radius.sm};
+                  
+                  &:hover {
+                    color: ${theme.colors.textPrimary};
+                    background: ${theme.colors.backgroundSecondary};
+                  }
+                `}
+                data-testid="dropdown-clear"
+                aria-label="Clear selection"
+              >
+                ×
+              </button>
+            )}
 
-              {multi && showSelectAll && (
-                <Container variant="default" className="dropdown-select-all">
-                  <label className="dropdown-select-all-checkbox">
-                    <input
-                      type="checkbox"
-                      checked={selectedOptions.length === filteredOptions.length}
-                      onChange={() => {/* Handle select all */ }}
-                    />
-                    <Text variant="body2">{selectAllText}</Text>
-                  </label>
-                </Container>
-              )}
+            {loading && (
+              <div className={css`
+                width: 16px;
+                height: 16px;
+                border: 2px solid ${theme.colors.brand500};
+                border-top: 2px solid transparent;
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+              `} />
+            )}
 
-              <Container variant="default" className="dropdown-content">
-                {filteredOptions.length === 0 ? (
-                  <Container variant="default" className="dropdown-no-results">
-                    <Text variant="body2">{noResultsText}</Text>
-                  </Container>
-                ) : (
-                  filteredOptions.map((option, index) => (
-                    <Button
-                      key={option.value}
-                      variant="ghost"
-                      size="sm"
-                      theme={theme}
-                      className={`dropdown-option ${selectedOptions.some(selected => selected.value === option.value) ? 'selected' : ''
-                        } ${option.disabled ? 'disabled' : ''}`}
-                      onClick={() => !option.disabled && this.handleOptionClick(option)}
-                      role="option"
-                      aria-selected={selectedOptions.some(selected => selected.value === option.value)}
-                      aria-disabled={option.disabled}
-                    >
-                      {multi && (
-                        <input
-                          type="checkbox"
-                          className="dropdown-option-checkbox"
-                          checked={selectedOptions.some(selected => selected.value === option.value)}
-                          readOnly
-                        />
-                      )}
-
-                      {option.icon && (
-                        <Text variant="body2" className="dropdown-option-icon">{option.icon}</Text>
-                      )}
-
-                      <Container variant="default" className="dropdown-option-content">
-                        <Container variant="default" className="dropdown-option-label">
-                          <Text variant="body2">{option.label}</Text>
-                        </Container>
-                        {option.description && (
-                          <Container variant="default" className="dropdown-option-description">
-                            <Text variant="body2">{option.description}</Text>
-                          </Container>
-                        )}
-                      </Container>
-                    </Button>
-                  ))
-                )}
-              </Container>
-            </div>
-          )}
+            {showArrow && (
+              <div className={css`
+                transition: transform 0.2s ease;
+                color: ${theme.colors.textSecondary};
+                ${isOpen ? 'transform: rotate(180deg);' : ''}
+              `}>
+                ▼
+              </div>
+            )}
+          </div>
         </div>
+
+        {/* Dropdown Menu */}
+        {isOpen && (
+          <div
+            ref={this.menuRef}
+            className={css`
+              position: absolute;
+              top: 100%;
+              left: 0;
+              z-index: 1000;
+              background: ${theme.colors.backgroundPrimary};
+              border: 1px solid ${theme.colors.borderLight};
+              border-radius: ${theme.radius.md};
+              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+              max-height: ${maxHeight || '300px'};
+              max-width: ${maxWidth || '300px'};
+              overflow-y: auto;
+              ${this.getPositionStyles(position, theme)}
+            `}
+          >
+            {/* Search Input */}
+            {searchable && (
+              <div className={css`
+                padding: ${theme.spacing.sm};
+                border-bottom: 1px solid ${theme.colors.borderLight};
+              `}>
+                <input
+                  ref={this.searchInputRef}
+                  type="text"
+                  className={css`
+                    width: 100%;
+                    padding: ${theme.spacing.sm};
+                    border: 1px solid ${theme.colors.borderMedium};
+                    border-radius: ${theme.radius.sm};
+                    font-size: ${theme.typography.fontSize.base};
+                    background: ${theme.colors.backgroundPrimary};
+                    color: ${theme.colors.textPrimary};
+                    
+                    &:focus {
+                      outline: none;
+                      border-color: ${theme.colors.brand500};
+                    }
+                  `}
+                  placeholder={searchPlaceholder}
+                  value={searchTerm}
+                  onChange={this.handleSearchChange}
+                  autoFocus
+                  data-testid="dropdown-search"
+                />
+              </div>
+            )}
+
+            {/* Select All (Multi-select) */}
+            {multi && showSelectAll && (
+              <div className={css`
+                padding: ${theme.spacing.sm};
+                border-bottom: 1px solid ${theme.colors.borderLight};
+              `}>
+                <label className={css`
+                  display: flex;
+                  align-items: center;
+                  gap: ${theme.spacing.sm};
+                  cursor: pointer;
+                  font-size: ${theme.typography.fontSize.base};
+                  color: ${theme.colors.textPrimary};
+                `}>
+                  <input
+                    type="checkbox"
+                    className={css`
+                      margin: 0;
+                    `}
+                    checked={selectedOptions.length === filteredOptions.length}
+                    onChange={() => onSelectAll?.()}
+                  />
+                  <span>{selectAllText}</span>
+                </label>
+              </div>
+            )}
+
+            {/* Options List */}
+            <div className={css`
+              max-height: ${maxHeight ? `calc(${maxHeight} - ${searchable ? '60px' : '0px'})` : '240px'};
+              overflow-y: auto;
+            `}>
+              {filteredOptions.length === 0 ? (
+                <div className={css`
+                  padding: ${theme.spacing.lg};
+                  text-align: center;
+                  color: ${theme.colors.textMuted};
+                  font-size: ${theme.typography.fontSize.base};
+                `}>
+                  {noResultsText}
+                </div>
+              ) : (
+                filteredOptions.map((option, index) => (
+                  <div
+                    key={option.value}
+                    className={css`
+                      display: flex;
+                      align-items: center;
+                      gap: ${theme.spacing.sm};
+                      padding: ${theme.spacing.sm} ${theme.spacing.md};
+                      cursor: ${option.disabled ? 'not-allowed' : 'pointer'};
+                      background: ${highlightedIndex === index ? theme.colors.backgroundSecondary : 'transparent'};
+                      color: ${option.disabled ? theme.colors.textMuted : theme.colors.textPrimary};
+                      font-size: ${theme.typography.fontSize.base};
+                      transition: background 0.2s ease;
+                      
+                      &:hover {
+                        background: ${option.disabled ? 'none' : theme.colors.backgroundSecondary};
+                      }
+                      
+                      ${selectedOptions.some(selected => selected.value === option.value) ? `
+                        background: ${theme.colors.brand500}20;
+                        color: ${theme.colors.brand500};
+                      ` : ''}
+                    `}
+                    onClick={() => !option.disabled && this.handleOptionClick(option)}
+                    role="option"
+                    aria-selected={selectedOptions.some(selected => selected.value === option.value)}
+                    aria-disabled={option.disabled}
+                    data-testid={`dropdown-option-${option.value}`}
+                  >
+                    {/* Multi-select Checkbox */}
+                    {multi && (
+                      <input
+                        type="checkbox"
+                        className={css`
+                          margin: 0;
+                        `}
+                        checked={selectedOptions.some(selected => selected.value === option.value)}
+                        readOnly
+                      />
+                    )}
+
+                    {/* Option Icon */}
+                    {option.icon && (
+                      <span className={css`
+                        margin-right: ${theme.spacing.sm};
+                      `}>
+                        {option.icon}
+                      </span>
+                    )}
+
+                    {/* Option Content */}
+                    <div className={css`
+                      flex: 1;
+                      min-width: 0;
+                    `}>
+                      {optionRender ? (
+                        optionRender(option, index)
+                      ) : (
+                        <>
+                          <div className={css`
+                            font-weight: ${theme.typography.fontWeight.medium};
+                          `}>
+                            {option.label}
+                          </div>
+                          {option.description && (
+                            <div className={css`
+                              font-size: ${theme.typography.fontSize.sm};
+                              color: ${theme.colors.textSecondary};
+                              margin-top: ${theme.spacing.xs};
+                            `}>
+                              {option.description}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
+
+  /**
+   * Helper methods for styling
+   */
+  private getTriggerPadding = (size: string, theme: any): string => {
+    const sizeMap = {
+      xs: theme.spacing.sm,
+      sm: theme.spacing.sm,
+      md: theme.spacing.md,
+      lg: theme.spacing.lg,
+      xl: theme.spacing.lg
+    };
+    return sizeMap[size as keyof typeof sizeMap] || sizeMap.md;
+  };
+
+  private getTriggerBackground = (disabled: boolean, loading: boolean, theme: any): string => {
+    if (disabled) return theme.colors.backgroundTertiary;
+    if (loading) return theme.colors.backgroundSecondary;
+    return theme.colors.backgroundPrimary;
+  };
+
+  private getTriggerBorder = (disabled: boolean, theme: any): string => {
+    if (disabled) return theme.colors.borderLight;
+    return theme.colors.borderMedium;
+  };
+
+  private getPositionStyles = (position: string, theme: any): string => {
+    const positionMap = {
+      'bottom-left': 'left: 0;',
+      'bottom-right': 'right: 0;',
+      'top-left': 'bottom: 100%; left: 0;',
+      'top-right': 'bottom: 100%; right: 0;'
+    };
+    return positionMap[position as keyof typeof positionMap] || positionMap['bottom-left'];
+  };
 }
 
 export default Dropdown;

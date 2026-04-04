@@ -1,20 +1,27 @@
 /**
- * Dropdown Component Interface Exports
+ * Dropdown Component Interfaces
  * 
- * Clean barrel export for Dropdown component interfaces
- * following enterprise-grade architecture patterns.
+ * Revolutionary atomic interface architecture for Dropdown components
+ * with complete generalized patterns and maximum reusability.
  * 
  * @author QuietSpace UI Library
- * @version 1.0.0
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
-export type {
-  IDropdownProps,
-  IDropdownStyleConfig,
-  IDropdownState,
-  IDropdownOption,
-  IDropdownGroup,
-  DropdownVariant,
-  DropdownPosition,
-  DropdownTrigger
-} from './IDropdown';
+// Base interfaces
+export type { IBaseDropdownProps } from './IDropdown.base';
+
+// Interactive interfaces
+export type { IInteractiveDropdownProps } from './IDropdown.interactive';
+
+// Unified interfaces
+export type { IDropdownProps } from './IDropdown';
+
+// Type exports
+export type { 
+    DropdownVariant, 
+    DropdownPosition, 
+    DropdownTrigger,
+    IDropdownOption,
+    IDropdownGroup
+} from './IDropdown.base';
