@@ -2,18 +2,32 @@
  * Interfaces barrel export for LoginForm component
  * 
  * Provides clean public API exports for LoginForm interfaces
- * following enterprise barrel export patterns.
+ * following revolutionary atomic architecture patterns.
  * 
- * @author QuietSpace Team
- * @version 3.0.0
- * @since 2026-02-24
+ * @author QuietSpace UI Library
+ * @version 4.0.0 - Revolutionary Atomic Architecture
  */
 
+// Base interface - display-only functionality
 export type {
-  ILoginFormProps,
-  ILoginFormState,
-  ILoginFormFormData,
-  ILoginFormValidationErrors,
+  IBaseLoginFormProps,
   IAuthCredentials,
+  ILoginFormFormData,
+  ILoginFormValidationErrors
+} from './ILoginForm.base';
+
+// Interactive interface - adds interaction handlers
+export type {
+  IInteractiveLoginFormProps
+} from './ILoginForm.interactive';
+
+// Unified interface - complete functionality
+export type {
+  ILoginFormProps
+} from './ILoginForm.ts';
+
+// Legacy exports for backward compatibility
+export type {
+  ILoginFormState,
   IAuthService
-} from './ILoginForm';
+} from './ILoginForm.backup';
