@@ -1,2 +1,21 @@
+/**
+ * FeedContainer Component
+ * 
+ * Revolutionary atomic feed container component with complete generalized patterns
+ * and maximum reusability across different contexts.
+ * 
+ * @author QuietSpace UI Library
+ * @version 4.0.0 - Revolutionary Atomic Architecture
+ */
+
+// Main unified component
 export { default as FeedContainer } from './FeedContainer';
-export { IFeedContainerProps } from './interfaces/IFeedContainer';
+
+// Types
+export type { 
+    IFeedItem,
+    IFeedData,
+    IFeedContainerProps,
+    FeedContainerLayout,
+    FeedContainerSize
+} from './interfaces/IFeedContainer';
