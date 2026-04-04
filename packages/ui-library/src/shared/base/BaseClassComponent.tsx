@@ -65,6 +65,13 @@
  */
 import { Component, CSSProperties, ErrorInfo, MouseEvent, PureComponent, ReactNode } from 'react';
 
+// Temporary interface for Container to avoid build issues
+// TODO: Replace with actual import from @quiet-space/core-dependency-injection once fixed
+interface Container {
+  get<T>(token: string | symbol): T;
+  register<T>(token: string | symbol, implementation: T): void;
+}
+
 // Forward declaration for ThemeTokens to avoid import errors
 interface ThemeTokens {
   colors: Record<string, any>;
@@ -73,10 +80,6 @@ interface ThemeTokens {
   shadows: Record<string, any>;
 }
 
-/** Forward declaration for Container to avoid import errors */
-interface Container {
-  get<T>(token: string | symbol): T;
-}
 
 /**
  * Query options interface for better type safety
@@ -133,14 +136,17 @@ export interface IBaseComponentProps {
  * Base component state interface
  *
  * Provides common state properties for lifecycle management and error handling.
+ * Enhanced to support both mounted and isMounted patterns for backward compatibility.
  *
  * @interface IBaseComponentState
  * @since 3.0.0
  * @public
  */
 export interface IBaseComponentState {
-  /** Whether component is mounted */
+  /** Whether component is mounted (UI-Library pattern) */
   mounted: boolean;
+  /** Whether component is mounted (main-app pattern for compatibility) */
+  isMounted?: boolean;
   /** Whether component has encountered an error */
   hasError?: boolean;
   /** Error object if component has error */
@@ -195,6 +201,7 @@ export abstract class BaseClassComponent<
     super(props);
     this.state = {
       mounted: false,
+      isMounted: false, // Support main-app pattern for compatibility
       hasError: false,
       error: null,
       errorInfo: null,
@@ -246,14 +253,14 @@ export abstract class BaseClassComponent<
 
   componentDidMount() {
     this._isMounted = true;
-    this.setState({ mounted: true });
+    this.setState({ mounted: true, isMounted: true }); // Support both patterns
     this.onMount?.();
   }
 
   componentWillUnmount() {
     this._isMounted = false;
     this.isDestroyed = true;
-    this.setState({ mounted: false, isDestroyed: true });
+    this.setState({ mounted: false, isMounted: false, isDestroyed: true }); // Support both patterns
     this.cleanup();
     this.onUnmount?.();
   }
@@ -492,11 +499,16 @@ export abstract class BaseClassComponent<
     updater: ((prevState: Readonly<S>, props: Readonly<P>) => Pick<S, K>) | Pick<S, K>,
     callback?: () => void
   ): void {
-    if (!this.isDestroyed && this.state.mounted) {
+    // Check both mounted patterns for compatibility
+    const isSafelyMounted = !this.isDestroyed && this.state.mounted && this.state.isMounted;
+
+    if (isSafelyMounted) {
       this.setState(updater as any, callback);
     } else if (process.env.NODE_ENV !== 'production') {
       console.warn(
-        `[${this.constructor.name}] safeSetState called after unmount — update ignored.`
+        `[${this.constructor.name}] safeSetState called after unmount — update ignored.\n` +
+        'Common causes: async operations (fetch, setTimeout) completing after unmount.\n' +
+        'Solutions: use AbortController, cancel tokens, or check isMounted manually.'
       );
     }
   }
