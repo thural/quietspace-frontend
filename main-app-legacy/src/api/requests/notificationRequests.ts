@@ -9,14 +9,14 @@ export const fetchNotifications = async (token: JwtToken, pageParams?: string | 
     await getWrappedApiResponse(NOTIFICATION_PATH + (pageParams || ""), 'GET', null, token)
 ).json();
 
-export const fetchNotificationsByType = async (type: ReactionType, token: JwtToken, pageParams?: string | undefined): Promise<NotificationPage> => (
-    await getWrappedApiResponse(NOTIFICATION_PATH + `/tpye/${type}` + (pageParams || ""), 'GET', null, token)
+export const fetchNotificationsByType = async (type: string, token: JwtToken, pageParams?: string | undefined): Promise<NotificationPage> => (
+    await getWrappedApiResponse(NOTIFICATION_PATH + `/type/${type}` + (pageParams || ""), 'GET', null, token)
 ).json();
 
 export const fetchCountOfPendingNotifications = async (token: JwtToken): Promise<number> => (
-    await getWrappedApiResponse(NOTIFICATION_PATH + "/count-pending", 'GET', null, token)
+    await getWrappedApiResponse(NOTIFICATION_PATH + "/unread/count", 'GET', null, token)
 ).json();
 
-export const fetchSeenNotification = async (contentId: ResId, token: JwtToken): Promise<NotificationResponse> => (
-    await getWrappedApiResponse(NOTIFICATION_PATH + `/seen/${contentId}`, 'POST', null, token)
-).json();
+export const fetchSeenNotification = async (notificationId: ResId, token: JwtToken): Promise<Response> => (
+    await getWrappedApiResponse(NOTIFICATION_PATH + `/${notificationId}/read`, 'PUT', null, token)
+);

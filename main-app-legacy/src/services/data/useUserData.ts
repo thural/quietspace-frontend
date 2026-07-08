@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { fetchBlockUserById, fetchFollowers, fetchFollowings, fetchSaveSettings, fetchToggleFollow, fetchUploadPhoto, fetchUser, fetchUserById, fetchUsersByQuery } from "@/api/requests/userRequests";
+import { fetchBlockUserById, fetchFollowers, fetchFollowings, fetchFollowUser, fetchUnfollowUser, fetchSaveSettings, fetchUploadPhoto, fetchUser, fetchUserById, fetchUsersByQuery } from "@/api/requests/userRequests";
 import { ResId } from "@/api/schemas/inferred/common";
 import { ProfileSettingsRequest, ProfileSettingsResponse, UserPage, UserResponse } from "@/api/schemas/inferred/user";
 import { ConsumerFn } from "@/types/genericTypes";
@@ -116,23 +116,46 @@ export const useGetFollowings = (userId: ResId) => {
 }
 
 
-export const useToggleFollow = (userId: ResId) => {
+export const useFollowUser = (userId: ResId) => {
 
     const queryClient = useQueryClient();
     const { data: authData } = useAuthStore();
 
     const onSuccess = (data: Response) => {
-        console.log("toggle follow success response:", data);
+        console.log("follow user success response:", data);
         queryClient.invalidateQueries({ queryKey: ["followings", userId] });
     }
 
     const onError = (error: Error) => {
-        console.log("error on toggling follow: ", error.message);
+        console.log("error on following user: ", error.message);
     }
 
     return useMutation({
         mutationFn: async (userId: ResId): Promise<Response> => {
-            return await fetchToggleFollow(userId, authData.accessToken);
+            return await fetchFollowUser(userId, authData.accessToken);
+        },
+        onSuccess,
+        onError,
+    });
+}
+
+export const useUnfollowUser = (userId: ResId) => {
+
+    const queryClient = useQueryClient();
+    const { data: authData } = useAuthStore();
+
+    const onSuccess = (data: Response) => {
+        console.log("unfollow user success response:", data);
+        queryClient.invalidateQueries({ queryKey: ["followings", userId] });
+    }
+
+    const onError = (error: Error) => {
+        console.log("error on unfollowing user: ", error.message);
+    }
+
+    return useMutation({
+        mutationFn: async (userId: ResId): Promise<Response> => {
+            return await fetchUnfollowUser(userId, authData.accessToken);
         },
         onSuccess,
         onError,

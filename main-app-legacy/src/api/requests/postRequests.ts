@@ -34,11 +34,11 @@ export const fetchCreatePost = async (body: PostRequest | FormData, token: JwtTo
 ).json();
 
 export const fetchRepliedPostsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PostPage> => (
-    await getWrappedApiResponse(POST_URL + `/user/${userId}/commented` + (pageParams || ""), 'GET', null, token)
+    await getWrappedApiResponse(POST_URL + `/commented/${userId}` + (pageParams || ""), 'GET', null, token)
 ).json()
 
 export const fetchEditPost = async (body: PostRequest, token: JwtToken, postId: ResId): Promise<PostResponse> => (
-    await getWrappedApiResponse(POST_URL + `/${postId}`, 'PUT', body, token)
+    await getWrappedApiResponse(POST_URL + `/${postId}`, 'PATCH', body, token)
 ).json();
 
 export const fetchDeletePost = async (postId: ResId, token: JwtToken): Promise<Response> => (
@@ -46,7 +46,7 @@ export const fetchDeletePost = async (postId: ResId, token: JwtToken): Promise<R
 );
 
 export const fetchReaction = async (reaction: ReactionRequest, token: JwtToken): Promise<Response> => (
-    await getWrappedApiResponse(REACTION_PATH + "/toggle-reaction", 'POST', reaction, token)
+    await getWrappedApiResponse(REACTION_PATH, 'POST', reaction, token)
 );
 
 export const fetchVotePoll = async (vote: VoteBody, token: JwtToken): Promise<Response> => (
@@ -54,5 +54,9 @@ export const fetchVotePoll = async (vote: VoteBody, token: JwtToken): Promise<Re
 );
 
 export const fetchSavePost = async (postId: ResId, token: JwtToken): Promise<Response> => (
-    await getWrappedApiResponse(POST_URL + `/saved/${postId}`, 'PATCH', token)
+    await getWrappedApiResponse(POST_URL + `/${postId}/save`, 'POST', null, token)
+);
+
+export const fetchUnsavePost = async (postId: ResId, token: JwtToken): Promise<Response> => (
+    await getWrappedApiResponse(POST_URL + `/${postId}/save`, 'DELETE', null, token)
 );

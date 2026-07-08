@@ -13,7 +13,7 @@ export const useGetChats = () => {
     return useQuery({
         queryKey: ["chats"],
         queryFn: async (): Promise<ChatList> => {
-            return await fetchChatByUserId(authData.userId, authData.accessToken);
+            return await fetchChatByUserId(authData.accessToken);
         },
         retry: 3,
         retryDelay: 1000,
