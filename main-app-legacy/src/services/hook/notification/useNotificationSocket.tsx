@@ -3,66 +3,43 @@ import useUserQueries from "@/api/queries/userQueries";
 import { NotificationResponse, NotificationEvent } from "@/api/schemas/inferred/notification";
 import { ResId } from "@/api/schemas/native/common";
 import { NotificationEventSchema } from "@/api/schemas/zod/notificationZod";
-import { useNotificationStore, useStompStore } from "@/services/store/zustand";
-import { useEffect } from "react";
-import { Frame } from "stompjs";
+import { useNotificationStore, useSocketStore } from "@/services/store/zustand";
+import { useEffect, useCallback } from "react";
 
-/**
- * Custom hook for managing WebSocket connections for notifications.
- *
- * This hook establishes a WebSocket connection to receive real-time notifications
- * and handles the marking of notifications as seen. It utilizes Zustand for state management
- * and Stomp.js for handling WebSocket frames.
- *
- * @returns {{
- *     setNotificationSeen: (notificationId: ResId) => void, // Function to mark a notification as seen.
- *     isClientConnected: boolean                             // Indicates if the WebSocket client is connected.
- * }} - An object containing methods for managing notifications via WebSocket.
- */
 const useNotificationSocket = () => {
     const { getSignedUser } = useUserQueries();
     const user = getSignedUser();
     const { setClientMethods } = useNotificationStore();
     const { handleReceivedNotifcation, handleSeenNotification } = notificationQueries();
-    const { clientContext } = useStompStore();
-    const { subscribe, sendMessage, isClientConnected } = clientContext;
+    const { clientContext } = useSocketStore();
+    const { socket, isConnected, on, off } = clientContext;
 
-    /**
-     * Handles incoming subscription messages for notifications.
-     *
-     * @param {Frame} message - The Stomp.js frame containing the notification message.
-     */
-    const onSubscribe = (message: Frame) => {
-        const messageBody: NotificationResponse | NotificationEvent = JSON.parse(message.body);
+    const onNotification = useCallback((messageBody: NotificationResponse | NotificationEvent) => {
         if (NotificationEventSchema.safeParse(messageBody).success) {
             handleSeenNotification(messageBody as NotificationEvent);
         } else {
             handleReceivedNotifcation(messageBody as NotificationResponse);
         }
-    }
+    }, [handleSeenNotification, handleReceivedNotifcation]);
 
-    /**
-     * Sends a message to mark a specific notification as seen.
-     *
-     * @param {ResId} notificationId - The ID of the notification to mark as seen.
-     */
-    const setNotificationSeen = (notificationId: ResId) => {
-        if (sendMessage) sendMessage(`/app/private/notifications/seen/${notificationId}`);
-    }
+    const onUnreadCount = useCallback((data: { count: number }) => {
+        console.log("unread notification count:", data.count);
+    }, []);
 
-    const clientMethods = { setNotificationSeen, isClientConnected };
+    const clientMethods = { isClientConnected: isConnected };
 
-    /**
-     * Sets up the subscription to notification channels when the client is connected.
-     */
-    const setup = () => {
-        if (!isClientConnected || !user || !subscribe) return;
-        subscribe(`/user/${user.id}/private/notifications`, onSubscribe);
-        subscribe(`/user/${user.id}/private/notifications/event`, onSubscribe);
+    useEffect(() => {
+        if (!isConnected || !user || !on || !off) return;
+
+        on("notification", onNotification);
+        on("unread_count", onUnreadCount);
         setClientMethods(clientMethods);
-    }
 
-    useEffect(setup, [isClientConnected, user]);
+        return () => {
+            off("notification", onNotification);
+            off("unread_count", onUnreadCount);
+        };
+    }, [isConnected, user, on, off, onNotification, onUnreadCount, setClientMethods, clientMethods]);
 
     return clientMethods;
 }

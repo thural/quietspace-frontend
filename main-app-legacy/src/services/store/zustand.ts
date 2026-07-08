@@ -2,7 +2,7 @@ import { AuthResponse } from '@/api/schemas/inferred/auth';
 import { UseAuthStoreProps } from '@/types/authStoreTypes';
 import { ActiveChatId, ChatClientMethods, ChatStoreProps } from '@/types/chatStoreTypes';
 import { NotificationStoreProps } from '@/types/notificationStore';
-import { StompStore } from '@/types/stompStoreTypes';
+import { SocketStore } from '@/types/socketStoreTypes';
 import { ViewState, ViewStoreProps } from '@/types/viewStoreTypes';
 import { create } from 'zustand';
 
@@ -31,7 +31,7 @@ export const useNotificationStore = create<NotificationStoreProps>(set => ({
     isLoading: false,
     isError: false,
     error: null,
-    setClientMethods: (methods: Record<string, Function>) => set({ clientMethods: methods }),
+    setClientMethods: (methods: Record<string, unknown>) => set({ clientMethods: methods }),
     setIsLoading: (value: boolean) => set({ isLoading: value }),
     setIsError: (value: boolean) => set({ isError: value }),
     setError: (value: Error) => set({ error: value })
@@ -79,7 +79,7 @@ export const useChatStore = create<ChatStoreProps>(set => ({
 }));
 
 
-export const useStompStore = create<StompStore>((set) => ({
+export const useSocketStore = create<SocketStore>((set) => ({
     clientContext: {},
     setClientContext: (methods) => set({
         clientContext: { ...methods }
