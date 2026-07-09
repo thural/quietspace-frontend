@@ -1,14 +1,29 @@
 import { io, Socket } from "socket.io-client";
 
-const DEFAULT_WS_URL = "http://localhost:8080/ws";
+const BACKEND_HOST = import.meta.env.VITE_BACKEND_HOST ?? "localhost"
+const BACKEND_PORT = import.meta.env.VITE_BACKEND_PORT ?? "8000"
+
+// Socket.IO is served at the `/ws` path on the backend.
+const WS_PATH = "/ws";
+
+// In development, connect to the same origin so the request hits the Vite dev
+// proxy (configured in vite.config.ts) and avoids CORS. In production, connect
+// directly to the configured backend host/port.
+const WS_TARGET = import.meta.env.DEV
+  ? window.location.origin
+  : `http://${BACKEND_HOST}:${BACKEND_PORT}`;
 
 export const createSocketClient = (
     token: string,
-    url: string = DEFAULT_WS_URL
+    url: string = WS_TARGET
 ): Socket => {
     return io(url, {
+        path: WS_PATH,
         auth: { token },
-        transports: ["websocket", "polling"],
+        extraHeaders: {
+            Authorization: `Bearer ${token}`,
+        },
+        transports: ["polling", "websocket"],
         autoConnect: false,
         reconnection: true,
         reconnectionAttempts: 5,
