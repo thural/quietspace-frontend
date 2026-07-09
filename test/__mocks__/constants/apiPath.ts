@@ -1,0 +1,14 @@
+export const USER_PATH = 'http://localhost/api/v1/users';
+export const POST_URL = 'http://localhost/api/v1/posts';
+export const SIGNUP_URL = 'http://localhost/api/v1/auth/register';
+export const LOGIN_URL = 'http://localhost/api/v1/auth/login';
+export const LOGOUT_URL = 'http://localhost/api/v1/auth/logout';
+export const RESEND_CODE = 'http://localhost/api/v1/auth/resend-code';
+export const ACTIVATE_ACCOUNT = 'http://localhost/api/v1/auth/activate-account';
+export const REFRESH_TOKEN = 'http://localhost/api/v1/auth/refresh';
+export const COMMENT_PATH = 'http://localhost/api/v1/comments';
+export const CHAT_PATH = 'http://localhost/api/v1/chats';
+export const MESSAGE_PATH = 'http://localhost/api/v1/messages';
+export const NOTIFICATION_PATH = 'http://localhost/api/v1/notifications';
+export const REACTION_PATH = 'http://localhost/api/v1/reactions';
+export const PHOTO_PATH = 'http://localhost/api/v1/photos';

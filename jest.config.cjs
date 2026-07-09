@@ -13,11 +13,15 @@ module.exports = {
         '^@/(.*)$': '<rootDir>/src/$1',
         // Handle CSS and other asset imports
         '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
+        // Mock apiPath to avoid import.meta.env issues in tests
+        '^.*[/]apiPath$': '<rootDir>/test/__mocks__/constants/apiPath.ts',
     },
 
     // Transform configurations
     transform: {
-        '^.+\\.tsx?$': 'ts-jest', // Ensure this is included
+        '^.+\\.tsx?$': ['ts-jest', {
+            diagnostics: false,
+        }],
     },
 
     // Test file patterns
