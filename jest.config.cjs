@@ -10,11 +10,11 @@ module.exports = {
 
     // Module name mapping for path aliases
     moduleNameMapper: {
+        // Mock apiPath BEFORE the generic @/ rule to avoid import.meta.env issues
+        '^.*[/]apiPath$': '<rootDir>/test/__mocks__/constants/apiPath.ts',
         '^@/(.*)$': '<rootDir>/src/$1',
         // Handle CSS and other asset imports
         '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
-        // Mock apiPath to avoid import.meta.env issues in tests
-        '^.*[/]apiPath$': '<rootDir>/test/__mocks__/constants/apiPath.ts',
     },
 
     // Transform configurations
