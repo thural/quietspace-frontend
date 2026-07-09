@@ -46,11 +46,11 @@ Open `http://localhost:5000`.
 docs/                # Documentation
 plans/               # Implementation plans
 src/
-├── api/             # API request functions, Zod schemas, inferred types
+├── api/             # API queries, requests, and Zod schemas
 ├── components/      # React UI components
 ├── constants/       # API paths and configuration
 ├── pages/           # Route-based page components (auth, chat, feed, etc.)
-├── services/        # Data hooks, Zustand stores, socket hooks
+├── services/        # Data, hooks, socket, and Zustand stores
 ├── styles/          # JSS style definitions
 ├── types/           # TypeScript type definitions
 └── utils/           # Utility functions (auth, date, fetch, etc.)
@@ -66,8 +66,11 @@ db.json              # Mock data for json-server
 |---|---|
 | `npm run dev` | Start development server with HMR |
 | `npm run build` | Type-check and build for production |
+| `npm run watch` | Vite build in watch mode |
 | `npm test` | Run all test suites |
+| `npm run test:watch` | Run tests in watch mode |
 | `npm run test:coverage` | Run tests with coverage report |
+| `npm run serve-json` | Start json-server with mock data |
 | `npm run lint` | Lint all source files |
 | `npm run preview` | Preview production build locally |
 
@@ -104,10 +107,6 @@ GitHub Actions workflow runs lint, type-check, tests, production build, and Dock
 - Maintain TypeScript type safety
 - Add or update tests for new functionality
 - Run `npm run lint` before submitting
-
-## License
-
-AGPL-3.0
 
 ## Contact
 
