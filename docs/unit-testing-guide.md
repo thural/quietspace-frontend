@@ -46,6 +46,14 @@ expect(component.state()).toEqual({ isLoading: true });
 expect(screen.getByRole('status')).toBeInTheDocument();
 ```
 
+### Storybook for presentational components
+
+For atomic/presentational components (Button, Badge, Icon), **Storybook stories serve as unit-level tests**. Each story defines a distinct prop permutation and verifies the component renders without crashing.
+
+Use stories for visual prop coverage; reserve Jest/RTL for logic-heavy hooks and utilities.
+
+> **For interactive or composed components** (forms, cards with API data), Storybook crosses into the integration layer. See the [integration testing guide](./integration-testing-guide.md#storybook-as-an-integration-testing-engine) for details.
+
 ---
 
 ## Patterns
