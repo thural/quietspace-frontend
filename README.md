@@ -1,4 +1,6 @@
-# QuietSpace | Social Media without the distraction
+# QuietSpace — Social Media Without the Distraction
+
+![CI/CD](https://github.com/thural/QuietSpace-Frontend/actions/workflows/ci.yml/badge.svg)
 
 ## Overview
 
@@ -7,157 +9,105 @@ QuietSpace is a user-friendly, privacy-focused social media application designed
 ## Key Features
 
 ### User Experience
-- **Secure Authentication**: Robust, token-based user registration and login
+- **Secure Authentication**: Token-based registration and login with JWT access/refresh tokens
 - **Responsive Design**: Responsive UI supporting multiple device sizes
 - **Dark Mode**: Intelligent theme switching with user preferences persistence
 
 ### Communication Capabilities
-- **Feed Management**: Create, edit, and delete posts with text, poll and image support
-- **WebSocket Communication**: Real-time chat and notifications, event-driven updates
+- **Feed Management**: Create, edit, and delete posts with text, poll, and image support
+- **Real-Time Updates**: Socket.IO-based chat and notifications with event-driven updates
 - **Infinite Scrolling**: Efficient data loading using cursor-based pagination
-
-## Authentication & Security Model
-
-### Stateless JWT Authentication
-- **Custom JWT Service**: Fully implemented token-based authentication
-- **Access & Refresh Token Mechanism**:
-  - Short-lived access tokens (typically 15-30 minutes)
-  - Persistent refresh tokens for seamless user experience
-  - Background token refresh without user intervention
 
 ## Technology Stack
 
-### Frontend Framework
-- **React 18.3** with TypeScript 5.5
-- Modular component architecture
-- Type-safe development
+| Layer | Technology |
+|---|---|
+| **Framework** | React 19 + TypeScript 5.5 |
+| **State** | Zustand + TanStack Query v5 |
+| **UI** | Mantine UI v7.7 + React-JSS |
+| **Real-Time** | Socket.IO |
+| **Validation** | Zod |
+| **Build** | Vite 5.4 + ESLint 9 |
+| **Test** | Jest + ts-jest |
+| **Auth** | Custom JWT (access + refresh tokens) |
+| **Container** | Docker + Nginx (multi-stage build) |
 
-### State Management
-- **Zustand**: Lightweight, flexible state management
-- **React Query (TanStack Query v5)**: 
-  - Server state synchronization
-  - Caching and background updates
-  - Infinite query and pagination support
+## Quick Start
 
-### UI Components & Styling
-- **Mantine UI v7.7**: Responsive component library
-- **React-JSS**: Dynamic styling with prop-based theming
+```bash
+npm install
+npm run dev
+```
 
-### Real-Time Communication
-- **SockJS & StompJS**: 
-  - WebSocket implementation
-  - Secure messaging protocol
-  - Fallback mechanisms for connectivity
-
-### Form Handling & Validation
-- **Zod**: 
-  - Runtime type checking
-  - Schema-based validation
-  - Error handling with `zod-validation-error`
-
-### Development & Build Tools
-- **Vite 5.4**: 
-  - Fast development server
-  - Optimized production builds
-  - Console output removal plugin
-- **ESLint 9**: 
-  - Strict code quality checks
-  - React Hooks and Refresh plugins
-  - TypeScript integration
-
-### Utility Libraries
-- **date-fns & Day.js**: Advanced date manipulation
-- **React Icons**: Comprehensive icon set
-- **React Input Emoji**: Enhanced input interactions
-- **Fetch Intercept**: HTTP request/response interceptors
-
-### Error Handling
-- **React Error Boundary**: Graceful error management
-- Component level crash isolation with retry option
+Open `http://localhost:5000`.
 
 ## Project Structure
 
 ```
-QuietSpace-Frontend/
-│
-├── public/             # Static assets and entry point
-├── src/
-│   ├── assets/         # Static media resources
-│   ├── components/     # Reusable React components
-│   │   ├── common/     # Generic UI components
-│   │   └── feature/    # Feature-specific components
-│   ├── services/       # API and WebSocket services
-│   ├── pages/          # Route-based page components
-│   ├── styles/         # Global styles and theme definitions
-│   ├── utils/          # Utility functions and helpers
-│   ├── hooks/          # Custom React hooks
-│   ├── types/          # TypeScript type definitions
-│   ├── App.tsx         # Root application component
-│   └── index.tsx       # Application entry point
-│
-├── docker/             # Docker configurations
-├── tests/              # Unit and integration tests
-└── config/             # Build and environment configurations
+.github/workflows/   # GitHub Actions CI/CD pipeline
+docs/                # Documentation
+plans/               # Implementation plans
+src/
+├── api/             # API request functions, Zod schemas, inferred types
+├── components/      # React UI components
+├── constants/       # API paths and configuration
+├── services/        # Data hooks, Zustand stores, socket hooks
+├── styles/          # JSS style definitions
+├── types/           # TypeScript type definitions
+└── utils/           # Utility functions (auth, date, fetch, etc.)
+test/                # Jest test suites
+docker/              # Dockerfile and docker-compose.yaml
 ```
 
-## Key Development Scripts
+## Available Scripts
 
-```json
-{
-  "dev": "vite --port 5000",
-  "build": "tsc -b && vite build",
-  "test": "jest",
-  "lint": "eslint .",
-  "serve-json": "json-server --watch db.json --port 4000"
-}
-```
+| Script | Description |
+|---|---|
+| `npm run dev` | Start development server with HMR |
+| `npm run build` | Type-check and build for production |
+| `npm test` | Run all test suites |
+| `npm run test:coverage` | Run tests with coverage report |
+| `npm run lint` | Lint all source files |
+| `npm run preview` | Preview production build locally |
 
-## Development Setup
+## Documentation
 
-### Prerequisites
-- Node.js 18+ 
-- npm 9+ or Yarn
-- Docker (optional, for containerized development)
+Comprehensive guides are available in `docs/`:
 
-### Local Development
+- [Getting Started](docs/getting-started.md) — prerequisites, quick start
+- [Development](docs/development.md) — env vars, scripts, workflow, troubleshooting
+- [Deployment](docs/deployment.md) — Docker, CI/CD pipeline, secrets
 
-1. Clone the repository
-```bash
-git clone https://github.com/thural/QuietSpace.git
-cd QuietSpace
-```
-
-2. Install dependencies
-```bash
-npm install
-# or
-yarn install
-```
-
-3. Start development server
-```bash
-npm run dev
-# or 
-yarn dev
-```
-
-### Docker Deployment
+## Docker
 
 ```bash
-docker-compose up --build
+cd docker
+docker compose up --build -d
 ```
+
+See the [deployment guide](docs/deployment.md) for custom backend URLs and build args.
+
+## CI/CD
+
+GitHub Actions workflow runs lint, type-check, tests, production build, and Docker push. Currently set to manual trigger. See [deployment guide](docs/deployment.md) for details.
+
+## Prerequisites
+
+- Node.js 20+
+- npm
+- Docker + Docker Compose (optional)
 
 ## Contributing
 
-We welcome contributions! Please follow basic guidlines:
-
-### Contribution Guidelines
 - Follow existing code style
-- Write clear, commented code
-- Ensure TypeScript type safety
-- Add/update tests for new functionality
-- Run linting before submitting
+- Maintain TypeScript type safety
+- Add or update tests for new functionality
+- Run `npm run lint` before submitting
+
+## License
+
+AGPL-3.0
 
 ## Contact
 
-Reach out via GitHub issues or discussions for any queries, bug reports, or feature requests.
+Reach out via GitHub issues or discussions for queries, bug reports, or feature requests.
