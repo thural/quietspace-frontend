@@ -13,7 +13,7 @@ import {
     fetchVotePoll
 } from "@/api/requests/postRequests";
 import { ResId } from "@/api/schemas/inferred/common";
-import { PostPage, PostRequest, PostResponse, RepostRequest, VoteBody } from "@/api/schemas/inferred/post";
+import { CursorPostPage, PostPage, PostRequest, PostResponse, RepostRequest, VoteBody } from "@/api/schemas/inferred/post";
 import { ConsumerFn } from "@/types/genericTypes";
 import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
@@ -28,11 +28,11 @@ export const useGetPagedPosts = () => {
 
     return useInfiniteQuery({
         queryKey: ["posts"],
-        queryFn: async ({ pageParam }) => {
-            const pageParams = buildPageParams(pageParam, 9);
+        queryFn: async ({ pageParam }): Promise<CursorPostPage> => {
+            const pageParams = buildPageParams(pageParam as string | null | undefined, 9);
             return await fetchPosts(authData.accessToken, pageParams);
         },
-        initialPageParam: 0,
+        initialPageParam: undefined as string | null | undefined,
         getNextPageParam,
         enabled: isAuthenticated, // if userQuery could fetch the current user
         staleTime: 1000 * 60 * 3, // keep data fresh up to 3 minutes, it won't refetch on trigger events, default 0
@@ -69,11 +69,11 @@ export const useGetSavedPostsByUserId = (userId: ResId) => {
 
     return useInfiniteQuery({
         queryKey: ["posts", "saved", userId],
-        queryFn: async ({ pageParam }): Promise<PostPage> => {
-            const pageParams = buildPageParams(pageParam, 9);
+        queryFn: async ({ pageParam }): Promise<CursorPostPage> => {
+            const pageParams = buildPageParams(pageParam as string | null | undefined, 9);
             return await fetchSavedPostsByUser(authData.accessToken, pageParams);
         },
-        initialPageParam: 0,
+        initialPageParam: undefined as string | null | undefined,
         getNextPageParam,
         enabled: isAuthenticated,
         staleTime: 1000 * 60 * 3,
@@ -91,11 +91,11 @@ export const useGetRepliedPostsByUserId = (userId: ResId) => {
 
     return useInfiniteQuery({
         queryKey: ["posts", "replied", userId],
-        queryFn: async ({ pageParam }): Promise<PostPage> => {
-            const pageParams = buildPageParams(pageParam, 9);
+        queryFn: async ({ pageParam }): Promise<CursorPostPage> => {
+            const pageParams = buildPageParams(pageParam as string | null | undefined, 9);
             return await fetchRepliedPostsByUserId(userId, authData.accessToken, pageParams);
         },
-        initialPageParam: 0,
+        initialPageParam: undefined as string | null | undefined,
         getNextPageParam,
         enabled: isAuthenticated,
         staleTime: 1000 * 60 * 3,
@@ -114,11 +114,11 @@ export const useGetPostsByUserId = (userId: ResId) => {
 
     return useInfiniteQuery({
         queryKey: ["posts", userId],
-        queryFn: async ({ pageParam }): Promise<PostPage> => {
-            const pageParams = buildPageParams(pageParam, 9);
+        queryFn: async ({ pageParam }): Promise<CursorPostPage> => {
+            const pageParams = buildPageParams(pageParam as string | null | undefined, 9);
             return await fetchPostsByUserId(userId, authData.accessToken, pageParams);
         },
-        initialPageParam: 0,
+        initialPageParam: undefined as string | null | undefined,
         getNextPageParam,
         enabled: isAuthenticated,
         staleTime: 1000 * 60 * 3,
@@ -243,9 +243,9 @@ export const useQueryPosts = (setPostQueryResult: ConsumerFn) => {
 
     const { data: authData } = useAuthStore();
 
-    const onSuccess = (data: PostPage) => {
-        console.log("post query result: ", data.content);
-        setPostQueryResult(data.content);
+    const onSuccess = (data: CursorPostPage) => {
+        console.log("post query result: ", data.items);
+        setPostQueryResult(data.items);
     }
 
     const onError = (error: Error) => {
@@ -253,7 +253,7 @@ export const useQueryPosts = (setPostQueryResult: ConsumerFn) => {
     }
 
     return useMutation({
-        mutationFn: async (queryText: string): Promise<PostPage> => {
+        mutationFn: async (queryText: string): Promise<CursorPostPage> => {
             return await fetchPostQuery(queryText, authData.accessToken);
         },
         onSuccess,

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BaseSchema, PageContentSchema, PageSchema, ResIdSchema } from "./commonZod";
+import { BaseSchema, CursorResponseSchema, PageSchema, ResIdSchema } from "./commonZod";
 import { PhotoResponseSchema } from "./photoZod";
 
 
@@ -35,5 +35,6 @@ export const UserProfileResponseSchema = UserResponseSchema.extend({
     isFollowing: true
 });
 
-export const UserListSchema = PageContentSchema(UserResponseSchema);
+export const UserListSchema = z.array(UserResponseSchema);
 export const UserPageSchema = PageSchema(UserResponseSchema);
+export const CursorUserPageSchema = CursorResponseSchema(UserResponseSchema);

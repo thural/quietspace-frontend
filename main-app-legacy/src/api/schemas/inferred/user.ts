@@ -3,6 +3,7 @@ import {
     UserResponseSchema,
     UserListSchema,
     UserPageSchema,
+    CursorUserPageSchema,
     ProfileSettingsRequestSchema,
     ProfileSettingsResponseSchema,
     UserProfileResponseSchema
@@ -10,6 +11,7 @@ import {
 
 export type UserList = z.infer<typeof UserListSchema>;
 export type UserPage = z.infer<typeof UserPageSchema>;
+export type CursorUserPage = z.infer<typeof CursorUserPageSchema>;
 export type UserResponse = z.infer<typeof UserResponseSchema>;
 export type UserProfileResponse = z.infer<typeof UserProfileResponseSchema>;
 export type ProfileSettingsRequest = z.infer<typeof ProfileSettingsRequestSchema>

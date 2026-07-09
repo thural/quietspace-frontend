@@ -62,7 +62,7 @@ const UserPostList: React.FC<UserPostListProps> = ({
     if (isError) return <ErrorComponent message={error.message} />;
 
     // Flatten the data structure to get an array of posts
-    const content = data?.pages.flatMap((page) => page.content);
+    const content = data?.pages.flatMap((page) => page.items);
 
     return (
         <InfinateScrollContainer

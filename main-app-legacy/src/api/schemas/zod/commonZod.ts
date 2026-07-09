@@ -12,13 +12,13 @@ export const BaseSchema = z.object({
 
 export const JwtTokenSchema = z.string();
 
+export const ContentTypeEnum = z.nativeEnum(ContentType);
+
 export const FetchOptionsSchema = z.object({
     method: z.string(),
     headers: z.instanceof(Headers),
     body: z.union([z.string(), z.instanceof(FormData), z.null(), z.record(z.any())]),
 });
-
-export const ContentTypeEnum = z.nativeEnum(ContentType);
 
 export const SortPropsSchema = z.object({
     sorted: z.boolean(),
@@ -40,7 +40,7 @@ export const PageContentSchema = <T extends z.ZodType>(schema: T) =>
 
 export const PageSchema = <T extends z.ZodType>(schema: T) =>
     z.object({
-        content: PageContentSchema(schema),
+        content: z.array(schema),
         pageable: PagePropsSchema,
         totalPages: z.number(),
         totalElements: z.number(),
@@ -51,4 +51,11 @@ export const PageSchema = <T extends z.ZodType>(schema: T) =>
         sort: SortPropsSchema,
         numberOfElements: z.number(),
         empty: z.boolean()
+    });
+
+export const CursorResponseSchema = <T extends z.ZodType>(schema: T) =>
+    z.object({
+        items: z.array(schema),
+        next_cursor: z.string().nullable().optional(),
+        has_more: z.boolean()
     });

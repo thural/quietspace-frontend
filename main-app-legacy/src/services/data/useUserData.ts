@@ -1,7 +1,7 @@
 import useUserQueries from "@/api/queries/userQueries";
 import { fetchBlockUserById, fetchFollowers, fetchFollowings, fetchFollowUser, fetchUnfollowUser, fetchSaveSettings, fetchUploadPhoto, fetchUser, fetchUserById, fetchUsersByQuery } from "@/api/requests/userRequests";
 import { ResId } from "@/api/schemas/inferred/common";
-import { ProfileSettingsRequest, ProfileSettingsResponse, UserPage, UserResponse } from "@/api/schemas/inferred/user";
+import { CursorUserPage, ProfileSettingsRequest, ProfileSettingsResponse, UserPage, UserResponse } from "@/api/schemas/inferred/user";
 import { ConsumerFn } from "@/types/genericTypes";
 import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -80,11 +80,11 @@ export const useGetFollowers = (userId: ResId) => {
 
     return useInfiniteQuery({
         queryKey: ["users", "followers", userId],
-        queryFn: async ({ pageParam }): Promise<UserPage> => {
-            const pageParams = buildPageParams(pageParam, 9);
+        queryFn: async ({ pageParam }): Promise<CursorUserPage> => {
+            const pageParams = buildPageParams(pageParam as string | null | undefined, 9);
             return await fetchFollowers(userId, authData.accessToken, pageParams);
         },
-        initialPageParam: 0,
+        initialPageParam: undefined as string | null | undefined,
         getNextPageParam,
         enabled: isAuthenticated,
         staleTime: Infinity,
@@ -101,11 +101,11 @@ export const useGetFollowings = (userId: ResId) => {
 
     return useInfiniteQuery({
         queryKey: ["users", "followings", userId],
-        queryFn: async ({ pageParam }): Promise<UserPage> => {
-            const pageParams = buildPageParams(pageParam, 9);
+        queryFn: async ({ pageParam }): Promise<CursorUserPage> => {
+            const pageParams = buildPageParams(pageParam as string | null | undefined, 9);
             return await fetchFollowings(userId, authData.accessToken, pageParams);
         },
-        initialPageParam: 0,
+        initialPageParam: undefined as string | null | undefined,
         getNextPageParam,
         enabled: isAuthenticated,
         staleTime: Infinity,

@@ -1,15 +1,17 @@
 import React from "react";
 
 export interface LoginBody {
-    email: string;
+    username: string;
     password: string;
 }
 
-export interface SignupBody extends LoginBody {
-    username: string
-    firstname: string
-    lastname: string
-    confirmPassword: string
+export interface SignupBody {
+    username: string;
+    email: string;
+    password: string;
+    firstname: string;
+    lastname: string;
+    confirmPassword: string;
 }
 
 export interface ActivationData {

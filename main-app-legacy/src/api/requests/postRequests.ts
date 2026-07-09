@@ -1,11 +1,11 @@
 import { POST_URL, REACTION_PATH } from "../../constants/apiPath";
 import { JwtToken, ResId } from "../schemas/inferred/common";
-import { PostResponse, PostRequest, PostPage, RepostRequest, VoteBody } from "../schemas/inferred/post";
+import { CursorPostPage, PostResponse, PostRequest, PostPage, RepostRequest, VoteBody } from "../schemas/inferred/post";
 import { ReactionRequest } from "../schemas/inferred/reaction";
 import { getWrappedApiResponse } from "./fetchApiUtils";
 
 
-export const fetchPosts = async (token: JwtToken, pageParams?: string | undefined): Promise<PostPage> => (
+export const fetchPosts = async (token: JwtToken, pageParams?: string | undefined): Promise<CursorPostPage> => (
     await getWrappedApiResponse(POST_URL + (pageParams || ""), 'GET', null, token)
 ).json();
 
@@ -13,15 +13,15 @@ export const fetchPostById = async (postId: ResId, token: JwtToken): Promise<Pos
     await getWrappedApiResponse(POST_URL + `/${postId}`, 'GET', null, token)
 ).json();
 
-export const fetchSavedPostsByUser = async (token: JwtToken, pageParams?: string | undefined): Promise<PostPage> => (
+export const fetchSavedPostsByUser = async (token: JwtToken, pageParams?: string | undefined): Promise<CursorPostPage> => (
     await getWrappedApiResponse(POST_URL + "/saved" + (pageParams || ""), 'GET', null, token)
 ).json();
 
-export const fetchPostsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PostPage> => (
+export const fetchPostsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<CursorPostPage> => (
     await getWrappedApiResponse(POST_URL + `/user/${userId}` + (pageParams || ""), 'GET', null, token)
 ).json();
 
-export const fetchPostQuery = async (queryText: string, token: JwtToken, pageParams?: string | undefined): Promise<PostPage> => (
+export const fetchPostQuery = async (queryText: string, token: JwtToken, pageParams?: string | undefined): Promise<CursorPostPage> => (
     await getWrappedApiResponse(POST_URL + `/search?query=${queryText}` + (pageParams || ""), 'GET', null, token)
 ).json();
 
@@ -33,7 +33,7 @@ export const fetchCreatePost = async (body: PostRequest | FormData, token: JwtTo
     await getWrappedApiResponse(POST_URL, 'POST', body, token, null)
 ).json();
 
-export const fetchRepliedPostsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PostPage> => (
+export const fetchRepliedPostsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<CursorPostPage> => (
     await getWrappedApiResponse(POST_URL + `/commented/${userId}` + (pageParams || ""), 'GET', null, token)
 ).json()
 

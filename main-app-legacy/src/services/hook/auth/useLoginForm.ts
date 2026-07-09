@@ -68,7 +68,7 @@ export const useLoginForm = ({ setAuthState, authState }: AuthFormProps) => {
      */
     const handleLoginForm = async (event: Event): Promise<void> => {
         event.preventDefault(); // Prevent default form submission
-        authenticate(formData); // Call the authenticate function with the form data
+        authenticate({ username: formData.email, password: formData.password });
     };
 
     /**

@@ -124,7 +124,9 @@ export const authenticateUser = async ({
     try {
         onLoadFn();
         const data = await fetchLogin(formData);
-        setRefreshToken(data.refreshToken);
+        if (data.refreshToken) {
+            setRefreshToken(data.refreshToken);
+        }
         onSuccessFn(data);
     } catch (error) {
         onErrorFn(error instanceof Error ? error : new Error(String(error)));

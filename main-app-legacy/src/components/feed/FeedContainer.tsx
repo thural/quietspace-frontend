@@ -43,7 +43,7 @@ const FeedContainer = () => {
     if (posts.isError) return <ErrorComponent message={posts.error.message} />;
 
     // Flatten the pages of posts into a single array
-    const content = posts.data?.pages.flatMap((page) => page.content);
+    const content = posts.data?.pages.flatMap((page) => page.items);
 
     // Component for rendering the list of posts with infinite scrolling
     const PostList: React.FC<GenericWrapper> = ({ posts }) => (

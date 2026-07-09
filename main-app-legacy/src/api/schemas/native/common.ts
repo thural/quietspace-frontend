@@ -51,3 +51,9 @@ export interface PagedResponse<T extends Object> {
     numberOfElements: number;
     empty: boolean;
 }
+
+export interface CursorResponse<T> {
+    items: T[];
+    next_cursor?: string | null;
+    has_more: boolean;
+}

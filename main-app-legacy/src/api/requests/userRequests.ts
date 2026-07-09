@@ -1,7 +1,7 @@
 import { PHOTO_PATH, USER_PATH } from "@/constants/apiPath";
 import { getWrappedApiResponse } from "./fetchApiUtils";
 import { JwtToken, ResId } from "../schemas/inferred/common";
-import { UserPage, UserResponse, ProfileSettingsRequest, ProfileSettingsResponse } from "../schemas/inferred/user";
+import { CursorUserPage, UserPage, UserResponse, ProfileSettingsRequest, ProfileSettingsResponse } from "../schemas/inferred/user";
 
 
 export const fetchUser = async (token: JwtToken): Promise<UserResponse> => (
@@ -24,11 +24,11 @@ export const fetchUnfollowUser = async (userId: ResId, token: JwtToken): Promise
     await getWrappedApiResponse(USER_PATH + `/${userId}/follow`, 'DELETE', null, token)
 );
 
-export const fetchFollowers = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<UserPage> => (
+export const fetchFollowers = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<CursorUserPage> => (
     await getWrappedApiResponse(USER_PATH + `/${userId}/followers` + (pageParams || ""), 'GET', null, token)
 ).json();
 
-export const fetchFollowings = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<UserPage> => (
+export const fetchFollowings = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<CursorUserPage> => (
     await getWrappedApiResponse(USER_PATH + `/${userId}/following` + (pageParams || ""), 'GET', null, token)
 ).json();
 

@@ -1,11 +1,11 @@
 import { NOTIFICATION_PATH } from "../../constants/apiPath";
 import { getWrappedApiResponse } from "./fetchApiUtils";
 import { JwtToken, ResId } from "../schemas/inferred/common";
-import { NotificationResponse, NotificationPage } from "../schemas/inferred/notification";
+import { CursorNotificationPage, NotificationResponse, NotificationPage } from "../schemas/inferred/notification";
 import { ReactionType } from "../schemas/inferred/reaction";
 
 
-export const fetchNotifications = async (token: JwtToken, pageParams?: string | undefined): Promise<NotificationPage> => (
+export const fetchNotifications = async (token: JwtToken, pageParams?: string | undefined): Promise<CursorNotificationPage> => (
     await getWrappedApiResponse(NOTIFICATION_PATH + (pageParams || ""), 'GET', null, token)
 ).json();
 

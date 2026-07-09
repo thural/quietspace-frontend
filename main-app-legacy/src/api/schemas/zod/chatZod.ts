@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BaseSchema, PageContentSchema, PageSchema, ResIdSchema } from "./commonZod";
+import { BaseSchema, CursorResponseSchema, PageSchema, ResIdSchema } from "./commonZod";
 import { UserResponseSchema } from "./userZod";
 import { BaseEventSchema } from "./websocket";
 import { PhotoResponseSchema } from "./photoZod";
@@ -45,6 +45,6 @@ export const CreateChatSchema = z.object({
     text: z.string()
 });
 
-export const MessageListSchema = PageContentSchema(MessageResponseSchema);
 export const MessagePageSchema = PageSchema(MessageResponseSchema);
-export const ChatListSchema = PageContentSchema(ChatResponseSchema);
+export const CursorMessagePageSchema = CursorResponseSchema(MessageResponseSchema);
+export const ChatListSchema = z.array(ChatResponseSchema);
