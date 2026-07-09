@@ -62,14 +62,14 @@ const useUserProfile = (userId: ResId) => {
             setIsHasAccss({ ...isHasAccess, isError: true });
             return;
         }
-        const followersContent = followers.data?.pages.flatMap((page) => page.content);
+        const followersContent = followers.data?.pages.flatMap((page) => page.items);
         const isFollowing = followersContent.some(user => user.id === signedUser.id);
         setIsHasAccss({ ...isHasAccess, isLoading: false, data: (!user.data.isPrivateAccount || isFollowing) });
     }
 
-    const postsCount = userPosts.data?.pages[0].totalElements;
-    const followingsCount = followings.data?.pages[0].totalElements;
-    const followersCount = followers.data?.pages[0].totalElements;
+    const postsCount = userPosts.data?.pages.reduce((sum, p) => sum + p.items.length, 0);
+    const followingsCount = followings.data?.pages.reduce((sum, p) => sum + p.items.length, 0);
+    const followersCount = followers.data?.pages.reduce((sum, p) => sum + p.items.length, 0);
 
     useEffect(updateState, [user.data, followers.data]);
 
@@ -128,9 +128,9 @@ export const useCurrentProfile = () => {
 
     const handleSignout = () => navigatePath("/signout");
 
-    const postsCount = userPosts.data?.pages[0].totalElements;
-    const followingsCount = followings.data?.pages[0].totalElements;
-    const followersCount = followers.data?.pages[0].totalElements;
+    const postsCount = userPosts.data?.pages.reduce((sum, p) => sum + p.items.length, 0);
+    const followingsCount = followings.data?.pages.reduce((sum, p) => sum + p.items.length, 0);
+    const followersCount = followers.data?.pages.reduce((sum, p) => sum + p.items.length, 0);
 
     return {
         signedUser,

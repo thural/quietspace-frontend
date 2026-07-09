@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BaseSchema, PageSchema, ResIdSchema } from "./commonZod";
+import { BaseSchema, CursorResponseSchema, PageSchema, ResIdSchema } from "./commonZod";
 import { NotificationType } from "../native/notification";
 import { BaseEventSchema } from "./websocket";
 
@@ -19,3 +19,4 @@ export const NotificationEventSchema = BaseEventSchema.extend({
 });
 
 export const NotificationPageSchema = PageSchema(NotificationResponseSchema);
+export const CursorNotificationPageSchema = CursorResponseSchema(NotificationResponseSchema);

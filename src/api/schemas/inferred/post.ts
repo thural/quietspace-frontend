@@ -8,6 +8,7 @@ import {
     PostResponseSchema,
     PostListSchema,
     PostPageSchema,
+    CursorPostPageSchema,
     PollRequestSchema,
     RepostBodySchema,
     RepostResponseSchema
@@ -23,4 +24,5 @@ export type RepostResponse = z.infer<typeof RepostResponseSchema>;
 export type RepostRequest = z.infer<typeof RepostBodySchema>;
 export type PostList = z.infer<typeof PostListSchema>;
 export type PostPage = z.infer<typeof PostPageSchema>;
+export type CursorPostPage = z.infer<typeof CursorPostPageSchema>;
 export type ContentPrivacy = "friends" | "anyone";

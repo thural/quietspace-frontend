@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BaseSchema, PageContentSchema, PageSchema, ResIdSchema } from "./commonZod";
+import { BaseSchema, CursorResponseSchema, PageSchema, ResIdSchema } from "./commonZod";
 import { ReactionRequestSchema } from "./reactionZod";
 
 export const CommentRequestSchema = z.object({
@@ -17,6 +17,5 @@ export const CommentResponseSchema = CommentRequestSchema.extend({
     userReaction: ReactionRequestSchema
 });
 
-export const CommentList = PageContentSchema(CommentResponseSchema);
-
 export const PagedCommentSchema = PageSchema(CommentResponseSchema);
+export const CursorCommentSchema = CursorResponseSchema(CommentResponseSchema);

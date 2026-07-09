@@ -37,7 +37,7 @@ export const useMessage = (message: MessageResponse) => {
      */
     const handleSeenMessage = useCallback(() => {
         if (!isClientConnected) {
-            console.error("stomp client is not connected yet");
+            console.error("socket client is not connected yet");
             return;
         }
 

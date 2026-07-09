@@ -1,6 +1,6 @@
 import { fetchChatByUserId, fetchCreateChat, fetchDeleteChat } from "@/api/requests/chatRequests";
 import { fetchMessages } from "@/api/requests/messageRequests";
-import { ChatList, ChatResponse, CreateChatRequest, PagedMessage } from "@/api/schemas/inferred/chat";
+import { ChatList, ChatResponse, CreateChatRequest, CursorPagedMessage, PagedMessage } from "@/api/schemas/inferred/chat";
 import { ResId } from "@/api/schemas/inferred/common";
 import { QueryProps } from "@/types/hookPropTypes";
 import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
@@ -13,7 +13,7 @@ export const useGetChats = () => {
     return useQuery({
         queryKey: ["chats"],
         queryFn: async (): Promise<ChatList> => {
-            return await fetchChatByUserId(authData.userId, authData.accessToken);
+            return await fetchChatByUserId(authData.accessToken);
         },
         retry: 3,
         retryDelay: 1000,
@@ -47,13 +47,13 @@ export const useGetMessagesByChatId = (chatId: ResId) => {
     const { data: authData, isAuthenticated } = useAuthStore();
     return useInfiniteQuery({
         queryKey: ["chats", chatId, "messages"],
-        queryFn: async ({ pageParam }): Promise<PagedMessage> => {
-            const pageParams = buildPageParams(pageParam, 9);
+        queryFn: async ({ pageParam }): Promise<CursorPagedMessage> => {
+            const pageParams = buildPageParams(pageParam as string | null | undefined, 9);
             return await fetchMessages(chatId, authData.accessToken, pageParams);
         },
-        select: (data) => data?.pages.flatMap((page) => page.content),
+        select: (data) => data?.pages.flatMap((page) => page.items),
         retry: 3,
-        initialPageParam: 0,
+        initialPageParam: undefined as string | null | undefined,
         getNextPageParam,
         retryDelay: 1000,
         enabled: isAuthenticated && !!chatId,

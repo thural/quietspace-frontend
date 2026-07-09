@@ -1,6 +1,7 @@
 import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
 import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { fetchCountOfPendingNotifications, fetchNotifications } from "@/api/requests/notificationRequests";
+import { CursorNotificationPage } from "@/api/schemas/inferred/notification";
 import { useAuthStore } from "../store/zustand";
 
 
@@ -11,11 +12,11 @@ export const useGetNotifications = () => {
 
     return useInfiniteQuery({
         queryKey: ["notifications"],
-        queryFn: async ({ pageParam }) => {
-            const pageParams = buildPageParams(pageParam, 9);
+        queryFn: async ({ pageParam }): Promise<CursorNotificationPage> => {
+            const pageParams = buildPageParams(pageParam as string | null | undefined, 9);
             return await fetchNotifications(authData.accessToken, pageParams);
         },
-        initialPageParam: 0,
+        initialPageParam: undefined as string | null | undefined,
         getNextPageParam,
         enabled: isAuthenticated,
         retry: 3,

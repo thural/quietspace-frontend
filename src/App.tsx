@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import { ThemeProvider } from "react-jss";
 import { useNavigate } from "react-router-dom";
-import { Frame } from "stompjs";
+
 
 import '@mantine/core/styles.css';
 import './styles/App.css';
@@ -18,7 +18,7 @@ import useJwtAuth from "./services/hook/auth/useJwtAuth";
 import useNotificationSocket from "./services/hook/notification/useNotificationSocket";
 import useTheme from "./services/hook/shared/useTheme";
 import useChatSocket from "./services/socket/useChatSocket";
-import { useStompClient } from "./services/socket/useStompClient";
+import { useSocketIOClient } from "./services/socket/useSocketIOClient";
 import { useAuthStore } from "./services/store/zustand";
 import { getLocalThemeMode } from "./utils/localStorageUtils";
 
@@ -43,7 +43,7 @@ const App = () => {
     const isDarkMode = getLocalThemeMode();
     const storedTheme = isDarkMode ? darkTheme : lightTheme;
 
-    useStompClient({ onError: (message: Frame | string) => console.error(message) });
+    useSocketIOClient();
     useChatSocket();
     useGetNotifications();
     useNotificationSocket();
