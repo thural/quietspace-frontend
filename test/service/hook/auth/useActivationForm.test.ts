@@ -1,110 +1,126 @@
-import { fetchResendCode } from '@/api/requests/authRequests';
-import useJwtAuth from "@/services/hook/auth//useJwtAuth";
+jest.mock('@/services/hook/auth/useJwtAuth', () => ({
+    __esModule: true,
+    default: jest.fn(),
+}));
+
+jest.mock('@/services/hook/common/useTimer', () => ({
+    useTimer: jest.fn(),
+    resetTimer: jest.fn(),
+}));
+
+jest.mock('@/api/requests/authRequests', () => ({
+    fetchResendCode: jest.fn(),
+}));
+
+import { renderHook, act } from '@testing-library/react';
 import { useActivationForm } from '@/services/hook/auth/useActivationForm';
-import { displayCountdown } from '@/services/hook/common/useTimer';
+import useJwtAuth from '@/services/hook/auth/useJwtAuth';
+import { useTimer } from '@/services/hook/common/useTimer';
+import { fetchResendCode } from '@/api/requests/authRequests';
 import { AuthPages } from '@/types/authTypes';
-import { act, renderHook } from '@testing-library/react';
 
-jest.mock('@/services/hook/common/useTimer');
-jest.mock('@/api/requests/authRequests');
-
-
-const { acitvate } = useJwtAuth({
-    onSuccessFn: () => console.log("simulating success"),
-    onErrorFn: () => console.log("simulating error")
-});
-
-const mockUseActivation = acitvate as jest.Mock;
-const mockDisplayCountdown = displayCountdown as jest.Mock;
+const mockUseJwtAuth = useJwtAuth as jest.Mock;
+const mockUseTimer = useTimer as jest.Mock;
 const mockFetchResendCode = fetchResendCode as jest.Mock;
 
-describe('useActivationForm Hook', () => {
+describe('useActivationForm', () => {
+    const acitvate = jest.fn();
+    const resetTimer = jest.fn();
     const setAuthState = jest.fn();
     const authState = {
+        page: AuthPages.ACTIVATION as const,
         formData: { email: 'test@example.com' },
-        page: AuthPages.ACTIVATION
     };
 
     beforeEach(() => {
         jest.clearAllMocks();
-
-        mockDisplayCountdown.mockReturnValue({
-            resetTimer: jest.fn(),
-        });
+        jest.spyOn(window, 'alert').mockImplementation(() => {});
+        mockUseJwtAuth.mockReturnValue({ acitvate });
+        mockUseTimer.mockReturnValue({ resetTimer, hasTimeOut: false, seconds: 100, minutes: 15 });
     });
 
-    test('should initialize with default state', () => {
+    afterEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    it('should initialize with default state', () => {
         const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
 
-        expect(result.current.formData).toEqual({ activationCode: "" });
+        expect(result.current.formData).toEqual({ activationCode: '' });
         expect(result.current.tokenTimer).toBeDefined();
+        expect(result.current.tokenTimer.resetTimer).toBe(resetTimer);
         expect(result.current.authState).toBe(authState);
     });
 
-    test('should handle activation success', () => {
-        const mockMutate = jest.fn();
-        mockUseActivation.mockReturnValue({ mutate: mockMutate });
-
+    it('should call acitvate on handleSubmit', () => {
         const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
 
-        // Simulate form submission
-        act(() => {
-            result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as Event);
-        });
-
-        expect(mockMutate).toHaveBeenCalledWith(result.current.formData.activationCode);
-
-        // Simulate success
-        act(() => {
-            const onSuccess = mockUseActivation.mock.calls[0][0];
-            onSuccess();
-        });
-
-        expect(setAuthState).toHaveBeenCalledWith({ ...authState, page: AuthPages.LOGIN });
-    });
-
-    test('should handle activation error', () => {
-        const mockMutate = jest.fn();
-        mockUseActivation.mockReturnValue({ mutate: mockMutate });
-
-        const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
-
-        // Simulate form submission
-        act(() => {
-            result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as Event);
-        });
-
-        expect(mockMutate).toHaveBeenCalledWith(result.current.formData.activationCode);
-
-        // Simulate error
-        act(() => {
-            const onError = mockUseActivation.mock.calls[0][1];
-            onError(new Error('Activation failed'));
-        });
-
-        expect(console.log).toHaveBeenCalledWith("error on account activation:", 'Activation failed');
-    });
-
-    test('should handle resending activation code', () => {
-        const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
-
-        // Simulate resending code
-        act(() => {
-            result.current.handleResendCode();
-        });
-
-        expect(mockFetchResendCode).toHaveBeenCalledWith(authState.formData.email);
-        expect(result.current.tokenTimer.resetTimer).toHaveBeenCalled();
-    });
-
-    test('should handle input change', () => {
-        const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
-
-        // Simulate input change
         act(() => {
             result.current.handleChange('123456');
         });
 
-        expect(result.current.formData.activationCode).toBe('123456');
+        act(() => {
+            result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as Event);
+        });
+
+        expect(acitvate).toHaveBeenCalledWith('123456');
+    });
+
+    it('should call onSuccessFn and navigate to LOGIN on activation success', () => {
+        let capturedOnSuccessFn: () => void;
+        mockUseJwtAuth.mockImplementation(({ onSuccessFn }: any) => {
+            capturedOnSuccessFn = onSuccessFn;
+            return { acitvate };
+        });
+
+        renderHook(() => useActivationForm({ setAuthState, authState }));
+
+        act(() => {
+            capturedOnSuccessFn!();
+        });
+
+        expect(setAuthState).toHaveBeenCalledWith({
+            ...authState,
+            page: AuthPages.LOGIN,
+        });
+    });
+
+    it('should log error on activation failure', () => {
+        let capturedOnErrorFn: (error: Error) => void;
+        mockUseJwtAuth.mockImplementation(({ onErrorFn }: any) => {
+            capturedOnErrorFn = onErrorFn;
+            return { acitvate };
+        });
+
+        const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+        renderHook(() => useActivationForm({ setAuthState, authState }));
+
+        act(() => {
+            capturedOnErrorFn!(new Error('activation failed'));
+        });
+
+        expect(consoleSpy).toHaveBeenCalledWith('error on account activation:', 'activation failed');
+        consoleSpy.mockRestore();
+    });
+
+    it('should resend code and reset timer on handleResendCode', () => {
+        const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
+
+        act(() => {
+            result.current.handleResendCode();
+        });
+
+        expect(mockFetchResendCode).toHaveBeenCalledWith('test@example.com');
+        expect(resetTimer).toHaveBeenCalled();
+    });
+
+    it('should update activation code on handleChange', () => {
+        const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
+
+        act(() => {
+            result.current.handleChange('654321');
+        });
+
+        expect(result.current.formData.activationCode).toBe('654321');
     });
 });
