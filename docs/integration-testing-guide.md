@@ -232,6 +232,116 @@ export const createTestWrapper = () => {
 
 ---
 
+## Storybook as an Integration Testing Engine
+
+Storybook belongs primarily in this integration layer. While it started as a visual component catalogue, it now functions as a browser-based testing engine that covers rendering, interactions, visual regression, and accessibility — all without a real backend.
+
+### Where Storybook fits in the testing pyramid
+
+| Scope | Layer | Storybook role |
+|---|---|---|
+| Atomic components (Button, Badge, Icon) | Unit-like | Each story is a pure prop permutation — feed props in, assert DOM out |
+| Composed components (Form, Card, NavMenu) | **Integration** | `play` function simulates user flows; MSW decorators mock API calls |
+| Full-page layouts (Dashboard, ProfilePage) | **Integration** | Multiple components render together with providers and mocked network |
+| Multi-page user journeys | E2E (not Storybook) | Use Playwright or Cypress for real auth, DB, and page navigation |
+
+### Capabilities relevant to this layer
+
+#### 1. Interaction tests via the `play` function
+
+Simulates user behavior inside a real browser, equivalent to RTL `userEvent` but with visual playback:
+
+```typescript
+// Button.stories.tsx
+export const Submit: Story = {
+    play: async ({ canvasElement }) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole('button'));
+        await expect(canvas.getByText('Submitted!')).toBeInTheDocument();
+    },
+};
+```
+
+**Advantage over Jest/RTL:** You can watch each step replay in the Storybook UI panel, making debugging failures visual instead of reading terminal output.
+
+#### 2. Visual regression testing (Chromatic)
+
+Storybook + Chromatic takes pixel-perfect snapshots of every story and compares them across commits:
+
+```bash
+npx chromatic --project-token=<token>
+```
+
+Catches unintended CSS changes (broken layouts, wrong colours, overlapping elements) that no DOM assertion can detect.
+
+#### 3. Automated a11y scanning
+
+The `@storybook/addon-a11y` addon runs `axe-core` against every story:
+
+```typescript
+export const Default: Story = {
+    parameters: {
+        a11y: {
+            config: { rules: [{ id: 'color-contrast', enabled: true }] },
+        },
+    },
+};
+```
+
+Highlights contrast failures, missing ARIA labels, and invalid DOM structure directly in the Storybook UI.
+
+#### 4. Mocked API states with MSW
+
+Combine Storybook decorators with MSW to test every network scenario:
+
+```typescript
+// ProfileCard.stories.tsx
+export const Loading: Story = {
+    parameters: {
+        msw: { handlers: [http.get('/api/profile', () => HttpResponse.json(null))] },
+    },
+};
+
+export const WithData: Story = {
+    parameters: {
+        msw: { handlers: [http.get('/api/profile', () => HttpResponse.json({ name: 'Alice' }))] },
+    },
+};
+
+export const Error: Story = {
+    parameters: {
+        msw: { handlers: [http.get('/api/profile', () => new HttpResponse(null, { status: 500 }))] },
+    },
+};
+```
+
+This lets you reliably test loading, empty, success, and error states that are difficult to reproduce consistently in E2E tests.
+
+### Storybook vs. traditional Jest/RTL integration tests
+
+| Aspect | Jest + RTL | Storybook + test runner |
+|---|---|---|
+| Environment | Node.js (jsdom) | Real browser (Chromium via Playwright) |
+| Debugging | Terminal logs, `screen.debug()` output | Visual panel, live inspect element |
+| CSS/layout verification | Impossible (no real rendering engine) | Pixel-perfect snapshots via Chromatic |
+| Interaction testing | `userEvent` in test files | `play` function inside stories |
+| CI speed | Fast (no browser launch) | Slower but still practical per-component |
+| Reuse | Test files are separate from dev | Same story used for dev + test + visual review |
+
+### When to use which
+
+- **Use Jest/RTL** for pure logic assertions (hook state, callback arguments, computed values).
+- **Use Storybook** for visual, interactive, and a11y coverage of your component library.
+- **Use both** — they complement each other. A component can have RTL integration tests for data flow and Storybook stories for visual/interaction coverage.
+
+### Key anti-patterns
+
+- **Don't treat Storybook as a unit test runner for atomic components only.** Its real value in this layer is the `play` function + MSW integration for composed/interactive components.
+- **Don't duplicate interaction tests.** If a `play` function already covers a user flow in Storybook, avoid rewriting the same scenario as an RTL test.
+- **Don't skip visual regression.** DOM-based assertions cannot catch CSS bugs — Chromatic (or equivalent) is the only way to verify layout integrity.
+
+---
+
 ## Anti-Patterns
 
 ### 1. Mocking too deep
