@@ -6,6 +6,48 @@ Integration tests verify that multiple units work together correctly. They bridg
 
 A good integration test answers: *"When the user interacts with this component, does the data flow from the UI through the hooks and into the store/API layer as expected?"*
 
+### Arrange-Act-Assert
+
+Same three-phase structure as unit tests, but the arrange step often involves setting up providers and mocking API responses.
+
+```typescript
+it('should display posts when API returns data', async () => {
+    // Arrange
+    mockFetchPosts.mockResolvedValue({ data: [{ id: '1', content: 'Hello' }] });
+
+    // Act
+    renderWithProviders(<FeedPage />);
+
+    // Assert
+    await waitFor(() => {
+        expect(screen.getByText('Hello')).toBeInTheDocument();
+    });
+});
+```
+
+### Test naming
+
+```typescript
+it('should display loading spinner while fetching', () => { ... });
+it('should show error message when API call fails', () => { ... });
+it('should render empty state when no data returned', () => { ... });
+```
+
+### Don't test the framework
+
+Do not assert on React internal state, QueryClient cache keys, or Mantine component internals. Assert on what the user sees in the DOM.
+
+```typescript
+// ✗ Anti-pattern
+const queryClient = new QueryClient();
+expect(queryClient.getQueryData(['posts'])).toEqual(...);
+
+// ✓ Good
+await waitFor(() => {
+    expect(screen.getByText('Welcome')).toBeInTheDocument();
+});
+```
+
 ---
 
 ## What to Test
@@ -200,6 +242,42 @@ Shared `QueryClient` state or global mocks leaking across tests.
 
 **Fix:** Create a fresh `QueryClient` per test (use `renderWithProviders` helper) and clear mocks in `beforeEach`.
 
+### 6. Skipping empty states
+
+**Problem:** Only testing when data exists, missing the empty array case.
+
+```typescript
+// ✗ Anti-pattern — no test for empty feed
+it('renders posts', async () => {
+    mockFetchPosts.mockResolvedValue({ data: [{ id: '1' }] });
+    ...
+});
+
+// ✓ Good — also test empty state
+it('shows empty message when feed has no posts', async () => {
+    mockFetchPosts.mockResolvedValue({ data: [] });
+    renderWithProviders(<FeedPage />);
+    await waitFor(() => {
+        expect(screen.getByText(/no posts/i)).toBeInTheDocument();
+    });
+});
+```
+
+**Fix:** Every data-fetching component should have at least three tests: loading, data, and empty/error states.
+
+### 7. Missing accessibility checks
+
+**Problem:** Assertions cover only visual content, not keyboard navigation or screen reader output.
+
+**Fix:** Use `@testing-library/jest-dom` matchers like `toHaveAccessibleName` or add a dedicated `jest-axe` check for critical interactions.
+
+```typescript
+it('submit button has accessible name', () => {
+    render(<LoginForm />);
+    expect(screen.getByRole('button', { name: /log in/i })).toHaveAccessibleName();
+});
+```
+
 ---
 
 ## File Naming Convention
@@ -236,10 +314,13 @@ test/
 ## Quick Checklist
 
 | Rule | Applies |
-|---|---|
+|---|---|---|
+| Arrange-Act-Assert structure | ✓ |
 | Mock the network layer, not the hooks | ✓ |
 | Render full components, not fragments | ✓ |
 | Test success / error / empty / loading states | ✓ |
 | Use `waitFor` for async assertions | ✓ |
 | Fresh `QueryClient` per test | ✓ |
 | Shared wrapper helper for providers | ✓ |
+| Include accessibility checks | ✓ |
+| Don't test the framework | ✓ |

@@ -4,6 +4,48 @@
 
 Test real behavior, not implementation details. A test should break only when the *observable contract* of the unit changes, not when internals are refactored.
 
+### Arrange-Act-Assert
+
+Structure every test in three clear phases:
+
+```typescript
+it('should return validated result when input is valid', () => {
+    // Arrange — set up inputs and mocks
+    const input = { email: 'test@test.com', password: 'Password1' };
+
+    // Act — invoke the unit under test
+    const result = validateLoginInput(input);
+
+    // Assert — check the outcome
+    expect(result.success).toBe(true);
+});
+```
+
+### Test naming
+
+Name tests as `should [expected behavior] when [condition]`. This makes failure messages readable at a glance.
+
+```typescript
+// ✓ Good
+it('should set error state when API call fails', () => { ... });
+it('should redirect to login when token expires', () => { ... });
+
+// ✗ Unclear
+it('useLoginForm error handling', () => { ... });
+```
+
+### Don't test the framework
+
+Do not assert on React internals, TanStack Query cache state, or third-party library behavior. Trust that the framework works — test that *your* code uses it correctly.
+
+```typescript
+// ✗ Anti-pattern: testing React's useState
+expect(component.state()).toEqual({ isLoading: true });
+
+// ✓ Good: test the observable effect
+expect(screen.getByRole('status')).toBeInTheDocument();
+```
+
 ---
 
 ## Patterns
@@ -173,7 +215,28 @@ const createAuthState = (overrides = {}) => ({ formData: { email: '' }, ...overr
 
 **Fix:** Each test should exercise *some* real logic. If every dependency is mocked, consider whether the test adds value.
 
-### 6. Leaking `act` warnings
+### 6. Forgetting edge cases
+
+**Problem:** Only testing the happy path, missing boundary values, empty arrays, or null/undefined inputs.
+
+```typescript
+// ✗ Anti-pattern — only the sunny-day case
+it('returns posts', () => {
+    expect(getPosts([{ id: '1' }, { id: '2' }])).toHaveLength(2);
+});
+
+// ✓ Good — also test empty and error states
+it('returns posts', () => {
+    expect(getPosts([{ id: '1' }, { id: '2' }])).toHaveLength(2);
+    expect(getPosts([])).toHaveLength(0);
+    expect(getPosts(null)).toEqual([]);
+    expect(getPosts(undefined)).toEqual([]);
+});
+```
+
+---
+
+### 7. Leaking `act` warnings
 
 **Problem:** State updates inside `act()` are not properly awaited, causing React warnings.
 
@@ -215,11 +278,14 @@ Test files mirror source paths. A file at `src/services/hook/auth/useLoginForm.t
 ## Quick Checklist
 
 | Rule | Applies |
-|---|---|
+|---|---|---|
+| Arrange-Act-Assert structure | ✓ |
 | Mock the layer *below*, not the unit itself | ✓ |
 | Test through the public API | ✓ |
 | Cover success and error paths | ✓ |
+| Cover edge cases (empty, null, boundary) | ✓ |
 | Test initial/default state | ✓ |
 | Use `act` + `await` for async flows | ✓ |
 | Reset mocks in `beforeEach` | ✓ |
 | Assert on contract, not implementation | ✓ |
+| Don't test the framework | ✓ |

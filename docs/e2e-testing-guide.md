@@ -6,6 +6,37 @@ E2E tests validate the system as a whole — a real browser communicating with a
 
 Only a small number of critical user journeys should be E2E tested. Favor depth over breadth.
 
+### Arrange-Act-Assert
+
+Same three-phase structure, but arrange often involves seeding test data via the backend API beforehand.
+
+```typescript
+test('user can create a post', async ({ page, request }) => {
+    // Arrange — seed user and login via API
+    await request.post('/api/v1/auth/register', { data: { ... } });
+    await page.goto('/login');
+    await page.fill('[name="email"]', 'user@test.com');
+    await page.fill('[name="password"]', 'Password1');
+    await page.click('[data-testid="login-btn"]');
+
+    // Act — create a post through the UI
+    await page.click('[data-testid="create-post"]');
+    await page.fill('[data-testid="post-content"]', 'Hello E2E');
+    await page.click('[data-testid="submit-post"]');
+
+    // Assert — post appears in the feed
+    await expect(page.locator('[data-testid="post"]')).toContainText('Hello E2E');
+});
+```
+
+### Test naming
+
+```typescript
+test('user can sign up, activate account, and log in', async ...);
+test('user sees validation error on empty login form', async ...);
+test('post persists after page reload', async ...);
+```
+
 ---
 
 ## What to Test
@@ -184,6 +215,25 @@ Multiple tests logging in with the same credentials cause race conditions and fl
 
 **Fix:** Generate unique credentials per test (`test-${uuid()}@example.com`).
 
+### 6. Only testing happy paths
+
+**Problem:** E2E tests cover only the sunny-day scenario and miss validation errors, empty lists, or permission-denied states.
+
+**Fix:** For every core flow, write at least one negative test (wrong credentials, empty results, unauthorized action).
+
+```typescript
+test('shows validation error on empty email', async ({ page }) => {
+    await page.goto('/login');
+    await page.click('[data-testid="login-btn"]');
+    await expect(page.locator('[data-testid="email-error"]')).toBeVisible();
+});
+
+test('shows empty feed message when no posts exist', async ({ page }) => {
+    await page.goto('/feed');
+    await expect(page.locator('[data-testid="empty-feed"]')).toBeVisible();
+});
+```
+
 ### 5. Ignoring test isolation
 
 Tests that depend on state created by a previous test fail when run in a different order.
@@ -277,14 +327,84 @@ e2e:
 
 ---
 
+---
+
+## Handling Flaky Tests
+
+### Built-in retries (Playwright)
+
+Configure retries in `playwright.config.ts` to re-run failed tests automatically:
+
+```typescript
+export default defineConfig({
+    retries: 2,          // 2 retries per failed test in CI
+    // or per-project:
+    projects: [
+        { name: 'chromium', retries: 1 },
+        { name: 'firefox',  retries: 2 },
+    ],
+});
+```
+
+### Selective retry per test
+
+Override retries for known-flaky tests:
+
+```typescript
+test('real-time message delivery', async ({ page }) => {
+    test.info().annotations.push({ type: 'flaky', description: 'depends on socket timing' });
+    // ...
+});
+```
+
+### Debugging failures on CI
+
+```bash
+# Re-run with full trace
+npx playwright test --trace on
+
+# Re-run with video recording
+npx playwright test --video on
+
+# Open the HTML report locally
+npx playwright show-report
+```
+
+---
+
+## Reporting & Debugging
+
+| Artifact | When it helps |
+|---|---|
+| **Trace Viewer** (`playwright-report/trace/`) | Step-by-step inspect DOM snapshots, network logs, and console output at the point of failure |
+| **Screenshots** (`test-results/`) | Visually confirm the page state when the assertion failed |
+| **Videos** (`test-results/`) | Watch the full test run to spot timing issues or flickering elements |
+| **HTML Report** (`playwright-report/index.html`) | Aggregate view of all test results with filters by browser, status, and duration |
+
+Enable in config:
+
+```typescript
+export default defineConfig({
+    trace: 'on-first-retry',       // Capture trace on first retry
+    screenshot: 'only-on-failure', // Save screenshot when test fails
+    video: 'retain-on-failure',    // Record video, keep only on failure
+});
+```
+
+---
+
 ## Quick Checklist
 
 | Rule | Applies |
-|---|---|
+|---|---|---|
+| Arrange-Act-Assert structure | ✓ |
 | One user journey per test | ✓ |
+| Include negative (error/validation) tests | ✓ |
 | Unique test data per run | ✓ |
 | `data-testid` selectors | ✓ |
 | Assert on DOM, not network | ✓ |
 | Auto-waiting, no `sleep()` | ✓ |
+| Retry flaky tests (Playwright config) | ✓ |
+| Traces / screenshots on failure | ✓ |
 | Tear down test data | ✓ |
 | CI job with retries | ✓ |
