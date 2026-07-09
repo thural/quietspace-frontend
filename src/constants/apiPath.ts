@@ -1,7 +1,12 @@
-const BACKEND_HOST = import.meta.env.VITE_BACKEND_HOST
-const BACKEND_PORT = import.meta.env.VITE_BACKEND_PORT
+const BACKEND_HOST = import.meta.env.VITE_BACKEND_HOST ?? "localhost"
+const BACKEND_PORT = import.meta.env.VITE_BACKEND_PORT ?? "8000"
 
-const BACKEND_URL = `http://${BACKEND_HOST}:${BACKEND_PORT}`;
+// In development, use relative URLs so requests hit the Vite dev proxy
+// (configured in vite.config.ts) and avoid CORS. In production, use the
+// configured backend host/port directly.
+const BACKEND_URL = import.meta.env.DEV
+  ? ""
+  : `http://${BACKEND_HOST}:${BACKEND_PORT}`;
 const BASE_URL = BACKEND_URL + "/api/v1";
 const AUTH_URL = BASE_URL + "/auth";
 
