@@ -9,7 +9,7 @@ describe('notificationUtils', () => {
         });
 
         it('should return correct notification text for COMMENT', () => {
-            expect(genNotificationText(NotificationType.COMMENT)).toBe("commented your post");
+            expect(genNotificationText(NotificationType.COMMENT)).toBe("commented on your post");
         });
 
         it('should return correct notification text for REPOST', () => {
@@ -17,11 +17,11 @@ describe('notificationUtils', () => {
         });
 
         it('should return correct notification text for COMMENT_REPLY', () => {
-            expect(genNotificationText(NotificationType.COMMENT_REPLY)).toBe("replied your comment");
+            expect(genNotificationText(NotificationType.COMMENT_REPLY)).toBe("replied to your comment");
         });
 
         it('should return correct notification text for COMMENT_REACTION', () => {
-            expect(genNotificationText(NotificationType.COMMENT_REACTION)).toBe("reacted your comment");
+            expect(genNotificationText(NotificationType.COMMENT_REACTION)).toBe("reacted to your comment");
         });
 
         it('should return correct notification text for MENTION', () => {

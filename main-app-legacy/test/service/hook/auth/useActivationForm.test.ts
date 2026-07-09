@@ -5,7 +5,6 @@ import { displayCountdown } from '@/services/hook/common/useTimer';
 import { AuthPages } from '@/types/authTypes';
 import { act, renderHook } from '@testing-library/react';
 
-jest.mock('@/services/data/useAuthData');
 jest.mock('@/services/hook/common/useTimer');
 jest.mock('@/api/requests/authRequests');
 
