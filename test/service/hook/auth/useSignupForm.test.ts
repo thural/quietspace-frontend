@@ -1,17 +1,21 @@
-jest.mock('@/services/hook/auth/useJwtAuth', () => ({
-    __esModule: true,
-    default: jest.fn(),
+jest.mock('@/utils/jwtAuthUtils', () => ({
+    createTokenRefreshManager: jest.fn(),
+    signupUser: jest.fn(),
+    registerUser: jest.fn(),
+    authenticateUser: jest.fn(),
+    activateUser: jest.fn(),
+    signoutUser: jest.fn(),
+    getAccessToken: jest.fn(),
 }));
 
 import { renderHook, act } from '@testing-library/react';
 import { useSignupForm } from '@/services/hook/auth/useSignupForm';
-import useJwtAuth from '@/services/hook/auth/useJwtAuth';
+import { signupUser } from '@/utils/jwtAuthUtils';
 import { AuthPages } from '@/types/authTypes';
 
-const mockUseJwtAuth = useJwtAuth as jest.Mock;
+const mockSignupUser = signupUser as jest.Mock;
 
 describe('useSignupForm', () => {
-    const signup = jest.fn();
     const setAuthState = jest.fn();
     const authState = {
         page: AuthPages.SIGNUP as const,
@@ -20,7 +24,11 @@ describe('useSignupForm', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-        mockUseJwtAuth.mockReturnValue({ signup });
+        const { createTokenRefreshManager } = require('@/utils/jwtAuthUtils');
+        createTokenRefreshManager.mockReturnValue({
+            stopTokenAutoRefresh: jest.fn(),
+            startTokenAutoRefresh: jest.fn(),
+        });
     });
 
     it('should initialize with default state', () => {
@@ -46,7 +54,8 @@ describe('useSignupForm', () => {
         expect(result.current.formData.email).toBe('test@test.com');
     });
 
-    it('should call signup on handleSubmit when passwords match', () => {
+    it('should call signupUser on handleSubmit when passwords match', () => {
+        mockSignupUser.mockResolvedValue(undefined);
         const { result } = renderHook(() => useSignupForm(setAuthState, authState));
 
         act(() => {
@@ -64,10 +73,14 @@ describe('useSignupForm', () => {
             result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as SubmitEvent);
         });
 
-        expect(signup).toHaveBeenCalledWith(expect.objectContaining({ password: 'samepass', confirmPassword: 'samepass' }));
+        expect(mockSignupUser).toHaveBeenCalledWith(
+            expect.objectContaining({
+                formData: expect.objectContaining({ password: 'samepass', confirmPassword: 'samepass' }),
+            })
+        );
     });
 
-    it('should not call signup when passwords do not match', () => {
+    it('should not call signupUser when passwords do not match', () => {
         const alertSpy = jest.spyOn(window, 'alert').mockImplementation(() => {});
         const { result } = renderHook(() => useSignupForm(setAuthState, authState));
 
@@ -86,7 +99,7 @@ describe('useSignupForm', () => {
             result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as SubmitEvent);
         });
 
-        expect(signup).not.toHaveBeenCalled();
+        expect(mockSignupUser).not.toHaveBeenCalled();
         expect(alertSpy).toHaveBeenCalledWith("Passwords don't match, please try again");
         alertSpy.mockRestore();
     });
@@ -104,58 +117,62 @@ describe('useSignupForm', () => {
         });
     });
 
-    it('should set isLoading on onLoadFn', () => {
-        let capturedOnLoadFn: () => void;
-        mockUseJwtAuth.mockImplementation(({ onLoadFn }: any) => {
-            capturedOnLoadFn = onLoadFn;
-            return { signup };
+    it('should set auth state on signup success', async () => {
+        mockSignupUser.mockImplementation(async ({ onLoadFn, onSuccessFn }) => {
+            onLoadFn();
+            onSuccessFn();
         });
 
         const { result } = renderHook(() => useSignupForm(setAuthState, authState));
 
         act(() => {
-            capturedOnLoadFn!();
+            result.current.handleChange({
+                target: { name: 'password', value: 'samepass' },
+            } as React.ChangeEvent<HTMLInputElement>);
         });
-
-        expect(result.current.isLoading).toBe(true);
-    });
-
-    it('should set auth state on onSuccessFn', () => {
-        let capturedOnSuccessFn: () => void;
-        mockUseJwtAuth.mockImplementation(({ onSuccessFn }: any) => {
-            capturedOnSuccessFn = onSuccessFn;
-            return { signup };
-        });
-
-        const { result } = renderHook(() => useSignupForm(setAuthState, authState));
-
         act(() => {
-            capturedOnSuccessFn!();
+            result.current.handleChange({
+                target: { name: 'confirmPassword', value: 'samepass' },
+            } as React.ChangeEvent<HTMLInputElement>);
         });
 
-        expect(result.current.isLoading).toBe(false);
+        await act(async () => {
+            await result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as SubmitEvent);
+        });
+
         expect(setAuthState).toHaveBeenCalledWith({
             page: AuthPages.ACTIVATION,
-            formData: authState.formData,
+            formData: expect.objectContaining({ password: 'samepass', confirmPassword: 'samepass' }),
         });
+        expect(result.current.isLoading).toBe(false);
     });
 
-    it('should set error state on onErrorFn', () => {
-        let capturedOnErrorFn: (error: Error) => void;
-        mockUseJwtAuth.mockImplementation(({ onErrorFn }: any) => {
-            capturedOnErrorFn = onErrorFn;
-            return { signup };
+    it('should set error state on signup failure', async () => {
+        mockSignupUser.mockImplementation(async ({ onLoadFn, onErrorFn }) => {
+            onLoadFn();
+            onErrorFn(new Error('signup failed'));
         });
 
         const { result } = renderHook(() => useSignupForm(setAuthState, authState));
 
         act(() => {
-            capturedOnErrorFn!(new Error('signup failed'));
+            result.current.handleChange({
+                target: { name: 'password', value: 'p' },
+            } as React.ChangeEvent<HTMLInputElement>);
+        });
+        act(() => {
+            result.current.handleChange({
+                target: { name: 'confirmPassword', value: 'p' },
+            } as React.ChangeEvent<HTMLInputElement>);
         });
 
-        expect(result.current.isLoading).toBe(false);
+        await act(async () => {
+            await result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as SubmitEvent);
+        });
+
         expect(result.current.isError).toBe(true);
         expect(result.current.error).toEqual(new Error('signup failed'));
+        expect(result.current.isLoading).toBe(false);
     });
 
     it('should sync formData from authState on mount', () => {
