@@ -1,6 +1,11 @@
-jest.mock('@/services/hook/auth/useJwtAuth', () => ({
-    __esModule: true,
-    default: jest.fn(),
+jest.mock('@/utils/jwtAuthUtils', () => ({
+    createTokenRefreshManager: jest.fn(),
+    activateUser: jest.fn(),
+    registerUser: jest.fn(),
+    authenticateUser: jest.fn(),
+    signupUser: jest.fn(),
+    signoutUser: jest.fn(),
+    getAccessToken: jest.fn(),
 }));
 
 jest.mock('@/services/hook/common/useTimer', () => ({
@@ -14,17 +19,16 @@ jest.mock('@/api/requests/authRequests', () => ({
 
 import { renderHook, act } from '@testing-library/react';
 import { useActivationForm } from '@/services/hook/auth/useActivationForm';
-import useJwtAuth from '@/services/hook/auth/useJwtAuth';
+import { activateUser } from '@/utils/jwtAuthUtils';
 import { useTimer } from '@/services/hook/common/useTimer';
 import { fetchResendCode } from '@/api/requests/authRequests';
 import { AuthPages } from '@/types/authTypes';
 
-const mockUseJwtAuth = useJwtAuth as jest.Mock;
+const mockActivateUser = activateUser as jest.Mock;
 const mockUseTimer = useTimer as jest.Mock;
 const mockFetchResendCode = fetchResendCode as jest.Mock;
 
 describe('useActivationForm', () => {
-    const acitvate = jest.fn();
     const resetTimer = jest.fn();
     const setAuthState = jest.fn();
     const authState = {
@@ -35,7 +39,11 @@ describe('useActivationForm', () => {
     beforeEach(() => {
         jest.clearAllMocks();
         jest.spyOn(window, 'alert').mockImplementation(() => {});
-        mockUseJwtAuth.mockReturnValue({ acitvate });
+        const { createTokenRefreshManager } = require('@/utils/jwtAuthUtils');
+        createTokenRefreshManager.mockReturnValue({
+            stopTokenAutoRefresh: jest.fn(),
+            startTokenAutoRefresh: jest.fn(),
+        });
         mockUseTimer.mockReturnValue({ resetTimer, hasTimeOut: false, seconds: 100, minutes: 15 });
     });
 
@@ -52,7 +60,8 @@ describe('useActivationForm', () => {
         expect(result.current.authState).toBe(authState);
     });
 
-    it('should call acitvate on handleSubmit', () => {
+    it('should call activateUser on handleSubmit', () => {
+        mockActivateUser.mockResolvedValue(undefined);
         const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
 
         act(() => {
@@ -63,20 +72,20 @@ describe('useActivationForm', () => {
             result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as Event);
         });
 
-        expect(acitvate).toHaveBeenCalledWith('123456');
+        expect(mockActivateUser).toHaveBeenCalledWith(
+            expect.objectContaining({ code: '123456' })
+        );
     });
 
-    it('should call onSuccessFn and navigate to LOGIN on activation success', () => {
-        let capturedOnSuccessFn: () => void;
-        mockUseJwtAuth.mockImplementation(({ onSuccessFn }: any) => {
-            capturedOnSuccessFn = onSuccessFn;
-            return { acitvate };
+    it('should navigate to LOGIN on activation success', async () => {
+        mockActivateUser.mockImplementation(async ({ onSuccessFn }) => {
+            onSuccessFn();
         });
 
-        renderHook(() => useActivationForm({ setAuthState, authState }));
+        const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
 
-        act(() => {
-            capturedOnSuccessFn!();
+        await act(async () => {
+            await result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as Event);
         });
 
         expect(setAuthState).toHaveBeenCalledWith({
@@ -85,18 +94,16 @@ describe('useActivationForm', () => {
         });
     });
 
-    it('should log error on activation failure', () => {
-        let capturedOnErrorFn: (error: Error) => void;
-        mockUseJwtAuth.mockImplementation(({ onErrorFn }: any) => {
-            capturedOnErrorFn = onErrorFn;
-            return { acitvate };
+    it('should log error on activation failure', async () => {
+        const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+        mockActivateUser.mockImplementation(async ({ onErrorFn }) => {
+            onErrorFn(new Error('activation failed'));
         });
 
-        const consoleSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
-        renderHook(() => useActivationForm({ setAuthState, authState }));
+        const { result } = renderHook(() => useActivationForm({ setAuthState, authState }));
 
-        act(() => {
-            capturedOnErrorFn!(new Error('activation failed'));
+        await act(async () => {
+            await result.current.handleSubmit({ preventDefault: jest.fn() } as unknown as Event);
         });
 
         expect(consoleSpy).toHaveBeenCalledWith('error on account activation:', 'activation failed');
