@@ -1,7 +1,5 @@
 # QuietSpace — Social Media Without the Distraction
 
-![CI/CD](https://github.com/thural/QuietSpace-Frontend/actions/workflows/ci.yml/badge.svg)
-
 ## Overview
 
 QuietSpace is a user-friendly, privacy-focused social media application designed for meaningful digital interactions through a minimalist and intuitive interface. Built with modern web technologies, the platform prioritizes user experience, performance, and developer extensibility.
@@ -51,12 +49,15 @@ src/
 ├── api/             # API request functions, Zod schemas, inferred types
 ├── components/      # React UI components
 ├── constants/       # API paths and configuration
+├── pages/           # Route-based page components (auth, chat, feed, etc.)
 ├── services/        # Data hooks, Zustand stores, socket hooks
 ├── styles/          # JSS style definitions
 ├── types/           # TypeScript type definitions
 └── utils/           # Utility functions (auth, date, fetch, etc.)
 test/                # Jest test suites
 docker/              # Dockerfile and docker-compose.yaml
+nginx.conf           # Nginx configuration for production deployment
+db.json              # Mock data for json-server
 ```
 
 ## Available Scripts
