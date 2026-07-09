@@ -66,6 +66,9 @@ jobs:
           context: .
           file: docker/Dockerfile
           push: true
+          build-args: |
+            VITE_BACKEND_HOST=${{ secrets.VITE_BACKEND_HOST || 'backend-service' }}
+            VITE_BACKEND_PORT=${{ secrets.VITE_BACKEND_PORT || '8080' }}
           tags: |
             thural/quietspace:frontend-latest
             thural/quietspace:frontend-${{ github.sha }}
