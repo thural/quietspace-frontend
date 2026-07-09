@@ -50,6 +50,55 @@ await waitFor(() => {
 
 ---
 
+## React Component Testing Belongs Here
+
+Every React component test is inherently an **integration test**, not a unit test. A component is never truly isolated — it integrates multiple concerns into a single piece of UI:
+
+- **JSX structure** — declarative markup and conditional rendering
+- **CSS styles** — theme tokens, responsive breakpoints, animation classes
+- **Internal hooks** — `useState`, `useEffect`, and custom hooks
+- **Browser events** — `onClick`, `onChange`, `onSubmit`, keyboard interactions
+- **Data properties** — props from parents, context from providers, state from stores
+
+### What this layer covers for React components
+
+| Focus | What it validates |
+|---|---|
+| **Component-to-DOM** | Passing props yields the correct rendered output in the DOM |
+| **User events** | Simulating clicks, typing, and form submission triggers correct UI responses |
+| **Component-to-hook/state** | Internal `useState` or custom hook changes produce the expected visual updates |
+
+### Why a `<LoginForm />` test is integration, not unit
+
+Testing `<LoginForm />` requires all of the following to work together:
+
+```typescript
+render(<LoginForm />);                          // Renders JSX into virtual DOM
+await userEvent.type(input, 'user@test.com');   // Processes browser-like events
+await userEvent.click(button);                  // Coordinates sub-components (<Input />, <Button />)
+expect(screen.getByText('Welcome')).toBeInTheDocument(); // Asserts on the rendered DOM
+```
+
+Because you are testing the collaboration between your code, React's rendering engine, and the DOM wrapper, this is fundamentally an integration test.
+
+### What not to mock
+
+To keep this layer valuable, **do not mock child components**. Avoid the legacy "shallow rendering" pattern:
+
+```typescript
+// ✗ Anti-pattern — shallow rendering mocks child components
+shallow(<Dashboard><Sidebar /><ProfileCard /></Dashboard>);
+
+// ✓ Good — render the full component tree
+render(<Dashboard />);
+```
+
+**Mock only at the boundaries** of this layer:
+- **Network requests** — use MSW (Mock Service Worker) or `jest.mock` on `@/api/requests/`
+- **Global routing navigation** — wrap with `MemoryRouter` and assert on URL changes
+
+---
+
 ## What to Test
 
 ### Page-level components wired to their hooks
@@ -316,8 +365,10 @@ test/
 | Rule | Applies |
 |---|---|---|
 | Arrange-Act-Assert structure | ✓ |
+| Every React component test is an integration test | ✓ |
 | Mock the network layer, not the hooks | ✓ |
-| Render full components, not fragments | ✓ |
+| Render full component trees — no shallow rendering | ✓ |
+| Mock only at boundaries (network, routing) | ✓ |
 | Test success / error / empty / loading states | ✓ |
 | Use `waitFor` for async assertions | ✓ |
 | Fresh `QueryClient` per test | ✓ |
