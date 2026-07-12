@@ -12,8 +12,8 @@ const notificationQueries = () => {
 
     const handleReceivedNotifcation = (notification: NotificationResponse) => {
         queryClient.setQueryData(['notifications'], (data: InfiniteData<NotificationPage>) => {
-            const lastPageNumber = data.pages[0]?.number;
-            const predicate = (page: Page<NotificationResponse>) => page.number === lastPageNumber;
+            const lastPageNumber = data.pages[0]?.page.number;
+            const predicate = (page: Page<NotificationResponse>) => page.page.number === lastPageNumber;
             return pushToPageContent(data, notification, predicate);
         });
     };

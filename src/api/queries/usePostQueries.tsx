@@ -33,7 +33,7 @@ const usePostQueries = () => {
 
     const insertPostCache = (post: PostResponse, queryKeys?: Array<string | ResId>) => {
         queryClient.setQueryData((queryKeys ?? ['posts']), (data: InfiniteData<Page<PostResponse>>) => {
-            const lastPageNumber = data.pages[0]?.number;
+            const lastPageNumber = data.pages[0]?.page.number;
             const predicate = (page: Page<PostResponse>) => isPageMatchesByNumber(page, lastPageNumber);
             if (data !== undefined) return pushToPageContent(data, post, predicate);
             else return getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [post]);

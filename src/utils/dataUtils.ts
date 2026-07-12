@@ -72,7 +72,7 @@ export const isPageIncludesEntity: PagePredicate = (page, entityId) => {
  * @returns {boolean} - True if the page number matches; otherwise, false.
  */
 export const isPageMatchesByNumber: PagePredicate = (page, number) => {
-    return page.number === number;
+    return page.page.number === number;
 };
 
 /**

@@ -25,8 +25,8 @@ export const buildPageParams = (pageNumber: number, pageSize: number = DEFAULT_P
  * @returns {number | undefined} - The next page number if available; otherwise, undefined.
  */
 export const getNextPageParam = (lastPage: Page<any>) => {
-    if (lastPage.last) return undefined;
-    return lastPage.pageable.pageNumber + 1;
+    if (lastPage.page.number >= lastPage.page.totalPages - 1) return undefined;
+    return lastPage.page.number + 1;
 }
 
 /**
@@ -39,8 +39,8 @@ export const getNextPageParam = (lastPage: Page<any>) => {
  * @returns {number | undefined} - The previous page number if available; otherwise, undefined.
  */
 export const getPreviousPageParam = (lastPage: Page<any>) => {
-    if (lastPage.first) return undefined;
-    return lastPage.pageable.pageNumber - 1;
+    if (lastPage.page.number === 0) return undefined;
+    return lastPage.page.number - 1;
 }
 
 /**

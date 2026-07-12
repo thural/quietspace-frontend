@@ -37,7 +37,7 @@ const useCommentCache = () => {
 
     const insertCommentCache = (comment: CommentResponse, queryKeys?: Array<string | ResId>) => {
         queryClient.setQueryData((queryKeys ?? ['comments']), (data: InfiniteData<Page<CommentResponse>>) => {
-            const lastPageNumber = data.pages[0]?.number;
+            const lastPageNumber = data.pages[0]?.page.number;
             const predicate = (page: Page<CommentResponse>) => isPageMatchesByNumber(page, lastPageNumber);
             if (data !== undefined) return pushToPageContent(data, comment, predicate);
             else return getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [comment]);

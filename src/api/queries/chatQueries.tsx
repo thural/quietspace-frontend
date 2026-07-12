@@ -45,8 +45,8 @@ const chatQueries = () => {
     const insertMessageCache = (messageBody: MessageResponse) => {
         const chatId = messageBody.chatId;
         queryClient.setQueryData(["chats", chatId, 'messages'], (data: InfiniteData<PagedMessage>) => {
-            const lastPageNumber = data.pages[0]?.number;
-            const predicate = (page: Page<MessageResponse>) => page.number === lastPageNumber;
+            const lastPageNumber = data.pages[0]?.page.number;
+            const predicate = (page: Page<MessageResponse>) => page.page.number === lastPageNumber;
             if (data !== undefined) return pushToPageContent(data, messageBody, predicate);
             else return getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [messageBody]);
         });

@@ -26,13 +26,11 @@ export const SortPropsSchema = z.object({
     empty: z.boolean()
 });
 
-export const PagePropsSchema = z.object({
-    pageNumber: z.number(),
-    pageSize: z.number(),
-    sort: SortPropsSchema,
-    offset: z.number(),
-    paged: z.boolean(),
-    unpaged: z.boolean()
+export const PageMetadataSchema = z.object({
+    number: z.number(),
+    size: z.number(),
+    totalElements: z.number(),
+    totalPages: z.number()
 });
 
 export const PageContentSchema = <T extends z.ZodType>(schema: T) =>
@@ -41,14 +39,5 @@ export const PageContentSchema = <T extends z.ZodType>(schema: T) =>
 export const PageSchema = <T extends z.ZodType>(schema: T) =>
     z.object({
         content: PageContentSchema(schema),
-        pageable: PagePropsSchema,
-        totalPages: z.number(),
-        totalElements: z.number(),
-        last: z.boolean(),
-        first: z.boolean(),
-        size: z.number(),
-        number: z.number(),
-        sort: SortPropsSchema,
-        numberOfElements: z.number(),
-        empty: z.boolean()
+        page: PageMetadataSchema
     });
