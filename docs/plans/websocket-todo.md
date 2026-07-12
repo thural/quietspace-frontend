@@ -10,9 +10,9 @@
 - [x] 2b. Implement `handleOnlineUser` in `chatHandler.tsx`
 - [x] 2c. Add `setOnlineStatus`/`fetchOnlineUsers` to `useChatSocket` client methods
 
-## Phase 3: Error-channel subscription
-- [ ] 3a. Add `/user/{userId}/error` subscription in `useChatSocket`
-- [ ] 3b. Add error subscription in `useNotificationSocket` (if needed)
+## Phase 3: Error-channel subscription ✅ DONE
+- [x] 3a. Add `/user/{userId}/error` subscription in `useChatSocket`
+- [x] 3b. Add error subscription in `useNotificationSocket` (if needed)
 
 ## Phase 4: Join / Leave send methods
 - [ ] 4a. Add `joinChat(chatId)` and `leaveChat(chatId)` to `useChatSocket`

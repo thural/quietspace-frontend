@@ -176,7 +176,41 @@ const useChatSocket = () => {
         }
     };
 
-    const clientMethods = { sendChatMessage, deleteChatMessage, setMessageSeen, setOnlineStatus, fetchOnlineUsers, isClientConnected };
+    /**
+     * Sends a join event for a specific chat.
+     *
+     * @param {ResId} chatId - The identifier of the chat to join.
+     */
+    const joinChat = (chatId: ResId) => {
+        if (!sendMessage) {
+            throw new Error("sendMessage is undefined");
+        }
+        const chatEvent: ChatEvent = {
+            type: SocketEventType.JOINED_CHAT,
+            chatId: chatId,
+            actorId: user?.id,
+        } as ChatEvent;
+        sendMessage("/app/private/chat/join", chatEvent);
+    };
+
+    /**
+     * Sends a leave event for a specific chat.
+     *
+     * @param {ResId} chatId - The identifier of the chat to leave.
+     */
+    const leaveChat = (chatId: ResId) => {
+        if (!sendMessage) {
+            throw new Error("sendMessage is undefined");
+        }
+        const chatEvent: ChatEvent = {
+            type: SocketEventType.LEFT_CHAT,
+            chatId: chatId,
+            actorId: user?.id,
+        } as ChatEvent;
+        sendMessage("/app/private/chat/leave", chatEvent);
+    };
+
+    const clientMethods = { sendChatMessage, deleteChatMessage, setMessageSeen, joinChat, leaveChat, setOnlineStatus, fetchOnlineUsers, isClientConnected };
 
     /**
      * Sets up the chat subscriptions and client methods.
