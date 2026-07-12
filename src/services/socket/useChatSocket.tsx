@@ -52,6 +52,26 @@ const useChatSocket = () => {
      *
      * @param {StompMessage} message - The incoming WebSocket message.
      */
+    /**
+     * Handles incoming WebSocket error messages.
+     *
+     * This function processes error messages delivered on the user-specific
+     * error channel (`/user/{userId}/error`) by logging them and triggering
+     * the chat exception handler.
+     *
+     * @param {StompMessage} message - The incoming WebSocket error message.
+     */
+    const onErrorSubscribe = (message: StompMessage) => {
+        const errorMessage: string = message.body;
+        console.error("Received WebSocket error:", errorMessage);
+        // Dispatch to chat exception handler for consistency
+        const chatEvent: ChatEvent = {
+            type: SocketEventType.EXCEPTION,
+            message: errorMessage,
+        } as ChatEvent;
+        handleChatException(chatEvent);
+    };
+
     const onSubscribe = (message: StompMessage) => {
         const messageBody: MessageResponse | ChatEvent = JSON.parse(message.body);
 
@@ -168,6 +188,7 @@ const useChatSocket = () => {
         if (!isClientConnected || !user || !subscribe) return;
         subscribe(`/user/${user.id}/private/chat/event`, onSubscribe);
         subscribe(`/user/${user.id}/private/chat`, onSubscribe);
+        subscribe(`/user/${user.id}/error`, onErrorSubscribe);
         setClientMethods(clientMethods);
     };
 

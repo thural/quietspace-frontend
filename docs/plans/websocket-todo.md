@@ -5,10 +5,10 @@
 - [x] 1b. Export `UserRepresentation` type in `src/api/schemas/inferred/user.ts`
 - [x] 1c. Add `StatusType` native enum in `src/api/schemas/native/user.ts`
 
-## Phase 2: Presence / Online-status socket
+## Phase 2: Presence / Online-status socket ✅ DONE
 - [x] 2a. Create `src/services/hook/chat/useUserStatusSocket.tsx`
-- [ ] 2b. Implement `handleOnlineUser` in `chatHandler.tsx`
-- [ ] 2c. Add `setOnlineStatus`/`fetchOnlineUsers` to `useChatSocket` client methods
+- [x] 2b. Implement `handleOnlineUser` in `chatHandler.tsx`
+- [x] 2c. Add `setOnlineStatus`/`fetchOnlineUsers` to `useChatSocket` client methods
 
 ## Phase 3: Error-channel subscription
 - [ ] 3a. Add `/user/{userId}/error` subscription in `useChatSocket`
