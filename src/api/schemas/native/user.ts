@@ -1,5 +1,18 @@
 import { ContentResponse, PagedResponse, ResId } from "./common"
 
+export enum StatusType {
+    ONLINE = "ONLINE",
+    OFFLINE = "OFFLINE"
+}
+
+export interface UserRepresentation {
+    email: string
+    firstname: string
+    lastname: string
+    statusType: StatusType
+    username: string
+}
+
 export interface ProfileSettingsRequest {
 
     bio?: string

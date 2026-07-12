@@ -5,7 +5,9 @@ import {
     UserPageSchema,
     ProfileSettingsRequestSchema,
     ProfileSettingsResponseSchema,
-    UserProfileResponseSchema
+    UserProfileResponseSchema,
+    UserRepresentationSchema,
+    StatusTypeSchema
 } from "../zod/userZod";
 
 export type UserList = z.infer<typeof UserListSchema>;
@@ -14,3 +16,5 @@ export type UserResponse = z.infer<typeof UserResponseSchema>;
 export type UserProfileResponse = z.infer<typeof UserProfileResponseSchema>;
 export type ProfileSettingsRequest = z.infer<typeof ProfileSettingsRequestSchema>
 export type ProfileSettingsResponse = z.infer<typeof ProfileSettingsResponseSchema>
+export type UserRepresentation = z.infer<typeof UserRepresentationSchema>
+export type StatusType = z.infer<typeof StatusTypeSchema>

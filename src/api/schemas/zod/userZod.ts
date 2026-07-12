@@ -29,6 +29,16 @@ export const UserResponseSchema = BaseSchema.extend({
     settings: ProfileSettingsResponseSchema.optional(),
 });
 
+export const StatusTypeSchema = z.enum(["ONLINE", "OFFLINE"]);
+
+export const UserRepresentationSchema = z.object({
+    email: z.string().email().min(1).max(32),
+    firstname: z.string(),
+    lastname: z.string(),
+    statusType: StatusTypeSchema,
+    username: z.string(),
+});
+
 export const UserProfileResponseSchema = UserResponseSchema.extend({
     settings: ProfileSettingsResponseSchema
 }).omit({
