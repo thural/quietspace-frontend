@@ -2,6 +2,7 @@ import chatHandler from "../hook/chat/chatHandler.js";
 import useUserQueries from "@/api/queries/userQueries.js";
 import { ChatEvent, MessageRequest, MessageResponse } from "@/api/schemas/inferred/chat.js";
 import { ResId } from "@/api/schemas/inferred/common.js";
+import { UserRepresentation, StatusType } from "@/api/schemas/native/user.js";
 import { StompMessage } from "@/api/schemas/inferred/websocket.js";
 import { SocketEventType } from "@/api/schemas/native/websocket.js";
 import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/zod/chatZod.js";
@@ -99,6 +100,33 @@ const useChatSocket = () => {
             throw new Error("sendMessage is undefined");
         }
     };
+    /**
+     * Sets the current user's online status.
+     *
+     * @param {StatusType} status - The status to set (ONLINE or OFFLINE)
+     */
+    const setOnlineStatus = (status: StatusType) => {
+        if (!sendMessage || !user) return;
+        
+        const userRep: UserRepresentation = {
+            email: user.email,
+            firstname: "",
+            lastname: "",
+            statusType: status,
+            username: user.username,
+        };
+        
+        sendMessage("/app/user/setOnlineStatus", userRep);
+    };
+
+    /**
+     * Requests the current list of online users from the server.
+     */
+    const fetchOnlineUsers = () => {
+        if (!sendMessage) return;
+        sendMessage("/app/user/onlineUsers", {});
+    };
+
 
     /**
      * Deletes a chat message on the server.
@@ -128,7 +156,7 @@ const useChatSocket = () => {
         }
     };
 
-    const clientMethods = { sendChatMessage, deleteChatMessage, setMessageSeen, isClientConnected };
+    const clientMethods = { sendChatMessage, deleteChatMessage, setMessageSeen, setOnlineStatus, fetchOnlineUsers, isClientConnected };
 
     /**
      * Sets up the chat subscriptions and client methods.

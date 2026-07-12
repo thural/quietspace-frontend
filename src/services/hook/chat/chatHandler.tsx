@@ -10,7 +10,19 @@ const chatHandler = () => {
     }
 
     const handleOnlineUser = (event: ChatEvent) => {
-        // TODO: implement online badge
+        // Handle CONNECT/DISCONNECT events from chat
+        const eventType = event.type;
+        const actorId = event.actorId;
+        
+        if (eventType === "CONNECT") {
+            console.log(`User ${actorId} connected to chat`);
+            // TODO: Update presence store with user online status
+            // usePresenceStore.getState().setUserOnline(actorId);
+        } else if (eventType === "DISCONNECT") {
+            console.log(`User ${actorId} disconnected from chat`);
+            // TODO: Update presence store with user offline status
+            // usePresenceStore.getState().setUserOffline(actorId);
+        }
     }
 
     const handleChatDelete = (event: ChatEvent) => {
