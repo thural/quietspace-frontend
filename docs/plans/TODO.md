@@ -23,10 +23,17 @@
 - [x] 5. Fix `fetchUploadPhoto` — ensure field name matches
 - [x] 6. Update `useCreatePostForm` — remove viewAccess/photoData from PostRequest state
 - [x] 7. Update `useEditCommentForm`/`useEditPostForm` — remove viewAccess
+- [x] 8. Fix remaining pagination refs (totalElements -> page.totalElements)
 
 # Phase 3: Constants Cleanup (✅ Done)
 
 - [x] 1. Remove `COMMENT_LIKE`, `COMMENT_LIKE_TOGGLE`, `POST_LIKE`, `POST_LIKE_TOGGLE`
 - [x] 2. Remove `FOLLOW_PATH`, `CHAT_PATH_BY_OWNER`
 
-# Phase 4: New Endpoints (Not Started)
+# Phase 4: New Endpoints (✅ Done)
+
+- [x] 1. Added new comment endpoints (getById, replies, byUserId, update)
+- [x] 2. Added new notification endpoints (process, process-reaction)
+- [x] 3. Added new user endpoints (getPhoto, deletePhoto)
+- [x] 4. Created reactionRequests.ts (getByContent, count, getByUser)
+- [x] 5. Added message endpoint (getById)
