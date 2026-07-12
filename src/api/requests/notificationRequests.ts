@@ -9,8 +9,8 @@ export const fetchNotifications = async (token: JwtToken, pageParams?: string | 
     await getWrappedApiResponse(NOTIFICATION_PATH + (pageParams || ""), 'GET', null, token)
 ).json();
 
-export const fetchNotificationsByType = async (type: ReactionType, token: JwtToken, pageParams?: string | undefined): Promise<NotificationPage> => (
-    await getWrappedApiResponse(NOTIFICATION_PATH + `/tpye/${type}` + (pageParams || ""), 'GET', null, token)
+export const fetchNotificationsByType = async (type: ReactionType, token: JwtToken, pageParams: string): Promise<NotificationPage> => (
+    await getWrappedApiResponse(NOTIFICATION_PATH + `/type/${type}` + (pageParams || ""), 'GET', null, token)
 ).json();
 
 export const fetchCountOfPendingNotifications = async (token: JwtToken): Promise<number> => (

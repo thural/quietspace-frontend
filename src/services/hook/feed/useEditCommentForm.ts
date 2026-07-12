@@ -35,7 +35,6 @@ const useEditCommentForm = (postId: ResId) => {
         text: editedPost.text,
         userId: editedPost.userId,
         poll: pollData,
-        viewAccess: "anyone"
     };
 
     const [postData, setPostData] = useState<PostRequest>(requestBody);

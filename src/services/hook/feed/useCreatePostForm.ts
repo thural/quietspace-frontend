@@ -45,13 +45,13 @@ const useCreatePostForm = (toggleForm: ConsumerFn) => {
     const viewAccessOptions = ["friends", "anyone"];
     const [previewUrl, setPreviewUrl] = useState<string | ArrayBuffer | null>(null);
     const [pollView, setPollView] = useState<PollView>({ enabled: false, extraOption: false });
+    const [viewAccess, setViewAccess] = useState<"friends" | "anyone">("anyone");
+    const [photoFile, setPhotoFile] = useState<File | null>(null);
     const [postData, setPostData] = useState<PostRequest>({
         text: "",
         title: "",
         userId: user.id,
-        viewAccess: 'anyone',
         poll: null,
-        photoData: null
     });
 
     const handleChange = (event: React.ChangeEvent<any>) => {
@@ -60,14 +60,14 @@ const useCreatePostForm = (toggleForm: ConsumerFn) => {
     };
 
     const handleFileChange = (photoData: File | null) => {
-        setPostData((prevState) => ({ ...prevState, photoData }));
+        setPhotoFile(photoData);
         const reader = new FileReader();
         reader.onloadend = () => setPreviewUrl(reader.result);
         if (photoData) reader.readAsDataURL(photoData);
     };
 
     const handleViewSelect = (option: "friends" | "anyone") => {
-        setPostData({ ...postData, viewAccess: option });
+        setViewAccess(option);
     };
 
     const togglePoll = () => {
@@ -84,21 +84,27 @@ const useCreatePostForm = (toggleForm: ConsumerFn) => {
             if (key.includes("option")) poll.options.push(value);
         });
 
-        const formData = new FormData();
-        formData.append('userId', user.id.toString());
-        formData.append('title', postData.title);
-        formData.append('text', postData.text);
+        // Build PostRequest with poll if enabled
+        const requestBody: PostRequest = {
+            ...postData,
+            poll: poll.options.length ? poll : null,
+        };
 
-        if (poll.options.length) formData.append('poll', JSON.stringify(poll)); // TODO: test poll data on submit
-        if (postData.photoData !== null) formData.append('photoData', postData.photoData);
-
-        addPost.mutate(formData);
+        // Wrap in FormData for multipart upload if photo is present
+        if (photoFile) {
+            const formData = new FormData();
+            formData.append('post', new Blob([JSON.stringify(requestBody)], { type: 'application/json' }));
+            formData.append('photoData', photoFile);
+            addPost.mutate(formData);
+        } else {
+            addPost.mutate(requestBody);
+        }
     };
 
     const avatarPlaceholder = toUpperFirstChar(user.username);
 
     return {
-        postData,
+        postData: { ...postData, viewAccess, photoData: photoFile } as PostRequest & { viewAccess: string; photoData: File | null },
         pollView,
         previewUrl,
         handleChange,

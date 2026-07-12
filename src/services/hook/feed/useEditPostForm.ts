@@ -39,7 +39,6 @@ const useEditPostForm = (postId: ResId, toggleForm: ConsumerFn) => {
         text: editedPost.text,
         userId: editedPost.userId,
         poll: pollData,
-        viewAccess: "anyone"
     };
 
     const [postData, setPostData] = useState<PostRequest>(requestBody);

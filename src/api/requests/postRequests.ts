@@ -29,9 +29,15 @@ export const fetchCreateRepost = async (body: RepostRequest, token: JwtToken): P
     await getWrappedApiResponse(POST_URL + "/repost", 'POST', body, token)
 ).json();
 
-export const fetchCreatePost = async (body: PostRequest | FormData, token: JwtToken): Promise<PostResponse> => (
-    await getWrappedApiResponse(POST_URL, 'POST', body, token, null)
-).json();
+export const fetchCreatePost = async (body: PostRequest | FormData, token: JwtToken): Promise<PostResponse> => {
+    let requestBody: PostRequest | FormData = body;
+    if (!(body instanceof FormData)) {
+        const formData = new FormData();
+        formData.append('post', new Blob([JSON.stringify(body)], { type: 'application/json' }));
+        requestBody = formData;
+    }
+    return await getWrappedApiResponse(POST_URL, 'POST', requestBody, token, null);
+};
 
 export const fetchRepliedPostsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PostPage> => (
     await getWrappedApiResponse(POST_URL + `/user/${userId}/commented` + (pageParams || ""), 'GET', null, token)
@@ -54,5 +60,5 @@ export const fetchVotePoll = async (vote: VoteBody, token: JwtToken): Promise<Re
 );
 
 export const fetchSavePost = async (postId: ResId, token: JwtToken): Promise<Response> => (
-    await getWrappedApiResponse(POST_URL + `/saved/${postId}`, 'PATCH', token)
+    await getWrappedApiResponse(POST_URL + `/saved/${postId}`, 'PATCH', null, token)
 );

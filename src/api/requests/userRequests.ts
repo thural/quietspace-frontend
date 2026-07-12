@@ -33,7 +33,7 @@ export const fetchSaveSettings = async (request: ProfileSettingsRequest, token: 
 ).json();
 
 export const fetchRemoveFollower = async (userId: ResId, token: JwtToken): Promise<Response> => (
-    await getWrappedApiResponse(USER_PATH + `followers/remove/${userId}`, 'POST', null, token)
+    await getWrappedApiResponse(USER_PATH + `/followers/remove/${userId}`, 'POST', null, token)
 );
 
 export const fetchBlockUserById = async (userId: ResId, token: JwtToken): Promise<Response> => (
