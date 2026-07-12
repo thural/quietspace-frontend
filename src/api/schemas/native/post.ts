@@ -1,5 +1,5 @@
 import { BaseSchema, ContentResponse, PagedResponse, ResId } from "./common"
-import { ReactionType } from "./reaction"
+import { ReactionResponse } from "./reaction"
 
 export interface VoteBody {
     userId: ResId
@@ -35,7 +35,6 @@ export interface PollBody {
 export interface PostBody {
     text: string
     userId: ResId
-    viewAccess: 'friends' | 'all' // TODO: check all available options
     poll: PollBody | null
 }
 
@@ -46,11 +45,14 @@ export interface PostSchema extends BaseSchema {
     username: string
     title: string
     text: string
+    parentId?: string
+    isRepost?: boolean
     poll: PollSchema
+    repost?: PostSchema
     likeCount: number
     dislikeCount: number
     commentCount: number
-    userReaction: ReactionType
+    userReaction: ReactionResponse
 }
 
 export type PostListResponse = ContentResponse<PostSchema>

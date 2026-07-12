@@ -29,7 +29,7 @@ export const PollRequestSchema = z.object({
 
 export const RepostResponseSchema = z.object({
     id: ResIdSchema,
-    text: ResIdSchema,
+    text: z.string(),
     userId: ResIdSchema,
     parentId: ResIdSchema,
     username: z.string(),
@@ -45,9 +45,7 @@ export const PostRequestSchema = z.object({
     title: z.string().optional(),
     text: z.string(),
     userId: ResIdSchema,
-    viewAccess: z.enum(['friends', 'anyone']),
-    poll: PollRequestSchema.nullable(),
-    photoData: z.any().optional()
+    poll: PollRequestSchema.nullable()
 });
 
 export const PostResponseSchema = BaseSchema.extend({
@@ -56,8 +54,10 @@ export const PostResponseSchema = BaseSchema.extend({
     username: z.string(),
     title: z.string(),
     text: z.string(),
+    parentId: z.string().optional(),
+    isRepost: z.boolean().optional(),
     poll: z.nullable(PollResponseSchema),
-    repost: RepostResponseSchema.optional(),
+    repost: z.lazy(() => PostResponseSchema).optional(),
     likeCount: z.number(),
     dislikeCount: z.number(),
     commentCount: z.number(),
