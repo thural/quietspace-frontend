@@ -6,7 +6,7 @@ import {
     FetchOptionsSchema,
     ContentTypeEnum,
     SortPropsSchema,
-    PagePropsSchema,
+    PageMetadataSchema,
     PageContentSchema,
     PageSchema
 } from "../zod/commonZod";

@@ -57,7 +57,7 @@ export const PostResponseSchema = BaseSchema.extend({
     parentId: z.string().optional(),
     isRepost: z.boolean().optional(),
     poll: z.nullable(PollResponseSchema),
-    repost: z.lazy(() => PostResponseSchema).optional(),
+    repost: RepostResponseSchema.optional(),
     likeCount: z.number(),
     dislikeCount: z.number(),
     commentCount: z.number(),

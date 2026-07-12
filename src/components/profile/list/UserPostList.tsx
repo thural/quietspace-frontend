@@ -71,13 +71,13 @@ const UserPostList: React.FC<UserPostListProps> = ({
             fetchNextPage={fetchNextPage}
         >
             {content
-                .filter(post => (!!post.repostId === isReposts)) // Filter posts based on the isReposts flag
+                .filter(post => (!!post.repost === isReposts)) // Filter posts based on the isReposts flag
                 .map((post, index) => {
                     // Render different components based on the post type
                     if (isRepliedPosts) {
                         return <PostReplyCard post={post} userId={userId} key={index} />;
                     }
-                    if (!post.repostId) {
+                    if (!post.repost) {
                         return <PostCard key={index} post={post} />;
                     }
                     return <RepostCard post={post} key={index} />;
