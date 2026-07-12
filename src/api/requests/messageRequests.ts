@@ -15,3 +15,7 @@ export const fetchCreateMessage = async (body: MessageRequest, token: JwtToken):
 export const fetchDeleteMessage = async (token: JwtToken, messageId: ResId): Promise<Response> => (
     await getWrappedApiResponse(MESSAGE_PATH + `/${messageId}`, 'DELETE', null, token)
 );
+
+export const fetchMessageById = async (chatId: ResId, messageId: ResId, token: JwtToken): Promise<MessageResponse> => (
+    await getWrappedApiResponse(MESSAGE_PATH + `/chat/${chatId}/message/${messageId}`, 'GET', null, token)
+).json();

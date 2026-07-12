@@ -20,3 +20,11 @@ export const fetchCountOfPendingNotifications = async (token: JwtToken): Promise
 export const fetchSeenNotification = async (contentId: ResId, token: JwtToken): Promise<NotificationResponse> => (
     await getWrappedApiResponse(NOTIFICATION_PATH + `/seen/${contentId}`, 'POST', null, token)
 ).json();
+
+export const fetchProcessNotification = async (type: string, contentId: ResId, token: JwtToken): Promise<Response> => (
+    await getWrappedApiResponse(NOTIFICATION_PATH + `/process?type=${type}&contentId=${contentId}`, 'POST', null, token)
+);
+
+export const fetchProcessReactionNotification = async (type: string, contentId: ResId, token: JwtToken): Promise<Response> => (
+    await getWrappedApiResponse(NOTIFICATION_PATH + `/process-reaction?type=${type}&contentId=${contentId}`, 'POST', null, token)
+);

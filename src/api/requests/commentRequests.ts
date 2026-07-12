@@ -19,3 +19,19 @@ export const fetchCommentsByPostId = async (postId: ResId, token: JwtToken, page
 export const fetchLatestComment = async (userId: ResId, postId: ResId, token: JwtToken): Promise<CommentResponse> => (
     await getWrappedApiResponse(COMMENT_PATH + `/user/${userId}/post/${postId}/latest`, 'GET', null, token)
 ).json();
+
+export const fetchCommentById = async (commentId: ResId, token: JwtToken): Promise<CommentResponse> => (
+    await getWrappedApiResponse(COMMENT_PATH + `/${commentId}`, 'GET', null, token)
+).json();
+
+export const fetchCommentReplies = async (commentId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PagedComment> => (
+    await getWrappedApiResponse(COMMENT_PATH + `/${commentId}/replies` + (pageParams || ""), 'GET', null, token)
+).json();
+
+export const fetchCommentsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PagedComment> => (
+    await getWrappedApiResponse(COMMENT_PATH + `/user/${userId}` + (pageParams || ""), 'GET', null, token)
+).json();
+
+export const fetchUpdateComment = async (commentId: ResId, body: CommentRequest, token: JwtToken): Promise<CommentResponse> => (
+    await getWrappedApiResponse(COMMENT_PATH + `/${commentId}`, 'PUT', body, token)
+).json();

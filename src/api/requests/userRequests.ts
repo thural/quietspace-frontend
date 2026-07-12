@@ -43,3 +43,11 @@ export const fetchBlockUserById = async (userId: ResId, token: JwtToken): Promis
 export const fetchUploadPhoto = async (body: FormData, token: JwtToken): Promise<string> => (
     await getWrappedApiResponse(PHOTO_PATH + "/profile", 'POST', body, token, null)
 ).json();
+
+export const fetchGetPhotoByUserId = async (userId: ResId, token: JwtToken): Promise<string> => (
+    await getWrappedApiResponse(PHOTO_PATH + `/profile/${userId}`, 'GET', null, token)
+).json();
+
+export const fetchDeletePhotoByUserId = async (userId: ResId, token: JwtToken): Promise<Response> => (
+    await getWrappedApiResponse(PHOTO_PATH + `/profile/${userId}`, 'DELETE', null, token)
+);
