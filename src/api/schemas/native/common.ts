@@ -18,7 +18,8 @@ export interface FetchOptions {
 export enum ContentType {
     POST = "POST",
     COMMENT = "COMMENT",
-    MESSAGE = "MESSAGE"
+    MESSAGE = "MESSAGE",
+    USER = "USER"
 }
 
 export interface PageMetadata {
