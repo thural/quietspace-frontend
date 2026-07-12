@@ -1,4 +1,4 @@
-import { ReactionRequest } from "@/api/schemas/inferred/reaction";
+import { ReactionResponse } from "@/api/schemas/inferred/reaction";
 import { ReactionType } from "@/api/schemas/native/reaction";
 import { ConsumerFn } from "@/types/genericTypes";
 import {
@@ -9,11 +9,11 @@ import {
  * Props for the DislikeToggle component.
  * 
  * @interface DislikeToggleProps
- * @property {ReactionRequest} userReaction - The user's current reaction to the post.
+ * @property {ReactionResponse} userReaction - The user's current reaction to the post.
  * @property {ConsumerFn} handleDislike - Function to handle the dislike action.
  */
 interface DislikeToggleProps {
-    userReaction: ReactionRequest;
+    userReaction: ReactionResponse;
     handleDislike: ConsumerFn;
 }
 

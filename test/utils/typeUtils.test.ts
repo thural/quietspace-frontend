@@ -3,14 +3,12 @@ import { CommentResponse } from '@/api/schemas/inferred/comment';
 import { PostResponse, RepostResponse } from '@/api/schemas/inferred/post';
 import { UserProfileResponse, UserResponse } from '@/api/schemas/inferred/user';
 import { ReactionType } from "@/api/schemas/native/reaction";
-import { ContentType } from "@/api/schemas/native/common";
 
 // Sample reaction for reuse
 const sampleReaction = {
     userId: 1,
     contentId: 1,
     reactionType: ReactionType.LIKE,
-    contentType: ContentType.POST,
     id: 1,
     username: 'user'
 };

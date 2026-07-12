@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BaseSchema, PageContentSchema, PageSchema, ResIdSchema } from "./commonZod";
-import { ReactionRequestSchema } from "./reactionZod";
+import { ReactionResponseSchema } from "./reactionZod";
 
 export const CommentRequestSchema = z.object({
     parentId: ResIdSchema.nullable().optional(),
@@ -14,7 +14,7 @@ export const CommentResponseSchema = CommentRequestSchema.extend({
     username: z.string(),
     likeCount: z.number(),
     replyCount: z.number(),
-    userReaction: ReactionRequestSchema
+    userReaction: ReactionResponseSchema
 });
 
 export const CommentList = PageContentSchema(CommentResponseSchema);

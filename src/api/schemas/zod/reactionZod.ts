@@ -12,5 +12,8 @@ export const ReactionRequestSchema = z.object({
 });
 
 export const ReactionResponseSchema = BaseSchema.extend({
-    username: ResIdSchema,
-}).and(ReactionRequestSchema);
+    username: z.string(),
+    userId: ResIdSchema,
+    contentId: ResIdSchema,
+    reactionType: ReactionTypeSchema
+});
