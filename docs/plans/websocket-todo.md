@@ -14,9 +14,9 @@
 - [x] 3a. Add `/user/{userId}/error` subscription in `useChatSocket`
 - [x] 3b. Add error subscription in `useNotificationSocket` (if needed)
 
-## Phase 4: Join / Leave send methods
-- [ ] 4a. Add `joinChat(chatId)` and `leaveChat(chatId)` to `useChatSocket`
-- [ ] 4b. Implement `handleLeftChat`/`handleChatDelete` in `chatHandler.tsx`
+## Phase 4: Join / Leave send methods ✅ DONE
+- [x] 4a. Add `joinChat(chatId)` and `leaveChat(chatId)` to `useChatSocket`
+- [x] 4b. Implement `handleLeftChat`/`handleChatDelete` in `chatHandler.tsx`
 
 ## Phase 5: Wire into `App.tsx` & Verification
 - [ ] 5a. Call `useUserStatusSocket()` in `App.tsx`

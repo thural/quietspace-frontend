@@ -16,6 +16,7 @@ import { useGetNotifications } from "./services/data/useNotificationData";
 import { useGetCurrentUser } from "./services/data/useUserData";
 import useJwtAuth from "./services/hook/auth/useJwtAuth";
 import useNotificationSocket from "./services/hook/notification/useNotificationSocket";
+import useUserStatusSocket from "./services/hook/chat/useUserStatusSocket";
 import useTheme from "./services/hook/shared/useTheme";
 import useChatSocket from "./services/socket/useChatSocket";
 import { useStompClient } from "./services/socket/useStompClient";
@@ -47,6 +48,7 @@ const App = () => {
     useChatSocket();
     useGetNotifications();
     useNotificationSocket();
+    useUserStatusSocket();
     useGetChats();
 
     /**
