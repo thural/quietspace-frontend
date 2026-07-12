@@ -42,6 +42,13 @@ const chatQueries = () => {
         });
     }
 
+    const removeChatCache = (chatEvent: ChatEvent) => {
+        const chatId = chatEvent.chatId;
+        queryClient.setQueryData(['chats'], (oldData: ChatList) => {
+            return oldData.filter(chat => chat.id !== chatId);
+        });
+    }
+
     const insertMessageCache = (messageBody: MessageResponse) => {
         const chatId = messageBody.chatId;
         queryClient.setQueryData(["chats", chatId, 'messages'], (data: InfiniteData<PagedMessage>) => {
@@ -74,7 +81,8 @@ const chatQueries = () => {
         insertInitChatCache,
         insertMessageCache,
         deleteMessageCache,
-        setMessageSeenCache
+        setMessageSeenCache,
+        removeChatCache
     }
 }
 

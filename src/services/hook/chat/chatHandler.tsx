@@ -3,7 +3,7 @@ import { ChatEvent, MessageResponse } from "@/api/schemas/inferred/chat"
 
 const chatHandler = () => {
 
-    const { deleteMessageCache, insertMessageCache, setMessageSeenCache, updateChatCache } = chatQueries();
+    const { deleteMessageCache, insertMessageCache, setMessageSeenCache, updateChatCache, removeChatCache } = chatQueries();
 
     const handleChatException = (event: ChatEvent) => {
         console.log("error on receiving message: ", event)
@@ -26,7 +26,8 @@ const chatHandler = () => {
     }
 
     const handleChatDelete = (event: ChatEvent) => {
-        // TODO: mutate chat cache
+        // Remove the chat from cache when it is deleted
+        removeChatCache(event);
     }
 
     const handleDeleteMessage = (event: ChatEvent) => {
@@ -38,7 +39,8 @@ const chatHandler = () => {
     }
 
     const handleLeftChat = (event: ChatEvent) => {
-        // TODO: mutate chat cache
+        // When the current user leaves a chat, remove it from the cache
+        removeChatCache(event);
     }
 
     const hadnleRecievedMessage = (messageBody: MessageResponse) => {
