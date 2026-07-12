@@ -35,10 +35,10 @@ describe('notificationUtils', () => {
 
     describe('pickNotificationFilter', () => {
         const notifications: NotificationResponse[] = [
-            { type: NotificationType.FOLLOW_REQUEST, id: 1, actorId: 2, contentId: 3, isSeen: false },
-            { type: NotificationType.REPOST, id: 2, actorId: 3, contentId: 4, isSeen: true },
-            { type: NotificationType.MENTION, id: 3, actorId: 4, contentId: 5, isSeen: false },
-            { type: NotificationType.COMMENT, id: 4, actorId: 5, contentId: 6, isSeen: true },
+            { type: NotificationType.FOLLOW_REQUEST, id: 1, actorId: 2, contentId: 3, isSeen: false, username: "user1" },
+            { type: NotificationType.REPOST, id: 2, actorId: 3, contentId: 4, isSeen: true, username: "user2" },
+            { type: NotificationType.MENTION, id: 3, actorId: 4, contentId: 5, isSeen: false, username: "user3" },
+            { type: NotificationType.COMMENT, id: 4, actorId: 5, contentId: 6, isSeen: true, username: "user4" },
         ];
 
         it('should return all notifications for "all" category', () => {
@@ -62,7 +62,7 @@ describe('notificationUtils', () => {
         });
 
         it('should return only reply notifications for "replies" category', () => {
-            const replyNotification: NotificationResponse = { type: NotificationType.COMMENT_REPLY, id: 5, actorId: 6, contentId: 7, isSeen: true };
+            const replyNotification: NotificationResponse = { type: NotificationType.COMMENT_REPLY, id: 5, actorId: 6, contentId: 7, isSeen: true, username: "user5" };
             notifications.push(replyNotification);
             const filter = pickNotificationFilter("replies");
             expect(notifications.filter(filter)).toEqual([notifications[3], replyNotification]);
