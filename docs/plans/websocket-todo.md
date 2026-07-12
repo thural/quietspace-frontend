@@ -18,9 +18,9 @@
 - [x] 4a. Add `joinChat(chatId)` and `leaveChat(chatId)` to `useChatSocket`
 - [x] 4b. Implement `handleLeftChat`/`handleChatDelete` in `chatHandler.tsx`
 
-## Phase 5: Wire into `App.tsx` & Verification
-- [ ] 5a. Call `useUserStatusSocket()` in `App.tsx`
-- [ ] 5b. Verify/fix path vs body for `seen`/`delete` endpoints
-- [ ] 5c. Verify `/public/chat` subscription needed
-- [ ] 5d. Tighten `eventBody` typing (z.record(z.unknown()))
-- [ ] 5e. Ensure all TODO stubs in chatHandler are implemented
+## Phase 5: Wire into `App.tsx` & Verification ✅ DONE
+- [x] 5a. Call `useUserStatusSocket()` in `App.tsx`
+- [x] 5b. Verify/fix path vs body for `seen`/`delete` endpoints (now pass UUID body)
+- [x] 5c. Verify `/public/chat` subscription: it is a broadcast channel; personal `/user/{id}/private/chat` subscription already receives replies via @SendToUser — no change needed
+- [x] 5d. Tighten `eventBody` typing to z.record(z.unknown())
+- [x] 5e. All TODO stubs in chatHandler are implemented

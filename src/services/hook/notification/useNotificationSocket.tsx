@@ -47,7 +47,7 @@ const useNotificationSocket = () => {
      * @param {ResId} notificationId - The ID of the notification to mark as seen.
      */
     const setNotificationSeen = (notificationId: ResId) => {
-        if (sendMessage) sendMessage(`/app/private/notifications/seen/${notificationId}`);
+        if (sendMessage) sendMessage(`/app/private/notifications/seen/${notificationId}`, notificationId);
     }
 
     const clientMethods = { setNotificationSeen, isClientConnected };

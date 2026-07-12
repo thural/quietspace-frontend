@@ -10,6 +10,6 @@ export const SocketEventTypeSchema = z.nativeEnum(SocketEventType);
 
 export const BaseEventSchema = z.object({
     message: z.string().optional(),
-    eventBody: z.record(z.any()).optional(),
+    eventBody: z.record(z.unknown()).optional(),
     type: SocketEventTypeSchema
 });

@@ -156,7 +156,7 @@ const useChatSocket = () => {
      */
     const deleteChatMessage = (messageId: ResId) => {
         if (sendMessage) {
-            sendMessage(`/app/private/chat/delete/${messageId}`);
+            sendMessage(`/app/private/chat/delete/${messageId}`, messageId);
         } else {
             throw new Error("sendMessage is undefined");
         }
@@ -170,7 +170,7 @@ const useChatSocket = () => {
      */
     const setMessageSeen = (messageId: ResId) => {
         if (sendMessage) {
-            sendMessage(`/app/private/chat/seen/${messageId}`);
+            sendMessage(`/app/private/chat/seen/${messageId}`, messageId);
         } else {
             throw new Error("sendMessage is undefined");
         }
