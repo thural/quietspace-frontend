@@ -26,6 +26,7 @@ export const UserResponseSchema = BaseSchema.extend({
     isPrivateAccount: z.boolean(),
     isFollower: z.boolean().nullable(),
     isFollowing: z.boolean().nullable(),
+    settings: ProfileSettingsResponseSchema.optional(),
 });
 
 export const UserProfileResponseSchema = UserResponseSchema.extend({
