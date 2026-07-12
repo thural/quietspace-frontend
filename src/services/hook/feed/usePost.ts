@@ -128,7 +128,7 @@ export const usePost = (post: PostResponse) => {
     }
 
     const comments = useGetComments(postId);
-    const commentCount = comments.data ? comments.data.totalElements : 0;
+    const commentCount = comments.data ? comments.data.page.totalElements : 0;
     const isMutable = signedUser?.role.toUpperCase() === "ADMIN" || post?.userId === signedUser?.id;
     const hasCommented = comments.data ? comments.data.content.some(comment => comment.userId === signedUser.id) : false;
 

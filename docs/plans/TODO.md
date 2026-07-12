@@ -1,4 +1,4 @@
-# Phase 1 - Step 1: Update Pagination Format (✅ Done)
+# Phase 1 - Schema Updates (✅ Done)
 
 - [x] 1. Plan saved to docs/plans/api-refactoring-plan.md
 - [x] 1a. Update `commonZod.ts` — change PageSchema/PagePropsSchema for PagedModel format
@@ -14,10 +14,19 @@
 - [x] 9. Fix `RepostResponseSchema` — fix text type
 - [x] 10. Fix `CommentResponseSchema` — fix userReaction type
 
-# Phase 2: Request Utility Fixes
+# Phase 2: Request Utility Fixes (✅ Done)
 
-- [ ] 1. Fix `fetchSavePost` — pass token as 4th arg
-- [ ] 2. Fix `fetchRemoveFollower` — add missing `/`
-- [ ] 3. Fix `fetchNotificationsByType` — fix typo `tpye` → `type`
-- [ ] 4. Fix `fetchCreatePost` — wrap in FormData
-- [ ] 5. Fix `fetchUploadPhoto` — ensure field name matches
+- [x] 1. Fix `fetchSavePost` — pass token as 4th arg
+- [x] 2. Fix `fetchRemoveFollower` — add missing `/`
+- [x] 3. Fix `fetchNotificationsByType` — fix typo `tpye` → `type`
+- [x] 4. Fix `fetchCreatePost` — wrap in FormData
+- [x] 5. Fix `fetchUploadPhoto` — ensure field name matches
+- [x] 6. Update `useCreatePostForm` — remove viewAccess/photoData from PostRequest state
+- [x] 7. Update `useEditCommentForm`/`useEditPostForm` — remove viewAccess
+
+# Phase 3: Constants Cleanup (✅ Done)
+
+- [x] 1. Remove `COMMENT_LIKE`, `COMMENT_LIKE_TOGGLE`, `POST_LIKE`, `POST_LIKE_TOGGLE`
+- [x] 2. Remove `FOLLOW_PATH`, `CHAT_PATH_BY_OWNER`
+
+# Phase 4: New Endpoints (Not Started)

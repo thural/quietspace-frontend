@@ -53,7 +53,7 @@ const CommentPanel: React.FC<CommentPanelProps> = ({ postId }) => {
      */
     const CommentList = () => {
         // If there are no comments, return null
-        if (comments.data?.totalElements === 0) return null;
+        if (comments.data?.page.totalElements === 0) return null;
 
         // Render the comments
         return (

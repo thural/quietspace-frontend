@@ -36,7 +36,8 @@ export const fetchCreatePost = async (body: PostRequest | FormData, token: JwtTo
         formData.append('post', new Blob([JSON.stringify(body)], { type: 'application/json' }));
         requestBody = formData;
     }
-    return await getWrappedApiResponse(POST_URL, 'POST', requestBody, token, null);
+    const response = await getWrappedApiResponse(POST_URL, 'POST', requestBody, token, null);
+    return response.json();
 };
 
 export const fetchRepliedPostsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PostPage> => (

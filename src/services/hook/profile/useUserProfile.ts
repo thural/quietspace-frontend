@@ -67,9 +67,9 @@ const useUserProfile = (userId: ResId) => {
         setIsHasAccss({ ...isHasAccess, isLoading: false, data: (!user.data.isPrivateAccount || isFollowing) });
     }
 
-    const postsCount = userPosts.data?.pages[0].totalElements;
-    const followingsCount = followings.data?.pages[0].totalElements;
-    const followersCount = followers.data?.pages[0].totalElements;
+    const postsCount = userPosts.data?.pages[0].page.totalElements;
+    const followingsCount = followings.data?.pages[0].page.totalElements;
+    const followersCount = followers.data?.pages[0].page.totalElements;
 
     useEffect(updateState, [user.data, followers.data]);
 
@@ -128,9 +128,9 @@ export const useCurrentProfile = () => {
 
     const handleSignout = () => navigatePath("/signout");
 
-    const postsCount = userPosts.data?.pages[0].totalElements;
-    const followingsCount = followings.data?.pages[0].totalElements;
-    const followersCount = followers.data?.pages[0].totalElements;
+    const postsCount = userPosts.data?.pages[0].page.totalElements;
+    const followingsCount = followings.data?.pages[0].page.totalElements;
+    const followersCount = followers.data?.pages[0].page.totalElements;
 
     return {
         signedUser,
