@@ -9,6 +9,7 @@ export const NotificationResponseSchema = BaseSchema.extend({
     actorId: ResIdSchema,
     contentId: ResIdSchema,
     isSeen: z.boolean(),
+    username: z.string(),
     type: z.string(),
 });
 

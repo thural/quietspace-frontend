@@ -16,7 +16,6 @@ export const MessageRequestSchema = z.object({
     chatId: ResIdSchema,
     senderId: ResIdSchema,
     recipientId: ResIdSchema,
-    photoData: z.any().optional(),
     text: z.string()
 });
 

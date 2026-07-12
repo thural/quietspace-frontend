@@ -15,6 +15,7 @@ export interface NotificationSchema {
     actorId: string | number
     contentId: string | number
     isSeen: boolean
+    username: string
     type: string
     updateDate: string
 }
