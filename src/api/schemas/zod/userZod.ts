@@ -14,7 +14,7 @@ export const ProfileSettingsRequestSchema = z.object({
 });
 
 export const ProfileSettingsResponseSchema = BaseSchema.extend({
-    blockedUserids: z.array(ResIdSchema),
+    blockedUserIds: z.array(ResIdSchema),
 }).and(ProfileSettingsRequestSchema);
 
 export const UserResponseSchema = BaseSchema.extend({

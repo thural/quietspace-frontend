@@ -57,7 +57,7 @@ describe('typeUtils', () => {
                 isPrivateAccount: false,
                 settings: {
                     id: 1,
-                    blockedUserids: [],
+                    blockedUserIds: [],
                     bio: 'bio',
                     isPrivateAccount: false,
                     isNotificationsMuted: false,
