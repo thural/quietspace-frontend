@@ -1,0 +1,106 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [ "main", "prod" ]
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'Dockerfile'
+      - 'nginx.conf'
+      - '.github/workflows/ci-frontend.yml'
+  pull_request:
+    branches: [ "main", "prod" ]
+    paths:
+      - 'src/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - 'tsconfig*.json'
+      - 'Dockerfile'
+      - 'nginx.conf'
+
+jobs:
+
+  test:
+    name: Test Project
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+  build-and-push:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-22.04
+    if: github.event_name != 'pull_request'
+    needs: [ test ]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Extract Project Version
+        id: project-version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/quietspace-frontend:latest
+            ghcr.io/${{ github.repository_owner }}/quietspace-frontend:${{ steps.project-version.outputs.VERSION }}
+            ghcr.io/${{ github.repository_owner }}/quietspace-frontend:${{ github.sha }}
+
+      - name: Dispatch Deployment Signal to Infrastructure Repo
+        uses: peter-evans/repository-dispatch@v3
+        with:
+          token: ${{ secrets.INFRA_REPO_ACCESS_TOKEN }}
+          repository: ${{ github.repository_owner }}/quietspace-infrastructure
+          event-type: deploy-frontend
+          client-payload: |
+            {
+              "sha": "${{ github.sha }}",
+              "ref": "${{ github.ref_name }}",
+              "version": "${{ steps.project-version.outputs.VERSION }}",
+              "image": "ghcr.io/${{ github.repository_owner }}/quietspace-frontend:${{ github.sha }}"
+            }
