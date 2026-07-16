@@ -1,7 +1,3 @@
-const BACKEND_HOST = import.meta.env.VITE_BACKEND_HOST
-const BACKEND_PORT = import.meta.env.VITE_BACKEND_PORT
-
-// const BACKEND_URL = `http://${BACKEND_HOST}:${BACKEND_PORT}`;
 const BACKEND_URL = `http://localhost:8080`;
 const BASE_URL = BACKEND_URL + "/api/v1";
 const AUTH_URL = BASE_URL + "/auth";
