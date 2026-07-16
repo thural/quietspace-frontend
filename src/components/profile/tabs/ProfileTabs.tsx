@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/native/common";
+import { ResId } from "@/api/schemas/common";
 import { GenericWrapper } from "@/types/sharedComponentTypes";
 import Typography from "@/components/shared/Typography";
 import { Tabs } from "@mantine/core";

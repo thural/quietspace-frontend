@@ -1,5 +1,5 @@
 import { buildPageParams, getNextPageParam, getPreviousPageParam, pageReducer } from '@/utils/fetchUtils';
-import { Page } from '@/api/schemas/inferred/common';
+import { Page } from '@/api/schemas/common';
 
 describe('fetchUtils', () => {
     describe('buildPageParams', () => {

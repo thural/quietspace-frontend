@@ -1,7 +1,7 @@
 import { Center } from "@mantine/core";
 import React from "react";
 
-import { UserPage, UserResponse } from "@/api/schemas/inferred/user";
+import { UserPage, UserResponse } from "@/api/schemas/user";
 import BoxStyled from "@/components/shared/BoxStyled";
 import LoaderStyled from "@/components/shared/LoaderStyled";
 import Typography from "@/components/shared/Typography";

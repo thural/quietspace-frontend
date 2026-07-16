@@ -1,11 +1,11 @@
 import chatHandler from "../hook/chat/chatHandler.js";
 import useUserQueries from "@/api/queries/userQueries.js";
-import { ChatEvent, MessageRequest, MessageResponse } from "@/api/schemas/inferred/chat.js";
-import { ResId } from "@/api/schemas/inferred/common.js";
-import { UserRepresentation, StatusType } from "@/api/schemas/native/user.js";
-import { StompMessage } from "@/api/schemas/inferred/websocket.js";
-import { SocketEventType } from "@/api/schemas/native/websocket.js";
-import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/zod/chatZod.js";
+import { ChatEvent, MessageRequest, MessageResponse } from "@/api/schemas/chat";
+import { ResId } from "@/api/schemas/common";
+import { UserRepresentation, StatusType } from "@/api/schemas/user";
+import { StompMessage } from "@/api/schemas/websocket";
+import { SocketEventType } from "@/api/schemas/websocket";
+import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/chat";
 import { useChatStore, useStompStore } from "@/services/store/zustand.js";
 import { useEffect } from "react";
 import { ZodError } from "zod";

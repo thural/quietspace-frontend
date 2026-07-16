@@ -1,4 +1,4 @@
-import { UserList } from "@/api/schemas/inferred/user";
+import { UserList } from "@/api/schemas/user";
 import { useQueryUsers } from "@/services/data/useUserData";
 import { useEffect, useState } from "react";
 import useDebounce from "./useDebounce";

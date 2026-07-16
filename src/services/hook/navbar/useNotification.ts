@@ -1,6 +1,6 @@
 import chatQueries from "@/api/queries/chatQueries";
 import useUserQueries from "@/api/queries/userQueries";
-import { NotificationResponse } from "@/api/schemas/inferred/notification";
+import { NotificationResponse } from "@/api/schemas/notification";
 import { useGetNotifications } from "@/services/data/useNotificationData";
 import { useMemo } from "react";
 

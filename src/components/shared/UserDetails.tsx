@@ -1,4 +1,4 @@
-import { UserResponse } from "@/api/schemas/inferred/user";
+import { UserResponse } from "@/api/schemas/user";
 import BoxStyled from "./BoxStyled";
 import styles from "@/styles/shared/userDetailsStyles";
 import { GenericWrapper } from "@/types/sharedComponentTypes";

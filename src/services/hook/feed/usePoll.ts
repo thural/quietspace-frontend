@@ -1,6 +1,6 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { ResId } from "@/api/schemas/inferred/common";
-import { PollResponse, PollOption, VoteBody } from "@/api/schemas/inferred/post";
+import { ResId } from "@/api/schemas/common";
+import { PollResponse, PollOption, VoteBody } from "@/api/schemas/post";
 import { useVotePoll } from "@/services/data/usePostData";
 import { parseCount } from "@/utils/stringUtils";
 

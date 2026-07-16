@@ -1,4 +1,4 @@
-import { ChatResponse } from "@/api/schemas/inferred/chat";
+import { ChatResponse } from "@/api/schemas/chat";
 import { AnyFunction, ErrorFunction } from "./genericTypes";
 
 

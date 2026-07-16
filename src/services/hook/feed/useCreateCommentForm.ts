@@ -1,6 +1,6 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { CommentResponse } from "@/api/schemas/inferred/comment";
-import { PostResponse } from "@/api/schemas/inferred/post";
+import { CommentResponse } from "@/api/schemas/comment";
+import { PostResponse } from "@/api/schemas/post";
 import { usePostComment } from "@/services/data/useCommentData";
 import { ConsumerFn } from "@/types/genericTypes";
 import { toUpperFirstChar } from "@/utils/stringUtils";

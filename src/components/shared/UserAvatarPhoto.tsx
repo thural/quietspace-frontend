@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/native/common";
+import { ResId } from "@/api/schemas/common";
 import { useGetUserById } from "@/services/data/useUserData";
 import { formatPhotoData } from "@/utils/dataUtils";
 import UserAvatar from "./UserAvatar";

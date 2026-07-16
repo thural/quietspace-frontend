@@ -1,4 +1,4 @@
-import { UserList, UserPage } from "@/api/schemas/inferred/user";
+import { UserList, UserPage } from "@/api/schemas/user";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import LoaderStyled from "@/components/shared/LoaderStyled";
 import { GenericWrapper } from "@/types/sharedComponentTypes";

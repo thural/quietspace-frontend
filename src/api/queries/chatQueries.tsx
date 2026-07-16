@@ -2,9 +2,9 @@ import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { getInitInfinitePagesObject } from "@/utils/dataTemplates";
 import { filterPageContentById, isPageIncludesEntity, pushToPageContent, setEntityContentSeen, transformInfinetePages } from "@/utils/dataUtils";
 import { InfiniteData, useQueryClient } from "@tanstack/react-query";
-import { ChatEvent, ChatList, ChatResponse, MessageResponse, PagedMessage } from "../schemas/inferred/chat";
-import { Page } from "../schemas/inferred/common";
-import { ResId } from "../schemas/native/common";
+import { ChatEvent, ChatList, ChatResponse, MessageResponse, PagedMessage } from "../schemas/chat";
+import { Page } from "../schemas/common";
+import { ResId } from "../schemas/common";
 
 
 

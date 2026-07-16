@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { MessageResponse } from "@/api/schemas/inferred/chat";
+import { MessageResponse } from "@/api/schemas/chat";
 import useWasSeen from "@/services/hook/common/useWasSeen";
 import { useChatStore } from "@/services/store/zustand";
 import { useCallback, useEffect } from "react";

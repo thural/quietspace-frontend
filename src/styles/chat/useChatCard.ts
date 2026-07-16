@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { ChatResponse } from "@/api/schemas/inferred/chat";
+import { ChatResponse } from "@/api/schemas/chat";
 import { processRecentText } from "@/utils/stringUtils";
 import { useNavigate } from "react-router-dom";
 

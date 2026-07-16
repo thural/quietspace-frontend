@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import useChatCard from '@/styles/chat/useChatCard';
-import { ChatResponse } from '@/api/schemas/inferred/chat';
-import { UserResponse } from '@/api/schemas/inferred/user';
+import { ChatResponse } from '@/api/schemas/chat';
+import { UserResponse } from '@/api/schemas/user';
 
 const mockNavigate = jest.fn();
 const mockGetSignedUserElseThrow = jest.fn();

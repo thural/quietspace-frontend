@@ -3,7 +3,7 @@ import { useAuthStore } from "@/services/store/zustand";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthFormProps, AuthPages } from "@/types/authTypes";
-import { AuthResponse } from "@/api/schemas/inferred/auth";
+import { AuthResponse } from "@/api/schemas/auth";
 
 /**
  * useLoginForm hook.

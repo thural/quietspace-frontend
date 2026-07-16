@@ -1,4 +1,4 @@
-import { UserList, UserPage } from "@/api/schemas/inferred/user";
+import { UserList, UserPage } from "@/api/schemas/user";
 import BoxStyled from "@/components/shared/BoxStyled";
 import InfinateScrollContainer from "@/components/shared/InfinateScrollContainer";
 import LoaderStyled from "@/components/shared/LoaderStyled";

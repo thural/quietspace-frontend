@@ -1,7 +1,7 @@
 import { MESSAGE_PATH } from "@/constants/apiPath";
 import { getWrappedApiResponse } from "./fetchApiUtils";
-import { JwtToken, ResId } from "../schemas/inferred/common";
-import { MessageRequest, MessageResponse, PagedMessage } from "../schemas/inferred/chat";
+import { JwtToken, ResId } from "../schemas/common";
+import { MessageRequest, MessageResponse, PagedMessage } from "../schemas/chat";
 
 
 export const fetchMessages = async (chatId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PagedMessage> => (

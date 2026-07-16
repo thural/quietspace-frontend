@@ -1,7 +1,7 @@
 import { validateIsNotUndefined } from "@/utils/validations";
 import { useQueryClient } from "@tanstack/react-query";
-import { UserPage, UserProfileResponse, UserResponse } from "../schemas/inferred/user";
-import { ResId } from "../schemas/native/common";
+import { UserPage, UserProfileResponse, UserResponse } from "../schemas/user";
+import { ResId } from "../schemas/common";
 
 
 

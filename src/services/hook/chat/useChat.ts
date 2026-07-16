@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/inferred/common";
+import { ResId } from "@/api/schemas/common";
 import { useDeleteChat, useGetChats, useGetMessagesByChatId } from "@/services/data/useChatData";
 import { useAuthStore } from "@/services/store/zustand";
 import { useQueryClient } from "@tanstack/react-query";

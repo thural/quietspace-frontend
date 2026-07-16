@@ -1,14 +1,14 @@
-import { AuthRequestSchema, AuthResponseSchema, RefreshTokenResponseSchema, RegisterRequestSchema } from '@/api/schemas/zod/authZod';
-import { ChatEventSchema, ChatListSchema, ChatResponseSchema, CreateChatSchema, MessageRequestSchema, MessageResponseSchema, MessagePageSchema } from '@/api/schemas/zod/chatZod';
-import { CommentRequestSchema, CommentResponseSchema, PagedCommentSchema } from '@/api/schemas/zod/commentZod';
-import { ResIdSchema, BaseSchema, JwtTokenSchema, FetchOptionsSchema } from '@/api/schemas/zod/commonZod';
-import { CustomErrorSchema } from '@/api/schemas/zod/errorsZod';
-import { NotificationEventSchema, NotificationResponseSchema, NotificationPageSchema } from '@/api/schemas/zod/notificationZod';
-import { PhotoResponseSchema } from '@/api/schemas/zod/photoZod';
-import { PostRequestSchema, PostResponseSchema, PostPageSchema, VoteBodySchema, PollResponseSchema, PollRequestSchema } from '@/api/schemas/zod/postZod';
-import { ReactionRequestSchema, ReactionResponseSchema } from '@/api/schemas/zod/reactionZod';
-import { UserResponseSchema, UserPageSchema, ProfileSettingsRequestSchema, ProfileSettingsResponseSchema, UserProfileResponseSchema } from '@/api/schemas/zod/userZod';
-import { StompMessageSchema, BaseEventSchema } from '@/api/schemas/zod/websocket';
+import { AuthRequestSchema, AuthResponseSchema, RefreshTokenResponseSchema, RegisterRequestSchema } from '@/api/schemas/auth';
+import { ChatEventSchema, ChatListSchema, ChatResponseSchema, CreateChatSchema, MessageRequestSchema, MessageResponseSchema, MessagePageSchema } from '@/api/schemas/chat';
+import { CommentRequestSchema, CommentResponseSchema, PagedCommentSchema } from '@/api/schemas/comment';
+import { ResIdSchema, BaseSchema, JwtTokenSchema, FetchOptionsSchema } from '@/api/schemas/common';
+import { CustomErrorSchema } from '@/api/schemas/errors';
+import { NotificationEventSchema, NotificationResponseSchema, NotificationPageSchema } from '@/api/schemas/notification';
+import { PhotoResponseSchema } from '@/api/schemas/photo';
+import { PostRequestSchema, PostResponseSchema, PostPageSchema, VoteBodySchema, PollResponseSchema, PollRequestSchema } from '@/api/schemas/post';
+import { ReactionRequestSchema, ReactionResponseSchema } from '@/api/schemas/reaction';
+import { UserResponseSchema, UserPageSchema, ProfileSettingsRequestSchema, ProfileSettingsResponseSchema, UserProfileResponseSchema } from '@/api/schemas/user';
+import { StompMessageSchema, BaseEventSchema } from '@/api/schemas/websocket';
 
 describe('Schema Validation', () => {
     describe('authZod', () => {

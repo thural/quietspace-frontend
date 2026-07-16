@@ -1,11 +1,11 @@
 import React from 'react';
-import { MessageResponse } from "@/api/schemas/inferred/chat";
+import { MessageResponse } from "@/api/schemas/chat";
 import { useMessage } from "@/services/hook/chat/useMessage";
 import styles from "@/styles/chat/messageStyles";
 import BoxStyled from "@shared/BoxStyled";
 import Conditional from "@shared/Conditional";
 import Typography from "@shared/Typography";
-import { ResId } from '@/api/schemas/native/common';
+import { ResId } from '@/api/schemas/common';
 import useHoverState from '@/services/hook/shared/useHoverState';
 
 /**

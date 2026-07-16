@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/inferred/common";
+import { ResId } from "@/api/schemas/common";
 import FormControls from "@/components/feed/fragments/FormControls";
 import TextInput from "@/components/feed/fragments/TextInput";
 import TitleInput from "@/components/feed/fragments/TitleInput";

@@ -1,7 +1,7 @@
 import { COMMENT_PATH } from "../../constants/apiPath";
 import { getWrappedApiResponse } from "./fetchApiUtils";
-import { CommentRequest, CommentResponse, PagedComment } from "../schemas/inferred/comment";
-import { JwtToken, ResId } from "../schemas/inferred/common";
+import { CommentRequest, CommentResponse, PagedComment } from "../schemas/comment";
+import { JwtToken, ResId } from "../schemas/common";
 
 
 export const fetchCreateComment = async (body: CommentRequest, token: JwtToken): Promise<CommentResponse> => (

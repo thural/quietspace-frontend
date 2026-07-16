@@ -1,4 +1,4 @@
-import { PostResponse } from "@/api/schemas/inferred/post";
+import { PostResponse } from "@/api/schemas/post";
 import FlexStyled from "@/components/shared/FlexStyled";
 import Typography from "@/components/shared/Typography";
 import UserCard from "@/components/shared/UserCard";

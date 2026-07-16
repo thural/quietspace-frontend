@@ -1,6 +1,6 @@
 import styles from "@/styles/shared/userQueryItemStyles";
 import useUserQueries from "@/api/queries/userQueries";
-import { UserProfileResponse, UserResponse } from "@/api/schemas/inferred/user";
+import { UserProfileResponse, UserResponse } from "@/api/schemas/user";
 import { MouseEventFn } from "@/types/genericTypes";
 import { GenericWrapper } from "@/types/sharedComponentTypes";
 import React from "react";

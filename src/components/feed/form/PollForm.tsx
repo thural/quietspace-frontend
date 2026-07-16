@@ -1,4 +1,4 @@
-import { PostRequest } from "@/api/schemas/inferred/post";
+import { PostRequest } from "@/api/schemas/post";
 import Clickable from "@/components/shared/Clickable";
 import FlexStyled from "@/components/shared/FlexStyled";
 import InputBoxStyled from "@/components/shared/InputBoxStyled";

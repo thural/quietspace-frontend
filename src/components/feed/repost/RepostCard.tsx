@@ -1,4 +1,4 @@
-import { PostResponse } from "@/api/schemas/inferred/post";
+import { PostResponse } from "@/api/schemas/post";
 import BoxStyled from "@/components/shared/BoxStyled";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import FlexStyled from "@/components/shared/FlexStyled";

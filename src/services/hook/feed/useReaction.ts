@@ -1,6 +1,6 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { ReactionType } from "@/api/schemas/inferred/reaction";
-import { ContentType, ResId } from "@/api/schemas/native/common";
+import { ReactionType } from "@/api/schemas/reaction";
+import { ContentType, ResId } from "@/api/schemas/common";
 import { useToggleReaction } from "@/services/data/useReactionData";
 
 /**

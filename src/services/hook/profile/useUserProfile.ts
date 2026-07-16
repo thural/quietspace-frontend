@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { ResId } from "@/api/schemas/inferred/common";
+import { ResId } from "@/api/schemas/common";
 import { useGetPostsByUserId } from "@/services/data/usePostData";
 import { useGetFollowers, useGetFollowings, useGetUserById } from "@/services/data/useUserData";
 import { useEffect, useState } from "react";

@@ -1,5 +1,5 @@
-import { MessageResponse } from "@/api/schemas/inferred/chat";
-import { ResId } from "@/api/schemas/native/common";
+import { MessageResponse } from "@/api/schemas/chat";
+import { ResId } from "@/api/schemas/common";
 import PostMessageCard from "@/components/feed/post/PostMessageCard";
 import InfinateScrollContainer, { InfinateScrollContainerProps } from "@/components/shared/InfinateScrollContainer";
 import styles from "@/styles/chat/messageListStyles";

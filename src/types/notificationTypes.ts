@@ -1,4 +1,4 @@
-import { NotificationResponse } from "@/api/schemas/inferred/notification";
+import { NotificationResponse } from "@/api/schemas/notification";
 import { ConsumerFn } from "./genericTypes";
 import { GenericWrapper } from "./sharedComponentTypes";
 

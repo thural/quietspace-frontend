@@ -1,4 +1,4 @@
-import { PostResponse } from "@/api/schemas/inferred/post";
+import { PostResponse } from "@/api/schemas/post";
 import FormStyled from "@/components/shared/FormStyled";
 import ModalStyled from "@/components/shared/ModalStyled";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";

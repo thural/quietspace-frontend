@@ -1,7 +1,7 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { CommentResponse } from "@/api/schemas/inferred/comment";
-import { ContentType } from "@/api/schemas/native/common";
-import { ReactionType } from "@/api/schemas/native/reaction";
+import { CommentResponse } from "@/api/schemas/comment";
+import { ContentType } from "@/api/schemas/common";
+import { ReactionType } from "@/api/schemas/reaction";
 import { useDeleteComment } from "@/services/data/useCommentData";
 import useReaction from "./useReaction";
 

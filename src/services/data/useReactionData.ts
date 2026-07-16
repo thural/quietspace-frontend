@@ -1,6 +1,6 @@
 import { fetchReaction } from "@//api/requests/postRequests";
-import { ReactionRequest } from "@/api/schemas/inferred/reaction";
-import { ResId } from "@/api/schemas/native/common";
+import { ReactionRequest } from "@/api/schemas/reaction";
+import { ResId } from "@/api/schemas/common";
 import { useAuthStore } from "@/services/store/zustand";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import usePostQueries from "@/api/queries/usePostQueries";

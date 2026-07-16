@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { ResId } from "@/api/schemas/inferred/common";
+import { ResId } from "@/api/schemas/common";
 import { usePostComment } from "@/services/data/useCommentData";
 import { ConsumerFn } from "@/types/genericTypes";
 import { useEffect, useRef, useState } from "react";

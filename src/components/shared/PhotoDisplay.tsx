@@ -1,4 +1,4 @@
-import { PhotoResponse } from '@/api/schemas/inferred/photo';
+import { PhotoResponse } from '@/api/schemas/photo';
 import { Image } from '@mantine/core';
 import { useEffect, useState } from 'react';
 

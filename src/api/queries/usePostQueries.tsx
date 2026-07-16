@@ -1,5 +1,5 @@
-import { Page } from "@/api/schemas/inferred/common";
-import { ResId } from "@/api/schemas/native/common";
+import { Page } from "@/api/schemas/common";
+import { ResId } from "@/api/schemas/common";
 import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { getInitInfinitePagesObject } from "@/utils/dataTemplates";
 import {
@@ -11,7 +11,7 @@ import {
     updateEntityContent
 } from "@/utils/dataUtils";
 import { InfiniteData, useQueryClient } from "@tanstack/react-query";
-import { PostPage, PostResponse } from "../schemas/inferred/post";
+import { PostPage, PostResponse } from "../schemas/post";
 
 
 

@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/native/common";
+import { ResId } from "@/api/schemas/common";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import styles from "@/styles/chat/chatHeadlineStyles";
 import { ConsumerFn } from "@/types/genericTypes";

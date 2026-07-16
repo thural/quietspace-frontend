@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/native/common";
+import { ResId } from "@/api/schemas/common";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import PostSkeleton from "@/components/shared/PostSkeleton";
 import { useGetPostById } from "@/services/data/usePostData";

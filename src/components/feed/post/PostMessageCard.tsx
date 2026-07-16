@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/native/common";
+import { ResId } from "@/api/schemas/common";
 import BoxStyled from "@/components/shared/BoxStyled";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import PostMessageSkeleton from "@/components/shared/PostMessageSkeleton";

@@ -1,7 +1,7 @@
 import { fetchChatByUserId, fetchCreateChat, fetchDeleteChat } from "@/api/requests/chatRequests";
 import { fetchMessages } from "@/api/requests/messageRequests";
-import { ChatList, ChatResponse, CreateChatRequest, PagedMessage } from "@/api/schemas/inferred/chat";
-import { ResId } from "@/api/schemas/inferred/common";
+import { ChatList, ChatResponse, CreateChatRequest, PagedMessage } from "@/api/schemas/chat";
+import { ResId } from "@/api/schemas/common";
 import { QueryProps } from "@/types/hookPropTypes";
 import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";

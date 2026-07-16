@@ -1,7 +1,7 @@
 import { PHOTO_PATH, USER_PATH, USER_PROFILE_URL } from "@/constants/apiPath";
 import { getWrappedApiResponse } from "./fetchApiUtils";
-import { JwtToken, ResId } from "../schemas/inferred/common";
-import { UserPage, UserResponse, ProfileSettingsRequest, ProfileSettingsResponse } from "../schemas/inferred/user";
+import { JwtToken, ResId } from "../schemas/common";
+import { UserPage, UserResponse, ProfileSettingsRequest, ProfileSettingsResponse } from "../schemas/user";
 
 
 export const fetchUser = async (token: JwtToken): Promise<UserResponse> => (

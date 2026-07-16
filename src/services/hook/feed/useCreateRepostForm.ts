@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { PostResponse, RepostRequest } from "@/api/schemas/inferred/post";
+import { PostResponse, RepostRequest } from "@/api/schemas/post";
 import { useCreateRepost } from "@/services/data/usePostData";
 import { ConsumerFn } from "@/types/genericTypes";
 import { toUpperFirstChar } from "@/utils/stringUtils";

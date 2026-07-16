@@ -1,4 +1,4 @@
-import { Page } from "@/api/schemas/inferred/common";
+import { Page } from "@/api/schemas/common";
 import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 
 /**

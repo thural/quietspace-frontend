@@ -10,7 +10,7 @@ import {
     fetchLogout,
     fetchSignup
 } from '@/api/requests/authRequests';
-import { AuthResponse } from '@/api/schemas/inferred/auth';
+import { AuthResponse } from '@/api/schemas/auth';
 import { AuthPages, SignupBody, LoginBody } from '@/types/authTypes';
 
 // Use a ref object to manage interval ID 

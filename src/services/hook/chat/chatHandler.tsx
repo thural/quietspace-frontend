@@ -1,5 +1,5 @@
 import chatQueries from "@/api/queries/chatQueries";
-import { ChatEvent, MessageResponse } from "@/api/schemas/inferred/chat"
+import { ChatEvent, MessageResponse } from "@/api/schemas/chat"
 
 const chatHandler = () => {
 

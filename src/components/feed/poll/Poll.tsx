@@ -1,5 +1,5 @@
-import { ResId } from "@/api/schemas/inferred/common";
-import { PollResponse } from "@/api/schemas/inferred/post";
+import { ResId } from "@/api/schemas/common";
+import { PollResponse } from "@/api/schemas/post";
 import Conditional from "@/components/shared/Conditional";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import FlexStyled from "@/components/shared/FlexStyled";

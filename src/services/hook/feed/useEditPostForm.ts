@@ -1,6 +1,6 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { ResId } from "@/api/schemas/inferred/common";
-import { PollRequest, PostRequest } from "@/api/schemas/inferred/post";
+import { ResId } from "@/api/schemas/common";
+import { PollRequest, PostRequest } from "@/api/schemas/post";
 import { useEditPost, useGetPostById } from "@/services/data/usePostData";
 import { ConsumerFn } from "@/types/genericTypes";
 import { toUpperFirstChar } from "@/utils/stringUtils";

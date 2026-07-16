@@ -1,6 +1,6 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { UserRepresentation, StatusType } from "@/api/schemas/native/user";
-import { ResId } from "@/api/schemas/native/common";
+import { UserRepresentation, StatusType } from "@/api/schemas/user";
+import { ResId } from "@/api/schemas/common";
 import { useStompStore } from "@/services/store/zustand";
 import { useEffect, useCallback } from "react";
 import { Frame } from "stompjs";

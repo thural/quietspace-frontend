@@ -1,4 +1,4 @@
-import { AuthResponse, RefreshTokenResponse } from "@/api/schemas/inferred/auth";
+import { AuthResponse, RefreshTokenResponse } from "@/api/schemas/auth";
 
 export interface UseAuthStoreProps {
     isAuthenticated: boolean,

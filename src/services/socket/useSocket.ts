@@ -3,7 +3,7 @@ import {
     ErrorCallback,
     Headers,
     StompHeaders
-} from '@/api/schemas/native/websocket';
+} from '@/api/schemas/websocket';
 import { AnyFunction } from '@/types/genericTypes';
 import { useCallback } from 'react';
 import SockJS from 'sockjs-client';

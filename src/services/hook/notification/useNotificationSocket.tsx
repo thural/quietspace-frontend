@@ -1,8 +1,8 @@
 import notificationQueries from "@/api/queries/notificationQueries";
 import useUserQueries from "@/api/queries/userQueries";
-import { NotificationResponse, NotificationEvent } from "@/api/schemas/inferred/notification";
-import { ResId } from "@/api/schemas/native/common";
-import { NotificationEventSchema } from "@/api/schemas/zod/notificationZod";
+import { NotificationResponse, NotificationEvent } from "@/api/schemas/notification";
+import { ResId } from "@/api/schemas/common";
+import { NotificationEventSchema } from "@/api/schemas/notification";
 import { useNotificationStore, useStompStore } from "@/services/store/zustand";
 import { useEffect } from "react";
 import { Frame } from "stompjs";

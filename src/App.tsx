@@ -7,7 +7,7 @@ import '@mantine/core/styles.css';
 import './styles/App.css';
 
 import { darkTheme, lightTheme } from "@/theme";
-import { AuthResponse } from "./api/schemas/inferred/auth";
+import { AuthResponse } from "./api/schemas/auth";
 import LoaderStyled from "./components/shared/LoaderStyled";
 import LoadingFallback from "./LoadingFallback";
 import RoutesConfig from "./RoutesConfig";

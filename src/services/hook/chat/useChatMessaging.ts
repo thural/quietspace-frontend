@@ -1,6 +1,6 @@
 import chatQueries from "@/api/queries/chatQueries";
-import { ChatResponse, CreateChatRequest } from "@/api/schemas/inferred/chat";
-import { ResId } from "@/api/schemas/native/common";
+import { ChatResponse, CreateChatRequest } from "@/api/schemas/chat";
+import { ResId } from "@/api/schemas/common";
 import { useCreateChat, useGetChats } from "@/services/data/useChatData";
 import { useAuthStore, useChatStore } from "@/services/store/zustand";
 import { useNavigate } from "react-router-dom";

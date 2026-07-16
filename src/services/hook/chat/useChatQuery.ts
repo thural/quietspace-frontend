@@ -1,7 +1,7 @@
 import chatQueries from "@/api/queries/chatQueries";
 import useUserQueries from "@/api/queries/userQueries";
-import { ChatResponse, MessageResponse } from "@/api/schemas/inferred/chat";
-import { UserResponse } from "@/api/schemas/inferred/user";
+import { ChatResponse, MessageResponse } from "@/api/schemas/chat";
+import { UserResponse } from "@/api/schemas/user";
 import { useGetChats } from "@/services/data/useChatData";
 import { useQueryUsers } from "@/services/data/useUserData";
 import React, { useRef, useState } from "react";

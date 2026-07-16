@@ -1,5 +1,5 @@
-import { CommentResponse } from "@/api/schemas/inferred/comment";
-import { PostResponse } from "@/api/schemas/inferred/post";
+import { CommentResponse } from "@/api/schemas/comment";
+import { PostResponse } from "@/api/schemas/post";
 import ModalStyled from "@/components/shared/ModalStyled";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import useCreateCommentForm from "@/services/hook/feed/useCreateCommentForm";

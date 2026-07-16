@@ -1,5 +1,5 @@
-import { UserResponse } from "@/api/schemas/inferred/user";
-import { ResId } from "@/api/schemas/native/common";
+import { UserResponse } from "@/api/schemas/user";
+import { ResId } from "@/api/schemas/common";
 import UserQueryList from "@/components/profile/connections/UserQueryList";
 import SearchBar from "@/components/profile/searchbar/SearchBar";
 import BoxStyled from "@/components/shared/BoxStyled";

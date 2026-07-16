@@ -1,4 +1,4 @@
-import { AuthResponse } from '@/api/schemas/inferred/auth';
+import { AuthResponse } from '@/api/schemas/auth';
 import { UseAuthStoreProps } from '@/types/authStoreTypes';
 import { ActiveChatId, ChatClientMethods, ChatStoreProps } from '@/types/chatStoreTypes';
 import { NotificationStoreProps } from '@/types/notificationStore';

@@ -1,6 +1,6 @@
 import usePostQueries from "@/api/queries/usePostQueries";
-import { ResId } from "@/api/schemas/inferred/common";
-import { PollRequest, PostRequest, PostResponse } from "@/api/schemas/inferred/post";
+import { ResId } from "@/api/schemas/common";
+import { PollRequest, PostRequest, PostResponse } from "@/api/schemas/post";
 import { useEditPost } from "@/services/data/usePostData";
 import { assertIsNotUndefined } from "@/utils/assertions";
 import { useState } from "react";

@@ -1,4 +1,4 @@
-import { UserResponse } from "@/api/schemas/inferred/user";
+import { UserResponse } from "@/api/schemas/user";
 import React, { useCallback, useState } from 'react';
 
 /**

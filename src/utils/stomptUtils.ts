@@ -8,8 +8,8 @@ import {
     ErrorCallback,
     StompMessage,
     Headers
-} from "@/api/schemas/native/websocket";
-import { ResId } from "@/api/schemas/native/common";
+} from "@/api/schemas/websocket";
+import { ResId } from "@/api/schemas/common";
 
 // Extend the Client type to include reconnect_delay
 export interface ExtendedClient extends Client {

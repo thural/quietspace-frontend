@@ -1,5 +1,5 @@
-import { NotificationResponse } from "@/api/schemas/inferred/notification";
-import { NotificationType } from "@/api/schemas/native/notification";
+import { NotificationResponse } from "@/api/schemas/notification";
+import { NotificationType } from "@/api/schemas/notification";
 import InfinateScrollContainer from "@/components/shared/InfinateScrollContainer";
 import { useGetNotifications } from "@/services/data/useNotificationData";
 import { Category, pickNotificationFilter } from "@/utils/notificationUtils";

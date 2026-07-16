@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/native/common";
+import { ResId } from "@/api/schemas/common";
 import PostCard from "@/components/feed/post/PostCard";
 import PostReplyCard from "@/components/feed/post/PostReplyCard";
 import RepostCard from "@/components/feed/repost/RepostCard";

@@ -9,9 +9,9 @@ import {
     updateEntityContent
 } from "@/utils/dataUtils";
 import { InfiniteData, useQueryClient } from "@tanstack/react-query";
-import { CommentResponse, PagedComment } from "../schemas/inferred/comment";
-import { Page } from "../schemas/inferred/common";
-import { ResId } from "../schemas/native/common";
+import { CommentResponse, PagedComment } from "../schemas/comment";
+import { Page } from "../schemas/common";
+import { ResId } from "../schemas/common";
 
 
 const useCommentCache = () => {

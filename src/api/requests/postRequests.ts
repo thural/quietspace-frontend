@@ -1,7 +1,7 @@
 import { POST_URL, REACTION_PATH } from "../../constants/apiPath";
-import { JwtToken, ResId } from "../schemas/inferred/common";
-import { PostResponse, PostRequest, PostPage, RepostRequest, VoteBody } from "../schemas/inferred/post";
-import { ReactionRequest } from "../schemas/inferred/reaction";
+import { JwtToken, ResId } from "../schemas/common";
+import { PostResponse, PostRequest, PostPage, RepostRequest, VoteBody } from "../schemas/post";
+import { ReactionRequest } from "../schemas/reaction";
 import { getWrappedApiResponse } from "./fetchApiUtils";
 
 

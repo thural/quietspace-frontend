@@ -18,8 +18,8 @@ import {
     DisconnectCallback,
     StompMessage,
     Headers
-} from "@/api/schemas/native/websocket";
-import { ResId } from "@/api/schemas/native/common";
+} from "@/api/schemas/websocket";
+import { ResId } from "@/api/schemas/common";
 import { UseStompClientReturn } from '@/types/stompStoreTypes';
 import { Frame } from 'stompjs';
 

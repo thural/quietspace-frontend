@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/inferred/common";
+import { ResId } from "@/api/schemas/common";
 import Conditional from "@/components/shared/Conditional";
 import EmojiInput from "@/components/shared/EmojiInput";
 import FlexStyled from "@/components/shared/FlexStyled";

@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { RepostResponse } from "@/api/schemas/inferred/post";
+import { RepostResponse } from "@/api/schemas/post";
 import { useDeletePost } from "@/services/data/usePostData";
 import { useState } from "react";
 import useNavigation from "../shared/useNavigation";

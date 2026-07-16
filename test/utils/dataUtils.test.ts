@@ -11,9 +11,9 @@ import {
     pushToPageContent,
     formatPhotoData
 } from '@/utils/dataUtils';
-import { Page } from '@/api/schemas/inferred/common';
+import { Page } from '@/api/schemas/common';
 import { InfiniteData } from '@tanstack/react-query';
-import { BaseSchema, ResId } from '@/api/schemas/native/common';
+import { BaseSchema, ResId } from '@/api/schemas/common';
 
 interface TestEntity extends BaseSchema {
     name: string;

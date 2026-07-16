@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/inferred/common";
+import { ResId } from "@/api/schemas/common";
 import FormStyled from "@/components/shared/FormStyled";
 import ModalStyled from "@/components/shared/ModalStyled";
 import TextAreaStyled from "@/components/shared/TextAreaStyled";

@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { PollRequest, PostRequest } from "@/api/schemas/inferred/post";
+import { PollRequest, PostRequest } from "@/api/schemas/post";
 import { useCreatePost } from "@/services/data/usePostData";
 import { ConsumerFn } from "@/types/genericTypes";
 import { getOffsetDateTime } from "@/utils/dateUtils";

@@ -3,7 +3,7 @@ import FlexStyled from "@/components/shared/FlexStyled";
 import Typography from "@/components/shared/Typography";
 import styles from "@/styles/profile/userDetailsSectionStyles";
 
-import { UserProfileResponse, UserResponse } from "@/api/schemas/inferred/user";
+import { UserProfileResponse, UserResponse } from "@/api/schemas/user";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import { GenericWrapper } from "@/types/sharedComponentTypes";
 import { isUserProfile } from "@/utils/typeUtils";

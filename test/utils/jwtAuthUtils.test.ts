@@ -7,7 +7,7 @@ import {
     signupUser,
     activateUser
 } from '@/utils/jwtAuthUtils';
-import { AuthResponse } from '@/api/schemas/inferred/auth';
+import { AuthResponse } from '@/api/schemas/auth';
 import { AuthPages, SignupBody, LoginBody } from '@/types/authTypes';
 
 const mockFetchLogin = jest.fn();

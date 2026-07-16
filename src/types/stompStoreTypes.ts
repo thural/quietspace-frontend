@@ -1,5 +1,5 @@
-import { ResId } from "@/api/schemas/native/common";
-import { StompHeaders, SubscribeCallback } from "@/api/schemas/native/websocket";
+import { ResId } from "@/api/schemas/common";
+import { StompHeaders, SubscribeCallback } from "@/api/schemas/websocket";
 import { Client } from "stompjs";
 
 export interface ExtendedClient extends Client {

@@ -1,4 +1,4 @@
-import { ChatResponse } from "@/api/schemas/inferred/chat";
+import { ChatResponse } from "@/api/schemas/chat";
 import BoxStyled from "@/components/shared/BoxStyled";
 import Typography from "@/components/shared/Typography";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";

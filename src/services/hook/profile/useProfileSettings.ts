@@ -1,5 +1,5 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { ProfileSettingsRequest, UserProfileResponse } from "@/api/schemas/inferred/user";
+import { ProfileSettingsRequest, UserProfileResponse } from "@/api/schemas/user";
 import { useSaveProfileSettings } from "@/services/data/useUserData";
 import { useState } from "react";
 

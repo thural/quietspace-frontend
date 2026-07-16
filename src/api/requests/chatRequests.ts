@@ -1,8 +1,8 @@
 import { CHAT_PATH, CHAT_PATH_BY_MEMBER } from "../../constants/apiPath";
 import { getWrappedApiResponse } from "./fetchApiUtils";
-import { ChatList, CreateChatRequest, ChatResponse } from "../schemas/inferred/chat";
-import { JwtToken, ResId } from "../schemas/inferred/common";
-import { UserResponse } from "../schemas/inferred/user";
+import { ChatList, CreateChatRequest, ChatResponse } from "../schemas/chat";
+import { JwtToken, ResId } from "../schemas/common";
+import { UserResponse } from "../schemas/user";
 
 
 export const fetchChatByUserId = async (userId: ResId, token: JwtToken): Promise<ChatList> => (

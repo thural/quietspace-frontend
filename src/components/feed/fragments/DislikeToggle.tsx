@@ -1,5 +1,5 @@
-import { ReactionResponse } from "@/api/schemas/inferred/reaction";
-import { ReactionType } from "@/api/schemas/native/reaction";
+import { ReactionResponse } from "@/api/schemas/reaction";
+import { ReactionType } from "@/api/schemas/reaction";
 import { ConsumerFn } from "@/types/genericTypes";
 import {
     PiArrowFatDown, PiArrowFatDownFill

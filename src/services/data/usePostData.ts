@@ -12,8 +12,8 @@ import {
     fetchSavedPostsByUser,
     fetchVotePoll
 } from "@/api/requests/postRequests";
-import { ResId } from "@/api/schemas/inferred/common";
-import { PostPage, PostRequest, PostResponse, RepostRequest, VoteBody } from "@/api/schemas/inferred/post";
+import { ResId } from "@/api/schemas/common";
+import { PostPage, PostRequest, PostResponse, RepostRequest, VoteBody } from "@/api/schemas/post";
 import { ConsumerFn } from "@/types/genericTypes";
 import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";

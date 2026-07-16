@@ -1,4 +1,4 @@
-import { PostResponse } from "@/api/schemas/inferred/post";
+import { PostResponse } from "@/api/schemas/post";
 import BoxStyled from "@/components/shared/BoxStyled";
 import Conditional from "@/components/shared/Conditional";
 import Typography from "@/components/shared/Typography";

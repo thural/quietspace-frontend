@@ -1,4 +1,4 @@
-import { UserList, UserPage } from "@/api/schemas/inferred/user";
+import { UserList, UserPage } from "@/api/schemas/user";
 import { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
 import { useState } from "react";
 

@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/native/common";
+import { ResId } from "@/api/schemas/common";
 import { useSavePost } from "@/services/data/usePostData";
 import { ConsumerFn } from "@/types/genericTypes";
 import Clickable from "@components/shared/Clickable";

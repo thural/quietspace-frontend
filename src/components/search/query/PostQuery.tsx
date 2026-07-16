@@ -1,4 +1,4 @@
-import { PostResponse, PostList, PostPage } from "@/api/schemas/inferred/post";
+import { PostResponse, PostList, PostPage } from "@/api/schemas/post";
 import PostCard from "@/components/feed/post/PostCard";
 import LoaderStyled from "@/components/shared/LoaderStyled";
 import { GenericWrapper } from "@/types/sharedComponentTypes";

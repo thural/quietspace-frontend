@@ -1,4 +1,4 @@
-import { PostResponse } from "@/api/schemas/inferred/post";
+import { PostResponse } from "@/api/schemas/post";
 import { Text } from "@mantine/core";
 import PostHeader from "../fragments/PostHeader";
 

@@ -1,4 +1,4 @@
-import { UserResponse } from "@/api/schemas/inferred/user";
+import { UserResponse } from "@/api/schemas/user";
 import { useToggleFollow } from "@/services/data/useUserData";
 import LightButton from "@components/shared/buttons/LightButton";
 import React from "react";

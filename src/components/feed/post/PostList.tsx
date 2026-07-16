@@ -1,4 +1,4 @@
-import { PostResponse } from "@/api/schemas/inferred/post";
+import { PostResponse } from "@/api/schemas/post";
 import PostSkeleton from "@/components/shared/PostSkeleton";
 import usePlaceholderCount from "@/services/hook/shared/usePlaceholderCount";
 import { useIsFetching } from "@tanstack/react-query";

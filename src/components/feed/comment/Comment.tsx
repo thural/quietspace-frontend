@@ -1,4 +1,4 @@
-import { CommentResponse } from "@/api/schemas/inferred/comment";
+import { CommentResponse } from "@/api/schemas/comment";
 import Overlay from "@/components/shared/Overlay";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import useComment from "@/services/hook/feed/useComment";

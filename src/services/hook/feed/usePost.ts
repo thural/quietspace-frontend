@@ -1,7 +1,7 @@
 import useUserQueries from "@/api/queries/userQueries";
-import { PostResponse } from "@/api/schemas/inferred/post";
-import { ContentType } from "@/api/schemas/native/common";
-import { ReactionType } from "@/api/schemas/native/reaction";
+import { PostResponse } from "@/api/schemas/post";
+import { ContentType } from "@/api/schemas/common";
+import { ReactionType } from "@/api/schemas/reaction";
 import { useGetComments } from "@/services/data/useCommentData";
 import { useDeletePost } from "@/services/data/usePostData";
 import { useState } from "react";

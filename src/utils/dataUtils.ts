@@ -1,5 +1,5 @@
-import { Page } from "@/api/schemas/inferred/common";
-import { BaseSchema, ResId } from "@/api/schemas/native/common";
+import { Page } from "@/api/schemas/common";
+import { BaseSchema, ResId } from "@/api/schemas/common";
 import { AnyPredicate } from "@/types/genericTypes";
 import { InfiniteData } from "@tanstack/react-query";
 

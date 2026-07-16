@@ -1,5 +1,5 @@
-import { FetchOptions, JwtToken } from "../schemas/inferred/common";
-import { CustomError } from "../schemas/inferred/errors";
+import { FetchOptions, JwtToken } from "../schemas/common";
+import { CustomError } from "../schemas/errors";
 
 export type RequestMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'HEAD' | 'OPTIONS' | 'CONNECT';
 

@@ -1,6 +1,6 @@
 import { fetchCommentsByPostId, fetchCreateComment, fetchDeleteComment, fetchLatestComment } from "@/api/requests/commentRequests";
-import { CommentRequest, CommentResponse, PagedComment } from "@/api/schemas/inferred/comment";
-import { ResId } from "@/api/schemas/inferred/common";
+import { CommentRequest, CommentResponse, PagedComment } from "@/api/schemas/comment";
+import { ResId } from "@/api/schemas/common";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "../store/zustand";
 import { ConsumerFn, ProcedureFn } from "@/types/genericTypes";

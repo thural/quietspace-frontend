@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/inferred/common";
+import { ResId } from "@/api/schemas/common";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import useReplyForm from "@/services/hook/feed/useReplyForm";
 import styles from "@/styles/feed/commentReplyFormStyles";
