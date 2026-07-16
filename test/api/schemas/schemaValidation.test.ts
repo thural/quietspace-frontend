@@ -90,7 +90,7 @@ describe('Schema Validation', () => {
         it('PollResponseSchema should validate', () => {
             const data = {
                 id: 1, votedOption: 'A', voteCount: 10,
-                options: [{ label: 'A', voteShare: '50' }], dueDate: null,
+                options: [{ id: 1, label: 'A', voteShare: '50' }], dueDate: null,
                 createDate: '2024-01-01'
             };
             expect(PollResponseSchema.safeParse(data).success).toBe(true);

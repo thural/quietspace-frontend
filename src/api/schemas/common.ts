@@ -49,7 +49,8 @@ export const PageSchema = <T extends z.ZodType>(schema: T) =>
     });
 
 export type ResId = z.infer<typeof ResIdSchema>;
-export type ResponseBase = z.infer<typeof BaseSchema>;
+export type BaseSchema = z.infer<typeof BaseSchema>;
+export type ResponseBase = BaseSchema;
 export type JwtToken = z.infer<typeof JwtTokenSchema>;
 export type FetchOptions = z.infer<typeof FetchOptionsSchema>;
 export type SortProps = z.infer<typeof SortPropsSchema>;
