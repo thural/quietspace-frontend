@@ -2,7 +2,7 @@ name: Frontend CI
 
 on:
   push:
-    branches: [ "main", "prod" ]
+    branches: [ "main", "prod", "monolith-web-spring" ]
     paths:
       - 'src/**'
       - 'package.json'
