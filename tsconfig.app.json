@@ -32,13 +32,13 @@
         "src/components/*"
       ],
       "@shared/*": [
-        "src/components/shared"
+        "src/components/shared/*"
       ],
       "@hooks/*": [
-        "src/hooks"
+        "src/hooks/*"
       ],
       "@utils/*": [
-        "src/utils"
+        "src/utils/*"
       ]
     }
   },
