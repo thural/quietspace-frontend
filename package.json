@@ -6,7 +6,6 @@
   "description": "Social media without the distraction",
   "main": "server.js",
   "author": "thural",
-  "license": "AGPL-3.0",
   "bugs": {
     "url": "https://github.com/thural/QuietSpace-Frontend/issues"
   },

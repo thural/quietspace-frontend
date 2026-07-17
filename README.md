@@ -147,15 +147,6 @@ yarn dev
 docker-compose up --build
 ```
 
-## Licensing
-
-**GNU Affero General Public License v3.0 (AGPL-3.0)**
-
-This project is openly licensed under AGPL-3.0, ensuring:
-- Complete source code transparency
-- Mandatory sharing of modifications
-- Protection of user freedoms
-
 ## Contributing
 
 We welcome contributions! Please follow basic guidlines:
@@ -170,7 +161,3 @@ We welcome contributions! Please follow basic guidlines:
 ## Contact
 
 Reach out via GitHub issues or discussions for any queries, bug reports, or feature requests.
-
-# License Notice
-
-This repository is licensed under the GNU Affero General Public License v3.0 (AGPLv3). This license requires that any modifications or distributions of the software, including commercial or proprietary use, must be made available under the same terms. Failure to comply with these terms may result in legal action.
