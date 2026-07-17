@@ -16,7 +16,7 @@ function useWasSeen() {
         typeof IntersectionObserver !== "function"
     );
 
-    const wasSeenRef = useRef(null);
+    const wasSeenRef = useRef<HTMLDivElement>(null!);
 
     useEffect(() => {
         if (wasSeenRef.current && !wasSeen) {
@@ -30,7 +30,7 @@ function useWasSeen() {
         }
     }, [wasSeen]);
 
-    return [wasSeen, wasSeenRef];
+    return [wasSeen, wasSeenRef] as const;
 }
 
 export default useWasSeen;

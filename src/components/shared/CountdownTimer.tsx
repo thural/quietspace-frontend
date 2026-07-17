@@ -1,5 +1,5 @@
 import React from "react";
-import { useTimer, resetTimer, TimerData } from "@/services/hook/common/useTimer";
+import { useTimer, TimerData } from "@/services/hook/common/useTimer";
 import { ProcedureFn } from "@/types/genericTypes";
 
 /**

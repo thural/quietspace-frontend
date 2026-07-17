@@ -127,7 +127,7 @@ const useChatQuery = () => {
         setFocused(false); // Otherwise, lose focus
     };
 
-    const searchInputRef = useRef(null); // Ref for the search input
+    const searchInputRef = useRef<HTMLDivElement>(null);
     const appliedStyle = focused ? { display: 'flex' } : { display: 'none' }; // Conditional styling for visibility
     const inputProps = { handleInputFocus, handleInputBlur, handleKeyDown, handleInputChange, searchInputRef, resultListRef };
 

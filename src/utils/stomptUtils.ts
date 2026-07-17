@@ -6,7 +6,6 @@ import {
     SubscribeCallback,
     DisconnectCallback,
     ErrorCallback,
-    StompMessage,
     Headers
 } from "@/api/schemas/websocket";
 import { ResId } from "@/api/schemas/common";

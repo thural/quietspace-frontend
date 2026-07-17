@@ -20,7 +20,7 @@ import usePostSearch from "./usePostSearch";
  */
 
 const useSearch = () => {
-    const queryInputRef = useRef<HTMLInputElement>(null);
+    const queryInputRef = useRef<HTMLInputElement>(null!);
     const [focused, setFocused] = useState(false);
     const [userQuery, setUserQuery] = useState('');
     const [postQuery, setPostQuery] = useState('');

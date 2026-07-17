@@ -1,7 +1,7 @@
 import { REACTION_PATH } from "../../constants/apiPath";
 import { getWrappedApiResponse } from "./fetchApiUtils";
 import { JwtToken, ResId } from "../schemas/common";
-import { ReactionRequest, ReactionResponse } from "../schemas/reaction";
+import { ReactionResponse } from "../schemas/reaction";
 
 
 export const fetchGetReactionsByContent = async (contentId: ResId, contentType: string, token: JwtToken, pageParams?: string | undefined): Promise<{ content: ReactionResponse[]; page: { number: number; size: number; totalElements: number; totalPages: number } }> => (

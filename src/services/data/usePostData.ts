@@ -191,7 +191,7 @@ export const useSavePost = () => {
     if (user === undefined) throw new Error("user is undefined");
     const { data: authData } = useAuthStore();
 
-    const onSuccess = (data: Response, variables: ResId) => {
+    const onSuccess = (_data: Response, variables: ResId) => {
         const postId = variables;
         const userId = user.id;
         const post = getPostById(postId);
@@ -219,7 +219,7 @@ export const useEditPost = (postId: ResId, toggleForm: ConsumerFn) => {
     const { updatePostCache } = usePostQueries();
     const { data: authData } = useAuthStore();
 
-    const onSuccess = (data: PostResponse, variables: PostRequest) => {
+    const onSuccess = (data: PostResponse, _variables: PostRequest) => {
         console.log("post edit request was success");
         if (data !== undefined) updatePostCache(data);
         toggleForm();

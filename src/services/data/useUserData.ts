@@ -163,7 +163,7 @@ export const useBlockUser = (userId: ResId) => {
     });
 }
 
-export const useSaveProfileSettings = (userId: ResId) => {
+export const useSaveProfileSettings = (_userId: ResId) => {
 
     const queryClient = useQueryClient();
     const { data: authData } = useAuthStore();

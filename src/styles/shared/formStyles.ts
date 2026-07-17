@@ -1,6 +1,6 @@
 import { createUseStyles, Theme } from "react-jss";
 
-const styles = createUseStyles((theme: Theme) => ({
+const styles = createUseStyles((_theme: Theme) => ({
   form: {
     display: 'flex',
     flexDirection: 'column',

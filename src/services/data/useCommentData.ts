@@ -1,9 +1,9 @@
 import { fetchCommentsByPostId, fetchCreateComment, fetchDeleteComment, fetchLatestComment } from "@/api/requests/commentRequests";
 import { CommentRequest, CommentResponse, PagedComment } from "@/api/schemas/comment";
 import { ResId } from "@/api/schemas/common";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuthStore } from "../store/zustand";
-import { ConsumerFn, ProcedureFn } from "@/types/genericTypes";
+import { ConsumerFn } from "@/types/genericTypes";
 import { QueryProps } from "@/types/hookPropTypes";
 import useCommentCache from "@/api/queries/useCommentCache"
 
@@ -39,7 +39,7 @@ interface usePostCommentProps extends QueryProps {
     handleClose?: ConsumerFn,
 }
 export const usePostComment = ({
-    postId, handleClose
+    postId: _postId, handleClose
 }: usePostCommentProps) => {
     const { data: authData } = useAuthStore();
 

@@ -36,12 +36,12 @@ const styleProps: MenuListStyleProps = { position: 'relative', fontSize: "1.5rem
 const ShareMenu: React.FC<ShareMenuProps> = ({ handleShareClick, handleRepostClick }) => {
     const [display, setDisplay] = useState(styleProps.display);
 
-    const handleLocalShareClick = (e: MouseEvent) => {
+    const handleLocalShareClick = () => {
         handleShareClick();
         setDisplay("none");
     }
 
-    const handleLocalRepostClick = (e: MouseEvent) => {
+    const handleLocalRepostClick = () => {
         handleRepostClick();
         setDisplay("none");
     }

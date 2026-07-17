@@ -28,7 +28,7 @@ const useReaction = (contentId: ResId) => {
      * @param {ReactionType} reactionType - The type of reaction (e.g., LIKE, DISLIKE).
      * @returns {Promise<void>} - A promise that resolves when the reaction is processed.
      */
-    const handleReaction = async (contentType: ContentType, reactionType: ReactionType) => {
+    const handleReaction = async (contentType: keyof typeof ContentType, reactionType: ReactionType) => {
         const reactionBody = {
             userId: user.id,
             contentId,
