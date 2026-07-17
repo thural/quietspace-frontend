@@ -6,7 +6,7 @@ export const ReactionType = {
     DISLIKE: "DISLIKE"
 } as const;
 
-export const ReactionTypeSchema = z.nativeEnum(ReactionType);
+export const ReactionTypeSchema = z.enum(ReactionType);
 
 export const ReactionRequestSchema = z.object({
     userId: ResIdSchema,

@@ -9,6 +9,7 @@
     ],
     "module": "ESNext",
     "skipLibCheck": true,
+    "ignoreDeprecations": "6.0",
     "moduleResolution": "Node", // Changed from 'bundler' to 'Node' for compatibility
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,

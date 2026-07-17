@@ -15,11 +15,11 @@ describe('enumUtils', () => {
         });
 
         it('should throw an error for an invalid string key', () => {
-            expect(() => getEnumValueFromString(SampleEnum, 'Fourth')).toThrowError("enum value is not present");
+            expect(() => getEnumValueFromString(SampleEnum, 'Fourth')).toThrow("enum value is not present");
         });
 
         it('should throw an error for an empty string', () => {
-            expect(() => getEnumValueFromString(SampleEnum, '')).toThrowError("enum value is not present");
+            expect(() => getEnumValueFromString(SampleEnum, '')).toThrow("enum value is not present");
         });
     });
 });

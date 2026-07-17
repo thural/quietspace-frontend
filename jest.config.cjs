@@ -17,7 +17,7 @@ module.exports = {
 
     // Transform configurations
     transform: {
-        '^.+\\.tsx?$': 'ts-jest', // Ensure this is included
+        '^.+\\.tsx?$': ['ts-jest', { useESM: true }], // Ensure this is included
     },
 
     // Test file patterns
@@ -32,7 +32,7 @@ module.exports = {
     coverageReporters: ['text', 'lcov'],
 
     // Setup files
-    setupFilesAfterEnv: ['<rootDir>/jest.setup.js'], // Correct path to setup file
+    setupFilesAfterEnv: ['<rootDir>/jest.setup.cjs'], // Correct path to setup file
 
     // Ignore specific paths
     testPathIgnorePatterns: ['/node_modules/', '/dist/', '/build/'],

@@ -6,7 +6,7 @@ export const CustomErrorSchema = z.object({
     name: z.string(),
     message: z.string(),
     statusCode: z.number().optional()
-}).and(ErrorSchema);
+});
 
 export type CustomError = z.infer<typeof CustomErrorSchema>;
 

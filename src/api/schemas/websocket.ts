@@ -14,16 +14,16 @@ export const SocketEventType = {
     RECONNECT: "RECONNECT"
 } as const;
 
-export const SocketEventTypeSchema = z.nativeEnum(SocketEventType);
+export const SocketEventTypeSchema = z.enum(SocketEventType);
 
 export const StompMessageSchema = z.object({
-    headers: z.record(z.string()),
+    headers: z.record(z.string(), z.string()),
     body: z.string(),
 });
 
 export const BaseEventSchema = z.object({
     message: z.string().optional(),
-    eventBody: z.record(z.unknown()).optional(),
+    eventBody: z.record(z.string(), z.unknown()).optional(),
     type: SocketEventTypeSchema
 });
 

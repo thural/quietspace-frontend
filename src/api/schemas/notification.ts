@@ -12,7 +12,7 @@ export const NotificationType = {
     REPOST: "REPOST"
 } as const;
 
-export const NotificationTypeSchema = z.nativeEnum(NotificationType);
+export const NotificationTypeSchema = z.enum(NotificationType);
 
 export const NotificationResponseSchema = BaseSchema.extend({
     actorId: ResIdSchema,

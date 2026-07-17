@@ -7,7 +7,7 @@ export const StatusType = {
     OFFLINE: "OFFLINE"
 } as const;
 
-export const StatusTypeSchema = z.nativeEnum(StatusType);
+export const StatusTypeSchema = z.enum(StatusType);
 
 export const ProfileSettingsRequestSchema = z.object({
     bio: z.string().optional(),

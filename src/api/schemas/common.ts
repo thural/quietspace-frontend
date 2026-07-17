@@ -21,10 +21,10 @@ export const JwtTokenSchema = z.string();
 export const FetchOptionsSchema = z.object({
     method: z.string(),
     headers: z.instanceof(Headers),
-    body: z.union([z.string(), z.instanceof(FormData), z.null(), z.record(z.any())]),
+    body: z.union([z.string(), z.instanceof(FormData), z.null(), z.record(z.string(), z.any())]),
 });
 
-export const ContentTypeSchema = z.nativeEnum(ContentType);
+export const ContentTypeSchema = z.enum(ContentType);
 
 export const SortPropsSchema = z.object({
     sorted: z.boolean(),

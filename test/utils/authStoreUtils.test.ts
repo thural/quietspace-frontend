@@ -14,7 +14,7 @@ describe('authStoreUtils', () => {
         });
 
         it('should throw an error if the refresh token is not present', () => {
-            expect(() => getRefreshToken()).toThrowError();
+            expect(() => getRefreshToken()).toThrow();
         });
     });
 
