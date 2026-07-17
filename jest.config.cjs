@@ -5,7 +5,6 @@ module.exports = {
     testEnvironment: 'jsdom',
     roots: ['<rootDir>/src', '<rootDir>/test'],  // Include the test directory
 
-    // Use ESM for module resolution
     extensionsToTreatAsEsm: ['.ts', '.tsx'],
 
     // Module name mapping for path aliases
@@ -17,7 +16,7 @@ module.exports = {
 
     // Transform configurations
     transform: {
-        '^.+\\.tsx?$': ['ts-jest', { useESM: true, tsconfig: 'tsconfig.test.json' }], // Ensure this is included
+        '^.+\\.tsx?$': ['ts-jest', { useESM: true, tsconfig: 'tsconfig.test.json' }],
     },
 
     // Test file patterns

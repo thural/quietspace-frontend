@@ -90,8 +90,9 @@ export const useStompClient = ({
                 return handleError("Client is not ready");
             }
 
-            const defaultConnect: ConnectCallback = (frame) =>
+            const defaultConnect: ConnectCallback = (frame) => {
                 console.log("STOMP client connected", frame);
+            };
 
             openStompConnection(stompClient, {
                 headers,
@@ -121,8 +122,9 @@ export const useStompClient = ({
             return handleError("Client already disconnected");
         }
 
-        const defaultDisconnect: DisconnectCallback = () =>
+        const defaultDisconnect: DisconnectCallback = () => {
             console.log("Client disconnected");
+        };
 
         if (stompClient) {
             disconnectStompClient(stompClient, () => {

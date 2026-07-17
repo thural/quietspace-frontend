@@ -8,8 +8,9 @@ const SwitchStyled = ({
   description = "switch description",
   size = "md",
   checked = false,
-  onChange = (event: React.ChangeEvent<HTMLInputElement>) =>
-    console.log("mising change event for switch: ", event.target.value)
+  onChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    console.log("mising change event for switch: ", event.target.value);
+  }
 }) => {
   return (
     <Switch

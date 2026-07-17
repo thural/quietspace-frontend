@@ -78,7 +78,9 @@ export const useChat = (chatId: ResId) => {
      */
     const onSuccess = () => {
         queryClient.invalidateQueries({ queryKey: ["chats"] })
-            .then(() => console.log("chat cache was invalidated"));
+            .then(() => {
+                console.log("chat cache was invalidated");
+            });
     }
 
     /**

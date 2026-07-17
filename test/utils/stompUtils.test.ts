@@ -1,30 +1,32 @@
-import SockJS from 'sockjs-client';
-import { over, Frame } from 'stompjs';
-import {
-    createStompClient,
-    handleStompError,
-    openStompConnection,
-    sendStompMessage,
-    subscribeToDestination,
-    disconnectStompClient,
-    setStompAutoReconnect,
-    ExtendedClient
-} from '@/utils/stomptUtils';
+import { jest, beforeEach, afterEach, describe, it, expect } from '@jest/globals';
+import type { ExtendedClient } from '@/utils/stomptUtils';
 
-// Mock dependencies
-jest.mock('sockjs-client', () => {
-    return jest.fn().mockImplementation((url) => ({
-        close: jest.fn(),
-        url,
+let SockJS: jest.Mock;
+let over: jest.Mock;
+let Frame: jest.Mock;
+let stompUtils: typeof import('@/utils/stomptUtils');
+
+beforeAll(async () => {
+    await jest.unstable_mockModule('sockjs-client', () => ({
+        default: jest.fn().mockImplementation((url: string) => ({
+            close: jest.fn(),
+            url,
+        })),
     }));
-});
-jest.mock('stompjs', () => {
-    return {
+    await jest.unstable_mockModule('stompjs', () => ({
         over: jest.fn(),
-        Frame: jest.fn().mockImplementation((command, headers, body) => ({
+        Frame: jest.fn().mockImplementation((command: string, headers: any, body: string) => ({
             command, headers, body, toString: () => body
         })),
-    };
+    }));
+
+    const sockjsModule = await import('sockjs-client');
+    SockJS = sockjsModule.default as jest.Mock;
+    const stompjsModule = await import('stompjs');
+    over = stompjsModule.over as jest.Mock;
+    Frame = stompjsModule.Frame as jest.Mock;
+
+    stompUtils = await import('@/utils/stomptUtils');
 });
 
 describe('STOMP Utilities', () => {
@@ -32,10 +34,8 @@ describe('STOMP Utilities', () => {
     let mockClient: ExtendedClient;
 
     beforeEach(() => {
-        // Reset mocks before each test
         jest.clearAllMocks();
 
-        // Create mock socket and client with a default URL
         mockSocket = new SockJS('http://localhost:8080/ws');
         mockClient = {
             connected: true,
@@ -44,12 +44,12 @@ describe('STOMP Utilities', () => {
             subscribe: jest.fn(),
             disconnect: jest.fn()
         } as any;
-        (over as jest.MockedFunction<typeof over>).mockReturnValue(mockClient);
+        (over as jest.Mock).mockReturnValue(mockClient);
     });
 
     describe('createStompClient', () => {
         it('should create a STOMP client with default URL', () => {
-            const client = createStompClient();
+            const client = stompUtils.createStompClient();
 
             expect(SockJS).toHaveBeenCalledWith('http://localhost:8080/ws');
             expect(over).toHaveBeenCalledWith(expect.objectContaining({ url: 'http://localhost:8080/ws' }));
@@ -58,7 +58,7 @@ describe('STOMP Utilities', () => {
 
         it('should create a STOMP client with custom URL', () => {
             const customUrl = 'http://test.com/ws';
-            const client = createStompClient(customUrl);
+            const client = stompUtils.createStompClient(customUrl);
 
             expect(SockJS).toHaveBeenCalledWith(customUrl);
             expect(over).toHaveBeenCalledWith(expect.objectContaining({ url: customUrl }));
@@ -71,7 +71,7 @@ describe('STOMP Utilities', () => {
             const errorMessage = 'Test error';
             const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
 
-            const error = handleStompError(errorMessage);
+            const error = stompUtils.handleStompError(errorMessage);
 
             expect(error).toBeInstanceOf(Error);
             expect(error.message).toBe(errorMessage);
@@ -84,7 +84,7 @@ describe('STOMP Utilities', () => {
             const mockFrame = new Frame('ERROR', {}, 'Frame error');
             const mockErrorHandler = jest.fn();
 
-            const error = handleStompError(mockFrame, mockErrorHandler);
+            const error = stompUtils.handleStompError(mockFrame, mockErrorHandler);
 
             expect(error).toBeInstanceOf(Error);
             expect(error.message).toBe(mockFrame.toString());
@@ -98,12 +98,12 @@ describe('STOMP Utilities', () => {
             const mockOnConnect = jest.fn();
 
             (mockClient.connect as jest.Mock).mockImplementation(
-                (headers, connectCallback) => {
+                (headers: any, connectCallback: any) => {
                     connectCallback(mockFrame);
                 }
             );
 
-            const result = await openStompConnection(mockClient, {
+            const result = await stompUtils.openStompConnection(mockClient, {
                 onConnect: mockOnConnect
             });
 
@@ -117,13 +117,13 @@ describe('STOMP Utilities', () => {
             const mockOnError = jest.fn().mockReturnValue(mockError);
 
             (mockClient.connect as jest.Mock).mockImplementation(
-                (headers, connectCallback, errorCallback) => {
+                (headers: any, connectCallback: any, errorCallback: any) => {
                     errorCallback(mockError);
                 }
             );
 
             await expect(
-                openStompConnection(mockClient, { onError: mockOnError })
+                stompUtils.openStompConnection(mockClient, { onError: mockOnError })
             ).rejects.toMatchObject({ body: 'Connection failed', command: 'ERROR', headers: {} });
 
             expect(mockOnError).toHaveBeenCalledWith(mockError);
@@ -136,7 +136,7 @@ describe('STOMP Utilities', () => {
             const body = { message: 'Hello' };
             const headers = { custom: 'header' };
 
-            sendStompMessage(mockClient, destination, body, headers);
+            stompUtils.sendStompMessage(mockClient, destination, body, headers);
 
             expect(mockClient.send).toHaveBeenCalledWith(
                 destination,
@@ -149,7 +149,7 @@ describe('STOMP Utilities', () => {
             mockClient.connected = false;
 
             expect(() =>
-                sendStompMessage(mockClient, '/test', { message: 'test' })
+                stompUtils.sendStompMessage(mockClient, '/test', { message: 'test' })
             ).toThrow('Cannot send message, client not connected');
         });
     });
@@ -159,7 +159,7 @@ describe('STOMP Utilities', () => {
             const destination = '/test/topic';
             const mockCallback = jest.fn();
 
-            subscribeToDestination(mockClient, destination, mockCallback);
+            stompUtils.subscribeToDestination(mockClient, destination, mockCallback);
 
             expect(mockClient.subscribe).toHaveBeenCalledWith(
                 destination,
@@ -172,7 +172,7 @@ describe('STOMP Utilities', () => {
             const destination = '/test/topic';
             const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-            subscribeToDestination(mockClient, destination);
+            stompUtils.subscribeToDestination(mockClient, destination);
 
             expect(mockClient.subscribe).toHaveBeenCalledWith(
                 destination,
@@ -185,7 +185,7 @@ describe('STOMP Utilities', () => {
 
         it('should throw error if client is not ready', () => {
             expect(() =>
-                subscribeToDestination(null as any, '/test')
+                stompUtils.subscribeToDestination(null as any, '/test')
             ).toThrow('Cannot subscribe, client not ready');
         });
     });
@@ -194,7 +194,7 @@ describe('STOMP Utilities', () => {
         it('should disconnect successfully', () => {
             const mockCallback = jest.fn();
 
-            disconnectStompClient(mockClient, mockCallback);
+            stompUtils.disconnectStompClient(mockClient, mockCallback);
 
             expect(mockClient.disconnect).toHaveBeenCalledWith(mockCallback);
         });
@@ -202,7 +202,7 @@ describe('STOMP Utilities', () => {
         it('should use default disconnect callback', () => {
             const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
 
-            disconnectStompClient(mockClient);
+            stompUtils.disconnectStompClient(mockClient);
 
             expect(mockClient.disconnect).toHaveBeenCalledWith(expect.any(Function));
 
@@ -213,7 +213,7 @@ describe('STOMP Utilities', () => {
             mockClient.connected = false;
 
             expect(() =>
-                disconnectStompClient(mockClient)
+                stompUtils.disconnectStompClient(mockClient)
             ).toThrow('Client already disconnected');
         });
     });
@@ -222,13 +222,13 @@ describe('STOMP Utilities', () => {
         it('should set reconnect delay', () => {
             const delay = 10000;
 
-            setStompAutoReconnect(mockClient, delay);
+            stompUtils.setStompAutoReconnect(mockClient, delay);
 
             expect(mockClient.reconnect_delay).toBe(delay);
         });
 
         it('should use default delay', () => {
-            setStompAutoReconnect(mockClient);
+            stompUtils.setStompAutoReconnect(mockClient);
 
             expect(mockClient.reconnect_delay).toBe(5000);
         });

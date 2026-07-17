@@ -1,14 +1,7 @@
-import {
-    createTokenRefreshManager,
-    registerUser,
-    authenticateUser,
-    getAccessToken,
-    signoutUser,
-    signupUser,
-    activateUser
-} from '@/utils/jwtAuthUtils';
-import { AuthResponse } from '@/api/schemas/auth';
-import { AuthPages, SignupBody, LoginBody } from '@/types/authTypes';
+import { jest, beforeEach, afterEach, describe, it, expect } from '@jest/globals';
+import type { AuthResponse } from '@/api/schemas/auth';
+import { AuthPages } from '@/types/authTypes';
+import type { SignupBody, LoginBody } from '@/types/authTypes';
 
 const mockFetchLogin = jest.fn();
 const mockFetchSignup = jest.fn();
@@ -19,19 +12,23 @@ const mockGetRefreshToken = jest.fn();
 const mockSetRefreshToken = jest.fn();
 const mockClearAuthTokens = jest.fn();
 
-jest.mock('@/api/requests/authRequests', () => ({
-    fetchLogin: (...args: unknown[]) => mockFetchLogin(...args),
-    fetchSignup: (...args: unknown[]) => mockFetchSignup(...args),
-    fetchLogout: (...args: unknown[]) => mockFetchLogout(...args),
-    fetchAccessToken: (...args: unknown[]) => mockFetchAccessToken(...args),
-    fetchActivation: (...args: unknown[]) => mockFetchActivation(...args),
-}));
+let jwtAuthUtils: typeof import('@/utils/jwtAuthUtils');
 
-jest.mock('@/utils/authStoreUtils', () => ({
-    getRefreshToken: (...args: unknown[]) => mockGetRefreshToken(...args),
-    setRefreshToken: (...args: unknown[]) => mockSetRefreshToken(...args),
-    clearAuthTokens: (...args: unknown[]) => mockClearAuthTokens(...args),
-}));
+beforeAll(async () => {
+    await jest.unstable_mockModule('@/api/requests/authRequests', () => ({
+        fetchLogin: (...args: unknown[]) => mockFetchLogin(...args),
+        fetchSignup: (...args: unknown[]) => mockFetchSignup(...args),
+        fetchLogout: (...args: unknown[]) => mockFetchLogout(...args),
+        fetchAccessToken: (...args: unknown[]) => mockFetchAccessToken(...args),
+        fetchActivation: (...args: unknown[]) => mockFetchActivation(...args),
+    }));
+    await jest.unstable_mockModule('@/utils/authStoreUtils', () => ({
+        getRefreshToken: (...args: unknown[]) => mockGetRefreshToken(...args),
+        setRefreshToken: (...args: unknown[]) => mockSetRefreshToken(...args),
+        clearAuthTokens: (...args: unknown[]) => mockClearAuthTokens(...args),
+    }));
+    jwtAuthUtils = await import('@/utils/jwtAuthUtils');
+});
 
 describe('jwtAuthUtils', () => {
     beforeEach(() => {
@@ -45,7 +42,7 @@ describe('jwtAuthUtils', () => {
 
     describe('createTokenRefreshManager', () => {
         it('should return stop and start functions', () => {
-            const manager = createTokenRefreshManager();
+            const manager = jwtAuthUtils.createTokenRefreshManager();
             expect(manager).toHaveProperty('stopTokenAutoRefresh');
             expect(manager).toHaveProperty('startTokenAutoRefresh');
             expect(typeof manager.stopTokenAutoRefresh).toBe('function');
@@ -53,7 +50,7 @@ describe('jwtAuthUtils', () => {
         });
 
         it('should start periodic token refresh', () => {
-            const manager = createTokenRefreshManager();
+            const manager = jwtAuthUtils.createTokenRefreshManager();
             const onSuccessFn = jest.fn();
             const onErrorFn = jest.fn();
 
@@ -67,7 +64,7 @@ describe('jwtAuthUtils', () => {
         });
 
         it('should stop periodic token refresh', () => {
-            const manager = createTokenRefreshManager();
+            const manager = jwtAuthUtils.createTokenRefreshManager();
             const onSuccessFn = jest.fn();
             const onErrorFn = jest.fn();
 
@@ -94,7 +91,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchSignup.mockResolvedValue({} as Response);
 
-            await registerUser({ setAuthState, formData, onErrorFn });
+            await jwtAuthUtils.registerUser({ setAuthState, formData, onErrorFn });
 
             expect(mockFetchSignup).toHaveBeenCalledWith(formData);
             expect(setAuthState).toHaveBeenCalledWith({
@@ -115,7 +112,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchSignup.mockRejectedValue(new Error('Email already taken'));
 
-            await registerUser({ setAuthState, formData, onErrorFn });
+            await jwtAuthUtils.registerUser({ setAuthState, formData, onErrorFn });
 
             expect(setAuthState).not.toHaveBeenCalled();
             expect(onErrorFn).toHaveBeenCalledWith(expect.any(Error));
@@ -132,7 +129,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchSignup.mockRejectedValue('string error');
 
-            await registerUser({ setAuthState, formData, onErrorFn });
+            await jwtAuthUtils.registerUser({ setAuthState, formData, onErrorFn });
 
             expect(onErrorFn).toHaveBeenCalledWith(expect.any(Error));
             expect(onErrorFn.mock.calls[0][0].message).toBe('string error');
@@ -153,7 +150,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchLogin.mockResolvedValue(authResponse);
 
-            await authenticateUser({ formData, onSuccessFn, onErrorFn, onLoadFn });
+            await jwtAuthUtils.authenticateUser({ formData, onSuccessFn, onErrorFn, onLoadFn });
 
             expect(onLoadFn).toHaveBeenCalled();
             expect(mockFetchLogin).toHaveBeenCalledWith(formData);
@@ -169,7 +166,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchLogin.mockRejectedValue(new Error('Invalid credentials'));
 
-            await authenticateUser({ formData, onSuccessFn, onErrorFn, onLoadFn });
+            await jwtAuthUtils.authenticateUser({ formData, onSuccessFn, onErrorFn, onLoadFn });
 
             expect(onLoadFn).toHaveBeenCalled();
             expect(mockSetRefreshToken).not.toHaveBeenCalled();
@@ -186,7 +183,7 @@ describe('jwtAuthUtils', () => {
             mockGetRefreshToken.mockReturnValue('stored-refresh-token');
             mockFetchAccessToken.mockResolvedValue({ accessToken: 'new-access-token' });
 
-            await getAccessToken({ onSuccessFn, onErrorFn });
+            await jwtAuthUtils.getAccessToken({ onSuccessFn, onErrorFn });
 
             expect(mockGetRefreshToken).toHaveBeenCalled();
             expect(mockFetchAccessToken).toHaveBeenCalledWith('stored-refresh-token');
@@ -199,7 +196,7 @@ describe('jwtAuthUtils', () => {
 
             mockGetRefreshToken.mockImplementation(() => { throw new Error('No refresh token available'); });
 
-            await getAccessToken({ onSuccessFn, onErrorFn });
+            await jwtAuthUtils.getAccessToken({ onSuccessFn, onErrorFn });
 
             expect(onSuccessFn).not.toHaveBeenCalled();
             expect(onErrorFn).toHaveBeenCalledWith(expect.any(Error));
@@ -215,7 +212,7 @@ describe('jwtAuthUtils', () => {
             mockGetRefreshToken.mockReturnValue('stored-refresh-token');
             mockFetchLogout.mockResolvedValue({} as Response);
 
-            await signoutUser({ onSuccessFn, onErrorFn, onLoadFn });
+            await jwtAuthUtils.signoutUser({ onSuccessFn, onErrorFn, onLoadFn });
 
             expect(onLoadFn).toHaveBeenCalled();
             expect(mockFetchLogout).toHaveBeenCalledWith('stored-refresh-token');
@@ -231,7 +228,7 @@ describe('jwtAuthUtils', () => {
             mockGetRefreshToken.mockReturnValue('stored-refresh-token');
             mockFetchLogout.mockRejectedValue(new Error('Server error'));
 
-            await signoutUser({ onSuccessFn, onErrorFn, onLoadFn });
+            await jwtAuthUtils.signoutUser({ onSuccessFn, onErrorFn, onLoadFn });
 
             expect(mockClearAuthTokens).toHaveBeenCalled();
             expect(onErrorFn).toHaveBeenCalled();
@@ -252,7 +249,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchSignup.mockResolvedValue({} as Response);
 
-            await signupUser({ formData, onSuccessFn, onErrorFn, onLoadFn });
+            await jwtAuthUtils.signupUser({ formData, onSuccessFn, onErrorFn, onLoadFn });
 
             expect(onLoadFn).toHaveBeenCalled();
             expect(mockFetchSignup).toHaveBeenCalledWith(formData);
@@ -266,7 +263,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchSignup.mockRejectedValue(new Error('Signup failed'));
 
-            await signupUser({ formData, onSuccessFn, onErrorFn, onLoadFn });
+            await jwtAuthUtils.signupUser({ formData, onSuccessFn, onErrorFn, onLoadFn });
 
             expect(onSuccessFn).not.toHaveBeenCalled();
             expect(onErrorFn).toHaveBeenCalledWith(expect.any(Error));
@@ -281,7 +278,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchActivation.mockResolvedValue({} as Response);
 
-            await activateUser({ code: 'activation-code-123', onSuccessFn, onErrorFn, onLoadFn });
+            await jwtAuthUtils.activateUser({ code: 'activation-code-123', onSuccessFn, onErrorFn, onLoadFn });
 
             expect(onLoadFn).toHaveBeenCalled();
             expect(mockFetchActivation).toHaveBeenCalledWith('activation-code-123');
@@ -295,7 +292,7 @@ describe('jwtAuthUtils', () => {
 
             mockFetchActivation.mockRejectedValue(new Error('Invalid code'));
 
-            await activateUser({ code: 'bad-code', onSuccessFn, onErrorFn, onLoadFn });
+            await jwtAuthUtils.activateUser({ code: 'bad-code', onSuccessFn, onErrorFn, onLoadFn });
 
             expect(onSuccessFn).not.toHaveBeenCalled();
             expect(onErrorFn).toHaveBeenCalledWith(expect.any(Error));

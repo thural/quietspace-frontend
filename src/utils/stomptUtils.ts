@@ -71,7 +71,9 @@ export const openStompConnection = (
 ): Promise<Frame> => {
     const {
         headers = {},
-        onConnect = (frame) => console.log("STOMP client connected", frame),
+        onConnect = (frame) => {
+            console.log("STOMP client connected", frame);
+        },
         onError = (error) => {
             console.error(error);
             return undefined;
@@ -174,8 +176,9 @@ export const disconnectStompClient = (
         throw new Error("Client already disconnected");
     }
 
-    const defaultDisconnect: DisconnectCallback = () =>
+    const defaultDisconnect: DisconnectCallback = () => {
         console.log("Client disconnected");
+    };
 
     client.disconnect(callback || defaultDisconnect);
 };
