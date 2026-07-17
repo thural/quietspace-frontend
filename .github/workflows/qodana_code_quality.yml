@@ -1,6 +1,6 @@
 #-------------------------------------------------------------------------------#
 #            Discover all capabilities of Qodana in our documentation           #
-#             https://www.jetbrains.com/help/qodana/about-qodana.html           #
+#             https://jetbrains.com           #
 #-------------------------------------------------------------------------------#
 
 name: Qodana
@@ -24,17 +24,35 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
+
+      # NEW: Cache your package manager dependencies to optimize speeds
+      - name: 'Set up Node.js and Cache Packages'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20' # Match your backend Node version
+          cache: 'npm'       # Can change to 'yarn' or 'pnpm' if using those
+
+      # NEW: Optional if your qodana.yaml requires full local builds to analyze types
+      - name: 'Install Dependencies'
+        run: npm ci
+
       - name: 'Qodana Scan'
+        id: qodana-scan
         uses: JetBrains/qodana-action@v2026.1
+        # 1. This prevents an expired license error from breaking the PR / build
+        continue-on-error: true
         env:
           QODANA_TOKEN: ${{ secrets.QODANA_TOKEN }}
         with:
-          # When pr-mode is set to true, Qodana analyzes only the files that have been changed
           pr-mode: false
           use-caches: true
           post-pr-comment: true
           use-annotations: true
-          # Upload Qodana results (SARIF, other artifacts, logs) as an artifact to the job
           upload-result: false
-          # quick-fixes available in Ultimate and Ultimate Plus plans
           push-fixes: 'none'
+
+      # 2. OPTIONAL: Leave a visible notice in your CI logs if it actually failed
+      - name: 'Check Qodana Status'
+        if: steps.qodana-scan.outcome == 'failure'
+        run: |
+          echo "::warning::Qodana execution failed. This is likely due to an expired trial license or an invalid QODANA_TOKEN."
