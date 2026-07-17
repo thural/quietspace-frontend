@@ -37,7 +37,7 @@
     "react-easy-emoji": "^1.8.1",
     "react-error-boundary": "^6.1.2",
     "react-icons": "^5.7.0",
-    "react-input-emoji": "^5.6.4",
+    "@alihesari/emoji-picker": "^0.1.2",
     "react-jss": "^10.10.0",
     "react-router-dom": "^7.18.1",
     "sockjs-client": "^1.6.1",

@@ -14,28 +14,6 @@ const styles = createUseStyles((theme: Theme) => ({
     background: theme.colors.background,
     borderRadius: '1rem',
     minHeight: '4rem',
-
-    '& .react-emoji': {
-      alignItems: 'normal',
-    },
-
-    '& .react-input-emoji--button': {
-      width: '2.5rem',
-      height: '2.5rem',
-      margin: '.5rem 0',
-      alignSelf: 'flex-start',
-      background: theme.colors.background,
-    },
-
-    '& .react-input-emoji--container': {
-      background: theme.colors.background,
-      margin: '.25rem .75rem',
-      border: 0
-    },
-
-    '& .react-input-emoji--wrapper': {
-      background: theme.colors.background,
-    }
   },
 
   commentInput: {
