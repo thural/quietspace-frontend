@@ -51,7 +51,7 @@ const useJwtAuth = ({
      */
     const register = useCallback(async (setAuthState: SetAuthState, formData: SignupBody) => {
         await registerUser({
-            setAuthState,
+            setAuthState: setAuthState as (state: { page: string; formData: SignupBody }) => void,
             formData,
             onErrorFn
         });

@@ -15,7 +15,7 @@ const ErrorFallback: React.FC<FallbackProps> = ({ error, resetErrorBoundary }) =
     <Center style={{ margin: "5rem" }}>
         <div role="alert">
             <p>Something went wrong:</p>
-            <pre>{error.message}</pre>
+            <pre>{(error as Error).message}</pre>
             <button onClick={resetErrorBoundary}>Try again</button>
         </div>
     </Center>

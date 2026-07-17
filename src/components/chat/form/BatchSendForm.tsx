@@ -17,6 +17,8 @@ import styles from "@/styles/profile/connectionStyles";
 import { ConsumerFn } from "@/types/genericTypes";
 import { assertIsNotNullish } from "@/utils/assertions";
 import { Center } from "@mantine/core";
+import { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import { UserPage } from "@/api/schemas/user";
 import React from 'react';
 
 /**
@@ -98,7 +100,7 @@ const BatchShareForm: React.FC<BatchShareFormProps> = ({ postId, toggleForm }) =
             />
             <UserQueryList
                 Item={SelectableUserItem}
-                userFetch={fetchUserQuery}
+                userFetch={fetchUserQuery as unknown as UseInfiniteQueryResult<InfiniteData<UserPage>>}
                 queryResult={userQueryList}
             />
             <InputStyled

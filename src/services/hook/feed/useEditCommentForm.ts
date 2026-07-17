@@ -27,8 +27,8 @@ const useEditCommentForm = (postId: ResId) => {
     if (editedPost === undefined) throw new Error("editedPost is undefined");
 
     const pollData: PollRequest = {
-        options: editedPost.poll.options.map(option => option.label),
-        dueDate: editedPost.poll.dueDate
+        options: editedPost.poll?.options.map(option => option.label) ?? [],
+        dueDate: editedPost.poll?.dueDate ?? null
     };
 
     const requestBody: PostRequest = {

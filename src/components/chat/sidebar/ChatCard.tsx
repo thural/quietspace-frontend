@@ -26,7 +26,7 @@ const ChatCard: React.FC<{ chat: ChatResponse }> = ({ chat }) => {
 
     return (
         <BoxStyled id={contactId} className={classes.chatCard} onClick={handleClick}>
-            <UserAvatarPhoto userId={contactId} />
+            <UserAvatarPhoto userId={contactId!} />
             <BoxStyled className={classes.chatDetails} style={appliedStyle}>
                 <Typography size="sm" lineClamp={1}>{username}</Typography>
                 <Typography size="xs" lineClamp={1}>{recentText}</Typography>

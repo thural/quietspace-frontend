@@ -61,7 +61,7 @@ export async function getApiResponse(
         options.body = (customHeaders === null && requestBody instanceof FormData) ? requestBody
             : JSON.stringify(requestBody);
 
-    const response = await fetch(url, options);
+    const response = await fetch(url, options as RequestInit);
     if (response.ok) return response;
     else return Promise.reject(response);
 }

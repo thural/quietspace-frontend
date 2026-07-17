@@ -139,7 +139,7 @@ export const useStompClient = ({
      * @param {string} destination - The subscription destination.
      * @param {AnyFunction} subscribeCallback - The callback to handle messages.
      */
-    const subscribe = useCallback((destination: string, subscribeCallback: AnyFunction) => {
+    const subscribe = useCallback((destination: string, subscribeCallback?: AnyFunction) => {
         if (!client) {
             console.error("client is not ready");
             return;

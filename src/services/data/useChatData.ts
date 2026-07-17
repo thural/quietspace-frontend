@@ -72,10 +72,10 @@ export const useDeleteChat = ({
     if (chatId === undefined) throw new Error("chatId is undefined");
     const { data: authData } = useAuthStore();
     return useMutation({
-        mutationFn: async (): Promise<Response> => {
+        mutationFn: async () => {
             return await fetchDeleteChat(chatId, authData.accessToken);
         },
-        onSuccess,
+        onSuccess: onSuccess as ((data: Response) => void) | undefined,
         onError,
     });
 }

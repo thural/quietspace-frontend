@@ -131,7 +131,7 @@ export const useToggleFollow = (userId: ResId) => {
     }
 
     return useMutation({
-        mutationFn: async (userId: ResId): Promise<Response> => {
+        mutationFn: async (userId: ResId) => {
             return await fetchToggleFollow(userId, authData.accessToken);
         },
         onSuccess,
@@ -155,7 +155,7 @@ export const useBlockUser = (userId: ResId) => {
     }
 
     return useMutation({
-        mutationFn: async (userId: ResId): Promise<Response> => {
+        mutationFn: async (userId: ResId) => {
             return await fetchBlockUserById(userId, authData.accessToken);
         },
         onSuccess,
@@ -168,7 +168,7 @@ export const useSaveProfileSettings = (_userId: ResId) => {
     const queryClient = useQueryClient();
     const { data: authData } = useAuthStore();
 
-    const onSuccess = (data: Response) => {
+    const onSuccess = (data: ProfileSettingsResponse) => {
         console.log("save profile settings success response:", data);
         queryClient.invalidateQueries({ queryKey: ["user"] });
     }
@@ -178,7 +178,7 @@ export const useSaveProfileSettings = (_userId: ResId) => {
     }
 
     return useMutation({
-        mutationFn: async (settingsForm: ProfileSettingsRequest): Promise<ProfileSettingsResponse> => {
+        mutationFn: async (settingsForm: ProfileSettingsRequest) => {
             return await fetchSaveSettings(settingsForm, authData.accessToken);
         },
         onSuccess,
@@ -191,7 +191,7 @@ export const useUploadProfilePhoto = (toggleForm: ConsumerFn) => {
     const queryClient = useQueryClient();
     const { data: authData } = useAuthStore();
 
-    const onSuccess = (data: Response) => {
+    const onSuccess = (data: string) => {
         console.log("upload profile photo success response:", data);
         queryClient.invalidateQueries({ queryKey: ["user"] });
         toggleForm();
@@ -204,7 +204,7 @@ export const useUploadProfilePhoto = (toggleForm: ConsumerFn) => {
     }
 
     return useMutation({
-        mutationFn: async (formData: FormData): Promise<string> => {
+        mutationFn: async (formData: FormData) => {
             return await fetchUploadPhoto(formData, authData.accessToken);
         },
         onSuccess,

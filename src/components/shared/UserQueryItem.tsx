@@ -1,6 +1,6 @@
 import styles from "@/styles/shared/userQueryItemStyles";
 import useUserQueries from "@/api/queries/userQueries";
-import { UserProfileResponse, UserResponse } from "@/api/schemas/user";
+import { UserResponse } from "@/api/schemas/user";
 import { MouseEventFn } from "@/types/genericTypes";
 import { GenericWrapper } from "@/types/sharedComponentTypes";
 import React from "react";
@@ -46,7 +46,7 @@ const UserQueryItem: React.FC<UserQueryItemProps> = ({
     const classes = styles(); // Apply styles
     const navigate = useNavigate(); // Hook for navigation
     const { getSignedUser } = useUserQueries(); // Hook to obtain the signed-in user
-    const signedUser: UserProfileResponse | undefined = getSignedUser(); // Get the signed-in user data
+    const signedUser = getSignedUser(); // Get the signed-in user data
 
     if (signedUser === undefined) throw new Error("signedUser is undefined"); // Ensure signedUser is defined
 

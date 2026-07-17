@@ -17,7 +17,7 @@ import { AnyFunction, ProcedureFn } from "@/types/genericTypes";
  * @property {PollView} pollView - Object that controls the visibility of the poll options.
  */
 interface PollFormProps {
-    postData: PostRequest;
+    postData: PostRequest & Record<string, any>;
     handleChange: AnyFunction;
     togglePoll: ProcedureFn;
     pollView: PollView;

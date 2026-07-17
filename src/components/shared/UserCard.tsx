@@ -68,7 +68,7 @@ const UserCard: React.FC<UserCardProps> = ({
     }
 
     // Show loading overlay while fetching data
-    if (isLoading || !user) return <LoadingOverlay />;
+    if (isLoading || !user || !userId) return <LoadingOverlay />;
 
     return (
         <FlexStyled onClick={handleUserNavigation} className={classes.queryCard} {...props}>

@@ -23,13 +23,13 @@ import PostNotification from "../fragments/PostNotification";
  */
 const NotificationList: React.FC = () => {
     // Retrieve the category from URL parameters
-    const { category }: { category: Category } = useParams();
+    const { category } = useParams<{ category: Category }>();
 
     // Fetch notifications data with pagination
     const { data: pagedData, isFetchingNextPage, hasNextPage, fetchNextPage } = useGetNotifications();
 
     // Flatten the paged data to get a single array of notifications
-    const content: Array<NotificationResponse> = pagedData.pages.flatMap((page) => page.content);
+    const content: Array<NotificationResponse> = pagedData?.pages.flatMap((page) => page.content) ?? [];
 
     // If there are no notifications, display a message
     if (content.length === 0) {
@@ -41,7 +41,7 @@ const NotificationList: React.FC = () => {
     }
 
     // Apply the selected category filter to the notifications
-    const appliedFilter = pickNotificationFilter(category);
+    const appliedFilter = pickNotificationFilter(category ?? "all");
     const notifications = content.filter(appliedFilter);
 
     /**

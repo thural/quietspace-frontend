@@ -74,8 +74,8 @@ const ChatPanel = () => {
     return (
         <BoxStyled className={classes.chatboard}>
             <ChatHeadline
-                userId={recipientId}
-                recipientName={recipientName}
+                userId={recipientId!}
+                recipientName={recipientName ?? ''}
                 handleDeleteChat={handleDeleteChat} />
             <RenderResult />
             <MessageInput

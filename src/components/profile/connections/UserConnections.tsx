@@ -27,7 +27,7 @@ import UserQueryList from "./UserQueryList";
 export interface ConnectionsProps extends GenericWrapper {
     userFetch: UseInfiniteQueryResult<InfiniteData<UserPage>>,
     title: string,
-    toggleView: MouseEventFn,
+    toggleView?: MouseEventFn,
 }
 
 /**

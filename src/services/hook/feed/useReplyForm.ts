@@ -35,7 +35,7 @@ const useReplyForm = (postId: ResId, parentId: ResId, toggleView: ConsumerFn) =>
     });
 
     const cursorPosition = useRef(commentInput.text.length);
-    const inputRef = useRef(null);
+    const inputRef = useRef<HTMLInputElement>(null!);
 
     useEffect(() => {
         if (inputRef.current) {
@@ -61,7 +61,7 @@ const useReplyForm = (postId: ResId, parentId: ResId, toggleView: ConsumerFn) =>
         setCommentData({ ...commentInput, text: eventValue });
     };
 
-    const addNewComment = usePostComment(postId);
+    const addNewComment = usePostComment({ postId });
 
     /**
      * Handles the submission of the comment.

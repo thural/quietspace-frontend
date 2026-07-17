@@ -14,6 +14,10 @@ const useStyles = createUseStyles((theme: Theme) => ({
 
   controls: {
     justifyContent: 'flex-end'
+  },
+
+  commentInput: {
+    width: '100%'
   }
 }));
 

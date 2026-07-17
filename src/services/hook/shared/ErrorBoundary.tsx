@@ -17,7 +17,7 @@ import { GenericWrapper } from '@/types/sharedComponentTypes';
 const ErrorFallback: React.FC<FallbackProps> = ({ error, resetErrorBoundary }) => (
     <div role="alert">
         <p>Something went wrong:</p>
-        <pre>{error.message}</pre>
+        <pre>{(error as Error).message}</pre>
         <button onClick={resetErrorBoundary}>Try again</button>
     </div>
 );

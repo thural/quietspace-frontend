@@ -5,7 +5,7 @@ import { GenericWrapper } from "@/types/sharedComponentTypes";
 
 interface TextInputStyledProps extends GenericWrapper {
     name: string,
-    value: string | number,
+    value?: string | number,
     handleChange: ConsumerFn,
     placeholder?: string,
     maxLength?: string,

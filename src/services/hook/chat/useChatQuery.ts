@@ -71,7 +71,7 @@ const useChatQuery = () => {
             createDate: String(new Date()),
             userIds: [user.id, clickedUser.id],
             recentMessage: newMessage,
-            members: [user, clickedUser],
+            members: [{ ...user, isFollower: null, isFollowing: null }, clickedUser],
             updateDate: String(new Date()),
             version: 1
         };
@@ -119,7 +119,7 @@ const useChatQuery = () => {
     const handleInputFocus = () => setFocused(true); // Focus input
 
     // Refs for managing focus and input
-    const resultListRef = useRef<HTMLDivElement>(null);
+    const resultListRef = useRef<HTMLDivElement>(null!);
     const handleInputBlur = (event: React.FocusEvent) => {
         if (resultListRef.current && resultListRef.current.contains(event.relatedTarget as Node)) {
             return; // Prevent losing focus if clicking inside results
@@ -127,7 +127,7 @@ const useChatQuery = () => {
         setFocused(false); // Otherwise, lose focus
     };
 
-    const searchInputRef = useRef<HTMLDivElement>(null);
+    const searchInputRef = useRef<HTMLDivElement>(null!);
     const appliedStyle = focused ? { display: 'flex' } : { display: 'none' }; // Conditional styling for visibility
     const inputProps = { handleInputFocus, handleInputBlur, handleKeyDown, handleInputChange, searchInputRef, resultListRef };
 

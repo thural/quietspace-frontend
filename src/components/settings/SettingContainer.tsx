@@ -87,7 +87,7 @@ function SettingsContainer() {
                                     name="bio"
                                     minHeight="5rem"
                                     handleChange={handleChange}
-                                    value={settings.bio}
+                                    value={settings.bio ?? ''}
                                 /> {/* Input for bio */}
                             </BoxStyled>
                         </SettingsPanel>

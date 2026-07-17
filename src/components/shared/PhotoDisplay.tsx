@@ -39,7 +39,7 @@ const PhotoDisplay: React.FC<PhotoDisplayProps> = ({ photoResponse }) => {
         <div>
             {photoData ? (
                 // Render the image if photoData is available
-                <Image radius="md" src={photoData} alt={photoResponse.name} />
+                <Image radius="md" src={photoData} alt={photoResponse?.name ?? ''} />
             ) : (
                 // Render a fallback message if no photo data is available
                 <p>No photo available</p>
