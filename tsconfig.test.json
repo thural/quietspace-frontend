@@ -1,14 +1,51 @@
 {
-    "extends": "./tsconfig.json",
     "compilerOptions": {
+        "target": "ES2020",
+        "useDefineForClassFields": true,
+        "lib": ["ES2020", "DOM", "DOM.Iterable"],
         "module": "node16",
         "moduleResolution": "node16",
+        "skipLibCheck": true,
+        "ignoreDeprecations": "6.0",
+        "allowImportingTsExtensions": true,
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "moduleDetection": "force",
+        "noEmit": true,
+        "jsx": "react-jsx",
+        "strict": true,
+        "noUnusedLocals": false,
+        "noUnusedParameters": false,
+        "noFallthroughCasesInSwitch": true,
+        "baseUrl": ".",
+        "paths": {
+            "@/*": ["src/*"],
+            "@components/*": ["src/components/*"],
+            "@shared/*": ["src/components/shared/*"],
+            "@hooks/*": ["src/hooks/*"],
+            "@utils/*": ["src/utils/*"]
+        },
         "esModuleInterop": true,
         "allowSyntheticDefaultImports": true,
+        "forceConsistentCasingInFileNames": true,
         "types": [
             "jest",
             "node",
             "@testing-library/jest-dom"
+        ],
+        "typeRoots": [
+            "./node_modules/@types",
+            "./src/__mocks__"
         ]
-    }
+    },
+    "include": [
+        "src",
+        "src/**/*",
+        "src/__mocks__/**/*.d.ts",
+        "test/**/*"
+    ],
+    "exclude": [
+        "node-modules",
+        "**/*.spec.ts"
+    ]
 }

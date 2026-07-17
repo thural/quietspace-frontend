@@ -17,7 +17,7 @@ module.exports = {
 
     // Transform configurations
     transform: {
-        '^.+\\.tsx?$': ['ts-jest', { useESM: true }], // Ensure this is included
+        '^.+\\.tsx?$': ['ts-jest', { useESM: true, tsconfig: 'tsconfig.test.json' }], // Ensure this is included
     },
 
     // Test file patterns
