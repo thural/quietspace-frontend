@@ -107,8 +107,7 @@ QuietSpace-Frontend/
   "dev": "vite --port 5000",
   "build": "tsc -b && vite build",
   "test": "jest",
-  "lint": "eslint .",
-  "serve-json": "json-server --watch db.json --port 4000"
+  "lint": "eslint ."
 }
 ```
 
