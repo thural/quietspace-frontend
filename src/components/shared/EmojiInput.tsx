@@ -25,7 +25,7 @@ export const styles = createUseStyles((theme: Theme) => ({
         color: theme.colors.textMax,
         padding: '0.5rem 0',
         '&::placeholder': {
-            color: theme.colors.textLight,
+            color: theme.colors.textSecondary,
         },
     },
     emojiButton: {
