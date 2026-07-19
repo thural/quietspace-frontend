@@ -27,7 +27,17 @@ export default defineConfig({
     port: 5000,
     watch: {
       usePolling: true
-    }
+    },
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8080',
+        changeOrigin: true,
+      },
+      '/ws': {
+        target: 'http://localhost:8080',
+        ws: true,
+      },
+    },
   },
   build: {
     outDir: './public',

@@ -1,5 +1,4 @@
-const BACKEND_URL = `http://localhost:8080`;
-const BASE_URL = BACKEND_URL + "/api/v1";
+const BASE_URL = "/api/v1";
 const AUTH_URL = BASE_URL + "/auth";
 
 export const USER_PATH = BASE_URL + "/users";

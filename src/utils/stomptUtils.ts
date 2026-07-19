@@ -18,10 +18,10 @@ export interface ExtendedClient extends Client {
 /**
  * Creates a new STOMP client.
  * 
- * @param {string} [wsUrl='http://localhost:8080/ws'] - The WebSocket URL to connect to.
+ * @param {string} [wsUrl='/ws'] - The WebSocket URL to connect to.
  * @returns {ExtendedClient} - The created STOMP client.
  */
-export const createStompClient = (wsUrl: string = 'http://localhost:8080/ws'): ExtendedClient => {
+export const createStompClient = (wsUrl: string = '/ws'): ExtendedClient => {
     const socket = new SockJS(wsUrl);
     return over(socket) as ExtendedClient;
 };

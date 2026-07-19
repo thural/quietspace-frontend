@@ -57,10 +57,10 @@ export const useSocket = (): SocketHookReturn => {
     /**
      * Create a new SockJS WebSocket client.
      * 
-     * @param {string} [url='http://localhost:8080/ws'] - WebSocket server URL.
+     * @param {string} [url='/ws'] - WebSocket server URL.
      * @returns {Client} - STOMP client instance.
      */
-    const createClient = useCallback((url: string = 'http://localhost:8080/ws'): Client => {
+    const createClient = useCallback((url: string = '/ws'): Client => {
         try {
             const socket = new SockJS(url);
             return over(socket);
