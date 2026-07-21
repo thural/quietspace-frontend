@@ -1,51 +1,23 @@
-import { validateIsNotUndefined } from "@/utils/validations";
-import { useQueryClient } from "@tanstack/react-query";
-import { UserPage, UserProfileResponse, UserResponse } from "../schemas/user";
-import { ResId } from "../schemas/common";
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { fetchUser, fetchUserById, fetchToggleFollow } from '../requests/userRequests';
+import { JwtToken, ResId } from '../schemas/common';
 
+export const useUser = (token: JwtToken) => {
+  return useQuery({
+    queryKey: ['user', token],
+    queryFn: () => fetchUser(token),
+  });
+};
 
+export const useUserById = (userId: ResId, token: JwtToken) => {
+  return useQuery({
+    queryKey: ['user', userId],
+    queryFn: () => fetchUserById(userId, token),
+  });
+};
 
-const useUserQueries = () => {
-
-    const getSignedUser = (): UserResponse | undefined | UserProfileResponse => {
-        const queryClient = useQueryClient();
-        return queryClient.getQueryData(["user"]);
-    }
-
-    const getSignedUserElseThrow = (): UserProfileResponse => {
-        const queryClient = useQueryClient();
-        const user: UserProfileResponse | undefined = queryClient.getQueryData(["user"]);
-        return validateIsNotUndefined({ user }).user;
-    }
-
-    const getFollowingsByUserId = (userId: ResId): UserPage | undefined => {
-        const queryClient = useQueryClient();
-        return queryClient.getQueryData(["followings", { id: userId }]);
-    }
-
-    const getFollowersByUserId = (userId: ResId): UserPage | undefined => {
-        const queryClient = useQueryClient();
-        return queryClient.getQueryData(["followers", { id: userId }]);
-    }
-
-    const getFollowingsByUser = (userId: ResId): UserPage | undefined => {
-        const queryClient = useQueryClient();
-        return queryClient.getQueryData(["followings", { id: userId }]);
-    }
-
-    const getFollowersByUser = (userId: ResId): UserPage | undefined => {
-        const queryClient = useQueryClient();
-        return queryClient.getQueryData(["followers", { id: userId }]);
-    }
-
-    return {
-        getSignedUser,
-        getSignedUserElseThrow,
-        getFollowingsByUserId,
-        getFollowersByUserId,
-        getFollowingsByUser,
-        getFollowersByUser
-    }
-}
-
-export default useUserQueries
+export const useToggleFollow = () => {
+    return useMutation({
+        mutationFn: ({ userId, token }: { userId: ResId, token: JwtToken }) => fetchToggleFollow(userId, token),
+    });
+};

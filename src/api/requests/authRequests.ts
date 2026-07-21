@@ -1,29 +1,29 @@
 import { ACTIVATE_ACCOUNT, LOGIN_URL, LOGOUT_URL, REFRESH_TOKEN, RESEND_CODE, SIGNUP_URL } from "../../constants/apiPath";
-import { getWrappedApiResponse } from "./fetchApiUtils";
+import apiClient from "../client";
 import { AuthRequest, AuthResponse, RefreshTokenResponse, RegisterRequest } from "../schemas/auth";
 import { JwtToken } from "../schemas/common";
 
 
-export const fetchSignup = async (body: RegisterRequest): Promise<Response> => (
-    await getWrappedApiResponse(SIGNUP_URL, 'POST', body, null)
+export const fetchSignup = async (body: RegisterRequest): Promise<any> => (
+    await apiClient.post(SIGNUP_URL, body)
 );
 
 export const fetchLogin = async (body: AuthRequest): Promise<AuthResponse> => (
-    await getWrappedApiResponse(LOGIN_URL, 'POST', body, null)
-).json();
+    await apiClient.post(LOGIN_URL, body)
+);
 
-export const fetchLogout = async (token: JwtToken): Promise<Response> => (
-    await getWrappedApiResponse(LOGOUT_URL, 'POST', null, token)
+export const fetchLogout = async (token: JwtToken): Promise<any> => (
+    await apiClient.post(LOGOUT_URL, {}, { headers: { Authorization: `Bearer ${token}` } })
 );
 
 export const fetchAccessToken = async (token: JwtToken): Promise<RefreshTokenResponse> => (
-    await getWrappedApiResponse(REFRESH_TOKEN, 'POST', null, token)
-).json();
-
-export const fetchActivation = async (code: string): Promise<Response> => (
-    await getWrappedApiResponse(ACTIVATE_ACCOUNT + `?token=${code}`, 'POST', null, null)
+    await apiClient.post(REFRESH_TOKEN, {}, { headers: { Authorization: `Bearer ${token}` } })
 );
 
-export const fetchResendCode = async (email: string): Promise<Response> => (
-    await getWrappedApiResponse(RESEND_CODE + `?email=${email}`, 'POST', null, null)
+export const fetchActivation = async (code: string): Promise<any> => (
+    await apiClient.post(ACTIVATE_ACCOUNT, null, { params: { token: code } })
+);
+
+export const fetchResendCode = async (email: string): Promise<any> => (
+    await apiClient.post(RESEND_CODE, null, { params: { email } })
 );
