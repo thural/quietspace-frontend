@@ -1,0 +1,16 @@
+import { renderHook } from '@testing-library/react';
+import { useUser } from '@/api/queries/userQueries';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import React from 'react';
+
+const queryClient = new QueryClient();
+const wrapper = ({ children }: { children: React.ReactNode }) => (
+  <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+);
+
+describe('userQueries', () => {
+    it('should initialize useUser hook', () => {
+        const { result } = renderHook(() => useUser('fake-token'), { wrapper });
+        expect(result.current.isLoading).toBe(true);
+    });
+});
