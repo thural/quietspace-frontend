@@ -17,8 +17,8 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 });
 
 apiClient.interceptors.response.use(
-  (response) => response.data,
-  (error) => {
+  (response: any) => response.data,
+  (error: any) => {
     if (error.response?.status === 401) {
       // Handle global 401 (e.g., redirect to login or clear token)
       localStorage.removeItem('token');

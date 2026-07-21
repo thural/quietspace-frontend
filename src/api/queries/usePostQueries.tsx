@@ -64,5 +64,3 @@ const usePostQueries = () => {
 
 export default usePostQueries
 
-
-

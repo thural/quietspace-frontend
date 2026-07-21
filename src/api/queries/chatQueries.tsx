@@ -1,90 +1,67 @@
+import { Page } from "@/api/schemas/common";
+import { ResId } from "@/api/schemas/common";
 import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { getInitInfinitePagesObject } from "@/utils/dataTemplates";
-import { filterPageContentById, isPageIncludesEntity, pushToPageContent, setEntityContentSeen, transformInfinetePages } from "@/utils/dataUtils";
+import {
+    filterPageContentById,
+    isPageIncludesEntity,
+    isPageMatchesByNumber,
+    pushToPageContent,
+    transformInfinetePages,
+    updateEntityContent
+} from "@/utils/dataUtils";
 import { InfiniteData, useQueryClient } from "@tanstack/react-query";
-import { ChatEvent, ChatList, ChatResponse, MessageResponse, PagedMessage } from "../schemas/chat";
-import { Page } from "../schemas/common";
-import { ResId } from "../schemas/common";
+import { PostPage, PostResponse } from "../schemas/post";
 
 
 
-const chatQueries = () => {
+const usePostQueries = () => {
 
     const queryClient = useQueryClient();
 
-
-    const getChatsCache = (): Array<ChatResponse> | undefined => {
-        return queryClient.getQueryData(['chats']);
+    const getPosts = (): PostPage | undefined => {
+        return queryClient.getQueryData(["posts"]);
     }
 
-    const updateChatCache = (message: MessageResponse) => {
-        queryClient.setQueryData(['chats'], (oldData: ChatList) => {
-            return oldData.map(chat => {
-                if (chat.id !== message.chatId) return chat;
-                chat.recentMessage = message;
-                return chat;
-            });
-        });
+    const getPostsByUserId = (userId: ResId): PostPage | undefined => {
+        return queryClient.getQueryData(["posts", userId]);
     }
 
-    const updateInitChatCache = (chatBody: ChatResponse) => {
-        queryClient.setQueryData(['chats'], (oldData: ChatList) => {
-            return oldData.map(chat => {
-                if (chat.id === "-1") return chatBody;
-                else return chat;
-            });
-        });
+    const getPostById = (postId: ResId): PostResponse | undefined => {
+        return queryClient.getQueryData(["posts", postId]);
     }
 
-    const insertInitChatCache = (chatBody: ChatResponse) => {
-        queryClient.setQueryData(['chats'], (oldData: ChatList) => {
-            return [...oldData, chatBody];;
-        });
-    }
-
-    const removeChatCache = (chatEvent: ChatEvent) => {
-        const chatId = chatEvent.chatId;
-        queryClient.setQueryData(['chats'], (oldData: ChatList) => {
-            return oldData.filter(chat => chat.id !== chatId);
-        });
-    }
-
-    const insertMessageCache = (messageBody: MessageResponse) => {
-        const chatId = messageBody.chatId;
-        queryClient.setQueryData(["chats", chatId, 'messages'], (data: InfiniteData<PagedMessage>) => {
+    const insertPostCache = (post: PostResponse, queryKeys?: Array<string | ResId>) => {
+        queryClient.setQueryData((queryKeys ?? ['posts']), (data: InfiniteData<Page<PostResponse>>) => {
             const lastPageNumber = data.pages[0]?.page.number;
-            const predicate = (page: Page<MessageResponse>) => page.page.number === lastPageNumber;
-            if (data !== undefined) return pushToPageContent(data, messageBody, predicate);
-            else return getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [messageBody]);
+            const predicate = (page: Page<PostResponse>) => isPageMatchesByNumber(page, lastPageNumber);
+            if (data !== undefined) return pushToPageContent(data, post, predicate);
+            else return getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [post]);
         });
     }
 
-    const deleteMessageCache = (chatEvent: ChatEvent) => {
-        const chatId = chatEvent.chatId;
-        queryClient.setQueryData(["chats", chatId, 'messages'], (oldData: InfiniteData<PagedMessage>) => {
-            return transformInfinetePages(oldData, chatEvent.messageId as ResId, isPageIncludesEntity, filterPageContentById)
+    const updatePostCache = (post: PostResponse, queryKeys?: Array<string | ResId>) => {
+        queryClient.setQueryData((queryKeys ?? ['posts']), (data: InfiniteData<Page<PostResponse>>) => {
+            return transformInfinetePages(data, post.id, isPageIncludesEntity, updateEntityContent, post);
         });
     }
 
-    const setMessageSeenCache = (chatEvent: ChatEvent) => {
-        const { messageId, chatId } = chatEvent;
-        queryClient.setQueryData(["chats", chatId, 'messages'], (data: InfiniteData<PagedMessage>) => {
-            return transformInfinetePages(data, messageId as ResId, isPageIncludesEntity, setEntityContentSeen);
+    const deletePostCache = (postId: ResId, queryKeys?: Array<string | ResId>) => {
+        queryClient.setQueryData((queryKeys ?? ['posts']), (oldData: InfiniteData<Page<PostResponse>>) => {
+            return transformInfinetePages(oldData, postId, isPageIncludesEntity, filterPageContentById)
         });
     }
-
 
     return {
-        getChatsCache,
-        updateChatCache,
-        updateInitChatCache,
-        insertInitChatCache,
-        insertMessageCache,
-        deleteMessageCache,
-        setMessageSeenCache,
-        removeChatCache
+        getPostsByUserId,
+        updatePostCache,
+        getPosts,
+        getPostById,
+        insertPostCache,
+        deletePostCache
     }
 }
 
+export default usePostQueries
 
-export default chatQueries
+

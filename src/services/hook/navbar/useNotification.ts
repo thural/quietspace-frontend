@@ -1,5 +1,6 @@
 import chatQueries from "@/api/queries/chatQueries";
 import useUserQueries from "@/api/queries/userQueries";
+import { ChatResponse } from "@/api/schemas/chat";
 import { NotificationResponse } from "@/api/schemas/notification";
 import { useGetNotifications } from "@/services/data/useNotificationData";
 import { useMemo } from "react";
@@ -39,7 +40,8 @@ const useNotification = () => {
      */
     const hasUnreadChat = useMemo(() => {
         if (!chats) return false;
-        return chats.some(({ recentMessage }) => {
+        return chats.some((chat: ChatResponse) => {
+            const { recentMessage } = chat;
             return !recentMessage?.isSeen && recentMessage?.senderId !== user.id;
         });
     }, [chats]);
