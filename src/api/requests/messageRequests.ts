@@ -1,21 +1,21 @@
 import { MESSAGE_PATH } from "@/constants/apiPath";
-import { getWrappedApiResponse } from "./fetchApiUtils";
+import apiClient from "../client";
 import { JwtToken, ResId } from "../schemas/common";
 import { MessageRequest, MessageResponse, PagedMessage } from "../schemas/chat";
 
 
 export const fetchMessages = async (chatId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PagedMessage> => (
-    await getWrappedApiResponse(MESSAGE_PATH + `/chat/${chatId}` + (pageParams || ""), 'GET', null, token)
-).json();
+    await apiClient.get(MESSAGE_PATH + `/chat/${chatId}` + (pageParams || ""))
+);
 
 export const fetchCreateMessage = async (body: MessageRequest, token: JwtToken): Promise<MessageResponse> => (
-    await getWrappedApiResponse(MESSAGE_PATH, 'POST', body, token)
-).json();
+    await apiClient.post(MESSAGE_PATH, body)
+);
 
-export const fetchDeleteMessage = async (token: JwtToken, messageId: ResId): Promise<Response> => (
-    await getWrappedApiResponse(MESSAGE_PATH + `/${messageId}`, 'DELETE', null, token)
+export const fetchDeleteMessage = async (token: JwtToken, messageId: ResId): Promise<any> => (
+    await apiClient.delete(MESSAGE_PATH + `/${messageId}`)
 );
 
 export const fetchMessageById = async (chatId: ResId, messageId: ResId, token: JwtToken): Promise<MessageResponse> => (
-    await getWrappedApiResponse(MESSAGE_PATH + `/chat/${chatId}/message/${messageId}`, 'GET', null, token)
-).json();
+    await apiClient.get(MESSAGE_PATH + `/chat/${chatId}/message/${messageId}`)
+);
