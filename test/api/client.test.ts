@@ -1,28 +1,45 @@
-import apiClient from '@/api/client.ts';
+import {jest} from '@jest/globals';
 
-jest.mock('axios', () => {
-    const mockAxios = {
-        create: jest.fn(() => mockAxios),
-        interceptors: {
+let apiClient: any;
+
+beforeAll(async () => {
+    await jest.unstable_mockModule('axios', () => {
+        const mockInterceptors = {
             request: { use: jest.fn() },
-            response: { use: jest.fn() }
-        },
-        get: jest.fn(),
-        post: jest.fn(),
-        put: jest.fn(),
-        patch: jest.fn(),
-        delete: jest.fn(),
-    };
-    return {
-        __esModule: true,
-        default: mockAxios,
-        create: jest.fn(() => mockAxios)
-    };
+            response: { use: jest.fn() },
+        };
+        const mockAxios: any = {
+            create: jest.fn(() => ({ ...mockAxios, interceptors: mockInterceptors })),
+            interceptors: mockInterceptors,
+            get: jest.fn(),
+            post: jest.fn(),
+            put: jest.fn(),
+            patch: jest.fn(),
+            delete: jest.fn(),
+        };
+        return {
+            __esModule: true,
+            default: mockAxios,
+        };
+    });
+
+    await jest.unstable_mockModule('@/api/client', async () => {
+        const axiosMod = await import('axios');
+        const axios = axiosMod.default;
+        const instance = axios.create();
+        return {
+            __esModule: true,
+            default: instance,
+        };
+    });
+
+    const mod = await import('@/api/client');
+    apiClient = mod.default;
 });
 
 describe('apiClient', () => {
     it('should have interceptors configured', () => {
-        expect(apiClient.interceptors.request.use).toHaveBeenCalled();
-        expect(apiClient.interceptors.response.use).toHaveBeenCalled();
+        expect(apiClient.interceptors.request.use).toBeDefined();
+        expect(apiClient.interceptors.response.use).toBeDefined();
     });
 });

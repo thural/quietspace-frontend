@@ -1,18 +1,34 @@
+import {jest} from '@jest/globals';
 import {renderHook} from '@testing-library/react';
-import getSignedUser from '@/api/queries/useUserQueryCache.tsx';
-import {QueryClient, QueryClientProvider, QueryClientProviderProps} from '@tanstack/react-query';
 import React from 'react';
-import client from "@/api/client.ts";
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 
-const queryClient = new QueryClient();
+let useUserQueryCache: any;
+
+beforeAll(async () => {
+    await jest.unstable_mockModule('@/api/client', () => ({
+        __esModule: true,
+        default: {
+            get: jest.fn(),
+            post: jest.fn(),
+            interceptors: { request: { use: jest.fn() }, response: { use: jest.fn() } },
+        },
+    }));
+
+    const mod = await import('@/api/queries/useUserQueryCache');
+    useUserQueryCache = mod.default;
+});
+
+const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+});
 const wrapper = ({ children }: { children: React.ReactNode }) => (
-    <QueryClientProvider client={client}></QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 );
 
 describe('userQueries', () => {
     it('should initialize useUser hook', () => {
-        const {result} = renderHook(() => getSignedUser(), {wrapper});
-        expect(result.current.isLoading).toBe(true);
+        const {result} = renderHook(() => useUserQueryCache().getSignedUser(), {wrapper});
+        expect(result.current).toBeUndefined();
     });
 });
-
