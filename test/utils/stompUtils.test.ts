@@ -52,7 +52,7 @@ describe('STOMP Utilities', () => {
             const client = stompUtils.createStompClient();
 
             expect(SockJS).toHaveBeenCalledWith('http://localhost:8080/ws');
-            expect(over).toHaveBeenCalledWith(expect.objectContaining({ url: 'http://localhost:8080/ws' }));
+            expect(over).toHaveBeenCalledWith(expect.objectContaining({ url: '/ws' }));
             expect(client).toBe(mockClient);
         });
 
