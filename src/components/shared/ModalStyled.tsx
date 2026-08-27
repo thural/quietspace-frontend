@@ -1,5 +1,5 @@
-import { GenericWrapperWithRef } from "@/types/sharedComponentTypes";
-import { createUseStyles, Theme } from "react-jss";
+import {GenericWrapperWithRef} from "@/types/sharedComponentTypes";
+import {createUseStyles, Theme} from "react-jss";
 import FlexStyled from "./FlexStyled";
 
 const ModalStyled: React.FC<GenericWrapperWithRef> = ({ children, ...props }) => {

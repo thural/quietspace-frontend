@@ -1,12 +1,12 @@
-import { UserList, UserPage } from "@/api/schemas/user";
+import {UserList, UserPage} from "@/api/schemas/user";
 import BoxStyled from "@/components/shared/BoxStyled";
 import InfinateScrollContainer from "@/components/shared/InfinateScrollContainer";
 import LoaderStyled from "@/components/shared/LoaderStyled";
 import Typography from "@/components/shared/Typography";
 import styles from "@/styles/profile/userListStyles";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
-import { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import React, { JSXElementConstructor } from "react";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
+import {InfiniteData, UseInfiniteQueryResult} from "@tanstack/react-query";
+import React, {JSXElementConstructor} from "react";
 
 /**
  * UserListProps interface.

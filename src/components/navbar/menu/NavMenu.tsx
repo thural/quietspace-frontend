@@ -1,11 +1,11 @@
 import Clickable from "@/components/shared/Clickable";
 import ListMenu from "@/components/shared/ListMenu";
-import CustomLink, { CustomLinkProps } from "@/components/shared/routes/CustomLink";
+import CustomLink, {CustomLinkProps} from "@/components/shared/routes/CustomLink";
 import useTheme from "@/services/hook/shared/useTheme";
-import { Switch } from "@mantine/core";
-import { PiBookmarkSimple, PiClockCounterClockwise, PiGearSix, PiMoon, PiSignOut, PiSun } from "react-icons/pi";
-import { RiMenu3Fill } from "react-icons/ri";
-import { createUseStyles } from "react-jss";
+import {Switch} from "@mantine/core";
+import {PiBookmarkSimple, PiClockCounterClockwise, PiGearSix, PiMoon, PiSignOut, PiSun} from "react-icons/pi";
+import {RiMenu3Fill} from "react-icons/ri";
+import {createUseStyles} from "react-jss";
 
 /**
  * Custom styles for the NavMenu component.

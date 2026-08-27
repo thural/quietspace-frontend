@@ -1,8 +1,8 @@
-import { UserResponse } from "@/api/schemas/user";
-import { useToggleFollow } from "@/services/data/useUserData";
+import {UserResponse} from "@/api/schemas/user";
+import {useToggleFollow} from "@/services/data/useUserData";
 import LightButton from "@components/shared/buttons/LightButton";
 import React from "react";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 
 interface FollowToggleProps extends GenericWrapper {
     user: UserResponse

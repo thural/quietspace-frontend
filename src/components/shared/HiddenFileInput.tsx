@@ -1,5 +1,5 @@
-import { GenericWrapper } from "@/types/sharedComponentTypes";
-import React, { ChangeEvent, JSXElementConstructor } from "react";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
+import React, {ChangeEvent, JSXElementConstructor} from "react";
 
 interface HiddenFileInputProps extends GenericWrapper {
     onFileChange: (e: ChangeEvent<HTMLInputElement>) => void

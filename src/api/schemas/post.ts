@@ -1,7 +1,7 @@
-import { z } from "zod";
-import { BaseSchema, PageContentSchema, PageSchema, ResIdSchema } from "./common";
-import { ReactionResponseSchema } from "./reaction";
-import { PhotoResponseSchema } from "./photo";
+import {z} from "zod";
+import {BaseSchema, PageContentSchema, PageSchema, ResIdSchema} from "./common";
+import {ReactionResponseSchema} from "./reaction";
+import {PhotoResponseSchema} from "./photo";
 
 export const VoteBodySchema = z.object({
     userId: ResIdSchema,

@@ -1,5 +1,5 @@
 import ChatContainer from "@/components/chat/ChatContainer";
-import { Outlet } from "react-router-dom";
+import {Outlet} from "react-router-dom";
 
 const ChatPage = () => {
     return <ChatContainer>

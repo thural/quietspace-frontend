@@ -1,21 +1,31 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { fetchBlockUserById, fetchFollowers, fetchFollowings, fetchSaveSettings, fetchToggleFollow, fetchUploadPhoto, fetchUser, fetchUserById, fetchUsersByQuery } from "@/api/requests/userRequests";
-import { ResId } from "@/api/schemas/common";
-import { ProfileSettingsRequest, ProfileSettingsResponse, UserPage, UserResponse } from "@/api/schemas/user";
-import { ConsumerFn } from "@/types/genericTypes";
-import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "../store/zustand";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {
+    fetchBlockUserById,
+    fetchFollowers,
+    fetchFollowings,
+    fetchSaveSettings,
+    fetchToggleFollow,
+    fetchUploadPhoto,
+    fetchUser,
+    fetchUserById,
+    fetchUsersByQuery
+} from "@/api/requests/userRequests";
+import {ResId} from "@/api/schemas/common";
+import {ProfileSettingsRequest, ProfileSettingsResponse, UserPage, UserResponse} from "@/api/schemas/user";
+import {ConsumerFn} from "@/types/genericTypes";
+import {buildPageParams, getNextPageParam} from "@/utils/fetchUtils";
+import {useInfiniteQuery, useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {useAuthStore} from "../store/zustand";
 
 
 export const useGetCurrentUser = () => {
 
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useQuery({
         queryKey: ["user"],
         queryFn: async (): Promise<UserResponse> => {
-            return await fetchUser(authData.accessToken);
+            return await fetchUser();
         },
         enabled: isAuthenticated,
         staleTime: Infinity,
@@ -29,14 +39,13 @@ export const useGetCurrentUser = () => {
 export const useQueryUsers = (callBackFunc?: ConsumerFn) => {
 
 
-    const { getSignedUser } = useUserQueries();
+    const { getSignedUser } = useUserQueryCache();
     const signedUser = getSignedUser();
 
     if (signedUser === undefined) {
         throw new Error("could not perform user query, userId is undefined, ");
     }
 
-    const { data: authData } = useAuthStore();
 
     const onSuccess = (pagedData: UserPage) => {
         console.log("user query success:", pagedData);
@@ -50,7 +59,7 @@ export const useQueryUsers = (callBackFunc?: ConsumerFn) => {
 
     return useMutation({
         mutationFn: async (inputText: string): Promise<UserPage> => {
-            return await fetchUsersByQuery(inputText, authData.accessToken);
+            return await fetchUsersByQuery(inputText);
         },
         onSuccess,
         onError,
@@ -60,12 +69,11 @@ export const useQueryUsers = (callBackFunc?: ConsumerFn) => {
 
 export const useGetUserById = (userId: ResId) => {
 
-    const { data: authData } = useAuthStore();
 
     return useQuery({
         queryKey: ["users", userId],
         queryFn: async (): Promise<UserResponse> => {
-            return await fetchUserById(userId, authData.accessToken);
+            return await fetchUserById(userId);
         },
         staleTime: Infinity,
         gcTime: Infinity,
@@ -76,13 +84,13 @@ export const useGetUserById = (userId: ResId) => {
 
 
 export const useGetFollowers = (userId: ResId) => {
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useInfiniteQuery({
         queryKey: ["users", "followers", userId],
         queryFn: async ({ pageParam }): Promise<UserPage> => {
             const pageParams = buildPageParams(pageParam, 9);
-            return await fetchFollowers(userId, authData.accessToken, pageParams);
+            return await fetchFollowers(userId, pageParams);
         },
         initialPageParam: 0,
         getNextPageParam,
@@ -97,13 +105,13 @@ export const useGetFollowers = (userId: ResId) => {
 
 export const useGetFollowings = (userId: ResId) => {
 
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useInfiniteQuery({
         queryKey: ["users", "followings", userId],
         queryFn: async ({ pageParam }): Promise<UserPage> => {
             const pageParams = buildPageParams(pageParam, 9);
-            return await fetchFollowings(userId, authData.accessToken, pageParams);
+            return await fetchFollowings(userId, pageParams);
         },
         initialPageParam: 0,
         getNextPageParam,
@@ -119,7 +127,6 @@ export const useGetFollowings = (userId: ResId) => {
 export const useToggleFollow = (userId: ResId) => {
 
     const queryClient = useQueryClient();
-    const { data: authData } = useAuthStore();
 
     const onSuccess = (data: Response) => {
         console.log("toggle follow success response:", data);
@@ -132,7 +139,7 @@ export const useToggleFollow = (userId: ResId) => {
 
     return useMutation({
         mutationFn: async (userId: ResId) => {
-            return await fetchToggleFollow(userId, authData.accessToken);
+            return await fetchToggleFollow(userId);
         },
         onSuccess,
         onError,
@@ -142,7 +149,6 @@ export const useToggleFollow = (userId: ResId) => {
 export const useBlockUser = (userId: ResId) => {
 
     const queryClient = useQueryClient();
-    const { data: authData } = useAuthStore();
 
     const onSuccess = (data: Response) => {
         console.log("block user response:", data);
@@ -156,7 +162,7 @@ export const useBlockUser = (userId: ResId) => {
 
     return useMutation({
         mutationFn: async (userId: ResId) => {
-            return await fetchBlockUserById(userId, authData.accessToken);
+            return await fetchBlockUserById(userId);
         },
         onSuccess,
         onError,
@@ -166,7 +172,6 @@ export const useBlockUser = (userId: ResId) => {
 export const useSaveProfileSettings = (_userId: ResId) => {
 
     const queryClient = useQueryClient();
-    const { data: authData } = useAuthStore();
 
     const onSuccess = (data: ProfileSettingsResponse) => {
         console.log("save profile settings success response:", data);
@@ -179,7 +184,7 @@ export const useSaveProfileSettings = (_userId: ResId) => {
 
     return useMutation({
         mutationFn: async (settingsForm: ProfileSettingsRequest) => {
-            return await fetchSaveSettings(settingsForm, authData.accessToken);
+            return await fetchSaveSettings(settingsForm);
         },
         onSuccess,
         onError,
@@ -189,7 +194,6 @@ export const useSaveProfileSettings = (_userId: ResId) => {
 export const useUploadProfilePhoto = (toggleForm: ConsumerFn) => {
 
     const queryClient = useQueryClient();
-    const { data: authData } = useAuthStore();
 
     const onSuccess = (data: string) => {
         console.log("upload profile photo success response:", data);
@@ -205,7 +209,7 @@ export const useUploadProfilePhoto = (toggleForm: ConsumerFn) => {
 
     return useMutation({
         mutationFn: async (formData: FormData) => {
-            return await fetchUploadPhoto(formData, authData.accessToken);
+            return await fetchUploadPhoto(formData);
         },
         onSuccess,
         onError,

@@ -1,6 +1,6 @@
-import { PostResponse } from "@/api/schemas/post";
+import {PostResponse} from "@/api/schemas/post";
 import FlexStyled from "@/components/shared/FlexStyled";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 import CommentToggle from "./CommentToggle";
 import DislikeToggle from "./DislikeToggle";
 import LikeToggle from "./LikeToggle";

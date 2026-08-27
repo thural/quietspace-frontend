@@ -1,5 +1,5 @@
-import { z } from 'zod';
-import { BaseSchema } from './common';
+import {z} from 'zod';
+import {BaseSchema} from './common';
 
 export const PhotoResponseSchema = BaseSchema.extend({
     name: z.string(),

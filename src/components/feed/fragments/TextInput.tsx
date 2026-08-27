@@ -1,6 +1,6 @@
 import TextAreaStyled from "@/components/shared/TextAreaStyled";
 import useStyles from "@/styles/feed/textInputStyles";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 
 /**
  * Props for the TextInput component.

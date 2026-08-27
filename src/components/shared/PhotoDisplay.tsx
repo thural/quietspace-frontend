@@ -1,6 +1,6 @@
-import { PhotoResponse } from '@/api/schemas/photo';
-import { Image } from '@mantine/core';
-import { useEffect, useState } from 'react';
+import {PhotoResponse} from '@/api/schemas/photo';
+import {Image} from '@mantine/core';
+import {useEffect, useState} from 'react';
 
 /**
  * PhotoDisplayProps interface.

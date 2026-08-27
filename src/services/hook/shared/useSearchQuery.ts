@@ -1,5 +1,5 @@
-import { UserResponse } from "@/api/schemas/user";
-import React, { useCallback, useState } from 'react';
+import {UserResponse} from "@/api/schemas/user";
+import React, {useCallback, useState} from 'react';
 
 /**
  * Custom hook to manage a search query with optional debouncing and minimum length requirements.

@@ -1,5 +1,5 @@
-import { jest, beforeEach, afterEach, describe, it, expect } from '@jest/globals';
-import type { ExtendedClient } from '@/utils/stomptUtils';
+import {beforeEach, describe, expect, it, jest} from '@jest/globals';
+import type {ExtendedClient} from '@/utils/stomptUtils';
 
 let SockJS: jest.Mock;
 let over: jest.Mock;

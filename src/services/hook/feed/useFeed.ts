@@ -1,6 +1,6 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { useGetPagedPosts } from "@/services/data/usePostData";
-import { useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {useGetPagedPosts} from "@/services/data/usePostData";
+import {useState} from "react";
 
 /**
  * Custom hook for managing the state and logic of a feed.
@@ -16,7 +16,7 @@ import { useState } from "react";
  * }} - An object containing the feed state and handler functions.
  */
 export const useFeed = () => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
     const posts = useGetPagedPosts();
 

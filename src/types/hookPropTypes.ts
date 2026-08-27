@@ -1,5 +1,5 @@
-import { ChatResponse } from "@/api/schemas/chat";
-import { AnyFunction, ErrorFunction } from "./genericTypes";
+import {ChatResponse} from "@/api/schemas/chat";
+import {AnyFunction, ErrorFunction} from "./genericTypes";
 
 
 export interface JwtAuthProps {

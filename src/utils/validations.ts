@@ -1,14 +1,14 @@
 import {
-    assertIsNotUndefined,
+    assertIsArray,
+    assertIsBoolean,
+    assertIsDate,
+    assertIsFunction,
     assertIsNotNull,
     assertIsNotNullish,
-    assertIsString,
+    assertIsNotUndefined,
     assertIsNumber,
-    assertIsBoolean,
     assertIsObject,
-    assertIsArray,
-    assertIsFunction,
-    assertIsDate,
+    assertIsString,
     assertIsSymbol
 } from './assertions';
 

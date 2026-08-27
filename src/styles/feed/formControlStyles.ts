@@ -1,4 +1,4 @@
-import { createUseStyles, Theme } from "react-jss";
+import {createUseStyles, Theme} from "react-jss";
 
 
 export const useStyles = createUseStyles((theme: Theme) => (

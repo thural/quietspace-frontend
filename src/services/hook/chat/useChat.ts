@@ -1,9 +1,9 @@
-import { ResId } from "@/api/schemas/common";
-import { useDeleteChat, useGetChats, useGetMessagesByChatId } from "@/services/data/useChatData";
-import { useAuthStore } from "@/services/store/zustand";
-import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useState } from "react";
-import { useChatMessaging } from "./useChatMessaging";
+import {ResId} from "@/api/schemas/common";
+import {useDeleteChat, useGetChats, useGetMessagesByChatId} from "@/services/data/useChatData";
+import {useAuthStore} from "@/services/store/zustand";
+import {useQueryClient} from "@tanstack/react-query";
+import {useCallback, useState} from "react";
+import {useChatMessaging} from "./useChatMessaging";
 
 /**
  * Custom hook to manage chat functionality.
@@ -24,12 +24,12 @@ import { useChatMessaging } from "./useChatMessaging";
  * @returns {boolean} isError - Indicates if there was an error in fetching messages.
  * @returns {boolean} isLoading - Indicates if messages are currently being loaded.
  * @returns {boolean} isInputEnabled - Indicates if the input is enabled for sending messages.
- * @returns {function} handeSendMessgae - Function to handle sending a message.
+ * @returns {function} handeSendMessage - Function to handle sending a message.
  * @returns {function} handleInputChange - Function to handle changes in the message input.
  * @returns {function} handleDeleteChat - Function to handle deleting the current chat.
  */
 
-export const useChat = (chatId: ResId) => {
+export const useChat = (chatId: ResId): object => {
     const { data: { userId: senderId } } = useAuthStore();
     const { sendMessage, isClientConnected } = useChatMessaging();
 
@@ -64,7 +64,7 @@ export const useChat = (chatId: ResId) => {
      * Sends a message to the recipient.
      * @throws {Error} If recipientId is undefined.
      */
-    const handeSendMessgae = () => {
+    const handeSendMessage = () => {
         if (!recipientId) throw new Error("recipientId is undefined");
         sendMessage({ recipientId, text });
         console.log("message sent: ", { recipientId, text })
@@ -119,7 +119,7 @@ export const useChat = (chatId: ResId) => {
         isError,
         isLoading,
         isInputEnabled,
-        handeSendMessgae,
+        handeSendMessage: handeSendMessage,
         handleInputChange,
         handleDeleteChat,
     };

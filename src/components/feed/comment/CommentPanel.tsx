@@ -1,8 +1,8 @@
-import { ResId } from "@/api/schemas/common";
+import {ResId} from "@/api/schemas/common";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import FlexStyled from "@/components/shared/FlexStyled";
 import LoaderStyled from "@/components/shared/LoaderStyled";
-import { useGetComments } from "@/services/data/useCommentData";
+import {useGetComments} from "@/services/data/useCommentData";
 import styles from "@/styles/feed/commentPanelStyles";
 import CommentBox from "./Comment";
 import CommentReply from "./CommentReply";

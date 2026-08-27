@@ -1,4 +1,4 @@
-import { GenericWrapperWithRef } from "@/types/sharedComponentTypes";
+import {GenericWrapperWithRef} from "@/types/sharedComponentTypes";
 import withForwardedRefAndErrBoundary from "@/services/hook/shared/withForwardedRef";
 import styles from "@/styles/shared/formStyles";
 

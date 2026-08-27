@@ -1,6 +1,6 @@
 import Typography from "@/components/shared/Typography";
-import { ProcedureFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {ProcedureFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import FormStyled from "../shared/FormStyled";
 import LightButton from "../shared/buttons/LightButton";
 

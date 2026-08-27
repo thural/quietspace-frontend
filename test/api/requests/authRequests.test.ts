@@ -1,5 +1,5 @@
-import { fetchLogin } from '@/api/requests/authRequests';
-import apiClient from '@/api/client';
+import {fetchLogin} from '@/api/requests/authRequests.ts';
+import apiClient from '@/api/client.ts';
 
 jest.mock('@/api/client', () => ({
     post: jest.fn(),

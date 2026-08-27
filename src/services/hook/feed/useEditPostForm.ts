@@ -1,10 +1,10 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { ResId } from "@/api/schemas/common";
-import { PollRequest, PostRequest } from "@/api/schemas/post";
-import { useEditPost, useGetPostById } from "@/services/data/usePostData";
-import { ConsumerFn } from "@/types/genericTypes";
-import { toUpperFirstChar } from "@/utils/stringUtils";
-import { useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ResId} from "@/api/schemas/common";
+import {PollRequest, PostRequest} from "@/api/schemas/post";
+import {useEditPost, useGetPostById} from "@/services/data/usePostData";
+import {ConsumerFn} from "@/types/genericTypes";
+import {toUpperFirstChar} from "@/utils/stringUtils";
+import {useState} from "react";
 
 /**
  * Custom hook for managing the state and logic of an edit post form.
@@ -54,7 +54,7 @@ const useEditPostForm = (postId: ResId, toggleForm: ConsumerFn) => {
         setPostData({ ...postData, [name]: value });
     };
 
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const signedUser = getSignedUserElseThrow();
     const avatarPlaceholder = toUpperFirstChar(signedUser.username);
 

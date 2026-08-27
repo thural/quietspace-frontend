@@ -1,4 +1,4 @@
-import { ChangeEvent, useState } from "react";
+import {ChangeEvent, useState} from "react";
 
 export type UploadStatus = "idle" | "uploading" | "error" | "success";
 export type FetchCallback = (formData: FormData) => Promise<any>;

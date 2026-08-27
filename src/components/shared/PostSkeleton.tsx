@@ -1,4 +1,4 @@
-import { Skeleton } from "@mantine/core"
+import {Skeleton} from "@mantine/core"
 import BoxStyled from "./BoxStyled"
 
 const PostSkeleton = () => {

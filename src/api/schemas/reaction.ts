@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { BaseSchema, ResIdSchema, ContentTypeSchema } from "./common";
+import {z} from "zod";
+import {BaseSchema, ContentTypeSchema, ResIdSchema} from "./common";
 
 export const ReactionType = {
     LIKE: "LIKE",

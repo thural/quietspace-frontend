@@ -1,6 +1,6 @@
-import { ResId } from "@/api/schemas/common";
-import { ConsumerFn } from "@/types/genericTypes";
-import { useChatMessaging } from "./useChatMessaging";
+import {ResId} from "@/api/schemas/common";
+import {ConsumerFn} from "@/types/genericTypes";
+import {useChatMessaging} from "./useChatMessaging";
 import useMultiSelect from "../shared/useMultiSelect";
 import useFormInput from "../shared/useFormInput";
 

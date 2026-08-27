@@ -1,10 +1,10 @@
-import useUserQueries from "@/api/queries/userQueries";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
 import DefaultContainer from "@/components/shared/DefaultContainer";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
-import { useGetChats } from "@/services/data/useChatData";
+import {useGetChats} from "@/services/data/useChatData";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
 import styles from "@/styles/chat/chatContainerStyles";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import LoaderStyled from "../shared/LoaderStyled";
 import ChatSidebar from "./sidebar/ChatSidebar";
 
@@ -18,7 +18,7 @@ const ChatContainer: React.FC<GenericWrapper> = ({ children }) => {
     const classes = styles();
     let data;
 
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
 
     try {
         getSignedUserElseThrow();

@@ -1,11 +1,10 @@
-import { NotificationResponse } from "@/api/schemas/notification";
-import { NotificationType } from "@/api/schemas/notification";
+import {NotificationResponse, NotificationType} from "@/api/schemas/notification";
 import InfinateScrollContainer from "@/components/shared/InfinateScrollContainer";
-import { useGetNotifications } from "@/services/data/useNotificationData";
-import { Category, pickNotificationFilter } from "@/utils/notificationUtils";
+import {useGetNotifications} from "@/services/data/useNotificationData";
+import {Category, pickNotificationFilter} from "@/utils/notificationUtils";
 import Typography from "@components/shared/Typography";
-import { Center } from "@mantine/core";
-import { useParams } from "react-router-dom";
+import {Center} from "@mantine/core";
+import {useParams} from "react-router-dom";
 import CommentNotification from "../fragments/CommentNotification";
 import FollowNotification from "../fragments/FollowNotification";
 import PostNotification from "../fragments/PostNotification";

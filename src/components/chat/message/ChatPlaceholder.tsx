@@ -1,4 +1,4 @@
-import { PiChatsCircle } from "react-icons/pi"
+import {PiChatsCircle} from "react-icons/pi"
 import Placeholder from "./Placeholder"
 
 const ChatPlaceholder = ({ message = "start a chat" }) => {

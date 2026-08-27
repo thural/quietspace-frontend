@@ -1,6 +1,6 @@
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import BoxStyled from "@shared/BoxStyled";
-import { Link } from "react-router-dom";
+import {Link} from "react-router-dom";
 
 /**
  * Props for the NavItem component.

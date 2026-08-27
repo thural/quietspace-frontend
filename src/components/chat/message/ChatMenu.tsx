@@ -1,8 +1,8 @@
-import { ProcedureFn } from "@/types/genericTypes";
+import {ProcedureFn} from "@/types/genericTypes";
 import Clickable from "@shared/Clickable";
 import Conditional from "@shared/Conditional";
 import ListMenu from "@shared/ListMenu";
-import { PiDotsThreeVertical } from "react-icons/pi";
+import {PiDotsThreeVertical} from "react-icons/pi";
 
 /**
  * Props for the ChatMenu component.

@@ -1,4 +1,4 @@
-import { ResId } from "@/api/schemas/common";
+import {ResId} from "@/api/schemas/common";
 import FormControls from "@/components/feed/fragments/FormControls";
 import TextInput from "@/components/feed/fragments/TextInput";
 import TitleInput from "@/components/feed/fragments/TitleInput";
@@ -10,8 +10,8 @@ import ModalStyled from "@/components/shared/ModalStyled";
 import Typography from "@/components/shared/Typography";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import useEditPostForm from "@/services/hook/feed/useEditPostForm";
-import { ConsumerFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {ConsumerFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 
 /**
  * Props for the EditPostForm component.

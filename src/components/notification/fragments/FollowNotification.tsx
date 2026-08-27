@@ -1,7 +1,7 @@
 import FollowToggle from "@/components/shared/FollowToggle";
-import { useGetUserById } from "@/services/data/useUserData";
-import { NotificationItemProps } from "@/types/notificationTypes";
-import { useNavigate } from "react-router-dom";
+import {useGetUserById} from "@/services/data/useUserData";
+import {NotificationItemProps} from "@/types/notificationTypes";
+import {useNavigate} from "react-router-dom";
 import NotificationCard from "../base/NotificationCard";
 import NotificationSkeleton from "@/components/shared/NotificationSkeleton";
 

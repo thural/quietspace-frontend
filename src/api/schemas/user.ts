@@ -1,6 +1,6 @@
-import { z } from "zod";
-import { BaseSchema, PageContentSchema, PageSchema, ResIdSchema } from "./common";
-import { PhotoResponseSchema } from "./photo";
+import {z} from "zod";
+import {BaseSchema, PageContentSchema, PageSchema, ResIdSchema} from "./common";
+import {PhotoResponseSchema} from "./photo";
 
 export const StatusType = {
     ONLINE: "ONLINE",

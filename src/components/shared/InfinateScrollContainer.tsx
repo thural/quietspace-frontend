@@ -1,8 +1,8 @@
 import useWasSeen from "@/services/hook/common/useWasSeen";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
-import { ConsumerFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
-import { useEffect } from "react";
+import {ConsumerFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
+import {useEffect} from "react";
 import BoxStyled from "./BoxStyled";
 import Conditional from "./Conditional";
 import LoaderStyled from "./LoaderStyled";

@@ -1,9 +1,9 @@
-import chatQueries from "@/api/queries/chatQueries";
-import { ChatEvent, MessageResponse } from "@/api/schemas/chat"
+import useChatQueryCache from "@/api/queries/useChatQueryCache.tsx";
+import {ChatEvent, MessageResponse} from "@/api/schemas/chat"
 
 const chatHandler = () => {
 
-    const { deleteMessageCache, insertMessageCache, setMessageSeenCache, updateChatCache, removeChatCache } = chatQueries();
+    const { deleteMessageCache, insertMessageCache, setMessageSeenCache, updateChatCache, removeChatCache } = useChatQueryCache();
 
     const handleChatException = (event: ChatEvent) => {
         console.log("error on receiving message: ", event)

@@ -1,4 +1,4 @@
-import { LoadingOverlay } from "@mantine/core"
+import {LoadingOverlay} from "@mantine/core"
 
 const FullLoadingOverlay = ({ visible = true, radius = "sm", blur = 2 }) => {
 

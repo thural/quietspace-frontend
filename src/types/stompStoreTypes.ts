@@ -1,6 +1,6 @@
-import { ResId } from "@/api/schemas/common";
-import { StompHeaders, SubscribeCallback } from "@/api/schemas/websocket";
-import { Client } from "stompjs";
+import {ResId} from "@/api/schemas/common";
+import {StompHeaders, SubscribeCallback} from "@/api/schemas/websocket";
+import {Client} from "stompjs";
 
 export interface ExtendedClient extends Client {
     reconnect_delay?: number;

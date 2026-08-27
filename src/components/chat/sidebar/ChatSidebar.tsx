@@ -1,9 +1,9 @@
-import { ChatResponse } from "@/api/schemas/chat";
+import {ChatResponse} from "@/api/schemas/chat";
 import BoxStyled from "@/components/shared/BoxStyled";
 import Typography from "@/components/shared/Typography";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
 import styles from "@/styles/chat/chatSidebarStyles";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import ChatCard from "./ChatCard";
 import ChatQuery from "./ChatQuery";
 

@@ -1,14 +1,36 @@
-import { AuthRequestSchema, AuthResponseSchema, RefreshTokenResponseSchema, RegisterRequestSchema } from '@/api/schemas/auth';
-import { ChatEventSchema, ChatListSchema, ChatResponseSchema, CreateChatSchema, MessageRequestSchema, MessageResponseSchema, MessagePageSchema } from '@/api/schemas/chat';
-import { CommentRequestSchema, CommentResponseSchema, PagedCommentSchema } from '@/api/schemas/comment';
-import { ResIdSchema, BaseSchema, JwtTokenSchema, FetchOptionsSchema } from '@/api/schemas/common';
-import { CustomErrorSchema } from '@/api/schemas/errors';
-import { NotificationEventSchema, NotificationResponseSchema, NotificationPageSchema } from '@/api/schemas/notification';
-import { PhotoResponseSchema } from '@/api/schemas/photo';
-import { PostRequestSchema, PostResponseSchema, PostPageSchema, VoteBodySchema, PollResponseSchema, PollRequestSchema } from '@/api/schemas/post';
-import { ReactionRequestSchema, ReactionResponseSchema } from '@/api/schemas/reaction';
-import { UserResponseSchema, UserPageSchema, ProfileSettingsRequestSchema, ProfileSettingsResponseSchema, UserProfileResponseSchema } from '@/api/schemas/user';
-import { StompMessageSchema, BaseEventSchema } from '@/api/schemas/websocket';
+import {
+    AuthRequestSchema,
+    AuthResponseSchema,
+    RefreshTokenResponseSchema,
+    RegisterRequestSchema
+} from '@/api/schemas/auth.ts';
+import {
+    ChatEventSchema,
+    ChatResponseSchema,
+    CreateChatSchema,
+    MessageRequestSchema,
+    MessageResponseSchema
+} from '@/api/schemas/chat.ts';
+import {CommentRequestSchema, CommentResponseSchema} from '@/api/schemas/comment.ts';
+import {BaseSchema, FetchOptionsSchema, JwtTokenSchema, ResIdSchema} from '@/api/schemas/common.ts';
+import {CustomErrorSchema} from '@/api/schemas/errors.ts';
+import {NotificationEventSchema, NotificationResponseSchema} from '@/api/schemas/notification.ts';
+import {PhotoResponseSchema} from '@/api/schemas/photo.ts';
+import {
+    PollRequestSchema,
+    PollResponseSchema,
+    PostRequestSchema,
+    PostResponseSchema,
+    VoteBodySchema
+} from '@/api/schemas/post.ts';
+import {ReactionRequestSchema, ReactionResponseSchema} from '@/api/schemas/reaction.ts';
+import {
+    ProfileSettingsRequestSchema,
+    ProfileSettingsResponseSchema,
+    UserProfileResponseSchema,
+    UserResponseSchema
+} from '@/api/schemas/user.ts';
+import {BaseEventSchema, StompMessageSchema} from '@/api/schemas/websocket.ts';
 
 describe('Schema Validation', () => {
     describe('authZod', () => {

@@ -1,7 +1,7 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { ProfileSettingsRequest, UserProfileResponse } from "@/api/schemas/user";
-import { useSaveProfileSettings } from "@/services/data/useUserData";
-import { useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ProfileSettingsRequest, UserProfileResponse} from "@/api/schemas/user";
+import {useSaveProfileSettings} from "@/services/data/useUserData";
+import {useState} from "react";
 
 /**
  * Custom hook for managing user profile settings.
@@ -20,7 +20,7 @@ import { useState } from "react";
  * }} - An object containing state and handler functions for managing profile settings.
  */
 const useProfileSettings = () => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user: UserProfileResponse = getSignedUserElseThrow();
     const saveSettings = useSaveProfileSettings(user.id);
     const [settings, setSetting] = useState<ProfileSettingsRequest>(user.settings);

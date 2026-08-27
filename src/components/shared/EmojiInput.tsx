@@ -1,9 +1,9 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
-import { EmojiPicker } from '@alihesari/emoji-picker';
+import {useCallback, useEffect, useRef, useState} from 'react';
+import {EmojiPicker} from '@alihesari/emoji-picker';
 import '@alihesari/emoji-picker/styles.css';
 import withForwardedRefAndErrBoundary from "@/services/hook/shared/withForwardedRef";
-import { GenericWrapperWithRef } from "@/types/sharedComponentTypes";
-import { createUseStyles, Theme } from "react-jss";
+import {GenericWrapperWithRef} from "@/types/sharedComponentTypes";
+import {createUseStyles, Theme} from "react-jss";
 import BoxStyled from "./BoxStyled";
 
 export const styles = createUseStyles((theme: Theme) => ({

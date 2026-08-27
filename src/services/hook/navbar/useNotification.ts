@@ -1,9 +1,9 @@
-import chatQueries from "@/api/queries/chatQueries";
-import useUserQueries from "@/api/queries/userQueries";
-import { ChatResponse } from "@/api/schemas/chat";
-import { NotificationResponse } from "@/api/schemas/notification";
-import { useGetNotifications } from "@/services/data/useNotificationData";
-import { useMemo } from "react";
+import useChatQueryCache from "@/api/queries/useChatQueryCache.tsx";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ChatResponse} from "@/api/schemas/chat";
+import {NotificationResponse} from "@/api/schemas/notification";
+import {useGetNotifications} from "@/services/data/useNotificationData";
+import {useMemo} from "react";
 
 /**
  * Custom hook for managing and retrieving notification state and chat status.
@@ -18,10 +18,14 @@ import { useMemo } from "react";
  *     isLoading: boolean                              // Indicates if the notifications are currently being loaded.
  * }} - An object containing notification status and loading state.
  */
-const useNotification = () => {
-    const { getChatsCache } = chatQueries();
+const useNotification = (): {
+    hasPendingNotification: boolean; // Indicates if there are any unread notifications.
+    hasUnreadChat: boolean; // Indicates if there are any unread chat messages.
+    isLoading: boolean; // Indicates if the notifications are currently being loaded.
+} => {
+    const { getChatsCache } = useChatQueryCache();
     const chats = getChatsCache();
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
     const { data, isLoading } = useGetNotifications();
 
@@ -30,7 +34,7 @@ const useNotification = () => {
      *
      * @returns {Array<NotificationResponse>} - The flattened array of notification responses.
      */
-    const flatPages = () => !!data ? data.pages.flatMap((page) => page.content) : [];
+    const flatPages = (): Array<NotificationResponse> => !!data ? data.pages.flatMap((page) => page.content) : [];
     const content: Array<NotificationResponse> = useMemo(flatPages, [isLoading]);
 
     /**

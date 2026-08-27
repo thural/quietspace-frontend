@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { Frame } from "stompjs";
+import {z} from "zod";
+import {Frame} from "stompjs";
 
 export const SocketEventType = {
     CONNECT: "CONNECT",

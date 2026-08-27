@@ -1,19 +1,18 @@
-import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
-import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
-import { fetchCountOfPendingNotifications, fetchNotifications } from "@/api/requests/notificationRequests";
-import { useAuthStore } from "../store/zustand";
-
+import {buildPageParams, getNextPageParam} from "@/utils/fetchUtils";
+import {useInfiniteQuery, useMutation} from "@tanstack/react-query";
+import {fetchCountOfPendingNotifications, fetchNotifications} from "@/api/requests/notificationRequests";
+import {useAuthStore} from "../store/zustand";
 
 
 export const useGetNotifications = () => {
 
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useInfiniteQuery({
         queryKey: ["notifications"],
         queryFn: async ({ pageParam }) => {
             const pageParams = buildPageParams(pageParam, 9);
-            return await fetchNotifications(authData.accessToken, pageParams);
+            return await fetchNotifications(pageParams, );
         },
         initialPageParam: 0,
         getNextPageParam,
@@ -31,8 +30,6 @@ export const useGetNotifications = () => {
 
 export const countPendingNotifications = () => {
 
-    const { data: authData } = useAuthStore();
-
     const onSuccess = (data: number) => {
         console.log("fetched notification count:", data);
     }
@@ -43,7 +40,7 @@ export const countPendingNotifications = () => {
 
     return useMutation({
         mutationFn: async (): Promise<number> => {
-            return await fetchCountOfPendingNotifications(authData.accessToken);
+            return await fetchCountOfPendingNotifications();
         },
         onSuccess,
         onError,

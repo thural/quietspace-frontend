@@ -1,5 +1,5 @@
-import { TextInputProps } from "@/components/feed/fragments/TextInput";
-import { createUseStyles, Theme } from "react-jss";
+import {TextInputProps} from "@/components/feed/fragments/TextInput";
+import {createUseStyles, Theme} from "react-jss";
 
 const useStyles = createUseStyles((theme: Theme) => ({
 

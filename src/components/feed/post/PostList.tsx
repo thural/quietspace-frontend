@@ -1,10 +1,10 @@
-import { PostResponse } from "@/api/schemas/post";
+import {PostResponse} from "@/api/schemas/post";
 import PostSkeleton from "@/components/shared/PostSkeleton";
 import usePlaceholderCount from "@/services/hook/shared/usePlaceholderCount";
-import { useIsFetching } from "@tanstack/react-query";
+import {useIsFetching} from "@tanstack/react-query";
 import RepostCard from "../repost/RepostCard";
 import PostCard from "./PostCard";
-import { useMemo } from "react";
+import {useMemo} from "react";
 
 /**
  * Props for the PostListBox component.

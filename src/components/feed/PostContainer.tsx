@@ -1,10 +1,10 @@
 import DefaultContainer from "@/components/shared/DefaultContainer";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
-import { useParams } from "react-router-dom";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
+import {useParams} from "react-router-dom";
 import CommentPanel from "./comment/CommentPanel";
 import PostLoader from "./post/PostLoader";
-import { validateIsNotUndefined } from "@/utils/validations";
+import {validateIsNotUndefined} from "@/utils/validations";
 
 /**
  * PostContainer component.

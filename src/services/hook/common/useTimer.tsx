@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import {useEffect, useMemo, useState} from "react";
 
 /**
  * Base data structure for timer state.
@@ -63,7 +63,7 @@ const resetTimer = () => { hasReset = !hasReset; }
  * @param {number} period - The countdown period in milliseconds.
  * @returns {object} - Timer data and methods.
  */
-const useTimer = (period: number) => {
+const useTimer = (period: number): object => {
     const expireDate = useMemo(() => processExpireDate(period), [period, hasReset]);
     const [timeLeft, setTimeLeft] = useState<Partial<TimerData>>(calculateTimeLeft(expireDate));
 

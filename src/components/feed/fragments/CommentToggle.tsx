@@ -1,8 +1,5 @@
-import { ConsumerFn } from "@/types/genericTypes";
-import {
-    PiChatCircle,
-    PiChatCircleFill
-} from "react-icons/pi";
+import {ConsumerFn} from "@/types/genericTypes";
+import {PiChatCircle, PiChatCircleFill} from "react-icons/pi";
 
 /**
  * Props for the CommentToggle component.

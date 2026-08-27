@@ -1,10 +1,10 @@
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import InputBoxStyled from "@/components/shared/InputBoxStyled";
 import TextInputStyled from "@/components/shared/TextInputStyled";
-import { useLoginForm } from "@/services/hook/auth/useLoginForm";
+import {useLoginForm} from "@/services/hook/auth/useLoginForm";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
 import styles from "@/styles/auth/formStyles";
-import { AuthFormProps } from "@/types/authTypes";
+import {AuthFormProps} from "@/types/authTypes";
 import BoxStyled from "@components/shared/BoxStyled";
 import GradientButton from "@components/shared/buttons/GradientButton";
 import OutlineButton from "@components/shared/buttons/OutlineButton";

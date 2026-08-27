@@ -1,9 +1,9 @@
-import { CommentResponse } from "@/api/schemas/comment";
+import {CommentResponse} from "@/api/schemas/comment";
 import Overlay from "@/components/shared/Overlay";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import useComment from "@/services/hook/feed/useComment";
 import styles from "@/styles/feed/commentStyles";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import BoxStyled from "@components/shared/BoxStyled";
 import EmojiText from "@components/shared/EmojiText";
 import FlexStyled from "@components/shared/FlexStyled";

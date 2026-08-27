@@ -1,8 +1,8 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { MessageResponse } from "@/api/schemas/chat";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {MessageResponse} from "@/api/schemas/chat";
 import useWasSeen from "@/services/hook/common/useWasSeen";
-import { useChatStore } from "@/services/store/zustand";
-import { useCallback, useEffect } from "react";
+import {useChatStore} from "@/services/store/zustand";
+import {useCallback, useEffect} from "react";
 import useHoverState from "../shared/useHoverState";
 
 /**
@@ -19,7 +19,7 @@ import useHoverState from "../shared/useHoverState";
  */
 
 export const useMessage = (message: MessageResponse) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
     const [wasSeen, wasSeenRef] = useWasSeen();
     const { clientMethods } = useChatStore();

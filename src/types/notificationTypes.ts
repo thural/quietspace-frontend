@@ -1,6 +1,6 @@
-import { NotificationResponse } from "@/api/schemas/notification";
-import { ConsumerFn } from "./genericTypes";
-import { GenericWrapper } from "./sharedComponentTypes";
+import {NotificationResponse} from "@/api/schemas/notification";
+import {ConsumerFn} from "./genericTypes";
+import {GenericWrapper} from "./sharedComponentTypes";
 
 export interface NotificationItemProps extends GenericWrapper {
     notification: NotificationResponse

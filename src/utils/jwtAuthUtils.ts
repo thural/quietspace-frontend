@@ -1,17 +1,7 @@
-import {
-    clearAuthTokens,
-    getRefreshToken,
-    setRefreshToken
-} from '@/utils/authStoreUtils';
-import {
-    fetchAccessToken,
-    fetchActivation,
-    fetchLogin,
-    fetchLogout,
-    fetchSignup
-} from '@/api/requests/authRequests';
-import { AuthResponse } from '@/api/schemas/auth';
-import { AuthPages, SignupBody, LoginBody } from '@/types/authTypes';
+import {clearAuthTokens, getRefreshToken, setRefreshToken} from '@/utils/authStoreUtils';
+import {fetchAccessToken, fetchActivation, fetchLogin, fetchLogout, fetchSignup} from '@/api/requests/authRequests';
+import {AuthResponse} from '@/api/schemas/auth';
+import {AuthPages, LoginBody, SignupBody} from '@/types/authTypes';
 
 // Use a ref object to manage interval ID 
 export const createTokenRefreshManager = () => {

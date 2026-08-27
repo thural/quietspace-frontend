@@ -1,9 +1,5 @@
-import {
-    LoginBody,
-    SetAuthState,
-    SignupBody
-} from '@/types/authTypes';
-import { JwtAuthProps } from '@/types/hookPropTypes';
+import {LoginBody, SetAuthState, SignupBody} from '@/types/authTypes';
+import {JwtAuthProps} from '@/types/hookPropTypes';
 import {
     activateUser,
     authenticateUser,
@@ -12,7 +8,7 @@ import {
     signoutUser,
     signupUser
 } from '@/utils/jwtAuthUtils';
-import { useCallback, useMemo } from 'react';
+import {useCallback, useMemo} from 'react';
 
 /**
  * @interface UseJwtAuthReturn

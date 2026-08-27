@@ -1,7 +1,7 @@
-import { ResId } from "@/api/schemas/common";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
-import { Tabs } from "@mantine/core";
-import { PiArrowBendDoubleUpLeft, PiArrowsClockwise, PiClockClockwise, PiNote } from "react-icons/pi";
+import {ResId} from "@/api/schemas/common";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
+import {Tabs} from "@mantine/core";
+import {PiArrowBendDoubleUpLeft, PiArrowsClockwise, PiClockClockwise, PiNote} from "react-icons/pi";
 import UserPostList from "../list/UserPostList";
 
 interface UserProfileTabsProps extends GenericWrapper {

@@ -1,9 +1,8 @@
-
 import DarkButton from "@/components/shared/buttons/DarkButton";
 import FlexStyled from "@/components/shared/FlexStyled";
 import useStyles from "@/styles/feed/formControlStyles";
-import { ConsumerFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {ConsumerFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 
 /**
  * Props for the FormControls component.

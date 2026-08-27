@@ -1,5 +1,5 @@
 import NotificationContainer from "@/components/notification/NotificationContainer";
-import { Outlet } from "react-router-dom";
+import {Outlet} from "react-router-dom";
 
 
 const NotificationPage = () => {

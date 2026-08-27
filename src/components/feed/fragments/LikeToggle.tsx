@@ -1,9 +1,6 @@
-import { ReactionResponse } from "@/api/schemas/reaction";
-import { ReactionType } from "@/api/schemas/reaction";
-import { ConsumerFn } from "@/types/genericTypes";
-import {
-    PiArrowFatUp, PiArrowFatUpFill
-} from "react-icons/pi";
+import {ReactionResponse, ReactionType} from "@/api/schemas/reaction";
+import {ConsumerFn} from "@/types/genericTypes";
+import {PiArrowFatUp, PiArrowFatUpFill} from "react-icons/pi";
 
 /**
  * Props for the LikeToggle component.

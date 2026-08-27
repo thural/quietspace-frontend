@@ -1,7 +1,7 @@
-import { ResId } from "@/api/schemas/common";
+import {ResId} from "@/api/schemas/common";
 import React from "react";
 import CommentBox from "./Comment";
-import { CommentResponse } from "@/api/schemas/comment";
+import {CommentResponse} from "@/api/schemas/comment";
 
 /**
  * Props for the CommentList component.

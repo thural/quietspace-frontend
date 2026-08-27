@@ -1,7 +1,7 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { RepostResponse } from "@/api/schemas/post";
-import { useDeletePost } from "@/services/data/usePostData";
-import { useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {RepostResponse} from "@/api/schemas/post";
+import {useDeletePost} from "@/services/data/usePostData";
+import {useState} from "react";
 import useNavigation from "../shared/useNavigation";
 
 /**
@@ -20,7 +20,7 @@ import useNavigation from "../shared/useNavigation";
  * }} - An object containing repost management state and handler functions.
  */
 export const useRepost = (repost: RepostResponse) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const signedUser = getSignedUserElseThrow();
     const { navigatePath } = useNavigation();
     const repostId = repost.id;

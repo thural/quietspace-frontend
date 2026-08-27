@@ -1,10 +1,10 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { PollRequest, PostRequest } from "@/api/schemas/post";
-import { useCreatePost } from "@/services/data/usePostData";
-import { ConsumerFn } from "@/types/genericTypes";
-import { getOffsetDateTime } from "@/utils/dateUtils";
-import { toUpperFirstChar } from "@/utils/stringUtils";
-import { useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {PollRequest, PostRequest} from "@/api/schemas/post";
+import {useCreatePost} from "@/services/data/usePostData";
+import {ConsumerFn} from "@/types/genericTypes";
+import {getOffsetDateTime} from "@/utils/dateUtils";
+import {toUpperFirstChar} from "@/utils/stringUtils";
+import {useState} from "react";
 
 /**
  * Interface representing the visibility options for a poll.
@@ -40,7 +40,7 @@ export interface PollView {
  * }} - An object containing the post creation form state and handler functions.
  */
 const useCreatePostForm = (toggleForm: ConsumerFn) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
     const viewAccessOptions = ["friends", "anyone"];
     const [previewUrl, setPreviewUrl] = useState<string | ArrayBuffer | null>(null);

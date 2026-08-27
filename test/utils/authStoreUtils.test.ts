@@ -1,4 +1,10 @@
-import { getRefreshToken, clearRefreshToken, clearAccessToken, clearAuthTokens, setRefreshToken } from '@/utils/authStoreUtils';
+import {
+    clearAccessToken,
+    clearAuthTokens,
+    clearRefreshToken,
+    getRefreshToken,
+    setRefreshToken
+} from '@/utils/authStoreUtils.ts';
 
 describe('authStoreUtils', () => {
     beforeEach(() => {

@@ -1,12 +1,12 @@
-import { PostResponse } from "@/api/schemas/post";
+import {PostResponse} from "@/api/schemas/post";
 import BatchShareForm from "@/components/chat/form/BatchSendForm";
 import BoxStyled from "@/components/shared/BoxStyled";
 import Conditional from "@/components/shared/Conditional";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import Overlay from "@/components/shared/Overlay";
-import { usePost } from "@/services/hook/feed/usePost";
+import {usePost} from "@/services/hook/feed/usePost";
 import styles from "@/styles/feed/postStyles";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import CreateCommentForm from "../form/CreateCommentForm";
 import CreateRepostForm from "../form/CreateRepostForm";
 import EditPostForm from "../form/EditPostForm";
@@ -14,7 +14,7 @@ import PostContent from "../fragments/PostContent";
 import PostHeader from "../fragments/PostHeader";
 import PostInteractions from "../fragments/PostInteractions";
 import PostMenu from "../fragments/PostMenu";
-import { isRepost } from "@/utils/typeUtils";
+import {isRepost} from "@/utils/typeUtils";
 
 /**
  * Props for the PostCard component.

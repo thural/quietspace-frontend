@@ -1,4 +1,4 @@
-import { Theme } from "react-jss";
+import {Theme} from "react-jss";
 
 const sharedTheme: Omit<Theme, 'colors'> = {
     spacing: (factor: number) => `${factor}rem`,

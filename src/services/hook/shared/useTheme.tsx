@@ -1,7 +1,7 @@
-import { useThemeStore } from "@/services/store/zustand";
-import { darkTheme, lightTheme } from "@/theme";
-import { getLocalThemeMode, setLocalThemeMode } from "@/utils/localStorageUtils";
-import { useEffect } from "react";
+import {useThemeStore} from "@/services/store/zustand";
+import {darkTheme, lightTheme} from "@/theme";
+import {getLocalThemeMode, setLocalThemeMode} from "@/utils/localStorageUtils";
+import {useEffect} from "react";
 
 /**
  * Custom hook for managing the application theme.

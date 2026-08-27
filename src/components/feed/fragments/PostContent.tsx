@@ -1,8 +1,8 @@
-import { PostResponse } from "@/api/schemas/post";
+import {PostResponse} from "@/api/schemas/post";
 import BoxStyled from "@/components/shared/BoxStyled";
 import Conditional from "@/components/shared/Conditional";
 import Typography from "@/components/shared/Typography";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 import PollBox from "../poll/Poll";
 import PhotoDisplay from "@/components/shared/PhotoDisplay";
 

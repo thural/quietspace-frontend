@@ -1,4 +1,4 @@
-import { CommentResponse } from "@/api/schemas/comment";
+import {CommentResponse} from "@/api/schemas/comment";
 import BoxStyled from "@/components/shared/BoxStyled";
 import EmojiText from "@/components/shared/EmojiText";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";

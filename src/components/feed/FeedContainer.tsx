@@ -3,7 +3,7 @@ import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import Overlay from "@/components/shared/Overlay";
 import useFeed from "@/services/hook/feed/useFeed";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import InfinateScrollContainer from "@components/shared/InfinateScrollContainer";
 import LoaderStyled from "../shared/LoaderStyled";
 import CreatePostForm from "./form/CreatePostForm";

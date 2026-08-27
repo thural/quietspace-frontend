@@ -1,37 +1,37 @@
-import { COMMENT_PATH } from "../../constants/apiPath";
+import {COMMENT_PATH} from "@/constants/apiPath.ts";
 import apiClient from "../client";
-import { CommentRequest, CommentResponse, PagedComment } from "../schemas/comment";
-import { JwtToken, ResId } from "../schemas/common";
+import {CommentRequest, CommentResponse, PagedComment} from "@/api/schemas";
+import {ResId} from "@/api/schemas";
 
 
-export const fetchCreateComment = async (body: CommentRequest, token: JwtToken): Promise<CommentResponse> => (
+export const fetchCreateComment = async (body: CommentRequest): Promise<CommentResponse> => (
     await apiClient.post(COMMENT_PATH, body)
 );
 
-export const fetchDeleteComment = async (commentId: ResId, token: JwtToken): Promise<any> => (
+export const fetchDeleteComment = async (commentId: ResId): Promise<any> => (
     await apiClient.delete(COMMENT_PATH + `/${commentId}`)
 );
 
-export const fetchCommentsByPostId = async (postId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PagedComment> => (
+export const fetchCommentsByPostId = async (postId: ResId, pageParams?: string | undefined): Promise<PagedComment> => (
     await apiClient.get(COMMENT_PATH + `/post/${postId}` + (pageParams || ""))
 );
 
-export const fetchLatestComment = async (userId: ResId, postId: ResId, token: JwtToken): Promise<CommentResponse> => (
+export const fetchLatestComment = async (userId: ResId, postId: ResId): Promise<CommentResponse> => (
     await apiClient.get(COMMENT_PATH + `/user/${userId}/post/${postId}/latest`)
 );
 
-export const fetchCommentById = async (commentId: ResId, token: JwtToken): Promise<CommentResponse> => (
+export const fetchCommentById = async (commentId: ResId): Promise<CommentResponse> => (
     await apiClient.get(COMMENT_PATH + `/${commentId}`)
 );
 
-export const fetchCommentReplies = async (commentId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PagedComment> => (
+export const fetchCommentReplies = async (commentId: ResId, pageParams?: string | undefined): Promise<PagedComment> => (
     await apiClient.get(COMMENT_PATH + `/${commentId}/replies` + (pageParams || ""))
 );
 
-export const fetchCommentsByUserId = async (userId: ResId, token: JwtToken, pageParams?: string | undefined): Promise<PagedComment> => (
+export const fetchCommentsByUserId = async (userId: ResId, pageParams?: string | undefined): Promise<PagedComment> => (
     await apiClient.get(COMMENT_PATH + `/user/${userId}` + (pageParams || ""))
 );
 
-export const fetchUpdateComment = async (commentId: ResId, body: CommentRequest, token: JwtToken): Promise<CommentResponse> => (
+export const fetchUpdateComment = async (commentId: ResId, body: CommentRequest): Promise<CommentResponse> => (
     await apiClient.put(COMMENT_PATH + `/${commentId}`, body)
 );

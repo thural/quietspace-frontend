@@ -1,10 +1,10 @@
-import { AuthResponse } from '@/api/schemas/auth';
-import { UseAuthStoreProps } from '@/types/authStoreTypes';
-import { ActiveChatId, ChatClientMethods, ChatStoreProps } from '@/types/chatStoreTypes';
-import { NotificationStoreProps } from '@/types/notificationStore';
-import { StompStore } from '@/types/stompStoreTypes';
-import { ViewState, ViewStoreProps } from '@/types/viewStoreTypes';
-import { create } from 'zustand';
+import {AuthResponse} from '@/api/schemas/auth';
+import {UseAuthStoreProps} from '@/types/authStoreTypes';
+import {ActiveChatId, ChatClientMethods, ChatStoreProps} from '@/types/chatStoreTypes';
+import {NotificationStoreProps} from '@/types/notificationStore';
+import {StompStore} from '@/types/stompStoreTypes';
+import {ViewState, ViewStoreProps} from '@/types/viewStoreTypes';
+import {create} from 'zustand';
 
 
 export const useAuthStore = create<UseAuthStoreProps>(set => ({

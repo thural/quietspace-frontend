@@ -1,6 +1,5 @@
-import { jest } from '@jest/globals';
-import { renderHook } from '@testing-library/react';
-import { useStompClient } from '@/services/socket/useStompClient';
+import {renderHook} from '@testing-library/react';
+import {useStompClient} from '@/services/socket/useStompClient.ts';
 
 describe('useStompClient Hook', () => {
     test('initializes with default states', () => {

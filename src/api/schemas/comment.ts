@@ -1,6 +1,6 @@
-import { z } from "zod";
-import { BaseSchema, PageContentSchema, PageSchema, ResIdSchema } from "./common";
-import { ReactionResponseSchema } from "./reaction";
+import {z} from "zod";
+import {BaseSchema, PageContentSchema, PageSchema, ResIdSchema} from "./common";
+import {ReactionResponseSchema} from "./reaction";
 
 export const CommentRequestSchema = z.object({
     parentId: ResIdSchema.nullable().optional(),

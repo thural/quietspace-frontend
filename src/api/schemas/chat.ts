@@ -1,8 +1,8 @@
-import { z } from "zod";
-import { BaseSchema, PageContentSchema, PageSchema, ResIdSchema } from "./common";
-import { UserResponseSchema } from "./user";
-import { BaseEventSchema } from "./websocket";
-import { PhotoResponseSchema } from "./photo";
+import {z} from "zod";
+import {BaseSchema, PageContentSchema, PageSchema, ResIdSchema} from "./common";
+import {UserResponseSchema} from "./user";
+import {BaseEventSchema} from "./websocket";
+import {PhotoResponseSchema} from "./photo";
 
 export const ChatEventSchema = BaseEventSchema.extend({
     chatId: ResIdSchema,

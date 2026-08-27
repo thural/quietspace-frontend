@@ -1,9 +1,9 @@
 import styles from "@/styles/chat/messageInputStyles";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 import BoxStyled from "@shared/BoxStyled";
 import EmojiInput from "@shared/EmojiInput";
 import FormStyled from "@shared/FormStyled";
-import { useRef } from "react";
+import {useRef} from "react";
 
 /**
  * Props for the MessageInput component.

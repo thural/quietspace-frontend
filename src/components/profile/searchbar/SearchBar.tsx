@@ -1,9 +1,9 @@
 import BoxStyled from "@/components/shared/BoxStyled";
 import InputStyled from "@/components/shared/InputStyled";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import styles from "@/styles/search/searchBarStyles";
-import { ChangeEventHandler, FocusEventHandler, useRef } from "react";
-import { PiMagnifyingGlassBold } from "react-icons/pi";
+import {ChangeEventHandler, FocusEventHandler, useRef} from "react";
+import {PiMagnifyingGlassBold} from "react-icons/pi";
 
 /**
  * SearchBarProps interface.

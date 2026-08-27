@@ -1,4 +1,4 @@
-import { format } from 'date-fns';
+import {format} from 'date-fns';
 
 /**
  * Checks if a given date string has expired compared to the current date.

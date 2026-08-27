@@ -1,5 +1,5 @@
-import { GenericWrapper } from "@/types/sharedComponentTypes"
-import { ChangeEventHandler, FocusEventHandler } from "react"
+import {GenericWrapper} from "@/types/sharedComponentTypes"
+import {ChangeEventHandler, FocusEventHandler} from "react"
 
 export interface SearchBarProps extends GenericWrapper {
     handleInputBlur: FocusEventHandler<HTMLInputElement>

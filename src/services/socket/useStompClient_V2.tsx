@@ -1,10 +1,10 @@
 import SockJS from 'sockjs-client';
-import { useEffect, useState, useCallback } from "react";
-import { Client, Frame, over } from "stompjs";
-import { useAuthStore, useStompStore } from "../store/zustand";
-import { StompHeaders, Headers, StompClientProps } from "@/api/schemas/websocket";
-import { AnyFunction } from "@/types/genericTypes";
-import { ResId } from "@/api/schemas/common";
+import {useCallback, useEffect, useState} from "react";
+import {Client, Frame, over} from "stompjs";
+import {useAuthStore, useStompStore} from "../store/zustand";
+import {Headers, StompClientProps, StompHeaders} from "@/api/schemas/websocket";
+import {AnyFunction} from "@/types/genericTypes";
+import {ResId} from "@/api/schemas/common";
 
 /**
  * Custom hook to manage a STOMP client using SockJS for WebSocket connections.

@@ -1,6 +1,6 @@
-import { z } from "zod";
-import { BaseSchema, PageSchema, ResIdSchema } from "./common";
-import { BaseEventSchema } from "./websocket";
+import {z} from "zod";
+import {BaseSchema, PageSchema, ResIdSchema} from "./common";
+import {BaseEventSchema} from "./websocket";
 
 export const NotificationType = {
     FOLLOW_REQUEST: "FOLLOW_REQUEST",

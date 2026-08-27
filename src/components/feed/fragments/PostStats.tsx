@@ -1,8 +1,8 @@
-import { PostResponse } from "@/api/schemas/post";
+import {PostResponse} from "@/api/schemas/post";
 import FlexStyled from "@/components/shared/FlexStyled";
 import Typography from "@/components/shared/Typography";
 import useStyles from "@/styles/feed/poststatStyles";
-import { parseCount } from "@/utils/stringUtils";
+import {parseCount} from "@/utils/stringUtils";
 
 /**
  * Props for the PostStats component.

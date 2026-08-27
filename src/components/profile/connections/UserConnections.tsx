@@ -1,7 +1,7 @@
-import { Center } from "@mantine/core";
+import {Center} from "@mantine/core";
 import React from "react";
 
-import { UserPage, UserResponse } from "@/api/schemas/user";
+import {UserPage, UserResponse} from "@/api/schemas/user";
 import BoxStyled from "@/components/shared/BoxStyled";
 import LoaderStyled from "@/components/shared/LoaderStyled";
 import Typography from "@/components/shared/Typography";
@@ -9,9 +9,9 @@ import UserQueryItem from "@/components/shared/UserQueryItem";
 import useUserConnection from "@/services/hook/profile/useUserConnection";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
 import styles from "@/styles/profile/connectionStyles";
-import { MouseEventFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
-import { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
+import {MouseEventFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
+import {InfiniteData, UseInfiniteQueryResult} from "@tanstack/react-query";
 import SearchBar from "../searchbar/SearchBar";
 import UserQueryList from "./UserQueryList";
 

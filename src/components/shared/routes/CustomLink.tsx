@@ -1,5 +1,4 @@
-
-import { Link } from "react-router-dom";
+import {Link} from "react-router-dom";
 
 export interface CustomLinkProps { to: string, text: string, Component: React.ReactNode }
 

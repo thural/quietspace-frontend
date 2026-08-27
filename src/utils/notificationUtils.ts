@@ -1,5 +1,4 @@
-import { NotificationResponse } from "@/api/schemas/notification";
-import { NotificationType } from "@/api/schemas/notification";
+import {NotificationResponse, NotificationType} from "@/api/schemas/notification";
 
 /**
  * Generates a notification text based on the notification type.

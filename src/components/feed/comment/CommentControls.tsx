@@ -1,5 +1,5 @@
 import useStyles from "@/styles/feed/commentControlStyles";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 import BoxStyled from "@components/shared/BoxStyled";
 import Conditional from "@components/shared/Conditional";
 import Typography from "@components/shared/Typography";

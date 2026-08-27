@@ -1,10 +1,10 @@
 import styles from "@/styles/notification/notificationCardStyles";
-import { useEffect } from "react";
+import {useEffect} from "react";
 
 import UserCard from "@/components/shared/UserCard";
 import useWasSeen from "@/services/hook/common/useWasSeen";
-import { useNotificationStore } from "@/services/store/zustand";
-import { NotificationCardProps } from "@/types/notificationTypes";
+import {useNotificationStore} from "@/services/store/zustand";
+import {NotificationCardProps} from "@/types/notificationTypes";
 import FlexStyled from "@components/shared/FlexStyled";
 import Typography from "@components/shared/Typography";
 

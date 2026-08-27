@@ -1,10 +1,10 @@
-import {validateIsNotUndefined} from "@/utils/validations";
+import {validateIsNotUndefined} from "@/utils/validations.ts";
 import {useQueryClient} from "@tanstack/react-query";
-import {UserPage, UserProfileResponse, UserResponse} from "@/api/schemas";
-import {ResId} from "@/api/schemas";
+import {UserPage, UserProfileResponse, UserResponse} from "@/api/schemas/user.ts";
+import {ResId} from "@/api/schemas/common.ts";
 
 
-const useUserQueries = () => {
+const useUserQueryCache = () => {
 
     const getSignedUser = (): UserResponse | undefined | UserProfileResponse => {
         const queryClient = useQueryClient();
@@ -47,4 +47,4 @@ const useUserQueries = () => {
     }
 }
 
-export default useUserQueries
+export default useUserQueryCache

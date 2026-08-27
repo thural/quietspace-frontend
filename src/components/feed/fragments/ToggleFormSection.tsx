@@ -1,10 +1,10 @@
-import { UserResponse } from "@/api/schemas/user";
+import {UserResponse} from "@/api/schemas/user";
 import BoxStyled from "@/components/shared/BoxStyled";
 import FlexStyled from "@/components/shared/FlexStyled";
 import InputStyled from "@/components/shared/InputStyled";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import LightButton from "@/components/shared/buttons/LightButton";
-import { ProcedureFn } from "@/types/genericTypes";
+import {ProcedureFn} from "@/types/genericTypes";
 
 /**
  * Props for the ToggleFormSection component.

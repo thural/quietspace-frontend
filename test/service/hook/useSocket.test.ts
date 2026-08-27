@@ -1,5 +1,5 @@
-import { renderHook } from '@testing-library/react';
-import { useSocket } from '@/services/socket/useSocket';
+import {renderHook} from '@testing-library/react';
+import {useSocket} from '@/services/socket/useSocket.ts';
 
 describe('useSocket Hook', () => {
     test('returns expected API methods', () => {

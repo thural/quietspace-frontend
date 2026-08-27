@@ -1,10 +1,10 @@
 import styles from "@/styles/shared/userQueryItemStyles";
-import useUserQueries from "@/api/queries/userQueries";
-import { UserResponse } from "@/api/schemas/user";
-import { MouseEventFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {UserResponse} from "@/api/schemas/user";
+import {MouseEventFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import Conditional from "./Conditional";
 import FlexStyled from "./FlexStyled";
 import FollowToggle from "./FollowToggle";
@@ -45,7 +45,7 @@ const UserQueryItem: React.FC<UserQueryItemProps> = ({
 }) => {
     const classes = styles(); // Apply styles
     const navigate = useNavigate(); // Hook for navigation
-    const { getSignedUser } = useUserQueries(); // Hook to obtain the signed-in user
+    const { getSignedUser } = useUserQueryCache(); // Hook to obtain the signed-in user
     const signedUser = getSignedUser(); // Get the signed-in user data
 
     if (signedUser === undefined) throw new Error("signedUser is undefined"); // Ensure signedUser is defined

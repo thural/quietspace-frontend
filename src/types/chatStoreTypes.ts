@@ -1,5 +1,5 @@
-import { MessageRequest } from "@/api/schemas/chat";
-import { ResId } from "@/api/schemas/common";
+import {MessageRequest} from "@/api/schemas/chat";
+import {ResId} from "@/api/schemas/common";
 
 export type ActiveChatId = ResId | null;
 

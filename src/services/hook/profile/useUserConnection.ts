@@ -1,6 +1,6 @@
-import { UserList, UserPage } from "@/api/schemas/user";
-import { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import { useState } from "react";
+import {UserList, UserPage} from "@/api/schemas/user";
+import {InfiniteData, UseInfiniteQueryResult} from "@tanstack/react-query";
+import {useState} from "react";
 
 /**
  * Custom hook for managing user connections and filtering user lists.

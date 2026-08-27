@@ -2,7 +2,7 @@ import React from 'react';
 import ErrorContainer from './ErrorContainer';
 import ErrorMessage from './ErrorMessage';
 import styles from '@/styles/shared/errorContainerStyles';
-import { PiWarningCircleBold } from "react-icons/pi";
+import {PiWarningCircleBold} from "react-icons/pi";
 
 interface ErrorComponentProps {
     message: string | undefined | null;

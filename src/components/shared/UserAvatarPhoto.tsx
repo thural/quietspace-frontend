@@ -1,8 +1,8 @@
-import { ResId } from "@/api/schemas/common";
-import { useGetUserById } from "@/services/data/useUserData";
-import { formatPhotoData } from "@/utils/dataUtils";
+import {ResId} from "@/api/schemas/common";
+import {useGetUserById} from "@/services/data/useUserData";
+import {formatPhotoData} from "@/utils/dataUtils";
 import UserAvatar from "./UserAvatar";
-import { toUpperFirstChar } from "@/utils/stringUtils";
+import {toUpperFirstChar} from "@/utils/stringUtils";
 
 /**
  * UserAvatarPhoto component.

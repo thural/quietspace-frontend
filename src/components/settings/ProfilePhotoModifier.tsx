@@ -1,8 +1,8 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { useUploadProfilePhoto } from "@/services/data/useUserData";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {useUploadProfilePhoto} from "@/services/data/useUserData";
 import useStyles from "@/styles/settings/profileModifierStyles";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
-import { ChangeEvent, useState } from "react";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
+import {ChangeEvent, useState} from "react";
 import BaseCard from "../shared/BaseCard";
 import BoxStyled from "../shared/BoxStyled";
 import LightButton from "../shared/buttons/LightButton";
@@ -25,7 +25,7 @@ import UserCard from "../shared/UserCard";
  */
 const ProfilePhotoModifier = () => {
     const classes = useStyles(); // Get styles for the component
-    const { getSignedUserElseThrow } = useUserQueries(); // Hook to get signed user information
+    const { getSignedUserElseThrow } = useUserQueryCache(); // Hook to get signed user information
     const signedUser = getSignedUserElseThrow(); // Retrieve the signed user or throw an error if not available
     const [modalDisplay, setModalDisplay] = useState<boolean>(false); // State to control modal visibility
 

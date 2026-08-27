@@ -1,7 +1,7 @@
 import BoxStyled from "@/components/shared/BoxStyled";
 import Clickable from "@/components/shared/Clickable";
 import ListMenu from "@/components/shared/ListMenu";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 
 /**
  * Props for the ComboMenu component.

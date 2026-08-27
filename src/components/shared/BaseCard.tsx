@@ -1,4 +1,4 @@
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import FlexStyled from "./FlexStyled";
 import useStyles from "@/styles/shared/baseCardStyles"
 

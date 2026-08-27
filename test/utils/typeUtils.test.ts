@@ -1,8 +1,8 @@
-import { isComment, isUserProfile, isRepost } from '@/utils/typeUtils';
-import { CommentResponse } from '@/api/schemas/comment';
-import { PostResponse, RepostResponse } from '@/api/schemas/post';
-import { UserProfileResponse, UserResponse } from '@/api/schemas/user';
-import { ReactionType } from "@/api/schemas/reaction";
+import {isComment, isRepost, isUserProfile} from '@/utils/typeUtils';
+import {CommentResponse} from '@/api/schemas/comment';
+import {PostResponse, RepostResponse} from '@/api/schemas/post';
+import {UserProfileResponse, UserResponse} from '@/api/schemas/user';
+import {ReactionType} from "@/api/schemas/reaction";
 
 // Sample reaction for reuse
 const sampleReaction = {

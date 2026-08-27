@@ -1,5 +1,5 @@
 import useStyles from "@/styles/chat/chatQueryInputStyles";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 import InputStyled from "@shared/InputStyled";
 import React from "react";
 

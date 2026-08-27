@@ -1,11 +1,11 @@
-import { UserList, UserPage } from "@/api/schemas/user";
+import {UserList, UserPage} from "@/api/schemas/user";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import LoaderStyled from "@/components/shared/LoaderStyled";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import BoxStyled from "@components/shared/BoxStyled";
 import UserQueryItem from "@components/shared/UserQueryItem";
-import { UseMutationResult } from "@tanstack/react-query";
-import React, { CSSProperties } from "react";
+import {UseMutationResult} from "@tanstack/react-query";
+import React, {CSSProperties} from "react";
 import styles from "@/styles/search/queryResultStyles";
 
 /**

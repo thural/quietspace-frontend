@@ -1,9 +1,9 @@
-import { Center } from "@mantine/core";
-import { RxLockClosed } from "react-icons/rx";
+import {Center} from "@mantine/core";
+import {RxLockClosed} from "react-icons/rx";
 import FlexStyled from "@/components/shared/FlexStyled";
-import Typography, { TypographyProps } from "@/components/shared/Typography";
+import Typography, {TypographyProps} from "@/components/shared/Typography";
 import styles from "@/styles/profile/privateBlockStyles";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 
 /**
  * PrivateBlockProps interface.

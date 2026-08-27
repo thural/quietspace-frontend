@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import React, {useEffect, useRef, useState} from "react";
 
 /**
  * Custom hook that tracks whether an element has been seen in the viewport.
@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
  *  - `wasSeen`: A boolean indicating if the element has been seen.
  *  - `wasSeenRef`: A ref to be attached to the element to track its visibility.
  */
-function useWasSeen() {
+function useWasSeen(): [boolean, React.RefObject<any>] {
     const [wasSeen, setWasSeen] = useState(
         typeof IntersectionObserver !== "function"
     );

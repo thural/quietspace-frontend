@@ -1,4 +1,4 @@
-import { getEnumValueFromString } from '@/utils/enumUtils';
+import {getEnumValueFromString} from '@/utils/enumUtils.ts';
 
 enum SampleEnum {
     First = 'FIRST',

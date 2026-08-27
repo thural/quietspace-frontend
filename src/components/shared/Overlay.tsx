@@ -1,6 +1,6 @@
 import styles from "@/styles/shared/overlayStyles";
-import { ConsumerFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {ConsumerFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 
 interface OverlayProps extends GenericWrapper {
   isOpen?: boolean;

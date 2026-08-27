@@ -1,18 +1,18 @@
 // assertions.test.ts
 import {
-    assertIsNotUndefined,
+    assertIsArray,
+    assertIsBoolean,
+    assertIsDate,
+    assertIsFunction,
     assertIsNotNull,
     assertIsNotNullish,
-    assertIsString,
+    assertIsNotUndefined,
     assertIsNumber,
-    assertIsBoolean,
     assertIsObject,
-    assertIsArray,
-    assertIsFunction,
-    assertIsDate,
+    assertIsString,
     assertIsSymbol,
     assertTypeOfObjectWithSchema,
-} from '@/utils/assertions';
+} from '@/utils/assertions.ts';
 
 describe('Assertions', () => {
     test('assertIsNotUndefined should throw error for undefined values', () => {

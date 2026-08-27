@@ -1,8 +1,8 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { ResId } from "@/api/schemas/common";
-import { usePostComment } from "@/services/data/useCommentData";
-import { ConsumerFn } from "@/types/genericTypes";
-import { useEffect, useRef, useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ResId} from "@/api/schemas/common";
+import {usePostComment} from "@/services/data/useCommentData";
+import {ConsumerFn} from "@/types/genericTypes";
+import {useEffect, useRef, useState} from "react";
 
 /**
  * Custom hook for managing the state and logic of a comment form.
@@ -20,7 +20,7 @@ import { useEffect, useRef, useState } from "react";
  * }} - An object containing the comment form state and handler functions.
  */
 const useCommentForm = (postId: ResId, onClose?: ConsumerFn) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const signedUser = getSignedUserElseThrow();
     const addNewComment = usePostComment({ postId, handleClose: onClose });
 

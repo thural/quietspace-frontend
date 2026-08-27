@@ -1,10 +1,10 @@
-import { ChatResponse } from "@/api/schemas/chat";
+import {ChatResponse} from "@/api/schemas/chat";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import styles from "@/styles/chat/chatCardStyles";
 import useChatCard from "@/styles/chat/useChatCard";
 import BoxStyled from "@shared/BoxStyled";
 import Typography from "@shared/Typography";
-import { useParams } from "react-router-dom";
+import {useParams} from "react-router-dom";
 
 const ChatCard: React.FC<{ chat: ChatResponse }> = ({ chat }) => {
 

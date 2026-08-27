@@ -1,7 +1,7 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { ReactionType } from "@/api/schemas/reaction";
-import { ContentType, ResId } from "@/api/schemas/common";
-import { useToggleReaction } from "@/services/data/useReactionData";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ReactionType} from "@/api/schemas/reaction";
+import {ContentType, ResId} from "@/api/schemas/common";
+import {useToggleReaction} from "@/services/data/useReactionData";
 
 /**
  * Custom hook for managing reactions (likes/dislikes) on content.
@@ -17,7 +17,7 @@ import { useToggleReaction } from "@/services/data/useReactionData";
  * handleReaction(ContentType.POST, ReactionType.LIKE);
  */
 const useReaction = (contentId: ResId) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
     const toggleLike = useToggleReaction(contentId);
 

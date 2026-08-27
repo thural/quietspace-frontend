@@ -1,4 +1,4 @@
-import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import axios, {AxiosInstance, InternalAxiosRequestConfig} from 'axios';
 
 // 1. Create client instance
 const apiClient: AxiosInstance = axios.create({

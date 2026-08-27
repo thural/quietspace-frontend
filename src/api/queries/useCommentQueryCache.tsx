@@ -1,6 +1,5 @@
-import {Page, ResId} from "@/api/schemas/common";
-import {DEFAULT_PAGE_SIZE} from "@/constants/params";
-import {getInitInfinitePagesObject} from "@/utils/dataTemplates";
+import { DEFAULT_PAGE_SIZE } from "@/constants/params";
+import { getInitInfinitePagesObject } from "@/utils/dataTemplates";
 import {
     filterPageContentById,
     isPageIncludesEntity,
@@ -9,57 +8,65 @@ import {
     transformInfinetePages,
     updateEntityContent
 } from "@/utils/dataUtils";
-import {InfiniteData, useQueryClient} from "@tanstack/react-query";
-import {PostPage, PostResponse} from "../schemas/post";
+import { InfiniteData, useQueryClient } from "@tanstack/react-query";
+import { CommentResponse, PagedComment } from "@/api/schemas";
+import { Page } from "@/api/schemas";
+import { ResId } from "@/api/schemas";
 
 
-const usePostQueries = () => {
+const useCommentQueryCache = () => {
 
     const queryClient = useQueryClient();
 
-    const getPosts = (): PostPage | undefined => {
-        return queryClient.getQueryData(["posts"]);
+
+    const getComments = (): Page<CommentResponse> | undefined => {
+        return queryClient.getQueryData(["comments"]);
     }
 
-    const getPostsByUserId = (userId: ResId): PostPage | undefined => {
-        return queryClient.getQueryData(["posts", userId]);
+    const getCommentsById = (postId: ResId): Page<CommentResponse> | undefined => {
+        return queryClient.getQueryData(["comments", postId]);
     }
 
-    const getPostById = (postId: ResId): PostResponse | undefined => {
-        return queryClient.getQueryData(["posts", postId]);
+    const getCommentssByUserId = (userId: ResId): Page<CommentResponse> | undefined => {
+        return queryClient.getQueryData(["comments", userId]);
     }
 
-    const insertPostCache = (post: PostResponse, queryKeys?: Array<string | ResId>) => {
-        queryClient.setQueryData((queryKeys ?? ['posts']), (data: InfiniteData<Page<PostResponse>>) => {
+    const getCommentsByPostId = (postId: ResId): PagedComment | undefined => {
+        return queryClient.getQueryData(["posts", postId, "comments"]);
+    }
+
+    const insertCommentCache = (comment: CommentResponse, queryKeys?: Array<string | ResId>) => {
+        queryClient.setQueryData((queryKeys ?? ['comments']), (data: InfiniteData<Page<CommentResponse>>) => {
             const lastPageNumber = data.pages[0]?.page.number;
-            const predicate = (page: Page<PostResponse>) => isPageMatchesByNumber(page, lastPageNumber);
-            if (data !== undefined) return pushToPageContent(data, post, predicate);
-            else return getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [post]);
+            const predicate = (page: Page<CommentResponse>) => isPageMatchesByNumber(page, lastPageNumber);
+            if (data !== undefined) return pushToPageContent(data, comment, predicate);
+            else return getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [comment]);
         });
     }
 
-    const updatePostCache = (post: PostResponse, queryKeys?: Array<string | ResId>) => {
-        queryClient.setQueryData((queryKeys ?? ['posts']), (data: InfiniteData<Page<PostResponse>>) => {
-            return transformInfinetePages(data, post.id, isPageIncludesEntity, updateEntityContent, post);
+    const updateCommentCache = (comment: CommentResponse, queryKeys?: Array<string | ResId>) => {
+        queryClient.setQueryData((queryKeys ?? ['comments']), (data: InfiniteData<Page<CommentResponse>>) => {
+            return transformInfinetePages(data, comment.id, isPageIncludesEntity, updateEntityContent, comment);
         });
     }
 
-    const deletePostCache = (postId: ResId, queryKeys?: Array<string | ResId>) => {
-        queryClient.setQueryData((queryKeys ?? ['posts']), (oldData: InfiniteData<Page<PostResponse>>) => {
+    const deleteCommentCache = (postId: ResId, queryKeys?: Array<string | ResId>) => {
+        queryClient.setQueryData((queryKeys ?? ['comments']), (oldData: InfiniteData<Page<CommentResponse>>) => {
             return transformInfinetePages(oldData, postId, isPageIncludesEntity, filterPageContentById)
         });
     }
 
+
     return {
-        getPostsByUserId,
-        updatePostCache,
-        getPosts,
-        getPostById,
-        insertPostCache,
-        deletePostCache
+        getComments,
+        getCommentsById,
+        getCommentssByUserId,
+        getCommentsByPostId,
+        insertCommentCache,
+        updateCommentCache,
+        deleteCommentCache
     }
 }
 
-export default usePostQueries
-
+export default useCommentQueryCache
 

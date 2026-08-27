@@ -1,5 +1,5 @@
-import { isDateExpired, getOffsetDateTime } from '@/utils/dateUtils';
-import { format } from 'date-fns';
+import {getOffsetDateTime, isDateExpired} from '@/utils/dateUtils.ts';
+import {format} from 'date-fns';
 
 describe('dateUtils', () => {
     describe('isDateExpired', () => {

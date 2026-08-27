@@ -1,9 +1,9 @@
-import { ResId } from "@/api/schemas/common";
+import {ResId} from "@/api/schemas/common";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import PostSkeleton from "@/components/shared/PostSkeleton";
-import { useGetPostById } from "@/services/data/usePostData";
+import {useGetPostById} from "@/services/data/usePostData";
 import PostCard from "./PostCard";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 
 /**
  * Props for the PostLoader component.

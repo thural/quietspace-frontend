@@ -1,6 +1,6 @@
 import TextInputStyled from "@/components/shared/TextInputStyled";
 import useStyles from "@/styles/feed/titleInputStyles";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 
 /**
  * Props for the TitleInput component.

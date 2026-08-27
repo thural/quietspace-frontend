@@ -1,7 +1,7 @@
-import { jest, beforeEach, afterEach, describe, it, expect } from '@jest/globals';
-import type { AuthResponse } from '@/api/schemas/auth';
-import { AuthPages } from '@/types/authTypes';
-import type { SignupBody, LoginBody } from '@/types/authTypes';
+import {afterEach, beforeEach, describe, expect, it, jest} from '@jest/globals';
+import type {AuthResponse} from '@/api/schemas/auth.ts';
+import type {LoginBody, SignupBody} from '@/types/authTypes.ts';
+import {AuthPages} from '@/types/authTypes.ts';
 
 const mockFetchLogin = jest.fn();
 const mockFetchSignup = jest.fn();
@@ -12,7 +12,7 @@ const mockGetRefreshToken = jest.fn();
 const mockSetRefreshToken = jest.fn();
 const mockClearAuthTokens = jest.fn();
 
-let jwtAuthUtils: typeof import('@/utils/jwtAuthUtils');
+let jwtAuthUtils: typeof import('@/utils/jwtAuthUtils.ts');
 
 beforeAll(async () => {
     await jest.unstable_mockModule('@/api/requests/authRequests', () => ({

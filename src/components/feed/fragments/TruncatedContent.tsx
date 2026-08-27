@@ -1,6 +1,6 @@
 import FlexStyled from "@/components/shared/FlexStyled";
 import useStyles from "@/styles/feed/commentFormStyles";
-import { Text } from "@mantine/core";
+import {Text} from "@mantine/core";
 
 /**
  * Props for the TruncatedContent component.

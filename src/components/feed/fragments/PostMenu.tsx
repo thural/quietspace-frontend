@@ -1,10 +1,10 @@
-import { ResId } from "@/api/schemas/common";
-import { useSavePost } from "@/services/data/usePostData";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ResId} from "@/api/schemas/common";
+import {useSavePost} from "@/services/data/usePostData";
+import {ConsumerFn} from "@/types/genericTypes";
 import Clickable from "@components/shared/Clickable";
 import Conditional from "@components/shared/Conditional";
 import ListMenu from "@components/shared/ListMenu";
-import { PiDotsThreeVertical } from "react-icons/pi";
+import {PiDotsThreeVertical} from "react-icons/pi";
 
 /**
  * Props for the PostMenu component.

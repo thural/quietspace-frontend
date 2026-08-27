@@ -1,9 +1,9 @@
 import withForwardedRefAndErrBoundary from "@/services/hook/shared/withForwardedRef"
 import useStyles from "@/styles/shared/clickableStyles"
-import { GenericWrapperWithRef } from "@/types/sharedComponentTypes"
-import { MouseEventHandler } from "react"
+import {GenericWrapperWithRef} from "@/types/sharedComponentTypes"
+import {MouseEventHandler} from "react"
 import BoxStyled from "./BoxStyled"
-import { MenuListStyleProps } from "./ListMenu"
+import {MenuListStyleProps} from "./ListMenu"
 
 
 interface ClickableProps extends GenericWrapperWithRef {

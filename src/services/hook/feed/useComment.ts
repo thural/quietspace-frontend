@@ -1,10 +1,10 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { CommentResponse } from "@/api/schemas/comment";
-import { ContentType } from "@/api/schemas/common";
-import { ReactionType } from "@/api/schemas/reaction";
-import { useDeleteComment } from "@/services/data/useCommentData";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {CommentResponse} from "@/api/schemas/comment";
+import {ContentType} from "@/api/schemas/common";
+import {ReactionType} from "@/api/schemas/reaction";
+import {useDeleteComment} from "@/services/data/useCommentData";
 import useReaction from "@/services/hook/feed/useReaction";
-import { useState } from "react";
+import {useState} from "react";
 
 /**
  * Custom hook for managing comment-related actions and state.
@@ -25,7 +25,7 @@ import { useState } from "react";
  * }} - An object containing comment management functionalities.
  */
 const useComment = (comment: CommentResponse) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
     const deleteComment = useDeleteComment();
 

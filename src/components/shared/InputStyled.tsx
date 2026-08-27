@@ -1,7 +1,7 @@
 import withForwardedRefAndErrBoundary from "@/services/hook/shared/withForwardedRef";
-import { GenericWrapperWithRef } from "@/types/sharedComponentTypes";
-import { Input } from "@mantine/core";
-import { createUseStyles, Theme } from "react-jss";
+import {GenericWrapperWithRef} from "@/types/sharedComponentTypes";
+import {Input} from "@mantine/core";
+import {createUseStyles, Theme} from "react-jss";
 
 const useStyles = createUseStyles((theme: Theme) => ({
     inputStyled: {

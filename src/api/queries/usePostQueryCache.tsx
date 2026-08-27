@@ -13,7 +13,7 @@ import {InfiniteData, useQueryClient} from "@tanstack/react-query";
 import {PostPage, PostResponse} from "@/api/schemas";
 
 
-const usePostQueries = () => {
+const usePostQueryCache = () => {
 
     const queryClient = useQueryClient();
 
@@ -60,5 +60,5 @@ const usePostQueries = () => {
     }
 }
 
-export default usePostQueries
+export default usePostQueryCache
 

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import {useCallback, useState} from "react";
 
 /**
  * Custom hook to manage multiple selections of items.

@@ -1,4 +1,4 @@
-import { createUseStyles, Theme } from "react-jss"
+import {createUseStyles, Theme} from "react-jss"
 
 const styles = createUseStyles((theme: Theme) => ({
   message: {

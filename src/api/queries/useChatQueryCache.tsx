@@ -2,13 +2,13 @@ import { DEFAULT_PAGE_SIZE } from "@/constants/params";
 import { getInitInfinitePagesObject } from "@/utils/dataTemplates";
 import { filterPageContentById, isPageIncludesEntity, pushToPageContent, setEntityContentSeen, transformInfinetePages } from "@/utils/dataUtils";
 import { InfiniteData, useQueryClient } from "@tanstack/react-query";
-import { ChatEvent, ChatList, ChatResponse, MessageResponse, PagedMessage } from "../schemas/chat";
-import { Page } from "../schemas/common";
-import { ResId } from "../schemas/common";
+import { ChatEvent, ChatList, ChatResponse, MessageResponse, PagedMessage } from "@/api/schemas";
+import { Page } from "@/api/schemas";
+import { ResId } from "@/api/schemas";
 
 
 
-const chatQueries = () => {
+const useChatQueryCache = () => {
 
     const queryClient = useQueryClient();
 
@@ -87,4 +87,4 @@ const chatQueries = () => {
 }
 
 
-export default chatQueries
+export default useChatQueryCache

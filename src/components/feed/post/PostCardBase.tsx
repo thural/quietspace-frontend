@@ -1,5 +1,5 @@
-import { PostResponse } from "@/api/schemas/post";
-import { Text } from "@mantine/core";
+import {PostResponse} from "@/api/schemas/post";
+import {Text} from "@mantine/core";
 import PostHeader from "../fragments/PostHeader";
 
 

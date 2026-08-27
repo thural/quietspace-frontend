@@ -1,14 +1,14 @@
 import SockJS from 'sockjs-client';
-import { Client, Frame, over } from 'stompjs';
+import {Client, Frame, over} from 'stompjs';
 import {
-    StompHeaders,
     ConnectCallback,
-    SubscribeCallback,
     DisconnectCallback,
     ErrorCallback,
-    Headers
+    Headers,
+    StompHeaders,
+    SubscribeCallback
 } from "@/api/schemas/websocket";
-import { ResId } from "@/api/schemas/common";
+import {ResId} from "@/api/schemas/common";
 
 // Extend the Client type to include reconnect_delay
 export interface ExtendedClient extends Client {

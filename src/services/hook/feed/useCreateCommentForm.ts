@@ -1,11 +1,11 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { CommentResponse } from "@/api/schemas/comment";
-import { PostResponse } from "@/api/schemas/post";
-import { usePostComment } from "@/services/data/useCommentData";
-import { ConsumerFn } from "@/types/genericTypes";
-import { toUpperFirstChar } from "@/utils/stringUtils";
-import { isComment } from "@/utils/typeUtils";
-import { useEffect, useRef, useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {CommentResponse} from "@/api/schemas/comment";
+import {PostResponse} from "@/api/schemas/post";
+import {usePostComment} from "@/services/data/useCommentData";
+import {ConsumerFn} from "@/types/genericTypes";
+import {toUpperFirstChar} from "@/utils/stringUtils";
+import {isComment} from "@/utils/typeUtils";
+import {useEffect, useRef, useState} from "react";
 
 /**
  * Custom hook for managing the state and logic of a comment creation form.
@@ -29,7 +29,7 @@ import { useEffect, useRef, useState } from "react";
  * }} - An object containing the comment creation form state and handler functions.
  */
 const useCreateCommentForm = (postItem: PostResponse | CommentResponse, handleClose?: ConsumerFn) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const signedUser = getSignedUserElseThrow();
     let initState;
 

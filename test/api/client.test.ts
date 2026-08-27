@@ -1,5 +1,4 @@
-import apiClient from '@/api/client';
-import axios from 'axios';
+import apiClient from '@/api/client.ts';
 
 jest.mock('axios', () => {
     const mockAxios = {

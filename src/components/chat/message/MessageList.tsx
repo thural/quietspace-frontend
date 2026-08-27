@@ -1,9 +1,9 @@
-import { MessageResponse } from "@/api/schemas/chat";
-import { ResId } from "@/api/schemas/common";
+import {MessageResponse} from "@/api/schemas/chat";
+import {ResId} from "@/api/schemas/common";
 import PostMessageCard from "@/components/feed/post/PostMessageCard";
-import InfinateScrollContainer, { InfinateScrollContainerProps } from "@/components/shared/InfinateScrollContainer";
+import InfinateScrollContainer, {InfinateScrollContainerProps} from "@/components/shared/InfinateScrollContainer";
 import styles from "@/styles/chat/messageListStyles";
-import { extractId } from "@/utils/stringUtils";
+import {extractId} from "@/utils/stringUtils";
 import BoxStyled from "@shared/BoxStyled";
 import MessageBox from "./MessageBox";
 

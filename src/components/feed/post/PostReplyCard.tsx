@@ -1,10 +1,10 @@
-import { PostResponse } from "@/api/schemas/post";
-import { ResId } from "@/api/schemas/common";
+import {PostResponse} from "@/api/schemas/post";
+import {ResId} from "@/api/schemas/common";
 import PostCard from "@/components/feed/post/PostCard";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import PostSkeleton from "@/components/shared/PostSkeleton";
-import { useGetLatestComment } from "@/services/data/useCommentData";
-import { useGetUserById } from "@/services/data/useUserData";
+import {useGetLatestComment} from "@/services/data/useCommentData";
+import {useGetUserById} from "@/services/data/useUserData";
 import CommentBox from "../comment/Comment";
 
 /**

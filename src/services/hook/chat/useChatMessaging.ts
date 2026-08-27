@@ -1,9 +1,9 @@
-import chatQueries from "@/api/queries/chatQueries";
-import { ChatResponse, CreateChatRequest } from "@/api/schemas/chat";
-import { ResId } from "@/api/schemas/common";
-import { useCreateChat, useGetChats } from "@/services/data/useChatData";
-import { useAuthStore, useChatStore } from "@/services/store/zustand";
-import { useNavigate } from "react-router-dom";
+import useChatQueryCache from "@/api/queries/useChatQueryCache.tsx";
+import {ChatResponse, CreateChatRequest} from "@/api/schemas/chat";
+import {ResId} from "@/api/schemas/common";
+import {useCreateChat, useGetChats} from "@/services/data/useChatData";
+import {useAuthStore, useChatStore} from "@/services/store/zustand";
+import {useNavigate} from "react-router-dom";
 
 
 export const useChatMessaging = () => {
@@ -13,7 +13,7 @@ export const useChatMessaging = () => {
     const { sendChatMessage, isClientConnected } = clientMethods;
     const chats = useGetChats();
     const navigate = useNavigate();
-    const { updateInitChatCache } = chatQueries();
+    const { updateInitChatCache } = useChatQueryCache();
 
 
 

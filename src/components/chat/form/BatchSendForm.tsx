@@ -1,5 +1,5 @@
-import { UserResponse } from "@/api/schemas/user";
-import { ResId } from "@/api/schemas/common";
+import {UserPage, UserResponse} from "@/api/schemas/user";
+import {ResId} from "@/api/schemas/common";
 import UserQueryList from "@/components/profile/connections/UserQueryList";
 import SearchBar from "@/components/profile/searchbar/SearchBar";
 import BoxStyled from "@/components/shared/BoxStyled";
@@ -14,11 +14,10 @@ import useBatchShareForm from "@/services/hook/chat/useBatchShareForm";
 import useSearch from "@/services/hook/search/useSearch";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
 import styles from "@/styles/profile/connectionStyles";
-import { ConsumerFn } from "@/types/genericTypes";
-import { assertIsNotNullish } from "@/utils/assertions";
-import { Center } from "@mantine/core";
-import { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query";
-import { UserPage } from "@/api/schemas/user";
+import {ConsumerFn} from "@/types/genericTypes";
+import {assertIsNotNullish} from "@/utils/assertions";
+import {Center} from "@mantine/core";
+import {InfiniteData, UseInfiniteQueryResult} from "@tanstack/react-query";
 import React from 'react';
 
 /**

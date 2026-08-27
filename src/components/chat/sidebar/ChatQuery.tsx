@@ -1,4 +1,4 @@
-import { UserResponse } from "@/api/schemas/user";
+import {UserResponse} from "@/api/schemas/user";
 import LoaderStyled from "@/components/shared/LoaderStyled";
 import useChatQuery from "@/services/hook/chat/useChatQuery";
 import styles from "@/styles/chat/chatQueryStyles";

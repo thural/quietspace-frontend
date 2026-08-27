@@ -1,5 +1,5 @@
-import { buildPageParams, getNextPageParam, getPreviousPageParam, pageReducer } from '@/utils/fetchUtils';
-import { Page } from '@/api/schemas/common';
+import {buildPageParams, getNextPageParam, getPreviousPageParam, pageReducer} from '@/utils/fetchUtils.ts';
+import {Page} from '@/api/schemas/common.ts';
 
 describe('fetchUtils', () => {
     describe('buildPageParams', () => {

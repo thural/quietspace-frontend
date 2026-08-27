@@ -1,13 +1,8 @@
-import {
-    ConnectCallback,
-    ErrorCallback,
-    Headers,
-    StompHeaders
-} from '@/api/schemas/websocket';
-import { AnyFunction } from '@/types/genericTypes';
-import { useCallback } from 'react';
+import {ConnectCallback, ErrorCallback, Headers, StompHeaders} from '@/api/schemas/websocket';
+import {AnyFunction} from '@/types/genericTypes';
+import {useCallback} from 'react';
 import SockJS from 'sockjs-client';
-import { Client, Frame, over } from 'stompjs';
+import {Client, Frame, over} from 'stompjs';
 
 interface SocketHookReturn {
     createClient: (url?: string) => Client;

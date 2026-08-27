@@ -1,11 +1,10 @@
 import {
-    getFirstThreeWords,
-    parseCount,
-    toUpperFirstChar,
-    processRecentText,
     extractId,
     formatFileSize,
-    FileSizeUnit
+    getFirstThreeWords,
+    parseCount,
+    processRecentText,
+    toUpperFirstChar
 } from '@/utils/stringUtils';
 
 describe('stringUtils', () => {

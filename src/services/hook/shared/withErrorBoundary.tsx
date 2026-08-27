@@ -1,6 +1,6 @@
-import { Center } from '@mantine/core';
+import {Center} from '@mantine/core';
 import React from 'react';
-import { ErrorBoundary, FallbackProps } from 'react-error-boundary';
+import {ErrorBoundary, FallbackProps} from 'react-error-boundary';
 
 /**
  * Fallback component to display when an error occurs.

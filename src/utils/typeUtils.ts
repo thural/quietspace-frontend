@@ -1,6 +1,6 @@
-import { CommentResponse } from "@/api/schemas/comment";
-import { PostResponse, RepostResponse } from "@/api/schemas/post";
-import { UserProfileResponse, UserResponse } from "@/api/schemas/user";
+import {CommentResponse} from "@/api/schemas/comment";
+import {PostResponse, RepostResponse} from "@/api/schemas/post";
+import {UserProfileResponse, UserResponse} from "@/api/schemas/user";
 
 /**
  * Type guard to determine if an object is a CommentResponse.

@@ -1,12 +1,12 @@
-import { ResId } from "@/api/schemas/common";
+import {ResId} from "@/api/schemas/common";
 import Conditional from "@/components/shared/Conditional";
 import EmojiInput from "@/components/shared/EmojiInput";
 import FlexStyled from "@/components/shared/FlexStyled";
 import FormStyled from "@/components/shared/FormStyled";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
-import { ConsumerFn } from "@/types/genericTypes";
-import { GenericWrapperWithRef } from "@/types/sharedComponentTypes";
-import { RefObject } from "react";
+import {ConsumerFn} from "@/types/genericTypes";
+import {GenericWrapperWithRef} from "@/types/sharedComponentTypes";
+import {RefObject} from "react";
 
 /**
  * Props for the ReplyInput component.

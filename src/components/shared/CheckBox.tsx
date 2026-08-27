@@ -1,5 +1,5 @@
-import { ResId } from "@/api/schemas/common";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ResId} from "@/api/schemas/common";
+import {ConsumerFn} from "@/types/genericTypes";
 import BoxStyled from "./BoxStyled";
 import styles from "@/styles/shared/checkboxStyles"
 

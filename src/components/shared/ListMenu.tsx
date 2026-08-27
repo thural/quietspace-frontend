@@ -1,6 +1,6 @@
 import styles from "@/styles/shared/listMenuStyles";
-import { GenericWrapperWithRef } from "@/types/sharedComponentTypes";
-import { useState } from "react";
+import {GenericWrapperWithRef} from "@/types/sharedComponentTypes";
+import {useState} from "react";
 import BoxStyled from "./BoxStyled";
 
 /**

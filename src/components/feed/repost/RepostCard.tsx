@@ -1,15 +1,15 @@
-import { PostResponse } from "@/api/schemas/post";
+import {PostResponse} from "@/api/schemas/post";
 import BoxStyled from "@/components/shared/BoxStyled";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import FlexStyled from "@/components/shared/FlexStyled";
 import PostSkeleton from "@/components/shared/PostSkeleton";
 import Typography from "@/components/shared/Typography";
 import UserDetails from "@/components/shared/UserDetails";
-import { useGetUserById } from "@/services/data/useUserData";
-import { useRepost } from "@/services/hook/feed/useRepost";
+import {useGetUserById} from "@/services/data/useUserData";
+import {useRepost} from "@/services/hook/feed/useRepost";
 import styles from "@/styles/feed/repostCardStyles";
-import { isRepost } from "@/utils/typeUtils";
-import { PiArrowsClockwiseBold } from "react-icons/pi";
+import {isRepost} from "@/utils/typeUtils";
+import {PiArrowsClockwiseBold} from "react-icons/pi";
 import PostMenu from "../fragments/PostMenu";
 import PostCard from "../post/PostCard";
 

@@ -1,5 +1,5 @@
-import { MenuListStyleProps } from "@/components/shared/ListMenu";
-import { createUseStyles, Theme } from "react-jss";
+import {MenuListStyleProps} from "@/components/shared/ListMenu";
+import {createUseStyles, Theme} from "react-jss";
 
 const useStyles = createUseStyles((theme: Theme) => (
     {

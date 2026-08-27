@@ -1,10 +1,10 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { PostResponse } from "@/api/schemas/post";
-import { ContentType } from "@/api/schemas/common";
-import { ReactionType } from "@/api/schemas/reaction";
-import { useGetComments } from "@/services/data/useCommentData";
-import { useDeletePost } from "@/services/data/usePostData";
-import { useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {PostResponse} from "@/api/schemas/post";
+import {ContentType} from "@/api/schemas/common";
+import {ReactionType} from "@/api/schemas/reaction";
+import {useGetComments} from "@/services/data/useCommentData";
+import {useDeletePost} from "@/services/data/usePostData";
+import {useState} from "react";
 import useNavigation from "../shared/useNavigation";
 import useReaction from "./useReaction";
 
@@ -36,7 +36,7 @@ import useReaction from "./useReaction";
  * }} - An object containing the post management state and handler functions.
  */
 export const usePost = (post: PostResponse) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const signedUser = getSignedUserElseThrow();
     const { navigatePath } = useNavigation();
     const postId = post.id;

@@ -1,10 +1,10 @@
-import { PostResponse } from "@/api/schemas/post";
+import {PostResponse} from "@/api/schemas/post";
 import FormStyled from "@/components/shared/FormStyled";
 import ModalStyled from "@/components/shared/ModalStyled";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import useCreateRepostForm from "@/services/hook/feed/useCreateRepostForm";
-import { ConsumerFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {ConsumerFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import FormControls from "../fragments/FormControls";
 import TextInput from "../fragments/TextInput";
 import PostCardBase from "../post/PostCardBase";

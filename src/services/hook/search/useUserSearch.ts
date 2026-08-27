@@ -1,6 +1,6 @@
-import { UserList } from "@/api/schemas/user";
-import { useQueryUsers } from "@/services/data/useUserData";
-import { useEffect, useState } from "react";
+import {UserList} from "@/api/schemas/user";
+import {useQueryUsers} from "@/services/data/useUserData";
+import {useEffect, useState} from "react";
 import useDebounce from "./useDebounce";
 
 /**

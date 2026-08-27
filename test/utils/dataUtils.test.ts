@@ -1,19 +1,18 @@
 import {
+    filterPageContentById,
+    formatPhotoData,
+    isMatchingById,
     isMatchingEntity,
     isNotMatchingById,
-    isMatchingById,
-    filterPageContentById,
     isPageIncludesEntity,
     isPageMatchesByNumber,
-    transformInfinetePages,
-    setEntityContentSeen,
-    updateEntityContent,
     pushToPageContent,
-    formatPhotoData
-} from '@/utils/dataUtils';
-import { Page } from '@/api/schemas/common';
-import { InfiniteData } from '@tanstack/react-query';
-import { BaseSchema, ResId } from '@/api/schemas/common';
+    setEntityContentSeen,
+    transformInfinetePages,
+    updateEntityContent
+} from '@/utils/dataUtils.ts';
+import {BaseSchema, Page} from '@/api/schemas/common.ts';
+import {InfiniteData} from '@tanstack/react-query';
 
 interface TestEntity extends BaseSchema {
     name: string;
@@ -73,7 +72,7 @@ describe('dataUtils', () => {
 
             const result = filterPageContentById(page, 2);
             expect(result.content).toHaveLength(2);
-            expect(result.content.map(e => e.id)).toEqual([1, 3]);
+            expect(result.content.map((e: { id: any; }) => e.id)).toEqual([1, 3]);
         });
 
         it('should return same page if id not found', () => {
@@ -120,7 +119,7 @@ describe('dataUtils', () => {
         });
     });
 
-    describe('transformInfinetePages', () => {
+    describe('transformInfinitePages', () => {
         it('should apply transformer to matching page', () => {
             const data = createInfiniteData([
                 createPage([{ id: 1, name: 'Alice', createDate: '2024-01-01' }]),
@@ -189,7 +188,7 @@ describe('dataUtils', () => {
             ]);
 
             const newEntity = { id: 1, name: 'Alice', createDate: '2024-01-01' };
-            const result = pushToPageContent(data, newEntity, (page) => page.page.number === 0);
+            const result = pushToPageContent(data, newEntity, (page: Page<any>) => page.page.number === 0);
             expect(result.pages[0].content[0].id).toBe(1);
             expect(result.pages[0].content).toHaveLength(2);
         });

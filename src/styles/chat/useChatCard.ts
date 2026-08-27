@@ -1,7 +1,7 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { ChatResponse } from "@/api/schemas/chat";
-import { processRecentText } from "@/utils/stringUtils";
-import { useNavigate } from "react-router-dom";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ChatResponse} from "@/api/schemas/chat";
+import {processRecentText} from "@/utils/stringUtils";
+import {useNavigate} from "react-router-dom";
 
 const useChatCard = (chat: ChatResponse) => {
 
@@ -9,7 +9,7 @@ const useChatCard = (chat: ChatResponse) => {
     const handleClick = () => navigate(`/chat/${chat.id}`);
 
 
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
 
 

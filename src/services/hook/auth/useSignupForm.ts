@@ -1,6 +1,6 @@
-import { AuthPages, AuthState, SetAuthState, SignupBody } from "@/types/authTypes";
+import {AuthPages, AuthState, SetAuthState, SignupBody} from "@/types/authTypes";
 import useJwtAuth from "@/services/hook/auth/useJwtAuth";
-import { ChangeEvent, useEffect, useState } from "react";
+import {ChangeEvent, useEffect, useState} from "react";
 
 /**
  * useSignupForm hook.

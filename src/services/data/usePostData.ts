@@ -1,57 +1,58 @@
-import useUserQueries from "@/api/queries/userQueries";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
 import {
     fetchCreatePost,
     fetchCreateRepost,
     fetchDeletePost,
     fetchEditPost,
-    fetchPostById, fetchPostQuery,
+    fetchPostById,
+    fetchPostQuery,
     fetchPosts,
     fetchPostsByUserId,
     fetchRepliedPostsByUserId,
-    fetchSavePost,
     fetchSavedPostsByUser,
+    fetchSavePost,
     fetchVotePoll
 } from "@/api/requests/postRequests";
-import { ResId } from "@/api/schemas/common";
-import { PostPage, PostRequest, PostResponse, RepostRequest, VoteBody } from "@/api/schemas/post";
-import { ConsumerFn } from "@/types/genericTypes";
-import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
-import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
-import { useNavigate, useParams } from "react-router-dom";
-import { useAuthStore } from "../store/zustand";
-import usePostQueries from "@/api/queries/usePostQueries";
+import {ResId} from "@/api/schemas/common";
+import {PostPage, PostRequest, PostResponse, RepostRequest, VoteBody} from "@/api/schemas/post";
+import {ConsumerFn} from "@/types/genericTypes";
+import {buildPageParams, getNextPageParam} from "@/utils/fetchUtils";
+import {useInfiniteQuery, useMutation, useQuery} from "@tanstack/react-query";
+import {useNavigate, useParams} from "react-router-dom";
+import {useAuthStore} from "../store/zustand";
+import usePostQueryCache from "@/api/queries/usePostQueryCache.tsx";
 
 
 export const useGetPagedPosts = () => {
 
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useInfiniteQuery({
         queryKey: ["posts"],
         queryFn: async ({ pageParam }) => {
             const pageParams = buildPageParams(pageParam, 9);
-            return await fetchPosts(authData.accessToken, pageParams);
+            return await fetchPosts(pageParams);
         },
         initialPageParam: 0,
         getNextPageParam,
         enabled: isAuthenticated, // if userQuery could fetch the current user
         staleTime: 1000 * 60 * 3, // keep data fresh up to 3 minutes, it won't refetch on trigger events, default 0
-        refetchInterval: 1000 * 60 * 6, // refetch data irregardless of a trigger event, default infinite, defult false
+        refetchInterval: 1000 * 60 * 6, // refetch data regardless of a trigger event, default infinite, default false
         gcTime: 1000 * 60 * 15, // clear the cache after 15 minutes of component inactivity, default 5 minutes
         refetchOnMount: false, // refetch on component mount, default true
         refetchOnWindowFocus: false, // default true
-        refetchIntervalInBackground: false, // by default refetch paused for refetchInterval, dafult false
+        refetchIntervalInBackground: false, // by default refetch paused for refetchInterval, default false
     });
 }
 
 export const useGetPostById = (postId: ResId) => {
 
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useQuery({
         queryKey: ["posts", postId],
         queryFn: async (): Promise<PostResponse> => {
-            return await fetchPostById(postId, authData.accessToken);
+            return await fetchPostById(postId);
         },
         enabled: isAuthenticated,
         staleTime: 1000 * 60 * 3,
@@ -65,13 +66,13 @@ export const useGetPostById = (postId: ResId) => {
 
 export const useGetSavedPostsByUserId = (userId: ResId) => {
 
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useInfiniteQuery({
         queryKey: ["posts", "saved", userId],
         queryFn: async ({ pageParam }): Promise<PostPage> => {
             const pageParams = buildPageParams(pageParam, 9);
-            return await fetchSavedPostsByUser(authData.accessToken, pageParams);
+            return await fetchSavedPostsByUser(pageParams);
         },
         initialPageParam: 0,
         getNextPageParam,
@@ -87,13 +88,13 @@ export const useGetSavedPostsByUserId = (userId: ResId) => {
 
 export const useGetRepliedPostsByUserId = (userId: ResId) => {
 
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useInfiniteQuery({
         queryKey: ["posts", "replied", userId],
         queryFn: async ({ pageParam }): Promise<PostPage> => {
             const pageParams = buildPageParams(pageParam, 9);
-            return await fetchRepliedPostsByUserId(userId, authData.accessToken, pageParams);
+            return await fetchRepliedPostsByUserId(userId, pageParams);
         },
         initialPageParam: 0,
         getNextPageParam,
@@ -110,13 +111,13 @@ export const useGetRepliedPostsByUserId = (userId: ResId) => {
 
 export const useGetPostsByUserId = (userId: ResId) => {
 
-    const { data: authData, isAuthenticated } = useAuthStore();
+    const { isAuthenticated } = useAuthStore();
 
     return useInfiniteQuery({
         queryKey: ["posts", userId],
         queryFn: async ({ pageParam }): Promise<PostPage> => {
             const pageParams = buildPageParams(pageParam, 9);
-            return await fetchPostsByUserId(userId, authData.accessToken, pageParams);
+            return await fetchPostsByUserId(userId, pageParams);
         },
         initialPageParam: 0,
         getNextPageParam,
@@ -133,8 +134,7 @@ export const useGetPostsByUserId = (userId: ResId) => {
 
 export const useCreatePost = (toggleForm: ConsumerFn) => {
 
-    const { data: authData } = useAuthStore();
-    const { insertPostCache } = usePostQueries();
+    const { insertPostCache } = usePostQueryCache();
 
 
     const onSuccess = (data: PostResponse) => {
@@ -150,7 +150,7 @@ export const useCreatePost = (toggleForm: ConsumerFn) => {
 
     return useMutation({
         mutationFn: async (postData: PostRequest | FormData): Promise<PostResponse> => {
-            return await fetchCreatePost(postData, authData.accessToken);
+            return await fetchCreatePost(postData);
         },
         onSuccess,
         onError
@@ -159,8 +159,7 @@ export const useCreatePost = (toggleForm: ConsumerFn) => {
 
 export const useCreateRepost = (toggleForm: ConsumerFn) => {
 
-    const { insertPostCache } = usePostQueries();
-    const { data: authData } = useAuthStore();
+    const { insertPostCache } = usePostQueryCache();
 
     const onSuccess = (data: PostResponse) => {
         console.log("post added successfully:", data);
@@ -176,7 +175,7 @@ export const useCreateRepost = (toggleForm: ConsumerFn) => {
     return useMutation({
         mutationFn: async (repostData: RepostRequest): Promise<PostResponse> => {
             console.log("repost data on request", repostData);
-            return await fetchCreateRepost(repostData, authData.accessToken);
+            return await fetchCreateRepost(repostData);
         },
         onSuccess,
         onError
@@ -185,11 +184,10 @@ export const useCreateRepost = (toggleForm: ConsumerFn) => {
 
 export const useSavePost = () => {
 
-    const { insertPostCache, getPostById } = usePostQueries();
-    const { getSignedUser } = useUserQueries();
+    const { insertPostCache, getPostById } = usePostQueryCache();
+    const { getSignedUser } = useUserQueryCache();
     const user = getSignedUser();
     if (user === undefined) throw new Error("user is undefined");
-    const { data: authData } = useAuthStore();
 
     const onSuccess = (_data: Response, variables: ResId) => {
         const postId = variables;
@@ -206,7 +204,7 @@ export const useSavePost = () => {
 
     return useMutation({
         mutationFn: async (postId: ResId): Promise<Response> => {
-            return await fetchSavePost(postId, authData.accessToken);
+            return await fetchSavePost(postId);
         },
         onSuccess,
         onError
@@ -216,8 +214,7 @@ export const useSavePost = () => {
 
 export const useEditPost = (postId: ResId, toggleForm: ConsumerFn) => {
 
-    const { updatePostCache } = usePostQueries();
-    const { data: authData } = useAuthStore();
+    const { updatePostCache } = usePostQueryCache();
 
     const onSuccess = (data: PostResponse, _variables: PostRequest) => {
         console.log("post edit request was success");
@@ -231,7 +228,7 @@ export const useEditPost = (postId: ResId, toggleForm: ConsumerFn) => {
 
     return useMutation({
         mutationFn: async (postData: PostRequest) => {
-            return await fetchEditPost(postData, authData.accessToken, postId);
+            return await fetchEditPost(postData, postId);
         },
         onSuccess,
         onError
@@ -240,8 +237,6 @@ export const useEditPost = (postId: ResId, toggleForm: ConsumerFn) => {
 
 
 export const useQueryPosts = (setPostQueryResult: ConsumerFn) => {
-
-    const { data: authData } = useAuthStore();
 
     const onSuccess = (data: PostPage) => {
         console.log("post query result: ", data.content);
@@ -254,7 +249,7 @@ export const useQueryPosts = (setPostQueryResult: ConsumerFn) => {
 
     return useMutation({
         mutationFn: async (queryText: string): Promise<PostPage> => {
-            return await fetchPostQuery(queryText, authData.accessToken);
+            return await fetchPostQuery(queryText);
         },
         onSuccess,
         onError
@@ -264,8 +259,7 @@ export const useQueryPosts = (setPostQueryResult: ConsumerFn) => {
 
 export const useDeletePost = (postId: ResId) => {
 
-    const { deletePostCache } = usePostQueries();
-    const { data: authData } = useAuthStore();
+    const { deletePostCache } = usePostQueryCache();
 
     const { postId: id } = useParams();
     const navigate = useNavigate();
@@ -282,7 +276,7 @@ export const useDeletePost = (postId: ResId) => {
 
     return useMutation({
         mutationFn: async (): Promise<Response> => {
-            return await fetchDeletePost(postId, authData.accessToken);
+            return await fetchDeletePost(postId);
         },
         onSuccess,
         onError
@@ -292,8 +286,7 @@ export const useDeletePost = (postId: ResId) => {
 
 export const useVotePoll = (postId: ResId) => {
 
-    const { updatePostCache, getPostById } = usePostQueries();
-    const { data: authData } = useAuthStore();
+    const { updatePostCache, getPostById } = usePostQueryCache();
 
     const onSuccess = (data: Response) => {
         console.log("response data on poll vote success: ", data);
@@ -307,7 +300,7 @@ export const useVotePoll = (postId: ResId) => {
 
     return useMutation({
         mutationFn: async (voteData: VoteBody): Promise<Response> => {
-            return await fetchVotePoll(voteData, authData.accessToken);
+            return await fetchVotePoll(voteData);
         },
         onSuccess,
         onError

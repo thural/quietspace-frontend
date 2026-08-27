@@ -1,4 +1,4 @@
-import { viewStore } from "@/services/store/zustand";
+import {viewStore} from "@/services/store/zustand";
 import styles from "@/styles/shared/overlayStyles";
 import BoxStyled from "./BoxStyled";
 

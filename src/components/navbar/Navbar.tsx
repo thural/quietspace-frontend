@@ -3,25 +3,25 @@ import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import useNotification from "@/services/hook/navbar/useNotification";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
 import styles from "@/styles/navbar/navbarStyles";
-import { Badge } from "@mantine/core";
+import {Badge} from "@mantine/core";
 import BoxStyled from "@shared/BoxStyled";
 import Conditional from "@shared/Conditional";
 import NavStyled from "@shared/NavStyled";
 import Typography from "@shared/Typography";
 import {
-  PiBell,
-  PiBellFill,
-  PiChatCircle,
-  PiChatCircleFill,
-  PiHouse,
-  PiHouseFill,
-  PiMagnifyingGlass,
-  PiMagnifyingGlassFill,
-  PiUser,
-  PiUserFill
+    PiBell,
+    PiBellFill,
+    PiChatCircle,
+    PiChatCircleFill,
+    PiHouse,
+    PiHouseFill,
+    PiMagnifyingGlass,
+    PiMagnifyingGlassFill,
+    PiUser,
+    PiUserFill
 } from "react-icons/pi";
-import { useLocation } from "react-router-dom";
-import NavItem, { NavItemProps } from "./base/NavItem";
+import {useLocation} from "react-router-dom";
+import NavItem, {NavItemProps} from "./base/NavItem";
 import NavMenu from "./menu/NavMenu";
 
 /**

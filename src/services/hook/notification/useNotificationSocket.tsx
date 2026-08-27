@@ -1,11 +1,10 @@
-import notificationQueries from "@/api/queries/notificationQueries";
-import useUserQueries from "@/api/queries/userQueries";
-import { NotificationResponse, NotificationEvent } from "@/api/schemas/notification";
-import { ResId } from "@/api/schemas/common";
-import { NotificationEventSchema } from "@/api/schemas/notification";
-import { useNotificationStore, useStompStore } from "@/services/store/zustand";
-import { useEffect } from "react";
-import { Frame } from "stompjs";
+import useNotificationQueryCache from "@/api/queries/useNotificationQueryCache.tsx";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {NotificationEvent, NotificationEventSchema, NotificationResponse} from "@/api/schemas/notification";
+import {ResId} from "@/api/schemas/common";
+import {useNotificationStore, useStompStore} from "@/services/store/zustand";
+import {useEffect} from "react";
+import {Frame} from "stompjs";
 
 /**
  * Custom hook for managing WebSocket connections for notifications.
@@ -20,10 +19,10 @@ import { Frame } from "stompjs";
  * }} - An object containing methods for managing notifications via WebSocket.
  */
 const useNotificationSocket = () => {
-    const { getSignedUser } = useUserQueries();
+    const { getSignedUser } = useUserQueryCache();
     const user = getSignedUser();
     const { setClientMethods } = useNotificationStore();
-    const { handleReceivedNotifcation, handleSeenNotification } = notificationQueries();
+    const { handleReceivedNotifcation, handleSeenNotification } = useNotificationQueryCache();
     const { clientContext } = useStompStore();
     const { subscribe, sendMessage, isClientConnected } = clientContext;
 

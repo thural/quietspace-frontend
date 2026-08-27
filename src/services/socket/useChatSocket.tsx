@@ -1,15 +1,13 @@
 import chatHandler from "../hook/chat/chatHandler.js";
-import useUserQueries from "@/api/queries/userQueries.js";
-import { ChatEvent, MessageRequest, MessageResponse } from "@/api/schemas/chat";
-import { ResId } from "@/api/schemas/common";
-import { UserRepresentation, StatusType } from "@/api/schemas/user";
-import { StompMessage } from "@/api/schemas/websocket";
-import { SocketEventType } from "@/api/schemas/websocket";
-import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/chat";
-import { useChatStore, useStompStore } from "@/services/store/zustand.js";
-import { useEffect } from "react";
-import { ZodError } from "zod";
-import { fromZodError } from 'zod-validation-error';
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ChatEvent, ChatEventSchema, MessageRequest, MessageResponse, MessageResponseSchema} from "@/api/schemas/chat";
+import {ResId} from "@/api/schemas/common";
+import {StatusType, UserRepresentation} from "@/api/schemas/user";
+import {SocketEventType, StompMessage} from "@/api/schemas/websocket";
+import {useChatStore, useStompStore} from "@/services/store/zustand.js";
+import {useEffect} from "react";
+import {ZodError} from "zod";
+import {fromZodError} from 'zod-validation-error';
 
 /**
  * Custom hook for managing chat socket interactions.
@@ -26,7 +24,7 @@ import { fromZodError } from 'zod-validation-error';
  * }} - An object containing chat methods and connection status.
  */
 const useChatSocket = () => {
-    const { getSignedUser } = useUserQueries();
+    const { getSignedUser } = useUserQueryCache();
     const user = getSignedUser();
     const { setClientMethods } = useChatStore();
 

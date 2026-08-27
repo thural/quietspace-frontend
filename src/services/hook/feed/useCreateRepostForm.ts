@@ -1,9 +1,9 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { PostResponse, RepostRequest } from "@/api/schemas/post";
-import { useCreateRepost } from "@/services/data/usePostData";
-import { ConsumerFn } from "@/types/genericTypes";
-import { toUpperFirstChar } from "@/utils/stringUtils";
-import { useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {PostResponse, RepostRequest} from "@/api/schemas/post";
+import {useCreateRepost} from "@/services/data/usePostData";
+import {ConsumerFn} from "@/types/genericTypes";
+import {toUpperFirstChar} from "@/utils/stringUtils";
+import {useState} from "react";
 
 /**
  * Custom hook for managing the state and logic of a repost creation form.
@@ -23,7 +23,7 @@ import { useState } from "react";
  * }} - An object containing the repost creation form state and handler functions.
  */
 const useCreateRepostForm = (toggleForm: ConsumerFn, post: PostResponse) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const signedUser = getSignedUserElseThrow();
 
     const [repostData, setRepostData] = useState<RepostRequest>({ text: "", postId: post.id });

@@ -1,9 +1,9 @@
-import usePostQueries from "@/api/queries/usePostQueries";
-import { ResId } from "@/api/schemas/common";
-import { PollRequest, PostRequest, PostResponse } from "@/api/schemas/post";
-import { useEditPost } from "@/services/data/usePostData";
-import { assertIsNotUndefined } from "@/utils/assertions";
-import { useState } from "react";
+import usePostQueryCache from "@/api/queries/usePostQueryCache.tsx";
+import {ResId} from "@/api/schemas/common";
+import {PollRequest, PostRequest, PostResponse} from "@/api/schemas/post";
+import {useEditPost} from "@/services/data/usePostData";
+import {assertIsNotUndefined} from "@/utils/assertions";
+import {useState} from "react";
 
 /**
  * Custom hook for managing the state and logic of an edit comment form.
@@ -19,7 +19,7 @@ import { useState } from "react";
  * }} - An object containing the edit comment form state and handler functions.
  */
 const useEditCommentForm = (postId: ResId) => {
-    const { getPostById, getPosts } = usePostQueries();
+    const { getPostById, getPosts } = usePostQueryCache();
     const posts = getPosts();
     assertIsNotUndefined({ posts });
 

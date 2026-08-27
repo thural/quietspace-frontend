@@ -1,7 +1,7 @@
-import { ACTIVATE_ACCOUNT, LOGIN_URL, LOGOUT_URL, REFRESH_TOKEN, RESEND_CODE, SIGNUP_URL } from "../../constants/apiPath";
+import {ACTIVATE_ACCOUNT, LOGIN_URL, LOGOUT_URL, REFRESH_TOKEN, RESEND_CODE, SIGNUP_URL} from "@/constants/apiPath.ts";
 import apiClient from "../client";
-import { AuthRequest, AuthResponse, RefreshTokenResponse, RegisterRequest } from "../schemas/auth";
-import { JwtToken } from "../schemas/common";
+import {AuthRequest, AuthResponse, RefreshTokenResponse, RegisterRequest} from "@/api/schemas";
+import {JwtToken} from "@/api/schemas";
 
 
 export const fetchSignup = async (body: RegisterRequest): Promise<any> => (

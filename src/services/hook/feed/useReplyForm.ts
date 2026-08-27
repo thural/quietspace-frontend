@@ -1,8 +1,8 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { ResId } from "@/api/schemas/common";
-import { usePostComment } from "@/services/data/useCommentData";
-import { ConsumerFn } from "@/types/genericTypes";
-import React, { useEffect, useRef, useState } from "react";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ResId} from "@/api/schemas/common";
+import {usePostComment} from "@/services/data/useCommentData";
+import {ConsumerFn} from "@/types/genericTypes";
+import React, {useEffect, useRef, useState} from "react";
 
 /**
  * Custom hook for managing the state and logic of a reply comment form.
@@ -24,7 +24,7 @@ import React, { useEffect, useRef, useState } from "react";
  * }} - An object containing the reply form state and handler functions.
  */
 const useReplyForm = (postId: ResId, parentId: ResId, toggleView: ConsumerFn) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
 
     const [commentInput, setCommentData] = useState({

@@ -1,6 +1,6 @@
 import React from "react";
-import { useTimer, TimerData } from "@/services/hook/common/useTimer";
-import { ProcedureFn } from "@/types/genericTypes";
+import {TimerData, useTimer} from "@/services/hook/common/useTimer";
+import {ProcedureFn} from "@/types/genericTypes";
 
 /**
  * Display output for the countdown timer.

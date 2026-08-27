@@ -1,7 +1,7 @@
-import { Page } from "@/api/schemas/common";
-import type { BaseSchema, ResId } from "@/api/schemas/common";
-import { AnyPredicate } from "@/types/genericTypes";
-import { InfiniteData } from "@tanstack/react-query";
+import type {BaseSchema, ResId} from "@/api/schemas/common";
+import {Page} from "@/api/schemas/common";
+import {AnyPredicate} from "@/types/genericTypes";
+import {InfiniteData} from "@tanstack/react-query";
 
 export interface HasId { id: ResId }
 

@@ -1,7 +1,7 @@
-import { fetchResendCode } from "@/api/requests/authRequests";
-import { ActivationFormProps, AuthPages } from "@/types/authTypes";
-import { useState } from "react";
-import { useTimer } from "../common/useTimer";
+import {fetchResendCode} from "@/api/requests/authRequests";
+import {ActivationFormProps, AuthPages} from "@/types/authTypes";
+import {useState} from "react";
+import {useTimer} from "../common/useTimer";
 import useJwtAuth from "./useJwtAuth";
 
 export const useActivationForm = ({ setAuthState, authState }: ActivationFormProps) => {

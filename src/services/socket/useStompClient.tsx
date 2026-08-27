@@ -1,27 +1,27 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
-import { useAuthStore, useStompStore } from "@/services/store/zustand";
+import {useCallback, useEffect, useMemo, useState} from 'react';
+import {useAuthStore, useStompStore} from "@/services/store/zustand";
 import {
     createStompClient,
-    openStompConnection,
-    handleStompError,
-    sendStompMessage,
-    subscribeToDestination,
     disconnectStompClient,
+    ExtendedClient,
+    handleStompError,
+    openStompConnection,
+    sendStompMessage,
     setStompAutoReconnect,
-    ExtendedClient
+    subscribeToDestination
 } from '@/utils/stomptUtils';
 import {
-    StompHeaders,
-    StompClientProps,
     ConnectCallback,
-    SubscribeCallback,
     DisconnectCallback,
+    Headers,
+    StompClientProps,
+    StompHeaders,
     StompMessage,
-    Headers
+    SubscribeCallback
 } from "@/api/schemas/websocket";
-import { ResId } from "@/api/schemas/common";
-import { UseStompClientReturn } from '@/types/stompStoreTypes';
-import { Frame } from 'stompjs';
+import {ResId} from "@/api/schemas/common";
+import {UseStompClientReturn} from '@/types/stompStoreTypes';
+import {Frame} from 'stompjs';
 
 /**
  * Custom hook to handle STOMP client connection and operations.

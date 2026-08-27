@@ -1,6 +1,6 @@
-import { ConsumerFn } from "@/types/genericTypes"
+import {ConsumerFn} from "@/types/genericTypes"
 import BoxStyled from "./BoxStyled"
-import { createUseStyles } from "react-jss";
+import {createUseStyles} from "react-jss";
 
 interface CloseButtonProps {
     handleToggle: ConsumerFn

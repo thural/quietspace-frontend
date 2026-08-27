@@ -1,8 +1,8 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { CommentResponse } from "@/api/schemas/comment";
-import { ContentType } from "@/api/schemas/common";
-import { ReactionType } from "@/api/schemas/reaction";
-import { useDeleteComment } from "@/services/data/useCommentData";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {CommentResponse} from "@/api/schemas/comment";
+import {ContentType} from "@/api/schemas/common";
+import {ReactionType} from "@/api/schemas/reaction";
+import {useDeleteComment} from "@/services/data/useCommentData";
 import useReaction from "./useReaction";
 
 /**
@@ -19,7 +19,7 @@ import useReaction from "./useReaction";
  * }} - An object containing the comment management state and handler functions.
  */
 const useRepliedComment = (comment: CommentResponse) => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
 
     const deleteComment = useDeleteComment();

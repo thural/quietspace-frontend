@@ -1,10 +1,10 @@
-import chatQueries from "@/api/queries/chatQueries";
-import useUserQueries from "@/api/queries/userQueries";
-import { ChatResponse, MessageResponse } from "@/api/schemas/chat";
-import { UserResponse } from "@/api/schemas/user";
-import { useGetChats } from "@/services/data/useChatData";
-import { useQueryUsers } from "@/services/data/useUserData";
-import React, { useRef, useState } from "react";
+import useChatQueryCache from "@/api/queries/useChatQueryCache.tsx";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {ChatResponse, MessageResponse} from "@/api/schemas/chat";
+import {UserResponse} from "@/api/schemas/user";
+import {useGetChats} from "@/services/data/useChatData";
+import {useQueryUsers} from "@/services/data/useUserData";
+import React, {useRef, useState} from "react";
 import useNavigation from "../shared/useNavigation";
 
 /**
@@ -18,10 +18,10 @@ import useNavigation from "../shared/useNavigation";
  *                     handling chat creation, user querying, and input events.
  */
 const useChatQuery = () => {
-    const { getSignedUserElseThrow } = useUserQueries();
+    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow(); // Get the signed-in user
     const { navigatePath } = useNavigation(); // Navigation utility
-    const { insertMessageCache, insertInitChatCache } = chatQueries(); // Cache management for chats
+    const { insertMessageCache, insertInitChatCache } = useChatQueryCache(); // Cache management for chats
     const { data: chats, isLoading, isError } = useGetChats(); // Fetch chat data
 
     // Local state management

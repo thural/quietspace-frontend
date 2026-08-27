@@ -1,4 +1,4 @@
-import { Switch } from '@mantine/core';
+import {Switch} from '@mantine/core';
 
 const SwitchStyled = ({
   color = "rgba(0, 255, 255, 1)",

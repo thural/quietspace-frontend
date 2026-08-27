@@ -5,12 +5,12 @@ import Placeholder from "@/components/chat/message/Placeholder";
 import BoxStyled from "@/components/shared/BoxStyled";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import Typography from "@/components/shared/Typography";
-import { useChat } from "@/services/hook/chat/useChat";
+import {useChat} from "@/services/hook/chat/useChat";
 import withErrorBoundary from "@/services/hook/shared/withErrorBoundary";
 import styles from "@/styles/chat/chatPanelStyles";
-import { validateIsNotUndefined } from "@/utils/validations";
-import { PiChatsCircle } from "react-icons/pi";
-import { useParams } from "react-router-dom";
+import {validateIsNotUndefined} from "@/utils/validations";
+import {PiChatsCircle} from "react-icons/pi";
+import {useParams} from "react-router-dom";
 
 /**
  * ChatPanel component that handles displaying and sending messages in a chat.
@@ -44,7 +44,7 @@ const ChatPanel = () => {
         hasNextPage,
         isFetchingNextPage,
         fetchNextPage,
-        handeSendMessgae,
+        handeSendMessage,
         handleInputChange,
         handleDeleteChat,
         isInputEnabled,
@@ -81,7 +81,7 @@ const ChatPanel = () => {
             <MessageInput
                 value={text}
                 onChange={handleInputChange}
-                onEnter={handeSendMessgae}
+                onEnter={handeSendMessage}
                 placeholder="write a message"
                 enabled={isInputEnabled}
             />

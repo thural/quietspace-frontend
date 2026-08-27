@@ -1,8 +1,8 @@
-import { ResId } from "@/api/schemas/common";
+import {ResId} from "@/api/schemas/common";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import useReplyForm from "@/services/hook/feed/useReplyForm";
 import styles from "@/styles/feed/commentReplyFormStyles";
-import { ConsumerFn } from "@/types/genericTypes";
+import {ConsumerFn} from "@/types/genericTypes";
 import EmojiInput from "@shared/EmojiInput";
 import FlexStyled from "@shared/FlexStyled";
 import FormStyled from "@shared/FormStyled";

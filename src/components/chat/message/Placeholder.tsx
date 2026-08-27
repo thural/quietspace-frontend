@@ -1,7 +1,7 @@
 import FlexStyled from "@/components/shared/FlexStyled";
-import PrivateBlock, { PrivateBlockProps } from "@/components/shared/PrivateBlock";
+import PrivateBlock, {PrivateBlockProps} from "@/components/shared/PrivateBlock";
 import styles from "@/styles/chat/chatPlaceholderStyles";
-import { JSXElementConstructor } from "react";
+import {JSXElementConstructor} from "react";
 
 export interface PlaceholderProps extends PrivateBlockProps {
     message: string

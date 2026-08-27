@@ -1,10 +1,10 @@
-import { CommentResponse } from "@/api/schemas/comment";
-import { PostResponse } from "@/api/schemas/post";
+import {CommentResponse} from "@/api/schemas/comment";
+import {PostResponse} from "@/api/schemas/post";
 import ModalStyled from "@/components/shared/ModalStyled";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
 import useCreateCommentForm from "@/services/hook/feed/useCreateCommentForm";
-import { ConsumerFn } from "@/types/genericTypes";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
+import {ConsumerFn} from "@/types/genericTypes";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
 import FormControls from "../fragments/FormControls";
 import ReplyInput from "../fragments/ReplyInput";
 import TruncatedContent from "../fragments/TruncatedContent";

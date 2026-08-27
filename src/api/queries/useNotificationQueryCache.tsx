@@ -1,65 +1,39 @@
-import {Page, ResId} from "@/api/schemas/common";
-import {DEFAULT_PAGE_SIZE} from "@/constants/params";
-import {getInitInfinitePagesObject} from "@/utils/dataTemplates";
-import {
-    filterPageContentById,
-    isPageIncludesEntity,
-    isPageMatchesByNumber,
-    pushToPageContent,
-    transformInfinetePages,
-    updateEntityContent
-} from "@/utils/dataUtils";
-import {InfiniteData, useQueryClient} from "@tanstack/react-query";
-import {PostPage, PostResponse} from "../schemas/post";
+import { isPageIncludesEntity, pushToPageContent, setEntityContentSeen, transformInfinetePages } from "@/utils/dataUtils";
+import { InfiniteData, UseInfiniteQueryResult, useQueryClient } from "@tanstack/react-query";
+import { Page } from "@/api/schemas";
+import { NotificationEvent, NotificationPage, NotificationResponse } from "@/api/schemas";
 
 
-const usePostQueries = () => {
+
+const useNotificationQueryCache = () => {
 
     const queryClient = useQueryClient();
 
-    const getPosts = (): PostPage | undefined => {
-        return queryClient.getQueryData(["posts"]);
-    }
 
-    const getPostsByUserId = (userId: ResId): PostPage | undefined => {
-        return queryClient.getQueryData(["posts", userId]);
-    }
-
-    const getPostById = (postId: ResId): PostResponse | undefined => {
-        return queryClient.getQueryData(["posts", postId]);
-    }
-
-    const insertPostCache = (post: PostResponse, queryKeys?: Array<string | ResId>) => {
-        queryClient.setQueryData((queryKeys ?? ['posts']), (data: InfiniteData<Page<PostResponse>>) => {
+    const handleReceivedNotifcation = (notification: NotificationResponse) => {
+        queryClient.setQueryData(['notifications'], (data: InfiniteData<NotificationPage>) => {
             const lastPageNumber = data.pages[0]?.page.number;
-            const predicate = (page: Page<PostResponse>) => isPageMatchesByNumber(page, lastPageNumber);
-            if (data !== undefined) return pushToPageContent(data, post, predicate);
-            else return getInitInfinitePagesObject(DEFAULT_PAGE_SIZE, [post]);
+            const predicate = (page: Page<NotificationResponse>) => page.page.number === lastPageNumber;
+            return pushToPageContent(data, notification, predicate);
         });
+    };
+
+    const handleSeenNotification = (event: NotificationEvent) => {
+        queryClient.setQueryData(['notifications'], (data: InfiniteData<NotificationPage>) => {
+            return transformInfinetePages(data, event.notificationId, isPageIncludesEntity, setEntityContentSeen);
+        });
+    };
+
+    const getNotificationsCache = (): UseInfiniteQueryResult<Page<NotificationResponse>> | undefined => {
+        return queryClient.getQueryData(["notifications"]);
     }
 
-    const updatePostCache = (post: PostResponse, queryKeys?: Array<string | ResId>) => {
-        queryClient.setQueryData((queryKeys ?? ['posts']), (data: InfiniteData<Page<PostResponse>>) => {
-            return transformInfinetePages(data, post.id, isPageIncludesEntity, updateEntityContent, post);
-        });
-    }
-
-    const deletePostCache = (postId: ResId, queryKeys?: Array<string | ResId>) => {
-        queryClient.setQueryData((queryKeys ?? ['posts']), (oldData: InfiniteData<Page<PostResponse>>) => {
-            return transformInfinetePages(oldData, postId, isPageIncludesEntity, filterPageContentById)
-        });
-    }
 
     return {
-        getPostsByUserId,
-        updatePostCache,
-        getPosts,
-        getPostById,
-        insertPostCache,
-        deletePostCache
+        handleReceivedNotifcation,
+        handleSeenNotification,
+        getNotificationsCache
     }
 }
 
-export default usePostQueries
-
-
+export default useNotificationQueryCache

@@ -1,6 +1,6 @@
 import React from 'react';
-import { ErrorBoundary, FallbackProps } from 'react-error-boundary';
-import { GenericWrapper } from '@/types/sharedComponentTypes';
+import {ErrorBoundary, FallbackProps} from 'react-error-boundary';
+import {GenericWrapper} from '@/types/sharedComponentTypes';
 
 /**
  * ErrorFallback component.

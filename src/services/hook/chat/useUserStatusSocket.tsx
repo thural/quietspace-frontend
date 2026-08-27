@@ -1,8 +1,8 @@
-import useUserQueries from "@/api/queries/userQueries";
-import { UserRepresentation, StatusType } from "@/api/schemas/user";
-import { useStompStore } from "@/services/store/zustand";
-import { useEffect, useCallback } from "react";
-import { Frame } from "stompjs";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
+import {StatusType, UserRepresentation} from "@/api/schemas/user";
+import {useStompStore} from "@/services/store/zustand";
+import {useCallback, useEffect} from "react";
+import {Frame} from "stompjs";
 
 /**
  * Custom hook for managing user online/offline presence via WebSocket.
@@ -18,8 +18,12 @@ import { Frame } from "stompjs";
  *     isClientConnected: boolean 
  * }} - Methods for managing user presence and connection status
  */
-export const useUserStatusSocket = () => {
-    const { getSignedUser } = useUserQueries();
+export const useUserStatusSocket = (): {
+    setOnlineStatus: (status: StatusType) => void;
+    fetchOnlineUsers: () => void;
+    isClientConnected: boolean;
+} => {
+    const { getSignedUser } = useUserQueryCache();
     const user = getSignedUser();
     const { clientContext } = useStompStore();
     const { subscribe, sendMessage, isClientConnected } = clientContext;

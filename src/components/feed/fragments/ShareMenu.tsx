@@ -1,8 +1,8 @@
 import Clickable from "@/components/shared/Clickable";
-import ListMenu, { MenuListStyleProps } from "@/components/shared/ListMenu";
-import { ConsumerFn } from "@/types/genericTypes";
-import { useState } from "react";
-import { PiArrowsClockwise, PiPaperPlaneTilt, PiShareFat } from "react-icons/pi";
+import ListMenu, {MenuListStyleProps} from "@/components/shared/ListMenu";
+import {ConsumerFn} from "@/types/genericTypes";
+import {useState} from "react";
+import {PiArrowsClockwise, PiPaperPlaneTilt, PiShareFat} from "react-icons/pi";
 
 /**
  * Props for the ShareMenu component.

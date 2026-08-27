@@ -1,15 +1,15 @@
 import styles from "@/styles/chat/userCardStyles";
-import { GenericWrapper } from "@/types/sharedComponentTypes";
-import { ResId } from "@/api/schemas/common";
+import {GenericWrapper} from "@/types/sharedComponentTypes";
+import {ResId} from "@/api/schemas/common";
 import BoxStyled from "@/components/shared/BoxStyled";
-import { useGetCurrentUser, useGetUserById } from "@/services/data/useUserData";
-import { LoadingOverlay } from "@mantine/core";
+import {useGetCurrentUser, useGetUserById} from "@/services/data/useUserData";
+import {LoadingOverlay} from "@mantine/core";
 import FlexStyled from "@shared/FlexStyled";
 import UserDetails from "@shared/UserDetails";
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import UserAvatarPhoto from "./UserAvatarPhoto";
-import useUserQueries from "@/api/queries/userQueries";
+import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
 
 /**
  * UserCardProps interface.
@@ -49,7 +49,7 @@ const UserCard: React.FC<UserCardProps> = ({
 }) => {
     const classes = styles(); // Apply styles
     const navigate = useNavigate(); // Hook for navigation
-    const { getSignedUser } = useUserQueries(); // Hook to obtain the signed-in user
+    const { getSignedUser } = useUserQueryCache(); // Hook to obtain the signed-in user
     const signedUser = getSignedUser(); // Get the signed-in user's data
 
     // Fetch user data based on userId or current user

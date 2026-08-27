@@ -1,6 +1,6 @@
 // src/RoutesConfig.tsx
-import { Route, Routes } from "react-router-dom";
-import { lazy } from "react";
+import {Route, Routes} from "react-router-dom";
+import {lazy} from "react";
 
 const FeedContainer = lazy(() => import("./components/feed/FeedContainer"));
 const FeedPage = lazy(() => import("./pages/feed/FeedPage"));

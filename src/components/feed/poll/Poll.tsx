@@ -1,13 +1,13 @@
-import { ResId } from "@/api/schemas/common";
-import { PollResponse } from "@/api/schemas/post";
+import {ResId} from "@/api/schemas/common";
+import {PollResponse} from "@/api/schemas/post";
 import Conditional from "@/components/shared/Conditional";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import FlexStyled from "@/components/shared/FlexStyled";
 import Typography from "@/components/shared/Typography";
 import usePoll from "@/services/hook/feed/usePoll";
 import styles from "@/styles/feed/pollStyles";
-import { isDateExpired } from "@/utils/dateUtils";
-import { Progress } from "@mantine/core";
+import {isDateExpired} from "@/utils/dateUtils";
+import {Progress} from "@mantine/core";
 import React from "react";
 
 /**
