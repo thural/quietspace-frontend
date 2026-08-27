@@ -1,7 +1,6 @@
-import { Page } from "@/api/schemas/common";
-import { ResId } from "@/api/schemas/common";
-import { DEFAULT_PAGE_SIZE } from "@/constants/params";
-import { getInitInfinitePagesObject } from "@/utils/dataTemplates";
+import {Page, ResId} from "@/api/schemas/common";
+import {DEFAULT_PAGE_SIZE} from "@/constants/params";
+import {getInitInfinitePagesObject} from "@/utils/dataTemplates";
 import {
     filterPageContentById,
     isPageIncludesEntity,
@@ -10,9 +9,8 @@ import {
     transformInfinetePages,
     updateEntityContent
 } from "@/utils/dataUtils";
-import { InfiniteData, useQueryClient } from "@tanstack/react-query";
-import { PostPage, PostResponse } from "../schemas/post";
-
+import {InfiniteData, useQueryClient} from "@tanstack/react-query";
+import {PostPage, PostResponse} from "@/api/schemas";
 
 
 const usePostQueries = () => {
