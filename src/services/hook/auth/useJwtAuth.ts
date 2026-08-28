@@ -1,14 +1,13 @@
 import {AuthPages, LoginBody, SetAuthState, SignupBody} from '@/types/authTypes';
 import {JwtAuthProps} from '@/types/hookPropTypes';
 import {
-    activateUser,
-    authenticateUser,
-    createTokenRefreshManager,
-    registerUser,
-    signoutUser,
-    signupUser
+    normalizeError,
+    validateRefreshToken,
+    createSuccessResult,
+    createErrorResult,
+    extractRefreshToken
 } from '@/utils/jwtAuthUtils';
-import {useCallback, useMemo} from 'react';
+import {useCallback, useMemo, useRef} from 'react';
 import {
     fetchAccessToken,
     fetchActivation,
@@ -33,74 +32,87 @@ const useJwtAuth = ({
     onErrorFn = (e: Error) => { console.error("Error in JwtAuth client:", e); },
     onLoadFn = () => { console.warn("No onLoad handler provided"); }
 }: JwtAuthProps): UseJwtAuthReturn => {
-    const { stopTokenAutoRefresh, startTokenAutoRefresh } = useMemo(
-        () => createTokenRefreshManager(), []
-    );
+    const refreshIntervalRef = useRef(0);
+
+    const stopTokenAutoRefresh = useCallback(() => {
+        if (refreshIntervalRef.current) {
+            window.clearInterval(refreshIntervalRef.current);
+            refreshIntervalRef.current = 0;
+        }
+    }, []);
+
+    const fetchAndRefreshToken = useCallback(async () => {
+        try {
+            const refreshToken = validateRefreshToken(getRefreshToken());
+            const data = await fetchAccessToken(refreshToken);
+            onSuccessFn(data);
+        } catch (error) {
+            onErrorFn(normalizeError(error));
+        }
+    }, [onSuccessFn, onErrorFn]);
+
+    const startTokenAutoRefresh = useCallback((interval: number) => {
+        stopTokenAutoRefresh();
+        fetchAndRefreshToken();
+        refreshIntervalRef.current = window.setInterval(fetchAndRefreshToken, interval);
+    }, [stopTokenAutoRefresh, fetchAndRefreshToken]);
 
     const register = useCallback(async (setAuthState: SetAuthState, formData: SignupBody) => {
-        await registerUser({
-            formData,
-            signupFn: fetchSignup,
-            onSuccessFn: (data) => setAuthState({page: AuthPages.ACTIVATION, formData: data as SignupBody}),
-            onErrorFn
-        });
+        try {
+            await fetchSignup(formData);
+            setAuthState({page: AuthPages.ACTIVATION, formData});
+        } catch (error) {
+            onErrorFn(normalizeError(error));
+        }
     }, [onErrorFn]);
 
     const authenticate = useCallback(async (formData: LoginBody) => {
-        onLoadFn();
-        await authenticateUser({
-            formData,
-            loginFn: fetchLogin,
-            storeRefreshTokenFn: setRefreshToken,
-            onSuccessFn,
-            onErrorFn
-        });
+        try {
+            onLoadFn();
+            const data = await fetchLogin(formData);
+            setRefreshToken(extractRefreshToken(data));
+            onSuccessFn(data);
+        } catch (error) {
+            onErrorFn(normalizeError(error));
+        }
     }, [onSuccessFn, onErrorFn, onLoadFn]);
 
     const signup = useCallback(async (formData: SignupBody) => {
-        onLoadFn();
-        await signupUser({
-            formData,
-            signupFn: fetchSignup,
-            onSuccessFn,
-            onErrorFn
-        });
+        try {
+            onLoadFn();
+            await fetchSignup(formData);
+            onSuccessFn();
+        } catch (error) {
+            onErrorFn(normalizeError(error));
+        }
     }, [onSuccessFn, onErrorFn, onLoadFn]);
 
     const acitvate = useCallback(async (code: string) => {
-        onLoadFn();
-        await activateUser({
-            code,
-            activateFn: fetchActivation,
-            onSuccessFn,
-            onErrorFn
-        });
+        try {
+            onLoadFn();
+            await fetchActivation(code);
+            onSuccessFn();
+        } catch (error) {
+            onErrorFn(normalizeError(error));
+        }
     }, [onSuccessFn, onErrorFn, onLoadFn]);
 
     const signout = useCallback(async () => {
         stopTokenAutoRefresh();
-
-        await signoutUser({
-            getRefreshTokenFn: getRefreshToken,
-            logoutFn: fetchLogout,
-            clearAuthTokensFn: clearAuthTokens,
-            onSuccessFn,
-            onErrorFn
-        });
+        try {
+            const refreshToken = validateRefreshToken(getRefreshToken());
+            await fetchLogout(refreshToken);
+            clearAuthTokens();
+            onSuccessFn();
+        } catch (error) {
+            clearAuthTokens();
+            onErrorFn(normalizeError(error));
+        }
     }, [stopTokenAutoRefresh, onSuccessFn, onErrorFn]);
 
     const loadAccessToken = useCallback(() => {
-        startTokenAutoRefresh({
-            refreshInterval,
-            fetchAccessTokenFn: fetchAccessToken,
-            getRefreshTokenFn: getRefreshToken,
-            onSuccessFn,
-            onErrorFn: (error) => {
-                stopTokenAutoRefresh();
-                onErrorFn(error);
-            }
-        });
-    }, [refreshInterval, startTokenAutoRefresh, onSuccessFn, onErrorFn, stopTokenAutoRefresh]);
+        startTokenAutoRefresh(refreshInterval);
+    }, [refreshInterval, startTokenAutoRefresh]);
 
     return {
         loadAccessToken,
