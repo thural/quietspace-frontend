@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {BaseSchema} from "./common";
+import {BaseSchema} from "./common.ts";
 
 export const RefreshTokenResponseSchema = z.object({
     ...BaseSchema.shape,

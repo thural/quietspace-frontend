@@ -1,5 +1,5 @@
 import {renderHook} from '@testing-library/react';
-import {useStompClient} from '@/services/socket/useStompClient';
+import {useStompClient} from '@/services/socket/useStompClient.tsx';
 
 describe('useStompClient Hook', () => {
     test('initializes with default states', () => {
