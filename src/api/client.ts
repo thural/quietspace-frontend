@@ -2,7 +2,7 @@ import axios, {AxiosInstance, InternalAxiosRequestConfig} from 'axios';
 
 // 1. Create client instance
 const apiClient: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080/api', // Adjust based on your backend URL
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   timeout: 10000,
   headers: { 'Content-Type': 'application/json' },
 });
