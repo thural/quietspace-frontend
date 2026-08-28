@@ -1,4 +1,4 @@
-import {LoginBody, SetAuthState, SignupBody} from '@/types/authTypes';
+import {AuthPages, LoginBody, SetAuthState, SignupBody} from '@/types/authTypes';
 import {JwtAuthProps} from '@/types/hookPropTypes';
 import {
     activateUser,
@@ -9,16 +9,14 @@ import {
     signupUser
 } from '@/utils/jwtAuthUtils';
 import {useCallback, useMemo} from 'react';
-
-/**
- * @interface UseJwtAuthReturn
- * @property {function} loadAccessToken - Loads and starts auto-refreshing the access token.
- * @property {function} signup - Signs up a user with the provided form data.
- * @property {function} acitvate - Activates a user account using a code.
- * @property {function} signout - Signs out the current user.
- * @property {function} authenticate - Authenticates a user with the provided form data.
- * @property {function} register - Registers a new user and updates the authentication state.
- */
+import {
+    fetchAccessToken,
+    fetchActivation,
+    fetchLogin,
+    fetchLogout,
+    fetchSignup
+} from '@/api/requests/authRequests';
+import {clearAuthTokens, getRefreshToken, setRefreshToken} from '@/utils/authStoreUtils';
 
 interface UseJwtAuthReturn {
     loadAccessToken: () => void;
@@ -35,83 +33,67 @@ const useJwtAuth = ({
     onErrorFn = (e: Error) => { console.error("Error in JwtAuth client:", e); },
     onLoadFn = () => { console.warn("No onLoad handler provided"); }
 }: JwtAuthProps): UseJwtAuthReturn => {
-    // Create token refresh manager
     const { stopTokenAutoRefresh, startTokenAutoRefresh } = useMemo(
         () => createTokenRefreshManager(), []
     );
 
-    /**
-     * Registers a new user and moves to the activation page.
-     * @param {SetAuthState} setAuthState - Function to set the authentication state.
-     * @param {SignupBody} formData - The form data for signing up the user.
-     */
     const register = useCallback(async (setAuthState: SetAuthState, formData: SignupBody) => {
         await registerUser({
-            setAuthState: setAuthState as (state: { page: string; formData: SignupBody }) => void,
             formData,
+            signupFn: fetchSignup,
+            onSuccessFn: (data) => setAuthState({page: AuthPages.ACTIVATION, formData: data as SignupBody}),
             onErrorFn
         });
     }, [onErrorFn]);
 
-    /**
-     * Authenticates a user with the provided form data.
-     * @param {LoginBody} formData - The form data for user authentication.
-     */
     const authenticate = useCallback(async (formData: LoginBody) => {
+        onLoadFn();
         await authenticateUser({
             formData,
+            loginFn: fetchLogin,
+            storeRefreshTokenFn: setRefreshToken,
             onSuccessFn,
-            onErrorFn,
-            onLoadFn
+            onErrorFn
         });
     }, [onSuccessFn, onErrorFn, onLoadFn]);
 
-    /**
-     * Signs up a user with the provided form data.
-     * @param {SignupBody} formData - The form data for signing up the user.
-     */
     const signup = useCallback(async (formData: SignupBody) => {
+        onLoadFn();
         await signupUser({
             formData,
+            signupFn: fetchSignup,
             onSuccessFn,
-            onErrorFn,
-            onLoadFn
+            onErrorFn
         });
     }, [onSuccessFn, onErrorFn, onLoadFn]);
 
-    /**
-     * Activates a user account using the provided code.
-     * @param {string} code - The activation code for the user.
-     */
     const acitvate = useCallback(async (code: string) => {
+        onLoadFn();
         await activateUser({
             code,
+            activateFn: fetchActivation,
             onSuccessFn,
-            onErrorFn,
-            onLoadFn
+            onErrorFn
         });
     }, [onSuccessFn, onErrorFn, onLoadFn]);
 
-    /**
-     * Signs out the current user.
-     */
     const signout = useCallback(async () => {
-        // Stop token refresh before signing out
         stopTokenAutoRefresh();
 
         await signoutUser({
+            getRefreshTokenFn: getRefreshToken,
+            logoutFn: fetchLogout,
+            clearAuthTokensFn: clearAuthTokens,
             onSuccessFn,
-            onErrorFn,
-            onLoadFn
+            onErrorFn
         });
-    }, [stopTokenAutoRefresh, onSuccessFn, onErrorFn, onLoadFn]);
+    }, [stopTokenAutoRefresh, onSuccessFn, onErrorFn]);
 
-    /**
-     * Loads and starts auto-refreshing the access token.
-     */
     const loadAccessToken = useCallback(() => {
         startTokenAutoRefresh({
             refreshInterval,
+            fetchAccessTokenFn: fetchAccessToken,
+            getRefreshTokenFn: getRefreshToken,
             onSuccessFn,
             onErrorFn: (error) => {
                 stopTokenAutoRefresh();

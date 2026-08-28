@@ -1,19 +1,31 @@
-import {clearAuthTokens, getRefreshToken, setRefreshToken} from '@/utils/authStoreUtils';
-import {fetchAccessToken, fetchActivation, fetchLogin, fetchLogout, fetchSignup} from '@/api/requests/authRequests';
 import {AuthResponse} from '@/api/schemas/auth';
 import {AuthPages, LoginBody, SignupBody} from '@/types/authTypes';
 
-// Use a ref object to manage interval ID 
-export const createTokenRefreshManager = () => {
+export interface AuthResult<T = unknown> {
+    success: boolean;
+    data?: T;
+    error?: Error;
+}
+
+export interface TokenRefreshManager {
+    stopTokenAutoRefresh: () => void;
+    startTokenAutoRefresh: (options: TokenRefreshOptions) => void;
+}
+
+export interface TokenRefreshOptions {
+    refreshInterval?: number;
+    fetchAccessTokenFn: (token: string) => Promise<unknown>;
+    getRefreshTokenFn: () => string;
+    onSuccessFn: (data: unknown) => void;
+    onErrorFn: (error: Error) => void;
+}
+
+/**
+ * Creates a token refresh manager that handles automatic token refresh intervals.
+ */
+export const createTokenRefreshManager = (): TokenRefreshManager => {
     const refreshIntervalRef = { current: 0 };
 
-    /**
-     * Stops the automatic token refresh process.
-     *
-     * This function clears the interval set for refreshing the access token
-     * and resets the interval reference to zero. It should be called when
-     * the token refresh is no longer needed.
-     */
     const stopTokenAutoRefresh = (): void => {
         if (refreshIntervalRef.current) {
             window.clearInterval(refreshIntervalRef.current);
@@ -21,32 +33,29 @@ export const createTokenRefreshManager = () => {
         }
     };
 
-    /**
-     * Starts the automatic access token refresh process.
-     *
-     * @param {Object} options - Token refresh options.
-     * @param {number} [options.refreshInterval=540000] - The interval (in milliseconds) at which to refresh the token (default is 9 minutes).
-     * @param {(data: unknown) => void} options.onSuccessFn - Callback function to be called on successful token refresh.
-     * @param {(error: Error) => void} options.onErrorFn - Callback function to be called if an error occurs during the token refresh.
-     */
     const startTokenAutoRefresh = ({
         refreshInterval = 540000,
+        fetchAccessTokenFn,
+        getRefreshTokenFn,
         onSuccessFn,
         onErrorFn
-    }: {
-        refreshInterval?: number;
-        onSuccessFn: (data: unknown) => void;
-        onErrorFn: (error: Error) => void;
-    }): void => {
-        // Clear any existing interval
+    }: TokenRefreshOptions): void => {
         stopTokenAutoRefresh();
 
-        // Initial token fetch
-        getAccessToken({ onSuccessFn, onErrorFn });
+        fetchAndRefreshToken({
+            fetchAccessTokenFn,
+            getRefreshTokenFn,
+            onSuccessFn,
+            onErrorFn
+        });
 
-        // Set up periodic refresh
         refreshIntervalRef.current = window.setInterval(
-            () => getAccessToken({ onSuccessFn, onErrorFn }),
+            () => fetchAndRefreshToken({
+                fetchAccessTokenFn,
+                getRefreshTokenFn,
+                onSuccessFn,
+                onErrorFn
+            }),
             refreshInterval
         );
     };
@@ -58,96 +67,27 @@ export const createTokenRefreshManager = () => {
 };
 
 /**
- * Registers a new user.
- *
- * This function handles the user registration process. It attempts to register the user
- * with the provided form data. On success, it sets the application state to prompt
- * for account activation.
- *
- * @param {Object} options - Registration options.
- * @param {(state: { page: string, formData: SignupBody }) => void} options.setAuthState - Function to update the authentication state.
- * @param {SignupBody} options.formData - The data for user signup.
- * @param {(error: Error) => void} options.onErrorFn - Callback function to handle errors during the registration process.
- * @returns {Promise<void>} - A promise that resolves when the registration is complete.
+ * Fetches a new access token using the provided refresh token function.
  */
-export const registerUser = async ({
-    setAuthState,
-    formData,
-    onErrorFn
-}: {
-    setAuthState: (state: { page: string, formData: SignupBody }) => void;
-    formData: SignupBody;
-    onErrorFn: (error: Error) => void;
-}): Promise<void> => {
-    try {
-        await fetchSignup(formData);
-        setAuthState({ page: AuthPages.ACTIVATION, formData });
-    } catch (error) {
-        onErrorFn(error instanceof Error ? error : new Error(String(error)));
-    }
-};
-
-/**
- * Authenticates a user with login credentials.
- *
- * This function logs in the user using the provided credentials. On successful login,
- * it stores the refresh token and invokes the success callback.
- *
- * @param {Object} options - Authentication options.
- * @param {LoginBody} options.formData - The login credentials.
- * @param {(data: AuthResponse) => void} options.onSuccessFn - Callback function to be called on successful login.
- * @param {(error: Error) => void} options.onErrorFn - Callback function to handle errors during authentication.
- * @param {() => void} options.onLoadFn - Callback function to indicate loading state.
- * @returns {Promise<void>} - A promise that resolves when authentication is complete.
- */
-export const authenticateUser = async ({
-    formData,
-    onSuccessFn,
-    onErrorFn,
-    onLoadFn
-}: {
-    formData: LoginBody;
-    onSuccessFn: (data: AuthResponse) => void;
-    onErrorFn: (error: Error) => void;
-    onLoadFn: () => void;
-}): Promise<void> => {
-    try {
-        onLoadFn();
-        const data = await fetchLogin(formData);
-        setRefreshToken(data.refreshToken);
-        onSuccessFn(data);
-    } catch (error) {
-        onErrorFn(error instanceof Error ? error : new Error(String(error)));
-    }
-};
-
-/**
- * Retrieves a new access token using the refresh token.
- *
- * This function fetches a new access token by sending the stored refresh token to the server.
- * On success, it invokes the success callback with the new token data.
- *
- * @param {Object} options - Access token retrieval options.
- * @param {(data: unknown) => void} options.onSuccessFn - Callback function to be called on successful retrieval of the access token.
- * @param {(error: Error) => void} options.onErrorFn - Callback function to handle errors during token retrieval.
- * @returns {Promise<void>} - A promise that resolves when the token retrieval is complete.
- * @throws {Error} - Throws an error if no refresh token is available.
- */
-export const getAccessToken = async ({
+export const fetchAndRefreshToken = async ({
+    fetchAccessTokenFn,
+    getRefreshTokenFn,
     onSuccessFn,
     onErrorFn
 }: {
+    fetchAccessTokenFn: (token: string) => Promise<unknown>;
+    getRefreshTokenFn: () => string;
     onSuccessFn: (data: unknown) => void;
     onErrorFn: (error: Error) => void;
 }): Promise<void> => {
     try {
-        const refreshToken = getRefreshToken();
+        const refreshToken = getRefreshTokenFn();
 
         if (!refreshToken) {
             throw new Error('No refresh token available');
         }
 
-        const data = await fetchAccessToken(refreshToken);
+        const data = await fetchAccessTokenFn(refreshToken);
         onSuccessFn(data);
     } catch (error) {
         onErrorFn(error instanceof Error ? error : new Error(String(error)));
@@ -155,103 +95,165 @@ export const getAccessToken = async ({
 };
 
 /**
+ * Registers a new user.
+ */
+export const registerUser = async ({
+    formData,
+    signupFn,
+    onSuccessFn,
+    onErrorFn
+}: {
+    formData: SignupBody;
+    signupFn: (body: SignupBody) => Promise<unknown>;
+    onSuccessFn: (formData: SignupBody) => void;
+    onErrorFn: (error: Error) => void;
+}): Promise<AuthResult> => {
+    try {
+        await signupFn(formData);
+        onSuccessFn(formData);
+        return {success: true};
+    } catch (error) {
+        const err = error instanceof Error ? error : new Error(String(error));
+        onErrorFn(err);
+        return {success: false, error: err};
+    }
+};
+
+/**
+ * Authenticates a user with login credentials.
+ */
+export const authenticateUser = async ({
+    formData,
+    loginFn,
+    storeRefreshTokenFn,
+    onSuccessFn,
+    onErrorFn
+}: {
+    formData: LoginBody;
+    loginFn: (body: LoginBody) => Promise<AuthResponse>;
+    storeRefreshTokenFn: (token: string) => void;
+    onSuccessFn: (data: AuthResponse) => void;
+    onErrorFn: (error: Error) => void;
+}): Promise<AuthResult<AuthResponse>> => {
+    try {
+        const data = await loginFn(formData);
+        storeRefreshTokenFn(data.refreshToken);
+        onSuccessFn(data);
+        return {success: true, data};
+    } catch (error) {
+        const err = error instanceof Error ? error : new Error(String(error));
+        onErrorFn(err);
+        return {success: false, error: err};
+    }
+};
+
+/**
+ * Retrieves a new access token using the refresh token.
+ */
+export const getAccessToken = async ({
+    getRefreshTokenFn,
+    fetchAccessTokenFn,
+    onSuccessFn,
+    onErrorFn
+}: {
+    getRefreshTokenFn: () => string;
+    fetchAccessTokenFn: (token: string) => Promise<unknown>;
+    onSuccessFn: (data: unknown) => void;
+    onErrorFn: (error: Error) => void;
+}): Promise<AuthResult> => {
+    try {
+        const refreshToken = getRefreshTokenFn();
+
+        if (!refreshToken) {
+            throw new Error('No refresh token available');
+        }
+
+        const data = await fetchAccessTokenFn(refreshToken);
+        onSuccessFn(data);
+        return {success: true, data};
+    } catch (error) {
+        const err = error instanceof Error ? error : new Error(String(error));
+        onErrorFn(err);
+        return {success: false, error: err};
+    }
+};
+
+/**
  * Signs out the current user.
- *
- * This function logs out the user by sending a logout request to the server and clearing
- * the stored authentication tokens. On success, it invokes the success callback.
- *
- * @param {Object} options - Signout options.
- * @param {(response?: Response) => void} options.onSuccessFn - Callback function to be called on successful signout.
- * @param {(error: Error) => void} options.onErrorFn - Callback function to handle errors during signout.
- * @param {() => void} options.onLoadFn - Callback function to indicate loading state.
- * @returns {Promise<void>} - A promise that resolves when signout is complete.
  */
 export const signoutUser = async ({
+    getRefreshTokenFn,
+    logoutFn,
+    clearAuthTokensFn,
     onSuccessFn,
-    onErrorFn,
-    onLoadFn
+    onErrorFn
 }: {
-    onSuccessFn: (response?: Response) => void;
+    getRefreshTokenFn: () => string;
+    logoutFn: (token: string) => Promise<unknown>;
+    clearAuthTokensFn: () => void;
+    onSuccessFn: (response?: unknown) => void;
     onErrorFn: (error: Error) => void;
-    onLoadFn: () => void;
-}): Promise<void> => {
+}): Promise<AuthResult> => {
     try {
-        const refreshToken = getRefreshToken();
-
-        onLoadFn();
-
-        const response = await fetchLogout(refreshToken);
-        clearAuthTokens();
+        const refreshToken = getRefreshTokenFn();
+        const response = await logoutFn(refreshToken);
+        clearAuthTokensFn();
         onSuccessFn(response);
+        return {success: true, data: response};
     } catch (error) {
-        console.error("(!) server side error on logging out, local credentials are cleared");
-        clearAuthTokens();
-        onErrorFn(error instanceof Error ? error : new Error(String(error)));
+        clearAuthTokensFn();
+        const err = error instanceof Error ? error : new Error(String(error));
+        onErrorFn(err);
+        return {success: false, error: err};
     }
 };
 
 /**
  * Signs up a new user.
- *
- * This function handles the user signup process. It sends the user's signup data to the
- * server and invokes the appropriate callback functions based on the outcome.
- *
- * @param {Object} options - Signup options.
- * @param {SignupBody} options.formData - The data for user signup.
- * @param {() => void} options.onSuccessFn - Callback function to be called on successful signup.
- * @param {(error: Error) => void} options.onErrorFn - Callback function to handle errors during signup.
- * @param {() => void} options.onLoadFn - Callback function to indicate loading state.
- * @returns {Promise<void>} - A promise that resolves when signup is complete.
  */
 export const signupUser = async ({
     formData,
+    signupFn,
     onSuccessFn,
-    onErrorFn,
-    onLoadFn
+    onErrorFn
 }: {
     formData: SignupBody;
+    signupFn: (body: SignupBody) => Promise<unknown>;
     onSuccessFn: () => void;
     onErrorFn: (error: Error) => void;
-    onLoadFn: () => void;
-}): Promise<void> => {
+}): Promise<AuthResult> => {
     try {
-        onLoadFn();
-        await fetchSignup(formData);
+        await signupFn(formData);
         onSuccessFn();
+        return {success: true};
     } catch (error) {
-        onErrorFn(error instanceof Error ? error : new Error(String(error)));
+        const err = error instanceof Error ? error : new Error(String(error));
+        onErrorFn(err);
+        return {success: false, error: err};
     }
 };
 
 /**
  * Activates a user account.
- *
- * This function sends an activation code to the server to activate a user account.
- * On success, it invokes the success callback.
- *
- * @param {Object} options - Activation options.
- * @param {string} options.code - The activation code.
- * @param {() => void} options.onSuccessFn - Callback function to be called on successful activation.
- * @param {(error: Error) => void} options.onErrorFn - Callback function to handle errors during activation.
- * @param {() => void} options.onLoadFn - Callback function to indicate loading state.
- * @returns {Promise<void>} - A promise that resolves when activation is complete.
  */
 export const activateUser = async ({
     code,
+    activateFn,
     onSuccessFn,
-    onErrorFn,
-    onLoadFn
+    onErrorFn
 }: {
     code: string;
+    activateFn: (code: string) => Promise<unknown>;
     onSuccessFn: () => void;
     onErrorFn: (error: Error) => void;
-    onLoadFn: () => void;
-}): Promise<void> => {
+}): Promise<AuthResult> => {
     try {
-        onLoadFn();
-        await fetchActivation(code);
+        await activateFn(code);
         onSuccessFn();
+        return {success: true};
     } catch (error) {
-        onErrorFn(error instanceof Error ? error : new Error(String(error)));
+        const err = error instanceof Error ? error : new Error(String(error));
+        onErrorFn(err);
+        return {success: false, error: err};
     }
 };
