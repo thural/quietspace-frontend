@@ -1,6 +1,6 @@
 import {jest} from '@jest/globals';
 
-let apiClient: any;
+let apiClient;
 
 beforeAll(async () => {
     await jest.unstable_mockModule('axios', () => {
@@ -8,7 +8,7 @@ beforeAll(async () => {
             request: { use: jest.fn() },
             response: { use: jest.fn() },
         };
-        const mockAxios: any = {
+        const mockAxios = {
             create: jest.fn(() => ({ ...mockAxios, interceptors: mockInterceptors })),
             interceptors: mockInterceptors,
             get: jest.fn(),

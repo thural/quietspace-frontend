@@ -1,7 +1,7 @@
 import {jest} from '@jest/globals';
 
-let fetchLogin: any;
-let apiClient: any;
+let fetchLogin;
+let apiClient;
 
 beforeAll(async () => {
     await jest.unstable_mockModule('@/api/client', () => ({
@@ -19,7 +19,7 @@ describe('authRequests', () => {
     it('should call apiClient.post for login', async () => {
         const body = { username: 'user', password: 'password' };
         const mockResponse = { token: 'fake-token' };
-        (apiClient.post as jest.Mock).mockResolvedValue(mockResponse);
+        apiClient.post.mockResolvedValue(mockResponse);
 
         const result = await fetchLogin(body);
         expect(apiClient.post).toHaveBeenCalledWith('/api/v1/auth/authenticate', body);
