@@ -7,85 +7,247 @@ This document outlines the strategy for converting the QuietSpace frontend from 
 ## Design Principles
 
 1. **No framework dependencies** -- pure DOM APIs, ES Modules, and native browser features
-2. **Component-based architecture** without JSX -- template functions returning DOM nodes
+2. **Component-based architecture** without JSX -- template functions returning DOM nodes with defined lifecycle contracts
 3. **Event-driven state management** -- custom pub/sub store replacing Zustand + React Query
-4. **History API routing** -- custom client-side router replacing react-router-dom
-5. **CSS Custom Properties** -- theme system via CSS variables replacing react-jss/Mantine styles
-6. **Progressive enhancement** -- works without JavaScript for core navigation, enhanced with JS
+4. **CustomEvent for component communication** -- decoupled, zero-dependency message passing between components
+5. **History API routing** -- custom client-side router replacing react-router-dom
+6. **CSS Custom Properties** -- theme system via CSS variables replacing react-jss/Mantine styles
+7. **Progressive enhancement** -- works without JavaScript for core navigation, enhanced with JS
+8. **Memory-safe patterns** -- every subscription, listener, timer, and observer has a cleanup path
+9. **CSP-compliant code** -- no inline event handlers, no `eval()`, no `javascript:` URLs
 
 ---
 
 ## Architecture Decisions
 
 ### Component Model
-Replace JSX with **template functions** that return DOM elements. Each component is a pure function receiving props and returning `HTMLElement` or `DocumentFragment`.
+
+Replace JSX with **template functions** that return DOM elements. Each component follows a **lifecycle contract** with `mount()`, `update()`, and `destroy()` methods. Components communicate via **CustomEvent**, never by reaching into each other's DOM internals.
 
 ```js
-// Pattern: Component returns DOM node
+// Pattern: Component with lifecycle contract
 function UserCard({ user, onClick }) {
-  const el = document.createElement('div');
-  el.className = 'user-card';
-  el.innerHTML = `
-    <img class="user-card__avatar" src="${user.photo}" alt="${user.name}" />
-    <h3 class="user-card__name">${user.name}</h3>
-  `;
-  el.addEventListener('click', () => onClick(user.id));
-  return el;
+  let root = null;
+  let handleClick = null;
+
+  return {
+    mount(container) {
+      root = document.createElement('div');
+      root.className = 'user-card';
+      root.innerHTML = `
+        <img class="user-card__avatar" src="${escapeHtml(user.photo)}" alt="${escapeHtml(user.name)}" />
+        <h3 class="user-card__name">${escapeHtml(user.name)}</h3>
+      `;
+      handleClick = () => onClick(user.id);
+      root.addEventListener('click', handleClick);
+      container.appendChild(root);
+      return root;
+    },
+
+    destroy() {
+      if (root && handleClick) {
+        root.removeEventListener('click', handleClick);
+      }
+      root?.remove();
+      root = null;
+      handleClick = null;
+    }
+  };
 }
 ```
 
-**Reference:** Shopify Polaris (Web Components), GitHub's Primer (vanilla JS patterns), Netflix's cellular UI architecture.
+**Key rules:**
+- `escapeHtml()` is mandatory for all user-provided content in `innerHTML` (XSS prevention)
+- Named function references stored for `removeEventListener` (never anonymous in `addEventListener`)
+- `destroy()` removes DOM elements AND cleans up all listeners/subscriptions
+- No component reaches into another component's DOM -- use CustomEvent for communication
 
-### State Management
-Replace Zustand (6 stores) + React Query (5 cache hooks) with a **custom reactive store** using the Observer pattern. Stores expose `getState()`, `setState()`, and `subscribe()`.
+**Reference:** Shopify Polaris (Web Components), GitHub's Primer (vanilla JS patterns), Netflix's cellular UI architecture, Addy Osmani's "Learning JavaScript Design Patterns".
+
+### CustomEvent Bus for Component Communication
+
+Replace React's prop-drilling and context with a lightweight **EventBus** using native `CustomEvent`. Components dispatch events on `document` and subscribe via `addEventListener`.
 
 ```js
-// Pattern: Reactive store
-function createStore(initialState) {
-  let state = initialState;
+// src/core/EventBus.js
+const EVENT = Object.freeze({
+  USER_LOGIN: 'app:user:login',
+  USER_LOGOUT: 'app:user:logout',
+  CHAT_MESSAGE: 'app:chat:message',
+  THEME_CHANGE: 'app:theme:change',
+  ROUTE_NAVIGATE: 'app:route:navigate',
+});
+
+function emit(eventName, detail = {}) {
+  document.dispatchEvent(new CustomEvent(eventName, { detail }));
+}
+
+function on(eventName, handler) {
+  document.addEventListener(eventName, handler);
+  return () => document.removeEventListener(eventName, handler);
+}
+
+export { EVENT, emit, on };
+```
+
+**Reference:** MDN CustomEvent docs, Addy Osmani's mediator pattern, Netflix's event-driven architecture.
+
+### State Management
+
+Replace Zustand (6 stores) + React Query (5 cache hooks) with a **reactive store** using the Observer pattern. Stores expose `getState()`, `setState()`, and `subscribe()`. The `setState` supports both shallow and deep merges.
+
+```js
+// src/core/createStore.js
+
+/**
+ * Creates a reactive store with shallow merge by default.
+ * Pass a function to setState for deep/custom updates.
+ *
+ * @param {object} initialState
+ * @param {{ deep?: boolean }} options
+ * @returns {{ getState, setState, subscribe, destroy }}
+ */
+function createStore(initialState, { deep = false } = {}) {
+  let state = structuredClone(initialState);
   const listeners = new Set();
+
   return {
     getState: () => state,
-    setState: (partial) => {
-      state = { ...state, ...(typeof partial === 'function' ? partial(state) : partial) };
+
+    setState(partial) {
+      const next = typeof partial === 'function' ? partial(state) : partial;
+      state = deep
+        ? mergeDeep(state, next)
+        : { ...state, ...next };
       listeners.forEach(fn => fn(state));
     },
-    subscribe: (fn) => {
+
+    subscribe(fn) {
       listeners.add(fn);
       return () => listeners.delete(fn);
+    },
+
+    destroy() {
+      listeners.clear();
     }
   };
+}
+
+function mergeDeep(target, source) {
+  const output = { ...target };
+  for (const key of Object.keys(source)) {
+    if (
+      source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])
+    ) {
+      output[key] = mergeDeep(output[key] || {}, source[key]);
+    } else {
+      output[key] = source[key];
+    }
+  }
+  return output;
 }
 ```
 
 **Reference:** Zustand's source (it's already this pattern), Redux's `createStore`, Vue's reactivity system.
 
 ### Routing
-Replace react-router-dom with a ** History API-based router** using `pushState`/`popstate`. Route handlers return DOM nodes. Supports nested routes via outlet pattern.
+
+Replace react-router-dom with a **History API-based router** using `pushState`/`popstate`. Route handlers return component objects with `mount()`/`destroy()`. Supports nested routes, route guards, and 404 fallback.
 
 ```js
-// Pattern: File-based route config
-const routes = [
-  { path: '/', handler: () => import('./pages/feed.js') },
-  { path: '/feed/:postId', handler: ({ params }) => import('./pages/post.js')(params) },
-  { path: '/chat', handler: () => import('./pages/chat.js') },
-  { path: '/chat/:chatId', handler: ({ params }) => import('./pages/chat-panel.js')(params) },
-];
+// src/router/Router.js
+import { EVENT, emit } from '../core/EventBus.js';
+
+class Router {
+  #routes;
+  #outlet;
+  #currentComponent = null;
+  #cleanupFns = [];
+
+  constructor(routes, { outlet }) {
+    this.#routes = routes;
+    this.#outlet = outlet;
+    window.addEventListener('popstate', () => this.resolve());
+  }
+
+  navigate(path) {
+    if (path === window.location.pathname) return;
+    history.pushState(null, '', path);
+    this.resolve();
+    emit(EVENT.ROUTE_NAVIGATE, { path });
+  }
+
+  resolve() {
+    this.#cleanup();
+    const { route, params } = this.#match(window.location.pathname);
+
+    if (!route) {
+      this.#render404();
+      return;
+    }
+
+    const component = route.handler({ params, outlet: this.#outlet });
+    if (component && typeof component.mount === 'function') {
+      this.#currentComponent = component;
+      component.mount(this.#outlet);
+    }
+  }
+
+  #match(pathname) {
+    for (const route of this.#routes) {
+      const params = matchPattern(route.path, pathname);
+      if (params !== null) return { route, params };
+    }
+    return { route: null, params: null };
+  }
+
+  #cleanup() {
+    if (this.#currentComponent?.destroy) {
+      this.#currentComponent.destroy();
+    }
+    this.#currentComponent = null;
+    this.#cleanupFns.forEach(fn => fn());
+    this.#cleanupFns = [];
+    this.#outlet.innerHTML = '';
+  }
+
+  #render404() {
+    this.#outlet.innerHTML = `
+      <div class="error-page" role="alert">
+        <h1>404</h1>
+        <p>Page not found</p>
+        <a href="/" data-link>Go home</a>
+      </div>
+    `;
+    this.#outlet.querySelector('[data-link]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      this.navigate('/');
+    });
+  }
+
+  destroy() {
+    this.#cleanup();
+    window.removeEventListener('popstate', this.resolve);
+  }
+}
 ```
 
-**Reference:** Express.js routing, SvelteKit's file-based routing, YouTube's SPA navigation.
+**Reference:** Express.js routing, SvelteKit's router, YouTube's SPA navigation.
 
 ### Styling
+
 Replace react-jss (60 style files) + Mantine CSS-in-JS with **CSS Custom Properties** for theming and **BEM methodology** for class naming. Single CSS bundle per feature module.
 
-**Reference:** GitHub's Primer CSS, Bootstrap's approach, Tailwind's utility-first (but with custom properties for theming).
+**Reference:** GitHub's Primer CSS, Bootstrap's approach, Radix UI's theming.
 
 ### Error Handling
+
 Replace `react-error-boundary` with `try/catch` around component rendering + `window.onerror` + `unhandledrejection` event listeners. Components that fail render a fallback DOM node.
 
 **Reference:** Chrome's error reporting, Sentry's browser JS SDK patterns.
 
 ### Build Tool
+
 Keep **Vite** but swap `@vitejs/plugin-react` for vanilla JS configuration. Keep PostCSS for CSS processing. Remove Mantine PostCSS preset.
 
 ---
@@ -93,6 +255,27 @@ Keep **Vite** but swap `@vitejs/plugin-react` for vanilla JS configuration. Keep
 ## Phase 1: Foundation Layer (No React Dependencies)
 
 **Goal:** Convert framework-agnostic utilities and configuration first. These files have zero React imports.
+
+### 1.0 -- Core Utilities (Create New)
+
+Create foundational utilities that the rest of the application depends on.
+
+| File | Purpose |
+|---|---|
+| `src/core/escapeHtml.js` | XSS prevention -- escapes `<>&"'` in user content |
+| `src/core/EventBus.js` | CustomEvent pub/sub for component communication |
+| `src/core/createStore.js` | Reactive store with shallow/deep merge |
+| `src/core/mergeDeep.js` | Deep object merge utility |
+| `src/core/AbortManager.js` | Tracks AbortControllers for cleanup on route/component destroy |
+
+**`escapeHtml` implementation:**
+```js
+const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+export function escapeHtml(str) {
+  if (typeof str !== 'string') return '';
+  return str.replace(/[&<>"']/g, c => map[c]);
+}
+```
 
 ### 1.1 -- Utility Functions (~17 files)
 
@@ -320,13 +503,13 @@ Convert all `src/styles/**/*.ts` files (react-jss `createUseStyles`) to plain CS
 
 ## Phase 3: Reactive Store Layer
 
-**Goal:** Replace Zustand (6 stores) + React Query cache (5 hooks) with a custom reactive store.
+**Goal:** Replace Zustand (6 stores) + React Query (5 cache hooks) with reactive stores.
 
 ### 3.1 -- Store Infrastructure
 
-**Create:** `src/store/createStore.js` -- the core reactive store.
+**Create:** `src/core/createStore.js` -- the core reactive store (defined above).
 
-**Create:** `src/store/selectors.js` -- derived state selectors (replaces `useMemo` patterns).
+**Create:** `src/core/selectors.js` -- derived state selectors (replaces `useMemo` patterns).
 
 ### 3.2 -- Store Migration
 
@@ -344,7 +527,7 @@ Convert all `src/styles/**/*.ts` files (react-jss `createUseStyles`) to plain CS
 **Pattern:**
 ```js
 // src/store/authStore.js
-import { createStore } from './createStore.js';
+import { createStore } from '../core/createStore.js';
 
 export const authStore = createStore({
   isAuthenticated: false,
@@ -367,19 +550,68 @@ export function setIsAuthenticated(value) {
 
 ### 3.3 -- Cache Layer (Replaces React Query)
 
-**Create:** `src/store/cache.js` -- simple in-memory cache with TTL and invalidation.
+**Create:** `src/store/cache.js` -- in-memory cache with TTL, size limits, and LRU eviction.
 
 ```js
 // Replaces useQuery/useInfiniteQuery/useMutation from @tanstack/react-query
-export function createQueryCache() {
+function createQueryCache({ maxSize = 500, defaultTTL = 5 * 60 * 1000 } = {}) {
   const cache = new Map();
-  const listeners = new Map();
+  const timestamps = new Map();
+
+  function evict() {
+    if (cache.size <= maxSize) return;
+    // LRU: remove oldest accessed entry
+    let oldestKey = null;
+    let oldestTime = Infinity;
+    for (const [key, time] of timestamps) {
+      if (time < oldestTime) {
+        oldestTime = time;
+        oldestKey = key;
+      }
+    }
+    if (oldestKey) {
+      cache.delete(oldestKey);
+      timestamps.delete(oldestKey);
+    }
+  }
 
   return {
-    get: (key) => cache.get(key),
-    set: (key, data, ttl) => { /* ... */ },
-    invalidate: (key) => { cache.delete(key); notify(key); },
-    subscribe: (key, fn) => { /* ... */ },
+    get(key) {
+      const entry = cache.get(key);
+      if (!entry) return undefined;
+      if (Date.now() > entry.expiresAt) {
+        cache.delete(key);
+        timestamps.delete(key);
+        return undefined;
+      }
+      timestamps.set(key, Date.now());
+      return entry.data;
+    },
+
+    set(key, data, ttl = defaultTTL) {
+      evict();
+      cache.set(key, { data, expiresAt: Date.now() + ttl });
+      timestamps.set(key, Date.now());
+    },
+
+    invalidate(key) {
+      cache.delete(key);
+      timestamps.delete(key);
+    },
+
+    invalidatePrefix(prefix) {
+      for (const key of cache.keys()) {
+        if (key.startsWith(prefix)) {
+          cache.delete(key);
+          timestamps.delete(key);
+        }
+      }
+    },
+
+    clear() {
+      cache.clear();
+      timestamps.clear();
+    }
   };
 }
 ```
@@ -400,7 +632,7 @@ export function createQueryCache() {
 
 ### 3.5 -- Data Hooks → Data Services
 
-Convert React Query `useQuery`/`useMutation` hooks to plain async service functions.
+Convert React Query `useQuery`/`useMutation` hooks to plain async service functions with **AbortController** support for cancellation.
 
 | React Hook | New Service | File |
 |---|---|---|
@@ -421,19 +653,32 @@ Convert React Query `useQuery`/`useMutation` hooks to plain async service functi
 
 **Delete:** `src/services/data/use*.ts` (6 files)
 
-**Pattern:**
+**Pattern (with AbortController):**
 ```js
 // src/services/data/userService.js
-import { fetchUser, fetchUserById } from '@/api/requests/userRequests.js';
+import { fetchUser } from '@/api/requests/userRequests.js';
 import { userCache } from '@/store/cache/userCache.js';
 
-export async function getCurrentUser() {
+export async function getCurrentUser({ signal } = {}) {
   const cached = userCache.get('current');
   if (cached) return cached;
 
-  const user = await fetchUser();
+  const user = await fetchUser({ signal });
   userCache.set('current', user, Infinity);
   return user;
+}
+```
+
+**Pattern (with request deduplication):**
+```js
+const inFlight = new Map();
+
+export async function dedupedFetch(key, fetchFn, { signal } = {}) {
+  if (inFlight.has(key)) return inFlight.get(key);
+
+  const promise = fetchFn({ signal }).finally(() => inFlight.delete(key));
+  inFlight.set(key, promise);
+  return promise;
 }
 ```
 
@@ -533,6 +778,7 @@ Each React hook converts to a module that:
 3. Uses `subscribe()` for reactivity instead of `useEffect`
 4. Uses `IntersectionObserver`/`ResizeObserver`/`MutationObserver` instead of refs
 5. Returns cleanup functions for event listeners
+6. Accepts `{ signal }` option for AbortController-based cancellation
 
 ```js
 // Before (React hook)
@@ -559,15 +805,57 @@ export function createTimer(interval) {
 }
 ```
 
+### 4.8 -- Event Delegation Pattern
+
+For components with many similar child elements (lists, menus), use a single parent listener instead of per-child listeners:
+
+```js
+// Instead of: items.forEach(item => item.addEventListener('click', handler));
+// Attach one listener to the parent:
+function PostList({ posts, onPostClick }) {
+  let root = null;
+
+  function handleClick(e) {
+    const postEl = e.target.closest('[data-post-id]');
+    if (postEl) {
+      onPostClick(postEl.dataset.postId);
+    }
+  }
+
+  return {
+    mount(container) {
+      root = document.createElement('div');
+      root.className = 'post-list';
+      root.innerHTML = posts.map(p => `
+        <article class="post-list__item" data-post-id="${escapeHtml(p.id)}">
+          <h3>${escapeHtml(p.title)}</h3>
+        </article>
+      `).join('');
+      root.addEventListener('click', handleClick);
+      container.appendChild(root);
+    },
+    destroy() {
+      root?.removeEventListener('click', handleClick);
+      root?.remove();
+      root = null;
+    }
+  };
+}
+```
+
+**Reference:** Event delegation on MDN, Addy Osmani's mediator pattern.
+
 **Delete:** `src/services/hook/` directory (~55 files)
 
 ---
 
 ## Phase 5: Component Conversion
 
-**Goal:** Convert ~170 React components (`.tsx`) to vanilla JS template functions.
+**Goal:** Convert ~170 React components (`.tsx`) to vanilla JS component functions.
 
 ### 5.1 -- Component Conversion Pattern
+
+Every component follows the **lifecycle contract**: `mount(container)` and `destroy()`. All user content goes through `escapeHtml()`. Named event handler references are stored for cleanup.
 
 ```jsx
 // Before (React JSX)
@@ -578,25 +866,44 @@ const UserCard = ({ user, onClick }) => (
   </div>
 );
 
-// After (vanilla JS)
+// After (vanilla JS component)
 export function UserCard({ user, onClick }) {
-  const el = document.createElement('div');
-  el.className = 'user-card';
-  el.innerHTML = `
-    <img class="user-card__avatar" src="${escapeHtml(user.photo)}" alt="${escapeHtml(user.name)}" />
-    <h3 class="user-card__name">${escapeHtml(user.name)}</h3>
-  `;
-  el.addEventListener('click', () => onClick(user.id));
-  return el;
+  let root = null;
+  let handleClick = null;
+
+  return {
+    mount(container) {
+      root = document.createElement('div');
+      root.className = 'user-card';
+      root.innerHTML = `
+        <img class="user-card__avatar" src="${escapeHtml(user.photo)}" alt="${escapeHtml(user.name)}" />
+        <h3 class="user-card__name">${escapeHtml(user.name)}</h3>
+      `;
+      handleClick = () => onClick(user.id);
+      root.addEventListener('click', handleClick);
+      container.appendChild(root);
+      return root;
+    },
+
+    destroy() {
+      if (root && handleClick) {
+        root.removeEventListener('click', handleClick);
+      }
+      root?.remove();
+      root = null;
+      handleClick = null;
+    }
+  };
 }
 ```
 
 **Key patterns:**
 - Template literals with `innerHTML` for HTML structure
-- `escapeHtml()` for all user-provided content (XSS prevention)
-- Event listeners attached directly to DOM nodes
-- `data-*` attributes for state binding where needed
-- Component returns `HTMLElement`, never raw strings
+- `escapeHtml()` for ALL user-provided content (XSS prevention)
+- Named function references stored for `removeEventListener`
+- `data-*` attributes for event delegation and state binding
+- Component returns `{ mount, destroy }` lifecycle object
+- No anonymous functions in `addEventListener` (CSP + memory safety)
 
 **Reference:** lit-html's template approach, Alpine.js's declarative patterns, Stimulus.js's controller pattern.
 
@@ -659,7 +966,7 @@ Every Mantine import must be replaced with native HTML + CSS:
 | `<Textarea>` | `<textarea>` |
 | `<Button>` | `<button>` |
 | `<ActionIcon>` | `<button>` with icon |
-| `<Modal>` | Custom modal with `<dialog>` element |
+| `<Modal>` | `<dialog>` element (native HTML dialog) |
 | `<Overlay>` | CSS `position: fixed` overlay |
 | `<Loader>` | CSS spinner animation |
 | `<Skeleton>` | CSS skeleton animation |
@@ -676,7 +983,6 @@ Every Mantine import must be replaced with native HTML + CSS:
 | `<Box>` | `<div>` |
 | `<Paper>` | `<div>` with shadow CSS |
 | `<ScrollArea>` | `<div>` with `overflow: auto` |
-| `<Tooltip>` | CSS tooltip |
 | `<Anchor>` | `<a>` |
 | `<Text>` | `<p>` / `<span>` |
 | `<Title>` | `<h1>`-`<h6>` |
@@ -700,41 +1006,33 @@ Replace `react-icons` with inline SVG or a lightweight vanilla icon library.
 
 ### 6.1 -- Router Implementation
 
-**Create:** `src/router/Router.js`
+**Create:** `src/router/Router.js` (full implementation in Architecture section above).
 
-```js
-export class Router {
-  constructor(routes, { outlet }) {
-    this.routes = routes;
-    this.outlet = outlet;
-    this.currentRoute = null;
-    window.addEventListener('popstate', () => this.resolve());
-  }
-
-  navigate(path) {
-    history.pushState(null, '', path);
-    this.resolve();
-  }
-
-  resolve() {
-    const route = matchRoute(this.routes, window.location.pathname);
-    if (route) {
-      this.currentRoute = route;
-      route.handler(route.params, this.outlet);
-    }
-  }
-}
-```
-
-**Create:** `src/router/matchRoute.js` -- route matching with params extraction.
+**Create:** `src/router/matchPattern.js` -- route matching with params extraction (e.g., `/feed/:postId` → `{ postId: "123" }`).
 
 **Create:** `src/router/navigate.js` -- programmatic navigation (replaces `useNavigate`).
 
-**Create:** `src/router/useParams.js` → `src/router/getParams.js` -- URL param extraction (replaces `useParams`).
+**Create:** `src/router/getParams.js` -- URL param extraction (replaces `useParams`).
 
 ### 6.2 -- Route Definitions
 
 **Create:** `src/router/routes.js` -- centralized route config replacing `RoutesConfig.tsx`.
+
+```js
+export const routes = [
+  { path: '/', handler: () => import('../pages/feed/FeedPage.js') },
+  { path: '/feed', handler: () => import('../pages/feed/FeedPage.js') },
+  { path: '/feed/:postId', handler: ({ params }) => import('../pages/feed/PostPage.js')(params) },
+  { path: '/chat', handler: () => import('../pages/chat/ChatPage.js') },
+  { path: '/chat/:chatId', handler: ({ params }) => import('../pages/chat/ChatPanel.js')(params) },
+  { path: '/profile', handler: () => import('../pages/profile/ProfilePage.js') },
+  { path: '/profile/:userId', handler: ({ params }) => import('../pages/profile/ProfilePage.js')(params) },
+  { path: '/notification/:category', handler: ({ params }) => import('../pages/notification/NotificationPage.js')(params) },
+  { path: '/settings', handler: () => import('../pages/settings/SettingsPage.js') },
+  { path: '/signin', handler: () => import('../pages/auth/AuthPage.js') },
+  { path: '/signout', handler: () => import('../pages/auth/signout/SignoutPage.js') },
+];
+```
 
 ### 6.3 -- Delete React Router Files
 
@@ -764,16 +1062,27 @@ import { Router } from './router/Router.js';
 import { routes } from './router/routes.js';
 import { initAuth } from './services/auth/initAuth.js';
 import { initSockets } from './services/socket/initSockets.js';
+import { initErrorHandling } from './services/errorService.js';
 
 async function bootstrap() {
+  initErrorHandling();
+
   const isAuthenticated = await initAuth();
 
   if (isAuthenticated) {
     initSockets();
-    const router = new Router(routes, {
-      outlet: document.getElementById('app'),
-    });
+    const outlet = document.getElementById('app');
+    const router = new Router(routes, { outlet });
     router.resolve();
+
+    // Handle data-link clicks for SPA navigation
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-link]');
+      if (link) {
+        e.preventDefault();
+        router.navigate(link.getAttribute('href'));
+      }
+    });
   } else {
     window.location.href = '/signin';
   }
@@ -804,9 +1113,9 @@ bootstrap();
 
 ---
 
-## Phase 8: Error Handling & Global Services
+## Phase 8: Error Handling, Security & Global Services
 
-**Goal:** Replace `react-error-boundary` and global React lifecycle patterns.
+**Goal:** Replace `react-error-boundary`, establish CSP compliance, and set up global error handling.
 
 ### 8.1 -- Error Service
 
@@ -826,24 +1135,56 @@ export function initErrorHandling() {
 
 function showErrorFallback(error) {
   const app = document.getElementById('app');
+  const message = error?.message || 'Unknown error';
   app.innerHTML = `
     <div class="error-boundary" role="alert">
       <h2>Something went wrong</h2>
-      <pre>${escapeHtml(error.message)}</pre>
-      <button onclick="location.reload()">Try again</button>
+      <pre>${escapeHtml(message)}</pre>
+      <button class="error-boundary__retry">Try again</button>
     </div>
   `;
+  // Use addEventListener, NOT inline onclick (CSP compliance)
+  app.querySelector('.error-boundary__retry')
+    ?.addEventListener('click', () => location.reload());
+}
+
+function logError(errorInfo) {
+  // Send to error tracking service in production
+  console.error('[Error]', errorInfo);
 }
 ```
 
-### 8.2 -- Delete React Error Boundary Files
+### 8.2 -- Content Security Policy (CSP)
+
+Add CSP headers via nginx.conf or server configuration:
+
+```
+Content-Security-Policy:
+  default-src 'self';
+  script-src 'self';
+  style-src 'self' 'unsafe-inline';
+  img-src 'self' data: https:;
+  font-src 'self';
+  connect-src 'self' ws: wss:;
+  frame-ancestors 'none';
+  base-uri 'self';
+  form-action 'self';
+```
+
+**CSP rules enforced in code:**
+1. **No inline event handlers** -- never use `onclick="..."`, `onsubmit="..."`, etc. Always use `addEventListener`.
+2. **No `eval()`** -- never use `eval()`, `new Function(string)`, `setTimeout(string)`, or `setInterval(string)`.
+3. **No `javascript:` URLs** -- never use `href="javascript:..."`.
+4. **No `innerHTML` with user content** without `escapeHtml()`.
+
+### 8.3 -- Delete React Error Boundary Files
 
 | File | Action |
 |---|---|
 | `src/services/hook/shared/ErrorBoundary.tsx` | Delete |
 | `src/services/hook/shared/withErrorBoundary.tsx` | Delete |
 
-### 8.3 -- Delete React-Specific Files
+### 8.4 -- Delete React-Specific Files
 
 | File | Action |
 |---|---|
@@ -881,8 +1222,10 @@ function showErrorFallback(error) {
 
 | Test | Purpose |
 |---|---|
-| `test/store/createStore.test.js` | Reactive store unit tests |
-| `test/store/cache.test.js` | Cache layer tests |
+| `test/core/createStore.test.js` | Reactive store unit tests |
+| `test/core/EventBus.test.js` | Event bus tests |
+| `test/core/escapeHtml.test.js` | XSS prevention tests |
+| `test/store/cache.test.js` | Cache layer tests (TTL, eviction, size limits) |
 | `test/router/router.test.js` | Router matching/navigation tests |
 | `test/services/errorService.test.js` | Error handling tests |
 
@@ -921,6 +1264,7 @@ function showErrorFallback(error) {
 - `sockjs-client`, `stompjs` -- WebSocket
 - `vitest` -- testing
 - `eslint` -- linting
+- `postcss` -- CSS processing
 
 ### 10.3 -- File Count Summary
 
@@ -931,14 +1275,15 @@ function showErrorFallback(error) {
 | Service files (new) | 0 | ~40 | +40 |
 | Store files (new) | 0 | ~8 | +8 |
 | Cache files (new) | 0 | ~5 | +5 |
+| Core files (new) | 0 | ~5 | +5 |
 | Router files (new) | 0 | ~3 | +3 |
 | Style files (.ts → .css) | ~60 | ~60 (.css) | 0 (converted) |
 | Type files (.ts → JSDoc) | ~12 | 0 (→ JSDoc) | -12 |
 | API files (keep) | ~21 | ~21 | 0 |
 | Utils (keep) | ~17 | ~17 | 0 |
 | Config files | ~8 | ~4 | -4 |
-| Test files | ~19 | ~19+ | ~+4 |
-| **Net src/ files** | **~356** | **~320** | **~-36** |
+| Test files | ~19 | ~25+ | ~+6 |
+| **Net src/ files** | **~356** | **~330** | **~-26** |
 
 ---
 
@@ -946,15 +1291,15 @@ function showErrorFallback(error) {
 
 | Phase | Focus | Files | Risk | Dependencies |
 |---|---|---|---|---|
-| **1** | Utils, Constants, Schemas, API | ~41 | Low | None |
+| **1** | Core utils, Utils, Constants, Schemas, API | ~46 | Low | None |
 | **2** | Types, Theme CSS, Styles | ~84 | Low | Phase 1 |
 | **3** | Stores, Cache | ~16 | Medium | Phase 1-2 |
 | **4** | Hooks → Services | ~55 | Medium | Phase 1-3 |
 | **5** | Components | ~170 | High | Phase 1-4 |
 | **6** | Routing | ~3 | Medium | Phase 3-5 |
 | **7** | Entry Points | ~2 | Medium | Phase 1-6 |
-| **8** | Error Handling, Cleanup | ~5 | Low | Phase 1-7 |
-| **9** | Testing | ~19+ | Medium | Phase 1-8 |
+| **8** | Error Handling, Security, Cleanup | ~5 | Low | Phase 1-7 |
+| **9** | Testing | ~25+ | Medium | Phase 1-8 |
 | **10** | Final Cleanup | ~30 deletions | Low | All phases |
 
 ---
@@ -964,7 +1309,12 @@ function showErrorFallback(error) {
 After each phase, verify:
 - [ ] No React imports remain in converted files (`grep -r "from 'react'" src/`)
 - [ ] No Mantine imports remain (`grep -r "@mantine" src/`)
-- [ ] No TypeScript syntax remains in `.js` files (`grep -r ": " --include="*.js" src/`)
+- [ ] No TypeScript syntax remains in `.js` files
+- [ ] No inline event handlers (`grep -r 'onclick\|onsubmit\|onchange' --include="*.js" --include="*.html" src/`)
+- [ ] No `eval()` usage (`grep -r 'eval(' --include="*.js" src/`)
+- [ ] All `innerHTML` with dynamic content uses `escapeHtml()`
+- [ ] All event listeners use named function references
+- [ ] All components have `destroy()` cleanup methods
 - [ ] All tests pass (`npm test`)
 - [ ] Build succeeds (`npm run build`)
 - [ ] Lint passes (`npm run lint`)
@@ -973,6 +1323,7 @@ After each phase, verify:
 - [ ] Dark/light theme toggles correctly
 - [ ] Infinite scroll works on feed
 - [ ] Route navigation works (back/forward, direct URL access)
+- [ ] No console memory leak warnings in Chrome DevTools
 
 ---
 
@@ -982,7 +1333,7 @@ After each phase, verify:
 |---|---|
 | **Shopify** (Polaris) | Web Components + CSS Custom Properties for theming |
 | **GitHub** (Primer) | BEM CSS methodology, CSS custom properties, vanilla JS utilities |
-| **Netflix** | Cellular UI architecture -- small independent modules |
+| **Netflix** | Cellular UI architecture -- small independent modules, event-driven |
 | **YouTube** | History API SPA routing, lazy-loaded route modules |
 | **Stripe** | Event-driven architecture, clean module boundaries |
 | **Tailwind CSS** | Utility-first approach, CSS custom properties |
@@ -990,6 +1341,8 @@ After each phase, verify:
 | **Express.js** | Middleware pattern for route handlers |
 | **Redux** | Single source of truth, pure functions for state updates |
 | **SWR** | Stale-while-revalidate caching strategy |
+| **Addy Osmani** | Scalable JS design patterns, mediator/module/facade patterns |
+| **MDN** | CustomEvent API, AbortController cleanup, CSP compliance |
 
 ---
 
@@ -997,12 +1350,18 @@ After each phase, verify:
 
 | Risk | Mitigation |
 |---|---|
-| XSS from `innerHTML` | All user content goes through `escapeHtml()` utility |
-| Memory leaks from event listeners | All components return cleanup functions; router handles route transitions |
+| XSS from `innerHTML` | `escapeHtml()` utility applied to ALL user content; CSP header blocks inline scripts |
+| Memory leaks from event listeners | Every component has `destroy()` that removes listeners; AbortController for fetch/timers |
+| Inline event handler CSP violations | Never use `onclick="..."` -- always `addEventListener` with named functions |
+| `eval()` CSP violations | Never use `eval()`, `new Function(string)`, or `setTimeout(string)` |
 | WebSocket reconnection on route change | Sockets initialized once at app boot, not per-component |
 | Build size increase | Vite tree-shaking works with ES Modules; code-split at route level |
 | Accessibility regression | Use semantic HTML (`<nav>`, `<main>`, `<article>`, `<button>`); ARIA attributes |
 | Browser compatibility | Target modern browsers (ES2020+); use `@vitejs/plugin-legacy` if needed |
+| Deep state update bugs | `createStore` supports `{ deep: true }` option for nested merges |
+| Cache memory bloat | Cache has `maxSize` limit with LRU eviction and TTL expiration |
+| Stale async requests | `AbortController` + `{ signal }` parameter on all fetch functions |
+| Component coupling | CustomEvent bus for cross-component communication; no direct DOM access between components |
 
 ---
 
@@ -1018,6 +1377,15 @@ After each phase, verify:
 | `src/LoadingFallback.tsx` | `src/components/shared/Loader.js` |
 | `src/theme.ts` | `src/styles/theme.css` |
 
+### Core Files (New)
+| File | Purpose |
+|---|---|
+| `src/core/escapeHtml.js` | XSS prevention utility |
+| `src/core/EventBus.js` | CustomEvent pub/sub |
+| `src/core/createStore.js` | Reactive store factory |
+| `src/core/mergeDeep.js` | Deep object merge |
+| `src/core/AbortManager.js` | AbortController lifecycle tracking |
+
 ### Store Mappings
 | Zustand Store | Vanilla Store |
 |---|---|
@@ -1031,8 +1399,8 @@ After each phase, verify:
 ### Data Layer Mappings
 | React Query Pattern | Vanilla Pattern |
 |---|---|
-| `useQuery({ queryKey, queryFn })` | `queryCache.get(key) \|\| fetchData(key)` |
+| `useQuery({ queryKey, queryFn })` | `cache.get(key) ?? fetchData(key)` |
 | `useMutation({ mutationFn, onSuccess })` | `async function mutate() { ... }` |
 | `useInfiniteQuery` | `fetchPage(pageParam) → append to store` |
-| `queryClient.invalidateQueries` | `queryCache.invalidate(key)` |
-| `queryClient.getQueryData` | `queryCache.get(key)` |
+| `queryClient.invalidateQueries` | `cache.invalidate(key)` or `cache.invalidatePrefix(prefix)` |
+| `queryClient.getQueryData` | `cache.get(key)` |

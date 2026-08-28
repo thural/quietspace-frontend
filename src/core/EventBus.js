@@ -1,0 +1,47 @@
+const EVENT = Object.freeze({
+  USER_LOGIN: 'app:user:login',
+  USER_LOGOUT: 'app:user:logout',
+  CHAT_MESSAGE: 'app:chat:message',
+  THEME_CHANGE: 'app:theme:change',
+  ROUTE_NAVIGATE: 'app:route:navigate',
+});
+
+/**
+ * Dispatch a CustomEvent on the document.
+ *
+ * @param {string} eventName - The event name (use EVENT constants)
+ * @param {*} detail - Event payload
+ */
+function emit(eventName, detail = {}) {
+  document.dispatchEvent(new CustomEvent(eventName, { detail }));
+}
+
+/**
+ * Subscribe to a CustomEvent on the document.
+ *
+ * @param {string} eventName - The event name
+ * @param {function(CustomEvent): void} handler - Event handler
+ * @returns {function(): void} Unsubscribe function
+ */
+function on(eventName, handler) {
+  document.addEventListener(eventName, handler);
+  return () => document.removeEventListener(eventName, handler);
+}
+
+/**
+ * Subscribe to a CustomEvent, auto-removing after first call.
+ *
+ * @param {string} eventName - The event name
+ * @param {function(CustomEvent): void} handler - Event handler
+ * @returns {function(): void} Unsubscribe function
+ */
+function once(eventName, handler) {
+  const wrapper = (e) => {
+    document.removeEventListener(eventName, wrapper);
+    handler(e);
+  };
+  document.addEventListener(eventName, wrapper);
+  return () => document.removeEventListener(eventName, wrapper);
+}
+
+export { EVENT, emit, on, once };
