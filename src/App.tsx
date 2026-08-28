@@ -7,7 +7,6 @@ import '@mantine/core/styles.css';
 import './styles/App.css';
 
 import {darkTheme, lightTheme} from "@/theme";
-import {AuthResponse} from "@/api/schemas";
 import LoaderStyled from "./components/shared/LoaderStyled";
 import LoadingFallback from "./LoadingFallback";
 import RoutesConfig from "./RoutesConfig";
@@ -29,12 +28,6 @@ const AuthPage = lazy(() => import("./pages/auth/AuthPage"));
 
 /**
  * Main application component.
- * 
- * This component initializes the application, handles user authentication,
- * manages theme settings, and renders either the authentication page or 
- * the main application routes based on the user's authentication state.
- * 
- * @returns {JSX.Element} - The rendered application component.
  */
 const App = (): JSX.Element => {
     const navigate = useNavigate();
@@ -51,32 +44,25 @@ const App = (): JSX.Element => {
     useUserStatusSocket();
     useGetChats();
 
-    /**
-     * Callback function executed on successful authentication.
-     * 
-     * @param {AuthResponse} data - The authentication response data.
-     */
-    const onSuccessFn = (data: AuthResponse) => {
-        setAuthData(data);
-        setIsAuthenticated(true);
-    };
+    const { loadAccessToken, lastTokenRefreshData, tokenRefreshError } = useJwtAuth();
 
-    const { loadAccessToken } = useJwtAuth({ onSuccessFn });
+    useEffect(() => {
+        if (lastTokenRefreshData) {
+            setAuthData(lastTokenRefreshData);
+            setIsAuthenticated(true);
+        }
+    }, [lastTokenRefreshData]);
 
-    /**
-     * Initializes authentication by loading the access token.
-     * Redirects to the sign-in page on error.
-     */
-    const initAuth = () => {
-        try {
-            loadAccessToken();
-        } catch (error: unknown) {
-            console.error(error);
+    useEffect(() => {
+        if (tokenRefreshError) {
+            console.error(tokenRefreshError);
             navigate("/signin");
         }
-    };
+    }, [tokenRefreshError]);
 
-    useEffect(initAuth, []);
+    useEffect(() => {
+        loadAccessToken();
+    }, []);
 
     return (
         <ThemeProvider theme={theme ? theme : storedTheme}>

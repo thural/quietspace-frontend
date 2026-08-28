@@ -5,22 +5,11 @@ import {useTimer} from "../common/useTimer";
 import useJwtAuth from "./useJwtAuth";
 
 export const useActivationForm = ({ setAuthState, authState }: ActivationFormProps) => {
-
     const activationNotice = (message: string) => alert(message);
     const [formData, setFormData] = useState({ activationCode: "" });
     const tokenTimer = useTimer(15 * 60 * 1000);
 
-    const onSuccessFn = () => {
-        console.log("account activation success");
-        activationNotice("account has been activated, please login to continue");
-        setAuthState({ ...authState, page: AuthPages.LOGIN });
-    }
-
-    const onErrorFn = (error: Error) => {
-        console.log("error on account activation:", error.message);
-    }
-
-    const { acitvate } = useJwtAuth({ onSuccessFn, onErrorFn });
+    const { activate } = useJwtAuth();
 
     const handleResendCode = (): void => {
         fetchResendCode(authState.formData.email);
@@ -29,7 +18,12 @@ export const useActivationForm = ({ setAuthState, authState }: ActivationFormPro
 
     const handleSubmit = async (event: Event): Promise<void> => {
         event.preventDefault();
-        acitvate(formData.activationCode);
+        const result = await activate(formData.activationCode);
+
+        if (result.success) {
+            activationNotice("account has been activated, please login to continue");
+            setAuthState({ ...authState, page: AuthPages.LOGIN });
+        }
     };
 
     const handleChange = (value: string): void => {
@@ -43,5 +37,5 @@ export const useActivationForm = ({ setAuthState, authState }: ActivationFormPro
         handleSubmit,
         handleChange,
         handleResendCode,
-    }
+    };
 };
