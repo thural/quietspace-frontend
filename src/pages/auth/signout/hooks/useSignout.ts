@@ -1,5 +1,5 @@
-import useAuthActions from "@/services/hook/auth/useAuthActions";
-import useTokenRefresh from "@/services/hook/auth/useTokenRefresh";
+import {signout} from "@/services/hook/auth/useAuthActions";
+import {useTokenRefresh} from "@/services/hook/auth/useTokenRefresh";
 import {useAuthStore} from "@/services/store/zustand.js";
 import {useQueryClient} from "@tanstack/react-query";
 import {useEffect, useState} from "react";
@@ -9,7 +9,6 @@ import {useNavigate} from "react-router-dom";
  * Custom hook for handling user sign-out functionality.
  */
 export const useSignout = () => {
-    const { resetAuthData, setIsAuthenticated } = useAuthStore();
     const queryClient = useQueryClient();
     const navigate = useNavigate();
 
@@ -17,7 +16,6 @@ export const useSignout = () => {
     const [isError, setIsError] = useState(false);
     const [error, setError] = useState<Error | null>(null);
 
-    const { signout } = useAuthActions();
     const { stopTokenAutoRefresh } = useTokenRefresh();
 
     useEffect(() => {
@@ -31,11 +29,11 @@ export const useSignout = () => {
 
             if (result.success) {
                 queryClient.clear();
-                resetAuthData();
-                setIsAuthenticated(false);
+                useAuthStore.getState().resetAuthData();
+                useAuthStore.getState().setIsAuthenticated(false);
                 navigate("/login");
             } else {
-                resetAuthData();
+                useAuthStore.getState().resetAuthData();
                 setError(result.error);
                 setIsError(true);
             }

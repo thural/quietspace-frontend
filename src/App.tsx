@@ -12,7 +12,7 @@ import RoutesConfig from "./RoutesConfig";
 import {useGetChats} from "./services/data/useChatData";
 import {useGetNotifications} from "./services/data/useNotificationData";
 import {useGetCurrentUser} from "./services/data/useUserData";
-import useTokenRefresh from "./services/hook/auth/useTokenRefresh";
+import {useTokenRefresh} from "./services/hook/auth/useTokenRefresh";
 import useNotificationSocket from "./services/hook/notification/useNotificationSocket";
 import useUserStatusSocket from "./services/hook/chat/useUserStatusSocket";
 import useTheme from "./services/hook/shared/useTheme";

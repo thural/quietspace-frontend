@@ -1,0 +1,58 @@
+import {authenticate} from './useAuthActions';
+import {useAuthStore} from '@/services/store/zustand';
+
+const AuthPages = {
+    LOGIN: 'LOGIN',
+    SIGNUP: 'SIGNUP',
+    ACTIVATION: 'ACTIVATION',
+};
+
+const useLoginForm = ({ setAuthState, authState }) => {
+    let formData = { email: '', password: '' };
+
+    if (authState.formData) {
+        formData = { ...formData, ...authState.formData };
+    }
+
+    const handleLoginForm = async (event) => {
+        event.preventDefault();
+        useAuthStore.setState({ isLoading: true, isError: false, error: null });
+
+        const result = await authenticate(formData);
+
+        if (result.success) {
+            useAuthStore.setState({ isAuthenticated: true });
+            useAuthStore.getState().setAuthData(result.data);
+        } else {
+            useAuthStore.getState().resetAuthData();
+            useAuthStore.setState({ error: result.error, isError: true });
+        }
+
+        useAuthStore.setState({ isLoading: false });
+    };
+
+    const handleFormChange = (event) => {
+        const { name, value } = event.target;
+        formData = { ...formData, [name]: value };
+    };
+
+    const handleSignupBtn = () => setAuthState({ page: AuthPages.SIGNUP, formData });
+
+    return {
+        formData,
+        get isAuthenticating() {
+            return useAuthStore.getState().isLoading;
+        },
+        get isError() {
+            return useAuthStore.getState().isError;
+        },
+        get error() {
+            return useAuthStore.getState().error;
+        },
+        handleLoginForm,
+        handleFormChange,
+        handleSignupBtn,
+    };
+};
+
+export { useLoginForm };

@@ -1,0 +1,58 @@
+import { updateInitChatCache } from "@/api/queries/useChatQueryCache";
+import { useAuthStore, useChatStore } from "@/services/store/zustand";
+import { createChat } from "@/services/data/useChatData";
+import { getChatsCache } from "@/api/queries/useChatQueryCache";
+
+export const useChatMessaging = () => {
+    const { data: { userId: senderId } } = useAuthStore.getState();
+    const { clientMethods } = useChatStore.getState();
+    const { sendChatMessage, isClientConnected } = clientMethods;
+    const chats = getChatsCache();
+
+    const onSuccess = (data) => {
+        console.log("chat created successfully:", data);
+        updateInitChatCache(data);
+        window.location.href = `/chat/${data.id}`;
+    };
+
+    const onError = (error) => {
+        console.log("error on fetching created chat: ", error.message);
+    };
+
+    const findOrCreateChat = (recipientId, text) => {
+        const existingChat = chats?.find(chat =>
+            chat.members.some(member => member.id === recipientId)
+        );
+
+        if (existingChat) return existingChat.id;
+
+        const createChatRequestBody = {
+            isGroupChat: false,
+            recipientId,
+            text: text || '',
+            userIds: [senderId, recipientId]
+        };
+        createChat(createChatRequestBody, { onSuccess, onError });
+
+        return undefined;
+    };
+
+    const sendMessage = (params) => {
+        const { recipientId, text, postId } = params;
+        const chatId = findOrCreateChat(recipientId, text);
+
+        if (chatId) {
+            sendChatMessage({ chatId, senderId, recipientId, text });
+
+            if (postId) {
+                sendChatMessage({ chatId, senderId, recipientId, text: `##MP## ${postId}` });
+            }
+        }
+    };
+
+    return {
+        sendMessage,
+        isClientConnected,
+        findOrCreateChat
+    };
+};
