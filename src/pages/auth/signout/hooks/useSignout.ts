@@ -1,4 +1,5 @@
-import useJwtAuth from "@/services/hook/auth/useJwtAuth";
+import useAuthActions from "@/services/hook/auth/useAuthActions";
+import useTokenRefresh from "@/services/hook/auth/useTokenRefresh";
 import {useAuthStore} from "@/services/store/zustand";
 import {useQueryClient} from "@tanstack/react-query";
 import {useEffect, useState} from "react";
@@ -16,7 +17,8 @@ export const useSignout = () => {
     const [isError, setIsError] = useState(false);
     const [error, setError] = useState<Error | null>(null);
 
-    const { signout } = useJwtAuth();
+    const { signout } = useAuthActions();
+    const { stopTokenAutoRefresh } = useTokenRefresh();
 
     useEffect(() => {
         const handleSignout = async () => {
@@ -24,6 +26,7 @@ export const useSignout = () => {
             setIsError(false);
             setError(null);
 
+            stopTokenAutoRefresh();
             const result = await signout();
 
             if (result.success) {

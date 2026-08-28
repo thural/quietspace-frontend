@@ -1,7 +1,6 @@
 import {lazy, Suspense, useEffect} from "react";
 import {ThemeProvider} from "react-jss";
 import {useNavigate} from "react-router-dom";
-import {Frame} from "stompjs";
 
 import '@mantine/core/styles.css';
 import './styles/App.css';
@@ -13,7 +12,7 @@ import RoutesConfig from "./RoutesConfig";
 import {useGetChats} from "./services/data/useChatData";
 import {useGetNotifications} from "./services/data/useNotificationData";
 import {useGetCurrentUser} from "./services/data/useUserData";
-import useJwtAuth from "./services/hook/auth/useJwtAuth";
+import useTokenRefresh from "./services/hook/auth/useTokenRefresh";
 import useNotificationSocket from "./services/hook/notification/useNotificationSocket";
 import useUserStatusSocket from "./services/hook/chat/useUserStatusSocket";
 import useTheme from "./services/hook/shared/useTheme";
@@ -37,14 +36,14 @@ const App = (): JSX.Element => {
     const isDarkMode = getLocalThemeMode();
     const storedTheme = isDarkMode ? darkTheme : lightTheme;
 
-    useStompClient({ onError: (message: Frame | string) => console.error(message) });
+    useStompClient({ onError: (message) => console.error(message) });
     useChatSocket();
     useGetNotifications();
     useNotificationSocket();
     useUserStatusSocket();
     useGetChats();
 
-    const { loadAccessToken, lastTokenRefreshData, tokenRefreshError } = useJwtAuth();
+    const { loadAccessToken, lastTokenRefreshData, tokenRefreshError } = useTokenRefresh();
 
     useEffect(() => {
         if (lastTokenRefreshData) {
@@ -55,7 +54,6 @@ const App = (): JSX.Element => {
 
     useEffect(() => {
         if (tokenRefreshError) {
-            console.error(tokenRefreshError);
             navigate("/signin");
         }
     }, [tokenRefreshError]);

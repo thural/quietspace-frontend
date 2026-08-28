@@ -2,14 +2,14 @@ import {fetchResendCode} from "@/api/requests/authRequests";
 import {ActivationFormProps, AuthPages} from "@/types/authTypes";
 import {useState} from "react";
 import {useTimer} from "../common/useTimer";
-import useJwtAuth from "./useJwtAuth";
+import useAuthActions from "./useAuthActions";
 
 export const useActivationForm = ({ setAuthState, authState }: ActivationFormProps) => {
     const activationNotice = (message: string) => alert(message);
     const [formData, setFormData] = useState({ activationCode: "" });
     const tokenTimer = useTimer(15 * 60 * 1000);
 
-    const { activate } = useJwtAuth();
+    const { activate } = useAuthActions();
 
     const handleResendCode = (): void => {
         fetchResendCode(authState.formData.email);

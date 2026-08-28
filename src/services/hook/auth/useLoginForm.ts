@@ -1,4 +1,4 @@
-import useJwtAuth from "@/services/hook/auth/useJwtAuth";
+import useAuthActions from "@/services/hook/auth/useAuthActions";
 import {useAuthStore} from "@/services/store/zustand";
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
@@ -18,7 +18,7 @@ export const useLoginForm = ({ setAuthState, authState }: AuthFormProps) => {
     const [isError, setIsError] = useState(false);
     const [error, setError] = useState<Error | null>(null);
 
-    const { authenticate } = useJwtAuth();
+    const { authenticate } = useAuthActions();
 
     useEffect(() => {
         setFormData({ ...formData, ...authState.formData });

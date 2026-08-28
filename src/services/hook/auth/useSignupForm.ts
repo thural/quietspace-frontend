@@ -1,5 +1,5 @@
 import {AuthPages, AuthState, SetAuthState, SignupBody} from "@/types/authTypes";
-import useJwtAuth from "@/services/hook/auth/useJwtAuth";
+import useAuthActions from "@/services/hook/auth/useAuthActions";
 import {ChangeEvent, useEffect, useState} from "react";
 
 /**
@@ -20,7 +20,7 @@ export const useSignupForm = (setAuthState: SetAuthState, authState: AuthState) 
         confirmPassword: ''
     });
 
-    const { signup } = useJwtAuth();
+    const { signup } = useAuthActions();
 
     useEffect(() => {
         setFormData({ ...formData, ...authState.formData });
