@@ -1,98 +1,82 @@
-import type {BaseSchema, ResId} from "@/api/schemas/common";
 import {Page} from "@/api/schemas/common";
-import {AnyPredicate} from "@/types/genericTypes";
-import {InfiniteData} from "@tanstack/react-query";
 
-export interface HasId { id: ResId }
-
-type PagePredicate = <T extends HasId>(page: Page<T>, entityId: ResId) => boolean;
-
-type PageTransformer = <T extends HasId>(page: Page<T>, entityId: ResId, entity?: T) => Page<T>;
+/**
+ * @typedef {{ id: string|number }} HasId
+ * @typedef {function(object, string|number): boolean} PagePredicate
+ * @typedef {function(object, string|number, object?): object} PageTransformer
+ */
 
 /**
  * Checks if the given entity matches the specified entity ID.
- *
- * @param {T extends BaseSchema} entity - The entity to check.
- * @param {string} entityId - The ID to match against.
- * @returns {boolean} - True if the entity matches the ID; otherwise, false.
+ * @param {object} entity - The entity to check
+ * @param {string} entityId - The entity ID to match
+ * @returns {boolean} True if the entity matches
  */
-export const isMatchingEntity = <T extends BaseSchema>(entity: T, entityId: string): boolean => {
+export const isMatchingEntity = (entity, entityId) => {
     return entity.id === entityId;
 };
 
 /**
  * Checks if the given entity does not match the specified entity ID.
- *
- * @param {T extends HasId} entity - The entity to check.
- * @param {ResId} entityId - The ID to match against.
- * @returns {boolean} - True if the entity does not match the ID; otherwise, false.
+ * @param {object} entity - The entity to check
+ * @param {string|number} entityId - The entity ID
+ * @returns {boolean} True if the entity does not match
  */
-export const isNotMatchingById = <T extends HasId>(entity: T, entityId: ResId): boolean => {
+export const isNotMatchingById = (entity, entityId) => {
     return entity.id !== entityId;
 };
 
 /**
  * Checks if the given entity matches the specified entity ID.
- *
- * @param {T extends HasId} entity - The entity to check.
- * @param {ResId} entityId - The ID to match against.
- * @returns {boolean} - True if the entity matches the ID; otherwise, false.
+ * @param {object} entity - The entity to check
+ * @param {string|number} entityId - The entity ID to match
+ * @returns {boolean} True if the entity matches
  */
-export const isMatchingById = <T extends HasId>(entity: T, entityId: ResId): boolean => {
+export const isMatchingById = (entity, entityId) => {
     return entity.id === entityId;
 };
 
 /**
  * Filters the page content by removing the entity with the specified ID.
- *
- * @param {Page<T>} page - The page containing content to filter.
- * @param {ResId} entityId - The ID of the entity to remove.
- * @returns {Page<T>} - The updated page with the entity removed from content.
+ * @param {object} page - The page object
+ * @param {string|number} entityId - The entity ID to remove
+ * @returns {object} A new page with the entity removed
  */
-export const filterPageContentById = <T extends HasId>(page: Page<T>, entityId: ResId): Page<T> => {
+export const filterPageContentById = (page, entityId) => {
     return { ...page, content: page.content.filter(entity => isNotMatchingById(entity, entityId)) };
 };
 
 /**
  * Checks if the page includes an entity with the specified ID.
- *
- * @param {Page<T>} page - The page to check.
- * @param {ResId} entityId - The ID to check for.
- * @returns {boolean} - True if the page includes the entity; otherwise, false.
+ * @param {object} page - The page object
+ * @param {string|number} entityId - The entity ID to find
+ * @returns {boolean} True if the page includes the entity
  */
-export const isPageIncludesEntity: PagePredicate = (page, entityId) => {
+export const isPageIncludesEntity = (page, entityId) => {
     return page.content.some(entity => entity.id === entityId);
 };
 
 /**
  * Checks if the page number matches the specified number.
- *
- * @param {Page<T>} page - The page to check.
- * @param {number} number - The number to match against.
- * @returns {boolean} - True if the page number matches; otherwise, false.
+ * @param {object} page - The page object
+ * @param {number} number - The page number to match
+ * @returns {boolean} True if the page numbers match
  */
-export const isPageMatchesByNumber: PagePredicate = (page, number) => {
+export const isPageMatchesByNumber = (page, number) => {
     return page.page.number === number;
 };
 
 /**
- * Transforms infinite pages by applying a transformer function to a specific page identified by a predicate.
- *
- * @param {InfiniteData<Page<T>>} data - The infinite data containing pages.
- * @param {ResId} entityId - The ID of the entity to match.
- * @param {PagePredicate} pagePredicate - The predicate to find the matching page.
- * @param {PageTransformer} transformer - The transformation function to apply.
- * @param {T} [entity] - An optional entity to use in the transformation.
- * @returns {InfiniteData<Page<T>>} - The updated infinite data with transformed pages.
- * @throws {Error} - Throws an error if no matching page is found.
+ * Transforms infinite pages by applying a transformer function to a specific page.
+ * @param {object} data - The infinite data object with pages array
+ * @param {string|number} entityId - The entity ID to find
+ * @param {PagePredicate} pagePredicate - Function to find the target page
+ * @param {PageTransformer} transformer - Function to transform the page
+ * @param {object} [entity] - Optional entity to pass to the transformer
+ * @returns {object} A new infinite data object with the transformed page
+ * @throws {Error} If the page is not found
  */
-export const transformInfinetePages = <T extends HasId>(
-    data: InfiniteData<Page<T>>,
-    entityId: ResId,
-    pagePredicate: PagePredicate,
-    transformer: PageTransformer,
-    entity?: T
-): InfiniteData<Page<T>> => {
+export const transformInfinetePages = (data, entityId, pagePredicate, transformer, entity) => {
     const pageIndex = data.pages.findIndex(page => pagePredicate(page, entityId));
 
     if (pageIndex === -1) throw new Error("page not found");
@@ -107,35 +91,26 @@ export const transformInfinetePages = <T extends HasId>(
 
 /**
  * Marks the content of a specific entity as seen.
- *
- * @param {Page<T>} page - The page containing the content.
- * @param {ResId} entityId - The ID of the entity to mark as seen.
- * @returns {Page<T>} - The updated page with the entity marked as seen.
+ * @param {object} page - The page object
+ * @param {string|number} entityId - The entity ID to mark as seen
+ * @returns {object} A new page with the entity's isSeen set to true
  */
-export const setEntityContentSeen: PageTransformer = <T extends HasId>(
-    page: Page<T>,
-    entityId: ResId
-): Page<T> => ({
+export const setEntityContentSeen = (page, entityId) => ({
     ...page,
     content: page.content.map(entity => {
         if (entity.id !== entityId) return entity;
-        return { ...entity, isSeen: true } as T;
+        return { ...entity, isSeen: true };
     })
 });
 
 /**
  * Updates the content of a specific entity in the page.
- *
- * @param {Page<T>} page - The page containing the content.
- * @param {ResId} entityId - The ID of the entity to update.
- * @param {T} [entity] - The new entity data to replace the old one.
- * @returns {Page<T>} - The updated page with the entity content replaced.
+ * @param {object} page - The page object
+ * @param {string|number} entityId - The entity ID to update
+ * @param {object} [entity] - The new entity data
+ * @returns {object} A new page with the updated entity
  */
-export const updateEntityContent: PageTransformer = <T extends HasId>(
-    page: Page<T>,
-    entityId: ResId,
-    entity?: T
-): Page<T> => ({
+export const updateEntityContent = (page, entityId, entity) => ({
     ...page,
     content: page.content.map((foundEntity) =>
         foundEntity.id !== entityId ? foundEntity : (entity ?? foundEntity)
@@ -144,18 +119,13 @@ export const updateEntityContent: PageTransformer = <T extends HasId>(
 
 /**
  * Pushes a new entity to the content of the specified page.
- *
- * @param {InfiniteData<Page<T>>} data - The infinite data containing pages.
- * @param {T} entity - The new entity to add.
- * @param {AnyPredicate} pagePredicate - The predicate to identify the target page.
- * @returns {InfiniteData<Page<T>>} - The updated infinite data with the new entity added.
- * @throws {Error} - Throws an error if no matching page is found.
+ * @param {object} data - The infinite data object
+ * @param {object} entity - The entity to push
+ * @param {function} pagePredicate - Function to find the target page
+ * @returns {object} A new infinite data object with the entity added
+ * @throws {Error} If the page is not found
  */
-export const pushToPageContent = <T extends HasId>(
-    data: InfiniteData<Page<T>>,
-    entity: T,
-    pagePredicate: AnyPredicate,
-): InfiniteData<Page<T>> => {
+export const pushToPageContent = (data, entity, pagePredicate) => {
     const pageIndex = data.pages.findIndex(pagePredicate);
 
     if (pageIndex === -1) throw new Error("page not found");
@@ -171,9 +141,8 @@ export const pushToPageContent = <T extends HasId>(
 
 /**
  * Formats photo data into a base64 encoded string for display.
- *
- * @param {string} type - The MIME type of the image (e.g., "image/png").
- * @param {string} data - The base64 data string of the image.
- * @returns {string} - The formatted data URL for the image.
+ * @param {string} type - The MIME type (e.g., "image/png")
+ * @param {string} data - The base64 encoded data
+ * @returns {string} The formatted data URL
  */
-export const formatPhotoData = (type: string, data: string) => `data:${type};base64,${data}`;
+export const formatPhotoData = (type, data) => `data:${type};base64,${data}`;

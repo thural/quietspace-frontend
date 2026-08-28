@@ -1,10 +1,10 @@
-import {getEnumValueFromString} from '@/utils/enumUtils.ts';
+import {getEnumValueFromString} from '@/utils/enumUtils';
 
-enum SampleEnum {
-    First = 'FIRST',
-    Second = 'SECOND',
-    Third = 'THIRD'
-}
+const SampleEnum = Object.freeze({
+    First: 'FIRST',
+    Second: 'SECOND',
+    Third: 'THIRD'
+});
 
 describe('enumUtils', () => {
     describe('getEnumValueFromString', () => {

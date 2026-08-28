@@ -12,90 +12,134 @@ import {
     assertIsSymbol
 } from './assertions';
 
-export function validateIsNotUndefined<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: Exclude<T[K], undefined> } {
+/**
+ * Validates that none of the variables are undefined and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is undefined
+ */
+export function validateIsNotUndefined(variables, customMessage) {
     assertIsNotUndefined(variables, customMessage);
-    return variables as { [K in keyof T]: Exclude<T[K], undefined> };
+    return variables;
 }
 
-export function validateIsNotNull<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: Exclude<T[K], null> } {
+/**
+ * Validates that none of the variables are null and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is null
+ */
+export function validateIsNotNull(variables, customMessage) {
     assertIsNotNull(variables, customMessage);
-    return variables as { [K in keyof T]: Exclude<T[K], null> };
+    return variables;
 }
 
-export function validateIsNotNullish<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: NonNullable<T[K]> } {
+/**
+ * Validates that none of the variables are nullish and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is nullish
+ */
+export function validateIsNotNullish(variables, customMessage) {
     assertIsNotNullish(variables, customMessage);
-    return variables as { [K in keyof T]: NonNullable<T[K]> };
+    return variables;
 }
 
-export function validateIsString<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: T[K] extends string ? T[K] : never } {
+/**
+ * Validates that all variables are strings and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is not a string
+ */
+export function validateIsString(variables, customMessage) {
     assertIsString(variables, customMessage);
-    return variables as { [K in keyof T]: T[K] extends string ? T[K] : never };
+    return variables;
 }
 
-export function validateIsNumber<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: T[K] extends number ? T[K] : never } {
+/**
+ * Validates that all variables are numbers and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is not a number
+ */
+export function validateIsNumber(variables, customMessage) {
     assertIsNumber(variables, customMessage);
-    return variables as { [K in keyof T]: T[K] extends number ? T[K] : never };
+    return variables;
 }
 
-export function validateIsBoolean<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: T[K] extends boolean ? T[K] : never } {
+/**
+ * Validates that all variables are booleans and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is not a boolean
+ */
+export function validateIsBoolean(variables, customMessage) {
     assertIsBoolean(variables, customMessage);
-    return variables as { [K in keyof T]: T[K] extends boolean ? T[K] : never };
+    return variables;
 }
 
-export function validateIsObject<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: T[K] extends object ? T[K] : never } {
+/**
+ * Validates that all variables are objects and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is not an object
+ */
+export function validateIsObject(variables, customMessage) {
     assertIsObject(variables, customMessage);
-    return variables as { [K in keyof T]: T[K] extends object ? T[K] : never };
+    return variables;
 }
 
-export function validateIsArray<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: T[K] extends unknown[] ? T[K] : never } {
+/**
+ * Validates that all variables are arrays and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is not an array
+ */
+export function validateIsArray(variables, customMessage) {
     assertIsArray(variables, customMessage);
-    return variables as { [K in keyof T]: T[K] extends unknown[] ? T[K] : never };
+    return variables;
 }
 
-export function validateIsFunction<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: T[K] extends Function ? T[K] : never } {
+/**
+ * Validates that all variables are functions and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is not a function
+ */
+export function validateIsFunction(variables, customMessage) {
     assertIsFunction(variables, customMessage);
-    return variables as { [K in keyof T]: T[K] extends Function ? T[K] : never };
+    return variables;
 }
 
-export function validateIsDate<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: T[K] extends Date ? T[K] : never } {
+/**
+ * Validates that all variables are valid Dates and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is not a valid Date
+ */
+export function validateIsDate(variables, customMessage) {
     assertIsDate(variables, customMessage);
-    return variables as { [K in keyof T]: T[K] extends Date ? T[K] : never };
+    return variables;
 }
 
-export function validateIsSymbol<T extends Record<string, unknown>>(
-    variables: T,
-    customMessage?: string
-): { [K in keyof T]: T[K] extends symbol ? T[K] : never } {
+/**
+ * Validates that all variables are symbols and returns them.
+ * @param {object} variables - Object of variables to validate
+ * @param {string} [customMessage] - Custom error message
+ * @returns {object} The validated variables
+ * @throws {Error} If any variable is not a symbol
+ */
+export function validateIsSymbol(variables, customMessage) {
     assertIsSymbol(variables, customMessage);
-    return variables as { [K in keyof T]: T[K] extends symbol ? T[K] : never };
+    return variables;
 }

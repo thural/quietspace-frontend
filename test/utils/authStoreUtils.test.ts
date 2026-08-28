@@ -4,11 +4,10 @@ import {
     clearRefreshToken,
     getRefreshToken,
     setRefreshToken
-} from '@/utils/authStoreUtils.ts';
+} from '@/utils/authStoreUtils';
 
 describe('authStoreUtils', () => {
     beforeEach(() => {
-        // Clear the localStorage before each test
         localStorage.clear();
     });
 

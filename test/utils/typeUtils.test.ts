@@ -1,22 +1,17 @@
 import {isComment, isRepost, isUserProfile} from '@/utils/typeUtils';
-import {CommentResponse} from '@/api/schemas/comment';
-import {PostResponse, RepostResponse} from '@/api/schemas/post';
-import {UserProfileResponse, UserResponse} from '@/api/schemas/user';
-import {ReactionType} from "@/api/schemas/reaction";
 
-// Sample reaction for reuse
 const sampleReaction = {
     userId: 1,
     contentId: 1,
-    reactionType: ReactionType.LIKE,
+    reactionType: 'LIKE',
     id: 1,
     username: 'user'
 };
 
 describe('typeUtils', () => {
     describe('isComment', () => {
-        it('should return true if the object is a CommentResponse', () => {
-            const comment: CommentResponse = {
+        it('should return true if the object has replyCount property', () => {
+            const comment = {
                 id: 1,
                 postId: 1,
                 userId: 1,
@@ -29,8 +24,8 @@ describe('typeUtils', () => {
             expect(isComment(comment)).toBe(true);
         });
 
-        it('should return false if the object is a PostResponse', () => {
-            const post: PostResponse = {
+        it('should return false if the object does not have replyCount property', () => {
+            const post = {
                 id: 1,
                 userId: 1,
                 username: 'user',
@@ -47,8 +42,8 @@ describe('typeUtils', () => {
     });
 
     describe('isUserProfile', () => {
-        it('should return true if the object is a UserProfileResponse', () => {
-            const userProfile: UserProfileResponse = {
+        it('should return true if the object has settings property', () => {
+            const userProfile = {
                 id: 1,
                 bio: 'bio',
                 role: 'role',
@@ -70,8 +65,8 @@ describe('typeUtils', () => {
             expect(isUserProfile(userProfile)).toBe(true);
         });
 
-        it('should return false if the object is a UserResponse', () => {
-            const user: UserResponse = {
+        it('should return false if the object does not have settings property', () => {
+            const user = {
                 id: 1,
                 bio: 'bio',
                 role: 'role',
@@ -86,8 +81,8 @@ describe('typeUtils', () => {
     });
 
     describe('isRepost', () => {
-        it('should return true if the object is a RepostResponse', () => {
-            const repost: RepostResponse = {
+        it('should return true if the object has isRepost=true property', () => {
+            const repost = {
                 id: 1,
                 text: 'text',
                 userId: 1,
@@ -98,8 +93,8 @@ describe('typeUtils', () => {
             expect(isRepost(repost)).toBe(true);
         });
 
-        it('should return false if the object is a PostResponse', () => {
-            const post: PostResponse = {
+        it('should return false if the object is not a repost', () => {
+            const post = {
                 id: 1,
                 userId: 1,
                 username: 'user',

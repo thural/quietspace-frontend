@@ -1,37 +1,26 @@
-import {beforeEach, describe, expect, it, jest} from '@jest/globals';
-import type {ExtendedClient} from '@/utils/stomptUtils';
+import {jest} from '@jest/globals';
 
-let SockJS: jest.Mock;
-let over: jest.Mock;
-let Frame: jest.Mock;
-let stompUtils: typeof import('@/utils/stomptUtils');
+jest.unstable_mockModule('sockjs-client', () => ({
+    default: jest.fn().mockImplementation((url) => ({
+        close: jest.fn(),
+        url,
+    })),
+}));
 
-beforeAll(async () => {
-    await jest.unstable_mockModule('sockjs-client', () => ({
-        default: jest.fn().mockImplementation((url: string) => ({
-            close: jest.fn(),
-            url,
-        })),
-    }));
-    await jest.unstable_mockModule('stompjs', () => ({
-        over: jest.fn(),
-        Frame: jest.fn().mockImplementation((command: string, headers: any, body: string) => ({
-            command, headers, body, toString: () => body
-        })),
-    }));
+jest.unstable_mockModule('stompjs', () => ({
+    over: jest.fn(),
+    Frame: jest.fn().mockImplementation((command, headers, body) => ({
+        command, headers, body, toString: () => body
+    })),
+}));
 
-    const sockjsModule = await import('sockjs-client');
-    SockJS = sockjsModule.default as jest.Mock;
-    const stompjsModule = await import('stompjs');
-    over = stompjsModule.over as jest.Mock;
-    Frame = stompjsModule.Frame as jest.Mock;
-
-    stompUtils = await import('@/utils/stomptUtils');
-});
+const { default: SockJS } = await import('sockjs-client');
+const { over, Frame } = await import('stompjs');
+const stompUtils = await import('@/utils/stomptUtils');
 
 describe('STOMP Utilities', () => {
-    let mockSocket: any;
-    let mockClient: ExtendedClient;
+    let mockSocket;
+    let mockClient;
 
     beforeEach(() => {
         jest.clearAllMocks();
@@ -43,8 +32,8 @@ describe('STOMP Utilities', () => {
             send: jest.fn(),
             subscribe: jest.fn(),
             disconnect: jest.fn()
-        } as any;
-        (over as jest.Mock).mockReturnValue(mockClient);
+        };
+        over.mockReturnValue(mockClient);
     });
 
     describe('createStompClient', () => {
@@ -97,8 +86,8 @@ describe('STOMP Utilities', () => {
             const mockFrame = new Frame('CONNECTED', {}, '');
             const mockOnConnect = jest.fn();
 
-            (mockClient.connect as jest.Mock).mockImplementation(
-                (headers: any, connectCallback: any) => {
+            mockClient.connect.mockImplementation(
+                (headers, connectCallback) => {
                     connectCallback(mockFrame);
                 }
             );
@@ -116,8 +105,8 @@ describe('STOMP Utilities', () => {
             const mockError = new Frame('ERROR', {}, 'Connection failed');
             const mockOnError = jest.fn().mockReturnValue(mockError);
 
-            (mockClient.connect as jest.Mock).mockImplementation(
-                (headers: any, connectCallback: any, errorCallback: any) => {
+            mockClient.connect.mockImplementation(
+                (headers, connectCallback, errorCallback) => {
                     errorCallback(mockError);
                 }
             );
@@ -185,7 +174,7 @@ describe('STOMP Utilities', () => {
 
         it('should throw error if client is not ready', () => {
             expect(() =>
-                stompUtils.subscribeToDestination(null as any, '/test')
+                stompUtils.subscribeToDestination(null, '/test')
             ).toThrow('Cannot subscribe, client not ready');
         });
     });

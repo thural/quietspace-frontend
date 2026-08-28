@@ -1,43 +1,35 @@
 import SockJS from 'sockjs-client';
-import {Client, Frame, over} from 'stompjs';
-import {
-    ConnectCallback,
-    DisconnectCallback,
-    ErrorCallback,
-    Headers,
-    StompHeaders,
-    SubscribeCallback
-} from "@/api/schemas/websocket";
-import {ResId} from "@/api/schemas/common";
+import {over} from 'stompjs';
 
-// Extend the Client type to include reconnect_delay
-export interface ExtendedClient extends Client {
-    reconnect_delay?: number;
-}
+/**
+ * @typedef {object} ExtendedClient
+ * @property {function} connect - Connect to STOMP server
+ * @property {function} disconnect - Disconnect from STOMP server
+ * @property {function} send - Send a message
+ * @property {function} subscribe - Subscribe to a destination
+ * @property {function} unsubscribe - Unsubscribe from a destination
+ * @property {boolean} connected - Whether the client is connected
+ * @property {number} [reconnect_delay] - Reconnect delay in ms
+ */
 
 /**
  * Creates a new STOMP client.
- * 
- * @param {string} [wsUrl='/ws'] - The WebSocket URL to connect to.
- * @returns {ExtendedClient} - The created STOMP client.
+ * @param {string} [wsUrl='/ws'] - The WebSocket URL
+ * @returns {ExtendedClient} The STOMP client
  */
-export const createStompClient = (wsUrl: string = '/ws'): ExtendedClient => {
+export const createStompClient = (wsUrl = '/ws') => {
     const socket = new SockJS(wsUrl);
-    return over(socket) as ExtendedClient;
+    return over(socket);
 };
 
 /**
  * Handles errors that occur in the STOMP client.
- * 
- * @param {string | Frame} errorMessage - The error message or frame to process.
- * @param {ErrorCallback} [errorHandler] - Optional custom error handler function.
- * @returns {Error} - The created Error object.
+ * @param {string|object} errorMessage - The error message or Frame
+ * @param {function} [errorHandler] - Optional error handler callback
+ * @returns {Error} The created Error object
  */
-export const handleStompError = (
-    errorMessage: string | Frame,
-    errorHandler?: ErrorCallback
-): Error => {
-    const defaultErrorHandler = (msg: string | Frame) => console.error(msg);
+export const handleStompError = (errorMessage, errorHandler) => {
+    const defaultErrorHandler = (msg) => console.error(msg);
     const handler = errorHandler || defaultErrorHandler;
 
     const newError = new Error(
@@ -52,22 +44,14 @@ export const handleStompError = (
 
 /**
  * Opens a STOMP connection.
- * 
- * @param {ExtendedClient} client - The STOMP client to use for the connection.
- * @param {object} options - Connection options.
- * @param {StompHeaders} [options.headers] - Optional connection headers.
- * @param {ConnectCallback} [options.onConnect] - Callback executed on successful connection.
- * @param {ErrorCallback} [options.onError] - Callback executed on connection error.
- * @returns {Promise<Frame>} - A promise that resolves with the Frame upon successful connection.
+ * @param {ExtendedClient} client - The STOMP client
+ * @param {object} [options] - Connection options
+ * @param {object} [options.headers] - Connection headers
+ * @param {function} [options.onConnect] - Connect callback
+ * @param {function} [options.onError] - Error callback
+ * @returns {Promise<object>} A promise that resolves with the connection frame
  */
-export const openStompConnection = (
-    client: ExtendedClient,
-    options: {
-        headers?: StompHeaders,
-        onConnect?: ConnectCallback,
-        onError?: ErrorCallback
-    } = {}
-): Promise<Frame> => {
+export const openStompConnection = (client, options = {}) => {
     const {
         headers = {},
         onConnect = (frame) => {
@@ -93,13 +77,12 @@ export const openStompConnection = (
             (error) => {
                 const processedError = onError(error);
 
-                // Ensure we always reject with a Frame or Error
-                if (error instanceof Frame) {
+                if (error && typeof error === 'object' && error.toString && error.toString().includes('ERROR')) {
                     reject(error);
-                } else if (processedError instanceof Frame) {
+                } else if (processedError && typeof processedError === 'object' && processedError.toString && processedError.toString().includes('ERROR')) {
                     reject(processedError);
                 } else {
-                    const fallbackFrame = new Frame('ERROR', {}, error.toString());
+                    const fallbackFrame = { command: 'ERROR', headers: {}, body: String(error) };
                     reject(fallbackFrame);
                 }
             }
@@ -109,19 +92,13 @@ export const openStompConnection = (
 
 /**
  * Sends a message using STOMP.
- * 
- * @param {ExtendedClient} client - The STOMP client used to send the message.
- * @param {string} destination - The destination to send the message to.
- * @param {any} body - The body of the message being sent.
- * @param {Headers | StompHeaders} [headers={}] - Optional message headers.
- * @throws {Error} If the client is not connected.
+ * @param {ExtendedClient} client - The STOMP client
+ * @param {string} destination - The destination to send to
+ * @param {*} body - The message body
+ * @param {object} [headers={}] - Message headers
+ * @throws {Error} If the client is not connected
  */
-export const sendStompMessage = (
-    client: ExtendedClient,
-    destination: string,
-    body: any,
-    headers: Headers | StompHeaders = {}
-): void => {
+export const sendStompMessage = (client, destination, body, headers = {}) => {
     if (!client || !client.connected) {
         throw new Error("Cannot send message, client not connected");
     }
@@ -130,26 +107,20 @@ export const sendStompMessage = (
 
 /**
  * Subscribes to a STOMP destination.
- * 
- * @param {ExtendedClient} client - The STOMP client used to subscribe.
- * @param {string} destination - The destination to subscribe to.
- * @param {SubscribeCallback} [callback] - Optional callback for received messages.
- * @param {object} [options] - Optional subscription options.
- * @param {ResId} [options.id] - Optional subscription ID.
- * @returns {any} - The subscription object.
- * @throws {Error} If the client is not ready.
+ * @param {ExtendedClient} client - The STOMP client
+ * @param {string} destination - The destination to subscribe to
+ * @param {function} [callback] - The message callback
+ * @param {object} [options={}] - Subscription options
+ * @param {string} [options.id] - Subscription ID
+ * @returns {object} The subscription object
+ * @throws {Error} If the client is not ready
  */
-export const subscribeToDestination = (
-    client: ExtendedClient,
-    destination: string,
-    callback?: SubscribeCallback,
-    options: { id?: ResId } = {}
-): any => {
+export const subscribeToDestination = (client, destination, callback, options = {}) => {
     if (!client) {
         throw new Error("Cannot subscribe, client not ready");
     }
 
-    const defaultCallback: SubscribeCallback = (message) => {
+    const defaultCallback = (message) => {
         console.log(`Received message at ${destination}`, message);
     };
 
@@ -162,20 +133,16 @@ export const subscribeToDestination = (
 
 /**
  * Disconnects the STOMP client.
- * 
- * @param {ExtendedClient} client - The STOMP client to disconnect.
- * @param {DisconnectCallback} [callback] - Optional callback executed on disconnect.
- * @throws {Error} If the client is already disconnected.
+ * @param {ExtendedClient} client - The STOMP client
+ * @param {function} [callback] - Disconnect callback
+ * @throws {Error} If the client is already disconnected
  */
-export const disconnectStompClient = (
-    client: ExtendedClient,
-    callback?: DisconnectCallback
-): void => {
+export const disconnectStompClient = (client, callback) => {
     if (!client || !client.connected) {
         throw new Error("Client already disconnected");
     }
 
-    const defaultDisconnect: DisconnectCallback = () => {
+    const defaultDisconnect = () => {
         console.log("Client disconnected");
     };
 
@@ -184,13 +151,9 @@ export const disconnectStompClient = (
 
 /**
  * Sets auto-reconnect functionality for the STOMP client.
- * 
- * @param {ExtendedClient} client - The STOMP client to configure.
- * @param {number} [delay=5000] - Reconnection delay in milliseconds.
+ * @param {ExtendedClient} client - The STOMP client
+ * @param {number} [delay=5000] - The reconnect delay in milliseconds
  */
-export const setStompAutoReconnect = (
-    client: ExtendedClient,
-    delay = 5000
-): void => {
+export const setStompAutoReconnect = (client, delay = 5000) => {
     client.reconnect_delay = delay;
 };

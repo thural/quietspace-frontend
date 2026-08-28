@@ -1,5 +1,14 @@
 import {genNotificationText, pickNotificationFilter} from '@/utils/notificationUtils';
-import {NotificationResponse, NotificationType} from "@/api/schemas/notification";
+
+const NotificationType = Object.freeze({
+    COMMENT_REACTION: 'COMMENT_REACTION',
+    COMMENT_REPLY: 'COMMENT_REPLY',
+    POST_REACTION: 'POST_REACTION',
+    COMMENT: 'COMMENT',
+    REPOST: 'REPOST',
+    MENTION: 'MENTION',
+    FOLLOW_REQUEST: 'FOLLOW_REQUEST',
+});
 
 describe('notificationUtils', () => {
     describe('genNotificationText', () => {
@@ -33,7 +42,7 @@ describe('notificationUtils', () => {
     });
 
     describe('pickNotificationFilter', () => {
-        const notifications: NotificationResponse[] = [
+        const notifications = [
             { type: NotificationType.FOLLOW_REQUEST, id: 1, actorId: 2, contentId: 3, isSeen: false, username: "user1" },
             { type: NotificationType.REPOST, id: 2, actorId: 3, contentId: 4, isSeen: true, username: "user2" },
             { type: NotificationType.MENTION, id: 3, actorId: 4, contentId: 5, isSeen: false, username: "user3" },
@@ -61,7 +70,7 @@ describe('notificationUtils', () => {
         });
 
         it('should return only reply notifications for "replies" category', () => {
-            const replyNotification: NotificationResponse = { type: NotificationType.COMMENT_REPLY, id: 5, actorId: 6, contentId: 7, isSeen: true, username: "user5" };
+            const replyNotification = { type: NotificationType.COMMENT_REPLY, id: 5, actorId: 6, contentId: 7, isSeen: true, username: "user5" };
             notifications.push(replyNotification);
             const filter = pickNotificationFilter("replies");
             expect(notifications.filter(filter)).toEqual([notifications[3], replyNotification]);

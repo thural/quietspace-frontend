@@ -2,14 +2,10 @@ import {format} from 'date-fns';
 
 /**
  * Checks if a given date string has expired compared to the current date.
- *
- * This function takes a date string, converts it to a Date object, and compares it
- * with the current date to determine if it is in the past.
- *
- * @param {string} dateStr - The date string to check, formatted in a recognized date format.
- * @returns {boolean} - Returns true if the date has expired; otherwise, false.
+ * @param {string} dateStr - The date string to check
+ * @returns {boolean} True if the date has expired
  */
-export const isDateExpired = (dateStr: string): boolean => {
+export const isDateExpired = (dateStr) => {
     const inputDate = new Date(dateStr);
     const currentDate = new Date();
     return inputDate < currentDate;
@@ -17,12 +13,8 @@ export const isDateExpired = (dateStr: string): boolean => {
 
 /**
  * Gets the current date and time adjusted by a specified offset.
- *
- * This function calculates the current date and time, applies an offset (in milliseconds),
- * and formats it as an ISO 8601 string.
- *
- * @param {number} [offset=0] - The offset in milliseconds to add to the current date and time.
- * @returns {string} - The formatted date and time string in ISO 8601 format.
+ * @param {number} [offset=0] - The offset in milliseconds
+ * @returns {string} The formatted offset date-time string
  */
 export const getOffsetDateTime = (offset = 0) => {
     const offsetDateTime = offset + +new Date();

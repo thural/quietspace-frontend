@@ -1,12 +1,10 @@
-import {describe, expect, it} from '@jest/globals';
-import type {AuthResponse} from '@/api/schemas/auth.ts';
 import {
     normalizeError,
     validateRefreshToken,
     createSuccessResult,
     createErrorResult,
     extractRefreshToken
-} from '@/utils/jwtAuthUtils.ts';
+} from '@/utils/jwtAuthUtils';
 
 describe('jwtAuthUtils', () => {
     describe('normalizeError', () => {
@@ -79,7 +77,7 @@ describe('jwtAuthUtils', () => {
 
     describe('extractRefreshToken', () => {
         it('should extract refreshToken from AuthResponse', () => {
-            const response: AuthResponse = {
+            const response = {
                 id: '1',
                 userId: '1',
                 message: 'success',

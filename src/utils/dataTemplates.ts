@@ -1,4 +1,10 @@
-export const getInitPageObject = (pageSize: number, content: Array<any>) => {
+/**
+ * Creates an initial page object with the specified page size and content.
+ * @param {number} pageSize - The size of each page
+ * @param {Array} content - The initial content array
+ * @returns {object} A page object with content and pagination info
+ */
+export const getInitPageObject = (pageSize, content) => {
     return {
         "content": content,
         "page": {
@@ -10,8 +16,13 @@ export const getInitPageObject = (pageSize: number, content: Array<any>) => {
     }
 }
 
-export const getInitInfinitePagesObject = (pageSize: number, content: Array<any>) => {
-
+/**
+ * Creates an initial infinite pages object for infinite scroll.
+ * @param {number} pageSize - The size of each page
+ * @param {Array} content - The initial content array
+ * @returns {object} An infinite pages object with pages and pageParams
+ */
+export const getInitInfinitePagesObject = (pageSize, content) => {
     const pageObject = getInitPageObject(pageSize, content);
 
     return {

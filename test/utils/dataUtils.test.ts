@@ -10,21 +10,14 @@ import {
     setEntityContentSeen,
     transformInfinetePages,
     updateEntityContent
-} from '@/utils/dataUtils.ts';
-import {BaseSchema, Page} from '@/api/schemas/common.ts';
-import {InfiniteData} from '@tanstack/react-query';
+} from '@/utils/dataUtils';
 
-interface TestEntity extends BaseSchema {
-    name: string;
-    isSeen?: boolean;
-}
-
-const createPage = (items: TestEntity[]): Page<TestEntity> => ({
+const createPage = (items) => ({
     content: items,
     page: { number: 0, size: 10, totalElements: items.length, totalPages: 1 }
 });
 
-const createInfiniteData = (pages: Page<TestEntity>[]): InfiniteData<Page<TestEntity>> => ({
+const createInfiniteData = (pages) => ({
     pages,
     pageParams: pages.map((_, i) => i)
 });
@@ -32,12 +25,12 @@ const createInfiniteData = (pages: Page<TestEntity>[]): InfiniteData<Page<TestEn
 describe('dataUtils', () => {
     describe('isMatchingEntity', () => {
         it('should return true when entity id matches string', () => {
-            const entity: BaseSchema = { id: 'abc-123', createDate: '2024-01-01' };
+            const entity = { id: 'abc-123', createDate: '2024-01-01' };
             expect(isMatchingEntity(entity, 'abc-123')).toBe(true);
         });
 
         it('should return false when entity id does not match', () => {
-            const entity: BaseSchema = { id: 'abc-123', createDate: '2024-01-01' };
+            const entity = { id: 'abc-123', createDate: '2024-01-01' };
             expect(isMatchingEntity(entity, 'xyz-789')).toBe(false);
         });
     });
@@ -72,7 +65,7 @@ describe('dataUtils', () => {
 
             const result = filterPageContentById(page, 2);
             expect(result.content).toHaveLength(2);
-            expect(result.content.map((e: { id: any; }) => e.id)).toEqual([1, 3]);
+            expect(result.content.map((e) => e.id)).toEqual([1, 3]);
         });
 
         it('should return same page if id not found', () => {
@@ -126,9 +119,7 @@ describe('dataUtils', () => {
                 createPage([{ id: 2, name: 'Bob', createDate: '2024-01-01' }]),
             ]);
 
-            const result = transformInfinetePages<TestEntity>(
-                data, 2, isPageIncludesEntity, filterPageContentById
-            );
+            const result = transformInfinetePages(data, 2, isPageIncludesEntity, filterPageContentById);
             expect(result.pages[0].content).toHaveLength(1);
             expect(result.pages[1].content).toHaveLength(0);
         });
@@ -188,7 +179,7 @@ describe('dataUtils', () => {
             ]);
 
             const newEntity = { id: 1, name: 'Alice', createDate: '2024-01-01' };
-            const result = pushToPageContent(data, newEntity, (page: Page<any>) => page.page.number === 0);
+            const result = pushToPageContent(data, newEntity, (page) => page.page.number === 0);
             expect(result.pages[0].content[0].id).toBe(1);
             expect(result.pages[0].content).toHaveLength(2);
         });

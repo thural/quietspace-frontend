@@ -1,4 +1,3 @@
-// assertions.test.ts
 import {
     assertIsArray,
     assertIsBoolean,
@@ -12,7 +11,7 @@ import {
     assertIsString,
     assertIsSymbol,
     assertTypeOfObjectWithSchema,
-} from '@/utils/assertions.ts';
+} from '@/utils/assertions';
 
 describe('Assertions', () => {
     test('assertIsNotUndefined should throw error for undefined values', () => {
@@ -128,8 +127,8 @@ describe('Assertions', () => {
     test('assertTypeOfObjectWithSchema should validate according to schema', () => {
         const obj = { name: 'Alice', age: 30 };
         const schema = {
-            name: (value: unknown): value is string => typeof value === 'string',
-            age: (value: unknown): value is number => typeof value === 'number',
+            name: (value) => typeof value === 'string',
+            age: (value) => typeof value === 'number',
         };
         expect(() => assertTypeOfObjectWithSchema(obj, schema)).not.toThrow();
     });
@@ -137,8 +136,8 @@ describe('Assertions', () => {
     test('assertTypeOfObjectWithSchema should throw error for invalid schema', () => {
         const obj = { name: 'Alice', age: '30' };
         const schema = {
-            name: (value: unknown): value is string => typeof value === 'string',
-            age: (value: unknown): value is number => typeof value === 'number',
+            name: (value) => typeof value === 'string',
+            age: (value) => typeof value === 'number',
         };
         expect(() => assertTypeOfObjectWithSchema(obj, schema)).toThrow('age - Value does not match the required type');
     });
