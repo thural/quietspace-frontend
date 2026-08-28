@@ -1,11 +1,11 @@
 import {z} from "zod";
 
-export const ContentType = {
+export const ContentType = Object.freeze({
     POST: "POST",
     COMMENT: "COMMENT",
     MESSAGE: "MESSAGE",
     USER: "USER"
-} as const;
+});
 
 export const ResIdSchema = z.union([z.string(), z.number()]);
 
@@ -39,22 +39,34 @@ export const PageMetadataSchema = z.object({
     totalPages: z.number()
 });
 
-export const PageContentSchema = <T extends z.ZodType>(schema: T) =>
+/**
+ * @template {z.ZodType} T
+ * @param {T} schema
+ * @returns {z.ZodArray<T>}
+ */
+export const PageContentSchema = (schema) =>
     z.array(schema);
 
-export const PageSchema = <T extends z.ZodType>(schema: T) =>
+/**
+ * @template {z.ZodType} T
+ * @param {T} schema
+ * @returns {z.ZodObject<{content: z.ZodArray<T>, page: typeof PageMetadataSchema}>}
+ */
+export const PageSchema = (schema) =>
     z.object({
         content: PageContentSchema(schema),
         page: PageMetadataSchema
     });
 
-export type ResId = z.infer<typeof ResIdSchema>;
-export type BaseSchema = z.infer<typeof BaseSchema>;
-export type ResponseBase = BaseSchema;
-export type JwtToken = z.infer<typeof JwtTokenSchema>;
-export type FetchOptions = z.infer<typeof FetchOptionsSchema>;
-export type SortProps = z.infer<typeof SortPropsSchema>;
-export type PageMetadata = z.infer<typeof PageMetadataSchema>;
-
-export type PageContent<T> = z.infer<ReturnType<typeof PageContentSchema<z.ZodType<T>>>>;
-export type Page<T> = z.infer<ReturnType<typeof PageSchema<z.ZodType<T>>>>;
+/**
+ * @typedef {z.infer<typeof ResIdSchema>} ResId
+ * @typedef {z.infer<typeof BaseSchema>} ResponseBase
+ * @typedef {z.infer<typeof JwtTokenSchema>} JwtToken
+ * @typedef {z.infer<typeof FetchOptionsSchema>} FetchOptions
+ * @typedef {z.infer<typeof SortPropsSchema>} SortProps
+ * @typedef {z.infer<typeof PageMetadataSchema>} PageMetadata
+ * @template T
+ * @typedef {z.infer<ReturnType<typeof PageContentSchema<z.ZodType<T>>>>} PageContent
+ * @template T
+ * @typedef {z.infer<ReturnType<typeof PageSchema<z.ZodType<T>>>>} Page
+ */

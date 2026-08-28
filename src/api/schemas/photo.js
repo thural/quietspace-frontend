@@ -7,4 +7,6 @@ export const PhotoResponseSchema = BaseSchema.extend({
     data: z.string()
 });
 
-export type PhotoResponse = z.infer<typeof PhotoResponseSchema>;
+/**
+ * @typedef {z.infer<typeof PhotoResponseSchema>} PhotoResponse
+ */

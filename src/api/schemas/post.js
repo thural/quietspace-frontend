@@ -67,13 +67,15 @@ export const PostResponseSchema = BaseSchema.extend({
 export const PostListSchema = PageContentSchema(PostResponseSchema);
 export const PostPageSchema = PageSchema(PostResponseSchema);
 
-export type VoteBody = z.infer<typeof VoteBodySchema>;
-export type PollOption = z.infer<typeof PollOptionSchema>;
-export type PollResponse = z.infer<typeof PollResponseSchema>;
-export type PollRequest = z.infer<typeof PollRequestSchema>;
-export type PostRequest = z.infer<typeof PostRequestSchema>;
-export type PostResponse = z.infer<typeof PostResponseSchema>;
-export type RepostResponse = z.infer<typeof RepostResponseSchema>;
-export type RepostRequest = z.infer<typeof RepostBodySchema>;
-export type PostList = z.infer<typeof PostListSchema>;
-export type PostPage = z.infer<typeof PostPageSchema>;
+/**
+ * @typedef {z.infer<typeof VoteBodySchema>} VoteBody
+ * @typedef {z.infer<typeof PollOptionSchema>} PollOption
+ * @typedef {z.infer<typeof PollResponseSchema>} PollResponse
+ * @typedef {z.infer<typeof PollRequestSchema>} PollRequest
+ * @typedef {z.infer<typeof PostRequestSchema>} PostRequest
+ * @typedef {z.infer<typeof PostResponseSchema>} PostResponse
+ * @typedef {z.infer<typeof RepostResponseSchema>} RepostResponse
+ * @typedef {z.infer<typeof RepostBodySchema>} RepostRequest
+ * @typedef {z.infer<typeof PostListSchema>} PostList
+ * @typedef {z.infer<typeof PostPageSchema>} PostPage
+ */

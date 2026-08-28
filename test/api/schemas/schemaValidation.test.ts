@@ -3,34 +3,34 @@ import {
     AuthResponseSchema,
     RefreshTokenResponseSchema,
     RegisterRequestSchema
-} from '@/api/schemas/auth.ts';
+} from '@/api/schemas/auth';
 import {
     ChatEventSchema,
     ChatResponseSchema,
     CreateChatSchema,
     MessageRequestSchema,
     MessageResponseSchema
-} from '@/api/schemas/chat.ts';
-import {CommentRequestSchema, CommentResponseSchema} from '@/api/schemas/comment.ts';
-import {BaseSchema, FetchOptionsSchema, JwtTokenSchema, ResIdSchema} from '@/api/schemas/common.ts';
-import {CustomErrorSchema} from '@/api/schemas/errors.ts';
-import {NotificationEventSchema, NotificationResponseSchema} from '@/api/schemas/notification.ts';
-import {PhotoResponseSchema} from '@/api/schemas/photo.ts';
+} from '@/api/schemas/chat';
+import {CommentRequestSchema, CommentResponseSchema} from '@/api/schemas/comment';
+import {BaseSchema, FetchOptionsSchema, JwtTokenSchema, ResIdSchema} from '@/api/schemas/common';
+import {CustomErrorSchema} from '@/api/schemas/errors';
+import {NotificationEventSchema, NotificationResponseSchema} from '@/api/schemas/notification';
+import {PhotoResponseSchema} from '@/api/schemas/photo';
 import {
     PollRequestSchema,
     PollResponseSchema,
     PostRequestSchema,
     PostResponseSchema,
     VoteBodySchema
-} from '@/api/schemas/post.ts';
-import {ReactionRequestSchema, ReactionResponseSchema} from '@/api/schemas/reaction.ts';
+} from '@/api/schemas/post';
+import {ReactionRequestSchema, ReactionResponseSchema} from '@/api/schemas/reaction';
 import {
     ProfileSettingsRequestSchema,
     ProfileSettingsResponseSchema,
     UserProfileResponseSchema,
     UserResponseSchema
-} from '@/api/schemas/user.ts';
-import {BaseEventSchema, StompMessageSchema} from '@/api/schemas/websocket.ts';
+} from '@/api/schemas/user';
+import {BaseEventSchema, StompMessageSchema} from '@/api/schemas/websocket';
 
 describe('Schema Validation', () => {
     describe('authZod', () => {

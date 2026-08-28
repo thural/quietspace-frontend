@@ -2,10 +2,10 @@ import {z} from "zod";
 import {BaseSchema, PageContentSchema, PageSchema, ResIdSchema} from "./common";
 import {PhotoResponseSchema} from "./photo";
 
-export const StatusType = {
+export const StatusType = Object.freeze({
     ONLINE: "ONLINE",
     OFFLINE: "OFFLINE"
-} as const;
+});
 
 export const StatusTypeSchema = z.enum(StatusType);
 
@@ -53,11 +53,13 @@ export const UserProfileResponseSchema = UserResponseSchema.extend({
 export const UserListSchema = PageContentSchema(UserResponseSchema);
 export const UserPageSchema = PageSchema(UserResponseSchema);
 
-export type StatusType = z.infer<typeof StatusTypeSchema>;
-export type ProfileSettingsRequest = z.infer<typeof ProfileSettingsRequestSchema>;
-export type ProfileSettingsResponse = z.infer<typeof ProfileSettingsResponseSchema>;
-export type UserResponse = z.infer<typeof UserResponseSchema>;
-export type UserRepresentation = z.infer<typeof UserRepresentationSchema>;
-export type UserProfileResponse = z.infer<typeof UserProfileResponseSchema>;
-export type UserList = z.infer<typeof UserListSchema>;
-export type UserPage = z.infer<typeof UserPageSchema>;
+/**
+ * @typedef {z.infer<typeof StatusTypeSchema>} StatusType
+ * @typedef {z.infer<typeof ProfileSettingsRequestSchema>} ProfileSettingsRequest
+ * @typedef {z.infer<typeof ProfileSettingsResponseSchema>} ProfileSettingsResponse
+ * @typedef {z.infer<typeof UserResponseSchema>} UserResponse
+ * @typedef {z.infer<typeof UserRepresentationSchema>} UserRepresentation
+ * @typedef {z.infer<typeof UserProfileResponseSchema>} UserProfileResponse
+ * @typedef {z.infer<typeof UserListSchema>} UserList
+ * @typedef {z.infer<typeof UserPageSchema>} UserPage
+ */

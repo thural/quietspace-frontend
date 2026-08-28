@@ -20,7 +20,9 @@ export const CommentResponseSchema = CommentRequestSchema.extend({
 export const CommentList = PageContentSchema(CommentResponseSchema);
 export const PagedCommentSchema = PageSchema(CommentResponseSchema);
 
-export type CommentRequest = z.infer<typeof CommentRequestSchema>;
-export type CommentResponse = z.infer<typeof CommentResponseSchema>;
-export type CommentListType = z.infer<typeof CommentList>;
-export type PagedComment = z.infer<typeof PagedCommentSchema>;
+/**
+ * @typedef {z.infer<typeof CommentRequestSchema>} CommentRequest
+ * @typedef {z.infer<typeof CommentResponseSchema>} CommentResponse
+ * @typedef {z.infer<typeof CommentList>} CommentListType
+ * @typedef {z.infer<typeof PagedCommentSchema>} PagedComment
+ */

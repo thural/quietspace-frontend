@@ -8,8 +8,14 @@ export const CustomErrorSchema = z.object({
     statusCode: z.number().optional()
 });
 
-export type CustomError = z.infer<typeof CustomErrorSchema>;
+/**
+ * @typedef {z.infer<typeof CustomErrorSchema>} CustomError
+ */
 
-export const validateCustomError = (error: unknown): boolean => {
+/**
+ * @param {unknown} error
+ * @returns {boolean}
+ */
+export const validateCustomError = (error) => {
     return CustomErrorSchema.safeParse(error).success && ErrorSchema.safeParse(error).success;
 };

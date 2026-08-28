@@ -31,7 +31,12 @@ export const ChatResponseSchema = BaseSchema.extend({
     recentMessage: MessageResponseSchema.optional()
 });
 
-export const AtLeastTwoElemSchema = <T extends z.ZodType>(schema: T) =>
+/**
+ * @template {z.ZodType} T
+ * @param {T} schema
+ * @returns {z.ZodEffects<z.ZodArray<T>>}
+ */
+export const AtLeastTwoElemSchema = (schema) =>
     z.array(schema).refine((arr) => arr.length >= 2, {
         message: "array must contain at least two elements"
     });
@@ -47,13 +52,15 @@ export const MessageListSchema = PageContentSchema(MessageResponseSchema);
 export const MessagePageSchema = PageSchema(MessageResponseSchema);
 export const ChatListSchema = PageContentSchema(ChatResponseSchema);
 
-export type ChatEvent = z.infer<typeof ChatEventSchema>;
-export type MessageRequest = z.infer<typeof MessageRequestSchema>;
-export type MessageResponse = z.infer<typeof MessageResponseSchema>;
-export type ChatResponse = z.infer<typeof ChatResponseSchema>;
-export type CreateChatRequest = z.infer<typeof CreateChatSchema>;
-export type MessageList = z.infer<typeof MessageListSchema>;
-export type PagedMessage = z.infer<typeof MessagePageSchema>;
-export type ChatList = z.infer<typeof ChatListSchema>;
-
-export type AtLeastTwoElems<T> = z.infer<ReturnType<typeof AtLeastTwoElemSchema<z.ZodType<T>>>>;
+/**
+ * @typedef {z.infer<typeof ChatEventSchema>} ChatEvent
+ * @typedef {z.infer<typeof MessageRequestSchema>} MessageRequest
+ * @typedef {z.infer<typeof MessageResponseSchema>} MessageResponse
+ * @typedef {z.infer<typeof ChatResponseSchema>} ChatResponse
+ * @typedef {z.infer<typeof CreateChatSchema>} CreateChatRequest
+ * @typedef {z.infer<typeof MessageListSchema>} MessageList
+ * @typedef {z.infer<typeof MessagePageSchema>} PagedMessage
+ * @typedef {z.infer<typeof ChatListSchema>} ChatList
+ * @template T
+ * @typedef {z.infer<ReturnType<typeof AtLeastTwoElemSchema<z.ZodType<T>>>>} AtLeastTwoElems
+ */

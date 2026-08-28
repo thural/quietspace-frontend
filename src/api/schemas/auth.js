@@ -1,5 +1,5 @@
 import {z} from "zod";
-import {BaseSchema} from "./common.ts";
+import {BaseSchema} from "./common";
 
 export const RefreshTokenResponseSchema = z.object({
     ...BaseSchema.shape,
@@ -23,7 +23,9 @@ export const RegisterRequestSchema = AuthRequestSchema.extend({
     lastname: z.string()
 });
 
-export type RefreshTokenResponse = z.infer<typeof RefreshTokenResponseSchema>;
-export type AuthResponse = z.infer<typeof AuthResponseSchema>;
-export type AuthRequest = z.infer<typeof AuthRequestSchema>;
-export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
+/**
+ * @typedef {z.infer<typeof RefreshTokenResponseSchema>} RefreshTokenResponse
+ * @typedef {z.infer<typeof AuthResponseSchema>} AuthResponse
+ * @typedef {z.infer<typeof AuthRequestSchema>} AuthRequest
+ * @typedef {z.infer<typeof RegisterRequestSchema>} RegisterRequest
+ */

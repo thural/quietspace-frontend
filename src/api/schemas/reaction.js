@@ -1,10 +1,10 @@
 import {z} from "zod";
 import {BaseSchema, ContentTypeSchema, ResIdSchema} from "./common";
 
-export const ReactionType = {
+export const ReactionType = Object.freeze({
     LIKE: "LIKE",
     DISLIKE: "DISLIKE"
-} as const;
+});
 
 export const ReactionTypeSchema = z.enum(ReactionType);
 
@@ -22,6 +22,8 @@ export const ReactionResponseSchema = BaseSchema.extend({
     reactionType: ReactionTypeSchema
 });
 
-export type ReactionType = z.infer<typeof ReactionTypeSchema>;
-export type ReactionRequest = z.infer<typeof ReactionRequestSchema>;
-export type ReactionResponse = z.infer<typeof ReactionResponseSchema>;
+/**
+ * @typedef {z.infer<typeof ReactionTypeSchema>} ReactionType
+ * @typedef {z.infer<typeof ReactionRequestSchema>} ReactionRequest
+ * @typedef {z.infer<typeof ReactionResponseSchema>} ReactionResponse
+ */
