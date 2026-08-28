@@ -1,5 +1,5 @@
 import useAuthActions from "@/services/hook/auth/useAuthActions";
-import {useAuthStore} from "@/services/store/zustand";
+import {useAuthStore} from "@/services/store/zustand.js";
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
 import {AuthFormProps, AuthPages} from "@/types/authTypes";

@@ -1,6 +1,6 @@
 import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
 import {StatusType, UserRepresentation} from "@/api/schemas/user";
-import {useStompStore} from "@/services/store/zustand";
+import {useStompStore} from "@/services/store/zustand.js";
 import {useCallback, useEffect} from "react";
 import {Frame} from "stompjs";
 

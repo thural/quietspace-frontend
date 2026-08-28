@@ -1,6 +1,6 @@
 import {ResId} from "@/api/schemas/common";
 import {useDeleteChat, useGetChats, useGetMessagesByChatId} from "@/services/data/useChatData";
-import {useAuthStore} from "@/services/store/zustand";
+import {useAuthStore} from "@/services/store/zustand.js";
 import {useQueryClient} from "@tanstack/react-query";
 import {useCallback, useState} from "react";
 import {useChatMessaging} from "./useChatMessaging";

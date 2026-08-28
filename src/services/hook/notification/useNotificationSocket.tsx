@@ -2,7 +2,7 @@ import useNotificationQueryCache from "@/api/queries/useNotificationQueryCache.t
 import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
 import {NotificationEvent, NotificationEventSchema, NotificationResponse} from "@/api/schemas/notification";
 import {ResId} from "@/api/schemas/common";
-import {useNotificationStore, useStompStore} from "@/services/store/zustand";
+import {useNotificationStore, useStompStore} from "@/services/store/zustand.js";
 import {useEffect} from "react";
 import {Frame} from "stompjs";
 

@@ -3,7 +3,7 @@ import {useEffect} from "react";
 
 import UserCard from "@/components/shared/UserCard";
 import useWasSeen from "@/services/hook/common/useWasSeen";
-import {useNotificationStore} from "@/services/store/zustand";
+import {useNotificationStore} from "@/services/store/zustand.js";
 import {NotificationCardProps} from "@/types/notificationTypes";
 import FlexStyled from "@components/shared/FlexStyled";
 import Typography from "@components/shared/Typography";

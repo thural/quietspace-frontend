@@ -1,5 +1,5 @@
 import LoaderStyled from "@/components/shared/LoaderStyled";
-import {useAuthStore} from "@/services/store/zustand";
+import {useAuthStore} from "@/services/store/zustand.js";
 import Typography from "@components/shared/Typography";
 import {useSignout} from "./hooks/useSignout";
 

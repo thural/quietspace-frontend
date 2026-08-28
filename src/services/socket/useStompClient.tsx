@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useState} from 'react';
-import {useAuthStore, useStompStore} from "@/services/store/zustand";
+import {useAuthStore, useStompStore} from "@/services/store/zustand.js";
 import {
     createStompClient,
     disconnectStompClient,
@@ -20,7 +20,7 @@ import {
     SubscribeCallback
 } from "@/api/schemas/websocket";
 import {ResId} from "@/api/schemas/common";
-import {UseStompClientReturn} from '@/types/stompStoreTypes';
+import {UseStompClientReturn} from '@/types/stompStoreTypes.js';
 import {Frame} from 'stompjs';
 
 /**

@@ -1,7 +1,7 @@
 import useUserQueryCache from "@/api/queries/useUserQueryCache.tsx";
 import {MessageResponse} from "@/api/schemas/chat";
 import useWasSeen from "@/services/hook/common/useWasSeen";
-import {useChatStore} from "@/services/store/zustand";
+import {useChatStore} from "@/services/store/zustand.js";
 import {useCallback, useEffect} from "react";
 import useHoverState from "../shared/useHoverState";
 

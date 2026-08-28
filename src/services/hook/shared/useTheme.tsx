@@ -1,4 +1,4 @@
-import {useThemeStore} from "@/services/store/zustand";
+import {useThemeStore} from "@/services/store/zustand.js";
 import {darkTheme, lightTheme} from "@/theme";
 import {getLocalThemeMode, setLocalThemeMode} from "@/utils/localStorageUtils";
 import {useEffect} from "react";

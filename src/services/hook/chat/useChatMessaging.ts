@@ -2,7 +2,7 @@ import useChatQueryCache from "@/api/queries/useChatQueryCache.tsx";
 import {ChatResponse, CreateChatRequest} from "@/api/schemas/chat";
 import {ResId} from "@/api/schemas/common";
 import {useCreateChat, useGetChats} from "@/services/data/useChatData";
-import {useAuthStore, useChatStore} from "@/services/store/zustand";
+import {useAuthStore, useChatStore} from "@/services/store/zustand.js";
 import {useNavigate} from "react-router-dom";
 
 

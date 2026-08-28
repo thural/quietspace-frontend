@@ -1,6 +1,6 @@
 import useAuthActions from "@/services/hook/auth/useAuthActions";
 import useTokenRefresh from "@/services/hook/auth/useTokenRefresh";
-import {useAuthStore} from "@/services/store/zustand";
+import {useAuthStore} from "@/services/store/zustand.js";
 import {useQueryClient} from "@tanstack/react-query";
 import {useEffect, useState} from "react";
 import {useNavigate} from "react-router-dom";
