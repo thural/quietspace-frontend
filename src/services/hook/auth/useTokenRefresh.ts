@@ -1,9 +1,9 @@
-import {normalizeError, validateRefreshToken} from '@/utils/jwtAuthUtils';
+import {validateRefreshToken} from '@/utils/jwtAuthUtils';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {fetchAccessToken} from '@/api/requests/authRequests';
 import {getRefreshToken} from '@/utils/authStoreUtils';
 import {AuthResponse} from '@/api/schemas/auth';
-import {AuthResult} from '@/utils/jwtAuthUtils';
+import {toResult} from '@/utils/resultUtils';
 
 interface UseTokenRefreshReturn {
     loadAccessToken: () => void;
@@ -27,17 +27,15 @@ const useTokenRefresh = (refreshInterval: number = 490000): UseTokenRefreshRetur
         setIsTokenRefreshing(false);
     }, []);
 
-    const fetchAndRefreshToken = useCallback(async (): Promise<AuthResult> => {
-        try {
-            const refreshToken = validateRefreshToken(getRefreshToken());
-            const data = await fetchAccessToken(refreshToken);
+    const fetchAndRefreshToken = useCallback(async () => {
+        const refreshToken = validateRefreshToken(getRefreshToken());
+        const result = await toResult(() => fetchAccessToken(refreshToken));
+
+        if (result.success) {
             setTokenRefreshError(null);
-            setLastTokenRefreshData(data);
-            return {success: true, data};
-        } catch (error) {
-            const err = normalizeError(error);
-            setTokenRefreshError(err);
-            return {success: false, error: err};
+            setLastTokenRefreshData(result.data!);
+        } else {
+            setTokenRefreshError(result.error!);
         }
     }, []);
 

@@ -1,4 +1,5 @@
 import axios, {AxiosInstance, InternalAxiosRequestConfig} from 'axios';
+import {ApiError} from './errors';
 
 // 1. Create client instance
 const apiClient: AxiosInstance = axios.create({
@@ -19,12 +20,19 @@ apiClient.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 apiClient.interceptors.response.use(
   (response: any) => response.data,
   (error: any) => {
-    if (error.response?.status === 401) {
-      // Handle global 401 (e.g., redirect to login or clear token)
+    const status = error.response?.status;
+    const message =
+      error.response?.data?.message
+      || error.response?.data?.error
+      || error.message
+      || 'An unexpected error occurred';
+
+    if (status === 401) {
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
-    return Promise.reject(error);
+
+    return Promise.reject(new ApiError(message, status));
   }
 );
 
