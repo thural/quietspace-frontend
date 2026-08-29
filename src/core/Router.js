@@ -1,0 +1,174 @@
+import { emit, EVENT } from './EventBus';
+
+/**
+ * Standalone History API router.
+ *
+ * @param {{
+ *   routes: Array<{ path: string, component: Function, children?: Array, requiresAuth?: boolean }>,
+ *   outlet: HTMLElement,
+ *   onBeforeNavigate?: (ctx: { pathname, route, params }) => void,
+ *   onAfterNavigate?: (ctx: { pathname, route, params, instance }) => void,
+ *   onNotFound?: (outlet: HTMLElement) => void,
+ * }} options
+ * @returns {{ start: Function, navigate: Function, destroy: Function, getCurrentRoute: Function }}
+ */
+export function createRouter({ routes, outlet, onBeforeNavigate, onAfterNavigate, onNotFound }) {
+  let currentInstance = null;
+  let started = false;
+
+  /**
+   * Match a pathname against the route table.
+   * @param {string} pathname
+   * @returns {{ route: object, params: object } | null}
+   */
+  function matchRoute(pathname) {
+    for (const route of routes) {
+      if (pathname === route.path || pathname.startsWith(route.path + '/')) {
+        const params = extractParams(route.path, pathname);
+        return { route, params };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Extract named params from a route pattern against a pathname.
+   * @param {string} routePath
+   * @param {string} pathname
+   * @returns {object}
+   */
+  function extractParams(routePath, pathname) {
+    const routeParts = routePath.split('/');
+    const pathParts = pathname.split('/');
+    const params = {};
+    routeParts.forEach((part, i) => {
+      if (part.startsWith(':')) params[part.slice(1)] = pathParts[i];
+    });
+    return params;
+  }
+
+  /**
+   * Resolve the component to render for a matched route.
+   * Handles children: if the route has children and the path continues, match the child.
+   */
+  function resolveComponent(route, pathname) {
+    // Check for child route match
+    if (route.children) {
+      const baseLen = route.path.length;
+      const subPath = pathname.slice(baseLen) || '/';
+
+      for (const child of route.children) {
+        const childPath = child.path ? `/${child.path}` : '/';
+        if (subPath === childPath || (child.index && subPath === '/')) {
+          return child.component;
+        }
+      }
+
+      // Default to index child
+      const indexChild = route.children.find(c => c.index);
+      if (indexChild) return indexChild.component;
+    }
+
+    return route.component;
+  }
+
+  /**
+   * Render a pathname.
+   * @param {string} pathname
+   */
+  function render(pathname) {
+    // Destroy previous instance
+    if (currentInstance) {
+      currentInstance.destroy();
+      currentInstance = null;
+    }
+
+    // Clear outlet
+    outlet.textContent = '';
+
+    // Match route
+    const match = matchRoute(pathname);
+    if (!match) {
+      if (onNotFound) {
+        onNotFound(outlet);
+      }
+      return;
+    }
+
+    const { route, params } = match;
+
+    // Before navigation hook
+    if (onBeforeNavigate) {
+      onBeforeNavigate({ pathname, route, params });
+    }
+
+    // Resolve component
+    const Component = resolveComponent(route, pathname);
+    if (!Component) {
+      if (onNotFound) onNotFound(outlet);
+      return;
+    }
+
+    // Mount component
+    currentInstance = Component({ ...params, route });
+    currentInstance.mount(outlet);
+
+    // After navigation hook
+    if (onAfterNavigate) {
+      onAfterNavigate({ pathname, route, params, instance: currentInstance });
+    }
+
+    // Emit route event
+    emit(EVENT.ROUTE_AFTER_ENTER, { pathname, route, params });
+  }
+
+  /**
+   * Navigate to a new path.
+   * @param {string} path
+   */
+  function navigate(path) {
+    if (window.location.pathname === path) {
+      render(path);
+      return;
+    }
+    window.history.pushState({}, '', path);
+    render(path);
+  }
+
+  /**
+   * Start listening for popstate.
+   */
+  function start() {
+    if (started) return;
+    started = true;
+
+    window.addEventListener('popstate', () => {
+      render(window.location.pathname);
+    });
+
+    render(window.location.pathname);
+  }
+
+  /**
+   * Stop listening and destroy current view.
+   */
+  function destroy() {
+    if (currentInstance) {
+      currentInstance.destroy();
+      currentInstance = null;
+    }
+    window.removeEventListener('popstate', render);
+    started = false;
+  }
+
+  /**
+   * Get the currently matched route and params.
+   * @returns {{ route: object|null, params: object }}
+   */
+  function getCurrentRoute() {
+    const match = matchRoute(window.location.pathname);
+    return match || { route: null, params: {} };
+  }
+
+  return { start, navigate, destroy, getCurrentRoute };
+}
