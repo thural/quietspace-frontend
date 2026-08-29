@@ -1,11 +1,10 @@
-import useUserQueryCache from "@/api/queries/useUserQueryCache";
-import {useGetPostsByUserId} from "@/services/data/usePostData";
-import {useGetFollowers, useGetFollowings, useGetUserById} from "@/services/data/useUserData";
+import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
+import {getPostsByUserId as useGetPostsByUserId} from "@/services/data/usePostData";
+import {getFollowers as useGetFollowers, getFollowings as useGetFollowings, getUserById as useGetUserById} from "@/services/data/useUserData";
 import {useEffect, useState} from "react";
 import useNavigation from "../shared/useNavigation";
 
 const useUserProfile = (userId) => {
-    const { getSignedUserElseThrow } = useUserQueryCache();
     const signedUser = getSignedUserElseThrow();
     if (userId === undefined) throw new Error("userId is undefined");
 
@@ -63,7 +62,6 @@ const useUserProfile = (userId) => {
 
 export const useCurrentProfile = () => {
     const { navigatePath } = useNavigation();
-    const { getSignedUserElseThrow } = useUserQueryCache();
     const signedUser = getSignedUserElseThrow();
     const userPosts = useGetPostsByUserId(signedUser.id);
 

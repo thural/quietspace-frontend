@@ -1,4 +1,4 @@
-import {useQueryPosts} from "@/services/data/usePostData";
+import {queryPosts as useQueryPosts} from "@/services/data/usePostData";
 import {useEffect, useState} from "react";
 import useDebounce from "./useDebounce";
 

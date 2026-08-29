@@ -1,6 +1,6 @@
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import LoaderStyled from "@/components/shared/LoaderStyled";
-import { useGetComments } from "@/services/data/useCommentData";
+import { getComments as useGetComments } from "@/services/data/useCommentData";
 import CommentBox from "./Comment";
 import CommentReply from "./CommentReply";
 

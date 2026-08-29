@@ -1,6 +1,7 @@
 import chatHandler from "../hook/chat/chatHandler";
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
-import { ChatEventSchema, MessageResponseSchema, SocketEventType } from "@/api/schemas/chat";
+import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/chat";
+import { SocketEventType } from "@/api/schemas/websocket";
 import { useChatStore } from "@/services/store/zustand.js";
 import { StompService } from "@/services/socket/StompService.js";
 import { ZodError } from "zod";

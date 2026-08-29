@@ -4,7 +4,7 @@ import { useTokenRefresh } from './services/hook/auth/useTokenRefresh.js';
 import { getCurrentUser } from './services/data/useUserData.js';
 import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
-import { useNotification } from './services/hook/notification/useNotificationSocket.js';
+import useNotification from './services/hook/notification/useNotificationSocket.js';
 import { useUserStatusSocket } from './services/hook/chat/useUserStatusSocket.js';
 import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';

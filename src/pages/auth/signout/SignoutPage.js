@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/services/store/zustand.js';
 import { useSignout } from './hooks/useSignout.js';
-import LoaderStyled from '../../components/shared/LoaderStyled.js';
-import Typography from '../../components/shared/Typography.js';
+import LoaderStyled from '@/components/shared/LoaderStyled.js';
+import Typography from '@/components/shared/Typography.js';
 
 /**
  * SignoutPage - Handles user sign-out

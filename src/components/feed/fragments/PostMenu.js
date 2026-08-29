@@ -1,4 +1,4 @@
-import { useSavePost } from "@/services/data/usePostData";
+import { savePost as useSavePost } from "@/services/data/usePostData";
 import ListMenu from "@/components/shared/ListMenu";
 import Clickable from "@/components/shared/Clickable";
 

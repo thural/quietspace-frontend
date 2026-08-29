@@ -1,32 +1,29 @@
-import useChatQueryCache from "@/api/queries/useChatQueryCache";
-import useUserQueryCache from "@/api/queries/useUserQueryCache";
-import {useGetNotifications} from "@/services/data/useNotificationData";
-import {useMemo} from "react";
+import { getChatsCache as getChats } from "@/api/queries/useChatQueryCache";
+import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
+import { getNotifications } from "@/services/data/useNotificationData";
 
 const useNotification = () => {
-    const { getChatsCache } = useChatQueryCache();
-    const chats = getChatsCache();
-    const { getSignedUserElseThrow } = useUserQueryCache();
+    const chats = getChats();
     const user = getSignedUserElseThrow();
-    const { data, isLoading } = useGetNotifications();
+    const data = getNotifications();
 
     const flatPages = () => !!data ? data.pages.flatMap((page) => page.content) : [];
-    const content = useMemo(flatPages, [isLoading]);
+    const content = flatPages();
 
-    const hasUnreadChat = useMemo(() => {
+    const hasUnreadChat = (() => {
         if (!chats) return false;
         return chats.some((chat) => {
             const { recentMessage } = chat;
             return !recentMessage?.isSeen && recentMessage?.senderId !== user.id;
         });
-    }, [chats]);
+    })();
 
-    const hasPendingNotification = useMemo(() => {
+    const hasPendingNotification = (() => {
         if (content === undefined) return false;
         return content.some(({ isSeen }) => !isSeen);
-    }, [isLoading]);
+    })();
 
-    return { hasPendingNotification, hasUnreadChat, isLoading };
+    return { hasPendingNotification, hasUnreadChat };
 }
 
 export default useNotification;

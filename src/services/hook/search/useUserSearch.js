@@ -1,4 +1,4 @@
-import {useQueryUsers} from "@/services/data/useUserData";
+import {queryUsers as useQueryUsers} from "@/services/data/useUserData";
 import {useEffect, useState} from "react";
 import useDebounce from "./useDebounce";
 

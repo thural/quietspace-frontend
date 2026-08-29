@@ -1,9 +1,8 @@
-import useUserQueryCache from "@/api/queries/useUserQueryCache";
-import {useSaveProfileSettings} from "@/services/data/useUserData";
+import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
+import {saveProfileSettings as useSaveProfileSettings} from "@/services/data/useUserData";
 import {useState} from "react";
 
 const useProfileSettings = () => {
-    const { getSignedUserElseThrow } = useUserQueryCache();
     const user = getSignedUserElseThrow();
     const saveSettings = useSaveProfileSettings(user.id);
     const [settings, setSetting] = useState(user.settings);

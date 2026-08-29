@@ -1,6 +1,6 @@
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import PostMessageSkeleton from "@/components/shared/PostMessageSkeleton";
-import { useGetPostById } from "@/services/data/usePostData";
+import { getPostByIdFn as useGetPostById } from "@/services/data/usePostData";
 import PostCardBase from "./PostCardBase";
 
 /**

@@ -1,8 +1,8 @@
 import PostCard from "./PostCard";
 import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import PostSkeleton from "@/components/shared/PostSkeleton";
-import { useGetLatestComment } from "@/services/data/useCommentData";
-import { useGetUserById } from "@/services/data/useUserData";
+import { getLatestComment as useGetLatestComment } from "@/services/data/useCommentData";
+import { getUserById as useGetUserById } from "@/services/data/useUserData";
 import CommentBox from "../comment/Comment";
 
 /**

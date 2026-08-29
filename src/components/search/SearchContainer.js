@@ -2,7 +2,7 @@ import SearchBar from './base/SearchBar.js';
 import UserQuery from './query/UserQuery.js';
 import PostQuery from './query/PostQuery.js';
 import DefaultContainer from '../shared/DefaultContainer.js';
-import { useSearch } from '@/services/hook/search/useSearch.js';
+import useSearch from '@/services/hook/search/useSearch.js';
 
 /**
  * SearchContainer - Main search page container

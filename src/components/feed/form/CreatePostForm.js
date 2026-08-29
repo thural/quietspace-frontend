@@ -1,4 +1,4 @@
-import CloseButtonStyled from "@/components/shared/CloseButtonStyled";
+import { CloseButtonStyled } from "@/components/shared/CloseButtonStyled";
 import FormStyled from "@/components/shared/FormStyled";
 import ModalStyled from "@/components/shared/ModalStyled";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";

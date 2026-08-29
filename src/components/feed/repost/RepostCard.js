@@ -2,7 +2,7 @@ import ErrorComponent from "@/components/shared/errors/ErrorComponent";
 import PostSkeleton from "@/components/shared/PostSkeleton";
 import UserDetails from "@/components/shared/UserDetails";
 import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
-import { useGetUserById } from "@/services/data/useUserData";
+import { getUserById as useGetUserById } from "@/services/data/useUserData";
 import { useRepost } from "@/services/hook/feed/useRepost";
 import { isRepost } from "@/utils/typeUtils";
 import PostMenu from "../fragments/PostMenu";
