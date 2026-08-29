@@ -109,8 +109,8 @@ export function createRouter({ routes, outlet, onBeforeNavigate, onAfterNavigate
       return;
     }
 
-    // Mount component
-    currentInstance = Component({ ...params, route });
+    // Mount component — call with no args (matches factory-function component pattern)
+    currentInstance = Component();
     currentInstance.mount(outlet);
 
     // After navigation hook

@@ -1,17 +1,15 @@
-import { getLocalThemeMode } from './utils/localStorageUtils.js';
 import { useAuthStore } from './services/store/zustand.js';
 import { useTokenRefresh } from './services/hook/auth/useTokenRefresh.js';
-import { getCurrentUser } from './services/data/useUserData.js';
 import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
 import useNotification from './services/hook/notification/useNotificationSocket.js';
 import { useUserStatusSocket } from './services/hook/chat/useUserStatusSocket.js';
 import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
+import { createRouter } from './core/Router.js';
 
 import AuthPage from './pages/auth/AuthPage.js';
 import Navbar from './components/navbar/Navbar.js';
-import LoadingFallback from './LoadingFallback.js';
 
 // Route imports
 import FeedPage from './pages/feed/FeedPage.js';
@@ -53,58 +51,10 @@ const routes = [
   { path: '/signout', component: SignoutPage },
 ];
 
-function matchRoute(pathname) {
-  for (const route of routes) {
-    if (pathname === route.path || pathname.startsWith(route.path + '/')) {
-      return route;
-    }
-  }
-  return null;
-}
-
-function getParams(routePath, pathname) {
-  const routeParts = routePath.split('/');
-  const pathParts = pathname.split('/');
-  const params = {};
-  routeParts.forEach((part, i) => {
-    if (part.startsWith(':')) params[part.slice(1)] = pathParts[i];
-  });
-  return params;
-}
-
 export function App() {
   let root = null;
-  let currentInstance = null;
   let navbarInstance = null;
-  let loadingInstance = null;
-
-  function render(pathname) {
-    if (currentInstance) {
-      currentInstance.destroy();
-      currentInstance = null;
-    }
-
-    const outlet = root?.querySelector('#app-outlet');
-    if (!outlet) return;
-    outlet.textContent = '';
-
-    const { isAuthenticated } = useAuthStore.getState();
-
-    if (!isAuthenticated) {
-      currentInstance = AuthPage();
-      currentInstance.mount(outlet);
-      return;
-    }
-
-    const route = matchRoute(pathname);
-    if (route) {
-      currentInstance = route.component();
-      currentInstance.mount(outlet);
-    } else {
-      currentInstance = ErrorComponent({ message: 'error 404 page not found' });
-      currentInstance.mount(outlet);
-    }
-  }
+  let router = null;
 
   return {
     mount(container) {
@@ -141,29 +91,35 @@ export function App() {
         navbarInstance = Navbar();
         const navContainer = document.createElement('div');
         navContainer.id = 'navbar-container';
-        navContainer.style.cssText = 'position:fixed;left:0;top:0;height:100vh;width:60px;';
+        navContainer.className = 'navbar';
         navbarInstance.mount(navContainer);
         root.insertBefore(navContainer, outlet);
         outlet.style.marginLeft = '60px';
       }
 
-      render(window.location.pathname);
-
-      // Listen for route changes
-      window.addEventListener('popstate', () => render(window.location.pathname));
+      // Router — delegates all routing logic to the standalone Router module
+      router = createRouter({
+        routes,
+        outlet,
+        onNotFound: (outletEl) => {
+          const error = ErrorComponent({ message: 'error 404 page not found' });
+          error.mount(outletEl);
+        },
+      });
+      router.start();
 
       container.appendChild(root);
       return root;
     },
 
     destroy() {
-      currentInstance?.destroy();
+      router?.destroy();
       navbarInstance?.destroy();
       StompService.destroy();
       root?.remove();
       root = null;
-      currentInstance = null;
       navbarInstance = null;
+      router = null;
     }
   };
 }
