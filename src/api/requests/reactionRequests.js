@@ -1,4 +1,4 @@
-import {REACTION_PATH} from "@/constants/apiPath.ts";
+import {REACTION_PATH} from "@/constants/apiPath";
 import apiClient from "../client";
 
 

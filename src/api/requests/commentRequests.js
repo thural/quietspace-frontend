@@ -1,4 +1,4 @@
-import {COMMENT_PATH} from "@/constants/apiPath.ts";
+import {COMMENT_PATH} from "@/constants/apiPath";
 import apiClient from "../client";
 
 

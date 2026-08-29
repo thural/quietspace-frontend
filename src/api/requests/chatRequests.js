@@ -1,4 +1,4 @@
-import {CHAT_PATH, CHAT_PATH_BY_MEMBER} from "@/constants/apiPath.ts";
+import {CHAT_PATH, CHAT_PATH_BY_MEMBER} from "@/constants/apiPath";
 import apiClient from "../client";
 
 

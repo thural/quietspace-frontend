@@ -1,44 +1,33 @@
-// jest.config.cjs
+/** @type {import('jest').Config} */
 module.exports = {
-
-    preset: 'ts-jest',
-    testEnvironment: 'jsdom',
-    roots: ['<rootDir>/src', '<rootDir>/test'],  // Include the test directory
-
-    extensionsToTreatAsEsm: ['.ts', '.tsx'],
-
-    // Module name mapping for path aliases
-    moduleNameMapper: {
-        '^@/(.*)$': '<rootDir>/src/$1',
-        // Handle CSS and other asset imports
-        '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
-    },
-
-    // Transform configurations
-    transform: {
-        '^.+\\.tsx?$': ['ts-jest', { useESM: true, tsconfig: 'tsconfig.test.json' }],
-    },
-
-    // Test file patterns
-    testRegex: '(/__tests__/.*|(\\.|/)(test|spec))\\.tsx?$',
-
-    // File extensions to use
-    moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
-
-    // Coverage configuration
-    collectCoverage: true,
-    coverageDirectory: 'coverage',
-    coverageReporters: ['text', 'lcov'],
-
-    // Setup files
-    setupFilesAfterEnv: ['<rootDir>/jest.setup.cjs'], // Correct path to setup file
-
-    // Ignore specific paths
-    testPathIgnorePatterns: ['/node_modules/', '/dist/', '/build/'],
-
-    // Clear mocks between tests
-    clearMocks: true,
-
-    // Verbose output
-    verbose: true
+  testEnvironment: 'jsdom',
+  extensionsToTreatAsEsm: ['.ts', '.tsx'],
+  transform: {
+    '^.+\\.tsx?$': ['ts-jest', {
+      useESM: true,
+      tsconfig: {
+        module: 'ESNext',
+        moduleResolution: 'bundler',
+        allowImportingTsExtensions: false,
+        strict: false,
+        esModuleInterop: true,
+        paths: {
+          '@/*': ['./src/*'],
+          '@components/*': ['./src/components/*'],
+          '@shared/*': ['./src/components/shared/*'],
+          '@utils/*': ['./src/utils/*'],
+          '@hooks/*': ['./src/hooks/*'],
+        },
+      },
+    }],
+  },
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/src/$1',
+    '^@components/(.*)$': '<rootDir>/src/components/$1',
+    '^@shared/(.*)$': '<rootDir>/src/components/shared/$1',
+    '^@utils/(.*)$': '<rootDir>/src/utils/$1',
+    '^@hooks/(.*)$': '<rootDir>/src/hooks/$1',
+  },
+  testRegex: 'test/.*\\.test\\.tsx?$',
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
 };

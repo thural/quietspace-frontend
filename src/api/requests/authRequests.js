@@ -1,4 +1,4 @@
-import {ACTIVATE_ACCOUNT, LOGIN_URL, LOGOUT_URL, REFRESH_TOKEN, RESEND_CODE, SIGNUP_URL} from "@/constants/apiPath.ts";
+import {ACTIVATE_ACCOUNT, LOGIN_URL, LOGOUT_URL, REFRESH_TOKEN, RESEND_CODE, SIGNUP_URL} from "@/constants/apiPath";
 import apiClient from "../client.js";
 
 

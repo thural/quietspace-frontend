@@ -1,4 +1,4 @@
-import {NOTIFICATION_PATH} from "@/constants/apiPath.ts";
+import {NOTIFICATION_PATH} from "@/constants/apiPath";
 import apiClient from "../client";
 
 

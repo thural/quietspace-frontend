@@ -1,4 +1,4 @@
-import {POST_URL, REACTION_PATH} from "@/constants/apiPath.ts";
+import {POST_URL, REACTION_PATH} from "@/constants/apiPath";
 import apiClient from "../client";
 
 
