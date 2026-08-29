@@ -1,0 +1,18 @@
+import FullLoadingOverlay from './components/shared/FullLoadingOverlay.js';
+
+let instance = null;
+
+export function LoadingFallback() {
+  return {
+    mount(container) {
+      instance = FullLoadingOverlay({ visible: true });
+      return instance.mount(container);
+    },
+    destroy() {
+      instance?.destroy();
+      instance = null;
+    }
+  };
+}
+
+export default LoadingFallback;
