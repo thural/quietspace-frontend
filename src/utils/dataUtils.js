@@ -1,4 +1,4 @@
-import {Page} from "@/api/schemas/common";
+
 
 /**
  * @typedef {{ id: string|number }} HasId
