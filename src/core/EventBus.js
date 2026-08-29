@@ -1,9 +1,46 @@
 const EVENT = Object.freeze({
+  // Auth
   USER_LOGIN: 'app:user:login',
   USER_LOGOUT: 'app:user:logout',
+
+  // Posts
+  POST_CREATED: 'app:post:created',
+  POST_UPDATED: 'app:post:updated',
+  POST_DELETED: 'app:post:deleted',
+
+  // Comments
+  COMMENT_CREATED: 'app:comment:created',
+  COMMENT_DELETED: 'app:comment:deleted',
+
+  // Chat
   CHAT_MESSAGE: 'app:chat:message',
+  CHAT_MESSAGE_RECEIVED: 'app:chat:message:received',
+  CHAT_OPENED: 'app:chat:opened',
+
+  // Notifications
+  NOTIFICATION_RECEIVED: 'app:notification:received',
+  NOTIFICATION_READ: 'app:notification:read',
+
+  // User actions
+  USER_FOLLOWED: 'app:user:followed',
+  USER_UNFOLLOWED: 'app:user:unfollowed',
+
+  // Files
+  FILE_UPLOADED: 'app:file:uploaded',
+
+  // Settings
+  SETTINGS_UPDATED: 'app:settings:updated',
   THEME_CHANGE: 'app:theme:change',
+
+  // Routing
   ROUTE_NAVIGATE: 'app:route:navigate',
+  ROUTE_BEFORE_ENTER: 'app:route:beforeEnter',
+  ROUTE_AFTER_ENTER: 'app:route:afterEnter',
+
+  // WebSocket
+  STOMP_CONNECTED: 'app:stomp:connected',
+  STOMP_DISCONNECTED: 'app:stomp:disconnected',
+  STOMP_RECONNECTING: 'app:stomp:reconnecting',
 });
 
 /**
