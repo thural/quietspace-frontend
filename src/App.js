@@ -7,7 +7,7 @@ import { getNotifications } from './services/data/useNotificationData.js';
 import { useNotification } from './services/hook/notification/useNotificationSocket.js';
 import { useUserStatusSocket } from './services/hook/chat/useUserStatusSocket.js';
 import { useChatSocket } from './services/socket/useChatSocket.js';
-import { useStompClient } from './services/socket/useStompClient.js';
+import { StompService } from './services/socket/StompService.js';
 
 import AuthPage from './pages/auth/AuthPage.js';
 import Navbar from './components/navbar/Navbar.js';
@@ -117,7 +117,7 @@ export function App() {
 
       // Initialize services
       try {
-        useStompClient({ onError: (msg) => console.error(msg) });
+        StompService.connect();
         useChatSocket();
         useNotification();
         useUserStatusSocket();
@@ -159,6 +159,7 @@ export function App() {
     destroy() {
       currentInstance?.destroy();
       navbarInstance?.destroy();
+      StompService.destroy();
       root?.remove();
       root = null;
       currentInstance = null;
