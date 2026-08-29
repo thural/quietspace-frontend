@@ -1,7 +1,8 @@
 import chatHandler from "../hook/chat/chatHandler";
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { ChatEventSchema, MessageResponseSchema, SocketEventType } from "@/api/schemas/chat";
-import { useChatStore, useStompStore } from "@/services/store/zustand.js";
+import { useChatStore } from "@/services/store/zustand.js";
+import { StompService } from "@/services/socket/StompService.js";
 import { ZodError } from "zod";
 import { fromZodError } from 'zod-validation-error';
 
@@ -60,18 +61,12 @@ const onSubscribe = (message) => {
 };
 
 export const sendChatMessage = (inputData) => {
-    const { sendMessage } = useStompStore.getState().clientContext;
-    if (sendMessage) {
-        sendMessage("/app/private/chat", inputData);
-    } else {
-        throw new Error("sendMessage is undefined");
-    }
+    StompService.sendMessage("/app/private/chat", inputData);
 };
 
 export const setOnlineStatus = (status) => {
-    const { sendMessage } = useStompStore.getState().clientContext;
     const user = getSignedUser();
-    if (!sendMessage || !user) return;
+    if (!user) return;
 
     const userRep = {
         email: user.email,
@@ -81,70 +76,49 @@ export const setOnlineStatus = (status) => {
         username: user.username,
     };
 
-    sendMessage("/app/user/setOnlineStatus", userRep);
+    StompService.sendMessage("/app/user/setOnlineStatus", userRep);
 };
 
 export const fetchOnlineUsers = () => {
-    const { sendMessage } = useStompStore.getState().clientContext;
-    if (!sendMessage) return;
-    sendMessage("/app/user/onlineUsers", {});
+    StompService.sendMessage("/app/user/onlineUsers", {});
 };
 
 export const deleteChatMessage = (messageId) => {
-    const { sendMessage } = useStompStore.getState().clientContext;
-    if (sendMessage) {
-        sendMessage(`/app/private/chat/delete/${messageId}`, messageId);
-    } else {
-        throw new Error("sendMessage is undefined");
-    }
+    StompService.sendMessage(`/app/private/chat/delete/${messageId}`, messageId);
 };
 
 export const setMessageSeen = (messageId) => {
-    const { sendMessage } = useStompStore.getState().clientContext;
-    if (sendMessage) {
-        sendMessage(`/app/private/chat/seen/${messageId}`, messageId);
-    } else {
-        throw new Error("sendMessage is undefined");
-    }
+    StompService.sendMessage(`/app/private/chat/seen/${messageId}`, messageId);
 };
 
 export const joinChat = (chatId) => {
-    const { sendMessage } = useStompStore.getState().clientContext;
     const user = getSignedUser();
-    if (!sendMessage) {
-        throw new Error("sendMessage is undefined");
-    }
     const chatEvent = {
         type: SocketEventType.JOINED_CHAT,
         chatId: chatId,
         actorId: user?.id,
     };
-    sendMessage("/app/private/chat/join", chatEvent);
+    StompService.sendMessage("/app/private/chat/join", chatEvent);
 };
 
 export const leaveChat = (chatId) => {
-    const { sendMessage } = useStompStore.getState().clientContext;
     const user = getSignedUser();
-    if (!sendMessage) {
-        throw new Error("sendMessage is undefined");
-    }
     const chatEvent = {
         type: SocketEventType.LEFT_CHAT,
         chatId: chatId,
         actorId: user?.id,
     };
-    sendMessage("/app/private/chat/leave", chatEvent);
+    StompService.sendMessage("/app/private/chat/leave", chatEvent);
 };
 
 const setup = () => {
-    const { subscribe, sendMessage, isClientConnected } = useStompStore.getState().clientContext;
+    if (!StompService.isConnected) return;
     const user = getSignedUser();
+    if (!user) return;
 
-    if (!isClientConnected || !user || !subscribe) return;
-
-    subscribe(`/user/${user.id}/private/chat/event`, onSubscribe);
-    subscribe(`/user/${user.id}/private/chat`, onSubscribe);
-    subscribe(`/user/${user.id}/error`, onErrorSubscribe);
+    StompService.subscribe(`/user/${user.id}/private/chat/event`, onSubscribe);
+    StompService.subscribe(`/user/${user.id}/private/chat`, onSubscribe);
+    StompService.subscribe(`/user/${user.id}/error`, onErrorSubscribe);
 
     const clientMethods = {
         sendChatMessage,
@@ -154,17 +128,12 @@ const setup = () => {
         leaveChat,
         setOnlineStatus,
         fetchOnlineUsers,
-        isClientConnected
+        isClientConnected: true
     };
     useChatStore.getState().setClientMethods(clientMethods);
 };
 
-useStompStore.subscribe((state) => {
-    const { isClientConnected } = state.clientContext;
-    if (isClientConnected) {
-        setup();
-    }
-});
+StompService.onConnect(setup);
 
 export const useChatSocket = {
     sendChatMessage,
