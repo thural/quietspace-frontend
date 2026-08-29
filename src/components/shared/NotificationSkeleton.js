@@ -1,6 +1,6 @@
 /**
- * Vanilla JS implementation of NotificationSkeleton component.
- * Lifecycle: mount(container), destroy()
+ * NotificationSkeleton - Loading skeleton for notifications
+ * @returns {{ mount: Function, destroy: Function }}
  */
 export function NotificationSkeleton() {
   let root = null;
@@ -8,24 +8,11 @@ export function NotificationSkeleton() {
   return {
     mount(container) {
       root = document.createElement('div');
-      root.className = 'notification-skeleton';
-      
-      // Apply styles
-      Object.assign(root.style, {
-        display: 'flex',
-        height: '3.5rem',
-        width: '100%',
-        padding: '.5rem 0',
-        justifyContent: 'space-between',
-        gap: '1rem',
-        borderBottom: 'solid lightgrey 1px'
-      });
-
+      root.style.cssText = 'display:flex;height:3.5rem;width:100%;padding:0.5rem 0;justify-content:space-between;gap:1rem;border-bottom:1px solid lightgrey;';
       root.innerHTML = `
-        <div class="skeleton-circle" style="max-width: 2.5rem; min-width: 2.5rem; max-height: 2.5rem; border-radius: 50%; background: #e0e0e0;"></div>
-        <div class="skeleton-line" style="min-height: 1rem; height: 1rem; align-self: center; flex-grow: 1; border-radius: 4px; background: #e0e0e0;"></div>
+        <div style="max-width:2.5rem;min-width:2.5rem;max-height:2.5rem;border-radius:50%;background:#e9ecef;"></div>
+        <div style="flex:1;display:flex;align-items:center;"><div style="height:1rem;background:#e9ecef;border-radius:0.5rem;width:60%;"></div></div>
       `;
-
       container.appendChild(root);
       return root;
     },
@@ -36,3 +23,5 @@ export function NotificationSkeleton() {
     }
   };
 }
+
+export default NotificationSkeleton;

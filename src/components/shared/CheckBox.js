@@ -1,38 +1,50 @@
 /**
- * Vanilla JS implementation of CheckBox component.
- * Lifecycle: mount(container), destroy()
+ * CheckBox - A checkbox input
+ * @param {Object} options
+ * @param {boolean} [options.checked] - Checked state
+ * @param {Function} [options.handleChange] - Change handler
+ * @param {string} [options.label] - Label text
+ * @returns {{ mount: Function, destroy: Function }}
  */
-export function CheckBox({ value, onChange } = {}) {
+export function CheckBox({ checked = false, handleChange = null, label = '' } = {}) {
   let root = null;
-  let checkboxEl = null;
-
-  function handleSelectClick(e) {
-    e.stopPropagation();
-    e.preventDefault();
-  }
+  let inputEl = null;
+  let onChange = null;
 
   return {
     mount(container) {
-      root = document.createElement('div');
-      root.className = 'checkbox-wrapper';
-      
-      checkboxEl = document.createElement('input');
-      checkboxEl.type = 'checkbox';
-      checkboxEl.value = value;
-      checkboxEl.className = 'rounded-checkbox';
-      checkboxEl.addEventListener('click', handleSelectClick);
-      checkboxEl.addEventListener('change', onChange);
+      root = document.createElement('label');
+      root.style.cssText = 'display:flex;align-items:center;gap:0.5rem;cursor:pointer;';
 
-      root.appendChild(checkboxEl);
+      inputEl = document.createElement('input');
+      inputEl.type = 'checkbox';
+      inputEl.checked = checked;
+      if (handleChange) {
+        onChange = (e) => handleChange(e);
+        inputEl.addEventListener('change', onChange);
+      }
+
+      if (label) {
+        const labelEl = document.createElement('span');
+        labelEl.textContent = label;
+        root.appendChild(inputEl);
+        root.appendChild(labelEl);
+      } else {
+        root.appendChild(inputEl);
+      }
+
       container.appendChild(root);
       return root;
     },
 
     destroy() {
-      checkboxEl.removeEventListener('click', handleSelectClick);
-      checkboxEl.removeEventListener('change', onChange);
+      if (inputEl && onChange) inputEl.removeEventListener('change', onChange);
       root?.remove();
       root = null;
+      inputEl = null;
+      onChange = null;
     }
   };
 }
+
+export default CheckBox;

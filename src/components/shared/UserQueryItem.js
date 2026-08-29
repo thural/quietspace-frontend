@@ -1,80 +1,74 @@
-import { getQueryData } from "@/core/queryCache";
-import { UserAvatarPhoto } from "./UserAvatarPhoto";
-import { UserDetails } from "./UserDetails";
-import { Conditional } from "./Conditional";
-import { FollowToggle } from "./FollowToggle";
-import { BoxStyled } from "./BoxStyled";
+import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
+import UserAvatarPhoto from './UserAvatarPhoto.js';
+import UserDetails from './UserDetails.js';
+import FollowToggle from './FollowToggle.js';
+import Conditional from './Conditional.js';
 
 /**
- * Vanilla JS implementation of UserQueryItem component.
- * Lifecycle: mount(container), destroy()
+ * UserQueryItem - User list item with avatar, details, and follow toggle
+ * @param {Object} options
+ * @param {Object} options.data - User data
+ * @param {boolean} [options.hasFollowToggle] - Show follow toggle
+ * @param {Function} [options.handleItemClick] - Click handler
+ * @returns {{ mount: Function, destroy: Function }}
  */
-export function UserQueryItem({
-  data,
-  hasFollowToggle = true,
-  children,
-  handleItemClick
-} = {}) {
+export function UserQueryItem({ data = null, hasFollowToggle = true, handleItemClick = null } = {}) {
   let root = null;
   let avatarInstance = null;
   let detailsInstance = null;
-  let toggleInstance = null;
-  let boxInstance = null;
-
-  async function handleClick(e) {
-    e.preventDefault();
-    e.stopPropagation();
-
-    const signedUser = getQueryData(["user"]);
-    if (!signedUser) return;
-
-    if (data.id === signedUser.id) {
-        window.history.pushState(null, '', '/profile');
-        window.dispatchEvent(new PopStateEvent('popstate'));
-        return;
-    }
-    
-    if (handleItemClick) handleItemClick(e);
-    
-    window.history.pushState(null, '', `/profile/${data.id}`);
-    window.dispatchEvent(new PopStateEvent('popstate'));
-  }
+  let followInstance = null;
+  let handleClick = null;
 
   return {
     mount(container) {
-      boxInstance = BoxStyled({ className: 'user-query-item' });
-      root = boxInstance.mount(container);
+      if (!data) return null;
+      const signedUser = getSignedUser();
+      if (!signedUser) throw new Error('signedUser is undefined');
+
+      root = document.createElement('div');
+      root.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.5rem;border-radius:0.5rem;cursor:pointer;';
+
+      handleClick = (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (data.id === signedUser.id) {
+          window.history.pushState({}, '', '/profile');
+        } else {
+          if (handleItemClick) handleItemClick(event);
+          window.history.pushState({}, '', `/profile/${data.id}`);
+        }
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      };
       root.addEventListener('click', handleClick);
 
-      avatarInstance = UserAvatarPhoto({ userId: data.id });
+      avatarInstance = UserAvatarPhoto({ userId: data.id, size: '2.5rem' });
       avatarInstance.mount(root);
 
       detailsInstance = UserDetails({ user: data, scale: 4 });
       detailsInstance.mount(root);
 
       if (hasFollowToggle) {
-        toggleInstance = FollowToggle({ user: data });
-        toggleInstance.mount(root);
+        followInstance = FollowToggle({ user: data });
+        followInstance.mount(root);
       }
 
-      if (children) {
-        if (typeof children.mount === 'function') {
-          children.mount(root);
-        } else if (children instanceof HTMLElement) {
-          root.appendChild(children);
-        }
-      }
-
+      container.appendChild(root);
       return root;
     },
 
     destroy() {
-      root.removeEventListener('click', handleClick);
+      if (root && handleClick) root.removeEventListener('click', handleClick);
       avatarInstance?.destroy();
       detailsInstance?.destroy();
-      toggleInstance?.destroy();
-      boxInstance?.destroy();
+      followInstance?.destroy();
+      root?.remove();
       root = null;
+      avatarInstance = null;
+      detailsInstance = null;
+      followInstance = null;
+      handleClick = null;
     }
   };
 }
+
+export default UserQueryItem;

@@ -1,66 +1,52 @@
-import { BoxStyled } from "./BoxStyled";
-import { Typography } from "./Typography";
-import { Conditional } from "./Conditional";
+import { escapeHtml } from '@/core/escapeHtml.js';
 
 /**
- * Vanilla JS implementation of UserDetails component.
- * Lifecycle: mount(container), destroy()
+ * UserDetails - Displays user details (username, email)
+ * @param {Object} options
+ * @param {Object} [options.user] - User object
+ * @param {number} [options.scale] - Scale factor for font size
+ * @param {boolean} [options.isDisplayEmail] - Show email
+ * @param {boolean} [options.isDisplayName] - Show username
+ * @returns {{ mount: Function, destroy: Function }}
  */
-export function UserDetails({
-  user,
-  scale = 3,
-  isDisplayEmail = true,
-  isDisplayName = true,
-  children
-} = {}) {
+export function UserDetails({ user = null, scale = 3, isDisplayEmail = true, isDisplayName = true } = {}) {
   let root = null;
-  let boxInstance = null;
-  let usernameInstance = null;
-  let emailInstance = null;
 
   return {
     mount(container) {
-      // Determine the effective size based on the scale prop
-      const size = Math.min(Math.max(typeof scale === "number" ? scale : 3, 1), 6);
-      const fontSize = `${Math.min(Math.max(3 / size, 0.8), 2)}rem`;
-      const heading = `h${size}`;
+      if (!user) return null;
 
-      boxInstance = BoxStyled({ className: "user-details" });
-      root = boxInstance.mount(container);
+      root = document.createElement('div');
+      root.style.cssText = 'display:flex;flex-direction:column;gap:0.25rem;';
 
-      if (isDisplayName) {
-        usernameInstance = Typography({ type: heading, children: user.username, className: "username" });
-        usernameInstance.mount(root);
+      const clampedScale = typeof scale === 'number' ? Math.min(6, Math.max(1, scale)) : 3;
+      const fontSize = Math.min(2, Math.max(0.8, 3 / clampedScale));
+
+      if (isDisplayName && user.username) {
+        const heading = document.createElement(`h${clampedScale}`);
+        heading.className = 'username';
+        heading.textContent = user.username;
+        heading.style.cssText = `margin:0;font-size:${clampedScale >= 1 && clampedScale <= 6 ? ['0.875rem', '1rem', '1rem', '1.25rem', '1.5rem', '1.75rem', '2rem'][clampedScale] : '1rem'};`;
+        root.appendChild(heading);
       }
 
-      if (isDisplayEmail) {
-        emailInstance = Typography({ 
-            type: "span", 
-            children: user.email, 
-            className: "email",
-            style: { fontSize } 
-        });
-        emailInstance.mount(root);
+      if (isDisplayEmail && user.email) {
+        const emailEl = document.createElement('p');
+        emailEl.className = 'email';
+        emailEl.textContent = user.email;
+        emailEl.style.cssText = `margin:0;font-size:${fontSize}rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;`;
+        root.appendChild(emailEl);
       }
 
-      if (children) {
-        if (typeof children.mount === 'function') {
-          children.mount(root);
-        } else if (children instanceof HTMLElement) {
-          root.appendChild(children);
-        } else {
-          root.textContent += children;
-        }
-      }
-
+      container.appendChild(root);
       return root;
     },
 
     destroy() {
-      usernameInstance?.destroy();
-      emailInstance?.destroy();
-      boxInstance?.destroy();
+      root?.remove();
       root = null;
     }
   };
 }
+
+export default UserDetails;

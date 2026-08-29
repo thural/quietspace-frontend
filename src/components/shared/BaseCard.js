@@ -1,47 +1,32 @@
 /**
- * Vanilla JS implementation of BaseCard component.
- * Lifecycle: mount(container), destroy()
+ * BaseCard - A card container with flex layout
+ * @param {Object} options
+ * @param {string} [options.className] - CSS class name
+ * @param {HTMLElement[]} [options.children] - Child elements
+ * @returns {{ mount: Function, destroy: Function }}
  */
-export function BaseCard({ children }) {
+export function BaseCard({ className = '', children = [] } = {}) {
   let root = null;
 
   return {
     mount(container) {
       root = document.createElement('div');
-      root.className = 'base-card';
-      
-      // Since children can be elements or other components with mount()
-      // we need to handle them appropriately.
-      // If children is an array of components/elements, we append them.
-      if (Array.isArray(children)) {
-        children.forEach(child => {
-          if (typeof child.mount === 'function') {
-            child.mount(root);
-          } else {
-            root.appendChild(child);
-          }
-        });
-      } else if (children) {
-        if (typeof children.mount === 'function') {
-          children.mount(root);
-        } else {
-          root.appendChild(children);
-        }
-      }
-      
+      root.className = className;
+      root.style.display = 'flex';
+      root.style.flexDirection = 'column';
+      const childArray = Array.isArray(children) ? children : [children];
+      childArray.forEach(child => {
+        if (child instanceof HTMLElement) root.appendChild(child);
+      });
       container.appendChild(root);
       return root;
     },
 
     destroy() {
-      // If children need to be destroyed, we should handle that
-      if (Array.isArray(children)) {
-        children.forEach(child => child.destroy?.());
-      } else {
-        children?.destroy?.();
-      }
       root?.remove();
       root = null;
     }
   };
 }
+
+export default BaseCard;

@@ -1,39 +1,23 @@
 /**
- * Vanilla JS implementation of BoxStyled component.
- * Lifecycle: mount(container), destroy()
+ * BoxStyled - A styled div wrapper (replaces Mantine Box)
+ * @param {Object} options
+ * @param {string} [options.className] - CSS class name
+ * @param {Object} [options.styles] - Inline styles object
+ * @param {HTMLElement} [options.children] - Child elements
+ * @returns {{ mount: Function, destroy: Function }}
  */
-export function BoxStyled({ children, ...props } = {}) {
+export function BoxStyled({ className = '', styles = {}, children = [] } = {}) {
   let root = null;
 
   return {
     mount(container) {
       root = document.createElement('div');
-      root.className = 'box-styled';
-      
-      // Apply props as attributes or styles
-      if (props.className) root.className += ` ${props.className}`;
-      if (props.style) Object.assign(root.style, props.style);
-
-      if (Array.isArray(children)) {
-        children.forEach(child => {
-          if (typeof child.mount === 'function') {
-            child.mount(root);
-          } else if (child instanceof HTMLElement) {
-            root.appendChild(child);
-          } else {
-            root.textContent += child;
-          }
-        });
-      } else if (children) {
-        if (typeof children.mount === 'function') {
-          children.mount(root);
-        } else if (children instanceof HTMLElement) {
-          root.appendChild(children);
-        } else {
-          root.textContent = children;
-        }
-      }
-
+      if (className) root.className = className;
+      Object.assign(root.style, styles);
+      const childArray = Array.isArray(children) ? children : [children];
+      childArray.forEach(child => {
+        if (child instanceof HTMLElement) root.appendChild(child);
+      });
       container.appendChild(root);
       return root;
     },
@@ -44,3 +28,5 @@ export function BoxStyled({ children, ...props } = {}) {
     }
   };
 }
+
+export default BoxStyled;

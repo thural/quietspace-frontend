@@ -1,25 +1,33 @@
-function OutlineButton({ label, onClick, className, disabled, type }) {
-  let buttonEl = null;
-  let onClickHandler = onClick || null;
+/**
+ * OutlineButton - An outline variant button
+ * @param {Object} options
+ * @param {string} [options.name] - Button text
+ * @param {Function} [options.onClick] - Click handler
+ * @returns {{ mount: Function, destroy: Function }}
+ */
+export function OutlineButton({ name = 'submit', onClick = null } = {}) {
+  let root = null;
+  let handleClick = null;
 
   return {
     mount(container) {
-      buttonEl = document.createElement('button');
-      buttonEl.textContent = label || '';
-      buttonEl.className = ['outline-button', className].filter(Boolean).join(' ');
-      if (disabled) buttonEl.disabled = true;
-      if (type) buttonEl.type = type;
-      if (onClickHandler) buttonEl.addEventListener('click', onClickHandler);
-      container.appendChild(buttonEl);
+      root = document.createElement('button');
+      root.type = 'button';
+      root.textContent = name;
+      root.style.cssText = 'padding:0.5rem 1rem;border-radius:1rem;cursor:pointer;font-size:medium;background:transparent;color:#333;border:1px solid #888;';
+      if (onClick) {
+        handleClick = () => onClick();
+        root.addEventListener('click', handleClick);
+      }
+      container.appendChild(root);
+      return root;
     },
+
     destroy() {
-      if (buttonEl && onClickHandler) {
-        buttonEl.removeEventListener('click', onClickHandler);
-      }
-      if (buttonEl && buttonEl.parentNode) {
-        buttonEl.parentNode.removeChild(buttonEl);
-      }
-      buttonEl = null;
+      if (root && handleClick) root.removeEventListener('click', handleClick);
+      root?.remove();
+      root = null;
+      handleClick = null;
     }
   };
 }

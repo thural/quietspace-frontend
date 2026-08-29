@@ -1,38 +1,27 @@
 /**
- * Vanilla JS implementation of FullLoadingOverlay component.
- * Lifecycle: mount(container), destroy()
+ * FullLoadingOverlay - Full screen loading overlay
+ * @param {Object} options
+ * @param {boolean} [options.visible] - Whether overlay is visible
+ * @returns {{ mount: Function, destroy: Function }}
  */
-export function FullLoadingOverlay({ visible = true, radius = 'sm', blur = 2 } = {}) {
+export function FullLoadingOverlay({ visible = true } = {}) {
   let root = null;
 
   return {
     mount(container) {
-      if (!visible) return;
-
+      if (!visible) return null;
       root = document.createElement('div');
-      root.className = 'full-loading-overlay';
-      
-      // Full screen overlay styles
-      Object.assign(root.style, {
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        width: '100vw',
-        height: '100vh',
-        backgroundColor: 'rgba(255, 255, 255, 0.7)',
-        backdropFilter: `blur(${blur}px)`,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 1000
-      });
+      root.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.7);backdrop-filter:blur(2px);';
+      const spinner = document.createElement('div');
+      spinner.style.cssText = 'width:40px;height:40px;border:3px solid #e9ecef;border-top:3px solid #ff6f61;border-radius:50%;animation:spin 0.8s linear infinite;';
+      root.appendChild(spinner);
 
-      root.innerHTML = `
-        <div class="loader" style="width: 50px; height: 50px; border: 5px solid #ccc; border-top: 5px solid #ff6f61; border-radius: 50%; animation: spin 1s linear infinite;"></div>
-        <style>
-          @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        </style>
-      `;
+      if (!document.getElementById('loader-keyframes')) {
+        const style = document.createElement('style');
+        style.id = 'loader-keyframes';
+        style.textContent = '@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }';
+        document.head.appendChild(style);
+      }
 
       container.appendChild(root);
       return root;
@@ -44,3 +33,5 @@ export function FullLoadingOverlay({ visible = true, radius = 'sm', blur = 2 } =
     }
   };
 }
+
+export default FullLoadingOverlay;

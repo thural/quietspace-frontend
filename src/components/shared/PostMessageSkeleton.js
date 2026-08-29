@@ -1,6 +1,8 @@
 /**
- * Vanilla JS implementation of PostMessageSkeleton component.
- * Lifecycle: mount(container), destroy()
+ * PostMessageSkeleton - Loading skeleton for messages
+ * @param {Object} options
+ * @param {Object} [options.style] - Additional styles
+ * @returns {{ mount: Function, destroy: Function }}
  */
 export function PostMessageSkeleton({ style = {} } = {}) {
   let root = null;
@@ -8,23 +10,15 @@ export function PostMessageSkeleton({ style = {} } = {}) {
   return {
     mount(container) {
       root = document.createElement('div');
-      root.className = 'post-message-skeleton';
-      
-      // Apply styles
-      Object.assign(root.style, {
-        minWidth: '172px',
-        height: '256px',
-        ...style
-      });
-
-      // Simple CSS skeleton
+      Object.assign(root.style, { minWidth: '172px', height: '256px', ...style });
       root.innerHTML = `
-        <div class="skeleton-circle" style="width: 50px; height: 50px; border-radius: 50%; background: #e0e0e0; margin-bottom: 1rem;"></div>
-        <div class="skeleton-line" style="height: 8px; border-radius: 4px; background: #e0e0e0; margin-bottom: 6px;"></div>
-        <div class="skeleton-line" style="height: 8px; border-radius: 4px; background: #e0e0e0; margin-bottom: 6px;"></div>
-        <div class="skeleton-line" style="height: 8px; border-radius: 4px; background: #e0e0e0; width: 70%;"></div>
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+          <div style="width:50px;height:50px;border-radius:50%;background:#e9ecef;"></div>
+        </div>
+        <div style="height:8px;background:#e9ecef;border-radius:1rem;margin-bottom:0.5rem;"></div>
+        <div style="height:8px;background:#e9ecef;border-radius:1rem;margin-bottom:0.5rem;"></div>
+        <div style="height:8px;background:#e9ecef;border-radius:1rem;width:70%;"></div>
       `;
-
       container.appendChild(root);
       return root;
     },
@@ -35,3 +29,5 @@ export function PostMessageSkeleton({ style = {} } = {}) {
     }
   };
 }
+
+export default PostMessageSkeleton;
