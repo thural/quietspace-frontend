@@ -1,21 +1,25 @@
-import Placeholder from './Placeholder.js';
+import { BaseView } from '@/core/BaseView';
+import { PlaceholderView } from './Placeholder.js';
 
-function ChatPlaceholder({ message = 'start a chat' } = {}) {
-  let placeholderInstance = null;
+export class ChatPlaceholderView extends BaseView {
+  constructor({ message = 'start a chat' } = {}) {
+    super({ message });
+  }
 
-  return {
-    mount(container) {
-      const iconSvg = document.createElement('span');
-      iconSvg.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  template() { return `<div class="chat-placeholder"></div>`; }
 
-      placeholderInstance = Placeholder({ message, Icon: iconSvg, type: 'h3' });
-      return placeholderInstance.mount(container);
-    },
+  mountChildren() {
+    const iconSvg = document.createElement('span');
+    iconSvg.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
 
-    destroy() {
-      placeholderInstance?.destroy();
-    }
-  };
+    const ph = new PlaceholderView({ message: this.props.message, Icon: iconSvg, type: 'h3' });
+    this.element.appendChild(ph.render());
+    this.children.push(ph);
+  }
 }
 
+export function ChatPlaceholder(props) {
+  const instance = new ChatPlaceholderView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default ChatPlaceholder;

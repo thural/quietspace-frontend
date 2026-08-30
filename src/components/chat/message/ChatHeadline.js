@@ -1,51 +1,37 @@
-import UserAvatarPhoto from '@/components/shared/UserAvatarPhoto.js';
-import ChatMenu from './ChatMenu.js';
+import { BaseView } from '@/core/BaseView';
+import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto.js';
+import { ChatMenuView } from './ChatMenu.js';
 
-const chatHeadlineStyles = {
-  chatHeadline: {
-    gap: '.8rem',
-    position: 'relative',
-    padding: '0 0.5rem 1rem .5rem',
-    alignItems: 'center',
-  },
-};
+const chatHeadlineStyles = { gap: '.8rem', position: 'relative', padding: '0 0.5rem 1rem .5rem', alignItems: 'center', display: 'flex' };
 
-function ChatHeadline({ userId, recipientName = '', handleDeleteChat = null } = {}) {
-  let root = null;
-  let avatarInstance = null;
-  let chatMenuInstance = null;
+export class ChatHeadlineView extends BaseView {
+  constructor({ userId, recipientName = '', handleDeleteChat = null } = {}) {
+    super({ userId, recipientName, handleDeleteChat });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      Object.assign(root.style, chatHeadlineStyles.chatHeadline);
-      root.style.display = 'flex';
+  template() { return `<div class="chat-headline"></div>`; }
 
-      avatarInstance = UserAvatarPhoto({ userId, size: '2.5rem' });
-      avatarInstance.mount(root);
+  mountChildren() {
+    Object.assign(this.element.style, chatHeadlineStyles);
 
-      const titleEl = document.createElement('h5');
-      titleEl.className = 'title';
-      titleEl.style.cssText = 'width:100%;position:relative;font-size:1rem;font-weight:600;line-height:1rem;margin:0;';
-      titleEl.textContent = recipientName;
-      root.appendChild(titleEl);
+    const avatar = new UserAvatarPhotoView({ userId: this.props.userId, size: '2.5rem' });
+    this.element.appendChild(avatar.render());
+    this.children.push(avatar);
 
-      chatMenuInstance = ChatMenu({ handleDeleteChat, isMutable: true });
-      chatMenuInstance.mount(root);
+    const titleEl = document.createElement('h5');
+    titleEl.className = 'title';
+    titleEl.style.cssText = 'width:100%;position:relative;font-size:1rem;font-weight:600;line-height:1rem;margin:0;';
+    titleEl.textContent = this.props.recipientName;
+    this.element.appendChild(titleEl);
 
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      avatarInstance?.destroy();
-      chatMenuInstance?.destroy();
-      root?.remove();
-      root = null;
-      avatarInstance = null;
-      chatMenuInstance = null;
-    }
-  };
+    const menu = new ChatMenuView({ handleDeleteChat: this.props.handleDeleteChat, isMutable: true });
+    this.element.appendChild(menu.render());
+    this.children.push(menu);
+  }
 }
 
+export function ChatHeadline(props) {
+  const instance = new ChatHeadlineView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default ChatHeadline;

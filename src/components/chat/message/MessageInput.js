@@ -1,62 +1,39 @@
-import BoxStyled from '@/components/shared/BoxStyled.js';
-import FormStyled from '@/components/shared/FormStyled.js';
-import EmojiInput from '@/components/shared/EmojiInput.js';
+import { BaseView } from '@/core/BaseView';
+import { FormStyledView } from '@/components/shared/FormStyled.js';
+import { EmojiInputView } from '@/components/shared/EmojiInput.js';
 
 const messageInputStyles = {
-  inputSection: {
-    zIndex: '1',
-    marginTop: 'auto',
-  },
-  inputForm: {
-    gap: '1rem',
-    color: 'black',
-    width: '100%',
-    height: '100%',
-    margin: 'auto',
-    display: 'flex',
-    flexFlow: 'row nowrap',
-    boxSizing: 'border-box',
-    alignItems: 'center',
-    backgroundColor: 'white',
-  },
+  inputSection: { zIndex: '1', marginTop: 'auto' },
+  inputForm: { gap: '1rem', color: 'black', width: '100%', height: '100%', margin: 'auto', display: 'flex', flexFlow: 'row nowrap', boxSizing: 'border-box', alignItems: 'center', backgroundColor: 'white' },
 };
 
-function MessageInput({ value = '', onChange = null, onEnter = null, placeholder = '', enabled = true } = {}) {
-  let root = null;
-  let formInstance = null;
-  let emojiInputInstance = null;
+export class MessageInputView extends BaseView {
+  constructor({ value = '', onChange = null, onEnter = null, placeholder = '', enabled = true } = {}) {
+    super({ value, onChange, onEnter, placeholder, enabled });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      Object.assign(root.style, messageInputStyles.inputSection);
+  template() { return `<div class="message-input"></div>`; }
 
-      formInstance = FormStyled({ className: '' });
-      const formEl = formInstance.mount(root);
-      Object.assign(formEl.style, messageInputStyles.inputForm);
+  mountChildren() {
+    Object.assign(this.element.style, messageInputStyles.inputSection);
 
-      emojiInputInstance = EmojiInput({
-        value,
-        onChange,
-        onEnter,
-        placeholder,
-        isEnabled: enabled,
-      });
-      emojiInputInstance.mount(formEl);
+    const form = new FormStyledView({ className: '' });
+    this.element.appendChild(form.render());
+    Object.assign(form.element.style, messageInputStyles.inputForm);
+    this.children.push(form);
 
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      emojiInputInstance?.destroy();
-      formInstance?.destroy();
-      root?.remove();
-      root = null;
-      formInstance = null;
-      emojiInputInstance = null;
-    }
-  };
+    const emoji = new EmojiInputView({
+      value: this.props.value, onChange: this.props.onChange,
+      onEnter: this.props.onEnter, placeholder: this.props.placeholder,
+      isEnabled: this.props.enabled,
+    });
+    form.element.appendChild(emoji.render());
+    this.children.push(emoji);
+  }
 }
 
+export function MessageInput(props) {
+  const instance = new MessageInputView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default MessageInput;

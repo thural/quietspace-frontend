@@ -1,150 +1,93 @@
+import { BaseView } from '@/core/BaseView';
 import SearchBar from '@/components/profile/searchbar/SearchBar.js';
-import DarkButton from '@/components/shared/buttons/DarkButton.js';
-import CheckBox from '@/components/shared/CheckBox.js';
-import ErrorComponent from '@/components/shared/errors/ErrorComponent.js';
-import InputStyled from '@/components/shared/InputStyled.js';
-import LoaderStyled from '@/components/shared/LoaderStyled.js';
-import Typography from '@/components/shared/Typography.js';
-import UserQueryItem from '@/components/shared/UserQueryItem.js';
+import { DarkButtonView } from '@/components/shared/buttons/DarkButton.js';
+import { CheckBoxView } from '@/components/shared/CheckBox.js';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
+import { InputStyledView } from '@/components/shared/InputStyled.js';
+import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
+import { TypographyView } from '@/components/shared/Typography.js';
+import { UserQueryItemView } from '@/components/shared/UserQueryItem.js';
 import useBatchShareForm from '@/services/hook/chat/useBatchShareForm.js';
 import useSearch from '@/services/hook/search/useSearch.js';
 import { assertIsNotNullish } from '@/utils/assertions.js';
 
-const connectionStyles = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    padding: '1rem',
-    gap: '1rem',
-    width: '100%',
-  },
-};
+const connectionStyles = { container: { display: 'flex', flexDirection: 'column', padding: '1rem', gap: '1rem', width: '100%' } };
 
-function BatchShareForm({ postId = null, toggleForm = null } = {}) {
-  let root = null;
-  let searchBarInstance = null;
-  let userQueryListInstance = null;
-  let inputInstance = null;
-  let sendButtonInstance = null;
-  let containerClickHandler = null;
-  const checkBoxInstances = [];
-
-  try {
-    assertIsNotNullish({ postId });
-  } catch (error) {
-    return {
-      mount(container) {
-        const errComp = ErrorComponent({ message: error.message });
-        return errComp.mount(container);
-      },
-      destroy() {}
-    };
+export class BatchSendFormView extends BaseView {
+  constructor({ postId = null, toggleForm = null } = {}) {
+    super({ postId, toggleForm });
   }
 
-  const searchData = useSearch();
-  const formData = useBatchShareForm(postId, toggleForm);
+  template() { return `<div class="batch-send-form"></div>`; }
 
-  const {
-    userQueryList,
-    handleInputChange,
-    handleInputFocus,
-    handleInputBlur,
-    fetchUserQuery,
-  } = searchData;
+  render() {
+    this.element = document.createElement('div');
 
-  const {
-    isClientConnected,
-    handleUserSelect,
-    handleMessageChange,
-    handleSend,
-  } = formData;
-
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      Object.assign(root.style, connectionStyles.container);
-
-      containerClickHandler = (e) => e.stopPropagation();
-      root.addEventListener('click', containerClickHandler);
-
-      if (fetchUserQuery?.isPending) {
-        const loader = LoaderStyled();
-        loader.mount(root);
-        container.appendChild(root);
-        return root;
-      }
-
-      const centerDiv = document.createElement('div');
-      centerDiv.style.cssText = 'display:flex;align-items:center;justify-content:center;';
-      const heading = Typography({ type: 'h3', textContent: 'share' });
-      heading.mount(centerDiv);
-      root.appendChild(centerDiv);
-
-      searchBarInstance = SearchBar({
-        placeHolder: 'search a user',
-        handleInputBlur,
-        handleInputChange: handleInputChange,
-        handleInputFocus,
-      });
-      searchBarInstance.mount(root);
-
-      const queryItems = [];
-      if (userQueryList && userQueryList.length > 0) {
-        userQueryList.forEach((data) => {
-          const item = UserQueryItem({ data, hasFollowToggle: false });
-          const itemEl = item.mount(document.createElement('div'));
-
-          const checkbox = CheckBox({
-            value: data.id,
-            handleChange: (e) => handleUserSelect(data.id),
-          });
-          checkbox.mount(itemEl);
-          checkBoxInstances.push(checkbox);
-          queryItems.push(itemEl);
-        });
-      }
-
-      const listContainer = document.createElement('div');
-      queryItems.forEach(el => listContainer.appendChild(el));
-      root.appendChild(listContainer);
-
-      inputInstance = InputStyled({
-        placeholder: 'write a message',
-        onChange: handleMessageChange,
-      });
-      const inputEl = inputInstance.mount(root);
-      if (inputEl) {
-        inputEl.style.cssText = 'width:100%;margin:1rem 0;';
-      }
-
-      sendButtonInstance = DarkButton({
-        name: 'send',
-        handleClick: handleSend,
-      });
-      const btnEl = sendButtonInstance.mount(root);
-      if (btnEl) btnEl.style.width = '100%';
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (root && containerClickHandler) root.removeEventListener('click', containerClickHandler);
-      searchBarInstance?.destroy();
-      userQueryListInstance?.destroy();
-      inputInstance?.destroy();
-      sendButtonInstance?.destroy();
-      checkBoxInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      searchBarInstance = null;
-      userQueryListInstance = null;
-      inputInstance = null;
-      sendButtonInstance = null;
-      containerClickHandler = null;
-      checkBoxInstances.length = 0;
+    try {
+      assertIsNotNullish({ postId: this.props.postId });
+    } catch (error) {
+      const err = new ErrorComponentView({ message: error.message });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+      return this.element;
     }
-  };
+
+    const searchData = useSearch();
+    const formData = useBatchShareForm(this.props.postId, this.props.toggleForm);
+    const { userQueryList, handleInputChange, handleInputFocus, handleInputBlur, fetchUserQuery } = searchData;
+    const { handleUserSelect, handleMessageChange, handleSend } = formData;
+
+    Object.assign(this.element.style, connectionStyles.container);
+    this.element.addEventListener('click', (e) => e.stopPropagation());
+
+    if (fetchUserQuery?.isPending) {
+      const loader = new LoaderStyledView();
+      this.element.appendChild(loader.render());
+      this.children.push(loader);
+      return this.element;
+    }
+
+    const centerDiv = document.createElement('div');
+    centerDiv.style.cssText = 'display:flex;align-items:center;justify-content:center;';
+    const heading = new TypographyView({ type: 'h3', textContent: 'share' });
+    centerDiv.appendChild(heading.render());
+    this.children.push(heading);
+    this.element.appendChild(centerDiv);
+
+    const searchBar = new SearchBar({ placeHolder: 'search a user', handleInputBlur, handleInputChange, handleInputFocus });
+    this.element.appendChild(searchBar.render());
+    this.children.push(searchBar);
+
+    if (userQueryList && userQueryList.length > 0) {
+      const listContainer = document.createElement('div');
+      userQueryList.forEach((data) => {
+        const item = new UserQueryItemView({ data, hasFollowToggle: false });
+        const itemWrapper = document.createElement('div');
+        itemWrapper.appendChild(item.render());
+        this.children.push(item);
+
+        const checkbox = new CheckBoxView({ value: data.id, handleChange: () => handleUserSelect(data.id) });
+        itemWrapper.appendChild(checkbox.render());
+        this.children.push(checkbox);
+        listContainer.appendChild(itemWrapper);
+      });
+      this.element.appendChild(listContainer);
+    }
+
+    const input = new InputStyledView({ placeholder: 'write a message', onChange: handleMessageChange });
+    this.element.appendChild(input.render());
+    this.children.push(input);
+
+    const btn = new DarkButtonView({ name: 'send', handleClick: handleSend });
+    this.element.appendChild(btn.render());
+    this.children.push(btn);
+
+    return this.element;
+  }
 }
 
+export function BatchShareForm(props) {
+  const instance = new BatchSendFormView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default BatchShareForm;

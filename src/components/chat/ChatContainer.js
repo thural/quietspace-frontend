@@ -1,74 +1,57 @@
+import { BaseView } from '@/core/BaseView';
 import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
-import DefaultContainer from '@/components/shared/DefaultContainer.js';
-import ErrorComponent from '@/components/shared/errors/ErrorComponent.js';
-import LoaderStyled from '@/components/shared/LoaderStyled.js';
+import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
+import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { getChats } from '@/services/data/useChatData.js';
-import ChatSidebar from './sidebar/ChatSidebar.js';
+import { ChatSidebarView } from './sidebar/ChatSidebar.js';
 
-const chatContainerStyles = {
-  container: { height: '100%', display: 'flex', paddingTop: '4rem' },
-  contacts: { display: 'flex', flexFlow: 'column nowrap', borderRight: '1px solid', gridColumn: '1/2' },
-};
+export class ChatContainerView extends BaseView {
+  constructor({ children = [] } = {}) {
+    super({ children });
+  }
 
-function ChatContainer({ children = [] } = {}) {
-  let root = null;
-  let defaultContainer = null;
-  let sidebarInstance = null;
-  const childInstances = [];
+  template() { return `<div class="chat-container"></div>`; }
 
-  return {
-    mount(container) {
-      try {
-        getSignedUserElseThrow();
-      } catch (error) {
-        console.error(error);
-        const errComp = ErrorComponent({ message: `could not load chat data: ${error.message}` });
-        return errComp.mount(container);
-      }
+  render() {
+    this.element = document.createElement('div');
 
-      let chats;
-      try {
-        chats = getChats();
-      } catch (error) {
-        console.error(error);
-        const errComp = ErrorComponent({ message: `could not load chat data: ${error.message}` });
-        return errComp.mount(container);
-      }
-
-      if (!chats) {
-        const loader = LoaderStyled();
-        return loader.mount(container);
-      }
-
-      sidebarInstance = ChatSidebar({ chats, className: chatContainerStyles.contacts });
-
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child && typeof child === 'object' && typeof child.mount === 'function') {
-          childInstances.push(child);
-        }
-      });
-
-      defaultContainer = DefaultContainer({
-        className: chatContainerStyles.container,
-        children: [sidebarInstance, ...childInstances],
-      });
-
-      root = defaultContainer.mount(container);
-      return root;
-    },
-
-    destroy() {
-      defaultContainer?.destroy();
-      sidebarInstance?.destroy();
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      defaultContainer = null;
-      sidebarInstance = null;
-      childInstances.length = 0;
+    try {
+      getSignedUserElseThrow();
+    } catch (error) {
+      const err = new ErrorComponentView({ message: `could not load chat data: ${error.message}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+      return this.element;
     }
-  };
+
+    let chats;
+    try {
+      chats = getChats();
+    } catch (error) {
+      const err = new ErrorComponentView({ message: `could not load chat data: ${error.message}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+      return this.element;
+    }
+
+    if (!chats) {
+      const loader = new LoaderStyledView();
+      this.element.appendChild(loader.render());
+      this.children.push(loader);
+      return this.element;
+    }
+
+    const sidebar = new ChatSidebarView({ chats });
+    this.element.appendChild(sidebar.render());
+    this.children.push(sidebar);
+
+    return this.element;
+  }
 }
 
+export function ChatContainer(props) {
+  const instance = new ChatContainerView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default ChatContainer;

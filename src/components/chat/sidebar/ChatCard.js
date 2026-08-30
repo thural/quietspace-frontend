@@ -1,89 +1,63 @@
-import UserAvatarPhoto from '@/components/shared/UserAvatarPhoto.js';
+import { BaseView } from '@/core/BaseView';
+import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto.js';
 import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
 import { processRecentText } from '@/utils/stringUtils.js';
 
 const chatCardStyles = (isSelected) => ({
-  chatCard: {
-    display: 'flex',
-    alignItems: 'center',
-    flexFlow: 'row nowrap',
-    justifyItems: 'flex-start',
-    gap: '0.5rem',
-    padding: '0.5rem',
-    backgroundColor: isSelected ? '#f5f5f5' : '#ffffff',
-    borderRadius: '0.5rem 0 0 0.5rem',
-    cursor: 'pointer',
-  },
-  chatDetails: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.25rem',
-  },
+  chatCard: { display: 'flex', alignItems: 'center', flexFlow: 'row nowrap', justifyItems: 'flex-start', gap: '0.5rem', padding: '0.5rem', backgroundColor: isSelected ? '#f5f5f5' : '#ffffff', borderRadius: '0.5rem 0 0 0.5rem', cursor: 'pointer' },
+  chatDetails: { display: 'flex', flexDirection: 'column', gap: '0.25rem' },
 });
 
-function ChatCard({ chat } = {}) {
-  let root = null;
-  let boxInstance = null;
-  let avatarInstance = null;
-  let detailsBox = null;
-  let handleClick = null;
+export class ChatCardView extends BaseView {
+  constructor({ chat } = {}) {
+    super({ chat });
+  }
 
-  return {
-    mount(container) {
-      const user = getSignedUserElseThrow();
-      const contactId = chat.userIds.find(userId => userId !== user.id);
-      const username = chat.members.find(member => member.id !== user.id)?.username || '';
-      const recentText = processRecentText(chat.recentMessage ? chat.recentMessage.text : 'chat is empty');
+  template() { return `<div class="chat-card"></div>`; }
 
-      const isNotseen = !chat?.recentMessage?.isSeen && chat?.recentMessage?.senderId !== user.id;
-      const appliedStyle = isNotseen ? { fontWeight: 500 } : {};
+  mountChildren() {
+    const user = getSignedUserElseThrow();
+    const contactId = this.props.chat.userIds.find(userId => userId !== user.id);
+    const username = this.props.chat.members.find(member => member.id !== user.id)?.username || '';
+    const recentText = processRecentText(this.props.chat.recentMessage ? this.props.chat.recentMessage.text : 'chat is empty');
+    const isNotseen = !this.props.chat?.recentMessage?.isSeen && this.props.chat?.recentMessage?.senderId !== user.id;
+    const isSelected = window.location.pathname.endsWith(`/${this.props.chat.id}`);
+    const classes = chatCardStyles(isSelected);
 
-      const currentPath = window.location.pathname;
-      const isSelected = currentPath.endsWith(`/${chat.id}`);
-      const classes = chatCardStyles(isSelected);
+    this.element.id = String(contactId);
+    Object.assign(this.element.style, classes.chatCard);
 
-      root = document.createElement('div');
-      root.id = String(contactId);
-      Object.assign(root.style, classes.chatCard);
+    const avatar = new UserAvatarPhotoView({ userId: contactId, size: '2.5rem' });
+    this.element.appendChild(avatar.render());
+    this.children.push(avatar);
 
-      handleClick = () => {
-        window.history.pushState({}, '', `/chat/${chat.id}`);
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      };
-      root.addEventListener('click', handleClick);
+    const detailsBox = document.createElement('div');
+    Object.assign(detailsBox.style, classes.chatDetails);
 
-      avatarInstance = UserAvatarPhoto({ userId: contactId, size: '2.5rem' });
-      avatarInstance.mount(root);
+    const usernameEl = document.createElement('p');
+    usernameEl.style.cssText = 'margin:0;padding:0;line-height:1rem;font-size:0.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;';
+    usernameEl.textContent = username;
+    detailsBox.appendChild(usernameEl);
 
-      detailsBox = document.createElement('div');
-      Object.assign(detailsBox.style, classes.chatDetails);
+    const recentTextEl = document.createElement('p');
+    recentTextEl.style.cssText = 'margin:0;padding:0;line-height:1rem;font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;';
+    if (isNotseen) recentTextEl.style.fontWeight = '500';
+    recentTextEl.textContent = recentText;
+    detailsBox.appendChild(recentTextEl);
 
-      const usernameEl = document.createElement('p');
-      usernameEl.style.cssText = 'margin:0;padding:0;line-height:1rem;font-size:0.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;';
-      usernameEl.textContent = username;
-      detailsBox.appendChild(usernameEl);
+    this.element.appendChild(detailsBox);
+  }
 
-      const recentTextEl = document.createElement('p');
-      recentTextEl.style.cssText = `margin:0;padding:0;line-height:1rem;font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;`;
-      Object.assign(recentTextEl.style, appliedStyle);
-      recentTextEl.textContent = recentText;
-      detailsBox.appendChild(recentTextEl);
-
-      root.appendChild(detailsBox);
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (root && handleClick) root.removeEventListener('click', handleClick);
-      avatarInstance?.destroy();
-      root?.remove();
-      root = null;
-      avatarInstance = null;
-      detailsBox = null;
-      handleClick = null;
-    }
-  };
+  bindEvents() {
+    this.element.addEventListener('click', () => {
+      window.history.pushState({}, '', `/chat/${this.props.chat.id}`);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+  }
 }
 
+export function ChatCard(props) {
+  const instance = new ChatCardView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default ChatCard;

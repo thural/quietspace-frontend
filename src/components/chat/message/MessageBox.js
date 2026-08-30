@@ -1,120 +1,68 @@
+import { BaseView } from '@/core/BaseView';
 import { useMessage } from '@/services/hook/chat/useMessage.js';
 
 const messageStyles = {
-  message: {
-    maxWidth: '200px',
-    position: 'relative',
-    display: 'flex',
-    cursor: 'pointer',
-    flexFlow: 'column nowrap',
-    justifyItems: 'center',
-    boxShadow: '0px 0px 16px -16px',
-    borderRadius: '0.5rem',
-    backgroundColor: '#f8f9fa',
-    border: '#e0e0e0 solid 1px',
-    padding: '0.64rem',
-    margin: '0.19rem 0',
-  },
-  delete: {
-    width: '100%',
-    right: '2.5rem',
-    cursor: 'pointer',
-    position: 'absolute',
-    color: '#333',
-    fontSize: '0.75rem',
-    fontWeight: '300',
-    marginBottom: '0.06rem',
-  },
-  text: {
-    margin: '0',
-    padding: '0',
-    fontSize: '.9rem',
-    fontWeight: '400',
-    lineHeight: '300',
-  },
+  message: { maxWidth: '200px', position: 'relative', display: 'flex', cursor: 'pointer', flexFlow: 'column nowrap', justifyItems: 'center', boxShadow: '0px 0px 16px -16px', borderRadius: '0.5rem', backgroundColor: '#f8f9fa', border: '#e0e0e0 solid 1px', padding: '0.64rem', margin: '0.19rem 0' },
+  delete: { width: '100%', right: '2.5rem', cursor: 'pointer', position: 'absolute', color: '#333', fontSize: '0.75rem', fontWeight: '300', marginBottom: '0.06rem' },
+  text: { margin: '0', padding: '0', fontSize: '.9rem', fontWeight: '400', lineHeight: '300' },
 };
 
-function MessageBox({ message, style = {}, onDelete = null } = {}) {
-  let root = null;
-  let deleteEl = null;
-  let conditionalInstance = null;
-  let textInstance = null;
-  let mouseOverHandler = null;
-  let mouseOutHandler = null;
-  let deleteClickHandler = null;
-
-  const { user, wasSeenRef } = useMessage(message);
-  let isHovering = false;
-
-  const handleMouseOver = () => { isHovering = true; updateVisibility(); };
-  const handleMouseOut = () => { isHovering = false; updateVisibility(); };
-
-  function updateVisibility() {
-    if (!deleteEl) return;
-    const shouldShow = message.senderId === user.id && isHovering;
-    deleteEl.style.display = shouldShow ? 'block' : 'none';
+export class MessageBoxView extends BaseView {
+  constructor({ message, style = {}, onDelete = null } = {}) {
+    super({ message, style, onDelete });
+    const { user, wasSeenRef } = useMessage(message);
+    this._user = user;
+    this._wasSeenRef = wasSeenRef;
+    this._isHovering = false;
+    this._deleteEl = null;
   }
 
-  const handleDeleteMessage = () => {
-    if (onDelete) {
-      onDelete(message.id);
-    } else {
-      const { handleDeleteMessage: defaultDelete } = useMessage(message);
-      defaultDelete();
-    }
-  };
+  template() {
+    const id = this.props.message.id;
+    return `<div class="message-box" id="${id}" data-message-id="${id}"></div>`;
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.id = message.id;
-      root.setAttribute('data-message-id', message.id);
-      Object.assign(root.style, messageStyles.message, style);
+  mountChildren() {
+    Object.assign(this.element.style, messageStyles.message, this.props.style);
 
-      mouseOverHandler = handleMouseOver;
-      mouseOutHandler = handleMouseOut;
-      root.addEventListener('mouseover', mouseOverHandler);
-      root.addEventListener('mouseout', mouseOutHandler);
-
-      deleteEl = document.createElement('div');
-      Object.assign(deleteEl.style, messageStyles.delete);
-      deleteEl.style.display = 'none';
-      deleteEl.textContent = 'delete';
-      deleteClickHandler = handleDeleteMessage;
-      deleteEl.addEventListener('click', deleteClickHandler);
-      root.appendChild(deleteEl);
-
-      const textEl = document.createElement('div');
-      Object.assign(textEl.style, messageStyles.text);
-
-      const p = document.createElement('p');
-      p.style.cssText = 'margin:0;padding:0;';
-      p.textContent = message.text;
-      textEl.appendChild(p);
-
-      root.appendChild(textEl);
-
-      if (wasSeenRef) wasSeenRef.current = root;
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (root) {
-        if (mouseOverHandler) root.removeEventListener('mouseover', mouseOverHandler);
-        if (mouseOutHandler) root.removeEventListener('mouseout', mouseOutHandler);
+    this._deleteEl = document.createElement('div');
+    Object.assign(this._deleteEl.style, messageStyles.delete);
+    this._deleteEl.style.display = 'none';
+    this._deleteEl.textContent = 'delete';
+    this._deleteEl.addEventListener('click', () => {
+      if (this.props.onDelete) this.props.onDelete(this.props.message.id);
+      else {
+        const { handleDeleteMessage: del } = useMessage(this.props.message);
+        del();
       }
-      if (deleteEl && deleteClickHandler) deleteEl.removeEventListener('click', deleteClickHandler);
-      root?.remove();
-      root = null;
-      deleteEl = null;
-      mouseOverHandler = null;
-      mouseOutHandler = null;
-      deleteClickHandler = null;
-    }
-  };
+    });
+    this.element.appendChild(this._deleteEl);
+
+    const textEl = document.createElement('div');
+    Object.assign(textEl.style, messageStyles.text);
+    const p = document.createElement('p');
+    p.style.cssText = 'margin:0;padding:0;';
+    p.textContent = this.props.message.text;
+    textEl.appendChild(p);
+    this.element.appendChild(textEl);
+
+    if (this._wasSeenRef) this._wasSeenRef.current = this.element;
+  }
+
+  bindEvents() {
+    this.element.addEventListener('mouseover', () => {
+      this._isHovering = true;
+      if (this._deleteEl) this._deleteEl.style.display = this.props.message.senderId === this._user.id ? 'block' : 'none';
+    });
+    this.element.addEventListener('mouseout', () => {
+      this._isHovering = false;
+      if (this._deleteEl) this._deleteEl.style.display = 'none';
+    });
+  }
 }
 
-export { MessageBox };
+export function MessageBox(props) {
+  const instance = new MessageBoxView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default MessageBox;
