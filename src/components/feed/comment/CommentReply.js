@@ -13,6 +13,7 @@ import { CommentControlsView } from './CommentControls';
 export class CommentReplyView extends BaseView {
   constructor({ comment = null, repliedComment = null } = {}) {
     super({ comment, repliedComment });
+    this._commentFormView = false;
   }
 
   template() {
@@ -24,11 +25,12 @@ export class CommentReplyView extends BaseView {
     this.element.style.cssText = 'display:flex;gap:0.5rem;margin-left:auto;';
 
     try {
-      const data = useComment(this.props.comment);
-      const {
-        user, isOwner, appliedStyle, handleDeleteComment,
-        handleLikeToggle, toggleCommentForm, commentFormView, isLiked,
-      } = data;
+      const { isOwner, handleDeleteComment, handleLikeToggle, isLiked } = useComment(this.props.comment);
+
+      const appliedStyle = isOwner ? {
+        borderRadius: '1rem 0rem 1rem 1rem',
+        marginLeft: 'auto'
+      } : {};
 
       const commentBody = document.createElement('div');
       commentBody.style.cssText = 'display:flex;flex-direction:column;width:fit-content;position:relative;';
@@ -61,18 +63,20 @@ export class CommentReplyView extends BaseView {
 
       const controls = new CommentControlsView({
         isOwner, isLiked, handleLike: handleLikeToggle,
-        handleReply: toggleCommentForm, hanldeDelete: handleDeleteComment,
+        handleReply: () => this._toggleCommentForm(),
+        hanldeDelete: handleDeleteComment,
       });
       commentBody.appendChild(controls.render());
       this.children.push(controls);
 
       this.element.appendChild(commentBody);
 
-      const avatar = new UserAvatarPhotoView({ userId: user.id });
+      const user = this.props.comment.userId;
+      const avatar = new UserAvatarPhotoView({ userId: user });
       this.element.appendChild(avatar.render());
       this.children.push(avatar);
 
-      if (commentFormView) {
+      if (this._commentFormView) {
         const commentForm = new CreateCommentForm({ postItem: this.props.comment });
         this.element.appendChild(commentForm.render());
         this.children.push(commentForm);
@@ -85,12 +89,27 @@ export class CommentReplyView extends BaseView {
 
     return this.element;
   }
+
+  _toggleCommentForm() {
+    this._commentFormView = !this._commentFormView;
+    this.destroy();
+    this.element = null;
+    this.children = [];
+    this.render();
+    if (this._parentEl) {
+      this._parentEl.appendChild(this.element);
+    }
+  }
 }
 
 export function CommentReply(props) {
   const instance = new CommentReplyView(props);
   return {
-    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    mount(container) {
+      instance._parentEl = container;
+      container.appendChild(instance.render());
+      return instance.element;
+    },
     destroy() { instance.destroy(); }
   };
 }

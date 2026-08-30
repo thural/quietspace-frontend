@@ -12,6 +12,7 @@ import { CommentControlsView } from './CommentControls';
 export class CommentBoxView extends BaseView {
   constructor({ comment = null, repliedComment = null } = {}) {
     super({ comment, repliedComment });
+    this._commentFormView = false;
   }
 
   template() {
@@ -20,8 +21,8 @@ export class CommentBoxView extends BaseView {
 
   mountChildren() {
     const {
-      user, commentFormView, handleDeleteComment,
-      handleLikeToggle, toggleCommentForm, isLiked,
+      user, handleDeleteComment,
+      handleLikeToggle, isLiked,
     } = useComment(this.props.comment);
 
     const mainEl = document.createElement('div');
@@ -45,7 +46,8 @@ export class CommentBoxView extends BaseView {
 
     const controls = new CommentControlsView({
       isOwner: this.props.comment.userId === user.id,
-      isLiked, handleLike: handleLikeToggle, handleReply: toggleCommentForm,
+      isLiked, handleLike: handleLikeToggle,
+      handleReply: () => this._toggleCommentForm(),
       hanldeDelete: handleDeleteComment,
     });
     commentEl.appendChild(controls.render());
@@ -54,10 +56,21 @@ export class CommentBoxView extends BaseView {
     mainEl.appendChild(commentEl);
     this.element.appendChild(mainEl);
 
-    if (commentFormView) {
+    if (this._commentFormView) {
       const commentForm = new CreateCommentForm({ postItem: this.props.comment });
       this.element.appendChild(commentForm.render());
       this.children.push(commentForm);
+    }
+  }
+
+  _toggleCommentForm() {
+    this._commentFormView = !this._commentFormView;
+    this.destroy();
+    this.element = null;
+    this.children = [];
+    this.render();
+    if (this._parentEl) {
+      this._parentEl.appendChild(this.element);
     }
   }
 }
@@ -65,7 +78,11 @@ export class CommentBoxView extends BaseView {
 export function CommentBox(props) {
   const instance = new CommentBoxView(props);
   return {
-    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    mount(container) {
+      instance._parentEl = container;
+      container.appendChild(instance.render());
+      return instance.element;
+    },
     destroy() { instance.destroy(); }
   };
 }
