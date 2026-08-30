@@ -1,5 +1,21 @@
 # SRP Remediation Plan: Separate DOM Rendering from Data Fetching and WebSocket Logic
 
+## Status: COMPLETE
+
+### Implementation Summary (Commits)
+
+| Phase | Description | Commits |
+|-------|-------------|---------|
+| **1.1-1.7** | Extract UI state from hooks into components | `7c7763d7`, `509a2130`, `ab21d4ac`, `1c493c73`, `54be6554`, `9f759332`, `3a328e8f` |
+| **2** | Remove event.stopPropagation/preventDefault from hooks | `5ac8c710` |
+| **3** | Components receive data via constructor/props instead of render() | `31d42aa3` |
+| **4** | Extract App.js bootstrap into bootstrap.js | `0a9ef662` |
+
+### Remaining (Lower Priority)
+
+- `event.preventDefault()` in form submit hooks (legitimate — prevents page reload)
+- Data imports in shared leaf components (UserAvatarPhoto, UserCard, FollowToggle) — acceptable for self-contained widgets
+
 ## Problem Statement
 
 25 component files mix DOM rendering with data fetching or WebSocket logic. Hooks called inside `render()` tightly couple the data-fetching lifecycle to DOM construction.
