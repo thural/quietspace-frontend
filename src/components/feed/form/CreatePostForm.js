@@ -14,6 +14,7 @@ import { PollFormView } from './PollForm';
 export class CreatePostFormView extends BaseView {
   constructor({ toggleForm = null } = {}) {
     super({ toggleForm });
+    this._previewUrl = null;
   }
 
   template() {
@@ -31,9 +32,22 @@ export class CreatePostFormView extends BaseView {
 
     const data = useCreatePostForm(this.props.toggleForm);
     const {
-      postData, pollView, previewUrl, handleChange, handleSubmit,
+      postData, pollView, handleChange, handleSubmit,
       handleViewSelect, handleFileChange, togglePoll, addPost, viewAccessOptions,
     } = data;
+
+    const onFileChange = (photoData) => {
+      handleFileChange(photoData);
+      if (photoData) {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          this._previewUrl = reader.result;
+        };
+        reader.readAsDataURL(photoData);
+      } else {
+        this._previewUrl = null;
+      }
+    };
 
     const closeBtn = new CloseButtonStyledView({ handleToggle: this.props.toggleForm });
     modal.appendChild(closeBtn.render());
@@ -59,9 +73,9 @@ export class CreatePostFormView extends BaseView {
     form.appendChild(textInput.render());
     this.children.push(textInput);
 
-    if (previewUrl) {
+    if (this._previewUrl) {
       const img = document.createElement('img');
-      img.src = previewUrl;
+      img.src = this._previewUrl;
       img.style.cssText = 'max-height:50vh;border-radius:0.5rem;object-fit:scale-down;';
       form.appendChild(img);
     }
@@ -80,7 +94,7 @@ export class CreatePostFormView extends BaseView {
     controlsWrapper.appendChild(comboMenu.render());
     this.children.push(comboMenu);
 
-    if (!previewUrl) {
+    if (!this._previewUrl) {
       const pollIcon = document.createElement('div');
       pollIcon.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18v-2H5V3H3zm14 4v4h4V7h-4zm-6 6v4h4v-4H11zM9 9v6H5V9h4zm-6 8v2h20v-2H3z"/></svg>';
       pollIcon.style.cursor = 'pointer';

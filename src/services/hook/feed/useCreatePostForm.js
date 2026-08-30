@@ -6,7 +6,6 @@ import {toUpperFirstChar} from "@/utils/stringUtils";
 export const useCreatePostForm = (toggleForm) => {
     const user = getSignedUserElseThrow();
     const viewAccessOptions = ["friends", "anyone"];
-    let previewUrl = null;
     let pollView = { enabled: false, extraOption: false };
     let viewAccess = "anyone";
     let photoFile = null;
@@ -24,9 +23,6 @@ export const useCreatePostForm = (toggleForm) => {
 
     const handleFileChange = (photoData) => {
         photoFile = photoData;
-        const reader = new FileReader();
-        reader.onloadend = () => { previewUrl = reader.result; };
-        if (photoData) reader.readAsDataURL(photoData);
     };
 
     const handleViewSelect = (option) => {
@@ -66,7 +62,6 @@ export const useCreatePostForm = (toggleForm) => {
     return {
         postData: { ...postData, viewAccess, photoData: photoFile },
         pollView,
-        previewUrl,
         handleChange,
         handleSubmit,
         handleViewSelect,
