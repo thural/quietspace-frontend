@@ -10,9 +10,9 @@ const messageStyles = {
 export class MessageBoxView extends BaseView {
   constructor({ message, style = {}, onDelete = null } = {}) {
     super({ message, style, onDelete });
-    const { user, wasSeenRef } = useMessage(message);
+    const { user, handleDeleteMessage } = useMessage(message);
     this._user = user;
-    this._wasSeenRef = wasSeenRef;
+    this._handleDeleteMessage = handleDeleteMessage;
     this._isHovering = false;
     this._deleteEl = null;
   }
@@ -31,10 +31,7 @@ export class MessageBoxView extends BaseView {
     this._deleteEl.textContent = 'delete';
     this._deleteEl.addEventListener('click', () => {
       if (this.props.onDelete) this.props.onDelete(this.props.message.id);
-      else {
-        const { handleDeleteMessage: del } = useMessage(this.props.message);
-        del();
-      }
+      else this._handleDeleteMessage();
     });
     this.element.appendChild(this._deleteEl);
 
@@ -45,8 +42,6 @@ export class MessageBoxView extends BaseView {
     p.textContent = this.props.message.text;
     textEl.appendChild(p);
     this.element.appendChild(textEl);
-
-    if (this._wasSeenRef) this._wasSeenRef.current = this.element;
   }
 
   bindEvents() {
