@@ -1,30 +1,32 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * ErrorContainer - Error wrapper container
- * @param {Object} options
- * @param {string} [options.className] - CSS class name
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * ErrorContainerView - Error wrapper container
  */
-export function ErrorContainer({ className = '', children = [] } = {}) {
-  let root = null;
+export class ErrorContainerView extends BaseView {
+  constructor({ className = '', children = [] } = {}) {
+    super({ className, children });
+  }
 
+  template() {
+    return `<div class="error-container"></div>`;
+  }
+
+  mountChildren() {
+    if (this.props.className) this.element.classList.add(this.props.className);
+    this.element.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem;';
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+  }
+}
+
+export function ErrorContainer(props) {
+  const instance = new ErrorContainerView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      if (className) root.className = className;
-      root.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem;';
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

@@ -1,28 +1,29 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * ErrorMessage - Centered error message
- * @param {Object} options
- * @param {string} [options.textContent] - Error message text
- * @returns {{ mount: Function, destroy: Function }}
+ * ErrorMessageView - Centered error message
  */
-export function ErrorMessage({ textContent = '' } = {}) {
-  let root = null;
+export class ErrorMessageView extends BaseView {
+  constructor({ textContent = '' } = {}) {
+    super({ textContent });
+  }
 
+  template() {
+    return `<div class="error-message"><p></p></div>`;
+  }
+
+  mountChildren() {
+    this.element.style.cssText = 'display:flex;align-items:center;justify-content:center;';
+    this.$('p').textContent = this.props.textContent;
+    this.$('p').style.margin = '0';
+  }
+}
+
+export function ErrorMessage(props) {
+  const instance = new ErrorMessageView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;align-items:center;justify-content:center;';
-      const p = document.createElement('p');
-      p.textContent = textContent;
-      p.style.margin = '0';
-      root.appendChild(p);
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
