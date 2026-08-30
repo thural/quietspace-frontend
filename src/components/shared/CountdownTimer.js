@@ -1,55 +1,58 @@
-/**
- * CountdownTimer - Countdown timer display
- * @param {Object} options
- * @param {number} [options.period] - Period in milliseconds
- * @param {string} [options.timeUpMessage] - Message when time is up
- * @returns {{ mount: Function, destroy: Function, getTimeLeft: Function }}
- */
-export function CountdownTimer({ period = 900000, timeUpMessage = "time's up!" } = {}) {
-  let root = null;
-  let intervalId = null;
-  let endTime = Date.now() + period;
+import { BaseView } from '@/core/BaseView';
 
-  function getTimeLeft() {
-    const diff = Math.max(0, endTime - Date.now());
+/**
+ * CountdownTimerView - Countdown timer display
+ */
+export class CountdownTimerView extends BaseView {
+  constructor({ period = 900000, timeUpMessage = "time's up!" } = {}) {
+    super({ period, timeUpMessage });
+    this._endTime = Date.now() + period;
+    this._intervalId = null;
+  }
+
+  template() {
+    return `<div class="countdown-timer"></div>`;
+  }
+
+  mountChildren() {
+    this._renderTime();
+    this._intervalId = setInterval(() => this._renderTime(), 1000);
+    this.autoDispose(() => { if (this._intervalId) clearInterval(this._intervalId); });
+  }
+
+  _renderTime() {
+    const diff = Math.max(0, this._endTime - Date.now());
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    this.element.textContent = '';
+    if (diff === 0) {
+      this.element.textContent = this.props.timeUpMessage;
+    } else {
+      const parts = [];
+      if (hours > 0) parts.push(`${hours}h`);
+      if (minutes > 0) parts.push(`${minutes}m`);
+      parts.push(`${seconds}s`);
+      this.element.textContent = parts.join(' ');
+    }
+  }
+
+  getTimeLeft() {
+    const diff = Math.max(0, this._endTime - Date.now());
     const hours = Math.floor(diff / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
     const seconds = Math.floor((diff % (1000 * 60)) / 1000);
     return { hours, minutes, seconds, isComplete: diff === 0 };
   }
+}
 
-  function render() {
-    if (!root) return;
-    const timeLeft = getTimeLeft();
-    root.textContent = '';
-    if (timeLeft.isComplete) {
-      root.textContent = timeUpMessage;
-    } else {
-      const parts = [];
-      if (timeLeft.hours > 0) parts.push(`${timeLeft.hours}h`);
-      if (timeLeft.minutes > 0) parts.push(`${timeLeft.minutes}m`);
-      parts.push(`${timeLeft.seconds}s`);
-      root.textContent = parts.join(' ');
-    }
-  }
-
+export function CountdownTimer(props) {
+  const instance = new CountdownTimerView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      render();
-      intervalId = setInterval(render, 1000);
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (intervalId) clearInterval(intervalId);
-      root?.remove();
-      root = null;
-      intervalId = null;
-    },
-
-    getTimeLeft
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); },
+    getTimeLeft: () => instance.getTimeLeft()
   };
 }
 

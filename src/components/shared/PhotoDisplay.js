@@ -1,34 +1,37 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * PhotoDisplay - Displays a photo from PhotoResponse
- * @param {Object} options
- * @param {Object} [options.photoResponse] - Photo response object
- * @returns {{ mount: Function, destroy: Function }}
+ * PhotoDisplayView - Displays a photo from PhotoResponse
  */
-export function PhotoDisplay({ photoResponse = null } = {}) {
-  let root = null;
+export class PhotoDisplayView extends BaseView {
+  constructor({ photoResponse = null } = {}) {
+    super({ photoResponse });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      if (photoResponse && photoResponse.data) {
-        const img = document.createElement('img');
-        img.src = `data:${photoResponse.type};base64,${photoResponse.data}`;
-        img.alt = photoResponse.name || '';
-        img.style.cssText = 'max-width:100%;border-radius:1rem;';
-        root.appendChild(img);
-      } else {
-        const p = document.createElement('p');
-        p.textContent = 'No photo available';
-        root.appendChild(p);
-      }
-      container.appendChild(root);
-      return root;
-    },
+  template() {
+    return `<div class="photo-display"></div>`;
+  }
 
-    destroy() {
-      root?.remove();
-      root = null;
+  mountChildren() {
+    if (this.props.photoResponse && this.props.photoResponse.data) {
+      const img = document.createElement('img');
+      img.src = `data:${this.props.photoResponse.type};base64,${this.props.photoResponse.data}`;
+      img.alt = this.props.photoResponse.name || '';
+      img.style.cssText = 'max-width:100%;border-radius:1rem;';
+      this.element.appendChild(img);
+    } else {
+      const p = document.createElement('p');
+      p.textContent = 'No photo available';
+      this.element.appendChild(p);
     }
+  }
+}
+
+export function PhotoDisplay(props) {
+  const instance = new PhotoDisplayView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

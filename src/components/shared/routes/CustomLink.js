@@ -1,45 +1,43 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * CustomLink - Navigation link (replaces react-router-dom Link)
- * @param {Object} options
- * @param {string} options.to - Target route
- * @param {HTMLElement} [options.Component] - Content element
- * @param {string} [options.textContent] - Text content
- * @returns {{ mount: Function, destroy: Function }}
+ * CustomLinkView - Navigation link
  */
-export function CustomLink({ to = '', Component = null, textContent = '' } = {}) {
-  let root = null;
-  let handleClick = null;
+export class CustomLinkView extends BaseView {
+  constructor({ to = '', Component = null, textContent = '' } = {}) {
+    super({ to, Component, textContent });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('a');
-      root.href = to;
-      root.style.textDecoration = 'none';
-      root.style.color = 'inherit';
+  template() {
+    return `<a class="custom-link"></a>`;
+  }
 
-      if (Component instanceof HTMLElement) {
-        root.appendChild(Component);
-      } else if (textContent) {
-        root.textContent = textContent;
-      }
+  mountChildren() {
+    this.element.href = this.props.to;
+    this.element.style.textDecoration = 'none';
+    this.element.style.color = 'inherit';
 
-      handleClick = (e) => {
-        e.preventDefault();
-        window.history.pushState({}, '', to);
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      };
-      root.addEventListener('click', handleClick);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (root && handleClick) root.removeEventListener('click', handleClick);
-      root?.remove();
-      root = null;
-      handleClick = null;
+    if (this.props.Component instanceof HTMLElement) {
+      this.element.appendChild(this.props.Component);
+    } else if (this.props.textContent) {
+      this.element.textContent = this.props.textContent;
     }
+  }
+
+  bindEvents() {
+    this.element.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.history.pushState({}, '', this.props.to);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+  }
+}
+
+export function CustomLink(props) {
+  const instance = new CustomLinkView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

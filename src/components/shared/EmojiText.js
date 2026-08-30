@@ -1,27 +1,28 @@
-import { escapeHtml } from '@/core/escapeHtml.js';
+import { BaseView } from '@/core/BaseView';
 
 /**
- * EmojiText - Renders text with emoji support
- * @param {Object} options
- * @param {string} options.text - Text content
- * @returns {{ mount: Function, destroy: Function }}
+ * EmojiTextView - Renders text with emoji support
  */
-export function EmojiText({ text = '' } = {}) {
-  let root = null;
+export class EmojiTextView extends BaseView {
+  constructor({ text = '' } = {}) {
+    super({ text });
+  }
 
+  template() {
+    return `<div class="emoji-text"></div>`;
+  }
+
+  mountChildren() {
+    this.element.style.whiteSpace = 'pre-wrap';
+    this.element.textContent = this.props.text;
+  }
+}
+
+export function EmojiText(props) {
+  const instance = new EmojiTextView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'white-space:pre-wrap;';
-      root.textContent = text;
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
