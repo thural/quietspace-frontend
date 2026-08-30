@@ -1,34 +1,37 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * DarkButton - A dark filled button
- * @param {Object} options
- * @param {string} [options.name] - Button text
- * @param {Function} [options.handleClick] - Click handler
- * @returns {{ mount: Function, destroy: Function }}
+ * DarkButtonView - A dark filled button
  */
-export function DarkButton({ name = 'submit', handleClick = null } = {}) {
-  let root = null;
-  let onClick = null;
+export class DarkButtonView extends BaseView {
+  constructor({ name = 'submit', handleClick = null } = {}) {
+    super({ name, handleClick });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('button');
-      root.type = 'button';
-      root.textContent = name;
-      root.style.cssText = 'padding:0.5rem 1rem;border-radius:1rem;cursor:pointer;background:#000;color:#fff;border:none;font-size:0.875rem;';
-      if (handleClick) {
-        onClick = () => handleClick();
-        root.addEventListener('click', onClick);
-      }
-      container.appendChild(root);
-      return root;
-    },
+  template() {
+    return `<button type="button"></button>`;
+  }
 
-    destroy() {
-      if (root && onClick) root.removeEventListener('click', onClick);
-      root?.remove();
-      root = null;
-      onClick = null;
+  mountChildren() {
+    this.element.textContent = this.props.name;
+    Object.assign(this.element.style, {
+      padding: '0.5rem 1rem', borderRadius: '1rem', cursor: 'pointer',
+      background: '#000', color: '#fff', border: 'none', fontSize: '0.875rem',
+    });
+  }
+
+  bindEvents() {
+    if (this.props.handleClick) {
+      this.element.addEventListener('click', () => this.props.handleClick());
     }
+  }
+}
+
+export function DarkButton(props) {
+  const instance = new DarkButtonView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

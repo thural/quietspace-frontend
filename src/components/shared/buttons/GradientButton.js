@@ -1,37 +1,38 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * GradientButton - A gradient-styled button
- * @param {Object} options
- * @param {string} [options.name] - Button text
- * @param {string} [options.from] - Gradient start color
- * @param {string} [options.to] - Gradient end color
- * @param {number} [options.deg] - Gradient angle
- * @param {Function} [options.onClick] - Click handler
- * @returns {{ mount: Function, destroy: Function }}
+ * GradientButtonView - A gradient-styled button
  */
-export function GradientButton({ name = 'submit', from = 'blue', to = 'cyan', deg = 90, onClick = null } = {}) {
-  let root = null;
-  let handleClick = null;
+export class GradientButtonView extends BaseView {
+  constructor({ name = 'submit', from = 'blue', to = 'cyan', deg = 90, onClick = null } = {}) {
+    super({ name, from, to, deg, onClick });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('button');
-      root.type = 'button';
-      root.textContent = name;
-      root.style.cssText = `padding:0.5rem 1rem;border-radius:1rem;cursor:pointer;font-size:medium;color:#fff;border:none;background:linear-gradient(${deg}deg, ${from}, ${to});`;
-      if (onClick) {
-        handleClick = () => onClick();
-        root.addEventListener('click', handleClick);
-      }
-      container.appendChild(root);
-      return root;
-    },
+  template() {
+    return `<button type="button"></button>`;
+  }
 
-    destroy() {
-      if (root && handleClick) root.removeEventListener('click', handleClick);
-      root?.remove();
-      root = null;
-      handleClick = null;
+  mountChildren() {
+    this.element.textContent = this.props.name;
+    Object.assign(this.element.style, {
+      padding: '0.5rem 1rem', borderRadius: '1rem', cursor: 'pointer',
+      fontSize: 'medium', color: '#fff', border: 'none',
+      background: `linear-gradient(${this.props.deg}deg, ${this.props.from}, ${this.props.to})`,
+    });
+  }
+
+  bindEvents() {
+    if (this.props.onClick) {
+      this.element.addEventListener('click', () => this.props.onClick());
     }
+  }
+}
+
+export function GradientButton(props) {
+  const instance = new GradientButtonView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

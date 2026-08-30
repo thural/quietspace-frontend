@@ -1,39 +1,40 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * CustomButton - A styled button component
- * @param {Object} options
- * @param {string} [options.label] - Button text
- * @param {Function} [options.onClick] - Click handler
- * @param {string} [options.className] - CSS class name
- * @param {boolean} [options.disabled] - Disabled state
- * @param {string} [options.type] - Button type attribute
- * @returns {{ mount: Function, destroy: Function }}
+ * CustomButtonView - A styled button component
  */
-export function CustomButton({ label = '', onClick = null, className = '', disabled = false, type = 'button' } = {}) {
-  let root = null;
-  let handleClick = null;
+export class CustomButtonView extends BaseView {
+  constructor({ label = '', onClick = null, className = '', disabled = false, type = 'button' } = {}) {
+    super({ label, onClick, className, disabled, type });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('button');
-      root.type = type;
-      root.textContent = label;
-      if (className) root.className = className;
-      root.disabled = disabled;
-      root.style.cssText = 'padding:0.5rem 1rem;border-radius:1rem;cursor:pointer;font-size:1rem;';
-      if (onClick) {
-        handleClick = () => onClick();
-        root.addEventListener('click', handleClick);
-      }
-      container.appendChild(root);
-      return root;
-    },
+  template() {
+    return `<button></button>`;
+  }
 
-    destroy() {
-      if (root && handleClick) root.removeEventListener('click', handleClick);
-      root?.remove();
-      root = null;
-      handleClick = null;
+  mountChildren() {
+    const el = this.element;
+    el.type = this.props.type;
+    el.textContent = this.props.label;
+    if (this.props.className) el.className = this.props.className;
+    el.disabled = this.props.disabled;
+    Object.assign(el.style, {
+      padding: '0.5rem 1rem', borderRadius: '1rem', cursor: 'pointer', fontSize: '1rem',
+    });
+  }
+
+  bindEvents() {
+    if (this.props.onClick) {
+      this.element.addEventListener('click', () => this.props.onClick());
     }
+  }
+}
+
+export function CustomButton(props) {
+  const instance = new CustomButtonView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
