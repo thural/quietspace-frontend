@@ -1,52 +1,46 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * TextInputStyled - A styled text input
- * @param {Object} options
- * @param {string} [options.name] - Input name
- * @param {string|number} [options.value] - Input value
- * @param {Function} [options.handleChange] - Change handler
- * @param {string} [options.placeholder] - Placeholder text
- * @param {string} [options.maxLength] - Max length
- * @param {string} [options.minLength] - Min length
- * @param {boolean} [options.hidden] - Hidden state
- * @returns {{ mount: Function, destroy: Function }}
+ * TextInputStyledView - A styled text input
  */
-export function TextInputStyled({
-  name = '',
-  value = '',
-  handleChange = null,
-  placeholder = '',
-  maxLength = '999',
-  minLength = '0',
-  hidden = false
-} = {}) {
-  let root = null;
-  let onChange = null;
+export class TextInputStyledView extends BaseView {
+  constructor({
+    name = '', value = '', handleChange = null, placeholder = '',
+    maxLength = '999', minLength = '0', hidden = false
+  } = {}) {
+    super({ name, value, handleChange, placeholder, maxLength, minLength, hidden });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('input');
-      root.type = 'text';
-      root.name = name;
-      root.placeholder = placeholder || name;
-      root.value = value;
-      root.maxLength = parseInt(maxLength, 10);
-      root.minLength = parseInt(minLength, 10);
-      root.hidden = hidden;
-      root.style.cssText = 'width:100%;padding:0.75rem;border-radius:1rem;background:#fafafa;border:1px solid #dcdcdc;box-sizing:border-box;';
-      if (handleChange) {
-        onChange = (e) => handleChange(e);
-        root.addEventListener('change', onChange);
-      }
-      container.appendChild(root);
-      return root;
-    },
+  template() {
+    return `<input type="text" />`;
+  }
 
-    destroy() {
-      if (root && onChange) root.removeEventListener('change', onChange);
-      root?.remove();
-      root = null;
-      onChange = null;
+  mountChildren() {
+    const el = this.element;
+    el.name = this.props.name;
+    el.placeholder = this.props.placeholder || this.props.name;
+    el.value = this.props.value;
+    el.maxLength = parseInt(this.props.maxLength, 10);
+    el.minLength = parseInt(this.props.minLength, 10);
+    el.hidden = this.props.hidden;
+    Object.assign(el.style, {
+      width: '100%', padding: '0.75rem', borderRadius: '1rem',
+      background: '#fafafa', border: '1px solid #dcdcdc', boxSizing: 'border-box',
+    });
+  }
+
+  bindEvents() {
+    if (this.props.handleChange) {
+      this.element.addEventListener('change', (e) => this.props.handleChange(e));
     }
+  }
+}
+
+export function TextInputStyled(props) {
+  const instance = new TextInputStyledView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

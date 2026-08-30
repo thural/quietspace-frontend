@@ -1,37 +1,40 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * PassInput - A password input field
- * @param {Object} options
- * @param {string} [options.name] - Input name
- * @param {string} [options.value] - Input value
- * @param {Function} [options.handleChange] - Change handler
- * @returns {{ mount: Function, destroy: Function }}
+ * PassInputView - A password input field
  */
-export function PassInput({ name = '', value = '', handleChange = null } = {}) {
-  let root = null;
-  let onChange = null;
+export class PassInputView extends BaseView {
+  constructor({ name = '', value = '', handleChange = null } = {}) {
+    super({ name, value, handleChange });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('input');
-      root.type = 'password';
-      root.name = name;
-      root.placeholder = name;
-      root.value = value;
-      root.style.cssText = 'width:100%;padding:0.75rem;border-radius:1rem;background:#fafafa;border:1px solid #dcdcdc;box-sizing:border-box;';
-      if (handleChange) {
-        onChange = (e) => handleChange(e);
-        root.addEventListener('change', onChange);
-      }
-      container.appendChild(root);
-      return root;
-    },
+  template() {
+    return `<input type="password" />`;
+  }
 
-    destroy() {
-      if (root && onChange) root.removeEventListener('change', onChange);
-      root?.remove();
-      root = null;
-      onChange = null;
+  mountChildren() {
+    const el = this.element;
+    el.name = this.props.name;
+    el.placeholder = this.props.name;
+    el.value = this.props.value;
+    Object.assign(el.style, {
+      width: '100%', padding: '0.75rem', borderRadius: '1rem',
+      background: '#fafafa', border: '1px solid #dcdcdc', boxSizing: 'border-box',
+    });
+  }
+
+  bindEvents() {
+    if (this.props.handleChange) {
+      this.element.addEventListener('change', (e) => this.props.handleChange(e));
     }
+  }
+}
+
+export function PassInput(props) {
+  const instance = new PassInputView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

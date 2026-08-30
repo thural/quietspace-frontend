@@ -1,49 +1,48 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * CheckBox - A checkbox input
- * @param {Object} options
- * @param {boolean} [options.checked] - Checked state
- * @param {Function} [options.handleChange] - Change handler
- * @param {string} [options.label] - Label text
- * @returns {{ mount: Function, destroy: Function }}
+ * CheckBoxView - A checkbox input
  */
-export function CheckBox({ checked = false, handleChange = null, label = '' } = {}) {
-  let root = null;
-  let inputEl = null;
-  let onChange = null;
+export class CheckBoxView extends BaseView {
+  constructor({ checked = false, handleChange = null, label = '' } = {}) {
+    super({ checked, handleChange, label });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('label');
-      root.style.cssText = 'display:flex;align-items:center;gap:0.5rem;cursor:pointer;';
+  template() {
+    return `<label class="checkbox"></label>`;
+  }
 
-      inputEl = document.createElement('input');
-      inputEl.type = 'checkbox';
-      inputEl.checked = checked;
-      if (handleChange) {
-        onChange = (e) => handleChange(e);
-        inputEl.addEventListener('change', onChange);
-      }
+  mountChildren() {
+    const el = this.element;
+    Object.assign(el.style, {
+      display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer',
+    });
 
-      if (label) {
-        const labelEl = document.createElement('span');
-        labelEl.textContent = label;
-        root.appendChild(inputEl);
-        root.appendChild(labelEl);
-      } else {
-        root.appendChild(inputEl);
-      }
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = this.props.checked;
+    el.appendChild(input);
 
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (inputEl && onChange) inputEl.removeEventListener('change', onChange);
-      root?.remove();
-      root = null;
-      inputEl = null;
-      onChange = null;
+    if (this.props.label) {
+      const labelEl = document.createElement('span');
+      labelEl.textContent = this.props.label;
+      el.appendChild(labelEl);
     }
+  }
+
+  bindEvents() {
+    if (this.props.handleChange) {
+      const input = this.element.querySelector('input');
+      input.addEventListener('change', (e) => this.props.handleChange(e));
+    }
+  }
+}
+
+export function CheckBox(props) {
+  const instance = new CheckBoxView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
