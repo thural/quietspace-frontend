@@ -1,11 +1,5 @@
 import { useAuthStore } from './services/store/zustand.js';
-import { useTokenRefresh } from './services/hook/auth/useTokenRefresh.js';
-import { getChats } from './services/data/useChatData.js';
-import { getNotifications } from './services/data/useNotificationData.js';
-import useNotification from './services/hook/notification/useNotificationSocket.js';
-import { useUserStatusSocket } from './services/hook/chat/useUserStatusSocket.js';
-import { useChatSocket } from './services/socket/useChatSocket.js';
-import { StompService } from './services/socket/StompService.js';
+import { initializeServices, destroyServices } from './bootstrap.js';
 import { createRouter } from './core/Router.js';
 
 import AuthPage from './pages/auth/AuthPage.js';
@@ -51,6 +45,9 @@ const routes = [
   { path: '/signout', component: SignoutPage },
 ];
 
+/**
+ * App - Application entry point (DOM mounting only)
+ */
 export function App() {
   let root = null;
   let navbarInstance = null;
@@ -65,25 +62,8 @@ export function App() {
       outlet.id = 'app-outlet';
       root.appendChild(outlet);
 
-      // Initialize services
-      try {
-        StompService.connect();
-        useChatSocket();
-        useNotification();
-        useUserStatusSocket();
-        getNotifications();
-        getChats();
-      } catch (e) {
-        console.error('Service init error:', e);
-      }
-
-      // Token refresh
-      try {
-        const { loadAccessToken } = useTokenRefresh();
-        loadAccessToken();
-      } catch (e) {
-        console.error('Token refresh error:', e);
-      }
+      // Initialize services (no DOM)
+      initializeServices();
 
       // Navbar
       const { isAuthenticated } = useAuthStore.getState();
@@ -97,7 +77,7 @@ export function App() {
         outlet.style.marginLeft = '60px';
       }
 
-      // Router — delegates all routing logic to the standalone Router module
+      // Router
       router = createRouter({
         routes,
         outlet,
@@ -115,7 +95,7 @@ export function App() {
     destroy() {
       router?.destroy();
       navbarInstance?.destroy();
-      StompService.destroy();
+      destroyServices();
       root?.remove();
       root = null;
       navbarInstance = null;
