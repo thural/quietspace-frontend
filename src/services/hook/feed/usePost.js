@@ -10,50 +10,22 @@ export const usePost = (post) => {
     const signedUser = getSignedUserElseThrow();
     const postId = post.id;
 
-    const handleNavigation = (e) => {
-        e && e.stopPropagation();
+    const handleNavigation = () => {
         navigatePath(`/feed/${postId}`);
     }
 
-    const handleDeletePost = async (e) => {
-        e && e.stopPropagation();
+    const handleDeletePost = async () => {
         await deletePost(postId);
     }
 
     const handleReaction = useReaction(postId);
 
-    const handleLike = (e) => {
-        e && e.stopPropagation();
+    const handleLike = () => {
         handleReaction(ContentType.POST, ReactionType.LIKE);
     }
 
-    const handleDislike = (event) => {
-        event.stopPropagation();
+    const handleDislike = () => {
         handleReaction(ContentType.POST, ReactionType.DISLIKE);
-    }
-
-    let commentFormView = false;
-    const toggleCommentForm = (e) => {
-        e && e.stopPropagation();
-        commentFormView = !commentFormView;
-    }
-
-    let isOverlayOpen = false;
-    const toggleEditForm = (e) => {
-        e && e.stopPropagation();
-        isOverlayOpen = !isOverlayOpen;
-    };
-
-    let repostFormView = false;
-    const toggleRepostForm = (e) => {
-        e && e.stopPropagation();
-        repostFormView = !repostFormView;
-    }
-
-    let shareFormview = false;
-    const toggleShareForm = (e) => {
-        e && e.stopPropagation();
-        shareFormview = !shareFormview;
     }
 
     const comments = getComments(postId);
@@ -65,18 +37,10 @@ export const usePost = (post) => {
         comments,
         commentCount,
         hasCommented,
-        shareFormview,
         handleDeletePost,
         handleLike,
         handleDislike,
         isMutable,
-        isOverlayOpen,
-        commentFormView,
-        repostFormView,
-        toggleShareForm,
-        toggleRepostForm,
-        toggleEditForm,
-        toggleCommentForm,
         handleNavigation,
     };
 };

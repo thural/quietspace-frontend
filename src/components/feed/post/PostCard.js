@@ -19,6 +19,10 @@ export class PostCardView extends BaseView {
   constructor({ post = null, isBaseCard = false, isMenuHidden = false, children = [] } = {}) {
     super({ post, isBaseCard, isMenuHidden, children });
     this._postData = null;
+    this._commentFormView = false;
+    this._isOverlayOpen = false;
+    this._repostFormView = false;
+    this._shareFormView = false;
   }
 
   template() {
@@ -42,9 +46,8 @@ export class PostCardView extends BaseView {
   mountChildren() {
     if (!this._postData) return;
     const {
-      shareFormview, isMutable, isOverlayOpen, commentFormView, repostFormView,
-      handleDeletePost, toggleShareForm, toggleRepostForm, toggleEditForm,
-      toggleCommentForm, handleNavigation, commentCount, hasCommented,
+      isMutable, handleDeletePost,
+      handleNavigation, commentCount, hasCommented,
       handleLike, handleDislike,
     } = this._postData;
 
@@ -57,7 +60,8 @@ export class PostCardView extends BaseView {
 
     if (!this.props.isMenuHidden) {
       const menu = new PostMenuView({
-        postId: this.props.post.id, handleDeletePost, toggleEditForm, isMutable,
+        postId: this.props.post.id, handleDeletePost,
+        toggleEditForm: () => this._toggleEditForm(), isMutable,
       });
       headerWrapper.appendChild(menu.render());
       this.children.push(menu);
@@ -72,34 +76,69 @@ export class PostCardView extends BaseView {
     if (!this.props.isBaseCard) {
       const interactions = new PostInteractionsView({
         post: this.props.post, commentCount, hasCommented, handleLike,
-        handleDislike, toggleShareForm, toggleCommentForm, toggleRepostForm,
+        handleDislike,
+        toggleShareForm: () => this._toggleShareForm(),
+        toggleCommentForm: () => this._toggleCommentForm(),
+        toggleRepostForm: () => this._toggleRepostForm(),
       });
       this.element.appendChild(interactions.render());
       this.children.push(interactions);
     }
 
-    if (isOverlayOpen) {
-      const editForm = new EditPostForm({ postId: this.props.post.id, toggleForm: toggleEditForm });
+    if (this._isOverlayOpen) {
+      const editForm = new EditPostForm({ postId: this.props.post.id, toggleForm: () => this._toggleEditForm() });
       this.element.appendChild(editForm.render());
       this.children.push(editForm);
     }
 
-    if (commentFormView) {
-      const commentForm = new CreateCommentForm({ handleClose: toggleCommentForm, postItem: this.props.post });
+    if (this._commentFormView) {
+      const commentForm = new CreateCommentForm({ handleClose: () => this._toggleCommentForm(), postItem: this.props.post });
       this.element.appendChild(commentForm.render());
       this.children.push(commentForm);
     }
 
-    if (repostFormView) {
-      const repostForm = new CreateRepostForm({ toggleForm: toggleRepostForm, post: this.props.post });
+    if (this._repostFormView) {
+      const repostForm = new CreateRepostForm({ toggleForm: () => this._toggleRepostForm(), post: this.props.post });
       this.element.appendChild(repostForm.render());
       this.children.push(repostForm);
     }
   }
 
+  _toggleCommentForm() {
+    this._commentFormView = !this._commentFormView;
+    this._rerender();
+  }
+
+  _toggleEditForm() {
+    this._isOverlayOpen = !this._isOverlayOpen;
+    this._rerender();
+  }
+
+  _toggleRepostForm() {
+    this._repostFormView = !this._repostFormView;
+    this._rerender();
+  }
+
+  _toggleShareForm() {
+    this._shareFormView = !this._shareFormView;
+  }
+
+  _rerender() {
+    this.destroy();
+    this.element = null;
+    this.children = [];
+    this.render();
+    if (this._parentEl) {
+      this._parentEl.appendChild(this.element);
+    }
+  }
+
   bindEvents() {
     if (this._postData) {
-      this.element.addEventListener('click', (e) => this._postData.handleNavigation(e));
+      this.element.addEventListener('click', (e) => {
+        e.stopPropagation();
+        this._postData.handleNavigation();
+      });
     }
   }
 }
@@ -107,7 +146,11 @@ export class PostCardView extends BaseView {
 export function PostCard(props) {
   const instance = new PostCardView(props);
   return {
-    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    mount(container) {
+      instance._parentEl = container;
+      container.appendChild(instance.render());
+      return instance.element;
+    },
     destroy() { instance.destroy(); }
   };
 }
