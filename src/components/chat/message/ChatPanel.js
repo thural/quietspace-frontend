@@ -17,10 +17,24 @@ function getChatIdFromUrl() {
   return null;
 }
 
+/**
+ * ChatPanelView - Chat message panel
+ * Data fetching happens in constructor; render() is DOM-only.
+ */
 export class ChatPanelView extends BaseView {
   constructor(props) {
     super(props);
     this._text = '';
+    this._error = null;
+    this._data = null;
+
+    const chatId = getChatIdFromUrl();
+    try {
+      const { chatId: validatedChatId } = validateIsNotUndefined({ chatId });
+      this._data = useChat(validatedChatId);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() { return `<div class="chat-panel"></div>`; }
@@ -29,13 +43,8 @@ export class ChatPanelView extends BaseView {
     this.element = document.createElement('div');
     Object.assign(this.element.style, chatPanelStyles.chatboard);
 
-    const chatId = getChatIdFromUrl();
-    let data;
-    try {
-      const { chatId: validatedChatId } = validateIsNotUndefined({ chatId });
-      data = useChat(validatedChatId);
-    } catch (error) {
-      const err = new ErrorComponentView({ message: `error loading messages: ${error.message}` });
+    if (this._error) {
+      const err = new ErrorComponentView({ message: `error loading messages: ${this._error.message}` });
       this.element.appendChild(err.render());
       this.children.push(err);
       return this.element;
@@ -46,7 +55,9 @@ export class ChatPanelView extends BaseView {
       messageList, messageCount, isError, isLoading, hasNextPage,
       isFetchingNextPage, fetchNextPage, handeSendMessage,
       handleDeleteChat, isInputEnabled,
-    } = data;
+    } = this._data;
+
+    const chatId = getChatIdFromUrl();
 
     if (!chats?.data?.length) {
       const iconSvg = document.createElement('span');

@@ -37,98 +37,98 @@ export class ProfileContainerView extends BaseView {
     this.element.appendChild(loader.render());
     this.children.push(loader);
 
-    const loadData = async () => {
-      try {
-        const [user, followers, followings, userPosts] = await Promise.all([
-          getUserById(this.props.userId),
-          getFollowers(this.props.userId),
-          getFollowings(this.props.userId),
-          getPostsByUserId(this.props.userId)
-        ]);
-
-        if (!this.element) return;
-
-        const signedUser = getSignedUser();
-        const isFollowing = followers?.pages
-          ? followers.pages.flatMap(p => p.content).some(u => u.id === signedUser?.id)
-          : false;
-        const isHasAccess = !user?.isPrivateAccount || isFollowing;
-
-        const followingsCount = followings?.pages?.[0]?.page?.totalElements ?? 0;
-        const followersCount = followers?.pages?.[0]?.page?.totalElements ?? 0;
-        const postsCount = userPosts?.pages?.[0]?.page?.totalElements ?? 0;
-
-        loader.destroy();
-        this.element.textContent = '';
-
-        const container = new DefaultContainerView();
-        this.element.appendChild(container.render());
-        this.children.push(container);
-
-        const details = new UserDetailsSectionView({ user });
-        container.element.appendChild(details.render());
-        this.children.push(details);
-
-        const toggleFollowers = () => {
-          this._viewFollowers = !this._viewFollowers;
-          if (this._viewFollowers && followersCount) {
-            this._showFollowersOverlay(followers, followersCount, container.element);
-          } else {
-            this._hideFollowersOverlay();
-          }
-        };
-
-        const toggleFollowings = () => {
-          this._viewFollowings = !this._viewFollowings;
-          if (this._viewFollowings && followingsCount) {
-            this._showFollowingsOverlay(followings, followingsCount, container.element);
-          } else {
-            this._hideFollowingsOverlay();
-          }
-        };
-
-        const follows = new FollowSectionView({ userId: this.props.userId, postsCount, followingsCount, followersCount, toggleFollowings, toggleFollowers });
-        container.element.appendChild(follows.render());
-        this.children.push(follows);
-
-        const controls = new ProfileControlsView();
-        container.element.appendChild(controls.render());
-        this.children.push(controls);
-
-        const followToggle = new FollowToggleView({ user });
-        controls.element.appendChild(followToggle.render());
-        this.children.push(followToggle);
-
-        if (isHasAccess) {
-          const tabs = new ProfileTabsView({ userId: this.props.userId });
-          container.element.appendChild(tabs.render());
-          this.children.push(tabs);
-        } else {
-          const privateBlock = document.createElement('div');
-          privateBlock.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem;';
-          const msg = document.createElement('h4');
-          msg.textContent = 'this account is private';
-          privateBlock.appendChild(msg);
-          const hint = document.createElement('p');
-          hint.textContent = 'follow user to see their content';
-          privateBlock.appendChild(hint);
-          const privateFollow = new FollowToggleView({ user });
-          privateBlock.appendChild(privateFollow.render());
-          this.children.push(privateFollow);
-          container.element.appendChild(privateBlock);
-        }
-      } catch (error) {
-        if (!this.element) return;
-        loader.destroy();
-        this.element.textContent = '';
-        const err = new ErrorComponentView({ message: `error loading user profile data: ${error.message}` });
-        this.element.appendChild(err.render());
-        this.children.push(err);
-      }
-    };
-
-    loadData();
+    this._loadData(loader);
     return this.element;
+  }
+
+  async _loadData(loader) {
+    try {
+      const [user, followers, followings, userPosts] = await Promise.all([
+        getUserById(this.props.userId),
+        getFollowers(this.props.userId),
+        getFollowings(this.props.userId),
+        getPostsByUserId(this.props.userId)
+      ]);
+
+      if (!this.element) return;
+
+      const signedUser = getSignedUser();
+      const isFollowing = followers?.pages
+        ? followers.pages.flatMap(p => p.content).some(u => u.id === signedUser?.id)
+        : false;
+      const isHasAccess = !user?.isPrivateAccount || isFollowing;
+
+      const followingsCount = followings?.pages?.[0]?.page?.totalElements ?? 0;
+      const followersCount = followers?.pages?.[0]?.page?.totalElements ?? 0;
+      const postsCount = userPosts?.pages?.[0]?.page?.totalElements ?? 0;
+
+      loader.destroy();
+      this.element.textContent = '';
+
+      const container = new DefaultContainerView();
+      this.element.appendChild(container.render());
+      this.children.push(container);
+
+      const details = new UserDetailsSectionView({ user });
+      container.element.appendChild(details.render());
+      this.children.push(details);
+
+      const toggleFollowers = () => {
+        this._viewFollowers = !this._viewFollowers;
+        if (this._viewFollowers && followersCount) {
+          this._showFollowersOverlay(followers, followersCount, container.element);
+        } else {
+          this._hideFollowersOverlay();
+        }
+      };
+
+      const toggleFollowings = () => {
+        this._viewFollowings = !this._viewFollowings;
+        if (this._viewFollowings && followingsCount) {
+          this._showFollowingsOverlay(followings, followingsCount, container.element);
+        } else {
+          this._hideFollowingsOverlay();
+        }
+      };
+
+      const follows = new FollowSectionView({ userId: this.props.userId, postsCount, followingsCount, followersCount, toggleFollowings, toggleFollowers });
+      container.element.appendChild(follows.render());
+      this.children.push(follows);
+
+      const controls = new ProfileControlsView();
+      container.element.appendChild(controls.render());
+      this.children.push(controls);
+
+      const followToggle = new FollowToggleView({ user });
+      controls.element.appendChild(followToggle.render());
+      this.children.push(followToggle);
+
+      if (isHasAccess) {
+        const tabs = new ProfileTabsView({ userId: this.props.userId });
+        container.element.appendChild(tabs.render());
+        this.children.push(tabs);
+      } else {
+        const privateBlock = document.createElement('div');
+        privateBlock.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:1rem;padding:2rem;';
+        const msg = document.createElement('h4');
+        msg.textContent = 'this account is private';
+        privateBlock.appendChild(msg);
+        const hint = document.createElement('p');
+        hint.textContent = 'follow user to see their content';
+        privateBlock.appendChild(hint);
+        const privateFollow = new FollowToggleView({ user });
+        privateBlock.appendChild(privateFollow.render());
+        this.children.push(privateFollow);
+        container.element.appendChild(privateBlock);
+      }
+    } catch (error) {
+      if (!this.element) return;
+      loader.destroy();
+      this.element.textContent = '';
+      const err = new ErrorComponentView({ message: `error loading user profile data: ${error.message}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    }
   }
 
   _showFollowingsOverlay(followingsFetch, count, parent) {

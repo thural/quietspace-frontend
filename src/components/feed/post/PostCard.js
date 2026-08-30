@@ -18,11 +18,19 @@ import CreateRepostForm from '../form/CreateRepostForm';
 export class PostCardView extends BaseView {
   constructor({ post = null, isBaseCard = false, isMenuHidden = false, children = [] } = {}) {
     super({ post, isBaseCard, isMenuHidden, children });
-    this._postData = null;
     this._commentFormView = false;
     this._isOverlayOpen = false;
     this._repostFormView = false;
     this._shareFormView = false;
+    this._postData = null;
+    this._error = null;
+
+    try {
+      if (isRepost(post)) throw new TypeError('object is not post');
+      this._postData = usePost(post);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() {
@@ -30,12 +38,9 @@ export class PostCardView extends BaseView {
   }
 
   render() {
-    try {
-      if (isRepost(this.props.post)) throw new TypeError('object is not post');
-      this._postData = usePost(this.props.post);
-    } catch (error) {
+    if (this._error) {
       this.element = document.createElement('div');
-      const err = new ErrorComponentView({ message: error.message });
+      const err = new ErrorComponentView({ message: this._error.message });
       this.element.appendChild(err.render());
       this.children.push(err);
       return this.element;

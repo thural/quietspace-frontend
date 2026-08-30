@@ -11,8 +11,20 @@ import { PostListBoxView } from './post/PostList';
 
 /**
  * FeedContainerView - Main feed container
+ * Data fetching happens in constructor; render() is DOM-only.
  */
 export class FeedContainerView extends BaseView {
+  constructor(props) {
+    super(props);
+    this._error = null;
+    this._data = null;
+    try {
+      this._data = useFeed();
+    } catch (error) {
+      this._error = error;
+    }
+  }
+
   template() {
     return `<div class="feed-container"></div>`;
   }
@@ -20,17 +32,14 @@ export class FeedContainerView extends BaseView {
   render() {
     this.element = document.createElement('div');
 
-    let data;
-    try {
-      data = useFeed();
-    } catch (error) {
-      const err = new ErrorComponentView({ message: `error loading feed data: ${error.message}` });
+    if (this._error) {
+      const err = new ErrorComponentView({ message: `error loading feed data: ${this._error.message}` });
       this.element.appendChild(err.render());
       this.children.push(err);
       return this.element;
     }
 
-    const { user, posts } = data;
+    const { user, posts } = this._data;
 
     if (posts.isLoading || posts === undefined) {
       const loader = new LoaderStyledView();
