@@ -18,6 +18,11 @@ function getChatIdFromUrl() {
 }
 
 export class ChatPanelView extends BaseView {
+  constructor(props) {
+    super(props);
+    this._text = '';
+  }
+
   template() { return `<div class="chat-panel"></div>`; }
 
   render() {
@@ -37,10 +42,10 @@ export class ChatPanelView extends BaseView {
     }
 
     const {
-      text, chats, signedUserId, recipientId, recipientName,
+      chats, signedUserId, recipientId, recipientName,
       messageList, messageCount, isError, isLoading, hasNextPage,
       isFetchingNextPage, fetchNextPage, handeSendMessage,
-      handleInputChange, handleDeleteChat, isInputEnabled,
+      handleDeleteChat, isInputEnabled,
     } = data;
 
     if (!chats?.data?.length) {
@@ -80,7 +85,10 @@ export class ChatPanelView extends BaseView {
       this.children.push(msgList);
     }
 
-    const input = new MessageInputView({ value: text, onChange: handleInputChange, onEnter: handeSendMessage, placeholder: 'write a message', enabled: isInputEnabled });
+    const onInputChange = (value) => { this._text = value; };
+    const onEnter = () => { handeSendMessage(this._text); this._text = ''; };
+
+    const input = new MessageInputView({ value: this._text, onChange: onInputChange, onEnter, placeholder: 'write a message', enabled: isInputEnabled });
     this.element.appendChild(input.render());
     this.children.push(input);
 

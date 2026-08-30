@@ -15,17 +15,10 @@ export const useChat = (chatId) => {
     const { username: recipientName, id: recipientId } =
         currentChat.members.find(member => member.id !== senderId) || {};
 
-    let text = "";
-
-    const handleInputChange = (value) => {
-        text = value;
-    };
-
-    const handeSendMessage = () => {
+    const handeSendMessage = (text) => {
         if (!recipientId) throw new Error("recipientId is undefined");
         sendMessage({ recipientId, text });
         console.log("message sent: ", { recipientId, text });
-        text = '';
     };
 
     const onSuccess = () => {
@@ -45,7 +38,6 @@ export const useChat = (chatId) => {
     const isInputEnabled = !!isClientConnected;
 
     return {
-        text,
         chats,
         recipientName,
         recipientId,
@@ -58,7 +50,6 @@ export const useChat = (chatId) => {
         isLoading: false,
         isInputEnabled,
         handeSendMessage,
-        handleInputChange,
         handleDeleteChat,
     };
 };
