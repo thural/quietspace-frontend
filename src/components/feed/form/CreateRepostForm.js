@@ -1,68 +1,57 @@
-import FormStyled from "@/components/shared/FormStyled";
-import ModalStyled from "@/components/shared/ModalStyled";
-import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
-import { useCreateRepostForm } from "@/services/hook/feed/useCreateRepostForm";
-import FormControls from "../fragments/FormControls";
-import TextInput from "../fragments/TextInput";
-import PostCardBase from "../post/PostCardBase";
+import { BaseView } from '@/core/BaseView';
+import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { useCreateRepostForm } from '@/services/hook/feed/useCreateRepostForm';
+import { FormControlsView } from '../fragments/FormControls';
+import { TextInputView } from '../fragments/TextInput';
+import { PostCardBaseView } from '../post/PostCardBase';
 
 /**
- * CreateRepostForm - Create repost form
- * @param {Object} options
- * @param {Function} [options.toggleForm] - Toggle form handler
- * @param {Object} options.post - Original post
- * @returns {{ mount: Function, destroy: Function }}
+ * CreateRepostFormView - Create repost form
  */
-export function CreateRepostForm({ toggleForm = null, post = null } = {}) {
-  let root = null;
-  const childInstances = [];
+export class CreateRepostFormView extends BaseView {
+  constructor({ toggleForm = null, post = null } = {}) {
+    super({ toggleForm, post });
+  }
 
+  template() {
+    return `
+      <div class="create-repost-form" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;display:flex;align-items:center;justify-content:center;">
+        <div class="create-repost-form__backdrop" style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(128,128,128,0.1);backdrop-filter:blur(32px);"></div>
+        <div class="create-repost-form__modal" style="position:relative;z-index:1;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;"></div>
+      </div>
+    `;
+  }
+
+  mountChildren() {
+    const modal = this.$('.create-repost-form__modal');
+    modal.addEventListener('click', (e) => e.stopPropagation());
+
+    const data = useCreateRepostForm(this.props.toggleForm, this.props.post);
+    const { signedUser, repostData, addRepost, handleChange, handleSubmit } = data;
+
+    const avatar = new UserAvatarPhotoView({ userId: signedUser.id });
+    modal.appendChild(avatar.render());
+    this.children.push(avatar);
+
+    const textInput = new TextInputView({ value: repostData.text, handleChange });
+    modal.appendChild(textInput.render());
+    this.children.push(textInput);
+
+    const postCardBase = new PostCardBaseView({ post: this.props.post });
+    modal.appendChild(postCardBase.render());
+    this.children.push(postCardBase);
+
+    const controls = new FormControlsView({ isLoading: addRepost?.isPending, isDisabled: !repostData.text, handleSubmit });
+    modal.appendChild(controls.render());
+    this.children.push(controls);
+  }
+}
+
+export function CreateRepostForm(props) {
+  const instance = new CreateRepostFormView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;display:flex;align-items:center;justify-content:center;';
-
-      const data = useCreateRepostForm(toggleForm, post);
-      const { signedUser, repostData, addRepost, handleChange, handleSubmit } = data;
-
-      const backdrop = document.createElement('div');
-      backdrop.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(128,128,128,0.1);backdrop-filter:blur(32px);';
-
-      const modal = document.createElement('div');
-      modal.style.cssText = 'position:relative;z-index:1;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;';
-
-      const onClick = (e) => e.stopPropagation();
-      modal.addEventListener('click', onClick);
-
-      const avatar = UserAvatarPhoto({ userId: signedUser.id });
-      avatar.mount(modal);
-      childInstances.push(avatar);
-
-      const textInput = TextInput({ value: repostData.text, handleChange });
-      textInput.mount(modal);
-      childInstances.push(textInput);
-
-      const postCardBase = PostCardBase({ post });
-      postCardBase.mount(modal);
-      childInstances.push(postCardBase);
-
-      const controls = FormControls({ isLoading: addRepost?.isPending, isDisabled: !repostData.text, handleSubmit });
-      controls.mount(modal);
-      childInstances.push(controls);
-
-      root.appendChild(backdrop);
-      root.appendChild(modal);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      childInstances.length = 0;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

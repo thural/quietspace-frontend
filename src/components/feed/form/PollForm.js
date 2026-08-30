@@ -1,67 +1,59 @@
-import TextInputStyled from "@/components/shared/TextInputStyled";
-import InputBoxStyled from "@/components/shared/InputBoxStyled";
-import Clickable from "@/components/shared/Clickable";
+import { BaseView } from '@/core/BaseView';
+import { TextInputStyledView } from '@/components/shared/TextInputStyled';
+import { InputBoxStyledView } from '@/components/shared/InputBoxStyled';
+import { ClickableView } from '@/components/shared/Clickable';
 
 /**
- * PollForm - Poll creation form
- * @param {Object} options
- * @param {Object} options.postData - Post data
- * @param {Function} [options.handleChange] - Change handler
- * @param {Function} [options.togglePoll] - Toggle poll handler
- * @param {Object} options.pollView - Poll view state
- * @returns {{ mount: Function, destroy: Function }}
+ * PollFormView - Poll creation form
  */
-export function PollForm({ postData = {}, handleChange = null, togglePoll = null, pollView = { enabled: false } } = {}) {
-  let root = null;
-  const childInstances = [];
+export class PollFormView extends BaseView {
+  constructor({ postData = {}, handleChange = null, togglePoll = null, pollView = { enabled: false } } = {}) {
+    super({ postData, handleChange, togglePoll, pollView });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = `display:${pollView.enabled ? 'flex' : 'none'};flex-direction:column;gap:0.5rem;padding:0.5rem;`;
+  template() {
+    return `<div class="poll-form"></div>`;
+  }
 
-      const inputBox = InputBoxStyled();
-      const inputBoxEl = document.createElement('div');
-      inputBoxEl.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;';
+  mountChildren() {
+    this.element.style.cssText = `display:${this.props.pollView.enabled ? 'flex' : 'none'};flex-direction:column;gap:0.5rem;padding:0.5rem;`;
 
-      const option1 = TextInputStyled({ name: 'option1', placeholder: 'yes', handleChange });
-      option1.mount(inputBoxEl);
-      childInstances.push(option1);
+    const inputBoxEl = document.createElement('div');
+    inputBoxEl.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;';
 
-      const option2 = TextInputStyled({ name: 'option2', placeholder: 'no', handleChange });
-      option2.mount(inputBoxEl);
-      childInstances.push(option2);
+    const options = [
+      { name: 'option1', placeholder: 'yes' },
+      { name: 'option2', placeholder: 'no' },
+      { name: 'option3', placeholder: 'add another option' },
+      { name: 'option4', placeholder: 'add another option', hidden: !this.props.postData.option3 },
+    ];
 
-      const option3 = TextInputStyled({ name: 'option3', placeholder: 'add another option', handleChange });
-      option3.mount(inputBoxEl);
-      childInstances.push(option3);
+    options.forEach(opt => {
+      const input = new TextInputStyledView({
+        name: opt.name, placeholder: opt.placeholder,
+        handleChange: this.props.handleChange, hidden: opt.hidden,
+      });
+      inputBoxEl.appendChild(input.render());
+      this.children.push(input);
+    });
 
-      const option4 = TextInputStyled({ name: 'option4', placeholder: 'add another option', handleChange, hidden: !postData.option3 });
-      option4.mount(inputBoxEl);
-      childInstances.push(option4);
+    this.element.appendChild(inputBoxEl);
 
-      root.appendChild(inputBoxEl);
-
-      const removeBtn = document.createElement('div');
-      removeBtn.textContent = 'remove poll';
-      removeBtn.style.cssText = 'cursor:pointer;color:#666;';
-      if (togglePoll) {
-        const onClick = () => togglePoll();
-        removeBtn.addEventListener('click', onClick);
-        childInstances.push({ destroy: () => removeBtn.removeEventListener('click', onClick) });
-      }
-      root.appendChild(removeBtn);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      childInstances.length = 0;
+    const removeBtn = document.createElement('div');
+    removeBtn.textContent = 'remove poll';
+    removeBtn.style.cssText = 'cursor:pointer;color:#666;';
+    if (this.props.togglePoll) {
+      removeBtn.addEventListener('click', () => this.props.togglePoll());
     }
+    this.element.appendChild(removeBtn);
+  }
+}
+
+export function PollForm(props) {
+  const instance = new PollFormView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

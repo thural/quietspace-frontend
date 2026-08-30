@@ -1,129 +1,107 @@
-import { CloseButtonStyled } from "@/components/shared/CloseButtonStyled";
-import FormStyled from "@/components/shared/FormStyled";
-import ModalStyled from "@/components/shared/ModalStyled";
-import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
-import { useCreatePostForm } from "@/services/hook/feed/useCreatePostForm";
-import TitleInput from "../fragments/TitleInput";
-import TextInput from "../fragments/TextInput";
-import FormControls from "../fragments/FormControls";
-import ComboMenu from "../fragments/ComboMenu";
-import PollForm from "./PollForm";
+import { BaseView } from '@/core/BaseView';
+import { CloseButtonStyledView } from '@/components/shared/CloseButtonStyled';
+import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { useCreatePostForm } from '@/services/hook/feed/useCreatePostForm';
+import { TitleInputView } from '../fragments/TitleInput';
+import { TextInputView } from '../fragments/TextInput';
+import { FormControlsView } from '../fragments/FormControls';
+import { ComboMenuView } from '../fragments/ComboMenu';
+import { PollFormView } from './PollForm';
 
 /**
- * CreatePostForm - Create post form
- * @param {Object} options
- * @param {Function} [options.toggleForm] - Toggle form handler
- * @returns {{ mount: Function, destroy: Function }}
+ * CreatePostFormView - Create post form
  */
-export function CreatePostForm({ toggleForm = null } = {}) {
-  let root = null;
-  const childInstances = [];
+export class CreatePostFormView extends BaseView {
+  constructor({ toggleForm = null } = {}) {
+    super({ toggleForm });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;display:flex;align-items:center;justify-content:center;';
+  template() {
+    return `
+      <div class="create-post-form" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;display:flex;align-items:center;justify-content:center;">
+        <div class="create-post-form__backdrop" style="position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(128,128,128,0.1);backdrop-filter:blur(32px);"></div>
+        <div class="create-post-form__modal" style="position:relative;z-index:1;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;"></div>
+      </div>
+    `;
+  }
 
-      const backdrop = document.createElement('div');
-      backdrop.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(128,128,128,0.1);backdrop-filter:blur(32px);';
+  mountChildren() {
+    const modal = this.$('.create-post-form__modal');
+    modal.addEventListener('click', (e) => e.stopPropagation());
 
-      const modal = document.createElement('div');
-      modal.style.cssText = 'position:relative;z-index:1;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;';
+    const data = useCreatePostForm(this.props.toggleForm);
+    const {
+      postData, pollView, previewUrl, handleChange, handleSubmit,
+      handleViewSelect, handleFileChange, togglePoll, addPost, viewAccessOptions,
+    } = data;
 
-      const onClick = (e) => e.stopPropagation();
-      modal.addEventListener('click', onClick);
+    const closeBtn = new CloseButtonStyledView({ handleToggle: this.props.toggleForm });
+    modal.appendChild(closeBtn.render());
+    this.children.push(closeBtn);
 
-      const data = useCreatePostForm(toggleForm);
+    const title = document.createElement('h4');
+    title.textContent = 'Create Post';
+    title.style.cssText = 'align-self:center;margin:0;';
+    modal.appendChild(title);
 
-      const {
-        postData,
-        pollView,
-        previewUrl,
-        handleChange,
-        handleSubmit,
-        handleViewSelect,
-        handleFileChange,
-        togglePoll,
-        addPost,
-        viewAccessOptions,
-      } = data;
+    const avatar = new UserAvatarPhotoView({ userId: postData.userId });
+    modal.appendChild(avatar.render());
+    this.children.push(avatar);
 
-      const closeBtn = CloseButtonStyled({ handleToggle: toggleForm });
-      closeBtn.mount(modal);
-      childInstances.push(closeBtn);
+    const form = document.createElement('form');
+    form.style.cssText = 'display:flex;flex-direction:column;gap:1rem;';
 
-      const title = document.createElement('h4');
-      title.textContent = 'Create Post';
-      title.style.cssText = 'align-self:center;margin:0;';
-      modal.appendChild(title);
+    const titleInput = new TitleInputView({ value: postData.title, handleChange });
+    form.appendChild(titleInput.render());
+    this.children.push(titleInput);
 
-      const avatar = UserAvatarPhoto({ userId: postData.userId });
-      avatar.mount(modal);
-      childInstances.push(avatar);
+    const textInput = new TextInputView({ value: postData.text, handleChange });
+    form.appendChild(textInput.render());
+    this.children.push(textInput);
 
-      const form = document.createElement('form');
-      form.style.cssText = 'display:flex;flex-direction:column;gap:1rem;';
-
-      const titleInput = TitleInput({ value: postData.title, handleChange });
-      titleInput.mount(form);
-      childInstances.push(titleInput);
-
-      const textInput = TextInput({ value: postData.text, handleChange });
-      textInput.mount(form);
-      childInstances.push(textInput);
-
-      if (previewUrl) {
-        const img = document.createElement('img');
-        img.src = previewUrl;
-        img.style.cssText = 'max-height:50vh;border-radius:0.5rem;object-fit:scale-down;';
-        form.appendChild(img);
-      }
-
-      const pollForm = PollForm({ postData, handleChange, togglePoll, pollView });
-      pollForm.mount(form);
-      childInstances.push(pollForm);
-
-      const controlsWrapper = document.createElement('div');
-      controlsWrapper.style.cssText = 'display:flex;align-items:center;gap:0.5rem;justify-content:flex-end;';
-
-      const comboMenu = ComboMenu({
-        options: viewAccessOptions,
-        selectedOption: postData.viewAccess,
-        handleSelect: handleViewSelect,
-        textContent: 'can view'
-      });
-      comboMenu.mount(controlsWrapper);
-      childInstances.push(comboMenu);
-
-      if (!previewUrl) {
-        const pollIcon = document.createElement('div');
-        pollIcon.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18v-2H5V3H3zm14 4v4h4V7h-4zm-6 6v4h4v-4H11zM9 9v6H5V9h4zm-6 8v2h20v-2H3z"/></svg>';
-        pollIcon.style.cursor = 'pointer';
-        const onPollClick = () => togglePoll();
-        pollIcon.addEventListener('click', onPollClick);
-        controlsWrapper.appendChild(pollIcon);
-        childInstances.push({ destroy: () => pollIcon.removeEventListener('click', onPollClick) });
-      }
-
-      const controls = FormControls({ isDisabled: !postData.text, isLoading: addPost?.isPending, handleSubmit });
-      controls.mount(form);
-      childInstances.push(controls);
-
-      form.appendChild(controlsWrapper);
-      modal.appendChild(form);
-      root.appendChild(backdrop);
-      root.appendChild(modal);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      childInstances.length = 0;
+    if (previewUrl) {
+      const img = document.createElement('img');
+      img.src = previewUrl;
+      img.style.cssText = 'max-height:50vh;border-radius:0.5rem;object-fit:scale-down;';
+      form.appendChild(img);
     }
+
+    const pollForm = new PollFormView({ postData, handleChange, togglePoll, pollView });
+    form.appendChild(pollForm.render());
+    this.children.push(pollForm);
+
+    const controlsWrapper = document.createElement('div');
+    controlsWrapper.style.cssText = 'display:flex;align-items:center;gap:0.5rem;justify-content:flex-end;';
+
+    const comboMenu = new ComboMenuView({
+      options: viewAccessOptions, selectedOption: postData.viewAccess,
+      handleSelect: handleViewSelect, textContent: 'can view',
+    });
+    controlsWrapper.appendChild(comboMenu.render());
+    this.children.push(comboMenu);
+
+    if (!previewUrl) {
+      const pollIcon = document.createElement('div');
+      pollIcon.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18v-2H5V3H3zm14 4v4h4V7h-4zm-6 6v4h4v-4H11zM9 9v6H5V9h4zm-6 8v2h20v-2H3z"/></svg>';
+      pollIcon.style.cursor = 'pointer';
+      pollIcon.addEventListener('click', () => togglePoll());
+      controlsWrapper.appendChild(pollIcon);
+    }
+
+    const controls = new FormControlsView({ isDisabled: !postData.text, isLoading: addPost?.isPending, handleSubmit });
+    form.appendChild(controls.render());
+    this.children.push(controls);
+
+    form.appendChild(controlsWrapper);
+    modal.appendChild(form);
+  }
+}
+
+export function CreatePostForm(props) {
+  const instance = new CreatePostFormView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

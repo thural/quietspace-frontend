@@ -1,78 +1,74 @@
-import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
-import { useCreateCommentForm } from "@/services/hook/feed/useCreateCommentForm";
-import FormControls from "../fragments/FormControls";
-import ReplyInput from "../fragments/ReplyInput";
-import TruncatedContent from "../fragments/TruncatedContent";
+import { BaseView } from '@/core/BaseView';
+import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { useCreateCommentForm } from '@/services/hook/feed/useCreateCommentForm';
+import { FormControlsView } from '../fragments/FormControls';
+import { ReplyInputView } from '../fragments/ReplyInput';
+import { TruncatedContentView } from '../fragments/TruncatedContent';
 
 /**
- * CreateCommentForm - Create comment form
- * @param {Object} options
- * @param {Object} options.postItem - Post or comment item
- * @param {boolean} [options.isSecondaryMode] - Secondary mode for replies
- * @param {Function} [options.handleClose] - Close handler
- * @returns {{ mount: Function, destroy: Function }}
+ * CreateCommentFormView - Create comment form
  */
-export function CreateCommentForm({ postItem = null, isSecondaryMode = false, handleClose = null } = {}) {
-  let root = null;
-  const childInstances = [];
+export class CreateCommentFormView extends BaseView {
+  constructor({ postItem = null, isSecondaryMode = false, handleClose = null } = {}) {
+    super({ postItem, isSecondaryMode, handleClose });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
+  template() {
+    return `<div class="create-comment-form"></div>`;
+  }
 
-      const useComment = useCreateCommentForm(postItem, handleClose);
-      const { addComment, commentData, authorId, handleSubmit } = useComment;
+  mountChildren() {
+    const useComment = useCreateCommentForm(this.props.postItem, this.props.handleClose);
+    const { addComment, commentData, authorId, handleSubmit } = useComment;
 
-      if (isSecondaryMode) {
-        const replyInput = ReplyInput({
-          inputValue: commentData.text,
-          handleChange: useComment.handleChange,
-          handleSubmit,
-          userId: useComment.userId
-        });
-        replyInput.mount(root);
-        childInstances.push(replyInput);
-      } else {
-        const modal = document.createElement('div');
-        modal.style.cssText = 'position:relative;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;';
+    if (this.props.isSecondaryMode) {
+      const replyInput = new ReplyInputView({
+        inputValue: commentData.text,
+        handleChange: useComment.handleChange,
+        handleSubmit,
+        userId: useComment.userId,
+      });
+      this.element.appendChild(replyInput.render());
+      this.children.push(replyInput);
+    } else {
+      const modal = document.createElement('div');
+      modal.style.cssText = 'position:relative;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;';
+      modal.addEventListener('click', (e) => e.stopPropagation());
 
-        const onClick = (e) => e.stopPropagation();
-        modal.addEventListener('click', onClick);
+      const avatarEl = document.createElement('div');
+      const avatar = new UserAvatarPhotoView({ userId: authorId });
+      avatarEl.appendChild(avatar.render());
+      this.children.push(avatar);
 
-        const avatarInstance = UserAvatarPhoto({ userId: authorId });
-        const avatarEl = document.createElement('div');
-        avatarInstance.mount(avatarEl);
+      const truncated = new TruncatedContentView({ text: this.props.postItem.text, Avatar: avatarEl });
+      modal.appendChild(truncated.render());
+      this.children.push(truncated);
 
-        const truncated = TruncatedContent({ text: postItem.text, Avatar: avatarEl });
-        truncated.mount(modal);
-        childInstances.push(truncated);
+      const replyInput = new ReplyInputView({
+        inputValue: commentData.text,
+        handleChange: useComment.handleChange,
+        handleSubmit,
+        userId: useComment.userId,
+      });
+      modal.appendChild(replyInput.render());
+      this.children.push(replyInput);
 
-        const replyInput = ReplyInput({
-          inputValue: commentData.text,
-          handleChange: useComment.handleChange,
-          handleSubmit,
-          userId: useComment.userId
-        });
-        replyInput.mount(modal);
-        childInstances.push(replyInput);
+      const controls = new FormControlsView({
+        isLoading: addComment?.isPending, isDisabled: !commentData.text, handleSubmit,
+      });
+      modal.appendChild(controls.render());
+      this.children.push(controls);
 
-        const controls = FormControls({ isLoading: addComment?.isPending, isDisabled: !commentData.text, handleSubmit });
-        controls.mount(modal);
-        childInstances.push(controls);
-
-        root.appendChild(modal);
-      }
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      childInstances.length = 0;
+      this.element.appendChild(modal);
     }
+  }
+}
+
+export function CreateCommentForm(props) {
+  const instance = new CreateCommentFormView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
