@@ -109,9 +109,16 @@ export function createRouter({ routes, outlet, onBeforeNavigate, onAfterNavigate
       return;
     }
 
-    // Mount component — call with no args (matches factory-function component pattern)
-    currentInstance = Component();
-    currentInstance.mount(outlet);
+    // Mount component — detect BaseView class vs factory function
+    if (typeof Component === 'function' && Component.prototype?.render) {
+      // BaseView class: instantiate, render, append
+      currentInstance = new Component();
+      outlet.appendChild(currentInstance.render());
+    } else {
+      // Factory function: call to get { mount, destroy }
+      currentInstance = Component();
+      currentInstance.mount(outlet);
+    }
 
     // After navigation hook
     if (onAfterNavigate) {
