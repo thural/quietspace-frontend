@@ -66,47 +66,72 @@ export class BaseView {
 5. **Manual child tracking → `this.children.push(child)`**
 6. **Manual listener cleanup → `this.autoDispose(unsubFn)`**
 7. **No Shadow DOM, no Custom Elements registry** — pure DOM, scoped via `this.element.querySelector`
+8. **No backward-compatible adapters** — all components migrate fully before their parents
+
+### Dependency Order (Bottom-Up)
+
+Components must be migrated in strict dependency order: **children before parents**. This eliminates the need for any compatibility layers or adapters.
+
+```
+Phase 1: Shared leaf components (0 children)
+    ↓
+Phase 2: Shared composite components (children are Phase 1 classes)
+    ↓
+Phase 3: Feed fragments → feed cards → feed forms → feed containers
+    ↓
+Phase 4: Chat sidebar → chat messages → chat containers
+    ↓
+Phase 5: Auth, navbar, notification, profile, settings (children are Phase 1-4 classes)
+    ↓
+Phase 6: Cleanup dead code
+```
+
+When a parent component is migrated, **all its children are already BaseView classes**. No bridging needed.
 
 ---
 
-## Phase 0: Foundation (BaseView + Router Integration)
+## Phase 0: Foundation (BaseView + Router)
 
 ### Step 0.1: Create `src/core/BaseView.js`
 
 - New file with the BaseView class above
-- Add `escapeHtml()` as a static or instance method (move from `escapeHtml.js`)
+- Add `escapeHtml()` as a static method (moved from `escapeHtml.js`)
 - Add `$(selector)` / `$$(selector)` shorthand for scoped queries on `this.element`
 
-### Step 0.2: Create adapter for backward compatibility
+### Step 0.2: Update Router to support BaseView classes
 
-- Export a `toFactory(Class, props)` helper that wraps a BaseView subclass into the old `{ mount, destroy }` interface
-- This allows incremental migration: new classes can be used inside old factory parents and vice versa
+- In `Router.js`, the `render()` function currently calls `Component()` (factory) then `instance.mount(outlet)`
+- Update to detect if `Component` is a class or factory:
+  - If `Component.prototype?.render` is a function → it's a BaseView class: `instance = new Component(); outlet.appendChild(instance.render());`
+  - Otherwise → it's a factory: `instance = Component(); instance.mount(outlet);`
+- This allows the Router to work with both patterns during migration (not as an adapter, but as dual dispatch at the Router level only)
 
-### Step 0.3: Integrate BaseView with Router
+### Step 0.3: Add tests for BaseView
 
-- Update `Router.js` to support both old factory functions and new BaseView classes
-- In `render()`, detect if `Component` is a class (via `Component.prototype?.render`) or factory, and call accordingly
+- Test `render()` creates element from template
+- Test `mountChildren()` called during render
+- Test `bindEvents()` called during render
+- Test `autoDispose()` callbacks run on destroy
+- Test `children` are destroyed recursively
+- Test `element` is removed from DOM on destroy
+- Test `$(selector)` and `$$(selector)` scope to `this.element`
 
-### Step 0.4: Update tests
-
-- Add tests for BaseView: render, mountChildren, bindEvents, destroy, autoDispose, children cleanup
-
-### Commit: `feat(core): add BaseView class and backward-compatible adapter`
+### Commit: `feat(core): add BaseView class and update Router for dual dispatch`
 
 ---
 
 ## Phase 1: Shared Leaf Components (26 components)
 
-Leaf components have 0 children. Lowest risk, highest repetition — ideal for establishing the migration pattern.
+Leaf components have 0 children. Lowest risk, highest repetition — establishes the migration pattern.
 
 ### Step 1.1: Styled primitives (8 files)
 
-These are pure render, no events, no children. Simplest possible migration.
+Pure render, no events, no children. Simplest possible migration.
 
 | File | Current | Change |
 |------|---------|--------|
 | `LoaderStyled.js` | Factory → `return div` | `class extends BaseView { template() }` |
-| `DefaultContainer.js` | Factory → wraps children | `mountChildren()` appends children |
+| `DefaultContainer.js` | Factory → wraps children | `mountChildren()` appends `this.props.children` |
 | `FlexStyled.js` | Factory → flex div | `template()` returns flex div |
 | `NavStyled.js` | Factory → nav element | `template()` returns `<nav>` |
 | `FormStyled.js` | Factory → form element | `template()` returns `<form>`, `bindEvents()` for submit |
@@ -154,56 +179,56 @@ These are pure render, no events, no children. Simplest possible migration.
 
 ---
 
-## Phase 2: Shared Composite Components (25 components)
+## Phase 2: Shared Composite Components (22 components)
 
-Components with 1-6 children. Requires `mountChildren()` pattern and parent-child lifecycle.
+Components with 1-6 children. All children are already Phase 1 BaseView classes.
 
 ### Step 2.1: Avatar and user components (5 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `UserAvatar.js` | Factory, 0 children | `template()` |
-| `UserAvatarPhoto.js` | Factory, 0 children | `template()` |
-| `UserDetails.js` | Factory, 0 children | `template()` |
-| `UserCard.js` | Factory, 2 children (UserAvatarPhoto + UserDetails) | `mountChildren()` creates + tracks both |
-| `UserQueryItem.js` | Factory, 1 child (UserCard) | `mountChildren()` |
+| File | Children | Change |
+|------|----------|--------|
+| `UserAvatar.js` | 0 | `template()` |
+| `UserAvatarPhoto.js` | 0 | `template()` |
+| `UserDetails.js` | 0 | `template()` |
+| `UserCard.js` | 2 (UserAvatarPhoto + UserDetails) | `mountChildren()` creates both via `new`, tracks via `this.children.push()` |
+| `UserQueryItem.js` | 1 (UserCard) | `mountChildren()` |
 
 ### Step 2.2: Overlay and modal components (3 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `Overlay.js` | Factory, backdrop + content + close btn, 2 listeners | `template()` with `data-action="close"`, `bindEvents()` delegation |
-| `ModalStyled.js` | Factory, backdrop + modal + children | `template()`, `mountChildren()` |
-| `ListMenu.js` | Factory, 3 listeners (menu open/close/click outside) | `bindEvents()` delegation with `data-action` |
+| File | Children | Change |
+|------|----------|--------|
+| `Overlay.js` | 0, 2 listeners | `template()` with `data-action="close"`, `bindEvents()` delegation |
+| `ModalStyled.js` | N children | `template()`, `mountChildren()` |
+| `ListMenu.js` | N children, 3 listeners | `bindEvents()` delegation with `data-action` |
 
 ### Step 2.3: Error and skeleton components (6 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `ErrorComponent.js` | Factory | `template()` |
-| `ErrorMessage.js` | Factory | `template()` |
-| `ErrorContainer.js` | Factory | `template()` |
-| `PostSkeleton.js` | Factory | `template()` |
-| `PostMessageSkeleton.js` | Factory | `template()` |
-| `NotificationSkeleton.js` | Factory | `template()` |
+| File | Change |
+|------|--------|
+| `ErrorComponent.js` | `template()` |
+| `ErrorMessage.js` | `template()` |
+| `ErrorContainer.js` | `template()` |
+| `PostSkeleton.js` | `template()` |
+| `PostMessageSkeleton.js` | `template()` |
+| `NotificationSkeleton.js` | `template()` |
 
 ### Step 2.4: Utility composites (5 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `EmojiText.js` | Factory, 0 children | `template()` |
-| `PhotoDisplay.js` | Factory, 0 children | `template()` |
-| `EmojiInput.js` | Factory, 2 elements, 2 listeners | `bindEvents()` delegation |
-| `CountdownTimer.js` | Factory, timer via `autoDispose` | `bindEvents()`, `autoDispose(() => clearInterval(...))` |
-| `CustomLink.js` | Factory, click listener | `bindEvents()` |
+| File | Change |
+|------|--------|
+| `EmojiText.js` | `template()` |
+| `PhotoDisplay.js` | `template()` |
+| `EmojiInput.js` | `bindEvents()` delegation |
+| `CountdownTimer.js` | `bindEvents()`, `autoDispose(() => clearInterval(...))` |
+| `CustomLink.js` | `bindEvents()` |
 
 ### Step 2.5: Virtual scrolling (3 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `VirtualList.js` | Factory, IntersectionObserver + scroll listener | `bindEvents()`, `autoDispose` for observer disconnect |
-| `InfinateScrollContainer.js` | Factory, IntersectionObserver | `bindEvents()`, `autoDispose` for observer |
-| `ComponentList.js` | Factory, renders list of components | `mountChildren()` loop |
+| File | Change |
+|------|--------|
+| `VirtualList.js` | `bindEvents()`, `autoDispose` for observer disconnect |
+| `InfinateScrollContainer.js` | `bindEvents()`, `autoDispose` for observer |
+| `ComponentList.js` | `mountChildren()` loop |
 
 ### Step 2.6: Run tests, commit
 
@@ -214,69 +239,73 @@ Components with 1-6 children. Requires `mountChildren()` pattern and parent-chil
 
 ## Phase 3: Feed Components (40 files)
 
-Highest complexity — 3-8 children per component, event delegation, real-time updates.
+Highest complexity. Migrated in strict dependency order: fragments → cards → forms → containers.
 
 ### Step 3.1: Feed fragments (13 files)
 
-Leaf-level feed components used by PostCard and CommentBox.
+Leaf-level feed components. All children (UserCard, ListMenu, etc.) are already Phase 1-2 classes.
 
-| File | Current | Change |
-|------|---------|--------|
-| `PostHeader.js` | Factory, 1 child (UserCard) | `mountChildren()` |
-| `PostContent.js` | Factory, 1 child (PhotoDisplay) | `mountChildren()` |
-| `PostMenu.js` | Factory, 3 listeners (edit, delete, repost) | `bindEvents()` delegation `data-action` |
-| `PostStats.js` | Factory | `template()` |
-| `LikeToggle.js` | Factory, `data-action="like"` | `template()` with delegation-ready markup |
-| `DislikeToggle.js` | Factory, `data-action="dislike"` | Same |
-| `CommentToggle.js` | Factory, `data-action="comment"` | Same |
-| `ShareMenu.js` | Factory, 1 child (ListMenu) | `mountChildren()` |
-| `PostInteractions.js` | Factory, 5 children, delegation already exists | `mountChildren()` + delegated `bindEvents()` |
-| `ReplyInput.js` | Factory | `template()` + `bindEvents()` |
-| `ToggleFormSection.js` | Factory | `template()` + `bindEvents()` |
-| `ComboMenu.js` | Factory | `template()` + `bindEvents()` |
-| `FormControls.js` | Factory, 2 buttons | `bindEvents()` delegation |
+| File | Change |
+|------|--------|
+| `PostHeader.js` | `mountChildren()` — creates `new UserCard(...)`, tracks |
+| `PostContent.js` | `mountChildren()` — creates `new PhotoDisplay(...)` |
+| `PostMenu.js` | `bindEvents()` delegation `data-action` |
+| `PostStats.js` | `template()` |
+| `LikeToggle.js` | `template()` with `data-action="like"` |
+| `DislikeToggle.js` | `template()` with `data-action="dislike"` |
+| `CommentToggle.js` | `template()` with `data-action="comment"` |
+| `ShareMenu.js` | `mountChildren()` — creates `new ListMenu(...)` |
+| `PostInteractions.js` | `mountChildren()` (5 children), delegated `bindEvents()` |
+| `ReplyInput.js` | `template()` + `bindEvents()` |
+| `ToggleFormSection.js` | `template()` + `bindEvents()` |
+| `ComboMenu.js` | `template()` + `bindEvents()` |
+| `FormControls.js` | `bindEvents()` delegation |
 
 ### Step 3.2: Post card components (6 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `PostCard.js` | Factory, 4-8 children, root click listener | `mountChildren()`, `bindEvents()` delegation |
-| `PostCardBase.js` | Factory, base card variant | Same pattern |
-| `PostMessageCard.js` | Factory, 3 children | `mountChildren()` |
-| `PostReplyCard.js` | Factory, 4 children | `mountChildren()` |
-| `PostLoader.js` | Factory, 1 child (PostSkeleton) | `mountChildren()` |
-| `PostList.js` | Factory, uses VirtualList | `mountChildren()` creates VirtualList |
+All children are Phase 1-3.1 classes.
+
+| File | Change |
+|------|--------|
+| `PostCard.js` | `mountChildren()` (4-8 children), `bindEvents()` delegation |
+| `PostCardBase.js` | Same pattern |
+| `PostMessageCard.js` | `mountChildren()` (3 children) |
+| `PostReplyCard.js` | `mountChildren()` (4 children) |
+| `PostLoader.js` | `mountChildren()` — creates `new PostSkeleton()` |
+| `PostList.js` | `mountChildren()` — creates `new VirtualList(...)` |
 
 ### Step 3.3: Comment components (7 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `Comment.js` | Factory, 3 children | `mountChildren()` |
-| `CommentReply.js` | Factory, 3 children | `mountChildren()` |
-| `CommentPanel.js` | Factory, 1-N children (CommentList) | `mountChildren()` loop |
-| `CommentList.js` | Factory, renders list | `mountChildren()` |
-| `CommentControls.js` | Factory, 2-3 buttons | `bindEvents()` delegation |
-| `CommentForm.js` | Factory, 2 children | `mountChildren()` |
-| `CommentReplyForm.js` | Factory | `template()` + `bindEvents()` |
+| File | Change |
+|------|--------|
+| `Comment.js` | `mountChildren()` (3 children) |
+| `CommentReply.js` | `mountChildren()` (3 children) |
+| `CommentPanel.js` | `mountChildren()` loop (N CommentBox children) |
+| `CommentList.js` | `mountChildren()` loop |
+| `CommentControls.js` | `bindEvents()` delegation |
+| `CommentForm.js` | `mountChildren()` (2 children) |
+| `CommentReplyForm.js` | `template()` + `bindEvents()` |
 
 ### Step 3.4: Form components (6 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `CreatePostForm.js` | Factory, 6-8 children, modal overlay | `mountChildren()`, `bindEvents()` delegation |
-| `CreateCommentForm.js` | Factory, 4-5 children | `mountChildren()` |
-| `CreateRepostForm.js` | Factory, 3 children | `mountChildren()` |
-| `EditPostForm.js` | Factory, 4-5 children | `mountChildren()` |
-| `EditCommentForm.js` | Factory, 3 children | `mountChildren()` |
-| `PollForm.js` | Factory | `template()` + `bindEvents()` |
+| File | Change |
+|------|--------|
+| `CreatePostForm.js` | `mountChildren()` (6-8 children), `bindEvents()` delegation |
+| `CreateCommentForm.js` | `mountChildren()` (4-5 children) |
+| `CreateRepostForm.js` | `mountChildren()` (3 children) |
+| `EditPostForm.js` | `mountChildren()` (4-5 children) |
+| `EditCommentForm.js` | `mountChildren()` (3 children) |
+| `PollForm.js` | `template()` + `bindEvents()` |
 
 ### Step 3.5: Container components (3 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `FeedContainer.js` | Factory, 3-5 children, async data loading | `mountChildren()`, `autoDispose` for subscriptions |
-| `PostContainer.js` | Factory, wraps PostCard | `mountChildren()` |
-| `RepostCard.js` | Factory, 3 children | `mountChildren()` |
+All children are now BaseView classes.
+
+| File | Change |
+|------|--------|
+| `FeedContainer.js` | `mountChildren()` (3-5 children), `autoDispose` for subscriptions |
+| `PostContainer.js` | `mountChildren()` — creates `new PostCard(...)` |
+| `RepostCard.js` | `mountChildren()` (3 children) |
 
 ### Step 3.6: Run tests, commit
 
@@ -287,36 +316,34 @@ Leaf-level feed components used by PostCard and CommentBox.
 
 ## Phase 4: Chat Components (14 files)
 
-Real-time messaging — heavy event listener usage, WebSocket integration.
-
 ### Step 4.1: Chat sidebar (4 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `ChatSidebar.js` | Factory, 2 children | `mountChildren()` |
-| `ChatCard.js` | Factory, click listener | `bindEvents()` delegation |
-| `ChatQuery.js` | Factory, 1 child | `mountChildren()` |
-| `ChatQueryInput.js` | Factory, input listener | `bindEvents()` |
+| File | Change |
+|------|--------|
+| `ChatSidebar.js` | `mountChildren()` (2 children) |
+| `ChatCard.js` | `bindEvents()` delegation |
+| `ChatQuery.js` | `mountChildren()` (1 child) |
+| `ChatQueryInput.js` | `bindEvents()` |
 
 ### Step 4.2: Chat message components (8 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `ChatPanel.js` | Factory, 3-4 children, async data | `mountChildren()`, `autoDispose` |
-| `MessageList.js` | Factory, 1-N children (MessageBox) | `mountChildren()` loop |
-| `MessageBox.js` | Factory, 3 listeners (hover, delete) | `bindEvents()` delegation `data-action` |
-| `MessageInput.js` | Factory, 2 listeners (input, send) | `bindEvents()` delegation |
-| `ChatHeadline.js` | Factory, 1 child | `mountChildren()` |
-| `ChatMenu.js` | Factory, 4 listeners (mute, remove, block, report) | `bindEvents()` delegation `data-action` |
-| `ChatPlaceholder.js` | Factory | `template()` |
-| `Placeholder.js` | Factory | `template()` |
+| File | Change |
+|------|--------|
+| `ChatPanel.js` | `mountChildren()` (3-4 children), `autoDispose` |
+| `MessageList.js` | `mountChildren()` loop (N MessageBox children) |
+| `MessageBox.js` | `bindEvents()` delegation `data-action` |
+| `MessageInput.js` | `bindEvents()` delegation |
+| `ChatHeadline.js` | `mountChildren()` (1 child) |
+| `ChatMenu.js` | `bindEvents()` delegation `data-action` (mute, remove, block, report) |
+| `ChatPlaceholder.js` | `template()` |
+| `Placeholder.js` | `template()` |
 
 ### Step 4.3: Chat container and form (2 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `ChatContainer.js` | Factory, 1-2 children | `mountChildren()` |
-| `BatchSendForm.js` | Factory | `template()` + `bindEvents()` |
+| File | Change |
+|------|--------|
+| `ChatContainer.js` | `mountChildren()` (1-2 children) |
+| `BatchSendForm.js` | `template()` + `bindEvents()` |
 
 ### Step 4.4: Run tests, commit
 
@@ -327,59 +354,59 @@ Real-time messaging — heavy event listener usage, WebSocket integration.
 
 ## Phase 5: Auth, Navbar, Notification, Profile, Settings (27 files)
 
-Page-level containers — highest child counts (7-10), async data loading, overlay management.
+Page-level containers. All children are Phase 1-4 classes.
 
 ### Step 5.1: Auth components (4 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `AuthContainer.js` | Factory, 4-6 children, form switching | `mountChildren()` with dynamic panel swap |
-| `LoginForm.js` | Factory, 4-6 children, hook integration | `mountChildren()`, `autoDispose` for hook subscriptions |
-| `SignupForm.js` | Factory, 4-6 children | Same pattern |
-| `ActivationForm.js` | Factory, 3-4 children | `mountChildren()` |
+| File | Change |
+|------|--------|
+| `AuthContainer.js` | `mountChildren()` with dynamic panel swap (form switching via destroying old panel, creating new) |
+| `LoginForm.js` | `mountChildren()` (4-6 children), `autoDispose` for hook subscriptions |
+| `SignupForm.js` | Same pattern |
+| `ActivationForm.js` | `mountChildren()` (3-4 children) |
 
 ### Step 5.2: Navbar components (3 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `Navbar.js` | Factory, 6-7 children (5 NavItem + NavMenu) | `mountChildren()` |
-| `NavMenu.js` | Factory, 1 child (ListMenu) | `mountChildren()` |
-| `NavItem.js` | Factory, click listener | `bindEvents()` |
+| File | Change |
+|------|--------|
+| `Navbar.js` | `mountChildren()` (5 NavItem + NavMenu) |
+| `NavMenu.js` | `mountChildren()` (1 child ListMenu) |
+| `NavItem.js` | `bindEvents()` |
 
 ### Step 5.3: Notification components (6 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `NotificationContainer.js` | Factory, 2-4 children, async data | `mountChildren()`, `autoDispose` |
-| `NotificationList.js` | Factory, 1-N children | `mountChildren()` loop |
-| `NotificationCard.js` | Factory, 1-2 children, IntersectionObserver | `mountChildren()`, `autoDispose` for observer |
-| `FollowNotification.js` | Factory | `template()` + `bindEvents()` |
-| `CommentNotification.js` | Factory | `template()` + `bindEvents()` |
-| `PostNotification.js` | Factory | `template()` + `bindEvents()` |
+| File | Change |
+|------|--------|
+| `NotificationContainer.js` | `mountChildren()` (2-4 children), `autoDispose` |
+| `NotificationList.js` | `mountChildren()` loop (N notification children) |
+| `NotificationCard.js` | `mountChildren()` (1-2 children), `autoDispose` for IntersectionObserver |
+| `FollowNotification.js` | `template()` + `bindEvents()` |
+| `CommentNotification.js` | `template()` + `bindEvents()` |
+| `PostNotification.js` | `template()` + `bindEvents()` |
 
 ### Step 5.4: Profile components (11 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `ProfileContainer.js` | Factory, 7-10 children, async `Promise.all` | `mountChildren()`, `autoDispose` |
-| `UserProfileContainer.js` | Factory, 7-9 children, async data | Same |
-| `UserPostList.js` | Factory, 1 child (PostList) | `mountChildren()` |
-| `FollowSection.js` | Factory, 2 listeners (followings, followers counts) | `bindEvents()` delegation |
-| `UserConnections.js` | Factory, 1 child (UserQueryList) | `mountChildren()` |
-| `UserQueryList.js` | Factory, N children | `mountChildren()` loop |
-| `ProfileTabs.js` | Factory, tab switching with panel swap | `bindEvents()` delegation, `renderPanel()` destroys old |
-| `UserProfileTabs.js` | Factory, tab switching | Same pattern |
-| `SearchBar.js` | Factory, input listener | `bindEvents()` |
-| `UserDetailsSection.js` | Factory, 1 child (UserCard) | `mountChildren()` |
-| `ProfileControls.js` | Factory, 2 buttons | `bindEvents()` delegation |
+| File | Change |
+|------|--------|
+| `ProfileContainer.js` | `mountChildren()` (7-10 children), `autoDispose` for async data |
+| `UserProfileContainer.js` | `mountChildren()` (7-9 children), `autoDispose` |
+| `UserPostList.js` | `mountChildren()` — creates `new PostList(...)` |
+| `FollowSection.js` | `bindEvents()` delegation (followings, followers counts) |
+| `UserConnections.js` | `mountChildren()` — creates `new UserQueryList(...)` |
+| `UserQueryList.js` | `mountChildren()` loop |
+| `ProfileTabs.js` | `bindEvents()` delegation, `renderPanel()` destroys old / creates new |
+| `UserProfileTabs.js` | Same pattern |
+| `SearchBar.js` | `bindEvents()` |
+| `UserDetailsSection.js` | `mountChildren()` — creates `new UserCard(...)` |
+| `ProfileControls.js` | `bindEvents()` delegation |
 
 ### Step 5.5: Settings components (3 files)
 
-| File | Current | Change |
-|------|---------|--------|
-| `SettingContainer.js` | Factory, 3-5 children, tab switching | `mountChildren()`, `bindEvents()` |
-| `SettingsPanel.js` | Factory, form fields | `template()` + `bindEvents()` |
-| `ProfilePhotoModifier.js` | Factory, file input + preview | `bindEvents()` delegation |
+| File | Change |
+|------|--------|
+| `SettingContainer.js` | `mountChildren()` (3-5 children), `bindEvents()` |
+| `SettingsPanel.js` | `template()` + `bindEvents()` |
+| `ProfilePhotoModifier.js` | `bindEvents()` delegation |
 
 ### Step 5.6: Run tests, commit
 
@@ -394,22 +421,18 @@ Page-level containers — highest child counts (7-10), async data loading, overl
 
 - Delete `src/core/BaseComponent.js` (replaced by BaseView)
 - Delete `src/core/Signal.js` (unused)
-- Delete `src/core/delegation.js` (delegation now built into BaseView pattern)
+- Delete `src/core/delegation.js` (delegation now built into BaseView pattern via `bindEvents()`)
 - Remove unused imports of old utilities
 
-### Step 6.2: Remove the adapter
-
-- Remove `toFactory()` adapter once all components are migrated
-- Verify no factory-function components remain
-
-### Step 6.3: Final audit
+### Step 6.2: Final audit
 
 - Run `npm run build` — zero warnings
 - Run `jest` — all tests pass
 - Grep for remaining `export function` in `src/components/` — should be zero
 - Grep for remaining `document.createElement` that should use `template()` — flag for review
+- Grep for remaining manual `root = null` / `root?.remove()` — should be zero
 
-### Step 6.4: Commit
+### Step 6.3: Commit
 
 - `refactor(cleanup): remove dead BaseComponent, Signal, delegation, and factory-function remnants`
 
@@ -475,7 +498,7 @@ export class MyComponent extends BaseView {
   }
 
   mountChildren() {
-    const label = this.element.querySelector('.my-component__label');
+    const label = this.$('.my-component__label');
     label.textContent = this.props.prop;
 
     const child = new SomeChild({ data: this.props.prop });
@@ -499,6 +522,7 @@ export class MyComponent extends BaseView {
 - No manual `root` variable — `this.element` is the root
 - No manual `handler` cleanup — `destroy()` handles it recursively
 - No manual child tracking — `this.children.push(child)` does it
+- No manual `removeEventListener` — `destroy()` cleans all listeners on `this.element`
 - `template()` returns HTML string (parsed once via `<template>` tag cloning)
 - `bindEvents()` attaches to `this.element` (event delegation ready)
 
@@ -512,7 +536,7 @@ export class MyComponent extends BaseView {
 | Memory leaks from forgotten cleanup | BaseView's `destroy()` recursively cleans children + disposers |
 | Performance regression from template parsing | `<template>` cloning is faster than `createElement` chains |
 | Incomplete migration leaving mixed patterns | Phase 6 audit greps for remaining `export function` in components |
-| Router breaking during migration | Phase 0 adds adapter for backward compatibility |
+| Parent migrated before child | Enforced by dependency order: phases go bottom-up, steps within each phase go leaf-first |
 
 ---
 
@@ -520,14 +544,14 @@ export class MyComponent extends BaseView {
 
 | Phase | Components | Risk | Est. Effort |
 |-------|-----------|------|-------------|
-| Phase 0: Foundation | 1 (BaseView) | Low | 1 step |
+| Phase 0: Foundation | 1 (BaseView) | Low | 3 steps |
 | Phase 1: Shared leaf | 26 | Low | 5 steps |
 | Phase 2: Shared composite | 22 | Low-Med | 6 steps |
 | Phase 3: Feed | 40 | Medium | 6 steps |
 | Phase 4: Chat | 14 | Medium | 4 steps |
 | Phase 5: Pages | 27 | Medium | 6 steps |
-| Phase 6: Cleanup | — | Low | 4 steps |
-| **Total** | **132** | | **32 steps** |
+| Phase 6: Cleanup | — | Low | 3 steps |
+| **Total** | **132** | | **33 steps** |
 
 ---
 
@@ -537,6 +561,7 @@ export class MyComponent extends BaseView {
 - [ ] Zero `export function` in `src/components/`
 - [ ] Zero manual `removeEventListener` calls in `src/components/`
 - [ ] Zero manual `root = null` / `root?.remove()` in `src/components/`
+- [ ] Zero backward-compatible adapters or compatibility layers
 - [ ] `npm run build` succeeds with zero warnings
 - [ ] `jest` passes all tests
 - [ ] `BaseComponent.js`, `Signal.js`, `delegation.js` deleted
