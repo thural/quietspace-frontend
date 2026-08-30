@@ -1,10 +1,9 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {deletePost} from "@/services/data/usePostData";
-import useNavigation from "../shared/useNavigation";
+import { navigatePath } from "../shared/useNavigation.js";
 
 export const useRepost = (repost) => {
     const signedUser = getSignedUserElseThrow();
-    const { navigatePath } = useNavigation();
     const repostId = repost.id;
 
     const isMutable = signedUser?.role.toUpperCase() === "ADMIN" || repost?.userId === signedUser?.id;

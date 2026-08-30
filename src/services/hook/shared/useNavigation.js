@@ -1,13 +1,13 @@
-import {useNavigate} from "react-router-dom";
+import { emit, EVENT } from '@/core/EventBus.js';
 
-const useNavigation = () => {
-    const navigate = useNavigate();
-
-    const navigatePath = (path) => {
-        navigate(path);
-    };
-
-    return { navigatePath }
+/**
+ * Navigate to a path using the History API + EventBus.
+ * @param {string} path - The target URL path
+ */
+export function navigatePath(path) {
+  window.history.pushState({}, '', path);
+  window.dispatchEvent(new PopStateEvent('popstate'));
+  emit(EVENT.ROUTE_NAVIGATE, path);
 }
 
-export default useNavigation
+export default navigatePath;

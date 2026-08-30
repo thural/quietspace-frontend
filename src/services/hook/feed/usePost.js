@@ -3,12 +3,11 @@ import {ContentType} from "@/api/schemas/common";
 import {ReactionType} from "@/api/schemas/reaction";
 import {getComments} from "@/services/data/useCommentData";
 import {deletePost} from "@/services/data/usePostData";
-import useNavigation from "../shared/useNavigation";
+import { navigatePath } from "../shared/useNavigation.js";
 import {useReaction} from "./useReaction";
 
 export const usePost = (post) => {
     const signedUser = getSignedUserElseThrow();
-    const { navigatePath } = useNavigation();
     const postId = post.id;
 
     const handleNavigation = (e) => {
