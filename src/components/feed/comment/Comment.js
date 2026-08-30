@@ -1,83 +1,72 @@
-import Overlay from "@/components/shared/Overlay";
-import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
-import EmojiText from "@/components/shared/EmojiText";
-import { useComment } from "@/services/hook/feed/useComment";
-import CreateCommentForm from "../form/CreateCommentForm";
-import CommentControls from "./CommentControls";
+import { BaseView } from '@/core/BaseView';
+import { OverlayView } from '@/components/shared/Overlay';
+import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { EmojiTextView } from '@/components/shared/EmojiText';
+import { useComment } from '@/services/hook/feed/useComment';
+import CreateCommentForm from '../form/CreateCommentForm';
+import { CommentControlsView } from './CommentControls';
 
 /**
- * CommentBox - Comment display component
- * @param {Object} options
- * @param {Object} options.comment - Comment data
- * @param {Object} [options.repliedComment] - Replied comment
- * @returns {{ mount: Function, destroy: Function }}
+ * CommentBoxView - Comment display component
  */
-export function CommentBox({ comment = null, repliedComment = null } = {}) {
-  let root = null;
-  const childInstances = [];
+export class CommentBoxView extends BaseView {
+  constructor({ comment = null, repliedComment = null } = {}) {
+    super({ comment, repliedComment });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'padding:0.5rem;margin:0.5rem 0;';
+  template() {
+    return `<div class="comment-box" style="padding:0.5rem;margin:0.5rem 0;"></div>`;
+  }
 
-      const {
-        user,
-        commentFormView,
-        handleDeleteComment,
-        handleLikeToggle,
-        toggleCommentForm,
-        isLiked,
-      } = useComment(comment);
+  mountChildren() {
+    const {
+      user, commentFormView, handleDeleteComment,
+      handleLikeToggle, toggleCommentForm, isLiked,
+    } = useComment(this.props.comment);
 
-      const mainEl = document.createElement('div');
-      mainEl.style.cssText = 'display:flex;gap:0.5rem;';
+    const mainEl = document.createElement('div');
+    mainEl.style.cssText = 'display:flex;gap:0.5rem;';
 
-      const avatar = UserAvatarPhoto({ userId: comment.userId, size: '2rem' });
-      avatar.mount(mainEl);
-      childInstances.push(avatar);
+    const avatar = new UserAvatarPhotoView({ userId: this.props.comment.userId, size: '2rem' });
+    mainEl.appendChild(avatar.render());
+    this.children.push(avatar);
 
-      const commentEl = document.createElement('div');
-      commentEl.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;';
+    const commentEl = document.createElement('div');
+    commentEl.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;';
 
-      const textEl = document.createElement('div');
-      textEl.style.cssText = 'display:inline-block;margin:0;padding:0 10px;width:fit-content;position:relative;box-sizing:border-box;background:#f5f5f5;border-radius:0rem 1rem 1rem 1rem;';
+    const textEl = document.createElement('div');
+    textEl.style.cssText = 'display:inline-block;margin:0;padding:0 10px;width:fit-content;position:relative;box-sizing:border-box;background:#f5f5f5;border-radius:0rem 1rem 1rem 1rem;';
 
-      const emojiText = EmojiText({ text: comment.text });
-      emojiText.mount(textEl);
-      childInstances.push(emojiText);
+    const emojiText = new EmojiTextView({ text: this.props.comment.text });
+    textEl.appendChild(emojiText.render());
+    this.children.push(emojiText);
 
-      commentEl.appendChild(textEl);
+    commentEl.appendChild(textEl);
 
-      const controls = CommentControls({
-        isOwner: comment.userId === user.id,
-        isLiked,
-        handleLike: handleLikeToggle,
-        handleReply: toggleCommentForm,
-        hanldeDelete: handleDeleteComment
-      });
-      controls.mount(commentEl);
-      childInstances.push(controls);
+    const controls = new CommentControlsView({
+      isOwner: this.props.comment.userId === user.id,
+      isLiked, handleLike: handleLikeToggle, handleReply: toggleCommentForm,
+      hanldeDelete: handleDeleteComment,
+    });
+    commentEl.appendChild(controls.render());
+    this.children.push(controls);
 
-      mainEl.appendChild(commentEl);
-      root.appendChild(mainEl);
+    mainEl.appendChild(commentEl);
+    this.element.appendChild(mainEl);
 
-      if (commentFormView) {
-        const commentForm = CreateCommentForm({ postItem: comment });
-        commentForm.mount(root);
-        childInstances.push(commentForm);
-      }
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      childInstances.length = 0;
+    if (commentFormView) {
+      const commentForm = new CreateCommentForm({ postItem: this.props.comment });
+      this.element.appendChild(commentForm.render());
+      this.children.push(commentForm);
     }
+  }
+}
+
+export function CommentBox(props) {
+  const instance = new CommentBoxView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

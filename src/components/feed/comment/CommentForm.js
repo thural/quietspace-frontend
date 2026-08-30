@@ -1,42 +1,39 @@
-import { useCommentForm } from "@/services/hook/feed/useCommentForm";
-import EmojiInput from "@/components/shared/EmojiInput";
+import { BaseView } from '@/core/BaseView';
+import { useCommentForm } from '@/services/hook/feed/useCommentForm';
+import { EmojiInputView } from '@/components/shared/EmojiInput';
 
 /**
- * CommentForm - Comment input form
- * @param {Object} options
- * @param {string|number} options.postId - Post ID
- * @returns {{ mount: Function, destroy: Function }}
+ * CommentFormView - Comment input form
  */
-export function CommentForm({ postId = null } = {}) {
-  let root = null;
-  let emojiInstance = null;
+export class CommentFormView extends BaseView {
+  constructor({ postId = null } = {}) {
+    super({ postId });
+  }
 
+  template() {
+    return `<form class="comment-form" style="display:flex;flex-direction:column;gap:1rem;width:100%;"></form>`;
+  }
+
+  mountChildren() {
+    const data = useCommentForm(this.props.postId);
+    const { commentInput, handleEmojiInput, handleSubmit } = data;
+
+    const emoji = new EmojiInputView({
+      value: commentInput.text,
+      onChange: handleEmojiInput,
+      onEnter: handleSubmit,
+      placeholder: 'type a comment',
+    });
+    this.element.appendChild(emoji.render());
+    this.children.push(emoji);
+  }
+}
+
+export function CommentForm(props) {
+  const instance = new CommentFormView(props);
   return {
-    mount(container) {
-      root = document.createElement('form');
-      root.style.cssText = 'display:flex;flex-direction:column;gap:1rem;width:100%;';
-
-      const data = useCommentForm(postId);
-      const { commentInput, handleEmojiInput, handleSubmit } = data;
-
-      emojiInstance = EmojiInput({
-        value: commentInput.text,
-        onChange: handleEmojiInput,
-        onEnter: handleSubmit,
-        placeholder: 'type a comment'
-      });
-      emojiInstance.mount(root);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      emojiInstance?.destroy();
-      root?.remove();
-      root = null;
-      emojiInstance = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

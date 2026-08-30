@@ -1,48 +1,41 @@
-import CommentBox from "./Comment";
+import { BaseView } from '@/core/BaseView';
+import { CommentBoxView } from './Comment';
 
 /**
- * CommentList - List of comments
- * @param {Object} options
- * @param {Array} [options.comments] - Comments array
- * @param {string|number} options.postId - Post ID
- * @returns {{ mount: Function, destroy: Function }}
+ * CommentListView - List of comments
  */
-export function CommentList({ comments = null, postId = null } = {}) {
-  let root = null;
-  const childInstances = [];
+export class CommentListView extends BaseView {
+  constructor({ comments = null, postId = null } = {}) {
+    super({ comments, postId });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
+  template() {
+    return `<div class="comment-list"></div>`;
+  }
 
-      if (!comments) {
-        container.appendChild(root);
-        return root;
+  mountChildren() {
+    if (!this.props.comments) return;
+
+    this.props.comments.forEach(comment => {
+      if (!comment.parentId) {
+        const commentBox = new CommentBoxView({ comment });
+        this.element.appendChild(commentBox.render());
+        this.children.push(commentBox);
+      } else {
+        const repliedComment = this.props.comments.find(c => c.id === comment.parentId);
+        const commentBox = new CommentBoxView({ comment, repliedComment });
+        this.element.appendChild(commentBox.render());
+        this.children.push(commentBox);
       }
+    });
+  }
+}
 
-      comments.forEach(comment => {
-        if (!comment.parentId) {
-          const commentBox = CommentBox({ comment });
-          commentBox.mount(root);
-          childInstances.push(commentBox);
-        } else {
-          const repliedComment = comments.find(c => c.id === comment.parentId);
-          const commentBox = CommentBox({ comment, repliedComment });
-          commentBox.mount(root);
-          childInstances.push(commentBox);
-        }
-      });
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      childInstances.length = 0;
-    }
+export function CommentList(props) {
+  const instance = new CommentListView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
