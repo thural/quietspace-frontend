@@ -6,6 +6,8 @@ import PostStats from "./PostStats";
 
 /**
  * PostInteractions - Post interaction controls
+ * Uses a single delegated event listener on the root element.
+ * Child toggles use data-action attributes instead of individual listeners.
  * @param {Object} options
  * @param {Object} options.post - Post data
  * @param {number} options.commentCount - Comment count
@@ -24,19 +26,20 @@ export function PostInteractions({ post = null, commentCount = 0, hasCommented =
   let commentInstance = null;
   let shareInstance = null;
   let statsInstance = null;
+  let delegatedHandler = null;
 
   return {
     mount(container) {
       root = document.createElement('div');
       root.className = 'flex items-center gap-2';
 
-      likeInstance = LikeToggle({ userReaction: post?.userReaction, handleLike });
+      likeInstance = LikeToggle({ userReaction: post?.userReaction });
       likeInstance.mount(root);
 
-      dislikeInstance = DislikeToggle({ userReaction: post?.userReaction, handleDislike });
+      dislikeInstance = DislikeToggle({ userReaction: post?.userReaction });
       dislikeInstance.mount(root);
 
-      commentInstance = CommentToggle({ hasCommented, toggleForm: toggleCommentForm });
+      commentInstance = CommentToggle({ hasCommented });
       commentInstance.mount(root);
 
       shareInstance = ShareMenu({ handleShareClick: toggleShareForm, handleRepostClick: toggleRepostForm });
@@ -45,11 +48,22 @@ export function PostInteractions({ post = null, commentCount = 0, hasCommented =
       statsInstance = PostStats({ post, commentCount });
       statsInstance.mount(root);
 
+      delegatedHandler = (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        if (action === 'like') handleLike?.(e);
+        else if (action === 'dislike') handleDislike?.(e);
+        else if (action === 'comment') toggleCommentForm?.(e);
+      };
+      root.addEventListener('click', delegatedHandler);
+
       container.appendChild(root);
       return root;
     },
 
     destroy() {
+      if (root && delegatedHandler) root.removeEventListener('click', delegatedHandler);
       likeInstance?.destroy();
       dislikeInstance?.destroy();
       commentInstance?.destroy();
@@ -57,6 +71,7 @@ export function PostInteractions({ post = null, commentCount = 0, hasCommented =
       statsInstance?.destroy();
       root?.remove();
       root = null;
+      delegatedHandler = null;
     }
   };
 }
