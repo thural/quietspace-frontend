@@ -20,7 +20,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@alihesari/emoji-picker": "^0.1.2",
     "axios": "1.18.1",
     "date-fns": "^4.4.0",
     "dayjs": "^1.11.21",
@@ -39,6 +38,7 @@
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.4.1",
     "postcss": "^8.5.19",
+    "ts-jest": "^29.4.4",
     "vite": "^7.3.6",
     "vite-plugin-remove-console": "^2.2.0",
     "vitest": "^4.1.10"
