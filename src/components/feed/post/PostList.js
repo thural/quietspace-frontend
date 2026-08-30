@@ -1,9 +1,13 @@
 import PostSkeleton from "@/components/shared/PostSkeleton";
+import VirtualList from "@/components/shared/VirtualList";
 import RepostCard from "../repost/RepostCard";
 import PostCard from "./PostCard";
 
+const POST_ITEM_HEIGHT = 200;
+
 /**
  * PostListBox - List of posts or loading skeletons
+ * Uses VirtualList for efficient rendering of large lists.
  * @param {Object} options
  * @param {Array} options.posts - Posts array
  * @param {boolean} options.isLoading - Is loading
@@ -11,11 +15,12 @@ import PostCard from "./PostCard";
  */
 export function PostListBox({ posts = [], isLoading = false } = {}) {
   let root = null;
-  const childInstances = [];
+  let childInstance = null;
 
   return {
     mount(container) {
       root = document.createElement('div');
+      root.className = 'feed__list';
 
       if (isLoading || !posts || posts.length === 0) {
         const placeholderHeight = 75;
@@ -23,24 +28,23 @@ export function PostListBox({ posts = [], isLoading = false } = {}) {
 
         for (let i = 0; i < numPlaceholders; i++) {
           const skeleton = PostSkeleton();
-          skeleton.mount(root);
-          childInstances.push(skeleton);
+          const wrapper = document.createElement('div');
+          skeleton.mount(wrapper);
+          root.appendChild(wrapper);
         }
       } else {
-        posts.forEach(post => {
-          const wrapper = document.createElement('div');
-          let instance;
-
-          if (!post.repost) {
-            instance = PostCard({ post });
-          } else {
-            instance = RepostCard({ post });
-          }
-
-          instance.mount(wrapper);
-          root.appendChild(wrapper);
-          childInstances.push(instance);
+        childInstance = VirtualList({
+          items: posts,
+          itemHeight: POST_ITEM_HEIGHT,
+          bufferSize: 5,
+          renderItem: (post) => {
+            if (!post.repost) {
+              return PostCard({ post });
+            }
+            return RepostCard({ post });
+          },
         });
+        childInstance.mount(root);
       }
 
       container.appendChild(root);
@@ -48,10 +52,10 @@ export function PostListBox({ posts = [], isLoading = false } = {}) {
     },
 
     destroy() {
-      childInstances.forEach(c => c.destroy?.());
+      childInstance?.destroy();
       root?.remove();
       root = null;
-      childInstances.length = 0;
+      childInstance = null;
     }
   };
 }

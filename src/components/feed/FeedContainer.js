@@ -60,7 +60,7 @@ export function FeedContainer() {
       childInstances.push(toggleSection);
 
       const hr = document.createElement('hr');
-      hr.style.cssText = 'border:none;height:0.1px;background-color:#e9ecef;margin:1rem 0;';
+      hr.className = 'divider';
       containerEl.appendChild(hr);
 
       const scrollContainer = InfinateScrollContainer({
