@@ -1,65 +1,35 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * InputStyled - A styled input wrapper
- * @param {Object} options
- * @param {string} [options.placeholder] - Placeholder text
- * @param {Function} [options.onKeyDown] - Key down handler
- * @param {Function} [options.onFocus] - Focus handler
- * @param {Function} [options.onChange] - Change handler
- * @param {Function} [options.onBlur] - Blur handler
- * @returns {{ mount: Function, destroy: Function }}
+ * InputStyledView - A styled input wrapper
  */
-export function InputStyled({
-  placeholder = '',
-  onKeyDown = null,
-  onFocus = null,
-  onChange = null,
-  onBlur = null
-} = {}) {
-  let root = null;
-  let inputEl = null;
-  const listeners = {};
+export class InputStyledView extends BaseView {
+  constructor({ placeholder = '', onKeyDown = null, onFocus = null, onChange = null, onBlur = null } = {}) {
+    super({ placeholder, onKeyDown, onFocus, onChange, onBlur });
+  }
 
+  template() {
+    return `<div class="input-styled" style="width:100%;"><input class="input-styled__input" style="width:100%;padding:0.75rem;height:1.8rem;background:#e9ecef;border:1px solid #dcdcdc;border-radius:10px;" /></div>`;
+  }
+
+  mountChildren() {
+    this.$('.input-styled__input').placeholder = this.props.placeholder;
+  }
+
+  bindEvents() {
+    const input = this.$('.input-styled__input');
+    if (this.props.onKeyDown) input.addEventListener('keydown', (e) => this.props.onKeyDown(e));
+    if (this.props.onFocus) input.addEventListener('focus', (e) => this.props.onFocus(e));
+    if (this.props.onChange) input.addEventListener('change', (e) => this.props.onChange(e));
+    if (this.props.onBlur) input.addEventListener('blur', (e) => this.props.onBlur(e));
+  }
+}
+
+export function InputStyled(props) {
+  const instance = new InputStyledView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.width = '100%';
-
-      inputEl = document.createElement('input');
-      inputEl.placeholder = placeholder;
-      inputEl.style.cssText = 'width:100%;padding:0.75rem;height:1.8rem;background:#e9ecef;border:1px solid #dcdcdc;border-radius:10px;';
-
-      if (onKeyDown) {
-        listeners.keydown = (e) => onKeyDown(e);
-        inputEl.addEventListener('keydown', listeners.keydown);
-      }
-      if (onFocus) {
-        listeners.focus = (e) => onFocus(e);
-        inputEl.addEventListener('focus', listeners.focus);
-      }
-      if (onChange) {
-        listeners.change = (e) => onChange(e);
-        inputEl.addEventListener('change', listeners.change);
-      }
-      if (onBlur) {
-        listeners.blur = (e) => onBlur(e);
-        inputEl.addEventListener('blur', listeners.blur);
-      }
-
-      root.appendChild(inputEl);
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (inputEl) {
-        Object.entries(listeners).forEach(([event, handler]) => {
-          inputEl.removeEventListener(event, handler);
-        });
-      }
-      root?.remove();
-      root = null;
-      inputEl = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
