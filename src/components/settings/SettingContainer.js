@@ -1,35 +1,71 @@
-import Typography from '../shared/Typography.js';
-import SwitchStyled from '../shared/SwitchStyled.js';
-import SettingsPanel from './SettingsPanel.js';
-import ProfilePhotoModifier from './ProfilePhotoModifier.js';
-import DefaultContainer from '../shared/DefaultContainer.js';
+import { BaseView } from '@/core/BaseView';
+import { TypographyView } from '../shared/Typography.js';
+import { SwitchStyledView } from '../shared/SwitchStyled.js';
+import { SettingsPanelView } from './SettingsPanel.js';
+import { ProfilePhotoModifierView } from './ProfilePhotoModifier.js';
+import { DefaultContainerView } from '../shared/DefaultContainer.js';
 import useProfileSettings from '@/services/hook/profile/useProfileSettings.js';
 
 const PRIVACY_DESCRIPTION = 'When enabled, only approved followers can see your posts.';
 
-/**
- * SettingContainer - Settings page with tabs
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function SettingContainer() {
-  let root = null;
-  let panelInstances = [];
-  let currentTab = 'profile';
+export class SettingContainerView extends BaseView {
+  constructor() {
+    super();
+    this._error = null;
+    this._currentTab = 'profile';
+    this._panelInstances = [];
+    try {
+      this._data = useProfileSettings();
+    } catch (error) {
+      this._error = error;
+    }
+  }
 
-  try {
-    const { settings, isPending, handleChange, handleSwitchChange, handleSubmit } = useProfileSettings();
+  template() {
+    return `<div class="setting-container" style="max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;">
+      <div class="tab-bar" style="display:flex;gap:0.5rem;margin:1rem 0;flex-wrap:wrap;"></div>
+      <div class="settings-content"></div>
+    </div>`;
+  }
 
-    function renderTabContent(tab) {
+  render() {
+    if (this._error) {
+      this.element = document.createElement('div');
+      this.element.textContent = `Error loading settings: ${this._error.message}`;
+      return this.element;
+    }
+    return super.render();
+  }
+
+  mountChildren() {
+    if (this._error) return;
+    const { settings, isPending, handleChange, handleSwitchChange, handleSubmit } = this._data;
+
+    const heading = new TypographyView({ type: 'h2', textContent: 'settings' });
+    this.element.insertBefore(heading.render(), this.$('.tab-bar'));
+    this.children.push(heading);
+
+    const tabBar = this.$('.tab-bar');
+    const content = this.$('.settings-content');
+
+    const tabs = ['profile', 'privacy', 'mentions', 'sharing', 'replies', 'blocking'];
+
+    const refreshContent = () => {
+      content.textContent = '';
+      this._panelInstances.forEach(i => i.destroy());
+      this._panelInstances = [];
+
       const panel = document.createElement('div');
       panel.style.cssText = 'padding:1rem;';
 
-      if (tab === 'profile') {
-        const photoModifier = ProfilePhotoModifier();
-        photoModifier.mount(panel);
-        panelInstances.push(photoModifier);
+      if (this._currentTab === 'profile') {
+        const photoModifier = new ProfilePhotoModifierView();
+        panel.appendChild(photoModifier.render());
+        this._panelInstances.push(photoModifier);
 
-        const bioLabel = Typography({ type: 'h4', textContent: 'Bio' });
-        bioLabel.mount(panel);
+        const bioLabel = new TypographyView({ type: 'h4', textContent: 'Bio' });
+        panel.appendChild(bioLabel.render());
+        this._panelInstances.push(bioLabel);
 
         const bioInput = document.createElement('textarea');
         bioInput.name = 'bio';
@@ -37,87 +73,51 @@ export function SettingContainer() {
         bioInput.style.cssText = 'width:100%;min-height:5rem;padding:0.75rem;border-radius:1rem;border:1px solid #dcdcdc;background:#fafafa;';
         bioInput.addEventListener('change', (e) => handleChange({ target: { name: 'bio', value: e.target.value } }));
         panel.appendChild(bioInput);
-      } else if (tab === 'privacy') {
-        const privacyPanel = SettingsPanel({ label: 'Privacy Settings', isPending, handleSubmit });
-        privacyPanel.mount(panel);
-        panelInstances.push(privacyPanel);
+      } else if (this._currentTab === 'privacy') {
+        const privacyPanel = new SettingsPanelView({ label: 'Privacy Settings', isPending, handleSubmit });
+        panel.appendChild(privacyPanel.render());
+        this._panelInstances.push(privacyPanel);
 
-        const toggle = SwitchStyled({
+        const toggle = new SwitchStyledView({
           checked: settings?.isPrivateAccount || false,
           handleChange: handleSwitchChange,
           label: PRIVACY_DESCRIPTION
         });
-        toggle.mount(panel);
-        panelInstances.push(toggle);
+        panel.appendChild(toggle.render());
+        this._panelInstances.push(toggle);
       } else {
         const placeholder = document.createElement('p');
-        placeholder.textContent = `${tab} settings`;
+        placeholder.textContent = `${this._currentTab} settings`;
         placeholder.style.textAlign = 'center';
         panel.appendChild(placeholder);
       }
 
-      return panel;
-    }
+      content.appendChild(panel);
+    };
 
-    return {
-      mount(container) {
-        root = document.createElement('div');
-        root.style.cssText = 'max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;';
-
-        root.appendChild(Typography({ type: 'h2', textContent: 'settings' }).mount(root));
-
-        const tabs = ['profile', 'privacy', 'mentions', 'sharing', 'replies', 'blocking'];
-        const tabBar = document.createElement('div');
-        tabBar.style.cssText = 'display:flex;gap:0.5rem;margin:1rem 0;flex-wrap:wrap;';
-
-        tabs.forEach(tab => {
-          const btn = document.createElement('button');
-          btn.textContent = tab.charAt(0).toUpperCase() + tab.slice(1);
-          btn.style.cssText = `padding:0.5rem 1rem;border:1px solid #dcdcdc;background:${tab === currentTab ? '#333' : '#fafafa'};color:${tab === currentTab ? '#fff' : '#333'};border-radius:0.5rem;cursor:pointer;text-transform:capitalize;`;
-          btn.addEventListener('click', () => {
-            currentTab = tab;
-            refreshContent();
-          });
-          tabBar.appendChild(btn);
-        });
-        root.appendChild(tabBar);
-
-        const content = document.createElement('div');
-        content.className = 'settings-content';
-        root.appendChild(content);
-
-        function refreshContent() {
-          content.textContent = '';
-          panelInstances.forEach(i => i.destroy());
-          panelInstances = [];
-          const tabContent = renderTabContent(currentTab);
-          content.appendChild(tabContent);
-        }
-
+    tabs.forEach(tab => {
+      const btn = document.createElement('button');
+      btn.textContent = tab.charAt(0).toUpperCase() + tab.slice(1);
+      btn.style.cssText = `padding:0.5rem 1rem;border:1px solid #dcdcdc;background:${tab === this._currentTab ? '#333' : '#fafafa'};color:${tab === this._currentTab ? '#fff' : '#333'};border-radius:0.5rem;cursor:pointer;text-transform:capitalize;`;
+      btn.addEventListener('click', () => {
+        this._currentTab = tab;
         refreshContent();
-        container.appendChild(root);
-        return root;
-      },
+      });
+      tabBar.appendChild(btn);
+    });
 
-      destroy() {
-        panelInstances.forEach(i => i.destroy());
-        panelInstances = [];
-        root?.remove();
-        root = null;
-      }
-    };
-  } catch (error) {
-    console.error(error);
-    return {
-      mount(container) {
-        root = document.createElement('div');
-        root.textContent = `Error loading settings: ${error.message}`;
-        container.appendChild(root);
-        return root;
-      },
-      destroy() { root?.remove(); root = null; }
-    };
+    refreshContent();
+  }
+
+  destroy() {
+    this._panelInstances.forEach(i => i.destroy());
+    this._panelInstances = [];
+    super.destroy();
   }
 }
 
+export function SettingContainer() {
+  const instance = new SettingContainerView();
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default SettingContainer;

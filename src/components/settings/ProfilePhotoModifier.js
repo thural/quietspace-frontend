@@ -1,93 +1,84 @@
+import { BaseView } from '@/core/BaseView';
 import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
 import { uploadProfilePhoto } from '@/services/data/useUserData.js';
-import UserCard from '../shared/UserCard.js';
-import LightButton from '../shared/buttons/LightButton.js';
-import Overlay from '../shared/Overlay.js';
-import ModalStyled from '../shared/ModalStyled.js';
-import Typography from '../shared/Typography.js';
-import HiddenFileInput from '../shared/HiddenFileInput.js';
-import Clickable from '../shared/Clickable.js';
+import { UserCardView } from '../shared/UserCard.js';
+import { LightButtonView } from '../shared/buttons/LightButton.js';
+import { OverlayView } from '../shared/Overlay.js';
+import { ModalStyledView } from '../shared/ModalStyled.js';
+import { TypographyView } from '../shared/Typography.js';
+import { HiddenFileInputView } from '../shared/HiddenFileInput.js';
+import { ClickableView } from '../shared/Clickable.js';
 
-/**
- * ProfilePhotoModifier - Upload/change profile photo
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function ProfilePhotoModifier() {
-  let root = null;
-  let userCardInstance = null;
-  let changeBtn = null;
-  let overlayInstance = null;
-  let modalInstance = null;
-  let modalVisible = false;
-
-  const signedUser = getSignedUserElseThrow();
-
-  function handleModalToggle() {
-    modalVisible = !modalVisible;
-    refreshOverlay();
+export class ProfilePhotoModifierView extends BaseView {
+  constructor() {
+    super();
+    this._modalVisible = false;
+    this._modalInstance = null;
+    this._signedUser = getSignedUserElseThrow();
   }
 
-  function handleFileChange(e) {
+  template() {
+    return `<div class="profile-photo-modifier" style="display:flex;flex-direction:column;gap:1rem;padding:1rem;">
+      <div class="modal-container"></div>
+    </div>`;
+  }
+
+  mountChildren() {
+    const userCard = new UserCardView({ userId: this._signedUser.id, isDisplayEmail: true });
+    this.element.insertBefore(userCard.render(), this.element.firstChild);
+    this.children.push(userCard);
+
+    const btn = new LightButtonView({ name: 'change photo', handleClick: () => this._handleModalToggle() });
+    this.element.insertBefore(btn.render(), this.$('.modal-container'));
+    this.children.push(btn);
+  }
+
+  _handleModalToggle() {
+    this._modalVisible = !this._modalVisible;
+    this._refreshOverlay();
+  }
+
+  _handleFileChange(e) {
     if (!e.target.files) return;
     const formData = new FormData();
     formData.append('image', e.target.files[0]);
     uploadProfilePhoto(formData);
   }
 
-  function refreshOverlay() {
-    if (modalVisible) {
+  _refreshOverlay() {
+    if (this._modalVisible) {
       const uploadClick = document.createElement('div');
       uploadClick.style.cssText = 'padding:1rem;cursor:pointer;text-align:center;';
       uploadClick.innerHTML = '<h4>upload photo</h4>';
 
-      const fileInput = HiddenFileInput({ onFileChange: handleFileChange, Component: { mount: (c) => { c.appendChild(uploadClick); return uploadClick; }, destroy: () => {} } });
+      const fileInput = new HiddenFileInputView({
+        onFileChange: (e) => this._handleFileChange(e),
+        Component: { mount: (c) => { c.appendChild(uploadClick); return uploadClick; }, destroy: () => {} }
+      });
 
-      modalInstance = ModalStyled({
+      const cancelClick = new ClickableView({ text: 'cancel', handleClick: () => this._handleModalToggle() });
+
+      this._modalInstance = new ModalStyledView({
         isOpen: true,
-        onClose: handleModalToggle,
+        onClose: () => this._handleModalToggle(),
         children: [
-          Typography({ type: 'h3', textContent: 'Change Profile Photo' }),
+          new TypographyView({ type: 'h3', textContent: 'Change Profile Photo' }),
           fileInput,
-          Clickable({ text: 'cancel', handleClick: handleModalToggle })
+          cancelClick
         ]
       });
-      const container = root?.querySelector('.modal-container');
-      if (container) {
-        modalInstance.mount(container);
-      }
-    } else if (modalInstance) {
-      modalInstance.destroy();
-      modalInstance = null;
+      this.$('.modal-container').appendChild(this._modalInstance.render());
+      this.children.push(this._modalInstance);
+    } else if (this._modalInstance) {
+      this._modalInstance.destroy();
+      this.children = this.children.filter(c => c !== this._modalInstance);
+      this._modalInstance = null;
     }
   }
-
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;flex-direction:column;gap:1rem;padding:1rem;';
-
-      userCardInstance = UserCard({ userId: signedUser.id, isDisplayEmail: true });
-      userCardInstance.mount(root);
-
-      changeBtn = LightButton({ name: 'change photo', handleClick: handleModalToggle });
-      changeBtn.mount(root);
-
-      const modalContainer = document.createElement('div');
-      modalContainer.className = 'modal-container';
-      root.appendChild(modalContainer);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      userCardInstance?.destroy();
-      changeBtn?.destroy();
-      modalInstance?.destroy();
-      root?.remove();
-      root = null;
-    }
-  };
 }
 
+export function ProfilePhotoModifier() {
+  const instance = new ProfilePhotoModifierView();
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default ProfilePhotoModifier;

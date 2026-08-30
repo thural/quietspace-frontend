@@ -1,35 +1,27 @@
-import { genNotificationText } from "@/utils/notificationUtils.js";
-import NotificationCard from "../base/NotificationCard.js";
+import { BaseView } from '@/core/BaseView';
+import { genNotificationText } from '@/utils/notificationUtils.js';
+import { NotificationCardView } from '../base/NotificationCard.js';
 
-/**
- * CommentNotification - Notification for comment-related events
- * @param {Object} options
- * @param {Object} options.notification - Notification data
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function CommentNotification({ notification } = {}) {
-  let cardInstance = null;
+export class CommentNotificationView extends BaseView {
+  constructor({ notification } = {}) {
+    super({ notification });
+  }
 
-  return {
-    mount(container) {
-      const handleClick = (event) => {
-        event.preventDefault();
-        // TODO: navigate to post page
-      };
+  template() { return `<div class="comment-notification"></div>`; }
 
-      cardInstance = NotificationCard({
-        notification,
-        onClick: handleClick,
-        text: genNotificationText(notification.type)
-      });
-      return cardInstance.mount(container);
-    },
-
-    destroy() {
-      cardInstance?.destroy();
-      cardInstance = null;
-    }
-  };
+  mountChildren() {
+    const card = new NotificationCardView({
+      notification: this.props.notification,
+      onClick: (event) => { event.preventDefault(); },
+      text: genNotificationText(this.props.notification.type)
+    });
+    this.element.appendChild(card.render());
+    this.children.push(card);
+  }
 }
 
+export function CommentNotification(props) {
+  const instance = new CommentNotificationView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default CommentNotification;

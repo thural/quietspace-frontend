@@ -1,58 +1,45 @@
-import BoxStyled from "@/components/shared/BoxStyled.js";
-import InfinateScrollContainer from "@/components/shared/InfinateScrollContainer.js";
-import LoaderStyled from "@/components/shared/LoaderStyled.js";
+import { BaseView } from '@/core/BaseView';
+import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer.js';
+import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 
-/**
- * UserQueryList - Displays a list of user items with infinite scroll
- * @param {Object} options
- * @param {Object} options.userFetch - Query result with pagination state
- * @param {Function} options.renderItem - Function that returns a mounted element for each user
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function UserQueryList({ userFetch, renderItem } = {}) {
-  let root = null;
-  let scrollInstance = null;
-  let itemInstances = [];
+export class UserQueryListView extends BaseView {
+  constructor({ userFetch, renderItem } = {}) {
+    super({ userFetch, renderItem });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'width:100%;height:fit-content;display:block;box-sizing:border-box;';
+  template() { return `<div class="user-query-list" style="width:100%;height:fit-content;display:block;box-sizing:border-box;"></div>`; }
 
-      const { isPending, isError, error, isFetchingNextPage, hasNextPage, fetchNextPage } = userFetch;
+  render() {
+    this.element = document.createElement('div');
+    this.element.style.cssText = 'width:100%;height:fit-content;display:block;box-sizing:border-box;';
 
-      if (isPending) {
-        const loader = LoaderStyled();
-        loader.mount(root);
-        itemInstances.push(loader);
-      } else if (isError) {
-        const errEl = document.createElement('h1');
-        errEl.textContent = error?.message || 'Error loading users';
-        root.appendChild(errEl);
-      } else {
-        const content = userFetch.data?.pages
-          ? userFetch.data.pages.flatMap(page => page.content)
-          : [];
+    const { isPending, isError, error, isFetchingNextPage, hasNextPage, fetchNextPage } = this.props.userFetch;
 
-        content.forEach(data => {
-          const itemEl = renderItem(data);
-          if (itemEl instanceof HTMLElement) root.appendChild(itemEl);
-        });
-      }
+    if (isPending) {
+      const loader = new LoaderStyledView();
+      this.element.appendChild(loader.render());
+      this.children.push(loader);
+    } else if (isError) {
+      const errEl = document.createElement('h1');
+      errEl.textContent = error?.message || 'Error loading users';
+      this.element.appendChild(errEl);
+    } else {
+      const content = this.props.userFetch.data?.pages
+        ? this.props.userFetch.data.pages.flatMap(page => page.content)
+        : [];
 
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      itemInstances.forEach(i => i?.destroy());
-      itemInstances = [];
-      scrollInstance?.destroy();
-      root?.remove();
-      root = null;
-      scrollInstance = null;
+      content.forEach(data => {
+        const itemEl = this.props.renderItem(data);
+        if (itemEl instanceof HTMLElement) this.element.appendChild(itemEl);
+      });
     }
-  };
+
+    return this.element;
+  }
 }
 
+export function UserQueryList(props) {
+  const instance = new UserQueryListView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default UserQueryList;

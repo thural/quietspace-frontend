@@ -1,5 +1,6 @@
-import NavItem from './base/NavItem.js';
-import NavMenu from './menu/NavMenu.js';
+import { BaseView } from '@/core/BaseView';
+import { NavItemView } from './base/NavItem.js';
+import { NavMenuView } from './menu/NavMenu.js';
 import useNotification from '@/services/hook/navbar/useNotification.js';
 
 const icons = {
@@ -15,82 +16,56 @@ const icons = {
   userFill: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
 };
 
-/**
- * Navbar - Main navigation bar
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function Navbar() {
-  let root = null;
-  let navItemInstances = [];
-  let menuInstance = null;
-  let navEl = null;
+export class NavbarView extends BaseView {
+  constructor() {
+    super();
+    this._error = null;
+    try {
+      this._data = useNotification();
+    } catch (error) {
+      this._error = error;
+    }
+  }
 
-  try {
-    const data = useNotification();
-    const { hasPendingNotification, hasUnreadChat } = data;
+  template() {
+    return `<div class="navbar" style="display:flex;flex-direction:column;align-items:center;padding:1rem;background:#fafafa;border-right:1px solid #dcdcdc;height:100vh;position:sticky;top:0;">
+      <h1 style="margin:0 0 1rem;font-size:1.5rem;">QS</h1>
+      <nav style="display:flex;flex-direction:column;gap:0.5rem;width:100%;"></nav>
+      <div class="navbar-item menu" style="margin-top:auto;"></div>
+    </div>`;
+  }
 
-    return {
-      mount(container) {
-        root = document.createElement('div');
-        root.style.cssText = 'display:flex;flex-direction:column;align-items:center;padding:1rem;background:#fafafa;border-right:1px solid #dcdcdc;height:100vh;position:sticky;top:0;';
+  mountChildren() {
+    if (this._error) {
+      this.element.textContent = `Error loading navbar: ${this._error.message}`;
+      return;
+    }
 
-        const title = document.createElement('h1');
-        title.textContent = 'QS';
-        title.style.cssText = 'margin:0 0 1rem;font-size:1.5rem;';
-        root.appendChild(title);
+    const nav = this.element.querySelector('nav');
+    const pathName = window.location.pathname;
+    const items = [
+      { linkTo: '/feed', pathName, icon: icons.home, iconFill: icons.homeFill },
+      { linkTo: '/search', pathName, icon: icons.search, iconFill: icons.searchFill },
+      { linkTo: '/chat', pathName, icon: icons.chat, iconFill: icons.chatFill },
+      { linkTo: '/profile', pathName, icon: icons.user, iconFill: icons.userFill },
+      { linkTo: '/notification/all', pathName, icon: icons.bell, iconFill: icons.bellFill },
+    ];
 
-        navEl = document.createElement('nav');
-        navEl.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;width:100%;';
+    items.forEach(item => {
+      const navItem = new NavItemView(item);
+      nav.appendChild(navItem.render());
+      this.children.push(navItem);
+    });
 
-        const pathName = window.location.pathname;
-        const items = [
-          { linkTo: '/feed', pathName, icon: icons.home, iconFill: icons.homeFill },
-          { linkTo: '/search', pathName, icon: icons.search, iconFill: icons.searchFill },
-          { linkTo: '/chat', pathName, icon: icons.chat, iconFill: icons.chatFill },
-          { linkTo: '/profile', pathName, icon: icons.user, iconFill: icons.userFill },
-          { linkTo: '/notification/all', pathName, icon: icons.bell, iconFill: icons.bellFill },
-        ];
-
-        items.forEach(item => {
-          const instance = NavItem(item);
-          instance.mount(navEl);
-          navItemInstances.push(instance);
-        });
-
-        root.appendChild(navEl);
-
-        const menuWrapper = document.createElement('div');
-        menuWrapper.className = 'navbar-item menu';
-        menuWrapper.style.cssText = 'margin-top:auto;';
-        menuInstance = NavMenu();
-        menuInstance.mount(menuWrapper);
-        root.appendChild(menuWrapper);
-
-        container.appendChild(root);
-        return root;
-      },
-
-      destroy() {
-        navItemInstances.forEach(i => i.destroy());
-        menuInstance?.destroy();
-        root?.remove();
-        root = null;
-        navItemInstances = [];
-        menuInstance = null;
-      }
-    };
-  } catch (error) {
-    console.error(error);
-    return {
-      mount(container) {
-        root = document.createElement('div');
-        root.textContent = `Error loading navbar: ${error.message}`;
-        container.appendChild(root);
-        return root;
-      },
-      destroy() { root?.remove(); root = null; }
-    };
+    const menuWrapper = this.element.querySelector('.menu');
+    const menu = new NavMenuView();
+    menuWrapper.appendChild(menu.render());
+    this.children.push(menu);
   }
 }
 
+export function Navbar() {
+  const instance = new NavbarView();
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default Navbar;

@@ -1,76 +1,74 @@
-import Typography from '../shared/Typography.js';
-import BoxStyled from '../shared/BoxStyled.js';
-import LoginForm from './LoginForm.js';
-import SignupForm from './SignupForm.js';
-import ActivationForm from './ActivationForm.js';
+import { BaseView } from '@/core/BaseView';
+import { TypographyView } from '../shared/Typography.js';
+import { LoginFormView } from './LoginForm.js';
+import { SignupFormView } from './SignupForm.js';
+import { ActivationFormView } from './ActivationForm.js';
 
 const AuthPages = { LOGIN: 'LOGIN', SIGNUP: 'SIGNUP', ACTIVATION: 'ACTIVATION' };
 
-/**
- * AuthContainer - Manages authentication forms
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function AuthContainer() {
-  let root = null;
-  let currentForm = null;
-  let authState = { page: AuthPages.LOGIN, formData: { email: '', password: '' } };
-
-  function setAuthState(newState) {
-    authState = typeof newState === 'function' ? newState(authState) : { ...authState, ...newState };
-    renderForm();
+export class AuthContainerView extends BaseView {
+  constructor() {
+    super();
+    this._authState = { page: AuthPages.LOGIN, formData: { email: '', password: '' } };
+    this._currentForm = null;
   }
 
-  function renderForm() {
-    if (currentForm) {
-      currentForm.destroy();
-      const formContainer = root?.querySelector('.form-container');
-      if (formContainer) formContainer.textContent = '';
+  template() {
+    return `<div class="auth-container" style="display:flex;flex-direction:column;align-items:center;gap:2rem;padding:2rem;">
+      <div class="greeting-text" style="text-align:center;margin-bottom:1rem;"></div>
+      <div class="form-container" style="width:100%;max-width:400px;"></div>
+    </div>`;
+  }
+
+  mountChildren() {
+    const greeting = this.$('.greeting-text');
+    const h1 = new TypographyView({ type: 'h1', textContent: 'QuietSpace', style: { fontSize: '4rem' } });
+    greeting.appendChild(h1.render());
+    this.children.push(h1);
+
+    const sub1 = new TypographyView({ textContent: 'social media without distraction', style: { fontSize: '1.5rem' } });
+    greeting.appendChild(sub1.render());
+    this.children.push(sub1);
+
+    const sub2 = new TypographyView({ textContent: 'where free speech and privacy is the priority' });
+    greeting.appendChild(sub2.render());
+    this.children.push(sub2);
+
+    this._renderForm();
+  }
+
+  _setAuthState(newState) {
+    this._authState = typeof newState === 'function' ? newState(this._authState) : { ...this._authState, ...newState };
+    this._renderForm();
+  }
+
+  _renderForm() {
+    if (this._currentForm) {
+      this._currentForm.destroy();
+      this._currentForm = null;
     }
 
-    const formContainer = root?.querySelector('.form-container');
+    const formContainer = this.$('.form-container');
     if (!formContainer) return;
+    formContainer.textContent = '';
 
-    if (authState.page === AuthPages.SIGNUP) {
-      currentForm = SignupForm({ setAuthState, authState });
-    } else if (authState.page === AuthPages.LOGIN) {
-      currentForm = LoginForm({ setAuthState, authState });
-    } else if (authState.page === AuthPages.ACTIVATION) {
-      currentForm = ActivationForm({ setAuthState, authState });
+    if (this._authState.page === AuthPages.SIGNUP) {
+      this._currentForm = new SignupFormView({ setAuthState: (s) => this._setAuthState(s), authState: this._authState });
+    } else if (this._authState.page === AuthPages.LOGIN) {
+      this._currentForm = new LoginFormView({ setAuthState: (s) => this._setAuthState(s), authState: this._authState });
+    } else if (this._authState.page === AuthPages.ACTIVATION) {
+      this._currentForm = new ActivationFormView({ setAuthState: (s) => this._setAuthState(s), authState: this._authState });
     }
 
-    if (currentForm) currentForm.mount(formContainer);
+    if (this._currentForm) {
+      formContainer.appendChild(this._currentForm.render());
+      this.children.push(this._currentForm);
+    }
   }
-
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2rem;padding:2rem;';
-
-      const greeting = document.createElement('div');
-      greeting.className = 'greeting-text';
-      greeting.style.cssText = 'text-align:center;margin-bottom:1rem;';
-      greeting.appendChild(Typography({ type: 'h1', textContent: 'QuietSpace', style: { fontSize: '4rem' } }).mount(greeting));
-      greeting.appendChild(Typography({ textContent: 'social media without distraction', style: { fontSize: '1.5rem' } }).mount(greeting));
-      greeting.appendChild(Typography({ textContent: 'where free speech and privacy is the priority' }).mount(greeting));
-      root.appendChild(greeting);
-
-      const formContainer = document.createElement('div');
-      formContainer.className = 'form-container';
-      formContainer.style.cssText = 'width:100%;max-width:400px;';
-      root.appendChild(formContainer);
-
-      renderForm();
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      currentForm?.destroy();
-      root?.remove();
-      root = null;
-      currentForm = null;
-    }
-  };
 }
 
+export function AuthContainer() {
+  const instance = new AuthContainerView();
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default AuthContainer;

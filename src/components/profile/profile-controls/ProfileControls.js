@@ -1,31 +1,22 @@
-/**
- * ProfileControls - Container for profile action buttons
- * @param {Object} options
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function ProfileControls({ children = [] } = {}) {
-  let root = null;
+import { BaseView } from '@/core/BaseView';
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;gap:0.5rem;';
+export class ProfileControlsView extends BaseView {
+  constructor({ children = [] } = {}) {
+    super({ children });
+  }
 
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
+  template() { return `<div class="profile-controls" style="display:flex;gap:0.5rem;"></div>`; }
 
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
-    }
-  };
+  mountChildren() {
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+  }
 }
 
+export function ProfileControls(props) {
+  const instance = new ProfileControlsView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default ProfileControls;

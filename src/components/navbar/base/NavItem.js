@@ -1,51 +1,37 @@
-/**
- * NavItem - Individual navigation item
- * @param {Object} options
- * @param {string} options.linkTo - Target route
- * @param {string} options.pathName - Current pathname
- * @param {string} options.icon - SVG icon string (inactive)
- * @param {string} options.iconFill - SVG icon string (active)
- * @param {HTMLElement[]} [options.children] - Badge or other children
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function NavItem({ linkTo = '', pathName = '', icon = '', iconFill = '', children = [] } = {}) {
-  let root = null;
-  let link = null;
+import { BaseView } from '@/core/BaseView';
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.className = 'navbar-item';
-      root.style.cssText = 'position:relative;display:flex;align-items:center;justify-content:center;';
+export class NavItemView extends BaseView {
+  constructor({ linkTo = '', pathName = '', icon = '', iconFill = '', children = [] } = {}) {
+    super({ linkTo, pathName, icon, iconFill, children });
+  }
 
-      link = document.createElement('a');
-      link.href = linkTo;
-      link.style.cssText = 'text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center;padding:0.75rem;';
-      link.innerHTML = pathName.includes(linkTo.slice(0, 5)) ? iconFill : icon;
+  template() { return `<div class="navbar-item" style="position:relative;display:flex;align-items:center;justify-content:center;"></div>`; }
 
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        window.history.pushState({}, '', linkTo);
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      });
+  mountChildren() {
+    const { linkTo, pathName, icon, iconFill, children } = this.props;
+    const link = document.createElement('a');
+    link.href = linkTo;
+    link.style.cssText = 'text-decoration:none;color:inherit;display:flex;align-items:center;justify-content:center;padding:0.75rem;';
+    link.innerHTML = pathName.includes(linkTo.slice(0, 5)) ? iconFill : icon;
+    this.element.appendChild(link);
 
-      root.appendChild(link);
+    const childArray = Array.isArray(children) ? children : [children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+  }
 
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
-      link = null;
-    }
-  };
+  bindEvents() {
+    this.element.querySelector('a').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.history.pushState({}, '', this.props.linkTo);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+  }
 }
 
+export function NavItem(props) {
+  const instance = new NavItemView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default NavItem;

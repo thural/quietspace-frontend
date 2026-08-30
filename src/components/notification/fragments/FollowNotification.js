@@ -1,71 +1,54 @@
-import FollowToggle from "@/components/shared/FollowToggle.js";
-import NotificationCard from "../base/NotificationCard.js";
-import NotificationSkeleton from "@/components/shared/NotificationSkeleton.js";
-import { getUserById } from "@/services/data/useUserData.js";
-import { emit, EVENT } from "@/core/EventBus.js";
+import { BaseView } from '@/core/BaseView';
+import { FollowToggleView } from '@/components/shared/FollowToggle.js';
+import { NotificationCardView } from '../base/NotificationCard.js';
+import { NotificationSkeletonView } from '@/components/shared/NotificationSkeleton.js';
+import { getUserById } from '@/services/data/useUserData.js';
+import { emit, EVENT } from '@/core/EventBus.js';
 
-/**
- * FollowNotification - Notification for follow events
- * @param {Object} options
- * @param {Object} options.notification - Notification data
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function FollowNotification({ notification } = {}) {
-  let cardInstance = null;
-  let skeletonInstance = null;
-  let root = null;
-  let followInstance = null;
+export class FollowNotificationView extends BaseView {
+  constructor({ notification } = {}) {
+    super({ notification });
+  }
 
-  const { actorId } = notification;
+  template() { return `<div class="follow-notification"></div>`; }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
+  render() {
+    this.element = document.createElement('div');
+    const skeleton = new NotificationSkeletonView();
+    this.element.appendChild(skeleton.render());
+    this.children.push(skeleton);
 
-      skeletonInstance = NotificationSkeleton();
-      skeletonInstance.mount(root);
-      container.appendChild(root);
+    const { actorId } = this.props.notification;
 
-      getUserById(actorId).then((user) => {
-        if (!root) return;
-        skeletonInstance?.destroy();
-        skeletonInstance = null;
-        root.innerHTML = '';
+    getUserById(actorId).then((user) => {
+      if (!this.element) return;
+      skeleton.destroy();
+      this.element.textContent = '';
+      this.children = this.children.filter(c => c !== skeleton);
 
-        if (!user) return;
+      if (!user) return;
 
-        const handleClick = (event) => {
-          event.preventDefault();
-          emit(EVENT.ROUTE_NAVIGATE, `/profile/${actorId}`);
-        };
+      const follow = new FollowToggleView({ user });
+      const followEl = document.createElement('div');
+      followEl.appendChild(follow.render());
+      this.children.push(follow);
 
-        followInstance = FollowToggle({ user });
-        const followEl = document.createElement('div');
-        followInstance.mount(followEl);
-
-        cardInstance = NotificationCard({
-          notification,
-          onClick: handleClick,
-          text: 'followed you',
-          children: [followEl]
-        });
-        cardInstance.mount(root);
+      const card = new NotificationCardView({
+        notification: this.props.notification,
+        onClick: (event) => { event.preventDefault(); emit(EVENT.ROUTE_NAVIGATE, `/profile/${actorId}`); },
+        text: 'followed you',
+        children: [followEl]
       });
+      this.element.appendChild(card.render());
+      this.children.push(card);
+    });
 
-      return root;
-    },
-
-    destroy() {
-      cardInstance?.destroy();
-      followInstance?.destroy();
-      skeletonInstance?.destroy();
-      root?.remove();
-      root = null;
-      cardInstance = null;
-      followInstance = null;
-      skeletonInstance = null;
-    }
-  };
+    return this.element;
+  }
 }
 
+export function FollowNotification(props) {
+  const instance = new FollowNotificationView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default FollowNotification;
