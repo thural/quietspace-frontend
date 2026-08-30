@@ -1,46 +1,38 @@
-import DarkButton from "@/components/shared/buttons/DarkButton";
+import { BaseView } from '@/core/BaseView';
+import { DarkButtonView } from '@/components/shared/buttons/DarkButton';
 
 /**
- * FormControls - Form controls with submit button
- * @param {Object} options
- * @param {boolean} options.isLoading - Is loading
- * @param {boolean} options.isDisabled - Is disabled
- * @param {Function} [options.handleSubmit] - Submit handler
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * FormControlsView - Form controls with submit button
  */
-export function FormControls({ isLoading = false, isDisabled = false, handleSubmit = null, children = [] } = {}) {
-  let root = null;
-  let buttonInstance = null;
+export class FormControlsView extends BaseView {
+  constructor({ isLoading = false, isDisabled = false, handleSubmit = null, children = [] } = {}) {
+    super({ isLoading, isDisabled, handleSubmit, children });
+  }
 
+  template() {
+    return `<div class="form-controls" style="display:flex;align-items:center;gap:0.5rem;justify-content:flex-end;"></div>`;
+  }
+
+  mountChildren() {
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+
+    const button = new DarkButtonView({
+      name: 'post',
+      handleClick: this.props.handleSubmit,
+    });
+    this.element.appendChild(button.render());
+    this.children.push(button);
+  }
+}
+
+export function FormControls(props) {
+  const instance = new FormControlsView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;align-items:center;gap:0.5rem;justify-content:flex-end;';
-
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-
-      buttonInstance = DarkButton({
-        name: 'post',
-        handleClick: handleSubmit,
-        disabled: isDisabled,
-        loading: isLoading
-      });
-      buttonInstance.mount(root);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      buttonInstance?.destroy();
-      root?.remove();
-      root = null;
-      buttonInstance = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

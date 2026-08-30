@@ -1,78 +1,61 @@
-import LikeToggle from "./LikeToggle";
-import DislikeToggle from "./DislikeToggle";
-import CommentToggle from "./CommentToggle";
-import ShareMenu from "./ShareMenu";
-import PostStats from "./PostStats";
+import { BaseView } from '@/core/BaseView';
+import { LikeToggleView } from './LikeToggle';
+import { DislikeToggleView } from './DislikeToggle';
+import { CommentToggleView } from './CommentToggle';
+import { ShareMenuView } from './ShareMenu';
+import { PostStatsView } from './PostStats';
 
 /**
- * PostInteractions - Post interaction controls
- * Uses a single delegated event listener on the root element.
- * Child toggles use data-action attributes instead of individual listeners.
- * @param {Object} options
- * @param {Object} options.post - Post data
- * @param {number} options.commentCount - Comment count
- * @param {boolean} options.hasCommented - Has commented
- * @param {Function} [options.handleLike] - Like handler
- * @param {Function} [options.handleDislike] - Dislike handler
- * @param {Function} [options.toggleShareForm] - Share form toggle
- * @param {Function} [options.toggleCommentForm] - Comment form toggle
- * @param {Function} [options.toggleRepostForm] - Repost form toggle
- * @returns {{ mount: Function, destroy: Function }}
+ * PostInteractionsView - Post interaction controls
  */
-export function PostInteractions({ post = null, commentCount = 0, hasCommented = false, handleLike = null, handleDislike = null, toggleShareForm = null, toggleCommentForm = null, toggleRepostForm = null } = {}) {
-  let root = null;
-  let likeInstance = null;
-  let dislikeInstance = null;
-  let commentInstance = null;
-  let shareInstance = null;
-  let statsInstance = null;
-  let delegatedHandler = null;
+export class PostInteractionsView extends BaseView {
+  constructor({ post = null, commentCount = 0, hasCommented = false, handleLike = null, handleDislike = null, toggleShareForm = null, toggleCommentForm = null, toggleRepostForm = null } = {}) {
+    super({ post, commentCount, hasCommented, handleLike, handleDislike, toggleShareForm, toggleCommentForm, toggleRepostForm });
+  }
 
+  template() {
+    return `<div class="post-interactions flex items-center gap-2"></div>`;
+  }
+
+  mountChildren() {
+    const like = new LikeToggleView({ userReaction: this.props.post?.userReaction });
+    this.element.appendChild(like.render());
+    this.children.push(like);
+
+    const dislike = new DislikeToggleView({ userReaction: this.props.post?.userReaction });
+    this.element.appendChild(dislike.render());
+    this.children.push(dislike);
+
+    const comment = new CommentToggleView({ hasCommented: this.props.hasCommented });
+    this.element.appendChild(comment.render());
+    this.children.push(comment);
+
+    const share = new ShareMenuView({ handleShareClick: this.props.toggleShareForm, handleRepostClick: this.props.toggleRepostForm });
+    this.element.appendChild(share.render());
+    this.children.push(share);
+
+    const stats = new PostStatsView({ post: this.props.post, commentCount: this.props.commentCount });
+    this.element.appendChild(stats.render());
+    this.children.push(stats);
+  }
+
+  bindEvents() {
+    this.element.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-action]');
+      if (!target) return;
+      const action = target.dataset.action;
+      if (action === 'like') this.props.handleLike?.(e);
+      else if (action === 'dislike') this.props.handleDislike?.(e);
+      else if (action === 'comment') this.props.toggleCommentForm?.(e);
+    });
+  }
+}
+
+export function PostInteractions(props) {
+  const instance = new PostInteractionsView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.className = 'flex items-center gap-2';
-
-      likeInstance = LikeToggle({ userReaction: post?.userReaction });
-      likeInstance.mount(root);
-
-      dislikeInstance = DislikeToggle({ userReaction: post?.userReaction });
-      dislikeInstance.mount(root);
-
-      commentInstance = CommentToggle({ hasCommented });
-      commentInstance.mount(root);
-
-      shareInstance = ShareMenu({ handleShareClick: toggleShareForm, handleRepostClick: toggleRepostForm });
-      shareInstance.mount(root);
-
-      statsInstance = PostStats({ post, commentCount });
-      statsInstance.mount(root);
-
-      delegatedHandler = (e) => {
-        const target = e.target.closest('[data-action]');
-        if (!target) return;
-        const action = target.dataset.action;
-        if (action === 'like') handleLike?.(e);
-        else if (action === 'dislike') handleDislike?.(e);
-        else if (action === 'comment') toggleCommentForm?.(e);
-      };
-      root.addEventListener('click', delegatedHandler);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (root && delegatedHandler) root.removeEventListener('click', delegatedHandler);
-      likeInstance?.destroy();
-      dislikeInstance?.destroy();
-      commentInstance?.destroy();
-      shareInstance?.destroy();
-      statsInstance?.destroy();
-      root?.remove();
-      root = null;
-      delegatedHandler = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

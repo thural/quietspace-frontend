@@ -1,59 +1,48 @@
-import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
-import LightButton from "@/components/shared/buttons/LightButton";
+import { BaseView } from '@/core/BaseView';
+import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
+import { LightButtonView } from '@/components/shared/buttons/LightButton';
 
 /**
- * ToggleFormSection - Create post section with avatar and input
- * @param {Object} options
- * @param {Object} options.user - User data
- * @param {Function} [options.handleClick] - Click handler
- * @returns {{ mount: Function, destroy: Function }}
+ * ToggleFormSectionView - Create post section with avatar and input
  */
-export function ToggleFormSection({ user = null, handleClick = null } = {}) {
-  let root = null;
-  let avatarInstance = null;
-  let buttonInstance = null;
-  let inputEl = null;
-  let onClick = null;
+export class ToggleFormSectionView extends BaseView {
+  constructor({ user = null, handleClick = null } = {}) {
+    super({ user, handleClick });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'margin:1rem 0;';
+  template() {
+    return `
+      <div class="toggle-form-section" style="margin:1rem 0;">
+        <div class="toggle-form-section__row" style="display:flex;justify-content:space-between;gap:1rem;align-items:center;">
+          <div class="toggle-form-section__avatar"></div>
+          <input class="toggle-form-section__input" placeholder="start a topic..." style="width:100%;padding:0.75rem;height:1.8rem;background:#e9ecef;border:1px solid #dcdcdc;border-radius:10px;" />
+        </div>
+      </div>
+    `;
+  }
 
-      const flexRow = document.createElement('div');
-      flexRow.style.cssText = 'display:flex;justify-content:space-between;gap:1rem;align-items:center;';
+  mountChildren() {
+    const row = this.$('.toggle-form-section__row');
 
-      avatarInstance = UserAvatarPhoto({ userId: user?.id });
-      avatarInstance.mount(flexRow);
+    const avatar = new UserAvatarPhotoView({ userId: this.props.user?.id });
+    this.$('.toggle-form-section__avatar').appendChild(avatar.render());
+    this.children.push(avatar);
 
-      inputEl = document.createElement('input');
-      inputEl.placeholder = 'start a topic...';
-      inputEl.style.cssText = 'width:100%;padding:0.75rem;height:1.8rem;background:#e9ecef;border:1px solid #dcdcdc;border-radius:10px;';
-      if (handleClick) {
-        onClick = () => handleClick();
-        inputEl.addEventListener('click', onClick);
-      }
-      flexRow.appendChild(inputEl);
-
-      buttonInstance = LightButton({ name: 'post', handleClick });
-      buttonInstance.mount(flexRow);
-
-      root.appendChild(flexRow);
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (inputEl && onClick) inputEl.removeEventListener('click', onClick);
-      avatarInstance?.destroy();
-      buttonInstance?.destroy();
-      root?.remove();
-      root = null;
-      avatarInstance = null;
-      buttonInstance = null;
-      inputEl = null;
-      onClick = null;
+    if (this.props.handleClick) {
+      this.$('.toggle-form-section__input').addEventListener('click', () => this.props.handleClick());
     }
+
+    const button = new LightButtonView({ name: 'post', handleClick: this.props.handleClick });
+    row.appendChild(button.render());
+    this.children.push(button);
+  }
+}
+
+export function ToggleFormSection(props) {
+  const instance = new ToggleFormSectionView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

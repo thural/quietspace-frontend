@@ -1,62 +1,50 @@
-import Conditional from "@/components/shared/Conditional";
-import EmojiInput from "@/components/shared/EmojiInput";
-import UserAvatarPhoto from "@/components/shared/UserAvatarPhoto";
+import { BaseView } from '@/core/BaseView';
+import { ConditionalView } from '@/components/shared/Conditional';
+import { EmojiInputView } from '@/components/shared/EmojiInput';
+import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
 
 /**
- * ReplyInput - Reply input with avatar
- * @param {Object} options
- * @param {string} [options.inputValue] - Input value
- * @param {Function} [options.handleChange] - Change handler
- * @param {Function} [options.handleSubmit] - Submit handler
- * @param {boolean} [options.isWithAvatar] - Show avatar
- * @param {string|number} options.userId - User ID
- * @param {string} [options.placeholder] - Placeholder text
- * @returns {{ mount: Function, destroy: Function }}
+ * ReplyInputView - Reply input with avatar
  */
-export function ReplyInput({ inputValue = '', handleChange = null, handleSubmit = null, isWithAvatar = true, userId = null, placeholder = 'type a comment' } = {}) {
-  let root = null;
-  let avatarInstance = null;
-  let emojiInstance = null;
+export class ReplyInputView extends BaseView {
+  constructor({ inputValue = '', handleChange = null, handleSubmit = null, isWithAvatar = true, userId = null, placeholder = 'type a comment' } = {}) {
+    super({ inputValue, handleChange, handleSubmit, isWithAvatar, userId, placeholder });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;align-items:center;gap:0.5rem;width:100%;';
+  template() {
+    return `<div class="reply-input" style="display:flex;align-items:center;gap:0.5rem;width:100%;"></div>`;
+  }
 
-      const onClick = (e) => e.stopPropagation();
-      root.addEventListener('click', onClick);
+  mountChildren() {
+    this.element.addEventListener('click', (e) => e.stopPropagation());
 
-      if (isWithAvatar) {
-        const avatarWrapper = document.createElement('div');
-        avatarInstance = UserAvatarPhoto({ userId, size: '2rem' });
-        avatarInstance.mount(avatarWrapper);
-        root.appendChild(avatarWrapper);
-      }
-
-      const formWrapper = document.createElement('div');
-      formWrapper.style.cssText = 'width:100%;';
-
-      emojiInstance = EmojiInput({
-        value: inputValue,
-        onChange: handleChange,
-        onEnter: handleSubmit,
-        placeholder
-      });
-      emojiInstance.mount(formWrapper);
-
-      root.appendChild(formWrapper);
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      avatarInstance?.destroy();
-      emojiInstance?.destroy();
-      root?.remove();
-      root = null;
-      avatarInstance = null;
-      emojiInstance = null;
+    if (this.props.isWithAvatar) {
+      const avatar = new UserAvatarPhotoView({ userId: this.props.userId, size: '2rem' });
+      this.element.appendChild(avatar.render());
+      this.children.push(avatar);
     }
+
+    const formWrapper = document.createElement('div');
+    formWrapper.style.width = '100%';
+
+    const emoji = new EmojiInputView({
+      value: this.props.inputValue,
+      onChange: this.props.handleChange,
+      onEnter: this.props.handleSubmit,
+      placeholder: this.props.placeholder,
+    });
+    formWrapper.appendChild(emoji.render());
+    this.children.push(emoji);
+
+    this.element.appendChild(formWrapper);
+  }
+}
+
+export function ReplyInput(props) {
+  const instance = new ReplyInputView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

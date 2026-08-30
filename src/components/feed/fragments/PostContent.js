@@ -1,63 +1,50 @@
-import Conditional from "@/components/shared/Conditional";
-import PhotoDisplay from "@/components/shared/PhotoDisplay";
-import { escapeHtml } from "@/core/escapeHtml.js";
-import PollBox from "../poll/Poll";
+import { BaseView } from '@/core/BaseView';
+import { ConditionalView } from '@/components/shared/Conditional';
+import { PhotoDisplayView } from '@/components/shared/PhotoDisplay';
+import { escapeHtml } from '@/core/escapeHtml.js';
+import { PollBoxView } from '../poll/Poll';
 
 /**
- * PostContent - Post content with text, photo, and poll
- * @param {Object} options
- * @param {Object} options.post - Post data
- * @param {Function} [options.handleContentClick] - Content click handler
- * @returns {{ mount: Function, destroy: Function }}
+ * PostContentView - Post content with text, photo, and poll
  */
-export function PostContent({ post = null, handleContentClick = null } = {}) {
-  let root = null;
-  let photoInstance = null;
-  let pollInstance = null;
-  let onClick = null;
+export class PostContentView extends BaseView {
+  constructor({ post = null, handleContentClick = null } = {}) {
+    super({ post, handleContentClick });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
+  template() {
+    return `<div class="post-content"></div>`;
+  }
 
-      if (handleContentClick) {
-        onClick = (e) => handleContentClick(e);
-        root.addEventListener('click', onClick);
-      }
-
-      const textEl = document.createElement('p');
-      textEl.textContent = post?.text || '';
-      textEl.className = 'mt-4 mb-4 whitespace-prewrap';
-      root.appendChild(textEl);
-
-      if (post?.photo) {
-        const photoWrapper = document.createElement('div');
-        photoInstance = PhotoDisplay({ photoResponse: post.photo });
-        photoInstance.mount(photoWrapper);
-        root.appendChild(photoWrapper);
-      }
-
-      if (post?.poll) {
-        const pollWrapper = document.createElement('div');
-        pollInstance = PollBox({ postId: post.id, pollData: post.poll });
-        pollInstance.mount(pollWrapper);
-        root.appendChild(pollWrapper);
-      }
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (root && onClick) root.removeEventListener('click', onClick);
-      photoInstance?.destroy();
-      pollInstance?.destroy();
-      root?.remove();
-      root = null;
-      photoInstance = null;
-      pollInstance = null;
-      onClick = null;
+  mountChildren() {
+    if (this.props.handleContentClick) {
+      this.element.addEventListener('click', (e) => this.props.handleContentClick(e));
     }
+
+    const textEl = document.createElement('p');
+    textEl.textContent = this.props.post?.text || '';
+    textEl.className = 'mt-4 mb-4 whitespace-prewrap';
+    this.element.appendChild(textEl);
+
+    if (this.props.post?.photo) {
+      const photo = new PhotoDisplayView({ photoResponse: this.props.post.photo });
+      this.element.appendChild(photo.render());
+      this.children.push(photo);
+    }
+
+    if (this.props.post?.poll) {
+      const poll = new PollBoxView({ postId: this.props.post.id, pollData: this.props.post.poll });
+      this.element.appendChild(poll.render());
+      this.children.push(poll);
+    }
+  }
+}
+
+export function PostContent(props) {
+  const instance = new PostContentView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

@@ -1,55 +1,44 @@
-import UserCard from "@/components/shared/UserCard";
+import { BaseView } from '@/core/BaseView';
+import { UserCardView } from '@/components/shared/UserCard';
 
 /**
- * PostHeader - Post header with user card and title
- * @param {Object} options
- * @param {Object} options.post - Post data
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * PostHeaderView - Post header with user card and title
  */
-export function PostHeader({ post = null, children = [] } = {}) {
-  let root = null;
-  let userCardInstance = null;
-  let childInstances = [];
+export class PostHeaderView extends BaseView {
+  constructor({ post = null, children = [] } = {}) {
+    super({ post, children });
+  }
 
+  template() {
+    return `<div class="post-header flex items-center gap-3"></div>`;
+  }
+
+  mountChildren() {
+    this.element.addEventListener('click', (e) => e.stopPropagation());
+
+    const userCard = new UserCardView({ userId: this.props.post?.userId });
+    this.element.appendChild(userCard.render());
+    this.children.push(userCard);
+
+    const titleEl = document.createElement('h5');
+    titleEl.textContent = this.props.post?.title || '';
+    titleEl.className = 'm-0';
+    this.element.appendChild(titleEl);
+
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) {
+        this.element.appendChild(child);
+      }
+    });
+  }
+}
+
+export function PostHeader(props) {
+  const instance = new PostHeaderView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.className = 'flex items-center gap-3';
-
-      const onClick = (e) => e.stopPropagation();
-      root.addEventListener('click', onClick);
-
-      userCardInstance = UserCard({ userId: post?.userId });
-      userCardInstance.mount(root);
-
-      const titleEl = document.createElement('h5');
-      titleEl.textContent = post?.title || '';
-      titleEl.className = 'm-0';
-      root.appendChild(titleEl);
-
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) {
-          root.appendChild(child);
-        } else if (child && typeof child === 'object' && child.mount) {
-          childInstances.push(child);
-          child.mount(root);
-        }
-      });
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      userCardInstance?.destroy();
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      userCardInstance = null;
-      childInstances = [];
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

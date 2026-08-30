@@ -1,33 +1,37 @@
-import TextAreaStyled from "@/components/shared/TextAreaStyled";
+import { BaseView } from '@/core/BaseView';
+import { TextAreaStyledView } from '@/components/shared/TextAreaStyled';
 
 /**
- * TextInput - Text input field
- * @param {Object} options
- * @param {string} [options.name] - Input name
- * @param {string} options.value - Input value
- * @param {Function} [options.handleChange] - Change handler
- * @returns {{ mount: Function, destroy: Function }}
+ * TextInputView - Text input field
  */
-export function TextInput({ name = 'text', value = '', handleChange = null } = {}) {
-  let inputInstance = null;
+export class TextInputView extends BaseView {
+  constructor({ name = 'text', value = '', handleChange = null } = {}) {
+    super({ name, value, handleChange });
+  }
 
+  template() {
+    return `<div class="text-input"></div>`;
+  }
+
+  mountChildren() {
+    const input = new TextAreaStyledView({
+      name: this.props.name,
+      value: this.props.value,
+      handleChange: this.props.handleChange,
+      placeholder: "what's on your mind?",
+      maxLength: 999,
+      minLength: 1,
+    });
+    this.element.appendChild(input.render());
+    this.children.push(input);
+  }
+}
+
+export function TextInput(props) {
+  const instance = new TextInputView(props);
   return {
-    mount(container) {
-      inputInstance = TextAreaStyled({
-        name,
-        value,
-        handleChange,
-        placeholder: "what's on your mind?",
-        maxLength: 999,
-        minLength: 1
-      });
-      return inputInstance.mount(container);
-    },
-
-    destroy() {
-      inputInstance?.destroy();
-      inputInstance = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

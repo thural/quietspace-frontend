@@ -1,49 +1,45 @@
-import { parseCount } from "@/utils/stringUtils";
+import { BaseView } from '@/core/BaseView';
+import { parseCount } from '@/utils/stringUtils';
 
 /**
- * PostStats - Displays post statistics
- * @param {Object} options
- * @param {Object} options.post - Post data
- * @param {number} options.commentCount - Comment count
- * @returns {{ mount: Function, destroy: Function }}
+ * PostStatsView - Displays post statistics
  */
-export function PostStats({ post = null, commentCount = 0 } = {}) {
-  let root = null;
+export class PostStatsView extends BaseView {
+  constructor({ post = null, commentCount = 0 } = {}) {
+    super({ post, commentCount });
+  }
 
-  return {
-    mount(container) {
-      const { likeCount, dislikeCount } = post || {};
+  template() {
+    return `<div class="postStats"></div>`;
+  }
 
-      root = document.createElement('div');
-      root.className = 'postStats';
-      root.style.cssText = 'display:flex;opacity:0.75;margin-left:auto;gap:0.5rem;font-size:0.85rem;';
+  mountChildren() {
+    const { likeCount, dislikeCount } = this.props.post || {};
+    this.element.style.cssText = 'display:flex;opacity:0.75;margin-left:auto;gap:0.5rem;font-size:0.85rem;';
 
-      if (likeCount > 0) {
-        const likesEl = document.createElement('span');
-        likesEl.textContent = `${parseCount(likeCount)} likes`;
-        root.appendChild(likesEl);
-      }
-
-      if (dislikeCount > 0) {
-        const dislikesEl = document.createElement('span');
-        dislikesEl.textContent = `${parseCount(dislikeCount)} dislikes`;
-        root.appendChild(dislikesEl);
-      }
-
-      if (commentCount > 0) {
-        const commentsEl = document.createElement('span');
-        commentsEl.textContent = `${parseCount(commentCount)} comments`;
-        root.appendChild(commentsEl);
-      }
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
+    if (likeCount > 0) {
+      const el = document.createElement('span');
+      el.textContent = `${parseCount(likeCount)} likes`;
+      this.element.appendChild(el);
     }
+    if (dislikeCount > 0) {
+      const el = document.createElement('span');
+      el.textContent = `${parseCount(dislikeCount)} dislikes`;
+      this.element.appendChild(el);
+    }
+    if (this.props.commentCount > 0) {
+      const el = document.createElement('span');
+      el.textContent = `${parseCount(this.props.commentCount)} comments`;
+      this.element.appendChild(el);
+    }
+  }
+}
+
+export function PostStats(props) {
+  const instance = new PostStatsView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

@@ -1,72 +1,68 @@
-import { savePost as useSavePost } from "@/services/data/usePostData";
-import ListMenu from "@/components/shared/ListMenu";
-import Clickable from "@/components/shared/Clickable";
+import { BaseView } from '@/core/BaseView';
+import { ListMenuView } from '@/components/shared/ListMenu';
+import { ClickableView } from '@/components/shared/Clickable';
+import { savePost as useSavePost } from '@/services/data/usePostData';
 
 /**
- * PostMenu - Post menu with edit, delete, save, report options
- * @param {Object} options
- * @param {string|number} options.postId - Post ID
- * @param {Function} [options.handleDeletePost] - Delete handler
- * @param {Function} [options.toggleEditForm] - Edit form toggle
- * @param {boolean} [options.isMutable] - Is mutable
- * @param {boolean} [options.isRepost] - Is repost
- * @returns {{ mount: Function, destroy: Function }}
+ * PostMenuView - Post menu with edit, delete, save, report options
  */
-export function PostMenu({ postId, handleDeletePost = null, toggleEditForm = null, isMutable = false, isRepost = false } = {}) {
-  let root = null;
-  let listMenuInstance = null;
+export class PostMenuView extends BaseView {
+  constructor({ postId, handleDeletePost = null, toggleEditForm = null, isMutable = false, isRepost = false } = {}) {
+    super({ postId, handleDeletePost, toggleEditForm, isMutable, isRepost });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
+  template() {
+    return `<div class="post-menu"></div>`;
+  }
 
-      const menuIcon = document.createElement('div');
-      menuIcon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+  mountChildren() {
+    const menuIcon = document.createElement('div');
+    menuIcon.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
 
-      const children = [];
+    const menuChildren = [];
 
-      if (isMutable && !isRepost) {
-        const editWrapper = document.createElement('div');
-        const editInstance = Clickable({ text: 'edit', handleClick: toggleEditForm });
-        editInstance.mount(editWrapper);
-        children.push(editWrapper);
-      }
-
-      if (isMutable) {
-        const removeWrapper = document.createElement('div');
-        const removeInstance = Clickable({ text: 'remove', handleClick: handleDeletePost });
-        removeInstance.mount(removeWrapper);
-        children.push(removeWrapper);
-      }
-
-      if (!isMutable) {
-        const savePost = useSavePost();
-        const handleSavePost = () => savePost.mutate(postId);
-
-        const saveWrapper = document.createElement('div');
-        const saveInstance = Clickable({ text: 'save', handleClick: handleSavePost });
-        saveInstance.mount(saveWrapper);
-        children.push(saveWrapper);
-
-        const reportWrapper = document.createElement('div');
-        const reportInstance = Clickable({ text: 'report', handleClick: () => {} });
-        reportInstance.mount(reportWrapper);
-        children.push(reportWrapper);
-      }
-
-      listMenuInstance = ListMenu({ menuIcon, children });
-      listMenuInstance.mount(root);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      listMenuInstance?.destroy();
-      root?.remove();
-      root = null;
-      listMenuInstance = null;
+    if (this.props.isMutable && !this.props.isRepost) {
+      const editWrapper = document.createElement('div');
+      const edit = new ClickableView({ text: 'edit', handleClick: this.props.toggleEditForm });
+      editWrapper.appendChild(edit.render());
+      this.children.push(edit);
+      menuChildren.push(editWrapper);
     }
+
+    if (this.props.isMutable) {
+      const removeWrapper = document.createElement('div');
+      const remove = new ClickableView({ text: 'remove', handleClick: this.props.handleDeletePost });
+      removeWrapper.appendChild(remove.render());
+      this.children.push(remove);
+      menuChildren.push(removeWrapper);
+    }
+
+    if (!this.props.isMutable) {
+      const savePost = useSavePost();
+      const saveWrapper = document.createElement('div');
+      const save = new ClickableView({ text: 'save', handleClick: () => savePost.mutate(this.props.postId) });
+      saveWrapper.appendChild(save.render());
+      this.children.push(save);
+      menuChildren.push(saveWrapper);
+
+      const reportWrapper = document.createElement('div');
+      const report = new ClickableView({ text: 'report', handleClick: () => {} });
+      reportWrapper.appendChild(report.render());
+      this.children.push(report);
+      menuChildren.push(reportWrapper);
+    }
+
+    const menu = new ListMenuView({ menuIcon, children: menuChildren });
+    this.element.appendChild(menu.render());
+    this.children.push(menu);
+  }
+}
+
+export function PostMenu(props) {
+  const instance = new PostMenuView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
