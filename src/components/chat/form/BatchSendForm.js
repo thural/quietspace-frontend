@@ -8,7 +8,7 @@ import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { TypographyView } from '@/components/shared/Typography.js';
 import { UserQueryItemView } from '@/components/shared/UserQueryItem.js';
 import useBatchShareForm from '@/services/hook/chat/useBatchShareForm.js';
-import useSearch from '@/services/hook/search/useSearch.js';
+import { createSearch } from '@/services/hook/search/useSearch.js';
 import { assertIsNotNullish } from '@/utils/assertions.js';
 
 const connectionStyles = { container: { display: 'flex', flexDirection: 'column', padding: '1rem', gap: '1rem', width: '100%' } };
@@ -32,7 +32,7 @@ export class BatchSendFormView extends BaseView {
       return this.element;
     }
 
-    const searchData = useSearch();
+    const searchData = createSearch();
     const formData = useBatchShareForm(this.props.postId, this.props.toggleForm);
     const { userQueryList, handleInputChange, handleInputFocus, handleInputBlur, fetchUserQuery } = searchData;
     const { handleUserSelect, handleMessageChange, handleSend } = formData;

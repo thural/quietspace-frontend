@@ -3,14 +3,14 @@ import { SearchBarView } from './base/SearchBar.js';
 import { UserQueryView } from './query/UserQuery.js';
 import { PostQueryView } from './query/PostQuery.js';
 import { DefaultContainerView } from '../shared/DefaultContainer.js';
-import useSearch from '@/services/hook/search/useSearch.js';
+import { createSearch } from '@/services/hook/search/useSearch.js';
 
 export class SearchContainerView extends BaseView {
   constructor() {
     super();
     this._error = null;
     try {
-      this._searchMethods = useSearch();
+      this._searchMethods = createSearch();
     } catch (error) {
       this._error = error;
     }
@@ -26,8 +26,6 @@ export class SearchContainerView extends BaseView {
       this.element.textContent = `Error loading search: ${this._error.message}`;
       return this.element;
     }
-
-    const { searchMethods } = this;
 
     const searchBar = new SearchBarView({
       handleKeyDown: this._searchMethods.handleKeyDown,
