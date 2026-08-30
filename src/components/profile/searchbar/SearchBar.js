@@ -19,9 +19,9 @@ export class SearchBarView extends BaseView {
 
   bindEvents() {
     const input = this.$('.search-input');
-    if (this.props.onFocus) input.addEventListener('focus', (e) => this.props.onFocus(e));
-    if (this.props.onChange) input.addEventListener('input', (e) => this.props.onChange(e));
-    if (this.props.onBlur) input.addEventListener('blur', (e) => this.props.onBlur(e));
+    if (this.props.handleInputFocus) input.addEventListener('focus', () => this.props.handleInputFocus(input.value));
+    if (this.props.handleInputChange) input.addEventListener('input', () => this.props.handleInputChange(input.value));
+    if (this.props.handleInputBlur) input.addEventListener('blur', () => this.props.handleInputBlur(input.value));
   }
 
   getInput() {

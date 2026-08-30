@@ -11,8 +11,7 @@ export const useRepliedComment = (comment) => {
 
     const handleReaction = useReaction(comment.id);
 
-    const handleLikeToggle = (event) => {
-        event.preventDefault();
+    const handleLikeToggle = () => {
         handleReaction(ContentType.COMMENT, ReactionType.LIKE);
     };
 

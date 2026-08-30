@@ -8,25 +8,16 @@ export const useRepost = (repost) => {
 
     const isMutable = signedUser?.role.toUpperCase() === "ADMIN" || repost?.userId === signedUser?.id;
 
-    const handleDeletePost = async (e) => {
-        e && e.stopPropagation();
+    const handleDeletePost = async () => {
         await deletePost(repostId);
     }
 
-    let isOverlayOpen = false;
-    const toggleEditForm = (e) => {
-        e && e.stopPropagation();
-        isOverlayOpen = !isOverlayOpen;
-    };
-
-    const handleNavigation = (e) => {
-        e && e.stopPropagation();
+    const handleNavigation = () => {
         navigatePath(`/feed/${repost.parentId}`);
     }
 
     return {
         handleNavigation,
-        toggleEditForm,
         handleDeletePost,
         isMutable
     }

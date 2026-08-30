@@ -24,8 +24,7 @@ export const usePoll = (pollData, postId) => {
         } else return "";
     };
 
-    const handleVote = async (e, option) => {
-        e.stopPropagation();
+    const handleVote = async (option) => {
         const voteBody = {
             userId: user.id,
             postId: postId,

@@ -55,27 +55,15 @@ describe('createSearch', () => {
   });
 
   it('should set focused=true on input change with value', () => {
-    const event = {
-      preventDefault: jest.fn(),
-      stopPropagation: jest.fn(),
-      target: { value: 'test query' }
-    };
-    search.handleInputChange(event);
+    search.handleInputChange('test query');
     expect(search.focused).toBe(true);
   });
 
   it('should set focused=false on Escape key', () => {
-    // First focus
-    const focusEvent = {
-      preventDefault: jest.fn(),
-      stopPropagation: jest.fn(),
-      target: { value: 'test' }
-    };
-    search.handleInputFocus(focusEvent);
+    search.handleInputFocus('test');
     expect(search.focused).toBe(true);
 
-    // Then Escape
-    search.handleKeyDown({ key: 'Escape' });
+    search.handleKeyDown('Escape', 'test');
     expect(search.focused).toBe(false);
   });
 

@@ -14,16 +14,11 @@ const useBatchShareForm = (postId, toggleForm) => {
         }
     };
 
-    const handleMessageChange = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        message = e.target.value;
+    const handleMessageChange = (value) => {
+        message = value;
     };
 
-    const handleSend = (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-
+    const handleSend = () => {
         selectedUsers.forEach((userId) => {
             sendMessage({
                 recipientId: userId,

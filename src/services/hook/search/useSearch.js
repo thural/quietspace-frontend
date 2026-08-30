@@ -14,9 +14,6 @@ export function createSearch() {
   const userSearch = createUserSearch();
   const postSearch = createPostSearch();
 
-  // Auto-unfocus when user results become empty
-  const unsubscribe = userSearch.fetchUserQuery;
-
   return {
     get focused() { return focusedSignal.read(); },
     get userQueryList() { return userSearch.userQueryList; },
@@ -24,37 +21,31 @@ export function createSearch() {
     get fetchUserQuery() { return userSearch.fetchUserQuery; },
     get fetchPostQuery() { return postSearch.fetchPostQuery; },
 
-    handleInputChange(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      const value = event.target.value.trim();
+    handleInputChange(value) {
       userQuerySignal.write(value);
       focusedSignal.write(!!value);
       userSearch.update(value);
     },
 
-    handleKeyDown(event) {
-      if (event.key === 'Escape') {
+    handleKeyDown(key, value) {
+      if (key === 'Escape') {
         focusedSignal.write(false);
       }
 
-      const input = event.target;
-      if (!input || !input.value.length) return;
+      if (!value || !value.length) return;
 
-      if (event.key === 'Enter') {
-        const value = input.value.trim();
-        postQuerySignal.write(value);
-        postSearch.update(value);
+      if (key === 'Enter') {
+        const trimmed = value.trim();
+        postQuerySignal.write(trimmed);
+        postSearch.update(trimmed);
       }
     },
 
-    handleInputFocus(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      if (event.target.value.length) focusedSignal.write(true);
+    handleInputFocus(value) {
+      if (value && value.length) focusedSignal.write(true);
     },
 
-    handleInputBlur(event) {
+    handleInputBlur() {
       // no-op (matches original behavior)
     },
 

@@ -18,10 +18,10 @@ export class InputStyledView extends BaseView {
 
   bindEvents() {
     const input = this.$('.input-styled__input');
-    if (this.props.onKeyDown) input.addEventListener('keydown', (e) => this.props.onKeyDown(e));
-    if (this.props.onFocus) input.addEventListener('focus', (e) => this.props.onFocus(e));
-    if (this.props.onChange) input.addEventListener('change', (e) => this.props.onChange(e));
-    if (this.props.onBlur) input.addEventListener('blur', (e) => this.props.onBlur(e));
+    if (this.props.onKeyDown) input.addEventListener('keydown', (e) => this.props.onKeyDown(e.key, e.target.value));
+    if (this.props.onFocus) input.addEventListener('focus', (e) => this.props.onFocus(e.target.value));
+    if (this.props.onChange) input.addEventListener('change', (e) => this.props.onChange(e.target.value));
+    if (this.props.onBlur) input.addEventListener('blur', (e) => this.props.onBlur(e.target.value));
   }
 }
 

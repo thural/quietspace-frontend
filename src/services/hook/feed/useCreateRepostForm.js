@@ -13,8 +13,7 @@ export const useCreateRepostForm = (toggleForm, post) => {
     };
 
     const addRepost = (repostData) => createRepost(repostData, toggleForm);
-    const handleSubmit = (e) => {
-        e.stopPropagation();
+    const handleSubmit = () => {
         addRepost(repostData);
     };
 
