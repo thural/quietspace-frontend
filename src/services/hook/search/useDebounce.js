@@ -1,18 +1,27 @@
-import {useCallback, useRef} from "react";
+/**
+ * Creates a debounced function that delays invoking func until after wait ms.
+ * @param {Function} func - The function to debounce
+ * @param {number} wait - Delay in milliseconds
+ * @returns {{ invoke: Function, cancel: Function }}
+ */
+export function createDebounce(func, wait) {
+  let timeoutId = null;
 
-const useDebounce = (func, wait) => {
-    const timeoutRef = useRef(undefined);
+  return {
+    invoke(...args) {
+      if (timeoutId !== null) clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => {
+        func(...args);
+        timeoutId = null;
+      }, wait);
+    },
+    cancel() {
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
+    }
+  };
+}
 
-    const debouncedFunc = useCallback((...args) => {
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-        }
-        timeoutRef.current = window.setTimeout(() => {
-            func(...args);
-        }, wait);
-    }, [func, wait]);
-
-    return debouncedFunc;
-};
-
-export default useDebounce
+export default createDebounce;
