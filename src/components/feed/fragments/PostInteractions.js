@@ -28,7 +28,7 @@ export function PostInteractions({ post = null, commentCount = 0, hasCommented =
   return {
     mount(container) {
       root = document.createElement('div');
-      root.style.cssText = 'display:flex;align-items:center;gap:0.5rem;';
+      root.className = 'flex items-center gap-2';
 
       likeInstance = LikeToggle({ userReaction: post?.userReaction, handleLike });
       likeInstance.mount(root);

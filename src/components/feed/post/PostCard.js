@@ -57,7 +57,7 @@ export function PostCard({ post = null, isBaseCard = false, isMenuHidden = false
 
       root = document.createElement('div');
       root.id = post.id;
-      root.style.cssText = 'padding:0;position:relative;';
+      root.className = 'post-card';
 
       const navClick = (e) => handleNavigation(e);
       root.addEventListener('click', navClick);

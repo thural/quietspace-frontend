@@ -27,7 +27,7 @@ export function PostContent({ post = null, handleContentClick = null } = {}) {
 
       const textEl = document.createElement('p');
       textEl.textContent = post?.text || '';
-      textEl.style.cssText = 'margin:1rem 0;white-space:pre-wrap;';
+      textEl.className = 'mt-4 mb-4 whitespace-prewrap';
       root.appendChild(textEl);
 
       if (post?.photo) {

@@ -15,7 +15,7 @@ export function PostHeader({ post = null, children = [] } = {}) {
   return {
     mount(container) {
       root = document.createElement('div');
-      root.style.cssText = 'display:flex;align-items:center;gap:0.75rem;';
+      root.className = 'flex items-center gap-3';
 
       const onClick = (e) => e.stopPropagation();
       root.addEventListener('click', onClick);
@@ -25,7 +25,7 @@ export function PostHeader({ post = null, children = [] } = {}) {
 
       const titleEl = document.createElement('h5');
       titleEl.textContent = post?.title || '';
-      titleEl.style.cssText = 'margin:0;font-size:1rem;';
+      titleEl.className = 'm-0';
       root.appendChild(titleEl);
 
       const childArray = Array.isArray(children) ? children : [children];
