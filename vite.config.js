@@ -44,7 +44,6 @@ export default defineConfig({
             'axios',
             'zod',
             'date-fns',
-            'dayjs',
             'sockjs-client',
             'stompjs'
           ]
