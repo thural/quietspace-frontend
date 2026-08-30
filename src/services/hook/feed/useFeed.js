@@ -5,14 +5,9 @@ export const useFeed = () => {
     const user = getSignedUserElseThrow();
     const posts = getPagedPosts();
 
-    let isOverlayOpen = false;
-    const toggleOverlay = () => { isOverlayOpen = !isOverlayOpen; };
-
     return {
         user,
         posts,
-        isOverlayOpen,
-        toggleOverlay
     };
 };
 

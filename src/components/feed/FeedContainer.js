@@ -30,7 +30,7 @@ export class FeedContainerView extends BaseView {
       return this.element;
     }
 
-    const { user, posts, isOverlayOpen, toggleOverlay } = data;
+    const { user, posts } = data;
 
     if (posts.isLoading || posts === undefined) {
       const loader = new LoaderStyledView();
@@ -50,7 +50,7 @@ export class FeedContainerView extends BaseView {
 
     const containerEl = document.createElement('div');
 
-    const toggleSection = new ToggleFormSectionView({ user, handleClick: toggleOverlay });
+    const toggleSection = new ToggleFormSectionView({ user });
     containerEl.appendChild(toggleSection.render());
     this.children.push(toggleSection);
 
