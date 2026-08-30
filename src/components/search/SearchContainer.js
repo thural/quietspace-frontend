@@ -1,76 +1,66 @@
-import SearchBar from './base/SearchBar.js';
-import UserQuery from './query/UserQuery.js';
-import PostQuery from './query/PostQuery.js';
-import DefaultContainer from '../shared/DefaultContainer.js';
+import { BaseView } from '@/core/BaseView';
+import { SearchBarView } from './base/SearchBar.js';
+import { UserQueryView } from './query/UserQuery.js';
+import { PostQueryView } from './query/PostQuery.js';
+import { DefaultContainerView } from '../shared/DefaultContainer.js';
 import useSearch from '@/services/hook/search/useSearch.js';
 
-/**
- * SearchContainer - Main search page container
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function SearchContainer() {
-  let root = null;
-  let containerInstance = null;
-  let searchBarInstance = null;
-  let userQueryInstance = null;
-  let postQueryInstance = null;
+export class SearchContainerView extends BaseView {
+  constructor() {
+    super();
+    this._error = null;
+    try {
+      this._searchMethods = useSearch();
+    } catch (error) {
+      this._error = error;
+    }
+  }
 
-  try {
-    const searchMethods = useSearch();
+  template() { return `<div class="search-container" style="max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;"></div>`; }
 
-    return {
-      mount(container) {
-        root = document.createElement('div');
-        root.style.cssText = 'max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;';
+  render() {
+    this.element = document.createElement('div');
+    this.element.style.cssText = 'max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;';
 
-        const searchAppliedStyle = searchMethods.focused ? { boxShadow: '0 4px 8px -4px rgba(72,72,72,0.3)' } : {};
-        const resultAppliedStyle = searchMethods.focused ? { display: 'block' } : { display: 'none' };
+    if (this._error) {
+      this.element.textContent = `Error loading search: ${this._error.message}`;
+      return this.element;
+    }
 
-        searchBarInstance = SearchBar({
-          handleKeyDown: searchMethods.handleKeyDown,
-          handleInputBlur: searchMethods.handleInputBlur,
-          handleInputFocus: searchMethods.handleInputFocus,
-          handleInputChange: searchMethods.handleInputChange
-        });
-        searchBarInstance.mount(root);
+    const { searchMethods } = this;
 
-        userQueryInstance = UserQuery({
-          fetchUserQuery: searchMethods.fetchUserQuery,
-          userQueryList: searchMethods.userQueryList,
-          style: resultAppliedStyle
-        });
-        userQueryInstance.mount(root);
+    const searchBar = new SearchBarView({
+      handleKeyDown: this._searchMethods.handleKeyDown,
+      handleInputBlur: this._searchMethods.handleInputBlur,
+      handleInputFocus: this._searchMethods.handleInputFocus,
+      handleInputChange: this._searchMethods.handleInputChange
+    });
+    this.element.appendChild(searchBar.render());
+    this.children.push(searchBar);
 
-        postQueryInstance = PostQuery({
-          fetchPostQuery: searchMethods.fetchPostQuery,
-          postQueryList: searchMethods.postQueryList
-        });
-        postQueryInstance.mount(root);
+    const resultAppliedStyle = this._searchMethods.focused ? { display: 'block' } : { display: 'none' };
 
-        container.appendChild(root);
-        return root;
-      },
+    const userQuery = new UserQueryView({
+      fetchUserQuery: this._searchMethods.fetchUserQuery,
+      userQueryList: this._searchMethods.userQueryList,
+      style: resultAppliedStyle
+    });
+    this.element.appendChild(userQuery.render());
+    this.children.push(userQuery);
 
-      destroy() {
-        searchBarInstance?.destroy();
-        userQueryInstance?.destroy();
-        postQueryInstance?.destroy();
-        root?.remove();
-        root = null;
-      }
-    };
-  } catch (error) {
-    console.error(error);
-    return {
-      mount(container) {
-        root = document.createElement('div');
-        root.textContent = `Error loading search: ${error.message}`;
-        container.appendChild(root);
-        return root;
-      },
-      destroy() { root?.remove(); root = null; }
-    };
+    const postQuery = new PostQueryView({
+      fetchPostQuery: this._searchMethods.fetchPostQuery,
+      postQueryList: this._searchMethods.postQueryList
+    });
+    this.element.appendChild(postQuery.render());
+    this.children.push(postQuery);
+
+    return this.element;
   }
 }
 
+export function SearchContainer() {
+  const instance = new SearchContainerView();
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default SearchContainer;

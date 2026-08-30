@@ -1,32 +1,22 @@
-/**
- * BaseCard - A card container with flex layout
- * @param {Object} options
- * @param {string} [options.className] - CSS class name
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function BaseCard({ className = '', children = [] } = {}) {
-  let root = null;
+import { BaseView } from '@/core/BaseView';
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.className = className;
-      root.style.display = 'flex';
-      root.style.flexDirection = 'column';
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-      container.appendChild(root);
-      return root;
-    },
+export class BaseCardView extends BaseView {
+  constructor({ className = '', children = [] } = {}) {
+    super({ className, children });
+  }
 
-    destroy() {
-      root?.remove();
-      root = null;
-    }
-  };
+  template() { return `<div class="${this.props.className}" style="display:flex;flex-direction:column;"></div>`; }
+
+  mountChildren() {
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+  }
 }
 
+export function BaseCard(props) {
+  const instance = new BaseCardView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default BaseCard;

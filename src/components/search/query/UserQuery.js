@@ -1,47 +1,36 @@
-import UserQueryItem from '../../shared/UserQueryItem.js';
-import LoaderStyled from '../../shared/LoaderStyled.js';
+import { BaseView } from '@/core/BaseView';
+import { UserQueryItemView } from '../../shared/UserQueryItem.js';
+import { LoaderStyledView } from '../../shared/LoaderStyled.js';
 
-/**
- * UserQuery - Displays user search results
- * @param {Object} options
- * @param {Object} options.fetchUserQuery - Query state object
- * @param {Array} options.userQueryList - List of users
- * @param {Object} [options.style] - Inline styles
- * @returns {{ mount: Function, destroy: Function }}
- */
-export function UserQuery({ fetchUserQuery = {}, userQueryList = [], style = {} } = {}) {
-  let root = null;
-  let itemInstances = [];
+export class UserQueryView extends BaseView {
+  constructor({ fetchUserQuery = {}, userQueryList = [], style = {} } = {}) {
+    super({ fetchUserQuery, userQueryList, style });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      Object.assign(root.style, { display: 'flex', flexDirection: 'column', gap: '0.5rem', ...style });
+  template() { return `<div class="user-query" style="display:flex;flex-direction:column;gap:0.5rem;"></div>`; }
 
-      if (fetchUserQuery.isPending) {
-        const loader = LoaderStyled();
-        loader.mount(root);
-      } else if (fetchUserQuery.isError) {
-        root.textContent = fetchUserQuery.error?.message || 'Error loading users';
-      } else {
-        userQueryList.forEach(user => {
-          const item = UserQueryItem({ data: user });
-          item.mount(root);
-          itemInstances.push(item);
-        });
-      }
+  mountChildren() {
+    const { fetchUserQuery, userQueryList, style } = this.props;
+    Object.assign(this.element.style, style);
 
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      itemInstances.forEach(i => i.destroy());
-      itemInstances = [];
-      root?.remove();
-      root = null;
+    if (fetchUserQuery.isPending) {
+      const loader = new LoaderStyledView();
+      this.element.appendChild(loader.render());
+      this.children.push(loader);
+    } else if (fetchUserQuery.isError) {
+      this.element.textContent = fetchUserQuery.error?.message || 'Error loading users';
+    } else {
+      userQueryList.forEach(user => {
+        const item = new UserQueryItemView({ data: user });
+        this.element.appendChild(item.render());
+        this.children.push(item);
+      });
     }
-  };
+  }
 }
 
+export function UserQuery(props) {
+  const instance = new UserQueryView(props);
+  return { mount(c) { c.appendChild(instance.render()); return instance.element; }, destroy() { instance.destroy(); } };
+}
 export default UserQuery;
