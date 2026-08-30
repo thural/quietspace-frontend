@@ -1,5 +1,5 @@
 import { useAuthStore } from '@/services/store/zustand.js';
-import { useSignout } from './hooks/useSignout.js';
+import { createSignout } from './hooks/useSignout.js';
 import LoaderStyled from '@/components/shared/LoaderStyled.js';
 import Typography from '@/components/shared/Typography.js';
 
@@ -16,7 +16,7 @@ export function SignoutPage() {
       const { setIsAuthenticated } = useAuthStore.getState();
       setIsAuthenticated(false);
 
-      const { isLoading, isError, error } = useSignout();
+      const { isLoading, isError, error } = createSignout();
 
       root = document.createElement('div');
 

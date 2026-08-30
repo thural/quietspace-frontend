@@ -1,48 +1,49 @@
-import {signout} from "@/services/hook/auth/useAuthActions";
-import {useTokenRefresh} from "@/services/hook/auth/useTokenRefresh";
-import {useAuthStore} from "@/services/store/zustand.js";
-import {useQueryClient} from "@tanstack/react-query";
-import {useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
+import { signout } from '@/services/hook/auth/useAuthActions.js';
+import { useTokenRefresh } from '@/services/hook/auth/useTokenRefresh.js';
+import { useAuthStore } from '@/services/store/zustand.js';
+import { clearQueryCache } from '@/core/queryCache.js';
+import { navigatePath } from '@/services/hook/shared/useNavigation.js';
 
 /**
- * Custom hook for handling user sign-out functionality.
+ * Performs user sign-out and returns status.
+ * @returns {{ isLoading: boolean, isError: boolean, error: Error|null }}
  */
-export const useSignout = () => {
-    const queryClient = useQueryClient();
-    const navigate = useNavigate();
+export function createSignout() {
+  let isLoading = false;
+  let isError = false;
+  let error = null;
 
-    const [isLoading, setIsLoading] = useState(false);
-    const [isError, setIsError] = useState(false);
-    const [error, setError] = useState<Error | null>(null);
+  const { stopTokenAutoRefresh } = useTokenRefresh();
 
-    const { stopTokenAutoRefresh } = useTokenRefresh();
+  const execute = async () => {
+    isLoading = true;
+    isError = false;
+    error = null;
 
-    useEffect(() => {
-        const handleSignout = async () => {
-            setIsLoading(true);
-            setIsError(false);
-            setError(null);
+    stopTokenAutoRefresh();
+    const result = await signout();
 
-            stopTokenAutoRefresh();
-            const result = await signout();
+    if (result.success) {
+      clearQueryCache();
+      useAuthStore.getState().resetAuthData();
+      useAuthStore.getState().setIsAuthenticated(false);
+      navigatePath('/login');
+    } else {
+      useAuthStore.getState().resetAuthData();
+      error = result.error;
+      isError = true;
+    }
 
-            if (result.success) {
-                queryClient.clear();
-                useAuthStore.getState().resetAuthData();
-                useAuthStore.getState().setIsAuthenticated(false);
-                navigate("/login");
-            } else {
-                useAuthStore.getState().resetAuthData();
-                setError(result.error);
-                setIsError(true);
-            }
+    isLoading = false;
+  };
 
-            setIsLoading(false);
-        };
+  execute();
 
-        handleSignout();
-    }, []);
+  return {
+    get isLoading() { return isLoading; },
+    get isError() { return isError; },
+    get error() { return error; }
+  };
+}
 
-    return { isLoading, isError, error };
-};
+export default createSignout;
