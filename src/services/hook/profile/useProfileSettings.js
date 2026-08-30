@@ -1,34 +1,51 @@
-import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
-import {saveProfileSettings as useSaveProfileSettings} from "@/services/data/useUserData";
-import {useState} from "react";
+import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
+import { saveProfileSettings } from '@/services/data/useUserData.js';
+import { createStore } from '@/core/createStore.js';
 
-const useProfileSettings = () => {
-    const user = getSignedUserElseThrow();
-    const saveSettings = useSaveProfileSettings(user.id);
-    const [settings, setSetting] = useState(user.settings);
+/**
+ * Creates a profile settings controller with reactive state.
+ * @returns {{ user, settings, isPending, handleChange, handleSubmit, handleSwitchChange, subscribe, destroy }}
+ */
+export function createProfileSettings() {
+  const user = getSignedUserElseThrow();
 
-    const handleChange = (event) => {
-        const target = event.target;
-        const { name, value } = target;
-        setSetting({ ...settings, [name]: value });
-    };
+  const store = createStore({
+    settings: { ...user.settings },
+    isPending: false,
+  });
 
-    const handleSwitchChange = (event) => {
-        const target = event.currentTarget;
-        const { name, checked } = target;
-        setSetting({ ...settings, [name]: checked });
+  return {
+    get user() { return user; },
+    get settings() { return store.getState().settings; },
+    get isPending() { return store.getState().isPending; },
+
+    handleChange(event) {
+      const { name, value } = event.target;
+      const current = store.getState().settings;
+      store.setState({ settings: { ...current, [name]: value } });
+    },
+
+    handleSwitchChange(event) {
+      const { name, checked } = event.currentTarget;
+      const current = store.getState().settings;
+      store.setState({ settings: { ...current, [name]: checked } });
+    },
+
+    handleSubmit() {
+      store.setState({ isPending: true });
+      saveProfileSettings(store.getState().settings).finally(() => {
+        store.setState({ isPending: false });
+      });
+    },
+
+    subscribe(fn) {
+      return store.subscribe(fn);
+    },
+
+    destroy() {
+      store.destroy();
     }
-
-    const handleSubmit = () => saveSettings.mutate(settings);
-
-    return {
-        user,
-        settings,
-        isPending: saveSettings.isPending,
-        handleChange,
-        handleSubmit,
-        handleSwitchChange
-    }
+  };
 }
 
-export default useProfileSettings;
+export default createProfileSettings;

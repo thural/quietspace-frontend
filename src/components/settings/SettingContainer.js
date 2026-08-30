@@ -4,7 +4,7 @@ import { SwitchStyledView } from '../shared/SwitchStyled.js';
 import { SettingsPanelView } from './SettingsPanel.js';
 import { ProfilePhotoModifierView } from './ProfilePhotoModifier.js';
 import { DefaultContainerView } from '../shared/DefaultContainer.js';
-import useProfileSettings from '@/services/hook/profile/useProfileSettings.js';
+import { createProfileSettings } from '@/services/hook/profile/useProfileSettings.js';
 
 const PRIVACY_DESCRIPTION = 'When enabled, only approved followers can see your posts.';
 
@@ -15,7 +15,7 @@ export class SettingContainerView extends BaseView {
     this._currentTab = 'profile';
     this._panelInstances = [];
     try {
-      this._data = useProfileSettings();
+      this._data = createProfileSettings();
     } catch (error) {
       this._error = error;
     }
