@@ -1,41 +1,45 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * UserAvatar - User avatar component (replaces Mantine Avatar)
- * @param {Object} options
- * @param {string} [options.size] - Avatar size
- * @param {string} [options.radius] - Border radius
- * @param {string} [options.src] - Image source URL
- * @param {string} [options.chars] - Fallback initials
- * @returns {{ mount: Function, destroy: Function }}
+ * UserAvatarView - User avatar component
  */
-export function UserAvatar({ size = '2.5rem', radius = '10rem', src = '', chars = 'U' } = {}) {
-  let root = null;
+export class UserAvatarView extends BaseView {
+  constructor({ size = '2.5rem', radius = '10rem', src = '', chars = 'U' } = {}) {
+    super({ size, radius, src, chars });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = `width:${size};height:${size};border-radius:${radius};display:flex;align-items:center;justify-content:center;overflow:hidden;background:#e9ecef;flex-shrink:0;`;
+  template() {
+    return `<div class="user-avatar"></div>`;
+  }
 
-      if (src) {
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = chars;
-        img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
-        root.appendChild(img);
-      } else {
-        root.textContent = chars;
-        root.style.fontSize = `calc(${size} * 0.4)`;
-        root.style.fontWeight = '700';
-        root.style.color = '#333';
-      }
+  mountChildren() {
+    const el = this.element;
+    Object.assign(el.style, {
+      width: this.props.size, height: this.props.size, borderRadius: this.props.radius,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      overflow: 'hidden', background: '#e9ecef', flexShrink: '0',
+    });
 
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
+    if (this.props.src) {
+      const img = document.createElement('img');
+      img.src = this.props.src;
+      img.alt = this.props.chars;
+      Object.assign(img.style, { width: '100%', height: '100%', objectFit: 'cover' });
+      el.appendChild(img);
+    } else {
+      el.textContent = this.props.chars;
+      el.style.fontSize = `calc(${this.props.size} * 0.4)`;
+      el.style.fontWeight = '700';
+      el.style.color = '#333';
     }
+  }
+}
+
+export function UserAvatar(props) {
+  const instance = new UserAvatarView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

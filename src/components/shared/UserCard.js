@@ -1,77 +1,82 @@
+import { BaseView } from '@/core/BaseView';
 import { getUserById } from '@/services/data/useUserData.js';
 import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
-import UserAvatarPhoto from './UserAvatarPhoto.js';
-import UserDetails from './UserDetails.js';
+import { UserAvatarPhotoView } from './UserAvatarPhoto.js';
+import { UserDetailsView } from './UserDetails.js';
 
 /**
- * UserCard - User card with avatar and details
- * @param {Object} options
- * @param {number|string} [options.userId] - User ID
- * @param {boolean} [options.isDisplayEmail] - Show email
- * @param {boolean} [options.isDisplayName] - Show name
- * @param {boolean} [options.isIgnoreNavigation] - Disable navigation
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * UserCardView - User card with avatar and details
  */
-export function UserCard({ userId = null, isDisplayEmail = false, isDisplayName = true, isIgnoreNavigation = false, children = [] } = {}) {
-  let root = null;
-  let avatarInstance = null;
-  let detailsInstance = null;
-  let handleClick = null;
+export class UserCardView extends BaseView {
+  constructor({ userId = null, isDisplayEmail = false, isDisplayName = true, isIgnoreNavigation = false, children = [] } = {}) {
+    super({ userId, isDisplayEmail, isDisplayName, isIgnoreNavigation, children });
+  }
 
-  return {
-    mount(container) {
-      const signedUser = getSignedUser();
-      const user = userId ? getUserById(userId) : getUserById(signedUser?.id);
-      if (!user || !userId) {
-        root = document.createElement('div');
-        root.textContent = 'Loading...';
-        container.appendChild(root);
-        return root;
-      }
+  template() {
+    return `<div class="user-card"></div>`;
+  }
 
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;align-items:center;gap:0.75rem;padding:0.5rem;border-radius:0.5rem;cursor:pointer;';
-
-      handleClick = (e) => {
-        e.stopPropagation();
-        if (isIgnoreNavigation) return;
-        if (userId === signedUser?.id) {
-          window.history.pushState({}, '', '/profile');
-        } else {
-          window.history.pushState({}, '', `/profile/${userId}`);
-        }
-        window.dispatchEvent(new PopStateEvent('popstate'));
-      };
-      root.addEventListener('click', handleClick);
-
-      avatarInstance = UserAvatarPhoto({ userId, size: '2.5rem' });
-      avatarInstance.mount(root);
-
-      const detailsWrapper = document.createElement('div');
-      detailsInstance = UserDetails({ user, scale: 5, isDisplayEmail, isDisplayName });
-      detailsInstance.mount(detailsWrapper);
-      root.appendChild(detailsWrapper);
-
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) detailsWrapper.appendChild(child);
-      });
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (root && handleClick) root.removeEventListener('click', handleClick);
-      avatarInstance?.destroy();
-      detailsInstance?.destroy();
-      root?.remove();
-      root = null;
-      avatarInstance = null;
-      detailsInstance = null;
-      handleClick = null;
+  render() {
+    const signedUser = getSignedUser();
+    const user = this.props.userId ? getUserById(this.props.userId) : getUserById(signedUser?.id);
+    if (!user || !this.props.userId) {
+      this.element = document.createElement('div');
+      this.element.textContent = 'Loading...';
+      return this.element;
     }
+    return super.render();
+  }
+
+  mountChildren() {
+    const signedUser = getSignedUser();
+    const user = this.props.userId ? getUserById(this.props.userId) : getUserById(signedUser?.id);
+    if (!user) return;
+
+    Object.assign(this.element.style, {
+      display: 'flex', alignItems: 'center', gap: '0.75rem',
+      padding: '0.5rem', borderRadius: '0.5rem', cursor: 'pointer',
+    });
+
+    const avatar = new UserAvatarPhotoView({ userId: this.props.userId, size: '2.5rem' });
+    this.element.appendChild(avatar.render());
+    this.children.push(avatar);
+
+    const detailsWrapper = document.createElement('div');
+    const details = new UserDetailsView({
+      user, scale: 5, isDisplayEmail: this.props.isDisplayEmail,
+      isDisplayName: this.props.isDisplayName,
+    });
+    detailsWrapper.appendChild(details.render());
+    this.children.push(details);
+
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) detailsWrapper.appendChild(child);
+    });
+
+    this.element.appendChild(detailsWrapper);
+  }
+
+  bindEvents() {
+    const signedUser = getSignedUser();
+    this.element.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.props.isIgnoreNavigation) return;
+      if (this.props.userId === signedUser?.id) {
+        window.history.pushState({}, '', '/profile');
+      } else {
+        window.history.pushState({}, '', `/profile/${this.props.userId}`);
+      }
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+  }
+}
+
+export function UserCard(props) {
+  const instance = new UserCardView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

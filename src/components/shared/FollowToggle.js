@@ -1,38 +1,54 @@
+import { BaseView } from '@/core/BaseView';
 import { getUserById, toggleFollow } from '@/services/data/useUserData.js';
-import LightButton from './buttons/LightButton.js';
+import { LightButtonView } from './buttons/LightButton.js';
 
 /**
- * FollowToggle - Follow/unfollow toggle button
- * @param {Object} options
- * @param {Object} options.user - User object
- * @returns {{ mount: Function, destroy: Function }}
+ * FollowToggleView - Follow/unfollow toggle button
  */
-export function FollowToggle({ user = null } = {}) {
-  let root = null;
-  let buttonInstance = null;
+export class FollowToggleView extends BaseView {
+  constructor({ user = null } = {}) {
+    super({ user });
+  }
 
-  return {
-    mount(container) {
-      if (!user) return null;
-      const followStatus = user.isFollowing ? 'unfollow' : 'follow';
+  template() {
+    return `<div class="follow-toggle"></div>`;
+  }
 
-      const handleFollowToggle = (event) => {
+  render() {
+    if (!this.props.user) {
+      this.element = document.createElement('div');
+      return this.element;
+    }
+    return super.render();
+  }
+
+  mountChildren() {
+    if (!this.props.user) return;
+    const { user } = this.props;
+    const followStatus = user.isFollowing ? 'unfollow' : 'follow';
+
+    const button = new LightButtonView({
+      name: followStatus,
+      handleClick: (event) => {
         event.stopPropagation();
         event.preventDefault();
         toggleFollow(user.id);
-      };
+      },
+    });
+    this.element.appendChild(button.render());
+    this.children.push(button);
+  }
+}
 
-      buttonInstance = LightButton({ name: followStatus, handleClick: handleFollowToggle });
-      root = buttonInstance.mount(container);
-      return root;
+export function FollowToggle(props) {
+  const instance = new FollowToggleView(props);
+  return {
+    mount(container) {
+      const el = instance.render();
+      if (el) container.appendChild(el);
+      return el;
     },
-
-    destroy() {
-      buttonInstance?.destroy();
-      root?.remove();
-      root = null;
-      buttonInstance = null;
-    }
+    destroy() { instance.destroy(); }
   };
 }
 
