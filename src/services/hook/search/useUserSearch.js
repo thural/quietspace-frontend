@@ -1,28 +1,57 @@
-import {queryUsers as useQueryUsers} from "@/services/data/useUserData";
-import {useEffect, useState} from "react";
-import useDebounce from "./useDebounce";
+import { createSignal } from '@/core/Signal.js';
+import { queryUsers } from '@/services/data/useUserData.js';
+import { createDebounce } from './useDebounce.js';
 
-const useUserSearch = (query) => {
-    const [userQueryList, setUserQueryResult] = useState([]);
-    const fetchUserQuery = useQueryUsers(setUserQueryResult);
-    const [prevQuery, setPrevQuery] = useState('');
+/**
+ * Creates a user search controller with debounced querying.
+ * @returns {{ userQueryList: Array, fetchUserQuery: Object, update: Function, destroy: Function }}
+ */
+export function createUserSearch() {
+  const userListSignal = createSignal([]);
+  const prevQuerySignal = createSignal('');
+  const isPendingSignal = createSignal(false);
+  const isErrorSignal = createSignal(false);
+  const errorSignal = createSignal(null);
 
-    const fetchQuery = (value) => {
-        if (value && value !== prevQuery) {
-            fetchUserQuery.mutate(value);
-            setPrevQuery(value);
-        } else if (!value) {
-            setUserQueryResult([]);
-        }
-    };
+  const fetchUserQuery = {
+    get isPending() { return isPendingSignal.read(); },
+    get isError() { return isErrorSignal.read(); },
+    get error() { return errorSignal.read(); },
+    mutate(value) {
+      isPendingSignal.write(true);
+      isErrorSignal.write(false);
+      errorSignal.write(null);
+      queryUsers(value, (result) => {
+        userListSignal.write(result);
+        isPendingSignal.write(false);
+      }).catch((err) => {
+        isErrorSignal.write(true);
+        errorSignal.write(err);
+        isPendingSignal.write(false);
+      });
+    }
+  };
 
-    const debouncedFetchQuery = useDebounce(fetchQuery, 300);
+  const debouncedFetch = createDebounce((value) => {
+    const prevQuery = prevQuerySignal.read();
+    if (value && value !== prevQuery) {
+      fetchUserQuery.mutate(value);
+      prevQuerySignal.write(value);
+    } else if (!value) {
+      userListSignal.write([]);
+    }
+  }, 300);
 
-    useEffect(() => {
-        debouncedFetchQuery(query);
-    }, [query]);
+  return {
+    get userQueryList() { return userListSignal.read(); },
+    get fetchUserQuery() { return fetchUserQuery; },
+    update(query) {
+      debouncedFetch.invoke(query);
+    },
+    destroy() {
+      debouncedFetch.cancel();
+    }
+  };
+}
 
-    return { userQueryList, fetchUserQuery };
-};
-
-export default useUserSearch;
+export default createUserSearch;
