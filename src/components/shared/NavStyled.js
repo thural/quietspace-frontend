@@ -1,29 +1,31 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * NavStyled - A nav wrapper element
- * @param {Object} options
- * @param {string} [options.className] - CSS class name
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * NavStyledView - A nav wrapper element
  */
-export function NavStyled({ className = '', children = [] } = {}) {
-  let root = null;
+export class NavStyledView extends BaseView {
+  constructor({ className = '', children = [] } = {}) {
+    super({ className, children });
+  }
 
+  template() {
+    return `<nav></nav>`;
+  }
+
+  mountChildren() {
+    if (this.props.className) this.element.className = this.props.className;
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+  }
+}
+
+export function NavStyled(props) {
+  const instance = new NavStyledView(props);
   return {
-    mount(container) {
-      root = document.createElement('nav');
-      if (className) root.className = className;
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

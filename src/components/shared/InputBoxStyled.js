@@ -1,28 +1,35 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * InputBoxStyled - A flex column container for inputs
- * @param {Object} options
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * InputBoxStyledView - A flex column container for inputs
  */
-export function InputBoxStyled({ children = [] } = {}) {
-  let root = null;
+export class InputBoxStyledView extends BaseView {
+  constructor({ children = [] } = {}) {
+    super({ children });
+  }
 
+  template() {
+    return `<div></div>`;
+  }
+
+  mountChildren() {
+    Object.assign(this.element.style, {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: '0.5rem',
+    });
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+  }
+}
+
+export function InputBoxStyled(props) {
+  const instance = new InputBoxStyledView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;';
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

@@ -1,32 +1,33 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * LoaderStyled - Loading spinner component
- * @param {Object} options
- * @param {string} [options.color] - Spinner color
- * @param {number} [options.size] - Spinner size
- * @returns {{ mount: Function, destroy: Function }}
+ * LoaderStyledView - Loading spinner Light View Class
  */
-export function LoaderStyled({ color = 'gray', size = 30 } = {}) {
-  let root = null;
+export class LoaderStyledView extends BaseView {
+  constructor({ color = 'gray', size = 30 } = {}) {
+    super({ color, size });
+  }
 
+  template() {
+    return `<div class="loader"><div class="loader__spinner"></div></div>`;
+  }
+
+  mountChildren() {
+    const spinner = this.$('.loader__spinner');
+    spinner.style.width = `${this.props.size}px`;
+    spinner.style.height = `${this.props.size}px`;
+    spinner.style.borderTopColor = this.props.color;
+  }
+}
+
+/**
+ * Factory wrapper for existing callers. Will be removed when all callers are migrated.
+ */
+export function LoaderStyled(props) {
+  const instance = new LoaderStyledView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.className = 'loader';
-      const spinner = document.createElement('div');
-      spinner.className = 'loader__spinner';
-      spinner.style.width = `${size}px`;
-      spinner.style.height = `${size}px`;
-      spinner.style.borderTopColor = color;
-      root.appendChild(spinner);
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

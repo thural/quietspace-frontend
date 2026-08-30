@@ -1,30 +1,33 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * DefaultContainer - A centered container with max-width (replaces Mantine Container)
- * @param {Object} options
- * @param {string} [options.size] - Max width
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * DefaultContainerView - A centered container with max-width
  */
-export function DefaultContainer({ size = '600px', children = [] } = {}) {
-  let root = null;
+export class DefaultContainerView extends BaseView {
+  constructor({ size = '600px', children = [] } = {}) {
+    super({ size, children });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.className = 'default-container';
-      if (size !== '600px') root.style.maxWidth = size;
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-      container.appendChild(root);
-      return root;
-    },
+  template() {
+    return `<div class="default-container"></div>`;
+  }
 
-    destroy() {
-      root?.remove();
-      root = null;
+  mountChildren() {
+    if (this.props.size !== '600px') {
+      this.element.style.maxWidth = this.props.size;
     }
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+  }
+}
+
+export function DefaultContainer(props) {
+  const instance = new DefaultContainerView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
