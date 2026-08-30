@@ -1,34 +1,32 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * ComponentList - Renders a list of components
- * @param {Object} options
- * @param {Function} options.Component - Component function to render for each item
- * @param {Array} options.list - Array of data objects
- * @param {Object} [options.props] - Additional props to pass to each component
- * @returns {{ mount: Function, destroy: Function }}
+ * ComponentListView - Renders a list of components
  */
-export function ComponentList({ Component, list = [], props = {} } = {}) {
-  let root = null;
-  let instances = [];
+export class ComponentListView extends BaseView {
+  constructor({ Component, list = [], props = {} } = {}) {
+    super({ Component, list, props });
+  }
 
+  template() {
+    return `<div class="component-list"></div>`;
+  }
+
+  mountChildren() {
+    this.element.style.cssText = 'display:flex;flex-direction:column;';
+    this.props.list.forEach((elemData) => {
+      const instance = new this.props.Component({ ...elemData, ...this.props.props });
+      this.element.appendChild(instance.render());
+      this.children.push(instance);
+    });
+  }
+}
+
+export function ComponentList(props) {
+  const instance = new ComponentListView(props);
   return {
-    mount(container) {
-      root = document.createElement('div');
-      root.style.cssText = 'display:flex;flex-direction:column;';
-      list.forEach((elemData, index) => {
-        const instance = Component({ ...elemData, ...props });
-        const el = instance.mount(root);
-        instances.push(instance);
-      });
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      instances.forEach(inst => inst.destroy());
-      instances = [];
-      root?.remove();
-      root = null;
-    }
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
