@@ -1,67 +1,67 @@
-import PostCard from "./PostCard";
-import ErrorComponent from "@/components/shared/errors/ErrorComponent";
-import PostSkeleton from "@/components/shared/PostSkeleton";
-import { getLatestComment as useGetLatestComment } from "@/services/data/useCommentData";
-import { getUserById as useGetUserById } from "@/services/data/useUserData";
-import CommentBox from "../comment/Comment";
+import { BaseView } from '@/core/BaseView';
+import { PostCardView } from './PostCard';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
+import { PostSkeletonView } from '@/components/shared/PostSkeleton';
+import { getLatestComment as useGetLatestComment } from '@/services/data/useCommentData';
+import { getUserById as useGetUserById } from '@/services/data/useUserData';
+import CommentBox from '../comment/Comment';
 
 /**
- * PostReplyCard - Post with latest comment
- * @param {Object} options
- * @param {Object} options.post - Post data
- * @param {string|number} options.userId - User ID
- * @returns {{ mount: Function, destroy: Function }}
+ * PostReplyCardView - Post with latest comment
  */
-export function PostReplyCard({ post = null, userId = null } = {}) {
-  let root = null;
-  const childInstances = [];
+export class PostReplyCardView extends BaseView {
+  constructor({ post = null, userId = null } = {}) {
+    super({ post, userId });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
+  template() {
+    return `<div class="post-reply-card"></div>`;
+  }
 
-      try {
-        if (!userId) throw new Error("userId is undefined");
-        if (!post) throw new Error("post is undefined");
+  render() {
+    this.element = document.createElement('div');
 
-        const userData = useGetUserById(userId);
-        const commentData = useGetLatestComment(userId, post.id);
+    try {
+      if (!this.props.userId) throw new Error('userId is undefined');
+      if (!this.props.post) throw new Error('post is undefined');
 
-        if (userData.isError) throw userData.error;
-        if (commentData.isError) throw commentData.error;
+      const userData = useGetUserById(this.props.userId);
+      const commentData = useGetLatestComment(this.props.userId, this.props.post.id);
 
-        const { data: user, isLoading: isUserLoading } = userData;
-        const { data: comment, isLoading: isCommentLoading } = commentData;
+      if (userData.isError) throw userData.error;
+      if (commentData.isError) throw commentData.error;
 
-        if (isCommentLoading || isUserLoading || !user || !comment) {
-          const skeleton = PostSkeleton();
-          skeleton.mount(root);
-          childInstances.push(skeleton);
-        } else {
-          const postCard = PostCard({ post, isMenuHidden: true });
-          postCard.mount(root);
-          childInstances.push(postCard);
+      const { data: user, isLoading: isUserLoading } = userData;
+      const { data: comment, isLoading: isCommentLoading } = commentData;
 
-          const commentBox = CommentBox({ comment });
-          commentBox.mount(root);
-          childInstances.push(commentBox);
-        }
-      } catch (error) {
-        const errorComp = ErrorComponent({ message: error.message });
-        errorComp.mount(root);
-        childInstances.push(errorComp);
+      if (isCommentLoading || isUserLoading || !user || !comment) {
+        const skeleton = new PostSkeletonView();
+        this.element.appendChild(skeleton.render());
+        this.children.push(skeleton);
+      } else {
+        const postCard = new PostCardView({ post: this.props.post, isMenuHidden: true });
+        this.element.appendChild(postCard.render());
+        this.children.push(postCard);
+
+        const commentBox = new CommentBox({ comment });
+        this.element.appendChild(commentBox.render());
+        this.children.push(commentBox);
       }
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      childInstances.length = 0;
+    } catch (error) {
+      const err = new ErrorComponentView({ message: error.message });
+      this.element.appendChild(err.render());
+      this.children.push(err);
     }
+
+    return this.element;
+  }
+}
+
+export function PostReplyCard(props) {
+  const instance = new PostReplyCardView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

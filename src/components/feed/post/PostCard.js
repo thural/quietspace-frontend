@@ -1,139 +1,114 @@
-import ErrorComponent from "@/components/shared/errors/ErrorComponent";
-import Overlay from "@/components/shared/Overlay";
-import Conditional from "@/components/shared/Conditional";
-import { usePost } from "@/services/hook/feed/usePost";
-import { isRepost } from "@/utils/typeUtils";
-import PostHeader from "../fragments/PostHeader";
-import PostContent from "../fragments/PostContent";
-import PostInteractions from "../fragments/PostInteractions";
-import PostMenu from "../fragments/PostMenu";
-import EditPostForm from "../form/EditPostForm";
-import CreateCommentForm from "../form/CreateCommentForm";
-import CreateRepostForm from "../form/CreateRepostForm";
+import { BaseView } from '@/core/BaseView';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
+import { OverlayView } from '@/components/shared/Overlay';
+import { ConditionalView } from '@/components/shared/Conditional';
+import { usePost } from '@/services/hook/feed/usePost';
+import { isRepost } from '@/utils/typeUtils';
+import { PostHeaderView } from '../fragments/PostHeader';
+import { PostContentView } from '../fragments/PostContent';
+import { PostInteractionsView } from '../fragments/PostInteractions';
+import { PostMenuView } from '../fragments/PostMenu';
+import EditPostForm from '../form/EditPostForm';
+import CreateCommentForm from '../form/CreateCommentForm';
+import CreateRepostForm from '../form/CreateRepostForm';
 
 /**
- * PostCard - Full post card component
- * @param {Object} options
- * @param {Object} options.post - Post data
- * @param {boolean} [options.isBaseCard] - Is base card
- * @param {boolean} [options.isMenuHidden] - Hide menu
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * PostCardView - Full post card component
  */
-export function PostCard({ post = null, isBaseCard = false, isMenuHidden = false, children = [] } = {}) {
-  let root = null;
-  const childInstances = [];
-  let postData = null;
+export class PostCardView extends BaseView {
+  constructor({ post = null, isBaseCard = false, isMenuHidden = false, children = [] } = {}) {
+    super({ post, isBaseCard, isMenuHidden, children });
+    this._postData = null;
+  }
 
-  return {
-    mount(container) {
-      try {
-        if (isRepost(post)) throw new TypeError("object is not post");
-        postData = usePost(post);
-      } catch (error) {
-        const errorInstance = ErrorComponent({ message: error.message });
-        errorInstance.mount(container);
-        childInstances.push(errorInstance);
-        return;
-      }
+  template() {
+    return `<div class="post-card"></div>`;
+  }
 
-      const {
-        shareFormview,
-        isMutable,
-        isOverlayOpen,
-        commentFormView,
-        repostFormView,
-        handleDeletePost,
-        toggleShareForm,
-        toggleRepostForm,
-        toggleEditForm,
-        toggleCommentForm,
-        handleNavigation,
-        commentCount,
-        hasCommented,
-        handleLike,
-        handleDislike,
-      } = postData;
-
-      root = document.createElement('div');
-      root.id = post.id;
-      root.className = 'post-card';
-
-      const navClick = (e) => handleNavigation(e);
-      root.addEventListener('click', navClick);
-      childInstances.push({ destroy: () => root?.removeEventListener('click', navClick) });
-
-      const headerWrapper = document.createElement('div');
-      const headerInstance = PostHeader({ post });
-      headerInstance.mount(headerWrapper);
-
-      if (!isMenuHidden) {
-        const menuInstance = PostMenu({
-          postId: post.id,
-          handleDeletePost,
-          toggleEditForm,
-          isMutable
-        });
-        menuInstance.mount(headerWrapper);
-        childInstances.push(menuInstance);
-      }
-
-      root.appendChild(headerWrapper);
-      childInstances.push(headerInstance);
-
-      const contentInstance = PostContent({ post, handleContentClick: handleNavigation });
-      contentInstance.mount(root);
-      childInstances.push(contentInstance);
-
-      if (!isBaseCard) {
-        const interactionsInstance = PostInteractions({
-          post,
-          commentCount,
-          hasCommented,
-          handleLike,
-          handleDislike,
-          toggleShareForm,
-          toggleCommentForm,
-          toggleRepostForm
-        });
-        interactionsInstance.mount(root);
-        childInstances.push(interactionsInstance);
-      }
-
-      if (isOverlayOpen) {
-        const editOverlay = Overlay({ isOpen: isOverlayOpen, onClose: toggleEditForm });
-        const editForm = EditPostForm({ postId: post.id, toggleForm: toggleEditForm });
-        editForm.mount(root);
-        childInstances.push(editForm);
-      }
-
-      if (commentFormView) {
-        const commentForm = CreateCommentForm({ handleClose: toggleCommentForm, postItem: post });
-        commentForm.mount(root);
-        childInstances.push(commentForm);
-      }
-
-      if (repostFormView) {
-        const repostForm = CreateRepostForm({ toggleForm: toggleRepostForm, post });
-        repostForm.mount(root);
-        childInstances.push(repostForm);
-      }
-
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstances.forEach(c => c.destroy?.());
-      root?.remove();
-      root = null;
-      childInstances.length = 0;
+  render() {
+    try {
+      if (isRepost(this.props.post)) throw new TypeError('object is not post');
+      this._postData = usePost(this.props.post);
+    } catch (error) {
+      this.element = document.createElement('div');
+      const err = new ErrorComponentView({ message: error.message });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+      return this.element;
     }
+    return super.render();
+  }
+
+  mountChildren() {
+    if (!this._postData) return;
+    const {
+      shareFormview, isMutable, isOverlayOpen, commentFormView, repostFormView,
+      handleDeletePost, toggleShareForm, toggleRepostForm, toggleEditForm,
+      toggleCommentForm, handleNavigation, commentCount, hasCommented,
+      handleLike, handleDislike,
+    } = this._postData;
+
+    this.element.id = this.props.post.id;
+
+    const headerWrapper = document.createElement('div');
+    const header = new PostHeaderView({ post: this.props.post });
+    headerWrapper.appendChild(header.render());
+    this.children.push(header);
+
+    if (!this.props.isMenuHidden) {
+      const menu = new PostMenuView({
+        postId: this.props.post.id, handleDeletePost, toggleEditForm, isMutable,
+      });
+      headerWrapper.appendChild(menu.render());
+      this.children.push(menu);
+    }
+
+    this.element.appendChild(headerWrapper);
+
+    const content = new PostContentView({ post: this.props.post, handleContentClick: handleNavigation });
+    this.element.appendChild(content.render());
+    this.children.push(content);
+
+    if (!this.props.isBaseCard) {
+      const interactions = new PostInteractionsView({
+        post: this.props.post, commentCount, hasCommented, handleLike,
+        handleDislike, toggleShareForm, toggleCommentForm, toggleRepostForm,
+      });
+      this.element.appendChild(interactions.render());
+      this.children.push(interactions);
+    }
+
+    if (isOverlayOpen) {
+      const editForm = new EditPostForm({ postId: this.props.post.id, toggleForm: toggleEditForm });
+      this.element.appendChild(editForm.render());
+      this.children.push(editForm);
+    }
+
+    if (commentFormView) {
+      const commentForm = new CreateCommentForm({ handleClose: toggleCommentForm, postItem: this.props.post });
+      this.element.appendChild(commentForm.render());
+      this.children.push(commentForm);
+    }
+
+    if (repostFormView) {
+      const repostForm = new CreateRepostForm({ toggleForm: toggleRepostForm, post: this.props.post });
+      this.element.appendChild(repostForm.render());
+      this.children.push(repostForm);
+    }
+  }
+
+  bindEvents() {
+    if (this._postData) {
+      this.element.addEventListener('click', (e) => this._postData.handleNavigation(e));
+    }
+  }
+}
+
+export function PostCard(props) {
+  const instance = new PostCardView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

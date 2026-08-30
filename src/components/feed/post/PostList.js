@@ -1,62 +1,70 @@
-import PostSkeleton from "@/components/shared/PostSkeleton";
-import VirtualList from "@/components/shared/VirtualList";
-import RepostCard from "../repost/RepostCard";
-import PostCard from "./PostCard";
+import { BaseView } from '@/core/BaseView';
+import { PostSkeletonView } from '@/components/shared/PostSkeleton';
+import { VirtualListView } from '@/components/shared/VirtualList';
+import RepostCard from '../repost/RepostCard';
+import { PostCardView } from './PostCard';
 
 const POST_ITEM_HEIGHT = 200;
 
 /**
- * PostListBox - List of posts or loading skeletons
- * Uses VirtualList for efficient rendering of large lists.
- * @param {Object} options
- * @param {Array} options.posts - Posts array
- * @param {boolean} options.isLoading - Is loading
- * @returns {{ mount: Function, destroy: Function }}
+ * PostListBoxView - List of posts or loading skeletons
  */
-export function PostListBox({ posts = [], isLoading = false } = {}) {
-  let root = null;
-  let childInstance = null;
+export class PostListBoxView extends BaseView {
+  constructor({ posts = [], isLoading = false } = {}) {
+    super({ posts, isLoading });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.className = 'feed__list';
+  template() {
+    return `<div class="feed__list"></div>`;
+  }
 
-      if (isLoading || !posts || posts.length === 0) {
-        const placeholderHeight = 75;
-        const numPlaceholders = Math.ceil(window.innerHeight / placeholderHeight);
+  render() {
+    this.element = document.createElement('div');
+    this.element.className = 'feed__list';
 
-        for (let i = 0; i < numPlaceholders; i++) {
-          const skeleton = PostSkeleton();
-          const wrapper = document.createElement('div');
-          skeleton.mount(wrapper);
-          root.appendChild(wrapper);
-        }
-      } else {
-        childInstance = VirtualList({
-          items: posts,
-          itemHeight: POST_ITEM_HEIGHT,
-          bufferSize: 5,
-          renderItem: (post) => {
-            if (!post.repost) {
-              return PostCard({ post });
-            }
-            return RepostCard({ post });
-          },
-        });
-        childInstance.mount(root);
+    if (this.props.isLoading || !this.props.posts || this.props.posts.length === 0) {
+      const placeholderHeight = 75;
+      const numPlaceholders = Math.ceil(window.innerHeight / placeholderHeight);
+      for (let i = 0; i < numPlaceholders; i++) {
+        const skeleton = new PostSkeletonView();
+        const wrapper = document.createElement('div');
+        wrapper.appendChild(skeleton.render());
+        this.element.appendChild(wrapper);
+        this.children.push(skeleton);
       }
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstance?.destroy();
-      root?.remove();
-      root = null;
-      childInstance = null;
+    } else {
+      const list = new VirtualListView({
+        items: this.props.posts,
+        itemHeight: POST_ITEM_HEIGHT,
+        bufferSize: 5,
+        renderItem: (post) => {
+          if (!post.repost) {
+            const card = new PostCardView({ post });
+            return {
+              mount(c) { c.appendChild(card.render()); },
+              destroy() { card.destroy(); }
+            };
+          }
+          const repost = new RepostCard({ post });
+          return {
+            mount(c) { c.appendChild(repost.render()); },
+            destroy() { repost.destroy(); }
+          };
+        },
+      });
+      this.element.appendChild(list.render());
+      this.children.push(list);
     }
+
+    return this.element;
+  }
+}
+
+export function PostListBox(props) {
+  const instance = new PostListBoxView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

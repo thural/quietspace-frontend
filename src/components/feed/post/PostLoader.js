@@ -1,50 +1,48 @@
-import ErrorComponent from "@/components/shared/errors/ErrorComponent";
-import PostSkeleton from "@/components/shared/PostSkeleton";
-import { getPostByIdFn as useGetPostById } from "@/services/data/usePostData";
-import PostCard from "./PostCard";
+import { BaseView } from '@/core/BaseView';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
+import { PostSkeletonView } from '@/components/shared/PostSkeleton';
+import { getPostByIdFn as useGetPostById } from '@/services/data/usePostData';
+import { PostCardView } from './PostCard';
 
 /**
- * PostLoader - Loads and displays a post
- * @param {Object} options
- * @param {string|number} options.postId - Post ID
- * @param {boolean} [options.isMenuHidden] - Hide menu
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * PostLoaderView - Loads and displays a post
  */
-export function PostLoader({ postId, isMenuHidden = false, children = [] } = {}) {
-  let root = null;
-  let childInstance = null;
+export class PostLoaderView extends BaseView {
+  constructor({ postId, isMenuHidden = false, children = [] } = {}) {
+    super({ postId, isMenuHidden, children });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
+  template() {
+    return `<div class="post-loader"></div>`;
+  }
 
-      const { data: post, isLoading, isError, error } = useGetPostById(postId);
+  render() {
+    this.element = document.createElement('div');
+    const { data: post, isLoading, isError, error } = useGetPostById(this.props.postId);
 
-      if (post === undefined || isLoading) {
-        const skeleton = PostSkeleton();
-        skeleton.mount(root);
-        childInstance = skeleton;
-      } else if (isError) {
-        const errorComp = ErrorComponent({ message: error?.message || 'Failed to load post' });
-        errorComp.mount(root);
-        childInstance = errorComp;
-      } else {
-        const postCard = PostCard({ post, isMenuHidden, children });
-        postCard.mount(root);
-        childInstance = postCard;
-      }
-
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      childInstance?.destroy();
-      root?.remove();
-      root = null;
-      childInstance = null;
+    if (post === undefined || isLoading) {
+      const skeleton = new PostSkeletonView();
+      this.element.appendChild(skeleton.render());
+      this.children.push(skeleton);
+    } else if (isError) {
+      const err = new ErrorComponentView({ message: error?.message || 'Failed to load post' });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    } else {
+      const postCard = new PostCardView({ post, isMenuHidden: this.props.isMenuHidden, children: this.props.children });
+      this.element.appendChild(postCard.render());
+      this.children.push(postCard);
     }
+
+    return this.element;
+  }
+}
+
+export function PostLoader(props) {
+  const instance = new PostLoaderView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
