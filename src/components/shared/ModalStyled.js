@@ -13,13 +13,13 @@ export function ModalStyled({ isOpen = false, onClose = null, children = [] } = 
 
   function createModal() {
     const container = document.createElement('div');
-    container.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;display:flex;align-items:center;justify-content:center;';
+    container.className = 'modal';
 
     backdropEl = document.createElement('div');
-    backdropEl.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(128,128,128,0.1);backdrop-filter:blur(32px);';
+    backdropEl.className = 'modal__backdrop';
 
     const modal = document.createElement('div');
-    modal.style.cssText = 'position:relative;z-index:1;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;';
+    modal.className = 'modal__content';
 
     if (onClose) {
       handleClose = () => onClose();

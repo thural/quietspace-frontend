@@ -14,8 +14,7 @@ export function Clickable({ handleClick = null, text = '', className = '', child
   return {
     mount(container) {
       root = document.createElement('div');
-      if (className) root.className = className;
-      root.style.cssText = 'cursor:pointer;';
+      root.className = className ? `${className} clickable` : 'clickable';
       if (text) {
         const p = document.createElement('p');
         p.textContent = text;

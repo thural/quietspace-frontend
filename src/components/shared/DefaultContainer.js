@@ -11,11 +11,8 @@ export function DefaultContainer({ size = '600px', children = [] } = {}) {
   return {
     mount(container) {
       root = document.createElement('div');
-      root.style.maxWidth = size;
-      root.style.margin = '0 auto';
-      root.style.padding = '4rem 1rem 0';
-      root.style.width = '100%';
-      root.style.boxSizing = 'border-box';
+      root.className = 'default-container';
+      if (size !== '600px') root.style.maxWidth = size;
       const childArray = Array.isArray(children) ? children : [children];
       childArray.forEach(child => {
         if (child instanceof HTMLElement) root.appendChild(child);

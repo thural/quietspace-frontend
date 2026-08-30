@@ -18,17 +18,17 @@ export function Overlay({ isOpen = false, onClose = null, children = [] } = {}) 
   return {
     mount(container) {
       root = document.createElement('div');
-      root.style.cssText = 'position:relative;';
+      root.className = 'overlay';
 
       backdropEl = document.createElement('div');
-      backdropEl.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:3;display:block;backdrop-filter:blur(32px);background:rgba(128,128,128,0.1);';
+      backdropEl.className = 'overlay__backdrop';
 
       const contentEl = document.createElement('div');
-      contentEl.style.cssText = 'position:relative;border-radius:0.25rem;background:#fafafa;padding:1rem;';
+      contentEl.className = 'overlay__content';
 
       closeBtnEl = document.createElement('button');
       closeBtnEl.textContent = 'X';
-      closeBtnEl.style.cssText = 'border:none;cursor:pointer;background:none;position:absolute;font-size:1rem;top:0.6rem;right:0.6rem;';
+      closeBtnEl.className = 'overlay__close';
 
       if (onClose) {
         handleBackdropClick = () => onClose();
