@@ -6,11 +6,9 @@ const useChatQuery = () => {
     const user = getSignedUserElseThrow();
     const chats = getChatsCache();
 
-    let focused = false;
     let queryResult = [];
     let isSubmitting = false;
 
-    const setFocused = (val) => { focused = val; };
     const setQueryResult = (val) => { queryResult = val; };
     const setIsSubmitting = (val) => { isSubmitting = val; };
 
@@ -62,42 +60,21 @@ const useChatQuery = () => {
         setTimeout(() => { setIsSubmitting(false); }, 1000);
     };
 
-    const handleInputChange = (event) => {
-        const value = event.target.value;
-        setFocused(true);
+    const handleInputChange = (value, onFocus) => {
         if (value.length) {
             handleQuerySubmit(value);
+            onFocus();
         } else {
             setQueryResult([]);
         }
     };
 
-    const handleKeyDown = (event) => {
-        if (event.key === 'Escape') setFocused(false);
-    };
-
-    const handleInputFocus = () => setFocused(true);
-
-    const resultListRef = { current: null };
-    const handleInputBlur = (event) => {
-        if (resultListRef.current && resultListRef.current.contains(event.relatedTarget)) {
-            return;
-        }
-        setFocused(false);
-    };
-
-    const searchInputRef = { current: null };
-    const appliedStyle = focused ? { display: 'flex' } : { display: 'none' };
-    const inputProps = { handleInputFocus, handleInputBlur, handleKeyDown, handleInputChange, searchInputRef, resultListRef };
-
     return {
-        focused,
         queryResult,
         isSubmitting,
         handleChatCreation,
         handleQuerySubmit,
-        appliedStyle,
-        inputProps,
+        handleInputChange,
     };
 };
 

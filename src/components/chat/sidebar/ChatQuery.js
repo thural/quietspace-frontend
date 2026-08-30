@@ -12,29 +12,83 @@ const chatQueryStyles = {
 };
 
 export class ChatQueryView extends BaseView {
+  constructor(props) {
+    super(props);
+    this._focused = false;
+    this._resultListRef = { current: null };
+    this._searchInputRef = { current: null };
+    this._resultContainer = null;
+  }
+
   template() { return `<div class="chat-query"></div>`; }
 
   mountChildren() {
-    const { queryResult, handleChatCreation, appliedStyle, inputProps, isSubmitting } = useChatQuery();
+    const { queryResult, handleChatCreation, handleInputChange, isSubmitting } = useChatQuery();
     Object.assign(this.element.style, chatQueryStyles.searchContainer);
 
-    if (inputProps.handleInputFocus) this.element.addEventListener('focusin', inputProps.handleInputFocus);
-    if (inputProps.handleInputBlur) this.element.addEventListener('focusout', inputProps.handleInputBlur);
+    const handleInputFocus = () => {
+      this._focused = true;
+      this._updateResultContainer();
+    };
 
-    const input = new ChatQueryInputView(inputProps);
+    const handleInputBlur = (event) => {
+      if (this._resultListRef.current && this._resultListRef.current.contains(event.relatedTarget)) {
+        return;
+      }
+      this._focused = false;
+      this._updateResultContainer();
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        this._focused = false;
+        this._updateResultContainer();
+      }
+    };
+
+    const onInputChange = (value) => {
+      handleInputChange(value, handleInputFocus);
+    };
+
+    if (handleInputFocus) this.element.addEventListener('focusin', handleInputFocus);
+    if (handleInputBlur) this.element.addEventListener('focusout', handleInputBlur);
+
+    const input = new ChatQueryInputView({
+      handleInputFocus,
+      handleInputBlur,
+      handleKeyDown,
+      handleInputChange: onInputChange,
+      searchInputRef: this._searchInputRef,
+      resultListRef: this._resultListRef,
+    });
     this.element.appendChild(input.render());
     this.children.push(input);
 
-    const resultContainer = document.createElement('div');
-    Object.assign(resultContainer.style, chatQueryStyles.resultContainer);
-    if (appliedStyle) Object.assign(resultContainer.style, appliedStyle);
-    if (inputProps.resultListRef) inputProps.resultListRef.current = resultContainer;
+    this._resultContainer = document.createElement('div');
+    Object.assign(this._resultContainer.style, chatQueryStyles.resultContainer);
+    this._resultListRef.current = this._resultContainer;
 
-    if (isSubmitting) {
+    this._queryResult = queryResult;
+    this._isSubmitting = isSubmitting;
+    this._handleChatCreation = handleChatCreation;
+    this._updateResultContainer();
+
+    this.element.appendChild(this._resultContainer);
+  }
+
+  _updateResultContainer() {
+    if (!this._resultContainer) return;
+
+    const appliedStyle = this._focused ? { display: 'flex' } : { display: 'none' };
+    Object.assign(this._resultContainer.style, appliedStyle);
+
+    this._resultContainer.innerHTML = '';
+
+    if (this._isSubmitting) {
       const loader = new LoaderStyledView();
-      resultContainer.appendChild(loader.render());
+      this._resultContainer.appendChild(loader.render());
       this.children.push(loader);
-    } else if (queryResult.length === 0) {
+    } else if (this._queryResult.length === 0) {
       const recentEl = document.createElement('div');
       Object.assign(recentEl.style, chatQueryStyles.recentQueries);
       const heading = new TypographyView({ type: 'h4', textContent: 'recent' });
@@ -44,19 +98,17 @@ export class ChatQueryView extends BaseView {
       clearLink.textContent = 'clear all';
       clearLink.style.cssText = 'color:#666;font-size:0.875rem;cursor:pointer;text-decoration:none;';
       recentEl.appendChild(clearLink);
-      resultContainer.appendChild(recentEl);
+      this._resultContainer.appendChild(recentEl);
     } else {
-      queryResult.forEach((user) => {
+      this._queryResult.forEach((user) => {
         const card = new UserCardView({
           userId: user.id, isDisplayEmail: true, isIgnoreNavigation: true,
-          handleItemClick: (e) => handleChatCreation(e, user),
+          handleItemClick: (e) => this._handleChatCreation(e, user),
         });
-        resultContainer.appendChild(card.render());
+        this._resultContainer.appendChild(card.render());
         this.children.push(card);
       });
     }
-
-    this.element.appendChild(resultContainer);
   }
 }
 
