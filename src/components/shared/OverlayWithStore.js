@@ -1,37 +1,42 @@
+import { BaseView } from '@/core/BaseView';
 import { viewStore } from '@/services/store/zustand.js';
 
 /**
- * OverlayWithStore - An overlay that uses viewStore for state
- * @param {Object} options
- * @param {Object} [options.closable] - Closable config to pass to setViewData
- * @returns {{ mount: Function, destroy: Function }}
+ * OverlayWithStoreView - An overlay that uses viewStore for state
  */
-export function OverlayWithStore({ closable = null } = {}) {
-  let root = null;
-  let handleClick = null;
+export class OverlayWithStoreView extends BaseView {
+  constructor({ closable = null } = {}) {
+    super({ closable });
+  }
 
-  return {
-    mount(container) {
-      const { data: viewState, setViewData } = viewStore.getState();
-      root = document.createElement('div');
-      root.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:3;display:block;backdrop-filter:blur(32px);background:rgba(128,128,128,0.1);';
+  template() {
+    return `<div class="overlay-with-store"></div>`;
+  }
 
-      const active = closable !== undefined && closable !== null;
-      if (active) {
-        handleClick = () => setViewData(viewState, { overlay: false, ...closable });
-        root.addEventListener('click', handleClick);
-      }
+  mountChildren() {
+    Object.assign(this.element.style, {
+      position: 'fixed', top: '0', left: '0', width: '100%', height: '100%',
+      zIndex: '3', display: 'block', backdropFilter: 'blur(32px)',
+      background: 'rgba(128,128,128,0.1)',
+    });
+  }
 
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      if (root && handleClick) root.removeEventListener('click', handleClick);
-      root?.remove();
-      root = null;
-      handleClick = null;
+  bindEvents() {
+    const { data: viewState, setViewData } = viewStore.getState();
+    const active = this.props.closable !== undefined && this.props.closable !== null;
+    if (active) {
+      this.element.addEventListener('click', () => {
+        setViewData(viewState, { overlay: false, ...this.props.closable });
+      });
     }
+  }
+}
+
+export function OverlayWithStore(props) {
+  const instance = new OverlayWithStoreView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

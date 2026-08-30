@@ -1,28 +1,29 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * CloseButtonStyled - Responsive close button
- * @param {Object} options
- * @param {Function} [options.handleToggle] - Toggle handler
- * @returns {{ mount: Function, destroy: Function }}
+ * CloseButtonStyledView - Responsive close button
  */
-export function CloseButtonStyled({ handleToggle } = {}) {
-  let root = null;
+export class CloseButtonStyledView extends BaseView {
+  constructor({ handleToggle } = {}) {
+    super({ handleToggle });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('button');
-      root.className = 'close-button';
-      root.textContent = 'x';
+  template() {
+    return `<button class="close-button">x</button>`;
+  }
 
-      root.addEventListener('click', handleToggle);
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.removeEventListener('click', handleToggle);
-      root?.remove();
-      root = null;
+  bindEvents() {
+    if (this.props.handleToggle) {
+      this.element.addEventListener('click', this.props.handleToggle);
     }
+  }
+}
+
+export function CloseButtonStyled(props) {
+  const instance = new CloseButtonStyledView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

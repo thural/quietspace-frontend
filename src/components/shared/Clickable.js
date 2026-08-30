@@ -1,43 +1,44 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * Clickable - A clickable wrapper element
- * @param {Object} options
- * @param {Function} [options.handleClick] - Click handler
- * @param {string} [options.text] - Text content
- * @param {string} [options.className] - CSS class name
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * ClickableView - A clickable wrapper element
  */
-export function Clickable({ handleClick = null, text = '', className = '', children = [] } = {}) {
-  let root = null;
-  let onClick = null;
+export class ClickableView extends BaseView {
+  constructor({ handleClick = null, text = '', className = '', children = [] } = {}) {
+    super({ handleClick, text, className, children });
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.className = className ? `${className} clickable` : 'clickable';
-      if (text) {
-        const p = document.createElement('p');
-        p.textContent = text;
-        root.appendChild(p);
-      }
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) root.appendChild(child);
-      });
-      if (handleClick) {
-        onClick = (e) => handleClick(e);
-        root.addEventListener('click', onClick);
-      }
-      container.appendChild(root);
-      return root;
-    },
+  template() {
+    return `<div class="clickable"></div>`;
+  }
 
-    destroy() {
-      if (root && onClick) root.removeEventListener('click', onClick);
-      root?.remove();
-      root = null;
-      onClick = null;
+  mountChildren() {
+    if (this.props.className) {
+      this.element.className = `${this.props.className} clickable`;
     }
+    if (this.props.text) {
+      const p = document.createElement('p');
+      p.textContent = this.props.text;
+      this.element.appendChild(p);
+    }
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) this.element.appendChild(child);
+    });
+  }
+
+  bindEvents() {
+    if (this.props.handleClick) {
+      this.element.addEventListener('click', (e) => this.props.handleClick(e));
+    }
+  }
+}
+
+export function Clickable(props) {
+  const instance = new ClickableView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

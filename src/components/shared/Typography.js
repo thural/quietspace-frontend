@@ -1,38 +1,36 @@
-import { escapeHtml } from '@/core/escapeHtml.js';
+import { BaseView } from '@/core/BaseView';
+
+const HEADING_SIZES = { h1: '2rem', h2: '1.75rem', h3: '1.5rem', h4: '1.25rem', h5: '1rem', h6: '0.875rem' };
+const HEADINGS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
 
 /**
- * Typography - Text/heading component (replaces Mantine Text/Title)
- * @param {Object} options
- * @param {string} [options.type] - Heading level (h1-h6) or undefined for paragraph
- * @param {string} [options.className] - CSS class name
- * @param {Object} [options.style] - Inline styles
- * @param {string} [options.textContent] - Text content
- * @returns {{ mount: Function, destroy: Function }}
+ * TypographyView - Text/heading component
  */
-export function Typography({ type = '', className = '', style = {}, textContent = '' } = {}) {
-  let root = null;
+export class TypographyView extends BaseView {
+  constructor({ type = '', className = '', style = {}, textContent = '' } = {}) {
+    super({ type, className, style, textContent });
+  }
 
-  const headingSizes = { h1: '2rem', h2: '1.75rem', h3: '1.5rem', h4: '1.25rem', h5: '1rem', h6: '0.875rem' };
+  template() {
+    const tag = (this.props.type && HEADINGS.includes(this.props.type)) ? this.props.type : 'p';
+    return `<${tag}></${tag}>`;
+  }
 
-  return {
-    mount(container) {
-      if (type && ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(type)) {
-        root = document.createElement(type);
-      } else {
-        root = document.createElement('p');
-      }
-      if (className) root.className = className;
-      root.textContent = textContent;
-      Object.assign(root.style, { lineHeight: '1.5', margin: '0', ...style });
-      if (type && headingSizes[type]) root.style.fontSize = headingSizes[type];
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      root?.remove();
-      root = null;
+  mountChildren() {
+    if (this.props.className) this.element.className = this.props.className;
+    this.element.textContent = this.props.textContent;
+    Object.assign(this.element.style, { lineHeight: '1.5', margin: '0', ...this.props.style });
+    if (this.props.type && HEADING_SIZES[this.props.type]) {
+      this.element.style.fontSize = HEADING_SIZES[this.props.type];
     }
+  }
+}
+
+export function Typography(props) {
+  const instance = new TypographyView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 

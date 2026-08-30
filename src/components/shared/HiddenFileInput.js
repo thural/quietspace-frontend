@@ -1,42 +1,37 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * HiddenFileInput - Hidden file input with trigger component
- * @param {Object} options
- * @param {Function} options.onFileChange - File change handler
- * @param {Function} options.Component - Trigger component function
- * @returns {{ mount: Function, destroy: Function }}
+ * HiddenFileInputView - Hidden file input with trigger component
  */
-export function HiddenFileInput({ onFileChange = null, Component = null } = {}) {
-  let root = null;
-  let fileInput = null;
-  let triggerInstance = null;
+export class HiddenFileInputView extends BaseView {
+  constructor({ onFileChange = null, Component = null } = {}) {
+    super({ onFileChange, Component });
+    this._triggerInstance = null;
+  }
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      fileInput = document.createElement('input');
-      fileInput.type = 'file';
-      fileInput.style.display = 'none';
-      if (onFileChange) {
-        fileInput.addEventListener('change', (e) => onFileChange(e));
-      }
+  template() {
+    return `<div class="hidden-file-input"><input type="file" class="hidden-file-input__file" style="display:none" /></div>`;
+  }
 
-      if (Component) {
-        triggerInstance = Component({ onClick: () => fileInput.click() });
-        triggerInstance.mount(root);
-      }
-
-      root.appendChild(fileInput);
-      container.appendChild(root);
-      return root;
-    },
-
-    destroy() {
-      triggerInstance?.destroy();
-      root?.remove();
-      root = null;
-      fileInput = null;
-      triggerInstance = null;
+  mountChildren() {
+    const fileInput = this.$('.hidden-file-input__file');
+    if (this.props.onFileChange) {
+      fileInput.addEventListener('change', (e) => this.props.onFileChange(e));
     }
+
+    if (this.props.Component) {
+      this._triggerInstance = new this.props.Component({ onClick: () => fileInput.click() });
+      this.element.insertBefore(this._triggerInstance.render(), fileInput);
+      this.children.push(this._triggerInstance);
+    }
+  }
+}
+
+export function HiddenFileInput(props) {
+  const instance = new HiddenFileInputView(props);
+  return {
+    mount(container) { container.appendChild(instance.render()); return instance.element; },
+    destroy() { instance.destroy(); }
   };
 }
 
