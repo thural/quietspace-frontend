@@ -1,63 +1,62 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * ModalStyled - A modal dialog overlay (replaces Mantine Modal)
- * @param {Object} options
- * @param {boolean} [options.isOpen] - Whether modal is open
- * @param {Function} [options.onClose] - Close handler
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function, update: Function }}
+ * ModalStyledView - A modal dialog overlay
  */
-export function ModalStyled({ isOpen = false, onClose = null, children = [] } = {}) {
-  let root = null;
-  let backdropEl = null;
-  let handleClose = null;
+export class ModalStyledView extends BaseView {
+  constructor({ isOpen = false, onClose = null, children = [] } = {}) {
+    super({ isOpen, onClose, children });
+  }
 
-  function createModal() {
-    const container = document.createElement('div');
-    container.className = 'modal';
+  template() {
+    return `
+      <div class="modal">
+        <div class="modal__backdrop" data-action="close"></div>
+        <div class="modal__content"></div>
+      </div>
+    `;
+  }
 
-    backdropEl = document.createElement('div');
-    backdropEl.className = 'modal__backdrop';
-
-    const modal = document.createElement('div');
-    modal.className = 'modal__content';
-
-    if (onClose) {
-      handleClose = () => onClose();
-      backdropEl.addEventListener('click', handleClose);
+  render() {
+    if (!this.props.isOpen) {
+      this.element = document.createElement('div');
+      return this.element;
     }
+    return super.render();
+  }
 
-    const childArray = Array.isArray(children) ? children : [children];
+  mountChildren() {
+    if (!this.props.isOpen) return;
+    const modal = this.$('.modal__content');
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
     childArray.forEach(child => {
       if (child instanceof HTMLElement) modal.appendChild(child);
     });
-
-    container.appendChild(backdropEl);
-    container.appendChild(modal);
-    return container;
   }
 
+  bindEvents() {
+    if (!this.props.isOpen || !this.props.onClose) return;
+    const onClose = this.props.onClose;
+    this.$('.modal__backdrop').addEventListener('click', onClose);
+  }
+}
+
+export function ModalStyled(props) {
+  const instance = new ModalStyledView(props);
   return {
     mount(container) {
-      if (!isOpen) return null;
-      root = createModal();
-      container.appendChild(root);
-      return root;
+      const el = instance.render();
+      if (el && el.parentNode === null) container.appendChild(el);
+      return el;
     },
-
-    destroy() {
-      if (backdropEl && handleClose) backdropEl.removeEventListener('click', handleClose);
-      root?.remove();
-      root = null;
-      backdropEl = null;
-      handleClose = null;
-    },
-
+    destroy() { instance.destroy(); },
     update(newProps) {
       if (newProps.isOpen !== undefined) {
-        if (newProps.isOpen && !root) {
-          this.mount(root?.parentElement || document.body);
-        } else if (!newProps.isOpen && root) {
-          this.destroy();
+        if (newProps.isOpen && !instance.element?.parentNode) {
+          instance = new ModalStyledView({ ...instance.props, ...newProps });
+          this.mount(instance.element?.parentNode || document.body);
+        } else if (!newProps.isOpen && instance.element?.parentNode) {
+          instance.destroy();
         }
       }
     }

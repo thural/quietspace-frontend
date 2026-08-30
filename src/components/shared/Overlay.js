@@ -1,64 +1,58 @@
+import { BaseView } from '@/core/BaseView';
+
 /**
- * Overlay - A full-screen overlay with close button
- * @param {Object} options
- * @param {boolean} [options.isOpen] - Whether overlay is visible
- * @param {Function} [options.onClose] - Close handler
- * @param {HTMLElement[]} [options.children] - Child elements
- * @returns {{ mount: Function, destroy: Function }}
+ * OverlayView - A full-screen overlay with close button
  */
-export function Overlay({ isOpen = false, onClose = null, children = [] } = {}) {
-  let root = null;
-  let backdropEl = null;
-  let closeBtnEl = null;
-  let handleBackdropClick = null;
-  let handleCloseClick = null;
+export class OverlayView extends BaseView {
+  constructor({ isOpen = false, onClose = null, children = [] } = {}) {
+    super({ isOpen, onClose, children });
+  }
 
-  if (!isOpen) return { mount: () => null, destroy: () => {} };
+  template() {
+    return `
+      <div class="overlay">
+        <div class="overlay__backdrop" data-action="close"></div>
+        <div class="overlay__content">
+          <button class="overlay__close" data-action="close">X</button>
+        </div>
+      </div>
+    `;
+  }
 
+  render() {
+    if (!this.props.isOpen) {
+      this.element = document.createElement('div');
+      return this.element;
+    }
+    return super.render();
+  }
+
+  mountChildren() {
+    if (!this.props.isOpen) return;
+    const contentEl = this.$('.overlay__content');
+    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    childArray.forEach(child => {
+      if (child instanceof HTMLElement) contentEl.appendChild(child);
+    });
+  }
+
+  bindEvents() {
+    if (!this.props.isOpen || !this.props.onClose) return;
+    const onClose = this.props.onClose;
+    this.$('.overlay__backdrop').addEventListener('click', onClose);
+    this.$('.overlay__close').addEventListener('click', onClose);
+  }
+}
+
+export function Overlay(props) {
+  const instance = new OverlayView(props);
   return {
     mount(container) {
-      root = document.createElement('div');
-      root.className = 'overlay';
-
-      backdropEl = document.createElement('div');
-      backdropEl.className = 'overlay__backdrop';
-
-      const contentEl = document.createElement('div');
-      contentEl.className = 'overlay__content';
-
-      closeBtnEl = document.createElement('button');
-      closeBtnEl.textContent = 'X';
-      closeBtnEl.className = 'overlay__close';
-
-      if (onClose) {
-        handleBackdropClick = () => onClose();
-        handleCloseClick = () => onClose();
-        backdropEl.addEventListener('click', handleBackdropClick);
-        closeBtnEl.addEventListener('click', handleCloseClick);
-      }
-
-      contentEl.appendChild(closeBtnEl);
-      const childArray = Array.isArray(children) ? children : [children];
-      childArray.forEach(child => {
-        if (child instanceof HTMLElement) contentEl.appendChild(child);
-      });
-
-      root.appendChild(backdropEl);
-      root.appendChild(contentEl);
-      container.appendChild(root);
-      return root;
+      const el = instance.render();
+      if (el && el.parentNode === null) container.appendChild(el);
+      return el;
     },
-
-    destroy() {
-      if (backdropEl && handleBackdropClick) backdropEl.removeEventListener('click', handleBackdropClick);
-      if (closeBtnEl && handleCloseClick) closeBtnEl.removeEventListener('click', handleCloseClick);
-      root?.remove();
-      root = null;
-      backdropEl = null;
-      closeBtnEl = null;
-      handleBackdropClick = null;
-      handleCloseClick = null;
-    }
+    destroy() { instance.destroy(); }
   };
 }
 
