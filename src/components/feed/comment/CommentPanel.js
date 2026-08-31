@@ -2,6 +2,7 @@ import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled';
 import { getComments as useGetComments } from '@/services/data/useCommentData';
+import { on, EVENT, createScopedEmitter } from '@/core/EventBus';
 import { CommentBoxView } from './Comment';
 import { CommentReplyView } from './CommentReply';
 
@@ -28,6 +29,16 @@ export class CommentPanelView extends BaseView {
     super({ postId, commentRenderers });
     this._comments = null;
     this._error = null;
+    this._postId = postId;
+
+    // Subscribe to comment lifecycle events so the panel updates without
+    // prop drilling or direct service calls from sibling views.
+    this._scoped = createScopedEmitter();
+    this._scoped.on(EVENT.COMMENT_CREATED, (e) => {
+      if (e.detail.postId === postId) this._refresh();
+    });
+    this._scoped.on(EVENT.COMMENT_DELETED, () => this._refresh());
+    this.autoDispose(() => this._scoped.destroy());
 
     if (postId !== undefined) {
       try {
@@ -35,6 +46,21 @@ export class CommentPanelView extends BaseView {
       } catch (error) {
         this._error = error;
       }
+    }
+  }
+
+  async _refresh() {
+    if (this._postId === null || this._postId === undefined) return;
+    try {
+      this._comments = useGetComments(this._postId);
+      if (this.element) {
+        this.children.forEach(c => c.destroy());
+        this.children = [];
+        this.element.innerHTML = '';
+        this.mountChildren();
+      }
+    } catch (e) {
+      // ignore refresh errors
     }
   }
 

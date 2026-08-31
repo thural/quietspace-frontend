@@ -7,6 +7,7 @@ import {
 import { insertCommentCache, deleteCommentCache } from "@/api/queries/useCommentQueryCache";
 import { setQueryData } from "@/core/queryCache";
 import { useAuthStore } from "../store/zustand";
+import { emit, EVENT } from "@/core/EventBus";
 
 
 export const getComments = async (postId) => {
@@ -42,6 +43,7 @@ export const postComment = async (commentData, handleClose) => {
         const data = await fetchCreateComment(commentData);
         console.log("added comment response data: ", data);
         insertCommentCache(data);
+        emit(EVENT.COMMENT_CREATED, { comment: data, postId: commentData.postId });
         handleClose && handleClose();
         return data;
     } catch (error) {
@@ -57,6 +59,7 @@ export const deleteComment = async (commentId) => {
         const data = await fetchDeleteComment(commentId);
         console.log("response data on comment deletion: ", data);
         deleteCommentCache(commentId);
+        emit(EVENT.COMMENT_DELETED, { commentId });
         return data;
     } catch (error) {
         console.log("error on deleting comment: ", error.message);
