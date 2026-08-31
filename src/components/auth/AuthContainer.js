@@ -5,11 +5,18 @@ import { SignupFormView } from './SignupForm.js';
 import { ActivationFormView } from './ActivationForm.js';
 import { AuthPages } from '@/constants/domainTypes';
 
+const AUTH_FORM_REGISTRY = {
+  [AuthPages.LOGIN]: (setAuthState, authState) => new LoginFormView({ setAuthState, authState }),
+  [AuthPages.SIGNUP]: (setAuthState, authState) => new SignupFormView({ setAuthState, authState }),
+  [AuthPages.ACTIVATION]: (setAuthState, authState) => new ActivationFormView({ setAuthState, authState }),
+};
+
 export class AuthContainerView extends BaseView {
-  constructor() {
-    super();
+  constructor({ formRegistry = AUTH_FORM_REGISTRY } = {}) {
+    super({ formRegistry });
     this._authState = { page: AuthPages.LOGIN, formData: { email: '', password: '' } };
     this._currentForm = null;
+    this._formRegistry = formRegistry;
   }
 
   template() {
@@ -51,12 +58,9 @@ export class AuthContainerView extends BaseView {
     if (!formContainer) return;
     formContainer.textContent = '';
 
-    if (this._authState.page === AuthPages.SIGNUP) {
-      this._currentForm = new SignupFormView({ setAuthState: (s) => this._setAuthState(s), authState: this._authState });
-    } else if (this._authState.page === AuthPages.LOGIN) {
-      this._currentForm = new LoginFormView({ setAuthState: (s) => this._setAuthState(s), authState: this._authState });
-    } else if (this._authState.page === AuthPages.ACTIVATION) {
-      this._currentForm = new ActivationFormView({ setAuthState: (s) => this._setAuthState(s), authState: this._authState });
+    const factory = this._formRegistry[this._authState.page];
+    if (factory) {
+      this._currentForm = factory((s) => this._setAuthState(s), this._authState);
     }
 
     if (this._currentForm) {
