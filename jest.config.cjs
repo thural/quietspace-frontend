@@ -8,7 +8,7 @@ module.exports = {
     '^@components/(.*)$': '<rootDir>/src/components/$1',
     '^@shared/(.*)$': '<rootDir>/src/components/shared/$1',
     '^@utils/(.*)$': '<rootDir>/src/utils/$1',
-    '^@hooks/(.*)$': '<rootDir>/src/hooks/$1',
+    '^@hooks/(.*)$': '<rootDir>/src/services/hook/$1',
     '\\.css$': 'identity-obj-proxy',
   },
 };
