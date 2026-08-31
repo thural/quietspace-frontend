@@ -126,4 +126,39 @@ function once(eventName, handler) {
   return () => document.removeEventListener(eventName, wrapper);
 }
 
-export { EVENT, emit, on, once, registerEvent, getAllEvents };
+function emitTyped(eventName, detail, schema) {
+  if (schema && !schema.safeParse(detail).success) {
+    console.warn(`[EventBus] Invalid payload for ${eventName}`, schema.safeParse(detail).error);
+    return;
+  }
+  return emit(eventName, detail);
+}
+
+function createScopedEmitter() {
+  const unsubscribers = [];
+  return {
+    on(eventName, handler) { unsubscribers.push(on(eventName, handler)); },
+    once(eventName, handler) { unsubscribers.push(once(eventName, handler)); },
+    destroy() { unsubscribers.forEach(fn => fn()); unsubscribers.length = 0; },
+  };
+}
+
+function waitFor(eventName, { timeout = 5000, predicate = () => true } = {}) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      unsub();
+      reject(new Error(`[EventBus] Timeout waiting for ${String(eventName)}`));
+    }, timeout);
+    const handler = (e) => {
+      if (predicate(e.detail)) {
+        clearTimeout(timer);
+        resolve(e.detail);
+      }
+    };
+    const unsub = on(eventName, handler);
+  });
+}
+
+function listEvents() { return Object.keys(getAllEvents()); }
+
+export { EVENT, emit, on, once, registerEvent, getAllEvents, emitTyped, createScopedEmitter, waitFor, listEvents };

@@ -2,7 +2,7 @@
  * @jest-environment jsdom
  */
 import { jest } from '@jest/globals';
-import { EVENT, emit, on, once } from '@/core/EventBus';
+import { EVENT, emit, on, once, emitTyped, createScopedEmitter, waitFor, listEvents } from '@/core/EventBus';
 
 describe('EventBus', () => {
   describe('emit and on', () => {
@@ -83,6 +83,93 @@ describe('EventBus', () => {
 
     it('should be frozen (immutable)', () => {
       expect(Object.isFrozen(EVENT)).toBe(true);
+    });
+  });
+
+  describe('emitTyped', () => {
+    it('should emit event when schema validation passes', () => {
+      const schema = { safeParse: jest.fn(() => ({ success: true }) ) };
+      const handler = jest.fn();
+      emitTyped(EVENT.USER_LOGIN, { userId: '123' }, schema);
+      expect(handler).not.toHaveBeenCalled();
+      on(EVENT.USER_LOGIN, handler);
+      emitTyped(EVENT.USER_LOGIN, { userId: '123' }, schema);
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+    it('should warn and not emit when schema validation fails', () => {
+      const schema = { safeParse: jest.fn(() => ({ success: false, error: new Error('invalid') }) ) };
+      console.warn = jest.fn();
+      emitTyped(EVENT.USER_LOGIN, { invalid: true }, schema);
+      expect(console.warn).toHaveBeenCalled();
+    });
+
+    it('should emit with default empty detail when no detail provided', () => {
+      const schema = { safeParse: jest.fn(() => ({ success: true }) ) };
+      const handler = jest.fn();
+      emitTyped(EVENT.USER_LOGIN, undefined, schema);
+      on(EVENT.USER_LOGIN, handler);
+      emitTyped(EVENT.USER_LOGIN, undefined, schema);
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('createScopedEmitter', () => {
+    it('should subscribe and unsubscribe events', () => {
+      const scoped = createScopedEmitter();
+      const handler = jest.fn();
+      scoped.on(EVENT.USER_LOGIN, handler);
+      emit(EVENT.USER_LOGIN, { userId: '123' });
+      expect(handler).toHaveBeenCalledTimes(1);
+      scoped.destroy();
+      emit(EVENT.USER_LOGIN, { userId: '456' });
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
+
+    it('should support once method', () => {
+      const scoped = createScopedEmitter();
+      const handler = jest.fn();
+      scoped.once(EVENT.USER_LOGIN, handler);
+      emit(EVENT.USER_LOGIN, { userId: '123' });
+      expect(handler).toHaveBeenCalledTimes(1);
+      emit(EVENT.USER_LOGIN, { userId: '456' });
+      expect(handler).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('waitFor', () => {
+    it('should resolve when event matches', async () => {
+      const promise = waitFor(EVENT.USER_LOGIN, { timeout: 10000 });
+      on(EVENT.USER_LOGIN, () => {});
+      emit(EVENT.USER_LOGIN, { userId: '123' });
+      const result = await promise;
+      expect(result).toEqual({ userId: '123' });
+    });
+
+    it('should reject on timeout', async () => {
+      const promise = waitFor(EVENT.USER_LOGIN, { timeout: 10 });
+      try {
+        await promise;
+        fail('should have thrown');
+      } catch (e) {
+        expect(e.message).toContain('Timeout waiting for');
+      }
+    });
+
+    it('should resolve when predicate matches', async () => {
+      const promise = waitFor(EVENT.USER_LOGIN, { predicate: (detail) => detail.userId === '123' });
+      on(EVENT.USER_LOGIN, () => {});
+      emit(EVENT.USER_LOGIN, { userId: '123' });
+      const result = await promise;
+      expect(result).toEqual({ userId: '123' });
+    });
+  });
+
+  describe('listEvents', () => {
+    it('should return all event names', () => {
+      const events = listEvents();
+      expect(Array.isArray(events)).toBe(true);
+      expect(events.length).toBeGreaterThan(0);
     });
   });
 });
