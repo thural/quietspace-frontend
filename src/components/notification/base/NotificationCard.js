@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { UserCardView } from '@/components/shared/UserCard.js';
-import { useNotificationStore } from '@/services/store/zustand.js';
+import { emit, EVENT } from '@/core/EventBus';
 
 export class NotificationCardView extends BaseView {
   constructor({ notification, onClick = null, text = '', children = [] } = {}) {
@@ -14,8 +14,6 @@ export class NotificationCardView extends BaseView {
   mountChildren() {
     const { notification, onClick, text, children } = this.props;
     const { id, actorId } = notification;
-    const { clientMethods } = useNotificationStore.getState();
-    const { isClientConnected, setNotificationSeen } = clientMethods;
 
     const textEl = document.createElement('p');
     textEl.style.cssText = 'margin:0;font-size:1rem;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;';
@@ -38,8 +36,8 @@ export class NotificationCardView extends BaseView {
     this._observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && !this._seenHandled) {
         this._seenHandled = true;
-        if (isClientConnected && !notification.isSeen) {
-          setNotificationSeen(id);
+        if (!notification.isSeen) {
+          emit(EVENT.NOTIFICATION_SEEN_REQUESTED, { notificationId: id });
         }
       }
     });

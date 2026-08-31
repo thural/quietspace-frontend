@@ -3,7 +3,6 @@ import { NavItemView } from './base/NavItem.js';
 import { NavMenuView } from './menu/NavMenu.js';
 import notificationService from '@/services/hook/navbar/notificationService.js';
 import { createNotificationBadge } from '@/components/shared/NotificationBadge.js';
-import { useAuthStore } from '@/services/store/zustand.js';
 import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 const icons = {
@@ -20,10 +19,10 @@ const icons = {
 };
 
 export class NavbarView extends BaseView {
-  constructor() {
-    super();
+  constructor({ isAuthenticated = false } = {}) {
+    super({ isAuthenticated });
     this._error = null;
-    this._isAuthenticated = useAuthStore.getState().isAuthenticated;
+    this._isAuthenticated = isAuthenticated;
     this._badge = createNotificationBadge();
     this.autoDispose(() => this._badge.destroy());
     try {

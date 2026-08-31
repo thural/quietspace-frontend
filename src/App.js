@@ -74,7 +74,7 @@ export function App() {
       // Navbar
       const { isAuthenticated } = useAuthStore.getState();
       if (isAuthenticated) {
-        navbarInstance = Navbar();
+        navbarInstance = Navbar({ isAuthenticated });
         const navContainer = document.createElement('div');
         navContainer.id = 'navbar-container';
         navContainer.className = 'navbar';

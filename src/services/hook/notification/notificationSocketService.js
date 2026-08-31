@@ -4,7 +4,9 @@ import { NotificationEventSchema } from "@/api/schemas/notification";
 import { useNotificationStore } from "@/services/store/zustand.js";
 import { StompService } from "@/services/socket/StompService.js";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
-import { emit, EVENT } from "@/core/EventBus";
+import { emit, EVENT, on } from "@/core/EventBus";
+
+let _seenListenerRegistered = false;
 
 const notificationSocketService = () => {
     const user = getSignedUser();
@@ -29,6 +31,17 @@ const notificationSocketService = () => {
     }
 
     const clientMethods = { setNotificationSeen, isClientConnected: StompService.isConnected };
+
+    // Mark a notification as seen in response to a card scrolling into view,
+    // without the card importing the notification store directly. Registered
+    // once so repeated service setups don't stack listeners.
+    if (!_seenListenerRegistered) {
+        _seenListenerRegistered = true;
+        on(EVENT.NOTIFICATION_SEEN_REQUESTED, (e) => {
+            const notificationId = e?.detail?.notificationId;
+            if (notificationId && StompService.isConnected) setNotificationSeen(notificationId);
+        });
+    }
 
     const setup = () => {
         if (!StompService.isConnected || !user) return;

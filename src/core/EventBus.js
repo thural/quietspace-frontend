@@ -38,6 +38,7 @@ const _builtinEvents = Object.freeze({
   // Notifications
   NOTIFICATION_RECEIVED: 'app:notification:received',
   NOTIFICATION_READ: 'app:notification:read',
+  NOTIFICATION_SEEN_REQUESTED: 'app:notification:seenRequested',
 
   // User actions
   USER_FOLLOWED: 'app:user:followed',
