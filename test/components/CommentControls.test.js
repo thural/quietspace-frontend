@@ -14,6 +14,8 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   off,
   EVENT: {
     COMMENT_LIKE_CLICKED: 'app:comment:likeClicked',
+    COMMENT_REPLY_REQUESTED: 'app:comment:replyRequested',
+    COMMENT_DELETE_REQUESTED: 'app:comment:deleteRequested',
     FORM_CLOSED: 'app:form:closed',
   },
 }));
@@ -67,9 +69,27 @@ describe('CommentControlsView EventBus wiring', () => {
   it('emits COMMENT_LIKE_CLICKED with commentId on like click', () => {
     const view = new CommentControlsView({ commentId: 'c1' });
     view.render();
-    view.mountChildren();
-    view.bindEvents();
     view.element.querySelector('.comment-like').click();
     expect(emit).toHaveBeenCalledWith('app:comment:likeClicked', { commentId: 'c1' });
+  });
+
+  it('emits COMMENT_REPLY_REQUESTED on reply click', () => {
+    const view = new CommentControlsView({ commentId: 'c1' });
+    view.render();
+    view.element.querySelector('.comment-reply').click();
+    expect(emit).toHaveBeenCalledWith('app:comment:replyRequested', { commentId: 'c1' });
+  });
+
+  it('emits COMMENT_DELETE_REQUESTED on delete click when owner', () => {
+    const view = new CommentControlsView({ commentId: 'c1', isOwner: true });
+    view.render();
+    view.element.querySelector('.comment-delete').click();
+    expect(emit).toHaveBeenCalledWith('app:comment:deleteRequested', { commentId: 'c1' });
+  });
+
+  it('does not render a delete control when not owner', () => {
+    const view = new CommentControlsView({ commentId: 'c1', isOwner: false });
+    view.render();
+    expect(view.element.querySelector('.comment-delete')).toBeNull();
   });
 });

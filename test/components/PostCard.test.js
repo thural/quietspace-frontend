@@ -15,7 +15,12 @@ const on = jest.fn((event, handler) => {
 jest.unstable_mockModule('@/core/EventBus', () => ({
   emit,
   on,
-  EVENT: { POST_LIKE_CLICKED: 'app:post:likeClicked', FORM_CLOSED: 'app:form:closed' },
+  EVENT: {
+    POST_LIKE_CLICKED: 'app:post:likeClicked',
+    POST_EDIT_REQUESTED: 'app:post:editRequested',
+    POST_DELETE_REQUESTED: 'app:post:deleteRequested',
+    FORM_CLOSED: 'app:form:closed',
+  },
 }));
 
 jest.unstable_mockModule('@/services/hook/feed/postService', () => ({
@@ -147,6 +152,33 @@ describe('PostCardView EventBus wiring', () => {
     closedHandler({ detail: { formType: 'createRepost' } });
 
     expect(view._repostFormView).toBe(false);
+    view.destroy();
+  });
+
+  it('opens edit form on POST_EDIT_REQUESTED for its post', () => {
+    reactionService.mockReturnValue(jest.fn());
+    const view = new PostCardView({
+      post: { id: 'p1', userId: 'u1' },
+      isBaseCard: false,
+    });
+    view.render();
+    const handler = scopedSubs.find((s) => s.event === 'app:post:editRequested')?.handler;
+    handler({ detail: { postId: 'p1' } });
+    expect(view._isOverlayOpen).toBe(true);
+    view.destroy();
+  });
+
+  it('deletes its post on POST_DELETE_REQUESTED for its post', () => {
+    reactionService.mockReturnValue(jest.fn());
+    const view = new PostCardView({
+      post: { id: 'p1', userId: 'u1' },
+      isBaseCard: false,
+    });
+    view.render();
+    const mockDelete = jest.spyOn(view._postData, 'handleDeletePost');
+    const handler = scopedSubs.find((s) => s.event === 'app:post:deleteRequested')?.handler;
+    handler({ detail: { postId: 'p1' } });
+    expect(mockDelete).toHaveBeenCalled();
     view.destroy();
   });
 });
