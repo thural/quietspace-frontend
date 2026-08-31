@@ -21,24 +21,8 @@ useAuthStore.setAuthData = function(authData) {
     emit(EVENT.USER_LOGIN, { user: authData, timestamp: Date.now() });
 };
 
-useAuthStore.setIsActivationStage = function(value) {
-    useAuthStore.setState({ isActivationStage: value });
-};
-
 useAuthStore.setIsAuthenticated = function(value) {
     useAuthStore.setState({ isAuthenticated: value });
-};
-
-useAuthStore.setIsLoading = function(value) {
-    useAuthStore.setState({ isLoading: value });
-};
-
-useAuthStore.setIsError = function(value) {
-    useAuthStore.setState({ isError: value });
-};
-
-useAuthStore.setError = function(value) {
-    useAuthStore.setState({ error: value });
 };
 
 export const useNotificationStore = createStore({
@@ -50,18 +34,6 @@ export const useNotificationStore = createStore({
 
 useNotificationStore.setClientMethods = function(methods) {
     useNotificationStore.setState({ clientMethods: methods });
-};
-
-useNotificationStore.setIsLoading = function(value) {
-    useNotificationStore.setState({ isLoading: value });
-};
-
-useNotificationStore.setIsError = function(value) {
-    useNotificationStore.setState({ isError: value });
-};
-
-useNotificationStore.setError = function(value) {
-    useNotificationStore.setState({ error: value });
 };
 
 export const viewStore = createStore({
@@ -101,28 +73,8 @@ export const useChatStore = createStore({
     error: null
 });
 
-useChatStore.setActiveChatId = function(activeChatId) {
-    useChatStore.setState(state => ({ data: { ...state.data, activeChatId } }));
-};
-
-useChatStore.setMessageInput = function(messageInput) {
-    useChatStore.setState(state => ({ data: { ...state.data, messageInput } }));
-};
-
 useChatStore.setClientMethods = function(methods) {
     useChatStore.setState({ clientMethods: methods });
-};
-
-useChatStore.setIsLoading = function(isLoading) {
-    useChatStore.setState({ isLoading });
-};
-
-useChatStore.setIsError = function(isError) {
-    useChatStore.setState({ isError });
-};
-
-useChatStore.setError = function(error) {
-    useChatStore.setState({ error });
 };
 
 export const useStompStore = createStore({
@@ -133,8 +85,4 @@ useStompStore.setClientContext = function(methods) {
     useStompStore.setState({
         clientContext: { ...methods }
     });
-};
-
-useStompStore.resetClientContext = function() {
-    useStompStore.setState({ clientContext: {} });
 };
