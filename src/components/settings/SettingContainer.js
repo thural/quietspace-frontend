@@ -8,12 +8,91 @@ import { createProfileSettings } from '@/services/hook/profile/profileSettingsSe
 
 const PRIVACY_DESCRIPTION = 'When enabled, only approved followers can see your posts.';
 
+const SETTINGS_TAB_REGISTRY = {
+  profile: {
+    label: 'Profile',
+    render: (data, instances) => {
+      const fragment = document.createDocumentFragment();
+      const photoModifier = new ProfilePhotoModifierView();
+      fragment.appendChild(photoModifier.render());
+      instances.push(photoModifier);
+
+      const bioLabel = new TypographyView({ type: 'h4', textContent: 'Bio' });
+      fragment.appendChild(bioLabel.render());
+      instances.push(bioLabel);
+
+      const bioInput = document.createElement('textarea');
+      bioInput.name = 'bio';
+      bioInput.value = data.settings?.bio || '';
+      bioInput.style.cssText = 'width:100%;min-height:5rem;padding:0.75rem;border-radius:1rem;border:1px solid #dcdcdc;background:#fafafa;';
+      bioInput.addEventListener('change', (e) => data.handleChange({ target: { name: 'bio', value: e.target.value } }));
+      fragment.appendChild(bioInput);
+      return fragment;
+    },
+  },
+  privacy: {
+    label: 'Privacy',
+    render: (data, instances) => {
+      const fragment = document.createDocumentFragment();
+      const privacyPanel = new SettingsPanelView({ label: 'Privacy Settings', isPending: data.isPending, handleSubmit: data.handleSubmit });
+      fragment.appendChild(privacyPanel.render());
+      instances.push(privacyPanel);
+
+      const toggle = new SwitchStyledView({
+        checked: data.settings?.isPrivateAccount || false,
+        handleChange: data.handleSwitchChange,
+        label: PRIVACY_DESCRIPTION,
+      });
+      fragment.appendChild(toggle.render());
+      instances.push(toggle);
+      return fragment;
+    },
+  },
+  mentions: {
+    label: 'Mentions',
+    render: (data, instances) => {
+      const placeholder = document.createElement('p');
+      placeholder.textContent = 'mentions settings';
+      placeholder.style.textAlign = 'center';
+      return placeholder;
+    },
+  },
+  sharing: {
+    label: 'Sharing',
+    render: () => {
+      const placeholder = document.createElement('p');
+      placeholder.textContent = 'sharing settings';
+      placeholder.style.textAlign = 'center';
+      return placeholder;
+    },
+  },
+  replies: {
+    label: 'Replies',
+    render: () => {
+      const placeholder = document.createElement('p');
+      placeholder.textContent = 'replies settings';
+      placeholder.style.textAlign = 'center';
+      return placeholder;
+    },
+  },
+  blocking: {
+    label: 'Blocking',
+    render: () => {
+      const placeholder = document.createElement('p');
+      placeholder.textContent = 'blocking settings';
+      placeholder.style.textAlign = 'center';
+      return placeholder;
+    },
+  },
+};
+
 export class SettingContainerView extends BaseView {
-  constructor() {
-    super();
+  constructor({ tabRegistry = SETTINGS_TAB_REGISTRY } = {}) {
+    super({ tabRegistry });
     this._error = null;
     this._currentTab = 'profile';
     this._panelInstances = [];
+    this._tabRegistry = tabRegistry;
     try {
       this._data = createProfileSettings();
     } catch (error) {
@@ -47,8 +126,7 @@ export class SettingContainerView extends BaseView {
 
     const tabBar = this.$('.tab-bar');
     const content = this.$('.settings-content');
-
-    const tabs = ['profile', 'privacy', 'mentions', 'sharing', 'replies', 'blocking'];
+    const tabKeys = Object.keys(this._tabRegistry);
 
     const refreshContent = () => {
       content.textContent = '';
@@ -58,49 +136,22 @@ export class SettingContainerView extends BaseView {
       const panel = document.createElement('div');
       panel.style.cssText = 'padding:1rem;';
 
-      if (this._currentTab === 'profile') {
-        const photoModifier = new ProfilePhotoModifierView();
-        panel.appendChild(photoModifier.render());
-        this._panelInstances.push(photoModifier);
-
-        const bioLabel = new TypographyView({ type: 'h4', textContent: 'Bio' });
-        panel.appendChild(bioLabel.render());
-        this._panelInstances.push(bioLabel);
-
-        const bioInput = document.createElement('textarea');
-        bioInput.name = 'bio';
-        bioInput.value = settings?.bio || '';
-        bioInput.style.cssText = 'width:100%;min-height:5rem;padding:0.75rem;border-radius:1rem;border:1px solid #dcdcdc;background:#fafafa;';
-        bioInput.addEventListener('change', (e) => handleChange({ target: { name: 'bio', value: e.target.value } }));
-        panel.appendChild(bioInput);
-      } else if (this._currentTab === 'privacy') {
-        const privacyPanel = new SettingsPanelView({ label: 'Privacy Settings', isPending, handleSubmit });
-        panel.appendChild(privacyPanel.render());
-        this._panelInstances.push(privacyPanel);
-
-        const toggle = new SwitchStyledView({
-          checked: settings?.isPrivateAccount || false,
-          handleChange: handleSwitchChange,
-          label: PRIVACY_DESCRIPTION
-        });
-        panel.appendChild(toggle.render());
-        this._panelInstances.push(toggle);
-      } else {
-        const placeholder = document.createElement('p');
-        placeholder.textContent = `${this._currentTab} settings`;
-        placeholder.style.textAlign = 'center';
-        panel.appendChild(placeholder);
+      const tabEntry = this._tabRegistry[this._currentTab];
+      if (tabEntry) {
+        const panelContent = tabEntry.render({ settings, isPending, handleChange, handleSwitchChange, handleSubmit }, this._panelInstances);
+        panel.appendChild(panelContent);
       }
 
       content.appendChild(panel);
     };
 
-    tabs.forEach(tab => {
+    tabKeys.forEach(tabKey => {
+      const tabEntry = this._tabRegistry[tabKey];
       const btn = document.createElement('button');
-      btn.textContent = tab.charAt(0).toUpperCase() + tab.slice(1);
-      btn.style.cssText = `padding:0.5rem 1rem;border:1px solid #dcdcdc;background:${tab === this._currentTab ? '#333' : '#fafafa'};color:${tab === this._currentTab ? '#fff' : '#333'};border-radius:0.5rem;cursor:pointer;text-transform:capitalize;`;
+      btn.textContent = tabEntry.label;
+      btn.style.cssText = `padding:0.5rem 1rem;border:1px solid #dcdcdc;background:${tabKey === this._currentTab ? '#333' : '#fafafa'};color:${tabKey === this._currentTab ? '#fff' : '#333'};border-radius:0.5rem;cursor:pointer;text-transform:capitalize;`;
       btn.addEventListener('click', () => {
-        this._currentTab = tab;
+        this._currentTab = tabKey;
         refreshContent();
       });
       tabBar.appendChild(btn);
