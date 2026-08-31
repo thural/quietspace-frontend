@@ -20,6 +20,11 @@ const _builtinEvents = Object.freeze({
   CHAT_MESSAGE: 'app:chat:message',
   CHAT_MESSAGE_RECEIVED: 'app:chat:message:received',
   CHAT_OPENED: 'app:chat:opened',
+  CHAT_MESSAGE_DELETED: 'app:chat:message:deleted',
+  CHAT_MESSAGE_SEEN: 'app:chat:message:seen',
+  CHAT_LEFT: 'app:chat:left',
+  USER_ONLINE: 'app:user:online',
+  USER_OFFLINE: 'app:user:offline',
 
   // Notifications
   NOTIFICATION_RECEIVED: 'app:notification:received',

@@ -4,6 +4,7 @@ import { NotificationEventSchema } from "@/api/schemas/notification";
 import { useNotificationStore } from "@/services/store/zustand.js";
 import { StompService } from "@/services/socket/StompService.js";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
+import { emit, EVENT } from "@/core/EventBus";
 
 const notificationSocketService = () => {
     const user = getSignedUser();
@@ -13,8 +14,13 @@ const notificationSocketService = () => {
         const messageBody = JSON.parse(message.body);
         if (NotificationEventSchema.safeParse(messageBody).success) {
             handleSeenNotification(messageBody);
+            emit(EVENT.NOTIFICATION_READ, { notification: messageBody });
         } else {
             handleReceivedNotifcation(messageBody);
+            emit(EVENT.NOTIFICATION_RECEIVED, {
+                notification: messageBody,
+                receivedAt: Date.now(),
+            });
         }
     }
 
