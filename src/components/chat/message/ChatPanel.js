@@ -7,6 +7,7 @@ import { PlaceholderView } from './Placeholder.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { chatService } from '@/services/hook/chat/chatService.js';
 import { validateIsNotUndefined } from '@/utils/validations.js';
+import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 const chatPanelStyles = { chatboard: { display: 'flex', overflow: 'hidden', flexFlow: 'column nowrap', width: '100%' } };
 
@@ -34,6 +35,35 @@ export class ChatPanelView extends BaseView {
       this._data = chatService(validatedChatId);
     } catch (error) {
       this._error = error;
+    }
+
+    // Auto-update the panel when chat messages change, without prop callbacks.
+    this._chatId = chatId;
+    this._scoped = createScopedEmitter();
+    this._scoped.on(EVENT.CHAT_MESSAGE_RECEIVED, (e) => {
+      if (e.detail?.message?.chatId === this._chatId) this._refresh();
+    });
+    this._scoped.on(EVENT.CHAT_MESSAGE_DELETED, (e) => {
+      if (e.detail?.chatId === this._chatId) this._refresh();
+    });
+    this.autoDispose(() => this._scoped.destroy());
+  }
+
+  async _refresh() {
+    try {
+      if (this._chatId) {
+        this._data = chatService(this._chatId);
+      }
+      if (this.element && this.element.parentNode) {
+        const parent = this.element.parentNode;
+        const oldEl = this.element;
+        this.children.forEach(c => c.destroy());
+        this.children = [];
+        const newEl = this.render();
+        parent.replaceChild(newEl, oldEl);
+      }
+    } catch (e) {
+      // ignore refresh errors
     }
   }
 
