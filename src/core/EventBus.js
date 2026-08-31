@@ -1,4 +1,4 @@
-const EVENT = Object.freeze({
+const _builtinEvents = Object.freeze({
   // Auth
   USER_LOGIN: 'app:user:login',
   USER_LOGOUT: 'app:user:logout',
@@ -44,6 +44,50 @@ const EVENT = Object.freeze({
   STOMP_STATE_CHANGED: 'app:stomp:stateChanged',
 });
 
+const _customEvents = {};
+
+/**
+ * Read-only EVENT constant — built-in events merged with custom events.
+ * Use registerEvent() to add new events at runtime.
+ */
+const EVENT = new Proxy(_builtinEvents, {
+  get(target, prop) {
+    if (prop in _customEvents) return _customEvents[prop];
+    return target[prop];
+  },
+  has(target, prop) {
+    return prop in _customEvents || prop in target;
+  },
+  ownKeys() {
+    return [...Object.keys(_builtinEvents), ...Object.keys(_customEvents)];
+  },
+  getOwnPropertyDescriptor(target, prop) {
+    if (prop in _customEvents) {
+      return { configurable: true, enumerable: true, value: _customEvents[prop] };
+    }
+    return Object.getOwnPropertyDescriptor(target, prop);
+  },
+});
+
+/**
+ * Register a custom event constant.
+ * Plugins and extensions use this to define new event names.
+ *
+ * @param {string} key - The event key (e.g. 'MY_PLUGIN_EVENT')
+ * @param {string} value - The event string (e.g. 'app:my-plugin:event')
+ */
+function registerEvent(key, value) {
+  _customEvents[key] = value;
+}
+
+/**
+ * Get all registered events (built-in + custom).
+ * @returns {object}
+ */
+function getAllEvents() {
+  return { ..._builtinEvents, ..._customEvents };
+}
+
 /**
  * Dispatch a CustomEvent on the document.
  *
@@ -82,4 +126,4 @@ function once(eventName, handler) {
   return () => document.removeEventListener(eventName, wrapper);
 }
 
-export { EVENT, emit, on, once };
+export { EVENT, emit, on, once, registerEvent, getAllEvents };
