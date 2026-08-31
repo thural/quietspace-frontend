@@ -1,11 +1,12 @@
 import { BaseView } from '@/core/BaseView';
+import { emit, EVENT } from '@/core/EventBus';
 
 /**
  * CommentControlsView - Comment interaction controls
  */
 export class CommentControlsView extends BaseView {
-  constructor({ isOwner = false, isLiked = false, handleLike = null, handleReply = null, hanldeDelete = null } = {}) {
-    super({ isOwner, isLiked, handleLike, handleReply, hanldeDelete });
+  constructor({ isOwner = false, isLiked = false, commentId = null, handleReply = null, hanldeDelete = null } = {}) {
+    super({ isOwner, isLiked, commentId, handleReply, hanldeDelete });
   }
 
   template() {
@@ -35,9 +36,9 @@ export class CommentControlsView extends BaseView {
   }
 
   bindEvents() {
-    if (this.props.handleLike) {
-      this.$('.comment-like').addEventListener('click', (e) => this.props.handleLike(e));
-    }
+    this.$('.comment-like').addEventListener('click', () => {
+      emit(EVENT.COMMENT_LIKE_CLICKED, { commentId: this.props.commentId });
+    });
     if (this.props.handleReply) {
       this.$('.comment-reply').addEventListener('click', (e) => this.props.handleReply(e));
     }

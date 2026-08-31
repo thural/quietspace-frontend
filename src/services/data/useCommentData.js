@@ -36,7 +36,7 @@ export const getLatestComment = async (userId, postId) => {
 };
 
 
-export const postComment = async (commentData, handleClose) => {
+export const postComment = async (commentData) => {
     useAuthStore.getState();
 
     try {
@@ -44,7 +44,6 @@ export const postComment = async (commentData, handleClose) => {
         console.log("added comment response data: ", data);
         insertCommentCache(data);
         emit(EVENT.COMMENT_CREATED, { comment: data, postId: commentData.postId });
-        handleClose && handleClose();
         return data;
     } catch (error) {
         console.log("error on adding comment: ", error.message);

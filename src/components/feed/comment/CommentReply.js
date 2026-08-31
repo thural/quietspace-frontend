@@ -4,6 +4,10 @@ import { EmojiTextView } from '@/components/shared/EmojiText';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
 import { commentService } from '@/services/hook/feed/commentService';
+import { reactionService } from '@/services/hook/feed/reactionService';
+import { ContentType } from '@/api/schemas/common';
+import { ReactionType } from '@/api/schemas/reaction';
+import { EVENT, on } from '@/core/EventBus';
 import CreateCommentForm from '../form/CreateCommentForm';
 import { CommentControlsView } from './CommentControls';
 
@@ -42,7 +46,13 @@ export class CommentReplyView extends BaseView {
 
     if (!this._commentData) return this.element;
 
-    const { isOwner, handleDeleteComment, handleLikeToggle, isLiked } = this._commentData;
+    const { isOwner, handleDeleteComment, isLiked } = this._commentData;
+    const handleReaction = reactionService(this.props.comment.id);
+    const handleLikeClick = (e) => {
+      if (e?.detail?.commentId === this.props.comment.id) {
+        handleReaction(ContentType.COMMENT, ReactionType.LIKE);
+      }
+    };
 
     const appliedStyle = isOwner ? {
       borderRadius: '1rem 0rem 1rem 1rem',
@@ -79,7 +89,7 @@ export class CommentReplyView extends BaseView {
     commentBody.appendChild(commentInner);
 
     const controls = new CommentControlsView({
-      isOwner, isLiked, handleLike: handleLikeToggle,
+      isOwner, isLiked, commentId: this.props.comment.id,
       handleReply: () => this._toggleCommentForm(),
       hanldeDelete: handleDeleteComment,
     });
@@ -87,6 +97,8 @@ export class CommentReplyView extends BaseView {
     this.children.push(controls);
 
     this.element.appendChild(commentBody);
+
+    this.autoDispose(on(EVENT.COMMENT_LIKE_CLICKED, handleLikeClick));
 
     const user = this.props.comment.userId;
     const avatar = new UserAvatarPhotoView({ userId: user });

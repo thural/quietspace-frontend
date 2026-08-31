@@ -14,8 +14,8 @@ import { assertIsNotNullish } from '@/utils/assertions.js';
 const connectionStyles = { container: { display: 'flex', flexDirection: 'column', padding: '1rem', gap: '1rem', width: '100%' } };
 
 export class BatchSendFormView extends BaseView {
-  constructor({ postId = null, toggleForm = null } = {}) {
-    super({ postId, toggleForm });
+  constructor({ postId = null } = {}) {
+    super({ postId });
   }
 
   template() { return `<div class="batch-send-form"></div>`; }
@@ -33,7 +33,7 @@ export class BatchSendFormView extends BaseView {
     }
 
     const searchData = createSearch();
-    const formData = batchShareFormService(this.props.postId, this.props.toggleForm);
+    const formData = batchShareFormService(this.props.postId);
     const { userQueryList, handleInputChange, handleInputFocus, handleInputBlur, fetchUserQuery } = searchData;
     const { handleUserSelect, handleMessageChange, handleSend } = formData;
 

@@ -10,12 +10,12 @@ import { TruncatedContentView } from '../fragments/TruncatedContent';
  * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class CreateCommentFormView extends BaseView {
-  constructor({ postItem = null, isSecondaryMode = false, handleClose = null } = {}) {
-    super({ postItem, isSecondaryMode, handleClose });
+  constructor({ postItem = null, isSecondaryMode = false } = {}) {
+    super({ postItem, isSecondaryMode });
     this._formData = null;
 
     try {
-      this._formData = createCommentFormService(postItem, handleClose);
+      this._formData = createCommentFormService(postItem);
     } catch (error) {
       this._error = error;
     }

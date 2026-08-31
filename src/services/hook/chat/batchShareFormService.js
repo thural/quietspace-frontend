@@ -1,6 +1,7 @@
 import { chatMessagingService } from "./chatMessagingService";
+import { emit, EVENT } from "@/core/EventBus";
 
-const batchShareFormService = (postId, toggleForm) => {
+const batchShareFormService = (postId) => {
     const { sendMessage, isClientConnected } = chatMessagingService();
     const selectedUsers = [];
     let message = '';
@@ -27,7 +28,7 @@ const batchShareFormService = (postId, toggleForm) => {
             });
         });
 
-        toggleForm();
+        emit(EVENT.FORM_CLOSED, { formType: 'batchSend' });
     };
 
     return {

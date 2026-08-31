@@ -128,16 +128,13 @@ export const saveProfileSettings = async (settingsForm) => {
     }
 };
 
-export const uploadProfilePhoto = async (formData, toggleForm) => {
+export const uploadProfilePhoto = async (formData) => {
     try {
         const data = await fetchUploadPhoto(formData);
         console.log("upload profile photo success response:", data);
         invalidateQueries(["user"]);
-        toggleForm();
         return data;
     } catch (error) {
         console.log("error on uploading user profile photo: ", error.message);
-        alert(`error on uploading user profile photo: ", ${error.message}`);
-        toggleForm();
     }
 };

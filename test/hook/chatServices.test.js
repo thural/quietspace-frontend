@@ -164,7 +164,7 @@ describe('chatQueryService', () => {
 
 describe('batchShareFormService', () => {
   it('should return all required fields', () => {
-    const result = batchShareFormService('post-1', jest.fn());
+    const result = batchShareFormService('post-1');
     expect(result.isClientConnected).toBe(true);
     expect(result.selectedUsers).toEqual([]);
     expect(typeof result.handleUserSelect).toBe('function');
@@ -173,18 +173,20 @@ describe('batchShareFormService', () => {
   });
 
   it('handleUserSelect should add/remove users', () => {
-    const result = batchShareFormService('post-1', jest.fn());
+    const result = batchShareFormService('post-1');
     result.handleUserSelect('user-2');
     expect(result.selectedUsers).toContain('user-2');
     result.handleUserSelect('user-2');
     expect(result.selectedUsers).not.toContain('user-2');
   });
 
-  it('handleSend should call toggleForm', () => {
-    const toggleForm = jest.fn();
-    const result = batchShareFormService('post-1', toggleForm);
+  it('handleSend should emit FORM_CLOSED', () => {
+    const dispatched = jest.spyOn(window.Document.prototype, 'dispatchEvent').mockImplementation(() => true);
+    const result = batchShareFormService('post-1');
     result.handleSend();
-    expect(toggleForm).toHaveBeenCalled();
+    expect(dispatched).toHaveBeenCalled();
+    expect(dispatched.mock.calls.some((c) => c[0]?.type === 'app:form:closed')).toBe(true);
+    dispatched.mockRestore();
   });
 });
 

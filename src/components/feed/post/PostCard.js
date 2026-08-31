@@ -105,7 +105,7 @@ export class PostCardView extends BaseView {
     }
 
     if (this._commentFormView) {
-      const commentForm = new CreateCommentForm({ handleClose: () => this._toggleCommentForm(), postItem: this.props.post });
+      const commentForm = new CreateCommentForm({ postItem: this.props.post });
       this.element.appendChild(commentForm.render());
       this.children.push(commentForm);
     }
@@ -157,6 +157,7 @@ export class PostCardView extends BaseView {
         const formType = e?.detail?.formType;
         if (formType === 'editPost') this._isOverlayOpen = false;
         else if (formType === 'createRepost') this._repostFormView = false;
+        else if (formType === 'createComment') this._commentFormView = false;
       }));
     }
   }

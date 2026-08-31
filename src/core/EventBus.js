@@ -16,6 +16,7 @@ const _builtinEvents = Object.freeze({
      // Comments
   COMMENT_CREATED: 'app:comment:created',
   COMMENT_DELETED: 'app:comment:deleted',
+  COMMENT_LIKE_CLICKED: 'app:comment:likeClicked',
 
    // Forms
   FORM_CLOSED: 'app:form:closed',

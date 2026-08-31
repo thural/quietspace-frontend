@@ -24,7 +24,7 @@ export const editCommentFormService = (postId) => {
 
     const handleSubmit = (event) => {
         event.preventDefault();
-        editPost(postData, postId, () => console.log("Post edit initiated"));
+        editPost(postData, postId);
     };
 
     const handleChange = (event) => {

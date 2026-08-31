@@ -3,6 +3,10 @@ import { OverlayView } from '@/components/shared/Overlay';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
 import { EmojiTextView } from '@/components/shared/EmojiText';
 import { commentService } from '@/services/hook/feed/commentService';
+import { reactionService } from '@/services/hook/feed/reactionService';
+import { ContentType } from '@/api/schemas/common';
+import { ReactionType } from '@/api/schemas/reaction';
+import { EVENT, on } from '@/core/EventBus';
 import CreateCommentForm from '../form/CreateCommentForm';
 import { CommentControlsView } from './CommentControls';
 
@@ -30,7 +34,13 @@ export class CommentBoxView extends BaseView {
   mountChildren() {
     if (!this._commentData) return;
 
-    const { user, handleDeleteComment, handleLikeToggle, isLiked } = this._commentData;
+    const { user, handleDeleteComment, isLiked } = this._commentData;
+    const handleReaction = reactionService(this.props.comment.id);
+    const handleLikeClick = (e) => {
+      if (e?.detail?.commentId === this.props.comment.id) {
+        handleReaction(ContentType.COMMENT, ReactionType.LIKE);
+      }
+    };
 
     const mainEl = document.createElement('div');
     mainEl.style.cssText = 'display:flex;gap:0.5rem;';
@@ -53,7 +63,7 @@ export class CommentBoxView extends BaseView {
 
     const controls = new CommentControlsView({
       isOwner: this.props.comment.userId === user.id,
-      isLiked, handleLike: handleLikeToggle,
+      isLiked, commentId: this.props.comment.id,
       handleReply: () => this._toggleCommentForm(),
       hanldeDelete: handleDeleteComment,
     });
@@ -62,6 +72,8 @@ export class CommentBoxView extends BaseView {
 
     mainEl.appendChild(commentEl);
     this.element.appendChild(mainEl);
+
+    this.autoDispose(on(EVENT.COMMENT_LIKE_CLICKED, handleLikeClick));
 
     if (this._commentFormView) {
       const commentForm = new CreateCommentForm({ postItem: this.props.comment });

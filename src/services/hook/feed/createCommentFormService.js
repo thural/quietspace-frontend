@@ -2,8 +2,9 @@ import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {postComment} from "@/services/data/useCommentData";
 import {toUpperFirstChar} from "@/utils/stringUtils";
 import {isComment} from "@/utils/typeUtils";
+import {emit, EVENT} from "@/core/EventBus";
 
-export const createCommentFormService = (postItem, handleClose) => {
+export const createCommentFormService = (postItem) => {
     const signedUser = getSignedUserElseThrow();
     let initState;
 
@@ -19,8 +20,11 @@ export const createCommentFormService = (postItem, handleClose) => {
         commentData = { ...commentData, text: inputText };
     };
 
-    const addComment = (commentData) => postComment(commentData, handleClose);
-    const handleSubmit = () => addComment(commentData);
+    const addComment = (commentData) => postComment(commentData);
+    const handleSubmit = async () => {
+        await addComment(commentData);
+        emit(EVENT.FORM_CLOSED, { formType: 'createComment' });
+    };
 
     const userAvatarPlaceholder = toUpperFirstChar(signedUser.username);
     const authorAvatarPlaceholder = toUpperFirstChar(postItem.username);
