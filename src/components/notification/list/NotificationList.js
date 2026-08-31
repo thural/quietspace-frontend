@@ -7,22 +7,20 @@ import { FollowNotificationView } from '../fragments/FollowNotification.js';
 import { PostNotificationView } from '../fragments/PostNotification.js';
 import { NotificationType } from '@/api/schemas/notification.js';
 
+const NOTIFICATION_CARD_REGISTRY = {
+  [NotificationType.COMMENT_REACTION]: CommentNotificationView,
+  [NotificationType.COMMENT_REPLY]: CommentNotificationView,
+  [NotificationType.FOLLOW_REQUEST]: FollowNotificationView,
+  [NotificationType.POST_REACTION]: PostNotificationView,
+  [NotificationType.COMMENT]: PostNotificationView,
+  [NotificationType.REPOST]: PostNotificationView,
+  [NotificationType.MENTION]: PostNotificationView,
+};
+
 function getNotificationCard(notification) {
-  const { type } = notification;
-  switch (type) {
-    case NotificationType.COMMENT_REACTION:
-    case NotificationType.COMMENT_REPLY:
-      return new CommentNotificationView({ notification });
-    case NotificationType.FOLLOW_REQUEST:
-      return new FollowNotificationView({ notification });
-    case NotificationType.POST_REACTION:
-    case NotificationType.COMMENT:
-    case NotificationType.REPOST:
-    case NotificationType.MENTION:
-      return new PostNotificationView({ notification });
-    default:
-      return null;
-  }
+  const ViewClass = NOTIFICATION_CARD_REGISTRY[notification.type];
+  if (!ViewClass) return null;
+  return new ViewClass({ notification });
 }
 
 export class NotificationListView extends BaseView {

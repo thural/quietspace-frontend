@@ -4,10 +4,19 @@ import { getNotifications } from '@/services/data/useNotificationData.js';
 import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { emit, EVENT } from '@/core/EventBus.js';
+import { NotificationCategory } from '@/constants/domainTypes';
+
+const DEFAULT_TABS = [
+  { label: NotificationCategory.ALL, value: '/notification/all' },
+  { label: NotificationCategory.REQUESTS, value: '/notification/requests' },
+  { label: NotificationCategory.REPLIES, value: '/notification/replies' },
+  { label: NotificationCategory.REPOSTS, value: '/notification/reposts' },
+  { label: NotificationCategory.MENTIONS, value: '/notification/mentions' },
+];
 
 export class NotificationContainerView extends BaseView {
-  constructor({ children = [] } = {}) {
-    super({ children });
+  constructor({ children = [], tabs = DEFAULT_TABS } = {}) {
+    super({ children, tabs });
     this._currentValue = '/notification/all';
     this._loader = null;
     this._loaded = false;
@@ -52,13 +61,7 @@ export class NotificationContainerView extends BaseView {
     }
     this.element.textContent = '';
 
-    const tabs = [
-      { label: 'all', value: '/notification/all' },
-      { label: 'requests', value: '/notification/requests' },
-      { label: 'replies', value: '/notification/replies' },
-      { label: 'reposts', value: '/notification/reposts' },
-      { label: 'mentions', value: '/notification/mentions' },
-    ];
+    const tabs = this.props.tabs;
 
     const controlPanel = document.createElement('div');
     const segmentedControl = document.createElement('div');
