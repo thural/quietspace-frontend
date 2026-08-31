@@ -13,6 +13,7 @@ import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { setQueryData, invalidateQueries } from "@/core/queryCache";
 import { useAuthStore } from "../store/zustand";
 import { buildPageParams, getNextPageParam } from "@/utils/fetchUtils";
+import { emit, EVENT } from "@/core/EventBus";
 
 
 export const getCurrentUser = async () => {
@@ -92,6 +93,12 @@ export const toggleFollow = async (userId) => {
         const data = await fetchToggleFollow(userId);
         console.log("toggle follow success response:", data);
         invalidateQueries(["followings", userId]);
+        const nowFollowing = data?.following ?? data?.isFollowing ?? true;
+        if (nowFollowing) {
+            emit(EVENT.USER_FOLLOWED, { userId, followedAt: Date.now() });
+        } else {
+            emit(EVENT.USER_UNFOLLOWED, { userId, unfollowedAt: Date.now() });
+        }
         return data;
     } catch (error) {
         console.log("error on toggling follow: ", error.message);
