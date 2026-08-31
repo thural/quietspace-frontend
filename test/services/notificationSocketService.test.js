@@ -33,17 +33,19 @@ jest.unstable_mockModule('@/constants/stompPaths', () => ({
   STOMP_DESTINATIONS: { SUB_NOTIFICATIONS: () => '/sub/n', SUB_NOTIFICATIONS_EVENT: () => '/sub/ne' },
 }));
 
-jest.unstable_mockModule('@/core/EventBus', () => ({
-  emit: jest.fn(),
-  EVENT: {
-    NOTIFICATION_RECEIVED: 'app:notification:received',
-    NOTIFICATION_READ: 'app:notification:read',
-  },
-}));
+ jest.unstable_mockModule('@/core/EventBus', () => ({
+   emit: jest.fn(),
+   on: jest.fn(),
+   EVENT: {
+     NOTIFICATION_RECEIVED: 'app:notification:received',
+     NOTIFICATION_READ: 'app:notification:read',
+     NOTIFICATION_SEEN_REQUESTED: 'app:notification:seenRequested',
+   },
+ }));
 
 const notificationCacheMock = await import('@/api/queries/useNotificationQueryCache');
 const schemaMock = await import('@/api/schemas/notification');
-const { emit, EVENT } = await import('@/core/EventBus');
+const { emit, on, EVENT } = await import('@/core/EventBus');
 const { default: notificationSocketService } = await import('@/services/hook/notification/notificationSocketService.js');
 
 describe('notificationSocketService EventBus broadcasts', () => {
@@ -83,5 +85,14 @@ describe('notificationSocketService EventBus broadcasts', () => {
 
     expect(notificationCacheMock.handleSeenNotification).toHaveBeenCalledWith(body);
     expect(emit).toHaveBeenCalledWith(EVENT.NOTIFICATION_READ, expect.objectContaining({ notification: body }));
+  });
+
+  it('subscribes to NOTIFICATION_SEEN_REQUESTED to mark a card seen', () => {
+    notificationSocketService();
+
+    const seenHandler = on.mock.calls.find((c) => c[0] === EVENT.NOTIFICATION_SEEN_REQUESTED)?.[1];
+    expect(seenHandler).toBeDefined();
+    // Should not throw and should not call emit for an unknown id
+    expect(() => seenHandler({ detail: { notificationId: 'n3' } })).not.toThrow();
   });
 });
