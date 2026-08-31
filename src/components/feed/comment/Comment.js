@@ -41,6 +41,12 @@ export class CommentBoxView extends BaseView {
         handleReaction(ContentType.COMMENT, ReactionType.LIKE);
       }
     };
+    const handleReplyClick = (e) => {
+      if (e?.detail?.commentId === this.props.comment.id) this._toggleCommentForm();
+    };
+    const handleDeleteClick = (e) => {
+      if (e?.detail?.commentId === this.props.comment.id) handleDeleteComment();
+    };
 
     const mainEl = document.createElement('div');
     mainEl.style.cssText = 'display:flex;gap:0.5rem;';
@@ -64,8 +70,6 @@ export class CommentBoxView extends BaseView {
     const controls = new CommentControlsView({
       isOwner: this.props.comment.userId === user.id,
       isLiked, commentId: this.props.comment.id,
-      handleReply: () => this._toggleCommentForm(),
-      hanldeDelete: handleDeleteComment,
     });
     commentEl.appendChild(controls.render());
     this.children.push(controls);
@@ -74,6 +78,8 @@ export class CommentBoxView extends BaseView {
     this.element.appendChild(mainEl);
 
     this.autoDispose(on(EVENT.COMMENT_LIKE_CLICKED, handleLikeClick));
+    this.autoDispose(on(EVENT.COMMENT_REPLY_REQUESTED, handleReplyClick));
+    this.autoDispose(on(EVENT.COMMENT_DELETE_REQUESTED, handleDeleteClick));
 
     if (this._commentFormView) {
       const commentForm = new CreateCommentForm({ postItem: this.props.comment });

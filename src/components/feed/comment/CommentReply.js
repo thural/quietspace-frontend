@@ -53,6 +53,12 @@ export class CommentReplyView extends BaseView {
         handleReaction(ContentType.COMMENT, ReactionType.LIKE);
       }
     };
+    const handleReplyClick = (e) => {
+      if (e?.detail?.commentId === this.props.comment.id) this._toggleCommentForm();
+    };
+    const handleDeleteClick = (e) => {
+      if (e?.detail?.commentId === this.props.comment.id) handleDeleteComment();
+    };
 
     const appliedStyle = isOwner ? {
       borderRadius: '1rem 0rem 1rem 1rem',
@@ -90,8 +96,6 @@ export class CommentReplyView extends BaseView {
 
     const controls = new CommentControlsView({
       isOwner, isLiked, commentId: this.props.comment.id,
-      handleReply: () => this._toggleCommentForm(),
-      hanldeDelete: handleDeleteComment,
     });
     commentBody.appendChild(controls.render());
     this.children.push(controls);
@@ -99,6 +103,8 @@ export class CommentReplyView extends BaseView {
     this.element.appendChild(commentBody);
 
     this.autoDispose(on(EVENT.COMMENT_LIKE_CLICKED, handleLikeClick));
+    this.autoDispose(on(EVENT.COMMENT_REPLY_REQUESTED, handleReplyClick));
+    this.autoDispose(on(EVENT.COMMENT_DELETE_REQUESTED, handleDeleteClick));
 
     const user = this.props.comment.userId;
     const avatar = new UserAvatarPhotoView({ userId: user });

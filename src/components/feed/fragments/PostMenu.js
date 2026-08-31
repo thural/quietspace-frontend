@@ -2,13 +2,14 @@ import { BaseView } from '@/core/BaseView';
 import { ListMenuView } from '@/components/shared/ListMenu';
 import { ClickableView } from '@/components/shared/Clickable';
 import { savePost as useSavePost } from '@/services/data/usePostData';
+import { emit, EVENT } from '@/core/EventBus';
 
 /**
  * PostMenuView - Post menu with edit, delete, save, report options
  */
 export class PostMenuView extends BaseView {
-  constructor({ postId, handleDeletePost = null, toggleEditForm = null, isMutable = false, isRepost = false } = {}) {
-    super({ postId, handleDeletePost, toggleEditForm, isMutable, isRepost });
+  constructor({ postId, isMutable = false, isRepost = false } = {}) {
+    super({ postId, isMutable, isRepost });
   }
 
   template() {
@@ -23,7 +24,7 @@ export class PostMenuView extends BaseView {
 
     if (this.props.isMutable && !this.props.isRepost) {
       const editWrapper = document.createElement('div');
-      const edit = new ClickableView({ text: 'edit', handleClick: this.props.toggleEditForm });
+      const edit = new ClickableView({ text: 'edit', handleClick: () => emit(EVENT.POST_EDIT_REQUESTED, { postId: this.props.postId }) });
       editWrapper.appendChild(edit.render());
       this.children.push(edit);
       menuChildren.push(editWrapper);
@@ -31,7 +32,7 @@ export class PostMenuView extends BaseView {
 
     if (this.props.isMutable) {
       const removeWrapper = document.createElement('div');
-      const remove = new ClickableView({ text: 'remove', handleClick: this.props.handleDeletePost });
+      const remove = new ClickableView({ text: 'remove', handleClick: () => emit(EVENT.POST_DELETE_REQUESTED, { postId: this.props.postId }) });
       removeWrapper.appendChild(remove.render());
       this.children.push(remove);
       menuChildren.push(removeWrapper);

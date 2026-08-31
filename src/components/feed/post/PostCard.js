@@ -61,7 +61,7 @@ export class PostCardView extends BaseView {
   mountChildren() {
     if (!this._postData) return;
     const {
-      isMutable, handleDeletePost,
+      isMutable,
       handleNavigation, commentCount, hasCommented,
     } = this._postData;
 
@@ -74,8 +74,7 @@ export class PostCardView extends BaseView {
 
     if (!this.props.isMenuHidden) {
       const menu = new PostMenuView({
-        postId: this.props.post.id, handleDeletePost,
-        toggleEditForm: () => this._toggleEditForm(), isMutable,
+        postId: this.props.post.id, isMutable,
       });
       headerWrapper.appendChild(menu.render());
       this.children.push(menu);
@@ -153,6 +152,12 @@ export class PostCardView extends BaseView {
         this._postData.handleNavigation();
       });
       this.autoDispose(on(EVENT.POST_LIKE_CLICKED, this._handleLikeClick));
+      this.autoDispose(on(EVENT.POST_EDIT_REQUESTED, (e) => {
+        if (e?.detail?.postId === this.props.post.id) this._toggleEditForm();
+      }));
+      this.autoDispose(on(EVENT.POST_DELETE_REQUESTED, (e) => {
+        if (e?.detail?.postId === this.props.post.id) this._postData.handleDeletePost();
+      }));
       this.autoDispose(on(EVENT.FORM_CLOSED, (e) => {
         const formType = e?.detail?.formType;
         if (formType === 'editPost') this._isOverlayOpen = false;
