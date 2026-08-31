@@ -1,8 +1,28 @@
-const DB_NAME = 'quietspace-offline-queue';
-const DB_VERSION = 1;
-const STORE_NAME = 'mutations';
+const DEFAULT_QUEUE_CONFIG = {
+  dbName: 'quietspace-offline-queue',
+  dbVersion: 1,
+  storeName: 'mutations',
+  dedupWindowMs: 5000,
+  maxRetries: 3,
+};
 
-const DEDUP_WINDOW_MS = 5000;
+let queueConfig = { ...DEFAULT_QUEUE_CONFIG };
+
+/**
+ * Configure OfflineQueue settings.
+ * @param {object} options
+ */
+export function configureOfflineQueue(options = {}) {
+  queueConfig = { ...queueConfig, ...options };
+}
+
+/**
+ * Get the current OfflineQueue configuration (read-only snapshot).
+ * @returns {object}
+ */
+export function getOfflineQueueConfig() {
+  return { ...queueConfig };
+}
 
 /**
  * IndexedDB-backed queue for offline mutations.
@@ -22,12 +42,12 @@ class OfflineQueueImpl {
    */
   async init() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      const request = indexedDB.open(queueConfig.dbName, queueConfig.dbVersion);
 
       request.onupgradeneeded = (event) => {
         const db = event.target.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          const store = db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+        if (!db.objectStoreNames.contains(queueConfig.storeName)) {
+          const store = db.createObjectStore(queueConfig.storeName, { keyPath: 'id', autoIncrement: true });
           store.createIndex('timestamp', 'timestamp', { unique: false });
           store.createIndex('type', 'type', { unique: false });
         }
@@ -47,7 +67,7 @@ class OfflineQueueImpl {
 
   /**
    * Queue a mutation for later execution.
-   * Deduplicates: if the same type + key is queued within DEDUP_WINDOW_MS, the old entry is removed.
+   * Deduplicates: if the same type + key is queued within dedupWindowMs, the old entry is removed.
    *
    * @param {{ type: string, key: string, destination: string, body: object, headers?: object }} mutation
    * @returns {Promise<number>} The queued entry ID
@@ -56,8 +76,8 @@ class OfflineQueueImpl {
     if (!this._db) await this.init();
 
     return new Promise((resolve, reject) => {
-      const tx = this._db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
+      const tx = this._db.transaction(queueConfig.storeName, 'readwrite');
+      const store = tx.objectStore(queueConfig.storeName);
 
       const entry = {
         ...mutation,
@@ -78,11 +98,11 @@ class OfflineQueueImpl {
    * @returns {Promise<Array>}
    */
   async getPending() {
-    if (!this._db) await this._init();
+    if (!this._db) await this.init();
 
     return new Promise((resolve, reject) => {
-      const tx = this._db.transaction(STORE_NAME, 'readonly');
-      const store = tx.objectStore(STORE_NAME);
+      const tx = this._db.transaction(queueConfig.storeName, 'readonly');
+      const store = tx.objectStore(queueConfig.storeName);
       const index = store.index('timestamp');
       const request = index.getAll();
 
@@ -99,8 +119,8 @@ class OfflineQueueImpl {
     if (!this._db) return;
 
     return new Promise((resolve, reject) => {
-      const tx = this._db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
+      const tx = this._db.transaction(queueConfig.storeName, 'readwrite');
+      const store = tx.objectStore(queueConfig.storeName);
       const request = store.delete(id);
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
@@ -115,15 +135,15 @@ class OfflineQueueImpl {
     if (!this._db) return;
 
     return new Promise((resolve, reject) => {
-      const tx = this._db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
+      const tx = this._db.transaction(queueConfig.storeName, 'readwrite');
+      const store = tx.objectStore(queueConfig.storeName);
       const getReq = store.get(id);
 
       getReq.onsuccess = () => {
         const entry = getReq.result;
         if (entry) {
           entry.retries++;
-          entry.status = entry.retries >= 3 ? 'failed' : 'pending';
+          entry.status = entry.retries >= queueConfig.maxRetries ? 'failed' : 'pending';
           store.put(entry);
         }
         resolve();
@@ -176,8 +196,8 @@ class OfflineQueueImpl {
     if (!this._db) return;
 
     return new Promise((resolve, reject) => {
-      const tx = this._db.transaction(STORE_NAME, 'readwrite');
-      const store = tx.objectStore(STORE_NAME);
+      const tx = this._db.transaction(queueConfig.storeName, 'readwrite');
+      const store = tx.objectStore(queueConfig.storeName);
       const request = store.clear();
       request.onsuccess = () => resolve();
       request.onerror = () => reject(request.error);
