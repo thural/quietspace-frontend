@@ -17,6 +17,15 @@ const {
     handleSeenMessage
 } = chatHandler();
 
+const EVENT_HANDLER_REGISTRY = {
+    [SocketEventType.CONNECT]: handleOnlineUser,
+    [SocketEventType.DISCONNECT]: handleOnlineUser,
+    [SocketEventType.DELETE_MESSAGE]: handleDeleteMessage,
+    [SocketEventType.SEEN_MESSAGE]: handleSeenMessage,
+    [SocketEventType.LEFT_CHAT]: handleLeftChat,
+    [SocketEventType.EXCEPTION]: handleChatException,
+};
+
 const onErrorSubscribe = (message) => {
     const errorMessage = message.body;
     console.error("Received WebSocket error:", errorMessage);
@@ -36,23 +45,12 @@ const onSubscribe = (message) => {
 
     try {
         const chatEvent = ChatEventSchema.parse(messageBody);
-        const eventType = chatEvent.type;
+        const handler = EVENT_HANDLER_REGISTRY[chatEvent.type];
 
-        switch (eventType) {
-            case SocketEventType.CONNECT:
-            case SocketEventType.DISCONNECT:
-                return handleOnlineUser(chatEvent);
-            case SocketEventType.DELETE_MESSAGE:
-                return handleDeleteMessage(chatEvent);
-            case SocketEventType.SEEN_MESSAGE:
-                return handleSeenMessage(chatEvent);
-            case SocketEventType.LEFT_CHAT:
-                return handleLeftChat(chatEvent);
-            case SocketEventType.EXCEPTION:
-                return handleChatException(chatEvent);
-            default:
-                throw new Error("(!) ChatEventType value is unknown");
+        if (handler) {
+            return handler(chatEvent);
         }
+        throw new Error("(!) ChatEventType value is unknown");
     } catch (err) {
         if (err instanceof ZodError) {
             console.error(fromZodError(err).message);
