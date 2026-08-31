@@ -5,13 +5,27 @@ import { getComments as useGetComments } from '@/services/data/useCommentData';
 import { CommentBoxView } from './Comment';
 import { CommentReplyView } from './CommentReply';
 
+const COMMENT_RENDERERS = {
+  root: {
+    test: (comment) => !comment.parentId,
+    render: (comment) => new CommentBoxView({ comment }),
+  },
+  reply: {
+    test: (comment) => !!comment.parentId,
+    render: (comment, allComments) => {
+      const repliedComment = allComments.find(c => c.id === comment.parentId);
+      return new CommentReplyView({ comment, repliedComment });
+    },
+  },
+};
+
 /**
  * CommentPanelView - Panel displaying comments for a post
  * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class CommentPanelView extends BaseView {
-  constructor({ postId = null } = {}) {
-    super({ postId });
+  constructor({ postId = null, commentRenderers = COMMENT_RENDERERS } = {}) {
+    super({ postId, commentRenderers });
     this._comments = null;
     this._error = null;
 
@@ -49,16 +63,15 @@ export class CommentPanelView extends BaseView {
     } else if (this._comments.data?.page.totalElements === 0) {
       // No comments to display
     } else {
-      this._comments.data?.content.forEach(comment => {
-        if (!comment.parentId) {
-          const commentBox = new CommentBoxView({ comment });
-          this.element.appendChild(commentBox.render());
-          this.children.push(commentBox);
-        } else {
-          const repliedComment = this._comments.data.content.find(c => c.id === comment.parentId);
-          const commentReply = new CommentReplyView({ comment, repliedComment });
-          this.element.appendChild(commentReply.render());
-          this.children.push(commentReply);
+      const allComments = this._comments.data?.content || [];
+      const renderers = Object.values(this.props.commentRenderers);
+
+      allComments.forEach(comment => {
+        const renderer = renderers.find(r => r.test(comment));
+        if (renderer) {
+          const view = renderer.render(comment, allComments);
+          this.element.appendChild(view.render());
+          this.children.push(view);
         }
       });
     }
