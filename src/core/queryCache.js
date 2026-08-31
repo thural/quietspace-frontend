@@ -10,6 +10,12 @@ const DEFAULT_TTL = 5 * 60 * 1000;       // 5 minutes
 const DEFAULT_MAX_SIZE = 500;
 const GC_SWEEP_INTERVAL = 60 * 1000;     // 60 seconds
 
+let config = {
+    defaultTTL: DEFAULT_TTL,
+    maxSize: DEFAULT_MAX_SIZE,
+    gcSweepInterval: GC_SWEEP_INTERVAL,
+};
+
 /**
  * Generates a stable string key from a query key array.
  * @param {Array} queryKey
@@ -43,13 +49,13 @@ function makeEntry(value, ttl) {
  * Evict least-recently-used entries until cache is under maxSize.
  */
 function evictLRU() {
-    if (cache.size <= DEFAULT_MAX_SIZE) return;
+    if (cache.size <= config.maxSize) return;
 
     // Sort by lastAccess ascending (oldest first)
     const entries = [...cache.entries()]
         .sort((a, b) => a[1].lastAccess - b[1].lastAccess);
 
-    const toRemove = cache.size - DEFAULT_MAX_SIZE;
+    const toRemove = cache.size - config.maxSize;
     for (let i = 0; i < toRemove; i++) {
         cache.delete(entries[i][0]);
     }
@@ -72,7 +78,7 @@ function sweepExpired() {
  */
 function startGC() {
     if (gcInterval) return;
-    gcInterval = setInterval(sweepExpired, GC_SWEEP_INTERVAL);
+    gcInterval = setInterval(sweepExpired, config.gcSweepInterval);
 }
 
 /**
@@ -112,7 +118,7 @@ export function getQueryData(queryKey) {
  * @param {*} data
  * @param {{ ttl?: number }} [options] - TTL in ms. 0/undefined = default 5 min. Infinity = no expiry.
  */
-export function setQueryData(queryKey, data, { ttl = DEFAULT_TTL } = {}) {
+export function setQueryData(queryKey, data, { ttl = config.defaultTTL } = {}) {
     const key = stableStringify(queryKey);
     cache.set(key, makeEntry(data, ttl));
     evictLRU();
@@ -150,6 +156,25 @@ export function getCacheSize() {
 }
 
 /**
+ * Configure query cache settings.
+ * @param {{ defaultTTL?: number, maxSize?: number, gcSweepInterval?: number }} options
+ */
+export function configureQueryCache(options = {}) {
+    config = {
+        ...config,
+        ...options,
+    };
+}
+
+/**
+ * Returns the current cache configuration (read-only snapshot).
+ * @returns {object}
+ */
+export function getQueryCacheConfig() {
+    return { ...config };
+}
+
+/**
  * Clears the entire cache.
  */
 export function clearQueryCache() {
@@ -167,7 +192,9 @@ export function createQueryClient() {
         removeQueryData,
         invalidateQueries,
         clearQueryCache,
-        getCacheSize
+        getCacheSize,
+        configureQueryCache,
+        getQueryCacheConfig,
     };
 }
 
