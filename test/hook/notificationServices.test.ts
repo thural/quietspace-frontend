@@ -1,0 +1,84 @@
+import { describe, it, expect, jest } from '@jest/globals';
+
+jest.unstable_mockModule('@/api/queries/useNotificationQueryCache', () => ({
+  handleReceivedNotifcation: jest.fn(),
+  handleSeenNotification: jest.fn(),
+}));
+
+jest.unstable_mockModule('@/api/queries/useUserQueryCache', () => ({
+  getSignedUser: jest.fn(() => ({ id: 'user-1', username: 'alice', role: 'USER' })),
+  getSignedUserElseThrow: jest.fn(() => ({ id: 'user-1', username: 'alice', role: 'USER' })),
+}));
+
+jest.unstable_mockModule('@/api/schemas/notification', () => ({
+  NotificationEventSchema: { safeParse: jest.fn(() => ({ success: false })) },
+}));
+
+jest.unstable_mockModule('@/services/store/zustand.js', () => ({
+  useNotificationStore: jest.fn(() => ({ setClientMethods: jest.fn() })),
+}));
+
+jest.unstable_mockModule('@/services/socket/StompService.js', () => ({
+  StompService: {
+    isConnected: true,
+    subscribe: jest.fn(),
+    sendMessage: jest.fn(),
+    onConnect: jest.fn((cb) => cb()),
+  },
+}));
+
+jest.unstable_mockModule('@/api/queries/useChatQueryCache', () => ({
+  getChatsCache: jest.fn(() => [
+    { id: 'chat-1', recentMessage: { isSeen: false, senderId: 'user-2' } },
+  ]),
+}));
+
+jest.unstable_mockModule('@/services/data/useNotificationData', () => ({
+  getNotifications: jest.fn(() => ({
+    pages: [{ content: [{ isSeen: false }, { isSeen: true }] }],
+  })),
+}));
+
+const stompServiceMock = await import('@/services/socket/StompService.js');
+const notificationDataMock = await import('@/services/data/useNotificationData');
+
+const { default: notificationSocketService } = await import('@/services/hook/notification/notificationSocketService.js');
+const { default: notificationService } = await import('@/services/hook/navbar/notificationService.js');
+
+describe('notificationSocketService', () => {
+  it('should return setNotificationSeen and isClientConnected', () => {
+    const result = notificationSocketService();
+    expect(typeof result.setNotificationSeen).toBe('function');
+    expect(result.isClientConnected).toBe(true);
+  });
+
+  it('setNotificationSeen should call StompService.sendMessage', () => {
+    const result = notificationSocketService();
+    result.setNotificationSeen('notif-1');
+    expect(stompServiceMock.StompService.sendMessage).toHaveBeenCalled();
+  });
+});
+
+describe('notificationService', () => {
+  it('should return hasPendingNotification and hasUnreadChat', () => {
+    const result = notificationService();
+    expect(typeof result.hasPendingNotification).toBe('boolean');
+    expect(typeof result.hasUnreadChat).toBe('boolean');
+  });
+
+  it('should detect pending notifications', () => {
+    const result = notificationService();
+    expect(result.hasPendingNotification).toBe(true);
+  });
+
+  it('should detect unread chats', () => {
+    const result = notificationService();
+    expect(result.hasUnreadChat).toBe(true);
+  });
+
+  it('should handle no notifications', () => {
+    notificationDataMock.getNotifications.mockReturnValue(undefined);
+    const result = notificationService();
+    expect(result.hasPendingNotification).toBe(false);
+  });
+});
