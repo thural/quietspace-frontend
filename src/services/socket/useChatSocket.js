@@ -7,6 +7,7 @@ import { StompService } from "@/services/socket/StompService.js";
 import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { ZodError } from "zod";
 import { fromZodError } from 'zod-validation-error';
+import { emit, EVENT } from "@/core/EventBus";
 
 const {
     hadnleRecievedMessage,
@@ -62,6 +63,9 @@ const onSubscribe = (message) => {
 
 export const sendChatMessage = (inputData) => {
     StompService.sendMessage(STOMP_DESTINATIONS.CHAT_SEND, inputData);
+    emit(EVENT.CHAT_MESSAGE, { message: inputData, sentAt: Date.now() });
+    // Optimistic UI: the local panel updates immediately for the sender.
+    emit(EVENT.CHAT_MESSAGE_RECEIVED, { message: { ...inputData, isSelf: true }, receivedAt: Date.now() });
 };
 
 export const setOnlineStatus = (status) => {
@@ -85,6 +89,7 @@ export const fetchOnlineUsers = () => {
 
 export const deleteChatMessage = (messageId) => {
     StompService.sendMessage(`${STOMP_DESTINATIONS.CHAT_DELETE}/${messageId}`, messageId);
+    emit(EVENT.CHAT_MESSAGE_DELETED, { messageId, isSelf: true });
 };
 
 export const setMessageSeen = (messageId) => {
@@ -99,6 +104,7 @@ export const joinChat = (chatId) => {
         actorId: user?.id,
     };
     StompService.sendMessage(STOMP_DESTINATIONS.CHAT_JOIN, chatEvent);
+    emit(EVENT.CHAT_OPENED, { chatId, joinedAt: Date.now() });
 };
 
 export const leaveChat = (chatId) => {
