@@ -1,6 +1,7 @@
 import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { StatusType } from "@/api/schemas/user";
 import { useStompStore } from "@/services/store/zustand";
+import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 
 export const userStatusSocketService = () => {
     const user = getSignedUser();
@@ -18,12 +19,12 @@ export const userStatusSocketService = () => {
             username: user.username,
         };
 
-        sendMessage("/app/user/setOnlineStatus", userRep);
+        sendMessage(STOMP_DESTINATIONS.USER_SET_STATUS, userRep);
     };
 
     const fetchOnlineUsers = () => {
         if (!sendMessage) return;
-        sendMessage("/app/user/onlineUsers", {});
+        sendMessage(STOMP_DESTINATIONS.USER_ONLINE_USERS, {});
     };
 
     const onSubscribe = (message) => {
@@ -38,7 +39,7 @@ export const userStatusSocketService = () => {
     const setup = () => {
         if (!isClientConnected || !user || !subscribe) return;
 
-        subscribe(`/user/${user.id}/public`, onSubscribe);
+        subscribe(STOMP_DESTINATIONS.SUB_USER_PRESENCE(user.id), onSubscribe);
         fetchOnlineUsers();
     };
 

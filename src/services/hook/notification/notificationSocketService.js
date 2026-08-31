@@ -3,6 +3,7 @@ import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { NotificationEventSchema } from "@/api/schemas/notification";
 import { useNotificationStore } from "@/services/store/zustand.js";
 import { StompService } from "@/services/socket/StompService.js";
+import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 
 const notificationSocketService = () => {
     const user = getSignedUser();
@@ -18,15 +19,15 @@ const notificationSocketService = () => {
     }
 
     const setNotificationSeen = (notificationId) => {
-        StompService.sendMessage(`/app/private/notifications/seen/${notificationId}`, notificationId);
+        StompService.sendMessage(`${STOMP_DESTINATIONS.NOTIFICATION_SEEN}/${notificationId}`, notificationId);
     }
 
     const clientMethods = { setNotificationSeen, isClientConnected: StompService.isConnected };
 
     const setup = () => {
         if (!StompService.isConnected || !user) return;
-        StompService.subscribe(`/user/${user.id}/private/notifications`, onSubscribe);
-        StompService.subscribe(`/user/${user.id}/private/notifications/event`, onSubscribe);
+        StompService.subscribe(STOMP_DESTINATIONS.SUB_NOTIFICATIONS(user.id), onSubscribe);
+        StompService.subscribe(STOMP_DESTINATIONS.SUB_NOTIFICATIONS_EVENT(user.id), onSubscribe);
         setClientMethods(clientMethods);
     }
 

@@ -4,6 +4,7 @@ import { ChatEventSchema, MessageResponseSchema } from "@/api/schemas/chat";
 import { SocketEventType } from "@/api/schemas/websocket";
 import { useChatStore } from "@/services/store/zustand.js";
 import { StompService } from "@/services/socket/StompService.js";
+import { STOMP_DESTINATIONS } from "@/constants/stompPaths";
 import { ZodError } from "zod";
 import { fromZodError } from 'zod-validation-error';
 
@@ -62,7 +63,7 @@ const onSubscribe = (message) => {
 };
 
 export const sendChatMessage = (inputData) => {
-    StompService.sendMessage("/app/private/chat", inputData);
+    StompService.sendMessage(STOMP_DESTINATIONS.CHAT_SEND, inputData);
 };
 
 export const setOnlineStatus = (status) => {
@@ -77,19 +78,19 @@ export const setOnlineStatus = (status) => {
         username: user.username,
     };
 
-    StompService.sendMessage("/app/user/setOnlineStatus", userRep);
+    StompService.sendMessage(STOMP_DESTINATIONS.USER_SET_STATUS, userRep);
 };
 
 export const fetchOnlineUsers = () => {
-    StompService.sendMessage("/app/user/onlineUsers", {});
+    StompService.sendMessage(STOMP_DESTINATIONS.USER_ONLINE_USERS, {});
 };
 
 export const deleteChatMessage = (messageId) => {
-    StompService.sendMessage(`/app/private/chat/delete/${messageId}`, messageId);
+    StompService.sendMessage(`${STOMP_DESTINATIONS.CHAT_DELETE}/${messageId}`, messageId);
 };
 
 export const setMessageSeen = (messageId) => {
-    StompService.sendMessage(`/app/private/chat/seen/${messageId}`, messageId);
+    StompService.sendMessage(`${STOMP_DESTINATIONS.CHAT_SEEN}/${messageId}`, messageId);
 };
 
 export const joinChat = (chatId) => {
@@ -99,7 +100,7 @@ export const joinChat = (chatId) => {
         chatId: chatId,
         actorId: user?.id,
     };
-    StompService.sendMessage("/app/private/chat/join", chatEvent);
+    StompService.sendMessage(STOMP_DESTINATIONS.CHAT_JOIN, chatEvent);
 };
 
 export const leaveChat = (chatId) => {
@@ -109,7 +110,7 @@ export const leaveChat = (chatId) => {
         chatId: chatId,
         actorId: user?.id,
     };
-    StompService.sendMessage("/app/private/chat/leave", chatEvent);
+    StompService.sendMessage(STOMP_DESTINATIONS.CHAT_LEAVE, chatEvent);
 };
 
 const setup = () => {
@@ -117,9 +118,9 @@ const setup = () => {
     const user = getSignedUser();
     if (!user) return;
 
-    StompService.subscribe(`/user/${user.id}/private/chat/event`, onSubscribe);
-    StompService.subscribe(`/user/${user.id}/private/chat`, onSubscribe);
-    StompService.subscribe(`/user/${user.id}/error`, onErrorSubscribe);
+    StompService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_EVENT(user.id), onSubscribe);
+    StompService.subscribe(STOMP_DESTINATIONS.SUB_CHAT_MESSAGE(user.id), onSubscribe);
+    StompService.subscribe(STOMP_DESTINATIONS.SUB_ERROR(user.id), onErrorSubscribe);
 
     const clientMethods = {
         sendChatMessage,
