@@ -4,12 +4,43 @@ import { PhotoDisplayView } from '@/components/shared/PhotoDisplay';
 import { escapeHtml } from '@/core/escapeHtml.js';
 import { PollBoxView } from '../poll/Poll';
 
+const DEFAULT_CONTENT_BLOCKS = [
+  {
+    key: 'text',
+    test: (post) => !!post?.text,
+    render: (post) => {
+      const textEl = document.createElement('p');
+      textEl.textContent = post.text;
+      textEl.className = 'mt-4 mb-4 whitespace-prewrap';
+      return textEl;
+    },
+  },
+  {
+    key: 'photo',
+    test: (post) => !!post?.photo,
+    render: (post, children) => {
+      const photo = new PhotoDisplayView({ photoResponse: post.photo });
+      children.push(photo);
+      return photo.render();
+    },
+  },
+  {
+    key: 'poll',
+    test: (post) => !!post?.poll,
+    render: (post, children) => {
+      const poll = new PollBoxView({ postId: post.id, pollData: post.poll });
+      children.push(poll);
+      return poll.render();
+    },
+  },
+];
+
 /**
  * PostContentView - Post content with text, photo, and poll
  */
 export class PostContentView extends BaseView {
-  constructor({ post = null, handleContentClick = null } = {}) {
-    super({ post, handleContentClick });
+  constructor({ post = null, handleContentClick = null, contentBlocks = DEFAULT_CONTENT_BLOCKS } = {}) {
+    super({ post, handleContentClick, contentBlocks });
   }
 
   template() {
@@ -21,22 +52,12 @@ export class PostContentView extends BaseView {
       this.element.addEventListener('click', (e) => this.props.handleContentClick(e));
     }
 
-    const textEl = document.createElement('p');
-    textEl.textContent = this.props.post?.text || '';
-    textEl.className = 'mt-4 mb-4 whitespace-prewrap';
-    this.element.appendChild(textEl);
-
-    if (this.props.post?.photo) {
-      const photo = new PhotoDisplayView({ photoResponse: this.props.post.photo });
-      this.element.appendChild(photo.render());
-      this.children.push(photo);
-    }
-
-    if (this.props.post?.poll) {
-      const poll = new PollBoxView({ postId: this.props.post.id, pollData: this.props.post.poll });
-      this.element.appendChild(poll.render());
-      this.children.push(poll);
-    }
+    this.props.contentBlocks.forEach(({ test, render }) => {
+      if (test(this.props.post)) {
+        const el = render(this.props.post, this.children);
+        if (el) this.element.appendChild(el);
+      }
+    });
   }
 }
 
