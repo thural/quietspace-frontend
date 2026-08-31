@@ -1,4 +1,4 @@
-import { emit, EVENT } from './EventBus';
+import { emit, on as eventOn, EVENT } from './EventBus';
 
 /**
  * Standalone History API router.
@@ -17,6 +17,8 @@ export function createRouter({ routes, outlet, middleware: initialMiddleware = [
   let currentInstance = null;
   let started = false;
   let middlewareList = [...initialMiddleware];
+  let unsubNavigate = null;
+  let currentPath = null;
 
   /**
    * Match a pathname against the route table.
@@ -106,6 +108,8 @@ export function createRouter({ routes, outlet, middleware: initialMiddleware = [
       currentInstance = null;
     }
 
+    currentPath = pathname;
+
     // Clear outlet
     outlet.textContent = '';
 
@@ -180,6 +184,18 @@ export function createRouter({ routes, outlet, middleware: initialMiddleware = [
       render(window.location.pathname);
     });
 
+    // Subscribe to EventBus ROUTE_NAVIGATE so non-Router callers (services,
+    // views) can trigger navigation purely through the EventBus.
+    unsubNavigate = eventOn(EVENT.ROUTE_NAVIGATE, (e) => {
+      const path = typeof e.detail === 'string' ? e.detail : e.detail?.path;
+      if (path && path !== currentPath) {
+        if (window.location.pathname !== path) {
+          window.history.pushState({}, '', path);
+        }
+        render(path);
+      }
+    });
+
     render(window.location.pathname);
   }
 
@@ -192,6 +208,10 @@ export function createRouter({ routes, outlet, middleware: initialMiddleware = [
       currentInstance = null;
     }
     window.removeEventListener('popstate', render);
+    if (unsubNavigate) {
+      unsubNavigate();
+      unsubNavigate = null;
+    }
     started = false;
   }
 

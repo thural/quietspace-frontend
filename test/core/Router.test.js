@@ -3,7 +3,8 @@ import { createRouter } from '@/core/Router';
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
   emit: jest.fn(),
-  EVENT: { ROUTE_AFTER_ENTER: 'route:afterEnter' },
+  on: jest.fn(() => jest.fn()),
+  EVENT: { ROUTE_AFTER_ENTER: 'route:afterEnter', ROUTE_NAVIGATE: 'route:navigate' },
 }));
 
 describe('Router', () => {

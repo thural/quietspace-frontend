@@ -6,7 +6,7 @@ import { emit, EVENT } from '@/core/EventBus.js';
  */
 export function navigatePath(path) {
   window.history.pushState({}, '', path);
-  window.dispatchEvent(new PopStateEvent('popstate'));
+  // Router listens to EVENT.ROUTE_NAVIGATE — no manual popstate needed
   emit(EVENT.ROUTE_NAVIGATE, path);
 }
 

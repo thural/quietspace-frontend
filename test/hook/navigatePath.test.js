@@ -28,11 +28,9 @@ describe('navigatePath', () => {
     expect(window.history.pushState).toHaveBeenCalledWith({}, '', '/test-route');
   });
 
-  it('should dispatch PopStateEvent', () => {
+  it('should not dispatch PopStateEvent directly', () => {
     navigatePath('/test-route');
-    expect(window.dispatchEvent).toHaveBeenCalled();
-    const eventArg = window.dispatchEvent.mock.calls[0][0];
-    expect(eventArg).toBeInstanceOf(PopStateEvent);
+    expect(window.dispatchEvent).not.toHaveBeenCalled();
   });
 
   it('should emit ROUTE_NAVIGATE via EventBus', () => {
