@@ -412,6 +412,17 @@ After each phase:
 2. `NODE_OPTIONS=--experimental-vm-modules npx jest` — all tests pass
 3. Manual smoke test: navigate feed, create post, comment, like, chat, notifications, profile, settings
 
+## Test Coverage
+
+| Test File | Tests | Services Covered |
+|-----------|-------|------------------|
+| `test/hook/feedServices.test.ts` | 28 | feedService, postService, commentService, reactionService, repostService, pollService, replyFormService, repliedCommentService, commentFormService, createPostFormService, editPostFormService, createCommentFormService, editCommentFormService, createRepostFormService |
+| `test/hook/chatServices.test.ts` | 12 | chatMessagingService, chatService, messageService, chatQueryService, batchShareFormService, userStatusSocketService |
+| `test/hook/authServices.test.ts` | 13 | authActionsService, tokenRefreshService, loginFormService, signupFormService, activationFormService, jwtAuthService |
+| `test/hook/notificationServices.test.ts` | 8 | notificationSocketService, notificationService |
+
+**Total: 61 new tests, 665/665 passing** (604 existing + 61 new)
+
 ## Success Criteria
 
 - ✅ Zero `document.*`, `element.*`, `style.*`, `className` references in `src/services/hook/`
@@ -419,3 +430,4 @@ After each phase:
 - ✅ Zero API calls (`fetch*`, `axios.*`) in `src/components/`
 - ✅ Components receive data via props only
 - ✅ `App.js` contains only DOM mounting logic
+- ✅ All renamed service hooks have unit tests (61 tests across 4 files)
