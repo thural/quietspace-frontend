@@ -6,33 +6,72 @@ import { userStatusSocketService } from './services/hook/chat/userStatusSocketSe
 import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
 
+const SERVICE_REGISTRY = [
+  {
+    name: 'stomp',
+    init: () => StompService.connect(),
+    destroy: () => StompService.destroy(),
+  },
+  {
+    name: 'chatSocket',
+    init: () => useChatSocket(),
+  },
+  {
+    name: 'notificationSocket',
+    init: () => useNotification(),
+  },
+  {
+    name: 'userStatus',
+    init: () => userStatusSocketService(),
+  },
+  {
+    name: 'notificationData',
+    init: () => getNotifications(),
+  },
+  {
+    name: 'chatData',
+    init: () => getChats(),
+  },
+  {
+    name: 'tokenRefresh',
+    init: () => {
+      const { loadAccessToken } = tokenRefreshService();
+      loadAccessToken();
+    },
+  },
+];
+
+/**
+ * Register additional services dynamically.
+ * @param {{ name: string, init?: Function, destroy?: Function }} service
+ */
+export function registerService(service) {
+  SERVICE_REGISTRY.push(service);
+}
+
 /**
  * Initialize all application services (WebSocket, data pre-fetching, token refresh).
  * No DOM operations — pure data/infrastructure setup.
  */
 export function initializeServices() {
-  try {
-    StompService.connect();
-    useChatSocket();
-    useNotification();
-    userStatusSocketService();
-    getNotifications();
-    getChats();
-  } catch (e) {
-    console.error('Service init error:', e);
-  }
-
-  try {
-    const { loadAccessToken } = tokenRefreshService();
-    loadAccessToken();
-  } catch (e) {
-    console.error('Token refresh error:', e);
-  }
+  SERVICE_REGISTRY.forEach(({ name, init }) => {
+    try {
+      init?.();
+    } catch (e) {
+      console.error(`Service init error (${name}):`, e);
+    }
+  });
 }
 
 /**
  * Destroy all application services.
  */
 export function destroyServices() {
-  StompService.destroy();
+  SERVICE_REGISTRY.forEach(({ name, destroy }) => {
+    try {
+      destroy?.();
+    } catch (e) {
+      console.error(`Service destroy error (${name}):`, e);
+    }
+  });
 }
