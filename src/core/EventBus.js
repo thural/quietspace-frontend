@@ -2,6 +2,10 @@ const _builtinEvents = Object.freeze({
   // Auth
   USER_LOGIN: 'app:user:login',
   USER_LOGOUT: 'app:user:logout',
+  AUTH_LOGIN_STARTED: 'app:auth:loginStarted',
+  AUTH_LOGIN_FAILED: 'app:auth:loginFailed',
+  AUTH_LOGOUT_STARTED: 'app:auth:logoutStarted',
+  AUTH_ERROR: 'app:auth:error',
 
   // Posts
   POST_CREATED: 'app:post:created',

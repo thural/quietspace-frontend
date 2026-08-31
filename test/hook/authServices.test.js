@@ -1,4 +1,5 @@
 import { describe, it, expect, jest } from '@jest/globals';
+import { on, EVENT } from '@/core/EventBus';
 
 jest.unstable_mockModule('@/utils/jwtAuthUtils', () => ({
   extractRefreshToken: jest.fn(() => 'refresh-token'),
@@ -152,5 +153,49 @@ describe('jwtAuthService', () => {
     expect(result.signup).toBe(signup);
     expect(result.activate).toBe(activate);
     expect(result.signout).toBe(signout);
+  });
+});
+
+describe('EventBus auth lifecycle broadcasts', () => {
+  it('handleLoginForm emits AUTH_LOGIN_STARTED then USER_LOGIN on success', async () => {
+    const started = [];
+    const loggedIn = [];
+    const unsub1 = on(EVENT.AUTH_LOGIN_STARTED, (e) => started.push(e.detail));
+    const unsub2 = on(EVENT.USER_LOGIN, (e) => loggedIn.push(e.detail));
+
+    const result = loginFormService({ setAuthState: jest.fn(), authState: {} });
+    await result.handleLoginForm({ preventDefault: jest.fn() });
+
+    expect(started.length).toBe(1);
+    expect(loggedIn.length).toBe(1);
+    expect(loggedIn[0].user).toEqual({ data: 'token-data' });
+
+    unsub1();
+    unsub2();
+  });
+
+  it('handleLoginForm emits AUTH_LOGIN_FAILED on failure', async () => {
+    authRequestsMock.fetchLogin.mockRejectedValueOnce(new Error('bad credentials'));
+    const failed = [];
+    const unsub = on(EVENT.AUTH_LOGIN_FAILED, (e) => failed.push(e.detail));
+
+    const result = loginFormService({ setAuthState: jest.fn(), authState: {} });
+    await result.handleLoginForm({ preventDefault: jest.fn() });
+
+    expect(failed.length).toBe(1);
+    expect(failed[0].error).toBeDefined();
+
+    unsub();
+  });
+
+  it('signout emits USER_LOGOUT', async () => {
+    const loggedOut = [];
+    const unsub = on(EVENT.USER_LOGOUT, (e) => loggedOut.push(e.detail));
+
+    await signout();
+
+    expect(loggedOut.length).toBe(1);
+
+    unsub();
   });
 });
