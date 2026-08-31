@@ -22,6 +22,7 @@ import {
 import { setQueryData } from "@/core/queryCache";
 import { useAuthStore } from "../store/zustand";
 import { buildPageParams } from "@/utils/fetchUtils";
+import { emit, EVENT } from "@/core/EventBus";
 
 
 export const getPagedPosts = async (pageParam = 0) => {
@@ -96,6 +97,7 @@ export const createPost = async (postData, toggleForm) => {
         const data = await fetchCreatePost(postData);
         console.log("post added successfully:", data);
         insertPostCache(data);
+        emit(EVENT.POST_CREATED, { post: data, source: 'self' });
         toggleForm();
         return data;
     } catch (error) {
@@ -140,6 +142,7 @@ export const editPost = async (postData, postId, toggleForm) => {
         const data = await fetchEditPost(postData, postId);
         console.log("post edit request was success");
         if (data !== undefined) updatePostCache(data);
+        emit(EVENT.POST_UPDATED, { postId, post: data });
         toggleForm();
         return data;
     } catch (error) {
@@ -165,6 +168,7 @@ export const deletePost = async (postId, currentPostId, navigate) => {
         const data = await fetchDeletePost(postId);
         console.log("response data on post delete: ", data);
         deletePostCache(postId);
+        emit(EVENT.POST_DELETED, { postId });
         if (currentPostId === postId) navigate("/feed");
         return data;
     } catch (error) {
