@@ -92,26 +92,24 @@ export const getPostsByUserId = async (userId, pageParam = 0) => {
 };
 
 
-export const createPost = async (postData, toggleForm) => {
+export const createPost = async (postData) => {
     try {
         const data = await fetchCreatePost(postData);
         console.log("post added successfully:", data);
         insertPostCache(data);
         emit(EVENT.POST_CREATED, { post: data, source: 'self' });
-        toggleForm();
         return data;
     } catch (error) {
         console.log("error on post: ", error.message);
-        toggleForm();
     }
 };
 
-export const createRepost = async (repostData, toggleForm) => {
+export const createRepost = async (repostData) => {
     try {
         const data = await fetchCreateRepost(repostData);
         console.log("post added successfully:", data);
         insertPostCache(data);
-        toggleForm();
+        emit(EVENT.POST_CREATED, { post: data, source: 'self' });
         return data;
     } catch (error) {
         console.log("error on repost: ", error.message);
@@ -137,13 +135,12 @@ export const savePost = async (postId) => {
 };
 
 
-export const editPost = async (postData, postId, toggleForm) => {
+export const editPost = async (postData, postId) => {
     try {
         const data = await fetchEditPost(postData, postId);
         console.log("post edit request was success");
         if (data !== undefined) updatePostCache(data);
         emit(EVENT.POST_UPDATED, { postId, post: data });
-        toggleForm();
         return data;
     } catch (error) {
         console.log("error on editing post:", error.message);

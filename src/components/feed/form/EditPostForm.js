@@ -11,13 +11,13 @@ import { FormControlsView } from '../fragments/FormControls';
  * Data fetching happens in constructor; render() is DOM-only.
  */
 export class EditPostFormView extends BaseView {
-  constructor({ postId = null, toggleForm = null } = {}) {
-    super({ postId, toggleForm });
+  constructor({ postId = null } = {}) {
+    super({ postId });
     this._formData = null;
     this._error = null;
 
     try {
-      this._formData = editPostFormService(postId, toggleForm);
+      this._formData = editPostFormService(postId);
     } catch (error) {
       this._error = error;
     }

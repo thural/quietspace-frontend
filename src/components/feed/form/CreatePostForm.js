@@ -7,19 +7,20 @@ import { TextInputView } from '../fragments/TextInput';
 import { FormControlsView } from '../fragments/FormControls';
 import { ComboMenuView } from '../fragments/ComboMenu';
 import { PollFormView } from './PollForm';
+import { EVENT, emit } from '@/core/EventBus';
 
 /**
  * CreatePostFormView - Create post form
  * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class CreatePostFormView extends BaseView {
-  constructor({ toggleForm = null } = {}) {
-    super({ toggleForm });
+  constructor() {
+    super({});
     this._previewUrl = null;
     this._formData = null;
 
     try {
-      this._formData = createPostFormService(toggleForm);
+      this._formData = createPostFormService();
     } catch (error) {
       this._error = error;
     }
@@ -58,7 +59,7 @@ export class CreatePostFormView extends BaseView {
       }
     };
 
-    const closeBtn = new CloseButtonStyledView({ handleToggle: this.props.toggleForm });
+    const closeBtn = new CloseButtonStyledView({ handleToggle: () => emit(EVENT.FORM_CLOSED, { formType: 'createPost' }) });
     modal.appendChild(closeBtn.render());
     this.children.push(closeBtn);
 

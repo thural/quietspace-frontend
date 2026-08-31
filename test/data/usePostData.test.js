@@ -71,7 +71,7 @@ describe('usePostData lifecycle broadcasts', () => {
   it('createPost emits POST_CREATED with the created post', async () => {
     postRequestsMock.fetchCreatePost.mockResolvedValue({ id: 'p1', content: 'hi' });
 
-    const result = await createPost({ content: 'hi' }, jest.fn());
+    const result = await createPost({ content: 'hi' });
 
     expect(emit).toHaveBeenCalledWith(EVENT.POST_CREATED, { post: result, source: 'self' });
   });
@@ -79,7 +79,7 @@ describe('usePostData lifecycle broadcasts', () => {
   it('editPost emits POST_UPDATED with postId and post', async () => {
     postRequestsMock.fetchEditPost.mockResolvedValue({ id: 'p1', content: 'edited' });
 
-    const result = await editPost({ content: 'edited' }, 'p1', jest.fn());
+    const result = await editPost({ content: 'edited' }, 'p1');
 
     expect(emit).toHaveBeenCalledWith(EVENT.POST_UPDATED, { postId: 'p1', post: result });
   });

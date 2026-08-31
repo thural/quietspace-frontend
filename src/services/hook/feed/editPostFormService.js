@@ -1,8 +1,9 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {editPost, getPostByIdFn} from "@/services/data/usePostData";
 import {toUpperFirstChar} from "@/utils/stringUtils";
+import {emit, EVENT} from "@/core/EventBus";
 
-export const editPostFormService = (postId, toggleForm) => {
+export const editPostFormService = (postId) => {
     const editedPost = getPostByIdFn(postId);
     if (editedPost === undefined) throw new Error("editedPost is undefined");
 
@@ -20,9 +21,10 @@ export const editPostFormService = (postId, toggleForm) => {
 
     let postData = requestBody;
 
-    const handleSubmit = (event) => {
+    const handleSubmit = async (event) => {
         event.preventDefault();
-        editPost(postData, postId, toggleForm);
+        await editPost(postData, postId);
+        emit(EVENT.FORM_CLOSED, { formType: 'editPost' });
     };
 
     const handleChange = (event) => {
@@ -35,7 +37,7 @@ export const editPostFormService = (postId, toggleForm) => {
 
     return {
         postData,
-        editCurrentPost: (data) => editPost(data, postId, toggleForm),
+        editCurrentPost: (data) => editPost(data, postId),
         handleSubmit,
         handleChange,
         signedUser,

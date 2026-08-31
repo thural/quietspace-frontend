@@ -2,8 +2,10 @@ import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {createPost} from "@/services/data/usePostData";
 import {getOffsetDateTime} from "@/utils/dateUtils";
 import {toUpperFirstChar} from "@/utils/stringUtils";
+import {emit, EVENT} from "@/core/EventBus";
 
-export const createPostFormService = (toggleForm) => {
+
+export const createPostFormService = () => {
     const user = getSignedUserElseThrow();
     const viewAccessOptions = ["friends", "anyone"];
     let pollView = { enabled: false, extraOption: false };
@@ -51,10 +53,11 @@ export const createPostFormService = (toggleForm) => {
             const formData = new FormData();
             formData.append('post', new Blob([JSON.stringify(requestBody)], { type: 'application/json' }));
             formData.append('photoData', photoFile);
-            await createPost(formData, toggleForm);
+            await createPost(formData);
         } else {
-            await createPost(requestBody, toggleForm);
+            await createPost(requestBody);
         }
+        emit(EVENT.FORM_CLOSED, { formType: 'createPost' });
     };
 
     const avatarPlaceholder = toUpperFirstChar(user.username);

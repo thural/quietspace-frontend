@@ -253,7 +253,7 @@ describe('commentFormService', () => {
 
 describe('createPostFormService', () => {
   it('should return all required fields with correct defaults', () => {
-    const result = createPostFormService(jest.fn());
+    const result = createPostFormService();
     expect(result.postData.text).toBe('');
     expect(result.postData.title).toBe('');
     expect(result.postData.userId).toBe('user-1');
@@ -285,7 +285,7 @@ describe('createCommentFormService', () => {
 
 describe('createRepostFormService', () => {
   it('should initialize correctly', () => {
-    const result = createRepostFormService(jest.fn(), { id: 'p1' });
+    const result = createRepostFormService({ id: 'p1' });
     expect(result.repostData.text).toBe('');
     expect(result.repostData.postId).toBe('p1');
     expect(result.signedUser).toBeDefined();
@@ -294,7 +294,7 @@ describe('createRepostFormService', () => {
 
 describe('editPostFormService', () => {
   it('should return all required fields', () => {
-    const result = editPostFormService('post-1', jest.fn());
+    const result = editPostFormService('post-1');
     expect(result.postData).toBeDefined();
     expect(typeof result.handleSubmit).toBe('function');
     expect(typeof result.handleChange).toBe('function');
@@ -304,7 +304,7 @@ describe('editPostFormService', () => {
 
   it('should throw if post not found', () => {
     postDataMock.getPostByIdFn.mockReturnValue(undefined);
-    expect(() => editPostFormService('x', jest.fn())).toThrow('editedPost is undefined');
+    expect(() => editPostFormService('x')).toThrow('editedPost is undefined');
   });
 });
 

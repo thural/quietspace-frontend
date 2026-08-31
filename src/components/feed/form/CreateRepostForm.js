@@ -10,12 +10,12 @@ import { PostCardBaseView } from '../post/PostCardBase';
  * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class CreateRepostFormView extends BaseView {
-  constructor({ toggleForm = null, post = null } = {}) {
-    super({ toggleForm, post });
+  constructor({ post = null } = {}) {
+    super({ post });
     this._formData = null;
 
     try {
-      this._formData = createRepostFormService(toggleForm, post);
+      this._formData = createRepostFormService(post);
     } catch (error) {
       this._error = error;
     }
