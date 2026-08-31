@@ -11,10 +11,14 @@ const _builtinEvents = Object.freeze({
   POST_CREATED: 'app:post:created',
   POST_UPDATED: 'app:post:updated',
   POST_DELETED: 'app:post:deleted',
+  POST_LIKE_CLICKED: 'app:post:likeClicked',
 
-  // Comments
+     // Comments
   COMMENT_CREATED: 'app:comment:created',
   COMMENT_DELETED: 'app:comment:deleted',
+
+   // Forms
+  FORM_CLOSED: 'app:form:closed',
 
   // Chat
   CHAT_MESSAGE: 'app:chat:message',

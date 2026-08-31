@@ -3,7 +3,11 @@ import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { OverlayView } from '@/components/shared/Overlay';
 import { ConditionalView } from '@/components/shared/Conditional';
 import { postService } from '@/services/hook/feed/postService';
+import { reactionService } from '@/services/hook/feed/reactionService';
+import { ContentType } from '@/api/schemas/common';
+import { ReactionType } from '@/api/schemas/reaction';
 import { isRepost } from '@/utils/typeUtils';
+import { EVENT, on } from '@/core/EventBus';
 import { PostHeaderView } from '../fragments/PostHeader';
 import { PostContentView } from '../fragments/PostContent';
 import { PostInteractionsView } from '../fragments/PostInteractions';
@@ -31,6 +35,12 @@ export class PostCardView extends BaseView {
     } catch (error) {
       this._error = error;
     }
+
+    this._handleLikeClick = (event) => {
+      if (event?.detail?.postId !== post.id) return;
+      const handleReaction = reactionService(post.id);
+      handleReaction(ContentType.POST, event.detail.like ? ReactionType.LIKE : ReactionType.DISLIKE);
+    };
   }
 
   template() {
@@ -53,7 +63,6 @@ export class PostCardView extends BaseView {
     const {
       isMutable, handleDeletePost,
       handleNavigation, commentCount, hasCommented,
-      handleLike, handleDislike,
     } = this._postData;
 
     this.element.id = this.props.post.id;
@@ -80,8 +89,7 @@ export class PostCardView extends BaseView {
 
     if (!this.props.isBaseCard) {
       const interactions = new PostInteractionsView({
-        post: this.props.post, commentCount, hasCommented, handleLike,
-        handleDislike,
+        post: this.props.post, commentCount, hasCommented,
         toggleShareForm: () => this._toggleShareForm(),
         toggleCommentForm: () => this._toggleCommentForm(),
         toggleRepostForm: () => this._toggleRepostForm(),
@@ -91,7 +99,7 @@ export class PostCardView extends BaseView {
     }
 
     if (this._isOverlayOpen) {
-      const editForm = new EditPostForm({ postId: this.props.post.id, toggleForm: () => this._toggleEditForm() });
+      const editForm = new EditPostForm({ postId: this.props.post.id });
       this.element.appendChild(editForm.render());
       this.children.push(editForm);
     }
@@ -103,7 +111,7 @@ export class PostCardView extends BaseView {
     }
 
     if (this._repostFormView) {
-      const repostForm = new CreateRepostForm({ toggleForm: () => this._toggleRepostForm(), post: this.props.post });
+      const repostForm = new CreateRepostForm({ post: this.props.post });
       this.element.appendChild(repostForm.render());
       this.children.push(repostForm);
     }
@@ -144,6 +152,12 @@ export class PostCardView extends BaseView {
         e.stopPropagation();
         this._postData.handleNavigation();
       });
+      this.autoDispose(on(EVENT.POST_LIKE_CLICKED, this._handleLikeClick));
+      this.autoDispose(on(EVENT.FORM_CLOSED, (e) => {
+        const formType = e?.detail?.formType;
+        if (formType === 'editPost') this._isOverlayOpen = false;
+        else if (formType === 'createRepost') this._repostFormView = false;
+      }));
     }
   }
 }

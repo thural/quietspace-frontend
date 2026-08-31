@@ -4,6 +4,7 @@ import { DislikeToggleView } from './DislikeToggle';
 import { CommentToggleView } from './CommentToggle';
 import { ShareMenuView } from './ShareMenu';
 import { PostStatsView } from './PostStats';
+import { EVENT, emit } from '@/core/EventBus';
 
 const DEFAULT_INTERACTION_RENDERERS = [
   { key: 'like', create: (props) => new LikeToggleView({ userReaction: props.post?.userReaction }) },
@@ -13,12 +14,13 @@ const DEFAULT_INTERACTION_RENDERERS = [
   { key: 'stats', create: (props) => new PostStatsView({ post: props.post, commentCount: props.commentCount }) },
 ];
 
+
 /**
  * PostInteractionsView - Post interaction controls
  */
 export class PostInteractionsView extends BaseView {
-  constructor({ post = null, commentCount = 0, hasCommented = false, handleLike = null, handleDislike = null, toggleShareForm = null, toggleCommentForm = null, toggleRepostForm = null, interactionRenderers = DEFAULT_INTERACTION_RENDERERS } = {}) {
-    super({ post, commentCount, hasCommented, handleLike, handleDislike, toggleShareForm, toggleCommentForm, toggleRepostForm, interactionRenderers });
+  constructor({ post = null, commentCount = 0, hasCommented = false, toggleShareForm = null, toggleCommentForm = null, toggleRepostForm = null, interactionRenderers = DEFAULT_INTERACTION_RENDERERS } = {}) {
+    super({ post, commentCount, hasCommented, toggleShareForm, toggleCommentForm, toggleRepostForm, interactionRenderers });
   }
 
   template() {
@@ -38,9 +40,9 @@ export class PostInteractionsView extends BaseView {
       const target = e.target.closest('[data-action]');
       if (!target) return;
       const action = target.dataset.action;
-      if (action === 'like') this.props.handleLike?.(e);
-      else if (action === 'dislike') this.props.handleDislike?.(e);
-      else if (action === 'comment') this.props.toggleCommentForm?.(e);
+      if (action === 'like' || action === 'dislike') {
+        emit(EVENT.POST_LIKE_CLICKED, { postId: this.props.post?.id, like: action === 'like' });
+      } else if (action === 'comment') this.props.toggleCommentForm?.(e);
     });
   }
 }
