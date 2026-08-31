@@ -20,7 +20,7 @@ const loginFormService = ({ setAuthState, authState }) => {
         if (result.success) {
             useAuthStore.setState({ isAuthenticated: true });
             useAuthStore.getState().setAuthData(result.data);
-            emit(EVENT.USER_LOGIN, { user: result.data, timestamp: Date.now() });
+            // USER_LOGIN is now emitted by the store's setAuthData wrapper.
         } else {
             useAuthStore.getState().resetAuthData();
             useAuthStore.setState({ error: result.error, isError: true });

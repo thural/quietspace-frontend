@@ -1,5 +1,5 @@
 import { describe, it, expect, jest } from '@jest/globals';
-import { on, EVENT } from '@/core/EventBus';
+import { on, EVENT, emit } from '@/core/EventBus';
 
 jest.unstable_mockModule('@/utils/jwtAuthUtils', () => ({
   extractRefreshToken: jest.fn(() => 'refresh-token'),
@@ -34,7 +34,15 @@ jest.unstable_mockModule('@/utils/resultUtils', () => ({
 
 jest.unstable_mockModule('@/services/store/zustand', () => ({
   useAuthStore: {
-    getState: jest.fn(() => ({ isLoading: false, isError: false, error: null, data: null, setAuthData: jest.fn(), resetAuthData: jest.fn() })),
+    getState: jest.fn(() => ({
+      isLoading: false,
+      isError: false,
+      error: null,
+      data: null,
+      // Simulate the real store wrapper: setAuthData broadcasts USER_LOGIN.
+      setAuthData: jest.fn((data) => emit(EVENT.USER_LOGIN, { user: data, timestamp: Date.now() })),
+      resetAuthData: jest.fn(),
+    })),
     setState: jest.fn(),
   },
 }));

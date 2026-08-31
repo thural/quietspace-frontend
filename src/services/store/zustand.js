@@ -1,4 +1,5 @@
 import { createStore } from '@/core/createStore';
+import { emit, EVENT } from '@/core/EventBus';
 
 export const useAuthStore = createStore({
     isAuthenticated: false,
@@ -17,6 +18,7 @@ useAuthStore.resetAuthData = function() {
 
 useAuthStore.setAuthData = function(authData) {
     useAuthStore.setState({ data: authData });
+    emit(EVENT.USER_LOGIN, { user: authData, timestamp: Date.now() });
 };
 
 useAuthStore.setIsActivationStage = function(value) {
