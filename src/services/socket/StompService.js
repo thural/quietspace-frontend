@@ -15,8 +15,10 @@ const STATE = Object.freeze({
   RECONNECTING: 'reconnecting',
 });
 
+const _importMetaEnv = (typeof import.meta !== 'undefined' && import.meta.env) ? import.meta.env : {};
+
 const DEFAULT_STOMP_CONFIG = {
-  wsUrl: import.meta.env.VITE_WS_URL || '/ws',
+  wsUrl: _importMetaEnv.VITE_WS_URL || '/ws',
   initialReconnectDelay: 1000,
   maxReconnectDelay: 30000,
   heartbeatClient: 10000,
@@ -46,11 +48,18 @@ class StompServiceImpl {
     this._client = null;
     this._state = STATE.DISCONNECTED;
     this._reconnectDelay = stompConfig.initialReconnectDelay;
+    this._reconnectAttempts = 0;
     this._reconnectTimer = null;
     this._explicitDisconnect = false;
+    this._disconnectReason = null;
     this._subscriptions = new Map();
     this._onConnectCallbacks = [];
     this._onDisconnectCallbacks = [];
+  }
+
+  /** @returns {number} Number of reconnect attempts since last successful connect */
+  get reconnectAttempts() {
+    return this._reconnectAttempts;
   }
 
   /** @returns {'disconnected'|'connecting'|'connected'|'reconnecting'} */
@@ -77,13 +86,20 @@ class StompServiceImpl {
       emit(EVENT.STOMP_STATE_CHANGED, { from: prev, to: newState });
 
       if (newState === STATE.CONNECTED) {
-        emit(EVENT.STOMP_CONNECTED, {});
+        emit(EVENT.STOMP_CONNECTED, { timestamp: Date.now() });
         this._onConnectCallbacks.forEach(cb => cb());
       } else if (newState === STATE.DISCONNECTED) {
-        emit(EVENT.STOMP_DISCONNECTED, {});
+        emit(EVENT.STOMP_DISCONNECTED, {
+          reason: this._disconnectReason || 'server',
+          code: undefined,
+        });
+        this._disconnectReason = null;
         this._onDisconnectCallbacks.forEach(cb => cb());
       } else if (newState === STATE.RECONNECTING) {
-        emit(EVENT.STOMP_RECONNECTING, { delay: this._reconnectDelay });
+        emit(EVENT.STOMP_RECONNECTING, {
+          delay: this._reconnectDelay,
+          attempt: this._reconnectAttempts,
+        });
       }
     }
   }
@@ -118,6 +134,7 @@ class StompServiceImpl {
         resolvedHeaders,
         (frame) => {
           this._reconnectDelay = stompConfig.initialReconnectDelay;
+          this._reconnectAttempts = 0;
           this._setState(STATE.CONNECTED);
         },
         (error) => {
@@ -134,6 +151,7 @@ class StompServiceImpl {
    */
   disconnect() {
     this._explicitDisconnect = true;
+    this._disconnectReason = 'explicit';
     this._clearReconnectTimer();
 
     if (this._client && this._state !== STATE.DISCONNECTED) {
@@ -160,6 +178,8 @@ class StompServiceImpl {
       return;
     }
 
+    this._disconnectReason = 'network';
+    this._reconnectAttempts++;
     this._setState(STATE.RECONNECTING);
     this._scheduleReconnect();
   }
