@@ -10,6 +10,8 @@
 | **2** | Remove event.stopPropagation/preventDefault from hooks | `5ac8c710` |
 | **3** | Components receive data via constructor/props instead of render() | `31d42aa3` |
 | **4** | Extract App.js bootstrap into bootstrap.js | `0a9ef662` |
+| **3.5-3.11** | Complete remaining Phase 3 items (CommentPanel, Comment, CommentReply, Notifications, Forms) | `207b6256` |
+| **5** | Rename use* files/functions to *Service | `57312037` |
 
 ### Remaining (Lower Priority)
 
@@ -371,7 +373,7 @@ export function App() {
 
 ---
 
-## Phase 5: Clean Up Hook Naming
+## Phase 5: Clean Up Hook Naming ✅ COMPLETE
 
 **Goal:** Rename hooks to reflect they are not React hooks.
 
