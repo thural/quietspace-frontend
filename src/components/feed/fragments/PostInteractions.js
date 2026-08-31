@@ -5,12 +5,20 @@ import { CommentToggleView } from './CommentToggle';
 import { ShareMenuView } from './ShareMenu';
 import { PostStatsView } from './PostStats';
 
+const DEFAULT_INTERACTION_RENDERERS = [
+  { key: 'like', create: (props) => new LikeToggleView({ userReaction: props.post?.userReaction }) },
+  { key: 'dislike', create: (props) => new DislikeToggleView({ userReaction: props.post?.userReaction }) },
+  { key: 'comment', create: (props) => new CommentToggleView({ hasCommented: props.hasCommented }) },
+  { key: 'share', create: (props) => new ShareMenuView({ handleShareClick: props.toggleShareForm, handleRepostClick: props.toggleRepostForm }) },
+  { key: 'stats', create: (props) => new PostStatsView({ post: props.post, commentCount: props.commentCount }) },
+];
+
 /**
  * PostInteractionsView - Post interaction controls
  */
 export class PostInteractionsView extends BaseView {
-  constructor({ post = null, commentCount = 0, hasCommented = false, handleLike = null, handleDislike = null, toggleShareForm = null, toggleCommentForm = null, toggleRepostForm = null } = {}) {
-    super({ post, commentCount, hasCommented, handleLike, handleDislike, toggleShareForm, toggleCommentForm, toggleRepostForm });
+  constructor({ post = null, commentCount = 0, hasCommented = false, handleLike = null, handleDislike = null, toggleShareForm = null, toggleCommentForm = null, toggleRepostForm = null, interactionRenderers = DEFAULT_INTERACTION_RENDERERS } = {}) {
+    super({ post, commentCount, hasCommented, handleLike, handleDislike, toggleShareForm, toggleCommentForm, toggleRepostForm, interactionRenderers });
   }
 
   template() {
@@ -18,25 +26,11 @@ export class PostInteractionsView extends BaseView {
   }
 
   mountChildren() {
-    const like = new LikeToggleView({ userReaction: this.props.post?.userReaction });
-    this.element.appendChild(like.render());
-    this.children.push(like);
-
-    const dislike = new DislikeToggleView({ userReaction: this.props.post?.userReaction });
-    this.element.appendChild(dislike.render());
-    this.children.push(dislike);
-
-    const comment = new CommentToggleView({ hasCommented: this.props.hasCommented });
-    this.element.appendChild(comment.render());
-    this.children.push(comment);
-
-    const share = new ShareMenuView({ handleShareClick: this.props.toggleShareForm, handleRepostClick: this.props.toggleRepostForm });
-    this.element.appendChild(share.render());
-    this.children.push(share);
-
-    const stats = new PostStatsView({ post: this.props.post, commentCount: this.props.commentCount });
-    this.element.appendChild(stats.render());
-    this.children.push(stats);
+    this.props.interactionRenderers.forEach(({ create }) => {
+      const view = create(this.props);
+      this.element.appendChild(view.render());
+      this.children.push(view);
+    });
   }
 
   bindEvents() {
