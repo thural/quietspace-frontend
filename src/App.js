@@ -21,6 +21,7 @@ import NotificationList from './components/notification/list/NotificationList.js
 import SettingsPage from './pages/settings/SettingsPage.js';
 import SignoutPage from './pages/auth/signout/SignoutPage.js';
 import ErrorComponent from './components/shared/errors/ErrorComponent.js';
+import { createConnectionBanner } from './components/shared/ConnectionBanner.js';
 
 const routes = [
   { path: '/', component: FeedContainer },
@@ -49,21 +50,26 @@ const routes = [
  * App - Application entry point (DOM mounting only)
  */
 export function App() {
-  let root = null;
-  let navbarInstance = null;
-  let router = null;
+    let root = null;
+    let navbarInstance = null;
+    let router = null;
+    let bannerInstance = null;
 
-  return {
-    mount(container) {
-      root = document.createElement('div');
-      root.id = 'app';
+    return {
+      mount(container) {
+        root = document.createElement('div');
+        root.id = 'app';
 
-      const outlet = document.createElement('div');
-      outlet.id = 'app-outlet';
-      root.appendChild(outlet);
+        const outlet = document.createElement('div');
+        outlet.id = 'app-outlet';
+        root.appendChild(outlet);
 
-      // Initialize services (no DOM)
-      initializeServices();
+        // Connection banner — fully EventBus-driven, mounted at app root
+        bannerInstance = createConnectionBanner();
+        bannerInstance.mount(root);
+
+        // Initialize services (no DOM)
+        initializeServices();
 
       // Navbar
       const { isAuthenticated } = useAuthStore.getState();
@@ -95,11 +101,13 @@ export function App() {
     destroy() {
       router?.destroy();
       navbarInstance?.destroy();
+      bannerInstance?.destroy();
       destroyServices();
       root?.remove();
       root = null;
       navbarInstance = null;
       router = null;
+      bannerInstance = null;
     }
   };
 }
