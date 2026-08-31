@@ -28,6 +28,25 @@ function getNotificationCard(notification) {
 export class NotificationListView extends BaseView {
   constructor({ category = 'all' } = {}) {
     super({ category });
+    this._pagedData = null;
+    this._loaded = false;
+    this._loadData();
+  }
+
+  async _loadData() {
+    try {
+      this._pagedData = await getNotifications();
+      this._loaded = true;
+      if (this.element) this._renderContent();
+    } catch (error) {
+      if (this.element) {
+        this.element.textContent = '';
+        const p = document.createElement('p');
+        p.textContent = 'Failed to load notifications';
+        p.style.cssText = 'text-align:center;padding:2rem;';
+        this.element.appendChild(p);
+      }
+    }
   }
 
   template() { return `<div class="notification-list"></div>`; }
@@ -35,48 +54,56 @@ export class NotificationListView extends BaseView {
   render() {
     this.element = document.createElement('div');
 
-    getNotifications().then((pagedData) => {
-      if (!this.element) return;
-      this.element.textContent = '';
-
-      const content = pagedData?.pages ? pagedData.pages.flatMap(page => page.content) : [];
-
-      if (content.length === 0) {
-        const emptyEl = document.createElement('div');
-        emptyEl.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;padding:2rem;';
-        const p = document.createElement('p');
-        p.style.cssText = 'text-align:center;margin:0;';
-        p.textContent = 'You have no Notifications yet';
-        emptyEl.appendChild(p);
-        this.element.appendChild(emptyEl);
-        return;
-      }
-
-      const appliedFilter = pickNotificationFilter(this.props.category || 'all');
-      const filtered = content.filter(appliedFilter);
-
-      const childElements = [];
-      filtered.forEach(notification => {
-        const card = getNotificationCard(notification);
-        if (card) {
-          const wrapper = document.createElement('div');
-          wrapper.appendChild(card.render());
-          this.children.push(card);
-          childElements.push(wrapper);
-        }
-      });
-
-      const scroll = new InfinateScrollContainerView({
-        hasNextPage: false,
-        isFetchingNextPage: false,
-        fetchNextPage: null,
-        children: childElements
-      });
-      this.element.appendChild(scroll.render());
-      this.children.push(scroll);
-    });
+    if (this._loaded) {
+      this._renderContent();
+    } else {
+      const p = document.createElement('p');
+      p.textContent = 'Loading notifications...';
+      p.style.cssText = 'text-align:center;padding:2rem;';
+      this.element.appendChild(p);
+    }
 
     return this.element;
+  }
+
+  _renderContent() {
+    this.element.textContent = '';
+
+    const content = this._pagedData?.pages ? this._pagedData.pages.flatMap(page => page.content) : [];
+
+    if (content.length === 0) {
+      const emptyEl = document.createElement('div');
+      emptyEl.style.cssText = 'display:flex;align-items:center;justify-content:center;width:100%;padding:2rem;';
+      const p = document.createElement('p');
+      p.style.cssText = 'text-align:center;margin:0;';
+      p.textContent = 'You have no Notifications yet';
+      emptyEl.appendChild(p);
+      this.element.appendChild(emptyEl);
+      return;
+    }
+
+    const appliedFilter = pickNotificationFilter(this.props.category || 'all');
+    const filtered = content.filter(appliedFilter);
+
+    const childElements = [];
+    filtered.forEach(notification => {
+      const card = getNotificationCard(notification);
+      if (card) {
+        const wrapper = document.createElement('div');
+        wrapper.appendChild(card.render());
+        this.children.push(card);
+        childElements.push(wrapper);
+      }
+    });
+
+    const scroll = new InfinateScrollContainerView({
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      fetchNextPage: null,
+      children: childElements
+    });
+    this.element.appendChild(scroll.render());
+    this.children.push(scroll);
   }
 }
 

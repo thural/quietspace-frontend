@@ -8,10 +8,19 @@ import { FormControlsView } from '../fragments/FormControls';
 
 /**
  * EditPostFormView - Edit post form
+ * Data fetching happens in constructor; render() is DOM-only.
  */
 export class EditPostFormView extends BaseView {
   constructor({ postId = null, toggleForm = null } = {}) {
     super({ postId, toggleForm });
+    this._formData = null;
+    this._error = null;
+
+    try {
+      this._formData = useEditPostForm(postId, toggleForm);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() {
@@ -21,50 +30,52 @@ export class EditPostFormView extends BaseView {
   render() {
     this.element = document.createElement('div');
 
-    try {
-      const data = useEditPostForm(this.props.postId, this.props.toggleForm);
-      const { isError, postData, editCurrentPost, handleSubmit, handleChange } = data;
-
-      if (isError) {
-        const err = new ErrorComponentView({ message: 'Could not load post' });
-        this.element.appendChild(err.render());
-        this.children.push(err);
-      } else {
-        const modal = document.createElement('div');
-        modal.style.cssText = 'position:relative;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;';
-        modal.addEventListener('click', (e) => e.stopPropagation());
-
-        const title = document.createElement('h4');
-        title.textContent = 'Edit Post';
-        title.style.cssText = 'align-self:center;margin:0;';
-        modal.appendChild(title);
-
-        const avatar = new UserAvatarPhotoView({ userId: postData.userId });
-        modal.appendChild(avatar.render());
-        this.children.push(avatar);
-
-        const form = document.createElement('form');
-        form.style.cssText = 'display:flex;flex-direction:column;gap:1rem;';
-
-        const titleInput = new TitleInputView({ value: postData.title, handleChange });
-        form.appendChild(titleInput.render());
-        this.children.push(titleInput);
-
-        const textInput = new TextInputView({ value: postData.text, handleChange });
-        form.appendChild(textInput.render());
-        this.children.push(textInput);
-
-        const controls = new FormControlsView({ isLoading: editCurrentPost?.isPending, isDisabled: !postData.text, handleSubmit });
-        form.appendChild(controls.render());
-        this.children.push(controls);
-
-        modal.appendChild(form);
-        this.element.appendChild(modal);
-      }
-    } catch (error) {
-      const err = new ErrorComponentView({ message: error.message });
+    if (this._error) {
+      const err = new ErrorComponentView({ message: this._error.message });
       this.element.appendChild(err.render());
       this.children.push(err);
+      return this.element;
+    }
+
+    if (!this._formData) return this.element;
+
+    const { isError, postData, editCurrentPost, handleSubmit, handleChange } = this._formData;
+
+    if (isError) {
+      const err = new ErrorComponentView({ message: 'Could not load post' });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    } else {
+      const modal = document.createElement('div');
+      modal.style.cssText = 'position:relative;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;';
+      modal.addEventListener('click', (e) => e.stopPropagation());
+
+      const title = document.createElement('h4');
+      title.textContent = 'Edit Post';
+      title.style.cssText = 'align-self:center;margin:0;';
+      modal.appendChild(title);
+
+      const avatar = new UserAvatarPhotoView({ userId: postData.userId });
+      modal.appendChild(avatar.render());
+      this.children.push(avatar);
+
+      const form = document.createElement('form');
+      form.style.cssText = 'display:flex;flex-direction:column;gap:1rem;';
+
+      const titleInput = new TitleInputView({ value: postData.title, handleChange });
+      form.appendChild(titleInput.render());
+      this.children.push(titleInput);
+
+      const textInput = new TextInputView({ value: postData.text, handleChange });
+      form.appendChild(textInput.render());
+      this.children.push(textInput);
+
+      const controls = new FormControlsView({ isLoading: editCurrentPost?.isPending, isDisabled: !postData.text, handleSubmit });
+      form.appendChild(controls.render());
+      this.children.push(controls);
+
+      modal.appendChild(form);
+      this.element.appendChild(modal);
     }
 
     return this.element;

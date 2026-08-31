@@ -8,11 +8,19 @@ import { CommentControlsView } from './CommentControls';
 
 /**
  * CommentBoxView - Comment display component
+ * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class CommentBoxView extends BaseView {
   constructor({ comment = null, repliedComment = null } = {}) {
     super({ comment, repliedComment });
     this._commentFormView = false;
+    this._commentData = null;
+
+    try {
+      this._commentData = useComment(comment);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() {
@@ -20,10 +28,9 @@ export class CommentBoxView extends BaseView {
   }
 
   mountChildren() {
-    const {
-      user, handleDeleteComment,
-      handleLikeToggle, isLiked,
-    } = useComment(this.props.comment);
+    if (!this._commentData) return;
+
+    const { user, handleDeleteComment, handleLikeToggle, isLiked } = this._commentData;
 
     const mainEl = document.createElement('div');
     mainEl.style.cssText = 'display:flex;gap:0.5rem;';

@@ -7,10 +7,18 @@ import { PostCardBaseView } from '../post/PostCardBase';
 
 /**
  * CreateRepostFormView - Create repost form
+ * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class CreateRepostFormView extends BaseView {
   constructor({ toggleForm = null, post = null } = {}) {
     super({ toggleForm, post });
+    this._formData = null;
+
+    try {
+      this._formData = useCreateRepostForm(toggleForm, post);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() {
@@ -23,11 +31,12 @@ export class CreateRepostFormView extends BaseView {
   }
 
   mountChildren() {
+    if (!this._formData) return;
+
     const modal = this.$('.create-repost-form__modal');
     modal.addEventListener('click', (e) => e.stopPropagation());
 
-    const data = useCreateRepostForm(this.props.toggleForm, this.props.post);
-    const { signedUser, repostData, addRepost, handleChange, handleSubmit } = data;
+    const { signedUser, repostData, addRepost, handleChange, handleSubmit } = this._formData;
 
     const avatar = new UserAvatarPhotoView({ userId: signedUser.id });
     modal.appendChild(avatar.render());

@@ -10,11 +10,19 @@ import { PollFormView } from './PollForm';
 
 /**
  * CreatePostFormView - Create post form
+ * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class CreatePostFormView extends BaseView {
   constructor({ toggleForm = null } = {}) {
     super({ toggleForm });
     this._previewUrl = null;
+    this._formData = null;
+
+    try {
+      this._formData = useCreatePostForm(toggleForm);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() {
@@ -27,14 +35,15 @@ export class CreatePostFormView extends BaseView {
   }
 
   mountChildren() {
+    if (!this._formData) return;
+
     const modal = this.$('.create-post-form__modal');
     modal.addEventListener('click', (e) => e.stopPropagation());
 
-    const data = useCreatePostForm(this.props.toggleForm);
     const {
       postData, pollView, handleChange, handleSubmit,
       handleViewSelect, handleFileChange, togglePoll, addPost, viewAccessOptions,
-    } = data;
+    } = this._formData;
 
     const onFileChange = (photoData) => {
       handleFileChange(photoData);

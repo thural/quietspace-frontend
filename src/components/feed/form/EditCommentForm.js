@@ -5,10 +5,18 @@ import { useEditCommentForm } from '@/services/hook/feed/useEditCommentForm';
 
 /**
  * EditCommentFormView - Edit comment form
+ * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class EditCommentFormView extends BaseView {
   constructor({ postId = null } = {}) {
     super({ postId });
+    this._formData = null;
+
+    try {
+      this._formData = useEditCommentForm(postId);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() {
@@ -23,9 +31,10 @@ export class EditCommentFormView extends BaseView {
   }
 
   mountChildren() {
+    if (!this._formData) return;
+
     const content = this.$('.edit-comment-form__content');
-    const data = useEditCommentForm(this.props.postId);
-    const { postData, handleSubmit, handleChange } = data;
+    const { postData, handleSubmit, handleChange } = this._formData;
 
     const title = document.createElement('h3');
     title.textContent = 'Edit Post';

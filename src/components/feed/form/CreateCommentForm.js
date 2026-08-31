@@ -7,10 +7,18 @@ import { TruncatedContentView } from '../fragments/TruncatedContent';
 
 /**
  * CreateCommentFormView - Create comment form
+ * Data fetching happens in constructor; mountChildren() is DOM-only.
  */
 export class CreateCommentFormView extends BaseView {
   constructor({ postItem = null, isSecondaryMode = false, handleClose = null } = {}) {
     super({ postItem, isSecondaryMode, handleClose });
+    this._formData = null;
+
+    try {
+      this._formData = useCreateCommentForm(postItem, handleClose);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() {
@@ -18,15 +26,16 @@ export class CreateCommentFormView extends BaseView {
   }
 
   mountChildren() {
-    const useComment = useCreateCommentForm(this.props.postItem, this.props.handleClose);
-    const { addComment, commentData, authorId, handleSubmit } = useComment;
+    if (!this._formData) return;
+
+    const { addComment, commentData, userId, handleChange, handleSubmit, authorId } = this._formData;
 
     if (this.props.isSecondaryMode) {
       const replyInput = new ReplyInputView({
         inputValue: commentData.text,
-        handleChange: useComment.handleChange,
+        handleChange,
         handleSubmit,
-        userId: useComment.userId,
+        userId,
       });
       this.element.appendChild(replyInput.render());
       this.children.push(replyInput);
@@ -46,9 +55,9 @@ export class CreateCommentFormView extends BaseView {
 
       const replyInput = new ReplyInputView({
         inputValue: commentData.text,
-        handleChange: useComment.handleChange,
+        handleChange,
         handleSubmit,
-        userId: useComment.userId,
+        userId,
       });
       modal.appendChild(replyInput.render());
       this.children.push(replyInput);

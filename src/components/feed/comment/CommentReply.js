@@ -9,11 +9,20 @@ import { CommentControlsView } from './CommentControls';
 
 /**
  * CommentReplyView - Reply to a comment
+ * Data fetching happens in constructor; render() is DOM-only.
  */
 export class CommentReplyView extends BaseView {
   constructor({ comment = null, repliedComment = null } = {}) {
     super({ comment, repliedComment });
     this._commentFormView = false;
+    this._commentData = null;
+    this._error = null;
+
+    try {
+      this._commentData = useComment(comment);
+    } catch (error) {
+      this._error = error;
+    }
   }
 
   template() {
@@ -24,67 +33,70 @@ export class CommentReplyView extends BaseView {
     this.element = document.createElement('div');
     this.element.style.cssText = 'display:flex;gap:0.5rem;margin-left:auto;';
 
-    try {
-      const { isOwner, handleDeleteComment, handleLikeToggle, isLiked } = useComment(this.props.comment);
-
-      const appliedStyle = isOwner ? {
-        borderRadius: '1rem 0rem 1rem 1rem',
-        marginLeft: 'auto'
-      } : {};
-
-      const commentBody = document.createElement('div');
-      commentBody.style.cssText = 'display:flex;flex-direction:column;width:fit-content;position:relative;';
-      Object.assign(commentBody.style, appliedStyle);
-
-      const commentInner = document.createElement('div');
-      commentInner.style.cssText = 'background:#f5f5f5;box-sizing:border-box;border-radius:1rem 0 1rem 0;padding:10px;';
-
-      if (this.props.repliedComment) {
-        const replyCard = document.createElement('div');
-        replyCard.style.cssText = 'display:flex;align-items:center;gap:0.25rem;margin-bottom:0.5rem;';
-
-        const indicator = document.createElement('div');
-        indicator.style.cssText = 'width:0.35rem;height:2rem;border-radius:1rem 0 0 1rem;background:#666;';
-        replyCard.appendChild(indicator);
-
-        const replyText = document.createElement('span');
-        replyText.textContent = this.props.repliedComment.text;
-        replyText.style.cssText = 'width:100%;font-size:0.9rem;height:2rem;border-radius:0 0.25rem 0.25rem 0;background:#fff;padding:0 0.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
-        replyCard.appendChild(replyText);
-
-        commentInner.appendChild(replyCard);
-      }
-
-      const emojiText = new EmojiTextView({ text: this.props.comment.text });
-      commentInner.appendChild(emojiText.render());
-      this.children.push(emojiText);
-
-      commentBody.appendChild(commentInner);
-
-      const controls = new CommentControlsView({
-        isOwner, isLiked, handleLike: handleLikeToggle,
-        handleReply: () => this._toggleCommentForm(),
-        hanldeDelete: handleDeleteComment,
-      });
-      commentBody.appendChild(controls.render());
-      this.children.push(controls);
-
-      this.element.appendChild(commentBody);
-
-      const user = this.props.comment.userId;
-      const avatar = new UserAvatarPhotoView({ userId: user });
-      this.element.appendChild(avatar.render());
-      this.children.push(avatar);
-
-      if (this._commentFormView) {
-        const commentForm = new CreateCommentForm({ postItem: this.props.comment });
-        this.element.appendChild(commentForm.render());
-        this.children.push(commentForm);
-      }
-    } catch (error) {
-      const err = new ErrorComponentView({ message: error.message });
+    if (this._error) {
+      const err = new ErrorComponentView({ message: this._error.message });
       this.element.appendChild(err.render());
       this.children.push(err);
+      return this.element;
+    }
+
+    if (!this._commentData) return this.element;
+
+    const { isOwner, handleDeleteComment, handleLikeToggle, isLiked } = this._commentData;
+
+    const appliedStyle = isOwner ? {
+      borderRadius: '1rem 0rem 1rem 1rem',
+      marginLeft: 'auto'
+    } : {};
+
+    const commentBody = document.createElement('div');
+    commentBody.style.cssText = 'display:flex;flex-direction:column;width:fit-content;position:relative;';
+    Object.assign(commentBody.style, appliedStyle);
+
+    const commentInner = document.createElement('div');
+    commentInner.style.cssText = 'background:#f5f5f5;box-sizing:border-box;border-radius:1rem 0 1rem 0;padding:10px;';
+
+    if (this.props.repliedComment) {
+      const replyCard = document.createElement('div');
+      replyCard.style.cssText = 'display:flex;align-items:center;gap:0.25rem;margin-bottom:0.5rem;';
+
+      const indicator = document.createElement('div');
+      indicator.style.cssText = 'width:0.35rem;height:2rem;border-radius:1rem 0 0 1rem;background:#666;';
+      replyCard.appendChild(indicator);
+
+      const replyText = document.createElement('span');
+      replyText.textContent = this.props.repliedComment.text;
+      replyText.style.cssText = 'width:100%;font-size:0.9rem;height:2rem;border-radius:0 0.25rem 0.25rem 0;background:#fff;padding:0 0.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
+      replyCard.appendChild(replyText);
+
+      commentInner.appendChild(replyCard);
+    }
+
+    const emojiText = new EmojiTextView({ text: this.props.comment.text });
+    commentInner.appendChild(emojiText.render());
+    this.children.push(emojiText);
+
+    commentBody.appendChild(commentInner);
+
+    const controls = new CommentControlsView({
+      isOwner, isLiked, handleLike: handleLikeToggle,
+      handleReply: () => this._toggleCommentForm(),
+      hanldeDelete: handleDeleteComment,
+    });
+    commentBody.appendChild(controls.render());
+    this.children.push(controls);
+
+    this.element.appendChild(commentBody);
+
+    const user = this.props.comment.userId;
+    const avatar = new UserAvatarPhotoView({ userId: user });
+    this.element.appendChild(avatar.render());
+    this.children.push(avatar);
+
+    if (this._commentFormView) {
+      const commentForm = new CreateCommentForm({ postItem: this.props.comment });
+      this.element.appendChild(commentForm.render());
+      this.children.push(commentForm);
     }
 
     return this.element;
