@@ -6,15 +6,17 @@ import { emit, EVENT } from './EventBus';
  * @param {{
  *   routes: Array<{ path: string, component: Function, children?: Array, requiresAuth?: boolean }>,
  *   outlet: HTMLElement,
+ *   middleware?: Array<(ctx, next) => void>,
  *   onBeforeNavigate?: (ctx: { pathname, route, params }) => void,
  *   onAfterNavigate?: (ctx: { pathname, route, params, instance }) => void,
  *   onNotFound?: (outlet: HTMLElement) => void,
  * }} options
- * @returns {{ start: Function, navigate: Function, destroy: Function, getCurrentRoute: Function }}
+ * @returns {{ start: Function, navigate: Function, destroy: Function, getCurrentRoute: Function, use: Function }}
  */
-export function createRouter({ routes, outlet, onBeforeNavigate, onAfterNavigate, onNotFound }) {
+export function createRouter({ routes, outlet, middleware: initialMiddleware = [], onBeforeNavigate, onAfterNavigate, onNotFound }) {
   let currentInstance = null;
   let started = false;
+  let middlewareList = [...initialMiddleware];
 
   /**
    * Match a pathname against the route table.
@@ -73,6 +75,27 @@ export function createRouter({ routes, outlet, onBeforeNavigate, onAfterNavigate
   }
 
   /**
+   * Run middleware pipeline.
+   * Each middleware receives (ctx, next) — calling next() continues the chain.
+   * If a middleware does not call next(), the pipeline stops.
+   */
+  function runMiddleware(ctx, finalFn) {
+    let index = 0;
+    const chain = [...middlewareList];
+
+    function next() {
+      if (index < chain.length) {
+        const mw = chain[index++];
+        mw(ctx, next);
+      } else {
+        finalFn();
+      }
+    }
+
+    next();
+  }
+
+  /**
    * Render a pathname.
    * @param {string} pathname
    */
@@ -97,36 +120,40 @@ export function createRouter({ routes, outlet, onBeforeNavigate, onAfterNavigate
 
     const { route, params } = match;
 
-    // Before navigation hook
-    if (onBeforeNavigate) {
-      onBeforeNavigate({ pathname, route, params });
-    }
+    const ctx = { pathname, route, params, outlet };
 
-    // Resolve component
-    const Component = resolveComponent(route, pathname);
-    if (!Component) {
-      if (onNotFound) onNotFound(outlet);
-      return;
-    }
+    runMiddleware(ctx, () => {
+      // Before navigation hook
+      if (onBeforeNavigate) {
+        onBeforeNavigate({ pathname, route, params });
+      }
 
-    // Mount component — detect BaseView class vs factory function
-    if (typeof Component === 'function' && Component.prototype?.render) {
-      // BaseView class: instantiate, render, append
-      currentInstance = new Component();
-      outlet.appendChild(currentInstance.render());
-    } else {
-      // Factory function: call to get { mount, destroy }
-      currentInstance = Component();
-      currentInstance.mount(outlet);
-    }
+      // Resolve component
+      const Component = resolveComponent(route, pathname);
+      if (!Component) {
+        if (onNotFound) onNotFound(outlet);
+        return;
+      }
 
-    // After navigation hook
-    if (onAfterNavigate) {
-      onAfterNavigate({ pathname, route, params, instance: currentInstance });
-    }
+      // Mount component — detect BaseView class vs factory function
+      if (typeof Component === 'function' && Component.prototype?.render) {
+        // BaseView class: instantiate, render, append
+        currentInstance = new Component();
+        outlet.appendChild(currentInstance.render());
+      } else {
+        // Factory function: call to get { mount, destroy }
+        currentInstance = Component();
+        currentInstance.mount(outlet);
+      }
 
-    // Emit route event
-    emit(EVENT.ROUTE_AFTER_ENTER, { pathname, route, params });
+      // After navigation hook
+      if (onAfterNavigate) {
+        onAfterNavigate({ pathname, route, params, instance: currentInstance });
+      }
+
+      // Emit route event
+      emit(EVENT.ROUTE_AFTER_ENTER, { pathname, route, params });
+    });
   }
 
   /**
@@ -177,5 +204,14 @@ export function createRouter({ routes, outlet, onBeforeNavigate, onAfterNavigate
     return match || { route: null, params: {} };
   }
 
-  return { start, navigate, destroy, getCurrentRoute };
+  /**
+   * Register a middleware function.
+   * Middleware receives (ctx, next) — call next() to continue the chain.
+   * @param {(ctx, next) => void} mw
+   */
+  function use(mw) {
+    middlewareList.push(mw);
+  }
+
+  return { start, navigate, destroy, getCurrentRoute, use };
 }
