@@ -1,6 +1,7 @@
 import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
 import { saveProfileSettings } from '@/services/data/useUserData.js';
 import { createStore } from '@/core/createStore.js';
+import { emit, EVENT } from '@/core/EventBus.js';
 
 /**
  * Creates a profile settings controller with reactive state.
@@ -35,6 +36,7 @@ export function createProfileSettings() {
       store.setState({ isPending: true });
       saveProfileSettings(store.getState().settings).finally(() => {
         store.setState({ isPending: false });
+        emit(EVENT.SETTINGS_UPDATED, { settings: store.getState().settings, updatedAt: Date.now() });
       });
     },
 

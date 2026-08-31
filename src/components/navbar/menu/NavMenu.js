@@ -1,6 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { ListMenuView } from '../../shared/ListMenu.js';
 import { useThemeStore } from '@/services/store/zustand.js';
+import { emit, EVENT } from '@/core/EventBus';
 
 function createMenuLink(to, text) {
   const link = document.createElement('a');
@@ -36,6 +37,7 @@ export class NavMenuView extends BaseView {
     themeSwitch.checked = useThemeStore.getState().isDarkMode;
     themeSwitch.addEventListener('change', (e) => {
       useThemeStore.getState().setThemeMode(e.target.checked);
+      emit(EVENT.THEME_CHANGE, { theme: e.target.checked ? 'dark' : 'light' });
     });
     themeToggle.appendChild(themeSwitch);
     themeToggle.appendChild(themeLabel);

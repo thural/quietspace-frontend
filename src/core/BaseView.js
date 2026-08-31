@@ -1,4 +1,12 @@
 import { escapeHtml } from './escapeHtml.js';
+import { on, EVENT } from './EventBus.js';
+
+// Apply the active theme to the document root whenever THEME_CHANGE fires,
+// so every view re-themes without prop drilling or store subscriptions.
+on(EVENT.THEME_CHANGE, (e) => {
+  const theme = e.detail?.theme;
+  if (theme) document.documentElement.setAttribute('data-theme', theme);
+});
 
 /**
  * BaseView - Foundation for all Light View Classes.
