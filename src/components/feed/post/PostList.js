@@ -6,12 +6,23 @@ import { PostCardView } from './PostCard';
 
 const POST_ITEM_HEIGHT = 200;
 
+const POST_CARD_REGISTRY = {
+  repost: {
+    test: (post) => !!post.repost,
+    create: (post) => new RepostCard({ post }),
+  },
+  original: {
+    test: (post) => !post.repost,
+    create: (post) => new PostCardView({ post }),
+  },
+};
+
 /**
  * PostListBoxView - List of posts or loading skeletons
  */
 export class PostListBoxView extends BaseView {
-  constructor({ posts = [], isLoading = false } = {}) {
-    super({ posts, isLoading });
+  constructor({ posts = [], isLoading = false, postCardRegistry = POST_CARD_REGISTRY } = {}) {
+    super({ posts, isLoading, postCardRegistry });
   }
 
   template() {
@@ -33,22 +44,17 @@ export class PostListBoxView extends BaseView {
         this.children.push(skeleton);
       }
     } else {
+      const registry = this.props.postCardRegistry;
       const list = new VirtualListView({
         items: this.props.posts,
         itemHeight: POST_ITEM_HEIGHT,
         bufferSize: 5,
         renderItem: (post) => {
-          if (!post.repost) {
-            const card = new PostCardView({ post });
-            return {
-              mount(c) { c.appendChild(card.render()); },
-              destroy() { card.destroy(); }
-            };
-          }
-          const repost = new RepostCard({ post });
+          const entry = Object.values(registry).find(r => r.test(post));
+          const card = entry ? entry.create(post) : new PostCardView({ post });
           return {
-            mount(c) { c.appendChild(repost.render()); },
-            destroy() { repost.destroy(); }
+            mount(c) { c.appendChild(card.render()); },
+            destroy() { card.destroy(); }
           };
         },
       });
