@@ -6,7 +6,7 @@ class MockIntersectionObserver {
   unobserve() {}
   disconnect() {}
 }
-(globalThis as any).IntersectionObserver = MockIntersectionObserver;
+globalThis.IntersectionObserver = MockIntersectionObserver;
 
 import { VirtualList } from '@/components/shared/VirtualList';
 

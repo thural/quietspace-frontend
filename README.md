@@ -83,17 +83,15 @@ QuietSpace-Frontend/
 ├── public/             # Static assets and entry point
 ├── src/
 │   ├── assets/         # Static media resources
-│   ├── components/     # Reusable React components
+│   ├── components/     # Reusable UI components
 │   │   ├── common/     # Generic UI components
 │   │   └── feature/    # Feature-specific components
 │   ├── services/       # API and WebSocket services
 │   ├── pages/          # Route-based page components
 │   ├── styles/         # Global styles and theme definitions
 │   ├── utils/          # Utility functions and helpers
-│   ├── hooks/          # Custom React hooks
-│   ├── types/          # TypeScript type definitions
-│   ├── App.tsx         # Root application component
-│   └── index.tsx       # Application entry point
+│   ├── hooks/          # Custom hooks
+│   └── main.js         # Application entry point
 │
 ├── docker/             # Docker configurations
 ├── tests/              # Unit and integration tests

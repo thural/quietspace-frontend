@@ -36,7 +36,6 @@
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.4.2",
     "jest-environment-jsdom": "^30.4.1",
-    "ts-jest": "^29.4.4",
     "vite": "^7.3.6",
     "vite-plugin-remove-console": "^2.2.0",
     "vitest": "^4.1.10"
