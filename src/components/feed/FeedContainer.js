@@ -8,6 +8,7 @@ import { feedService } from '@/services/hook/feed/feedService';
 import { CreatePostFormView } from './form/CreatePostForm';
 import { ToggleFormSectionView } from './fragments/ToggleFormSection';
 import { PostListBoxView } from './post/PostList';
+import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 /**
  * FeedContainerView - Main feed container
@@ -22,6 +23,30 @@ export class FeedContainerView extends BaseView {
       this._data = feedService();
     } catch (error) {
       this._error = error;
+    }
+
+    // Auto-refresh the feed when posts change elsewhere, without prop drilling.
+    this._scoped = createScopedEmitter();
+    this._scoped.on(EVENT.POST_CREATED, (e) => {
+      if (e.detail?.source === 'other') this._refresh();
+    });
+    this._scoped.on(EVENT.POST_DELETED, () => this._refresh());
+    this.autoDispose(() => this._scoped.destroy());
+  }
+
+  async _refresh() {
+    try {
+      this._data = feedService();
+      if (this.element && this.element.parentNode) {
+        const parent = this.element.parentNode;
+        const oldEl = this.element;
+        this.children.forEach(c => c.destroy());
+        this.children = [];
+        const newEl = this.render();
+        parent.replaceChild(newEl, oldEl);
+      }
+    } catch (e) {
+      // ignore refresh errors
     }
   }
 
