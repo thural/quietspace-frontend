@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { TextAreaStyledView } from '@/components/shared/TextAreaStyled';
 import { DarkButtonView } from '@/components/shared/buttons/DarkButton';
-import { useEditCommentForm } from '@/services/hook/feed/useEditCommentForm';
+import { editCommentFormService } from '@/services/hook/feed/editCommentFormService';
 
 /**
  * EditCommentFormView - Edit comment form
@@ -13,7 +13,7 @@ export class EditCommentFormView extends BaseView {
     this._formData = null;
 
     try {
-      this._formData = useEditCommentForm(postId);
+      this._formData = editCommentFormService(postId);
     } catch (error) {
       this._error = error;
     }

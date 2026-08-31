@@ -3,7 +3,7 @@ import { BoxStyledView } from '@/components/shared/BoxStyled';
 import { EmojiTextView } from '@/components/shared/EmojiText';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { useComment } from '@/services/hook/feed/useComment';
+import { commentService } from '@/services/hook/feed/commentService';
 import CreateCommentForm from '../form/CreateCommentForm';
 import { CommentControlsView } from './CommentControls';
 
@@ -19,7 +19,7 @@ export class CommentReplyView extends BaseView {
     this._error = null;
 
     try {
-      this._commentData = useComment(comment);
+      this._commentData = commentService(comment);
     } catch (error) {
       this._error = error;
     }

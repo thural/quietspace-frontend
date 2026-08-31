@@ -1,7 +1,7 @@
 import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
 import { useChatStore } from "@/services/store/zustand";
 
-export const useMessage = (message) => {
+export const messageService = (message) => {
     const user = getSignedUserElseThrow();
 
     const { clientMethods } = useChatStore.getState();
@@ -17,4 +17,4 @@ export const useMessage = (message) => {
     };
 };
 
-export default useMessage;
+export default messageService;

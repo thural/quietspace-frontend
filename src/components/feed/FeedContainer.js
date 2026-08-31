@@ -4,7 +4,7 @@ import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { OverlayView } from '@/components/shared/Overlay';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled';
 import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer';
-import { useFeed } from '@/services/hook/feed/useFeed';
+import { feedService } from '@/services/hook/feed/feedService';
 import { CreatePostFormView } from './form/CreatePostForm';
 import { ToggleFormSectionView } from './fragments/ToggleFormSection';
 import { PostListBoxView } from './post/PostList';
@@ -19,7 +19,7 @@ export class FeedContainerView extends BaseView {
     this._error = null;
     this._data = null;
     try {
-      this._data = useFeed();
+      this._data = feedService();
     } catch (error) {
       this._error = error;
     }

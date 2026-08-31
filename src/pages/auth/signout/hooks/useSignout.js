@@ -1,8 +1,8 @@
-import { signout } from '@/services/hook/auth/useAuthActions.js';
-import { useTokenRefresh } from '@/services/hook/auth/useTokenRefresh.js';
+import { signout } from '@/services/hook/auth/authActionsService.js';
+import { tokenRefreshService } from '@/services/hook/auth/tokenRefreshService.js';
 import { useAuthStore } from '@/services/store/zustand.js';
 import { clearQueryCache } from '@/core/queryCache.js';
-import { navigatePath } from '@/services/hook/shared/useNavigation.js';
+import { navigatePath } from '@/services/hook/shared/navigationService.js';
 
 /**
  * Performs user sign-out and returns status.
@@ -13,7 +13,7 @@ export function createSignout() {
   let isError = false;
   let error = null;
 
-  const { stopTokenAutoRefresh } = useTokenRefresh();
+  const { stopTokenAutoRefresh } = tokenRefreshService();
 
   const execute = async () => {
     isLoading = true;

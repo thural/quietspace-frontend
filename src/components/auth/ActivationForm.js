@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { useActivationForm } from '@/services/hook/auth/useActivationForm.js';
+import { activationFormService } from '@/services/hook/auth/activationFormService.js';
 import { TypographyView } from '../shared/Typography.js';
 import { GradientButtonView } from '../shared/buttons/GradientButton.js';
 import { OutlineButtonView } from '../shared/buttons/OutlineButton.js';
@@ -12,7 +12,7 @@ export class ActivationFormView extends BaseView {
     super({ setAuthState, authState });
     this._error = null;
     try {
-      this._data = useActivationForm({ setAuthState, authState });
+      this._data = activationFormService({ setAuthState, authState });
     } catch (error) {
       this._error = error;
     }

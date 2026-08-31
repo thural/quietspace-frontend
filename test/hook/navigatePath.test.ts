@@ -5,7 +5,7 @@ jest.unstable_mockModule('@/core/EventBus.js', () => ({
   EVENT: { ROUTE_NAVIGATE: 'ROUTE_NAVIGATE' }
 }));
 
-const { navigatePath } = await import('@/services/hook/shared/useNavigation.js');
+const { navigatePath } = await import('@/services/hook/shared/navigationService.js');
 const { emit, EVENT } = await import('@/core/EventBus.js');
 
 describe('navigatePath', () => {

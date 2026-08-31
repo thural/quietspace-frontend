@@ -5,7 +5,7 @@ import { MessageInputView } from './MessageInput.js';
 import { MessageListView } from './MessageList.js';
 import { PlaceholderView } from './Placeholder.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
-import { useChat } from '@/services/hook/chat/useChat.js';
+import { chatService } from '@/services/hook/chat/chatService.js';
 import { validateIsNotUndefined } from '@/utils/validations.js';
 
 const chatPanelStyles = { chatboard: { display: 'flex', overflow: 'hidden', flexFlow: 'column nowrap', width: '100%' } };
@@ -31,7 +31,7 @@ export class ChatPanelView extends BaseView {
     const chatId = getChatIdFromUrl();
     try {
       const { chatId: validatedChatId } = validateIsNotUndefined({ chatId });
-      this._data = useChat(validatedChatId);
+      this._data = chatService(validatedChatId);
     } catch (error) {
       this._error = error;
     }

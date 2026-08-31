@@ -2,7 +2,7 @@ import { getSignedUser } from "@/api/queries/useUserQueryCache";
 import { StatusType } from "@/api/schemas/user";
 import { useStompStore } from "@/services/store/zustand";
 
-export const useUserStatusSocket = () => {
+export const userStatusSocketService = () => {
     const user = getSignedUser();
     const { clientContext } = useStompStore.getState();
     const { subscribe, sendMessage, isClientConnected } = clientContext;
@@ -54,4 +54,4 @@ export const useUserStatusSocket = () => {
     };
 };
 
-export default useUserStatusSocket;
+export default userStatusSocketService;

@@ -18,8 +18,8 @@ jest.unstable_mockModule('@/api/queries/useUserQueryCache.js', () => ({
   getSignedUserElseThrow: jest.fn(() => ({ id: 'user-1' }))
 }));
 
-const { createUserSearch } = await import('@/services/hook/search/useUserSearch.js');
-const { createPostSearch } = await import('@/services/hook/search/usePostSearch.js');
+const { createUserSearch } = await import('@/services/hook/search/userSearchService.js');
+const { createPostSearch } = await import('@/services/hook/search/postSearchService.js');
 
 describe('createUserSearch', () => {
   let userSearch;

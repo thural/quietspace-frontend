@@ -2,7 +2,7 @@ import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {votePoll} from "@/services/data/usePostData";
 import {parseCount} from "@/utils/stringUtils";
 
-export const usePoll = (pollData, postId) => {
+export const pollService = (pollData, postId) => {
     const user = getSignedUserElseThrow();
     const parsedVoteCounts = parseCount(pollData?.voteCount);
 
@@ -42,4 +42,4 @@ export const usePoll = (pollData, postId) => {
     };
 };
 
-export default usePoll;
+export default pollService;

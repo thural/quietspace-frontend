@@ -4,7 +4,7 @@ import { SwitchStyledView } from '../shared/SwitchStyled.js';
 import { SettingsPanelView } from './SettingsPanel.js';
 import { ProfilePhotoModifierView } from './ProfilePhotoModifier.js';
 import { DefaultContainerView } from '../shared/DefaultContainer.js';
-import { createProfileSettings } from '@/services/hook/profile/useProfileSettings.js';
+import { createProfileSettings } from '@/services/hook/profile/profileSettingsService.js';
 
 const PRIVACY_DESCRIPTION = 'When enabled, only approved followers can see your posts.';
 

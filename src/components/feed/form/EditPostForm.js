@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { useEditPostForm } from '@/services/hook/feed/useEditPostForm';
+import { editPostFormService } from '@/services/hook/feed/editPostFormService';
 import { TitleInputView } from '../fragments/TitleInput';
 import { TextInputView } from '../fragments/TextInput';
 import { FormControlsView } from '../fragments/FormControls';
@@ -17,7 +17,7 @@ export class EditPostFormView extends BaseView {
     this._error = null;
 
     try {
-      this._formData = useEditPostForm(postId, toggleForm);
+      this._formData = editPostFormService(postId, toggleForm);
     } catch (error) {
       this._error = error;
     }

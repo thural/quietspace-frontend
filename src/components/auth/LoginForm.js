@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { useLoginForm } from '@/services/hook/auth/useLoginForm.js';
+import { loginFormService } from '@/services/hook/auth/loginFormService.js';
 import { TextInputStyledView } from '../shared/TextInputStyled.js';
 import { PassInputView } from '../shared/PassInput.js';
 import { FormStyledView } from '../shared/FormStyled.js';
@@ -13,7 +13,7 @@ export class LoginFormView extends BaseView {
     super({ setAuthState, authState });
     this._error = null;
     try {
-      this._data = useLoginForm({ setAuthState, authState });
+      this._data = loginFormService({ setAuthState, authState });
     } catch (error) {
       this._error = error;
     }

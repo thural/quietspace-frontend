@@ -2,7 +2,7 @@ import {getPostById, getPosts} from "@/api/queries/usePostQueryCache";
 import {editPost} from "@/services/data/usePostData";
 import {assertIsNotUndefined} from "@/utils/assertions";
 
-export const useEditCommentForm = (postId) => {
+export const editCommentFormService = (postId) => {
     const posts = getPosts();
     assertIsNotUndefined({ posts });
 
@@ -39,4 +39,4 @@ export const useEditCommentForm = (postId) => {
     };
 };
 
-export default useEditCommentForm;
+export default editCommentFormService;

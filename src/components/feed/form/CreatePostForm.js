@@ -1,7 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { CloseButtonStyledView } from '@/components/shared/CloseButtonStyled';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { useCreatePostForm } from '@/services/hook/feed/useCreatePostForm';
+import { createPostFormService } from '@/services/hook/feed/createPostFormService';
 import { TitleInputView } from '../fragments/TitleInput';
 import { TextInputView } from '../fragments/TextInput';
 import { FormControlsView } from '../fragments/FormControls';
@@ -19,7 +19,7 @@ export class CreatePostFormView extends BaseView {
     this._formData = null;
 
     try {
-      this._formData = useCreatePostForm(toggleForm);
+      this._formData = createPostFormService(toggleForm);
     } catch (error) {
       this._error = error;
     }

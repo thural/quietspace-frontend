@@ -2,7 +2,7 @@ import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { OverlayView } from '@/components/shared/Overlay';
 import { ConditionalView } from '@/components/shared/Conditional';
-import { usePost } from '@/services/hook/feed/usePost';
+import { postService } from '@/services/hook/feed/postService';
 import { isRepost } from '@/utils/typeUtils';
 import { PostHeaderView } from '../fragments/PostHeader';
 import { PostContentView } from '../fragments/PostContent';
@@ -27,7 +27,7 @@ export class PostCardView extends BaseView {
 
     try {
       if (isRepost(post)) throw new TypeError('object is not post');
-      this._postData = usePost(post);
+      this._postData = postService(post);
     } catch (error) {
       this._error = error;
     }

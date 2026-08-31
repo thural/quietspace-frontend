@@ -2,7 +2,7 @@ import { BaseView } from '@/core/BaseView';
 import { TypographyView } from '@/components/shared/Typography.js';
 import { UserCardView } from '@/components/shared/UserCard.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import useChatQuery from '@/services/hook/chat/useChatQuery.js';
+import chatQueryService from '@/services/hook/chat/chatQueryService.js';
 import { ChatQueryInputView } from './ChatQueryInput.js';
 
 const chatQueryStyles = {
@@ -23,7 +23,7 @@ export class ChatQueryView extends BaseView {
   template() { return `<div class="chat-query"></div>`; }
 
   mountChildren() {
-    const { queryResult, handleChatCreation, handleInputChange, isSubmitting } = useChatQuery();
+    const { queryResult, handleChatCreation, handleInputChange, isSubmitting } = chatQueryService();
     Object.assign(this.element.style, chatQueryStyles.searchContainer);
 
     const handleInputFocus = () => {

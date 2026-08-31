@@ -1,6 +1,6 @@
 import { createSignal } from '@/core/Signal.js';
 import { queryPosts } from '@/services/data/usePostData.js';
-import { createDebounce } from './useDebounce.js';
+import { createDebounce } from './debounceService.js';
 
 /**
  * Creates a post search controller with debounced querying.

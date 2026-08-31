@@ -1,7 +1,7 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {toggleReaction} from "@/services/data/useReactionData";
 
-export const useReaction = (contentId) => {
+export const reactionService = (contentId) => {
     const user = getSignedUserElseThrow();
 
     const handleReaction = async (contentType, reactionType) => {
@@ -17,4 +17,4 @@ export const useReaction = (contentId) => {
     return handleReaction;
 };
 
-export default useReaction;
+export default reactionService;

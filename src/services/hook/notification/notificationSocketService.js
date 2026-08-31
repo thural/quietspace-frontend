@@ -4,7 +4,7 @@ import { NotificationEventSchema } from "@/api/schemas/notification";
 import { useNotificationStore } from "@/services/store/zustand.js";
 import { StompService } from "@/services/socket/StompService.js";
 
-const useNotificationSocket = () => {
+const notificationSocketService = () => {
     const user = getSignedUser();
     const { setClientMethods } = useNotificationStore();
 
@@ -35,4 +35,4 @@ const useNotificationSocket = () => {
     return clientMethods;
 }
 
-export default useNotificationSocket;
+export default notificationSocketService;

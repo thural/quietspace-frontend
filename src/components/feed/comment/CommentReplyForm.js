@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { useReplyForm } from '@/services/hook/feed/useReplyForm';
+import { replyFormService } from '@/services/hook/feed/replyFormService';
 import { EmojiInputView } from '@/components/shared/EmojiInput';
 
 /**
@@ -16,7 +16,7 @@ export class CommentReplyFormView extends BaseView {
   }
 
   mountChildren() {
-    const data = useReplyForm(this.props.postId, this.props.parentId, this.props.toggleView);
+    const data = replyFormService(this.props.postId, this.props.parentId, this.props.toggleView);
     const { user, commentInput, handleEmojiInput, handleSubmit } = data;
 
     const avatar = new UserAvatarPhotoView({ userId: user.id });

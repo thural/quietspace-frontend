@@ -2,14 +2,14 @@ import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {ContentType} from "@/api/schemas/common";
 import {ReactionType} from "@/api/schemas/reaction";
 import {deleteComment} from "@/services/data/useCommentData";
-import {useReaction} from "./useReaction";
+import {reactionService} from "./reactionService";
 
-export const useRepliedComment = (comment) => {
+export const repliedCommentService = (comment) => {
     const user = getSignedUserElseThrow();
 
     const handleDeleteComment = () => deleteComment(comment.id);
 
-    const handleReaction = useReaction(comment.id);
+    const handleReaction = reactionService(comment.id);
 
     const handleLikeToggle = () => {
         handleReaction(ContentType.COMMENT, ReactionType.LIKE);
@@ -18,4 +18,4 @@ export const useRepliedComment = (comment) => {
     return { user, handleDeleteComment, handleLikeToggle };
 };
 
-export default useRepliedComment;
+export default repliedCommentService;

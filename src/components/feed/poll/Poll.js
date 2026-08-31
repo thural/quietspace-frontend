@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { usePoll } from '@/services/hook/feed/usePoll';
+import { pollService } from '@/services/hook/feed/pollService';
 import { isDateExpired } from '@/utils/dateUtils';
 
 /**
@@ -18,7 +18,7 @@ export class PollBoxView extends BaseView {
     let data;
     try {
       if (!this.props.pollData) throw new Error('pollData is undefined');
-      data = usePoll(this.props.pollData, this.props.postId);
+      data = pollService(this.props.pollData, this.props.postId);
     } catch (error) {
       this.element.textContent = `Error: ${error.message}`;
       return;

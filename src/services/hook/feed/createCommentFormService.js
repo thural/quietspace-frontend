@@ -3,7 +3,7 @@ import {postComment} from "@/services/data/useCommentData";
 import {toUpperFirstChar} from "@/utils/stringUtils";
 import {isComment} from "@/utils/typeUtils";
 
-export const useCreateCommentForm = (postItem, handleClose) => {
+export const createCommentFormService = (postItem, handleClose) => {
     const signedUser = getSignedUserElseThrow();
     let initState;
 
@@ -39,4 +39,4 @@ export const useCreateCommentForm = (postItem, handleClose) => {
     };
 };
 
-export default useCreateCommentForm;
+export default createCommentFormService;

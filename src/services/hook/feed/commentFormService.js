@@ -1,7 +1,7 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {postComment} from "@/services/data/useCommentData";
 
-export const useCommentForm = (postId, onClose) => {
+export const commentFormService = (postId, onClose) => {
     const signedUser = getSignedUserElseThrow();
 
     let commentInput = { postId: postId, userId: signedUser.id, text: '' };
@@ -21,4 +21,4 @@ export const useCommentForm = (postId, onClose) => {
     };
 };
 
-export default useCommentForm;
+export default commentFormService;

@@ -1,4 +1,4 @@
-import {authenticate} from './useAuthActions';
+import {authenticate} from './authActionsService';
 import {useAuthStore} from '@/services/store/zustand';
 
 const AuthPages = {
@@ -7,7 +7,7 @@ const AuthPages = {
     ACTIVATION: 'ACTIVATION',
 };
 
-const useLoginForm = ({ setAuthState, authState }) => {
+const loginFormService = ({ setAuthState, authState }) => {
     let formData = { email: '', password: '' };
 
     if (authState.formData) {
@@ -55,4 +55,4 @@ const useLoginForm = ({ setAuthState, authState }) => {
     };
 };
 
-export { useLoginForm };
+export { loginFormService };

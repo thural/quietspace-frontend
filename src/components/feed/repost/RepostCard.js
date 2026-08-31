@@ -4,7 +4,7 @@ import { PostSkeletonView } from '@/components/shared/PostSkeleton';
 import { UserDetailsView } from '@/components/shared/UserDetails';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
 import { getUserById as useGetUserById } from '@/services/data/useUserData';
-import { useRepost } from '@/services/hook/feed/useRepost';
+import { repostService } from '@/services/hook/feed/repostService';
 import { isRepost } from '@/utils/typeUtils';
 import { PostMenuView } from '../fragments/PostMenu';
 import { PostCardView } from '../post/PostCard';
@@ -27,7 +27,7 @@ export class RepostCardView extends BaseView {
 
     try {
       if (!this.props.post.repost || !isRepost(this.props.post.repost)) throw new TypeError('object is not repost');
-      const data = useRepost(this.props.post.repost);
+      const data = repostService(this.props.post.repost);
       const { data: user, isLoading, isError, error } = useGetUserById(this.props.post.repost.userId);
 
       if (isError) {

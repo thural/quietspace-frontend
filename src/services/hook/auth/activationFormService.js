@@ -1,5 +1,5 @@
 import {fetchResendCode} from '@/api/requests/authRequests';
-import {activate} from './useAuthActions';
+import {activate} from './authActionsService';
 
 const AuthPages = {
     LOGIN: 'LOGIN',
@@ -7,7 +7,7 @@ const AuthPages = {
     ACTIVATION: 'ACTIVATION',
 };
 
-const useActivationForm = ({ setAuthState, authState }) => {
+const activationFormService = ({ setAuthState, authState }) => {
     const activationNotice = (message) => alert(message);
     let formData = { activationCode: '' };
 
@@ -72,4 +72,4 @@ const useActivationForm = ({ setAuthState, authState }) => {
     };
 };
 
-export { useActivationForm };
+export { activationFormService };

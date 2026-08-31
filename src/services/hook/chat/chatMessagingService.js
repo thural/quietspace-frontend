@@ -3,7 +3,7 @@ import { useAuthStore, useChatStore } from "@/services/store/zustand";
 import { createChat } from "@/services/data/useChatData";
 import { getChatsCache } from "@/api/queries/useChatQueryCache";
 
-export const useChatMessaging = () => {
+export const chatMessagingService = () => {
     const { data: { userId: senderId } } = useAuthStore.getState();
     const { clientMethods } = useChatStore.getState();
     const { sendChatMessage, isClientConnected } = clientMethods;

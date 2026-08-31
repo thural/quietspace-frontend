@@ -1,6 +1,6 @@
 import { createSignal } from '@/core/Signal.js';
 import { queryUsers } from '@/services/data/useUserData.js';
-import { createDebounce } from './useDebounce.js';
+import { createDebounce } from './debounceService.js';
 
 /**
  * Creates a user search controller with debounced querying.

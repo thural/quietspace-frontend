@@ -3,7 +3,7 @@ import { SearchBarView } from './base/SearchBar.js';
 import { UserQueryView } from './query/UserQuery.js';
 import { PostQueryView } from './query/PostQuery.js';
 import { DefaultContainerView } from '../shared/DefaultContainer.js';
-import { createSearch } from '@/services/hook/search/useSearch.js';
+import { createSearch } from '@/services/hook/search/searchService.js';
 
 export class SearchContainerView extends BaseView {
   constructor() {

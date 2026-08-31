@@ -4,7 +4,7 @@ import {getRefreshToken} from '@/utils/authStoreUtils';
 import {useAuthStore} from '@/services/store/zustand';
 import {toResult} from '@/utils/resultUtils';
 
-const useTokenRefresh = (refreshInterval = 490000) => {
+const tokenRefreshService = (refreshInterval = 490000) => {
     let refreshIntervalId = 0;
 
     const stopTokenAutoRefresh = () => {
@@ -55,4 +55,4 @@ const useTokenRefresh = (refreshInterval = 490000) => {
     };
 };
 
-export { useTokenRefresh };
+export { tokenRefreshService };

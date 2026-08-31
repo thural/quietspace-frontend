@@ -2,11 +2,11 @@ import { useAuthStore } from "@/services/store/zustand";
 import { getChatsCache } from "@/api/queries/useChatQueryCache";
 import { invalidateQueries } from "@/core/queryCache";
 import { deleteChat } from "@/services/data/useChatData";
-import { useChatMessaging } from "./useChatMessaging";
+import { chatMessagingService } from "./chatMessagingService";
 
-export const useChat = (chatId) => {
+export const chatService = (chatId) => {
     const { data: { userId: senderId } } = useAuthStore.getState();
-    const { sendMessage, isClientConnected } = useChatMessaging();
+    const { sendMessage, isClientConnected } = chatMessagingService();
 
     const chats = getChatsCache();
     const currentChat = chats?.find(chat => chat.id === chatId);

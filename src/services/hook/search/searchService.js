@@ -1,6 +1,6 @@
 import { createSignal } from '@/core/Signal.js';
-import { createUserSearch } from './useUserSearch.js';
-import { createPostSearch } from './usePostSearch.js';
+import { createUserSearch } from './userSearchService.js';
+import { createPostSearch } from './postSearchService.js';
 
 /**
  * Creates a search controller that orchestrates user and post search.

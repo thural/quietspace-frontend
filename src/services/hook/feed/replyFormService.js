@@ -1,7 +1,7 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {postComment} from "@/services/data/useCommentData";
 
-export const useReplyForm = (postId, parentId, toggleView) => {
+export const replyFormService = (postId, parentId, toggleView) => {
     const user = getSignedUserElseThrow();
 
     let commentInput = {
@@ -41,4 +41,4 @@ export const useReplyForm = (postId, parentId, toggleView) => {
     };
 };
 
-export default useReplyForm;
+export default replyFormService;

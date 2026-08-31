@@ -15,7 +15,7 @@ jest.unstable_mockModule('@/services/data/useUserData.js', () => ({
   saveProfileSettings: jest.fn(() => Promise.resolve())
 }));
 
-const { createProfileSettings } = await import('@/services/hook/profile/useProfileSettings.js');
+const { createProfileSettings } = await import('@/services/hook/profile/profileSettingsService.js');
 
 describe('createProfileSettings', () => {
   let settings;

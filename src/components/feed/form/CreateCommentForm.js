@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { useCreateCommentForm } from '@/services/hook/feed/useCreateCommentForm';
+import { createCommentFormService } from '@/services/hook/feed/createCommentFormService';
 import { FormControlsView } from '../fragments/FormControls';
 import { ReplyInputView } from '../fragments/ReplyInput';
 import { TruncatedContentView } from '../fragments/TruncatedContent';
@@ -15,7 +15,7 @@ export class CreateCommentFormView extends BaseView {
     this._formData = null;
 
     try {
-      this._formData = useCreateCommentForm(postItem, handleClose);
+      this._formData = createCommentFormService(postItem, handleClose);
     } catch (error) {
       this._error = error;
     }

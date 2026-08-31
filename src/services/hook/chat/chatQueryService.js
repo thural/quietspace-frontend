@@ -2,7 +2,7 @@ import { insertMessageCache, insertInitChatCache, getChatsCache } from "@/api/qu
 import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
 import { queryUsers } from "@/services/data/useUserData";
 
-const useChatQuery = () => {
+const chatQueryService = () => {
     const user = getSignedUserElseThrow();
     const chats = getChatsCache();
 
@@ -78,4 +78,4 @@ const useChatQuery = () => {
     };
 };
 
-export default useChatQuery;
+export default chatQueryService;

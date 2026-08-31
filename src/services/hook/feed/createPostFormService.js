@@ -3,7 +3,7 @@ import {createPost} from "@/services/data/usePostData";
 import {getOffsetDateTime} from "@/utils/dateUtils";
 import {toUpperFirstChar} from "@/utils/stringUtils";
 
-export const useCreatePostForm = (toggleForm) => {
+export const createPostFormService = (toggleForm) => {
     const user = getSignedUserElseThrow();
     const viewAccessOptions = ["friends", "anyone"];
     let pollView = { enabled: false, extraOption: false };
@@ -73,4 +73,4 @@ export const useCreatePostForm = (toggleForm) => {
     };
 };
 
-export default useCreatePostForm;
+export default createPostFormService;

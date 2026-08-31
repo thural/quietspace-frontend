@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { useCommentForm } from '@/services/hook/feed/useCommentForm';
+import { commentFormService } from '@/services/hook/feed/commentFormService';
 import { EmojiInputView } from '@/components/shared/EmojiInput';
 
 /**
@@ -15,7 +15,7 @@ export class CommentFormView extends BaseView {
   }
 
   mountChildren() {
-    const data = useCommentForm(this.props.postId);
+    const data = commentFormService(this.props.postId);
     const { commentInput, handleEmojiInput, handleSubmit } = data;
 
     const emoji = new EmojiInputView({

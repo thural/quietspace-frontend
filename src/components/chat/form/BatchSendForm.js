@@ -7,8 +7,8 @@ import { InputStyledView } from '@/components/shared/InputStyled.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 import { TypographyView } from '@/components/shared/Typography.js';
 import { UserQueryItemView } from '@/components/shared/UserQueryItem.js';
-import useBatchShareForm from '@/services/hook/chat/useBatchShareForm.js';
-import { createSearch } from '@/services/hook/search/useSearch.js';
+import batchShareFormService from '@/services/hook/chat/batchShareFormService.js';
+import { createSearch } from '@/services/hook/search/searchService.js';
 import { assertIsNotNullish } from '@/utils/assertions.js';
 
 const connectionStyles = { container: { display: 'flex', flexDirection: 'column', padding: '1rem', gap: '1rem', width: '100%' } };
@@ -33,7 +33,7 @@ export class BatchSendFormView extends BaseView {
     }
 
     const searchData = createSearch();
-    const formData = useBatchShareForm(this.props.postId, this.props.toggleForm);
+    const formData = batchShareFormService(this.props.postId, this.props.toggleForm);
     const { userQueryList, handleInputChange, handleInputFocus, handleInputBlur, fetchUserQuery } = searchData;
     const { handleUserSelect, handleMessageChange, handleSend } = formData;
 

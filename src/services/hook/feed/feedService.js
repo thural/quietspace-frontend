@@ -1,7 +1,7 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {getPagedPosts} from "@/services/data/usePostData";
 
-export const useFeed = () => {
+export const feedService = () => {
     const user = getSignedUserElseThrow();
     const posts = getPagedPosts();
 
@@ -11,4 +11,4 @@ export const useFeed = () => {
     };
 };
 
-export default useFeed;
+export default feedService;

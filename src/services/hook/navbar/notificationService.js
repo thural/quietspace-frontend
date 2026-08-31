@@ -2,7 +2,7 @@ import { getChatsCache as getChats } from "@/api/queries/useChatQueryCache";
 import { getSignedUserElseThrow } from "@/api/queries/useUserQueryCache";
 import { getNotifications } from "@/services/data/useNotificationData";
 
-const useNotification = () => {
+const notificationService = () => {
     const chats = getChats();
     const user = getSignedUserElseThrow();
     const data = getNotifications();
@@ -26,4 +26,4 @@ const useNotification = () => {
     return { hasPendingNotification, hasUnreadChat };
 }
 
-export default useNotification;
+export default notificationService;

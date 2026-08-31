@@ -1,4 +1,4 @@
-import {signup} from '@/services/hook/auth/useAuthActions';
+import {signup} from '@/services/hook/auth/authActionsService';
 
 const AuthPages = {
     LOGIN: 'LOGIN',
@@ -6,7 +6,7 @@ const AuthPages = {
     ACTIVATION: 'ACTIVATION',
 };
 
-const useSignupForm = (setAuthState, authState) => {
+const signupFormService = (setAuthState, authState) => {
     let formData = {
         username: '',
         firstname: '',
@@ -67,4 +67,4 @@ const useSignupForm = (setAuthState, authState) => {
     };
 };
 
-export { useSignupForm };
+export { signupFormService };

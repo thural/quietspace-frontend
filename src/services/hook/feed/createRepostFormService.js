@@ -2,7 +2,7 @@ import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {createRepost} from "@/services/data/usePostData";
 import {toUpperFirstChar} from "@/utils/stringUtils";
 
-export const useCreateRepostForm = (toggleForm, post) => {
+export const createRepostFormService = (toggleForm, post) => {
     const signedUser = getSignedUserElseThrow();
 
     let repostData = { text: "", postId: post.id };
@@ -29,4 +29,4 @@ export const useCreateRepostForm = (toggleForm, post) => {
     };
 };
 
-export default useCreateRepostForm;
+export default createRepostFormService;

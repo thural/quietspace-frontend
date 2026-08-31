@@ -1,8 +1,8 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {deletePost} from "@/services/data/usePostData";
-import { navigatePath } from "../shared/useNavigation.js";
+import { navigatePath } from "../shared/navigationService.js";
 
-export const useRepost = (repost) => {
+export const repostService = (repost) => {
     const signedUser = getSignedUserElseThrow();
     const repostId = repost.id;
 
@@ -23,4 +23,4 @@ export const useRepost = (repost) => {
     }
 };
 
-export default useRepost;
+export default repostService;

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
-import { createDebounce } from '@/services/hook/search/useDebounce.js';
+import { createDebounce } from '@/services/hook/search/debounceService.js';
 
 describe('createDebounce', () => {
   beforeEach(() => {

@@ -1,8 +1,8 @@
-import { useTokenRefresh } from './services/hook/auth/useTokenRefresh.js';
+import { tokenRefreshService } from './services/hook/auth/tokenRefreshService.js';
 import { getChats } from './services/data/useChatData.js';
 import { getNotifications } from './services/data/useNotificationData.js';
-import useNotification from './services/hook/notification/useNotificationSocket.js';
-import { useUserStatusSocket } from './services/hook/chat/useUserStatusSocket.js';
+import useNotification from './services/hook/notification/notificationSocketService.js';
+import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
 import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
 
@@ -15,7 +15,7 @@ export function initializeServices() {
     StompService.connect();
     useChatSocket();
     useNotification();
-    useUserStatusSocket();
+    userStatusSocketService();
     getNotifications();
     getChats();
   } catch (e) {
@@ -23,7 +23,7 @@ export function initializeServices() {
   }
 
   try {
-    const { loadAccessToken } = useTokenRefresh();
+    const { loadAccessToken } = tokenRefreshService();
     loadAccessToken();
   } catch (e) {
     console.error('Token refresh error:', e);

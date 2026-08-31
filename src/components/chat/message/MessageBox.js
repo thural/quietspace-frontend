@@ -1,5 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { useMessage } from '@/services/hook/chat/useMessage.js';
+import { messageService } from '@/services/hook/chat/messageService.js';
 
 const messageStyles = {
   message: { maxWidth: '200px', position: 'relative', display: 'flex', cursor: 'pointer', flexFlow: 'column nowrap', justifyItems: 'center', boxShadow: '0px 0px 16px -16px', borderRadius: '0.5rem', backgroundColor: '#f8f9fa', border: '#e0e0e0 solid 1px', padding: '0.64rem', margin: '0.19rem 0' },
@@ -10,7 +10,7 @@ const messageStyles = {
 export class MessageBoxView extends BaseView {
   constructor({ message, style = {}, onDelete = null } = {}) {
     super({ message, style, onDelete });
-    const { user, handleDeleteMessage } = useMessage(message);
+    const { user, handleDeleteMessage } = messageService(message);
     this._user = user;
     this._handleDeleteMessage = handleDeleteMessage;
     this._isHovering = false;

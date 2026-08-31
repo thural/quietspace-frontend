@@ -3,10 +3,10 @@ import {ContentType} from "@/api/schemas/common";
 import {ReactionType} from "@/api/schemas/reaction";
 import {getComments} from "@/services/data/useCommentData";
 import {deletePost} from "@/services/data/usePostData";
-import { navigatePath } from "../shared/useNavigation.js";
-import {useReaction} from "./useReaction";
+import { navigatePath } from "../shared/navigationService.js";
+import {reactionService} from "./reactionService";
 
-export const usePost = (post) => {
+export const postService = (post) => {
     const signedUser = getSignedUserElseThrow();
     const postId = post.id;
 
@@ -18,7 +18,7 @@ export const usePost = (post) => {
         await deletePost(postId);
     }
 
-    const handleReaction = useReaction(postId);
+    const handleReaction = reactionService(postId);
 
     const handleLike = () => {
         handleReaction(ContentType.POST, ReactionType.LIKE);
@@ -45,4 +45,4 @@ export const usePost = (post) => {
     };
 };
 
-export default usePost;
+export default postService;

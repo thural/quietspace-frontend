@@ -2,7 +2,7 @@ import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {editPost, getPostByIdFn} from "@/services/data/usePostData";
 import {toUpperFirstChar} from "@/utils/stringUtils";
 
-export const useEditPostForm = (postId, toggleForm) => {
+export const editPostFormService = (postId, toggleForm) => {
     const editedPost = getPostByIdFn(postId);
     if (editedPost === undefined) throw new Error("editedPost is undefined");
 
@@ -43,4 +43,4 @@ export const useEditPostForm = (postId, toggleForm) => {
     };
 };
 
-export default useEditPostForm;
+export default editPostFormService;

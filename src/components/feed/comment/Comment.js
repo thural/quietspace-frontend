@@ -2,7 +2,7 @@ import { BaseView } from '@/core/BaseView';
 import { OverlayView } from '@/components/shared/Overlay';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
 import { EmojiTextView } from '@/components/shared/EmojiText';
-import { useComment } from '@/services/hook/feed/useComment';
+import { commentService } from '@/services/hook/feed/commentService';
 import CreateCommentForm from '../form/CreateCommentForm';
 import { CommentControlsView } from './CommentControls';
 
@@ -17,7 +17,7 @@ export class CommentBoxView extends BaseView {
     this._commentData = null;
 
     try {
-      this._commentData = useComment(comment);
+      this._commentData = commentService(comment);
     } catch (error) {
       this._error = error;
     }

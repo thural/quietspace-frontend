@@ -1,6 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { useCreateRepostForm } from '@/services/hook/feed/useCreateRepostForm';
+import { createRepostFormService } from '@/services/hook/feed/createRepostFormService';
 import { FormControlsView } from '../fragments/FormControls';
 import { TextInputView } from '../fragments/TextInput';
 import { PostCardBaseView } from '../post/PostCardBase';
@@ -15,7 +15,7 @@ export class CreateRepostFormView extends BaseView {
     this._formData = null;
 
     try {
-      this._formData = useCreateRepostForm(toggleForm, post);
+      this._formData = createRepostFormService(toggleForm, post);
     } catch (error) {
       this._error = error;
     }

@@ -1,6 +1,6 @@
-import { useChatMessaging } from "./useChatMessaging";
+import { useChatMessaging } from "./chatMessagingService";
 
-const useBatchShareForm = (postId, toggleForm) => {
+const batchShareFormService = (postId, toggleForm) => {
     const { sendMessage, isClientConnected } = useChatMessaging();
     const selectedUsers = [];
     let message = '';
@@ -39,4 +39,4 @@ const useBatchShareForm = (postId, toggleForm) => {
     };
 };
 
-export default useBatchShareForm;
+export default batchShareFormService;
