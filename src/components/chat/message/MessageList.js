@@ -11,9 +11,35 @@ function getAppliedStyle(senderId, signedUserId) {
     : { marginLeft: 'auto', color: 'white', borderColor: 'blue', backgroundColor: '#3c3cff', borderRadius: '1rem 1rem 0rem 1rem' };
 }
 
+function isMediaPost(message) {
+  return message.text && message.text.startsWith('##MP##');
+}
+
+function renderMediaPost(message, appliedStyle) {
+  const postId = extractId(message.text);
+  const postCard = document.createElement('div');
+  postCard.style.cssText = 'max-width:200px;position:relative;border:#a1a1a1 solid 1px;margin:.3rem 0;display:flex;padding:0.8rem;cursor:pointer;flex-flow:column nowrap;border-radius:1rem;justify-items:center;background-color:#333333;box-shadow:0px 0px 16px -16px;';
+  Object.assign(postCard.style, appliedStyle);
+  postCard.textContent = `Post: ${postId}`;
+  return postCard;
+}
+
+function renderTextMessage(message, appliedStyle, children) {
+  const msg = new MessageBoxView({ message, style: appliedStyle });
+  const wrapper = document.createElement('div');
+  wrapper.appendChild(msg.render());
+  children.push(msg);
+  return wrapper;
+}
+
+const MESSAGE_RENDERERS = [
+  { test: isMediaPost, render: (msg, style) => renderMediaPost(msg, style) },
+  { test: () => true, render: (msg, style, children) => renderTextMessage(msg, style, children) },
+];
+
 export class MessageListView extends BaseView {
-  constructor({ messages = [], signedUserId, isFetchingNextPage = false, hasNextPage = false, fetchNextPage = null } = {}) {
-    super({ messages, signedUserId, isFetchingNextPage, hasNextPage, fetchNextPage });
+  constructor({ messages = [], signedUserId, isFetchingNextPage = false, hasNextPage = false, fetchNextPage = null, messageRenderers = MESSAGE_RENDERERS } = {}) {
+    super({ messages, signedUserId, isFetchingNextPage, hasNextPage, fetchNextPage, messageRenderers });
   }
 
   template() { return `<div class="message-list"></div>`; }
@@ -24,19 +50,9 @@ export class MessageListView extends BaseView {
     const messageEls = [];
     this.props.messages.forEach((message) => {
       const appliedStyle = getAppliedStyle(message.senderId, this.props.signedUserId);
-      if (message.text && message.text.startsWith('##MP##')) {
-        const postId = extractId(message.text);
-        const postCard = document.createElement('div');
-        postCard.style.cssText = 'max-width:200px;position:relative;border:#a1a1a1 solid 1px;margin:.3rem 0;display:flex;padding:0.8rem;cursor:pointer;flex-flow:column nowrap;border-radius:1rem;justify-items:center;background-color:#333333;box-shadow:0px 0px 16px -16px;';
-        Object.assign(postCard.style, appliedStyle);
-        postCard.textContent = `Post: ${postId}`;
-        messageEls.push(postCard);
-      } else {
-        const msg = new MessageBoxView({ message, style: appliedStyle });
-        const wrapper = document.createElement('div');
-        wrapper.appendChild(msg.render());
-        this.children.push(msg);
-        messageEls.push(wrapper);
+      const renderer = this.props.messageRenderers.find(r => r.test(message));
+      if (renderer) {
+        messageEls.push(renderer.render(message, appliedStyle, this.children));
       }
     });
 
