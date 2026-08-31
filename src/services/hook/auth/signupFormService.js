@@ -1,10 +1,5 @@
 import {signup} from '@/services/hook/auth/authActionsService';
-
-const AuthPages = {
-    LOGIN: 'LOGIN',
-    SIGNUP: 'SIGNUP',
-    ACTIVATION: 'ACTIVATION',
-};
+import {AuthPages} from '@/constants/domainTypes';
 
 const signupFormService = (setAuthState, authState) => {
     let formData = {

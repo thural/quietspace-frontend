@@ -41,6 +41,7 @@ const EVENT = Object.freeze({
   STOMP_CONNECTED: 'app:stomp:connected',
   STOMP_DISCONNECTED: 'app:stomp:disconnected',
   STOMP_RECONNECTING: 'app:stomp:reconnecting',
+  STOMP_STATE_CHANGED: 'app:stomp:stateChanged',
 });
 
 /**

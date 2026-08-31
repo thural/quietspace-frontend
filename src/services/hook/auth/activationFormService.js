@@ -1,11 +1,6 @@
 import {fetchResendCode} from '@/api/requests/authRequests';
 import {activate} from './authActionsService';
-
-const AuthPages = {
-    LOGIN: 'LOGIN',
-    SIGNUP: 'SIGNUP',
-    ACTIVATION: 'ACTIVATION',
-};
+import {AuthPages} from '@/constants/domainTypes';
 
 const activationFormService = ({ setAuthState, authState }) => {
     const activationNotice = (message) => alert(message);

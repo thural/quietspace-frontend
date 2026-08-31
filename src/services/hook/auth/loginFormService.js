@@ -1,11 +1,6 @@
 import {authenticate} from './authActionsService';
 import {useAuthStore} from '@/services/store/zustand';
-
-const AuthPages = {
-    LOGIN: 'LOGIN',
-    SIGNUP: 'SIGNUP',
-    ACTIVATION: 'ACTIVATION',
-};
+import {AuthPages} from '@/constants/domainTypes';
 
 const loginFormService = ({ setAuthState, authState }) => {
     let formData = { email: '', password: '' };

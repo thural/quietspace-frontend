@@ -3,8 +3,7 @@ import { TypographyView } from '../shared/Typography.js';
 import { LoginFormView } from './LoginForm.js';
 import { SignupFormView } from './SignupForm.js';
 import { ActivationFormView } from './ActivationForm.js';
-
-const AuthPages = { LOGIN: 'LOGIN', SIGNUP: 'SIGNUP', ACTIVATION: 'ACTIVATION' };
+import { AuthPages } from '@/constants/domainTypes';
 
 export class AuthContainerView extends BaseView {
   constructor() {
