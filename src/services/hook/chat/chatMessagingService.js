@@ -3,7 +3,7 @@ import { useAuthStore, useChatStore } from "@/services/store/zustand";
 import { createChat } from "@/services/data/useChatData";
 import { getChatsCache } from "@/api/queries/useChatQueryCache";
 
-export const chatMessagingService = () => {
+export const chatMessagingService = ({ isGroupChat = false } = {}) => {
     const { data: { userId: senderId } } = useAuthStore.getState();
     const { clientMethods } = useChatStore.getState();
     const { sendChatMessage, isClientConnected } = clientMethods;
@@ -19,7 +19,7 @@ export const chatMessagingService = () => {
         console.log("error on fetching created chat: ", error.message);
     };
 
-    const findOrCreateChat = (recipientId, text) => {
+    const findOrCreateChat = (recipientId, text, overrides = {}) => {
         const existingChat = chats?.find(chat =>
             chat.members.some(member => member.id === recipientId)
         );
@@ -27,10 +27,11 @@ export const chatMessagingService = () => {
         if (existingChat) return existingChat.id;
 
         const createChatRequestBody = {
-            isGroupChat: false,
+            isGroupChat: overrides.isGroupChat ?? isGroupChat,
             recipientId,
             text: text || '',
-            userIds: [senderId, recipientId]
+            userIds: [senderId, recipientId],
+            ...overrides,
         };
         createChat(createChatRequestBody, { onSuccess, onError });
 
@@ -38,8 +39,8 @@ export const chatMessagingService = () => {
     };
 
     const sendMessage = (params) => {
-        const { recipientId, text, postId } = params;
-        const chatId = findOrCreateChat(recipientId, text);
+        const { recipientId, text, postId, ...rest } = params;
+        const chatId = findOrCreateChat(recipientId, text, rest);
 
         if (chatId) {
             sendChatMessage({ chatId, senderId, recipientId, text });
