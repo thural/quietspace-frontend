@@ -1,12 +1,13 @@
 import {getSignedUserElseThrow} from "@/api/queries/useUserQueryCache";
 import {deletePost} from "@/services/data/usePostData";
 import { navigatePath } from "../shared/navigationService.js";
+import {canMutate} from "@/constants/roles";
 
 export const repostService = (repost) => {
     const signedUser = getSignedUserElseThrow();
     const repostId = repost.id;
 
-    const isMutable = signedUser?.role.toUpperCase() === "ADMIN" || repost?.userId === signedUser?.id;
+    const isMutable = canMutate(signedUser, repost);
 
     const handleDeletePost = async () => {
         await deletePost(repostId);

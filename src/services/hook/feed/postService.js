@@ -5,6 +5,7 @@ import {getComments} from "@/services/data/useCommentData";
 import {deletePost} from "@/services/data/usePostData";
 import { navigatePath } from "../shared/navigationService.js";
 import {reactionService} from "./reactionService";
+import {canMutate} from "@/constants/roles";
 
 export const postService = (post) => {
     const signedUser = getSignedUserElseThrow();
@@ -30,7 +31,7 @@ export const postService = (post) => {
 
     const comments = getComments(postId);
     const commentCount = comments?.data ? comments.data.page.totalElements : 0;
-    const isMutable = signedUser?.role.toUpperCase() === "ADMIN" || post?.userId === signedUser?.id;
+    const isMutable = canMutate(signedUser, post);
     const hasCommented = comments?.data ? comments.data.content.some(comment => comment.userId === signedUser.id) : false;
 
     return {
