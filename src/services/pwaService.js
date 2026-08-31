@@ -4,6 +4,30 @@
 
 let registration = null;
 
+const DEFAULT_PWA_CONFIG = {
+  swPath: '/sw.js',
+  scope: '/',
+  updateEventName: 'pwa:update-available',
+};
+
+let pwaConfig = { ...DEFAULT_PWA_CONFIG };
+
+/**
+ * Configure PWA service settings.
+ * @param {{ swPath?: string, scope?: string, updateEventName?: string }} options
+ */
+export function configurePWA(options = {}) {
+  pwaConfig = { ...pwaConfig, ...options };
+}
+
+/**
+ * Get the current PWA configuration (read-only snapshot).
+ * @returns {object}
+ */
+export function getPWAConfig() {
+  return { ...pwaConfig };
+}
+
 /**
  * Register the service worker.
  * @returns {Promise<ServiceWorkerRegistration|null>}
@@ -15,8 +39,8 @@ export async function registerServiceWorker() {
   }
 
   try {
-    registration = await navigator.serviceWorker.register('/sw.js', {
-      scope: '/',
+    registration = await navigator.serviceWorker.register(pwaConfig.swPath, {
+      scope: pwaConfig.scope,
     });
 
     console.log('[PWA] Service worker registered', registration.scope);
@@ -62,7 +86,7 @@ export async function skipWaiting() {
  * Dispatches a custom event on the document.
  */
 function notifyUpdateAvailable() {
-  document.dispatchEvent(new CustomEvent('pwa:update-available'));
+  document.dispatchEvent(new CustomEvent(pwaConfig.updateEventName));
 }
 
 /**
@@ -72,8 +96,8 @@ function notifyUpdateAvailable() {
  */
 export function onUpdateAvailable(callback) {
   const handler = () => callback();
-  document.addEventListener('pwa:update-available', handler);
-  return () => document.removeEventListener('pwa:update-available', handler);
+  document.addEventListener(pwaConfig.updateEventName, handler);
+  return () => document.removeEventListener(pwaConfig.updateEventName, handler);
 }
 
 /**
