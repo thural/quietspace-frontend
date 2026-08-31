@@ -1,43 +1,240 @@
-import { jest } from '@jest/globals';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+
+const DEFAULT_QUEUE_CONFIG = {
+  dbName: 'quietspace-offline-queue',
+  dbVersion: 1,
+  storeName: 'mutations',
+  dedupWindowMs: 5000,
+  maxRetries: 3,
+};
 
 describe('OfflineQueue', () => {
   let OfflineQueue;
+  let mockDb;
+  let mockStore;
+  let mockIndex;
 
   beforeEach(async () => {
+    jest.useRealTimers();
     jest.resetModules();
+    mockIndex = {
+      getAll: jest.fn(),
+    };
+    mockStore = {
+      add: jest.fn(),
+      getAll: jest.fn(),
+      get: jest.fn(),
+      put: jest.fn(),
+      delete: jest.fn(),
+      clear: jest.fn(),
+      createIndex: jest.fn(),
+      index: jest.fn(() => mockIndex),
+    };
+    mockDb = {
+      objectStoreNames: { contains: jest.fn(() => false) },
+      createObjectStore: jest.fn(() => mockStore),
+      transaction: jest.fn(() => ({
+        objectStore: jest.fn(() => mockStore),
+      })),
+    };
+
     const mod = await import('@/services/socket/OfflineQueue');
     OfflineQueue = mod.OfflineQueue;
     OfflineQueue._db = null;
     OfflineQueue._flushing = false;
+    console.log('OfflineQueue._db after beforeEach', OfflineQueue._db === mockDb);
   });
 
   afterEach(() => {
     if (OfflineQueue) OfflineQueue._db = null;
+    delete global.indexedDB;
   });
 
-  it('should not throw on complete when db is null', async () => {
-    await expect(OfflineQueue.complete(1)).resolves.toBeUndefined();
+  describe('configuration', () => {
+    it('configures and reads back queue config', async () => {
+      const mod = await import('@/services/socket/OfflineQueue');
+      mod.configureOfflineQueue({ maxRetries: 5, dedupWindowMs: 1000 });
+      const config = mod.getOfflineQueueConfig();
+      expect(config.maxRetries).toBe(5);
+      expect(config.dedupWindowMs).toBe(1000);
+    });
   });
 
-  it('should not throw on fail when db is null', async () => {
-    await expect(OfflineQueue.fail(1)).resolves.toBeUndefined();
+  describe('init', () => {
+    it('opens IndexedDB and stores the db reference', async () => {
+      const mockRequest = {
+        onupgradeneeded: null,
+        onsuccess: null,
+        onerror: null,
+      };
+
+      global.indexedDB = {
+        open: jest.fn(() => mockRequest),
+      };
+
+      const initTask = OfflineQueue.init();
+
+      mockRequest.onsuccess?.({ target: { result: mockDb } });
+
+      await initTask;
+
+      expect(OfflineQueue._db).toBe(mockDb);
+    });
   });
 
-  it('should not throw on clear when db is null', async () => {
-    await expect(OfflineQueue.clear()).resolves.toBeUndefined();
+  describe('enqueue', () => {
+    beforeEach(() => {
+      OfflineQueue._db = mockDb;
+    });
+
+    it('adds a mutation entry to the store', async () => {
+      mockStore.add.mockImplementation((entry) => {
+        const request = { onsuccess: null, onerror: null, result: 1 };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      const id = await OfflineQueue.enqueue({ type: 'post', key: 'k1', destination: '/d', body: {} });
+
+      expect(id).toBe(1);
+      expect(mockStore.add).toHaveBeenCalled();
+    });
   });
 
-  it('should return 0 sent/failed when already flushing', async () => {
-    OfflineQueue._flushing = true;
-    const result = await OfflineQueue.flush(() => Promise.resolve());
-    expect(result).toEqual({ sent: 0, failed: 0 });
+  describe('getPending', () => {
+    beforeEach(() => {
+      OfflineQueue._db = mockDb;
+    });
+
+    it('returns only pending entries', async () => {
+      mockIndex.getAll.mockImplementation(() => {
+        const request = { onsuccess: null, onerror: null, result: [{ status: 'pending' }, { status: 'failed' }] };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      const pending = await OfflineQueue.getPending();
+
+      expect(pending).toEqual([{ status: 'pending' }]);
+    });
   });
 
-  it('should not be flushing initially', () => {
-    expect(OfflineQueue._flushing).toBe(false);
+  describe('complete', () => {
+    beforeEach(() => {
+      OfflineQueue._db = mockDb;
+    });
+
+    it('removes the entry by id', async () => {
+      mockStore.delete.mockImplementation((id) => {
+        const request = { onsuccess: null, onerror: null };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      await OfflineQueue.complete(1);
+
+      expect(mockStore.delete).toHaveBeenCalledWith(1);
+    });
   });
 
-  it('should have null db initially', () => {
-    expect(OfflineQueue._db).toBeNull();
+  describe('fail', () => {
+    beforeEach(() => {
+      OfflineQueue._db = mockDb;
+    });
+
+    it('increments retries and marks failed after max retries', async () => {
+      mockStore.get.mockImplementation((id) => {
+        const request = { onsuccess: null, onerror: null, result: { id: 1, retries: DEFAULT_QUEUE_CONFIG.maxRetries - 1, status: 'pending' } };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+      mockStore.put.mockImplementation((entry) => {
+        const request = { onsuccess: null, onerror: null };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      await OfflineQueue.fail(1);
+
+      expect(mockStore.put).toHaveBeenCalledWith(
+        expect.objectContaining({ retries: DEFAULT_QUEUE_CONFIG.maxRetries, status: 'failed' })
+      );
+    });
+  });
+
+  describe('flush', () => {
+    beforeEach(() => {
+      OfflineQueue._db = mockDb;
+    });
+
+    it('returns early if already flushing', async () => {
+      OfflineQueue._flushing = true;
+
+      const result = await OfflineQueue.flush(() => Promise.resolve());
+
+      expect(result).toEqual({ sent: 0, failed: 0 });
+    });
+
+    it('executes pending mutations via executor', async () => {
+      mockIndex.getAll.mockImplementation(() => {
+        const request = { onsuccess: null, onerror: null, result: [{ id: 1, destination: '/d', body: {}, status: 'pending' }] };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+      mockStore.delete.mockImplementation((id) => {
+        const request = { onsuccess: null, onerror: null };
+        setTimeout(() => { console.log('delete onsuccess'); request.onsuccess?.(); }, 0);
+        return request;
+      });
+
+      const executor = jest.fn(() => Promise.resolve());
+
+      const result = await OfflineQueue.flush(executor);
+
+      expect(executor).toHaveBeenCalledWith(expect.objectContaining({ destination: '/d', body: {} }));
+      expect(result).toEqual({ sent: 1, failed: 0 });
+    });
+
+    it('counts failures when executor rejects', async () => {
+      mockIndex.getAll.mockImplementation(() => {
+        const request = { onsuccess: null, onerror: null, result: [{ id: 1, destination: '/d', body: {}, status: 'pending' }] };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+      mockStore.get.mockImplementation((id) => {
+        const request = { onsuccess: null, onerror: null, result: { id: 1, retries: 0, status: 'pending' } };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+      mockStore.put.mockImplementation((entry) => {
+        const request = { onsuccess: null, onerror: null };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      const executor = jest.fn(() => Promise.reject(new Error('fail')));
+
+      const result = await OfflineQueue.flush(executor);
+
+      expect(result).toEqual({ sent: 0, failed: 1 });
+    });
+  });
+
+  describe('clear', () => {
+    beforeEach(() => {
+      OfflineQueue._db = mockDb;
+    });
+
+    it('clears the object store', async () => {
+      mockStore.clear.mockImplementation(() => {
+        const request = { onsuccess: null, onerror: null };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      await OfflineQueue.clear();
+
+      expect(mockStore.clear).toHaveBeenCalled();
+    });
   });
 });
