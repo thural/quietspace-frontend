@@ -3,6 +3,8 @@ import { NavItemView } from './base/NavItem.js';
 import { NavMenuView } from './menu/NavMenu.js';
 import notificationService from '@/services/hook/navbar/notificationService.js';
 import { createNotificationBadge } from '@/components/shared/NotificationBadge.js';
+import { useAuthStore } from '@/services/store/zustand.js';
+import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 const icons = {
   home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
@@ -21,12 +23,26 @@ export class NavbarView extends BaseView {
   constructor() {
     super();
     this._error = null;
+    this._isAuthenticated = useAuthStore.getState().isAuthenticated;
     this._badge = createNotificationBadge();
     this.autoDispose(() => this._badge.destroy());
     try {
       this._data = notificationService();
     } catch (error) {
       this._error = error;
+    }
+
+    // Show/hide the navbar in response to auth events, no prop drilling.
+    this._scoped = createScopedEmitter();
+    this._scoped.on(EVENT.USER_LOGIN, () => this._setAuthenticated(true));
+    this._scoped.on(EVENT.USER_LOGOUT, () => this._setAuthenticated(false));
+    this.autoDispose(() => this._scoped.destroy());
+  }
+
+  _setAuthenticated(isAuthenticated) {
+    this._isAuthenticated = isAuthenticated;
+    if (this.element) {
+      this.element.style.display = isAuthenticated ? 'flex' : 'none';
     }
   }
 
@@ -67,6 +83,10 @@ export class NavbarView extends BaseView {
     const menu = new NavMenuView();
     menuWrapper.appendChild(menu.render());
     this.children.push(menu);
+
+    if (!this._isAuthenticated) {
+      this.element.style.display = 'none';
+    }
   }
 }
 

@@ -1,11 +1,12 @@
 import { BaseView } from '@/core/BaseView';
 import { ListMenuView } from '../../shared/ListMenu.js';
 import { useThemeStore } from '@/services/store/zustand.js';
-import { emit, EVENT } from '@/core/EventBus';
+import { emit, EVENT, createScopedEmitter } from '@/core/EventBus';
 
 function createMenuLink(to, text) {
   const link = document.createElement('a');
   link.href = to;
+  link.setAttribute('data-path', to);
   link.style.cssText = 'display:block;padding:1.25rem;text-decoration:none;color:inherit;';
   link.textContent = text;
   link.addEventListener('click', (e) => {
@@ -18,6 +19,21 @@ function createMenuLink(to, text) {
 
 export class NavMenuView extends BaseView {
   template() { return `<div class="nav-menu" style="position:relative;"></div>`; }
+
+  constructor() {
+    super();
+    // Highlight the active link as routes change, driven by the EventBus.
+    this._scoped = createScopedEmitter();
+    this._scoped.on(EVENT.ROUTE_AFTER_ENTER, (e) => this._setActiveLink(e.detail?.pathname));
+    this.autoDispose(() => this._scoped.destroy());
+  }
+
+  _setActiveLink(pathname) {
+    if (!this.element || !pathname) return;
+    this.element.querySelectorAll('a[data-path]').forEach((a) => {
+      a.classList.toggle('active', a.getAttribute('data-path') === pathname);
+    });
+  }
 
   mountChildren() {
     const menuIcon = document.createElement('div');
