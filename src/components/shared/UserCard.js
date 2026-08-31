@@ -3,6 +3,7 @@ import { getUserById } from '@/services/data/useUserData.js';
 import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
 import { UserAvatarPhotoView } from './UserAvatarPhoto.js';
 import { UserDetailsView } from './UserDetails.js';
+import { emit, EVENT } from '@/core/EventBus';
 
 /**
  * UserCardView - User card with avatar and details
@@ -67,7 +68,7 @@ export class UserCardView extends BaseView {
       } else {
         window.history.pushState({}, '', `/profile/${this.props.userId}`);
       }
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      emit(EVENT.ROUTE_NAVIGATE, `/profile/${this.props.userId}`);
     });
   }
 }

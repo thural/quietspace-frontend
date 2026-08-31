@@ -12,7 +12,7 @@ function createMenuLink(to, text) {
   link.addEventListener('click', (e) => {
     e.preventDefault();
     window.history.pushState({}, '', to);
-    window.dispatchEvent(new PopStateEvent('popstate'));
+    emit(EVENT.ROUTE_NAVIGATE, to);
   });
   return link;
 }

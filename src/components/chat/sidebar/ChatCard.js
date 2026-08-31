@@ -2,6 +2,7 @@ import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto.js';
 import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
 import { processRecentText } from '@/utils/stringUtils.js';
+import { emit, EVENT } from '@/core/EventBus';
 
 const chatCardStyles = (isSelected) => ({
   chatCard: { display: 'flex', alignItems: 'center', flexFlow: 'row nowrap', justifyItems: 'flex-start', gap: '0.5rem', padding: '0.5rem', backgroundColor: isSelected ? '#f5f5f5' : '#ffffff', borderRadius: '0.5rem 0 0 0.5rem', cursor: 'pointer' },
@@ -51,7 +52,7 @@ export class ChatCardView extends BaseView {
   bindEvents() {
     this.element.addEventListener('click', () => {
       window.history.pushState({}, '', `/chat/${this.props.chat.id}`);
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      emit(EVENT.ROUTE_NAVIGATE, `/chat/${this.props.chat.id}`);
     });
   }
 }

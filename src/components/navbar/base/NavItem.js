@@ -1,4 +1,5 @@
 import { BaseView } from '@/core/BaseView';
+import { emit, EVENT } from '@/core/EventBus';
 
 export class NavItemView extends BaseView {
   constructor({ linkTo = '', pathName = '', icon = '', iconFill = '', children = [] } = {}) {
@@ -25,7 +26,7 @@ export class NavItemView extends BaseView {
     this.element.querySelector('a').addEventListener('click', (e) => {
       e.preventDefault();
       window.history.pushState({}, '', this.props.linkTo);
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      emit(EVENT.ROUTE_NAVIGATE, this.props.linkTo);
     });
   }
 }

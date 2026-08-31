@@ -4,6 +4,7 @@ import { UserAvatarPhotoView } from './UserAvatarPhoto.js';
 import { UserDetailsView } from './UserDetails.js';
 import { FollowToggleView } from './FollowToggle.js';
 import { ConditionalView } from './Conditional.js';
+import { emit, EVENT } from '@/core/EventBus';
 
 /**
  * UserQueryItemView - User list item with avatar, details, and follow toggle
@@ -63,7 +64,7 @@ export class UserQueryItemView extends BaseView {
         if (this.props.handleItemClick) this.props.handleItemClick(event);
         window.history.pushState({}, '', `/profile/${this.props.data.id}`);
       }
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      emit(EVENT.ROUTE_NAVIGATE, `/profile/${this.props.data.id}`);
     });
   }
 }

@@ -1,4 +1,5 @@
 import { BaseView } from '@/core/BaseView';
+import { emit, EVENT } from '@/core/EventBus';
 
 /**
  * CustomLinkView - Navigation link
@@ -28,7 +29,7 @@ export class CustomLinkView extends BaseView {
     this.element.addEventListener('click', (e) => {
       e.preventDefault();
       window.history.pushState({}, '', this.props.to);
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      emit(EVENT.ROUTE_NAVIGATE, this.props.to);
     });
   }
 }
