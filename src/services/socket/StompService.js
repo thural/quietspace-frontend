@@ -15,17 +15,37 @@ const STATE = Object.freeze({
   RECONNECTING: 'reconnecting',
 });
 
-const WS_URL = import.meta.env.VITE_WS_URL || '/ws';
-const INITIAL_RECONNECT_DELAY = 1000;
-const MAX_RECONNECT_DELAY = 30000;
-const HEARTBEAT_CLIENT = 10000;
-const HEARTBEAT_SERVER = 10000;
+const DEFAULT_STOMP_CONFIG = {
+  wsUrl: import.meta.env.VITE_WS_URL || '/ws',
+  initialReconnectDelay: 1000,
+  maxReconnectDelay: 30000,
+  heartbeatClient: 10000,
+  heartbeatServer: 10000,
+};
+
+let stompConfig = { ...DEFAULT_STOMP_CONFIG };
+
+/**
+ * Configure StompService reconnect and connection settings.
+ * @param {object} options
+ */
+export function configureStompService(options = {}) {
+  stompConfig = { ...stompConfig, ...options };
+}
+
+/**
+ * Get the current StompService configuration (read-only snapshot).
+ * @returns {object}
+ */
+export function getStompServiceConfig() {
+  return { ...stompConfig };
+}
 
 class StompServiceImpl {
   constructor() {
     this._client = null;
     this._state = STATE.DISCONNECTED;
-    this._reconnectDelay = INITIAL_RECONNECT_DELAY;
+    this._reconnectDelay = stompConfig.initialReconnectDelay;
     this._reconnectTimer = null;
     this._explicitDisconnect = false;
     this._subscriptions = new Map();
@@ -84,10 +104,10 @@ class StompServiceImpl {
     this._setState(STATE.CONNECTING);
 
     try {
-      const socket = new SockJS(WS_URL);
+      const socket = new SockJS(stompConfig.wsUrl);
       this._client = over(socket);
-      this._client.heartbeat.outgoing = HEARTBEAT_CLIENT;
-      this._client.heartbeat.incoming = HEARTBEAT_SERVER;
+      this._client.heartbeat.outgoing = stompConfig.heartbeatClient;
+      this._client.heartbeat.incoming = stompConfig.heartbeatServer;
 
       const authData = useAuthStore.getState().data;
       const resolvedHeaders = headers || {
@@ -97,7 +117,7 @@ class StompServiceImpl {
       this._client.connect(
         resolvedHeaders,
         (frame) => {
-          this._reconnectDelay = INITIAL_RECONNECT_DELAY;
+          this._reconnectDelay = stompConfig.initialReconnectDelay;
           this._setState(STATE.CONNECTED);
         },
         (error) => {
@@ -148,7 +168,7 @@ class StompServiceImpl {
     this._clearReconnectTimer();
     this._reconnectTimer = setTimeout(() => {
       this._client = null;
-      this._reconnectDelay = Math.min(this._reconnectDelay * 2, MAX_RECONNECT_DELAY);
+      this._reconnectDelay = Math.min(this._reconnectDelay * 2, stompConfig.maxReconnectDelay);
       this.connect();
     }, this._reconnectDelay);
   }
