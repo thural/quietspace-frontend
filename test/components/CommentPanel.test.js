@@ -21,33 +21,48 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   }),
 }));
 
-jest.unstable_mockModule('@/components/feed/comment/Comment', () => ({
-  CommentBoxView: class {
-    render() { return document.createElement('div'); }
-    destroy() {}
-  },
-}));
-
-jest.unstable_mockModule('@/components/feed/comment/CommentReply', () => ({
-  CommentReplyView: class {
-    render() { return document.createElement('div'); }
-    destroy() {}
-  },
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  }
 }));
 
 const { getComments } = await import('@/services/data/useCommentData');
 const { EVENT } = await import('@/core/EventBus');
-const { CommentPanelView } = await import('@/components/feed/comment/CommentPanel.js');
+const { CommentPanelPresenter } = await import('@/components/feed/comment/CommentPanelPresenter.js');
 
-describe('CommentPanelView EventBus subscriptions', () => {
+describe('CommentPanelPresenter EventBus subscriptions', () => {
+  let mockView;
+
   beforeEach(() => {
     scopedSubs.length = 0;
     getComments.mockClear();
+    mockView = {
+      setComments: jest.fn(),
+      setError: jest.fn(),
+      refresh: jest.fn(),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
   });
 
   it('re-fetches comments when a COMMENT_CREATED event matches the post', () => {
-    const panel = new CommentPanelView({ postId: 'p1' });
-    panel.render();
+    const presenter = new CommentPanelPresenter(mockView);
+    presenter.onInit({ postId: 'p1' });
     const initialCalls = getComments.mock.calls.length;
 
     const createdHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_CREATED)?.handler;
@@ -55,24 +70,24 @@ describe('CommentPanelView EventBus subscriptions', () => {
     createdHandler({ detail: { postId: 'p1', comment: { id: 'c1' } } });
 
     expect(getComments.mock.calls.length).toBeGreaterThan(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 
   it('ignores COMMENT_CREATED events for a different post', () => {
-    const panel = new CommentPanelView({ postId: 'p1' });
-    panel.render();
+    const presenter = new CommentPanelPresenter(mockView);
+    presenter.onInit({ postId: 'p1' });
     const initialCalls = getComments.mock.calls.length;
 
     const createdHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_CREATED)?.handler;
     createdHandler({ detail: { postId: 'other', comment: { id: 'c2' } } });
 
     expect(getComments.mock.calls.length).toBe(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 
   it('re-fetches comments when a COMMENT_DELETED event fires', () => {
-    const panel = new CommentPanelView({ postId: 'p1' });
-    panel.render();
+    const presenter = new CommentPanelPresenter(mockView);
+    presenter.onInit({ postId: 'p1' });
     const initialCalls = getComments.mock.calls.length;
 
     const deletedHandler = scopedSubs.find(s => s.event === EVENT.COMMENT_DELETED)?.handler;
@@ -80,6 +95,6 @@ describe('CommentPanelView EventBus subscriptions', () => {
     deletedHandler({ detail: { commentId: 'c1' } });
 
     expect(getComments.mock.calls.length).toBeGreaterThan(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 });

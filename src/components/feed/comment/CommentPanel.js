@@ -1,8 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled';
-import { getComments as useGetComments } from '@/services/data/useCommentData';
-import { on, EVENT, createScopedEmitter } from '@/core/EventBus';
 import { CommentBoxView } from './Comment';
 import { CommentReplyView } from './CommentReply';
 
@@ -22,7 +20,8 @@ const COMMENT_RENDERERS = {
 
 /**
  * CommentPanelView - Panel displaying comments for a post
- * Data fetching happens in constructor; mountChildren() is DOM-only.
+ * Dumb UI view that only handles DOM rendering.
+ * Business logic is delegated to CommentPanelPresenter.
  */
 export class CommentPanelView extends BaseView {
   constructor({ postId = null, commentRenderers = COMMENT_RENDERERS } = {}) {
@@ -30,38 +29,6 @@ export class CommentPanelView extends BaseView {
     this._comments = null;
     this._error = null;
     this._postId = postId;
-
-    // Subscribe to comment lifecycle events so the panel updates without
-    // prop drilling or direct service calls from sibling views.
-    this._scoped = createScopedEmitter();
-    this._scoped.on(EVENT.COMMENT_CREATED, (e) => {
-      if (e.detail.postId === postId) this._refresh();
-    });
-    this._scoped.on(EVENT.COMMENT_DELETED, () => this._refresh());
-    this.autoDispose(() => this._scoped.destroy());
-
-    if (postId !== undefined) {
-      try {
-        this._comments = useGetComments(postId);
-      } catch (error) {
-        this._error = error;
-      }
-    }
-  }
-
-  async _refresh() {
-    if (this._postId === null || this._postId === undefined) return;
-    try {
-      this._comments = useGetComments(this._postId);
-      if (this.element) {
-        this.children.forEach(c => c.destroy());
-        this.children = [];
-        this.element.innerHTML = '';
-        this.mountChildren();
-      }
-    } catch (e) {
-      // ignore refresh errors
-    }
   }
 
   template() {
@@ -100,6 +67,23 @@ export class CommentPanelView extends BaseView {
           this.children.push(view);
         }
       });
+    }
+  }
+
+  setComments(comments) {
+    this._comments = comments;
+  }
+
+  setError(error) {
+    this._error = error;
+  }
+
+  refresh() {
+    if (this.element) {
+      this.children.forEach(c => c.destroy());
+      this.children = [];
+      this.element.innerHTML = '';
+      this.mountChildren();
     }
   }
 }
