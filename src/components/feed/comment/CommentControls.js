@@ -1,5 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { emit, EVENT } from '@/core/EventBus';
+import { createDelegationTracker } from '@/core/delegation';
 
 /**
  * CommentControlsView - Comment interaction controls
@@ -39,17 +40,13 @@ export class CommentControlsView extends BaseView {
   }
 
   bindEvents() {
-    this.$('.comment-like').addEventListener('click', () => {
-      emit(EVENT.COMMENT_LIKE_CLICKED, { commentId: this.props.commentId });
+    const tracker = createDelegationTracker(this.element, {
+      like: () => emit(EVENT.COMMENT_LIKE_CLICKED, { commentId: this.props.commentId }),
+      reply: () => emit(EVENT.COMMENT_REPLY_REQUESTED, { commentId: this.props.commentId }),
+      delete: () => emit(EVENT.COMMENT_DELETE_REQUESTED, { commentId: this.props.commentId }),
     });
-    this.$('.comment-reply').addEventListener('click', () => {
-      emit(EVENT.COMMENT_REPLY_REQUESTED, { commentId: this.props.commentId });
-    });
-    if (this.props.isOwner) {
-      this.$('.comment-delete').addEventListener('click', () => {
-        emit(EVENT.COMMENT_DELETE_REQUESTED, { commentId: this.props.commentId });
-      });
-    }
+    tracker.attach();
+    this.autoDispose(() => tracker.detach());
   }
 }
 
