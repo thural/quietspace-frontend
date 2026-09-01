@@ -44,7 +44,7 @@ export class PostCardView extends BaseView {
   }
 
   template() {
-    return `<div class="post-card"></div>`;
+    return `<div class="post-card" data-action="post-card"></div>`;
   }
 
   render() {
@@ -147,9 +147,11 @@ export class PostCardView extends BaseView {
 
   bindEvents() {
     if (this._postData) {
-      this.element.addEventListener('click', (e) => {
-        e.stopPropagation();
-        this._postData.handleNavigation();
+      this.delegate({
+        'post-card': (e) => {
+          e.stopPropagation();
+          this._postData.handleNavigation();
+        },
       });
       this.autoDispose(on(EVENT.POST_LIKE_CLICKED, this._handleLikeClick));
       this.autoDispose(on(EVENT.POST_EDIT_REQUESTED, (e) => {
