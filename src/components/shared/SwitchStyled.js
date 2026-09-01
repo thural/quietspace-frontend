@@ -57,11 +57,13 @@ export class SwitchStyledView extends BaseView {
       const input = this.$('.switch__input');
       const slider = this.$('.switch__slider');
       const knob = slider.querySelector('span');
-      input.addEventListener('change', (e) => {
+      const handler = (e) => {
         this.props.handleChange(e);
         slider.style.background = input.checked ? '#ff6f61' : '#ccc';
         knob.style.transform = input.checked ? 'translateX(1.5rem)' : 'translateX(0)';
-      });
+      };
+      input.addEventListener('change', handler);
+      this.autoDispose(() => input.removeEventListener('change', handler));
     }
   }
 }

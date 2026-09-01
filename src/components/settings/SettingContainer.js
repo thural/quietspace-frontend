@@ -11,7 +11,7 @@ const PRIVACY_DESCRIPTION = 'When enabled, only approved followers can see your 
 const SETTINGS_TAB_REGISTRY = {
   profile: {
     label: 'Profile',
-    render: (data, instances) => {
+    render: (data, instances, view) => {
       const fragment = document.createDocumentFragment();
       const photoModifier = new ProfilePhotoModifierView();
       fragment.appendChild(photoModifier.render());
@@ -25,7 +25,9 @@ const SETTINGS_TAB_REGISTRY = {
       bioInput.name = 'bio';
       bioInput.value = data.settings?.bio || '';
       bioInput.style.cssText = 'width:100%;min-height:5rem;padding:0.75rem;border-radius:1rem;border:1px solid #dcdcdc;background:#fafafa;';
-      bioInput.addEventListener('change', (e) => data.handleChange({ target: { name: 'bio', value: e.target.value } }));
+      const bioHandler = (e) => data.handleChange({ target: { name: 'bio', value: e.target.value } });
+      bioInput.addEventListener('change', bioHandler);
+      if (view) view.autoDispose(() => bioInput.removeEventListener('change', bioHandler));
       fragment.appendChild(bioInput);
       return fragment;
     },
@@ -102,7 +104,7 @@ export class SettingContainerView extends BaseView {
 
   template() {
     return `<div class="setting-container" style="max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;">
-      <div class="tab-bar" style="display:flex;gap:0.5rem;margin:1rem 0;flex-wrap:wrap;"></div>
+      <div class="tab-bar" style="display:flex;gap:0.5rem;margin:1rem 0;flex-wrap:wrap;" data-action-group="settings-tab"></div>
       <div class="settings-content"></div>
     </div>`;
   }
@@ -138,26 +140,45 @@ export class SettingContainerView extends BaseView {
 
       const tabEntry = this._tabRegistry[this._currentTab];
       if (tabEntry) {
-        const panelContent = tabEntry.render({ settings, isPending, handleChange, handleSwitchChange, handleSubmit }, this._panelInstances);
+        const panelContent = tabEntry.render({ settings, isPending, handleChange, handleSwitchChange, handleSubmit }, this._panelInstances, this);
         panel.appendChild(panelContent);
       }
 
       content.appendChild(panel);
     };
+    this._refreshContent = refreshContent;
 
     tabKeys.forEach(tabKey => {
       const tabEntry = this._tabRegistry[tabKey];
       const btn = document.createElement('button');
       btn.textContent = tabEntry.label;
+      btn.dataset.action = 'settings-tab';
+      btn.dataset.tabKey = tabKey;
       btn.style.cssText = `padding:0.5rem 1rem;border:1px solid #dcdcdc;background:${tabKey === this._currentTab ? '#333' : '#fafafa'};color:${tabKey === this._currentTab ? '#fff' : '#333'};border-radius:0.5rem;cursor:pointer;text-transform:capitalize;`;
-      btn.addEventListener('click', () => {
-        this._currentTab = tabKey;
-        refreshContent();
-      });
       tabBar.appendChild(btn);
     });
 
-    refreshContent();
+    this._refreshContent();
+  }
+
+  bindEvents() {
+    const tabBar = this.$('.tab-bar');
+    if (tabBar) {
+      const handler = (e) => {
+        const btn = e.target.closest('[data-action="settings-tab"]');
+        if (!btn) return;
+        this._currentTab = btn.dataset.tabKey;
+        tabBar.querySelectorAll('button').forEach(b => {
+          b.style.background = '#fafafa';
+          b.style.color = '#333';
+        });
+        btn.style.background = '#333';
+        btn.style.color = '#fff';
+        this._refreshContent?.();
+      };
+      tabBar.addEventListener('click', handler);
+      this.autoDispose(() => tabBar.removeEventListener('click', handler));
+    }
   }
 
   destroy() {

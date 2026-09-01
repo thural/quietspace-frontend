@@ -26,11 +26,13 @@ export class CustomLinkView extends BaseView {
   }
 
   bindEvents() {
-    this.element.addEventListener('click', (e) => {
+    const handler = (e) => {
       e.preventDefault();
       window.history.pushState({}, '', this.props.to);
       emit(EVENT.ROUTE_NAVIGATE, this.props.to);
-    });
+    };
+    this.element.addEventListener('click', handler);
+    this.autoDispose(() => this.element.removeEventListener('click', handler));
   }
 }
 

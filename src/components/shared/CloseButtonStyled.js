@@ -15,6 +15,7 @@ export class CloseButtonStyledView extends BaseView {
   bindEvents() {
     if (this.props.handleToggle) {
       this.element.addEventListener('click', this.props.handleToggle);
+      this.autoDispose(() => this.element.removeEventListener('click', this.props.handleToggle));
     }
   }
 }

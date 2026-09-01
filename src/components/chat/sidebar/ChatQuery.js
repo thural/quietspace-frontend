@@ -50,9 +50,6 @@ export class ChatQueryView extends BaseView {
       handleInputChange(value, handleInputFocus);
     };
 
-    if (handleInputFocus) this.element.addEventListener('focusin', handleInputFocus);
-    if (handleInputBlur) this.element.addEventListener('focusout', handleInputBlur);
-
     const input = new ChatQueryInputView({
       handleInputFocus,
       handleInputBlur,
@@ -74,6 +71,26 @@ export class ChatQueryView extends BaseView {
     this._updateResultContainer();
 
     this.element.appendChild(this._resultContainer);
+  }
+
+  bindEvents() {
+    const focusinHandler = () => {
+      this._focused = true;
+      this._updateResultContainer();
+    };
+    const focusoutHandler = (event) => {
+      if (this._resultListRef.current && this._resultListRef.current.contains(event.relatedTarget)) {
+        return;
+      }
+      this._focused = false;
+      this._updateResultContainer();
+    };
+    this.element.addEventListener('focusin', focusinHandler);
+    this.element.addEventListener('focusout', focusoutHandler);
+    this.autoDispose(() => {
+      this.element.removeEventListener('focusin', focusinHandler);
+      this.element.removeEventListener('focusout', focusoutHandler);
+    });
   }
 
   _updateResultContainer() {

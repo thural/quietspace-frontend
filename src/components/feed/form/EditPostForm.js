@@ -47,8 +47,8 @@ export class EditPostFormView extends BaseView {
       this.children.push(err);
     } else {
       const modal = document.createElement('div');
+      this._modalEl = modal;
       modal.style.cssText = 'position:relative;display:flex;flex-direction:column;gap:0.5rem;width:640px;max-height:100vh;border:1px solid #bbb;margin:auto;padding:1.5rem;border-radius:1rem;background:#fafafa;';
-      modal.addEventListener('click', (e) => e.stopPropagation());
 
       const title = document.createElement('h4');
       title.textContent = 'Edit Post';
@@ -79,6 +79,13 @@ export class EditPostFormView extends BaseView {
     }
 
     return this.element;
+  }
+
+  bindEvents() {
+    if (!this._modalEl) return;
+    const handler = (e) => e.stopPropagation();
+    this._modalEl.addEventListener('click', handler);
+    this.autoDispose(() => this._modalEl.removeEventListener('click', handler));
   }
 }
 

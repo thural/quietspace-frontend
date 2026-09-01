@@ -47,11 +47,15 @@ export class PostContentView extends BaseView {
     return `<div class="post-content"></div>`;
   }
 
-  mountChildren() {
+  bindEvents() {
     if (this.props.handleContentClick) {
-      this.element.addEventListener('click', (e) => this.props.handleContentClick(e));
+      const handler = (e) => this.props.handleContentClick(e);
+      this.element.addEventListener('click', handler);
+      this.autoDispose(() => this.element.removeEventListener('click', handler));
     }
+  }
 
+  mountChildren() {
     this.props.contentBlocks.forEach(({ test, render }) => {
       if (test(this.props.post)) {
         const el = render(this.props.post, this.children);

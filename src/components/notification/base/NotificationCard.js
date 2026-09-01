@@ -12,7 +12,7 @@ export class NotificationCardView extends BaseView {
   template() { return `<div class="notification-card" style="display:flex;align-items:center;width:100%;border-bottom:.1rem solid #e9ecef;padding:0.5rem 0;"></div>`; }
 
   mountChildren() {
-    const { notification, onClick, text, children } = this.props;
+    const { notification, text, children } = this.props;
     const { id, actorId } = notification;
 
     const textEl = document.createElement('p');
@@ -29,10 +29,6 @@ export class NotificationCardView extends BaseView {
       if (child instanceof HTMLElement) this.element.appendChild(child);
     });
 
-    if (onClick) {
-      this.element.addEventListener('click', onClick);
-    }
-
     this._observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting && !this._seenHandled) {
         this._seenHandled = true;
@@ -42,11 +38,15 @@ export class NotificationCardView extends BaseView {
       }
     });
     this._observer.observe(this.element);
+    this.autoDispose(() => this._observer?.disconnect());
   }
 
-  destroy() {
-    this._observer?.disconnect();
-    super.destroy();
+  bindEvents() {
+    if (this.props.onClick) {
+      const handler = this.props.onClick;
+      this.element.addEventListener('click', handler);
+      this.autoDispose(() => this.element.removeEventListener('click', handler));
+    }
   }
 }
 

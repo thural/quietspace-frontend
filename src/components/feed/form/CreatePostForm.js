@@ -39,7 +39,7 @@ export class CreatePostFormView extends BaseView {
     if (!this._formData) return;
 
     const modal = this.$('.create-post-form__modal');
-    modal.addEventListener('click', (e) => e.stopPropagation());
+    this._modalEl = modal;
 
     const {
       postData, pollView, handleChange, handleSubmit,
@@ -106,9 +106,9 @@ export class CreatePostFormView extends BaseView {
 
     if (!this._previewUrl) {
       const pollIcon = document.createElement('div');
-      pollIcon.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18v-2H5V3H3zm14 4v4h4V7h-4zm-6 6v4h4v-4H11zM9 9v6H5V9h4zm-6 8v2h20v-2H3z"/></svg>';
+      pollIcon.innerHTML = '<svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18v-2H5V3H3zm14 4v4h4V7h-4zm-6 6v4h4v-4H11zM9 9v6H5V9h4zm-6 8v2h20v-2H3z"/></svg>';
       pollIcon.style.cursor = 'pointer';
-      pollIcon.addEventListener('click', () => togglePoll());
+      pollIcon.dataset.action = 'toggle-poll';
       controlsWrapper.appendChild(pollIcon);
     }
 
@@ -118,6 +118,22 @@ export class CreatePostFormView extends BaseView {
 
     form.appendChild(controlsWrapper);
     modal.appendChild(form);
+  }
+
+  bindEvents() {
+    if (!this._modalEl) return;
+    const stopHandler = (e) => e.stopPropagation();
+    this._modalEl.addEventListener('click', stopHandler);
+    this.autoDispose(() => this._modalEl.removeEventListener('click', stopHandler));
+
+    if (this._formData?.togglePoll) {
+      const pollIcon = this.$('[data-action="toggle-poll"]');
+      if (pollIcon) {
+        const pollHandler = () => this._formData.togglePoll();
+        pollIcon.addEventListener('click', pollHandler);
+        this.autoDispose(() => pollIcon.removeEventListener('click', pollHandler));
+      }
+    }
   }
 }
 

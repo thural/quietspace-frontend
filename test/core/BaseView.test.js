@@ -87,3 +87,46 @@ describe('BaseView delegate method', () => {
     expect(handler).not.toHaveBeenCalled();
   });
 });
+
+describe('BaseView autoDispose for raw addEventListener', () => {
+  it('removes listener on destroy when registered via autoDispose', () => {
+    const view = new BaseView();
+    view.element = document.createElement('div');
+    const handler = jest.fn();
+    view.element.addEventListener('click', handler);
+    view.autoDispose(() => view.element.removeEventListener('click', handler));
+
+    view.element.click();
+    expect(handler).toHaveBeenCalledTimes(1);
+
+    const el = view.element;
+    view.destroy();
+    el.click();
+    expect(handler).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs all disposers in order on destroy', () => {
+    const view = new BaseView();
+    view.element = document.createElement('div');
+    const order = [];
+    view.autoDispose(() => order.push('first'));
+    view.autoDispose(() => order.push('second'));
+
+    view.destroy();
+    expect(order).toEqual(['first', 'second']);
+  });
+
+  it('clears children recursively on destroy', () => {
+    const parent = new BaseView();
+    parent.element = document.createElement('div');
+    const child = new BaseView();
+    child.element = document.createElement('span');
+    parent.children.push(child);
+    parent.autoDispose(() => {});
+
+    parent.destroy();
+    expect(parent.children).toEqual([]);
+    expect(parent.element).toBeNull();
+    expect(parent.disposers).toEqual([]);
+  });
+});

@@ -33,7 +33,9 @@ export class CheckBoxView extends BaseView {
   bindEvents() {
     if (this.props.handleChange) {
       const input = this.element.querySelector('input');
-      input.addEventListener('change', (e) => this.props.handleChange(e));
+      const handler = (e) => this.props.handleChange(e);
+      input.addEventListener('change', handler);
+      this.autoDispose(() => input.removeEventListener('change', handler));
     }
   }
 }

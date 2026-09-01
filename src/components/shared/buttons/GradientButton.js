@@ -23,7 +23,9 @@ export class GradientButtonView extends BaseView {
 
   bindEvents() {
     if (this.props.onClick) {
-      this.element.addEventListener('click', () => this.props.onClick());
+      const handler = () => this.props.onClick();
+      this.element.addEventListener('click', handler);
+      this.autoDispose(() => this.element.removeEventListener('click', handler));
     }
   }
 }

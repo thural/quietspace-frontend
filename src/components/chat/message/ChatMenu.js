@@ -18,9 +18,7 @@ export class ChatMenuView extends BaseView {
         const el = document.createElement('div');
         el.style.cssText = 'cursor:pointer;padding:0.5rem 1rem;';
         el.textContent = action;
-        if (action === 'remove' && this.props.handleDeleteChat) {
-          el.addEventListener('click', () => this.props.handleDeleteChat());
-        }
+        el.dataset.action = action;
         children.push(el);
       });
     }
@@ -28,6 +26,17 @@ export class ChatMenuView extends BaseView {
     const menu = new ListMenuView({ menuIcon, children });
     this.element.appendChild(menu.render());
     this.children.push(menu);
+  }
+
+  bindEvents() {
+    if (this.props.isMutable && this.props.handleDeleteChat) {
+      const handler = (e) => {
+        const actionEl = e.target.closest('[data-action="remove"]');
+        if (actionEl) this.props.handleDeleteChat();
+      };
+      this.element.addEventListener('click', handler);
+      this.autoDispose(() => this.element.removeEventListener('click', handler));
+    }
   }
 }
 

@@ -93,7 +93,9 @@ export class UserProfileContainerView extends BaseView {
       const signoutBtn = document.createElement('div');
       signoutBtn.style.cssText = 'padding:0;width:2.5rem;height:2.5rem;display:flex;box-sizing:border-box;align-items:center;justify-content:center;border-radius:50%;background:#f5f5f5;cursor:pointer;';
       signoutBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
-      signoutBtn.addEventListener('click', () => emit(EVENT.ROUTE_NAVIGATE, '/signout'));
+      const signoutHandler = () => emit(EVENT.ROUTE_NAVIGATE, '/signout');
+      signoutBtn.addEventListener('click', signoutHandler);
+      this.autoDispose(() => signoutBtn.removeEventListener('click', signoutHandler));
       follows.element.appendChild(signoutBtn);
 
       const controls = new ProfileControlsView();

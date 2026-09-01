@@ -25,7 +25,9 @@ export class PassInputView extends BaseView {
 
   bindEvents() {
     if (this.props.handleChange) {
-      this.element.addEventListener('change', (e) => this.props.handleChange(e));
+      const handler = (e) => this.props.handleChange(e);
+      this.element.addEventListener('change', handler);
+      this.autoDispose(() => this.element.removeEventListener('change', handler));
     }
   }
 }

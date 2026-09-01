@@ -36,13 +36,15 @@ export class ModalStyledView extends BaseView {
 
   bindEvents() {
     if (!this.props.isOpen || !this.props.onClose) return;
+    const backdrop = this.$('.modal__backdrop');
     const onClose = this.props.onClose;
-    this.$('.modal__backdrop').addEventListener('click', onClose);
+    backdrop.addEventListener('click', onClose);
+    this.autoDispose(() => backdrop.removeEventListener('click', onClose));
   }
 }
 
 export function ModalStyled(props) {
-  const instance = new ModalStyledView(props);
+  let instance = new ModalStyledView(props);
   return {
     mount(container) {
       const el = instance.render();

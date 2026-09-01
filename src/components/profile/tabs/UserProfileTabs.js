@@ -44,7 +44,7 @@ export class UserProfileTabsView extends BaseView {
   }
 
   bindEvents() {
-    this.element.addEventListener('click', (e) => {
+    const handler = (e) => {
       const btn = e.target.closest('[data-action="tab"]');
       if (!btn) return;
       const tabId = btn.dataset.tabId;
@@ -57,7 +57,9 @@ export class UserProfileTabsView extends BaseView {
       btn.style.color = '#000';
       btn.style.borderBottomColor = '#000';
       this._renderPanel(tabId);
-    });
+    };
+    this.element.addEventListener('click', handler);
+    this.autoDispose(() => this.element.removeEventListener('click', handler));
   }
 
   _renderPanel(tabId) {

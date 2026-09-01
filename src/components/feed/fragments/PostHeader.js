@@ -14,8 +14,6 @@ export class PostHeaderView extends BaseView {
   }
 
   mountChildren() {
-    this.element.addEventListener('click', (e) => e.stopPropagation());
-
     const userCard = new UserCardView({ userId: this.props.post?.userId });
     this.element.appendChild(userCard.render());
     this.children.push(userCard);
@@ -31,6 +29,12 @@ export class PostHeaderView extends BaseView {
         this.element.appendChild(child);
       }
     });
+  }
+
+  bindEvents() {
+    const handler = (e) => e.stopPropagation();
+    this.element.addEventListener('click', handler);
+    this.autoDispose(() => this.element.removeEventListener('click', handler));
   }
 }
 

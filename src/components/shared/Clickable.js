@@ -29,7 +29,9 @@ export class ClickableView extends BaseView {
 
   bindEvents() {
     if (this.props.handleClick) {
-      this.element.addEventListener('click', (e) => this.props.handleClick(e));
+      const handler = (e) => this.props.handleClick(e);
+      this.element.addEventListener('click', handler);
+      this.autoDispose(() => this.element.removeEventListener('click', handler));
     }
   }
 }

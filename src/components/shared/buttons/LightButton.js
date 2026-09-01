@@ -23,7 +23,9 @@ export class LightButtonView extends BaseView {
 
   bindEvents() {
     if (this.props.handleClick) {
-      this.element.addEventListener('click', () => this.props.handleClick());
+      const handler = () => this.props.handleClick();
+      this.element.addEventListener('click', handler);
+      this.autoDispose(() => this.element.removeEventListener('click', handler));
     }
   }
 }

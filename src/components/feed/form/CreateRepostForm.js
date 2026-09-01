@@ -34,7 +34,7 @@ export class CreateRepostFormView extends BaseView {
     if (!this._formData) return;
 
     const modal = this.$('.create-repost-form__modal');
-    modal.addEventListener('click', (e) => e.stopPropagation());
+    this._modalEl = modal;
 
     const { signedUser, repostData, addRepost, handleChange, handleSubmit } = this._formData;
 
@@ -53,6 +53,13 @@ export class CreateRepostFormView extends BaseView {
     const controls = new FormControlsView({ isLoading: addRepost?.isPending, isDisabled: !repostData.text, handleSubmit });
     modal.appendChild(controls.render());
     this.children.push(controls);
+  }
+
+  bindEvents() {
+    if (!this._modalEl) return;
+    const handler = (e) => e.stopPropagation();
+    this._modalEl.addEventListener('click', handler);
+    this.autoDispose(() => this._modalEl.removeEventListener('click', handler));
   }
 }
 

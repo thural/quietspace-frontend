@@ -16,7 +16,9 @@ export class HiddenFileInputView extends BaseView {
   mountChildren() {
     const fileInput = this.$('.hidden-file-input__file');
     if (this.props.onFileChange) {
-      fileInput.addEventListener('change', (e) => this.props.onFileChange(e));
+      const handler = (e) => this.props.onFileChange(e);
+      fileInput.addEventListener('change', handler);
+      this.autoDispose(() => fileInput.removeEventListener('change', handler));
     }
 
     if (this.props.Component) {

@@ -16,8 +16,6 @@ export class ReplyInputView extends BaseView {
   }
 
   mountChildren() {
-    this.element.addEventListener('click', (e) => e.stopPropagation());
-
     if (this.props.isWithAvatar) {
       const avatar = new UserAvatarPhotoView({ userId: this.props.userId, size: '2rem' });
       this.element.appendChild(avatar.render());
@@ -37,6 +35,12 @@ export class ReplyInputView extends BaseView {
     this.children.push(emoji);
 
     this.element.appendChild(formWrapper);
+  }
+
+  bindEvents() {
+    const handler = (e) => e.stopPropagation();
+    this.element.addEventListener('click', handler);
+    this.autoDispose(() => this.element.removeEventListener('click', handler));
   }
 }
 

@@ -38,7 +38,6 @@ export class BatchSendFormView extends BaseView {
     const { handleUserSelect, handleMessageChange, handleSend } = formData;
 
     Object.assign(this.element.style, connectionStyles.container);
-    this.element.addEventListener('click', (e) => e.stopPropagation());
 
     if (fetchUserQuery?.isPending) {
       const loader = new LoaderStyledView();
@@ -83,6 +82,12 @@ export class BatchSendFormView extends BaseView {
     this.children.push(btn);
 
     return this.element;
+  }
+
+  bindEvents() {
+    const handler = (e) => e.stopPropagation();
+    this.element.addEventListener('click', handler);
+    this.autoDispose(() => this.element.removeEventListener('click', handler));
   }
 }
 

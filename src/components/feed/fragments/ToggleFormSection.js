@@ -28,13 +28,18 @@ export class ToggleFormSectionView extends BaseView {
     this.$('.toggle-form-section__avatar').appendChild(avatar.render());
     this.children.push(avatar);
 
-    if (this.props.handleClick) {
-      this.$('.toggle-form-section__input').addEventListener('click', () => this.props.handleClick());
-    }
-
     const button = new LightButtonView({ name: 'post', handleClick: this.props.handleClick });
     row.appendChild(button.render());
     this.children.push(button);
+  }
+
+  bindEvents() {
+    if (this.props.handleClick) {
+      const input = this.$('.toggle-form-section__input');
+      const handler = () => this.props.handleClick();
+      input.addEventListener('click', handler);
+      this.autoDispose(() => input.removeEventListener('click', handler));
+    }
   }
 }
 

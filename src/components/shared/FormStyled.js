@@ -32,6 +32,7 @@ export class FormStyledView extends BaseView {
     if (this.props.onSubmit) {
       const handler = (e) => { e.preventDefault(); this.props.onSubmit(e); };
       this.element.addEventListener('submit', handler);
+      this.autoDispose(() => this.element.removeEventListener('submit', handler));
     }
   }
 }

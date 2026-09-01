@@ -42,10 +42,17 @@ export class PollFormView extends BaseView {
     const removeBtn = document.createElement('div');
     removeBtn.textContent = 'remove poll';
     removeBtn.style.cssText = 'cursor:pointer;color:#666;';
-    if (this.props.togglePoll) {
-      removeBtn.addEventListener('click', () => this.props.togglePoll());
-    }
+    removeBtn.dataset.action = 'remove-poll';
     this.element.appendChild(removeBtn);
+  }
+
+  bindEvents() {
+    if (this.props.togglePoll) {
+      const btn = this.$('[data-action="remove-poll"]');
+      const handler = () => this.props.togglePoll();
+      btn.addEventListener('click', handler);
+      this.autoDispose(() => btn.removeEventListener('click', handler));
+    }
   }
 }
 

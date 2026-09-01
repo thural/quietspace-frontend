@@ -94,7 +94,7 @@ export class NotificationContainerView extends BaseView {
   }
 
   bindEvents() {
-    this.element.addEventListener('click', (e) => {
+    const handler = (e) => {
       const btn = e.target.closest('[data-action="notification-tab"]');
       if (!btn) return;
       const tabValue = btn.dataset.tabValue;
@@ -107,7 +107,9 @@ export class NotificationContainerView extends BaseView {
       btn.style.background = 'rgba(32, 32, 32, 1)';
       btn.style.color = '#fff';
       emit(EVENT.ROUTE_NAVIGATE, tabValue);
-    });
+    };
+    this.element.addEventListener('click', handler);
+    this.autoDispose(() => this.element.removeEventListener('click', handler));
   }
 }
 

@@ -25,9 +25,11 @@ export class OverlayWithStoreView extends BaseView {
     const { data: viewState, setViewData } = viewStore.getState();
     const active = this.props.closable !== undefined && this.props.closable !== null;
     if (active) {
-      this.element.addEventListener('click', () => {
+      const handler = () => {
         setViewData(viewState, { overlay: false, ...this.props.closable });
-      });
+      };
+      this.element.addEventListener('click', handler);
+      this.autoDispose(() => this.element.removeEventListener('click', handler));
     }
   }
 }

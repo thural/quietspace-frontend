@@ -49,13 +49,19 @@ export class MessageBoxView extends BaseView {
     tracker.attach();
     this.autoDispose(() => tracker.detach());
 
-    this.element.addEventListener('mouseover', () => {
+    const mouseoverHandler = () => {
       this._isHovering = true;
       if (this._deleteEl) this._deleteEl.style.display = this.props.message.senderId === this._user.id ? 'block' : 'none';
-    });
-    this.element.addEventListener('mouseout', () => {
+    };
+    const mouseoutHandler = () => {
       this._isHovering = false;
       if (this._deleteEl) this._deleteEl.style.display = 'none';
+    };
+    this.element.addEventListener('mouseover', mouseoverHandler);
+    this.element.addEventListener('mouseout', mouseoutHandler);
+    this.autoDispose(() => {
+      this.element.removeEventListener('mouseover', mouseoverHandler);
+      this.element.removeEventListener('mouseout', mouseoutHandler);
     });
   }
 }

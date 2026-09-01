@@ -38,9 +38,15 @@ export class OverlayView extends BaseView {
 
   bindEvents() {
     if (!this.props.isOpen || !this.props.onClose) return;
+    const backdrop = this.$('.overlay__backdrop');
+    const closeBtn = this.$('.overlay__close');
     const onClose = this.props.onClose;
-    this.$('.overlay__backdrop').addEventListener('click', onClose);
-    this.$('.overlay__close').addEventListener('click', onClose);
+    backdrop.addEventListener('click', onClose);
+    closeBtn.addEventListener('click', onClose);
+    this.autoDispose(() => {
+      backdrop.removeEventListener('click', onClose);
+      closeBtn.removeEventListener('click', onClose);
+    });
   }
 }
 
