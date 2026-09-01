@@ -1,19 +1,43 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
-const scopedSubs = [];
-
-const authState = { isAuthenticated: true };
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  },
+}));
 
 jest.unstable_mockModule('@/services/store/zustand.js', () => ({
-  useAuthStore: { getState: jest.fn(() => authState) },
+  useAuthStore: { getState: jest.fn(() => ({ isAuthenticated: true })) },
 }));
 
 jest.unstable_mockModule('@/components/navbar/base/NavItem.js', () => ({
-  NavItemView: class { render() { this.element = document.createElement('div'); return this.element; } destroy() {} },
+  NavItemView: class {
+    constructor(props) { this.props = props || {}; this.element = document.createElement('div'); }
+    render() { return this.element; }
+    destroy() {}
+  },
 }));
 
 jest.unstable_mockModule('@/components/navbar/menu/NavMenu.js', () => ({
-  NavMenuView: class { render() { this.element = document.createElement('div'); return this.element; } destroy() {} },
+  NavMenuView: class {
+    constructor(props) { this.props = props || {}; this.element = document.createElement('div'); }
+    render() { return this.element; }
+    destroy() {}
+  },
 }));
 
 jest.unstable_mockModule('@/services/hook/navbar/notificationService.js', () => ({
@@ -29,31 +53,58 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   emit: jest.fn(),
   EVENT: { USER_LOGIN: 'app:user:login', USER_LOGOUT: 'app:user:logout' },
   createScopedEmitter: () => ({
-    on: (event, handler) => { scopedSubs.push({ event, handler }); return jest.fn(); },
+    on: jest.fn(),
     destroy: jest.fn(),
   }),
 }));
 
-const { EVENT } = await import('@/core/EventBus');
-const { NavbarView } = await import('@/components/navbar/Navbar.js');
+jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
+  ErrorComponentView: class {
+    constructor() { this.element = document.createElement('div'); }
+    render() { return this.element; }
+    destroy() {}
+  },
+}));
 
-describe('NavbarView auth-driven visibility', () => {
-  beforeEach(() => { scopedSubs.length = 0; });
+const { EVENT, createScopedEmitter } = await import('@/core/EventBus');
+const { NavbarPresenter } = await import('@/components/navbar/NavbarPresenter.js');
 
-  it('hides on USER_LOGOUT', () => {
-    const navbar = new NavbarView();
-    navbar.render();
-    const loginHandler = scopedSubs.find(s => s.event === EVENT.USER_LOGIN)?.handler;
-    const logoutHandler = scopedSubs.find(s => s.event === EVENT.USER_LOGOUT)?.handler;
-    expect(loginHandler).toBeDefined();
-    expect(logoutHandler).toBeDefined();
+describe('NavbarPresenter auth-driven visibility', () => {
+  let scopedSubs;
 
-    logoutHandler({ detail: {} });
-    expect(navbar.element.style.display).toBe('none');
+  beforeEach(() => {
+    scopedSubs = [];
+  });
 
-    loginHandler({ detail: {} });
-    expect(navbar.element.style.display).toBe('flex');
+  it('sets authenticated state from init', () => {
+    const mockView = {
+      setAuthenticated: jest.fn(),
+      setError: jest.fn(),
+      getBadge: jest.fn(() => ({ mount: jest.fn(), destroy: jest.fn() })),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
 
-    navbar.destroy();
+    const presenter = new NavbarPresenter(mockView);
+    presenter.onInit({ isAuthenticated: true });
+
+    expect(mockView.setAuthenticated).toHaveBeenCalledWith(true);
+    presenter.destroy();
+  });
+
+  it('_setAuthenticated updates state', () => {
+    const mockView = {
+      setAuthenticated: jest.fn(),
+      getBadge: jest.fn(() => ({ mount: jest.fn(), destroy: jest.fn() })),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
+
+    const presenter = new NavbarPresenter(mockView);
+    presenter.onInit({ isAuthenticated: false });
+    presenter._setAuthenticated(true);
+
+    expect(mockView.setAuthenticated).toHaveBeenCalledWith(true);
+    presenter.destroy();
   });
 });

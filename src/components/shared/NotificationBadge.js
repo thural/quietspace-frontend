@@ -1,33 +1,22 @@
 import { BaseView } from '@/core/BaseView';
-import { on, EVENT, createScopedEmitter } from '@/core/EventBus';
 
 /**
- * NotificationBadgeView - Unread-notification count badge driven entirely by
- * EventBus subscriptions. Increments on NOTIFICATION_RECEIVED, decrements on
- * NOTIFICATION_READ, and resets on USER_LOGOUT.
+ * NotificationBadgeView - Unread-notification count badge (dumb view)
+ * All business logic handled by NotificationBadgePresenter.
  */
 export class NotificationBadgeView extends BaseView {
   constructor() {
     super();
     this._count = 0;
-    this._scoped = createScopedEmitter();
-    this._scoped.on(EVENT.NOTIFICATION_RECEIVED, () => {
-      this._count++;
-      this._render();
-    });
-    this._scoped.on(EVENT.NOTIFICATION_READ, () => {
-      if (this._count > 0) this._count--;
-      this._render();
-    });
-    this._scoped.on(EVENT.USER_LOGOUT, () => {
-      this._count = 0;
-      this._render();
-    });
-    this.autoDispose(() => this._scoped.destroy());
   }
 
   template() {
     return `<span class="notification-badge"></span>`;
+  }
+
+  setCount(count) {
+    this._count = count;
+    this._render();
   }
 
   mountChildren() {

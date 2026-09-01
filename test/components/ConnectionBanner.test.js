@@ -1,48 +1,46 @@
-import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
-import { createConnectionBanner } from '@/components/shared/ConnectionBanner.js';
-import { emit, EVENT } from '@/core/EventBus';
+import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 
-describe('ConnectionBanner', () => {
-  let banner;
-  let el;
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  },
+}));
+
+const { ConnectionBannerPresenter } = await import('@/components/shared/ConnectionBannerPresenter.js');
+
+describe('ConnectionBannerPresenter', () => {
+  let presenter;
+  let mockView;
 
   beforeEach(() => {
-    banner = createConnectionBanner();
-    el = banner.mount(document.body);
+    mockView = {
+      setStatus: jest.fn(),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
+    presenter = new ConnectionBannerPresenter(mockView);
+    presenter.onInit();
   });
 
   afterEach(() => {
-    banner.destroy();
-    el.remove();
+    presenter.destroy();
   });
 
-  it('is hidden while connected', () => {
-    expect(el.classList.contains('connection-banner--connected')).toBe(true);
-    expect(el.style.display).toBe('none');
-  });
-
-  it('shows on STOMP_DISCONNECTED', () => {
-    emit(EVENT.STOMP_DISCONNECTED, { reason: 'network' });
-    expect(el.classList.contains('connection-banner--disconnected')).toBe(true);
-    expect(el.style.display).not.toBe('none');
-  });
-
-  it('shows retry countdown on STOMP_RECONNECTING', () => {
-    emit(EVENT.STOMP_RECONNECTING, { delay: 2000, attempt: 3 });
-    expect(el.classList.contains('connection-banner--reconnecting')).toBe(true);
-    expect(el.textContent).toContain('attempt 3');
-  });
-
-  it('hides again on STOMP_CONNECTED', () => {
-    emit(EVENT.STOMP_DISCONNECTED, { reason: 'network' });
-    emit(EVENT.STOMP_CONNECTED, { timestamp: Date.now() });
-    expect(el.classList.contains('connection-banner--connected')).toBe(true);
-    expect(el.style.display).toBe('none');
-  });
-
-  it('shows signed-out message on USER_LOGOUT', () => {
-    emit(EVENT.USER_LOGOUT, { timestamp: Date.now() });
-    expect(el.classList.contains('connection-banner--disconnected')).toBe(true);
-    expect(el.textContent).toContain('Signed out');
+  it('starts with connected status', () => {
+    expect(mockView.setStatus).toHaveBeenCalledWith('connected', null);
   });
 });

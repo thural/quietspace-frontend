@@ -1,11 +1,15 @@
 import { BaseView } from '@/core/BaseView';
 
 /**
- * OverlayView - A full-screen overlay with close button
+ * OverlayView - A full-screen overlay with close button (dumb view)
+ * All business logic handled by OverlayPresenter.
  */
 export class OverlayView extends BaseView {
   constructor({ isOpen = false, onClose = null, children = [] } = {}) {
     super({ isOpen, onClose, children });
+    this._isOpen = isOpen;
+    this._onClose = onClose;
+    this._children = children;
   }
 
   template() {
@@ -19,8 +23,20 @@ export class OverlayView extends BaseView {
     `;
   }
 
+  setIsOpen(isOpen) {
+    this._isOpen = isOpen;
+  }
+
+  setOnClose(onClose) {
+    this._onClose = onClose;
+  }
+
+  setChildren(children) {
+    this._children = children;
+  }
+
   render() {
-    if (!this.props.isOpen) {
+    if (!this._isOpen) {
       this.element = document.createElement('div');
       return this.element;
     }
@@ -28,24 +44,22 @@ export class OverlayView extends BaseView {
   }
 
   mountChildren() {
-    if (!this.props.isOpen) return;
     const contentEl = this.$('.overlay__content');
-    const childArray = Array.isArray(this.props.children) ? this.props.children : [this.props.children];
+    const childArray = Array.isArray(this._children) ? this._children : [this._children];
     childArray.forEach(child => {
       if (child instanceof HTMLElement) contentEl.appendChild(child);
     });
   }
 
   bindEvents() {
-    if (!this.props.isOpen || !this.props.onClose) return;
+    if (!this._isOpen || !this._onClose) return;
     const backdrop = this.$('.overlay__backdrop');
     const closeBtn = this.$('.overlay__close');
-    const onClose = this.props.onClose;
-    backdrop.addEventListener('click', onClose);
-    closeBtn.addEventListener('click', onClose);
+    backdrop.addEventListener('click', this._onClose);
+    closeBtn.addEventListener('click', this._onClose);
     this.autoDispose(() => {
-      backdrop.removeEventListener('click', onClose);
-      closeBtn.removeEventListener('click', onClose);
+      backdrop.removeEventListener('click', this._onClose);
+      closeBtn.removeEventListener('click', this._onClose);
     });
   }
 }

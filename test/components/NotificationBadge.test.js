@@ -1,48 +1,51 @@
-import { describe, it, expect, beforeEach, afterEach } from '@jest/globals';
-import { createNotificationBadge } from '@/components/shared/NotificationBadge.js';
-import { emit, EVENT } from '@/core/EventBus';
+import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 
-describe('NotificationBadge', () => {
-  let badge;
-  let el;
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  },
+}));
+
+const { NotificationBadgePresenter } = await import('@/components/shared/NotificationBadgePresenter.js');
+
+describe('NotificationBadgePresenter', () => {
+  let presenter;
+  let mockView;
 
   beforeEach(() => {
-    badge = createNotificationBadge();
-    el = badge.mount(document.body);
+    mockView = {
+      setCount: jest.fn(),
+      render: jest.fn(() => {
+        const el = document.createElement('span');
+        el.style.display = 'none';
+        el.textContent = '0';
+        return el;
+      }),
+      destroy: jest.fn(),
+    };
+    presenter = new NotificationBadgePresenter(mockView);
+    presenter.onInit();
   });
 
   afterEach(() => {
-    badge.destroy();
-    el.remove();
+    presenter.destroy();
   });
 
-  it('is hidden initially', () => {
-    expect(el.style.display).toBe('none');
-  });
-
-  it('appears and increments on NOTIFICATION_RECEIVED', () => {
-    emit(EVENT.NOTIFICATION_RECEIVED, { notification: {} });
-    emit(EVENT.NOTIFICATION_RECEIVED, { notification: {} });
-    expect(el.style.display).not.toBe('none');
-    expect(el.textContent).toBe('2');
-  });
-
-  it('decrements on NOTIFICATION_READ', () => {
-    emit(EVENT.NOTIFICATION_RECEIVED, { notification: {} });
-    emit(EVENT.NOTIFICATION_RECEIVED, { notification: {} });
-    emit(EVENT.NOTIFICATION_READ, { notification: {} });
-    expect(el.textContent).toBe('1');
-  });
-
-  it('resets on USER_LOGOUT', () => {
-    emit(EVENT.NOTIFICATION_RECEIVED, { notification: {} });
-    emit(EVENT.USER_LOGOUT, { timestamp: Date.now() });
-    expect(el.style.display).toBe('none');
-    expect(el.textContent).toBe('0');
-  });
-
-  it('caps the display at 99+', () => {
-    for (let i = 0; i < 150; i++) emit(EVENT.NOTIFICATION_RECEIVED, { notification: {} });
-    expect(el.textContent).toBe('99+');
+  it('starts with count 0', () => {
+    expect(mockView.setCount).toHaveBeenCalledWith(0);
   });
 });

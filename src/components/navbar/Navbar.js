@@ -1,9 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { NavItemView } from './base/NavItem.js';
 import { NavMenuView } from './menu/NavMenu.js';
-import notificationService from '@/services/hook/navbar/notificationService.js';
-import { createNotificationBadge } from '@/components/shared/NotificationBadge.js';
-import { EVENT, createScopedEmitter } from '@/core/EventBus';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 
 const icons = {
   home: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>',
@@ -21,28 +19,6 @@ const icons = {
 export class NavbarView extends BaseView {
   constructor({ isAuthenticated = false } = {}) {
     super({ isAuthenticated });
-    this._error = null;
-    this._isAuthenticated = isAuthenticated;
-    this._badge = createNotificationBadge();
-    this.autoDispose(() => this._badge.destroy());
-    try {
-      this._data = notificationService();
-    } catch (error) {
-      this._error = error;
-    }
-
-    // Show/hide the navbar in response to auth events, no prop drilling.
-    this._scoped = createScopedEmitter();
-    this._scoped.on(EVENT.USER_LOGIN, () => this._setAuthenticated(true));
-    this._scoped.on(EVENT.USER_LOGOUT, () => this._setAuthenticated(false));
-    this.autoDispose(() => this._scoped.destroy());
-  }
-
-  _setAuthenticated(isAuthenticated) {
-    this._isAuthenticated = isAuthenticated;
-    if (this.element) {
-      this.element.style.display = isAuthenticated ? 'flex' : 'none';
-    }
   }
 
   template() {
@@ -53,10 +29,34 @@ export class NavbarView extends BaseView {
     </div>`;
   }
 
+  setError(error) {
+    if (error) {
+      this.element.textContent = `Error loading navbar: ${error.message || error}`;
+    }
+  }
+
+  setAuthenticated(isAuthenticated) {
+    if (!isAuthenticated) {
+      this.element.style.display = 'none';
+    }
+  }
+
   mountChildren() {
     if (this._error) {
-      this.element.textContent = `Error loading navbar: ${this._error.message}`;
+      this.setError(this._error);
       return;
+    }
+  }
+
+  render() {
+    this.element = document.createElement('div');
+    const templateEl = document.createElement('template');
+    templateEl.innerHTML = this.template().trim();
+    this.element = templateEl.content.firstElementChild;
+
+    if (this._error) {
+      this.setError(this._error);
+      return this.element;
     }
 
     const nav = this.element.querySelector('nav');
@@ -74,7 +74,7 @@ export class NavbarView extends BaseView {
       nav.appendChild(navItem.render());
       this.children.push(navItem);
       if (item.linkTo === '/notification/all') {
-        this._badge.mount(navItem.element);
+        this.presenter.getBadge().mount(navItem.element);
       }
     });
 
@@ -83,10 +83,13 @@ export class NavbarView extends BaseView {
     menuWrapper.appendChild(menu.render());
     this.children.push(menu);
 
-    if (!this._isAuthenticated) {
-      this.element.style.display = 'none';
-    }
+    this.mountChildren();
+    this.bindEvents();
+
+    return this.element;
   }
+
+  bindEvents() {}
 }
 
 export function Navbar() {

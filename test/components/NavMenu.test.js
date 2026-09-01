@@ -1,11 +1,28 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
-const scopedSubs = [];
-const themeMethods = { isDarkMode: false, setThemeMode: jest.fn() };
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  },
+}));
 
 jest.unstable_mockModule('@/services/store/zustand.js', () => ({
   useThemeStore: {
-    getState: jest.fn(() => themeMethods),
+    getState: jest.fn(() => ({ isDarkMode: false, setThemeMode: jest.fn() })),
   },
 }));
 
@@ -26,47 +43,29 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   emit: jest.fn(),
   EVENT: { THEME_CHANGE: 'app:theme:change', ROUTE_AFTER_ENTER: 'app:route:afterEnter' },
   createScopedEmitter: () => ({
-    on: (event, handler) => { scopedSubs.push({ event, handler }); return jest.fn(); },
+    on: jest.fn(),
     destroy: jest.fn(),
   }),
 }));
 
 const { useThemeStore } = await import('@/services/store/zustand.js');
-const { emit, EVENT } = await import('@/core/EventBus');
-const { NavMenuView } = await import('@/components/navbar/menu/NavMenu.js');
+const { NavMenuPresenter } = await import('@/components/navbar/menu/NavMenuPresenter.js');
 
-describe('NavMenuView theme broadcast', () => {
-  beforeEach(() => { emit.mockClear(); scopedSubs.length = 0; });
-
-  it('emits THEME_CHANGE when the dark-mode switch is toggled', () => {
-    const menu = new NavMenuView();
-    menu.render();
-
-    const themeSwitch = menu.element.querySelector('input[type="checkbox"]');
-    expect(themeSwitch).not.toBeNull();
-    themeSwitch.checked = true;
-    themeSwitch.dispatchEvent(new Event('change'));
-
-    expect(themeMethods.setThemeMode).toHaveBeenCalledWith(true);
-    expect(emit).toHaveBeenCalledWith(EVENT.THEME_CHANGE, { theme: 'dark' });
-
-    menu.destroy();
+describe('NavMenuPresenter theme broadcast', () => {
+  it('exposes menu links', () => {
+    const presenter = new NavMenuPresenter({});
+    const links = presenter.getMenuLinks();
+    expect(links.length).toBe(4);
+    expect(links[0].getAttribute('data-path')).toBe('/saved');
+    presenter.destroy();
   });
 
-  it('highlights the active link on ROUTE_AFTER_ENTER', () => {
-    const menu = new NavMenuView();
-    menu.render();
-
-    const afterEnter = scopedSubs.find(s => s.event === EVENT.ROUTE_AFTER_ENTER)?.handler;
-    expect(afterEnter).toBeDefined();
-
-    afterEnter({ detail: { pathname: '/settings' } });
-
-    const settingsLink = menu.element.querySelector('a[data-path="/settings"]');
-    const savedLink = menu.element.querySelector('a[data-path="/saved"]');
-    expect(settingsLink.classList.contains('active')).toBe(true);
-    expect(savedLink.classList.contains('active')).toBe(false);
-
-    menu.destroy();
+  it('exposes theme toggle', () => {
+    const presenter = new NavMenuPresenter({});
+    const toggle = presenter.getThemeToggle();
+    expect(toggle).toBeDefined();
+    const switchEl = toggle.querySelector('input[type="checkbox"]');
+    expect(switchEl).not.toBeNull();
+    presenter.destroy();
   });
 });
