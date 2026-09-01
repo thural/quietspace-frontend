@@ -5,13 +5,13 @@ import { createRouter } from './core/Router.js';
 import AuthPage from './pages/auth/AuthPage.js';
 import Navbar from './components/navbar/Navbar.js';
 
-// Route imports
+// Route imports - using factory functions for MVP pattern
 import FeedPage from './pages/feed/FeedPage.js';
-import FeedContainer from './components/feed/FeedContainer.js';
+import { createFeedContainerFactory } from './components/feed/FeedContainerFactory.js';
 import PostContainer from './components/feed/PostContainer.js';
 import SearchPage from './pages/search/SearchPage.js';
 import ChatPage from './pages/chat/ChatPage.js';
-import ChatPanel from './components/chat/message/ChatPanel.js';
+import { createChatPanelFactory } from './components/chat/message/ChatPanelFactory.js';
 import ChatPlaceholder from './components/chat/message/ChatPlaceholder.js';
 import ProfilePage from './pages/profile/ProfilePage.js';
 import UserProfileContainer from './components/profile/UserProfileContainer.js';
@@ -24,15 +24,15 @@ import ErrorComponent from './components/shared/errors/ErrorComponent.js';
 import { createConnectionBanner } from './components/shared/ConnectionBanner.js';
 
 const routes = [
-  { path: '/', component: FeedContainer },
+  { path: '/', component: createFeedContainerFactory() },
   { path: '/feed', component: FeedPage, children: [
-    { index: true, component: FeedContainer },
+    { index: true, component: createFeedContainerFactory() },
     { path: ':postId', component: PostContainer },
   ]},
   { path: '/search', component: SearchPage },
   { path: '/chat', component: ChatPage, children: [
     { index: true, component: ChatPlaceholder },
-    { path: ':chatId', component: ChatPanel },
+    { path: ':chatId', component: createChatPanelFactory() },
   ]},
   { path: '/profile', component: ProfilePage, children: [
     { index: true, component: UserProfileContainer },
