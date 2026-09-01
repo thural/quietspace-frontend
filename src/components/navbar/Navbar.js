@@ -46,10 +46,10 @@ export class NavbarView extends BaseView {
   }
 
   template() {
-    return `<div class="navbar" style="display:flex;flex-direction:column;align-items:center;padding:1rem;background:#fafafa;border-right:1px solid #dcdcdc;height:100vh;position:sticky;top:0;">
-      <h1 style="margin:0 0 1rem;font-size:1.5rem;">QS</h1>
-      <nav style="display:flex;flex-direction:column;gap:0.5rem;width:100%;"></nav>
-      <div class="navbar-item menu" style="margin-top:auto;"></div>
+    return `<div class="navbar">
+      <h1 class="navbar__logo">QS</h1>
+      <nav class="navbar__items"></nav>
+      <div class="navbar__bottom navbar__item menu"></div>
     </div>`;
   }
 
