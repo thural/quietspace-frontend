@@ -2,16 +2,20 @@ import { BaseView } from '@/core/BaseView';
 import { PostCardView } from './PostCard';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { PostSkeletonView } from '@/components/shared/PostSkeleton';
-import { getLatestComment as useGetLatestComment } from '@/services/data/useCommentData';
-import { getUserById as useGetUserById } from '@/services/data/useUserData';
 import CommentBox from '../comment/Comment';
 
 /**
  * PostReplyCardView - Post with latest comment
+ * Dumb UI view that only handles DOM rendering.
+ * Business logic is delegated to PostReplyCardPresenter.
  */
 export class PostReplyCardView extends BaseView {
   constructor({ post = null, userId = null } = {}) {
     super({ post, userId });
+    this._user = null;
+    this._comment = null;
+    this._isLoading = true;
+    this._error = null;
   }
 
   template() {
@@ -21,39 +25,41 @@ export class PostReplyCardView extends BaseView {
   render() {
     this.element = document.createElement('div');
 
-    try {
-      if (!this.props.userId) throw new Error('userId is undefined');
-      if (!this.props.post) throw new Error('post is undefined');
-
-      const userData = useGetUserById(this.props.userId);
-      const commentData = useGetLatestComment(this.props.userId, this.props.post.id);
-
-      if (userData.isError) throw userData.error;
-      if (commentData.isError) throw commentData.error;
-
-      const { data: user, isLoading: isUserLoading } = userData;
-      const { data: comment, isLoading: isCommentLoading } = commentData;
-
-      if (isCommentLoading || isUserLoading || !user || !comment) {
-        const skeleton = new PostSkeletonView();
-        this.element.appendChild(skeleton.render());
-        this.children.push(skeleton);
-      } else {
-        const postCard = new PostCardView({ post: this.props.post, isMenuHidden: true });
-        this.element.appendChild(postCard.render());
-        this.children.push(postCard);
-
-        const commentBox = new CommentBox({ comment });
-        this.element.appendChild(commentBox.render());
-        this.children.push(commentBox);
-      }
-    } catch (error) {
-      const err = new ErrorComponentView({ message: error.message });
+    if (this._error) {
+      const err = new ErrorComponentView({ message: this._error.message });
       this.element.appendChild(err.render());
       this.children.push(err);
+    } else if (this._isLoading) {
+      const skeleton = new PostSkeletonView();
+      this.element.appendChild(skeleton.render());
+      this.children.push(skeleton);
+    } else {
+      const postCard = new PostCardView({ post: this.props.post, isMenuHidden: true });
+      this.element.appendChild(postCard.render());
+      this.children.push(postCard);
+
+      const commentBox = new CommentBox({ comment: this._comment });
+      this.element.appendChild(commentBox.render());
+      this.children.push(commentBox);
     }
 
     return this.element;
+  }
+
+  setUser(user) {
+    this._user = user;
+  }
+
+  setComment(comment) {
+    this._comment = comment;
+  }
+
+  setLoading(isLoading) {
+    this._isLoading = isLoading;
+  }
+
+  setError(error) {
+    this._error = error;
   }
 }
 
