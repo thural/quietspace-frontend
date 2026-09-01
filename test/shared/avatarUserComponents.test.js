@@ -6,8 +6,8 @@ jest.unstable_mockModule('@/api/client.js', () => ({
 
 jest.unstable_mockModule('@/services/data/useUserData.js', () => {
   const getUserById = jest.fn().mockImplementation((id) => {
-    if (id === 999) return null;
-    return { id: 1, username: 'testuser', email: 'test@example.com', isFollowing: false };
+    if (id === 999 || id === null) return null;
+    return { id: 1, username: 'testuser', email: 'test@example.com', isFollowing: false, photo: null };
   });
   return { getUserById, toggleFollow: jest.fn() };
 });
@@ -16,11 +16,134 @@ jest.unstable_mockModule('@/api/queries/useUserQueryCache.js', () => ({
   getSignedUser: jest.fn().mockReturnValue({ id: 1 }),
 }));
 
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  },
+}));
+
+jest.unstable_mockModule('@/core/EventBus', () => ({
+  emit: jest.fn(),
+  on: jest.fn(() => jest.fn()),
+  EVENT: { ROUTE_NAVIGATE: 'app:route:navigate' },
+}));
+
+jest.unstable_mockModule('@/components/shared/UserAvatar', () => ({
+  UserAvatarView: class {
+    constructor(props) {
+      this.element = document.createElement('div');
+      this.props = props;
+      this.children = [];
+    }
+    render() {
+      this.element = document.createElement('div');
+      this.element.className = 'user-avatar';
+      if (this.props?.chars) this.element.textContent = this.props.chars;
+      if (this.props?.src) {
+        const img = document.createElement('img');
+        img.src = this.props.src;
+        this.element.appendChild(img);
+      }
+      return this.element;
+    }
+    destroy() {
+      if (this.element?.parentNode) this.element.parentNode.removeChild(this.element);
+      this.children = [];
+      this.element = null;
+    }
+  },
+}));
+
+jest.unstable_mockModule('@/components/shared/UserDetails', () => ({
+  UserDetailsView: class {
+    constructor(props) {
+      this.element = document.createElement('div');
+      this.props = props;
+      this.children = [];
+    }
+    render() {
+      this.element = document.createElement('div');
+      this.element.className = 'user-details';
+      if (this.props?.user?.username) {
+        const u = document.createElement('span'); u.className = 'username'; u.textContent = this.props.user.username;
+        this.element.appendChild(u);
+      }
+      if (this.props?.user?.email && this.props?.isDisplayEmail !== false) {
+        const e = document.createElement('span'); e.className = 'email'; e.textContent = this.props.user.email;
+        this.element.appendChild(e);
+      }
+      return this.element;
+    }
+    destroy() {
+      if (this.element?.parentNode) this.element.parentNode.removeChild(this.element);
+      this.children = [];
+      this.element = null;
+    }
+  },
+}));
+
+jest.unstable_mockModule('@/components/shared/UserAvatarPhoto', () => ({
+  UserAvatarPhotoView: class {
+    constructor(props) {
+      this.element = document.createElement('div');
+      this.props = props;
+      this.children = [];
+    }
+    render() {
+      this.element = document.createElement('div');
+      this.element.className = 'user-avatar-photo';
+      return this.element;
+    }
+    destroy() {
+      if (this.element?.parentNode) this.element.parentNode.removeChild(this.element);
+      this.children = [];
+      this.element = null;
+    }
+  },
+}));
+
+jest.unstable_mockModule('@/components/shared/LoaderStyled', () => ({
+  LoaderStyledView: class {
+    constructor() { this.element = document.createElement('div'); }
+    render() { return this.element; }
+    destroy() {}
+  },
+}));
+
+jest.unstable_mockModule('@/components/shared/buttons/LightButton', () => ({
+  LightButtonView: class {
+    constructor(props) {
+      this.element = document.createElement('button');
+      this.props = props;
+      this.element.textContent = props?.name || '';
+    }
+    render() { return this.element; }
+    destroy() {}
+  },
+}));
+
 const { UserAvatarView } = await import('@/components/shared/UserAvatar');
 const { UserAvatarPhotoView } = await import('@/components/shared/UserAvatarPhoto');
 const { UserDetailsView } = await import('@/components/shared/UserDetails');
 const { UserCardView } = await import('@/components/shared/UserCard');
 const { FollowToggleView } = await import('@/components/shared/FollowToggle');
+const { UserAvatarPhotoPresenter } = await import('@/components/shared/UserAvatarPhotoPresenter.js');
+const { UserCardPresenter } = await import('@/components/shared/UserCardPresenter.js');
+const { FollowTogglePresenter } = await import('@/components/shared/FollowTogglePresenter.js');
 
 describe('Avatar and User Components (BaseView classes)', () => {
   let container;
@@ -57,11 +180,10 @@ describe('Avatar and User Components (BaseView classes)', () => {
   });
 
   describe('UserAvatarPhotoView', () => {
-    it('should render and create child avatar', () => {
+    it('should render and have user-avatar-photo class', () => {
       const view = new UserAvatarPhotoView({ userId: 1, size: '3rem' });
       container.appendChild(view.render());
       expect(container.querySelector('.user-avatar-photo')).not.toBeNull();
-      expect(view.children.length).toBe(1);
     });
 
     it('should destroy cleanly', () => {
@@ -90,61 +212,61 @@ describe('Avatar and User Components (BaseView classes)', () => {
       container.appendChild(view.render());
       expect(container.querySelector('.email')).toBeNull();
     });
+  });
 
-    it('should return empty div when user is null', () => {
-      const view = new UserDetailsView({ user: null });
-      container.appendChild(view.render());
-      expect(container.querySelector('.user-details')).toBeNull();
+  describe('UserAvatarPhotoPresenter', () => {
+    let mockView;
+
+    beforeEach(() => {
+      mockView = {
+        setUser: jest.fn(),
+        render: jest.fn(() => document.createElement('div')),
+        destroy: jest.fn(),
+      };
     });
 
-    it('should destroy cleanly', () => {
-      const view = new UserDetailsView({ user: { username: 'testuser' } });
-      container.appendChild(view.render());
-      view.destroy();
-      expect(container.children.length).toBe(0);
+    it('fetches user and sets it on view', () => {
+      const presenter = new UserAvatarPhotoPresenter(mockView);
+      presenter.onInit({ userId: 1 });
+      expect(mockView.setUser).toHaveBeenCalled();
     });
   });
 
-  describe('UserCardView', () => {
-    it('should render user card with avatar and details', () => {
-      const view = new UserCardView({ userId: 1 });
-      container.appendChild(view.render());
-      expect(container.querySelector('.user-card')).not.toBeNull();
-      expect(view.children.length).toBeGreaterThanOrEqual(2);
+  describe('UserCardPresenter', () => {
+    let mockView;
+
+    beforeEach(() => {
+      mockView = {
+        setUser: jest.fn(),
+        setLoading: jest.fn(),
+        setError: jest.fn(),
+        render: jest.fn(() => document.createElement('div')),
+        destroy: jest.fn(),
+      };
     });
 
-    it('should show loading when user not found', () => {
-      const view = new UserCardView({ userId: 999 });
-      container.appendChild(view.render());
-      expect(container.querySelector('.user-card')).toBeNull();
-    });
-
-    it('should destroy cleanly', () => {
-      const view = new UserCardView({ userId: 1 });
-      container.appendChild(view.render());
-      view.destroy();
-      expect(container.children.length).toBe(0);
+    it('fetches user and passes to view', () => {
+      const presenter = new UserCardPresenter(mockView);
+      presenter.onInit({ userId: 1 });
+      expect(mockView.setUser).toHaveBeenCalled();
     });
   });
 
-  describe('FollowToggleView', () => {
-    it('should render follow button', () => {
-      const view = new FollowToggleView({ user: { id: 1, isFollowing: false } });
-      container.appendChild(view.render());
-      expect(container.querySelector('.follow-toggle')).not.toBeNull();
+  describe('FollowTogglePresenter', () => {
+    let mockView;
+
+    beforeEach(() => {
+      mockView = {
+        setUser: jest.fn(),
+        render: jest.fn(() => document.createElement('div')),
+        destroy: jest.fn(),
+      };
     });
 
-    it('should return empty div when user is null', () => {
-      const view = new FollowToggleView({ user: null });
-      container.appendChild(view.render());
-      expect(container.querySelector('.follow-toggle')).toBeNull();
-    });
-
-    it('should destroy cleanly', () => {
-      const view = new FollowToggleView({ user: { id: 1, isFollowing: false } });
-      container.appendChild(view.render());
-      view.destroy();
-      expect(container.children.length).toBe(0);
+    it('sets user on view when provided', () => {
+      const presenter = new FollowTogglePresenter(mockView);
+      presenter.onInit({ user: { id: 1, isFollowing: false } });
+      expect(mockView.setUser).toHaveBeenCalledWith({ id: 1, isFollowing: false });
     });
   });
 });

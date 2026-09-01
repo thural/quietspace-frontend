@@ -1,38 +1,46 @@
 import { BaseView } from '@/core/BaseView';
-import { getUserById } from '@/services/data/useUserData.js';
-import { getSignedUser } from '@/api/queries/useUserQueryCache.js';
 import { UserAvatarPhotoView } from './UserAvatarPhoto.js';
 import { UserDetailsView } from './UserDetails.js';
-import { emit, EVENT } from '@/core/EventBus';
 
 /**
- * UserCardView - User card with avatar and details
+ * UserCardView - User card with avatar and details (dumb view)
+ * All business logic handled by UserCardPresenter.
  */
 export class UserCardView extends BaseView {
   constructor({ userId = null, isDisplayEmail = false, isDisplayName = true, isIgnoreNavigation = false, children = [] } = {}) {
     super({ userId, isDisplayEmail, isDisplayName, isIgnoreNavigation, children });
+    this._user = null;
+    this._isLoading = true;
   }
 
   template() {
     return `<div class="user-card"></div>`;
   }
 
-  render() {
-    const signedUser = getSignedUser();
-    const user = this.props.userId ? getUserById(this.props.userId) : getUserById(signedUser?.id);
-    if (!user || !this.props.userId) {
-      this.element = document.createElement('div');
-      this.element.textContent = 'Loading...';
-      return this.element;
+  setUser(user, isLoading) {
+    this._user = user;
+    this._isLoading = isLoading;
+    if (this.element) {
+      if (isLoading || !user) {
+        this.element.textContent = 'Loading...';
+      } else {
+        this._renderContent();
+      }
     }
-    return super.render();
   }
 
   mountChildren() {
-    const signedUser = getSignedUser();
-    const user = this.props.userId ? getUserById(this.props.userId) : getUserById(signedUser?.id);
-    if (!user) return;
+    if (this._isLoading || !this._user) {
+      this.element.textContent = 'Loading...';
+      return;
+    }
+    this._renderContent();
+  }
 
+  _renderContent() {
+    if (!this._user) return;
+
+    this.element.textContent = '';
     Object.assign(this.element.style, {
       display: 'flex', alignItems: 'center', gap: '0.75rem',
       padding: '0.5rem', borderRadius: '0.5rem', cursor: 'pointer',
@@ -44,7 +52,7 @@ export class UserCardView extends BaseView {
 
     const detailsWrapper = document.createElement('div');
     const details = new UserDetailsView({
-      user, scale: 5, isDisplayEmail: this.props.isDisplayEmail,
+      user: this._user, scale: 5, isDisplayEmail: this.props.isDisplayEmail,
       isDisplayName: this.props.isDisplayName,
     });
     detailsWrapper.appendChild(details.render());
@@ -59,16 +67,10 @@ export class UserCardView extends BaseView {
   }
 
   bindEvents() {
-    const signedUser = getSignedUser();
-    this.element.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (this.props.isIgnoreNavigation) return;
-      if (this.props.userId === signedUser?.id) {
-        window.history.pushState({}, '', '/profile');
-      } else {
-        window.history.pushState({}, '', `/profile/${this.props.userId}`);
+    this.element.addEventListener('click', () => {
+      if (this.presenter) {
+        this.presenter.onClick();
       }
-      emit(EVENT.ROUTE_NAVIGATE, `/profile/${this.props.userId}`);
     });
   }
 }

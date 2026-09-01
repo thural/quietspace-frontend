@@ -1,38 +1,50 @@
 import { BaseView } from '@/core/BaseView';
-import { getUserById, toggleFollow } from '@/services/data/useUserData.js';
 import { LightButtonView } from './buttons/LightButton.js';
 
 /**
- * FollowToggleView - Follow/unfollow toggle button
+ * FollowToggleView - Follow/unfollow toggle button (dumb view)
+ * All business logic handled by FollowTogglePresenter.
  */
 export class FollowToggleView extends BaseView {
   constructor({ user = null } = {}) {
     super({ user });
+    this._user = null;
   }
 
   template() {
     return `<div class="follow-toggle"></div>`;
   }
 
-  render() {
-    if (!this.props.user) {
-      this.element = document.createElement('div');
-      return this.element;
+  setUser(user) {
+    this._user = user;
+    if (this.element) {
+      this.element.textContent = '';
+      this.children = [];
+      if (this._user) {
+        this._renderButton();
+      }
     }
-    return super.render();
   }
 
   mountChildren() {
-    if (!this.props.user) return;
-    const { user } = this.props;
-    const followStatus = user.isFollowing ? 'unfollow' : 'follow';
+    if (this._user) {
+      this._renderButton();
+    }
+  }
+
+  _renderButton() {
+    if (!this._user) return;
+
+    const followStatus = this._user.isFollowing ? 'unfollow' : 'follow';
 
     const button = new LightButtonView({
       name: followStatus,
       handleClick: (event) => {
         event.stopPropagation();
         event.preventDefault();
-        toggleFollow(user.id);
+        if (this.presenter) {
+          this.presenter.onToggleFollow();
+        }
       },
     });
     this.element.appendChild(button.render());
@@ -44,9 +56,11 @@ export function FollowToggle(props) {
   const instance = new FollowToggleView(props);
   return {
     mount(container) {
-      const el = instance.render();
-      if (el) container.appendChild(el);
-      return el;
+      if (instance.props.user) {
+        instance.setUser(instance.props.user);
+      }
+      container.appendChild(instance.render());
+      return instance.element;
     },
     destroy() { instance.destroy(); }
   };

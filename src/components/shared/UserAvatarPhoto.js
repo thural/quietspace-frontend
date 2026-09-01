@@ -1,25 +1,36 @@
 import { BaseView } from '@/core/BaseView';
 import { formatPhotoData } from '@/utils/dataUtils.js';
 import { toUpperFirstChar } from '@/utils/stringUtils.js';
-import { getUserById } from '@/services/data/useUserData.js';
 import { UserAvatarView } from './UserAvatar.js';
 
 /**
- * UserAvatarPhotoView - Fetches and displays user avatar
+ * UserAvatarPhotoView - Displays user avatar (dumb view)
+ * All business logic handled by UserAvatarPhotoPresenter.
  */
 export class UserAvatarPhotoView extends BaseView {
   constructor({ userId, size = '2.5rem' } = {}) {
     super({ userId, size });
+    this._user = null;
   }
 
   template() {
     return `<div class="user-avatar-photo"></div>`;
   }
 
+  setUser(user) {
+    this._user = user;
+    if (this.element) {
+      this._renderAvatar();
+    }
+  }
+
   mountChildren() {
-    const user = getUserById(this.props.userId);
-    const photoData = user?.photo ? formatPhotoData(user.photo.type, user.photo.data) : '';
-    const username = user ? toUpperFirstChar(user.username) : 'U';
+    this._renderAvatar();
+  }
+
+  _renderAvatar() {
+    const photoData = this._user?.photo ? formatPhotoData(this._user.photo.type, this._user.photo.data) : '';
+    const username = this._user ? toUpperFirstChar(this._user.username) : 'U';
 
     const avatar = new UserAvatarView({ size: this.props.size, src: photoData, chars: username });
     this.element.appendChild(avatar.render());
