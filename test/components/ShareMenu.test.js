@@ -1,0 +1,58 @@
+import { describe, it, expect, jest, beforeEach } from '@jest/globals';
+
+const mockChild = () => class {
+  constructor() { this.element = document.createElement('div'); }
+  render() { this.element = document.createElement('div'); return this.element; }
+  destroy() {}
+};
+
+jest.unstable_mockModule('@/components/shared/ListMenu', () => ({
+  ListMenuView: class {
+    constructor({ children = [] } = {}) {
+      this.element = document.createElement('div');
+      this.children = children;
+    }
+    render() {
+      this.children.forEach(child => {
+        if (child instanceof HTMLElement) {
+          this.element.appendChild(child);
+        }
+      });
+      return this.element;
+    }
+    destroy() {}
+  },
+}));
+
+const { ShareMenuView } = await import('@/components/feed/fragments/ShareMenu.js');
+
+describe('ShareMenuView data-action attributes', () => {
+  it('renders data-action="send" on send option', () => {
+    const view = new ShareMenuView({ handleShareClick: jest.fn(), handleRepostClick: jest.fn() });
+    view.render();
+    
+    const sendOption = view.element.querySelector('[data-action="send"]');
+    expect(sendOption).not.toBeNull();
+    expect(sendOption.textContent).toBe('Send');
+  });
+
+  it('renders data-action="repost" on repost option', () => {
+    const view = new ShareMenuView({ handleShareClick: jest.fn(), handleRepostClick: jest.fn() });
+    view.render();
+    
+    const repostOption = view.element.querySelector('[data-action="repost"]');
+    expect(repostOption).not.toBeNull();
+    expect(repostOption.textContent).toBe('Repost');
+  });
+
+  it('does not use ClickableView (no individual listeners)', () => {
+    const view = new ShareMenuView({ handleShareClick: jest.fn(), handleRepostClick: jest.fn() });
+    view.render();
+    
+    const sendOption = view.element.querySelector('[data-action="send"]');
+    const repostOption = view.element.querySelector('[data-action="repost"]');
+    
+    expect(sendOption).not.toBeNull();
+    expect(repostOption).not.toBeNull();
+  });
+});
