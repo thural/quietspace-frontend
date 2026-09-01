@@ -62,7 +62,8 @@ describe('PostMenuView EventBus wiring', () => {
     const view = new PostMenuView({ postId: 'p1', isMutable: true, isRepost: false });
     view.render();
     view.mountChildren();
-    const edit = [...view.element.querySelectorAll('div')].find((d) => d.textContent === 'edit' && d.children.length === 0);
+    view.bindEvents();
+    const edit = view.element.querySelector('[data-action="edit"]');
     edit.click();
     expect(emit).toHaveBeenCalledWith('app:post:editRequested', { postId: 'p1' });
   });
@@ -71,7 +72,8 @@ describe('PostMenuView EventBus wiring', () => {
     const view = new PostMenuView({ postId: 'p1', isMutable: true });
     view.render();
     view.mountChildren();
-    const remove = [...view.element.querySelectorAll('div')].find((d) => d.textContent === 'remove' && d.children.length === 0);
+    view.bindEvents();
+    const remove = view.element.querySelector('[data-action="delete"]');
     remove.click();
     expect(emit).toHaveBeenCalledWith('app:post:deleteRequested', { postId: 'p1' });
   });
