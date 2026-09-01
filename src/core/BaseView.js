@@ -97,6 +97,28 @@ export class BaseView {
   }
 
   /**
+   * Merge partial props into this.props and call patchProps() for incremental DOM updates.
+   * Subclasses override patchProps() to update only the affected DOM nodes.
+   * @param {object} partial - Partial props to merge
+   * @returns {this} this view instance for chaining
+   */
+  setProps(partial) {
+    const prev = { ...this.props };
+    Object.assign(this.props, partial);
+    this.patchProps(prev, this.props);
+    return this;
+  }
+
+  /**
+   * Hook for incremental prop-driven DOM updates.
+   * Called by setProps() after merging new props. Override in subclasses
+   * to patch only the DOM nodes affected by the changed props.
+   * @param {object} prevProps - Props before the update
+   * @param {object} nextProps - Props after the update
+   */
+  patchProps(prevProps, nextProps) {}
+
+  /**
    * Scoped querySelector — finds the first match within this.element.
    * @param {string} selector
    * @returns {HTMLElement|null}

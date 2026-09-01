@@ -130,3 +130,37 @@ describe('BaseView autoDispose for raw addEventListener', () => {
     expect(parent.disposers).toEqual([]);
   });
 });
+
+describe('BaseView setProps and patchProps', () => {
+  it('setProps merges partial into this.props', () => {
+    const view = new BaseView({ label: 'old', count: 1 });
+    view.setProps({ count: 2 });
+    expect(view.props.label).toBe('old');
+    expect(view.props.count).toBe(2);
+  });
+
+  it('setProps calls patchProps with prev and next props', () => {
+    const patchSpy = jest.fn();
+    class TestView extends BaseView {
+      patchProps = patchSpy;
+    }
+    const view = new TestView({ label: 'a', count: 0 });
+    view.setProps({ count: 1 });
+    expect(patchSpy).toHaveBeenCalledTimes(1);
+    expect(patchSpy).toHaveBeenCalledWith(
+      { label: 'a', count: 0 },
+      { label: 'a', count: 1 },
+    );
+  });
+
+  it('patchProps default is a no-op', () => {
+    const view = new BaseView({ x: 1 });
+    expect(() => view.setProps({ x: 2 })).not.toThrow();
+  });
+
+  it('setProps returns this for chaining', () => {
+    const view = new BaseView({ a: 1 });
+    const result = view.setProps({ a: 2 });
+    expect(result).toBe(view);
+  });
+});
