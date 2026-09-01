@@ -118,30 +118,69 @@ export class PostCardView extends BaseView {
 
   _toggleCommentForm() {
     this._commentFormView = !this._commentFormView;
-    this._rerender();
+    this._patchFormSlots();
   }
 
   _toggleEditForm() {
     this._isOverlayOpen = !this._isOverlayOpen;
-    this._rerender();
+    this._patchFormSlots();
   }
 
   _toggleRepostForm() {
     this._repostFormView = !this._repostFormView;
-    this._rerender();
+    this._patchFormSlots();
   }
 
   _toggleShareForm() {
     this._shareFormView = !this._shareFormView;
   }
 
-  _rerender() {
-    this.destroy();
-    this.element = null;
-    this.children = [];
-    this.render();
-    if (this._parentEl) {
-      this._parentEl.appendChild(this.element);
+  _patchFormSlots() {
+    if (!this._postData || !this.element) return;
+
+    const editSlot = this.element.querySelector('[data-slot="edit-form"]');
+    const commentSlot = this.element.querySelector('[data-slot="comment-form"]');
+    const repostSlot = this.element.querySelector('[data-slot="repost-form"]');
+
+    const ensureSlot = (selector, createFn) => {
+      let slot = this.element.querySelector(selector);
+      if (!slot) {
+        slot = document.createElement('div');
+        slot.dataset.slot = selector.replace('[data-slot="', '').replace('"]', '');
+        this.element.appendChild(slot);
+      }
+      slot.textContent = '';
+      const child = createFn();
+      slot.appendChild(child.render());
+      this.children.push(child);
+      return slot;
+    };
+
+    const removeSlot = (selector) => {
+      const slot = this.element.querySelector(selector);
+      if (slot) {
+        const childViews = this.children.filter(c => slot.contains(c.element));
+        childViews.forEach(c => { c.destroy(); this.children = this.children.filter(v => v !== c); });
+        slot.remove();
+      }
+    };
+
+    if (this._isOverlayOpen) {
+      ensureSlot('[data-slot="edit-form"]', () => new EditPostForm({ postId: this.props.post.id }));
+    } else {
+      removeSlot('[data-slot="edit-form"]');
+    }
+
+    if (this._commentFormView) {
+      ensureSlot('[data-slot="comment-form"]', () => new CreateCommentForm({ postItem: this.props.post }));
+    } else {
+      removeSlot('[data-slot="comment-form"]');
+    }
+
+    if (this._repostFormView) {
+      ensureSlot('[data-slot="repost-form"]', () => new CreateRepostForm({ post: this.props.post }));
+    } else {
+      removeSlot('[data-slot="repost-form"]');
     }
   }
 
