@@ -36,6 +36,12 @@ export default defineConfig({
       },
     },
   },
+  css: {
+    modules: {
+      localsConvention: 'camelCaseOnly',
+      generateScopedName: '[name]__[local]___[hash:base64:5]'
+    }
+  },
   build: {
     outDir: './public',
     rollupOptions: {
