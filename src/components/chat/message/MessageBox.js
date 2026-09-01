@@ -1,5 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { messageService } from '@/services/hook/chat/messageService.js';
+import { createDelegationTracker } from '@/core/delegation';
 
 const messageStyles = {
   message: { maxWidth: '200px', position: 'relative', display: 'flex', cursor: 'pointer', flexFlow: 'column nowrap', justifyItems: 'center', boxShadow: '0px 0px 16px -16px', borderRadius: '0.5rem', backgroundColor: '#f8f9fa', border: '#e0e0e0 solid 1px', padding: '0.64rem', margin: '0.19rem 0' },
@@ -28,10 +29,8 @@ export class MessageBoxView extends BaseView {
     this._deleteEl = document.createElement('div');
     Object.assign(this._deleteEl.style, messageStyles.delete);
     this._deleteEl.style.display = 'none';
+    this._deleteEl.dataset.action = 'delete-message';
     this._deleteEl.textContent = 'delete';
-    this._deleteEl.addEventListener('click', () => {
-      this._handleDeleteMessage();
-    });
     this.element.appendChild(this._deleteEl);
 
     const textEl = document.createElement('div');
@@ -44,6 +43,12 @@ export class MessageBoxView extends BaseView {
   }
 
   bindEvents() {
+    const tracker = createDelegationTracker(this.element, {
+      'delete-message': () => this._handleDeleteMessage(),
+    });
+    tracker.attach();
+    this.autoDispose(() => tracker.detach());
+
     this.element.addEventListener('mouseover', () => {
       this._isHovering = true;
       if (this._deleteEl) this._deleteEl.style.display = this.props.message.senderId === this._user.id ? 'block' : 'none';

@@ -26,7 +26,8 @@ describe('MessageBoxView EventBus wiring', () => {
   it('deletes via messageService handleDeleteMessage when delete clicked', () => {
     const view = new MessageBoxView({ message: { id: 'm1', text: 'hi', senderId: 'u1' } });
     view.render();
-    view.element.querySelector('.message-box .delete')?.click();
+    view.mountChildren();
+    view.bindEvents();
     view._deleteEl.click();
     expect(deleteChatMessage).toHaveBeenCalledWith('m1');
   });
