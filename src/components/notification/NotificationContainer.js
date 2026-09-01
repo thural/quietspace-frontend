@@ -1,17 +1,14 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
-import { getNotifications } from '@/services/data/useNotificationData.js';
 import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { emit, EVENT } from '@/core/EventBus.js';
-import { NotificationCategory } from '@/constants/domainTypes';
 
 const DEFAULT_TABS = [
-  { label: NotificationCategory.ALL, value: '/notification/all' },
-  { label: NotificationCategory.REQUESTS, value: '/notification/requests' },
-  { label: NotificationCategory.REPLIES, value: '/notification/replies' },
-  { label: NotificationCategory.REPOSTS, value: '/notification/reposts' },
-  { label: NotificationCategory.MENTIONS, value: '/notification/mentions' },
+  { label: 'ALL', value: '/notification/all' },
+  { label: 'REQUESTS', value: '/notification/requests' },
+  { label: 'REPLIES', value: '/notification/replies' },
+  { label: 'REPOSTS', value: '/notification/reposts' },
+  { label: 'MENTIONS', value: '/notification/mentions' },
 ];
 
 export class NotificationContainerView extends BaseView {
@@ -20,28 +17,20 @@ export class NotificationContainerView extends BaseView {
     this._currentValue = '/notification/all';
     this._loader = null;
     this._loaded = false;
-    this._loadData();
-  }
-
-  async _loadData() {
-    try {
-      await getNotifications();
-      this._loaded = true;
-      if (this.element) this._renderContent();
-    } catch (error) {
-      if (this.element) {
-        this.element.textContent = '';
-        const err = new ErrorComponentView({ message: error.message });
-        this.element.appendChild(err.render());
-        this.children.push(err);
-      }
-    }
+    this._error = null;
   }
 
   template() { return `<div class="notification-container"></div>`; }
 
   render() {
     this.element = document.createElement('div');
+
+    if (this._error) {
+      const err = new ErrorComponentView({ message: this._error.message });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+      return this.element;
+    }
 
     if (this._loaded) {
       this._renderContent();
@@ -97,17 +86,21 @@ export class NotificationContainerView extends BaseView {
     this.delegate({
       'notification-tab': (e, target) => {
         const tabValue = target.dataset.tabValue;
-        this._currentValue = tabValue;
-
-        this.element.querySelectorAll('[data-action="notification-tab"]').forEach(b => {
-          b.style.background = 'transparent';
-          b.style.color = '#333';
-        });
-        target.style.background = 'rgba(32, 32, 32, 1)';
-        target.style.color = '#fff';
-        emit(EVENT.ROUTE_NAVIGATE, tabValue);
+        this.props.onTabChange?.(tabValue);
       },
     });
+  }
+
+  setLoaded(loaded) {
+    this._loaded = loaded;
+  }
+
+  setCurrentValue(currentValue) {
+    this._currentValue = currentValue;
+  }
+
+  setError(error) {
+    this._error = error;
   }
 }
 
