@@ -1,6 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { pollService } from '@/services/hook/feed/pollService';
 import { isDateExpired } from '@/utils/dateUtils';
+import { createDelegationTracker } from '@/core/delegation';
 
 /**
  * PollBoxView - Poll component
@@ -8,6 +9,7 @@ import { isDateExpired } from '@/utils/dateUtils';
 export class PollBoxView extends BaseView {
   constructor({ pollData = null, postId = null } = {}) {
     super({ pollData, postId });
+    this._handleVote = null;
   }
 
   template() {
@@ -25,6 +27,7 @@ export class PollBoxView extends BaseView {
     }
 
     const { parsedVoteCounts, getStyle, getShare, getText, handleVote } = data;
+    this._handleVote = handleVote;
     const isPollDateExpired = this.props.pollData.dueDate === null ? true : isDateExpired(this.props.pollData.dueDate);
 
     this.element.style.cssText = 'display:flex;flex-direction:column;gap:0.5rem;';
@@ -68,6 +71,20 @@ export class PollBoxView extends BaseView {
     statusEl.appendChild(votesEl);
 
     this.element.appendChild(statusEl);
+  }
+
+  bindEvents() {
+    const tracker = createDelegationTracker(this.element, {
+      vote: (e, target) => {
+        const optionId = target.dataset.optionId;
+        const option = this.props.pollData.options.find(o => o.id === optionId);
+        if (option && this._handleVote) {
+          this._handleVote(e, option);
+        }
+      },
+    });
+    tracker.attach();
+    this.autoDispose(() => tracker.detach());
   }
 }
 
