@@ -5,6 +5,7 @@ import useNotification from './services/hook/notification/notificationSocketServ
 import { userStatusSocketService } from './services/hook/chat/userStatusSocketService.js';
 import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
+import { ServiceRegistry } from './core/ServiceRegistry.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -61,6 +62,9 @@ export function initializeServices() {
       console.error(`Service init error (${name}):`, e);
     }
   });
+
+  // Register core services for dependency injection
+  ServiceRegistry.register('stomp', StompService);
 }
 
 /**
