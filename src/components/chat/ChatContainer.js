@@ -1,33 +1,18 @@
 import { BaseView } from '@/core/BaseView';
-import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
-import { DefaultContainerView } from '@/components/shared/DefaultContainer.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { getChats } from '@/services/data/useChatData.js';
 import { ChatSidebarView } from './sidebar/ChatSidebar.js';
 
 /**
  * ChatContainerView - Chat container
- * Data fetching happens in constructor; render() is DOM-only.
+ * Dumb UI view that only handles DOM rendering.
+ * Business logic is delegated to ChatContainerPresenter.
  */
 export class ChatContainerView extends BaseView {
   constructor({ children = [] } = {}) {
     super({ children });
     this._error = null;
     this._chats = null;
-
-    try {
-      getSignedUserElseThrow();
-    } catch (error) {
-      this._error = error;
-      return;
-    }
-
-    try {
-      this._chats = getChats();
-    } catch (error) {
-      this._error = error;
-    }
   }
 
   template() { return `<div class="chat-container"></div>`; }
@@ -54,6 +39,14 @@ export class ChatContainerView extends BaseView {
     this.children.push(sidebar);
 
     return this.element;
+  }
+
+  setChats(chats) {
+    this._chats = chats;
+  }
+
+  setError(error) {
+    this._error = error;
   }
 }
 
