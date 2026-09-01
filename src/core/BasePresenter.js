@@ -2,6 +2,9 @@
  * BasePresenter - Foundation for all Presenters.
  * Pure JS object with no DOM access.
  * Manages state, business logic, and service subscriptions.
+ * 
+ * Supports both class-based Views (extending BaseView) and
+ * JSX-based Views (returning { el, nodes } interface).
  */
 export class BasePresenter {
   constructor(view, _options = {}) {
@@ -9,6 +12,8 @@ export class BasePresenter {
     this.services = {};
     this.state = {};
     this.disposers = [];
+    this.viewNodes = null;
+    this.element = null;
   }
 
   /**
@@ -17,6 +22,37 @@ export class BasePresenter {
    */
   injectServices(services) {
     this.services = { ...this.services, ...services };
+  }
+
+  /**
+   * Extract and cache node pointers from view's returned interface.
+   * For JSX-based views that return { el, nodes }.
+   * For class-based views that extend BaseView, extracts element.
+   */
+  initViewNodes() {
+    if (!this.view) return;
+    
+    if (typeof this.view === 'object') {
+      if (this.view.el) {
+        this.viewNodes = this.view.nodes || null;
+        this.element = this.view.el;
+      } else if (this.view.element) {
+        this.element = this.view.element;
+      }
+    }
+  }
+
+  /**
+   * Get a node pointer by key.
+   * For JSX-based views: viewNodes[key]
+   * @param {string} key - Node pointer key
+   * @returns {Node|null}
+   */
+  getNode(key) {
+    if (this.viewNodes && this.viewNodes[key]) {
+      return this.viewNodes[key];
+    }
+    return null;
   }
 
   /**
@@ -46,10 +82,19 @@ export class BasePresenter {
 
   /**
    * Cleanup all subscriptions and resources.
+   * Implements explicit memory management per systemic rules.
    */
   destroy() {
     this.disposers.forEach(fn => fn());
     this.disposers = [];
+    
+    if (this.element && this.element.parentNode) {
+      this.element.parentNode.removeChild(this.element);
+    }
+    
+    this.view = null;
+    this.element = null;
+    this.viewNodes = null;
   }
 }
 
