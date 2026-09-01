@@ -5,7 +5,7 @@ Address the architectural gaps identified in the codebase analysis:
 1. **Service Workers for PWA & Caching** — `pwaService.js` exists but `sw.js` is missing; no shell asset caching, no push notifications, no feed snapshot storage.
 2. **Background Sync API** — `OfflineQueue` provides IndexedDB-backed mutation queue, but there is no `registration.sync.register()` integration or SW `sync` event listener to flush the queue on connectivity restore.
 
-## Status: IN PROGRESS
+## Status: COMPLETED
 
 ---
 
