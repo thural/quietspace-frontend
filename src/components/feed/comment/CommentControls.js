@@ -16,12 +16,14 @@ export class CommentControlsView extends BaseView {
   mountChildren() {
     const likeBtn = document.createElement('span');
     likeBtn.className = 'comment-like';
+    likeBtn.dataset.action = 'like';
     likeBtn.textContent = this.props.isLiked ? 'unlike' : 'like';
     likeBtn.style.cursor = 'pointer';
     this.element.appendChild(likeBtn);
 
     const replyBtn = document.createElement('span');
     replyBtn.className = 'comment-reply';
+    replyBtn.dataset.action = 'reply';
     replyBtn.textContent = 'reply';
     replyBtn.style.cursor = 'pointer';
     this.element.appendChild(replyBtn);
@@ -29,6 +31,7 @@ export class CommentControlsView extends BaseView {
     if (this.props.isOwner) {
       const deleteBtn = document.createElement('span');
       deleteBtn.className = 'comment-delete';
+      deleteBtn.dataset.action = 'delete';
       deleteBtn.textContent = 'delete';
       deleteBtn.style.cursor = 'pointer';
       this.element.appendChild(deleteBtn);
