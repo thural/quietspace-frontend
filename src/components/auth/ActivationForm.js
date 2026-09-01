@@ -1,5 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { activationFormService } from '@/services/hook/auth/activationFormService.js';
 import { TypographyView } from '../shared/Typography.js';
 import { GradientButtonView } from '../shared/buttons/GradientButton.js';
 import { OutlineButtonView } from '../shared/buttons/OutlineButton.js';
@@ -11,29 +10,33 @@ export class ActivationFormView extends BaseView {
   constructor({ setAuthState, authState }) {
     super({ setAuthState, authState });
     this._error = null;
-    try {
-      this._data = activationFormService({ setAuthState, authState });
-    } catch (error) {
-      this._error = error;
-    }
+    this._formData = null;
   }
 
   template() { return `<div class="activation-form" style="display:flex;flex-direction:column;gap:1rem;align-items:center;"></div>`; }
 
-  render() {
-    if (this._error) {
-      this.element = document.createElement('div');
-      const err = new ErrorComponentView({ message: `error on activation form: ${this._error.message}` });
-      this.element.appendChild(err.render());
-      this.children.push(err);
-      return this.element;
+  setError(error) {
+    if (error) {
+      this._error = error;
+      if (this.element) {
+        this.element.textContent = '';
+        const err = new ErrorComponentView({ message: `error on activation form: ${error.message || error}` });
+        this.element.appendChild(err.render());
+        this.children.push(err);
+      }
     }
-    return super.render();
   }
 
-  mountChildren() {
-    if (this._error) return;
-    const { handleSubmit, handleResendCode } = this._data;
+  setFormData(formData) {
+    this._formData = formData;
+    if (this.element) {
+      this._renderContent();
+    }
+  }
+
+  _renderContent() {
+    if (!this._formData) return;
+    const { handleSubmit, handleResendCode } = this._formData;
 
     const heading = new TypographyView({ type: 'h2', textContent: 'Account Activation' });
     this.element.appendChild(heading.render());
@@ -75,6 +78,21 @@ export class ActivationFormView extends BaseView {
     this.element.appendChild(resendBtn.render());
     this.children.push(resendBtn);
   }
+
+  render() {
+    this.element = document.createElement('div');
+    if (this._error) {
+      const err = new ErrorComponentView({ message: `error on activation form: ${this._error.message}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+      return this.element;
+    }
+    this.mountChildren();
+    this.bindEvents();
+    return this.element;
+  }
+
+  bindEvents() {}
 }
 
 export function ActivationForm(props) {

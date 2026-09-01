@@ -3,8 +3,6 @@ import { TypographyView } from '../shared/Typography.js';
 import { SwitchStyledView } from '../shared/SwitchStyled.js';
 import { SettingsPanelView } from './SettingsPanel.js';
 import { ProfilePhotoModifierView } from './ProfilePhotoModifier.js';
-import { DefaultContainerView } from '../shared/DefaultContainer.js';
-import { createProfileSettings } from '@/services/hook/profile/profileSettingsService.js';
 
 const PRIVACY_DESCRIPTION = 'When enabled, only approved followers can see your posts.';
 
@@ -52,7 +50,7 @@ const SETTINGS_TAB_REGISTRY = {
   },
   mentions: {
     label: 'Mentions',
-    render: (data, instances) => {
+    render: () => {
       const placeholder = document.createElement('p');
       placeholder.textContent = 'mentions settings';
       placeholder.style.textAlign = 'center';
@@ -95,11 +93,7 @@ export class SettingContainerView extends BaseView {
     this._currentTab = 'profile';
     this._panelInstances = [];
     this._tabRegistry = tabRegistry;
-    try {
-      this._data = createProfileSettings();
-    } catch (error) {
-      this._error = error;
-    }
+    this._settingsData = null;
   }
 
   template() {
@@ -109,18 +103,30 @@ export class SettingContainerView extends BaseView {
     </div>`;
   }
 
-  render() {
-    if (this._error) {
-      this.element = document.createElement('div');
-      this.element.textContent = `Error loading settings: ${this._error.message}`;
-      return this.element;
+  setError(error) {
+    if (error) {
+      this._error = error;
+      if (this.element) {
+        this.element.textContent = `Error loading settings: ${error.message}`;
+      }
     }
-    return super.render();
   }
 
-  mountChildren() {
-    if (this._error) return;
-    const { settings, isPending, handleChange, handleSwitchChange, handleSubmit } = this._data;
+  setSettingsData(settingsData) {
+    this._settingsData = settingsData;
+    if (this.element) {
+      this._renderContent();
+    }
+  }
+
+  _renderContent() {
+    if (!this._settingsData) return;
+    if (this._error) {
+      this.element.textContent = `Error loading settings: ${this._error.message}`;
+      return;
+    }
+
+    const { settings, isPending, handleChange, handleSwitchChange, handleSubmit } = this._settingsData;
 
     const heading = new TypographyView({ type: 'h2', textContent: 'settings' });
     this.element.insertBefore(heading.render(), this.$('.tab-bar'));
@@ -159,6 +165,18 @@ export class SettingContainerView extends BaseView {
     });
 
     this._refreshContent();
+  }
+
+  render() {
+    this.element = document.createElement('div');
+    const t = document.createElement('template');
+    t.innerHTML = this.template().trim();
+    this.element = t.content.firstElementChild;
+
+    this.mountChildren();
+    this.bindEvents();
+
+    return this.element;
   }
 
   bindEvents() {

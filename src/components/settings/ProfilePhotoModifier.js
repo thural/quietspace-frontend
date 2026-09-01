@@ -1,9 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
-import { uploadProfilePhoto } from '@/services/data/useUserData.js';
-import { UserCardView } from '../shared/UserCard.js';
 import { LightButtonView } from '../shared/buttons/LightButton.js';
-import { OverlayView } from '../shared/Overlay.js';
 import { ModalStyledView } from '../shared/ModalStyled.js';
 import { TypographyView } from '../shared/Typography.js';
 import { HiddenFileInputView } from '../shared/HiddenFileInput.js';
@@ -14,7 +10,7 @@ export class ProfilePhotoModifierView extends BaseView {
     super();
     this._modalVisible = false;
     this._modalInstance = null;
-    this._signedUser = getSignedUserElseThrow();
+    this._signedUser = null;
   }
 
   template() {
@@ -23,44 +19,63 @@ export class ProfilePhotoModifierView extends BaseView {
     </div>`;
   }
 
-  mountChildren() {
-    const userCard = new UserCardView({ userId: this._signedUser.id, isDisplayEmail: true });
-    this.element.insertBefore(userCard.render(), this.element.firstChild);
-    this.children.push(userCard);
+  setLoading(isLoading) {
+    if (isLoading) {
+      this.element.textContent = '';
+      const loader = document.createElement('div');
+      loader.textContent = 'Loading...';
+      this.element.appendChild(loader);
+    }
+  }
 
-    const btn = new LightButtonView({ name: 'change photo', handleClick: () => this._handleModalToggle() });
+  setError(error) {
+    if (error) {
+      this.element.textContent = `Error: ${error.message || error}`;
+    }
+  }
+
+  setSignedUser(signedUser) {
+    this._signedUser = signedUser;
+    if (this.element) {
+      this._renderContent();
+    }
+  }
+
+  mountChildren() {
+    if (this._signedUser) {
+      this._renderContent();
+    }
+  }
+
+  async _renderContent() {
+    if (!this._signedUser) return;
+
+    const { UserCardView } = await import('@/components/shared/UserCard.js');
+    const userCardEl = new UserCardView({ userId: this._signedUser.id, isDisplayEmail: true });
+    this.element.insertBefore(userCardEl.render(), this.element.firstChild);
+    this.children.push(userCardEl);
+
+    const btn = new LightButtonView({ name: 'change photo', handleClick: () => this.presenter.onToggleModal() });
     this.element.insertBefore(btn.render(), this.$('.modal-container'));
     this.children.push(btn);
   }
 
-  _handleModalToggle() {
-    this._modalVisible = !this._modalVisible;
-    this._refreshOverlay();
-  }
-
-  _handleFileChange(e) {
-    if (!e.target.files) return;
-    const formData = new FormData();
-    formData.append('image', e.target.files[0]);
-    uploadProfilePhoto(formData);
-  }
-
-  _refreshOverlay() {
-    if (this._modalVisible) {
+  refreshOverlay() {
+    if (this.presenter.isModalVisible()) {
       const uploadClick = document.createElement('div');
       uploadClick.style.cssText = 'padding:1rem;cursor:pointer;text-align:center;';
       uploadClick.innerHTML = '<h4>upload photo</h4>';
 
       const fileInput = new HiddenFileInputView({
-        onFileChange: (e) => this._handleFileChange(e),
+        onFileChange: (e) => this.presenter.onFileChange(e),
         Component: { mount: (c) => { c.appendChild(uploadClick); return uploadClick; }, destroy: () => {} }
       });
 
-      const cancelClick = new ClickableView({ text: 'cancel', handleClick: () => this._handleModalToggle() });
+      const cancelClick = new ClickableView({ text: 'cancel', handleClick: () => this.presenter.onToggleModal() });
 
       this._modalInstance = new ModalStyledView({
         isOpen: true,
-        onClose: () => this._handleModalToggle(),
+        onClose: () => this.presenter.onToggleModal(),
         children: [
           new TypographyView({ type: 'h3', textContent: 'Change Profile Photo' }),
           fileInput,
@@ -74,6 +89,14 @@ export class ProfilePhotoModifierView extends BaseView {
       this.children = this.children.filter(c => c !== this._modalInstance);
       this._modalInstance = null;
     }
+  }
+
+  destroy() {
+    if (this._modalInstance) {
+      this._modalInstance.destroy();
+      this._modalInstance = null;
+    }
+    super.destroy();
   }
 }
 

@@ -2,30 +2,43 @@ import { BaseView } from '@/core/BaseView';
 import { SearchBarView } from './base/SearchBar.js';
 import { UserQueryView } from './query/UserQuery.js';
 import { PostQueryView } from './query/PostQuery.js';
-import { DefaultContainerView } from '../shared/DefaultContainer.js';
-import { createSearch } from '@/services/hook/search/searchService.js';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
+import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 
 export class SearchContainerView extends BaseView {
   constructor() {
     super();
     this._error = null;
-    try {
-      this._searchMethods = createSearch();
-    } catch (error) {
-      this._error = error;
-    }
+    this._searchMethods = null;
   }
 
   template() { return `<div class="search-container" style="max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;"></div>`; }
 
-  render() {
-    this.element = document.createElement('div');
-    this.element.style.cssText = 'max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;';
-
-    if (this._error) {
-      this.element.textContent = `Error loading search: ${this._error.message}`;
-      return this.element;
+  setLoading(isLoading) {
+    if (isLoading) {
+      this.element.textContent = '';
+      const loader = new LoaderStyledView();
+      this.element.appendChild(loader.render());
+      this.children.push(loader);
     }
+  }
+
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = new ErrorComponentView({ message: `Error loading search: ${error.message || error}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    }
+  }
+
+  setSearchMethods(searchMethods) {
+    this._searchMethods = searchMethods;
+    this._renderContent();
+  }
+
+  _renderContent() {
+    if (!this._searchMethods) return;
 
     const searchBar = new SearchBarView({
       handleKeyDown: this._searchMethods.handleKeyDown,
@@ -52,6 +65,15 @@ export class SearchContainerView extends BaseView {
     });
     this.element.appendChild(postQuery.render());
     this.children.push(postQuery);
+  }
+
+  render() {
+    this.element = document.createElement('div');
+    this.element.style.cssText = 'max-width:600px;margin:0 auto;padding:4rem 1rem 0;width:100%;box-sizing:border-box;';
+
+    if (this._searchMethods) {
+      this._renderContent();
+    }
 
     return this.element;
   }

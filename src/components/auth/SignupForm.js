@@ -1,5 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { signupFormService } from '@/services/hook/auth/signupFormService.js';
 import { TextInputStyledView } from '../shared/TextInputStyled.js';
 import { PassInputView } from '../shared/PassInput.js';
 import { FormStyledView } from '../shared/FormStyled.js';
@@ -12,29 +11,33 @@ export class SignupFormView extends BaseView {
   constructor({ setAuthState, authState }) {
     super({ setAuthState, authState });
     this._error = null;
-    try {
-      this._data = signupFormService(setAuthState, authState);
-    } catch (error) {
-      this._error = error;
-    }
+    this._formData = null;
   }
 
   template() { return `<div class="signup-form" style="display:flex;flex-direction:column;gap:1rem;align-items:center;"></div>`; }
 
-  render() {
-    if (this._error) {
-      this.element = document.createElement('div');
-      const err = new ErrorComponentView({ message: `error on signup form: ${this._error.message}` });
-      this.element.appendChild(err.render());
-      this.children.push(err);
-      return this.element;
+  setError(error) {
+    if (error) {
+      this._error = error;
+      if (this.element) {
+        this.element.textContent = '';
+        const err = new ErrorComponentView({ message: `error on signup form: ${error.message || error}` });
+        this.element.appendChild(err.render());
+        this.children.push(err);
+      }
     }
-    return super.render();
   }
 
-  mountChildren() {
-    if (this._error) return;
-    const { isLoading, isError, error, formData, handleSubmit, handleChange, handleLoginClick } = this._data;
+  setFormData(formData) {
+    this._formData = formData;
+    if (this.element) {
+      this._renderContent();
+    }
+  }
+
+  _renderContent() {
+    if (!this._formData) return;
+    const { formData, handleSubmit, handleChange, handleLoginClick } = this._formData;
 
     const heading = new TypographyView({ type: 'h2', textContent: 'signup' });
     this.element.appendChild(heading.render());
@@ -75,6 +78,21 @@ export class SignupFormView extends BaseView {
     this.element.appendChild(loginBtn.render());
     this.children.push(loginBtn);
   }
+
+  render() {
+    this.element = document.createElement('div');
+    if (this._error) {
+      const err = new ErrorComponentView({ message: `error on signup form: ${this._error.message}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+      return this.element;
+    }
+    this.mountChildren();
+    this.bindEvents();
+    return this.element;
+  }
+
+  bindEvents() {}
 }
 
 export function SignupForm(props) {
