@@ -6,6 +6,14 @@ import { userStatusSocketService } from './services/hook/chat/userStatusSocketSe
 import { useChatSocket } from './services/socket/useChatSocket.js';
 import { StompService } from './services/socket/StompService.js';
 import { ServiceRegistry } from './core/ServiceRegistry.js';
+import { feedService } from './services/hook/feed/feedService.js';
+import { postService } from './services/hook/feed/postService.js';
+import { reactionService } from './services/hook/feed/reactionService.js';
+import { chatService } from './services/hook/chat/chatService.js';
+import { getComments } from './services/data/useCommentData.js';
+import { getPostByIdFn } from './services/data/usePostData.js';
+import { getUserById } from './services/data/useUserData.js';
+import { getSignedUserElseThrow } from './api/queries/useUserQueryCache.js';
 
 const SERVICE_REGISTRY = [
   {
@@ -65,6 +73,14 @@ export function initializeServices() {
 
   // Register core services for dependency injection
   ServiceRegistry.register('stomp', StompService);
+  ServiceRegistry.register('feed', feedService);
+  ServiceRegistry.register('post', postService);
+  ServiceRegistry.register('reaction', reactionService);
+  ServiceRegistry.register('chat', chatService);
+  ServiceRegistry.register('comments', getComments);
+  ServiceRegistry.register('getPost', getPostByIdFn);
+  ServiceRegistry.register('getUser', getUserById);
+  ServiceRegistry.register('getUserElseThrow', getSignedUserElseThrow);
 }
 
 /**

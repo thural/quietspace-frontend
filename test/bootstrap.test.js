@@ -38,6 +38,9 @@ beforeAll(async () => {
 
     jest.unstable_mockModule('@/services/data/useChatData.js', () => ({
         getChats: jest.fn(),
+        createChat: jest.fn(),
+        getMessagesByChatId: jest.fn(),
+        deleteChat: jest.fn(),
     }));
 
     jest.unstable_mockModule('@/services/hook/auth/tokenRefreshService.js', () => ({
