@@ -20,7 +20,8 @@ export class PostCardBaseView extends BaseView {
 
     const textEl = document.createElement('p');
     textEl.textContent = this.props.post?.text || '';
-    textEl.style.cssText = `margin:0.5rem 0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:${this.props.lineClamp};-webkit-box-orient:vertical;`;
+    textEl.className = 'text--line-clamp';
+    textEl.style.setProperty('--webkit-line-clamp', this.props.lineClamp.toString());
     this.element.appendChild(textEl);
   }
 }
