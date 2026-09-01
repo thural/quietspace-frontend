@@ -3,6 +3,7 @@ import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto.js';
 import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
 import { processRecentText } from '@/utils/stringUtils.js';
 import { emit, EVENT } from '@/core/EventBus';
+import { createDelegationTracker } from '@/core/delegation';
 
 const chatCardStyles = (isSelected) => ({
   chatCard: { display: 'flex', alignItems: 'center', flexFlow: 'row nowrap', justifyItems: 'flex-start', gap: '0.5rem', padding: '0.5rem', backgroundColor: isSelected ? '#f5f5f5' : '#ffffff', borderRadius: '0.5rem 0 0 0.5rem', cursor: 'pointer' },
@@ -14,7 +15,7 @@ export class ChatCardView extends BaseView {
     super({ chat });
   }
 
-  template() { return `<div class="chat-card"></div>`; }
+  template() { return `<div class="chat-card" data-action="open-chat"></div>`; }
 
   mountChildren() {
     const user = getSignedUserElseThrow();
@@ -50,10 +51,14 @@ export class ChatCardView extends BaseView {
   }
 
   bindEvents() {
-    this.element.addEventListener('click', () => {
-      window.history.pushState({}, '', `/chat/${this.props.chat.id}`);
-      emit(EVENT.ROUTE_NAVIGATE, `/chat/${this.props.chat.id}`);
+    const tracker = createDelegationTracker(this.element, {
+      'open-chat': () => {
+        window.history.pushState({}, '', `/chat/${this.props.chat.id}`);
+        emit(EVENT.ROUTE_NAVIGATE, `/chat/${this.props.chat.id}`);
+      },
     });
+    tracker.attach();
+    this.autoDispose(() => tracker.detach());
   }
 }
 
