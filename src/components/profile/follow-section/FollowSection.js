@@ -39,17 +39,10 @@ export class FollowSectionView extends BaseView {
   }
 
   bindEvents() {
-    const handler = (e) => {
-      const action = e.target.closest('[data-action]');
-      if (!action) return;
-      if (action.dataset.action === 'toggle-followings') {
-        this.props.toggleFollowings?.();
-      } else if (action.dataset.action === 'toggle-followers') {
-        this.props.toggleFollowers?.();
-      }
-    };
-    this.element.addEventListener('click', handler);
-    this.autoDispose(() => this.element.removeEventListener('click', handler));
+    this.delegate({
+      'toggle-followings': () => this.props.toggleFollowings?.(),
+      'toggle-followers': () => this.props.toggleFollowers?.(),
+    });
   }
 }
 

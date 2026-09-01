@@ -36,16 +36,11 @@ export class PostInteractionsView extends BaseView {
   }
 
   bindEvents() {
-    const handler = (e) => {
-      const target = e.target.closest('[data-action]');
-      if (!target) return;
-      const action = target.dataset.action;
-      if (action === 'like' || action === 'dislike') {
-        emit(EVENT.POST_LIKE_CLICKED, { postId: this.props.post?.id, like: action === 'like' });
-      } else if (action === 'comment') this.props.toggleCommentForm?.(e);
-    };
-    this.element.addEventListener('click', handler);
-    this.autoDispose(() => this.element.removeEventListener('click', handler));
+    this.delegate({
+      like: () => emit(EVENT.POST_LIKE_CLICKED, { postId: this.props.post?.id, like: true }),
+      dislike: () => emit(EVENT.POST_LIKE_CLICKED, { postId: this.props.post?.id, like: false }),
+      comment: (e) => this.props.toggleCommentForm?.(e),
+    });
   }
 }
 

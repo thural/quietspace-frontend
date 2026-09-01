@@ -44,22 +44,20 @@ export class ProfileTabsView extends BaseView {
   }
 
   bindEvents() {
-    const handler = (e) => {
-      const btn = e.target.closest('[data-action="tab"]');
-      if (!btn) return;
-      const tabId = btn.dataset.tabId;
-      this._currentTab = tabId;
+    this.delegate({
+      tab: (e, target) => {
+        const tabId = target.dataset.tabId;
+        this._currentTab = tabId;
 
-      this.$('.tab-bar').querySelectorAll('button').forEach(b => {
-        b.style.color = '#666';
-        b.style.borderBottomColor = 'transparent';
-      });
-      btn.style.color = '#000';
-      btn.style.borderBottomColor = '#000';
-      this._renderPanel(tabId);
-    };
-    this.element.addEventListener('click', handler);
-    this.autoDispose(() => this.element.removeEventListener('click', handler));
+        this.$('.tab-bar').querySelectorAll('button').forEach(b => {
+          b.style.color = '#666';
+          b.style.borderBottomColor = 'transparent';
+        });
+        target.style.color = '#000';
+        target.style.borderBottomColor = '#000';
+        this._renderPanel(tabId);
+      },
+    });
   }
 
   _renderPanel(tabId) {

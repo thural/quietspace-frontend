@@ -162,23 +162,18 @@ export class SettingContainerView extends BaseView {
   }
 
   bindEvents() {
-    const tabBar = this.$('.tab-bar');
-    if (tabBar) {
-      const handler = (e) => {
-        const btn = e.target.closest('[data-action="settings-tab"]');
-        if (!btn) return;
-        this._currentTab = btn.dataset.tabKey;
-        tabBar.querySelectorAll('button').forEach(b => {
+    this.delegate({
+      'settings-tab': (e, target) => {
+        this._currentTab = target.dataset.tabKey;
+        this.$('.tab-bar').querySelectorAll('button').forEach(b => {
           b.style.background = '#fafafa';
           b.style.color = '#333';
         });
-        btn.style.background = '#333';
-        btn.style.color = '#fff';
+        target.style.background = '#333';
+        target.style.color = '#fff';
         this._refreshContent?.();
-      };
-      tabBar.addEventListener('click', handler);
-      this.autoDispose(() => tabBar.removeEventListener('click', handler));
-    }
+      },
+    });
   }
 
   destroy() {
