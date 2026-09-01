@@ -1,15 +1,15 @@
-.commentSection {
+.comment {
   font-size: 1rem;
   margin-top: 12px;
 }
 
-.commentSection .author {
+.comment__author {
   width: 100%;
   font-size: 1.2rem;
   font-weight: 500;
 }
 
-.commentSection form {
+.comment__form {
   width: 100%;
   display: flex;
   padding: 0;
@@ -20,7 +20,7 @@
   background-color: #e2e8f0;
 }
 
-.commentSection button {
+.comment__button {
   color: white;
   border: 1px solid black;
   display: block;
@@ -33,7 +33,7 @@
   margin-right: 10px;
 }
 
-.commentSection .container::before {
+.comment__container::before {
   content: "";
   position: absolute;
   background-color: transparent;
@@ -44,7 +44,7 @@
   box-shadow: 0 -25px 0 0 #F66969;
 }
 
-.container {
+.comment__container {
   margin: 0.8rem 0 1.6rem 0;
   gap: 0.5rem;
 }
@@ -58,19 +58,19 @@
   border-radius: 1rem 1rem 1rem 0;
 }
 
-.comment .comment-text {
+.comment__text {
   display: inline-block;
   margin: 0;
   padding: 0;
 }
 
-.comment .comment-author {
+.comment__author {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
 }
 
-.comment .comment-options {
+.comment__options {
   width: 100%;
   gap: 10px;
   color: #303030;
@@ -83,7 +83,7 @@
   font-weight: 500;
 }
 
-.comment .comment-options>* {
+.comment__options > * {
   cursor: pointer;
 }
 
@@ -93,4 +93,5 @@
   background-color: transparent;
   bottom: -50px;
   height: 50px;
+  width: 50px;
 }
