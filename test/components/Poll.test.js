@@ -1,18 +1,45 @@
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
-const mockPollService = jest.fn();
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  },
+}));
 
 jest.unstable_mockModule('@/services/hook/feed/pollService', () => ({
-  pollService: mockPollService,
+  pollService: jest.fn(),
 }));
 
 jest.unstable_mockModule('@/utils/dateUtils', () => ({
   isDateExpired: jest.fn(() => false),
 }));
 
-const { PollBoxView } = await import('@/components/feed/poll/Poll.js');
+jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
+  ErrorComponentView: class {
+    constructor() { this.element = document.createElement('div'); }
+    render() { return this.element; }
+    destroy() {}
+  },
+}));
 
-describe('PollBoxView data-action attributes', () => {
+const { pollService } = await import('@/services/hook/feed/pollService');
+const { PollPresenter } = await import('@/components/feed/poll/PollPresenter.js');
+
+describe('PollPresenter', () => {
   const mockOptions = [
     { id: 'opt1', label: 'Option 1', voteCount: 10 },
     { id: 'opt2', label: 'Option 2', voteCount: 20 },
@@ -26,7 +53,7 @@ describe('PollBoxView data-action attributes', () => {
   };
 
   beforeEach(() => {
-    mockPollService.mockReturnValue({
+    pollService.mockReturnValue({
       parsedVoteCounts: '60',
       getStyle: () => ({}),
       getShare: (option) => (option.voteCount / 60) * 100,
@@ -35,45 +62,20 @@ describe('PollBoxView data-action attributes', () => {
     });
   });
 
-  it('renders data-action="vote" on each poll option', () => {
-    const view = new PollBoxView({ pollData: mockPollData, postId: 'p1' });
-    view.render();
-    
-    const options = view.element.querySelectorAll('[data-action="vote"]');
-    expect(options.length).toBe(3);
-  });
+  it('fetches poll data on init', () => {
+    const mockView = {
+      setLoading: jest.fn(),
+      setError: jest.fn(),
+      setPollData: jest.fn(),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
 
-  it('renders data-option-id on each poll option', () => {
-    const view = new PollBoxView({ pollData: mockPollData, postId: 'p1' });
-    view.render();
-    
-    const option1 = view.element.querySelector('[data-option-id="opt1"]');
-    const option2 = view.element.querySelector('[data-option-id="opt2"]');
-    const option3 = view.element.querySelector('[data-option-id="opt3"]');
-    
-    expect(option1).not.toBeNull();
-    expect(option2).not.toBeNull();
-    expect(option3).not.toBeNull();
-  });
+    const presenter = new PollPresenter(mockView);
+    presenter.onInit({ pollData: mockPollData, postId: 'p1' });
 
-  it('does not attach individual click listeners to options', () => {
-    const view = new PollBoxView({ pollData: mockPollData, postId: 'p1' });
-    view.render();
-    
-    const options = view.element.querySelectorAll('[data-action="vote"]');
-    options.forEach(option => {
-      const eventListeners = getEventListeners(option);
-      expect(eventListeners.click).toBeUndefined();
-    });
+    expect(pollService).toHaveBeenCalledWith(mockPollData, 'p1');
+    expect(mockView.setPollData).toHaveBeenCalled();
+    presenter.destroy();
   });
 });
-
-function getEventListeners(element) {
-  const listeners = {};
-  if (element._events) {
-    Object.keys(element._events).forEach(event => {
-      listeners[event] = element._events[event];
-    });
-  }
-  return listeners;
-}

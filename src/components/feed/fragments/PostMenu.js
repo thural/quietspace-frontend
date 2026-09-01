@@ -1,11 +1,10 @@
 import { BaseView } from '@/core/BaseView';
 import { ListMenuView } from '@/components/shared/ListMenu';
-import { savePost as useSavePost } from '@/services/data/usePostData';
-import { emit, EVENT } from '@/core/EventBus';
 import { createDelegationTracker } from '@/core/delegation';
 
 /**
- * PostMenuView - Post menu with edit, delete, save, report options
+ * PostMenuView - Post menu with edit, delete, save, report options (dumb view)
+ * All business logic handled by PostMenuPresenter.
  */
 export class PostMenuView extends BaseView {
   constructor({ postId, isMutable = false, isRepost = false } = {}) {
@@ -67,10 +66,10 @@ export class PostMenuView extends BaseView {
 
   bindEvents() {
     const tracker = createDelegationTracker(this.element, {
-      edit: () => emit(EVENT.POST_EDIT_REQUESTED, { postId: this.props.postId }),
-      delete: () => emit(EVENT.POST_DELETE_REQUESTED, { postId: this.props.postId }),
-      save: () => useSavePost().mutate(this.props.postId),
-      report: () => {},
+      edit: () => this.presenter.onEdit(),
+      delete: () => this.presenter.onDelete(),
+      save: () => this.presenter.onSave(),
+      report: () => this.presenter.onReport(),
     });
     tracker.attach();
     this.autoDispose(() => tracker.detach());

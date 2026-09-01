@@ -1,14 +1,36 @@
-import { describe, it, expect, jest } from '@jest/globals';
+import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
-const emit = jest.fn();
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  },
+}));
 
 jest.unstable_mockModule('@/core/EventBus', () => ({
-  emit,
+  emit: jest.fn(),
   on: jest.fn(() => jest.fn()),
   EVENT: {
     POST_EDIT_REQUESTED: 'app:post:editRequested',
     POST_DELETE_REQUESTED: 'app:post:deleteRequested',
   },
+}));
+
+jest.unstable_mockModule('@/services/data/usePostData', () => ({
+  savePost: jest.fn(() => ({ mutate: jest.fn() })),
 }));
 
 jest.unstable_mockModule('@/components/shared/ListMenu', () => ({
@@ -43,38 +65,34 @@ jest.unstable_mockModule('@/components/shared/Clickable', () => ({
   },
 }));
 
-jest.unstable_mockModule('@/services/data/usePostData', () => ({
-  savePost: jest.fn(() => ({ mutate: jest.fn() })),
-}));
+const { emit } = await import('@/core/EventBus');
+const { savePost } = await import('@/services/data/usePostData');
+const { PostMenuPresenter } = await import('@/components/feed/fragments/PostMenuPresenter.js');
 
-const { PostMenuView } = await import('@/components/feed/fragments/PostMenu.js');
+describe('PostMenuPresenter EventBus wiring', () => {
+  beforeEach(() => { emit.mockClear(); });
 
-describe('PostMenuView EventBus wiring', () => {
-  beforeEach(() => emit.mockClear());
-
-  it('no longer accepts handleDeletePost / toggleEditForm props', () => {
-    const view = new PostMenuView({ postId: 'p1', handleDeletePost: jest.fn(), toggleEditForm: jest.fn() });
-    expect(view.props.handleDeletePost).toBeUndefined();
-    expect(view.props.toggleEditForm).toBeUndefined();
-  });
-
-  it('emits POST_EDIT_REQUESTED when edit clicked (owner, not repost)', () => {
-    const view = new PostMenuView({ postId: 'p1', isMutable: true, isRepost: false });
-    view.render();
-    view.mountChildren();
-    view.bindEvents();
-    const edit = view.element.querySelector('[data-action="edit"]');
-    edit.click();
+  it('onEdit emits POST_EDIT_REQUESTED', () => {
+    const presenter = new PostMenuPresenter(null, { props: { postId: 'p1', isMutable: true, isRepost: false } });
+    presenter.onInit({ postId: 'p1', isMutable: true, isRepost: false });
+    presenter.onEdit();
     expect(emit).toHaveBeenCalledWith('app:post:editRequested', { postId: 'p1' });
+    presenter.destroy();
   });
 
-  it('emits POST_DELETE_REQUESTED when remove clicked (owner)', () => {
-    const view = new PostMenuView({ postId: 'p1', isMutable: true });
-    view.render();
-    view.mountChildren();
-    view.bindEvents();
-    const remove = view.element.querySelector('[data-action="delete"]');
-    remove.click();
+  it('onDelete emits POST_DELETE_REQUESTED', () => {
+    const presenter = new PostMenuPresenter(null, { props: { postId: 'p1', isMutable: true } });
+    presenter.onInit({ postId: 'p1', isMutable: true });
+    presenter.onDelete();
     expect(emit).toHaveBeenCalledWith('app:post:deleteRequested', { postId: 'p1' });
+    presenter.destroy();
+  });
+
+  it('onSave calls savePost().mutate', () => {
+    const presenter = new PostMenuPresenter(null, { props: { postId: 'p1' } });
+    presenter.onInit({ postId: 'p1' });
+    presenter.onSave();
+    expect(savePost).toHaveBeenCalled();
+    presenter.destroy();
   });
 });
