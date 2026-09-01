@@ -31,6 +31,8 @@ export class PollBoxView extends BaseView {
 
     this.props.pollData.options.forEach(option => {
       const optionEl = document.createElement('div');
+      optionEl.dataset.action = 'vote';
+      optionEl.dataset.optionId = option.id;
       optionEl.style.cssText = 'display:flex;align-items:center;gap:0.5rem;padding:0.5rem;border-radius:0.5rem;cursor:pointer;';
       Object.assign(optionEl.style, getStyle(option));
 
@@ -53,7 +55,6 @@ export class PollBoxView extends BaseView {
       percentEl.style.cssText = 'font-size:0.875rem;min-width:3rem;text-align:right;';
       optionEl.appendChild(percentEl);
 
-      optionEl.addEventListener('click', (e) => handleVote(e, option));
       this.element.appendChild(optionEl);
     });
 
