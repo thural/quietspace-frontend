@@ -8,12 +8,22 @@ const DEFAULT_QUEUE_CONFIG = {
 
 let queueConfig = { ...DEFAULT_QUEUE_CONFIG };
 
+let _syncRequestor = null;
+
 /**
  * Configure OfflineQueue settings.
  * @param {object} options
  */
 export function configureOfflineQueue(options = {}) {
   queueConfig = { ...queueConfig, ...options };
+}
+
+/**
+ * Set the sync requestor function used to trigger background sync after enqueueing.
+ * @param {() => Promise<boolean>} requestor - e.g. pwaService.requestBackgroundSync
+ */
+export function setSyncRequestor(requestor) {
+  _syncRequestor = requestor;
 }
 
 /**
@@ -75,7 +85,7 @@ class OfflineQueueImpl {
   async enqueue(mutation) {
     if (!this._db) await this.init();
 
-    return new Promise((resolve, reject) => {
+    const id = await new Promise((resolve, reject) => {
       const tx = this._db.transaction(queueConfig.storeName, 'readwrite');
       const store = tx.objectStore(queueConfig.storeName);
 
@@ -91,6 +101,12 @@ class OfflineQueueImpl {
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
+
+    if (_syncRequestor) {
+      _syncRequestor().catch(() => {});
+    }
+
+    return id;
   }
 
   /**

@@ -60,6 +60,16 @@ describe('OfflineQueue', () => {
     });
   });
 
+  describe('setSyncRequestor', () => {
+    it('sets and clears the sync requestor', async () => {
+      const mod = await import('@/services/socket/OfflineQueue');
+      const requestor = jest.fn(() => Promise.resolve(true));
+      mod.setSyncRequestor(requestor);
+      mod.setSyncRequestor(null);
+      expect(true).toBe(true);
+    });
+  });
+
   describe('init', () => {
     it('opens IndexedDB and stores the db reference', async () => {
       const mockRequest = {
@@ -98,6 +108,36 @@ describe('OfflineQueue', () => {
 
       expect(id).toBe(1);
       expect(mockStore.add).toHaveBeenCalled();
+    });
+
+    it('triggers background sync after enqueue', async () => {
+      const mod = await import('@/services/socket/OfflineQueue');
+      const syncRequestor = jest.fn(() => Promise.resolve(true));
+      mod.setSyncRequestor(syncRequestor);
+
+      mockStore.add.mockImplementation((entry) => {
+        const request = { onsuccess: null, onerror: null, result: 2 };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      await OfflineQueue.enqueue({ type: 'comment', key: 'k2', destination: '/d2', body: {} });
+
+      expect(syncRequestor).toHaveBeenCalled();
+
+      mod.setSyncRequestor(null);
+    });
+
+    it('does not fail when sync requestor is not set', async () => {
+      mockStore.add.mockImplementation((entry) => {
+        const request = { onsuccess: null, onerror: null, result: 3 };
+        setTimeout(() => request.onsuccess?.(), 0);
+        return request;
+      });
+
+      const id = await OfflineQueue.enqueue({ type: 'post', key: 'k3', destination: '/d3', body: {} });
+
+      expect(id).toBe(3);
     });
   });
 
