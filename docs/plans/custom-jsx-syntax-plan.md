@@ -19,6 +19,8 @@ Per the specification, this yields a unified, highly efficient Vanilla JavaScrip
 - Surgical DOM updates
 - Complete memory safety
 
+**Build Tool Agnostic**: The custom JSX factory (`h`) is a pure runtime implementation. It is completely agnostic of the build tool. Any JSX-capable build tool (Vite/esbuild, SWC, TypeScript, or Babel) will simply map the XML tags to your `h()` function at compile time. The runtime dependency is zero—only `src/core/jsx-runtime.js` is required.
+
 ---
 
 ## 2. Architecture & Specification
@@ -251,24 +253,41 @@ Add to `.babelrc` or `babel.config.js`:
 }
 ```
 
-This tells Babel/SWC/esbuild to transpile `<div class="card">...</div>` into `h('div', { class: 'card' }, ...children)`.
+This tells any JSX-capable build tool to transpile `<div class="card">...</div>` into `h('div', { class: 'card' }, ...children)`.
 
-### 3.2 Vite Configuration (if applicable)
+### 3.2 Native Vite / esbuild (Recommended)
 
-Configure Vite to use the JSX transform. Since the project uses `type: "module"` and esbuild under the hood:
+If you are using Vite (which uses esbuild under the hood), you do not need any Babel plugins. Simply configure `jsxFactory` and `jsxInject` in your `vite.config.js`:
 
 ```javascript
 // vite.config.js
 import {defineConfig} from 'vite';
-import esbuild from 'esbuild';
 
 export default defineConfig({
-  // esbuild JSX configuration via loader or plugin
-  // The jsxFactory 'h' is automatically picked up from jsx-runtime.js
+  esbuild: {
+    jsxFactory: 'h',                    // Maps <tag> to h('tag')
+    jsxFragment: 'Fragment',
+    jsxInject: `import { h } from '@/core/jsx-runtime.js'`, // Auto-imports h in all .jsx files
+  },
 });
-```
 
-**Alternative:** Use `@vitejs/plugin-react` with `pragma: 'h'` option, or configure esbuild directly with `jsx: 'react-jsx'` and `jsxFactory: 'h'`.
+The `jsxInject` option automatically imports `h` from `jsx-runtime.js` in all `.jsx` files, so you can use `<tag>...</tag>` syntax directly without manual imports.
+
+**Alternative Build Tools**:
+
+- **SWC**: Configure `jsxFactory: 'h'` in your SWC config
+- **TypeScript**: Set `jsx: "react-jsx"` and `jsxFactory: "h"` in `tsconfig.json`
+- **Babel** (optional): Use `["@babel/plugin-transform-react-jsx", { pragma: "h", runtime: "classic" }]` if you prefer Babel, but it is not required
+
+### 3.3 Build Tool Agnostic Approach
+
+If you are not using Vite, configure your build tool to:
+
+1. Set `jsxFactory` to `'h'` (or your custom factory name)
+2. Ensure `src/core/jsx-runtime.js` is included in the build (auto-imported via `jsxInject` or manual import)
+3. The build tool will convert `<div class="card">...</div>` into `h('div', { class: 'card' }, ...)`
+
+The runtime implementation in `jsx-runtime.js` remains unchanged regardless of the build tool chosen.
 
 ---
 
@@ -466,6 +485,7 @@ export function createViewPresenterFactory(ViewClass, PresenterClass, services =
 ---
 
 ## 11. Appendix: Build Setup Summary
+### 11. Appendix: Build Setup Summary
 
 ### JSX Transformation Pipeline
 
@@ -473,8 +493,41 @@ export function createViewPresenterFactory(ViewClass, PresenterClass, services =
 Write JSX (developer):
   <div class="card"><h1>{title}</h1></div>
 
-Babel/SWC/esbuild Plugin:
-  pragma: "h", pragmaFrag: null
+Build Tool Configuration:
+
+Vite / esbuild (Recommended):
+  jsxFactory: 'h'
+  jsxFragment: 'Fragment'
+  jsxInject: "import { h } from '@/core/jsx-runtime.js'"
+
+SWC:
+  jsxFactory: 'h'
+
+TypeScript:
+  jsx: "react-jsx"
+  jsxFactory: "h"
+
+Babel (optional):
+  ["@babel/plugin-transform-react-jsx", { pragma: "h", runtime: "classic" }]
+
+Compiles to Factory Calls:
+  const card = h('div', { class: 'card' },
+    h('h1', null, title)
+  )
+
+Custom Factory (jsx-runtime.js):
+  - Creates DOM elements via document.createElement()
+  - Applies properties & event listeners
+  - Polymorphically appends children (objects with {el, nodes}, Nodes, primitives)
+  - XSS-safe: primitives → document.createTextNode()
+
+Returns: HTMLElement (real DOM node)
+
+View Orchestrator consumes:
+  - Pure DOM nodes with zero hidden state
+  - Surgical update paths via view.nodes.* pointers
+  - Explicit destroy/teardown routines
+```
 
 Compiles to Factory Calls:
   const card = h('div', { class: 'card' },
