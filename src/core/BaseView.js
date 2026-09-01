@@ -1,5 +1,6 @@
 import { escapeHtml } from './escapeHtml.js';
 import { on, EVENT } from './EventBus.js';
+import { createDelegationTracker } from './delegation.js';
 
 // Apply the active theme to the document root whenever THEME_CHANGE fires,
 // so every view re-themes without prop drilling or store subscriptions.
@@ -81,6 +82,18 @@ export class BaseView {
    */
   autoDispose(cleanupFn) {
     this.disposers.push(cleanupFn);
+  }
+
+  /**
+   * Convenience method for event delegation.
+   * Attaches a single listener and dispatches to handlers based on data-action attributes.
+   * @param {Object<string, Function>} actionMap - Map of action name to handler
+   * @param {string} [eventType='click'] - Event type to listen for
+   */
+  delegate(actionMap, eventType = 'click') {
+    const tracker = createDelegationTracker(this.element, actionMap, eventType);
+    tracker.attach();
+    this.autoDispose(() => tracker.detach());
   }
 
   /**
