@@ -1,25 +1,39 @@
 import { jest } from '@jest/globals';
 
-// Mock navigator.serviceWorker
+const mockSyncRegister = jest.fn(() => Promise.resolve());
 const mockRegister = jest.fn();
+const mockAddEventListener = jest.fn();
 const mockServiceWorker = {
   register: mockRegister,
+  addEventListener: jest.fn(),
+  removeEventListener: jest.fn(),
 };
 
 describe('pwaService', () => {
   let pwaService;
+  let mockRegistration;
 
   beforeEach(async () => {
-    // Reset modules
     jest.resetModules();
+    mockSyncRegister.mockReset();
+    mockRegister.mockReset();
+    mockAddEventListener.mockReset();
+    mockServiceWorker.addEventListener.mockReset();
+    mockServiceWorker.removeEventListener.mockReset();
 
-    // Mock navigator.serviceWorker
+    mockRegistration = {
+      scope: '/',
+      waiting: null,
+      installing: null,
+      addEventListener: mockAddEventListener,
+      sync: { register: mockSyncRegister },
+    };
+
     Object.defineProperty(navigator, 'serviceWorker', {
       value: mockServiceWorker,
       writable: true,
       configurable: true,
     });
-    mockRegister.mockReset();
 
     pwaService = await import('@/services/pwaService');
   });
@@ -30,7 +44,6 @@ describe('pwaService', () => {
 
   describe('registerServiceWorker', () => {
     it('should register service worker successfully', async () => {
-      const mockRegistration = { scope: '/', waiting: null, installing: null, addEventListener: jest.fn() };
       mockRegister.mockResolvedValue(mockRegistration);
 
       const result = await pwaService.registerServiceWorker();
@@ -41,7 +54,6 @@ describe('pwaService', () => {
 
     it('should return null if service workers not supported', async () => {
       Object.defineProperty(navigator, 'serviceWorker', { value: undefined, configurable: true });
-      // Re-import to pick up the change
       jest.resetModules();
       const mod = await import('@/services/pwaService');
       const result = await mod.registerServiceWorker();
@@ -74,6 +86,53 @@ describe('pwaService', () => {
   describe('getRegistration', () => {
     it('should return null initially', () => {
       expect(pwaService.getRegistration()).toBeNull();
+    });
+  });
+
+  describe('isBackgroundSyncSupported', () => {
+    it('should return false when no registration', () => {
+      expect(pwaService.isBackgroundSyncSupported()).toBe(false);
+    });
+
+    it('should return true when sync is available', async () => {
+      mockRegister.mockResolvedValue(mockRegistration);
+      await pwaService.registerServiceWorker();
+      expect(pwaService.isBackgroundSyncSupported()).toBe(true);
+    });
+  });
+
+  describe('requestBackgroundSync', () => {
+    it('should register sync tag when supported', async () => {
+      mockRegister.mockResolvedValue(mockRegistration);
+      await pwaService.registerServiceWorker();
+
+      const result = await pwaService.requestBackgroundSync();
+
+      expect(mockSyncRegister).toHaveBeenCalledWith('sync-queue');
+      expect(result).toBe(true);
+    });
+
+    it('should return false when sync not supported', async () => {
+      const result = await pwaService.requestBackgroundSync();
+      expect(result).toBe(false);
+    });
+
+    it('should return false on sync registration error', async () => {
+      mockSyncRegister.mockRejectedValue(new Error('Sync failed'));
+      mockRegister.mockResolvedValue(mockRegistration);
+      await pwaService.registerServiceWorker();
+
+      const result = await pwaService.requestBackgroundSync();
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('onSWMessage', () => {
+    it('should return an unsubscribe function', () => {
+      const unsub = pwaService.onSWMessage(() => {});
+      expect(typeof unsub).toBe('function');
+      unsub();
     });
   });
 });
