@@ -13,6 +13,7 @@ import { EVENT, createScopedEmitter } from '@/core/EventBus';
 /**
  * FeedContainerView - Main feed container
  * Data fetching happens in constructor; render() is DOM-only.
+ * patchProps() enables incremental DOM updates without full re-render.
  */
 export class FeedContainerView extends BaseView {
   constructor(props) {
@@ -32,6 +33,54 @@ export class FeedContainerView extends BaseView {
     });
     this._scoped.on(EVENT.POST_DELETED, () => this._refresh());
     this.autoDispose(() => this._scoped.destroy());
+  }
+
+  patchProps(_prevProps, _nextProps) {
+    const prevData = _prevProps?._data;
+    const nextData = this._data;
+
+    if (!prevData || !nextData) return;
+
+    // Update loader visibility if isLoading changed
+    if (prevData.posts?.isLoading !== nextData.posts?.isLoading) {
+      const loaderEl = this.$('.loader');
+      if (loaderEl) {
+        loaderEl.style.display = nextData.posts.isLoading ? 'block' : 'none';
+      }
+    }
+
+    // Update error state if isError changed
+    if (prevData.posts?.isError !== nextData.posts?.isError) {
+      if (nextData.posts.isError) {
+        const err = new ErrorComponentView({ message: nextData.posts.error?.message || 'Failed to load posts' });
+        const oldError = this.element?.querySelector('.error-component');
+        if (oldError) oldError.remove();
+        this.element.appendChild(err.render());
+        this.children.push(err);
+      } else {
+        const oldError = this.element?.querySelector('.error-component');
+        if (oldError) {
+          oldError.parentNode.removeChild(oldError);
+          this.children = this.children.filter(c => c !== oldError);
+        }
+      }
+    }
+
+    // Update post list if posts.data changed
+    if (
+      prevData.posts?.data !== nextData.posts?.data ||
+      JSON.stringify(prevData.posts?.pages) !== JSON.stringify(nextData.posts?.pages)
+    ) {
+      const postListEl = this.$('.feed__list');
+      if (postListEl) {
+        this.children.forEach(c => c.destroy());
+        this.children = [];
+        const content = nextData.posts.data?.pages?.flatMap(page => page.content) || [];
+        const newPostList = new PostListBoxView({ posts: content, isLoading: nextData.posts.isLoading });
+        postListEl.replaceWith(newPostList.render());
+        this.children.push(newPostList);
+      }
+    }
   }
 
   async _refresh() {
