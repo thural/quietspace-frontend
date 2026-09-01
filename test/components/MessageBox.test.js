@@ -1,6 +1,4 @@
-import { describe, it, expect, jest } from '@jest/globals';
-
-const deleteChatMessage = jest.fn();
+import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 jest.unstable_mockModule('@/services/hook/chat/messageService', () => ({
   messageService: jest.fn(() => ({
@@ -13,22 +11,77 @@ jest.unstable_mockModule('@/services/store/zustand', () => ({
   useChatStore: { getState: jest.fn(() => ({ clientMethods: { deleteChatMessage } })) },
 }));
 
-const { MessageBoxView } = await import('@/components/chat/message/MessageBox.js');
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  },
+}));
 
-describe('MessageBoxView EventBus wiring', () => {
-  beforeEach(() => deleteChatMessage.mockClear());
+jest.unstable_mockModule('@/components/shared/LoaderStyled', () => ({
+  LoaderStyledView: class {
+    constructor() { this.element = document.createElement('div'); }
+    render() { return this.element; }
+    destroy() {}
+  },
+}));
 
-  it('no longer accepts an onDelete prop', () => {
-    const view = new MessageBoxView({ message: { id: 'm1', text: 'hi', senderId: 'u1' }, onDelete: jest.fn() });
-    expect(view.props.onDelete).toBeUndefined();
+jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({
+  ErrorComponentView: class {
+    constructor() { this.element = document.createElement('div'); }
+    render() { return this.element; }
+    destroy() {}
+  },
+}));
+
+const deleteChatMessage = jest.fn();
+const { messageService } = await import('@/services/hook/chat/messageService');
+const { MessageBoxPresenter } = await import('@/components/chat/message/MessageBoxPresenter.js');
+
+describe('MessageBoxPresenter', () => {
+  let mockView;
+
+  beforeEach(() => {
+    mockView = {
+      setLoading: jest.fn(),
+      setError: jest.fn(),
+      setMessageBoxData: jest.fn(),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
+    messageService.mockClear();
+    deleteChatMessage.mockClear();
   });
 
-  it('deletes via messageService handleDeleteMessage when delete clicked', () => {
-    const view = new MessageBoxView({ message: { id: 'm1', text: 'hi', senderId: 'u1' } });
-    view.render();
-    view.mountChildren();
-    view.bindEvents();
-    view._deleteEl.click();
-    expect(deleteChatMessage).toHaveBeenCalledWith('m1');
+  it('calls messageService on init with comment', () => {
+    const mockMessage = { id: 'm1', text: 'hi', senderId: 'u1' };
+    const presenter = new MessageBoxPresenter(mockView);
+    presenter.onInit({ message: mockMessage });
+
+    expect(messageService).toHaveBeenCalledWith(mockMessage);
+    presenter.destroy();
+  });
+
+  it('passes user and handleDeleteMessage to view', () => {
+    const mockMessage = { id: 'm1', text: 'hi', senderId: 'u1' };
+    const presenter = new MessageBoxPresenter(mockView);
+    presenter.onInit({ message: mockMessage });
+
+    expect(mockView.setLoading).toHaveBeenCalledWith(false);
+    expect(mockView.setMessageBoxData).toHaveBeenCalled();
+    presenter.destroy();
   });
 });

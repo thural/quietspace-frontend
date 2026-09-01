@@ -2,7 +2,7 @@ import { BaseView } from '@/core/BaseView';
 import { TypographyView } from '@/components/shared/Typography.js';
 import { UserCardView } from '@/components/shared/UserCard.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import chatQueryService from '@/services/hook/chat/chatQueryService.js';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { ChatQueryInputView } from './ChatQueryInput.js';
 
 const chatQueryStyles = {
@@ -14,47 +14,41 @@ const chatQueryStyles = {
 export class ChatQueryView extends BaseView {
   constructor(props) {
     super(props);
-    this._focused = false;
     this._resultListRef = { current: null };
     this._searchInputRef = { current: null };
     this._resultContainer = null;
+    this._isLoading = false;
   }
 
   template() { return `<div class="chat-query"></div>`; }
 
-  mountChildren() {
-    const { queryResult, handleChatCreation, handleInputChange, isSubmitting } = chatQueryService();
+  setLoading(isLoading) {
+    this._isLoading = isLoading;
+    if (isLoading) {
+      this.element.textContent = '';
+      const loader = new LoaderStyledView();
+      this.element.appendChild(loader.render());
+      this.children.push(loader);
+    }
+  }
+
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = new ErrorComponentView({ message: `error: ${error.message || error}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    }
+  }
+
+  setFormData(formData, searchData) {
     Object.assign(this.element.style, chatQueryStyles.searchContainer);
 
-    const handleInputFocus = () => {
-      this._focused = true;
-      this._updateResultContainer();
-    };
-
-    const handleInputBlur = (event) => {
-      if (this._resultListRef.current && this._resultListRef.current.contains(event.relatedTarget)) {
-        return;
-      }
-      this._focused = false;
-      this._updateResultContainer();
-    };
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        this._focused = false;
-        this._updateResultContainer();
-      }
-    };
-
-    const onInputChange = (value) => {
-      handleInputChange(value, handleInputFocus);
-    };
-
     const input = new ChatQueryInputView({
-      handleInputFocus,
-      handleInputBlur,
-      handleKeyDown,
-      handleInputChange: onInputChange,
+      handleInputFocus: () => this.presenter.onInputFocus(),
+      handleInputBlur: (e) => this.presenter.onBlur(e),
+      handleKeyDown: (e) => this.presenter.onKeyDown(e),
+      handleInputChange: (v) => this.presenter.onInputChange(v),
       searchInputRef: this._searchInputRef,
       resultListRef: this._resultListRef,
     });
@@ -65,47 +59,40 @@ export class ChatQueryView extends BaseView {
     Object.assign(this._resultContainer.style, chatQueryStyles.resultContainer);
     this._resultListRef.current = this._resultContainer;
 
-    this._queryResult = queryResult;
-    this._isSubmitting = isSubmitting;
-    this._handleChatCreation = handleChatCreation;
+    this._formData = formData;
+    this._searchData = searchData;
     this._updateResultContainer();
 
     this.element.appendChild(this._resultContainer);
   }
 
-  bindEvents() {
-    const focusinHandler = () => {
-      this._focused = true;
-      this._updateResultContainer();
-    };
-    const focusoutHandler = (event) => {
-      if (this._resultListRef.current && this._resultListRef.current.contains(event.relatedTarget)) {
-        return;
-      }
-      this._focused = false;
-      this._updateResultContainer();
-    };
-    this.element.addEventListener('focusin', focusinHandler);
-    this.element.addEventListener('focusout', focusoutHandler);
-    this.autoDispose(() => {
-      this.element.removeEventListener('focusin', focusinHandler);
-      this.element.removeEventListener('focusout', focusoutHandler);
-    });
-  }
-
   _updateResultContainer() {
     if (!this._resultContainer) return;
 
-    const appliedStyle = this._focused ? { display: 'flex' } : { display: 'none' };
+    const isFocused = this.presenter.isFocused();
+    const appliedStyle = isFocused ? { display: 'flex' } : { display: 'none' };
     Object.assign(this._resultContainer.style, appliedStyle);
 
     this._resultContainer.innerHTML = '';
 
-    if (this._isSubmitting) {
+    if (this._isLoading) {
       const loader = new LoaderStyledView();
       this._resultContainer.appendChild(loader.render());
       this.children.push(loader);
-    } else if (this._queryResult.length === 0) {
+      return;
+    }
+
+    const userQueryList = this._searchData?.userQueryList;
+    if (userQueryList && userQueryList.length > 0) {
+      userQueryList.forEach((data) => {
+        const item = new UserCardView({
+          userId: data.id, isDisplayEmail: true, isIgnoreNavigation: true,
+          handleItemClick: (e) => this._formData.handleChatCreation(e, data),
+        });
+        this._resultContainer.appendChild(item.render());
+        this.children.push(item);
+      });
+    } else if (!this._searchData?.fetchUserQuery?.isPending) {
       const recentEl = document.createElement('div');
       Object.assign(recentEl.style, chatQueryStyles.recentQueries);
       const heading = new TypographyView({ type: 'h4', textContent: 'recent' });
@@ -116,16 +103,22 @@ export class ChatQueryView extends BaseView {
       clearLink.style.cssText = 'color:#666;font-size:0.875rem;cursor:pointer;text-decoration:none;';
       recentEl.appendChild(clearLink);
       this._resultContainer.appendChild(recentEl);
-    } else {
-      this._queryResult.forEach((user) => {
-        const card = new UserCardView({
-          userId: user.id, isDisplayEmail: true, isIgnoreNavigation: true,
-          handleItemClick: (e) => this._handleChatCreation(e, user),
-        });
-        this._resultContainer.appendChild(card.render());
-        this.children.push(card);
-      });
     }
+  }
+
+  bindEvents() {
+    const focusinHandler = () => this.presenter.onFocusIn();
+    const focusoutHandler = (event) => this.presenter.onFocusOut(event);
+    this.element.addEventListener('focusin', focusinHandler);
+    this.element.addEventListener('focusout', focusoutHandler);
+    this.autoDispose(() => {
+      this.element.removeEventListener('focusin', focusinHandler);
+      this.element.removeEventListener('focusout', focusoutHandler);
+    });
+  }
+
+  updateResultContainer() {
+    this._updateResultContainer();
   }
 }
 

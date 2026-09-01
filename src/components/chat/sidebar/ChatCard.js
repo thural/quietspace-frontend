@@ -1,8 +1,7 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto.js';
-import { getSignedUserElseThrow } from '@/api/queries/useUserQueryCache.js';
-import { processRecentText } from '@/utils/stringUtils.js';
-import { emit, EVENT } from '@/core/EventBus';
+import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 import { createDelegationTracker } from '@/core/delegation';
 
 const chatCardStyles = (isSelected) => ({
@@ -13,23 +12,51 @@ const chatCardStyles = (isSelected) => ({
 export class ChatCardView extends BaseView {
   constructor({ chat } = {}) {
     super({ chat });
+    this._loaded = false;
+    this._contactId = null;
+    this._username = '';
+    this._recentText = '';
+    this._isNotseen = false;
+    this._isSelected = false;
   }
 
   template() { return `<div class="chat-card" data-action="open-chat"></div>`; }
 
-  mountChildren() {
-    const user = getSignedUserElseThrow();
-    const contactId = this.props.chat.userIds.find(userId => userId !== user.id);
-    const username = this.props.chat.members.find(member => member.id !== user.id)?.username || '';
-    const recentText = processRecentText(this.props.chat.recentMessage ? this.props.chat.recentMessage.text : 'chat is empty');
-    const isNotseen = !this.props.chat?.recentMessage?.isSeen && this.props.chat?.recentMessage?.senderId !== user.id;
-    const isSelected = window.location.pathname.endsWith(`/${this.props.chat.id}`);
-    const classes = chatCardStyles(isSelected);
+  setLoading(isLoading) {
+    if (isLoading) {
+      const loader = new LoaderStyledView();
+      this.element.textContent = '';
+      this.element.appendChild(loader.render());
+      this.children.push(loader);
+    }
+  }
 
-    this.element.id = String(contactId);
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = new ErrorComponentView({ message: `error loading chat: ${error.message || error}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    }
+  }
+
+  setChatData({ contactId, username, recentText, isNotseen, isSelected }) {
+    this._loaded = true;
+    this._contactId = contactId;
+    this._username = username;
+    this._recentText = recentText;
+    this._isNotseen = isNotseen;
+    this._isSelected = isSelected;
+    this._renderContent();
+  }
+
+  _renderContent() {
+    const classes = chatCardStyles(this._isSelected);
+
+    this.element.id = String(this._contactId);
     Object.assign(this.element.style, classes.chatCard);
 
-    const avatar = new UserAvatarPhotoView({ userId: contactId, size: '2.5rem' });
+    const avatar = new UserAvatarPhotoView({ userId: this._contactId, size: '2.5rem' });
     this.element.appendChild(avatar.render());
     this.children.push(avatar);
 
@@ -38,13 +65,13 @@ export class ChatCardView extends BaseView {
 
     const usernameEl = document.createElement('p');
     usernameEl.style.cssText = 'margin:0;padding:0;line-height:1rem;font-size:0.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;';
-    usernameEl.textContent = username;
+    usernameEl.textContent = this._username;
     detailsBox.appendChild(usernameEl);
 
     const recentTextEl = document.createElement('p');
     recentTextEl.style.cssText = 'margin:0;padding:0;line-height:1rem;font-size:0.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:400;';
-    if (isNotseen) recentTextEl.style.fontWeight = '500';
-    recentTextEl.textContent = recentText;
+    if (this._isNotseen) recentTextEl.style.fontWeight = '500';
+    recentTextEl.textContent = this._recentText;
     detailsBox.appendChild(recentTextEl);
 
     this.element.appendChild(detailsBox);
@@ -52,10 +79,7 @@ export class ChatCardView extends BaseView {
 
   bindEvents() {
     const tracker = createDelegationTracker(this.element, {
-      'open-chat': () => {
-        window.history.pushState({}, '', `/chat/${this.props.chat.id}`);
-        emit(EVENT.ROUTE_NAVIGATE, `/chat/${this.props.chat.id}`);
-      },
+      'open-chat': () => this.presenter.onOpenChat(this.props.chat.id),
     });
     tracker.attach();
     this.autoDispose(() => tracker.detach());

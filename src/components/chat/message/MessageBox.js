@@ -1,5 +1,6 @@
 import { BaseView } from '@/core/BaseView';
-import { messageService } from '@/services/hook/chat/messageService.js';
+import { LoaderStyledView } from '@/components/shared/LoaderStyled';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { createDelegationTracker } from '@/core/delegation';
 
 const messageStyles = {
@@ -8,12 +9,13 @@ const messageStyles = {
   text: { margin: '0', padding: '0', fontSize: '.9rem', fontWeight: '400', lineHeight: '300' },
 };
 
+/**
+ * MessageBoxView - Message display component (dumb view)
+ * All business logic handled by MessageBoxPresenter.
+ */
 export class MessageBoxView extends BaseView {
   constructor({ message, style = {} } = {}) {
     super({ message, style });
-    const { user, handleDeleteMessage } = messageService(message);
-    this._user = user;
-    this._handleDeleteMessage = handleDeleteMessage;
     this._isHovering = false;
     this._deleteEl = null;
   }
@@ -23,7 +25,25 @@ export class MessageBoxView extends BaseView {
     return `<div class="message-box" id="${id}" data-message-id="${id}"></div>`;
   }
 
-  mountChildren() {
+  setLoading(isLoading) {
+    if (isLoading) {
+      const loader = new LoaderStyledView();
+      this.element.textContent = '';
+      this.element.appendChild(loader.render());
+      this.children.push(loader);
+    }
+  }
+
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = new ErrorComponentView({ message: `error loading message: ${error.message || error}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    }
+  }
+
+  setMessageBoxData(user, handleDeleteMessage) {
     Object.assign(this.element.style, messageStyles.message, this.props.style);
 
     this._deleteEl = document.createElement('div');
@@ -44,14 +64,16 @@ export class MessageBoxView extends BaseView {
 
   bindEvents() {
     const tracker = createDelegationTracker(this.element, {
-      'delete-message': () => this._handleDeleteMessage(),
+      'delete-message': () => this.presenter.onDeleteMessage(),
     });
     tracker.attach();
     this.autoDispose(() => tracker.detach());
 
     const mouseoverHandler = () => {
       this._isHovering = true;
-      if (this._deleteEl) this._deleteEl.style.display = this.props.message.senderId === this._user.id ? 'block' : 'none';
+      if (this._deleteEl && this.presenter.isOwnMessage(this.props.message.senderId)) {
+        this._deleteEl.style.display = 'block';
+      }
     };
     const mouseoutHandler = () => {
       this._isHovering = false;
