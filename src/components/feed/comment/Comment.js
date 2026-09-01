@@ -2,51 +2,34 @@ import { BaseView } from '@/core/BaseView';
 import { OverlayView } from '@/components/shared/Overlay';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
 import { EmojiTextView } from '@/components/shared/EmojiText';
-import { commentService } from '@/services/hook/feed/commentService';
-import { reactionService } from '@/services/hook/feed/reactionService';
-import { ContentType } from '@/api/schemas/common';
-import { ReactionType } from '@/api/schemas/reaction';
-import { EVENT, on } from '@/core/EventBus';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import CreateCommentForm from '../form/CreateCommentForm';
 import { CommentControlsView } from './CommentControls';
 
 /**
- * CommentBoxView - Comment display component
- * Data fetching happens in constructor; mountChildren() is DOM-only.
+ * CommentBoxView - Comment display component (dumb view)
+ * All business logic handled by CommentPresenter.
  */
 export class CommentBoxView extends BaseView {
   constructor({ comment = null, repliedComment = null } = {}) {
     super({ comment, repliedComment });
-    this._commentFormView = false;
-    this._commentData = null;
-
-    try {
-      this._commentData = commentService(comment);
-    } catch (error) {
-      this._error = error;
-    }
   }
 
   template() {
     return `<div class="comment-box" style="padding:0.5rem;margin:0.5rem 0;"></div>`;
   }
 
-  mountChildren() {
-    if (!this._commentData) return;
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = new ErrorComponentView({ message: `error loading comment: ${error.message || error}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    }
+  }
 
-    const { user, handleDeleteComment, isLiked } = this._commentData;
-    const handleReaction = reactionService(this.props.comment.id);
-    const handleLikeClick = (e) => {
-      if (e?.detail?.commentId === this.props.comment.id) {
-        handleReaction(ContentType.COMMENT, ReactionType.LIKE);
-      }
-    };
-    const handleReplyClick = (e) => {
-      if (e?.detail?.commentId === this.props.comment.id) this._toggleCommentForm();
-    };
-    const handleDeleteClick = (e) => {
-      if (e?.detail?.commentId === this.props.comment.id) handleDeleteComment();
-    };
+  setCommentData(commentData, _comment) {
+    const { user, isLiked } = commentData;
 
     const mainEl = document.createElement('div');
     mainEl.style.cssText = 'display:flex;gap:0.5rem;';
@@ -77,26 +60,16 @@ export class CommentBoxView extends BaseView {
     mainEl.appendChild(commentEl);
     this.element.appendChild(mainEl);
 
-    this.autoDispose(on(EVENT.COMMENT_LIKE_CLICKED, handleLikeClick));
-    this.autoDispose(on(EVENT.COMMENT_REPLY_REQUESTED, handleReplyClick));
-    this.autoDispose(on(EVENT.COMMENT_DELETE_REQUESTED, handleDeleteClick));
-
-    if (this._commentFormView) {
+    if (this.presenter.isCommentFormVisible()) {
       const commentForm = new CreateCommentForm({ postItem: this.props.comment });
       this.element.appendChild(commentForm.render());
       this.children.push(commentForm);
     }
   }
 
-  _toggleCommentForm() {
-    this._commentFormView = !this._commentFormView;
-    this.destroy();
-    this.element = null;
-    this.children = [];
-    this.render();
-    if (this._parentEl) {
-      this._parentEl.appendChild(this.element);
-    }
+  render() {
+    this.element = document.createElement('div');
+    return this.element;
   }
 }
 

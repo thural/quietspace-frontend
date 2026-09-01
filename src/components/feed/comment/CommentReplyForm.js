@@ -1,10 +1,11 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { replyFormService } from '@/services/hook/feed/replyFormService';
 import { EmojiInputView } from '@/components/shared/EmojiInput';
+import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 
 /**
- * CommentReplyFormView - Reply form for comments
+ * CommentReplyFormView - Reply form for comments (dumb view)
+ * All business logic handled by CommentReplyFormPresenter.
  */
 export class CommentReplyFormView extends BaseView {
   constructor({ postId = null, parentId = null, toggleView = null } = {}) {
@@ -15,9 +16,17 @@ export class CommentReplyFormView extends BaseView {
     return `<div class="comment-reply-form" style="display:flex;align-items:center;gap:0.5rem;"></div>`;
   }
 
-  mountChildren() {
-    const data = replyFormService(this.props.postId, this.props.parentId, this.props.toggleView);
-    const { user, commentInput, handleEmojiInput, handleSubmit } = data;
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = new ErrorComponentView({ message: `error loading reply form: ${error.message || error}` });
+      this.element.appendChild(err.render());
+      this.children.push(err);
+    }
+  }
+
+  setFormData(formData) {
+    const { user, commentInput, handleEmojiInput, handleSubmit } = formData;
 
     const avatar = new UserAvatarPhotoView({ userId: user.id });
     this.element.appendChild(avatar.render());
@@ -36,6 +45,11 @@ export class CommentReplyFormView extends BaseView {
     this.children.push(emoji);
 
     this.element.appendChild(formWrapper);
+  }
+
+  render() {
+    this.element = document.createElement('div');
+    return this.element;
   }
 }
 
