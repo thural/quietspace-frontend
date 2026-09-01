@@ -1,31 +1,47 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { createCommentFormService } from '@/services/hook/feed/createCommentFormService';
 import { FormControlsView } from '../fragments/FormControls';
 import { ReplyInputView } from '../fragments/ReplyInput';
 import { TruncatedContentView } from '../fragments/TruncatedContent';
 
 /**
- * CreateCommentFormView - Create comment form
- * Data fetching happens in constructor; mountChildren() is DOM-only.
+ * CreateCommentFormView - Create comment form (dumb view)
+ * All business logic handled by CreateCommentFormPresenter.
  */
 export class CreateCommentFormView extends BaseView {
   constructor({ postItem = null, isSecondaryMode = false } = {}) {
     super({ postItem, isSecondaryMode });
     this._formData = null;
-
-    try {
-      this._formData = createCommentFormService(postItem);
-    } catch (error) {
-      this._error = error;
-    }
   }
 
   template() {
     return `<div class="create-comment-form"></div>`;
   }
 
-  mountChildren() {
+  setLoading(isLoading) {
+    if (isLoading) {
+      this.element.textContent = '';
+      const loader = document.createElement('div');
+      loader.textContent = 'Loading...';
+      this.element.appendChild(loader);
+    }
+  }
+
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = document.createElement('div');
+      err.textContent = error.message || error;
+      this.element.appendChild(err);
+    }
+  }
+
+  setFormData(formData) {
+    this._formData = formData;
+    this._renderForm();
+  }
+
+  _renderForm() {
     if (!this._formData) return;
 
     const { addComment, commentData, userId, handleChange, handleSubmit, authorId } = this._formData;

@@ -1,50 +1,55 @@
 import { BaseView } from '@/core/BaseView';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { editPostFormService } from '@/services/hook/feed/editPostFormService';
 import { TitleInputView } from '../fragments/TitleInput';
 import { TextInputView } from '../fragments/TextInput';
 import { FormControlsView } from '../fragments/FormControls';
 
 /**
- * EditPostFormView - Edit post form
- * Data fetching happens in constructor; render() is DOM-only.
+ * EditPostFormView - Edit post form (dumb view)
+ * All business logic handled by EditPostFormPresenter.
  */
 export class EditPostFormView extends BaseView {
   constructor({ postId = null } = {}) {
     super({ postId });
     this._formData = null;
-    this._error = null;
-
-    try {
-      this._formData = editPostFormService(postId);
-    } catch (error) {
-      this._error = error;
-    }
   }
 
   template() {
     return `<div class="edit-post-form"></div>`;
   }
 
-  render() {
-    this.element = document.createElement('div');
-
-    if (this._error) {
-      const err = new ErrorComponentView({ message: this._error.message });
-      this.element.appendChild(err.render());
-      this.children.push(err);
-      return this.element;
+  setLoading(isLoading) {
+    if (isLoading) {
+      this.element.textContent = '';
+      const loader = document.createElement('div');
+      loader.textContent = 'Loading...';
+      this.element.appendChild(loader);
     }
+  }
 
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = document.createElement('div');
+      err.textContent = error.message || error;
+      this.element.appendChild(err);
+    }
+  }
+
+  setFormData(formData) {
+    this._formData = formData;
+    this._renderForm();
+  }
+
+  _renderForm() {
     if (!this._formData) return this.element;
 
     const { isError, postData, editCurrentPost, handleSubmit, handleChange } = this._formData;
 
     if (isError) {
-      const err = new ErrorComponentView({ message: 'Could not load post' });
-      this.element.appendChild(err.render());
-      this.children.push(err);
+      const err = document.createElement('div');
+      err.textContent = 'Could not load post';
+      this.element.appendChild(err);
     } else {
       const modal = document.createElement('div');
       this._modalEl = modal;

@@ -1,24 +1,17 @@
 import { BaseView } from '@/core/BaseView';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { createRepostFormService } from '@/services/hook/feed/createRepostFormService';
 import { FormControlsView } from '../fragments/FormControls';
 import { TextInputView } from '../fragments/TextInput';
 import { PostCardBaseView } from '../post/PostCardBase';
 
 /**
- * CreateRepostFormView - Create repost form
- * Data fetching happens in constructor; mountChildren() is DOM-only.
+ * CreateRepostFormView - Create repost form (dumb view)
+ * All business logic handled by CreateRepostFormPresenter.
  */
 export class CreateRepostFormView extends BaseView {
   constructor({ post = null } = {}) {
     super({ post });
     this._formData = null;
-
-    try {
-      this._formData = createRepostFormService(post);
-    } catch (error) {
-      this._error = error;
-    }
   }
 
   template() {
@@ -30,7 +23,30 @@ export class CreateRepostFormView extends BaseView {
     `;
   }
 
-  mountChildren() {
+  setLoading(isLoading) {
+    if (isLoading) {
+      this.element.textContent = '';
+      const loader = document.createElement('div');
+      loader.textContent = 'Loading...';
+      this.element.appendChild(loader);
+    }
+  }
+
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = document.createElement('div');
+      err.textContent = error.message || error;
+      this.element.appendChild(err);
+    }
+  }
+
+  setFormData(formData) {
+    this._formData = formData;
+    this._renderForm();
+  }
+
+  _renderForm() {
     if (!this._formData) return;
 
     const modal = this.$('.create-repost-form__modal');

@@ -1,22 +1,15 @@
 import { BaseView } from '@/core/BaseView';
 import { TextAreaStyledView } from '@/components/shared/TextAreaStyled';
 import { DarkButtonView } from '@/components/shared/buttons/DarkButton';
-import { editCommentFormService } from '@/services/hook/feed/editCommentFormService';
 
 /**
- * EditCommentFormView - Edit comment form
- * Data fetching happens in constructor; mountChildren() is DOM-only.
+ * EditCommentFormView - Edit comment form (dumb view)
+ * All business logic handled by EditCommentFormPresenter.
  */
 export class EditCommentFormView extends BaseView {
   constructor({ postId = null } = {}) {
     super({ postId });
     this._formData = null;
-
-    try {
-      this._formData = editCommentFormService(postId);
-    } catch (error) {
-      this._error = error;
-    }
   }
 
   template() {
@@ -30,7 +23,30 @@ export class EditCommentFormView extends BaseView {
     `;
   }
 
-  mountChildren() {
+  setLoading(isLoading) {
+    if (isLoading) {
+      this.element.textContent = '';
+      const loader = document.createElement('div');
+      loader.textContent = 'Loading...';
+      this.element.appendChild(loader);
+    }
+  }
+
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = document.createElement('div');
+      err.textContent = error.message || error;
+      this.element.appendChild(err);
+    }
+  }
+
+  setFormData(formData) {
+    this._formData = formData;
+    this._renderForm();
+  }
+
+  _renderForm() {
     if (!this._formData) return;
 
     const content = this.$('.edit-comment-form__content');

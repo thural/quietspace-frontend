@@ -1,29 +1,21 @@
 import { BaseView } from '@/core/BaseView';
 import { CloseButtonStyledView } from '@/components/shared/CloseButtonStyled';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
-import { createPostFormService } from '@/services/hook/feed/createPostFormService';
 import { TitleInputView } from '../fragments/TitleInput';
 import { TextInputView } from '../fragments/TextInput';
 import { FormControlsView } from '../fragments/FormControls';
 import { ComboMenuView } from '../fragments/ComboMenu';
 import { PollFormView } from './PollForm';
-import { EVENT, emit } from '@/core/EventBus';
 
 /**
- * CreatePostFormView - Create post form
- * Data fetching happens in constructor; mountChildren() is DOM-only.
+ * CreatePostFormView - Create post form (dumb view)
+ * All business logic handled by CreatePostFormPresenter.
  */
 export class CreatePostFormView extends BaseView {
   constructor() {
     super({});
     this._previewUrl = null;
     this._formData = null;
-
-    try {
-      this._formData = createPostFormService();
-    } catch (error) {
-      this._error = error;
-    }
   }
 
   template() {
@@ -35,7 +27,30 @@ export class CreatePostFormView extends BaseView {
     `;
   }
 
-  mountChildren() {
+  setLoading(isLoading) {
+    if (isLoading) {
+      this.element.textContent = '';
+      const loader = document.createElement('div');
+      loader.textContent = 'Loading...';
+      this.element.appendChild(loader);
+    }
+  }
+
+  setError(error) {
+    if (error) {
+      this.element.textContent = '';
+      const err = document.createElement('div');
+      err.textContent = error.message || error;
+      this.element.appendChild(err);
+    }
+  }
+
+  setFormData(formData) {
+    this._formData = formData;
+    this._renderForm();
+  }
+
+  _renderForm() {
     if (!this._formData) return;
 
     const modal = this.$('.create-post-form__modal');
@@ -46,20 +61,7 @@ export class CreatePostFormView extends BaseView {
       handleViewSelect, handleFileChange, togglePoll, addPost, viewAccessOptions,
     } = this._formData;
 
-    const onFileChange = (photoData) => {
-      handleFileChange(photoData);
-      if (photoData) {
-        const reader = new FileReader();
-        reader.onloadend = () => {
-          this._previewUrl = reader.result;
-        };
-        reader.readAsDataURL(photoData);
-      } else {
-        this._previewUrl = null;
-      }
-    };
-
-    const closeBtn = new CloseButtonStyledView({ handleToggle: () => emit(EVENT.FORM_CLOSED, { formType: 'createPost' }) });
+    const closeBtn = new CloseButtonStyledView({ handleToggle: () => this.presenter.onClose() });
     modal.appendChild(closeBtn.render());
     this.children.push(closeBtn);
 
@@ -83,13 +85,6 @@ export class CreatePostFormView extends BaseView {
     form.appendChild(textInput.render());
     this.children.push(textInput);
 
-    if (this._previewUrl) {
-      const img = document.createElement('img');
-      img.src = this._previewUrl;
-      img.style.cssText = 'max-height:50vh;border-radius:0.5rem;object-fit:scale-down;';
-      form.appendChild(img);
-    }
-
     const pollForm = new PollFormView({ postData, handleChange, togglePoll, pollView });
     form.appendChild(pollForm.render());
     this.children.push(pollForm);
@@ -104,13 +99,11 @@ export class CreatePostFormView extends BaseView {
     controlsWrapper.appendChild(comboMenu.render());
     this.children.push(comboMenu);
 
-    if (!this._previewUrl) {
-      const pollIcon = document.createElement('div');
-      pollIcon.innerHTML = '<svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18v-2H5V3H3zm14 4v4h4V7h-4zm-6 6v4h4v-4H11zM9 9v6H5V9h4zm-6 8v2h20v-2H3z"/></svg>';
-      pollIcon.style.cursor = 'pointer';
-      pollIcon.dataset.action = 'toggle-poll';
-      controlsWrapper.appendChild(pollIcon);
-    }
+    const pollIcon = document.createElement('div');
+    pollIcon.innerHTML = '<svg width="24" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3v18h18v-2H5V3H3zm14 4v4h4V7h-4zm-6 6v4h4v-4H11zM9 9v6H5V9h4zm-6 8v2h20v-2H3z"/></svg>';
+    pollIcon.style.cursor = 'pointer';
+    pollIcon.dataset.action = 'toggle-poll';
+    controlsWrapper.appendChild(pollIcon);
 
     const controls = new FormControlsView({ isDisabled: !postData.text, isLoading: addPost?.isPending, handleSubmit });
     form.appendChild(controls.render());
@@ -129,7 +122,7 @@ export class CreatePostFormView extends BaseView {
     if (this._formData?.togglePoll) {
       const pollIcon = this.$('[data-action="toggle-poll"]');
       if (pollIcon) {
-        const pollHandler = () => this._formData.togglePoll();
+        const pollHandler = () => this.presenter.onTogglePoll();
         pollIcon.addEventListener('click', pollHandler);
         this.autoDispose(() => pollIcon.removeEventListener('click', pollHandler));
       }
