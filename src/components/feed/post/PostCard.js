@@ -1,7 +1,5 @@
 import { BaseView } from '@/core/BaseView';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent';
-import { OverlayView } from '@/components/shared/Overlay';
-import { ConditionalView } from '@/components/shared/Conditional';
 import { postService } from '@/services/hook/feed/postService';
 import { reactionService } from '@/services/hook/feed/reactionService';
 import { ContentType } from '@/api/schemas/common';
@@ -137,10 +135,6 @@ export class PostCardView extends BaseView {
 
   _patchFormSlots() {
     if (!this._postData || !this.element) return;
-
-    const editSlot = this.element.querySelector('[data-slot="edit-form"]');
-    const commentSlot = this.element.querySelector('[data-slot="comment-form"]');
-    const repostSlot = this.element.querySelector('[data-slot="repost-form"]');
 
     const ensureSlot = (selector, createFn) => {
       let slot = this.element.querySelector(selector);

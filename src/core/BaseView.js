@@ -116,7 +116,7 @@ export class BaseView {
    * @param {object} prevProps - Props before the update
    * @param {object} nextProps - Props after the update
    */
-  patchProps(prevProps, nextProps) {}
+  patchProps(_prevProps, _nextProps) {}
 
   /**
    * Scoped querySelector — finds the first match within this.element.
