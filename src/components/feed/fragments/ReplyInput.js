@@ -1,5 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { ConditionalView } from '@/components/shared/Conditional';
 import { EmojiInputView } from '@/components/shared/EmojiInput';
 import { UserAvatarPhotoView } from '@/components/shared/UserAvatarPhoto';
 

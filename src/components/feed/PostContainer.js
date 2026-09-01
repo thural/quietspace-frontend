@@ -1,5 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { DefaultContainerView } from '@/components/shared/DefaultContainer';
 import { CommentPanelView } from './comment/CommentPanel';
 import { PostLoaderView } from './post/PostLoader';
 import { validateIsNotUndefined } from '@/utils/validations';

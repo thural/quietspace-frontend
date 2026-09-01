@@ -17,7 +17,6 @@ export class ProfileTabsView extends BaseView {
 
   mountChildren() {
     const tabBar = this.$('.tab-bar');
-    const panelContainer = this.$('.panel-container');
 
     const tabs = [
       { id: 'timeline', label: 'Timeline' },

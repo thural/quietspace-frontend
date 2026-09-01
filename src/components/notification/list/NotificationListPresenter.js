@@ -36,7 +36,7 @@ export class NotificationListPresenter extends BasePresenter {
     this._loadData(props);
   }
 
-  async _loadData(props) {
+  async _loadData(_props) {
     try {
       const pagedData = await getNotifications();
       this.setState({ notifications: pagedData, isLoading: false, error: null });

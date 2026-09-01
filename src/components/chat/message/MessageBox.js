@@ -43,7 +43,7 @@ export class MessageBoxView extends BaseView {
     }
   }
 
-  setMessageBoxData(user, handleDeleteMessage) {
+  setMessageBoxData(_user, _handleDeleteMessage) {
     Object.assign(this.element.style, messageStyles.message, this.props.style);
 
     this._deleteEl = document.createElement('div');

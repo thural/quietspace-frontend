@@ -1,7 +1,5 @@
 import { BaseView } from '@/core/BaseView';
 import { TextInputStyledView } from '@/components/shared/TextInputStyled';
-import { InputBoxStyledView } from '@/components/shared/InputBoxStyled';
-import { ClickableView } from '@/components/shared/Clickable';
 
 /**
  * PollFormView - Poll creation form

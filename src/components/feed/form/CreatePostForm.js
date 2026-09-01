@@ -58,7 +58,7 @@ export class CreatePostFormView extends BaseView {
 
     const {
       postData, pollView, handleChange, handleSubmit,
-      handleViewSelect, handleFileChange, togglePoll, addPost, viewAccessOptions,
+      handleViewSelect, togglePoll, addPost, viewAccessOptions,
     } = this._formData;
 
     const closeBtn = new CloseButtonStyledView({ handleToggle: () => this.presenter.onClose() });

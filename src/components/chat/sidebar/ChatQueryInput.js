@@ -1,10 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { InputStyledView } from '@/components/shared/InputStyled.js';
 
-const chatQueryStyles = {
-  chatQuery: { width: '100%', margin: 'auto', display: 'flex', alignItems: 'center', height: 'fit-content', flexFlow: 'row nowrap', boxSizing: 'border-box', color: '#333', backgroundColor: '#f8f9fa', gap: '1rem', padding: '0.5rem' },
-};
-
 export class ChatQueryInputView extends BaseView {
   constructor({ handleKeyDown = null, handleInputChange = null } = {}) {
     super({ handleKeyDown, handleInputChange });

@@ -46,8 +46,8 @@ export class ChatPanelView extends BaseView {
 
     const {
       chats, signedUserId, recipientId, recipientName,
-      messageList, messageCount, isError, isLoading, hasNextPage,
-      isFetchingNextPage, fetchNextPage, handeSendMessage,
+      messageList, messageCount, isLoading, hasNextPage,
+      isFetchingNextPage, fetchNextPage,
       handleDeleteChat, isInputEnabled,
     } = this._data;
 

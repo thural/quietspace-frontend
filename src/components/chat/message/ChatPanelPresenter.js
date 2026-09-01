@@ -66,8 +66,8 @@ export class ChatPanelPresenter extends BasePresenter {
         this.setState({ data });
       }
       this.view.refresh();
-    } catch (_e) {
-      // ignore refresh errors
+    } catch (error) {
+      console.error('Refresh error:', error);
     }
   }
 

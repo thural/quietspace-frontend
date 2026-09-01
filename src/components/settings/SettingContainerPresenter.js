@@ -11,7 +11,7 @@ export class SettingContainerPresenter extends BasePresenter {
     };
   }
 
-  onInit(props) {
+  onInit(_props) {
     try {
       const settingsData = createProfileSettings();
       this.setState({ settingsData, isLoading: false, error: null });

@@ -1,5 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
-import { on, EVENT, createScopedEmitter } from '@/core/EventBus';
+import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 export class ConnectionBannerPresenter extends BasePresenter {
   constructor(view, options = {}) {

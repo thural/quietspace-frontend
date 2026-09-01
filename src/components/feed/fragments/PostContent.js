@@ -1,7 +1,5 @@
 import { BaseView } from '@/core/BaseView';
-import { ConditionalView } from '@/components/shared/Conditional';
 import { PhotoDisplayView } from '@/components/shared/PhotoDisplay';
-import { escapeHtml } from '@/core/escapeHtml.js';
 import { PollBoxView } from '../poll/Poll';
 
 const DEFAULT_CONTENT_BLOCKS = [

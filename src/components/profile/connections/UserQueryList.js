@@ -1,5 +1,4 @@
 import { BaseView } from '@/core/BaseView';
-import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
 
 export class UserQueryListView extends BaseView {
@@ -13,7 +12,7 @@ export class UserQueryListView extends BaseView {
     this.element = document.createElement('div');
     this.element.style.cssText = 'width:100%;height:fit-content;display:block;box-sizing:border-box;';
 
-    const { isPending, isError, error, isFetchingNextPage, hasNextPage, fetchNextPage } = this.props.userFetch;
+    const { isPending, isError, error } = this.props.userFetch;
 
     if (isPending) {
       const loader = new LoaderStyledView();

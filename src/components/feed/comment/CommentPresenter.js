@@ -3,7 +3,7 @@ import { commentService } from '@/services/hook/feed/commentService';
 import { reactionService } from '@/services/hook/feed/reactionService';
 import { ContentType } from '@/api/schemas/common';
 import { ReactionType } from '@/api/schemas/reaction';
-import { EVENT, on, emit } from '@/core/EventBus';
+import { EVENT, on } from '@/core/EventBus';
 
 export class CommentPresenter extends BasePresenter {
   constructor(view, options = {}) {
@@ -18,8 +18,9 @@ export class CommentPresenter extends BasePresenter {
   onInit(props) {
     try {
       const commentData = commentService(props.comment);
+      this._comment = props.comment;
       this._setupSubscriptions();
-      this.setState({ commentData, error: null });
+      this.setState({ commentData, comment: props.comment, error: null });
     } catch (error) {
       this.setState({ commentData: null, error });
     }

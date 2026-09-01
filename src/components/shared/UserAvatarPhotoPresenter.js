@@ -1,8 +1,5 @@
 import { BasePresenter } from '@/core/BasePresenter';
 import { getUserById } from '@/services/data/useUserData.js';
-import { formatPhotoData } from '@/utils/dataUtils.js';
-import { toUpperFirstChar } from '@/utils/stringUtils.js';
-import { UserAvatarView } from './UserAvatar.js';
 
 export class UserAvatarPhotoPresenter extends BasePresenter {
   constructor(view, options = {}) {

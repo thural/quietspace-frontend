@@ -1,7 +1,6 @@
 import { BaseView } from '@/core/BaseView';
 import { InfinateScrollContainerView } from '@/components/shared/InfinateScrollContainer.js';
 import { LoaderStyledView } from '@/components/shared/LoaderStyled.js';
-import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
 
 /**
  * NotificationListView - List of notifications (dumb view)

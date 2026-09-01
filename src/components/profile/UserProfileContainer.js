@@ -38,7 +38,7 @@ export class UserProfileContainerView extends BaseView {
     }
   }
 
-  setProfileData({ userPosts, followers, followings, signedUser }) {
+  setProfileData({ followers, followings, signedUser }) {
     const followingsCount = followings?.pages?.[0]?.page?.totalElements ?? 0;
     const followersCount = followers?.pages?.[0]?.page?.totalElements ?? 0;
 
