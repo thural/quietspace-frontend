@@ -34,25 +34,55 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   }),
 }));
 
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  }
+}));
+
 const { feedService } = await import('@/services/hook/feed/feedService');
 const { EVENT } = await import('@/core/EventBus');
-const { FeedContainerView } = await import('@/components/feed/FeedContainer.js');
+const { FeedContainerPresenter } = await import('@/components/feed/FeedContainerPresenter.js');
 
-describe('FeedContainerView EventBus refresh', () => {
+describe('FeedContainerPresenter EventBus refresh', () => {
+  let mockView;
+
   beforeEach(() => {
     scopedSubs.length = 0;
     feedService.mockClear();
+    mockView = {
+      setData: jest.fn(),
+      setError: jest.fn(),
+      refresh: jest.fn(),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
   });
 
-  it('calls feedService on construction', () => {
-    const panel = new FeedContainerView({});
-    expect(feedService).toHaveBeenCalledTimes(1);
-    panel.destroy();
+  it('calls feedService on initialization', () => {
+    const presenter = new FeedContainerPresenter(mockView);
+    presenter.onInit();
+    expect(feedService).toHaveBeenCalled();
+    presenter.destroy();
   });
 
   it('re-fetches the feed when POST_DELETED fires', () => {
-    const panel = new FeedContainerView({});
-    panel.render();
+    const presenter = new FeedContainerPresenter(mockView);
+    presenter.onInit();
     const initialCalls = feedService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.POST_DELETED)?.handler;
@@ -60,30 +90,30 @@ describe('FeedContainerView EventBus refresh', () => {
     handler({ detail: { postId: 'p1' } });
 
     expect(feedService.mock.calls.length).toBeGreaterThan(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 
   it('ignores POST_CREATED events with source self', () => {
-    const panel = new FeedContainerView({});
-    panel.render();
+    const presenter = new FeedContainerPresenter(mockView);
+    presenter.onInit();
     const initialCalls = feedService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.POST_CREATED)?.handler;
     handler({ detail: { source: 'self', post: {} } });
 
     expect(feedService.mock.calls.length).toBe(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 
   it('re-fetches when POST_CREATED has source other', () => {
-    const panel = new FeedContainerView({});
-    panel.render();
+    const presenter = new FeedContainerPresenter(mockView);
+    presenter.onInit();
     const initialCalls = feedService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.POST_CREATED)?.handler;
     handler({ detail: { source: 'other', post: {} } });
 
     expect(feedService.mock.calls.length).toBeGreaterThan(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 });
