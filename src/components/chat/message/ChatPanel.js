@@ -5,22 +5,13 @@ import { MessageInputView } from './MessageInput.js';
 import { MessageListView } from './MessageList.js';
 import { PlaceholderView } from './Placeholder.js';
 import { ErrorComponentView } from '@/components/shared/errors/ErrorComponent.js';
-import { chatService } from '@/services/hook/chat/chatService.js';
-import { validateIsNotUndefined } from '@/utils/validations.js';
-import { EVENT, createScopedEmitter } from '@/core/EventBus';
 
 const chatPanelStyles = { chatboard: { display: 'flex', overflow: 'hidden', flexFlow: 'column nowrap', width: '100%' } };
 
-function getChatIdFromUrl() {
-  const parts = window.location.pathname.split('/').filter(Boolean);
-  const chatIndex = parts.indexOf('chat');
-  if (chatIndex !== -1 && parts[chatIndex + 1]) return parts[chatIndex + 1];
-  return null;
-}
-
 /**
  * ChatPanelView - Chat message panel
- * Data fetching happens in constructor; render() is DOM-only.
+ * Dumb UI view that only handles DOM rendering.
+ * Business logic is delegated to ChatPanelPresenter.
  */
 export class ChatPanelView extends BaseView {
   constructor(props) {
@@ -28,43 +19,7 @@ export class ChatPanelView extends BaseView {
     this._text = '';
     this._error = null;
     this._data = null;
-
-    const chatId = getChatIdFromUrl();
-    try {
-      const { chatId: validatedChatId } = validateIsNotUndefined({ chatId });
-      this._data = chatService(validatedChatId);
-    } catch (error) {
-      this._error = error;
-    }
-
-    // Auto-update the panel when chat messages change, without prop callbacks.
-    this._chatId = chatId;
-    this._scoped = createScopedEmitter();
-    this._scoped.on(EVENT.CHAT_MESSAGE_RECEIVED, (e) => {
-      if (e.detail?.message?.chatId === this._chatId) this._refresh();
-    });
-    this._scoped.on(EVENT.CHAT_MESSAGE_DELETED, (e) => {
-      if (e.detail?.chatId === this._chatId) this._refresh();
-    });
-    this.autoDispose(() => this._scoped.destroy());
-  }
-
-  async _refresh() {
-    try {
-      if (this._chatId) {
-        this._data = chatService(this._chatId);
-      }
-      if (this.element && this.element.parentNode) {
-        const parent = this.element.parentNode;
-        const oldEl = this.element;
-        this.children.forEach(c => c.destroy());
-        this.children = [];
-        const newEl = this.render();
-        parent.replaceChild(newEl, oldEl);
-      }
-    } catch (e) {
-      // ignore refresh errors
-    }
+    this._chatId = null;
   }
 
   template() { return `<div class="chat-panel"></div>`; }
@@ -80,14 +35,21 @@ export class ChatPanelView extends BaseView {
       return this.element;
     }
 
+    if (!this._data) {
+      const loadingEl = document.createElement('p');
+      loadingEl.className = 'system-message';
+      loadingEl.style.cssText = 'text-align:center;margin:0;padding:0;';
+      loadingEl.textContent = 'loading messages ...';
+      this.element.appendChild(loadingEl);
+      return this.element;
+    }
+
     const {
       chats, signedUserId, recipientId, recipientName,
       messageList, messageCount, isError, isLoading, hasNextPage,
       isFetchingNextPage, fetchNextPage, handeSendMessage,
       handleDeleteChat, isInputEnabled,
     } = this._data;
-
-    const chatId = getChatIdFromUrl();
 
     if (!chats?.data?.length) {
       const iconSvg = document.createElement('span');
@@ -108,7 +70,7 @@ export class ChatPanelView extends BaseView {
       loadingEl.style.cssText = 'text-align:center;margin:0;padding:0;';
       loadingEl.textContent = 'loading messages ...';
       this.element.appendChild(loadingEl);
-    } else if (chatId === null) {
+    } else if (this._chatId === null) {
       const noMsgEl = document.createElement('p');
       noMsgEl.className = 'system-message';
       noMsgEl.style.cssText = 'text-align:center;margin:0;padding:0;';
@@ -126,14 +88,41 @@ export class ChatPanelView extends BaseView {
       this.children.push(msgList);
     }
 
-    const onInputChange = (value) => { this._text = value; };
-    const onEnter = () => { handeSendMessage(this._text); this._text = ''; };
+    const onInputChange = (value) => { this.props.onTextChange?.(value); };
+    const onEnter = () => { this.props.onSendMessage?.(); };
 
     const input = new MessageInputView({ value: this._text, onChange: onInputChange, onEnter, placeholder: 'write a message', enabled: isInputEnabled });
     this.element.appendChild(input.render());
     this.children.push(input);
 
     return this.element;
+  }
+
+  setData(data) {
+    this._data = data;
+  }
+
+  setError(error) {
+    this._error = error;
+  }
+
+  setChatId(chatId) {
+    this._chatId = chatId;
+  }
+
+  setText(text) {
+    this._text = text;
+  }
+
+  refresh() {
+    if (this.element && this.element.parentNode) {
+      const parent = this.element.parentNode;
+      const oldEl = this.element;
+      this.children.forEach(c => c.destroy());
+      this.children = [];
+      const newEl = this.render();
+      parent.replaceChild(newEl, oldEl);
+    }
   }
 }
 

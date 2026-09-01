@@ -25,18 +25,6 @@ jest.unstable_mockModule('@/utils/validations', () => ({
   validateIsNotUndefined: jest.fn((obj) => obj),
 }));
 
-const mockChild = () => class {
-  constructor() { this.element = document.createElement('div'); }
-  render() { this.element = document.createElement('div'); return this.element; }
-  destroy() {}
-};
-
-jest.unstable_mockModule('@/components/chat/message/ChatHeadline', () => ({ ChatHeadlineView: mockChild() }));
-jest.unstable_mockModule('@/components/chat/message/MessageInput', () => ({ MessageInputView: mockChild() }));
-jest.unstable_mockModule('@/components/chat/message/MessageList', () => ({ MessageListView: mockChild() }));
-jest.unstable_mockModule('@/components/chat/message/Placeholder', () => ({ PlaceholderView: mockChild() }));
-jest.unstable_mockModule('@/components/shared/errors/ErrorComponent', () => ({ ErrorComponentView: mockChild() }));
-
 jest.unstable_mockModule('@/core/EventBus', () => ({
   on: jest.fn(),
   emit: jest.fn(),
@@ -50,60 +38,92 @@ jest.unstable_mockModule('@/core/EventBus', () => ({
   }),
 }));
 
+jest.unstable_mockModule('@/core/BasePresenter', () => ({
+  BasePresenter: class BasePresenter {
+    constructor(view, _options = {}) {
+      this.view = view;
+      this.services = {};
+      this.state = {};
+      this.disposers = [];
+    }
+    injectServices(services) { this.services = { ...this.services, ...services }; }
+    setState(partialState) {
+      const prevState = { ...this.state };
+      Object.assign(this.state, partialState);
+      this.onStateChange(prevState, this.state);
+    }
+    onStateChange(_prevState, _nextState) {}
+    autoDispose(cleanupFn) { this.disposers.push(cleanupFn); }
+    destroy() { this.disposers.forEach(fn => fn()); this.disposers = []; }
+  }
+}));
+
 const { chatService } = await import('@/services/hook/chat/chatService');
 const { EVENT } = await import('@/core/EventBus');
-const { ChatPanelView } = await import('@/components/chat/message/ChatPanel.js');
+const { ChatPanelPresenter } = await import('@/components/chat/message/ChatPanelPresenter.js');
 
-describe('ChatPanelView EventBus refresh', () => {
+describe('ChatPanelPresenter EventBus refresh', () => {
+  let mockView;
+
   beforeEach(() => {
     scopedSubs.length = 0;
     chatService.mockClear();
     window.history.pushState({}, '', '/chat/c1');
+    mockView = {
+      setData: jest.fn(),
+      setError: jest.fn(),
+      setChatId: jest.fn(),
+      setText: jest.fn(),
+      refresh: jest.fn(),
+      render: jest.fn(() => document.createElement('div')),
+      destroy: jest.fn(),
+    };
   });
 
   afterEach(() => {
     window.history.pushState({}, '', '/');
   });
 
-  it('calls chatService on construction', () => {
-    const panel = new ChatPanelView({});
-    expect(chatService).toHaveBeenCalledTimes(1);
-    panel.destroy();
+  it('calls chatService on initialization', () => {
+    const presenter = new ChatPanelPresenter(mockView);
+    presenter.onInit();
+    expect(chatService).toHaveBeenCalled();
+    presenter.destroy();
   });
 
   it('re-renders when a matching CHAT_MESSAGE_RECEIVED fires', () => {
-    const panel = new ChatPanelView({});
-    panel.render();
+    const presenter = new ChatPanelPresenter(mockView);
+    presenter.onInit();
     const initialCalls = chatService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.CHAT_MESSAGE_RECEIVED)?.handler;
     handler({ detail: { message: { chatId: 'c1' } } });
 
     expect(chatService.mock.calls.length).toBeGreaterThan(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 
   it('ignores CHAT_MESSAGE_RECEIVED for a different chat', () => {
-    const panel = new ChatPanelView({});
-    panel.render();
+    const presenter = new ChatPanelPresenter(mockView);
+    presenter.onInit();
     const initialCalls = chatService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.CHAT_MESSAGE_RECEIVED)?.handler;
     handler({ detail: { message: { chatId: 'c2' } } });
 
     expect(chatService.mock.calls.length).toBe(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 
   it('re-renders when a matching CHAT_MESSAGE_DELETED fires', () => {
-    const panel = new ChatPanelView({});
-    panel.render();
+    const presenter = new ChatPanelPresenter(mockView);
+    presenter.onInit();
     const initialCalls = chatService.mock.calls.length;
 
     const handler = scopedSubs.find(s => s.event === EVENT.CHAT_MESSAGE_DELETED)?.handler;
     handler({ detail: { chatId: 'c1', messageId: 'm1' } });
 
     expect(chatService.mock.calls.length).toBeGreaterThan(initialCalls);
-    panel.destroy();
+    presenter.destroy();
   });
 });
